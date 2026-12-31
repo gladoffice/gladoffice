@@ -586,7 +586,8 @@ writes is drawn with a dashed border and a title, the hint says what that means
   highlights the formats it converts to with a 2 px ring, draws an arrow from it to each of
   them in another box (an SVG under the boxes; a target in the same box has its ring and no
   arrow), dims the rest, and turns each highlighted format into a link to that conversion's
-  page. A dimmed chip stays opaque (its text, icon and border fade, never the chip), and each
+  page. A dimmed chip stays opaque (its icon and border fade, never the chip; its text turns to the
+  muted colour, still 4.5:1, as it can still be chosen), and each
   box heading has the page's background, so an arrow never shows through a chip or crosses a
   label. At 760 px and narrower the map draws no arrows; the boxes sit two to a row (a box of
   more than four formats takes the whole row), and the chosen format's conversions are listed
@@ -812,11 +813,13 @@ extensions left to right and points the conversion arrow at the target` (2026-11
 ## Search engines
 
 - **Head.** `<title>`, description, canonical, Open Graph (`og:type` `website`, site name,
-  title, description, url, locale and the alternates of the translated languages), a Twitter
-  `summary_large_image` card with the same picture. The description is cut to the sentences a
-  results page shows, and a title that names GladOffice has no brand after it (`the built Help
-passes the head audit`; architecture.md, Site metadata › Head audit). `og:image` is the main
-  site's share picture (`OG_IMAGE`) until the site draws its own (coming).
+  title, description, url and locale), a Twitter `summary_large_image` card, which takes its
+  title, description and picture from the Open Graph ones. The other languages are named by the
+  `hreflang` links only: `og:locale:alternate` was 1.2 KB of every page (Page weight). The
+  description is cut to the sentences a results page shows, and a title that names GladOffice
+  has no brand after it (`the built Help passes the head audit`; architecture.md, Site metadata ›
+  Head audit). `og:image` is the main site's share picture (`OG_IMAGE`) until the site draws its
+  own (coming).
 - **JSON-LD**, one `@graph` per page, `<` escaped: `BreadcrumbList` on every page. App:
   `SoftwareApplication` (`applicationCategory`, `operatingSystem` "Web browser", `offers`
   price 0, `isAccessibleForFree`, `featureList` from the features' titles) and `FAQPage`.
@@ -889,7 +892,11 @@ budget` checks the built site when it is there. The 100 KB line holds for the En
   (`<!--[-->`, `<!---->`: the Help pages never hydrate the chrome). That took it to 394
   MB; then (owner decision, 2026-11-17) the icon sheet that every page carried inline (68 MB
   over the site) became the one cached icon file (Icons), and the sitemaps lost their
-  per-language alternate links (13 MB; Search engines). The chrome itself is
+  per-language alternate links (13 MB; Search engines). On 2026-12-31 the site had 7,141 pages
+  and 409 MB; the inline head scripts (the theme, today's style) are now minified, in the
+  style site and the docs too (`scriptCode`, `apps/web/config/inline-script.ts`; the static
+  pages keep theirs as written, because their policy names the hashes), GitHub's mark is one
+  path like the wordmark, and the head's repeated tags are gone (Search engines). The chrome itself is
   shared with the style site and changes there. Test: `the logo wordmark is drawn once and
 the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Help pages, so `_headers` has one

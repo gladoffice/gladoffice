@@ -37,6 +37,9 @@ content:
   'public/assets/a.png': 'PNG',
 }
 
+// what a test that ended still asks for never reaches GitHub, whose answer would sign the next one out
+globalThis.fetch = () => new Promise(() => {})
+
 // jsdom has no modal dialogs
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true
@@ -67,6 +70,7 @@ export function harness(files = POSTS) {
       document.body.replaceChildren()
       notices.splice(0)
       forgetGithubToken()
+      localStorage.clear()
       vi.unstubAllGlobals()
     },
   }
@@ -85,5 +89,5 @@ export function type(input: HTMLInputElement | HTMLTextAreaElement, text: string
 }
 export async function signIn() {
   type(await find('[data-publish-token]'), GITHUB_TOKEN)
-  document.querySelector<HTMLButtonElement>('[data-content-open] button')!.click()
+  document.querySelector<HTMLButtonElement>('[data-content-connect]')!.click()
 }

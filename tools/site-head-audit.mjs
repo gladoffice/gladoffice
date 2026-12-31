@@ -163,22 +163,22 @@ export function pageErrors(page, siteUrl = SITE) {
     if (values.length !== 1 || (value === undefined ? !values[0] : values[0] !== value))
       fail('sharing data', `${key} is ${JSON.stringify(values)}`)
   }
-  for (const key of ['og:type', 'og:image:alt', 'og:title', 'twitter:title']) one(key)
+  for (const key of ['og:type', 'og:image:alt', 'og:title']) one(key)
   const locale = page.meta['og:locale']?.join() ?? ''
   if (!/^[a-z]{2}_[A-Z]{2}$/.test(locale) || written(locale) !== written(lang))
     fail('sharing data', `og:locale is ${locale} on a page in ${lang}`)
   one('og:site_name', 'GladOffice')
   one('og:url', url)
   one('og:description', description)
-  one('twitter:description', description)
   one('twitter:card', 'summary_large_image')
   one('og:image:width', '1200')
   one('og:image:height', '630')
   // a style page has its own picture (build.test.ts opens it), every other page the site's
   one('og:image', section === 'styles' ? undefined : `${siteUrl}/og-image.png`)
-  one('twitter:image', page.meta['og:image']?.[0])
+  // a card without its own title, description or picture takes the Open Graph one
+  for (const key of ['title', 'description', 'image'])
+    if (page.meta[`twitter:${key}`]) one(`twitter:${key}`, page.meta[`og:${key}`]?.[0])
   if (page.h1 !== 1) fail('one h1', `${page.h1} of them`)
-
   const text = plain(page.text)
   // About, Privacy, Licences and the connector page have none
   let described = !section && page.path !== '/'

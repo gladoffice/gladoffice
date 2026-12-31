@@ -2926,8 +2926,11 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     `packages/xlsx-gateway/src/glad/pivot-charts.ts`), for the charts it adds: one that carries the
     name of its PivotTable (`pivotTable`, which a choice of other series takes away) is bound when the
     file gets that PivotTable, and one without it when its value ranges cover all values of a
-    PivotTable, with or without grand totals, and nothing else. That second rule serves the
-    assistant, the CLI and MCP; a chart of a part of a PivotTable stays an ordinary chart with
+    PivotTable, with or without its grand totals and its header rows, and nothing else (the
+    assistant's chart of one with a column field gets the series of Insert PivotChart, as the names
+    stand in the second header row). That second rule serves the
+    CLI and MCP, and the assistant's chart by the same function (`plotsPivot`, `glad/pivot-plot.ts`)
+    when it is made, so that it is built again with its PivotTable before a save too; a chart of a part of a PivotTable stays an ordinary chart with
     the cells that were asked for. A PivotTable that is not in the file leaves an ordinary chart. A new
     PivotTable that is saved after a structural change takes the new charts and pictures into its own
     second phase. A PivotChart of the file keeps its part byte for byte through an unrelated edit, and
@@ -2939,8 +2942,7 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     otherwise a series keeps the colour of the one that had its name. The one series of a chart of
     one value is called after the value, and so is the chart's title when it was the same; a series
     that takes its name from a cell keeps it, as Excel's do ("Total" in Excel's language). A chart of the file whose
-    series cannot be replaced (Select Data refuses it too) keeps its cells then, and so does a chart
-    the assistant made in this session, which is bound by the save. The screen draws a PivotChart as an ordinary chart,
+    series cannot be replaced (Select Data refuses it too) keeps its cells then. The screen draws a PivotChart as an ordinary chart,
     whose values follow the cells it names. Acceptance (`apps/sheets/tests/pivot-chart-save.test.ts`):
     `a chart inserted from a cell of a new PivotTable is saved as its PivotChart`, `a chart from a
 PivotTable of the file is bound too, and an unrelated edit keeps the binding`, `a PivotChart over
@@ -2950,6 +2952,7 @@ source`, `a chart whose PivotTable is not in the saved file is an ordinary chart
     (`apps/sheets/tests/pivot-chart-replot.test.ts`) `a new category of a refresh is in the chart, and
 Undo takes it out`, `a slicer leaves the grand total out, and a series that goes leaves the others
 their colour`, `a PivotChart of the file is built again too, one with other cells is not`,
+    `the assistant’s chart of a whole PivotTable is built again with it, one of a part is not`,
     `Edit PivotTable gives the chart the new rows`, `another value of as many cells names the series and the chart anew`,
     `a series named by a cell stays Total (and Ergebnis), and so does the title`,
     `a new set of series drops the settings of the old ones by number, Select Data does not`; CLI
@@ -4028,8 +4031,9 @@ original local names`, `names-like-functions.test.ts`). The save splits validati
   the column, to more than it, or to one cell stays. Two exceptions are ours: a range with only its
   first row pinned (`B$2:B10`) is a running total and stays, where Excel lengthens the one in the
   last row and so breaks it; and a rule's reference grows only with both rows pinned, as another one
-  means other cells in each cell of the rule. Columns at the right edge lengthen nothing. The source
-  of a PivotTable does not grow. Not lengthened in the file: references on another sheet too large
+  means other cells in each cell of the rule. Columns at the right edge lengthen nothing. A
+  PivotTable over the whole table reads the table itself, with its new rows and columns
+  (spreadsheet-screen.md, A new PivotTable). Not lengthened in the file: references on another sheet too large
   to rewrite (over 64 MiB of XML), which read what they read before. Acceptance
   (`packages/xlsx-gateway/tests/grow-references.test.ts`) the cases of `a table that grows`;
   (`apps/sheets/tests/reference-growth.test.ts`)

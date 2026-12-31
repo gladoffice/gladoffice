@@ -181,6 +181,7 @@ Unit (`apps/styles-site/tests/docs.test.ts`):
 - `every page comes from a source of the repository, at /docs/<id>`
 - `the newest changelog entry of each format is the version the code reads and writes`
 - `a link between the sources is a docs address; another file of the repository is on GitHub`
+- `no page skips a heading level after its title`
 - `identifiers and code are never translation units; prose is, block by block`
 - `a language is published only when delivered in full, and the untranslated list is complete`
 - `a page is described by its line, its first paragraph or what its operations do`

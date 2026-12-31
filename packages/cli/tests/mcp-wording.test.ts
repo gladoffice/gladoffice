@@ -263,7 +263,12 @@ describe('guides and hints per surface', () => {
     const src = join(__dirname, '../src')
     // the command line's own commands: help, installers, setup and the live relay never answer an MCP call
     // `help` answers a verb no MCP tool sends; the sheet transaction label is not shown to anyone
-    const unreachable = [/`gladoffice help [a-z0-9]+`/, /summary: 'gladoffice sheet apply'/]
+    // signing in is named in the help of `publish` and `content`, which are no MCP tools
+    const unreachable = [
+      /`gladoffice help [a-z0-9]+`/,
+      /summary: 'gladoffice sheet apply'/,
+      /the sign-in of `gladoffice login( github)?`/,
+    ]
     const cliOnly =
       /^(cli|launch|native-host|setup|agent-[a-z-]+|commands\/(mcp|skill|live|bridge-host|help|setup)|live\/.*|mcp\/.*)\.ts$/
     const files = (d: string): string[] =>

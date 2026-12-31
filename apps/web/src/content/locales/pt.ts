@@ -120,8 +120,6 @@ export default {
   tookTheirs: 'Agora a versão do GitHub está aqui.',
   keptDraft: 'Seu rascunho fica guardado neste dispositivo.',
   no: 'Não',
-  noConfig:
-    'Este repositório não informa qual é o seu conteúdo. Publique o site novamente pelo GladOffice como projeto Astro.',
   badConfig: '.pages.yml tem um erro: {reason}',
   configProblems: 'Algumas partes de .pages.yml não puderam ser lidas e foram ignoradas:',
   failedName: 'Escreva o repositório no formato owner/name.',

@@ -117,7 +117,6 @@ export default {
   tookTheirs: '现在显示的是GitHub上的版本。',
   keptDraft: '你的草稿保留在此设备上。',
   no: '否',
-  noConfig: '此仓库没有说明它的内容是什么。请在GladOffice中将网站重新发布为Astro项目。',
   badConfig: '.pages.yml有错误：{reason}',
   configProblems: '.pages.yml的部分内容无法读取，已忽略：',
   failedName: '请按owner/name的格式填写仓库。',

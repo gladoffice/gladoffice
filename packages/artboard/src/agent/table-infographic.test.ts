@@ -78,6 +78,21 @@ describe('a table as an infographic', () => {
     expect(layouts('09:00,Doors open\n10:30,First talk')).toEqual(['timeline', 'cards'])
   })
 
+  it('a right-to-left table has its timeline and cards from the right', () => {
+    const titles = (csv: string, layout: InfographicLayout, more: Partial<TableElement>) => {
+      const el = made(deck(csv, more)).find((i) => i.layout === layout)!.element
+      const first = csv.split('\n').map((row) => row.split(',')[0]!)
+      return all(el).flatMap((e) => (e.type === 'text' && first.includes(e.text) ? [e.x] : []))
+    }
+    const fromRight = ([a, b]: number[]) => a! > b!
+    for (const rows of ['2024,تأسيس الشركة\n2025,أول متجر', '2024,ייסוד\n2025,חנות ראשונה'])
+      expect(fromRight(titles(rows, 'timeline', { rtl: true }))).toBe(true)
+    // the table's own direction wins over its text
+    expect(fromRight(titles('Buy,Now\nSell,Then', 'cards', { rtl: true }))).toBe(true)
+    expect(fromRight(titles('شراء,الآن\nبيع,لاحقا', 'cards', {}))).toBe(true)
+    expect(fromRight(titles('Buy,Now\nSell,Then', 'cards', {}))).toBe(false)
+  })
+
   it('a table of words has cards for all its rows, the first too', () => {
     const csv = 'Research,Talk to users\nBuild,Make the first version'
     expect(layouts(csv)).toEqual(['cards'])

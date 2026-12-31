@@ -1,37 +1,53 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { repositoryIn } from '@gladoffice/platform/github-place'
+  import { githubTokenPage, tokenShown } from '@gladoffice/platform/sign-in'
+  import RepositoryChoice from '@gladoffice/ui/svelte/RepositoryChoice.svelte'
+  import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
+  import { locale } from '../i18n'
   import { t } from './strings'
-  import { permissionsNote, type GithubTarget } from './github.svelte'
+  import type { GithubTarget } from './github.svelte'
   import TokenField from './TokenField.svelte'
 
   /** GitHub's fields in the Publish dialog, whose styles they take */
   let { target, disabled }: { target: GithubTarget; disabled: boolean } = $props()
 
   const tokenPage = $derived(
-    `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({
-      name: 'GladOffice',
+    githubTokenPage(repositoryIn(target.repository), {
       contents: 'write',
       ...(target.actions ? { workflows: 'write' } : {}),
-    })}`,
+    }),
   )
 </script>
 
-<label class="field">
-  <span class="label">{t('Repository')}</span>
-  <input
-    bind:value={target.repository}
+{#if target.signedIn}
+  <RepositoryChoice
+    bind:repository={target.repository}
+    name={target.name}
+    lang={locale.current}
     {disabled}
-    placeholder="owner/name"
-    autocapitalize="none"
-    spellcheck="false"
-    data-publish-repository
+    onend={() => target.accepted()}
   />
-</label>
+{:else if target.inPage || tokenShown(target.status, target.byToken) || target.kept}
+  <label class="field">
+    <span class="label">{t('Repository')}</span>
+    <input
+      bind:value={target.repository}
+      {disabled}
+      placeholder="owner/name"
+      autocapitalize="none"
+      spellcheck="false"
+      data-publish-repository
+    />
+  </label>
+{/if}
 <TokenField
   {target}
+  service="github"
   label={t('GitHub token')}
-  note={permissionsNote(target.actions)}
+  steps={[signInText(locale.current, 'tokenRepository'), signInText(locale.current, 'tokenPaste')]}
   page={tokenPage}
+  create={signInText(locale.current, 'tokenPage')}
   {disabled}
 >
   {#if target.inPage}
@@ -41,11 +57,6 @@
     </label>
   {/if}
 </TokenField>
-{#if target.status?.session && !target.inPage}
-  <p class="note" data-publish-session>
-    {t('The system keychain is not available: the token is kept until you close GladOffice.')}
-  </p>
-{/if}
 <details bind:open={target.open} data-publish-options>
   <summary>{t('Options')}</summary>
   <div class="options">

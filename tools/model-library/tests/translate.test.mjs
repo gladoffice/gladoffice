@@ -106,6 +106,10 @@ test('merge refuses an untranslated, empty or overlong entry', () => {
   assert.deepEqual(entryProblems('nl', { ...entry, translation: 'Floor lamp' }), [])
   assert.deepEqual(entryProblems('ja', { ...entry, en: 'SUV', translation: 'SUV' }), [])
   assert.deepEqual(entryProblems('fr', { ...entry, translation: 'Lampadaire' }), [])
+  // a longer name the language keeps is taken once a reviewer marks it
+  const bridge = { ...entry, en: 'Golden Gate Bridge', translation: 'Golden Gate Bridge' }
+  assert.match(entryProblems('it', bridge)[0], /English/)
+  assert.deepEqual(entryProblems('it', { ...bridge, same: true }), [])
   // one bad entry keeps the whole batch out
   const batch = {
     lang: 'fr',

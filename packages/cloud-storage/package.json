@@ -12,7 +12,12 @@
     "./github-repo": "./src/github-repo.ts",
     "./github-site": "./src/github-site.ts",
     "./site": "./src/site.ts",
-    "./cloudflare-site": "./src/cloudflare-site.ts"
+    "./cloudflare-site": "./src/cloudflare-site.ts",
+    "./sign-in": "./src/sign-in.ts",
+    "./sign-in-clients": "./src/sign-in-clients.ts",
+    "./cloudflare-sign-in": "./src/cloudflare-sign-in.ts",
+    "./pkce": "./src/pkce.ts",
+    "./loopback": "./src/loopback.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",

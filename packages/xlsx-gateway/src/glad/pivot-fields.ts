@@ -12,6 +12,17 @@ export function sourceArea(ref: string): Area {
   return parseRange(/\d/.test(ref) ? ref : `${from}1:${to}${MAX_GRID_ROWS}`)
 }
 
+/** What the reader says of a source that is a name: only the editor knows where a table is now. */
+export const NAMED_SOURCE = 'the data source uses a defined name, recompute not supported yet'
+
+/** A table as a source: its header row and its data. Excel takes none without a header. */
+export const tableSource = (
+  { startRow, startColumn, endRow, endColumn }: Area,
+  headers: number,
+  totals: number,
+): Area | undefined =>
+  headers === 1 ? { startRow, startColumn, endRow: endRow - totals, endColumn } : undefined
+
 /** Whether deleting these lines takes a source's header row, all its rows of data or all its columns. */
 export const takesSource = (
   { startRow, endRow, startColumn, endColumn }: Area,

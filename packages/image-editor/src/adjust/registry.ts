@@ -8,7 +8,7 @@ import type { Component } from 'svelte'
 import type { Key } from '../i18n'
 import type { LateKey } from '../late/strings.svelte'
 import type { Rgb } from './auto'
-import type { Tone } from './maths'
+import type { Samples, Tone } from './maths'
 import type { Pixels } from '../pixels'
 import type { DialogExports, DialogProps, ToolContext } from '../tools/context'
 
@@ -55,11 +55,14 @@ export interface AdjustmentDef<V extends Values = Values> {
   defaults(ctx?: ToolContext): V
   /**
    * each channel by itself, red, green and blue, in one or more steps: a table a channel (fast: a
-   * large picture follows the slider), and 16 bits kept (formats/deep.ts) …
+   * large picture follows the slider) …
    */
   tones?(values: V): readonly (readonly [Tone, Tone, Tone])[]
-  /** … or a function of the pixels: reads `src`, writes `dst` of the same size, alpha unchanged */
-  apply?(values: V, src: Pixels, dst: Pixels): void
+  /**
+   * … or a function of the pixels: reads `src`, writes `dst` of the same size, alpha unchanged. One
+   * of maps.ts's `DEEP_MAPS` also takes unrounded rows
+   */
+  apply?(values: V, src: Samples, dst: Samples): void
   /** its dialog, loaded when first opened; without one it acts at once with its defaults */
   dialog?: () => Promise<{ default: Component<AdjustDialogProps, DialogExports> }>
   /** for the shared slider dialog (`Sliders.svelte`): a slider a value */

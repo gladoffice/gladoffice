@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildVersion } from '@gladoffice/web/config/build-version'
+import { scriptCode } from '@gladoffice/web/config/inline-script'
 import { siteChrome } from '@gladoffice/web/config/site-pages'
 import type { Strings } from '../src/i18n/types'
 import { CACHE, REPO } from '../src/lib/paths.mjs'
@@ -38,11 +39,13 @@ const chrome = await siteChrome({
   },
   sectionName: (lang) => dictionaries[lang as keyof typeof dictionaries]!.siteName,
 })
-/** the scripts' code, which the pages inline themselves (the CSP allows each by its hash) */
-const code = (html: string) => html.replace(/^<script>\n?|\n?<\/script>$/g, '')
 mkdirSync(CACHE, { recursive: true })
 writeFileSync(
   join(CACHE, 'chrome.json'),
-  JSON.stringify({ ...chrome, theme: code(chrome.theme), script: code(chrome.script) }),
+  JSON.stringify({
+    ...chrome,
+    theme: scriptCode(chrome.theme),
+    script: scriptCode(chrome.script),
+  }),
 )
 console.log(`chrome: the main site's top bar in ${Object.keys(chrome.bars).length} languages`)

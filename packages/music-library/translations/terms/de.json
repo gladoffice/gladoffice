@@ -144,6 +144,16 @@
   "Cembalo",
   "Klassik"
  ],
+ "style_birthday-party": [
+  "Geburtstag",
+  "Geburtstagsparty",
+  "Happy Birthday",
+  "Kindergeburtstag"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "Barrelhouse"
+ ],
  "style_c-pop": [
   "Mandopop",
   "chinesischer Pop"
@@ -166,6 +176,19 @@
   "Soundtrack",
   "Orchestermusik"
  ],
+ "style_classroom-calm": [
+  "Klassenzimmer",
+  "Schule",
+  "Stillarbeit",
+  "Lesezeit",
+  "Unterricht"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r and b",
+  "Rhythm and Blues",
+  "Slow Jam"
+ ],
  "style_corporate": [
   "Unternehmensmusik",
   "Corporate Music"
@@ -175,14 +198,28 @@
   "Bluegrass",
   "Westernmusik"
  ],
+ "style_disco": [
+  "70er Dance",
+  "Discomusik"
+ ],
  "style_documentary": [
   "Dokufilmmusik",
   "Reportagemusik",
   "Naturfilmmusik",
   "Wissenschaftsdoku"
  ],
+ "style_drum-and-bass": [
+  "drum n bass",
+  "dnb",
+  "Jungle",
+  "Breakbeat"
+ ],
  "style_east-asian": [
   "ostasiatische Musik"
+ ],
+ "style_electro-swing": [
+  "electroswing",
+  "Elektroswing"
  ],
  "style_game-adventure": [
   "Abenteuermusik",
@@ -239,6 +276,13 @@
   "Gospel",
   "Kirchenorgel"
  ],
+ "style_graduation-march": [
+  "Abschlussfeier",
+  "Zeugnisvergabe",
+  "Absolventenfeier",
+  "Einzugsmarsch",
+  "Abiball"
+ ],
  "style_hip-hop": [
   "Hip Hop",
   "Rap",
@@ -253,6 +297,11 @@
   "House",
   "Dance",
   "EDM"
+ ],
+ "style_indie-rock": [
+  "indie",
+  "Indie-Gitarre",
+  "Alternative Rock"
  ],
  "style_inspirational": [
   "aufbauende Musik",
@@ -285,6 +334,25 @@
   "Lo Fi",
   "Chillhop"
  ],
+ "style_logo-ident": [
+  "Soundlogo",
+  "Sound-Logo",
+  "Klanglogo",
+  "Jingle",
+  "Sting"
+ ],
+ "style_lullaby": [
+  "Wiegenlied",
+  "Einschlafmusik",
+  "Gute Nacht",
+  "Zubettgehen"
+ ],
+ "style_medieval-renaissance": [
+  "mittelalterlich",
+  "Alte Musik",
+  "Spielmann",
+  "Minnesänger"
+ ],
  "style_meditation": [
   "Meditationsmusik",
   "Zen-Musik"
@@ -298,9 +366,23 @@
   "R&B",
   "RnB"
  ],
+ "style_news-bed": [
+  "Nachrichten",
+  "Nachrichtensendung",
+  "Meldungen",
+  "Schlagzeilen",
+  "News"
+ ],
  "style_pastoral": [
   "ländlicher Folk",
   "pastorale Folkmusik"
+ ],
+ "style_podcast-intro": [
+  "Podcast",
+  "Podcast-Opener",
+  "Vorspann",
+  "Titelmelodie",
+  "Erkennungsmelodie"
  ],
  "style_polka-waltz": [
   "Walzer",
@@ -312,17 +394,76 @@
   "Vortragsuntermalung",
   "Sprecheruntermalung"
  ],
+ "style_punk-pop": [
+  "punk",
+  "Punkrock",
+  "Punk Pop",
+  "Skate Punk"
+ ],
+ "style_quiz-show": [
+  "Quiz",
+  "Spielshow",
+  "Gameshow",
+  "Ratesendung",
+  "Trivia"
+ ],
+ "style_ragtime": [
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "ramadan",
+  "iftar",
+  "Fastenbrechen"
+ ],
  "style_reggaeton": [
   "Reggaeton",
   "Perreo"
+ ],
+ "style_remembrance": [
+  "Trauerfeier",
+  "Beerdigung",
+  "Abschied",
+  "Nachruf",
+  "Hommage",
+  "Trauermusik"
  ],
  "style_rock-indie": [
   "Indierock",
   "Poprock"
  ],
+ "style_sea-shanty": [
+  "Seemannslied",
+  "Seemannslieder",
+  "Sea Shanty",
+  "Piraten"
+ ],
+ "style_soft-rock": [
+  "power ballad",
+  "Powerballade",
+  "easy rock",
+  "Rockballade"
+ ],
  "style_solo-keys": [
   "Soloklavier",
   "Klaviersolo"
+ ],
+ "style_spooky-halloween": [
+  "halloween",
+  "gruselig",
+  "Spukhaus",
+  "Geisterhaus",
+  "Süßes oder Saures"
+ ],
+ "style_sports-anthem": [
+  "Sport",
+  "Stadion",
+  "Fußball",
+  "Spieltag"
+ ],
+ "style_surf-rock": [
+  "Surf",
+  "Surfgitarre",
+  "Surfmusik"
  ],
  "style_suspense": [
   "Thrillermusik",
@@ -337,6 +478,19 @@
   "80er Jahre",
   "Synthwave"
  ],
+ "style_techno": [
+  "rave",
+  "club"
+ ],
+ "style_trance": [
+  "psytrance",
+  "Psy-Trance",
+  "Goa"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "808"
+ ],
  "style_tropical-house": [
   "Tropical House",
   "Sommerhouse"
@@ -346,9 +500,22 @@
   "fröhliche Popmusik",
   "Feelgood-Pop"
  ],
+ "style_waltz-orchestra": [
+  "Walzer",
+  "Ballsaal",
+  "Wiener Walzer",
+  "wienerisch"
+ ],
  "style_warm-acoustic": [
   "Akustikgitarre",
   "Akustikfolk"
+ ],
+ "style_wedding": [
+  "Trauung",
+  "Brautpaar",
+  "Eröffnungstanz",
+  "Hochzeitstanz",
+  "Brauteinzug"
  ],
  "tag_arcade": [
   "Spielhalle"

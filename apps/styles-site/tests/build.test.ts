@@ -794,7 +794,7 @@ describe.skipIf(!built)("today's style in the build", () => {
         const inHead = html.slice(0, html.indexOf('<body'))
         const script = [...inHead.matchAll(/<script>([\s\S]*?)<\/script>/g)]
           .map((m) => m[1]!)
-          .find((text) => text.includes('pickToday'))
+          .find((text) => text.includes('gladofficeToday'))
         expect(script, file).toBeTruthy()
         // the same table on every page, at most 4 KB compressed
         head ||= script!

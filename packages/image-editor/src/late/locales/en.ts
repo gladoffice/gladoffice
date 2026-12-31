@@ -304,7 +304,7 @@ export const en = {
   lossLayers: 'Photoshop layers',
   lossBits: 'more than 8 bits per channel',
   lossDeep:
-    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits.',
+    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are adjustment layers, with or without masks, except Threshold and Gradient map. The Image menu adds its adjustments as such layers. After any other edit, saving writes 8 bits.',
   lossCmyk: 'CMYK colors',
   lossMetadata: 'EXIF or XMP metadata',
   lossSmartObjects: 'smart objects',

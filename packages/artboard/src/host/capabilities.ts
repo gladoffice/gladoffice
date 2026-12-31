@@ -12,7 +12,13 @@
 import type { TemplateLibrary } from './catalog-types'
 import type { EffectContext, MotionEffect } from '../animation/registry'
 import type { SavedPptx } from '../pptx/pptxSaver'
-import type { ArtboardDocument, ChartElement, ElementAnimation, TalkCameraLook } from '../types'
+import type {
+  ArtboardDocument,
+  ChartElement,
+  ElementAnimation,
+  MediaElement,
+  TalkCameraLook,
+} from '../types'
 
 /** `@gladoffice/templates` */
 export interface TemplatesModule {
@@ -113,7 +119,7 @@ export interface PptxOpenModule {
       compat: { code: string; slide: number }[]
       items: { code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }[]
     }
-    source: unknown
+    source: { living?: Record<string, MediaElement> }
     fonts: PptxEmbeddedFont[]
   }>
   /** the worker that saves a deck onto its .pptx; null where there are no workers */

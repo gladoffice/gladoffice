@@ -143,6 +143,16 @@
   "巴洛克音乐",
   "古典乐"
  ],
+ "style_birthday-party": [
+  "生日",
+  "生日会",
+  "庆生",
+  "生日聚会"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "布基伍基"
+ ],
  "style_c-pop": [
   "华语流行",
   "国语流行",
@@ -166,6 +176,19 @@
   "电影原声",
   "影视配乐"
  ],
+ "style_classroom-calm": [
+  "课堂",
+  "教室",
+  "学校",
+  "自习",
+  "阅读时间"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "节奏布鲁斯",
+  "节奏蓝调",
+  "r and b"
+ ],
  "style_corporate": [
   "企业宣传片",
   "商务配乐"
@@ -174,14 +197,32 @@
   "乡村音乐",
   "蓝草音乐"
  ],
+ "style_disco": [
+  "disco",
+  "的士高",
+  "迪士高",
+  "蹦迪"
+ ],
  "style_documentary": [
   "纪录片配乐",
   "自然纪录片",
   "科学纪录片"
  ],
+ "style_drum-and-bass": [
+  "drum and bass",
+  "dnb",
+  "鼓与贝斯",
+  "jungle",
+  "碎拍"
+ ],
  "style_east-asian": [
   "东亚风音乐",
   "东亚器乐"
+ ],
+ "style_electro-swing": [
+  "电子摇摆",
+  "electro swing",
+  "电摇摆"
  ],
  "style_game-adventure": [
   "奇幻冒险配乐",
@@ -237,6 +278,11 @@
   "福音音乐",
   "教堂风琴"
  ],
+ "style_graduation-march": [
+  "毕业",
+  "毕业典礼",
+  "入场曲"
+ ],
  "style_hip-hop": [
   "嘻哈",
   "说唱",
@@ -250,6 +296,11 @@
   "浩室音乐",
   "house",
   "电子舞曲"
+ ],
+ "style_indie-rock": [
+  "indie",
+  "独立音乐",
+  "另类摇滚"
  ],
  "style_inspirational": [
   "颁奖典礼配乐",
@@ -282,6 +333,27 @@
   "低保真音乐",
   "chillhop"
  ],
+ "style_logo-ident": [
+  "声音标识",
+  "标志音效",
+  "音频logo",
+  "片头音效",
+  "品牌音效",
+  "开场音"
+ ],
+ "style_lullaby": [
+  "催眠曲",
+  "哄睡",
+  "睡前音乐",
+  "安眠曲",
+  "晚安"
+ ],
+ "style_medieval-renaissance": [
+  "中世纪",
+  "文艺复兴",
+  "早期音乐",
+  "吟游诗人"
+ ],
  "style_meditation": [
   "禅修音乐",
   "冥想曲"
@@ -294,9 +366,21 @@
   "新灵魂乐",
   "neo soul"
  ],
+ "style_news-bed": [
+  "新闻",
+  "新闻背景音乐",
+  "播报",
+  "头条"
+ ],
  "style_pastoral": [
   "田园民谣",
   "乡野民谣"
+ ],
+ "style_podcast-intro": [
+  "播客",
+  "播客开场",
+  "节目片头",
+  "主题曲"
  ],
  "style_polka-waltz": [
   "波尔卡",
@@ -308,17 +392,73 @@
   "演讲配乐",
   "旁白衬乐"
  ],
+ "style_punk-pop": [
+  "朋克",
+  "pop punk",
+  "滑板朋克"
+ ],
+ "style_quiz-show": [
+  "知识竞赛",
+  "综艺答题",
+  "竞猜",
+  "游戏节目"
+ ],
+ "style_ragtime": [
+  "rag",
+  "ragtime",
+  "散拍乐"
+ ],
+ "style_ramadan-evening": [
+  "斋月",
+  "开斋",
+  "开斋饭"
+ ],
  "style_reggaeton": [
   "雷鬼顿",
   "reggaeton"
+ ],
+ "style_remembrance": [
+  "纪念",
+  "葬礼",
+  "追悼",
+  "告别",
+  "缅怀"
  ],
  "style_rock-indie": [
   "独立摇滚",
   "流行摇滚"
  ],
+ "style_sea-shanty": [
+  "船歌",
+  "水手歌",
+  "海盗"
+ ],
+ "style_soft-rock": [
+  "慢摇滚",
+  "抒情摇滚",
+  "力量情歌"
+ ],
  "style_solo-keys": [
   "钢琴独奏",
   "独奏钢琴"
+ ],
+ "style_spooky-halloween": [
+  "万圣节",
+  "恐怖",
+  "鬼屋",
+  "不给糖就捣蛋"
+ ],
+ "style_sports-anthem": [
+  "体育",
+  "球场",
+  "足球",
+  "比赛日",
+  "助威"
+ ],
+ "style_surf-rock": [
+  "冲浪",
+  "冲浪吉他",
+  "surf rock"
  ],
  "style_suspense": [
   "悬疑配乐",
@@ -333,6 +473,24 @@
   "synthwave",
   "80年代合成器"
  ],
+ "style_techno": [
+  "科技舞曲",
+  "铁克诺",
+  "高科技舞曲",
+  "锐舞",
+  "夜店"
+ ],
+ "style_trance": [
+  "出神舞曲",
+  "迷幻舞曲",
+  "出神音乐",
+  "psytrance"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "陷阱音乐",
+  "808"
+ ],
  "style_tropical-house": [
   "热带浩室",
   "tropical house"
@@ -342,9 +500,21 @@
   "阳光流行曲",
   "开箱流行配乐"
  ],
+ "style_waltz-orchestra": [
+  "圆舞曲",
+  "华尔兹",
+  "舞会",
+  "维也纳"
+ ],
  "style_warm-acoustic": [
   "原声吉他",
   "木吉他"
+ ],
+ "style_wedding": [
+  "结婚",
+  "婚庆",
+  "第一支舞",
+  "婚礼仪式"
  ],
  "tag_arcade": [
   "街机",

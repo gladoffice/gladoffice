@@ -78,6 +78,13 @@
     if (e.key === 'Escape' && active?.chosen) active.escape()
   })
 
+  // the row of jump links scrolls sideways on a phone, and Chromium leaves a half-hidden link
+  // where it is when Tab reaches it (as Browse.svelte's showTab)
+  document.querySelector('.jumps')?.addEventListener('focusin', (e) => {
+    if (e.target.matches(':focus-visible'))
+      e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  })
+
   // /conversions' lists: folded on a narrow screen but the first; a jump link opens the list
   // it leads to
   const fold = () => {

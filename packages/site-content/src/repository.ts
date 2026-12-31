@@ -20,6 +20,9 @@ export async function contentOf(store: ContentStore) {
   return {
     repository: store.repository,
     branch: store.branch,
+    open: store.open,
+    homepage: store.homepage,
+    build: store.build,
 
     paths: (): string[] => [...files.keys()],
     /** git's name of a file's content: the `base` of a change */
@@ -69,10 +72,11 @@ export async function contentOf(store: ContentStore) {
       }
     },
 
-    /** one commit, or none (`ContentConflict`): `ContentStore.save` */
-    async save(changes: Change[], message: string): Promise<void> {
+    /** one commit, whose name is answered, or none (`ContentConflict`): `ContentStore.save` */
+    async save(changes: Change[], message: string): Promise<string | undefined> {
+      let commit: string | undefined
       try {
-        files = await store.save(changes, message)
+        ;({ files, commit } = await store.save(changes, message))
       } catch (error) {
         // what is there now is known: the entry opens with it from here on
         if (error instanceof ContentConflict) {
@@ -86,6 +90,7 @@ export async function contentOf(store: ContentStore) {
       }
       for (const { path, content } of changes)
         if (typeof content === 'string') texts.set(files.get(path)!, content)
+      return commit
     },
   }
 }

@@ -12,6 +12,7 @@ import type {
   MediaElement,
 } from '../../types'
 import type { Step } from '../../animation/timeline'
+import { loopSoundOf } from '../../sound/loop-sound'
 import { documentSounds, isEffectSound } from '../../sound/sounds'
 import { clipSettings, clipSource, isVideo, validRate } from '../../video/model'
 import { duckEnvelope, type DuckPoints } from '../../video/duck'
@@ -231,7 +232,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
               role: el.music ? 'music' : 'media',
               id: el.id,
               name: el.name ?? el.music?.name ?? el.kind,
-              src: el.src,
+              // by its id: resampling its file would bend the loop's join
+              src: loopSoundOf(el) ?? el.src,
               start: p.start + (el.music ? part.from : heldTime(p, part.from)),
               duration,
               offset: (clip?.offset ?? 0) + part.offset * rate,

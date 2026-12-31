@@ -79,6 +79,13 @@ label[for] {
   outline: 3px solid var(--a2);
   outline-offset: 2px;
 }
+/* on the text's colour and on a style's own band: the accent may not show there, the ground does */
+.frame-bar > :focus-visible,
+.frame-lang:focus-visible,
+.v-contact .top-pictures :focus-visible,
+:is(.v-poster, .v-panels, .v-collage) .top-fav:focus-visible {
+  outline-color: var(--g);
+}
 .sr {
   position: absolute;
   width: 1px;
@@ -86,19 +93,6 @@ label[for] {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-.skip {
-  position: absolute;
-  inset-inline-start: 8px;
-  top: -60px;
-  z-index: 10;
-  padding: 8px 14px;
-  background: var(--t);
-  color: var(--g);
-  border-radius: 8px;
-}
-.skip:focus {
-  top: 8px;
 }
 h1,
 h2 {
@@ -699,7 +693,7 @@ code {
   min-width: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--a2);
+  background: var(--a);
   color: var(--g);
   font-size: 12px;
   line-height: 20px;
@@ -774,6 +768,7 @@ code {
 }
 .browse-axis input {
   width: 100%;
+  height: 24px; /* WCAG 2.5.8 */
   /* a range input's own 2 px side margins would push it past the panel at 320 px */
   margin-inline: 0;
   accent-color: var(--a);
@@ -1269,8 +1264,7 @@ code {
   text-decoration: none;
 }
 .frame-use:hover {
-  background: var(--a2);
-  color: var(--g);
+  background: var(--p);
 }
 .top-preview .frame:fullscreen {
   width: 100%;
@@ -1729,7 +1723,7 @@ code {
   inset: 0;
   z-index: -1;
   background: var(--poster-picture) center / cover;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--s-print, multiply);
   opacity: 0.85;
 }
 .v-poster .top-title h1 {
@@ -1742,10 +1736,6 @@ code {
 .v-poster .top-title h1 .last {
   color: transparent;
   -webkit-text-stroke: clamp(2px, 0.35vw, 5px) var(--g);
-}
-.v-poster .top-also,
-.v-poster .top-also .label {
-  color: var(--g);
 }
 .v-poster .top-pictures .pic-scene {
   display: none;
@@ -1767,12 +1757,11 @@ code {
   margin: 0 calc(var(--gutter) * -1);
   padding: clamp(80px, 22vw, 320px) var(--gutter) clamp(24px, 4vw, 48px);
   background:
+    /* the ground is solid where the words start (the padding), however many they are */
     linear-gradient(
-      to top,
-      var(--g) 8%,
-      color-mix(in srgb, var(--g) 88%, transparent) 38%,
-      color-mix(in srgb, var(--g) 30%, transparent) 62%,
-      transparent 82%
+      to bottom,
+      transparent clamp(40px, 11vw, 160px),
+      var(--g) clamp(80px, 22vw, 320px)
     ),
     var(--poster-picture) center / cover;
 }
@@ -1820,9 +1809,7 @@ code {
   transform: rotate(-1.2deg);
 }
 .v-panels .top-title h1,
-.v-panels .top-title h1 .last,
-.v-panels .top-also,
-.v-panels .top-also .label {
+.v-panels .top-title h1 .last {
   color: var(--g);
 }
 .v-panels .top-pictures {
@@ -1967,9 +1954,7 @@ code {
   transform: rotate(-2deg);
 }
 .v-collage .top-title h1,
-.v-collage .top-title h1 .last,
-.v-collage .top-also,
-.v-collage .top-also .label {
+.v-collage .top-title h1 .last {
   color: var(--g);
 }
 .v-collage .top-pictures {
@@ -2035,6 +2020,10 @@ code {
   padding-bottom: 12px;
   display: inline;
   line-height: 1.25;
+}
+/* its page is the surface */
+.v-notebook .top-title h1 .last {
+  color: var(--s-primary-p);
 }
 .v-notebook .top-pictures {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2421,10 +2410,6 @@ code {
   background: transparent;
   color: var(--t);
 }
-.prompt-copy:hover {
-  background: var(--a);
-  border-color: var(--a);
-}
 .prompt-restore:hover,
 .prompt-download:hover {
   background: var(--p);
@@ -2743,15 +2728,12 @@ code {
   text-decoration: none;
   cursor: pointer;
 }
-.occasion-button:hover {
+.occasion-button:not(.primary):hover {
   background: var(--p);
 }
 .occasion-button.primary {
   background: var(--t);
   color: var(--g);
-}
-.occasion-button.primary:hover {
-  background: color-mix(in srgb, var(--t) 85%, var(--g));
 }
 .occasion-button:focus-visible {
   outline: 2px solid var(--a2);

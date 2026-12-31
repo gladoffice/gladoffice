@@ -89,6 +89,7 @@ const json =
 const path = text(PATH)
 const id = text(128)
 const PAGE_ENTRY = oneOf('ai-configuration', 'google-drive-sign-in')
+const signInService = oneOf('github', 'cloudflare')
 // what the phone reads (phone-remote.ts, PhoneState)
 const phoneState = record({
   index: whole(9_999),
@@ -291,6 +292,8 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   content_files: { electron: true, args: { id: contentId } },
   content_texts: { electron: true, args: { id: contentId, shas: list(text(40), 100) } },
   content_blob: { electron: true, args: { id: contentId, sha: text(40) } },
+  content_build: { electron: true, args: { id: contentId, commit: text(40) } },
+  content_repositories: { electron: true, args: { token: optional(text(1_024)) } },
   content_save: {
     electron: true,
     args: {
@@ -315,6 +318,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       name: text(63),
       token: optional(text(1_024)),
       published: optional(record({ account: text(32), name: text(63) })),
+      account: optional(text(32)),
     },
     body: true,
   },
@@ -331,6 +335,11 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   publish_github_forget_token: { electron: true },
   publish_cancel: { electron: true },
   publish_forget_token: { electron: true },
+  // in place of a pasted token (electron/sign-in.ts; docs/spec/publish-sign-in.md)
+  sign_in_start: { electron: true, args: { service: signInService, done: text(500) } },
+  sign_in_end: { electron: true },
+  sign_in_cancel: { electron: true },
+  sign_in_choices: { electron: true, args: { service: signInService } },
 }
 
 /** The addon's arguments for a call, or a refusal. */

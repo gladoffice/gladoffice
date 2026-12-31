@@ -6,19 +6,24 @@
   /* the shell's accent is the wordmark's blue */
   --accent: var(--brand-wordmark);
 }
+/* over the bar, its menus included */
+.skip {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: -64px;
+  z-index: 50;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--surface);
+}
+.skip:focus {
+  top: 8px;
+}
 .site-external-icon {
   width: 0.75em;
   height: 0.75em;
   margin-inline-start: 0.2em;
-}
-.site-link-hint {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .shell-bar :is(a, summary, button):focus-visible {
   outline: 2px solid var(--color-border-brand);

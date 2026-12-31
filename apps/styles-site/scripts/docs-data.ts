@@ -9,6 +9,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildVersion } from '@gladoffice/web/config/build-version'
+import { scriptCode } from '@gladoffice/web/config/inline-script'
 import { OG_IMAGE, sectionChrome } from '@gladoffice/web/config/site-pages'
 import { zipSync, type Zippable } from 'fflate'
 import type { Strings } from '../src/i18n/types'
@@ -243,11 +244,9 @@ const chrome = await sectionChrome({
   },
   sectionName: (lang) => docsStrings(lang).sectionName,
 })
-/** the scripts' code, which the pages inline themselves (the CSP allows each by its hash) */
-const code = (html: string) => html.replace(/^<script>\n?|\n?<\/script>$/g, '')
 
 const data: DocsData = {
-  chrome: { ...chrome, theme: code(chrome.theme), script: code(chrome.script) },
+  chrome: { ...chrome, theme: scriptCode(chrome.theme), script: scriptCode(chrome.script) },
   og,
   ...sources,
 }

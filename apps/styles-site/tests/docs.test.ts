@@ -95,7 +95,7 @@ const data: DocsData = {
   ],
   guide: {
     agents: read('apps/web/public/agents.md'),
-    design: '# Design\n\nA brief for a design.\n',
+    design: '# Design\n\n### 1. Settle the piece\n\nA brief for a design.\n',
     check: 'design_check: the verdict.\noverflow: text past its box.',
   },
 }
@@ -195,7 +195,7 @@ describe('developer docs', () => {
       linkFor('docs/format/glad.md', 'en'),
     ).html
     expect(html).toContain(
-      '<a href="https://example.org/" target="_blank" rel="noopener noreferrer">x</a>',
+      '<a href="https://example.org/" target="_blank" rel="noopener noreferrer" aria-describedby="site-external-link-hint">x</a>',
     )
     expect(html).not.toMatch(/<b>|<script>/)
   })
@@ -254,6 +254,17 @@ describe('developer docs', () => {
         expect(source, `${name} ${source}`).toMatch(
           /^(?:'self'|'none'|'unsafe-inline'|'sha256-[^']+'|data:)$/,
         )
+    }
+  })
+
+  it('no page skips a heading level after its title', () => {
+    for (const page of pages) {
+      const { html } = renderPage(page, data, { lang: 'en', s: en, translate: (u) => u }, pages)
+      let level = 1
+      for (const [tag, next] of html.matchAll(/<h([1-6])[^>]*>/g)) {
+        expect(Number(next), `${page.id} ${tag}`).toBeLessThanOrEqual(level + 1)
+        level = Number(next)
+      }
     }
   })
 

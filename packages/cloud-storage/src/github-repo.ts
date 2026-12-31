@@ -54,6 +54,37 @@ function refusal({ status, headers }: Response, message: string, reading: boolea
   return as('refused', message.slice(0, 300) || `HTTP ${status}`)
 }
 
+/** requests to GitHub's API with a user's token */
+export const githubRequests = (
+  options: Pick<RepositoryOptions, 'token' | 'fetch' | 'signal' | 'wait'>,
+) =>
+  requester({
+    ...options,
+    api: GITHUB_API,
+    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' },
+    refusal: (answer, said, { method }) =>
+      refusal(answer, (said as { message?: string } | undefined)?.message ?? '', !method),
+  })
+
+/** the repositories a token opens and may write to, those that changed last first; a hundred at most */
+export async function repositoriesOf(
+  options: Parameters<typeof githubRequests>[0],
+): Promise<string[]> {
+  const found = await githubRequests(options).ask<
+    { full_name: string; permissions?: { push?: boolean } }[]
+  >('/user/repos?sort=pushed&per_page=100')
+  return found
+    .filter(({ full_name, permissions }) => permissions?.push && isRepository(full_name))
+    .map(({ full_name }) => full_name)
+}
+
+/** a build of a commit, as GitHub names its states */
+export interface BuildRun {
+  status: string
+  conclusion: string | null
+  html_url: string
+}
+
 /** git's own name of a file's content */
 export const blobName = (bytes: Uint8Array): Promise<string> =>
   hexDigest('SHA-1', new TextEncoder().encode(`blob ${bytes.length}\0`), bytes)
@@ -74,24 +105,19 @@ const moved = (error: unknown) =>
 
 export async function openRepository(options: RepositoryOptions) {
   const { onProgress, sent = new Set<string>() } = options
-  const requests = requester({
-    api: GITHUB_API,
-    token: options.token,
-    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' },
-    fetch: options.fetch,
-    signal: options.signal,
-    wait: options.wait,
-    refusal: (answer, said, { method }) =>
-      refusal(answer, (said as { message?: string } | undefined)?.message ?? '', !method),
-  })
+  const { token, fetch, signal, wait } = options
+  const requests = githubRequests({ token, fetch, signal, wait })
   // a renamed repository answers from its new address
   const get = <T>(path: string) => requests.ask<T>(path, { redirect: 'follow' })
   const send = <T>(method: string, path: string, body: unknown) =>
     requests.ask<T>(path, jsonRequest(method, body))
 
-  const found = await get<{ full_name: string; default_branch: string }>(
-    `/repos/${options.repository}`,
-  )
+  const found = await get<{
+    full_name: string
+    default_branch: string
+    private?: boolean
+    homepage?: string | null
+  }>(`/repos/${options.repository}`)
   const repository = isRepository(found.full_name) ? found.full_name : options.repository
   const branch = options.branch ?? found.default_branch
   const git = `/repos/${repository}/git`
@@ -121,6 +147,25 @@ export async function openRepository(options: RepositoryOptions) {
   return {
     repository,
     branch,
+    /** everybody can read its files */
+    open: found.private === false,
+    homepage: found.homepage || undefined,
+
+    /**
+     * The builds of a commit. Builds of Cloudflare and of GitHub Actions are check runs, which a
+     * fine-grained token may not read of a private repository; those of Actions it may.
+     */
+    async builds(commit: string): Promise<BuildRun[]> {
+      const at = `/repos/${repository}`
+      try {
+        return (await get<{ check_runs: BuildRun[] }>(`${at}/commits/${commit}/check-runs`))
+          .check_runs
+      } catch (error) {
+        if (!/^(?:permission|repository)$/.test((error as PublishError).reason)) throw error
+        return (await get<{ workflow_runs: BuildRun[] }>(`${at}/actions/runs?head_sha=${commit}`))
+          .workflow_runs
+      }
+    },
 
     /** the branch as it is now; `first` is the file that starts an empty repository */
     async read(first?: First): Promise<RepositoryState> {

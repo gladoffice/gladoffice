@@ -20,6 +20,9 @@ npx -y gladoffice setup              # connect the browsers and coding agents on
 gladoffice setup --remove            # take it away again
 gladoffice verify-site https://gladoffice.com   # does the site serve exactly the released code?
 gladoffice verify-site https://gladoffice.com --all --manifest gladoffice-web-manifest.txt
+gladoffice login cloudflare          # sign in once in your browser; or: login github
+gladoffice login                     # who is signed in
+gladoffice logout cloudflare
 gladoffice publish site.glad --cloudflare --name my-site   # your website design on the web
 gladoffice publish site.glad --cloudflare --name my-site --account <id> --replace
 gladoffice publish site.glad --github me/my-site           # or commit it to your GitHub repository
@@ -40,9 +43,17 @@ file differs or is missing. `--all` also checks pictures, fonts, data and the he
 style pages; `--manifest <file>` takes a list you downloaded, for example one whose origin
 `gh attestation verify` proved. It works on GladOffice's own sites and on a copy you host.
 
+`gladoffice login github|cloudflare` signs you in for `publish` and `content`: it prints an address to open
+in your browser (and GitHub's code to type in there) and waits. For GitHub, also choose the repositories
+GladOffice may use, at `https://github.com/apps/gladoffice/installations/new`. The sign-in is kept in
+`sign-in.json` in the settings folder, not encrypted, readable by you alone, and renews itself;
+`gladoffice logout github|cloudflare` removes it and tells the service. `GITHUB_TOKEN` and
+`CLOUDFLARE_API_TOKEN` win over it, for scripts and CI. Cloudflare's sign-in needs a browser on the same
+computer. The MCP server has neither command: signing in is a person's act.
+
 `gladoffice publish <file.glad> --cloudflare --name <name>` puts a website design on the web as a
 Worker of static files in your own Cloudflare account and prints its address,
-`https://<name>.<account>.workers.dev`. Anyone can open it. Set the API token in the environment
+`https://<name>.<account>.workers.dev`. Anyone can open it. Sign in first, or set an API token in the environment
 variable `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts, Edit, and Account Settings, Read); it is
 never an argument. The file remembers its account, name and address, so the next time
 `gladoffice publish <file.glad> --cloudflare` sends only what changed. `--account <id>` chooses among
@@ -51,7 +62,7 @@ server has no such tool: putting something online needs a person.
 
 `gladoffice publish <file.glad> --github <owner/repository>` commits the website to your own GitHub
 repository instead and prints what connects it to Cloudflare, once; from then on each publish updates
-the site. Set a fine-grained token for that repository (Contents, Read and write) in `GITHUB_TOKEN`.
+the site. Sign in first, or set a fine-grained token for that repository (Contents, Read and write) in `GITHUB_TOKEN`.
 `--branch` and `--folder` choose the place, `--astro` commits the Astro project instead of the HTML
 files, and `--actions` adds a GitHub Actions workflow that deploys with the repository's secrets
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the token then needs Workflows, Read and write,
@@ -63,15 +74,18 @@ gladoffice content list me/my-site --collection posts --search "rye bread"
 gladoffice content read me/my-site posts/bread.md --json   # its values, text and sha
 gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --message "New title"
 gladoffice content write me/my-site --collection posts --values new.json --dry-run
+gladoffice content init me/my-blog --dry-run               # a .pages.yml for a website that has none
 ```
 
 `gladoffice content list|read|write <owner/name>` works on the articles of such a website, or of any
-repository with a `.pages.yml` (the format of Pages CMS), with the same `GITHUB_TOKEN`. `list` shows the
+repository with a `.pages.yml` (the format of Pages CMS), with the same sign-in or `GITHUB_TOKEN`. `list` shows the
 collections, and with `--collection <name>` its entries; `read <path>` prints a file, with `--json` its
 values and `sha` too; `write <path> --values values.json` commits the fields that JSON names and leaves
 every other byte as it was. Without a path, `--collection` makes a new entry. `--base <sha>` refuses a file
-that changed since you read it, and `--dry-run` prints the file instead of committing it. The MCP server
-has no such tool.
+that changed since you read it, and `--dry-run` prints the file instead of committing it. `init` writes
+the `.pages.yml` of a website that has none (Astro, Hugo, Jekyll, Eleventy, Next.js and others): it finds the
+folders with articles and says which fields they have; `--dry-run` prints it, `--collection posts,authors`
+chooses, and one that is there is never written over. The MCP server has no such tool.
 
 On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
 package (`@gladoffice/cli-<os>-<arch>`), when the version has one for your system, with native

@@ -423,7 +423,8 @@ export function renderPage(
       return { title, html: r.html + list(more), toc: r.toc }
     }
     case page.id === 'ai-guide/design': {
-      const r = md(data.guide.design, 'packages/cli/README.md', ctx)
+      // its headings are the third level of the skill it comes from
+      const r = md(data.guide.design, 'packages/cli/README.md', ctx, -1)
       return { title, html: r.html, toc: r.toc }
     }
     case page.id === 'ai-guide/check': {

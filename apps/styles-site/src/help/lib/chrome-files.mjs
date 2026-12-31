@@ -34,24 +34,37 @@ export const mapScript = (core, own) => `;(() => {\n${core.replace(/^export /gm,
 
 const WORD = /<path class="gladoffice-logo-word" transform="([^"]+)" d="([^"]+)"\/>/g
 const WORD_ID = 'gl-logo-word'
+/** GitHub's mark, in the bar and in the phone's Menu */
+const GITHUB = /<path d="(M8 0c4\.42[^"]*)"\s*(?:\/>|><\/path>)/g
+const GITHUB_ID = 'gl-github'
 
 /**
- * The bar's and the footer's markup with each logo wordmark as a `<use>` of one path, and the
- * hidden `<svg>` that holds that path (empty when the markup has no wordmark). The `<use>`
- * takes the path's class and transform, so the logo's CSS colours it as before.
+ * The bar's and the footer's markup with each logo wordmark and GitHub mark as a `<use>` of one
+ * path, and the hidden `<svg>` that holds these paths (empty when the markup has neither). The
+ * wordmark's `<use>` takes the path's class and transform, so the logo's CSS colours it as before.
  */
 export function shareLogo(...parts) {
-  let d
+  const shared = new Map()
+  const share = (whole, id, d, use) => {
+    if ((shared.get(id) ?? d) !== d) return whole
+    shared.set(id, d)
+    return use
+  }
   const out = parts.map((html) =>
-    html.replace(WORD, (_, transform, path) => {
-      if (d !== undefined && d !== path) return _
-      d = path
-      return `<use class="gladoffice-logo-word" transform="${transform}" href="#${WORD_ID}"/>`
-    }),
+    html
+      .replace(WORD, (_, transform, d) =>
+        share(
+          _,
+          WORD_ID,
+          d,
+          `<use class="gladoffice-logo-word" transform="${transform}" href="#${WORD_ID}"/>`,
+        ),
+      )
+      .replace(GITHUB, (_, d) => share(_, GITHUB_ID, d, `<use href="#${GITHUB_ID}"/>`)),
   )
+  const paths = [...shared].map(([id, d]) => `<path id="${id}" d="${d}"/>`).join('')
   const defs =
-    d === undefined
-      ? ''
-      : `<svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><path id="${WORD_ID}" d="${d}"/></svg>`
+    paths &&
+    `<svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">${paths}</svg>`
   return { parts: out, defs }
 }

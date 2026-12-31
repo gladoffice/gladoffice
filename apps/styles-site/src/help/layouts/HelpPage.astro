@@ -108,22 +108,11 @@ const body = await Astro.slots.render('default')
     <meta property="og:description" content={description} />
     {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={ogLocale(translated ? lang : 'en')} />
-    {
-      translated &&
-        !notFound &&
-        languages
-          .filter((l) => l !== lang)
-          .map((l) => <meta property="og:locale:alternate" content={ogLocale(l)} />)
-    }
     <meta property="og:image" content={OG_IMAGE.url} />
     <meta property="og:image:width" content={String(OG_IMAGE.width)} />
     <meta property="og:image:height" content={String(OG_IMAGE.height)} />
     <meta property="og:image:alt" content={OG_IMAGE.alt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={OG_IMAGE.url} />
-    <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:inline set:html={FONT_FACES} />
     <link rel="preload" href={wordmarkGlad} as="font" type="font/woff2" crossorigin />

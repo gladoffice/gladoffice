@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The content of a website: one entry (docs/spec/site-content.md, 1, C).
 import type { Editor } from '@tiptap/core'
+import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
 import { contentOf } from '@gladoffice/ui/content-frame'
@@ -71,8 +72,18 @@ async function saveSlowly() {
   await asked
   return end
 }
-/** the person picks a picture once `button` is pressed */
-async function pickLoaf(button: HTMLButtonElement) {
+/** a command of the menu in the bar */
+async function fromMenu(command: string) {
+  await press('header [aria-haspopup="menu"]')
+  await vi.waitFor(() =>
+    expect(document.querySelector<HTMLButtonElement>(command)?.disabled).toBe(false),
+  )
+  await press(command)
+}
+/** the person uploads a picture for the cover */
+async function pickLoaf() {
+  await press('[data-content-cover]')
+  const button = await find<HTMLButtonElement>('dialog [data-content-upload]')
   const picture = new File([new Uint8Array([137, 80])], 'loaf.png', { type: 'image/png' })
   vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (
     this: HTMLInputElement,
@@ -81,15 +92,11 @@ async function pickLoaf(button: HTMLButtonElement) {
     this.dispatchEvent(new Event('change'))
   })
   button.click()
-  await vi.waitFor(() =>
-    expect(document.querySelector('[data-at="image"] output')?.textContent).toBe(
-      '/assets/loaf.png',
-    ),
-  )
+  await find('[data-at="image"] img')
 }
 
 async function asMarkdown() {
-  await press('[data-at="body"] [role="switch"]')
+  await press('[data-content-markdown] [role="switch"]')
   return find<HTMLTextAreaElement>('[data-at="body"] textarea[aria-label]')
 }
 
@@ -102,9 +109,9 @@ it('a rich text is edited as it looks, and what did not change keeps its source'
   expect(source.value).toBe('<aside>Mine</aside>')
   // an unchanged text is no change
   await new Promise((resolve) => setTimeout(resolve, 400))
-  expect(state()).toBe('Saved')
+  expect(state()).toBe('Published')
   type(source, '<aside>Yours</aside>')
-  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await vi.waitFor(() => expect(state()).toBe('Changes not published'))
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()[ONE]).toBe(text.replace('Mine', 'Yours')))
   expect((await asMarkdown()).value).toContain('One *kept*  text.')
@@ -112,11 +119,11 @@ it('a rich text is edited as it looks, and what did not change keeps its source'
 
 it('a changed title is one commit that touches its own line', async () => {
   const { github } = await open(ONE)
-  expect(state()).toBe('Saved')
+  expect(state()).toBe('Published')
   type(await input('title'), 'One: more')
-  expect(state()).toBe('Unsaved changes')
+  expect(state()).toBe('Changes not published')
   await press('[data-content-save]')
-  await vi.waitFor(() => expect(state()).toBe('Saved'))
+  await vi.waitFor(() => expect(state()).toBe('Published'))
   expect(github.files()[ONE]).toBe(POSTS[ONE]!.replace('One', '"One: more"'))
 })
 
@@ -137,8 +144,7 @@ it('a save with a problem goes to its field and sends nothing', async () => {
 it('a new article is written with a picture and saved as one commit', async () => {
   const { github } = await open('')
   type(await input('title'), 'Fresh Bread')
-  await press('[data-at="image"] .button')
-  await pickLoaf(await find('dialog [data-content-upload]'))
+  await pickLoaf()
   await press('[data-at="links"] > .button')
   type(await input('links[0].url'), 'https://a.example')
   type(await asMarkdown(), 'Warm.\n')
@@ -163,10 +169,10 @@ it('a conflict shows both versions, and neither is lost', async () => {
   }
   github.push({ [ONE]: theirs })
   const dialog = await conflict()
-  expect([...dialog.querySelectorAll('mark')].map((each) => each.textContent)).toEqual([
-    'title: Mine',
-    'title: Theirs',
-  ])
+  const marks = () => [...dialog.querySelectorAll('mark')].map((each) => each.textContent)
+  expect(marks()).toEqual(['Mine', 'Theirs'])
+  await press('[data-content-source]')
+  await vi.waitFor(() => expect(marks()).toEqual(['title: Mine', 'title: Theirs']))
   await press('[data-content-theirs]')
   await vi.waitFor(async () => expect((await input('title')).value).toBe('Theirs'))
   const undo = notices.at(-1)!.actions[0] as { run(): void }
@@ -175,9 +181,17 @@ it('a conflict shows both versions, and neither is lost', async () => {
 
   github.push({ [ONE]: theirs.replace('First', 'Their') })
   await conflict()
+  // the texts as they look, with the words that differ
+  await vi.waitFor(() =>
+    expect(
+      [...document.querySelectorAll('[data-content-conflict] .ProseMirror [data-differs]')].map(
+        (each) => each.textContent,
+      ),
+    ).toEqual(['First', 'Their']),
+  )
   await press('[data-content-mine]')
   await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
-  expect(state()).toBe('Saved')
+  expect(state()).toBe('Published')
 })
 
 it('the own version stays a draft after the one on GitHub was taken, past the notice, a save and another conflict', async () => {
@@ -193,7 +207,7 @@ it('the own version stays a draft after the one on GitHub was taken, past the no
   const reopen = async () => {
     go('#/content?repository=ada/bakery&at=posts')
     await find('[data-content-list]')
-    expect(document.body.textContent).toContain('Draft on this device')
+    expect(document.querySelector('[data-content-row-state="changed"]')).not.toBeNull()
     go(at(ONE))
     await find('[data-content-aside]')
   }
@@ -202,7 +216,7 @@ it('the own version stays a draft after the one on GitHub was taken, past the no
   notices.splice(0)
   type(await input('title'), 'Another')
   await press('[data-content-save]')
-  await vi.waitFor(() => expect(state()).toBe('Saved'))
+  await vi.waitFor(() => expect(state()).toBe('Published'))
   await take('Second', 'Again')
   await reopen()
   expect(asides()).toBe(2)
@@ -236,9 +250,11 @@ it('the media library lists, takes and deletes files', async () => {
   await signIn()
   const list = await find('[data-content-media]')
   expect(list.querySelector('.name')!.textContent).toBe('a.png')
-  list.querySelector<HTMLButtonElement>('[aria-haspopup]')!.click()
-  await find('[role="menu"]')
-  document.querySelector<HTMLButtonElement>('[role="menuitem"]:last-child')!.click()
+  list.querySelector('button')!.click()
+  const used = await find('[data-content-chosen] .used a')
+  expect(used.textContent).toBe('About')
+  await press('[data-content-chosen] [aria-haspopup]')
+  await press('[data-content-delete]')
   await vi.waitFor(() => expect(dialogs.confirm?.message).toContain('1 entry uses this file.'))
   dialogs.confirm!.answer(true)
   await vi.waitFor(() => expect(site!.github.files()).not.toHaveProperty(['public/assets/a.png']))
@@ -254,16 +270,17 @@ it('a draft opens again, and Discard brings the file back', async () => {
   go('#/content?repository=ada/bakery&at=posts')
   await find('[data-content-list]')
   await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('One'))
-  await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-content-row-state="changed"]')).not.toBeNull(),
+  )
   go(at(ONE))
-  await find('[data-content-draft]')
-  expect((await input('title')).value).toBe('Typed')
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Typed'))
   await vi.waitFor(() =>
     expect(document.querySelector('.ProseMirror')?.textContent).toBe('Late First text.'),
   )
-  await press('[data-content-draft] button')
+  await fromMenu('[data-content-discard]')
   await vi.waitFor(async () => expect((await input('title')).value).toBe('One'))
-  expect(document.querySelector('[data-content-draft]')).toBeNull()
+  await vi.waitFor(() => expect(state()).toBe('Published'))
 })
 
 it('a single file opens at once, and one with a mistake is mended as text', async () => {
@@ -319,18 +336,16 @@ it('what is typed or added while a save runs stays, and is what the next one sav
   const end = await saveSlowly()
   type(await input('title'), 'B')
   editor.commands.insertContentAt(1, 'Late ')
-  await pickLoaf(
-    document.querySelectorAll<HTMLButtonElement>('[data-at="image"] .tools .button')[1]!,
-  )
+  await pickLoaf()
   end()
   await vi.waitFor(() => expect(github.files()[ONE]).toBe(text.replace('One.', 'First One.')))
   await settled()
-  expect(state()).toBe('Unsaved changes')
+  expect(state()).toBe('Changes not published')
   expect((await input('title')).value).toBe('B')
   expect(await editorOf()).toBe(editor)
   expect(editor.getText()).toContain('Late First One.')
   await press('[data-content-save]')
-  await vi.waitFor(() => expect(state()).toBe('Saved'))
+  await vi.waitFor(() => expect(state()).toBe('Published'))
   expect(github.files()[ONE]).toBe(
     text
       .replace('title: A\r\n', 'title: B\r\nimage: /assets/loaf.png\r\n')
@@ -351,7 +366,7 @@ it('a save ends the same when the entry was left, or opened again, meanwhile', a
   await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
   expect((await input('title')).value).toBe('Mine')
   await settled()
-  expect(state()).toBe('Saved')
+  expect(state()).toBe('Published')
   expect(document.querySelector('[data-content-conflict]')).toBeNull()
   expect(await drafts()).toEqual([])
 })
@@ -366,7 +381,7 @@ it('a new entry stays open after its first save, and one that was left does not 
   await vi.waitFor(() => expect(location.hash).toContain('fresh.md'))
   await settled()
   expect(await editorOf()).toBe(editor)
-  expect(state()).toBe('Unsaved changes')
+  expect(state()).toBe('Changes not published')
   const [path] = Object.keys(github.files()).filter((each) => each.includes('fresh'))
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()[path!]).toContain('Late'))
@@ -394,7 +409,7 @@ it('a text the visual editor cannot write is not saved, and Markdown is offered'
   const quote = { type: 'blockquote', content: [inside] }
   editor.getJSON = () => ({ type: 'doc', attrs: {}, content: [quote] }) as never
   editor.commands.insertContentAt(1, 'Late ')
-  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await vi.waitFor(() => expect(state()).toBe('Changes not published'))
   const commits = github.commits.size
   await press('[data-content-save]')
   await vi.waitFor(() => expect(notices).toHaveLength(1))
@@ -403,7 +418,7 @@ it('a text the visual editor cannot write is not saved, and Markdown is offered'
   editor.getJSON = getJSON
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()[ONE]).toContain('Late First **text**.'))
-  expect(state()).toBe('Saved')
+  expect(state()).toBe('Published')
 })
 
 it('a block kept as source is not wrapped into a quote or a list', async () => {
@@ -413,7 +428,7 @@ it('a block kept as source is not wrapped into a quote or a list', async () => {
   for (const wrap of ['toggleBlockquote', 'toggleBulletList'] as const)
     editor.chain().selectAll()[wrap]().run()
   editor.commands.insertContentAt(1, 'Late ')
-  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await vi.waitFor(() => expect(state()).toBe('Changes not published'))
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()[ONE]).toBe(text.replace('One.', 'Late One.')))
 })
@@ -444,9 +459,10 @@ content:
 
 /** the entry with a draft is renamed in the list */
 async function renameToUno(github: ReturnType<typeof harness>['github']) {
-  await vi.waitFor(() => expect(document.querySelector('tbody')!.textContent).toContain('Two'))
-  ;[...document.querySelectorAll('tbody tr')]
-    .find((row) => row.textContent!.includes('Draft on this device'))!
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-content-list]')?.textContent).toContain('Two'),
+  )
+  ;(await find('li:has([data-content-row-state="changed"])'))
     .querySelector<HTMLButtonElement>('[aria-haspopup]')!
     .click()
   await find('[role="menu"]')
@@ -505,12 +521,13 @@ it('a draft goes along when its entry is renamed', async () => {
   const { go, github } = await open(ONE)
   type(await input('title'), 'Typed')
   go(LIST)
-  await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-content-row-state="changed"]')).not.toBeNull(),
+  )
   await renameToUno(github)
   await vi.waitFor(async () => expect(await drafts()).toEqual(['posts/uno.md']))
   go(at('posts/uno.md'))
-  await find('[data-content-draft]')
-  expect((await input('title')).value).toBe('Typed')
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Typed'))
   expect(document.querySelector('[data-content-conflict]')).toBeNull()
 })
 
@@ -518,7 +535,9 @@ it('an entry whose draft another tab removed opens after it was renamed', async 
   const { go, github } = await open(ONE)
   type(await input('title'), 'Typed')
   go(LIST)
-  await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-content-row-state="changed"]')).not.toBeNull(),
+  )
   await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
   const memory = storage.value as MemoryStorage
   await memory.write([
@@ -540,7 +559,7 @@ it('Discard of a draft whose file changed shows the file of now', async () => {
     // the list reads the files again
     go(LIST)
     await vi.waitFor(() =>
-      expect(document.querySelector('tbody')?.textContent).toMatch(
+      expect(document.querySelector('[data-content-list]')?.textContent).toMatch(
         change ? /Theirs/ : /^(?!.*Theirs)/,
       ),
     )
@@ -548,11 +567,11 @@ it('Discard of a draft whose file changed shows the file of now', async () => {
     go(at(ONE))
     await press('[data-content-conflict] [data-autofocus]')
     expect((await input('title')).value).toBe('Mine')
-    await press('[data-content-draft] button')
+    await fromMenu('[data-content-discard]')
   }
   await discard(POSTS[ONE]!.replace('One', 'Theirs'))
   await vi.waitFor(async () => expect((await input('title')).value).toBe('Theirs'))
-  expect(state()).toBe('Saved')
+  expect(state()).toBe('Published')
   await vi.waitFor(async () => expect(await drafts()).toEqual([]))
   await discard(null)
   await vi.waitFor(() => expect(document.body.textContent).toContain('not in the repository'))
@@ -582,7 +601,7 @@ it('a new entry in another tab has a draft of its own, and is found again once t
     go(at(''))
     await vi.waitFor(async () => expect((await input('title')).value).toBe('Of this tab'))
     await press('[data-content-save]')
-    await vi.waitFor(() => expect(state()).toBe('Saved'))
+    await vi.waitFor(() => expect(state()).toBe('Published'))
     taken = false
     go(LIST)
     await find('[data-content-list]')
@@ -602,8 +621,7 @@ it('a new entry that was saved is still open after another token was given', asy
   github.fail(/./, { status: 401 })
   await press('[data-content-save]')
   await signIn()
-  await find('[data-content-draft]')
-  expect((await input('title')).value).toBe('Fresher')
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Fresher'))
 })
 
 it('the drafts of a language without a file and of a duplicate go along with a rename', async () => {
@@ -625,7 +643,10 @@ content:
   await vi.waitFor(async () => expect(await drafts()).toHaveLength(2))
   await renameToUno(github)
   await vi.waitFor(async () =>
-    expect((await drafts()).sort()).toEqual(['new:posts\nposts/uno.md', 'posts/uno.fr.md']),
+    expect((await drafts()).sort()).toEqual([
+      expect.stringMatching(/^new:posts\nposts\/uno\.md\n/),
+      'posts/uno.fr.md',
+    ]),
   )
   go(at('posts/uno.fr.md'))
   await vi.waitFor(async () => expect((await input('title')).value).toBe('Pain'))
@@ -643,7 +664,7 @@ it('a number box with something else in it is not saved as empty', async () => {
   // what a browser has for "4-", which jsdom does not know
   Object.defineProperty(price, 'validity', { value: { badInput: true } })
   type(price, '')
-  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await vi.waitFor(() => expect(state()).toBe('Changes not published'))
   await press('[data-content-save]')
   await vi.waitFor(() => expect(state()).toBe('1 field needs attention.'))
   expect(document.querySelector('[data-at="price"]')!.textContent).toContain('not a number')
@@ -661,7 +682,7 @@ it('a problem is tied to its date and to its rich text', async () => {
   type(day, '')
   day.dispatchEvent(new Event('change', { bubbles: true }))
   ;(await editorOf()).commands.clearContent(true)
-  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await vi.waitFor(() => expect(state()).toBe('Changes not published'))
   await press('[data-content-save]')
   await vi.waitFor(() => expect(state()).toBe('2 fields need attention.'))
   for (const box of [day, await find('[data-at="body"] .ProseMirror')])
@@ -683,7 +704,9 @@ it('a duplicate and a new entry have drafts of their own', async () => {
   type(await input('title'), 'Half written')
   const copy = `${at('')}&from=${encodeURIComponent(ONE)}`
   go(LIST)
-  await vi.waitFor(() => expect(document.querySelector('tbody')!.textContent).toContain('Two'))
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-content-list]')?.textContent).toContain('Two'),
+  )
   go(copy)
   await vi.waitFor(async () => expect((await input('title')).value).toBe('One'))
   type(await input('title'), 'A copy')
@@ -716,7 +739,219 @@ it('a text file keeps its Windows line ends', async () => {
   type(area, area.value.replace('two', 'TWO'))
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()['robots.txt']).toBe(text.replace('two', 'TWO')))
-  await vi.waitFor(() => expect(state()).toBe('Saved'))
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+})
+
+it('Save draft, Publish, Update and Take off set the draft field, and nothing changed is nothing to do', async () => {
+  const { github } = await open('')
+  expect(state()).toBe('Only on this device')
+  await vi.waitFor(async () => expect(document.activeElement).toBe(await input('title')))
+  expect(document.querySelector('[data-at="draft"]')).toBeNull()
+  type(await input('title'), 'Fresh')
+  const file = () =>
+    Object.entries(github.files()).find(([path]) => path.endsWith('-fresh.md'))?.[1]
+  await press('[data-content-save-draft]')
+  await vi.waitFor(() => expect(state()).toBe('Draft saved'))
+  expect(file()).toContain('draft: true')
+  expect(document.querySelector('[data-content-steps]')).toBeNull()
+
+  const publish = await find<HTMLButtonElement>('[data-content-save]')
+  expect(publish.textContent).toBe('Publish')
+  publish.click()
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+  expect(file()).toContain('draft: false')
+  expect((await find('[data-content-steps]')).dataset.contentSteps).toBe('saved')
+  expect(publish.textContent).toBe('Update')
+  expect(publish.disabled).toBe(true)
+
+  const commits = github.commits.size
+  dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, cancelable: true }))
+  await settled()
+  expect(github.commits.size).toBe(commits)
+  await fromMenu('[data-content-take-off]')
+  await vi.waitFor(() => expect(state()).toBe('Draft saved'))
+  expect(file()).toContain('draft: true')
+})
+
+it('a publishing that failed leaves a draft a draft', async () => {
+  const { github } = await open('posts/2026-02-02-two.md')
+  expect(state()).toBe('Draft')
+  type(await input('title'), '')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('1 field needs attention.'))
+  type(await input('title'), 'Two')
+  expect(state()).toBe('Draft')
+  expect(github.files()['posts/2026-02-02-two.md']).toContain('draft: true')
+})
+
+it('words of a list are written in one field, moved with the arrow keys, and saved as they stand', async () => {
+  const { github } = await open('posts/a.md', undefined, {
+    '.pages.yml':
+      'content: [{ name: posts, type: collection, path: posts, fields: [{ name: title, type: string }, { name: tags, label: Tags, type: string, list: true }, { name: body, type: rich-text }] }]\n',
+    'posts/a.md': '---\ntitle: Bread\ntags: [rye]\n---\nText.\n',
+  })
+  const box = await input('tags')
+  const words = () =>
+    [...document.querySelectorAll('[data-at="tags"] bdi')].map((each) => each.textContent)
+  const key = (target: Element, name: string) => {
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+    )
+    flushSync()
+  }
+  type(box, 'oat')
+  key(box, 'Enter')
+  type(box, 'gone')
+  key(box, ',')
+  expect(words()).toEqual(['rye', 'oat', 'gone'])
+  key(box, 'Backspace')
+  key(document.querySelector('[data-at="tags[1]"] button')!, 'ArrowLeft')
+  expect(words()).toEqual(['oat', 'rye'])
+  // still in the box when the entry is saved
+  type(box, 'spelt')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+  expect(github.files()['posts/a.md']).toMatch(/oat[\s\S]*rye[\s\S]*spelt/)
+})
+
+it('a picture that is dropped into the text goes with the next save, and Undo takes it out', async () => {
+  const { github } = await open(ONE)
+  const editor = await editorOf()
+  const file = new File([new Uint8Array([137, 80])], 'oven.png', { type: 'image/png' })
+  // jsdom has no places
+  editor.view.posAtCoords = () => ({ pos: 0, inside: -1 })
+  editor.view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 })
+  const drop = new Event('drop', { bubbles: true, cancelable: true })
+  Object.assign(drop, { dataTransfer: { files: [file], getData: () => '', types: ['Files'] } })
+  editor.view.dom.dispatchEvent(drop)
+  expect(drop.defaultPrevented).toBe(true)
+  await vi.waitFor(() => expect(editor.getHTML()).toContain('oven.png'))
+  await press('[aria-label="Undo"]')
+  expect(editor.getHTML()).not.toContain('oven.png')
+  await press('[aria-label="Redo"]')
+  await settled()
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toContain('![](/assets/oven.png)'))
+  expect(github.files()).toHaveProperty(['public/assets/oven.png'])
+})
+
+it('the fields beside the text stand in groups called by what is in them', async () => {
+  await open('posts/a.md', undefined, {
+    '.pages.yml':
+      'content: [{ name: posts, type: collection, path: posts, fields: [{ name: title, type: string }, { name: about, label: Summary, type: text }, { name: found, label: Search result, type: text }, { name: price, label: Price, type: number, required: true }, { name: body, type: rich-text }] }]\n',
+    'posts/a.md': '---\ntitle: Bread\n---\nText.\n',
+  })
+  const groups = [...document.querySelectorAll<HTMLDetailsElement>('aside details')]
+  expect(groups.map((each) => each.querySelector('summary')!.textContent)).toEqual([
+    'Summary and Search result',
+    'Price',
+    'File',
+  ])
+  // one with an empty field that is required is open
+  expect(groups.map((each) => each.open)).toEqual([false, true, false])
+})
+
+it('a draft another tab wrote meanwhile stays when this tab only looked', async () => {
+  const memory = storage.value as MemoryStorage
+  const { go } = await open(ONE)
+  type(await input('title'), 'Mine')
+  go(LIST)
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
+  go(at(ONE))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Mine'))
+  const key = `ada/bakery\nmain\n${ONE}`
+  const [mine] = await memory.all<{ values: object }>('settings', key)
+  const value = { ...mine, values: { ...mine!.values, title: 'Of the other tab' } }
+  await memory.write([{ store: 'settings', key, value }] as never)
+  go(LIST)
+  await find('[data-content-list]')
+  await settled()
+  expect(await memory.all('settings', key)).toEqual([value])
+})
+
+it('a file that is a list stays one, whatever its fields are called', async () => {
+  const { github } = await open('team.json', '&at=team', {
+    '.pages.yml':
+      'content: [{ name: team, type: file, path: team.json, list: true, fields: [{ name: title, type: string }, { name: draft, type: boolean }, { name: body, type: rich-text }] }]\n',
+    'team.json': '[{ "title": "Ada" }]\n',
+  })
+  expect(document.querySelector('textarea.title')).toBeNull()
+  type(await input('[0].title'), 'Bea')
+  await press('[data-content-save]')
+  await vi.waitFor(() =>
+    expect(JSON.parse(github.files()['team.json'] as string)).toEqual([{ title: 'Bea' }]),
+  )
+})
+
+it('a new entry keeps the file name that was typed, and opens as the saved one while its save runs', async () => {
+  const { go, github } = await open('', undefined, {
+    ...POSTS,
+    '.pages.yml': POSTS['.pages.yml']!.replace(
+      'posts\n    view',
+      'posts\n    filename: { field: create }\n    view',
+    ),
+  })
+  type(await find<HTMLInputElement>('[data-content-file] input'), 'our-rye')
+  type(await input('title'), 'Rye')
+  const reopen = async () => {
+    go(LIST)
+    const [row] = await vi.waitFor(() => {
+      const rows = [...document.querySelectorAll<HTMLAnchorElement>('[data-content-row]')]
+      expect(rows[0]?.textContent).toBe('Rye')
+      return rows
+    })
+    go(row!.getAttribute('href')!)
+  }
+  await reopen()
+  expect((await find<HTMLInputElement>('[data-content-file] input')).value).toBe('our-rye')
+  const end = await saveSlowly()
+  await reopen()
+  end()
+  await vi.waitFor(() => expect(github.files()['posts/our-rye.md']).toContain('title: Rye'))
+  expect((await input('title')).value).toBe('Rye')
+  expect(state()).toBe('Published')
+  expect(location.hash).toContain('our-rye.md')
+})
+
+it('a draft mark that is required is said for an article that is published at once', async () => {
+  const files = {
+    '.pages.yml': POSTS['.pages.yml']!.replace(
+      'type: boolean }\n      - { name: image',
+      'type: boolean, required: true }\n      - { name: image',
+    ),
+    [ONE]: POSTS[ONE]!,
+  }
+  const { github } = await open('', `&at=posts&from=${ONE}`, files)
+  type(await input('title'), 'A copy')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+  const copy = Object.entries(github.files()).find(([path]) => path.endsWith('-a-copy.md'))
+  expect(copy![1]).toContain('draft: false')
+})
+
+it('a conflict names what differs in every language and in fields nobody configured', async () => {
+  const file = (en: string, fr: string, more = '') =>
+    `---\ntitle: Bread\ntext:\n  en: ${en}\n  fr: ${fr}\n${more}---\n`
+  const { github } = await open('posts/a.md', undefined, {
+    '.pages.yml': `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
+content:
+  - { name: posts, type: collection, path: posts, i18n: { scheme: fields }, fields: [{ name: title, label: Title, type: string }, { name: text, label: Text, type: rich-text, localized: true }] }
+`,
+    'posts/a.md': file('Bread', 'Pain'),
+  })
+  github.push({ 'posts/a.md': file('Bread', 'Brioche', 'layout: wide\n') })
+  type(await input('title'), 'Mine')
+  await press('[data-content-save]')
+  const dialog = await find('[data-content-conflict]')
+  const said = [...dialog.querySelectorAll('.value')].map((each) => each.textContent!.trim())
+  expect(said).toEqual([
+    'TitleMine',
+    'Text (French)Pain',
+    'layout–',
+    'TitleBread',
+    'Text (French)Brioche',
+    'layoutwide',
+  ])
 })
 
 it('a token that may not write is asked for anew, and what was typed is there again', async () => {
@@ -732,7 +967,7 @@ it('a token that may not write is asked for anew, and what was typed is there ag
   expect((await find('[data-content-failure]')).textContent).toContain('lacks a permission')
   vi.stubGlobal('fetch', fetch)
   await signIn()
-  await find('[data-content-draft]')
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Mine'))
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
 })

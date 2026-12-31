@@ -491,7 +491,8 @@ never invented in an asset. The classes:
 | trophy          | 200–500     | street-furniture | 500–6,000         |
 | sign            | 400–3,000   | tool-large       | 500–3,000         |
 | bicycle         | 950–1,150   | toy              | 20–900            |
-| cargo-bike      | 1,000–1,250 | water            | 300–30,000        |
+| cargo-bike      | 1,000–1,250 | creature-giant   | 6,000–25,000      |
+| water           | 300–30,000  |                  |                   |
 
 The height is the overall height of what is drawn (an animal standing, head up; a car
 to its roof). `size` is `null` for symbols and icon views, which have no real size; a
@@ -1241,6 +1242,11 @@ leaves them out and lists them in its notice.
 - A motion that travels plays in place. The insert answers with `travel`, the px/s its planted
   feet move back, so the caller can move the group (or the ground) at that speed and no foot slides.
 
+**Motions of older assets** (decision 2026-12-31). The most common older `parts` assets have
+`motions` too, 30 of them, written by hand from their parts and pivots. Only the metadata changed,
+so the drawings and the videos made from them stay as they were. An asset gets a motion only when
+its parts carry it as drawn: a wheel that turns is round and pivots at its hub.
+
 **The Motion menu** (decision 2026-12-31: people without AI use the motions too). Beside the
 swatches of a selected library drawing (section 13, Recolour) the context toolbar of Design,
 Slides, Website & App and Video has a **Motion** menu: None, then the drawing's ready motions.
@@ -1264,15 +1270,16 @@ Slides, Website & App and Video has a **Motion** menu: None, then the drawing's 
 - The rig's motions have translated names; an asset's own are its ids in words (`open-door` is
   "Open door"), English until the library's translations hold them.
 
-Not in the pilot: the SVG Vector editor's Motion menu for an asset's own motions, and motions for
-the library's older `parts` assets, whose hints are prose.
+Not in the pilot: the SVG Vector editor's Motion menu for an asset's own motions.
 
 Size budget: 300 lines of source without tests and drawings, and 200 for the menu.
 
 **The drawn subjects** (pilot of 30, decision 2026-12-31): people, animals, tools, vehicles, food
 and buildings in `flat-cut`, one palette, drawn in code. They are ordinary library assets (CC0-1.0,
-tags, search); their sources come into this repository, and the drawings into the library through
-section 14, only when the pilot is approved.
+tags, search), in the library as batch SUBJECTS1. Their sources are `tools/svg-assets/subjects/`;
+a changed one is drawn again with `node tools/svg-assets/subjects/draw.mjs <folder>` and imported
+through section 14. Acceptance (`tools/svg-assets/tests/subjects.test.mjs`): `every drawn subject
+passes the checker`.
 
 ## 11. Opening an asset in the SVG Vector editor
 
@@ -1950,7 +1957,9 @@ loaded again on the next search` (`packages/artboard/src/agent/svg-assets-tools.
   recolour of either gives an outlined map; one step apart, because the editor matches a
   stroke to its layer's own swatch first and one colour would recolour the coastline with
   the land), author `GladOffice (Natural Earth data)`, CC0-1.0 like the rest of
-  the library. Acceptance (`tools/svg-assets/tests/natural-earth.test.mjs`): `the shapefile
+  the library. A drawing a model makes from one of these outlines
+  (`symbols-world-map-in-six-colours-flat-cut`) names both in its author:
+  `Claude Opus 5.6 medium + Natural Earth data`. Acceptance (`tools/svg-assets/tests/natural-earth.test.mjs`): `the shapefile
 reader reads polygon rings and dBASE fields`, `the shapefile reader refuses a record that runs
 past the file`, `traced cells give one ring per area and keep diagonal neighbours apart`, `a
 continent map keeps only its own land and passes the checker without warnings`, `a framed
