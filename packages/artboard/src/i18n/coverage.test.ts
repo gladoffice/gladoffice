@@ -15,6 +15,8 @@ import { en } from './en'
  * same {placeholders}.
  */
 const SRC = fileURLToPath(new URL('..', import.meta.url))
+/** Annotate for AI, a package of its own, is translated with the editor's t() */
+const ANNOTATE = fileURLToPath(new URL('../../../annotate/src', import.meta.url))
 const CATEGORIES = fileURLToPath(new URL('../../../templates/src/categories.ts', import.meta.url))
 /** the style site reads some picker strings from this dictionary (its PICKER_KEYS) */
 const STYLE_SITE_KEYS = fileURLToPath(
@@ -31,7 +33,10 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   return out
 }
 
-const sources = sourceFiles(SRC).map((file) => ({ file, text: readFileSync(file, 'utf8') }))
+const sources = [...sourceFiles(SRC), ...sourceFiles(ANNOTATE)].map((file) => ({
+  file,
+  text: readFileSync(file, 'utf8'),
+}))
 
 function usedKeys(): Map<string, string> {
   const keys = new Map<string, string>()

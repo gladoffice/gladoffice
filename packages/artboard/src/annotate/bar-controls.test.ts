@@ -7,7 +7,7 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../mount'
 import { editor } from '../store/editorStore.svelte'
-import { annotate } from './state.svelte'
+import { annotate } from '@gladoffice/annotate/state'
 import { loadLazyParts } from '../components/lazy-parts'
 
 beforeAll(() => loadLazyParts())

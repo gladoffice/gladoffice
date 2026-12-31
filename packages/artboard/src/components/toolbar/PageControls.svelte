@@ -22,7 +22,7 @@
   import { ui } from '../uiState.svelte'
   import RecolorPanel from './RecolorPanel.svelte'
   import BackgroundPanel from './BackgroundPanel.svelte'
-  import { annotate } from '../../annotate/state.svelte'
+  import { annotate } from '@gladoffice/annotate/state'
   import { recordUncaughtError } from '@gladoffice/platform/error-report'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'

@@ -1085,7 +1085,7 @@ viewer"). The canvas editors on the artboard have it; the PDF editor's is design
   the one way that user reaches it. Acceptance (`annotate/AnnotateBar.test.ts`): `the top
 bar offers Annotate for AI only to an outside AI without an in-app provider`, `the editor
 reports whether it offers annotate mode and whether it is on`.
-- **Marks are an overlay** (`packages/artboard/src/annotate/`): never part of the
+- **Marks are an overlay** (`packages/annotate`): never part of the
   document, never in its undo history, never saved, exported or copied into a recovery
   copy. They live in memory for the open page of this tab only. One set at a time: it
   belongs to the page it was drawn on; a mark on another page starts a new set.

@@ -140,6 +140,14 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'AnnotateBar'
+  // Annotate for AI (@gladoffice/annotate; ai.md, One Annotate), which the artboard and the PDF
+  // editor share: the state, the layer and the payload the artboard opens with as one chunk of
+  // about 3 KB, and the bar with the drawing of the pictures as another, on use. Exceptions to
+  // joining an existing chunk (AGENTS.md, pitfall 9): the artboard's own chunk of its bar (above)
+  // would bring the artboard's store into the PDF editor.
+  if (/\/packages\/annotate\/src\/(?:AnnotateBar\.svelte(?:\?|$)|draw\.ts$)/.test(path))
+    return 'annotate-bar'
+  if (/\/packages\/annotate\/src\//.test(path)) return 'annotate'
   // The Present button's menu (ShowMenu.svelte) and a selected chart's or diagram's controls
   // (ChartControls, SmartArtControls) are lazy parts with chunks of their own, an exception to joining
   // an existing chunk: both import lazy-parts.ts, and a named chunk that does makes Rollup

@@ -20,7 +20,7 @@
   import { lazyParts } from '../lazy-parts'
   import { applyTemplateFile, saveAsTemplate } from '../panels/myTemplates.svelte'
   import { pickFile } from '../../export/images'
-  import { annotate } from '../../annotate/state.svelte'
+  import { annotate } from '@gladoffice/annotate/state'
 
   /**
    * Top chrome bar: history, save state and the resize/export entry points. The document's

@@ -6,24 +6,26 @@
  */
 import { untrack } from 'svelte'
 import type { AnnotateReport } from '@gladoffice/platform'
-import { editor } from '../store/editorStore.svelte'
 import { annotate } from './state.svelte'
 
-/** An AI is reachable and the view takes marks (Slide Master view does not: an AI is sent the slides). */
-const annotateOffered = (): boolean => annotate.available && !editor.masterView
+/** An AI is reachable and the editor's view takes marks. */
+const offered = (takesMarks: () => boolean): boolean => annotate.available && takesMarks()
 
 /** The dock's Annotate: turns the mode off, or on where it is offered. */
-export function toggleAnnotate(): void {
+export function toggleAnnotate(takesMarks: () => boolean): void {
   if (annotate.active) annotate.close()
-  else if (annotateOffered()) annotate.open()
+  else if (offered(takesMarks)) annotate.open()
 }
 
 /** Report the state with `report` now and whenever it changes; the answer stops it. */
-export function watchAnnotate(report: ((state: AnnotateReport) => void) | undefined): () => void {
+export function watchAnnotate(
+  report: ((state: AnnotateReport) => void) | undefined,
+  takesMarks: () => boolean,
+): () => void {
   if (!report) return () => {}
   return $effect.root(() => {
     $effect(() => {
-      const state = { offered: annotateOffered(), active: annotate.active }
+      const state = { offered: offered(takesMarks), active: annotate.active }
       untrack(() => report(state))
     })
   })

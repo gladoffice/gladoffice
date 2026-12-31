@@ -36,7 +36,7 @@ import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
 import { addAutoLayoutToSelection, moveInLayout, selectedInAutoLayout } from './responsive/actions'
 import { t } from '../i18n'
-import { annotate } from '../annotate/state.svelte'
+import { annotate } from '@gladoffice/annotate/state'
 
 const STYLE_KEYS: Partial<Record<string, TextToggle>> = { b: 'bold', i: 'italic', u: 'underline' }
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']

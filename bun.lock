@@ -614,12 +614,29 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/annotate": {
+      "name": "@gladoffice/annotate",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
+        "lucide": "^1.48.0",
+        "svelte": "^5.61.1",
+      },
+      "devDependencies": {
+        "svelte-check": "^4.7.6",
+        "typescript": "~6.0.3",
+        "vite": "^7.3.7",
+      },
+    },
     "packages/artboard": {
       "name": "@gladoffice/artboard",
       "version": "0.1.0",
       "dependencies": {
         "@chenglou/pretext": "1.0.0",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/annotate": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/diagram-core": "*",
@@ -2261,6 +2278,8 @@
     "@gladoffice/agent-core": ["@gladoffice/agent-core@workspace:packages/agent-core"],
 
     "@gladoffice/ai-web": ["@gladoffice/ai-web@workspace:packages/ai-web"],
+
+    "@gladoffice/annotate": ["@gladoffice/annotate@workspace:packages/annotate"],
 
     "@gladoffice/artboard": ["@gladoffice/artboard@workspace:packages/artboard"],
 
