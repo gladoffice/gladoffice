@@ -837,6 +837,20 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   menu, playback control and editor choice strip load with their use. All stay in the
   offline precache. Acceptance (`tools/tests/check-web-build.test.mjs`):
   `shell dialogs and document tab controls stay out of the initial shell`.
+- The shell's first JavaScript also leaves out (2026-12-31, `apps/web/tests/shell-first-load.test.ts`:
+  `holds saving and the notices, and no part that loads later`):
+  - the English only late parts say (`apps/web/src/i18n/en-late.ts`: Batch convert, Install,
+    Inspect document, the libraries, version history, the dialogs). A module that names one of its
+    keys imports it, so the words are there before the part can show them; it loads with the
+    command palette right after the first paint, and is in the offline precache. The header, Home,
+    saving, recovery, every error notice and the strips over an opened file keep their words in
+    `en.ts` (`a part that says late English imports it, and no first part says any`, `the lock
+code’s chunk and the notice of a newer file need no late English`).
+  - the table of the package folders' codecs (`apps/web/src/package-formats.ts`), in one chunk
+    with the palette and the shell's questions (`the palette, the shell’s questions and the folder
+formats load right after the first paint`).
+  - the desktop app's `fetch` and bridge channel (`packages/platform/src/desktop-network.ts`),
+    which only an app, with its files on disk, asks for.
 - No editor, engine, WASM or font request before first contentful paint on Home. The files
   its HTML names (Inter's Latin slice among them) and the shared interface code are Home's own.
 - **Reproducible builds** (2026-11-27). A build does not depend on the folder it is made in:

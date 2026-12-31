@@ -8,9 +8,7 @@ import './zod-jitless'
 import { mount } from 'svelte'
 import { localPrefs } from '@gladoffice/platform/local-pref'
 import { ownPageRunner } from '@gladoffice/office-convert/page-runner'
-// the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
-import './package-formats'
-import { setFolderWork } from '@gladoffice/platform/package-formats'
+import { setFolderWork, setPackageFormats } from '@gladoffice/platform/package-formats'
 import '@gladoffice/ui/tokens.css'
 // the UI fonts with the page, not in the tokens' chunk that every editor's first open counts
 // (docs/spec/shell.md, One UI font); editor.html loads them in editor-runtime.ts
@@ -57,7 +55,6 @@ import { startIdlePrefetch } from './prefetch'
 import { readOfflineMode } from './offline-pref'
 import { resumesFullDownload } from './install'
 import {
-  desktopBridgeChannel,
   onDesktopOpen,
   onWindowCloseRequested,
   platform,
@@ -95,6 +92,9 @@ if (new URLSearchParams(location.search).has('quickbar')) void loadQuickBar()
 else {
   // the shared converter runner, owned by the shell before any editor iframe imports the converter
   ownPageRunner()
+  // the formats a package folder asks; the table is in the palette's chunk, which loads below
+  // right after the first paint, so a save finds it in memory (docs/spec/gladdoc.md, Ownership)
+  setPackageFormats(() => import('./package-formats').then((table) => table.PACKAGE_FORMATS))
   setFolderWork(() => import('./folder-work').then(({ folderWork }) => folderWork))
   // before anything awaits: Chromium offers its install prompt once, early
   watchInstall()
@@ -229,9 +229,13 @@ else {
     })
   // the desktop app's endpoint: the bridge loads on the app's first mail
   if (platform.app === 'desktop')
-    void listenForDesktopBridge(desktopBridgeChannel(), (channel) =>
-      import('./lib/page-bridge.svelte').then((bridge) => bridge.loadDesktopBridge(channel)),
-    ).catch((error: unknown) => console.error('GladOffice could not start the bridge', error))
+    void import('@gladoffice/platform/desktop-network')
+      .then(({ desktopBridgeChannel }) =>
+        listenForDesktopBridge(desktopBridgeChannel(), (channel) =>
+          import('./lib/page-bridge.svelte').then((bridge) => bridge.loadDesktopBridge(channel)),
+        ),
+      )
+      .catch((error: unknown) => console.error('GladOffice could not start the bridge', error))
 
   // a browser tab preloads the main editors after 10 s idle; an installed app prefetches
   // editors for offline use; the app shells prefetch nothing (shell.md, No editor before the first open)

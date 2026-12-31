@@ -3,6 +3,7 @@
 <script lang="ts">
   import type { FontSubstitution } from '@gladoffice/platform'
   import { t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
 
   let { fonts }: { fonts: FontSubstitution[] } = $props()
 </script>

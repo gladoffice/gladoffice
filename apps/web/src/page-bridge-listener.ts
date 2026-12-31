@@ -76,7 +76,7 @@ export function listenForBridge(win: ListenerWindow, load: () => Promise<Deliver
   announce()
 }
 
-/** The desktop app's side of the bridge (`desktopBridgeChannel` of @gladoffice/platform). */
+/** The desktop app's side of the bridge (`desktopBridgeChannel` of @gladoffice/platform/desktop-network). */
 export type DesktopChannel = DesktopBridgeChannel
 /** The loaded bridge's entry for the app's mail (NDJSON bytes). */
 export type DeliverMail = (bytes: Uint8Array) => void

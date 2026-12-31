@@ -123,8 +123,8 @@ gladsheet and `.glad` checkers' `unknown-entry` rule), the limits each package i
 within (`FOLDER_LIMITS`), and the shape of a package format a folder save asks what the
 previous package references and whether the folder as it leaves it opens (`PackageFormat`,
 `checkedFormat`). `@gladoffice/platform/package-formats` holds the table of those formats
-(`setPackageFormats`, `packageFormat`); it imports nothing at run time, because the shell hands
-it one table of lazy imports at startup (`apps/web/src/package-formats.ts`), and without a
+(`setPackageFormats`, `packageFormat`); it imports nothing at run time, because the shell tells
+it at startup how to load one table of lazy imports (`apps/web/src/package-formats.ts`), and without a
 format a save removes and writes over nothing.
 
 ## Animated images

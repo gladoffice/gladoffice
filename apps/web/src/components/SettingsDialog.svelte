@@ -7,6 +7,7 @@
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { region } from '@gladoffice/platform/region'
   import {
     chooseDefaultPaper,

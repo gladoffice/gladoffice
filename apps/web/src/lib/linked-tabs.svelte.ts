@@ -9,6 +9,7 @@ import { isPlatformCancellation, type EditorCapture } from '@gladoffice/platform
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { editorKinds, linkedKindFor } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
+import '../i18n/en-late'
 import type { EditorToShell } from '../protocol'
 import { askConfirm } from './dialogs.svelte'
 import { messageForSaveError } from './error-message'

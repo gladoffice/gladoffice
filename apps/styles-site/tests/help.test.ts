@@ -58,7 +58,7 @@ import { WEIGHT_BUDGET, pageWeights } from '../scripts/help-weight.mjs'
 const DATA = readAppData(APP_LINKS, await shellDictionaries(SITE_LANGS))
 /** the shell's dictionaries but English, read here on their own */
 const SHELLS = import.meta.glob<Record<string, string>>(
-  ['../../web/src/i18n/*.ts', '!../../web/src/i18n/en.ts', '!../../web/src/i18n/*.svelte.ts'],
+  ['../../web/src/i18n/*.ts', '!../../web/src/i18n/en*.ts', '!../../web/src/i18n/*.svelte.ts'],
   { eager: true, import: 'default' },
 )
 const APPS = makeApps(DATA)

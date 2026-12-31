@@ -4,6 +4,7 @@
 // user's choices.
 import { appCommand, onUpdateStatus } from '@gladoffice/platform'
 import type { ShellKey } from '../i18n/en'
+import '../i18n/en-late'
 
 export type UpdateMode = 'auto' | 'notify' | 'off'
 /** `store`: the Microsoft Store's MSIX, which the Store updates */

@@ -8,6 +8,7 @@
   import { icon } from '../icons'
   import { dismissFontNotice, fontNoticeDismissed } from '../font-notice'
   import { t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import type { Tab } from '../lib/workspace.svelte'
 
   let { tab, fonts }: { tab: Tab; fonts: FontSubstitution[] } = $props()

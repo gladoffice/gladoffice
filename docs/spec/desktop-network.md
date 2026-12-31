@@ -56,7 +56,8 @@ identifier beyond the app's version in the User-Agent.
 
 ## Requests sent by the app
 
-- **What.** `platform.network.fetch` (`desktopFetch` in `@gladoffice/platform`) is a
+- **What.** `platform.network.fetch` (`desktopFetch` in `@gladoffice/platform`, whose
+  code, `desktop-network.ts`, loads with the first request) is a
   `fetch` for POST requests with a text or byte body: the AI providers and decisions
   (`providerFetch()` in `@gladoffice/ai-web`, [ai.md](ai.md#desktop)) and the PDF
   timestamp authority the user names (the PDF editor's `Platform.fetch`, passed to

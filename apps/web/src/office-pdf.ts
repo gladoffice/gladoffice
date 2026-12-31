@@ -10,6 +10,7 @@ import type { Lang } from '@gladoffice/i18n'
 import { fileKind } from './file-kind'
 import { HiddenEditorError, openHidden } from './hidden-editor'
 import { setLanguage, t } from './i18n/runtime.svelte'
+import './i18n/en-late'
 
 interface ConvertToPdfOptions {
   signal?: AbortSignal

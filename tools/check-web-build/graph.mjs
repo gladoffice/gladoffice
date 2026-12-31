@@ -7,7 +7,7 @@ import { manifestGraph, staticClosure } from './first-open-time.mjs'
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
 const lateShellCode =
-  /apps\/web\/src\/components\/(?:Dialogs|TabMenu|TabPlayback|EditorChoiceStrip)\.svelte|packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)/
+  /apps\/web\/src\/(?:i18n\/en-late\.ts|package-formats\.ts|components\/(?:Dialogs|TabMenu|TabPlayback|EditorChoiceStrip)\.svelte)|packages\/platform\/src\/desktop-network\.ts|packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)/
 // editor code: the apps (the SVG editor among them), the Design and Slides editor with its pptx engines, the font
 // catalogue, and the editors' large dependencies
 const editorCode =

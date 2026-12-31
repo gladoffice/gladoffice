@@ -77,6 +77,9 @@ test('shell dialogs and document tab controls stay out of the initial shell', ()
     'apps/web/src/components/TabMenu.svelte',
     'apps/web/src/components/TabPlayback.svelte',
     'apps/web/src/components/EditorChoiceStrip.svelte',
+    'apps/web/src/i18n/en-late.ts',
+    'apps/web/src/package-formats.ts',
+    'packages/platform/src/desktop-network.ts',
     'packages/ui/src/svelte/MenuSelect.svelte',
     'packages/ui/src/svelte/menu.ts',
   ])

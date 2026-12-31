@@ -210,7 +210,13 @@ export function editorControlChunk(path: string): string | undefined {
     return 'LayersPanel'
 }
 
-export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|Dialogs)\.svelte$/
+/**
+ * What the shell alone loads right after its first paint (main.ts), as ONE chunk: the command
+ * palette, the shell's questions, and the table of the package folders' codecs, whose lists of
+ * files to preload are 1.2 KB Brotli.
+ */
+export const commandPalette =
+  /\/apps\/web\/src\/(?:package-formats\.ts|components\/(?:CommandPalette|Dialogs)\.svelte)$/
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):
  * `@gladoffice/ui/in-app-clicks` and the web app's `middle-click.ts` (with the platform it

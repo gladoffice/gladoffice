@@ -6,7 +6,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { createPlatform } from '../src/platform'
 import {
-  desktopBridgeChannel,
   desktopFetch,
   documentPickers,
   desktopFrameOptions,
@@ -18,6 +17,7 @@ import {
   pathHandleStorage,
   tauriMobileSystem,
 } from '../src/desktop'
+import { desktopBridgeChannel } from '../src/desktop-network'
 import { fakeElectron, removeFakeElectron, type FakeElectron } from './fake-electron'
 import { CloningStorage as MemoryStorage } from './memory-storage'
 

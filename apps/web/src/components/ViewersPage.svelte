@@ -7,6 +7,7 @@
   import { editors, pageViewers } from '../file-kind'
   import { fileTile } from '../icons'
   import { t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { ui } from '../lib/ui.svelte'
   import { activate, openFilesIn } from '../lib/workspace.svelte'
 

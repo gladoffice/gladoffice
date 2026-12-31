@@ -3,6 +3,7 @@
 // only when the window is asked to close, so the web app's first open carries none of it.
 import { anyOpen, askConfirmAnswer, dialogs } from '../dialogs.svelte'
 import { t } from '../../i18n/runtime.svelte'
+import '../../i18n/en-late'
 import { closeTab } from './tabs'
 import { findTab, prepareReload, workspace, type Tab } from './state.svelte'
 

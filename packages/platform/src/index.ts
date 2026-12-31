@@ -44,7 +44,6 @@ export type { PlatformErrorCode } from './errors'
 export { mimeTypeForName } from './browser'
 export {
   appCommand,
-  desktopBridgeChannel,
   isDesktopApp,
   isDesktopFrame,
   onDesktopOpen,
@@ -55,7 +54,8 @@ export {
   onWindowMaximized,
   windowCommand,
 } from './desktop'
-export type { AppCommand, DesktopBridgeChannel, WindowCommand } from './desktop'
+export type { AppCommand, WindowCommand } from './desktop'
+export type { DesktopBridgeChannel } from './desktop-network'
 import { cloudRecords } from './cloud-handle'
 import { CLOUD_STORAGE } from './cloud-build'
 import { keepWhenStored, persistentStorageRequest } from './mobile'

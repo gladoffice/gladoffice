@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opening and saving a package folder without holding the window (docs/spec/quality.md, Saves and
 // opens off the page); loaded with the first folder.
-import { packageFormat, type FolderWork } from '@gladoffice/platform/package-formats'
+import type { FolderWork } from '@gladoffice/platform/package-formats'
 import type { PackageFormat, PackageListing } from '@gladoffice/platform/package-entries'
 import type { PackageFiles } from '@gladoffice/platform/package-folder'
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
@@ -31,7 +31,7 @@ function ask(op: keyof PackageFormat, mimetype: string, listing: PackageListing)
   return worker
     .run(job, { transfer: [port2] })
     .finally(() => port1.close())
-    .catch(async () => (await packageFormat(mimetype))![op](listing)) as Promise<never> // says why, in full
+    .catch(async () => (await PACKAGE_FORMATS[mimetype]!())[op](listing)) as Promise<never> // says why, in full
 }
 
 export const folderWork: FolderWork = {

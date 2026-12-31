@@ -8,6 +8,7 @@
   import { htmlLang } from '@gladoffice/i18n'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { detectPlatform, guideFor, guideOrder } from '../install'
   import {
     desktopLinks,

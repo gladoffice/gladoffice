@@ -25,6 +25,7 @@
   import { gladExportKind } from '../glad-export-kind'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { ui } from '../lib/ui.svelte'
   import { activate, exportFromEditor } from '../lib/workspace.svelte'
   import { parseConvertQuery } from '../convert-route'

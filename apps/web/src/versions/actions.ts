@@ -5,6 +5,7 @@ import { type Tab, moveTab, workspace } from '../lib/workspace/state.svelte'
 import { createTab, reopenUnsaved } from '../lib/workspace/tabs'
 import { copyTitle } from '../doc-name'
 import { t } from '../i18n/runtime.svelte'
+import '../i18n/en-late'
 import { type VersionEntry, versionStore } from './store'
 
 const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
