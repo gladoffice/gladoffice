@@ -61,17 +61,13 @@ export function minNum(values: ArrayLike<number>, seed: number): number {
 export function renderChartSpec(chart: ChartDisplay): DomSpec {
   const frame: DomSpec[] = []
   if (chart.title !== undefined) {
-    const titleCss = [
-      chart.titleFontPt !== undefined
-        ? `font-size:${chart.titleFontPt}pt;height:${chartTitleRowPx(chart)}px;` +
-          `line-height:${Math.round(chart.titleFontPt * PT_TO_PX * 1.2)}px`
-        : '',
-      chart.titleColor ? `color:#${chart.titleColor}` : '',
-    ].filter(Boolean)
-    const titleStyle: Record<string, string> = titleCss.length ? { style: titleCss.join(';') } : {}
+    const style =
+      `font-size:${chart.titleFontPt ?? CHART_TITLE_PT}pt;height:${chartTitleRowPx(chart)}px` +
+      (chart.titleRegular ? ';font-weight:400' : '') +
+      (chart.titleColor ? `;color:#${chart.titleColor}` : '')
     frame.push([
       'div',
-      { class: 'doc-chart-title', contenteditable: 'false', ...titleStyle },
+      { class: 'doc-chart-title', contenteditable: 'false', style },
       chart.title || '\u00a0',
     ])
   }
@@ -169,8 +165,8 @@ export interface ChartGeom {
   sideRight?: number
   /** a data table under the plot carries the category texts */
   noCatLabels?: boolean
-  /** axis tick-label size in px (explicit c:txPr sz, else 10) */
-  labelPx?: number
+  /** axis tick-label size in px */
+  labelPx: number
 }
 
 export function chartPlotWidth(chart: ChartDisplay): number {
@@ -180,13 +176,12 @@ export function chartPlotWidth(chart: ChartDisplay): number {
 /** widest a chart draws at; the resize handle clamps to this too so mouseup never snaps back */
 export const CHART_MAX_WIDTH_PX = 660
 
-/** height of the title row above the plot SVG; heightPx = title row + plot,
- * so the resize write-back must add it before storing the measured SVG height */
-export const CHART_TITLE_ROW_PX = 22
+/** Word's title size when the file states none */
+const CHART_TITLE_PT = 18
 export const PT_TO_PX = 96 / 72
 
-/** estimated text advance at a font size: CJK glyphs ~1em, Latin ~0.7em (0.55em at title sizes) */
-export function chartTextPx(text: string, fontPx: number, latinEm = 0.7): number {
+/** estimated text advance at a font size: CJK glyphs ~1em, Latin ~0.55em */
+export function chartTextPx(text: string, fontPx: number, latinEm = 0.55): number {
   return [...text].reduce((w, ch) => w + fontPx * (isCjk(ch.codePointAt(0) ?? 0) ? 1 : latinEm), 0)
 }
 
@@ -210,16 +205,16 @@ export function wrapChartText(text: string, maxPx: number, fontPx: number): stri
   return lines.length ? lines : [text]
 }
 
-/** title row height; an explicit c:title size wraps inside the chart width like Word */
+/** height of the title row above the plot SVG, as Word sets it (docs-word-fidelity.md, Charts);
+ * heightPx = title row + plot, so the resize write-back adds it to the measured SVG height */
 export function chartTitleRowPx(chart: ChartDisplay): number {
   if (chart.title === undefined) return 0
-  if (chart.titleFontPt === undefined) return CHART_TITLE_ROW_PX
-  const fontPx = chart.titleFontPt * PT_TO_PX
+  const fontPx = (chart.titleFontPt ?? CHART_TITLE_PT) * PT_TO_PX
   const lines = Math.max(
     1,
-    Math.ceil(chartTextPx(chart.title, fontPx, 0.55) / Math.max(1, chartPlotWidth(chart) - 16)),
+    Math.ceil(chartTextPx(chart.title, fontPx) / Math.max(1, chartPlotWidth(chart) - 16)),
   )
-  return Math.round(lines * fontPx * 1.2 + 6)
+  return Math.round((lines * 1.22 + 0.03) * fontPx + 8.5 * PT_TO_PX)
 }
 
 /** inline size/color of document-authored chart text (beats the class defaults) */

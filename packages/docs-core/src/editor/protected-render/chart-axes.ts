@@ -54,14 +54,17 @@ export function drawDataTable(
   chart: ChartDisplay,
   geom: ChartGeom,
   table: NonNullable<ChartDisplay['dataTable']>,
-  rowH: number,
+  fontPx: number,
+  headW: number,
 ): void {
   const cols = maxNum(
     chart.series.map((s) => s.values.length),
     Math.max(chart.categories.length, 1),
   )
-  const x0 = 4
+  const rowH = fontPx * 1.6
+  const style = chartTextStyle(table.font?.fontPt, table.font?.color)
   const x1 = geom.left
+  const x0 = x1 - headW
   const xEnd = geom.width - geom.right
   const slotW = (xEnd - x1) / cols
   const yTop = geom.height - geom.bottom
@@ -95,9 +98,10 @@ export function drawDataTable(
       'text',
       {
         x: String(x),
-        y: String(y + rowH - 4),
+        y: String(y + fontPx * 1.28),
         class: 'doc-chart-axis-label',
         'text-anchor': anchor,
+        ...style,
       },
       text,
     )
@@ -108,14 +112,19 @@ export function drawDataTable(
     const y = yTop + rowH * (s + 1)
     if (table.keys) {
       svgEl(svg, 'rect', {
-        x: String(x0 + 3),
-        y: String(y + 3),
-        width: '8',
-        height: '8',
+        x: String(x0 + fontPx * 0.35),
+        y: String(y + fontPx * 0.73),
+        width: String(fontPx * 0.55),
+        height: String(fontPx * 0.55),
         fill: seriesColor(chart, s),
       })
     }
-    cell(x0 + (table.keys ? 14 : 4), y, ser.name ?? t('editorChartSeries', { num: s + 1 }), 'start')
+    cell(
+      x0 + fontPx * (table.keys ? 1.14 : 0.35),
+      y,
+      ser.name ?? t('editorChartSeries', { num: s + 1 }),
+      'start',
+    )
     ser.values.forEach((v, c) => {
       if (v !== null && c < cols) cell(x1 + slotW * c + slotW / 2, y, String(v), 'middle')
     })
@@ -154,12 +163,8 @@ export function stackSums(
   return { pos, neg, abs }
 }
 
-/** bar / line / area charts share the same axes and scale */
-export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
-  const cols = maxNum(
-    chart.series.map((s) => s.values.length),
-    Math.max(chart.categories.length, 1),
-  )
+/** the value axis of the bar / line / area charts */
+function valueScale(chart: ChartDisplay, cols: number) {
   const stacked =
     (chart.kind === 'bar' || chart.kind === 'area' || chart.kind === 'line') &&
     chart.grouping !== undefined
@@ -182,7 +187,41 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
   // (percent axes stop at 100%)
   let max = Math.ceil(targetMax / step) * step || step
   if (!pct && rawMax > 0 && max <= rawMax + 1e-9) max += step
-  const span = max - min || 1
+  return { stacked, pct, norm, min, step, span: max - min || 1 }
+}
+
+/** from the value labels to the plot, in em of the labels */
+export const LABEL_GAP_EM = 0.91
+
+/** the texts left of the plot */
+export function yLabels(chart: ChartDisplay): string[] {
+  if (chart.kind === 'bar' && chart.horizontal) return chart.categories
+  const { min, step, span, pct } = valueScale(chart, columnCount(chart))
+  const ends = [min, min + step, min + span - step, min + span]
+  return ends.map((v) => formatAxisValue(v) + (pct ? '%' : ''))
+}
+
+const columnCount = (chart: ChartDisplay): number =>
+  maxNum(
+    chart.series.map((s) => s.values.length),
+    Math.max(chart.categories.length, 1),
+  )
+
+/** width of a bar and its place in a slot of width 1, for `count` bars side by side */
+export function barPlaces(
+  chart: ChartDisplay,
+  count: number,
+): { width: number; at: (s: number) => number } {
+  const gap = Math.max(0, chart.gapWidth ?? 150) / 100
+  const step = 1 - Math.min(100, chart.overlap ?? 0) / 100
+  const width = 1 / ((count - 1) * step + 1 + gap)
+  return { width, at: (s) => width * (gap / 2 + s * step) }
+}
+
+/** bar / line / area charts share the same axes and scale */
+export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
+  const cols = columnCount(chart)
+  const { stacked, pct, norm, min, step, span } = valueScale(chart, cols)
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
   const yOf = (v: number) => geom.top + plotH - ((v - min) / span) * plotH
@@ -191,7 +230,7 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
   // horizontal gridlines with value labels; a parsed value axis without
   // c:majorGridlines draws none, like Word
   const grid = chart.yAxis?.gridLine
-  const labelPx = geom.labelPx ?? 10
+  const labelPx = geom.labelPx
   const yStyle = chartTextStyle(chart.yAxis?.fontPt, chart.yAxis?.color)
   const xStyle = chartTextStyle(chart.xAxis?.fontPt, chart.xAxis?.color)
   const steps = Math.max(1, Math.round(span / step))
@@ -213,7 +252,7 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
       svg,
       'text',
       {
-        x: String(geom.left - 6),
+        x: String(geom.left - LABEL_GAP_EM * labelPx),
         y: String(y + labelPx * 0.3),
         class: 'doc-chart-axis-label',
         'text-anchor': 'end',
@@ -234,7 +273,7 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
         {
           x: String(geom.left + slotW * c + slotW / 2),
           y: String(
-            geom.height - geom.bottom + Math.round(labelPx * 1.4) + k * Math.round(labelPx * 1.2),
+            geom.height - geom.bottom + Math.round(labelPx * 1.6) + k * Math.round(labelPx * 1.2),
           ),
           class: 'doc-chart-axis-label',
           'text-anchor': 'middle',
@@ -248,7 +287,7 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
   // c:showVal on bars: clustered labels sit above the bar, stacked ones in the segment
   const valueLabels = chart.dataLabels?.val ? chart.dataLabels : undefined
   const labelStyle = chartTextStyle(valueLabels?.fontPt, valueLabels?.color)
-  const valueLabelPx = valueLabels?.fontPt !== undefined ? valueLabels.fontPt * PT_TO_PX : 10
+  const valueLabelPx = (valueLabels?.fontPt ?? 10) * PT_TO_PX
   const drawValueLabel = (cx: number, y: number, value: number) => {
     svgEl(
       svg,
@@ -268,7 +307,7 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
     // one bar per category, series segments cumulated up (down for negatives)
     const posBase = new Array<number>(cols).fill(0)
     const negBase = new Array<number>(cols).fill(0)
-    const barPad = slotW * 0.2
+    const bar = barPlaces(chart, 1)
     chart.series.forEach((ser, s) => {
       ser.values.forEach((value, c) => {
         if (value === null || c >= cols) return
@@ -278,9 +317,9 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
         const y0 = yOf(from)
         const y1 = yOf(to)
         svgEl(svg, 'rect', {
-          x: String(geom.left + slotW * c + barPad),
+          x: String(geom.left + slotW * (c + bar.at(0))),
           y: String(Math.min(y0, y1)),
-          width: String(slotW - barPad * 2),
+          width: String(slotW * bar.width),
           height: String(Math.max(1, Math.abs(y0 - y1))),
           fill: seriesColor(chart, s),
         })
@@ -296,24 +335,23 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
       })
     })
   } else if (chart.kind === 'bar') {
-    const groupPad = slotW * 0.15
-    const barW = (slotW - groupPad * 2) / chart.series.length
+    const bar = barPlaces(chart, chart.series.length)
     chart.series.forEach((ser, s) => {
       ser.values.forEach((value, c) => {
         if (value === null) return
-        const x = geom.left + slotW * c + groupPad + barW * s
+        const x = geom.left + slotW * (c + bar.at(s))
         const y0 = yOf(0)
         const y1 = yOf(value)
         svgEl(svg, 'rect', {
-          x: String(x + barW * 0.08),
+          x: String(x),
           y: String(Math.min(y0, y1)),
-          width: String(barW * 0.84),
+          width: String(slotW * bar.width),
           height: String(Math.max(1, Math.abs(y0 - y1))),
           fill: seriesColor(chart, s),
         })
         if (valueLabels) {
           drawValueLabel(
-            x + barW / 2,
+            x + (slotW * bar.width) / 2,
             value >= 0 ? Math.min(y0, y1) - 3 : Math.max(y0, y1) + valueLabelPx,
             value,
           )

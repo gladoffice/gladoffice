@@ -603,6 +603,17 @@ shape`, `an outline takes the width of its line`
   a line below it).
 - The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
   applied) fills the chart area, and the title takes its text colour.
+- **Text.** Every chart text is in the document's font. A text the file gives no size, weight or
+  colour is 10pt, regular and black; the title is 18pt and bold, an axis title 10pt and bold; the
+  text properties of the chart space stand under all of them (the title a fifth larger).
+- **Places**, measured in Word's PDFs, with `f` the size of the text concerned: the plot keeps 11pt
+  from the chart's edges; a title takes `1.25 f + 8.5pt` above it; value labels start 6.5pt from the
+  edge and end `0.91 f` before the plot (a data table has its rows of `1.6 f` and the series
+  names there); category labels stand `1.6 f` below it and take `1.48 f`; an
+  axis title takes `1.22 f + 7.8pt`; a legend below takes `1.22 f + 10.7pt`, its key is `0.55 f`
+  wide and its text starts `0.81 f` after the key's left edge.
+- **Bars.** With `n` series, a bar is `1 / (n - (n - 1) overlap + gap)` of its slot, from
+  `c:gapWidth` (150 when absent) and `c:overlap` (0).
 - Editing a native chart title creates it when absent or empty and leaves axis titles alone.
   Acceptance (`packages/docx-engine/tests/glad/chart-old-names.test.ts`):
   `adding a chart title leaves the axis title alone`.
@@ -612,7 +623,8 @@ shape`, `an outline takes the width of its line`
   inserted can be edited until the document is opened again.
 
 Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
-text keeps its flow place; series and axis text colours inside the plot.
+text keeps its flow place; tick marks, a manual layout (`c:manualLayout`), and an axis title
+that runs over more than one line.
 
 Tests:
 
