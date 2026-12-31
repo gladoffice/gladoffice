@@ -31,9 +31,9 @@ import {
   comboBarIndices,
   comboCategorySeries,
   legendUsesLineSwatches,
-  formatAxisValue,
   legendSwatchColor,
 } from './chart-parts'
+import { formatAxisValue } from './chart-numbers'
 import { RadarChart, AreaChart, LineChart } from './line-charts'
 import { PieChart, ScatterChart, truncateLabel } from './scatter-pie'
 
@@ -253,7 +253,11 @@ export function ChartVisual({
     (types.includes('lineChart') && !types.includes('barChart')) ||
     (isCombo && comboBars.length === 0)
   const isRadar = types.includes('radarChart') && !types.includes('barChart')
-  const categoryFormat = chartCategoryFormat(chart)
+  // General says that the file's categories are numbers, which take the Region's marks; a range
+  // chosen since may hold text
+  const sameCategories = chart.series[0]?.categories === hydratedSource.series[0]?.categories
+  const categoryFormat =
+    chartCategoryFormat(chart) ?? (sameCategories ? chart.series[0]?.categoryFormat : undefined)
   const canEdit = chartEditing !== undefined
   const selectElement = canEdit
     ? (element: ChartElementRef): void => setChartElementSelection(visualId, element)

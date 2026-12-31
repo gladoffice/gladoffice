@@ -82,6 +82,8 @@ message may be up to 96 MiB and a file inside one up to 64 MiB.
 
 - `pages` and `open_check` need no `hello`. In `pages` a browser's titles are always empty, as a
   title can name a file, and the desktop app's title is `GladOffice`.
+- An `open_status` with `incomplete: true` means that a busy tab has not answered yet: a second one
+  with the same `id` follows once it has. If none comes within three seconds, that tab stays silent.
 - On `hello` the page asks the person whether `client.name` may control GladOffice. The
   answer holds until the page loads again. `list_tools` and `call` need it.
 - `reply` is `{"ok": true, "value": …}` or `{"ok": false, "code": …, "message": …}`. The

@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  scatterAxisBounds,
-  formatCategoryLabel,
-} from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { scatterAxisBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from '../i18n/locale'
 import {
   type ChartTextBox,
@@ -31,13 +28,16 @@ import {
   type ChartValueAxis,
   VerticalAxis,
   TrendLine,
-  formatAxisValue,
   type ChartLabelPosition,
-  formatPiePercent,
-  formatPieValue,
   labelTextStyle,
 } from './chart-parts'
-import { formatScatterTick } from './line-charts'
+import {
+  formatAxisValue,
+  formatCategory,
+  formatLabelValue,
+  formatPiePercent,
+  formatScatterTick,
+} from './chart-numbers'
 
 export function ScatterChart({
   seriesList,
@@ -291,7 +291,7 @@ function pieSliceLabels(
     // leader line at go unlabeled.
     if (share < 0.005) continue
     const percentText = formatPiePercent(share, percentFormat)
-    const valueText = formatPieValue(value, formatCode)
+    const valueText = formatLabelValue(value, formatCode, undefined)
     const lines =
       mode === 'category-value-percent'
         ? [truncateLabel(categories[index] ?? '', 12), valueText, percentText]
@@ -380,7 +380,7 @@ export function PieChart({
   readonly categoryFormat?: string | undefined
 } & ChartElementProps): React.JSX.Element {
   const { values } = series
-  const categories = series.categories.map((value) => formatCategoryLabel(value, categoryFormat))
+  const categories = series.categories.map((value) => formatCategory(value, categoryFormat))
   const total = values.reduce((sum, value) => sum + Math.max(0, value), 0) || 1
   const cx = 210
   const cy = 160
