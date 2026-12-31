@@ -20,6 +20,8 @@ test('a mind map grows by Tab and Enter and undoes step by step', async ({ page 
   const texts = group.locator('[data-el-type="text"]')
   await expect(texts.first()).toBeVisible()
   const count = await texts.count()
+  // the keys of a node load with the diagram's controls
+  await expect(frame.locator('[data-smartart-controls]')).toBeVisible()
 
   const typing = group.locator('[contenteditable="true"]')
   await texts.first().dblclick()
