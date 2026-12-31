@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Otevírání souborů MuseScore `.mscz` se připravuje.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Mohu otevřít MIDI a zobrazit jej jako noty?",

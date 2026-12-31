@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "MuseScore `.mscz` 파일 열기 기능은 곧 제공됩니다.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "MIDI 파일을 열어 악보로 볼 수 있나요?",

@@ -41,12 +41,15 @@
     {
       "glyph": "download",
       "title": "Export PDF, images, web pages and e-books",
-      "text": "File › Export PDF writes a PDF with real, selectable text and a bookmark for every heading. Export Pages as Images… writes a PNG per page, and File › Export makes an HTML page, a website folder or an EPUB book.",
+      "text": "File › Export PDF writes a PDF with real, selectable text, a bookmark for every heading, and the tags, language and alternative text a screen reader needs. Export Pages as Images… writes a PNG per page, and File › Export makes an HTML page, a website folder or an EPUB book with its notes. Tracked changes are written as if you had accepted them; comments stay out of the web page and the book.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
         "apps/docs/src/renderer/file-actions.ts exportImages, exportHtml, exportEpub",
         "packages/docs-core/src/i18n/app/en.ts appExportHtmlFolder",
-        "docs/spec/docs-pdf-export.md › Bookmarks"
+        "docs/spec/docs-pdf-export.md › Bookmarks",
+        "docs/spec/document-accessibility.md › Part B: tagged PDF from Docs",
+        "docs/spec/docs-export-lifecycle.md › What an export leaves out",
+        "packages/docs-core/src/i18n/app/en.ts appEpubNoComments"
       ]
     },
     {
@@ -83,12 +86,14 @@
     {
       "glyph": "table",
       "title": "Tables, pictures, shapes and equations",
-      "text": "The **Insert** tab adds tables, pictures, charts, shapes, WordArt, text boxes, drop caps, cover pages, symbols, links, bookmarks and cross-references, and drawings or icons from the **SVG assets** library. Equations are typed in LaTeX and drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself.",
+      "text": "The **Insert** tab adds tables, pictures, charts, SmartArt diagrams, mind maps, flowcharts, shapes, WordArt, text boxes, drop caps, cover pages, symbols, links, bookmarks and cross-references, and drawings or icons from the **SVG assets** library. Equations are typed in LaTeX and drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself.",
       "src": [
         "packages/docs-core/src/i18n/ribbon/en.ts ribbonGroupTables, ribbonGroupIllustrations, ribbonCoverPage, ribbonWordArt, ribbonDropCap, ribbonCrossRef, ribbonSvgAssets",
         "apps/docs/src/web-svelte/Insert.svelte svgAssets",
         "packages/docs-core/src/i18n/app/en.ts appInsertNewEquation",
-        "docs/spec/fonts.md › The math font"
+        "docs/spec/fonts.md › The math font",
+        "docs/spec/smartart.md",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonSmartArtMindMap, ribbonSmartArtFlowchart"
       ]
     },
     {
@@ -145,13 +150,35 @@
     {
       "glyph": "sparkles",
       "title": "AI assistant",
-      "text": "Once you add your own AI provider's key, the assistant appears and writes, translates, resolves comments and sums up revisions; its edits can be undone like yours. An agent you run, such as Claude Code or Codex, can also work on the open document through MCP or the command line. Remove Background needs neither: its model is part of the app.",
+      "text": "Once you add your own AI provider's key, the assistant appears and writes, translates, resolves comments and sums up revisions; its edits can be undone like yours. Review › Translate › **Translate document…** translates the whole document into a new copy or in place, with its layout and formatting kept and your own list of terms. An agent you run, such as Claude Code or Codex, can also work on the open document through MCP or the command line. Remove Background needs neither: its model is part of the app.",
       "src": [
         "AGENTS.md › UI rules › AI",
         "docs/spec/ai.md",
         "docs/spec/agent-connector.md",
-        "packages/docs-core/src/i18n/ribbon/en.ts ribbonTranslate, ribbonAiComments, ribbonAiRevisions"
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonTranslate, ribbonAiComments, ribbonAiRevisions",
+        "docs/spec/translate-document.md › What the user does"
       ]
+    },
+    {
+      "glyph": "contact",
+      "title": "Mail merge",
+      "text": "Write fields such as `{{name}}` in a letter, or open one with Word’s own merge fields, and choose **File › Mail merge…**. Paste rows from a spreadsheet or open an `.xlsx`, `.csv` or `.tsv` table, step through the records, then make one document with every copy or separate files in a ZIP. **Labels** fills a sheet of address labels from the first cell of the table.",
+      "src": [
+        "docs/spec/cli-merge.md › In Docs",
+        "packages/docs-core/src/i18n/app/en.ts appMergeTitle, appMergeLabels, appMergeFiles"
+      ]
+    },
+    {
+      "glyph": "mic",
+      "title": "Type by speaking",
+      "text": "Home › Voice › **Dictate** writes what you say after the cursor, a phrase at a time, and stops after two minutes of silence. A speech model runs on your device: it is downloaded once from GladOffice’s own site, and your voice is not sent or stored.",
+      "src": ["docs/spec/stt.md › 9. Docs: Dictate"]
+    },
+    {
+      "glyph": "eye",
+      "title": "Check Accessibility",
+      "text": "Review › **Check Accessibility** lists what gets in the way of readers who use a screen reader or see little: pictures without alternative text, skipped heading levels, tables without a header row, weak contrast, a missing title or language. Select a line to go to the place; where there is one right answer, a button makes the change.",
+      "src": ["docs/spec/document-accessibility.md › Part A: Docs checker (built)"]
     }
   ],
   "sections": [
@@ -207,9 +234,14 @@
     {
       "h2": "Limits",
       "paragraphs": [
-        "A very large document opens in Read Mode, and you press Esc to edit it. In large documents spelling is not checked as you type until you turn it on under Review › Spelling."
+        "A very large document opens in Read Mode, and you press Esc to edit it. In large documents spelling is not checked as you type until you turn it on under Review › Spelling.",
+        "Mail merge does not send e-mail and has no conditions. In a translation, equations, code, locked content controls and text inside pictures stay in their language."
       ],
-      "src": ["packages/docs-core/src/i18n/app/en.ts appDocLargeReadOnly, appDocLargeSpellOff"]
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appDocLargeReadOnly, appDocLargeSpellOff",
+        "docs/spec/cli-merge.md › In Docs",
+        "docs/spec/translate-document.md › What is translated"
+      ]
     }
   ],
   "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]

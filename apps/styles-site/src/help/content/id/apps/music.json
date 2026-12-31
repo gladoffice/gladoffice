@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Dukungan untuk membuka berkas MuseScore `.mscz` segera hadir.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Bisakah saya membuka MIDI dan melihatnya sebagai partitur?",

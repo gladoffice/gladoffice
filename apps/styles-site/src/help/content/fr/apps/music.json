@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "L’ouverture des fichiers MuseScore `.mscz` est à venir.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Puis-je ouvrir un MIDI et le voir comme partition ?",

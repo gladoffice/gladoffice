@@ -146,19 +146,20 @@
     {
       "glyph": "scan-text",
       "title": "Recognize text (OCR)",
-      "text": "**Image › Recognize text (OCR)…** reads the text in the selection, or in the whole image, in one of 21 languages, with English always read too. Copy the result in one click, or **Add as text layers** to get one editable text layer per line, placed over the original. The language you pick is remembered, and the PDF app's OCR starts with it too.",
+      "text": "**Image › Recognize text (OCR)…** reads the text in the selection, or in the whole image, in one of 21 languages, with English always read too. Copy the result in one click, or **Add as text layers** to get one editable text layer per line, placed over the original. **Identify font** names the closest GladOffice fonts for a line, and **Replace with editable text** paints out the printed line and sets it again as real text. The language you pick is remembered, and the PDF app's OCR starts with it too.",
       "src": [
         "docs/spec/image-editor.md › Recognize text",
         "packages/image-editor/src/late/locales/en.ts ocrMenu ocrAreaWhole ocrAddLayers",
         "packages/i18n/src/ocr-languages.ts OCR_LANGUAGE_KEY",
         "packages/image-editor/tests/ocr.test.ts",
-        "e2e/web/image-ocr.spec.ts"
+        "e2e/web/image-ocr.spec.ts",
+        "docs/spec/image-editor.md › Identify font, Replace with editable text"
       ]
     },
     {
       "glyph": "move",
       "title": "Move and align layers",
-      "text": "With the Move tool, a press picks the topmost layer with a visible pixel under the pointer and the same drag moves it. Hold Ctrl (⌘ on a Mac) to move the active layer instead, and with a selection the drag moves the selected pixels. A faint outline shows the layer a click would pick. The active layer's content has an outline with handles: drag a side or a corner to scale it, or just outside a corner to turn it. Shift keeps a drag level, upright or at 45°, Alt-drag (Option on a Mac) moves a copy, and a double-click on a text opens it for editing. Six **Align** buttons line the layer up with the selection, or with the canvas when nothing is selected.",
+      "text": "With the Move tool, a press picks the topmost layer with a visible pixel under the pointer and the same drag moves it. Hold Ctrl (⌘ on a Mac) to move the active layer instead, and with a selection the drag moves the selected pixels. A faint outline shows the layer a click would pick. The active layer's content has an outline with handles: drag a side or a corner to scale it, or just outside a corner to turn it. Shift keeps a drag level, upright or at 45°, Alt-drag (Option on a Mac) moves a copy, and a double-click on a text opens it for editing. Six **Align** buttons line the layer up with the selection, or with the canvas when nothing is selected. Ctrl-click or Shift-click in the Layers panel to choose several layers and move, align or distribute them together. Parts moved off the canvas are kept, and **Image › Reveal All** shows them again.",
       "src": [
         "docs/spec/image-editor.md › Tools Move (Auto-select, Layer bounds, Transform handles, Hover outline, Align, Double-click on a text, Shift, Alt/Option-drag copies)",
         "packages/image-editor/tests/move-autoselect.test.ts the topmost layer with a visible pixel wins",
@@ -166,7 +167,9 @@
         "packages/image-editor/tests/move-align.test.ts",
         "packages/image-editor/tests/move-parity.test.ts",
         "packages/image-editor/src/late/locales/en.ts alignLeft alignHCenter alignRight alignTop alignVCenter alignBottom",
-        "e2e/web/image-editor-move.spec.ts"
+        "e2e/web/image-editor-move.spec.ts",
+        "docs/spec/image-editor.md › Several layers",
+        "docs/spec/image-editor.md › Pixels outside the canvas"
       ]
     },
     {
@@ -201,7 +204,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Colour adjustments and filters",
-      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, High pass, noise, Median, Pixelate, Emboss and Find edges. Every slider with a number, in the options bar and in the adjustment, filter and Layer Style dialogs, is a number field with its unit inside: type a value, or use the slider that shows under the field while it has the focus.",
+      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, noise, Pixelate, and effects such as Light leak, Halation, Halftone, Glitch, Pencil sketch and Comic. **Looks…** has about twenty film and colour presets with an **Amount** slider, and keeps your own chains as My looks. Every slider with a number, in the options bar and in the adjustment, filter and Layer Style dialogs, is a number field with its unit inside: type a value, or use the slider that shows under the field while it has the focus.",
       "src": [
         "packages/image-editor/src/packs/adjust.ts commands",
         "packages/image-editor/src/adjust/registry.ts",
@@ -212,7 +215,9 @@
         "docs/spec/image-editor.md › Look (Brush size, Slider fields everywhere)",
         "packages/image-editor/tests/slider-fields.test.ts every slider of the options bar is a slider field",
         "docs/spec/shell.md › Slider field",
-        "docs/spec/image-editor.md › Tools (Options bar: slider field, unit inside, slider while focused)"
+        "docs/spec/image-editor.md › Tools (Options bar: slider field, unit inside, slider while focused)",
+        "docs/spec/image-editor.md › Looks, My looks",
+        "docs/spec/image-editor.md (light and style effects)"
       ]
     },
     {
@@ -249,6 +254,25 @@
         "packages/image-editor/src/shell.svelte.ts openFromLibrary",
         "packages/image-editor/src/packs/library.ts",
         "packages/image-editor/src/locales/en.ts libraryOpen libraryInsert"
+      ]
+    },
+    {
+      "glyph": "scaling",
+      "title": "Enlarge and clean up photos on your device",
+      "text": "**Smart Upscale & Enhance…** enlarges an image with sharp edges, and **Smart Denoise…** in the Filter menu takes the noise out of a dark photo. Both use models that run on your device, downloaded once from GladOffice's own site: about 2.4 MB for upscaling, about 54 MB for denoising.",
+      "src": [
+        "docs/spec/image-editor.md › Smart Upscale & Enhance",
+        "docs/spec/image-editor.md › Smart Denoise",
+        "docs/spec/shell.md (upscale model 2.4 MB)"
+      ]
+    },
+    {
+      "glyph": "lasso",
+      "title": "Generative fill with your own AI provider",
+      "text": "With OpenAI or Google Gemini connected, select an area and choose **Edit › Generative fill…**, then describe what should be there. The description and the part of the picture round the selection go to that provider, which charges you for it. The result is a new layer, so the picture below stays as it was.",
+      "src": [
+        "docs/spec/generated-pictures.md › What the user does",
+        "docs/spec/generated-pictures.md › What is stored"
       ]
     }
   ],
@@ -326,7 +350,7 @@
           ]
         },
         {
-          "text": "[PSD](formats/psd) writes all of these back, text as Photoshop text layers and shapes as vector shape layers, with a flattened copy for other programs. A text's shadow is saved in its pixels only, so a reopened text no longer has it as a setting. GIF, PNG and WebP can keep an animation. Other formats flatten the image.",
+          "text": "[PSD](formats/psd) writes all of these back, text as Photoshop text layers and shapes as vector shape layers, with a flattened copy for other programs. A text's shadow comes back as a setting when you open the file here; in Photoshop it is part of the text's pixels. GIF, PNG and WebP can keep an animation. Other formats flatten the image.",
           "src": [
             "packages/image-editor/src/formats/psd.ts decodePsd encodePsd",
             "packages/image-editor/src/codec.ts encodeLayers",
@@ -336,7 +360,8 @@
             "docs/spec/image-editor.md › Full image editor › Shape layers (PSD)",
             "packages/image-editor/src/formats/psd-text.ts",
             "packages/image-editor/src/formats/psd-shape.ts",
-            "packages/image-editor/src/codec.ts encodeAnimation"
+            "packages/image-editor/src/codec.ts encodeAnimation",
+            "docs/spec/image-editor.md (PSD round trip keeps a text's shadow)"
           ]
         },
         {
@@ -428,10 +453,11 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "The editor works with 8 bits a colour channel. A 16-bit PNG, TIFF or PSD opens at 8 bits.",
+          "text": "The editor shows and paints 8 bits a colour channel. A 16-bit PNG or TIFF is still saved at 16 bits when your only changes are adjustment layers for Brightness/Contrast, Levels, Curves, Invert colors or Temperature and tint; any other edit gives 8 bits, and a notice says so when the file opens. A 16-bit PSD opens at 8 bits.",
           "src": [
             "packages/image-editor/src/pixels.ts Pixels",
-            "packages/image-editor/src/formats/psd.ts bytes"
+            "packages/image-editor/src/formats/psd.ts bytes",
+            "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)"
           ]
         },
         {

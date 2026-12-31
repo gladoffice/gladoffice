@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "MuseScore `.mscz` फ़ाइलें खोलने की सुविधा जल्द आएगी।",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "क्या MIDI खोलकर स्वरलिपि देख सकता हूँ?",

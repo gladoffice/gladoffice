@@ -81,12 +81,14 @@
     {
       "glyph": "captions",
       "title": "Captions",
-      "text": "Add caption lines on their own row, or import an `.srt` or `.vtt` file, and export them as either. **Caption style…** sets the font, size and colours, with **Spoken words** and **Words to come** for captions that light up word by word. Captions are burned into the exported video, and **Subtitle file (.srt)** also saves an `.srt` beside it.",
+      "text": "Add caption lines on their own row, or import an `.srt` or `.vtt` file, and export them as either. **Transcribe speech…** in the row's menu writes them from what is said in the video, up to an hour, with a speech model that runs on your device and is downloaded once. **Caption style…** sets the font, size and colours, with **Spoken words** and **Words to come** for captions that light up word by word. Captions are burned into the exported video, and **Subtitle file (.srt)** also saves an `.srt` beside it, named so that a player does not show the captions twice.",
       "src": [
         "docs/spec/video.md › 10. Captions",
         "packages/artboard/src/components/video/CaptionRow.svelte (Import subtitles…, Export subtitles (.srt), (.vtt), Caption style…)",
         "packages/artboard/src/components/video/CaptionStyle.svelte",
-        "docs/spec/video.md › 10 Word-timed captions"
+        "docs/spec/video.md › 10 Word-timed captions",
+        "docs/spec/stt.md › 4. Video: Transcribe speech",
+        "docs/spec/video.md (besideVideo)"
       ]
     },
     {
@@ -108,9 +110,10 @@
     {
       "glyph": "layout-template",
       "title": "Templates with sound",
-      "text": "Start from a landscape, mobile or story video template. Its music, sound effects and captions come with it.",
+      "text": "Start from a landscape, mobile or story video template. Its music, sound effects and captions come with it. A presentation template works too: each slide becomes a scene, with its animations timed.",
       "src": [
-        "docs/spec/video.md › 1. The document (Templates, Templates with sound and captions), 2. The shell (Home card)"
+        "docs/spec/video.md › 1. The document (Templates, Templates with sound and captions), 2. The shell (Home card)",
+        "docs/spec/video.md › Presentations as videos"
       ]
     },
     {
@@ -121,6 +124,18 @@
         "docs/spec/video.md › 5. HyperFrames, 13. Remotion project export",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS hyperframes, remotion"
       ]
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Record the screen",
+      "text": "Elements › Video and audio › **Screen recording** records a screen, a window or a tab for up to 10 minutes as a scene of its own, with your microphone and camera if you choose them. **Zoom in where things happen** adds zooms to the busy places, which you can move or delete on the timeline.",
+      "src": ["docs/spec/video.md › 15. Screen recording and zooms"]
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Chart films from a table",
+      "text": "A bar race, growing columns, a drawn line or a ring comes from the [Spreadsheet app](apps/sheet): select the table there and choose Insert › Charts › **Chart video**. The film opens here with an opening title and a closing frame, all of it editable.",
+      "src": ["docs/spec/data-film.md › What the user does, The film"]
     }
   ],
   "sections": [

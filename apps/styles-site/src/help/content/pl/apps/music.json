@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Otwieranie plików MuseScore `.mscz` pojawi się wkrótce.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Czy mogę otworzyć MIDI i zobaczyć nuty?",

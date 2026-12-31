@@ -2,13 +2,17 @@
   "title": "Free sheet music and notation editor, no upload | GladOffice",
   "description": "Write and play sheet music in your browser. Open MusicXML, MIDI and ABC, add chords and accompaniment, and export MP3, WAV, FLAC or a PDF score.",
   "h1": "Write, play and convert sheet music in your browser",
-  "lead": "Write notes on a staff, add chord symbols and a backing band, and hear the result at once. Open MusicXML, MIDI and ABC files and export audio or a printable score.",
+  "lead": "Write notes on a staff, add chord symbols and a backing band, and hear the result at once. Open MusicXML, MuseScore, MIDI and ABC files and export audio or a printable score.",
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Your own files",
-      "text": "Songs save as `.gladmusic`. An opened MusicXML, MIDI or ABC file becomes a new `.gladmusic` song with the same name, so the original is never overwritten.",
-      "src": ["apps/music/src/mount.svelte.ts SAVE_FORMATS", "docs/spec/music.md › Editor wiring"]
+      "text": "Songs save as `.gladmusic`. An opened MusicXML, MuseScore, MIDI or ABC file becomes a new `.gladmusic` song with the same name, so the original is never overwritten.",
+      "src": [
+        "apps/music/src/mount.svelte.ts SAVE_FORMATS",
+        "docs/spec/music.md › Editor wiring",
+        "docs/spec/music/interchange.md › MuseScore"
+      ]
     },
     {
       "label": "Music library",
@@ -45,13 +49,14 @@
     {
       "glyph": "layers",
       "title": "Chords with a backing band",
-      "text": "Type chord symbols such as Am7 or D/F# above the bars. Pad, arpeggio, bass line and drum tracks play from those chords in a style you pick (Pop, Ballad, Rock, Disco, Bossa nova or Waltz), and you can turn any of them into notes to edit them.",
+      "text": "Type chord symbols such as Am7 or D/F# above the bars. Pad, arpeggio, bass line and drum tracks play from those chords in a style you pick (among them Pop, Ballad, Rock, Disco, Bossa nova, Waltz, Latin, Funk, Reggae and Country), and you can turn any of them into notes to edit them. **Drum fills** leads from section to section, the **Drum grid** sets each hit, and **Add intro** and **Add ending** write those parts from the song's own chords.",
       "src": [
         "docs/spec/music.md › One score",
         "docs/spec/music.md › Tracks in the panel",
         "apps/music/src/strings.ts convertToNotes",
         "apps/music/src/strings.ts style_pop … style_waltz",
-        "docs/spec/music/editor.md › Accompaniment styles"
+        "docs/spec/music/editor.md › Accompaniment styles",
+        "apps/music/src/i18n/en.ts style_latin, drumFills, drumGrid, addIntro"
       ]
     },
     {
@@ -96,28 +101,33 @@
     {
       "glyph": "arrow-up-down",
       "title": "Transpose and change the key",
-      "text": "**Transpose** moves the whole song or the selection by any interval up to an octave. Song settings change the key, time signature and pickup, and add key, time and tempo changes at a given bar.",
+      "text": "**Transpose** moves the whole song or the selection by any interval up to an octave. Song settings change the key, time signature and pickup, and add key, time and tempo changes at a given bar. **Written for** shows a part in the key a transposing instrument reads, such as a B♭ clarinet, and **Clef from here** changes the clef inside a piece.",
       "src": [
         "docs/spec/music.md › Transpose",
-        "docs/spec/music.md › Song settings: key, time, pickup and tempo"
+        "docs/spec/music.md › Song settings: key, time, pickup and tempo",
+        "apps/music/src/i18n/en.ts writtenFor, clefFromHere"
       ]
     },
     {
       "glyph": "metronome",
       "title": "Playback, metronome and count-in",
-      "text": "Space plays and pauses; the Stop and Loop buttons sit beside Play. A metronome clicks every beat while the song plays, and a count-in of one or two bars plays before it starts.",
+      "text": "Space plays and pauses; the Stop and Loop buttons sit beside Play. A metronome clicks every beat while the song plays, and a count-in of one or two bars plays before it starts. **Practice speed** slows the song down to 50 % at the same pitch; the song and its exports keep their tempo.",
       "src": [
         "docs/spec/music.md › Metronome in the transport",
         "apps/music/src/strings.ts countInOne",
         "apps/music/src/MusicToolbar.svelte transport (Play (Space), Stop, Loop)",
-        "docs/spec/music/editor.md › Transport"
+        "docs/spec/music/editor.md › Transport",
+        "docs/spec/music/editor.md › Practice speed"
       ]
     },
     {
       "glyph": "keyboard",
       "title": "On-screen piano keyboard",
-      "text": "Show a keyboard under the score and click a key to write that note. Shift and click adds the note to a chord.",
-      "src": ["docs/spec/music.md › Piano keyboard"]
+      "text": "Show a keyboard under the score and click a key to write that note. Shift and click adds the note to a chord. **MIDI keyboard** takes the notes from a connected keyboard, and **Record** writes what you play along with the song, snapped to a grid; your browser must support MIDI devices.",
+      "src": [
+        "docs/spec/music.md › Piano keyboard",
+        "docs/spec/music/editor.md › MIDI keyboard, Recording"
+      ]
     },
     {
       "glyph": "library",
@@ -142,13 +152,28 @@
       "title": "AI reads and edits the score",
       "text": "The AI assistant is optional and stays hidden until you add your own AI provider or connect an agent. Then it can read, write and check the score, and each AI change is one step you can undo.",
       "src": ["docs/spec/music.md › Agent surface", "AGENTS.md › UI rules AI"]
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Piano roll and curves",
+      "text": "**Piano roll** shows the same notes on a time grid: double-click to write one, drag it to move it, drag its end to change its length. The lane under it draws the volume and the pan of any track over time.",
+      "src": ["docs/spec/music/editor.md › Piano roll, Curves"]
+    },
+    {
+      "glyph": "file-archive",
+      "title": "Stems for mixing elsewhere",
+      "text": "File › Export › **Stems** saves one sound file per track, all of the same length, in a ZIP. They leave out the last compressor and limiter, so you can mix them again in another program.",
+      "src": [
+        "apps/music/src/late/locales/en.ts stemsNote",
+        "docs/spec/music/interchange.md › Stems"
+      ]
     }
   ],
   "sections": [
     {
       "h2": "Opening other notation files",
       "paragraphs": [
-        "When you open a MusicXML file, compressed or not (`.mxl`), a MIDI file or an ABC file, the app converts it into its own score and shows a **Conversion report** when needed, by part and measure. Notes are never invented or corrected.",
+        "When you open a MusicXML file, compressed or not (`.mxl`), a MuseScore file (`.mscz` or `.mscx`), a MIDI file or an ABC file, the app converts it into its own score and shows a **Conversion report** when needed, by part and measure. Notes are never invented or corrected.",
         "A plain `.xml` file opens in the Code & Text app from Home. To open a MusicXML file saved as `.xml`, use File › Import… in the Music & Scores app."
       ],
       "src": [
@@ -156,28 +181,23 @@
         "docs/spec/music.md › Editor wiring",
         "apps/music/src/strings.ts interchangeReport",
         "apps/web/src/shell-registry.ts music (mxl open-only)",
-        "apps/music/src/mount.svelte.ts showReport"
+        "apps/music/src/mount.svelte.ts showReport",
+        "docs/spec/music/interchange.md › MuseScore"
       ]
     },
     {
       "h2": "Limits",
       "paragraphs": [
         "MP3, WAV and other sound files open in the [Audio app](apps/audio). In Music & Scores, use Add reference audio… to play along, or Record melody or Melody from audio file… to turn a tune into notes.",
-        "Lyrics are kept and printed, but the voices do not sing them. For a MuseScore `.mscz` file, export MusicXML from MuseScore and open that."
+        "Lyrics are kept and printed, but the voices do not sing them. A MuseScore file must come from MuseScore 3 or 4; open an older one there and save it again. GladOffice does not write MuseScore files, so export MusicXML to go back."
       ],
       "src": [
         "docs/spec/music.md › Audio",
         "docs/spec/music.md › Beta release",
         "apps/music/src/MusicToolbar.svelte melodyFromFile",
-        "apps/music/src/strings.ts addReference, recordMelody, melodyFromFile"
+        "apps/music/src/strings.ts addReference, recordMelody, melodyFromFile",
+        "docs/spec/music/interchange.md › MuseScore"
       ]
-    }
-  ],
-  "comingConversions": [
-    {
-      "text": "Opening MuseScore `.mscz` files is coming.",
-      "src": ["docs/spec/music.md › Beta release"],
-      "coming": true
     }
   ],
   "faq": [

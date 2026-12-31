@@ -55,10 +55,12 @@
     {
       "glyph": "table",
       "title": "Tables and PivotTables",
-      "text": "Format a range as an Excel table, build a PivotTable or PivotChart from the selection, and filter it with slicers and timelines.",
+      "text": "Format a range as an Excel table, build a PivotTable or PivotChart from the selection, and filter it with slicers and timelines. Refresh brings in new rows and members and redraws the PivotCharts; before you delete a column that a PivotTable uses, the app asks.",
       "src": [
         "apps/sheets/src/chrome/ribbon/home-insert.ts INSERT appGroupTables appGroupFilters",
-        "docs/spec/editors/spreadsheet.md › Sheets chrome › Floating panels"
+        "docs/spec/editors/spreadsheet.md › Sheets chrome › Floating panels",
+        "docs/spec/editors/spreadsheet-screen.md (PivotTable source)",
+        "docs/spec/editors/spreadsheet.md › PivotCharts"
       ]
     },
     {
@@ -134,24 +136,26 @@
     {
       "glyph": "image-minus",
       "title": "Pictures and background removal",
-      "text": "Insert images, icons, check boxes, text boxes, links, equations and symbols. Right-click a picture and choose **Remove background**: **One-click remove** finds the subject with U²-Net, an AI model that runs on your device, or **By color** clears a colour you pick. It downloads about 5 or 7 MB once from GladOffice's own site and then works offline. **Edit image** opens the picture in the [Image app](apps/image).",
+      "text": "Insert images, icons, check boxes, text boxes, links, equations and symbols. **Place in Cell** puts a picture into the cell itself, **Place over Cells** lays it on the sheet. Right-click a picture and choose **Remove background**: **One-click remove** finds the subject with U²-Net, an AI model that runs on your device, or **By color** clears a colour you pick. It downloads about 5 or 7 MB once from GladOffice's own site and then works offline. **Edit image** opens the picture in the [Image app](apps/image).",
       "src": [
         "apps/sheets/src/chrome/ribbon/home-insert.ts INSERT appGroupIllustrations, appGroupCheckbox, appGroupSymbols",
         "apps/sheets/src/renderer/i18n/app/en.ts appRemoveBackground, appEditPicture",
         "docs/spec/editors/design-slide-tools.md › Remove Background",
         "docs/spec/architecture.md › Heavy files on use (cutout, ort)",
-        "packages/cutout/src/RemoveBackgroundDialog.svelte firstUseSize"
+        "packages/cutout/src/RemoveBackgroundDialog.svelte firstUseSize",
+        "apps/sheets/src/renderer/i18n/app/en.ts appPlaceInCell, appPlaceOverCells"
       ]
     },
     {
       "glyph": "sparkles",
       "title": "AI assistant",
-      "text": "After you add your own AI provider's key, the AI button in the top bar opens the assistant, which offers AI Check and AI Analyze, and Translate appears on the Review tab. The assistant, or an agent you connect over MCP or the command line, can also set a chart's axis step, move a series to a secondary axis or add a linear trendline.",
+      "text": "After you add your own AI provider's key, the AI button in the top bar opens the assistant, which offers AI Check and AI Analyze, and Translate appears on the Review tab, for the selection or, with **Translate document…**, for the whole workbook. Texts that a formula, a filter or a drop-down list compares with stay as they are and are named. The assistant, or an agent you connect over MCP or the command line, can also set a chart's axis step, move a series to a secondary axis or add a linear trendline.",
       "src": [
         "apps/web/src/components/AgentDock.svelte chipIds",
         "apps/sheets/src/renderer/i18n/ai/en.ts aiCheckBtn aiAnalyzeBtn",
         "AGENTS.md › UI rules › AI",
-        "docs/spec/sheets-agent.md › Chart axes"
+        "docs/spec/sheets-agent.md › Chart axes",
+        "docs/spec/translate-document.md › Workbooks"
       ]
     },
     {
@@ -159,6 +163,18 @@
       "title": "Pictures from other sites",
       "text": "An `IMAGE()` formula that points to another website shows a placeholder. A workbook never makes the app load anything from another site.",
       "src": ["docs/spec/editors/spreadsheet.md › Pictures from other sites"]
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Turn a table into a chart video",
+      "text": "Select a table with its headings and choose Insert › Charts › **Chart video**: a bar race, growing columns, a drawn line or a ring. Set the title, the length and landscape or portrait, and the film opens in the [Video app](apps/movie), where you can edit it. It keeps no link to the workbook, so make it again when the numbers change.",
+      "src": ["docs/spec/data-film.md › What the user does"]
+    },
+    {
+      "glyph": "eye",
+      "title": "Check Accessibility",
+      "text": "Review › **Check Accessibility** finds pictures and charts without alternative text, sheets still called Sheet1, tables without a header row, and merged cells in a header. You can write the alternative text in the same panel.",
+      "src": ["docs/spec/document-accessibility.md › Part E: workbooks"]
     }
   ],
   "sections": [
@@ -182,19 +198,21 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "An `.xlsb` file opens as a new `.xlsx` copy with values, formulas and date formats only. Its other formatting does not come along.",
+          "text": "An `.xlsb` file opens as a new `.xlsx` copy with its values, formulas, number formats, names and hidden sheets. Fonts, fills, borders and charts do not come along.",
           "src": [
             "docs/spec/editors/spreadsheet.md › Through the office converter",
-            "apps/sheets/native/xlsx-engine/src/convert.rs"
+            "apps/sheets/native/xlsx-engine/src/convert.rs",
+            "docs/spec/editors/spreadsheet.md (an_xlsb_keeps_the_number_formats_of_its_cells)"
           ]
         },
         {
-          "text": "Where the document converter cannot run, an `.xls` or `.ods` file opens as a new `.xlsx` copy with its values and date formats. An `.ods` keeps its formulas; most `.xls` formulas arrive as their values.",
+          "text": "Where the document converter cannot run, an `.xls` or `.ods` file opens as a new `.xlsx` copy with its values, date formats, names and hidden sheets. An `.ods` keeps its formulas; most `.xls` formulas arrive as their values.",
           "src": [
             "docs/spec/editors/spreadsheet.md › Through the office converter",
             "docs/spec/architecture.md › Heavy files on use",
             "docs/spec/shell.md › Install",
-            "docs/spec/editors/spreadsheet.md › Formulas and dates the converter carries over (2026-11-19)"
+            "docs/spec/editors/spreadsheet.md › Formulas and dates the converter carries over (2026-11-19)",
+            "docs/spec/editors/spreadsheet.md (the engine’s own converter)"
           ]
         },
         {
@@ -203,6 +221,14 @@
             "apps/sheets/src/renderer/print-html.ts MAX_PRINT_CELLS",
             "apps/sheets/src/renderer/i18n/app/en.ts appPrintTooLarge"
           ]
+        },
+        {
+          "text": "A text file of more than 250,000 cells saves your typed values and inserted or deleted rows and columns. After a formula, a filled range or moved cells, save it as `.xlsx`.",
+          "src": ["docs/spec/editors/spreadsheet.md (editedCsv, large-csv-save.test.ts)"]
+        },
+        {
+          "text": "Inserting, deleting or sorting rows cannot be saved in a sheet whose data is larger than 64 MiB unpacked. The app says so and leaves the file as it was.",
+          "src": ["docs/spec/editors/spreadsheet.md › Rows and columns in a worksheet over 64 MiB"]
         }
       ]
     }

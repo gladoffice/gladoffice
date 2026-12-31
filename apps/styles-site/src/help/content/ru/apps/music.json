@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Открытие MuseScore `.mscz` скоро появится.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Можно открыть MIDI и увидеть ноты?",
