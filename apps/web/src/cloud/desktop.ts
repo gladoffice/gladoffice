@@ -83,7 +83,7 @@ export async function browserTrip(wish: CloudWish, done: string) {
     answer,
     // the first call's answer is this one's too, and a code is good for one exchange
     again: () => void ask().catch(() => {}),
-    end: () => void app.invoke('cloud_sign_in_cancel').catch(() => {}),
+    end: () => void app.invoke('cloud_sign_in_cancel', { challenge }).catch(() => {}),
   }
 }
 

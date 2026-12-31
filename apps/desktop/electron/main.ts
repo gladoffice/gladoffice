@@ -656,7 +656,7 @@ function serveCommands(
       if (offline?.noNetwork) throw new Error('offline')
       return cloudSignIn.start(...asked)
     },
-    cloud_sign_in_cancel: () => cloudSignIn.cancel(),
+    cloud_sign_in_cancel: (challenge: string) => cloudSignIn.cancel(challenge),
   }
   const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
   ipcMain.handle('gladoffice:invoke', (event, command: unknown, args: unknown, body: unknown) =>

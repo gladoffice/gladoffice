@@ -20,7 +20,11 @@ async function bodyBytes(body: BodyInit | null | undefined): Promise<Uint8Array 
   if (typeof body === 'string') return new TextEncoder().encode(body)
   if (body instanceof Blob) return new Uint8Array(await body.arrayBuffer())
   if (body instanceof ArrayBuffer) return new Uint8Array(body)
-  if (ArrayBuffer.isView(body)) return new Uint8Array(body.buffer, body.byteOffset, body.byteLength)
+  if (ArrayBuffer.isView(body)) {
+    const bytes = new Uint8Array(body.buffer, body.byteOffset, body.byteLength)
+    // the IPC copies a view's whole buffer: a piece of a large file goes alone
+    return bytes.byteLength < bytes.buffer.byteLength ? bytes.slice() : bytes
+  }
   return undefined
 }
 

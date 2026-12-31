@@ -12,7 +12,7 @@ const asked = (wish = 'sign-in', challenge = 'challenge'): SignInAsked => [
   'You can close this window.',
 ]
 let signIn: CloudSignIn | undefined
-afterEach(() => signIn?.cancel())
+afterEach(() => ['challenge', 'another'].forEach((one) => signIn?.cancel(one)))
 
 function begin(wish?: string, patience?: number) {
   const open = vi.fn(async (_address: string) => {})
@@ -58,6 +58,7 @@ it('the browser opens Google’s page and its code comes back to this computer',
   expect(rest).toEqual({
     client_id: 'desk',
     response_type: 'code',
+    access_type: 'offline',
     scope: 'https://www.googleapis.com/auth/drive.file',
     code_challenge: 'challenge',
     code_challenge_method: 'S256',
@@ -110,7 +111,7 @@ it('a refusal, a cancel, no answer in time and no browser end the wait and free 
 
   const given = begin()
   google = await given.page()
-  given.signIn.cancel()
+  given.signIn.cancel('challenge')
   await expect(given.answer).rejects.toThrow('cancelled')
   await vi.waitFor(() => expect(comeBack(google, { code: 'c' })).rejects.toThrow())
 
@@ -128,6 +129,8 @@ it('the same sign-in asked for again opens the same page; another one ends it', 
   const other = app.start(...asked('open', 'another'))
   await expect(answer).rejects.toThrow('cancelled')
   await expect(again).rejects.toThrow('cancelled')
+  // the page of the one that ended says so late
+  app.cancel('challenge')
   await comeBack(await page(2), { code: 'c', picked_file_ids: 'f1' })
   expect((await other).ids).toEqual(['f1'])
   expect(open).toHaveBeenCalledTimes(3)
@@ -135,7 +138,7 @@ it('the same sign-in asked for again opens the same page; another one ends it', 
 
 it('a sign-in given up while it starts opens no page', async () => {
   const { open, answer, signIn: app } = begin()
-  app.cancel()
+  app.cancel('challenge')
   await expect(answer).rejects.toThrow('cancelled')
   await new Promise((resolve) => setImmediate(() => setImmediate(resolve)))
   expect(open).not.toHaveBeenCalled()

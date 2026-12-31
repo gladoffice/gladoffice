@@ -75,6 +75,7 @@ class Trip {
       client_id: client,
       redirect_uri: this.redirect,
       response_type: 'code',
+      access_type: 'offline',
       scope: SCOPE,
       state: this.state,
       code_challenge: challenge,
@@ -133,7 +134,7 @@ export class CloudSignIn {
   /** Opens the browser and waits; asked again with the same challenge, opens the same page again. */
   start(...asked: SignInAsked): Promise<SignInAnswer> {
     if (this.trip?.asked[1] !== asked[1]) {
-      this.cancel()
+      this.trip?.fail('cancelled')
       this.trip = new Trip(asked, this.patience)
     }
     const trip = this.trip!
@@ -141,8 +142,10 @@ export class CloudSignIn {
     return trip.answer
   }
 
-  cancel(): void {
-    this.trip?.fail('cancelled')
+  /** Ends that sign-in; one that another has replaced ends nothing. */
+  cancel(challenge: string): void {
+    if (this.trip?.asked[1] !== challenge) return
+    this.trip.fail('cancelled')
     this.trip = undefined
   }
 }

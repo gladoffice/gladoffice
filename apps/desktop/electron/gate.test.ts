@@ -111,6 +111,7 @@ describe('the IPC gate', () => {
       ['git_set_note', { path: '/a', version: 'v', note: 'n'.repeat(65_537) }],
       ['keychain_set', { name: 'ai-configuration', secret: 's'.repeat(4097) }],
       ['cloud_sign_in', { client: 'c', challenge: 'x', wish: 'other', done: '' }],
+      ['cloud_sign_in_cancel', {}],
       ['updates_set_mode', { mode: 'always' }],
       ['updates_skip', { version: 'v'.repeat(129) }],
       ['updates_skip', {}],

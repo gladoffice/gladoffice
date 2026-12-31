@@ -59,6 +59,8 @@ let opened: string[]
 /** the token Google gives next */
 let token: string
 let lastAnswer: Record<string, string>
+/** the sign-ins the desktop app asked for */
+let challenges: string[]
 /** the desktop system's keychain */
 let keychain: Map<string, string>
 
@@ -591,12 +593,14 @@ it('the helper drops an answer with a wrong state and asks for the one scope onl
 /** the desktop app's main process: Google in the system's browser, with what the person does there */
 function desktopApp() {
   const ended = vi.fn()
+  challenges = []
   vi.stubGlobal('gladofficeDesktop', {
     on: () => () => {},
     async invoke(command: string, args?: Record<string, string>) {
-      if (command === 'cloud_sign_in_cancel') return void ended()
+      if (command === 'cloud_sign_in_cancel') return void ended(args!.challenge)
       expect(command).toBe('cloud_sign_in')
       opened.push(args!.wish!)
+      challenges.push(args!.challenge!)
       expect(args!.client).toBe('desk')
       if (abandoned) return new Promise(() => {})
       const code = `c${opened.length}`
@@ -613,7 +617,7 @@ it('the desktop app signs in once in the browser, and after a restart not at all
   const tab = await openReport()
   expect(textOf(tab.file)).toBe('monday')
   expect(dialogs.confirm).toBeUndefined()
-  expect(ended).toHaveBeenCalled()
+  expect(ended).toHaveBeenCalledExactlyOnceWith(challenges[0])
   await edit(tab, 'tuesday')
   expect(await shell.saveTab(tab)).toBe(true)
   expect(drive.text('f1')).toBe('tuesday')

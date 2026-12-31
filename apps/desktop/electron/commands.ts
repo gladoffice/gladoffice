@@ -185,7 +185,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       done: text(500),
     },
   },
-  cloud_sign_in_cancel: { electron: true },
+  cloud_sign_in_cancel: { electron: true, args: { challenge: text(128) } },
   // updates and storage, region
   updates_get: {},
   updates_set_mode: { args: { mode: oneOf('auto', 'notify', 'off') } },

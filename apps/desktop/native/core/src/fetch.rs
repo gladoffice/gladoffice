@@ -12,7 +12,7 @@ use std::net::{IpAddr, Ipv4Addr};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue, CONTENT_LENGTH};
 use serde::{Deserialize, Serialize};
 use tokio::sync::watch;
 
@@ -235,6 +235,10 @@ impl Fetches {
         }
         let mut request = client.request(method.clone(), url).headers(headers);
         if method != reqwest::Method::GET {
+            // hyper leaves the length of an empty body out, and Google answers 411 without it
+            if body.is_empty() {
+                request = request.header(CONTENT_LENGTH, 0);
+            }
             request = request.body(body);
         }
         let request = request.send();
