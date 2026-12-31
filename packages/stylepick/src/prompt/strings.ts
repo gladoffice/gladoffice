@@ -336,6 +336,30 @@ export const PROMPT_EN: PromptStrings = {
         'Build the picture as a press does: one flat ink at a time, a hair out of register, then pressed home; sheets lift, turn and stack under a camera square to the paper. Soft shadows and glows turn ink into light: leave them out, and let a colour arrive whole. Sound: a roller, the thump of the press, paper sliding and tearing.',
       'east-asian':
         'Let the empty part of the picture act: the camera travels along it as a hand unrolls a scroll, and mist, water or bare ground joins two places. Ornament from edge to edge leaves the eye nowhere to go: keep one thing moving in the open part and let it settle before the cut. Sound: one plucked string or wooden knock with silence around it, water, paper.',
+      painting:
+        'Let paint make the change: a stroke lays in a form, a wash spreads, one colour creeps under its neighbour; the camera drifts close enough to see the weave and the ridges. Texture that crawls over a moving shape looks like a filter: fix the grain to the ground and the strokes to their object. Sound: bristles, water, a cloth on the surface.',
+      drawing:
+        "Draw as a hand does: contour first, then detail, then shade, each stroke starting near where the last one ended, the camera close to the tip. Outlines that all trace at once look machine-made: let one line lead. A living thing's line may tremble from drawing to drawing; the sheet stays still. Sound: the nib, pencil or chalk on its ground.",
+      craft:
+        'Move pieces as fingers would: slide, fold, hinge, set down, with a short rest where the hand lets go; the camera stays low and near, as at a tabletop. A piece that glides without weight looks pasted on: give it a contact shadow under one fixed lamp, and let paper crease, thread pull tight, clay dent. Sound: the material touched, folded, tapped.',
+      digital:
+        'Move by the rule that builds the picture: pixels jump whole cells, characters change in place, outlines bend by their points, solids turn under one fixed light. A grid that turns or scales smoothly breaks its own cells: redraw it on the grid at each step, and pan the camera by whole cells too. Sound: short clean tones, key clicks, a low hum.',
+      'art-movement':
+        "Set the movement's own idea in motion: planes shift past each other, dots gather into a form, a modelled figure turns in one raking light. A known canvas under a slow zoom is a museum slide: build a new scene from its kind of shapes and let them act one after another. Sound: the tool on its ground, and one instrument or noise of the period.",
+      'world-folk':
+        "Let the pattern be made before our eyes: it grows in the order it is woven, stitched, carved or painted, and the camera follows a border, then pulls out to the whole. A motif bent out of shape or mixed with another region's loses its meaning: move it whole and keep its symmetry. Sound: the loom, needle, chisel or brush at work, a courtyard behind.",
+      design:
+        "Move by construction: parts slide along the layout's own axes, lock, divide, turn about a real pivot; the camera runs straight along an edge or up a wall. When every part moves, the order is lost: move one, let the others answer it, and end the shot on a frame that would stand as a poster. Sound: dry clicks, a latch, wood, glass or steel.",
+      animation:
+        'Move from pose to pose: a small wind-up, a quick change, then a held drawing where only eyes, hair or cloth still move, while the background slides at its own pace. A figure eased evenly all over seems to float: hold each drawing for a few frames, and let the weight lead and the loose parts trail. Sound: steps, cloth, one exact hit per contact.',
+      genre:
+        'Let light set the mood before any object does: it sweeps, glints, flickers or fails, and the subject answers it; the camera finds things from behind an edge or along a trail. Every prop of the genre at once is a costume shop: give each shot one clue and leave the rest out of frame. Sound: the room or the weather, then one noise not yet explained.',
+      literature:
+        'Tell it through what people leave behind: a door ajar, steam over a cup, a lamp going out; the camera goes from a small detail to what it means, and a cut answers a question or delays it. A picture that repeats the words beside it adds nothing: show the moment before or after them. Sound: a page, a pen, steps in the next room, then silence.',
+      profession:
+        'Show the work in its true order: a tool takes hold, does one exact thing, and the result stays in view; the camera goes from the bench to the point of contact and back. Handshakes and floating icons fit any trade: film the one gesture only this trade makes, in the light of its own workplace. Sound: that tool on its material, the room at work.',
+      'world-contemporary':
+        'Move as the place does: a sign lights up part by part, a painted panel rolls past, a shutter lifts, a label is slapped on; the camera walks by at eye level and stops at one thing. A heap of national symbols is a souvenir stall: pick one everyday object and let its colours and wear tell the place. Sound: traffic, voices, a radio indoors.',
     },
   },
   check: {
