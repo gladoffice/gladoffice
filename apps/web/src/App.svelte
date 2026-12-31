@@ -255,7 +255,7 @@
     // a new link makes a document (docs/spec/shell.md, New links)
     const created = newRoute(route)
     if (created) {
-      void import('./lib/new-link.svelte').then((m) => m.openNewLink(created.target))
+      void import('./lib/open-link').then((m) => m.openNewLink(created.target))
       return
     }
     const link = templateRoute(route)

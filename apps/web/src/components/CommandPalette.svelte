@@ -8,7 +8,6 @@
   import { homeCategories } from '../file-kind'
   import { nativeLanguageNames } from '../language'
   import { t } from '../i18n/runtime.svelte'
-  import '../i18n/en-late'
   import { changeLanguage } from '../lib/language-switch'
   import { theme, toggleTheme } from '../lib/theme.svelte'
   import {

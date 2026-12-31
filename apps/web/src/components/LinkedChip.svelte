@@ -3,7 +3,6 @@
 <script lang="ts">
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { t } from '../i18n/runtime.svelte'
-  import '../i18n/en-late'
   import { activate, findTab, type Tab } from '../lib/workspace.svelte'
 
   let { tab }: { tab: Tab } = $props()

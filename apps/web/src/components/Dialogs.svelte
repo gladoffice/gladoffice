@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '../i18n/runtime.svelte'
-  import '../i18n/en-late'
   import { saveFormatLabel } from '../save-format-label'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
   import type { SaveFormat } from '@gladoffice/platform'

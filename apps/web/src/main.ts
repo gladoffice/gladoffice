@@ -52,6 +52,7 @@ import {
   workspace,
 } from './lib/workspace.svelte'
 import { startIdlePrefetch } from './prefetch'
+import { LATE_PACKAGE_FORMATS } from './late-package-formats'
 import { readOfflineMode } from './offline-pref'
 import { resumesFullDownload } from './install'
 import {
@@ -92,9 +93,8 @@ if (new URLSearchParams(location.search).has('quickbar')) void loadQuickBar()
 else {
   // the shared converter runner, owned by the shell before any editor iframe imports the converter
   ownPageRunner()
-  // the formats a package folder asks; the table is in the palette's chunk, which loads below
-  // right after the first paint, so a save finds it in memory (docs/spec/gladdoc.md, Ownership)
-  setPackageFormats(() => import('./package-formats').then((table) => table.PACKAGE_FORMATS))
+  // the formats a package folder asks (docs/spec/gladdoc.md, Ownership)
+  setPackageFormats(LATE_PACKAGE_FORMATS)
   setFolderWork(() => import('./folder-work').then(({ folderWork }) => folderWork))
   // before anything awaits: Chromium offers its install prompt once, early
   watchInstall()
@@ -374,14 +374,14 @@ else {
     // after Home's heading has painted (docs/spec/shell.md, Home › Heading first)
     if (startupNew)
       void nextPaint()
-        .then(() => import('./lib/new-link.svelte'))
+        .then(() => import('./lib/open-link'))
         .then((m) => m.openNewLink(startupNew.target))
     const template = deepLink.template
-    if (template) void import('./lib/new-link.svelte').then((m) => m.openTemplateLink(template))
+    if (template) void import('./lib/open-link').then((m) => m.openTemplateLink(template))
     // a blank format (in a style), unless a template was named: one document, never two
     const { format, style } = deepLink
     if (format && !template)
-      void import('./lib/new-link.svelte').then((m) => m.openFormatLink(format, style))
+      void import('./lib/open-link').then((m) => m.openFormatLink(format, style))
     if (startupShowcase)
       void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
   })

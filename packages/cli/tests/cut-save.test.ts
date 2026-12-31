@@ -44,7 +44,7 @@ const parse: Record<string, (files: PackageFiles) => unknown> = {
   [GLADDOC_MIMETYPE]: (files) => gladdocToDocx(files),
   [GLADSHEET_MIMETYPE]: (files) => gladsheetToXlsx(files),
 }
-setPackageFormats(async () =>
+setPackageFormats(
   Object.fromEntries(Object.entries(FORMATS).map(([type, format]) => [type, async () => format])),
 )
 

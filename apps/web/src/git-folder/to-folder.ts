@@ -5,7 +5,6 @@ import { type GitFolderHost, type OfficeFile, platform } from '@gladoffice/platf
 import { unpackPackage } from '@gladoffice/platform/package-folder'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from '@gladoffice/platform/zip-head'
 import { t } from '../i18n/runtime.svelte'
-import '../i18n/en-late'
 import { notify } from '../lib/notices.svelte'
 import type { Tab } from '../lib/workspace/state.svelte'
 import { folderMessage } from './messages'

@@ -17,7 +17,7 @@ import { PACKAGE_FORMATS } from '../src/package-formats'
 import { fsaHandle } from '../../../packages/platform/tests/fsa-memory'
 import { MemoryStorage } from '../../../packages/platform/tests/memory-storage'
 
-setPackageFormats(async () => PACKAGE_FORMATS)
+setPackageFormats(PACKAGE_FORMATS)
 
 const source = new URL('../../../fixtures/docs/01-styles-headings.docx', import.meta.url)
 const files = docxToGladdoc(new Uint8Array(readFileSync(source)))

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { en } from '../src/i18n/en'
 import { enLate } from '../src/i18n/en-late'
+import { LATE_PACKAGE_FORMATS } from '../src/late-package-formats'
+import { PACKAGE_FORMATS } from '../src/package-formats'
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
 const PLATFORM = resolve(SRC, '../../../packages/platform/src')
@@ -39,6 +41,8 @@ describe('first load of the shell', () => {
     for (const part of [
       'lib/workspace/save.ts',
       'lib/error-message.ts',
+      'lib/new-link.svelte.ts',
+      'late-package-formats.ts',
       'components/Notices.svelte',
       `${platform}/desktop.ts`,
     ])
@@ -46,6 +50,7 @@ describe('first load of the shell', () => {
     for (const part of [
       'i18n/en-late.ts',
       'package-formats.ts',
+      'lib/open-link.ts',
       `${platform}/desktop-network.ts`,
     ]) {
       expect(existsSync(join(SRC, part)), part).toBe(true)
@@ -74,15 +79,26 @@ describe('first load of the shell', () => {
       checked++
       if (first.has(path) || !/^\s*import .*'[./]+\/i18n\/en-late'$/m.test(source)) wrong.push(path)
     }
-    expect(checked).toBeGreaterThan(20)
+    expect(checked).toBeGreaterThan(10)
     expect(wrong).toEqual([])
   })
 
-  it('the lock code’s chunk and the notice of a newer file need no late English', () => {
+  it('saving, its questions and the notices need no late English', () => {
     for (const part of [
       'lib/workspace/file-lock.ts',
       'lib/workspace/copy-limit.ts',
+      'lib/workspace/close-window.ts',
+      'lib/linked-tabs.svelte.ts',
+      'versions/actions.ts',
+      'git-folder/shell.ts',
+      'git-folder/to-folder.ts',
       'import-report.ts',
+      'components/CommandPalette.svelte', // one chunk with Dialogs
+      'components/Dialogs.svelte',
+      'components/VersionHistoryDialog.svelte',
+      'components/LinkedChip.svelte',
+      'components/FontNotice.svelte',
+      'components/FontNoticeDetails.svelte',
       'components/ImportStrip.svelte',
       'components/OpenElsewhereStrip.svelte',
       'components/EditorChoiceStrip.svelte',
@@ -93,13 +109,9 @@ describe('first load of the shell', () => {
       expect(staticGraph(join(SRC, part)).has('i18n/en-late.ts'), part).toBe(false)
   })
 
-  it('the palette, the shell’s questions and the folder formats load right after the first paint', () => {
-    const main = readFileSync(join(SRC, 'main.ts'), 'utf8')
-    const afterPaint = main.slice(main.indexOf('setTimeout(() => {'), main.indexOf('}, 500)'))
-    // one chunk of the three (shared-helpers.test.ts), which brings the late English
-    expect(afterPaint).toContain("import('./components/CommandPalette.svelte')")
-    expect(staticGraph(join(SRC, 'components/CommandPalette.svelte')).has('i18n/en-late.ts')).toBe(
-      true,
-    )
-  })
+  it('the first load knows every folder kind that has a codec', async () => {
+    expect(Object.keys(LATE_PACKAGE_FORMATS)).toEqual(Object.keys(PACKAGE_FORMATS))
+    for (const [type, load] of Object.entries(PACKAGE_FORMATS))
+      expect(await LATE_PACKAGE_FORMATS[type]!()).toBe(await load())
+  }, 60_000)
 })

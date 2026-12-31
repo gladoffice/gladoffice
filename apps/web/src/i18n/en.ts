@@ -511,6 +511,106 @@ export const en = {
   newerFileTitle: '{name} needs a newer GladOffice',
   newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
   newerFileGet: 'Get the latest GladOffice',
+  openPdf: 'Open PDF',
+  closeTitle: 'Save your changes?',
+  closeMessage: '“{name}” has changes that haven’t been saved to a file.',
+  saveReadyTitle: 'Your file is ready',
+  saveReadyPrompt:
+    '“{name}” took a moment to prepare. Your browser needs one more click to save it.',
+  saveReadyAction: 'Save file',
+  saveFormatTitle: 'Save As',
+  saveFormatLabel: 'Save as type',
+  saveFormatNoticeMacros: 'Macros are not saved in this format.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
+  saveFormatNoticeLossy:
+    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.',
+  saveFormatNoticeConverter:
+    'The document converter writes this format. Some formatting may change.',
+  saveFormatNoticeLossyPicture: 'Some image quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some image and sound quality is lost in this format.',
+  saveFormatNoticeLossyModel:
+    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+  // the Embed fonts row (docs/spec/font-embedding.md, 2 and 3; @gladoffice/fonts FONT_EMBED_STRINGS)
+  fontEmbedToggle: 'Embed fonts',
+  fontEmbedList: 'Fonts to embed',
+  fontEmbedReading: 'Reading the fonts…',
+  fontEmbedNone: 'This document uses no fonts that can be listed.',
+  fontEmbedHosted: 'GladOffice font',
+  fontEmbedStored: 'Embedded in this file',
+  fontEmbedDevice: 'On this device',
+  fontEmbedAllowAccess: "Allow access to this device's fonts",
+  fontEmbedNoBrowserAccess:
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  fontEmbedMetricOnly: 'Drawn with a compatible font; not embedded',
+  fontEmbedMissing: 'Not installed on this device',
+  fontEmbedFootnote:
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  fontEmbedFootnoteDetails:
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeCharacters: 'Used characters',
+  bridgeAskTitle: 'Allow an outside AI?',
+  bridgeAskMessage: '{name} wants to control GladOffice.',
+  bridgeAskDetail:
+    'It can open, edit, save and close your documents in this tab until you disconnect. Allow it only if you started this AI tool yourself.',
+  bridgeAllow: 'Allow',
+  bridgeDeny: 'Deny',
+  switchToTab: 'Switch to {name}',
+  languageNamed: 'Language: {name}',
+  commandPalette: 'Commands',
+  commandSearch: 'Type a command',
+  noCommands: 'No matching commands',
+  fontNoticeLabel: 'Fonts in this document',
+  fontNoticeText:
+    'Some fonts in this document aren’t available here and are shown with similar fonts.',
+  fontNoticeSameWidths: '{family} → {face} (same widths)',
+  fontNoticeOtherLook: '{family} → {face} (different look)',
+  installOfflineUse: 'Offline use',
+  appUpdatesStorage: 'Updates & storage',
+  linkedTitle: '{document} – {name}',
+  linkedTo: 'Linked to {document}',
+  linkedPictureUpdated: 'Image updated from its editing tab',
+  linkedMusicUpdated: 'Music updated from its editing tab',
+  linkedAudioUpdated: 'Audio updated from its editing tab',
+  linkedPictureGone: 'The image is no longer in {document}',
+  linkedMusicGone: 'The music is no longer in {document}',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
+  linkedAudioGone: 'The audio is no longer in {document}',
+  linkedHostClosed: '{document} was closed: Save will ask for a file',
+  linkedCloseHost: '{name} has changes that are not saved into {document}.',
+  // the desktop window's close (docs/spec/desktop-electron.md, A save that never ends)
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+  linkedUndo: 'Undo',
+  // Version history (docs/spec/version-history.md)
+  versionHistory: 'Version history',
+  versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
+  versionPreview: 'Preview',
+  versionCompare: 'Compare with current',
+  versionRestore: 'Restore',
+  versionCopyName: '{name} ({time})',
+  versionMissing: 'This version is no longer stored on this device.',
+  // Git folders (docs/spec/git-folder.md), the desktop app
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  gitIgnoresDocument:
+    "Git ignores {path}, so versions of {name} are kept on this device, not in the folder's history.",
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  gitFolderDisable: 'Stop keeping history',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
 }
 
 export type ShellKey = keyof typeof en | keyof typeof enLate

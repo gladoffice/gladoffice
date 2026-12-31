@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { en } from './en'
+import { en, type ShellStrings } from './en'
 
 /**
- * The English only parts loaded after the first paint say (docs/spec/shell.md, English of late
- * parts). A module that names one of these keys imports this file, so its words are there
+ * The English only parts loaded after the first paint say (docs/spec/quality.md,
+ * Budgets). A module that names one of these keys imports this file, so its words are there
  * before it can show them.
  */
 export const enLate = {
-  openPdf: 'Open PDF',
   backToHome: 'Back to Home',
   viewersOpenAsHex: 'Open a file as hex',
   convertAddFiles: 'Add files…',
@@ -81,46 +80,6 @@ export const enLate = {
   convertMapCat_mail: 'Email',
   convertMapCat_calendar: 'Calendar and contacts',
   convertMapCat_other: 'Other',
-  closeTitle: 'Save your changes?',
-  closeMessage: '“{name}” has changes that haven’t been saved to a file.',
-  saveReadyTitle: 'Your file is ready',
-  saveReadyPrompt:
-    '“{name}” took a moment to prepare. Your browser needs one more click to save it.',
-  saveReadyAction: 'Save file',
-  saveFormatTitle: 'Save As',
-  saveFormatLabel: 'Save as type',
-  saveFormatNoticeMacros: 'Macros are not saved in this format.',
-  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
-  saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.',
-  saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.',
-  saveFormatNoticeLossyPicture: 'Some image quality is lost in this format.',
-  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
-  saveFormatNoticeLossyVideo: 'Some image and sound quality is lost in this format.',
-  saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
-  // the Embed fonts row (docs/spec/font-embedding.md, 2 and 3; @gladoffice/fonts FONT_EMBED_STRINGS)
-  fontEmbedToggle: 'Embed fonts',
-  fontEmbedList: 'Fonts to embed',
-  fontEmbedReading: 'Reading the fonts…',
-  fontEmbedNone: 'This document uses no fonts that can be listed.',
-  fontEmbedHosted: 'GladOffice font',
-  fontEmbedStored: 'Embedded in this file',
-  fontEmbedDevice: 'On this device',
-  fontEmbedAllowAccess: "Allow access to this device's fonts",
-  fontEmbedNoBrowserAccess:
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  fontEmbedMetricOnly: 'Drawn with a compatible font; not embedded',
-  fontEmbedMissing: 'Not installed on this device',
-  fontEmbedFootnote:
-    '* Probably not an open font. You are responsible for having the right to embed it.',
-  fontEmbedFootnoteDetails:
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
-  fontEmbedScope: 'How much of each font',
-  fontEmbedScopeFont: 'Whole font',
-  fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeCharacters: 'Used characters',
   aiLoading: 'Loading local AI settings…',
   aiLoadFailed: 'AI settings could not load: {error}',
   // the dock's head and the ready offer (docs/spec/shell.md, Agent dock)
@@ -139,12 +98,6 @@ export const enLate = {
   agentAnnotate: 'Annotate',
   agentAnnotateHint: 'Mark up this page for the AI',
   agentNewChat: 'New chat',
-  bridgeAskTitle: 'Allow an outside AI?',
-  bridgeAskMessage: '{name} wants to control GladOffice.',
-  bridgeAskDetail:
-    'It can open, edit, save and close your documents in this tab until you disconnect. Allow it only if you started this AI tool yourself.',
-  bridgeAllow: 'Allow',
-  bridgeDeny: 'Deny',
   /** the popover's name */
   playbackIn: 'Playback in {name}',
   playbackPlay: 'Play',
@@ -165,23 +118,12 @@ export const enLate = {
   convertSvgAsPicture:
     'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'This browser cannot write video',
-  switchToTab: 'Switch to {name}',
-  languageNamed: 'Language: {name}',
-  commandPalette: 'Commands',
-  commandSearch: 'Type a command',
-  noCommands: 'No matching commands',
-  fontNoticeLabel: 'Fonts in this document',
-  fontNoticeText:
-    'Some fonts in this document aren’t available here and are shown with similar fonts.',
-  fontNoticeSameWidths: '{family} → {face} (same widths)',
-  fontNoticeOtherLook: '{family} → {face} (different look)',
   versionLabel: 'Version {version}',
   installIntro:
     'Install GladOffice to open it from your Dock, Start menu or Home Screen, in its own window.',
   installNow: 'Install',
   installYourBrowser: 'Your browser',
   installOtherBrowsers: 'Other browsers',
-  installOfflineUse: 'Offline use',
   installColumn_desktop: 'Desktop app',
   installColumn_full: 'Web app · full',
   installColumn_light: 'Web app · light',
@@ -249,7 +191,6 @@ export const enLate = {
   installNotNow: 'Not now',
   installDownloading: 'Downloading features for offline use: {received} of {total}',
   installAllOffline: 'Everything here works offline.',
-  appUpdatesStorage: 'Updates & storage',
   appUpdatesCheck: 'Check for updates',
   appUpdatesChecking: 'Checking for updates…',
   appUpdatesCurrent: 'GladOffice is up to date.',
@@ -312,22 +253,6 @@ export const enLate = {
   guideTitle_firefox: 'Firefox on a Mac or Linux',
   guideSteps_firefox:
     'Firefox cannot install web apps here. To install GladOffice, open it in Chrome, Edge or Safari.',
-  linkedTitle: '{document} – {name}',
-  linkedTo: 'Linked to {document}',
-  linkedPictureUpdated: 'Image updated from its editing tab',
-  linkedMusicUpdated: 'Music updated from its editing tab',
-  linkedAudioUpdated: 'Audio updated from its editing tab',
-  linkedPictureGone: 'The image is no longer in {document}',
-  linkedMusicGone: 'The music is no longer in {document}',
-  linkedModelUpdated: '3D model updated from its editing tab',
-  linkedModelGone: 'The 3D model is no longer in {document}',
-  linkedAudioGone: 'The audio is no longer in {document}',
-  linkedHostClosed: '{document} was closed: Save will ask for a file',
-  linkedCloseHost: '{name} has changes that are not saved into {document}.',
-  // the desktop window's close (docs/spec/desktop-electron.md, A save that never ends)
-  closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
-  linkedUndo: 'Undo',
   svgAssetsSearch: 'Search SVG assets',
   svgAssetsEmpty: 'No SVG assets match your search',
   svgAssetsFailed: 'Could not load SVG assets',
@@ -369,32 +294,7 @@ export const enLate = {
   librarySwitch: 'Library',
   librarySwitchPictures: 'Pictures',
   librarySwitchSvg: 'SVG',
-  // Version history (docs/spec/version-history.md)
-  versionHistory: 'Version history',
-  versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
-  versionPreview: 'Preview',
-  versionCompare: 'Compare with current',
-  versionRestore: 'Restore',
-  versionCopyName: '{name} ({time})',
-  versionMissing: 'This version is no longer stored on this device.',
-  // Git folders (docs/spec/git-folder.md), the desktop app
-  gitFolderEnable: 'Keep history in a folder…',
-  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
-  gitFolderLarge:
-    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
-  gitIgnoresDocument:
-    "Git ignores {path}, so versions of {name} are kept on this device, not in the folder's history.",
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
-  gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
-  saveWithNote: 'Save with note',
-  saveNote: 'Note',
-  versionEditNote: 'Edit note…',
-  versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
-  gitFolderDisable: 'Stop keeping history',
-  gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   inspectDocument: 'Inspect document',
   hiddenDataInspecting: 'Looking for hidden data and personal information…',
   hiddenDataFound:
@@ -442,4 +342,5 @@ export const enLate = {
   hiddenDataItemSlidePictures: 'Slide {n}: pictures only',
 }
 
-Object.assign(en, enLate)
+/** All the English, once this file is loaded. */
+export const enWhole: ShellStrings = Object.assign(en, enLate)

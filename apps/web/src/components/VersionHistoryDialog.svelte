@@ -9,7 +9,6 @@
   import { htmlLang } from '@gladoffice/i18n'
   import { type GitVersion, type OfficeFile, platform } from '@gladoffice/platform'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import '../i18n/en-late'
   import { formatBytes } from '../file-kind'
   import { messageForError } from '../lib/error-message'
   import { notify } from '../lib/notices.svelte'

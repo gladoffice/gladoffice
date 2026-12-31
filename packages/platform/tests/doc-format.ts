@@ -28,4 +28,4 @@ const docFormat: PackageFormat = {
   },
 }
 
-setPackageFormats(async () => ({ [GLADDOC_MIMETYPE]: async () => docFormat }))
+setPackageFormats({ [GLADDOC_MIMETYPE]: async () => docFormat })

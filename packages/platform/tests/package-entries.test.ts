@@ -136,12 +136,12 @@ describe('package entries', () => {
   it("the shell's table gives each format, loaded when a save first asks", async () => {
     let loads = 0
     const stand = { listedEntries: async () => null, refuses: async () => undefined }
-    setPackageFormats(async () => ({
+    setPackageFormats({
       [GLADDOC_MIMETYPE]: async () => {
         loads++
         return stand
       },
-    }))
+    })
     expect(loads).toBe(0)
     expect(await packageFormat(GLADDOC_MIMETYPE)).toBe(stand)
     expect(await packageFormat(GLAD_MIMETYPE)).toBeUndefined()

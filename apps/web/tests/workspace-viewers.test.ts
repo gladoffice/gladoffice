@@ -284,7 +284,7 @@ it('choosing Hex asks for any file and opens it as hex whatever its type', async
 })
 
 it("a viewer's new link asks for a file of its formats and makes no document", async () => {
-  const { openNewLink } = await import('../src/lib/new-link.svelte')
+  const { openNewLink } = await import('../src/lib/open-link')
   f.files.open.mockRejectedValueOnce(new DOMException('canceled', 'AbortError'))
   history.replaceState(null, '', '#/new/notebook')
   await openNewLink({ category: 'notebook' })
