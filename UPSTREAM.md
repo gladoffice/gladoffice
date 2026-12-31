@@ -155,8 +155,6 @@ that no test misses. A whole engine takes hours.
 - `src/extract/index.ts`, `src/extract/pdfium.ts`, `src/ir.ts`, `src/analyze/stream.ts`: carry tagged cell positions from PDFium to borderless tables for Excel when headers bridge columns. Test: `tests/glad/tagged-cells.test.ts`.
 - `src/analyze/stream.ts`: rows far apart with the same columns join one table
   (`src/glad/spaced-rows.ts`). Test: `tests/glad/spaced-rows.test.ts`.
-- `src/analyze/toc.ts` (`romanRank` exported): a page number i, ii, iii counts as Word's does. Test:
-  `tests/glad/furniture.test.ts`.
 
 - `src/pipeline.ts`: `readIrDocument` runs the page loop over any reader of pages, and
   `graphicsGuard` can be off: the Design export (docs/spec/design-docx-export.md). Test:
