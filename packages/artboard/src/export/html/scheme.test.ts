@@ -228,6 +228,8 @@ describe('web export in light and dark', () => {
     expect(label.style.getPropertyValue('--menu-fg-l')).toBe(scheme.light.text)
     expect(label.style.getPropertyValue('--menu-fg-d')).toBe(scheme.dark.text)
     expect(html).toContain('.al-cta-label,.al-cta-label *{color:var(--menu-fg)!important')
+    // the menu's own rule hides the menu only: a label that is no link has no other display
+    expect(html).not.toMatch(/\.al-cta-label\{display:none/)
     // on its own panel it keeps its white
     expect(tpl.content.querySelector('[data-el-id="go"]')!.outerHTML).toMatch(
       /color:\s*(#ffffff|rgb\(255, 255, 255\))/,

@@ -55,7 +55,7 @@ html{overflow-x:hidden}
 @media (max-width:389.98px){.al-page{--fmin:${MIN_TEXT}px}}
 .artboard-frame{width:100%}
 img[src=""]{visibility:hidden}
-.al-menu,.al-cta-label{display:none;--menu-fg:var(--menu-fg-l,#111);--menu-bg:var(--menu-bg-l,#fff);--menu-ink:var(--menu-ink-l,var(--menu-fg))}
+.al-menu,.al-cta-label{--menu-fg:var(--menu-fg-l,#111);--menu-bg:var(--menu-bg-l,#fff);--menu-ink:var(--menu-ink-l,var(--menu-fg))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.al-menu,.al-cta-label){--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}}
 :root[data-theme="dark"] :is(.al-menu,.al-cta-label){--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}
 .al-acc{display:none}
@@ -66,7 +66,7 @@ img[src=""]{visibility:hidden}
 .al-acc summary::after{content:'+';font-size:22px;line-height:1}
 .al-acc details[open] summary::after{content:'\\2212'}
 .al-acc details>:not(summary){margin-top:10px!important}
-.al-cta-bar{display:none}
+.al-cta-bar{display:none}.al-menu{display:none}
 .al-cta-label,.al-cta-label *{color:var(--menu-fg)!important}
 @media (max-width:639.98px){
 :where(a.artboard-el,button.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
