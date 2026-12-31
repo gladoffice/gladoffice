@@ -231,6 +231,37 @@ describe('flow export, mobile patterns (docs/spec/auto-layout.md, Mobile pattern
     expect(path([ring('out')], 'out').getAttribute('style')).toBeNull()
   })
 
+  it('the sticky call to action brings the button its label is drawn on', () => {
+    const cta = createText({
+      id: 'cta',
+      text: 'Book',
+      color: '#ffffff',
+      link: { url: 'https://example.org/book' },
+    })
+    const pill = {
+      ...createShape({ id: 'pill', x: 0, y: 0, width: 200, height: 52, fill: '#9a4251' }),
+      layout: { absolute: true },
+    }
+    const frame = (id: string, children: CanvasElement[], more: object) =>
+      group(id, children, { autoLayout: al(), ...more })
+    const bar = (hero: CanvasElement[]) => {
+      const doc = site([frame('hero', hero, {})])
+      doc.pages[0] = setOverride(doc.pages[0]!, 'phone', { ctaBar: 'cta' })
+      return parse(page(doc)).querySelector('.al-cta-bar')!.outerHTML
+    }
+    const button = frame('button', [pill, cta], { width: 200, height: 52 })
+    expect(bar([button])).toMatch(/background-color:\s*(#9a4251|rgb\(154, 66, 81\))/i)
+    // the link lies on the button, whose arrow comes with it
+    const arrow = createShape({ id: 'arrow', x: 160, y: 16, width: 20, height: 20 })
+    const more = bar([frame('button', [pill, cta, arrow], { width: 200, height: 52 })])
+    expect(more).toMatch(/<a [^>]*href="https:\/\/example.org\/book"/)
+    expect(more).toMatch(/9a4251|154, 66, 81/i)
+    // a label on no button of its own comes alone
+    expect(
+      bar([frame('row', [pill, cta, createText({ id: 'b' })], { width: 200, height: 52 })]),
+    ).not.toMatch(/9a4251|154, 66, 81/i)
+  })
+
   it("the sticky call to action is a copy of the page's link in the page's last block, shown on a phone only", () => {
     const cta = createText({
       id: 'cta',

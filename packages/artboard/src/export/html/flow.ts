@@ -12,6 +12,7 @@ import type {
   GroupElement,
   ImageElement,
   Page,
+  ShapeElement,
   SchemeName,
 } from '../../types'
 import { contrastRatio, parseColor } from '../../utils/color'
@@ -39,7 +40,8 @@ import {
   heldOpen,
 } from '../../layout/resolve'
 import { physicalSpacing } from '../../layout/direction'
-import { leftPanels } from './flow-panels'
+import { barInk, inkOn, MENU_CONTRAST, strip } from './flow-copies'
+import { heldGround, leftPanels } from './flow-panels'
 import { scaleLengths } from './flow-scale'
 
 type Decls = Record<string, string>
@@ -53,9 +55,9 @@ html{overflow-x:hidden}
 @media (max-width:389.98px){.al-page{--fmin:${MIN_TEXT}px}}
 .artboard-frame{width:100%}
 img[src=""]{visibility:hidden}
-.al-menu{display:none;--menu-fg:var(--menu-fg-l,#111);--menu-bg:var(--menu-bg-l,#fff);--menu-ink:var(--menu-ink-l,var(--menu-fg))}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .al-menu{--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}}
-:root[data-theme="dark"] .al-menu{--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}
+.al-menu,.al-cta-label{--menu-fg:var(--menu-fg-l,#111);--menu-bg:var(--menu-bg-l,#fff);--menu-ink:var(--menu-ink-l,var(--menu-fg))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.al-menu,.al-cta-label){--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}}
+:root[data-theme="dark"] :is(.al-menu,.al-cta-label){--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}
 .al-acc{display:none}
 .al-acc details{border-bottom:1px solid currentColor;padding:14px 0}
 .al-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -64,7 +66,8 @@ img[src=""]{visibility:hidden}
 .al-acc summary::after{content:'+';font-size:22px;line-height:1}
 .al-acc details[open] summary::after{content:'\\2212'}
 .al-acc details>:not(summary){margin-top:10px!important}
-.al-cta-bar{display:none}
+.al-cta-bar{display:none}.al-menu{display:none}
+.al-cta-label,.al-cta-label *{color:var(--menu-fg)!important}
 @media (max-width:639.98px){
 :where(a.artboard-el,button.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
 :is(a,button).artboard-el>.al-in{min-height:44px}
@@ -352,21 +355,6 @@ function markSoftBreaks(n: HTMLElement, text: string, soft: number[]) {
   }
 }
 
-/** a copy of an element node for a second place: no id, in the flow, as wide as it can be */
-function strip(n: HTMLElement): HTMLElement {
-  for (const e of [n, ...Array.from(n.querySelectorAll<HTMLElement>('[data-el-id],[id]'))]) {
-    e.removeAttribute('data-el-id')
-    e.removeAttribute('id')
-  }
-  n.style.position = 'relative'
-  n.style.left = 'auto'
-  n.style.top = 'auto'
-  n.style.margin = '0'
-  n.style.width = 'auto'
-  n.style.maxWidth = '100%'
-  return n
-}
-
 /**
  * An element's attribute selector. Ids are document content: every character but a letter,
  * a digit, `-` or `_` is a CSS escape, so no id can end the string or the `<style>` block.
@@ -421,13 +409,6 @@ interface FlowOptions {
   /** both colour schemes: the colours and each colour as the other set draws it */
   scheme?: { colours: ColorScheme; other: OtherColour }
 }
-
-/** a menu's links need this contrast with its panel (WCAG AA, body text) */
-const MENU_CONTRAST = 4.5
-
-/** the ink of black and white that reads better on `bg` */
-const inkOn = (bg: string) =>
-  contrastRatio('#111111', bg) >= contrastRatio('#ffffff', bg) ? '#111111' : '#ffffff'
 
 /**
  * A collapsed nav's menu colours in each scheme (docs/spec/auto-layout.md, Nav): the panel is
@@ -528,7 +509,8 @@ export function flowMarkup(
   // the menu's and the call-to-action bar's ground: the page's colour, else white
   const solid =
     isPlainColor(page.background) && !/^transparent$|^rgba\(.*,\s*0\)$/i.test(page.background)
-  root.style.setProperty('--menu-bg', solid ? (page.background as string) : '#ffffff')
+  const barGround = solid ? (page.background as string) : '#ffffff'
+  root.style.setProperty('--menu-bg', barGround)
   if (opts.rtl) root.setAttribute('dir', 'rtl')
   rules.push({ sel: '.al-page', decls: rootDecls })
 
@@ -1147,19 +1129,20 @@ export function flowMarkup(
           const list = doc.createElement('div')
           list.className = 'al-acc'
           // a card's ground colours its question (its text was set on it)
-          const groundOf = (head: CanvasElement): string | undefined => {
+          const cardGround = (head: CanvasElement): ShapeElement | undefined => {
             const card = g.children.find(
               (c) => c.type === 'group' && JSON.stringify(c).includes(`"id":"${head.id}"`),
             ) as GroupElement | undefined
-            const find = (els: CanvasElement[]): string | undefined => {
+            const find = (els: CanvasElement[]): ShapeElement | undefined => {
               for (const c of els) {
                 if (
+                  !c.hidden &&
                   c.layout?.absolute &&
                   c.type === 'shape' &&
                   isPlainColor(c.fill) &&
                   c.fill !== 'transparent'
                 )
-                  return c.fill
+                  return c
                 const f = c.type === 'group' ? find(c.children) : undefined
                 if (f) return f
               }
@@ -1168,15 +1151,22 @@ export function flowMarkup(
           }
           for (const p of pairs) {
             const d = doc.createElement('details')
-            const ground = groundOf(p.head)
-            if (ground)
+            const ground = cardGround(p.head)
+            if (ground) {
+              d.setAttribute('data-scheme-owner', ground.id)
               d.setAttribute(
                 'style',
-                `background:${ground};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`,
+                `background:${ground.fill};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`,
               )
+            }
             const sm = doc.createElement('summary')
             const head = nodes.get(p.head.id)?.cloneNode(true) as HTMLElement | undefined
             if (head) sm.appendChild(strip(head))
+            // the plus sign in the heading's colour
+            if (p.head.type === 'text') {
+              sm.setAttribute('data-scheme-owner', p.head.id)
+              sm.style.color = p.head.color
+            }
             d.appendChild(sm)
             for (const b of p.body) {
               const c = nodes.get(b.id)?.cloneNode(true) as HTMLElement | undefined
@@ -1210,11 +1200,15 @@ export function flowMarkup(
 
   // the page's call to action again in a bar at the bottom of a phone (Mobile patterns)
   const cta = pages[2]!.responsive?.phone?.ctaBar ?? page.responsive?.phone?.ctaBar
-  const source = cta ? nodes.get(cta) : undefined
+  // a label brings the button it is drawn on, which holds its link (semantic.ts)
+  const label = cta ? nodes.get(cta) : undefined
+  const source = label?.closest<HTMLElement>(':is(a,button)[data-el-id]') ?? label
   if (source) {
     const bar = doc.createElement('div')
     bar.className = 'al-cta-bar'
-    bar.appendChild(strip(source.cloneNode(true) as HTMLElement))
+    const copy = strip(source.cloneNode(true) as HTMLElement)
+    if (source.matches('[data-el-type="text"]')) barInk(copy, barGround, opts.scheme)
+    bar.appendChild(copy)
     root.appendChild(bar)
     // the bar shows once the page's own call to action has scrolled away (CSS view timeline)
     source.classList.add('al-cta-source')
@@ -1266,12 +1260,7 @@ export function flowMarkup(
         g.setAttribute('data-gl-col', '')
         // its colours are the panel's in either scheme (schemeMarkup)
         g.setAttribute('data-scheme-owner', d.id)
-        // under a text's letters: behind its content, in the text's own layer (z-index 1)
-        const under = c.type === 'text' ? ';z-index:-1' : ''
-        g.setAttribute(
-          'style',
-          `display:none;position:absolute;inset:0;pointer-events:none;background-color:${d.fill}${under}`,
-        )
+        g.setAttribute('style', heldGround(d, c))
         n.insertBefore(g, n.firstChild)
         rules.push({
           sel: `${elSel(c.id)}>[data-gl-col]`,
