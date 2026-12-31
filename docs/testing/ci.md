@@ -260,7 +260,8 @@ record new visual-diff baselines after an intended change:
   (`converterManifest`, `e2e/web/helpers.ts`). The push tier's build has none, so there those
   specs skip.
 - `.github/actions/web-build` makes and keeps that build; `e2e-throttle.yml` (the slow-CPU runs
-  started by hand, [`e2e.md`](e2e.md) › Slow CPU) uses it too.
+  started by hand, [`e2e.md`](e2e.md) › Slow CPU) and `campaign.yml` (long sessions and damaged
+  files, started by hand, [`long-sessions.md`](long-sessions.md)) use it too.
 - The jobs take that build through `.github/actions/web-dist`: a download can pass with files
   missing (`dist-usercontent/` on macOS and on Linux, 2026-12-21), so it checks every file the
   build job listed (`tools/ci/web-dist-files.mjs`), downloads once more, and fails by name when
