@@ -4829,7 +4829,7 @@ the Inter Latin slice, once, before their CSS`.
   (`property-suffix`, px unless another; X, Y, W and H convert px without writing it) and load
   the parser when a field takes the focus. In both, a bare number applies at once; only a value
   with a unit committed before the parser is there waits for it, shown as typed, and then
-  applies, unless the document or the selection changed, Escape was pressed or (in Docs, whose
+  applies, unless the document (another field's value too) or the selection changed, Escape was pressed or (in Docs, whose
   size applies on Enter only) the field was left meanwhile; a save in that moment does not have
   it yet, and the document is unsaved again once it applies. Where the parser cannot load, the
   field goes back to its value (`a value typed with a unit before the parser is there applies
@@ -5286,11 +5286,13 @@ is not part of it, and Icon hover motion (Header) has its own rules.
   200 ms. Only a decoration on Home, a call for attention (a flash, a shake, the spotlight), the
   audience window's hints and a template card's scroll take longer; the test lists them. A
   spinner turns once in about a second and a pulse takes 2 s, for as long as the wait lasts.
-- **Curves.** The token's, a CSS keyword, or one of the seven the test lists.
+- **Curves.** The token's, a CSS keyword, or one of the seven the test lists; a caret blinks in
+  steps.
 - **Reduced motion** (`prefers-reduced-motion: reduce`). In the shell's page one rule stops every
   transition and slows every animation to 2 s (`apps/web/src/panels.css`), and Home's decorations
-  are off. An editor's frame does not load that rule: menus and the spotlight stop by rules of
-  their own, while its carets, its loading and recording marks, four one-time animations and its
+  are off. SVG Vector stops all of its own in one rule (`apps/svg/src/styles/global.css`). The other
+  editors' frames load neither: menus and the spotlight stop by rules of
+  their own, while Docs' caret, loading and recording marks, four one-time animations and
   small transitions still play. The test lists those animations, so no new one joins unseen. The
   app's own Motion setting governs the icons' hover motion and documents, not the rest of the
   interface.

@@ -123,6 +123,10 @@ it('the overflow estimate knows the font width', () => {
   // 21 letters: about 1300 px at the normal width
   expect(layout(100)).toHaveLength(1)
   expect(layout(75)).toHaveLength(0)
+  // a run's own width as the box's
+  const paragraphs = [{ runs: [{ text: box.text, fontStretch: 75 }] }]
+  const run = validateDocument(doc(6, text({ ...box, paragraphs })), cat).warnings
+  expect(run.filter((w) => w.message.includes('wider than its box'))).toEqual([])
 })
 
 describe('validator: font width and axes', () => {

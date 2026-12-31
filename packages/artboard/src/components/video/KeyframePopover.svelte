@@ -109,8 +109,6 @@
       const n = s === '' ? NaN : Number(s)
       return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : values.inset[i]!
     }) as KeyframeValues['inset']
-    // an emptied side beside others is not empty: it shows the value it takes
-    fields[side]!.value = shown(inset[side]!)
     if (was && was.every((n, i) => n === inset[i])) return
     editKeyframe(kfRef, { inset })
   }

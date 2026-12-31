@@ -234,6 +234,28 @@ it('a refused length leaves the indents of mixed paragraphs as they were', () =>
   expect(editor.state.doc.eq(before)).toBe(true)
 })
 
+it('a length typed again in another unit, then OK pressed with the field still focused, applies', () => {
+  setMeasurementUnit('pt')
+  const paragraphWith = (indentLeft: number) => ({
+    type: 'docParagraph',
+    attrs: { indentLeft },
+    content: [{ type: 'text', text: 'Words' }],
+  })
+  const editor = makeEditor({ type: 'doc', content: [paragraphWith(720), paragraphWith(0)] })
+  const { target } = paragraph(editor)
+  const field = input(target, 'Left indent')
+  expect(field.value).toBe('0')
+  flushSync(() => field.focus())
+  type(field, '0pt')
+  const ok = target.querySelector<HTMLElement>('.gladoffice-dialog-primary')!
+  // iOS moves no focus to a pressed button
+  flushSync(() => ok.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true })))
+  flushSync(() => ok.click())
+  const left: unknown[] = []
+  editor.state.doc.forEach((node) => void left.push(node.attrs.indentLeft ?? 0))
+  expect(left).toEqual([0, 0])
+})
+
 it('docs: the Paragraph dialog shows pt in space before/after and × or pt in line spacing', () => {
   setMeasurementUnit('cm')
   const { editor, target } = paragraph()

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { pickMoreColor } from './helpers/more-colors'
 import { Editor } from '@tiptap/core'
+import { TextSelection } from '@tiptap/pm/state'
 import { LANGS } from '@gladoffice/i18n'
 import { resetDeviceFonts } from '@gladoffice/fonts/device'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -556,6 +557,19 @@ it('a size typed in another unit before the parser is there applies once it is',
   arrive()
   await tick()
   expect(sizes()).toBe(12)
+  // another place in the text selected meanwhile: dropped too
+  component.mockReturnValue(undefined)
+  await enter()
+  const { editor } = view.props
+  const { doc, selection } = editor.state
+  const select = (next: typeof selection) =>
+    editor.view.dispatch(editor.state.tr.setSelection(next))
+  select(TextSelection.create(doc, selection.from, selection.from + 1))
+  arrive()
+  await tick()
+  expect(editor.state.doc.eq(doc)).toBe(true)
+  expect(view.size().value).not.toBe('20px')
+  select(selection)
   component.mockReturnValue(undefined)
   await enter()
   arrive()

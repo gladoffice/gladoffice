@@ -273,11 +273,15 @@
     const context = begin()
     const parser = docsDialogs.unitParser
     const pt = parseFontSize(text, props.lang, parser.component)
-    if (pt === null && text.trim() && !parser.component && !waited) {
+    if (pt === null && /\p{N}/u.test(text) && !parser.component && !waited) {
       // `16px` before the parser is there waits in the field; leaving the field drops it
       sizeDraft = text
+      const { doc, selection } = target.state
       const again = () => {
-        if (sizeDraft === text && valid(context)) commitSize(text, true)
+        const now = target.state
+        if (sizeDraft !== text || !valid(context)) return
+        if (now.doc === doc && now.selection.eq(selection)) commitSize(text, true)
+        else sizeDraft = null
       }
       parser.load().then(again, again)
       return

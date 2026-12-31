@@ -42,6 +42,9 @@ function nearest(family: string, stretch: number): [family: string, distance: nu
  */
 export const widthFamily = (family: string, stretch = 100): string => nearest(family, stretch)[0]
 
-/** Whether the text looks wider or narrower in `widthFamily` than `family` draws it here. */
+/**
+ * Whether `widthFamily` has no family near the width `family` draws. A family without a width
+ * axis loses none: a narrower sibling (Barlow Condensed) is then nearer to what was asked.
+ */
 export const widthLost = (family: string, stretch?: number): boolean =>
   nearest(family, hostedWidth(family, stretch))[1] > SHOWS

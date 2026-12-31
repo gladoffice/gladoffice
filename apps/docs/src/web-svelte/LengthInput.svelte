@@ -7,6 +7,7 @@
   import { onMount, untrack } from 'svelte'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { clearTyped, markTyped } from '@gladoffice/ui/popover-dismiss'
   import { parseUnitChoice, parseUnitValue } from '@gladoffice/ui/units'
   import { createLengthMeasurement } from '../renderer/length-measurement.svelte'
   import { UNIT_STEP } from '../renderer/units'
@@ -105,6 +106,7 @@
     const raw = input.value.trim()
     const typed = typing
     typing = false
+    clearTyped(input)
     if (isShown(raw)) {
       format(committed)
       if (typed) onRetyped?.()
@@ -129,9 +131,13 @@
     }
     const next = clamp(parsed)
     format(next)
+    // the same length written another way (`0pt`)
+    if (typed && next === committed) onRetyped?.()
     emit(next)
   }
   function handleInput() {
+    // iOS keeps the focus in the field when a button is pressed: the press leaves it first
+    markTyped(input)
     if (!typing) before = committed
     typing = true
     if (!live || disabled) return

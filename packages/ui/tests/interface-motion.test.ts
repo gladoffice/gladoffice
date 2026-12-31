@@ -40,7 +40,6 @@ const PLAYS_REDUCED = [
   // carets blink
   'apps/docs/src/renderer/styles.css ProseMirror-cursor-blink',
   'apps/docs/src/renderer/tiptap.css ProseMirror-cursor-blink',
-  'apps/svg/src/components/CanvasStage/TextEditBox.svelte canvas-text-caret',
   // something is loading or recording
   'apps/pdf/src/app/components/Busy.svelte spin',
   'apps/pdf/src/app/components/stage/PageView.svelte pulse',
@@ -132,22 +131,34 @@ it('a motion uses the token curve, a keyword or a listed curve', () => {
 })
 
 it('an animation stops with reduced motion, but for the listed ones', () => {
-  // the shell's page stops every transition and slows every animation in one rule; an editor's
-  // frame does not load it
+  // the shell's page and SVG Vector hold every motion in one rule; the other editors' frames
+  // load neither
+  const all = (file: string, selector: string) =>
+    motions
+      .filter(
+        (m) =>
+          m.file === file &&
+          m.selector === selector &&
+          /prefers-reduced-motion: reduce/.test(m.media),
+      )
+      .map((m) => `${m.property}: ${m.value}`)
+  expect(all('apps/web/src/panels.css', '*, *::before, *::after')).toEqual([
+    'transition: none !important',
+    'animation-duration: 2s !important',
+  ])
   expect(
-    motions.filter(
-      (m) =>
-        m.file === 'apps/web/src/panels.css' &&
-        m.selector === '*, *::before, *::after' &&
-        /prefers-reduced-motion: reduce/.test(m.media),
+    all(
+      'apps/svg/src/styles/global.css',
+      '.gladoffice-svg *, .gladoffice-svg *::before, .gladoffice-svg *::after',
     ),
-  ).toMatchObject([
-    { property: 'transition', value: 'none !important' },
-    { property: 'animation-duration', value: '2s !important' },
+  ).toEqual([
+    'animation-duration: 0.01ms !important',
+    'animation-iteration-count: 1 !important',
+    'transition-duration: 0.01ms !important',
   ])
   const plays = motions.filter(
     (m) =>
-      !m.file.startsWith('apps/web/src/') &&
+      !/^apps\/(web|svg)\/src\//.test(m.file) &&
       m.property === 'animation' &&
       m.value !== 'none' &&
       !/prefers-reduced-motion: no-preference/.test(m.media) &&

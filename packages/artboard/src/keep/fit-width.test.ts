@@ -57,6 +57,10 @@ it('every text estimate knows the font width', () => {
   const wide = { ...text(125), width: 1150 }
   const narrow = { ...text(75), width: 1150 }
   expect(estimateTextHeight(wide, 1150)).toBeGreaterThan(estimateTextHeight(narrow, 1150))
+  // Arabic is drawn by a fallback font, at its own width
+  const arabic = (stretch?: number) =>
+    estimateTextHeight({ ...text(stretch, 'Archivo', 'مرحبا'), fontSize: 100 }, 208)
+  expect(arabic(75)).toBe(arabic())
   expect(storedEstimate(wide, 1300, 40)).toBeGreaterThan(storedEstimate(narrow, 1300, 40))
 
   const ink = (stretch?: number) => {
