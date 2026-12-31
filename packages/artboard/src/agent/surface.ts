@@ -111,6 +111,7 @@ import { canonicalDesignInput, destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
 import { importDesignMdDocument, noTokens } from '../restyle/designmd'
+import { designSource, isDesignSource, NO_TOKENS } from './design-source-ops'
 import {
   STYLE_PROMPT_KINDS,
   type StylePickerService,
@@ -878,31 +879,31 @@ export function createArtboardAgentSurface(
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)
             return refuse('ops must be a non-empty array of design ops')
-          // a DESIGN.md goes through the design engine, as the Design panel's import does
+          // the files the user attached, named in a src, read before the batch runs (attachments.ts)
+          const files = { run, read: options.readAttachment }
+          const attached = await inlineAttachments(input.ops as unknown[], files)
+          if (attached === 'stopped') return stopped()
+          if ('failure' in attached) return opFailure(attached.failure)
+          let { ops } = attached
+          // a DESIGN.md or a brand kit goes through the design engine, as the Design panel's do
           // (docs/spec/stylepick.md 8.1): one op in its batch, one undo step
-          const designMd = (input.ops as unknown[]).findIndex(
-            (op) => (op as { op?: unknown } | null)?.op === 'importDesignMd',
-          )
-          if (designMd >= 0) {
-            const op = input.ops[designMd] as { markdown?: unknown }
+          const at = ops.findIndex((op) => isDesignSource((op as { op?: unknown } | null)?.op))
+          if (at >= 0) {
+            const { op } = ops[at] as { op: string }
             const failure = (error: string) =>
-              opFailure({ index: designMd, op: 'importDesignMd', error, reason: 'op_rejected' })
-            if (input.ops.length > 1) return failure('send importDesignMd in a batch of its own')
-            if (typeof op.markdown !== 'string' || !op.markdown)
-              return failure("markdown must be the DESIGN.md file's text")
+              opFailure({ index: at, op, error, reason: 'op_rejected' })
+            if (ops.length > 1) return failure(`send ${op} in a batch of its own`)
+            const source = designSource(ops[at])
+            if ('error' in source) return failure(source.error)
             const service = store.designService
             if (!service?.importDesignMd) return failure('design items are not available here')
             if (store.masterView) throw masterViewOpen()
             const before = store.doc
             let applied
             try {
-              applied = await importDesignMdDocument(before, service, op.markdown, store.designDeps)
+              applied = await importDesignMdDocument(before, service, source.from, store.designDeps)
             } catch (error) {
-              return failure(
-                noTokens(error)
-                  ? 'the DESIGN.md names no colour tokens (CSS variables, YAML tokens or a table)'
-                  : message(error),
-              )
+              return failure(noTokens(error) ? NO_TOKENS : message(error))
             }
             if (store.doc !== before || store.masterView)
               return failure('the design changed while importing; call again')
@@ -910,18 +911,12 @@ export function createArtboardAgentSurface(
             return edited(
               {
                 applied: true,
-                records: [{ op: 'importDesignMd', design: applied.doc.design?.items }],
+                records: [{ op, design: applied.doc.design?.items }],
                 report: applied.report,
               },
-              'Imported a DESIGN.md',
+              op === 'applyBrand' ? 'Applied a brand kit' : 'Imported a DESIGN.md',
             )
           }
-          // the files the user attached, named in a src, read before the batch runs (attachments.ts)
-          const files = { run, read: options.readAttachment }
-          const attached = await inlineAttachments(input.ops as unknown[], files)
-          if (attached === 'stopped') return stopped()
-          if ('failure' in attached) return opFailure(attached.failure)
-          let { ops } = attached
           // library models named model:<id>, read from our own origin (video.md, 12)
           if (ops.some((op) => (op as { op?: unknown } | null)?.op === 'addModel3d')) {
             const library = await import('./model3d-library')

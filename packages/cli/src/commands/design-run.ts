@@ -17,7 +17,6 @@ import {
   describeDesign,
   DESIGN_CHECKS,
   designFromTemplate,
-  loadTemplate,
   withPictures,
   parseDesign,
   readDesignFile,
@@ -33,6 +32,8 @@ import {
   applyTemplateTo,
   asScenes,
   searchTemplates,
+  templateFlag,
+  templateOf,
   writeContentTo,
 } from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
@@ -82,6 +83,7 @@ import { designMdDesign, designMdError, readDesignMd } from '../formats/design-m
 import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { designCutouts } from '../formats/design-cutouts'
+import { designLogos } from '../formats/design-logos'
 import { fillMediaLengths, opMediaLengths } from '@gladoffice/artboard/media/probe'
 import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -338,11 +340,14 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const flyThroughPresets = await prepareFlyThroughPresets(ops, readSvgAsset)
     const pictures = await designCutouts(ops, doc, ctx)
     if ('failure' in pictures) return { failure: pictures.failure }
+    const logos = await designLogos(ops, ctx)
+    if ('failure' in logos) return { failure: logos.failure }
     // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
     const map = await mapContext(ops, doc, geoReader(ctx.env))
     const mediaLengths = await opMediaLengths(ops)
     const r = applyDesignOps(doc, ops, {
       ...pictures,
+      ...logos,
       ...map,
       audio,
       mediaLengths,
@@ -603,21 +608,6 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       hint: `${stylePrompt === undefined ? '' : 'design in the style of detail.stylePrompt; '}run \`gladoffice design read\` for the element ids, then \`gladoffice design apply\``,
     },
   }
-}
-
-const templateOf = (spec: string, ctx: CommandContext) =>
-  loadTemplate(
-    spec,
-    ctx.env,
-    (p) => resolveInput(p, ctx),
-    (p) => assertAllowed(p, ctx.env, 'read'),
-    ctx.warn,
-  )
-
-/** `--template <id|file.json>` for apply-template and write */
-async function templateFlag(args: ParsedArgs, ctx: CommandContext) {
-  const spec = flagString(args, 'template')
-  return spec === undefined ? undefined : withPictures(await templateOf(spec, ctx), ctx.env)
 }
 
 /**

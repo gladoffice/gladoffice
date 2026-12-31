@@ -2,7 +2,8 @@
 /**
  * The measured part of the design review (docs/spec/ai.md, Design review): the fact check of
  * the pages' text against the user's words, and the measures a review round is judged by.
- * Pure and English-light: numbers, dates, URLs, platforms and offer words, compared by value.
+ * Pure and English-light: numbers, dates, URLs, platforms, offer words and common claims,
+ * compared by value.
  * The scanner does not decide; the model judges each item (a fair rewording stays).
  * No imports: the CLI bundles this file as it is.
  */
@@ -86,6 +87,34 @@ const OFFERS = [
   'storage',
   'encrypted',
   'encryption',
+]
+/**
+ * Claims that need the user's word, each as every way English and Chinese say it: a page may
+ * be in the other language than the brief. The second pattern is what else supports the claim.
+ */
+const CLAIMS: readonly (readonly [RegExp, RegExp?])[] = [
+  [/\bin[- ]stores?\b|店内|店內|门店|門店|到店/i, /\b(?:shops?|stores?)\b|商店|店铺|店鋪/i],
+  [/\bonline\b|线上|線上|在线|在線/i, /https?:|\bweb(?:site| app)?\b|网站|網站|网店|網店/i],
+  [/\b(?:shipping|delivery|we deliver)\b|配送|送货|送貨|包邮|包郵/i, /\b(?:ships?|delivers?)\b/i],
+  [/\b(?:worldwide|globally|around the world)\b|全球/i],
+  [/\bnationwide\b|全国|全國/i, /\bworldwide\b|全球/i],
+  [/\baward[- ]winning\b|获奖|獲獎/i, /\bawards?\b|奖|獎/i],
+  [/\bbest[- ]?sell(?:ers?|ing)\b|热销|熱銷|畅销|暢銷/i],
+  [
+    /(?:#|\bno\. ?)1\b|\bnumber one\b|\bworld's (?:first|best|leading)\b|\b(?:industry|market)[- ]leading\b|(?:业界|業界|行业|行業)(?:领先|領先|第一)/i,
+  ],
+  [
+    /\b(?:trusted|loved) by\b|\b(?:hundreds|thousands|millions) of\b|数百万|數百萬|成千上万|成千上萬/i,
+  ],
+  [/\b(?:certified|certification)\b|认证|認證/i],
+  [/\borganic(?:ally)?\b|有机|有機/i],
+  [/\b(?:sustainabl[ey]|eco-friendly|carbon[- ]neutral)\b|环保|環保|可持续|可持續/i],
+  [/\bhand[- ]?(?:made|crafted)\b|手工|手作/i, /\bby hand\b/i],
+  [/\b(?:clinically|scientifically) (?:proven|tested)\b|临床验证|臨床驗證|科学验证|科學驗證/i],
+  [
+    /\blimited (?:edition|time|offer|seats|places|spots)\b|\bwhile (?:stocks?|supplies) lasts?\b|限量|限时|限時/i,
+  ],
+  [/\bfamily[- ](?:owned|run)\b|家族经营|家族經營/i],
 ]
 const UNIT =
   '(?:%|percent|gb|mb|tb|kb|h|hrs?|hours?|min|mins|minutes?|s|sec|seconds?|days?|weeks?|months?|years?|yrs?|users?|seats?|devices?|teams?|notes?|members?|projects?|people|x|×|km|m|ft|mi|miles?|°|t|tonnes?|tons?|kg)'
@@ -344,6 +373,10 @@ export function factCheck(pages: readonly string[], given: string): FactCheck {
         const m = re.exec(flat)
         if (m && !re.test(brief)) add(page, type, word === 'ios' ? 'iOS' : word, flat, m.index)
       }
+    for (const [claim, support] of CLAIMS) {
+      const m = claim.exec(flat)
+      if (m && !claim.test(brief) && !support?.test(brief)) add(page, 'claim', m[0], flat, m.index)
+    }
     const first = /\bfirst\s+\d+\b/.exec(flat)
     if (first && !brief.includes(first[0])) add(page, 'offer', first[0], flat, first.index)
   })

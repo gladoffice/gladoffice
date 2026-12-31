@@ -62,7 +62,7 @@ export interface ContentSlide {
 
 type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
 
-const MAX_SLIDES = 60
+export const MAX_SLIDES = 60
 const MAX_ENTRIES = 12
 /** a button's page target: `page:N`, `#anchor` (its own page) or `page:N#anchor` */
 const CTA_TARGET = /^(?=.)(?:page:(\d+))?(?:#([^\s#]+))?$/
@@ -540,8 +540,10 @@ export function contentDeck(
   size: { width: number; height: number },
   kind: DocKind = 'deck',
   collections: ReadonlySet<number> = new Set(),
+  /** text larger than a page made for a template to take its content from */
+  scale = 1,
 ): Pages {
-  const k = Math.min(1, Math.max(0.4, size.width / 1920))
+  const k = Math.min(1, Math.max(0.4, size.width / 1920)) * scale
   const margin = Math.round(size.width * 0.06)
   const width = size.width - margin * 2
   const gap = Math.round(24 * k)

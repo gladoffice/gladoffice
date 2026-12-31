@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/conversions.md, 12: a document's headings and lists as slides.
+import { describe, expect, it } from 'vitest'
+import { outlineContent, outlineDeck } from './outline-content'
+
+const slides = (markdown: string) => outlineContent(markdown, 'File name')!.slides
+
+describe('a document as a deck', () => {
+  it('headings become slides, lists bullets, short subsections cards', () => {
+    expect(
+      slides(
+        [
+          '---\nauthor: Ana\n---',
+          '# Harbour plan',
+          'Two quays, **one** crew.',
+          '## Why now',
+          '- Old cranes\n- Long waits\n  - at night',
+          '## How',
+          'Three steps.',
+          '### Survey\n\nMeasure the bed.',
+          '### Build\n\nNew piles.',
+        ].join('\n\n'),
+      ),
+    ).toEqual([
+      { role: 'title', title: 'Harbour plan', subtitle: 'Two quays, one crew.' },
+      { role: 'content', title: 'Why now', bullets: ['Old cranes', 'Long waits', 'at night'] },
+      {
+        role: 'content',
+        title: 'How',
+        body: 'Three steps.',
+        items: [
+          { heading: 'Survey', body: 'Measure the bed.' },
+          { heading: 'Build', body: 'New piles.' },
+        ],
+      },
+    ])
+  })
+
+  it('a long text shows its first sentences and keeps every word in the notes', () => {
+    const long = `First point here. ${'Detail follows. '.repeat(30)}`.trim()
+    const [, slide] = slides(`# A\n\n## B\n\n${long}\n\nSecond point. More.`)
+    expect(slide!.bullets).toEqual(['First point here.', 'Second point.'])
+    expect(slide!.notes).toBe(`${long}\nSecond point. More.`)
+  })
+
+  it('a long list goes on over slides of the same title', () => {
+    const list = Array.from({ length: 10 }, (_, i) => `- point ${i}`).join('\n')
+    const [, one, two] = slides(`# A\n\n## B\n\n${list}`)
+    expect([one!.bullets!.length, two!.bullets!.length, two!.title]).toEqual([5, 5, 'B'])
+  })
+
+  it('a table of figures becomes stats, another table cards, a quotation its own slide', () => {
+    const made = slides(
+      '# A\n\n## B\n\n| Key | Value |\n|-|-|\n| Growth | 42% |\n\n## C\n\n| Who | Role |\n|-|-|\n| Ana | Lead |\n\n> Ship it.',
+    )
+    expect(made[1]).toEqual({
+      role: 'stats',
+      title: 'B',
+      stats: [{ value: '42%', label: 'Growth' }],
+    })
+    expect(made[2]!.items).toEqual([{ heading: 'Ana', body: 'Role: Lead' }])
+    expect(made[3]).toEqual({ role: 'quote', title: 'C', quote: 'Ship it.' })
+  })
+
+  it('several top headings take the file name as title, and a long subsection its own slide', () => {
+    const made = slides('# One\n\n## Part\n\n- a\n\n## Other\n\n- b\n\n# Two\n\nText.')
+    expect(made.map((s) => [s.role, s.eyebrow, s.title])).toEqual([
+      ['title', undefined, 'File name'],
+      ['section', undefined, 'One'],
+      ['content', 'One', 'Part'],
+      ['content', 'One', 'Other'],
+      ['content', undefined, 'Two'],
+    ])
+  })
+
+  it('a document with too many headings folds the deep ones, their text in the notes', () => {
+    const part = (i: number) =>
+      `## Part ${i}\n\n${[1, 2, 3].map((n) => `### ${i}.${n}\n\n- text ${i}.${n}`).join('\n\n')}`
+    const made = slides(`# Book\n\n${Array.from({ length: 20 }, (_, i) => part(i)).join('\n\n')}`)
+    expect(made).toHaveLength(21)
+    expect(made[1]!.bullets).toEqual(['0.1', '0.2', '0.3'])
+    expect(made[1]!.notes).toContain('text 0.2')
+  })
+
+  it('pictures are counted; no text, or more main headings than slides, is no deck', () => {
+    expect(outlineContent('# A\n\nText ![x](x.png)\n\n## B\n\n![y](y.png)', 'f')!.pictures).toBe(2)
+    expect(outlineContent('', 'f')).toBeNull()
+    expect(outlineContent('# A\n\ntext\n\n'.repeat(70), 'f')).toBeNull()
+  })
+
+  it('the deck has every slide with its role', () => {
+    const deck = outlineDeck(outlineContent('# A\n\n## B\n\n- one', 'f')!)
+    expect([deck.name, deck.kind, deck.pages.map((p) => p.role)]).toEqual([
+      'A',
+      'deck',
+      ['title', 'content'],
+    ])
+  })
+
+  it('long entries go on over slides, shortened with the whole in the notes', () => {
+    const long = `- ${'word '.repeat(80)}`
+    const outline = outlineContent(`# A\n\n## B\n\n${Array(7).fill(long).join('\n')}`, 'f')!
+    const [, first, ...rest] = outline.slides
+    expect(first!.notes!.length).toBeGreaterThan(7 * 390)
+    expect([first!, ...rest].map((s) => s.bullets!.length)).toEqual([3, 3, 1])
+    for (const page of outlineDeck(outline).pages)
+      for (const el of page.elements) expect(el.y + el.height).toBeLessThanOrEqual(1080)
+  })
+
+  it('a table before short subsections keeps its slide', () => {
+    const [, table, cards] = slides(
+      '# A\n\n## B\n\n| Task | Owner |\n| --- | --- |\n| Deploy | Alex |\n\n### One\n\nx\n\n### Two\n\ny',
+    )
+    expect(table!.items).toEqual([{ heading: 'Deploy', body: 'Owner: Alex' }])
+    expect(cards!.items!.map((i) => i.heading)).toEqual(['One', 'Two'])
+  })
+
+  it('a plain slide has the largest text that fits it', () => {
+    const list = (n: number) =>
+      Array.from({ length: n }, () => `- ${'word '.repeat(25)}`).join('\n')
+    const deck = outlineDeck(outlineContent(`# A\n\n## B\n\n- one\n\n## C\n\n${list(7)}`, 'f')!)
+    const size = (page: number) =>
+      deck.pages[page]!.elements.flatMap((el) =>
+        el.type === 'text' && el.role === 'list' ? [el.fontSize] : [],
+      )[0]!
+    expect(size(1)).toBe(54)
+    expect(size(2)).toBeLessThan(54)
+    for (const page of deck.pages)
+      for (const el of page.elements) expect(el.y + el.height).toBeLessThanOrEqual(1080)
+  })
+})

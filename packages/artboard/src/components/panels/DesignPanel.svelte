@@ -8,6 +8,7 @@
     ChevronDown,
     ChevronRight,
     FileUp,
+    Image,
     LayoutTemplate,
     Moon,
     Sun,
@@ -23,6 +24,7 @@
   import type { StyleBrowse } from '../../stylepicker/types'
   import { getEditorConfig } from '../config'
   import { errorToast } from '../overlays.svelte'
+  import { pickPicture } from '../picture'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { restoreDesign } from './templates'
   import { openTemplateLibrary } from './tabs'
@@ -67,7 +69,9 @@
   const optionName = (item: DesignItem, id: string) =>
     id.startsWith('designmd:')
       ? t('From DESIGN.md')
-      : (browse?.optionName(item, id) ?? id.replace(/[-_:~]+/g, ' '))
+      : id.startsWith('brand:')
+        ? t('From the logo')
+        : (browse?.optionName(item, id) ?? id.replace(/[-_:~]+/g, ' '))
 
   // the open item's options, current first; the order stays while it is open, so a choice
   // never moves the option under the pointer
@@ -158,6 +162,33 @@
     } catch (error) {
       if (noTokens(error)) result = t('This DESIGN.md has no color tokens.')
       else errorToast(t('The DESIGN.md could not be applied.'), error)
+    } finally {
+      busy = false
+    }
+  }
+
+  /** a brand kit of the picked logo: its colours, and the logo in the design's own places */
+  async function useLogo(src: string) {
+    if (busy || editor.masterView) return
+    busy = true
+    result = ''
+    try {
+      const placed = (await editor.importDesignMd({ src }))?.brand
+      if (!placed) return
+      result = [
+        placed.logos || placed.unreadable
+          ? t('The design has the logo’s colors. Logos placed: {count}.', { count: placed.logos })
+          : t('The design has the logo’s colors. It has no place for a logo: add it from Uploads.'),
+        ...(placed.unreadable
+          ? [
+              t('Places left as they were, because the logo would not show there: {count}.', {
+                count: placed.unreadable,
+              }),
+            ]
+          : []),
+      ].join(' ')
+    } catch (error) {
+      errorToast(t('The logo could not be applied.'), error)
     } finally {
       busy = false
     }
@@ -342,6 +373,20 @@
           onchange={picked}
           data-designmd-file
         />
+        <button
+          type="button"
+          class="import-designmd"
+          disabled={busy || !!editor.masterView}
+          title={t(
+            'Gives the design the colors of a logo and puts the logo in place of the brand’s name',
+          )}
+          onclick={() => pickPicture((src) => void useLogo(src))}
+          data-use-logo
+          data-command="panel.design.Use a logo…"
+        >
+          <Icon icon={Image} size={14} />
+          {t('Use a logo…')}
+        </button>
         {#if result}
           <p class="designmd-result" role="status" data-designmd-result>{result}</p>
         {/if}

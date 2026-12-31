@@ -13,6 +13,33 @@ import {
 const BRIEF =
   'A launch deck for Harbor Notes, a field notebook app. Pricing: Solo $6 a month, Team $10 a month. Public beta opens March 2027 at harbornotes.app. Features (offline sync, map pins, shared logs).'
 
+describe('claims the user never made', () => {
+  const claims = (page: string, given: string) =>
+    factCheck([page], given)
+      .notInBrief.filter((i) => i.type === 'claim')
+      .map((i) => i.value)
+
+  it('lists a claim the brief does not make, in English and Chinese', () => {
+    expect(claims('Winter sale\nIn store and online', 'A poster for our winter sale')).toEqual([
+      'in store',
+      'online',
+    ])
+    expect(claims('冬季特卖\n店内和线上同步', '做一张冬季特卖海报')).toEqual(['店内', '线上'])
+    expect(claims('Award-winning organic coffee', 'A poster for my coffee bar')).toEqual([
+      'award-winning',
+      'organic',
+    ])
+  })
+
+  it('a claim the brief makes in other words or the other language stays', () => {
+    expect(claims('In store and online', '海报：店内和线上都有')).toEqual([])
+    expect(claims('Order online', 'Orders go through our website')).toEqual([])
+    expect(claims('Nationwide delivery', 'We deliver worldwide')).toEqual([])
+    expect(claims('Worldwide delivery', 'Nationwide delivery')).toEqual(['worldwide'])
+    expect(claims('Handmade bowls', 'I make every bowl by hand')).toEqual([])
+  })
+})
+
 describe('design review fact check', () => {
   it('the fact check lists numbers, dates, platforms and offers not in the brief', () => {
     const { notInBrief } = factCheck(

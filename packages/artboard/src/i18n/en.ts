@@ -2982,6 +2982,17 @@ export const en = {
   'Split at the playhead (S)': 'Split at the playhead (S)',
   // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
   'Import DESIGN.md…': 'Import DESIGN.md…',
+  'Use a logo…': 'Use a logo…',
+  'From the logo': 'From the logo',
+  'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
+    'Gives the design the colors of a logo and puts the logo in place of the brand’s name',
+  'The design has the logo’s colors. Logos placed: {count}.':
+    'The design has the logo’s colors. Logos placed: {count}.',
+  'The design has the logo’s colors. It has no place for a logo: add it from Uploads.':
+    'The design has the logo’s colors. It has no place for a logo: add it from Uploads.',
+  'Places left as they were, because the logo would not show there: {count}.':
+    'Places left as they were, because the logo would not show there: {count}.',
+  'The logo could not be applied.': 'The logo could not be applied.',
   'Applied {name}: {parts}': 'Applied {name}: {parts}',
   'colors|DESIGN.md import': 'colors|DESIGN.md import',
   'fonts|DESIGN.md import': 'fonts|DESIGN.md import',
