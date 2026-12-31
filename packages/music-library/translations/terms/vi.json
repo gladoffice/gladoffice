@@ -143,6 +143,17 @@
   "nhạc baroque",
   "nhạc cổ điển"
  ],
+ "style_birthday-party": [
+  "sinh nhật",
+  "nhạc sinh nhật",
+  "mừng sinh nhật",
+  "birthday"
+ ],
+ "style_boogie-woogie": [
+  "boogie",
+  "boogie woogie",
+  "barrelhouse"
+ ],
  "style_c-pop": [
   "nhạc pop Hoa ngữ",
   "cpop",
@@ -164,6 +175,19 @@
   "nhạc phim",
   "nhạc điện ảnh"
  ],
+ "style_classroom-calm": [
+  "lớp học",
+  "trường học",
+  "nhạc học bài",
+  "nhạc đọc sách",
+  "classroom"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "r and b",
+  "rhythm and blues",
+  "slow jam"
+ ],
  "style_corporate": [
   "nhạc doanh nghiệp",
   "nhạc thuyết trình"
@@ -172,13 +196,27 @@
   "country",
   "bluegrass"
  ],
+ "style_disco": [
+  "nhạc sàn thập niên 70",
+  "nhạc disco"
+ ],
  "style_documentary": [
   "nhạc phim tài liệu",
   "phim thiên nhiên",
   "phim khoa học"
  ],
+ "style_drum-and-bass": [
+  "drum n bass",
+  "dnb",
+  "jungle",
+  "breakbeat"
+ ],
  "style_east-asian": [
   "nhạc Đông Á"
+ ],
+ "style_electro-swing": [
+  "electroswing",
+  "swing điện tử"
  ],
  "style_game-adventure": [
   "nhạc game phiêu lưu",
@@ -230,6 +268,12 @@
   "nhạc thánh ca",
   "gospel"
  ],
+ "style_graduation-march": [
+  "lễ tốt nghiệp",
+  "nhạc trao bằng",
+  "bế giảng",
+  "graduation"
+ ],
  "style_hip-hop": [
   "hip hop",
   "rap",
@@ -242,6 +286,11 @@
  "style_house": [
   "nhạc house",
   "edm"
+ ],
+ "style_indie-rock": [
+  "indie",
+  "alternative rock",
+  "rock độc lập"
  ],
  "style_inspirational": [
   "nhạc truyền động lực",
@@ -272,6 +321,27 @@
   "nhạc lofi",
   "lofi hip hop"
  ],
+ "style_logo-ident": [
+  "âm thanh logo",
+  "logo âm thanh",
+  "sonic logo",
+  "audio logo",
+  "jingle"
+ ],
+ "style_lullaby": [
+  "nhạc ru ngủ",
+  "ru con",
+  "nhạc ngủ cho bé",
+  "chúc ngủ ngon",
+  "lullaby"
+ ],
+ "style_medieval-renaissance": [
+  "nhạc trung cổ",
+  "thời phục hưng",
+  "nhạc cổ xưa",
+  "medieval",
+  "renaissance"
+ ],
  "style_meditation": [
   "nhạc thiền",
   "thiền định"
@@ -284,9 +354,22 @@
   "neo soul",
   "rnb"
  ],
+ "style_news-bed": [
+  "tin tức",
+  "thời sự",
+  "bản tin",
+  "news",
+  "news bed"
+ ],
  "style_pastoral": [
   "dân ca đồng quê",
   "nhạc đồng quê mộc mạc"
+ ],
+ "style_podcast-intro": [
+  "podcast",
+  "nhạc intro",
+  "nhạc hiệu chương trình",
+  "intro podcast"
  ],
  "style_polka-waltz": [
   "điệu valse",
@@ -296,17 +379,78 @@
   "nhạc nền hội thảo",
   "nhạc nền bài giảng"
  ],
+ "style_punk-pop": [
+  "punk",
+  "punk pop",
+  "pop-punk",
+  "skate punk"
+ ],
+ "style_quiz-show": [
+  "đố vui",
+  "gameshow",
+  "nhạc câu hỏi",
+  "quiz",
+  "trivia"
+ ],
+ "style_ragtime": [
+  "rag"
+ ],
+ "style_ramadan-evening": [
+  "ramadan",
+  "tháng chay",
+  "iftar"
+ ],
  "style_reggaeton": [
   "reggaeton",
   "nhạc đô thị Latinh"
+ ],
+ "style_remembrance": [
+  "tưởng niệm",
+  "tang lễ",
+  "tiễn biệt",
+  "tri ân",
+  "memorial",
+  "tribute"
  ],
  "style_rock-indie": [
   "indie rock",
   "pop rock"
  ],
+ "style_sea-shanty": [
+  "hò kéo lưới",
+  "nhạc cướp biển",
+  "bài hát thủy thủ",
+  "sea shanty",
+  "shanty"
+ ],
+ "style_soft-rock": [
+  "rock nhẹ",
+  "power ballad",
+  "easy rock"
+ ],
  "style_solo-keys": [
   "piano độc tấu",
   "solo piano"
+ ],
+ "style_spooky-halloween": [
+  "halloween",
+  "nhạc kinh dị",
+  "nhà ma",
+  "lễ hội hóa trang",
+  "spooky"
+ ],
+ "style_sports-anthem": [
+  "thể thao",
+  "sân vận động",
+  "bóng đá",
+  "trận đấu",
+  "cổ động",
+  "sports anthem"
+ ],
+ "style_surf-rock": [
+  "surf",
+  "surf guitar",
+  "nhạc lướt sóng"
  ],
  "style_suspense": [
   "nhạc trinh thám",
@@ -321,6 +465,19 @@
   "retrowave",
   "synth thập niên 80"
  ],
+ "style_techno": [
+  "rave",
+  "nhạc club"
+ ],
+ "style_trance": [
+  "psytrance",
+  "nhạc trance"
+ ],
+ "style_trap-beat": [
+  "trap",
+  "trap beat",
+  "808"
+ ],
  "style_tropical-house": [
   "tropical house",
   "house nhiệt đới"
@@ -329,9 +486,23 @@
   "nhạc pop vui tươi",
   "pop tươi sáng"
  ],
+ "style_waltz-orchestra": [
+  "valse",
+  "waltz",
+  "khiêu vũ",
+  "điệu van",
+  "ballroom"
+ ],
  "style_warm-acoustic": [
   "guitar mộc",
   "acoustic"
+ ],
+ "style_wedding": [
+  "tiệc cưới",
+  "lễ cưới",
+  "hôn lễ",
+  "điệu nhảy đầu tiên",
+  "wedding"
  ],
  "tag_arcade": [
   "Máy chơi game",

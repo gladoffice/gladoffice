@@ -1968,7 +1968,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [x] Music library: after lyrics import (MusicXML/MXL lyrics kept by the importer) and the lyrics UI land, import OpenScore Lieder (about 1,300 CC0 art songs) — curated by recognisability, not wholesale (owner, 2026-10-26) — done: OpenScore Lieder is in, 966a5119c6 (550 songs) and 2edc052d86
 - [ ] Singing voice: a licence-clean robot singer first (2026-10-25) — spec: docs/spec/music/cli-and-acceptance.md#beta-release — branch: feat/music-voice
 - [x] `.gladsound` declarative sound documents (2026-10-24, built 2026-12-31) — spec: docs/spec/sound-effects.md#gladsound-documents, format: docs/format/gladsound.md
-- [ ] Music library: 98 pieces by Claude Opus 5.6 in 31 styles, 30 of them new (2026-12-31; spec: docs/spec/music-library.md, Adding jobs). Imported; left: the style labels and search words in 19 languages, and the names and descriptions in fr, zh, es, ja and ko
+- [x] Music library: 98 pieces by Claude Opus 5.6 in 31 styles, 30 of them new (2026-12-31; spec: docs/spec/music-library.md, Adding jobs). Imported and translated: style labels and search words in 19 languages, names and descriptions in fr, zh, es, ja and ko
 - [x] Music: guitar tab (2026-12-31; spec: docs/spec/music/format-ops.md, Tablature)
 - [ ] Music: co-editing, AI melody (2026-10-25)
 - [ ] Game-music instruments: chiptune set first, then woodwinds, whistle, lute, ambience (2026-10-25)

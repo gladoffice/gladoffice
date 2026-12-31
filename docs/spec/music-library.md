@@ -38,7 +38,7 @@ and `@gladoffice/i18n`.
 `GLADOFFICE_MUSIC_LIBRARY`, or `music-library/` beside the checkout):
 `out/<job>/<id>.gladmusic`, `<id>.meta.json` and `<id>.report.json`, `out/<job>/MODEL`
 ("`<model> <effort>`") and the style definitions `styles.json`, `styles-2.json`,
-`styles-3.json` and `styles-4.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
+`styles-3.json`, `styles-4.json` and `styles-5.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
 gives the same bytes, and prints what it took, dropped and renamed.
 
 1. **Gate.** A piece is taken only when its report says `ok`, has no warnings and
@@ -118,9 +118,9 @@ for Children's (`kids-04` to `kids-10`), which had three. The new styles:
 
 The idents last 3 to 6 seconds and the podcast openings 10 to 12, all others 48 to 109; 47 pieces
 loop. All passed the gate of `--add`, and none is a near-duplicate of any library piece or of
-another new one, compared across all styles. The styles are not in the generator's style files, so
-the jobs were added from a source folder whose `styles.json` holds their definitions. Names,
-descriptions, style labels and search words are English until the next translation batch.
+another new one, compared across all styles. The new styles are
+defined in `styles-5.json`. Style labels and search words are translated in every language,
+names and descriptions in fr, zh, es, ja and ko.
 
 **M1 (owner approval, 2026-11-19).** The 1,100 pieces of the first three generator authors
 ("GPT 6 Astra high", "GPT 6 Astra xhigh", "GPT 6.1 Sol xhigh") were composed again by GPT-6.2

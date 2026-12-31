@@ -3577,6 +3577,17 @@
     "id",
     "ms"
   ],
+  "packages/music-library/src/i18n|style_boogie-woogie": [
+    "fr",
+    "es",
+    "pt",
+    "it",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
   "packages/music-library/src/i18n|style_bossa-nova": [
     "fr",
     "es",
@@ -3627,8 +3638,43 @@
     "ms"
   ],
   "packages/music-library/src/i18n|style_chiptune": ["nl"],
+  "packages/music-library/src/i18n|style_contemporary-rnb": ["de", "nl"],
   "packages/music-library/src/i18n|style_cumbia": ["es", "it", "nl", "vi", "ms"],
   "packages/music-library/src/i18n|style_dancehall": ["es", "pt", "nl", "vi", "ms"],
+  "packages/music-library/src/i18n|style_disco": [
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "vi"
+  ],
+  "packages/music-library/src/i18n|style_drum-and-bass": [
+    "fr",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/music-library/src/i18n|style_electro-swing": [
+    "fr",
+    "es",
+    "pt",
+    "it",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
   "packages/music-library/src/i18n|style_funk": [
     "fr",
     "de",
@@ -3667,6 +3713,7 @@
     "id",
     "ms"
   ],
+  "packages/music-library/src/i18n|style_indie-rock": ["it", "pl", "cs", "vi", "id", "ms"],
   "packages/music-library/src/i18n|style_jazz-lounge": [
     "fr",
     "es",
@@ -3731,6 +3778,19 @@
     "id",
     "ms"
   ],
+  "packages/music-library/src/i18n|style_ragtime": [
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
   "packages/music-library/src/i18n|style_reggae": [
     "fr",
     "de",
@@ -3744,8 +3804,71 @@
     "id",
     "ms"
   ],
+  "packages/music-library/src/i18n|style_ska": [
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/music-library/src/i18n|style_soft-rock": [
+    "fr",
+    "es",
+    "pt",
+    "it",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/music-library/src/i18n|style_surf-rock": [
+    "fr",
+    "es",
+    "pt",
+    "it",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
   "packages/music-library/src/i18n|style_suspense": ["fr", "es", "pt", "it"],
   "packages/music-library/src/i18n|style_synthwave": [
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/music-library/src/i18n|style_techno": [
+    "zh",
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/music-library/src/i18n|style_trance": [
+    "zh",
     "fr",
     "de",
     "es",
