@@ -492,6 +492,8 @@ function liveNodes(nodes: JSONContent[] = []): JSONContent[] {
 
 interface MarkdownExportOptions {
   lossy?: boolean
+  /** the tree is for an HTML page, which has raised and lowered text; Markdown has no form for it */
+  toHtml?: boolean
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
   /** the document's lists, for the numbers of its headings */
@@ -510,7 +512,7 @@ function exportInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
   path: string,
-  { styles, notes }: MarkdownExportOptions,
+  { styles, notes, lossy, toHtml }: MarkdownExportOptions,
 ): JSONContent[] {
   return liveNodes(nodes).flatMap((inline): JSONContent[] => {
     const node = isSoftBreak(inline) ? { ...inline, type: 'text', text: '\n' } : inline
@@ -552,7 +554,14 @@ function exportInline(
       if (['bold', 'italic', 'strike'].includes(mark.type)) return [mark]
       if (mark.type === 'docTextStyle') {
         const kind = CHAR_STYLE_MARKS[builtInStyleId(mark.attrs?.styleId, styles) ?? '']
-        return kind ? [{ type: kind }] : []
+        const raised = lossy && mark.attrs?.vertAlign
+        if (raised && !toHtml) diagnostics.push(diagnostic('unsupported-mark', path))
+        return [
+          ...(kind ? [{ type: kind }] : []),
+          ...(raised && toHtml
+            ? [{ type: 'raised', attrs: { tag: raised === 'superscript' ? 'sup' : 'sub' } }]
+            : []),
+        ]
       }
       if (['ins', 'markdownFormula', 'markdownImage'].includes(mark.type)) return []
       diagnostics.push(diagnostic('unsupported-mark', path))

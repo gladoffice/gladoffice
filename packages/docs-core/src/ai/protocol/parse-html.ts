@@ -131,10 +131,14 @@ function parseInline(element: Node, marks: PmMark[], originals?: KeptInline): Pm
     }
     const markType = tag === 'sup' || tag === 'sub' ? 'docTextStyle' : INLINE_MARK_TAGS[tag]
     if (markType) {
-      const attrs = { vertAlign: tag === 'sup' ? 'superscript' : 'subscript' }
-      const mark = markType === 'docTextStyle' ? { type: markType, attrs } : { type: markType }
-      const next = marks.some((m) => m.type === markType) ? marks : [...marks, mark]
-      nodes.push(...parseInline(el, next, originals))
+      const held = marks.find((m) => m.type === markType)
+      const vertAlign = tag === 'sup' ? 'superscript' : 'subscript'
+      // beside the attributes a quotation gives all its text
+      const mark =
+        markType === 'docTextStyle'
+          ? { type: markType, attrs: { ...held?.attrs, vertAlign } }
+          : { type: markType }
+      nodes.push(...parseInline(el, [...marks.filter((m) => m !== held), mark], originals))
       return
     }
     // unknown inline tag (span etc.): keep its text content
@@ -219,8 +223,8 @@ function parseList(
   })
 }
 
-/** stands for a formula in a cell's text until its runs are made */
-const FORMULA_SLOT = '\uFFFC'
+/** stands for a run in a cell's text (a formula, a marked word) until the text is parted */
+const RUN_SLOT = '\uFFFC'
 
 /** paragraphs of one table cell: <br> and nested <p>/<div> split paragraphs */
 function cellParas(
@@ -230,17 +234,21 @@ function cellParas(
   originals?: KeptInline,
 ): Pick<TableCell, 'paras' | 'richParas'> {
   const paras: string[] = []
-  const formulas: Run[] = []
+  const slots: Run[] = []
   let current = ''
   const push = () => {
     // a line break of the markup is no text at either end of a cell's line
     paras.push(current.replace(/^\s*\n\s*|\s*\n\s*$/g, '').replace(/ *\n\s*/g, ' '))
     current = ''
   }
+  const addRuns = (runs: Run[]) => {
+    slots.push(...runs)
+    current += RUN_SLOT.repeat(runs.length)
+  }
   const walk = (node: Node) => {
     node.childNodes.forEach((child) => {
       if (child.nodeType === Node.TEXT_NODE) {
-        current += (child.textContent ?? '').replaceAll(FORMULA_SLOT, '')
+        current += (child.textContent ?? '').replaceAll(RUN_SLOT, '')
         return
       }
       if (child.nodeType !== Node.ELEMENT_NODE) return
@@ -251,28 +259,36 @@ function cellParas(
         const node = takeInline(el, originals)
         if (!node) return
         objects.push(node)
-        formulas.push({ text: FORMULA_SLOT })
-        current += FORMULA_SLOT
+        addRuns([{ text: RUN_SLOT }])
       } else if (tag === 'formula') {
         const latex = (el.textContent ?? '').trim()
         if (!latex) return
-        formulas.push(...inlineToRuns([readFormula(latex, inlineEquationNodeJson)]))
-        current += FORMULA_SLOT
+        addRuns(inlineToRuns([readFormula(latex, inlineEquationNodeJson)]))
       } else if (tag === 'p' || tag === 'div') {
         if (current.trim()) push()
         walk(el)
         push()
+      } else if (
+        (INLINE_MARK_TAGS[tag] || /^(?:sup|sub|a)$/.test(tag)) &&
+        !el.querySelector('br,p,div,img')
+      ) {
+        const inline = el.ownerDocument.createDocumentFragment()
+        inline.append(el.cloneNode(true))
+        addRuns(inlineToRuns(parseInline(inline, [])))
       } else walk(el)
     })
   }
   walk(cell)
   if (current || cell.lastChild?.nodeName === 'BR') push()
-  if (formulas.length === 0) return { paras: paras.length > 0 ? paras : [''] }
+  if (slots.length === 0) return { paras: paras.length > 0 ? paras : [''] }
   const richParas = paras.map((para) => ({
     runs: para
       .split(/(\uFFFC)/)
       .filter(Boolean)
-      .map((text) => (text === FORMULA_SLOT ? formulas.shift()! : { text, ...(bold && { bold }) })),
+      .map((text) => {
+        const run = text === RUN_SLOT ? slots.shift()! : { text }
+        return bold && !run.math ? { ...run, bold } : run
+      }),
   }))
   return { paras: richParas.map((p) => p.runs.map((run) => run.text).join('')), richParas }
 }
@@ -337,7 +353,7 @@ function parseTable(el: Element, originals?: KeptInline): PmNode | null {
     for (const row of result.content!)
       for (const cell of row.content!)
         for (const p of cell.content!)
-          p.content = p.content?.map((n) => (n.text === FORMULA_SLOT ? objects.shift()! : n))
+          p.content = p.content?.map((n) => (n.text === RUN_SLOT ? objects.shift()! : n))
   return result
 }
 
