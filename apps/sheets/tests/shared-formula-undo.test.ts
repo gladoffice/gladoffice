@@ -54,6 +54,24 @@ describe('cells that share a formula', () => {
     expect([1, 2, 3].map((row) => formula(row, 9))).toEqual(['=C2', '=C3', '=C4'])
   })
 
+  it('keep it when one of them was pasted where its reference leaves the sheet', () => {
+    const { set, formula } = sheet(filled)
+    set({ 6: { 0: { si: 'a' } } })
+    set({ 1: { 9: null }, 2: { 9: null }, 3: { 9: null } })
+    expect(formula(6, 0)).toBe('=#REF!')
+    set(filled)
+    expect([1, 2, 3].map((row) => formula(row, 9))).toEqual(['=C2', '=C3', '=C4'])
+    set({ 6: { 0: null } })
+    expect([1, 2, 3].map((row) => formula(row, 9))).toEqual(['=C2', '=C3', '=C4'])
+  })
+
+  it('give the next one its own, past one whose reference left the sheet', () => {
+    const { set, formula } = sheet(filled)
+    set({ 0: { 0: { si: 'a' } } })
+    set({ 1: { 9: null } })
+    expect([formula(0, 0), formula(2, 9), formula(3, 9)]).toEqual(['=#REF!', '=C3', '=C4'])
+  })
+
   it('keep it when the first of them is typed over, undone and typed over again', () => {
     const { set, formula } = sheet(filled)
     set(pasted)
