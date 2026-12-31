@@ -518,7 +518,8 @@ PowerPoint export, never in a save onto an opened `.pptx`, a living picture beco
 its place: one period at 1080p (short side; the long side at most 1920 px) and 30 fps, `loop`, the picture
 at rest as its poster (drawn as the page shows it: flips, filters and border), with
 the picture's name, alternative text, link and other effects; a Play effect starts it with
-the slide. The clips of the last four are kept, so a second export encodes nothing. The photo
+the slide. The clips of the last four are kept, so a second export encodes nothing. An
+opened deck keeps this code for a save offline, not the video export: offline the photo stays. The photo
 goes in its place when a clip cannot look like it (turned, rounded, masked, clipped, see-through
 as an element or in its photo, in a group that is turned, faded, cut or blended,
 blended, recoloured, with film grain, a shadow, a glow, a soft edge or a reflection) and when

@@ -186,8 +186,8 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/picture-metadata\.ts$/,
-    why: "what cuts the camera data of a photo's PowerPoint save and export, which fail without it",
+    module: /\/packages\/artboard\/src\/export\/(?:living-pptx|picture-metadata)\.ts$/,
+    why: 'what every PowerPoint save and export loads, which fail without it: it cuts the camera data of photos and makes a Living Photo a clip',
   },
   {
     module: /\/packages\/pptx-artboard\/src\/preset-player\.ts$/,
