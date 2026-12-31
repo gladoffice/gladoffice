@@ -94,7 +94,7 @@
     },
     {
       "q": "האם אפשר לפתוח קובץ MuseScore?",
-      "a": "כן, קובץ של MuseScore 3 או 4: ראה [MSCZ](formats/mscz). ‏GladOffice אינה כותבת קובצי MuseScore; ‏MusicXML הוא הדרך חזרה."
+      "a": "כן, קובץ של MuseScore 3 או 4: ראה [MSCZ](formats/mscz). ‏GladOffice אינו כותב קובצי MuseScore; ‏MusicXML הוא הדרך חזרה."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
