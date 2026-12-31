@@ -187,7 +187,7 @@ function scaleDestinations(pdf: CanonicalPdf, scales: Map<number, number>): void
 }
 
 /** The annotations the pages list. */
-function listedAnnots(pdf: CanonicalPdf, tree: ReadonlySet<number>): Set<number> {
+export function listedAnnots(pdf: CanonicalPdf, tree: ReadonlySet<number>): Set<number> {
   const lists = [...tree].map((page) => resolveValue(pdf, get(pdf.object(page).value, 'Annots')));
   const items = lists.flatMap((list) => (list?.kind === 'array' ? list.items : []));
   return new Set(items.flatMap((annot) => (annot.kind === 'ref' ? [annot.num] : [])));

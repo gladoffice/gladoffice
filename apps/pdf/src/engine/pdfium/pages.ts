@@ -19,7 +19,7 @@ import {
 import { allFields, flattenForms, readFields } from './forms';
 import { countSignatures } from './signatures';
 import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
-import { withCopiedFields } from '../pdfdoc/form-copy';
+import { withCopiedFields, type CopiedObjects } from '../pdfdoc/form-copy';
 import { finishOutline } from '../pdfdoc/outline';
 import { copyLabels, keepLabels, labelNames, withLabels } from '../pdfdoc/page-labels';
 import { withoutDeleted } from '../pdfdoc/scrub';
@@ -176,19 +176,37 @@ export async function importFilePages(
     const m = doc.m;
     // only annotations refer back to their file: scans and plain pages free its memory now
     if (list.some((i) => m.EPDFPage_GetAnnotCountRaw(src.handle, i) > 0)) {
-      doc.keepSource(
-        src,
-        list.map((i, k) => [
-          m.EPDFDoc_GetPageObjectNumberByIndex(src.handle, i),
-          m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, insertIndex + k),
-        ]),
-      );
+      doc.keepSource(src, copiedObjects(doc, src, list, insertIndex));
       kept = true;
     }
     return count;
   } finally {
     if (!kept) src.dispose();
   }
+}
+
+/** What `importPages` has just copied to `at`; later, annotations change places. */
+function copiedObjects(
+  { m, handle }: PdfDocument,
+  src: PdfDocument,
+  list: number[],
+  at: number,
+): CopiedObjects {
+  const annots: CopiedObjects['annots'] = [];
+  list.forEach((page, k) => {
+    for (let i = m.EPDFPage_GetAnnotCountRaw(src.handle, page) - 1; i >= 0; i--) {
+      const pair = [
+        m.EPDFPage_GetAnnotRaw(src.handle, page, i),
+        m.EPDFPage_GetAnnotRaw(handle, at + k, i),
+      ];
+      const [from, to] = pair.map((annot) => (annot ? m.EPDFAnnot_GetObjectNumber(annot) : 0));
+      // one written inside its page's list is no object
+      if (from! > 0 && to! > 0) annots.push([from!, to!]);
+      for (const annot of pair) if (annot) m.FPDFPage_CloseAnnot(annot);
+    }
+  });
+  const pages = list.map((_, k) => m.EPDFDoc_GetPageObjectNumberByIndex(handle, at + k));
+  return { pages, annots: annots.reverse() };
 }
 
 /**
@@ -228,15 +246,29 @@ export function insertBlankPages(
 /**
  * Copy pages right after the last of them, keeping their order. Each copied field becomes
  * a field of its own, `name_2` (pdf-page-tools.md, Form fields on duplicated pages).
+ * A signed file grows by a revision, which cannot take fields in, and the strings of an encrypted one
+ * are encrypted for their own object: the answers of the copies stay as text there.
  */
 export async function duplicatePages(doc: PdfDocument, indices: number[]): Promise<number> {
   const sorted = [...indices].sort((a, b) => a - b);
   const at = sorted[sorted.length - 1]! + 1;
-  if (!hasForm(doc) || isEncrypted(doc)) return importPages(doc, doc, at, sorted);
+  if (!hasForm(doc)) return importPages(doc, doc, at, sorted);
+  if (countSignatures(doc) || isEncrypted(doc)) {
+    const count = importPages(doc, doc, at, sorted);
+    await flattenForms(
+      doc,
+      sorted.map((_, k) => at + k),
+    );
+    return count;
+  }
   const taken = new Set(allFields(doc).map(({ field }) => field.name));
+  const names = new Map([...taken].map((name) => [name, name]));
   const count = importPages(doc, doc, at, sorted);
+  const originals = new Map(
+    copiedObjects(doc, doc, sorted, at).annots.map(([from, to]) => [to, from]),
+  );
   const renamed = new Map<string, string>();
-  const names = new Map<number, string>();
+  const widgets = new Map<number, { name: string; from: number }>();
   sorted.forEach((index, k) => {
     const page = doc.page(at + k);
     for (const field of readFields(doc, index)) {
@@ -248,16 +280,18 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
         taken.add(`${field.name}_${n}`);
         name = `${field.name.slice(field.name.lastIndexOf('.') + 1)}_${n}`;
         renamed.set(field.name, name);
+        names.set(field.name, `${field.name}_${n}`);
       }
       const annot = doc.m.FPDFPage_GetAnnot(page, field.index);
       try {
-        names.set(doc.m.EPDFAnnot_GetObjectNumber(annot), name);
+        const num = doc.m.EPDFAnnot_GetObjectNumber(annot);
+        widgets.set(num, { name, from: originals.get(num) ?? 0 });
       } finally {
         doc.m.FPDFPage_CloseAnnot(annot);
       }
     }
   });
-  doc.separateCopiedFields(names);
+  doc.separateCopiedFields({ widgets, names });
   return count;
 }
 
@@ -302,9 +336,9 @@ export async function extractPageRanges(
   const bookmarks = readBookmarks(doc);
   const out: Uint8Array[] = [];
   for (const indices of ranges) {
-    const { bytes, pages } = copyPages(doc, indices, bookmarks);
+    const { bytes, annots } = copyPages(doc, indices, bookmarks);
     const form = hasForm(doc) && indices.some((i) => readFields(doc, i).length);
-    const made = form ? withCopiedFields(bytes, [{ source, pages }]) : bytes;
+    const made = form ? withCopiedFields(bytes, [{ source, annots }]) : bytes;
     out.push(
       leavesOut(doc, indices)
         ? withoutDeleted(made, { pages: new Set(), info: new Set(), deleted: true }, () =>
@@ -326,16 +360,13 @@ function copyPages(doc: PdfDocument, indices: number[], bookmarks: Bookmark[]) {
   try {
     importPages(out, doc, 0, indices);
     m.FPDF_CopyViewerPreferences(out.handle, doc.handle);
-    const pages = indices.map((i, k): [number, number] => [
-      m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, i),
-      m.EPDFDoc_GetPageObjectNumberByIndex(out.handle, k),
-    ]);
+    const { annots } = copiedObjects(out, doc, indices, 0);
     const kept = bookmarksOfPages(bookmarks, indices);
     if (kept.length) writeBookmarks(out, kept);
     let bytes = saveHandle(doc, out.handle);
     if (kept.length) bytes = finishOutline(bytes, []);
     if (out.pageLabels?.used) bytes = withLabels(bytes, labelNames(out), []);
-    return { bytes, pages };
+    return { bytes, annots };
   } finally {
     out.dispose();
   }

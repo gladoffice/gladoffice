@@ -13,6 +13,8 @@ import { readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compa
 import { finishSave, needAppearances, needsReadable, type RawSave } from '../pdfdoc/finish-save';
 import { hasPackedObjects, lacksInfo } from './xref';
 import { labelNames, type PageLabels } from '../pdfdoc/page-labels';
+import type { CopiedObjects } from '../pdfdoc/form-copy';
+import type { CopiedFields } from '../pdfdoc/form-duplicate';
 import type { Scrub } from '../pdfdoc/scrub';
 import type { UndrawnText } from './undrawn-text';
 
@@ -49,10 +51,10 @@ export class PdfDocument {
   /** What the next full save takes out besides what nothing refers to. */
   readonly scrub: Scrub = { pages: new Set(), info: new Set() };
   private fieldTooltips = new Map<number, string>();
-  private copiedFields = new Map<number, string>();
+  private copiedFields: CopiedFields[] = [];
   private appearancesKept = false;
   private deletedWidgets = new Set<number>();
-  private sources: { doc: PdfDocument; pages: [number, number][] }[] = [];
+  private sources: { doc: PdfDocument; copies: CopiedObjects }[] = [];
   private passwords = new Set<string>();
   /** By annotation object: text its font lacks, still to be drawn (undrawn-text.ts). */
   readonly undrawnText = new Map<number, UndrawnText>();
@@ -254,9 +256,9 @@ export class PdfDocument {
       labels: this.pageLabels?.used && !copying ? labelNames(this) : undefined,
       copiedFields: this.copiedFields,
       deletedWidgets: this.deletedWidgets,
-      sources: this.sources.map(({ doc, pages }) => ({
+      sources: this.sources.map(({ doc, copies }) => ({
         raw: doc.raw(WITHOUT_SECURITY, true),
-        pages,
+        copies,
       })),
       tooltips: this.fieldTooltips,
       passwords: [...this.passwords],
@@ -295,9 +297,9 @@ export class PdfDocument {
     return this.fieldTooltips.get(fieldObject);
   }
 
-  /** Give copied widgets fields of their own, named `names`, at each full save. */
-  separateCopiedFields(names: ReadonlyMap<number, string>): void {
-    for (const [num, name] of names) this.copiedFields.set(num, name);
+  /** Give copied widgets fields of their own at each full save. */
+  separateCopiedFields(copied: CopiedFields): void {
+    this.copiedFields.push(copied);
   }
 
   /** Drop the fields of deleted pages' `widgets`, with their values, at each full save. */
@@ -306,12 +308,12 @@ export class PdfDocument {
   }
 
   /**
-   * Keep a PDF whose `pages` were copied into this one (each with its copy, by object number)
+   * Keep a PDF whose pages were copied into this one
    * open until this one closes: PDFium's copies of fields and pop-ups still refer to its
    * objects. Each full save then copies the fields they belong to.
    */
-  keepSource(doc: PdfDocument, pages: [number, number][]): void {
-    this.sources.push({ doc, pages });
+  keepSource(doc: PdfDocument, copies: CopiedObjects): void {
+    this.sources.push({ doc, copies });
   }
 
   /** Redactions always rewrite, dropping old revisions and unreachable objects. */

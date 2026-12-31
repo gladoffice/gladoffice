@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs';
+import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
+import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
 import { expect, it } from 'vitest';
 import { applyPdfOps } from '@/headless/apply';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { createField, FIELD, flattenForms, readFields, setFieldValue } from '@/engine/pdfium/forms';
+import {
+  allFields,
+  createField,
+  FIELD,
+  flattenForms,
+  readFields,
+  setFieldValue,
+} from '@/engine/pdfium/forms';
+import { evaluateFormScript } from '@/engine/forms/sandbox';
+import { calculationOrder, commitFieldValue, readFormScripts } from '@/engine/forms/scripts';
+import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import {
   duplicatePages,
@@ -13,7 +25,9 @@ import {
 } from '@/engine/pdfium/pages';
 import { extractPageText } from '@/engine/pdfium/text';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
-import { makeFixture } from './helpers/fixtures';
+import { encryptFixture, makeFixture } from './helpers/fixtures';
+import { filledForm } from './helpers/filled-form';
+import { buildClassicPdf } from './text/pdfFixtures';
 
 const rect = (bottom: number) => ({ left: 72, bottom, right: 300, top: bottom + 24 });
 
@@ -79,6 +93,104 @@ it('PDF Duplicate gives the copied form fields their own names and values', asyn
     expect(extractPageText(doc, 2)).toContain('Bob');
   } finally {
     doc.dispose();
+  }
+});
+
+it('a duplicated calculated field reads the copies and has its place in the calculation order', async () => {
+  let doc = await PdfDocument.open(filledForm('Alice', '5'));
+  try {
+    await duplicatePages(doc, [0]);
+    doc = await reopen(doc);
+    const { byName } = readFormScripts(doc);
+    expect(calculationOrder(doc)).toEqual([
+      byName.get('Total')!.object,
+      byName.get('Total_2')!.object,
+    ]);
+    expect(byName.get('Total')!.calculate).toContain('getField("a").value');
+    const quickjs = await newQuickJSWASMModuleFromVariant(releaseSync);
+    const index = readFields(doc, 1).find((f) => f.name === 'a_2')!.index;
+    await commitFieldValue(doc, 1, index, '9', async (request) =>
+      evaluateFormScript(quickjs, request),
+    );
+    const value = (name: string) =>
+      allFields(doc).find(({ field }) => field.name === name)!.field.value;
+    expect([value('Total'), value('Total_2')]).toEqual(['6', '10']);
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('a duplicated field with its script in the field above its box leaves the original’s script alone', async () => {
+  const box = (parent: number, y: number) =>
+    `<< /Type /Annot /Subtype /Widget /F 4 /Rect [50 ${y} 250 ${y + 20}] /Parent ${parent} 0 R >>`;
+  const page = (annots: string) =>
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [${annots}] >>`;
+  let doc = await PdfDocument.open(
+    buildClassicPdf(
+      [
+        {
+          num: 1,
+          body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R 20 0 R 30 0 R] /CO [22 0 R] >> >>',
+        },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>' },
+        { num: 3, body: page('11 0 R 23 0 R') },
+        { num: 4, body: page('31 0 R') },
+        { num: 10, body: '<< /FT /Tx /T (net) /V (5) /Kids [11 0 R] >>' },
+        { num: 11, body: box(10, 700) },
+        { num: 20, body: '<< /T (sum) /Kids [22 0 R] >>' },
+        { num: 21, body: '<< /S /JavaScript /JS (AFSimple_Calculate\\("SUM", "net, rate"\\);) >>' },
+        {
+          num: 22,
+          body: '<< /FT /Tx /T (gross) /Parent 20 0 R /AA << /C 21 0 R >> /Kids [23 0 R] >>',
+        },
+        { num: 23, body: box(22, 600) },
+        { num: 30, body: '<< /FT /Tx /T (rate) /V (2) /Kids [31 0 R] >>' },
+        { num: 31, body: box(30, 700) },
+      ],
+      1,
+    ),
+  );
+  try {
+    await duplicatePages(doc, [0]);
+    doc = await reopen(doc);
+    const { byName } = readFormScripts(doc);
+    expect([...byName.keys()].sort()).toEqual(['net', 'net_2', 'rate', 'sum.gross', 'sum.gross_2']);
+    expect(byName.get('sum.gross')!.calculate).toBe('AFSimple_Calculate("SUM", "net, rate");');
+    // rate is on the page that was not copied
+    expect(byName.get('sum.gross_2')!.calculate).toBe('AFSimple_Calculate("SUM", "net_2, rate");');
+    expect(calculationOrder(doc)).toHaveLength(2);
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('a page duplicated in a protected or signed PDF shows its answers as fixed text', async () => {
+  const plain = await twoPageForm();
+  const form = plain.save();
+  plain.dispose();
+  const { id } = await createSelfSignedId({ name: 'Test', password: 'test', days: 1 });
+  const signed = await signDocument(form, { id, pageIndex: 0 });
+  for (const [bytes, password] of [
+    [await encryptFixture(form, 'user', 'owner'), 'owner'],
+    [signed, undefined],
+  ] as const) {
+    const doc = await PdfDocument.open(bytes, password);
+    await duplicatePages(doc, [0]);
+    const out = doc.save({ incremental: !password });
+    doc.dispose();
+    const back = await PdfDocument.open(out, password);
+    try {
+      expect(summary(back, 0).slice(0, 2)).toEqual([
+        ['Customer', FIELD.TEXTFIELD, 'Alice'],
+        ['Agree', FIELD.CHECKBOX, true],
+      ]);
+      expect(readFields(back, 1)).toEqual([]);
+      expect(extractPageText(back, 1)).toContain('Alice');
+      expect(readAnnotations(back, 1).map((a) => a.contents)).toEqual(['A note']);
+      if (!password) expect(verifySignatures(back, out)[0]).toMatchObject({ intact: true });
+    } finally {
+      back.dispose();
+    }
   }
 });
 
