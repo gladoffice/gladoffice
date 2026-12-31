@@ -1262,7 +1262,7 @@ schemeContrast(doc, scheme) → failures                          // body text b
   colour and its run colours against its backdrop (the backdrop of editors/design-styles.md, Light and dark
   colours, else the page background). Below 4.5:1 is a failure, 3:1 for large text (24 px, or
   18.66 px from weight 700, the size as WCAG reads it on a laptop screen: a deck's slide shown
-  1280 px wide, a design or video at its design scale, a website or app as it is; `wcagScale`
+  1280 px wide (a portrait one 400 px), a design or video at its design scale, a website or app as it is; `wcagScale`
   in `packages/artboard/src/utils/pages.ts`, as the design critic reads it, 2026-11-15). A text or backdrop with alpha below 1 is blended over what lies
   under it; a translucent backdrop over a picture skips the text.
   A texture is part of its backdrop (owner decision, 2026-10-28): the page's or the shape's

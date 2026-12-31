@@ -25,7 +25,7 @@ export const CRITIC_GUIDE = [
   'letter-spacing: over 0.5 em (warn): letterSpacing is in em, a share of the font size (0.1 = 10 %), not px.',
   'text-on-picture: text on a busy picture with no scrim (warn); "not measured" (info) where pixels are not available. Add a translucent shape between, move the text to a calm area or give it a shadow.',
   'contrast: WCAG AA against the real ground: 4.5:1 body, 3:1 large (24 px, 18.7 px bold; slides measured at 1280 wide). Below 2:1 is an error.',
-  'small-text: slides 24 px at 1920 wide (20 px captions, footers, dates, page numbers), web 14 px (12 px small roles), phone 12 px (11 px), a design 12 px × the short side / 1080.',
+  'small-text: slides 24 px at 1920 wide (20 px captions, footers, dates, page numbers), a portrait slide 36 px at 1080 wide (28 px), web 14 px (12 px small roles), phone 12 px (11 px), a design 12 px × the short side / 1080.',
   'orphan: one word or one CJK character alone on the last line (warn on titles and headings). Widen the box by the px the fix names, or shorten.',
   'kinsoku: CJK line starting with closing punctuation or small kana, or ending with opening punctuation. Usually a manual line break; remove it.',
   'misaligned: edges or centres of nearby elements 1 to 4 px apart. Move the named element by the named px (or apart by 8 px or more).',

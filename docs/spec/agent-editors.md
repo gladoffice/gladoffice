@@ -2539,7 +2539,7 @@ a line through a picture that can have see-through parts`). A turned shape cover
     colour on one ground; `small-text`: one size) is one finding naming them all.
   - `small-text`: below the kind's minimum, scaled by the page (warn; under 75 % of
     it error): slides 24 px at 1920 wide (12 pt; 20 px for captions, footers, dates
-    and page numbers), web 14 px (12 px for captions, labels, nav and footers), phone
+    and page numbers), a portrait slide 36 px at 1080 wide (28 px), as it is read on a phone, web 14 px (12 px for captions, labels, nav and footers), phone
     12 px (11 px), a design 12 px × the design scale (the short side / 1080).
   - `orphan`: a paragraph of two or more lines whose last line is one word or one
     CJK character with its punctuation (warn for titles, headings, subtitles and text

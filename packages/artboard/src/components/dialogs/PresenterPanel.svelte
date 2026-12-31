@@ -191,9 +191,14 @@
           {#if session.next}
             {@const next = session.next}
             {@const height = pageHeight(show.doc, next)}
-            {@const scale = 260 / show.doc.width}
+            {@const scale = Math.min(260 / show.doc.width, 200 / height)}
             <!-- a picture of the next slide (with the typed values): its inputs take no typing -->
-            <div class="next-frame" inert style:width="260px" style:height="{height * scale}px">
+            <div
+              class="next-frame"
+              inert
+              style:width="{show.doc.width * scale}px"
+              style:height="{height * scale}px"
+            >
               <div style:transform="scale({scale})" style:transform-origin="top left">
                 <PageRenderer
                   page={next}
@@ -280,7 +285,7 @@
             page={p}
             width={show.doc.width}
             height={pageHeight(show.doc, p)}
-            targetWidth={96}
+            targetWidth={Math.min(96, (96 * show.doc.width) / show.doc.height)}
             number={i + 1}
             flyThrough={pageShot(show.doc, p, 'still', true)}
           />

@@ -848,7 +848,9 @@ conversion did not look at the size of a `video` template):
   pending ones, so a fixed, moved or renamed one must leave the list.
 - **Portrait decks** (2026-12-30): a Presentation may be 1080×1920, a deck made to be read or
   shown on a phone. Every page keeps that size, and the deck is laid out for a tall screen (one
-  idea a page, body text from 36 px), never a 16:9 deck turned on its side. A 9:16 design with no
+  idea a page, 4 to 10 pages, body text from 36 px, labels from 28), never a 16:9 deck turned on
+  its side. Present, the presenter view and the exported HTML show every slide whole, on a landscape
+  screen between black sides (editors/presentation.md, Presenter view). A 9:16 design with no
   slides to go through is still a Story or a Vertical Post; a 16:9 video still becomes a 16:9
   Presentation.
 - **A website's top-level height** is its first screen, 900 (decision 2026-12-30); the pages

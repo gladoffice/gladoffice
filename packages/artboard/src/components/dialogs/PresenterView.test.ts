@@ -106,6 +106,18 @@ const start = async (win: Window | null) => {
 }
 
 describe('presenter view plays the show', () => {
+  it('a portrait deck keeps its next slide and filmstrip small, so the notes have room', async () => {
+    editor.loadDoc({ ...deck(), width: 1080, height: 1920 })
+    const win = presenterWindow()
+    const app = await start(win)
+    const next = win.document.querySelector<HTMLElement>('.next-frame')!
+    expect(parseFloat(next.style.height)).toBe(200)
+    expect(parseFloat(next.style.width)).toBeCloseTo(112.5)
+    const thumb = win.document.querySelector<HTMLElement>('[data-filmstrip] button > *')!
+    expect(parseFloat(thumb.style.width)).toBe(54)
+    void unmount(app)
+  })
+
   it('the presenter view takes N, P and H', async () => {
     const doc = deck()
     doc.pages.push({ ...createPage(), hidden: true }, createPage())

@@ -99,7 +99,7 @@ The template schema cannot express gradient text, so it never appears.
 
 Category `presentation`.
 
-- **Format.** 1920 x 1080, or 1080 x 1920 for a deck read on a phone (one idea a slide, body text from 36 px), with 6-8 slides (outside 4-8 the audit warns). Like any story, the deck has a beginning, a middle and a close.
+- **Format.** 1920 x 1080, or 1080 x 1920 for a deck read on a phone (one idea a slide, body text from 36 px), with 6-8 slides (outside 4-8 the audit warns; a portrait deck may have 10). Like any story, the deck has a beginning, a middle and a close.
 - **Speaker notes.** Each slide carries `"notes"`: 2-4 sentences, written in the language of the deck. They travel to PowerPoint, so write them to be spoken.
 - **Builds and transitions.** A click build belongs only where the speaker reveals points one by one. Each deck keeps to one transition family, `push` or `fade`, at 400-700 ms.
 - **What survives in PowerPoint.** The template schema has no tables, so grids are made of lines and text. Stay with images with crop, lines with caps, library shapes, solid and gradient fills, and text with per-run styles.
