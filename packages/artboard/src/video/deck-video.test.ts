@@ -32,6 +32,8 @@ describe('a deck as a video', () => {
   it('no scene is longer than twelve seconds, and signs count without spaces', () => {
     expect(readingTime(slide([say('word '.repeat(400))]))).toBe(12_000)
     expect(readingTime(slide([say('字'.repeat(35))]))).toBe(6500)
+    const mixed = say(`${'字'.repeat(8)} ${'word '.repeat(13)}`)
+    expect(readingTime(slide([say('字'.repeat(6)), mixed]))).toBe(6800)
   })
 
   it('a still deck gets entrances and transitions; one that moves keeps its own motion', () => {

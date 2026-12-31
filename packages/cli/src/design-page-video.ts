@@ -53,7 +53,7 @@ async function exportMotion(source: ArtboardDocument, o: MotionOptions) {
   const picture = o.format !== 'mp4' && o.format !== 'webm'
   const pages = (!o.recording && o.pages) || shownPages(doc)
   const perPage = o.perPage ? o.perPage * 1000 : PER_PAGE_MS
-  const plan = planVideo(doc, { pages, perPage, longest })
+  const plan = planVideo(doc, { pages, perPage, longest, holds: true })
   const defaults = motionDefaults(doc, plan, planAudio)
   // an animated picture is the dialog's Animated GIF: its width, the document's aspect kept
   const resolution =

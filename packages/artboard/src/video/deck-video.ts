@@ -3,41 +3,29 @@
 // docs/spec/conversions.md, 14): its slides are the scenes, each on screen long enough to read.
 import { autoAnimate } from '../animation/auto'
 import { animationKind, effectsOf } from '../animation/effects'
-import { isDrawing, shownPages, words } from '../site/deck-read'
+import { isDrawing, shownPages } from '../site/deck-read'
 import { deckScenes } from '../talk/scenes'
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { forEachElement } from '../utils/pages'
+import { elementTime, FIGURE, LONGEST, LOOK } from './reading'
 
-/** a scene's time without its words, its shortest and its longest, ms */
-const LOOK = 1500
+/** the shortest scene, ms */
 const SHORTEST = 3500
-const LONGEST = 12_000
-/** what a viewer reads in a second: words, or characters where a word is one or two of them */
-const WORDS = 4
-const CJK = 7
-const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/gu
 
 /** how long elements take to read, ms */
 function timeOf(all: CanvasElement[]): number {
-  let seconds = 0
+  let time = 0
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.hidden || el.master) continue
-      if (el.type === 'group') visit(el.children)
-      const said =
-        el.type === 'text' && !el.footer && !el.field
-          ? words(el.text)
-          : el.type === 'table'
-            ? el.rows.flatMap((row) => row.cells.map((cell) => cell.text)).join(' ')
-            : ''
-      const signs = said.match(IDEOGRAPH)?.length ?? 0
-      seconds += signs / CJK
-      seconds += said.replace(IDEOGRAPH, ' ').split(/\s+/).filter(Boolean).length / WORDS
-      if (el.type === 'chart' || (el.type === 'group' && isDrawing(el))) seconds += 2
+      time += elementTime(el)
+      if (el.type !== 'group') continue
+      visit(el.children)
+      if (isDrawing(el)) time += FIGURE
     }
   }
   visit(all)
-  return seconds * 1000
+  return Math.round(time)
 }
 
 /** how long a slide takes to read, ms */
