@@ -1581,8 +1581,8 @@ listed pages, each with its own headers` and `a page may be framed by the app on
 submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
         `e2e/web/outside-content.spec.ts`.
     - An embed's iframe of the app's own pages is refused (editors/design-objects.md,
-      Embeds). An SVG opened in the SVG Vector editor passes an allowlist and loads
-      nothing from another site (svg-editor.md, Import safety). An e-book page's frames,
+      Embeds). An SVG opened in the SVG Vector editor passes an allowlist, is drawn from its
+      parsed elements and loads nothing from another site (svg-editor.md, Import safety). An e-book page's frames,
       objects and embeds are renamed and the page carries `frame-src 'none'; child-src
 'none'; object-src 'none'` (viewers.md, E-book; `packages/ebook/tests/frames.test.ts`).
     - A HyperFrames composition (video.md, 5, Import) is cleaned of everything active and

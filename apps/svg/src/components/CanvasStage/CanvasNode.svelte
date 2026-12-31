@@ -2,14 +2,13 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getContext } from 'svelte'
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
   import { drawnPath } from '../../engine/path-edit'
   import { arcPathData, isPartialEllipse } from '../../model/arc'
   import { clipShapeOf, drawnChildren, MASK_REGION, maskLayerOf } from '../../model/clip'
-  import { canvasMarkup } from '../../io/svg-preserve'
+  import { drawnMarkup } from '../../io/svg-preserve'
   import { FIRST_DRAW, type FirstDraw } from './first-draw.svelte'
   import {
     clipId,
@@ -43,6 +42,8 @@
   // a text being edited in place is drawn with what is typed (scene.ts, TEXT_DRAFT)
   const editing = $derived(!ghost && textDraft?.id() === id)
   const shownText = $derived(editing ? textDraft!.value() : node?.type === 'text' ? node.text : '')
+  // a string, so an edit of anything else leaves what is drawn alone
+  const markup = $derived(node?.type === 'foreign' ? node.markup : '')
   const transform = $derived(node && transformToSvg(node.transform))
   // a clone (`<use>`) shows the element with the id, so that one carries the transform
   const named = $derived(node?.attrs?.id !== undefined)
@@ -94,8 +95,9 @@
       data-node-type={ghost ? undefined : node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
-      opacity={node.opacity}>{@html trustedHtml(canvasMarkup(node.markup))}</g
-    >
+      opacity={node.opacity}
+      {@attach (element) => element.replaceChildren(...drawnMarkup(markup))}
+    ></g>
   {:else}
     <g
       data-node-id={ghost ? undefined : node.id}

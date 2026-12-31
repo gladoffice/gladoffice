@@ -354,8 +354,18 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
     `<meta>`, `<base>`, `<form>`, `<textarea>`, MathML, any unknown SVG element (an
     `<img>` given the SVG namespace would become a real HTML element when parsed into the
     page), and unprefixed elements of other namespaces;
-  - no comment or processing instruction, and a CDATA section becomes its text: kept markup
-    is parsed again as HTML, which reads `<!-->` as a whole comment where XML opened one,
+  - **drawn from data** (2026-12-31): no HTML parser ever reads a file's markup in the
+    editor's page. The canvas (kept layers and `<defs>`), the ghosts of the onion skin and the
+    copy measured on import build it from its parsed elements, one element and one attribute at
+    a time, each checked against the allowlist again (`drawnElement`, `drawnMarkup`). The
+    canvas leaves out `class` and `data-*` of kept markup: no stylesheet of the drawing is
+    there to read them, only the app's own stylesheet and click handlers would. The file keeps
+    them. Acceptance: `kept markup is drawn from its parsed elements, each checked again`,
+    `markup that changes is drawn anew, and markup that does not is left alone`
+    (`CanvasNode.test.ts`), `no stylesheet of the drawing is mounted for measuring`
+    (`utils/svg-measure.test.ts`);
+  - no comment or processing instruction, and a CDATA section becomes its text: a page that
+    holds a saved drawing inline parses it as HTML, which reads `<!-->` as a whole comment where XML opened one,
     so what followed would become elements the allowlist never saw (Opus security audit
     2026-12-16, P1-1; `svg-import-safety.test.ts` › `a comment in an opened file smuggles no
 frame onto the page`). Dropping them is no stripping: no notice;
@@ -427,9 +437,9 @@ same file`); a `<style>` inside a `<foreignObject>` stays in the file but is nev
     drawn on the canvas or mounted for measuring, where it would style the editor's own
     controls (`a foreign label's stylesheet never reaches the editor's page`);
   - the off-screen copy measured on import (the whole document, or a kept fragment on its
-    own) is built detached and carries only drawn geometry: every `<metadata>` and every
-    element outside the SVG namespace (but inert HTML inside a `<foreignObject>`) becomes an
-    empty `<g>` before it is attached, so the RDF a file keeps and other programs' private
+    own) is built detached and carries only drawn geometry: no `<metadata>`, no `<style>` (the
+    importer has applied the drawing's own), no SMIL and no element outside the SVG namespace
+    (but inert HTML inside a `<foreignObject>`), so the RDF a file keeps and other programs' private
     elements never reach the editor's page (`an import with RDF metadata and a switch
 attaches no metadata or foreign element to the page`, `io/svg-import-safety.test.ts`);
   - the import says "Scripts and event handlers were removed" when anything that runs went,
