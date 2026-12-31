@@ -102,4 +102,86 @@ describe('count up glyphs', () => {
     // the page is left as it was
     expect(el.innerHTML).toBe('<p>41 230 km</p>')
   })
+
+  it("a sign or letter only another text of a count up's list has is captured from that text", async () => {
+    const text = {
+      ...createText({ id: 'v', text: '5 €' }),
+      animation: {
+        effect: 'count-up' as const,
+        duration: 1000,
+        delay: 0,
+        trigger: 'auto' as const,
+        order: 0,
+        params: { kf: '["−12 €","−3 €","1K €"]' },
+      },
+    }
+    const step = buildTimeline({ ...createPage(), elements: [text] }).auto.find((s) => s.count)!
+    document.body.innerHTML = '<div data-el-id="v"><p>5 €</p></div>'
+    const root = document.body
+    root.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 1920, height: 1080, right: 1920, bottom: 1080 }) as DOMRect
+    const layout = await glyphLayout(
+      {
+        root,
+        width: 1920,
+        scale: 1,
+        show: () => {},
+        capture: async (): Promise<Picture> => ({
+          image: { width: 1920, height: 1080 } as unknown as CanvasImageSource,
+          rect: { x: 0, y: 0, w: 1920, h: 1080 },
+        }),
+      },
+      root.querySelector<HTMLElement>('[data-el-id]')!,
+      step,
+    )
+    for (const [local, glyphs] of [
+      [0, 4],
+      [600, 3],
+      [1000, 2],
+    ] as const) {
+      drawn = 0
+      expect(await layout!(local)).not.toBeNull()
+      expect(drawn).toBe(1 + glyphs)
+    }
+  })
+
+  it("a digit only another text of a count up's list has is captured from that text", async () => {
+    const step = buildTimeline({
+      ...createPage(),
+      elements: [
+        {
+          ...createText({ id: 'v', text: 'Total' }),
+          animation: {
+            effect: 'count-up' as const,
+            duration: 1000,
+            delay: 0,
+            trigger: 'auto' as const,
+            order: 0,
+            params: { kf: '["Q1","Q2"]' },
+          },
+        },
+      ],
+    }).auto.find((s) => s.count)!
+    document.body.innerHTML = '<div data-el-id="v"><p>Total</p></div>'
+    const root = document.body
+    root.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 1920, height: 1080, right: 1920, bottom: 1080 }) as DOMRect
+    const layout = await glyphLayout(
+      {
+        root,
+        width: 1920,
+        scale: 1,
+        show: () => {},
+        capture: async (): Promise<Picture> => ({
+          image: { width: 1920, height: 1080 } as unknown as CanvasImageSource,
+          rect: { x: 0, y: 0, w: 1920, h: 1080 },
+        }),
+      },
+      root.querySelector<HTMLElement>('[data-el-id]')!,
+      step,
+    )
+    drawn = 0
+    await layout!(600)
+    expect(drawn).toBe(1 + 2)
+  })
 })

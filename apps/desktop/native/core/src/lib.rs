@@ -48,6 +48,9 @@ pub use grants::Grants;
 mod folder;
 #[cfg(feature = "shell")]
 pub mod package_folders;
+// Windows has no step that puts a folder in a file's place
+#[cfg(all(feature = "shell", any(target_os = "linux", target_os = "macos")))]
+pub mod to_folder;
 // git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
 #[cfg(feature = "shell")]
 pub mod git_folder;

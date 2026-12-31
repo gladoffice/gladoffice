@@ -15,6 +15,7 @@ export default {
   silence: 'Тишина',
   effects: 'Эффекты',
   insertSpeech: 'Вставить речь…',
+  transcribeSpeech: 'Расшифровать речь…',
   speechTrack: 'Речь',
   record: 'Запись',
   stopRecording: 'Остановить запись',

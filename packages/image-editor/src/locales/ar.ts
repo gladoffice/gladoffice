@@ -39,6 +39,7 @@ export default {
     'أحط بدائرة ما يجب إزالته، أو استخدم التحديد، ثم اسحبه إلى المنطقة المراد النسخ منها',
   contentAwareFill: 'تعبئة مراعية للمحتوى',
   patching: 'جارٍ الملء…',
+  generativeFill: 'Generative fill',
   patchFailed: 'تعذر ملء المنطقة.',
   selectAll: 'تحديد الكل',
   deselect: 'إلغاء التحديد',

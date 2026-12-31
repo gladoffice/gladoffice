@@ -35,6 +35,8 @@ export default {
   'Upload image': '画像をアップロード',
   'Edit text': 'テキストを編集',
   'Crop image': '画像をトリミング',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': '画像を置き換え',
   Copy: 'コピー',
   Cut: '切り取り',
@@ -231,6 +233,7 @@ export default {
     'サイズを1つ以上選んでください。それぞれレイアウトを調整した別のコピーが作成され、このデザインはそのまま残ります。',
   W: '幅',
   H: '高さ',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': '要素をサイズに合わせて再配置（引き伸ばしなし）',
   Resize: 'サイズ変更',
   'Create copies ({count})': 'コピーを作成（{count}）',
@@ -802,6 +805,9 @@ export default {
   'More rows and columns…': 'その他の行と列…',
   'Number of columns': '列数',
   'Number of rows': '行数',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'スライドを非表示',
   'Show slide': 'スライドを表示',
   'Hidden slide': '非表示スライド',
@@ -1162,6 +1168,7 @@ export default {
   'Screen recording': '画面録画',
   Recording: '録画中',
   'Stop recording': '録画を停止',
+  'Smart Upscale': 'スマート拡大',
   'Remove background': '背景の削除',
   'Edit image': '画像を編集',
   SmartArt: 'SmartArt',
@@ -1631,6 +1638,7 @@ export default {
   'Working…': '処理中…',
   'Check spelling': 'スペルチェック',
   'Translate slide': 'スライドを翻訳',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'スペルチェックが完了しました。修正はありません。',
   'Nothing to translate.': '翻訳する内容がありません。',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2184,6 +2192,8 @@ export default {
   'Loops anywhere, no sound': 'どこでもループ再生、音声なし',
   'HyperFrames (HTML)': 'HyperFrames（HTML）',
   'A composition to render as video': '動画としてレンダリングするコンポジション',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     '書き出しました。一部のモーションは終了状態のままです：{elements}',
   'Remotion project (.zip)': 'Remotionプロジェクト（.zip）',
@@ -2323,6 +2333,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'フェードインしながら、フォントのウェイトと幅がそれぞれの値に変化します。',
   'Start axes': '開始時の軸',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'メーターの針が値を行き過ぎてから、落ち着きます。',
   Damping: '減衰',
@@ -3451,13 +3465,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': '音声を文字起こし…',
   'Transcribe speech': '音声を文字起こし',
-  Transcribe: '文字起こし',
-  'Detect automatically': '自動検出',
-  Model: 'モデル',
-  'Standard ({size})': '標準({size})',
-  'Better, slower ({size})': '高精度、低速({size})',
-  'Speech to text is not available in this build.':
-    'このビルドでは音声テキスト変換を利用できません。',
   'All speech': 'すべての音声',
   'Closing this tab stops the transcription.': 'このタブを閉じると文字起こしが中止されます。',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3465,7 +3472,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'このクリップの下の字幕を文字起こしの結果に置き換えますか?',
   'The sound to transcribe is longer than an hour.': '文字起こしする音声が1時間を超えています。',
-  'The speech stays on this device.': '音声はこのデバイスの外に送信されません。',
   'Downloading the speech model… {percent}%': '音声モデルをダウンロードしています… {percent}%',
   'Transcribing… {percent}%': '文字起こししています… {percent}%',
   'The speech could not be transcribed.': '音声を文字起こしできませんでした。',
@@ -3531,4 +3537,34 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

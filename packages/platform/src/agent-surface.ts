@@ -96,6 +96,11 @@ export interface AgentSurfaceHost<S> {
   /** Bounded, untrusted document context for the model. */
   document(selection: S | null): string | Promise<string>
   execute(call: AgentToolCall, run: AgentSurfaceRun<S>): ToolExecution | Promise<ToolExecution>
+  /**
+   * Runs one edit call in place of the plain `execute`, to show it while it lasts; `stop` ends
+   * the run as the user's Stop (docs/spec/agent-editors.md, The veil).
+   */
+  batch?(work: () => Promise<ToolExecution>, stop: () => void): Promise<ToolExecution>
   /** Called once when a run ends, after its last tool call (close its undo group). */
   endRun?(runId: string, run: AgentSurfaceRun<S>): void
   /**
@@ -120,6 +125,8 @@ export interface HostedAgentSurface<S> extends AgentSurface {
   dispose(): void
 }
 
+const USER_STOPPED =
+  'The user pressed Stop in the editor. Do not go on: say what is done and what is left. Only when the user asks for more, start a new run (an outside AI ends this one first with tab_end_run).'
 const MAX_SELECTIONS = 64
 const MAX_READERS = 16
 const MAX_CHANGES = 12_000
@@ -223,6 +230,17 @@ function bounded(execution: ToolExecution): ToolExecution {
   }
 }
 
+/** What a call answers once the user pressed Stop: a part that was in place by then stays. */
+const afterStop = (done?: ToolExecution): ToolExecution =>
+  done?.mutated
+    ? { ...done, output: `${done.output}\n${USER_STOPPED}`, stopped: true }
+    : {
+        output: `Nothing was changed. ${USER_STOPPED}`,
+        summary: 'Stopped',
+        isError: true,
+        stopped: true,
+      }
+
 /**
  * The call's end, or its refusal once it has gone on for the grace after a stop: a tool may wait
  * for what never comes, and the tab would stay busy. Its later `commit` is refused.
@@ -253,6 +271,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
   let queue: Promise<unknown> = Promise.resolve()
   type ActiveRun = AgentSurfaceRun<S> & {
     controller: AbortController
+    /** the user pressed Stop in the editor */
+    stopped?: true
     reporter?: ((progress: AgentProgress) => void) | undefined
     reader: Reader
     /** Whose turns its calls count: a named reader's go on from run to run. */
@@ -476,6 +496,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       const look = arrived(reader, turn)
       return serialized(async (): Promise<Reply<ToolExecution>> => {
         if (disposed) return closed()
+        if (run.stopped) return ok(afterStop())
         if (run.signal.aborted || active !== run) return fail('stale', STOPPED)
         const from = look?.count
         const shown = call.turn !== 'app'
@@ -514,7 +535,16 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           const reads = entry.effect === 'read'
           if (!reads) run.check()
           const at = lookNow()
-          const result = await untilStopped(host.execute(structuredClone(call), run), run.signal)
+          const work = () => host.execute(structuredClone(call), run)
+          const stop = () => {
+            run.stopped = true
+            run.controller.abort()
+          }
+          const result = await untilStopped(
+            reads || !host.batch ? work() : host.batch(async () => work(), stop),
+            run.signal,
+          )
+          if (run.stopped) return ok(afterStop(bounded(result)))
           if (refused) return refuse()
           if (!reads && !result.isError) {
             run.refused = 0
@@ -525,6 +555,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           if (told) reader.next = { ...at, turn }
           return ok(bounded({ ...result, output: words + result.output }))
         } catch (error) {
+          if (run.stopped) return ok(afterStop())
           return refused ? refuse() : failure(error)
         } finally {
           run.reporter = undefined

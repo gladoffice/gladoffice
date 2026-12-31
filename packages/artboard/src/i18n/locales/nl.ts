@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Afbeelding uploaden',
   'Edit text': 'Tekst bewerken',
   'Crop image': 'Afbeelding bijsnijden',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Afbeelding vervangen',
   Copy: 'Kopiëren',
   Cut: 'Knippen',
@@ -234,6 +236,7 @@ export default {
     'Kies een of meer formaten. Elk krijgt een eigen kopie met opnieuw ingedeelde elementen — dit ontwerp blijft ongewijzigd.',
   W: 'B',
   H: 'H',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Elementen opnieuw indelen (zonder uitrekken)',
   Resize: 'Formaat aanpassen',
   'Create copies ({count})': 'Kopieën maken ({count})',
@@ -810,6 +813,9 @@ export default {
   'More rows and columns…': 'Meer rijen en kolommen…',
   'Number of columns': 'Aantal kolommen',
   'Number of rows': 'Aantal rijen',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Dia verbergen',
   'Show slide': 'Dia weergeven',
   'Hidden slide': 'Verborgen dia',
@@ -1170,6 +1176,7 @@ export default {
   'Screen recording': 'Schermopname',
   Recording: 'Opname',
   'Stop recording': 'Opname stoppen',
+  'Smart Upscale': 'Slim vergroten',
   'Remove background': 'Achtergrond verwijderen',
   'Edit image': 'Afbeelding bewerken',
   SmartArt: 'SmartArt',
@@ -1640,6 +1647,7 @@ export default {
   'Working…': 'Bezig…',
   'Check spelling': 'Spelling controleren',
   'Translate slide': 'Dia vertalen',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Spelling gecontroleerd. Geen correcties nodig.',
   'Nothing to translate.': 'Niets om te vertalen.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2219,6 +2227,8 @@ export default {
   'Loops anywhere, no sound': 'Herhaalt overal, zonder geluid',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Een compositie die als video wordt gerenderd',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Geëxporteerd. Sommige bewegingen blijven in hun eindstand: {elements}',
   'Remotion project (.zip)': 'Remotion-project (.zip)',
@@ -2357,6 +2367,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Letterdikte en breedte van het lettertype gaan naar hun eigen waarden terwijl het verschijnt.',
   'Start axes': 'Beginassen',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Een meternaald zwaait voorbij zijn waarde en komt tot rust.',
   Damping: 'Demping',
@@ -3494,13 +3508,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Spraak transcriberen…',
   'Transcribe speech': 'Spraak transcriberen',
-  Transcribe: 'Transcriberen',
-  'Detect automatically': 'Automatisch detecteren',
-  Model: 'Model',
-  'Standard ({size})': 'Standaard ({size})',
-  'Better, slower ({size})': 'Beter, langzamer ({size})',
-  'Speech to text is not available in this build.':
-    'Spraak-naar-tekst is niet beschikbaar in deze build.',
   'All speech': 'Alle spraak',
   'Closing this tab stops the transcription.': 'Als je dit tabblad sluit, stopt de transcriptie.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3509,7 +3516,6 @@ export default {
     'De ondertitels onder deze clip vervangen door de transcriptie?',
   'The sound to transcribe is longer than an hour.':
     'Het geluid om te transcriberen duurt langer dan een uur.',
-  'The speech stays on this device.': 'De spraak blijft op dit apparaat.',
   'Downloading the speech model… {percent}%': 'Spraakmodel downloaden… {percent}%',
   'Transcribing… {percent}%': 'Transcriberen… {percent}%',
   'The speech could not be transcribed.': 'De spraak kan niet worden getranscribeerd.',
@@ -3575,4 +3581,34 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

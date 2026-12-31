@@ -9,6 +9,7 @@ import { colourCloseness, scoreOption, tieBreak, type ScoredStyle } from '../../
 import type { ColourValues } from '../../src/items/colour'
 import { ITEMS, type Item } from '../../src/items/types'
 import { definitionSwatch, styleSwatches } from '../lib/colour'
+import { NEVER_HUES } from '@gladoffice/artboard/agent/style-never'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
 import { breaks, readNever, type StyleNever } from '../lib/never'
@@ -93,9 +94,12 @@ export function buildDefaults(
         }
         return v
       }
-      // what the style never uses is never ranked (4.5)
+      // what the style never uses is never ranked (4.5), and the greys only where every hue is out:
+      // elsewhere they push out palettes that fit better
+      const greyOnly = NEVER_HUES.every((hue) => never[s.id]?.hues?.includes(hue))
       const scored = options
         .filter((o) => !breaks(item, o, never[s.id]))
+        .filter((o) => greyOnly || item !== 'colour' || !o.id.startsWith('neutral-'))
         .map((o) => ({ id: o.id, score: score(o), tie: tieBreak(s.id, o.id) }))
         .sort((a, b) => b.score - a.score || a.tie - b.tie)
       ranked.set(

@@ -61,6 +61,7 @@ export default {
   alignBottom: 'Aligner les bords inférieurs',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Application du filtre… {percent}',
   upscaleEnhance: 'Agrandissement et amélioration intelligents',
@@ -81,6 +82,7 @@ export default {
   resampleSmooth: 'Lisse',
   resampleNearest: 'Au plus proche voisin',
   contentFillToolHint: 'Tracez le contour de l’objet à supprimer',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Remplir la sélection à partir des pixels environnants',
   selectAreaFirst: 'Sélectionnez d’abord une zone',
   // English until translated

@@ -35,18 +35,20 @@ export const ROUTES: Record<string, readonly string[]> = {
   // and PDF); `.ai` is Illustrator's, saved with its PDF part
   pdf: ['docx', 'pptx', 'xlsx', 'svg'],
   ai: ['svg'],
-  csv: ['xlsx'],
+  // glad: its columns of numbers as chart slides (conversions.md, 13)
+  csv: ['xlsx', 'glad'],
   xls: ['xlsx'],
   xlsb: ['xlsx'],
   ods: ['xlsx'],
-  md: ['docx', 'html', 'epub'],
-  markdown: ['docx', 'html', 'epub'],
-  docx: ['md', 'html', 'txt', 'epub', 'gladdoc', 'dotx'],
+  // glad: headings and lists as a presentation (conversions.md, 12)
+  md: ['docx', 'html', 'epub', 'glad'],
+  markdown: ['docx', 'html', 'epub', 'glad'],
+  docx: ['md', 'html', 'txt', 'epub', 'gladdoc', 'dotx', 'glad'],
   docm: ['dotm'],
   potm: ['pptm'],
   ppsm: ['pptm'],
-  xlsx: ['csv', 'tsv', 'json', 'html', 'gladsheet'],
-  xlsm: ['csv', 'gladsheet'],
+  xlsx: ['csv', 'tsv', 'json', 'html', 'gladsheet', 'glad'],
+  xlsm: ['csv', 'gladsheet', 'glad'],
   // music (docs/spec/music.md, Command line and MCP)
   gladmusic: ['musicxml', 'mid', 'midi', 'abc'],
   abc: ['gladmusic'],
@@ -135,7 +137,7 @@ export const convertCommand: CommandDef = {
   summary:
     "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, SVG, Word, video, animated pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, for a .glad alias zip, is a HyperFrames video composition, not a website; --to zip is a .pptx's slide pictures, a .pdf's page pictures, an .svg's frames, an archive's files). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -173,7 +175,7 @@ export const convertCommand: CommandDef = {
       name: 'sheet',
       value: 'name',
       description:
-        'xlsx→csv/tsv/json: the sheet (default: active); xlsx→pdf: that sheet alone (default: every visible sheet)',
+        'xlsx→csv/tsv/json/glad: the sheet (default: active); xlsx→pdf: that sheet alone (default: every visible sheet)',
     },
     {
       name: 'formatted',
@@ -202,6 +204,13 @@ export const convertCommand: CommandDef = {
       description:
         'docx→pdf: comments in the margin and revisions marked (all, the default) or the final text without comments (none)',
     },
+    // docs/spec/conversions.md, 12
+    {
+      name: 'template',
+      value: 'id|file.json',
+      description:
+        'docx, md→glad: the presentation template its slides take (`design search` finds one; default: plain slides)',
+    },
     // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
     {
       name: 'scale',
@@ -220,7 +229,7 @@ export const convertCommand: CommandDef = {
       name: 'page-size',
       value: 'fit|a4|letter',
       description:
-        'picture→pdf: a page the size of the picture (fit, the default), or the picture fitted on A4 or Letter',
+        'picture or svg→pdf: a page the size of the picture (fit, the default), or the picture fitted on A4 or Letter',
     },
     {
       name: 'html-format',

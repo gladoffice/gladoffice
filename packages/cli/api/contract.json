@@ -192,13 +192,14 @@
         "srt": "switch",
         "start": "value",
         "svgo": "value",
+        "template": "value",
         "text": "value",
         "time": "value",
         "to": "value",
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -223,6 +224,7 @@
         "brief": "value",
         "category": "value",
         "content": "value",
+        "data": "value",
         "design-md": "value",
         "dry-run": "switch",
         "embed-fonts": "value",
@@ -246,9 +248,10 @@
         "style": "value",
         "template": "value",
         "template-page": "value",
+        "texts": "switch",
         "type": "value"
       },
-      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
+      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH> | --data <json|file>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
     },
     "docs": {
       "options": {
@@ -273,6 +276,7 @@
         "revisions": "switch",
         "sections": "switch",
         "styles": "switch",
+        "texts": "switch",
         "track": "switch"
       },
       "usage": "docs <read|apply|check> <file.docx> [options]"
@@ -344,6 +348,7 @@
         "srt": "switch",
         "start": "value",
         "svgo": "value",
+        "template": "value",
         "text": "value",
         "tile": "value",
         "time": "value",
@@ -617,6 +622,7 @@
         "password": "value",
         "slide": "value",
         "spec": "value",
+        "texts": "switch",
         "units": "value"
       },
       "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>"
@@ -939,6 +945,17 @@
     "design_create": {
       "blank": {
         "type": "string"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "items": {},
+            "type": "array"
+          },
+          {
+            "type": "object"
+          }
+        ]
       },
       "design_md": {
         "type": "string"
@@ -3096,6 +3113,7 @@
               "neon-strike",
               "letters-converge",
               "axis-morph",
+              "axis-wave",
               "needle-sweep",
               "ripple-ring",
               "quake",
@@ -5521,6 +5539,24 @@
         },
         "group": "arrange"
       },
+      "applyBrand": {
+        "fields": {
+          "bodyFont": {
+            "type": "string"
+          },
+          "headingFont": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "src": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "applyHeaderFooter": {
         "fields": {
           "date": {
@@ -6644,7 +6680,15 @@
             "unit": "px"
           },
           "scaleContent": {
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "const": "whole",
+                "type": "string"
+              }
+            ]
           },
           "width": {
             "maximum": 20000,
@@ -6876,6 +6920,7 @@
               "neon-strike",
               "letters-converge",
               "axis-morph",
+              "axis-wave",
               "needle-sweep",
               "ripple-ring",
               "quake",
@@ -12155,6 +12200,19 @@
           }
         },
         "group": "elements"
+      },
+      "writeTexts": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "text"
       }
     },
     "docs": {
@@ -13838,6 +13896,7 @@
           "align": {},
           "allowRowBreak": {},
           "cellMargins": {},
+          "rightToLeft": {},
           "target": {}
         },
         "group": "block"
@@ -13925,6 +13984,19 @@
       "updateToc": {
         "fields": {},
         "group": "references"
+      },
+      "writeTexts": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "content"
       }
     },
     "image": {
@@ -18040,6 +18112,13 @@
             "type": "integer",
             "unit": "bars"
           },
+          "generate": {
+            "enum": [
+              "intro",
+              "ending"
+            ],
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -21441,6 +21520,9 @@
             "minimum": 20,
             "type": "number",
             "unit": "BPM"
+          },
+          "fills": {
+            "type": "boolean"
           },
           "keepTempos": {
             "type": "boolean"
@@ -28943,6 +29025,19 @@
           "target": {}
         },
         "group": "element"
+      },
+      "writeTexts": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "deck"
       }
     },
     "subtitles": {
@@ -32749,6 +32844,13 @@
       },
       "attach": {
         "fields": {
+          "bendWith": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
           "bone": {
             "required": true,
             "type": "string"
@@ -34929,6 +35031,9 @@
         "svgo": {
           "type": "string"
         },
+        "template": {
+          "type": "string"
+        },
         "text": {
           "enum": [
             "embed",
@@ -35338,6 +35443,17 @@
         "blank": {
           "type": "string"
         },
+        "data": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
         "design_md": {
           "type": "string"
         },
@@ -35442,6 +35558,9 @@
         "page": {
           "minimum": 0,
           "type": "integer"
+        },
+        "texts": {
+          "type": "boolean"
         }
       }
     },
@@ -35772,6 +35891,9 @@
           "type": "boolean"
         },
         "styles": {
+          "type": "boolean"
+        },
+        "texts": {
           "type": "boolean"
         }
       }
@@ -36907,6 +37029,9 @@
         "slide": {
           "minimum": 0,
           "type": "integer"
+        },
+        "texts": {
+          "type": "boolean"
         },
         "units": {
           "enum": [

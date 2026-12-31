@@ -203,6 +203,9 @@ describe('the built package', () => {
       )
       const bundle = join(cli, 'dist', 'gladoffice.mjs')
       writeFileSync(bundle, 'export function main() {}\n')
+      // the build writes it last: its time is the build's
+      const meta = join(cli, 'dist', 'build-meta.json')
+      writeFileSync(meta, '{}')
       mkdirSync(dirname(join(repo, source)), { recursive: true })
       writeFileSync(join(repo, source), '{}')
       const launch = () =>
@@ -212,7 +215,7 @@ describe('the built package', () => {
       expect(launch().status, source).toBe(0)
       expect(existsSync(join(cli, 'built')), source).toBe(false)
       utimesSync(join(repo, source), new Date(), new Date())
-      utimesSync(bundle, old, old)
+      utimesSync(meta, old, old)
       const r = launch()
       expect(r.status, r.stderr).toBe(0)
       expect(existsSync(join(cli, 'built')), source).toBe(true)

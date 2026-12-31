@@ -15,6 +15,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging                                                     |
 | [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                  |
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                   |
+| [generated-pictures.md](generated-pictures.md) | Generate a picture and Generative fill by the user's own AI provider: endpoints, CORS, what is stored             |
 | [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                       |
 | [git-folder.md](git-folder.md)                 | Git folders (desktop): a folder's history in git, package folders, generated messages, notes, AI commits          |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                     |
@@ -29,6 +30,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [docs-site.md](docs-site.md)                   | Developer docs (`/docs`): file formats, versions, samples, changelog, CLI, MCP, AI operations, generated          |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                             |
 | [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
+| [data-film.md](data-film.md)                   | Data to video: a sheet range as an animated chart film (Sheets, CLI, MCP, assistant)                              |
 | [subtitles.md](subtitles.md)                   | Subtitle files and their editor (Beta): seven formats kept as they are, conversion, losses, encodings, timing     |
 | [fly-through.md](fly-through.md)               | Shared scenes and camera stops for decks, videos and websites, six kinds, editing and exports                     |
 | [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op    |
@@ -36,6 +38,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [living-photo.md](living-photo.md)             | Living Photo (Alpha, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                   |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                                |
 | [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation: bones, binding, IK, exports                                                        |
+| [svg-record.md](svg-record.md)                 | SVG editor: a drawing's own script recorded as an animation (a design, not built)                                 |
 | [svg-effects.md](svg-effects.md)               | SVG editor (Alpha): blur and drop shadow, clipping, blend modes, path operations, markers                         |
 | [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                          |
 | [gallery-frame.md](gallery-frame.md)           | The gallery frame shared by the template gallery, the image library browser and the SVG assets picker             |
@@ -65,6 +68,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                               |
 | [ai-acp.md](ai-acp.md)                         | Local agent (ACP): the AI panel on the user's own logged-in coding agent, agent hosts, client, settings           |
 | [ai-copy-prompt.md](ai-copy-prompt.md)         | Copy prompt: the AI panel copies a prompt for the user's own MCP-connected AI tool                                |
+| [translate-document.md](translate-document.md) | Translate document: a whole document, deck or design with the user's provider; the texts for outside agents       |
 | [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files                                          |
 | [office-hidden-data.md](office-hidden-data.md) | Inspect document: hidden data and personal information in docx, xlsx and pptx, removal, CLI `inspect` and `clean` |
 | [document-info.md](document-info.md)           | Document properties › Info: title, author, subject, keywords, company, category, comments; read, edited, saved    |
@@ -398,6 +402,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 - [Desktop verification gates](desktop-verification.md)
 - [Desktop file access and launch files](desktop-file-access.md)
 - [Desktop network access](desktop-network.md)
+- [Phone remote for a slide show](phone-remote.md) (desktop app)
 - [Native compute](native-compute.md)
 
 ## Provider retirement

@@ -3,6 +3,25 @@
 import type { zh } from './zh'
 
 export const ru = {
+  dlgFilmKind: 'Chart',
+  dlgFilmRace: 'Bar race',
+  dlgFilmColumns: 'Growing columns',
+  dlgFilmLine: 'Drawn line',
+  dlgFilmRing: 'Ring',
+  dlgFilmPeriodsAlong: 'Time runs',
+  dlgFilmAcross: 'Across the columns',
+  dlgFilmDown: 'Down the rows',
+  dlgFilmShape: 'Shape',
+  dlgFilmLength: 'Length',
+  dlgFilmNoNames: 'A bar race needs at least two rows or columns to compare.',
+  dlgFilmNoPeriods: 'A drawn line needs at least two points in time.',
+  dlgFilmNegative: 'A ring cannot show negative values.',
+  dlgFilmEmpty: 'A ring needs a value above 0.',
+  dlgFilmPeriods: 'Points in time shown: one in {n}.',
+  dlgFilmNames: 'Shown at a time: {n} of {total}.',
+  dlgFilmGaps: 'Missing values filled in from their neighbors: {n}.',
+  dlgFilmRest: 'Put together as Other: {n}.',
+  dlgFilmLast: 'Only the last point in time is shown: {period}.',
   dlgAllowEditRangesTitle: 'Разрешить изменение диапазонов',
   dlgAllowEditRangesHint:
     'Эти диапазоны остаются доступными для изменения при защищённом листе. Записываются при сохранении; пароли не поддерживаются.',

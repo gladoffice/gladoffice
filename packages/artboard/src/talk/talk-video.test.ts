@@ -5,10 +5,11 @@ import { effectsOf } from '../animation/effects'
 import { sampleTimeline } from '../animation/sample'
 import { buildTimeline, pageContext } from '../animation/timeline'
 import { createMedia } from '../media/media'
-import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../types'
+import type { ArtboardDocument, CanvasElement, ElementAnimation, Page, Template } from '../types'
 import type { TalkRecording } from '../types-show'
 import { createDocument, createShape, createText } from '../utils/factory'
 import { planVideo } from '../export/video/plan'
+import { templateScenes } from './scenes'
 import { talkVideo } from './talk-video'
 
 const fade = (more: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -395,5 +396,131 @@ describe('a recorded talk as a video', () => {
     expect(again.pages[0]!.elements[0]!.animation).toMatchObject({ effect: 'pause' })
     expect(number).toMatchObject({ text: '2' })
     expect(number).not.toHaveProperty('field')
+  })
+})
+
+describe('a presentation template as a video', () => {
+  const template = (pages: Page[], more: Partial<Template> = {}): Template => ({
+    id: 'pitch',
+    name: 'Pitch',
+    category: 'presentation',
+    tags: [],
+    width: 1920,
+    height: 1080,
+    palette: [],
+    pages,
+    ...more,
+  })
+
+  it("each slide is a scene as long as the deck's own video shows it", () => {
+    const source = template([
+      page('a', [
+        box('auto', fade({ trigger: 'auto', duration: 600 })),
+        box('first', fade()),
+        box('second', fade({ order: 1, duration: 4000 })),
+      ]),
+      page('b', [box('still')], {
+        transition: { effect: 'push', duration: 700 },
+        transitionSound: { src: 'whoosh', name: 'Whoosh' },
+      }),
+    ])
+    const before = structuredClone(source)
+    const video = templateScenes(source)
+    expect(source).toEqual(before)
+    expect(video).toMatchObject({ id: 'pitch', category: 'video', width: 1920 })
+    const [a, b] = video.pages
+    // builds a second apart, then a second and a half after the last one
+    expect(a!.elements.map((el) => effectsOf(el)[0])).toMatchObject([
+      { trigger: 'auto', at: 0, duration: 600 },
+      { trigger: 'auto', at: 1600, duration: 400 },
+      { trigger: 'auto', at: 3000, duration: 4000 },
+    ])
+    expect(a!.advanceAfter).toBe(8500)
+    expect(b).toMatchObject({
+      advanceAfter: 5000,
+      transition: { effect: 'push', duration: 700 },
+      transitionSound: { src: 'whoosh' },
+    })
+  })
+
+  it('keeps every slide, a timeline straight through its pause points and a loop', () => {
+    const { pages } = templateScenes(
+      template([
+        page('a', [], { hidden: true }),
+        page(
+          'b',
+          [
+            box('late', fade({ trigger: 'auto', at: 3000 })),
+            box('loop', fade({ trigger: 'loop' })),
+          ],
+          {
+            timeline: { length: 6000, segments: [{ start: 0 }, { start: 2000 }] },
+          },
+        ),
+      ]),
+    )
+    expect(pages.map((p) => [p.id, p.advanceAfter])).toEqual([
+      ['a', 5000],
+      ['b', 6000],
+    ])
+    expect(pages[1]).not.toHaveProperty('timeline')
+    expect(pages[1]!.elements.map((el) => effectsOf(el)[0])).toMatchObject([
+      { trigger: 'auto', at: 3000 },
+      { trigger: 'loop' },
+    ])
+  })
+
+  it('a fly-through takes its way before the slide begins', () => {
+    const stops = { a: { t: 0 }, b: { t: 1 } }
+    const { pages, flyThrough } = templateScenes(
+      template([page('a'), page('b', [box('in', fade())])], {
+        flyThrough: { kind: 'road', theme: 'dusk', stops } as unknown as Template['flyThrough'],
+      }),
+    )
+    expect(Object.keys(flyThrough!.stops!)).toEqual(['a', 'b'])
+    const travel = pages[1]!.advanceAfter! - 5000
+    expect(travel).toBeGreaterThan(0)
+    expect(effectsOf(pages[1]!.elements[0]!)[0]!.at).toBe(travel + 1000)
+    // one page of it joins a video that does not fly
+    const alone = templateScenes(
+      template([page('a'), page('b', [box('in', fade())])], {
+        flyThrough: { kind: 'road', theme: 'dusk', stops } as unknown as Template['flyThrough'],
+      }),
+      false,
+    )
+    expect(alone.pages[1]!.advanceAfter).toBe(5000)
+    expect(effectsOf(alone.pages[1]!.elements[0]!)[0]!.at).toBe(1000)
+  })
+
+  it("what another element's click starts stands there, as in the deck's own video", () => {
+    const { pages } = templateScenes(
+      template([page('a', [box('button'), box('answer', fade({ clickOn: 'button' }))])]),
+    )
+    expect(pages[0]!.elements[1]).not.toHaveProperty('hidden')
+    expect(effectsOf(pages[0]!.elements[1]!)).toEqual([])
+  })
+
+  it('a clip a timeline starts with its own Play still plays', () => {
+    const play: ElementAnimation = {
+      effect: 'play',
+      trigger: 'auto',
+      duration: 0,
+      delay: 0,
+      order: 0,
+      at: 1000,
+    }
+    const clip = createMedia({
+      kind: 'video',
+      src: 'data:video/mp4;base64,AAAA',
+      mimeType: 'video/mp4',
+    })
+    const { pages } = templateScenes(
+      template([
+        page('a', [{ ...clip, id: 'film', animation: play }], {
+          timeline: { length: 6000, segments: [{ start: 0 }] },
+        }),
+      ]),
+    )
+    expect(effectsOf(pages[0]!.elements[0]!)).toMatchObject([{ effect: 'play', at: 1000 }])
   })
 })

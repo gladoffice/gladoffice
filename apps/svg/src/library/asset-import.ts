@@ -3,7 +3,7 @@
 // metadata in the setup pose, the bone groups attached, the standard rig's IK, the swatches,
 // a pixel asset's clips (section 15).
 // Pure: the import has already made one group node per bone group (`boneId` set).
-import { addBone, addIk } from '../bones/edit'
+import { addBone, addIk } from '../bones/build'
 import { readAssetFrames, readAssetView, readSwatches } from '../io/project-file'
 import type { AssetFrames, AssetInfo, Project, Swatch, Vec2 } from '../model/types'
 import { RIGS, type PoseValues } from './index'

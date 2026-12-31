@@ -13,7 +13,13 @@ import { errorToast, missingPictures, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
 import { sampleId } from '../../utils/sample'
-import { holdsContent, keepInTemplate, putKept, takeTemplate } from '../../utils/take-template'
+import {
+  holdsContent,
+  keepInTemplate,
+  putKept,
+  takeTemplate,
+  templateFor,
+} from '../../utils/take-template'
 import { docKindFor, kindFamily } from '../../utils/pages'
 import { docFromTemplate } from '../../utils/factory'
 import { templateApplied, templateMusicFor } from '../../utils/template-sound'
@@ -160,8 +166,9 @@ function appliedMessage({ placed, added }: { placed: number; added: number }): s
   return t('Template applied')
 }
 
-/** the template with its pictures inlined, as the document keeps them */
-const inlined = (template: Template) => inlineTemplateImages(template, fetch, missingPictures)
+/** the template as this document takes it, with its pictures inlined, as the document keeps them */
+const inlined = async (template: Template) =>
+  inlineTemplateImages(await templateFor(editor.doc, template), fetch, missingPictures)
 
 /**
  * Use `template` (as the library's preview shows it: in the language it chose) in the way
@@ -222,7 +229,9 @@ export async function addPageFrom(
   const asked = editor.doc.pages[editor.pageIndex]?.id
   endGestures(editor)
   const [template, { addTemplatePage }] = await Promise.all([
-    inlineTemplatePage(shown, n, fetch, missingPictures),
+    templateFor(editor.doc, shown, false).then((t) =>
+      inlineTemplatePage(t, n, fetch, missingPictures),
+    ),
     import('../../keep/template-page'),
   ])
   if (editor.masterView || !writable()) return false

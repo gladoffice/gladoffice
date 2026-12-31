@@ -78,6 +78,23 @@ export async function removePictureBackground(
   return (await import('./agent/cut-out')).removePictureBackground(src)
 }
 
+export interface UpscalePictureOptions extends Omit<ImageEditorOptions, 'openInTab'> {
+  /** the running job's words in the UI language: the tiles done and the time left */
+  onProgress(text: string): void
+}
+/** the larger or cleaned picture (JPEG when an opaque JPEG came in, else PNG), or why it failed */
+export type UpscaledPicture = { blob: Blob } | { failed: string }
+
+/**
+ * Smart Upscale & Enhance on another editor's picture (docs/spec/image-editor.md): the dialog,
+ * then the job; null when the user closed the dialog or `signal` stopped it. Loaded on use.
+ */
+export async function upscalePicture(
+  options: UpscalePictureOptions,
+): Promise<UpscaledPicture | null> {
+  return (await import('./size/upscale-picture')).upscalePicture(options)
+}
+
 /** An animated PNG, GIF or WebP's frames for another editor's video export; loaded on use. */
 export async function pictureFrames(src: string) {
   return (await import('./codec')).pictureFrames(src)

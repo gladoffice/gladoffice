@@ -191,6 +191,9 @@
           ],
           "items": false,
           "minItems": 2
+        },
+        "fills": {
+          "const": true
         }
       }
     },

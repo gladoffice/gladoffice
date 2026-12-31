@@ -13,6 +13,8 @@ type EditorDialog =
   | 'export'
   | 'print'
   | 'resize'
+  /** a folded page's menu › Folded preview… (docs/spec/leaflets.md, Folded preview) */
+  | 'fold-preview'
   | 'shortcuts'
   | 'bulk'
   | 'footer'
@@ -23,11 +25,14 @@ type EditorDialog =
   | 'zoom-section'
   | 'equation'
   | 'remove-background'
+  | 'upscale-picture'
   | 'background-music'
   | 'edit-picture'
   | 'site-settings'
   /** File › Document properties… (docs/spec/font-embedding.md, 2) */
   | 'document-properties'
+  /** docs/spec/translate-document.md */
+  | 'translate'
   | null
 
 /** how the AI's export_video sets the Export dialog (docs/spec/video.md, 6); the user presses Export */

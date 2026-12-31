@@ -17,6 +17,7 @@ export const en = {
   silence: 'Silence',
   effects: 'Effects',
   insertSpeech: 'Insert speech…',
+  transcribeSpeech: 'Transcribe speech…',
   speechTrack: 'Speech',
   record: 'Record',
   stopRecording: 'Stop recording',

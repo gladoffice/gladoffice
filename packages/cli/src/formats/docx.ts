@@ -169,6 +169,8 @@ export type Modules = Awaited<ReturnType<typeof docsModules>>
 
 /** Header/footer parts, comments and notes live outside the ProseMirror document; edits are kept here until save. */
 interface SideState {
+  /** the file as writeTexts, alone in its batch, wrote it (office-texts.ts) */
+  translated?: Uint8Array
   /** the parsed document-level strips; pending edits and links as the app keeps them (hf-sections.ts) */
   hfDoc: HfDocStrips
   hfEdits: Record<string, HeaderFooter>
@@ -348,6 +350,7 @@ export async function blankDocument(): Promise<OpenDocument> {
 }
 
 export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
+  if (doc.side.translated) return doc.side.translated
   const pmJson = doc.editor.getJSON()
   const { side, parsed } = doc
   const { pmDocToSavePlan } = doc.mods.convert

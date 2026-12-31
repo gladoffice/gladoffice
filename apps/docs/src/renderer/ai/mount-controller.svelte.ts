@@ -82,6 +82,8 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
   // The tools, guide and catalogue load with the first agent call or AI press, out of Docs'
   // first open (docs-shared-agent.md, Browser adapter mount). Before that nothing is captured
   // or run, so there is nothing to follow; the store history is the editor's own.
+  const texts = () =>
+    import('../translate-document').then(({ documentTexts }) => documentTexts(controller))
   let adapter: ReturnType<typeof createDocsAgentSurface> | undefined
   const lazy = lazyAgentSurface(() =>
     import('./agent-surface').then((agent) => {
@@ -114,6 +116,10 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
             return controller.showPagePreview
           },
           show: (shown: boolean) => controller.setShowPagePreview(shown),
+        },
+        texts: {
+          read: () => texts().then((all) => all.read()),
+          write: (given) => texts().then((all) => all.write(given)),
         },
         // create_document opens its output as a new unsaved tab (docs/spec/docs-shared-agent.md)
         ...(context.openNew

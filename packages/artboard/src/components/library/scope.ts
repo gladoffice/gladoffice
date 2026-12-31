@@ -6,6 +6,7 @@ import type { TemplateLibrary } from '../../host/catalog-types'
 import type { DocKind, Template, TemplateMeta } from '../../types'
 import { docKindFor } from '../../utils/pages'
 import { catalogCategories } from '../../gallery/catalogSearch'
+import { isVideoCategory } from '@gladoffice/platform/video-categories'
 import { GALLERY_DEFAULTS, type GalleryFilters } from '../../gallery/galleryUrl'
 import { thisSize } from '../../gallery/sizes'
 
@@ -13,8 +14,8 @@ import { thisSize } from '../../gallery/sizes'
 export const MY_TEMPLATES = 'my-templates'
 
 /**
- * Slides offers presentations; Website & App websites and app screens; Video only the
- * video categories; Design the rest (docs/spec/video.md, 1).
+ * Slides offers presentations; Website & App websites and app screens; Video the video
+ * categories and presentations; Design the rest (docs/spec/video.md, 1).
  */
 export function editorTemplates<T extends Pick<TemplateMeta, 'category'>>(
   all: readonly T[],
@@ -23,9 +24,16 @@ export function editorTemplates<T extends Pick<TemplateMeta, 'category'>>(
   const web = (k: DocKind) => k === 'site' || k === 'app'
   return all.filter((meta) => {
     const of = docKindFor(meta.category)
-    return web(kind) ? web(of) : of === kind
+    if (web(kind)) return web(of)
+    return of === kind || (kind === 'video' && of === 'deck')
   })
 }
+
+/** Video's "All" view: its own templates, then the presentations it takes as scenes */
+export const videosFirst = <T extends Pick<TemplateMeta, 'category'>>(list: T[]): T[] => [
+  ...list.filter((meta) => isVideoCategory(meta.category)),
+  ...list.filter((meta) => !isVideoCategory(meta.category)),
+]
 
 /**
  * Design's "All" view: the categories in turn, in `order` (then any other, as first met),
@@ -90,12 +98,17 @@ export function editorLibrary(
   own: readonly Template[],
 ): TemplateLibrary {
   const index = editorTemplates(library.index, kind)
+  const categories = catalogCategories({ index, categories: library.categories })
   const scoped = {
     ...library,
     index,
-    categories: catalogCategories({ index, categories: library.categories }),
-    // the host's groups name categories of other editors: one list of this editor's
-    categoryGroups: undefined,
+    categories,
+    // the host's groups name categories of other editors: one list of this editor's, a
+    // video's own kinds first
+    categoryGroups:
+      kind === 'video'
+        ? categories.filter(isVideoCategory).map((id) => ({ id, categories: [id] }))
+        : undefined,
   }
   if (kind !== 'deck' || !own.length) return scoped
   const byId = new Map(own.map((template) => [template.id, template]))

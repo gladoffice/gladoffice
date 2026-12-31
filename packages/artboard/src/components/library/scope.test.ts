@@ -11,6 +11,7 @@ import {
   interleaveCategories,
   MY_TEMPLATES,
   startFilters,
+  videosFirst,
 } from './scope'
 
 const meta = (id: string, category: string, width = 1920, height = 1080): TemplateMeta =>
@@ -42,8 +43,24 @@ describe("the editor's template library", () => {
     expect(ids(editorTemplates(all, 'site'))).toEqual(['site', 'app'])
     expect(ids(editorTemplates(all, 'app'))).toEqual(['site', 'app'])
     expect(ids(editorTemplates(all, 'design'))).toEqual(['poster', 'post'])
-    // owner decision, 2026-11-14 (docs/spec/video.md, 1)
-    expect(ids(editorTemplates(all, 'video'))).toEqual(['wide', 'tall', 'story'])
+    // docs/spec/video.md, 1
+    expect(ids(editorTemplates(all, 'video'))).toEqual(['deck', 'wide', 'tall', 'story'])
+  })
+
+  it("a video's library has its own kinds first, then the presentations", () => {
+    const scoped = editorLibrary(library(), 'video', [])
+    expect(categoryTree(scoped).map((entry) => entry.id)).toEqual([
+      'video',
+      'mobile-video',
+      'social-story',
+      'presentation',
+    ])
+    expect(ids(videosFirst(editorTemplates(all, 'video')))).toEqual([
+      'wide',
+      'tall',
+      'story',
+      'deck',
+    ])
   })
 
   it("the library starts scoped to the editor's kinds and size", async () => {

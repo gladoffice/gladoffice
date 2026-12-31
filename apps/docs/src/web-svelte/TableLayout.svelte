@@ -340,7 +340,8 @@
             disabled={!ribbon.editable}
             data-tip={t(label)}
             aria-label={t(label)}
-            onclick={() => ribbon.actions.run(setCellAlignment(v, h))}
+            onclick={() =>
+              ribbon.actions.run(setCellAlignment(v, h, editor.storage.listNumbering?.styles))}
             ><Icon kind="CellAlign" {v} {h} size={16} /></button
           >{/each}
       </div>

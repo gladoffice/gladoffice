@@ -76,6 +76,8 @@ export type DestructiveKind =
   | 'overwrite-file'
   /** The dock's run reads or edits another tab (`name`: its title); asked once per tab and run. */
   | 'use-other-tab'
+  /** A picture made by the user's own provider, which charges for it (`name`: its description). */
+  | 'generate-picture'
 /** What a `delete-content` count counts, so the dock names it. */
 export type DestructiveUnit = 'paragraphs' | 'lines' | 'bars' | 'elements' | 'seconds'
 export interface DestructiveNotice {

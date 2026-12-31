@@ -61,6 +61,7 @@ export default {
   alignBottom: 'Zarovnat dolní okraje',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Aplikace filtru… {percent}',
   upscaleEnhance: 'Chytré zvětšení a vylepšení',
@@ -81,6 +82,7 @@ export default {
   resampleSmooth: 'Hladké',
   resampleNearest: 'Nejbližší soused',
   contentFillToolHint: 'Obkreslete objekt, který chcete odstranit',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Vyplnit výběr obsahem z jeho okolí',
   selectAreaFirst: 'Nejprve vyberte oblast',
   // English until translated

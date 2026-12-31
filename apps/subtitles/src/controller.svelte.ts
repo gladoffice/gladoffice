@@ -248,8 +248,8 @@ export class SubtitleController {
   add() {
     const { cue, doc } = this
     const start = this.media ? this.playhead : (cue?.end ?? 0)
-    const next = doc.cues.find((other) => other.start >= start)
-    const end = Math.min(start + NEW_CUE_MS, next?.start ?? Infinity)
+    const later = doc.cues.filter((other) => other.start >= start)
+    const end = later.reduce((to, other) => Math.min(to, other.start), start + NEW_CUE_MS)
     const made = addCue(doc, { start, end, text: '' }, this.media ? undefined : cue?.id)
     this.commit(made.doc, { select: [made.id] })
   }

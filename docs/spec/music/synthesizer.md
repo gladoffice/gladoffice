@@ -471,7 +471,7 @@ and `render(index, progress?)`, which renders one of them; the caller holds one 
   the last tail of any track, muted ones included, and the reverb's decay. Tempo changes and
   repeats come from the one arrangement of the whole score.
 - **Tracks.** A track that makes no sound in the mix has no stem: muted, silenced by another
-  track's solo, or without notes. `muted` lifts mute and solo from every track; a section's
+  track's solo, without notes, or with a volume curve at silence wherever it plays. `muted` lifts mute and solo from every track; a section's
   own mute stays, as it is part of the piece. A drum kit on one track is one stem.
 - **Files** (`writeStems`, `packages/music-core/src/stem-files.ts`, the one loop of the editor and
   the CLI). Each stem is rendered, handed to the encoder and let go before the next. Without a
@@ -483,7 +483,7 @@ and `render(index, progress?)`, which renders one of them; the caller holds one 
 limiter the stems add up to the mix`, `the stems added up and put through the master are the
 finished mix`, `every stem lasts as long as the mix, tail included, or up to the time asked
 for`, `muted tracks and those another solo silences are left out unless asked for`, `a track
-that plays nothing has no stem`, `a stem tells the share of it rendered`,
+that plays nothing has no stem`, `a track whose volume curve is silence has no stem`, `a stem tells the share of it rendered`,
   `stems that fit are written once, as they are`, `a stem too loud for its file lowers every stem
 alike`, `a stem for a lossy file keeps its samples through the encoder headroom`, `a song without
 a sounding track has no stems`.
@@ -523,7 +523,7 @@ Nothing is rendered for them unless `sound` is asked for.
   `silences`: stretches of the mix under -60 dBFS for a second or more that start in it (or up
   to 10 ms before it), with the section's own bar, the one the ops take. A section's loudness is
   taken over its whole 100 ms steps; one under about half a second has none, nor its tracks
-  (`null`; "too short" in the lines).
+  (`null`; "too short" in the lines); a track without one in a section that has one is not heard.
 - **Cost**: a render where none is held, then a pass over the mix and one over every track, so it
   grows with the length and the number of tracks. No time is given yet: it has to be taken for a
   piece of three minutes at the processor's normal speed.

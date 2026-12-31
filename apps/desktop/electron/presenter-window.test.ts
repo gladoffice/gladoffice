@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { EventEmitter } from 'node:events'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { BrowserWindow, Display, Rectangle } from 'electron'
 import { describe, expect, it, vi } from 'vitest'
 import { PresenterWindow, isPresenterWindow } from './presenter-window'
@@ -14,7 +16,7 @@ const display = (x: number, internal: boolean): Display =>
 const laptop = display(0, true)
 const projector = display(1920, false)
 
-const asked = { url: 'about:blank', frameName: 'gladoffice-presenter' }
+const asked = { url: 'about:blank', frameName: 'gladoffice-presenter-k3x9q0ab' }
 const EDITOR = 'app://gladoffice'
 
 function fakeWindow(opener?: string) {
@@ -43,17 +45,22 @@ function fakeWindow(opener?: string) {
 
 function show(displays: Display[]) {
   const main = fakeWindow()
-  const presenter = new PresenterWindow(main as unknown as BrowserWindow, {
-    getAllDisplays: () => displays,
-    getDisplayMatching: ({ x }) => displays.find(({ bounds }) => x < bounds.x + bounds.width)!,
-  })
+  const closed = vi.fn()
+  const presenter = new PresenterWindow(
+    main as unknown as BrowserWindow,
+    {
+      getAllDisplays: () => displays,
+      getDisplayMatching: ({ x }) => displays.find(({ bounds }) => x < bounds.x + bounds.width)!,
+    },
+    closed,
+  )
   const open = (opener = EDITOR) => {
     const options = presenter.options(asked)
     const child = fakeWindow(opener)
     main.webContents.emit('did-create-window', child)
     return { options, child }
   }
-  return { main, presenter, open }
+  return { main, presenter, open, closed }
 }
 
 describe('the presenter window (desktop.md)', () => {
@@ -66,8 +73,19 @@ describe('the presenter window (desktop.md)', () => {
       'data:,x',
     ])
       expect(isPresenterWindow({ ...asked, url }), url).toBe(false)
-    for (const frameName of ['', '_blank', 'gladoffice-presenter2'])
+    for (const frameName of ['', '_blank', 'gladoffice-presenter2', 'gladoffice-presenter-'])
       expect(isPresenterWindow({ ...asked, frameName }), frameName).toBe(false)
+  })
+
+  it('the name Slides gives its window is one the app opens', () => {
+    const source = readFileSync(
+      join(__dirname, '../../../packages/artboard/src/components/show/presenter-launch.ts'),
+      'utf8',
+    )
+    const made = /^const NAME = `(.*)\$\{(Math\.random\(\)[^}]*)\}`$/m.exec(source)!
+    expect(made[2]).toBe('Math.random().toString(36).slice(2, 10)')
+    const frameName = made[1]! + Math.random().toString(36).slice(2, 10)
+    expect(isPresenterWindow({ ...asked, frameName }), frameName).toBe(true)
   })
 
   it('one at a time, and again once it is closed', () => {
@@ -129,6 +147,33 @@ describe('the presenter window (desktop.md)', () => {
     presenter.beforeQuit()
     main.emit('closed')
     expect(child.destroy).toHaveBeenCalledOnce()
+  })
+
+  it('a press in the presenter window counts for five seconds, and its closing is told', () => {
+    vi.useFakeTimers()
+    try {
+      const { presenter, open, closed } = show([laptop])
+      expect(presenter.pressed()).toBe(false)
+      const { child } = open()
+      child.webContents.emit('input-event', {}, { type: 'mouseMove' })
+      child.webContents.emit('input-event', {}, { type: 'rawKeyDown', key: 'ArrowRight' })
+      expect(presenter.pressed()).toBe(false)
+      child.webContents.emit('input-event', {}, { type: 'mouseDown' })
+      vi.advanceTimersByTime(5_000)
+      expect(presenter.pressed()).toBe(true)
+      vi.advanceTimersByTime(1)
+      expect(presenter.pressed()).toBe(false)
+      child.webContents.emit('input-event', {}, { type: 'rawKeyDown', key: 'Enter' })
+      expect(presenter.pressed()).toBe(true)
+      expect(closed).not.toHaveBeenCalled()
+      child.emit('closed')
+      expect(closed).toHaveBeenCalledOnce()
+      expect(presenter.pressed()).toBe(false)
+      open()
+      expect(presenter.pressed(), 'a press in the window before').toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('on one screen nothing moves, and the slides stay in reach beside the presenter window', () => {

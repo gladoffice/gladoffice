@@ -228,6 +228,7 @@ describe('picture ops', () => {
       imageEditor: async () => ({
         openImageEditor: async () => null,
         removePictureBackground: cut,
+        upscalePicture: async () => null,
         pictureFrames: async () => null,
       }),
     })

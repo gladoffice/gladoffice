@@ -12,25 +12,25 @@ Every family of the TODO line, checked against the code (re-checked 2026-11-12, 
 sections below were merged). "Have" means it existed before this spec; a section number
 is the gap that section filled.
 
-| Family         | Conversions                                                                                                                                                                                                         | State                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Documents      | Word ↔ ODT, RTF, TXT, Markdown, HTML (Docs Save As); Word → PDF, HTML page, pictures (Docs Export); PDF → Word, Excel, PowerPoint, PNG, text; merge, split PDF                                                      | have                                                          |
-|                | Word and Markdown → EPUB                                                                                                                                                                                            | 9                                                             |
-|                | pictures → PDF: AVIF, TIFF, HEIC, PSD, JPEG orientation; `.txt` → Docs                                                                                                                                              | 8                                                             |
-| Sheets         | xlsx ↔ CSV, TSV, ODS, XLS; → PDF                                                                                                                                                                                    | have                                                          |
-|                | JSON ↔ table, → HTML                                                                                                                                                                                                | 6                                                             |
-| Slides         | pptx → PDF, PNG, MP4 video, ODP, HTML                                                                                                                                                                               | have                                                          |
-|                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                                                                                  | 7                                                             |
-|                | PDF → PowerPoint                                                                                                                                                                                                    | have (PDF Export)                                             |
-| Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                                                                       | have                                                          |
-|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                                                                                    | 3 (image-editor.md, Formats)                                  |
-|                | batch convert, resize, compress                                                                                                                                                                                     | 4                                                             |
-| Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus and the project file `.gladaudio` (Audio Save As; a sound file becomes a project, as `.pptx` → `.glad`); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with) | have (audio.md, viewers.md)                                   |
-| E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                                                                     | have (viewers.md, E-book)                                     |
-| Data           | JSON ↔ YAML ↔ TOML, XML, CSV                                                                                                                                                                                        | 5                                                             |
-| Subtitles      | SRT ↔ WebVTT                                                                                                                                                                                                        | 5                                                             |
-| Text encodings | GBK, Big5, Shift-JIS, EUC-KR, UTF-16 → UTF-8 and back; CRLF ↔ LF                                                                                                                                                    | 1                                                             |
-| Unknown files  | text in Code & Text, else magic bytes with the app, else a read-only hex viewer                                                                                                                                     | 2; an editable hex editor is Beta (TODO.md, Beta, Hex viewer) |
+| Family         | Conversions                                                                                                                                                                                                         | State                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Documents      | Word ↔ ODT, RTF, TXT, Markdown, HTML (Docs Save As); Word → PDF, HTML page, pictures (Docs Export); PDF → Word, Excel, PowerPoint, PNG, text; merge, split PDF                                                      | have                         |
+|                | Word and Markdown → EPUB                                                                                                                                                                                            | 9                            |
+|                | pictures → PDF: AVIF, TIFF, HEIC, PSD, JPEG orientation; `.txt` → Docs                                                                                                                                              | 8                            |
+| Sheets         | xlsx ↔ CSV, TSV, ODS, XLS; → PDF                                                                                                                                                                                    | have                         |
+|                | JSON ↔ table, → HTML                                                                                                                                                                                                | 6                            |
+| Slides         | pptx → PDF, PNG, MP4 video, ODP, HTML                                                                                                                                                                               | have                         |
+|                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                                                                                  | 7                            |
+|                | PDF → PowerPoint                                                                                                                                                                                                    | have (PDF Export)            |
+| Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                                                                       | have                         |
+|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                                                                                    | 3 (image-editor.md, Formats) |
+|                | batch convert, resize, compress                                                                                                                                                                                     | 4                            |
+| Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus and the project file `.gladaudio` (Audio Save As; a sound file becomes a project, as `.pptx` → `.glad`); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with) | have (audio.md, viewers.md)  |
+| E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                                                                     | have (viewers.md, E-book)    |
+| Data           | JSON ↔ YAML ↔ TOML, XML, CSV                                                                                                                                                                                        | 5                            |
+| Subtitles      | SRT ↔ WebVTT                                                                                                                                                                                                        | 5                            |
+| Text encodings | GBK, Big5, Shift-JIS, EUC-KR, UTF-16 → UTF-8 and back; CRLF ↔ LF                                                                                                                                                    | 1                            |
+| Unknown files  | text in Code & Text, else magic bytes with the app, else the hex viewer                                                                                                                                             | 2                            |
 
 ## Rules
 
@@ -283,17 +283,26 @@ A file no editor or viewer claims is never just refused.
      bytes are text);
   4. otherwise the **hex viewer**.
 - **Hex viewer** (kind `hex`, `packages/viewer-hex`, on `@gladoffice/viewer-kit`; Apache-2.0,
-  own code). Read-only. Above the dump one notice line: "This format cannot be opened; shown
+  own code). Above the dump one notice line: "This format cannot be opened; shown
   as hex", the file size and the detected type ("Unknown" when the table has no match).
   When the user chose the hex viewer for the file (Open a file as hex, below) the line holds
   only the size and the type: the shell passes `EditorContext.chosen`, and the old sentence
   stays for the automatic fallback (owner decision, 2026-11-15). Not kept across a reload.
   The dump is the classic three columns (offset, 16 bytes in hex, the bytes as ASCII with
   `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
-  a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
-  No Save As formats (the File menu's Save As is disabled and the shell's Save As does
-  nothing), no editing (an editable hex editor is Beta), no Home card of its own and no New
-  link (a blank hex file cannot be made). Since 2026-11-15 (owner decision) it is on the
+  a 64 MiB file scrolls smoothly. Keyboard: the arrow keys, Page Up/Down and Home/End move
+  the cursor, and the dump follows it.
+  **Editing** (2026-12-31) overwrites bytes and never changes the file's length: a click or
+  the keys choose a byte, framed in both columns with its offset and value at the end of the
+  notice line, and two hex digits replace it and go on to the next. ⌘Z and ⇧⌘Z (Ctrl+Y) take
+  one byte at a time. Only the changed bytes are kept beside the opened file
+  (`src/edits.ts`), so typing in a large file copies nothing; a save and a recovery copy
+  build the whole file. The kind has `editsFile` in the shell registry: unlike every other
+  viewer its tab saves in place, keeps recovery copies and versions, takes the edit lock and
+  is blocked while another window edits the file. Save As writes the same bytes under another
+  name, in no other format. Not in it: inserting and deleting, typing in the ASCII column,
+  search, and an edit by the AI or the CLI (a program changes bytes with its own tools).
+  No Home card of its own and no New link (a blank hex file cannot be made). Since 2026-11-15 (owner decision) it is on the
   Other viewers page like the other viewers, last, as **Hex** with "Open a file as hex" where
   the others list their extensions: choosing it asks for any file (no type filter) and opens
   each file picked in the hex viewer whatever its type, never routed elsewhere; Home's Other
@@ -323,9 +332,19 @@ Acceptance (`packages/viewer-hex/tests/hex.test.ts`):
 - `the notice shows the size and the detected type`
 - `the hex viewer offers no Save As formats`
 - `a file the user chose to open as hex shows only its size and type`
+- `an overwritten byte changes no other and leaves the file it opened alone`
+- `undo and redo take one byte at a time, and typing ends the redo`
+- `a character of the hex column names its byte`
+- `the agent reads the edited bytes and the opened file's type`
+- `digits typed overwrite the byte at the cursor, and undo takes them back`
+- `a file open in another window takes no edit`
+
+Shell (`apps/web/tests/workspace-viewers.test.ts`): `the hex viewer saves its edits into the
+file and keeps a recovery copy`.
 
 E2E (`e2e/web/unknown-file.spec.ts`): `a binary file with an unknown extension opens as
-hex with the notice`, `a text file with a binary extension opens in Code & Text`,
+hex with the notice`, `hex digits typed overwrite the byte clicked, undo takes them back and
+Save writes them`, `a text file with a binary extension opens in Code & Text`,
 `a PNG named .dat opens in Image with a notice`.
 
 ## 3. Image: size, quality and more formats
@@ -727,6 +746,19 @@ that counts with the pages stays in the text`). Without tags the two look the sa
   table cells and text boxes. External links use the same allowed schemes as PDF extraction.
 - **Tagged tables in PDF → Excel**: a borderless table with tagged cells uses their order in each row, so a header spanning a narrow gap cannot join two numeric columns.
   - `PDF to Excel separates tagged prices and totals and keeps multiword cells`
+- **Tables without lines whose rows stand far apart** (`packages/pdf2docx/src/glad/spaced-rows.ts`,
+  2026-12-31): three rows or more are one table up to a gap of 3.5 times their height when each has the
+  same number of pieces, three or more, every column keeps one edge or its middle, and the pitch is
+  even, except numbered entries whose last piece is a rising page number, which are a short contents
+  list. Measured on the borderless-table detector's input from the 6,702 PDFs up to 1.5 MB of the test collection,
+  with the PDFs' own table tags as the judge: tables found that are tables 625 → 627, tables found in
+  text that is none 925 → 925, in PDFs without tags 229 → 232. A table with two pieces a row stays text. So does one whose
+  narrow columns are read as one piece: splitting such pieces at the gaps their rows share gave one
+  more right table and 11 wrong ones (listings of code, lines of repeated letters), so it was left out.
+  - `rows far apart with the same columns and an even pitch are one table`
+  - `rows far apart stay text when the pitch is uneven or the columns do not line up`
+  - `a short contents list with its pages stays text`
+  - `two pieces a row, or two such rows, are not enough`
 - **Running text in PDF → Excel**: a paragraph of more lines is one cell with those lines, and a
   column that no table sizes is as wide as its widest such paragraph
   (`a column of running text is as wide as its paragraphs`,
@@ -914,7 +946,7 @@ nobody keeps a second copy.
     opens: string[] // extensions, the registry's
     targets: ConversionTarget[] // Save As first, then Export, in the editor's order
   }
-  type DedicatedId = 'picture-batch' | 'pictures-to-pdf'
+  type DedicatedId = 'picture-batch' | 'pictures-to-pdf' | 'outline-deck'
   export const conversions: readonly KindConversions[]
   /** the formats several editors open, the default editor first (File › Open with) */
   export const openWith: { extensions: string[]; editors: EditorKind[] }[]
@@ -940,6 +972,7 @@ nobody keeps a second copy.
   sees it; the Help site counts it (help-site.md, Never disagrees with the app).
 - Dedicated converters: `picture-batch` (section 4's `convertPictures`: PNG, JPEG, WebP,
   AVIF, TIFF, BMP, ICO from every picture the Image editor opens and from SVG), and
+  `outline-deck` (a document as a presentation, section 12), and
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files
   decoding, section 8: one PDF per picture).
 - Acceptance (`apps/web/tests/conversions-sync.test.ts`): `the conversion table matches the
@@ -1052,9 +1085,23 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   while the editor is not ready or busy; `unsupported` means not offered); a Save As is
   checked against the editor's Save As list only once that list has come.
 - Pictures → PDF runs in the shell page: `@gladoffice/pdf/picture-pdf` (`pictureToPdf`, the
-  PDF editor's Add files decoding and `imagesToPdf`; an SVG as the picture it draws, through the
-  Image editor's decoder; PDFium's WebAssembly from the build's
+  PDF editor's Add files decoding and `imagesToPdf`; PDFium's WebAssembly from the build's
   own file, as the Image editor's PDF pages), loaded on use.
+- **SVG → PDF as vectors** (decision 2026-12-30): `@gladoffice/svg/io/batch-pdf` (`svgToPdf`),
+  the SVG Vector editor's own reader and PDF writer without an editor, text as outlines, with
+  the same Page size and Margin. Vectors are written only when the page looks as the drawing
+  does (`exact`, svg-editor.md, PDF). A drawing with anything else (an effect, a mask, a
+  transparent gradient, a see-through group of several layers, a font the export does not
+  carry, something the import changed or does not read: CSS geometry, letters placed one by one,
+  a stylesheet on gradient stops) goes in as the picture the file itself draws, through the Image
+  editor's decoder, and the file's note says so. The CLI and MCP `convert` keep the same rule
+  and `--page-size`; the picture needs the local browser, and without one the vectors stay
+  with a `pdf_export` warning for each thing they leave out. `svg export --format pdf` always
+  writes vectors. Acceptance: `an SVG goes into the PDF as vectors, or as a picture with a note
+where they would differ` (`convert-runner.test.ts`), `svgToPdf gives no page for a drawing the
+import changed` (svg `pdf-export.test.ts`), `convert svg→pdf holds a picture where vectors would
+look different, and says so` and `convert svg→pdf fits the vectors on paper` (cli
+  `svg-export-media.test.ts`).
 - Once the editor has mounted, the runner calls `save({ format, agent: true, settings })`
   for a `save` target or the workspace control's `exportAs(format)` for an `export`
   target, waiting while the editor answers that it is not ready or busy (as
@@ -1624,6 +1671,66 @@ pptx and glad drops the macros with a warning, pptm keeps them`, `convert dotx, 
 to the document Office makes from them`,
 `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
 
+## 12. A document as a presentation (decision 2026-12-31)
+
+A document's headings and lists become the slides of a `.glad` presentation, without AI, in
+Batch convert, the CLI and MCP. One core, `packages/artboard/src/agent/outline-content.ts`:
+`outlineContent(markdown, name)` gives the pages as content by role (ai.md, Content first), so
+the layout, the templates and the splitting of long pages are those of `write_content`. Every
+source comes as its Markdown: a Markdown file as it is, any other as Docs saves it.
+
+- **Title slide**: the only top heading, else the file's name; a short opening text (200
+  characters) is its subtitle.
+- **A heading is a slide**; a subheading is a slide with its parent's heading as the eyebrow.
+  Two to six subheadings with only a short text each are cards on their parent's slide. A
+  heading with nothing under it is a section slide.
+- **Lists are bullets**, nested entries after their own, seven a slide; more go on over slides of
+  the same title. **Text** up to 320 characters stands as written; a longer one shows the first
+  sentence of each paragraph as bullets, and the whole text is in the speaker notes. A
+  bullet of more than 320 characters, or a card of more than 200, shows its start and has the whole
+  in the notes, and long bullets go on over more slides. Code goes to the notes. A **quotation** is a quote slide. A **table** of up to four labelled figures is a
+  stats slide, any other a card a row, six a slide.
+- **At most 60 slides**: with more, the deepest headings fold into bullets on their parent's
+  slide, their text in the notes, one level after another. A document whose main headings alone
+  are too many, or without text, is refused with that reason.
+- **Pictures are left out**, and the result says so (page note; `pictures_dropped`).
+- **Batch convert** offers "GladOffice Design (.glad)" for every document except plain text. The slides are plain; a
+  template chosen in the editor then keeps their text (template-semantics.md, Keeping content).
+- **CLI and MCP**: `convert plan.docx --to glad [--template <id|file.json>]` (`template`), from
+  Markdown and Word (`.gladdoc` and Word's templates too). The result's detail is
+  `design write`'s: `slides`, `added`, `unplaced`.
+
+Acceptance: `packages/artboard/src/agent/outline-content.test.ts` (each rule above); `a
+document becomes a presentation through its Markdown` (`apps/web/tests/convert-runner.test.ts`);
+`a document reaches a presentation by its headings, plain text does not`
+(`packages/platform/tests/conversions.test.ts`); the matrix rows `md→glad`, `docx→glad`.
+
+## 13. A table as chart slides (decision 2026-12-31)
+
+A table's numbers become a `.glad` presentation of charts, without AI, in Batch convert, the CLI
+and MCP. One core, `tableDeck(rows, name)` (`packages/artboard/src/agent/table-deck.ts`): the
+file's name on a title slide, then a chart a slide, titled with its columns' names. The first
+row names the columns; a workbook gives its active sheet (`--sheet` on the command line).
+
+- **Labels**: the first column when it holds years, dates or quarters, else the first column
+  that is not numbers; without one, the row numbers. A column counts as numbers when four of
+  five filled cells are: with thousands and decimal marks of either kind, a currency sign, a
+  percent sign or accounting brackets. Columns named as row keys (Id, No., #, Code…) are left out.
+- **Which columns share a chart**: neighbours in the same unit, filled in the same rows, whose largest values are at most
+  5 times apart, up to four.
+- **The type**: rows in time are a line; one column of two to six shares that add up to 100 % (or
+  1. a doughnut; other tables columns, and with more than 12 rows the 10 largest as bars, with
+     "10 / 48" under the title. A last row that adds up the others in every
+     column of numbers is left out. A record of more than 1,000 rows shows the newest 1,000, and
+     says so in the same way.
+- A table without a column of numbers is refused with that reason. There is no `--template`:
+  templates have no place for a chart of any size yet.
+
+Acceptance: `packages/artboard/src/agent/table-deck.test.ts` (each rule above); `a sheet becomes
+chart slides, a CSV as it is, a workbook through its CSV` (`apps/web/tests/convert-runner.test.ts`);
+`a table reaches a presentation by its columns of numbers`
+(`packages/platform/tests/conversions.test.ts`); the matrix rows `csv→glad`, `xlsx→glad`.
+
 ## CLI matrix
 
 `packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`
@@ -1775,7 +1882,7 @@ routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated com
 | `.glad`, `.pptx` → `mp4`, `webm`, `gif`, `apng`, `webp`                                               | the app's video export (`exportVideo`, as the dialog's `motionExport`) with the dialog's start values: a video with its sound and burned-in captions, an animated picture (the dialog's Animated GIF, no sound); the browser's other container when it cannot write the one asked (`video_fallback`), an output like the one asked (an existing file there is kept without `--force`, `output_exists`). `detail` gives `width`, `height`, `fps`, `frames`, `duration_ms` and, for a video, the codecs (video.md, 6; AB3, SL1). `webp` of a design that does not move (`designMoves`: one page, no animation, no media, no camera move or fly-through, not a video) is a still WebP of the page as `png` draws it, at its size (`--scale`, `--transparent`, `--quality`, `--lossless`; `detail.animated: false`; 2026-12-11, `only a design that moves is an animated WebP`). No progress line per frame | `--fps` (1-60; video 30, animated pictures 15), `--resolution <px\|page>` (the short side; video 1080, animated pictures 720 wide), `--quality medium\|high\|very-high` (video), `--no-sound`, `--no-captions`, `--srt` |
 | `.docx`, `.xlsx` → `pdf`                                                                              | the Docs or Sheets editor's Export PDF (the Docs pagination, the Sheets print layout); `detail.pages` and `detail.pageSizes` (Word and Excel to PDF below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                         |
 | `.docx` → `zip`                                                                                       | Docs' Export Pages as Images (2026-12-24): a PNG per page of that PDF at 192 dpi, `<stem>-01.png` on, always in a zip; drawn by PDFium, the app's by PDF.js (`Word pages as pictures are a PNG a page under the app's names`, `convert docx→zip writes a picture of every page`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `.svg` → `pdf`, `png`                                                                                 | the SVG Vector editor's vector PDF (run in Node, no browser) or its PNG frame, of the drawing at one moment                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `--time <ms>` (default 0)                                                                                                                                                                                               |
+| `.svg` → `pdf`, `png`                                                                                 | the SVG Vector editor's vector PDF (run in Node, no browser), or the drawing as a picture in it where vectors would look different (10.3; `pdf_export` says so), or its PNG frame, of the drawing at one moment                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `--time <ms>` (default 0); `pdf`: `--page-size`                                                                                                                                                                         |
 | `.svg` → `gif`, `mp4`, `webm`, `zip`                                                                  | the drawing's animation through the editor's media exporters; `zip` is the PNG frame sequence as the Export dialog's ZIP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `--fps` (1-120, default the drawing's), `--resolution <px\|page>` (output height)                                                                                                                                       |
 | `.mp4`, `.webm`, `.mov`, `.m4v` → `gif`                                                               | the Video viewer's Save As GIF (`video-gif.ts`: frames by seeking a `<video>`, gifenc) in the local browser; `detail` gives `width`, `height`, `fps`, `frames`, `start`, `end` (viewers.md, Video › CLI and MCP)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `--width <px>` (16-720, default 480, never scaled up), `--fps` (1-24, default 15), `--start`, `--end` (seconds)                                                                                                         |
 | `.svg` → `lottie`                                                                                     | the editor's dotLottie (`.lottie`) export, no browser                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |                                                                                                                                                                                                                         |

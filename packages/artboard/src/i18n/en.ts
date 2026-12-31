@@ -78,6 +78,8 @@ export const en = {
   'Horizontal guide': 'Horizontal guide',
   'New shapes will look like this one': 'New shapes will look like this one',
   'Crop image': 'Crop image',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Replace image',
   Copy: 'Copy',
   Cut: 'Cut',
@@ -441,6 +443,7 @@ export const en = {
     'Pick one or more formats. Each gets its own copy, re-laid-out to fit — this design stays as it is.',
   W: 'W',
   H: 'H',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Re-lay-out elements to fit (no stretching)',
   Resize: 'Resize',
   'Create copies ({count})': 'Create copies ({count})',
@@ -676,6 +679,7 @@ export const en = {
   'Screen recording': 'Screen recording',
   Recording: 'Recording',
   'Stop recording': 'Stop recording',
+  'Smart Upscale': 'Smart Upscale',
   'Remove background': 'Remove background',
   'Edit image': 'Edit image',
   SmartArt: 'SmartArt',
@@ -1301,6 +1305,9 @@ export const en = {
   'More rows and columns…': 'More rows and columns…',
   'Number of columns': 'Number of columns',
   'Number of rows': 'Number of rows',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Hide slide',
   'Show slide': 'Show slide',
   'Hidden slide': 'Hidden slide',
@@ -1756,6 +1763,7 @@ export const en = {
   'Working…': 'Working…',
   'Check spelling': 'Check spelling',
   'Translate slide': 'Translate slide',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Spelling checked. Nothing to fix.',
   'Nothing to translate.': 'Nothing to translate.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2280,6 +2288,8 @@ export const en = {
   'Loops anywhere, no sound': 'Loops anywhere, no sound',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'A composition to render as video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exported. Some motion stays at its end state: {elements}',
   'Remotion project (.zip)': 'Remotion project (.zip)',
@@ -2427,6 +2437,11 @@ export const en = {
   'The font’s weight and width move to their own while it fades in.':
     'The font’s weight and width move to their own while it fades in.',
   'Start axes': 'Start axes',
+  // the axis wave, a loop on text (docs/spec/motion.md, 9.14)
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'A gauge needle swings past its value and settles.',
   Damping: 'Damping',
@@ -2968,6 +2983,17 @@ export const en = {
   'Split at the playhead (S)': 'Split at the playhead (S)',
   // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
   'Import DESIGN.md…': 'Import DESIGN.md…',
+  'Use a logo…': 'Use a logo…',
+  'From the logo': 'From the logo',
+  'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
+    'Gives the design the colors of a logo and puts the logo in place of the brand’s name',
+  'The design has the logo’s colors. Logos placed: {count}.':
+    'The design has the logo’s colors. Logos placed: {count}.',
+  'The design has the logo’s colors. It has no place for a logo: add it from Uploads.':
+    'The design has the logo’s colors. It has no place for a logo: add it from Uploads.',
+  'Places left as they were, because the logo would not show there: {count}.':
+    'Places left as they were, because the logo would not show there: {count}.',
+  'The logo could not be applied.': 'The logo could not be applied.',
   'Applied {name}: {parts}': 'Applied {name}: {parts}',
   'colors|DESIGN.md import': 'colors|DESIGN.md import',
   'fonts|DESIGN.md import': 'fonts|DESIGN.md import',
@@ -3499,13 +3525,6 @@ export const en = {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Transcribe speech…',
   'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
-  Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
-  'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
   'All speech': 'All speech',
   'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3514,7 +3533,6 @@ export const en = {
     'Replace the captions under this clip with the transcript?',
   'The sound to transcribe is longer than an hour.':
     'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
   'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
   'Transcribing… {percent}%': 'Transcribing… {percent}%',
   'The speech could not be transcribed.': 'The speech could not be transcribed.',
@@ -3577,6 +3595,36 @@ export const en = {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat|leaflet',
+  'Closed|leaflet': 'Closed|leaflet',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 }
 
 export type MessageKey = keyof typeof en

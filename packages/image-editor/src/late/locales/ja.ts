@@ -60,6 +60,7 @@ export default {
   alignBottom: '下端揃え',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'フィルターを適用中… {percent}',
   upscaleEnhance: 'スマート拡大・補正',
@@ -80,6 +81,7 @@ export default {
   resampleSmooth: '滑らか',
   resampleNearest: '最近傍法',
   contentFillToolHint: '削除する対象を囲んでください',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: '周囲の内容で選択範囲を塗りつぶす',
   selectAreaFirst: '先に範囲を選択してください',
   // English until translated

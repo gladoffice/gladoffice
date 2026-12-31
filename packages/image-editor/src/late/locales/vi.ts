@@ -61,6 +61,7 @@ export default {
   alignBottom: 'Căn theo cạnh dưới',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Đang áp dụng bộ lọc… {percent}',
   upscaleEnhance: 'Phóng to và cải thiện ảnh thông minh',
@@ -81,6 +82,7 @@ export default {
   resampleSmooth: 'Làm mịn',
   resampleNearest: 'Láng giềng gần nhất',
   contentFillToolHint: 'Vẽ đường bao quanh đối tượng cần xóa',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Lấp vùng chọn bằng nội dung xung quanh',
   selectAreaFirst: 'Hãy chọn một vùng trước',
   // English until translated

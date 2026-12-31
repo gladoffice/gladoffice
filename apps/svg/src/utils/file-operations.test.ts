@@ -76,7 +76,7 @@ describe('Import Lottie', () => {
     const editor = editorWith({ openNew, pickFile })
     await importLottieDocument(editor)
 
-    expect(pickFile).toHaveBeenCalledWith(['.json', '.lottie'])
+    expect(pickFile).toHaveBeenCalledWith(['.json', '.lottie', '.zip'])
     expect(openNew).toHaveBeenCalledOnce()
     const file = openNew.mock.calls[0]![0] as { name: string; bytes: Uint8Array }
     expect(file.name).toBe('motion.svg')

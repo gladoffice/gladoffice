@@ -279,6 +279,8 @@ export default {
   openingWorkspace: 'आपका वर्कस्पेस खुल रहा है…',
   downloadingEditor: '{name} एडिटर डाउनलोड हो रहा है…',
   editorFrameTitle: '{kind} एडिटर: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'एडिटर लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें। ऑफ़लाइन खोलने से पहले एडिटर को एक बार ऑनलाइन लोड करना ज़रूरी है।',
   couldNotOpenTitle: '{name} नहीं खुल सका',
@@ -333,6 +335,8 @@ export default {
   convertReasonOpenFailed: 'यह फ़ाइल खोली नहीं जा सकी',
   convertReasonNotOffered: 'इस फ़ाइल के लिए {format} उपलब्ध नहीं है',
   convertReasonTooLong: 'रूपांतरण में बहुत ज़्यादा समय लगा',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'यह ब्राउज़र वीडियो निर्यात नहीं कर सकता',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   errorDiskFull:
@@ -826,6 +830,7 @@ export default {
     '“{name}” में एक बड़ी फ़ाइल ({size}) है। इतिहास हर बदलाव की पूरी कॉपी रखता है, इसलिए फ़ोल्डर का आकार हर बार उतना ही बढ़ जाता है।',
   gitIgnoresDocument:
     'Git “{path}” को अनदेखा करता है, इसलिए “{name}” के वर्शन फ़ोल्डर के इतिहास में नहीं, बल्कि इस डिवाइस पर रखे जाते हैं।',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'नोट के साथ सहेजें…',

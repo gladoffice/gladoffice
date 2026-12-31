@@ -48,6 +48,8 @@ export const SOURCES = [
   'packages/ai-web/src/agent-panel-queue-locales/zh.ts',
   'packages/ai-web/src/agent-panel-sheets-preset-locales/zh.ts',
   'packages/ai-web/src/locales/zh.ts',
+  'packages/ai-web/src/picture-locales/zh.ts',
+  'packages/ai-web/src/translate-document-locales/zh.ts',
   'packages/artboard/src/i18n/locales/zh.ts',
   'packages/artboard/src/fly-through/space/city-names/zh.ts',
   'packages/artboard/src/fly-through/space/place-names/zh.ts',

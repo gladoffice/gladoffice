@@ -12,9 +12,11 @@ import {
   multiplyMatrices,
 } from '../model/geometry'
 import { sampledProjectAt } from '../engine/apply'
+import { serializeEditablePath } from '../engine/path-edit'
 import type { Matrix } from '../model/geometry'
 import type { NodeId, Transform, Vec2 } from '../model/types'
 import {
+  bendBones,
   boneWorldMatrices,
   drawnMatrix,
   IDENTITY,
@@ -25,10 +27,12 @@ import {
   nodeChain,
   partMatrixWith,
   poseAt,
-  setupPose,
   stretchedMatrices,
+  withKnownBones,
 } from './pose'
 import type { BoneWorlds } from './pose'
+import { matrixAngle, setIk, setupWorld } from './build'
+import { bentPath, jumps } from './skin'
 import type {
   Bone,
   BoneId,
@@ -39,15 +43,9 @@ import type {
   PosePatch,
 } from './types'
 
+export { addBone, addIk, boneTip, setIk } from './build'
+
 type BoneSetupPatch = Partial<Pick<Bone, 'x' | 'y' | 'rotation' | 'length'>>
-
-function setupWorld(project: BoneProject): Map<BoneId, Matrix> {
-  return boneWorldMatrices(project, setupPose(project))
-}
-
-function matrixAngle(matrix: Matrix): number {
-  return (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI
-}
 
 /** The local values that put a bone at `world` under a parent at `parentWorld`; rotation near `near`. */
 function localFor(parentWorld: Matrix, world: Matrix, near: number): BoneLocal {
@@ -143,45 +141,6 @@ function shiftTracks(
   return changed ? { ...after, tracks } : after
 }
 
-/** The tip of a bone in the setup pose, in artboard space (for snapping a new child to it). */
-export function boneTip(project: BoneProject, boneId: BoneId): Vec2 | null {
-  const bone = project.bones?.[boneId]
-  const world = setupWorld(project).get(boneId)
-  return bone && world ? applyMatrix(world, { x: bone.length, y: 0 }) : null
-}
-
-/** A bone from `from` (its pivot) to `to` (its tip), both in artboard space. */
-export function addBone(
-  project: BoneProject,
-  bone: { id: BoneId; name: string; parentId: BoneId | null; from: Vec2; to: Vec2 },
-): BoneProject {
-  const bones = project.bones ?? {}
-  const parentId = bone.parentId && bones[bone.parentId] ? bone.parentId : null
-  const parentWorld = (parentId && setupWorld(project).get(parentId)) || IDENTITY
-  const pivot = applyMatrix(invertMatrix(parentWorld) ?? IDENTITY, bone.from)
-  const dx = bone.to.x - bone.from.x
-  const dy = bone.to.y - bone.from.y
-  const length = Math.hypot(dx, dy)
-  const rotation =
-    length === 0 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI - matrixAngle(parentWorld)
-  return {
-    ...project,
-    bones: {
-      ...bones,
-      [bone.id]: {
-        id: bone.id,
-        name: bone.name,
-        parentId,
-        x: pivot.x,
-        y: pivot.y,
-        rotation,
-        length,
-      },
-    },
-    boneOrder: [...(project.boneOrder ?? []).filter((id) => id !== bone.id), bone.id],
-  }
-}
-
 export function renameBone(project: BoneProject, boneId: BoneId, name: string): BoneProject {
   const bone = project.bones?.[boneId]
   if (!bone || bone.name === name) return project
@@ -191,20 +150,25 @@ export function renameBone(project: BoneProject, boneId: BoneId, name: string): 
 /**
  * Deletes a bone: its children move to its parent keeping their world place, its parts are
  * detached keeping their look in `view` (the view on screen, as `detachNodes`), its tracks
- * and every IK constraint using it go.
+ * and every IK constraint using it go. A path that bends over it stays on its other bones.
  */
 export function removeBone(
   project: BoneProject,
   boneId: BoneId,
   view: BoneView = DESIGN_VIEW,
 ): BoneProject {
-  const bone = project.bones?.[boneId]
+  const { [boneId]: bone, ...others } = project.bones ?? {}
   if (!bone) return project
-  const parts = Object.values(project.nodes)
+  const nodes = { ...project.nodes }
+  for (const node of Object.values(nodes))
+    if (node.type === 'path' && bendBones(project, node)?.includes(boneId))
+      nodes[node.id] = withKnownBones(node, others)
+  const parts = Object.values(nodes)
     .filter((node) => node.boneId === boneId)
     .map((node) => node.id)
   // their look is matched in the document after the deletion (its IK gone too)
-  return keepLook(project, removeBoneOnly(withBone(project, parts, null), boneId), parts, view)
+  const after = removeBoneOnly(withBone({ ...project, nodes }, parts, null), boneId)
+  return keepLook(project, after, parts, view)
 }
 
 function removeBoneOnly(project: BoneProject, boneId: BoneId): BoneProject {
@@ -275,10 +239,15 @@ export function reparentBone(
   )
 }
 
-/** The attached nodes of `boneIds` that are not inside another of them (those move with their group). */
+/**
+ * The attached nodes of `boneIds` that are not inside another of them (those move with their
+ * group). A path that bends over another bone too stays: the bones are being fitted to it.
+ */
 function outermostParts(project: BoneProject, boneIds: Set<BoneId>): BoneNode[] {
   const parts = Object.values(project.nodes).filter(
-    (node) => node.boneId && boneIds.has(node.boneId),
+    (node) =>
+      node.boneId &&
+      (bendBones(project, node) ?? [node.boneId]).every((boneId) => boneIds.has(boneId)),
   )
   const ids = new Set(parts.map((node) => node.id))
   return parts.filter((node) => {
@@ -468,6 +437,31 @@ function keepLook(
   const shownNodes = { ...now.project.nodes }
   const shown = { ...now.project, nodes: shownNodes }
   const nodes = { ...after.nodes }
+  // a path shown bent keeps that outline as its own
+  const bend = (id: NodeId, d: string) => {
+    const bent = bentPath(before, id, old.project, old.worlds, d)
+    return bent?.moved ? serializeEditablePath(bent.path) : d
+  }
+  const bending = new Set(ids.filter((id) => bendBones(before, before.nodes[id]!)))
+  for (const id of bending) {
+    const node = nodes[id]
+    if (node?.type === 'path') nodes[id] = { ...node, d: bend(id, node.d) }
+  }
+  const tracks = after.tracks.map((track) =>
+    track.property === 'pathD' && bending.has(track.nodeId)
+      ? {
+          ...track,
+          // bent, keys of two shapes may fit each other: they jump as before
+          keyframes: track.keyframes.map((key, index, keys) => ({
+            ...key,
+            value: bend(track.nodeId, String(key.value)),
+            ...(keys[index + 1] && jumps(key, keys[index + 1]!)
+              ? { easing: { kind: 'hold' as const } }
+              : {}),
+          })),
+        }
+      : track,
+  )
   const scales = new Map<NodeId, ScaleFactors>()
   const rebound = new Set(ids)
   const affected = Object.keys(before.nodes)
@@ -494,13 +488,17 @@ function keepLook(
     nodes[id] = based.node
     scales.set(id, based.scales)
   }
-  return shiftTracks(after, { ...after, nodes }, scales)
+  return shiftTracks(after, { ...after, nodes, tracks }, scales)
 }
 
 function withBone(project: BoneProject, ids: NodeId[], boneId: BoneId | null): BoneProject {
   const nodes = { ...project.nodes }
   for (const id of ids) {
-    const { boneId: _old, ...node } = nodes[id] as BoneNode & { boneId?: BoneId }
+    const {
+      boneId: _old,
+      bendBoneIds: _bones,
+      ...node
+    } = nodes[id] as BoneNode & { bendBoneIds?: BoneId[] }
     nodes[id] = (boneId ? { ...node, boneId } : node) as BoneNode
   }
   return { ...project, nodes }
@@ -522,6 +520,26 @@ export function attachNodes(
   return keepLook(project, withBone(project, ids, boneId), ids, view)
 }
 
+/**
+ * The paths of `nodeIds` that are on a bone bend over `boneIds` too; none of them: rigid again.
+ * The shares of its points follow from the setup pose, where nothing moves.
+ */
+export function setBendBones(
+  project: BoneProject,
+  nodeIds: NodeId[],
+  boneIds: BoneId[],
+): BoneProject {
+  let nodes = project.nodes
+  for (const id of nodeIds) {
+    const node = nodes[id]
+    if (node?.type !== 'path' || !node.boneId) continue
+    const next = withKnownBones({ ...node, bendBoneIds: boneIds }, project.bones ?? {})
+    if (next.bendBoneIds?.join('\0') === node.bendBoneIds?.join('\0')) continue
+    nodes = { ...nodes, [id]: next }
+  }
+  return nodes === project.nodes ? project : { ...project, nodes }
+}
+
 /** Detaches nodes from their bones; they keep their look in `view`, as `attachNodes`. */
 export function detachNodes(
   project: BoneProject,
@@ -533,90 +551,9 @@ export function detachNodes(
   return keepLook(project, withBone(project, ids, null), ids, view)
 }
 
-/**
- * A constraint for `boneId` and its parent (or the bone alone when it has none or `oneBone`),
- * with a new zero-length root target bone, `<bone> target`, at the chain's tip. The bend
- * follows the limb as drawn, so adding IK moves nothing. Refused when a bone of the chain is
- * already in a constraint.
- */
-export function addIk(
-  project: BoneProject,
-  options: {
-    id: string
-    targetId: BoneId
-    boneId: BoneId
-    oneBone?: boolean
-    mix?: number
-    softness?: number
-  },
-): BoneProject {
-  const bones = project.bones ?? {}
-  const bone = bones[options.boneId]
-  if (!bone || bones[options.targetId]) return project
-  const parentId = !options.oneBone && bone.parentId && bones[bone.parentId] ? bone.parentId : null
-  const boneIds: IkConstraint['boneIds'] = parentId ? [parentId, bone.id] : [bone.id]
-  const used = new Set((project.ik ?? []).flatMap((constraint) => constraint.boneIds))
-  if (boneIds.some((id) => used.has(id))) return project
-
-  const world = setupWorld(project)
-  const tip = applyMatrix(world.get(bone.id)!, { x: bone.length, y: 0 })
-  let bend: 1 | -1 = 1
-  if (parentId) {
-    const pivot = applyMatrix(world.get(parentId)!, { x: 0, y: 0 })
-    const elbow = applyMatrix(world.get(bone.id)!, { x: 0, y: 0 })
-    const cross = (tip.x - pivot.x) * (elbow.y - pivot.y) - (tip.y - pivot.y) * (elbow.x - pivot.x)
-    if (cross < 0) bend = -1
-  }
-  const target: Bone = {
-    id: options.targetId,
-    name: `${bone.name} target`,
-    parentId: null,
-    x: tip.x,
-    y: tip.y,
-    rotation: 0,
-    length: 0,
-  }
-  const next = {
-    ...project,
-    bones: { ...bones, [target.id]: target },
-    boneOrder: [...(project.boneOrder ?? []), target.id],
-    ik: [
-      ...(project.ik ?? []),
-      { id: options.id, name: `${bone.name} IK`, boneIds, targetId: target.id, bend },
-    ],
-  }
-  return setIk(next, options.id, { mix: options.mix, softness: options.softness })
-}
-
 /** Removes a constraint and its mix and bend keys; its target bone stays. */
 export function removeIk(project: BoneProject, ikId: string): BoneProject {
   return withoutIk(project, (constraint) => constraint.id === ikId)
-}
-
-/**
- * Sets a constraint's own mix (clamped to 0–1), softness (at least 0, two bones only) and
- * bend; defaults are left out, as files write them (svg-bones.md, Model).
- */
-export function setIk(
-  project: BoneProject,
-  ikId: string,
-  settings: { mix?: number; softness?: number; bend?: 1 | -1 },
-): BoneProject {
-  const ik = project.ik ?? []
-  const old = ik.find((constraint) => constraint.id === ikId)
-  if (!old) return project
-  const { mix: _mix, softness: _softness, ...rest } = old
-  const mix = Math.min(1, Math.max(0, settings.mix ?? old.mix ?? 1))
-  const softness = old.boneIds.length === 2 ? (settings.softness ?? old.softness ?? 0) : 0
-  const next: IkConstraint = {
-    ...rest,
-    bend: settings.bend ?? old.bend,
-    ...(mix < 1 ? { mix } : {}),
-    ...(softness > 0 ? { softness } : {}),
-  }
-  if (next.bend === old.bend && next.mix === old.mix && next.softness === old.softness)
-    return project
-  return { ...project, ik: ik.map((constraint) => (constraint === old ? next : constraint)) }
 }
 
 export function flipIkBend(project: BoneProject, ikId: string): BoneProject {

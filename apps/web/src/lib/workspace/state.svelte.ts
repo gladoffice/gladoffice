@@ -20,6 +20,7 @@ import {
   questionsOf,
 } from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
+import type { AiMakes } from '@gladoffice/platform/ai-makes'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import type { RecentSort } from '../../recent-order'
 import { historyStep } from '../history-queue'
@@ -49,7 +50,8 @@ import { connect, contentDigest, dropAgentLaunch } from './editor'
 import { openFolder } from './open'
 import { currentKind } from '../../renamed-kinds'
 import { fileNameFor } from '../../doc-name'
-import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
+import { editorKinds, kindForFile } from '../../file-kind'
+import { routeFile } from '../../route-file'
 import { install } from '../install.svelte'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
@@ -203,6 +205,8 @@ export class Tab {
   failureLimit = $state(false)
   /** the failure is about the user's input or a missing connection: no bug report (quality.md) */
   failureInput = $state(false)
+  /** `failure === true` because the opening takes very long, not because no editor came */
+  failureSlow = $state(false)
   /**
    * The file was made with a newer GladOffice (docs/spec/shell.md, A file of a newer
    * version): with `failure`, it did not open; without, it opened read-only. The panel or
@@ -256,6 +260,8 @@ export class Tab {
   sheetsEngines?: Set<string>
   autosaveTimer?: number
   loadingTimer?: number
+  /** the watch over an opening under the loading screen (tabs.ts, `watchOpening`) */
+  openingTimer?: number
   lastAutosaveError?: string
   /** A new PDF made from these files (Home's PDF card took a drop); never recent files. */
   sources?: OfficeFile[]
@@ -421,7 +427,14 @@ export const recent = $state<{
 /** AI is configured; `pictures`: its model reads pictures (docs/spec/ai.md, Pictures). */
 /** `direct`: the provider is an endpoint, not a local agent (docs/spec/ai-acp.md). */
 /** `prompt`: the provider is copy prompt (docs/spec/ai-copy-prompt.md, 5). */
-export const ai = $state({ available: false, pictures: true, direct: true, prompt: false })
+/** `makes`: what the provider makes on request (docs/spec/generated-pictures.md). */
+export const ai = $state({
+  available: false,
+  pictures: true,
+  direct: true,
+  prompt: false,
+  makes: 'none' as AiMakes,
+})
 
 export const requests = new Map<
   string,
@@ -918,9 +931,9 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         unreadable(recovery.id, error)
         return undefined
       })
-      await learnGladKind(recovery.bytes)
-      const kind = kindForFile(recovery)
-      if (!kind || !hasRecoveryChanges(original, recovery)) continue
+      if (!hasRecoveryChanges(original, recovery)) continue
+      const kind = (await routeFile(recovery))?.kind
+      if (!kind) continue
       unclaimed.push({ recovery, kind, ...(original ? { original } : {}) })
     }
     if (unclaimed.length) offerRecovery(unclaimed)

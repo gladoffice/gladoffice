@@ -75,7 +75,7 @@ export const MORE_OP_INFO = {
   },
   setTableProperties: {
     name: 'setTableProperties',
-    keys: ['align', 'cellMargins', 'allowRowBreak'],
+    keys: ['align', 'rightToLeft', 'cellMargins', 'allowRowBreak'],
     target: 'required',
   },
   setCoverPage: {

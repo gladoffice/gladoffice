@@ -7,6 +7,7 @@
   "description": "Browser-only files, recovery, settings and operating-system capabilities for GladOffice",
   "exports": {
     ".": "./src/index.ts",
+    "./ai-mode": "./src/ai-mode.ts",
     "./features": "./src/features.ts",
     "./front": "./src/front.ts",
     "./conversions": "./src/conversions.ts",
@@ -82,6 +83,7 @@
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
     "./local-pref": "./src/local-pref.ts",
+    "./ai-makes": "./src/ai-makes.ts",
     "./region": "./src/region.ts",
     "./wall-time": "./src/wall-time.ts",
     "./region-settings": "./src/region-settings.ts",
@@ -108,7 +110,8 @@
     "./picture-mediums.mjs": "./src/picture-mediums.mjs",
     "./picture-colours.mjs": "./src/picture-colours.mjs",
     "./desktop-agent-host": "./src/desktop-agent-host.ts",
-    "./desktop-window": "./src/desktop-window.ts"
+    "./desktop-window": "./src/desktop-window.ts",
+    "./phone-remote": "./src/phone-remote.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

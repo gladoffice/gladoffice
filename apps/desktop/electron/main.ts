@@ -51,6 +51,7 @@ import { NO_PINS, readPins, type Pins } from './offline-pins'
 import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { PageRestarts } from './page-restarts'
+import { PhoneRemote, type PhoneState, type PhoneWords } from './phone-remote'
 import { PresenterWindow } from './presenter-window'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
@@ -168,6 +169,17 @@ const earlyFiles: string[] = []
 const send = (event: string, payload: unknown) =>
   window?.webContents.send('gladoffice:event', event, payload)
 
+/** a development run may name the one address the phone remote listens on (a test: 127.0.0.1) */
+const phoneAddress = app.isPackaged ? undefined : process.env.GLADOFFICE_PHONE_ADDRESS
+const phone = new PhoneRemote({
+  send: (event) => send('phone-remote', event),
+  addresses: phoneAddress ? () => [{ name: 'test', address: phoneAddress }] : undefined,
+})
+/** the main process ends the remote; the page's own stop needs no word */
+const endPhone = () => {
+  if (phone.stop()) send('phone-remote', 'stopped')
+}
+
 /**
  * Offline mode (desktop.md): the build's pinned list, or none in a build without the sites. A
  * development run may name a list and a server that stands in for the sites (a test).
@@ -241,8 +253,10 @@ function createWindow(): void {
       spellcheck: true,
     },
   })
+  // nothing of the app uses WebRTC, and no content policy stops a file's own script from it
+  window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
   const current = window
-  presenter = new PresenterWindow(current, screen)
+  presenter = new PresenterWindow(current, screen, endPhone)
   if (state.maximized) current.maximize()
   if (state.fullScreen) current.setFullScreen(true)
   current.once('ready-to-show', () => current.show())
@@ -275,6 +289,7 @@ function createWindow(): void {
   })
   current.on('closed', () => {
     window = null
+    endPhone()
     // a hidden quick bar would keep the app running with no window to show
     quickbar?.destroy()
   })
@@ -287,6 +302,7 @@ function createWindow(): void {
     addon?.pageLoading()
     agents?.pageLoading()
     compute.pageLoading()
+    endPhone()
     presenter?.close()
   }
   current.webContents.on('did-start-navigation', (details) => {
@@ -593,7 +609,10 @@ function serveCommands(
     offline_set_no_network: async (on: boolean) => {
       // before the save, which can fail (a full disk) while the switch is on in memory; one
       // still starting is stopped by agent_start's own check
-      if (on) guarded.stopAgents()
+      if (on) {
+        guarded.stopAgents()
+        endPhone()
+      }
       spellingNetwork(session.defaultSession, !on)
       await offline?.setNoNetwork(on).catch((error: unknown) => {
         console.error('GladOffice: the offline setting was not saved', error)
@@ -624,6 +643,13 @@ function serveCommands(
       recent = { waiting: null, heard: true }
       return waiting
     },
+    phone_remote_start: (words: PhoneWords, state: PhoneState, address: string | null) => {
+      if (offline?.noNetwork) throw new Error('offline')
+      if (!presenter?.pressed()) throw new Error('Refused: the phone remote follows a press.')
+      return phone.start(words, state, address)
+    },
+    phone_remote_show: (state: PhoneState) => phone.show(state),
+    phone_remote_stop: () => void phone.stop(),
   }
   const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
   ipcMain.handle('gladoffice:invoke', (event, command: unknown, args: unknown, body: unknown) =>
@@ -694,6 +720,7 @@ if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
     if (exitCode === 0) updates?.quitting()
   })
   app.on('will-quit', () => {
+    phone.stop()
     quickbar?.stop()
     compute.stop()
     addon?.shutdown()

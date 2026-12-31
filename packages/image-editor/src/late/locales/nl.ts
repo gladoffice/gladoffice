@@ -60,6 +60,7 @@ export default {
   alignBottom: 'Onderranden uitlijnen',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Filter toepassen… {percent}',
   upscaleEnhance: 'Slim vergroten en verbeteren',
@@ -80,6 +81,7 @@ export default {
   resampleSmooth: 'Vloeiend',
   resampleNearest: 'Dichtstbijzijnde buur',
   contentFillToolHint: 'Teken rond het object om het te verwijderen',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Selectie vullen op basis van de omgeving',
   selectAreaFirst: 'Selecteer eerst een gebied',
   // English until translated

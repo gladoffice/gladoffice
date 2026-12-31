@@ -60,6 +60,8 @@ gladoffice convert report.docx --to md                      # GFM; images are dr
 gladoffice convert report.docx --to zip                     # its pages as PNGs, in a local Chrome
 gladoffice convert report.docx --to dotx                    # a Word template; .docm to .dotm, .potm and .ppsm to .pptm keep the macros
 gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
+gladoffice convert flyer.glad --to pdf --marks               # for a print shop: 3 mm bleed, crop marks and fold marks
+gladoffice convert *.pdf --recipe stamp.recipe.json --out out/  # the steps and format of a recipe saved in Batch convert; without files: check it
 gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
 gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
 gladoffice convert deck.pptx --to png --pages 2-4 --transparent  # only those pages, no background
@@ -122,15 +124,17 @@ gladoffice gladsheet check book.gladsheet [--reviewed]   # after a git merge: co
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
 gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (default 16:9); guide design video
-gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (with the template library) or a template .json
+gladoffice design create --data '{"file":"stays.xlsx","range":"A1:F9","kind":"race"}' --out stays.glad   # a chart film of a table (race, columns, line, ring)
+gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id or a template .json
 gladoffice design create --blank 1920x1080 --kind deck --design-md DESIGN.md --out deck.glad   # a project's DESIGN.md as the theme (also create --type pptx|docx)
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
+gladoffice docs read report.docx --texts --json             # every text with its id, to translate; write back with the op writeTexts (slides and design too)
 gladoffice design read deck.glad --masters [--page 0] --json  # a deck's slide master (page 0) and layouts, placeholders and slides on each
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
-gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles (with the template library)
+gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles
 gladoffice design pictures "coffee cup" [--orientation landscape] [--type painted] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice model3d search "race car" [--category vehicles] [--limit 5] --json   # 3D model library ids for addModel3d's "model:<id>" (with the model library: GLADOFFICE_MODEL_LIBRARY outside a checkout)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # an empty design (or with --sample-content, any) takes the template whole; one with content is refused
@@ -153,7 +157,7 @@ gladoffice music render song.gladmusic --out check.wav --reference take.wav [--m
 gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment] [--allow-missing-fonts]   # the notation; png needs a local Chrome; a PDF refuses lyrics no font draws unless allowed
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--tag wedding] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
-gladoffice music open celtic-03 --out jig.gladmusic [--lang fr]   # a copy of a library piece, a song with its words in --lang when the library has them (with the music library: GLADOFFICE_MUSIC_LIBRARY)
+gladoffice music open celtic-03 --out jig.gladmusic [--lang fr]   # a copy of a library piece, a song with its words in --lang when the library has them
 gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the image editor's AI reads it, with a preview PNG to open
 gladoffice image read receipt.jpg --ocr [--ocr-lang eng+fra] --json   # its text by OCR, each word with its pixel box, confidence and line
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
@@ -357,7 +361,7 @@ synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
 Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
 take ABC notation. The library (`music search`, `music open`) is read
-where it is installed (`GLADOFFICE_MUSIC_LIBRARY`); without it those commands say so. `music search --sort` accepts
+from `GLADOFFICE_MUSIC_LIBRARY` when it names one, else from our site (Libraries, below). `music search --sort` accepts
 `default` (category order or search relevance), `popularity` (high to low), `name`
 (localized A–Z), `author` (A–Z), `length` (short to long) and `tempo` (slow to fast).
 MCP `music_library_search` accepts the same `sort` values. Classical pieces have
@@ -469,7 +473,8 @@ Use `gladoffice guide design flyThrough` for the fly-through ops and
 
 `page` is a 0-based index or a page id; an op given an element `id` and a `page` the element
 is not on is refused with the element's look-alikes on that page, and `addPage` with
-`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `setFold` folds
+`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size and lays the content out again; `scaleContent: "whole"` scales
+each page as one drawing. `setFold` folds
 a design's pages as a leaflet (`roll`, `half`, `z`, `gate`, `accordion`, `cross`) and returns the
 panels to place content in, as `design read --json` lists them. `design check` runs
 the validator the GladOffice template library is held to (a font that is not a GladOffice font,
@@ -478,9 +483,8 @@ layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans
 pictures; `gladoffice guide design check`), its text measured with estimates; the app's `style`
 check (a style's never list, docs/spec/stylepick.md 4.5) is not run here. Before a new
 design, page or deck, `gladoffice guide design design` prints the full design guide (brief,
-colour, type, composition, pictures, copy, review). Template ids need the template
-library, which the npm package does not carry (about 80 MB): there, pass a template
-`.json` path, or start from `--blank`.
+colour, type, composition, pictures, copy, review). Library templates come from our site
+(Libraries, below); without a connection, pass a template `.json` path or start from `--blank`.
 
 `design read` includes styled `paragraphs`. `setText` replaces them with text in
 the box's base style; `setRichText` synchronizes styled runs and the plain-text
@@ -601,6 +605,16 @@ folder (`GLADOFFICE_CACHE_DIR`, else `~/.cache/gladoffice`, `~/Library/Caches/gl
 `%LOCALAPPDATA%\gladoffice\Cache`). Offline, set `GLADOFFICE_TESSDATA_DIR` to a folder
 holding the `<lang>.traineddata.gz` files; nothing is downloaded then.
 
+### Libraries
+
+The template and music libraries are not in the package. `design search`, a library id in
+`--template`, `music search`, `music open` and a library piece in a design download the files
+they need from gladoffice.com's template and picture sites and keep them in the cache folder
+(OCR, above), so a file is downloaded again only when it changed, and a kept one works
+offline. Your search words and files are not sent: the search runs on your machine.
+`GLADOFFICE_LIBRARY_SITE=off` allows no such download; the commands then answer `unavailable`
+and the MCP server does not list their tools.
+
 ## MCP server
 
 `gladoffice mcp` serves the commands as Model Context Protocol tools on stdio:
@@ -632,13 +646,13 @@ the deck tools and `live_status` / `live_connect`; each parameter comes from the
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
 with the `guide` tool before its first op, so the tool list stays small: 76 tools and about
-95 KB with every library, 70 tools and about 87 KB in the npm package, which carries no
-template, picture, music or SVG asset library (measured 2026-12-24; `tests/readme-mcp-size.test.ts`
+95 KB with every library, 73 tools and about 91 KB in the npm package, which has no
+picture or SVG asset library (measured 2026-12-31; `tests/readme-mcp-size.test.ts`
 fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the
 SVG asset library, `svg_asset_search` and `svg_asset_insert` are not listed either);
-`features.libraries` tells which are installed (Stability, below). Every tool's schema is
+`features.libraries` tells which can be used (Stability, below). Every tool's schema is
 closed (`additionalProperties: false`): a parameter the tool does not have is refused
 with `unknown_parameter` and the closest name, and nothing runs. Two parameters that give
 the same content (`create_docx` `markdown` and `html`; `create_pptx` `ops` and `spec`)
@@ -775,7 +789,8 @@ http and https to public hosts (no loopback, private or link-local address, ever
 checked again), at most 50 MB per picture (20 MB in a workbook) and 60 s per download, retries
 included (a host name's lookup keeps the system's own limit); a picture that cannot be downloaded rejects only its op. A web address in a
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
-language data from gladoffice.com (OCR, above) and, in the MCP server's remote mode, the
+language data from gladoffice.com (OCR, above), library templates and music from its sites when
+a command needs one (Libraries, above) and, in the MCP server's remote mode, the
 URLs a client passes for its files.
 
 ## Path policy and audit log

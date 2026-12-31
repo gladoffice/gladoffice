@@ -13,6 +13,7 @@ import {
   removeIk,
   renameBone,
   reparentBone,
+  setBendBones,
   setBoneSetup,
   setIk,
 } from '../bones/edit'
@@ -100,6 +101,11 @@ export function AttachNodesCommand(nodeIds: NodeId[], boneId: BoneId, view?: Bon
 
 export function DetachNodesCommand(nodeIds: NodeId[], view?: BoneView): Command {
   return command('Detach from bone', (project) => detachNodes(project, nodeIds, view))
+}
+
+/** Paths on a bone bend over `boneIds` too, or are rigid again (none). */
+export function SetBendBonesCommand(nodeIds: NodeId[], boneIds: BoneId[]): Command {
+  return command('Bend with bones', (project) => setBendBones(project, nodeIds, boneIds))
 }
 
 /**

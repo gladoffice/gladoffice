@@ -72,19 +72,19 @@ export function ReplaceProjectCommand(project: Project, label = 'Import Lottie')
 }
 
 /**
- * File › Import Lottie…: the animation (of a `.lottie` file, its first) opens as a new SVG
- * document in its own tab; a host that cannot open one gets it in this tab's drawing,
+ * File › Import Lottie…: the animation (of a `.lottie` file, its first), or a DragonBones
+ * skeleton, opens as a new SVG document in its own tab; a host that cannot open one gets it in this tab's drawing,
  * undoably.
  */
 export async function importLottieDocument(editor: Editor): Promise<void> {
   try {
-    const picked = await editor.host.pickFile(['.json', '.lottie'])
+    const picked = await editor.host.pickFile(['.json', '.lottie', '.zip'])
     if (!picked) return
     const { importLottieBytes } = await import('../io/lottie-file')
     const { json, ...result } = await importLottieBytes(picked.bytes)
     // the original as lottie-web plays it, expressions included, on the content origin
     // (docs/spec/svg-editor.md, Import safety)
-    const previewOriginal = {
+    const previewOriginal = json && {
       label: editor.t('io.lottie.previewOriginal'),
       onClick: () =>
         void openContentPreview({
@@ -96,8 +96,9 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
     }
     const notices = result.warningMessages.length
       ? result.warningMessages.map(editor.translateMessage).join('\n')
-      : editor.t('io.lottie.imported')
-    const stem = picked.name.replace(/\.(json|lottie)$/i, '') || editor.t('io.importedLottieName')
+      : editor.t(json ? 'io.lottie.imported' : 'io.dragonbones.imported')
+    const stem =
+      picked.name.replace(/\.(json|lottie|zip)$/i, '') || editor.t('io.importedLottieName')
     const project =
       result.project.name === 'Imported Lottie' ? { ...result.project, name: stem } : result.project
     if (editor.host.openNew) {
@@ -106,12 +107,12 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
         bytes: new TextEncoder().encode(serializeSvgFile(project)),
         mimeType: 'image/svg+xml',
       })
-      editor.showToast(notices, 'info', previewOriginal)
+      editor.showToast(notices, 'info', previewOriginal ?? undefined)
       return
     }
     editor.document.execute(ReplaceProjectCommand(project))
     resetView(editor, 'animate')
-    editor.showToast(notices, 'info', previewOriginal)
+    editor.showToast(notices, 'info', previewOriginal ?? undefined)
   } catch (error) {
     const deep = error instanceof NestedTooDeepError
     editor.showToast(deep ? TOO_DEEP : msg('toast.importLottieFailed'), 'error')

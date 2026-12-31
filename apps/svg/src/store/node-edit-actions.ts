@@ -6,6 +6,7 @@ import {
   serializeEditablePath,
 } from '../engine/path-edit'
 import type { AnchorKind, AnchorRef, EditablePath } from '../engine/path-edit'
+import { isBent } from '../bones/skin'
 import { msg } from '../i18n'
 import { applyMatrix, findParentId, getNodeWorldMatrix, invertMatrix } from '../model/geometry'
 import type { NodeId, Project, Vec2 } from '../model/types'
@@ -28,12 +29,16 @@ function nextMergeKey(kind: string): string {
   return `node-${kind}-${editSequence}`
 }
 
-/** Hidden and locked paths are never edited, whichever ancestor carries it. */
+/**
+ * Hidden and locked paths are never edited, whichever ancestor carries it, nor one shown bent by
+ * its bones: its points on screen are not the document's.
+ */
 export function isEditableNode(
   project: Project,
   id: NodeId,
   parents?: ReadonlyMap<NodeId, NodeId>,
 ): boolean {
+  if (isBent(project.nodes[id])) return false
   const visited = new Set<NodeId>()
   let current: NodeId | null = id
   while (current && !visited.has(current)) {

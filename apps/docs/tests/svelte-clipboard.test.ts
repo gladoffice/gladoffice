@@ -240,3 +240,30 @@ it.each(['editor', 'dispose'] as const)(
     expect(ui.dialog()).toBeNull()
   },
 )
+
+it('the Paste menu opens with an arrow key, moves with the arrows and gives the focus back', async () => {
+  const ui = setup()
+  const press = async (key: string) => {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+    await tick()
+    await tick()
+  }
+  ui.trigger().focus()
+  await press('ArrowDown')
+  expect(document.activeElement).toBe(ui.items()[0])
+  await press('ArrowDown')
+  expect(document.activeElement).toBe(ui.items()[1])
+  await press('End')
+  expect(document.activeElement).toBe(ui.items().at(-1))
+  await press('ArrowDown')
+  expect(document.activeElement).toBe(ui.items()[0])
+  await press('Escape')
+  expect(ui.items()).toHaveLength(0)
+  expect(document.activeElement).toBe(ui.trigger())
+  await press('ArrowUp')
+  expect(document.activeElement).toBe(ui.items().at(-1))
+  await press('Tab')
+  expect(ui.items()).toHaveLength(0)
+})

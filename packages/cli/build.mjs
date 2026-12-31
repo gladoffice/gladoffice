@@ -23,6 +23,8 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -441,7 +443,6 @@ async function bundle() {
   const written = Object.keys(metafile.outputs).map((out) => basename(out))
   for (const name of staleChunks(readdirSync(dist), written, previous))
     rmSync(join(dist, name), { force: true })
-  writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
   const { schemas, lexicon } = guideData()
   writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(schemas))
   writeFileSync(
@@ -519,6 +520,12 @@ async function bundle() {
       },
     }),
   )
+  // last, as bin/gladoffice takes it for the sign of a whole build; with the entry's own time, so
+  // that a source changed while the rest was written is newer
+  const meta = join(dist, 'build-meta.json')
+  writeFileSync(meta, JSON.stringify(metafile))
+  const { atime, mtime } = statSync(CLI_BUNDLE)
+  utimesSync(meta, atime, mtime)
 }
 
 /**

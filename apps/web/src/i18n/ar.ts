@@ -278,6 +278,8 @@ export default {
   openingWorkspace: 'جارٍ فتح مساحة العمل…',
   downloadingEditor: 'جارٍ تنزيل المحرر ({name})…',
   editorFrameTitle: 'محرر {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',
   couldNotOpenTitle: 'تعذّر فتح {name}',
@@ -329,6 +331,8 @@ export default {
   convertReasonOpenFailed: 'تعذّر فتح هذا الملف',
   convertReasonNotOffered: 'التنسيق {format} غير متاح لهذا الملف',
   convertReasonTooLong: 'استغرق التحويل وقتًا طويلًا',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'لا يدعم هذا المتصفح تصدير الفيديو',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   errorDiskFull:
@@ -811,6 +815,7 @@ export default {
     'يحتوي «{name}» على ملف كبير ({size}). تحتفظ المحفوظات بنسخة كاملة عند كل تغيير، فيزداد حجم المجلد بهذا القدر كل مرة.',
   gitIgnoresDocument:
     'يتجاهل Git الملف «{path}»، لذا يُحتفظ بإصدارات «{name}» على هذا الجهاز وليس في محفوظات المجلد.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'حفظ مع ملاحظة…',

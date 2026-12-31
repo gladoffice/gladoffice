@@ -58,6 +58,7 @@ export default {
   alignBottom: 'จัดแนวขอบล่าง',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'กำลังใช้ฟิลเตอร์… {percent}',
   upscaleEnhance: 'ขยายและปรับปรุงภาพอัจฉริยะ',
@@ -78,6 +79,7 @@ export default {
   resampleSmooth: 'เรียบเนียน',
   resampleNearest: 'เพื่อนบ้านใกล้สุด',
   contentFillToolHint: 'วาดล้อมรอบวัตถุเพื่อลบออก',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'เติมพื้นที่ที่เลือกด้วยเนื้อหาจากพื้นที่รอบข้าง',
   selectAreaFirst: 'เลือกบริเวณก่อน',
   // English until translated

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { batchVeil } from '../../agent/batch-veil.svelte'
   import { editor, FIT_MARGIN, VIDEO_FIT_MARGIN } from '../../store/editorStore.svelte'
   import { isVideo } from '../../video/model'
   import LazyPart from '../LazyPart.svelte'
@@ -27,6 +28,9 @@
   <LazyPart part={lazyParts.livingOverlay} />
 {/if}
 <PlaceholderUpload />
+{#if batchVeil.stop}
+  <LazyPart part={lazyParts.agentVeil} stop={batchVeil.stop} />
+{/if}
 <!-- an empty deck's Choose a template (presentation.md, Choose a template) -->
 <ChooseTemplatePill {width} {height} />
 {#if editor.doc.flyThrough?.kind === 'model'}

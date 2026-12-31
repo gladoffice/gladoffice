@@ -40,7 +40,7 @@ its character, unless that would read as markup (`&lt;b`).
   around the paragraphs) is always written, in the file's order, also when the cue beside it is
   deleted or moved.
 - SRT numbers that run in order go on running in order after a cue is added, deleted or moved;
-  other numbers stay. This is the one case in which a cue nobody edited changes.
+  other numbers stay, and a new cue or a copy gets one no other cue has. This is the one case in which a cue nobody edited changes.
 - A new ASS or TTML cue takes the style of the cue before it. A copy of a cue (`src.at` is -1,
   the second half of a split) keeps its settings and fields and not its identifier.
 - **SRT** and **SBV** read without numbers, without a blank line between cues, with points for
@@ -56,7 +56,8 @@ its character, unless that would read as markup (`&lt;b`).
   written as text.
 - **LRC** holds a start for each line. A line ends where the next one starts, or at a stamp
   without text; the last line shows for 5 s until its end is edited. A line with several stamps
-  is several cues, and stays one line while none of them is edited. `[offset:]` is counted in
+  is several cues, and stays one line while none of them is edited. An empty stamp that ends no
+  line stays, unless an edit leaves it inside a line, which it would end early. `[offset:]` is counted in
   the times shown and out again on Save. A line whose stamp is before a positive offset starts
   at 0, as players show it (one that is over by then has no length). A stamp cannot be below 0, so
   an edit that puts a cue where a negative offset leaves no stamp takes the offset off
@@ -174,7 +175,8 @@ translation.
 
 `packages/subtitles-core/tests/document.test.ts`, by test name: `keeps every byte, with LF, CRLF
 and mixed line ends`, `an odd SRT reads whole`, `an SRT keeps the bytes of every other cue`,
-`SRT numbers that ran in order go on so, others stay`, `empty LRC stamps that end no line stay`, `a WebVTT keeps notes, styles and
+`SRT numbers that ran in order go on so, others stay`, `empty LRC stamps that end no line stay`,
+`an empty LRC stamp that would end a moved line early goes`, `the second half of a split SRT cue gets a number no other cue has`, `a WebVTT keeps notes, styles and
 settings, also when the cue after a note is deleted`, `an ASS file keeps styles, comments, fonts
 and the fields of a line it changes`, `a TTML file reads its clocks, frames, durations and
 containers, and stays XML`, `an LRC line ends at the next one or at an empty stamp, and its
@@ -192,6 +194,7 @@ the encoding is only guessed, and does not write over such a file`.
 `apps/subtitles/tests/editor.test.ts` and `save.test.ts`: `draws only the rows in view of 5,000
 cues`, `typing in a cue is one undo step`, `a typed time or length is of the cue it was typed for,
 whichever row is pressed next`, `splits at the caret`, `shifts the chosen cues`,
+`a cue added among cues out of order ends where the earliest later one starts`,
 `an unedited file is saved byte for byte`, `a Save that would lose something goes on through
 Save As`, `Save As names what the format cannot hold`, `a recovery copy that lost something asks
 where to save`, `an AI's save and a Duplicate ask nothing and say what was lost`, `a file that does not read

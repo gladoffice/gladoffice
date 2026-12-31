@@ -4,10 +4,9 @@
  * encoded words and RFC 2231 parameters, nested multiparts, base64 and quoted-printable,
  * charsets through `TextDecoder`. DOM-free.
  */
-import { fromBase64 } from '@gladoffice/platform/base64'
+import { binaryString, fromBase64 } from '@gladoffice/platform/base64'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
-  binaryString,
   cidOf,
   decodeCharset,
   safeName,

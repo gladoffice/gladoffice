@@ -33823,8 +33823,8 @@
     "text": "#201C33",
     "muted": "#767486",
     "primary": "#3E68F5",
-    "accent": "#FF5A3C",
-    "accent2": "#C9EE4F",
+    "accent": "#E8401F",
+    "accent2": "#648A00",
     "line": "#CAC6D1"
    },
    "dark": {
@@ -33853,7 +33853,7 @@
     "text": "#2E2A28",
     "muted": "#807069",
     "primary": "#A9452F",
-    "accent": "#BF9447",
+    "accent": "#93691C",
     "accent2": "#3F6173",
     "line": "#C1B69F"
    },
@@ -33913,7 +33913,7 @@
     "text": "#23262B",
     "muted": "#71757C",
     "primary": "#D9583B",
-    "accent": "#C8A15A",
+    "accent": "#946C28",
     "accent2": "#4E7A8C",
     "line": "#C3BEB5"
    },
@@ -33924,7 +33924,7 @@
     "muted": "#8FA1A9",
     "primary": "#D9583B",
     "accent": "#C8A15A",
-    "accent2": "#4E7A8C",
+    "accent2": "#5F93A8",
     "line": "#405762"
    }
   }

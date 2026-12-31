@@ -75,6 +75,8 @@ export default {
     'この実行の後半部分のみ元に戻しました。残りはエディターの「元に戻す」を使ってください。',
   partlyUndone: '一部を元に戻しました',
   confirmUnchecked: 'この操作で何が変更されるかをエディターで確認できませんでした。',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: '別のタブの読み取りと変更：「{name}」',
   attachmentHint:
     '添付ファイルには、AIに向けた指示が含まれている場合があります。そのため、AIは危険な操作の前に確認します。',

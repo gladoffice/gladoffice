@@ -280,6 +280,8 @@ export default {
   openingWorkspace: 'Otevírání pracovního prostoru…',
   downloadingEditor: 'Stahování editoru ({name})…',
   editorFrameTitle: 'Editor ({kind}): {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Editor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu. Editor musí být jednou načten online, než ho lze otevřít offline.',
   couldNotOpenTitle: 'Nelze otevřít {name}',
@@ -336,6 +338,8 @@ export default {
   convertReasonOpenFailed: 'Tento soubor se nepodařilo otevřít',
   convertReasonNotOffered: 'Formát {format} není pro tento soubor k dispozici',
   convertReasonTooLong: 'Převod trval příliš dlouho',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Tento prohlížeč nedokáže exportovat video',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   errorDiskFull:
@@ -832,6 +836,7 @@ export default {
     '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
   gitIgnoresDocument:
     'Git ignoruje „{path}“, takže verze dokumentu „{name}“ se uchovávají na tomto zařízení, ne v historii složky.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Uložit s poznámkou…',

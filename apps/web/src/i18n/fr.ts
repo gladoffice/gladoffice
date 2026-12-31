@@ -284,6 +284,8 @@ export default {
   openingWorkspace: 'Ouverture de votre espace de travail…',
   downloadingEditor: 'Téléchargement de l’éditeur ({name})…',
   editorFrameTitle: 'Éditeur {kind} : {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'L’éditeur n’a pas pu se charger. Vérifiez votre connexion et réessayez. Un éditeur doit avoir été chargé une fois en ligne avant de pouvoir s’ouvrir hors ligne.',
   couldNotOpenTitle: 'Impossible d’ouvrir {name}',
@@ -341,6 +343,8 @@ export default {
   convertReasonOpenFailed: 'Ce fichier n’a pas pu être ouvert',
   convertReasonNotOffered: '{format} n’est pas proposé pour ce fichier',
   convertReasonTooLong: 'La conversion a pris trop de temps',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Ce navigateur ne peut pas exporter de vidéo',
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
   errorDiskFull:
@@ -853,6 +857,7 @@ export default {
     '« {name} » contient un fichier volumineux ({size}). L’historique garde une copie complète à chaque modification, ce qui augmente d’autant la taille du dossier.',
   gitIgnoresDocument:
     'Git ignore «\u00a0{path}\u00a0»\u00a0: les versions de «\u00a0{name}\u00a0» sont donc conservées sur cet appareil et non dans l’historique du dossier.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Enregistrer avec une note…',

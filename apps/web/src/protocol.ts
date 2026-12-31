@@ -30,6 +30,7 @@ import {
   isPlatformCancellation,
   isSaveRefused,
 } from '@gladoffice/platform'
+import type { AiMakes } from '@gladoffice/platform/ai-makes'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 
 export type ShellToEditor =
@@ -67,6 +68,8 @@ export type ShellToEditor =
       aiDirect?: boolean
       /** the provider is copy prompt: those controls copy a prompt (docs/spec/ai-copy-prompt.md, 5) */
       aiPrompt?: boolean
+      /** what the provider makes on request (docs/spec/generated-pictures.md) */
+      aiMakes?: AiMakes
       /** the outside AIs connected through the browser bridge (docs/spec/ai.md, Annotate for AI) */
       outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
@@ -151,7 +154,14 @@ export type ShellToEditor =
   /** the file is edited in another window, or no longer (shell.md, Same file in several windows) */
   | { type: 'read-only'; readOnly: boolean }
   | { type: 'lang'; lang: Lang }
-  | { type: 'ai'; available: boolean; pictures?: boolean; direct?: boolean; prompt?: boolean }
+  | {
+      type: 'ai'
+      available: boolean
+      pictures?: boolean
+      direct?: boolean
+      prompt?: boolean
+      makes?: AiMakes
+    }
   | { type: 'outside-ai'; names: string[] }
   /** the dock's Annotate: annotate mode on or off (`EditorHandle.annotate`; ai.md, Annotate for AI) */
   | { type: 'annotate' }

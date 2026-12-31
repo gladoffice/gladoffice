@@ -13,6 +13,7 @@
   import Popover from '../ui/Popover.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import FlipButtons from './FlipButtons.svelte'
+  import GeneratePictureButton from './GeneratePictureButton.svelte'
   import GeneratedControls from './GeneratedControls.svelte'
   import SliderRow from './SliderRow.svelte'
   import GrainControls from './GrainControls.svelte'
@@ -269,7 +270,17 @@
     }}
   />
 {/if}
+{#if single && !img.generated && img.equation === undefined}
+  <GeneratePictureButton id={img.id} command="toolbar.image.Generate a picture" look={GHOST_BTN} />
+{/if}
 {#if single && img.src && !img.generated && img.equation === undefined}
+  <button
+    type="button"
+    data-upscale-open
+    data-command="toolbar.image.Smart Upscale"
+    class={GHOST_BTN}
+    onclick={() => (ui.dialog = 'upscale-picture')}>{t('Smart Upscale')}</button
+  >
   <button
     type="button"
     data-remove-background-open

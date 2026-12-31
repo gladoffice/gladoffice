@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // An AI edit heard before it is kept (docs/spec/ai.md, Hear an AI edit before it is kept).
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
+import { AudioDoc } from '@gladoffice/audio-core'
 import type { AgentSurface, ListenRequest, Reply } from '@gladoffice/platform'
+import { createAudioAgentSurface } from '../src/agent/surface'
+import { AudioController } from '../src/controller.svelte'
 import { click, open, ramp, RATE, saved, setup, soundFile, sources, ui } from './harness'
 
 setup()
@@ -114,6 +119,22 @@ it('a loop goes on in the same loop', async () => {
   expect(sources[1]).toMatchObject({ loop: true, loopStart: 1, loopEnd: 3, started: [0, 2] })
 })
 
+it('a pause inside a loop goes on from there on the other side', async () => {
+  const { run, listen, clock } = await openSound()
+  await run('r1', [quieter, { op: 'select', track: 't1', from: 1, to: 3 }])
+  click('transport.loop')
+  click('transport.play')
+  await vi.waitFor(() => expect(playing()).toHaveLength(1))
+  clock(1)
+  ui.handle!.playback!({ action: 'pause' })
+  flushSync()
+  await listen({ show: 'before' })
+  expect(playing()).toHaveLength(0)
+  click('transport.play')
+  await vi.waitFor(() => expect(playing()).toHaveLength(1))
+  expect(playing()[0]).toMatchObject({ loop: true, loopStart: 1, loopEnd: 3, started: [0, 2] })
+})
+
 it('a second past the end of the shorter side ends playback', async () => {
   const { run, listen, clock } = await openSound()
   await run('r1', [shorter])
@@ -142,6 +163,34 @@ it('Save writes the side shown', async () => {
   ui.handle!.undo!()
   expect((await saved())[0]).toHaveLength(4 * RATE)
   expect(ui.handle!.undo!()).toBe(false)
+})
+
+it('the sound of a run that Undo and Redo no longer hold is let go', async () => {
+  setFlagsFromString('--expose_gc')
+  const gc = runInNewContext('gc') as () => void
+  const doc = AudioDoc.fromChannels([new Float32Array(4 * RATE).fill(0.5)], RATE, 'A')
+  const none = () => {}
+  const controller = new AudioController(doc, none, none, async () => null)
+  const agent = createAudioAgentSurface(controller)
+  const made: WeakRef<Float32Array>[] = []
+  for (const db of [-1, -2, -3]) {
+    const runId = `r${db}`
+    value(await agent.inspect({}))
+    value(await agent.beginRun({ runId, attachmentIds: [] }))
+    const input = { ops: [{ op: 'gain', track: 't1', from: 0, to: 4, db }] }
+    value(await agent.execute({ runId, call: { id: 'c', name: 'audio_apply', input } }))
+    value(await agent.endRun({ runId }))
+    made.push(new WeakRef(doc.tracks[0]!.clips[0]!.source[0]!))
+    // heard, not wanted, and the person goes on from Before
+    value(await agent.listen!({ show: 'before' }))
+    doc.setTrack('t1', { name: runId })
+  }
+  // the surface keeps the last two documents its reader saw
+  for (let look = 0; look < 2; look++) value(await agent.inspect({}))
+  await vi.waitFor(() => {
+    gc()
+    expect(made.map((sound) => sound.deref()?.length)).toEqual([undefined, undefined, undefined])
+  })
 })
 
 it('Discard gives back the very same tracks', async () => {

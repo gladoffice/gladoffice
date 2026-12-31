@@ -61,6 +61,7 @@ export default {
   alignBottom: 'Untere Kanten ausrichten',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Filter wird angewendet… {percent}',
   upscaleEnhance: 'Intelligent vergrößern und verbessern',
@@ -81,6 +82,7 @@ export default {
   resampleSmooth: 'Glatt',
   resampleNearest: 'Nächster Nachbar',
   contentFillToolHint: 'Zum Entfernen die Kontur des Objekts nachzeichnen',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Auswahl mit Inhalten aus der Umgebung füllen',
   selectAreaFirst: 'Zuerst einen Bereich auswählen',
   // English until translated

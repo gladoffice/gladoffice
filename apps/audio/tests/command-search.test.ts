@@ -41,6 +41,7 @@ const aliasIds = [
 
 /** what Run may click (docs/spec/command-search.md, Run), for the owner's review */
 const DIRECT: string[] = [
+  'edit.transcribe',
   'effect.balance',
   'effect.changeSpeed',
   'effect.compressor',

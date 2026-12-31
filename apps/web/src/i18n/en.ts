@@ -336,6 +336,8 @@ export const en = {
   openingWorkspace: 'Opening your workspace…',
   downloadingEditor: 'Downloading the {name} editor…',
   editorFrameTitle: '{kind} editor: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',
   couldNotOpenTitle: 'Could not open {name}',
@@ -390,6 +392,8 @@ export const en = {
   convertReasonOpenFailed: 'This file could not be opened',
   convertReasonNotOffered: '{format} is not offered for this file',
   convertReasonTooLong: 'The conversion took too long',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'This browser cannot write video',
   storageUnavailable: 'Browser storage is unavailable: {error}',
   errorPermissionDenied:
@@ -866,6 +870,7 @@ export const en = {
     '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
   gitIgnoresDocument:
     "Git ignores {path}, so versions of {name} are kept on this device, not in the folder's history.",
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Save with note…',

@@ -194,6 +194,7 @@ export function ribbonOpsFixture(
     setChartDialog: unexpected,
     openDialog: (dialog) => dialogs.push(dialog),
     openRecommendedCharts: unexpected,
+    openChartVideo: unexpected,
     setPendingEdits,
     visualContext: () => f.executorContext().visualContext(),
     dataToolsContext: () => data,

@@ -274,6 +274,26 @@ export interface EditorContext {
     file: OfficeFile,
     options?: { signal?: AbortSignal; onProgress?(done: number, total: number): void },
   ): Promise<OfficeFile>
+  /**
+   * A table as an animated chart film (docs/spec/data-film.md): the bytes of a new video
+   * document, its values written by the Region. The code that draws it loads on first use.
+   */
+  chartFilm?(
+    table: {
+      names: string[]
+      periods: string[]
+      values: (number | null)[][]
+      unit?: { prefix?: string; suffix?: string; percent?: boolean; decimals?: number }
+      title?: string
+    },
+    options: {
+      kind: 'race' | 'columns' | 'line' | 'ring'
+      title: string
+      seconds: number
+      portrait: boolean
+      rest: string
+    },
+  ): Promise<Uint8Array>
   /** A new PDF tab made from these files: Home's PDF card took a drop. */
   sources?: OfficeFile[]
   /** Without a file or template: the canvas of a new design (Home's Website & App card). */
@@ -808,6 +828,12 @@ export interface Platform {
      * when it has none. Recent files show the new name in either case.
      */
     rename?(id: string, name: string): Promise<RenameOutcome>
+    /**
+     * The desktop app: a package's file, still at `path`, becomes the folder of `files` under the same name
+     * (docs/spec/git-folder.md, From a file to its folder), if it still holds the entry `''`.
+     * False, and nothing changed, where the file system cannot do that in one step.
+     */
+    toFolder?(id: string, path: string, files: ReadonlyMap<string, Uint8Array>): Promise<boolean>
     /**
      * The real path a file's handle holds: in the desktop app, whose pickers and launch
      * files give real paths; undefined in a browser (docs/spec/agent-connector.md, Open files).

@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { tick } from 'svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import ClipboardIcon from './ClipboardIcon.svelte'
   import type { Editor } from '@tiptap/core'
@@ -38,6 +40,7 @@
   let preferred = $state<PasteMode>(defaultPasteMode())
   let root = $state<HTMLDivElement>()
   let trigger = $state<HTMLButtonElement>()
+  let menu = $state<HTMLElement>()
   let reapplying = false
   let before: EditorState | null = null
   let reapplied: PastedRange | null = null
@@ -177,6 +180,30 @@
     }
   })
 
+  function show(next: boolean) {
+    if (next && !open) preferred = defaultPasteMode()
+    open = next
+  }
+
+  /** The shared menu keys, on the button too: its first arrow opens the menu and goes in. */
+  async function menuKey(event: KeyboardEvent) {
+    if (isComposing(event)) return
+    if (event.target === trigger) {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+      event.preventDefault()
+      show(true)
+      await tick()
+    }
+    if (!menu || (event.target !== trigger && !menu.contains(event.target as Node))) return
+    const close = (refocus: boolean) => {
+      show(false)
+      if (refocus) trigger?.focus({ preventScroll: true })
+    }
+    menuRowsKey(event, close, [
+      ...menu.querySelectorAll<HTMLElement>('button:not(:disabled), input'),
+    ])
+  }
+
   function applyMode(mode: PasteMode) {
     const active = chip
     if (!active || active.editor !== editor || editor.isDestroyed || !editor.isEditable) return
@@ -210,9 +237,11 @@
 </script>
 
 {#if chip && pos}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     bind:this={root}
     class="paste-chip"
+    onkeydown={menuKey}
     style:left={`${pos.left}px`}
     style:top={`${pos.top}px`}
     data-testid="paste-options-chip"
@@ -222,17 +251,20 @@
       class="paste-chip-btn"
       data-tip={translate(lang, 'appPasteOptions')}
       aria-label={translate(lang, 'appPasteOptions')}
+      aria-haspopup="menu"
       aria-expanded={open}
-      onclick={() => {
-        if (!open) preferred = defaultPasteMode()
-        open = !open
-      }}
+      onclick={() => show(!open)}
     >
       <ClipboardIcon kind="paste" size={16} />
       <span class="paste-chip-caret">▾</span>
     </button>
     {#if open}
-      <div class="paste-chip-menu" role="menu">
+      <div
+        bind:this={menu}
+        class="paste-chip-menu"
+        role="menu"
+        aria-label={translate(lang, 'appPasteOptions')}
+      >
         {#each modes as [mode, key] (mode)}
           <button
             role="menuitemradio"
@@ -250,6 +282,8 @@
         <label class="paste-chip-remember">
           <input
             type="checkbox"
+            role="menuitemcheckbox"
+            aria-checked={preferred === chip.mode}
             checked={preferred === chip.mode}
             onchange={(event) => {
               if (!chip) return

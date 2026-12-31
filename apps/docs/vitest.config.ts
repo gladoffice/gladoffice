@@ -49,6 +49,7 @@ export default defineConfig({
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
         '@gladoffice/ooxml-repair/order.json': local('../../packages/ooxml-repair/src/order.json'),
+        '@gladoffice/ooxml-repair/texts': local('../../packages/ooxml-repair/src/texts.ts'),
         '@gladoffice/ooxml-repair/has-signature': local(
           '../../packages/ooxml-repair/src/has-signature.ts',
         ),
@@ -108,6 +109,7 @@ export default defineConfig({
         '@gladoffice/ui/svelte/latex-error': local(
           '../../packages/ui/src/svelte/latex-error.svelte.ts',
         ),
+        '@gladoffice/ui/svelte/menu': local('../../packages/ui/src/svelte/menu.ts'),
         '@gladoffice/ui': local('../../packages/ui/src/index.ts'),
       }).map(([find, replacement]) => ({ find, replacement })),
     ],

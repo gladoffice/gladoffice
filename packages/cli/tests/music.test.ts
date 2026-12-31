@@ -68,10 +68,13 @@ it('music check --sound calls a section without a whole loudness block too short
     sections: [
       { ...section, to: 0.4, tracks: [['lead', null]] },
       { ...section, to: 2, tracks: [['pad', null]] },
+      { ...section, to: 0.44, lufs: -20, tracks: [['low', null]] },
     ],
   })
   expect(text).toContain('0-0.4 s: - LUFS, lead too short')
   expect(text).toContain('0-2 s: - LUFS, pad not heard')
+  // the section was measured: the track is silent in it
+  expect(text).toContain('0-0.44 s: -20 LUFS, low not heard')
 })
 
 async function song(dir: string, name = 'song.gladmusic', extra: string[] = []) {

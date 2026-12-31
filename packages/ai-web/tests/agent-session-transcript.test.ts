@@ -123,6 +123,21 @@ it('a stopped run shows a stopped note and is never recorded as completed', asyn
   expect(agent.snapshot.stopped).toBe(false)
 })
 
+it("the editor's own Stop ends the run as the panel's does", async () => {
+  await setConfiguration(config)
+  const state = editor()
+  const fetch = vi.fn<typeof globalThis.fetch>(async () => response('Done'))
+  fetch.mockResolvedValueOnce(response('', true))
+  const { agent } = session(fetch, state)
+  vi.mocked(state.surface.execute).mockResolvedValueOnce({
+    ok: true,
+    value: { output: 'Stopped', summary: 'Stopped', isError: true, stopped: true },
+  })
+  expect(await agent.send({ text: 'Append' })).toMatchObject({ outcome: 'canceled' })
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(shown(agent)).toEqual(['user:Append', 'note:stopped'])
+})
+
 it('Continue joins the run it continues, and Undo run takes both back', async () => {
   await setConfiguration(config)
   const state = editor()
@@ -176,6 +191,21 @@ it('every message shows After first, and a Continue names the run it continues',
     undefined,
   ])
   expect(asked).toEqual(Array.from({ length: 4 }, () => ['listen after', 'inspect']).flat())
+})
+
+it('a message sent while the editor stays on Before does not read the document', async () => {
+  await setConfiguration(config)
+  const state = editor()
+  state.surface.listen = vi.fn(async () => ({
+    ok: true as const,
+    value: { runId: 'r1', shown: 'before' as const },
+  }))
+  const fetch = vi.fn<typeof globalThis.fetch>(async () => response('Done'))
+  const { agent } = session(fetch, state)
+  const result = await agent.send({ text: 'What is the tempo?' })
+  expect(result.error).toMatch(/refused Redo/)
+  expect(state.surface.inspect).not.toHaveBeenCalled()
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 it('Undo run says so when only the later part of a continued run could be undone', async () => {

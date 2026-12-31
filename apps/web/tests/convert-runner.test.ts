@@ -54,6 +54,8 @@ vi.mock('@gladoffice/image-editor/loss-text', () => ({
 }))
 const pictureToPdf = vi.hoisted(() => vi.fn(async () => new TextEncoder().encode('%PDF-1.7')))
 vi.mock('@gladoffice/pdf/picture-pdf', () => ({ pictureToPdf }))
+const svgToPdf = vi.hoisted(() => vi.fn(async (): Promise<Uint8Array | null> => null))
+vi.mock('@gladoffice/svg/io/batch-pdf', () => ({ svgToPdf }))
 
 const { convertFiles, convertedOutput, noteList } = await import('../src/convert/runner')
 
@@ -336,6 +338,48 @@ it('pictures to PDF go to the PDF editor with the page size and margin', async (
     margin: 15,
   })
   expect(result.files[0]).toMatchObject({ name: 'scan.pdf', mimeType: 'application/pdf' })
+})
+
+it('an SVG goes into the PDF as vectors, or as a picture with a note where they would differ', async () => {
+  const choice = { kind: 'svg' as const, target: target({ id: 'pdf', via: 'pictures-to-pdf' }) }
+  svgToPdf.mockResolvedValueOnce(new Uint8Array([7]))
+  const paper = { pageSize: 'a4' as const, margin: 15 }
+  const result = await convertFiles([job('a.svg', choice), job('b.svg', choice)], {
+    settings: { pdf: paper },
+  })
+  expect(svgToPdf).toHaveBeenCalledWith(expect.any(String), 'a.svg', paper)
+  expect(result.files[0]).toMatchObject({ name: 'a.pdf', bytes: new Uint8Array([7]) })
+  expect(result.files[0]!.notes).toBeUndefined()
+  expect(pictureToPdf).toHaveBeenCalledTimes(1)
+  expect(result.files[1]!.notes).toEqual([expect.stringContaining('as a picture')])
+})
+
+it('a sheet becomes chart slides, a CSV as it is, a workbook through its CSV', async () => {
+  const { readGlad } = await import('@gladoffice/artboard/export/glad-package')
+  const choice = { kind: 'sheets' as const, target: target({ id: 'glad', via: 'outline-deck' }) }
+  const csv = 'Town,People\nLyon,5\nNice,3'
+  behaviour.save = async () => ({ bytes: new TextEncoder().encode(csv), mimeType: 'text/csv' })
+  const result = await convertFiles([job('towns.xlsx', choice)])
+  expect(hosts[0]!.save.mock.calls[0]![0]).toBe('csv')
+  const deck = await readGlad(result.files[0]!.bytes)
+  expect(deck.pages[1]!.elements.map((el) => el.type)).toEqual(['text', 'chart'])
+})
+
+it('a document becomes a presentation through its Markdown', async () => {
+  const { readGlad } = await import('@gladoffice/artboard/export/glad-package')
+  const choice = { kind: 'docs' as const, target: target({ id: 'glad', via: 'outline-deck' }) }
+  const markdown = new TextEncoder().encode('# Plan\n\n## Why\n\n- one\n\n![x](x.png)')
+  behaviour.save = async () => ({ bytes: markdown, mimeType: 'text/markdown' })
+  const result = await convertFiles([job('plan.docx', choice)])
+  expect(hosts[0]!.save.mock.calls[0]![0]).toBe('md')
+  expect(result.files[0]!.name).toBe('plan.glad')
+  // Docs' own notes stay beside it
+  expect(result.notes.map(({ text }) => text)).toEqual([
+    'an alert',
+    'The pictures of the document are not on the slides',
+  ])
+  const deck = await readGlad(result.files[0]!.bytes)
+  expect(deck.pages.map((page) => page.role)).toEqual(['title', 'content'])
 })
 
 it('a conversion that takes too long is skipped with that reason', async () => {

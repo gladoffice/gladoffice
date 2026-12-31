@@ -13,6 +13,7 @@ import {
   removeIk,
   renameBone,
   reparentBone,
+  setBendBones,
   setBoneSetup,
   setIk,
 } from '../bones/edit'
@@ -85,7 +86,16 @@ export const BONE_APPLY = {
   attach(project, op) {
     nodesOf(project, ids(op))
     const bone = boneOf(project, s(op, 'bone')!)
-    return attachNodes(project, ids(op), bone.id)
+    const attached = attachNodes(project, ids(op), bone.id)
+    if (op.bendWith === undefined) return attached
+    const bendWith = op.bendWith as BoneId[]
+    for (const id of bendWith) boneOf(project, id)
+    const rigid = ids(op).filter((id) => project.nodes[id]!.type !== 'path')
+    if (rigid.length && bendWith.length)
+      throw new OpError(
+        `only a path bends, and "${rigid[0]}" is a ${project.nodes[rigid[0]!]!.type}: turn it into one first.${tryOp({ op: 'toPath', ids: rigid })}`,
+      )
+    return setBendBones(attached, ids(op), bendWith)
   },
   detach(project, op) {
     nodesOf(project, ids(op))

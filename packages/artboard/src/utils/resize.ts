@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { scaleTable } from './table'
+import { keyframesParam, parseKeyframes } from '../animation/effects/keyframes'
 import {
   CHART_STYLE_RANGES,
   type ArtboardDocument,
   type AutoLayout,
+  type BackgroundImage,
   type CanvasElement,
+  type ElementAnimation,
   type Insets,
   type LayoutChild,
   type Page,
@@ -14,6 +17,7 @@ import {
 import { resolveKind } from '../export/html/kind'
 import { elementAabb } from './geometry'
 import { uid } from './id'
+import { scalePath } from './pathCommands'
 import { copyId } from './sample'
 import { remapCtaBar, remapPageLinks, remapSync } from './pages'
 import { scaleRunSizes } from '../text/runs'
@@ -74,9 +78,33 @@ function scaleLayout(of: { autoLayout?: AutoLayout }, layout: LayoutChild | unde
   if (layout.margin) layout.margin = sides(layout.margin)
 }
 
-/** Scale everything an element draws (type, text margins, strokes, radii, effects) and the px of
- * its layout by s. */
+/** an effect's motion path, and the px of its keyframes: the moves, a blur, a corner, a depth */
+function scaleMotion(a: ElementAnimation, s: number): ElementAnimation {
+  const out = { ...a }
+  if (a.path) out.path = scalePath(a.path, s, s)
+  if (a.effect === 'keyframes' && a.params?.kf) {
+    const kf = parseKeyframes(a.params.kf)
+    for (const k of kf)
+      for (const p of ['x', 'y', 'blur', 'round', 'perspective'] as const)
+        if (k[p] !== undefined) k[p] *= s
+    out.params = { ...a.params, kf: keyframesParam(kf) }
+  }
+  return out
+}
+
+/** a repeated picture's tile; one at the picture's own size has no px to scale */
+const scaleTile = (image: BackgroundImage, s: number): BackgroundImage =>
+  image.tile
+    ? { ...image, tile: { width: image.tile.width * s, height: image.tile.height * s } }
+    : image
+
+/** Scale everything an element draws (type, text margins, strokes, radii, effects), its motion
+ * and the px of its layout by s. */
 export function scaleInternals(el: CanvasElement, s: number) {
+  if (s !== 1) {
+    if (el.animation) el.animation = scaleMotion(el.animation, s)
+    if (el.animations) el.animations = el.animations.map((a) => scaleMotion(a, s))
+  }
   if (el.layout) el.layout = { ...el.layout }
   scaleLayout(el.type === 'group' ? el : {}, el.layout, s)
   if ('glow' in el && el.glow) el.glow = { ...el.glow, size: el.glow.size * s }
@@ -107,6 +135,7 @@ export function scaleInternals(el: CanvasElement, s: number) {
       break
     case 'shape':
       el.strokeWidth *= s
+      if (el.fillImage) el.fillImage = scaleTile(el.fillImage, s)
       if (el.bevel)
         el.bevel = { ...el.bevel, width: el.bevel.width * s, height: el.bevel.height * s }
       break
@@ -219,9 +248,10 @@ function resizeElement(
   el.y = boxY + boxH / 2 - newH / 2
 }
 
-/** a picture or box behind the whole page, give or take 1 % */
+/** a picture or box behind the whole page, give or take 1 %; not a drawn stroke's own outline */
 function isBackground(el: CanvasElement, page: { width: number; height: number }): boolean {
   if (el.type === 'text' || el.type === 'line' || !canStretch(el)) return false
+  if (el.type === 'shape' && el.path) return false
   const [dx, dy] = [page.width / 100, page.height / 100]
   return (
     el.x <= dx &&
@@ -238,9 +268,9 @@ function ensureFit(from: { width: number; height: number }, to: { width: number;
 }
 
 /**
- * Re-layout every element of a page for a new page size (in place). A deck's slide is `whole`,
- * as PowerPoint's Ensure Fit: its content is one piece, scaled to fit and centred, and only a
- * full-page background fills the new page.
+ * Re-layout every element of a page for a new page size (in place). `whole`, as PowerPoint's
+ * Ensure Fit and always for a deck's slide: the content is one piece, scaled to fit and centred,
+ * and only a full-page background fills the new page.
  */
 export function resizePageContent(
   page: Page,
@@ -256,6 +286,7 @@ export function resizePageContent(
     comment.y = whole ? y * s + dy : anchor(y, 0, from.height, to.height, 0, s)
   }
   scaleLayout(page, undefined, s)
+  if (page.backgroundImage) page.backgroundImage = scaleTile(page.backgroundImage, s)
   for (const el of page.elements) {
     if (!whole || isBackground(el, from)) {
       resizeElement(el, from, to)
@@ -270,15 +301,18 @@ export function resizePageContent(
   }
 }
 
+/** what a resize does with the content: leaves it, lays it out again, or scales it as one piece */
+export type ScaleContent = boolean | 'whole'
+
 /**
- * The document's page size, in place; with `scaleContent` every page's content is
- * re-laid-out for it (`resizePageContent`). Resize this design and the AI's `resizeDocument`.
+ * The document's page size, in place, its content as `scaleContent` says (`resizePageContent`).
+ * Resize this design and the AI's `resizeDocument`.
  */
 export function resizeDocument(
   doc: ArtboardDocument,
   width: number,
   height: number,
-  scaleContent: boolean,
+  scaleContent: ScaleContent,
 ) {
   const from = { width: doc.width, height: doc.height }
   // read first: a document without a kind is told by its size
@@ -287,7 +321,7 @@ export function resizeDocument(
   doc.height = height
   if (!scaleContent) return
   const to = { width, height }
-  const whole = kind === 'deck'
+  const whole = kind === 'deck' || scaleContent === 'whole'
   for (const p of doc.pages) resizePageContent(p, from, to, whole)
   if (!whole) return
   // what stands behind the slides moves with them
@@ -318,6 +352,7 @@ export function scaledWhole(doc: ArtboardDocument, s: number): ArtboardDocument 
   }
   const scale = (page: Page) => {
     scaleLayout(page, undefined, s)
+    if (page.backgroundImage) page.backgroundImage = scaleTile(page.backgroundImage, s)
     // as the children of one group
     scaleInternals({ type: 'group', children: page.elements } as never, s)
     for (const comment of page.comments ?? []) place(comment)

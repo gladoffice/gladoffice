@@ -160,7 +160,16 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
   `max-width: 100%`).
 - **fill**: on the main axis, a share (`grow`) of the space left after fixed and hug
   children, gaps and margins (CSS `flex: grow 1 0`); on the cross axis, the parent's
-  content size (CSS `align-self: stretch`).
+  content size (CSS `align-self: stretch`). **Height on a column's main axis** (2026-12-30):
+  a text or a group with content in flow starts at its content's height and grows by its share
+  of what the column has left, so nothing in it is cut (CSS `flex: grow 0 auto`); a shape, a
+  picture or a group without content starts at its `minHeight`, else at nothing. That is for a
+  column whose height is fixed, filled or a ratio, or that hugs with a `minHeight`; in a column
+  that only hugs, a shape or picture set to fill starts at its stored height (and grows from
+  there where the row stretches the column). A bottom bar's free space goes to the filling children first. Acceptance:
+  `a filling child takes the height a column has left`, `a filling text pushes a card's button
+down to the end of its stretched row` (`resolve.test.ts`), `height fill on a column exports as
+flex-grow` (`flow.test.ts`).
 - **hug**: the size of the content — a text's lines at its width, a group's laid-out
   children plus padding — and at least `minHeight`. A picture or shape cannot hug
   (treated as `fixed`). A group **with no content in flow** (every shown child `absolute`
@@ -184,7 +193,12 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
 - **Pins** (`layout.pin`, websites and apps): `top` and `bottom` keep a child of the page at
   the viewport's edge as the page scrolls (`position: sticky`; a bottom one takes the free
   space above it); `stay` keeps a floating child (a floating button) where it was designed on
-  the screen (`position: fixed`, its constraints measured against the viewport).
+  the screen (`position: fixed`, its constraints measured against the viewport). At a
+  breakpoint `none` (the panel's Off, the op's `pin: null`) turns off the pin it would
+  inherit, as `ratio: 0` (Crop ratio › Original, the op's `ratio: null`) does an inherited
+  crop ratio (2026-12-30); an earlier version drops both and inherits. Acceptance:
+  `pinning is a layout field, overridable per breakpoint` (`components/responsive/ops.test.ts`),
+  `setBreakpoint writes the mobile patterns where they apply` (`agent/layout-ops.test.ts`).
 - Constraints, measured from the parent's box (its padding is ignored, as in Figma), with
   the stored desktop geometry as reference (absent: `left` / `top`, except that a child
   covering its parent's whole width or height as designed stretches with it,
@@ -584,7 +598,7 @@ flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-en
   - child: fixed `flex:none; width:Wpx; max-width:100%` (in a column, `max-width:calc(100% -
 side margins)`, as the engine caps it, so a box set in from the edge shrinks under 1440
     instead of overflowing); fill on the main axis
-    `flex:grow 1 0; min-width:0`; hug `flex:none; width:auto` (text: `width:auto` in a
+    `flex:grow 1 0; min-width:0` (a column's height: Sizing); hug `flex:none; width:auto` (text: `width:auto` in a
     row, its content box); cross fill `align-self:stretch`; `ratio` `height:auto;
 aspect-ratio:W/H; min-height:0` (the ratio alone sets the height: without the zero floor a
     stretched box grew to its content's automatic minimum, a 1,440 px square for a wave shape
@@ -675,8 +689,13 @@ content`.
   nearer under it such as a card's own ground, and without a ground of its own) draws the panel's colour behind its content (`[data-gl-col]`,
   in the panel's colours in either scheme) and the panel is left out; above it nothing
   changes. A frame with a ground of its own is on that ground, not the panel: the search
-  stops there. A column held by panels at two depths takes the nearer one's. Not for apps
-  (their screens keep the design width). Acceptance (`flow.test.ts`): `a panel behind a row's
+  stops there. A column held by panels at two depths takes the nearer one's. An unturned
+  panel that fills its box (a rectangle, rounded or not, or a ticket; on a slanted or round
+  one stacked text would run off the edge) under everything its frame holds in flow (a card's paper inside its border, a hero's box over
+  a picture) stays the panel where a row inside stacks (2026-12-30): it grows with the frame,
+  as far from its edges as designed while the frame's padding holds that, else as far as the
+  padding leaves beside the room the content had on the panel. Not for apps (their screens keep the design width). Acceptance (`flow.test.ts`): `a card's paper inside
+its border stays a panel where the card's buttons stack`, `a panel behind a row's
 column follows the column where the row stacks`, `a tilted or shaped panel follows its
 column too`, `a panel never paints a column that lies on a nearer frame's own ground`, `a
 page-level panel hidden at a breakpoint follows the columns lying wholly on it`, `a panel
@@ -754,6 +773,15 @@ link in the collapsed menu opens in a new tab, as in the nav`); its own children
     at most the window less 2 × 16 px wide, scrolls on its own past the window's height
     less 96 px, mirrors on a right-to-left page (logical insets), has 44 px rows and a
     focus-visible outline.
+- **Keyboard** (decision 2026-12-30): Tab reaches every link, button and field in the order of
+  the page: the document order, and where a breakpoint's `order` changes it, the order shown
+  (`reading-flow: flex-visual` on that container; a browser without it keeps the document
+  order). A group's own columns are read one after the other. The skip link comes first
+  (template-semantics.md). The focus ring is black between two white lines, so it shows on any
+  ground and picture (the browser's own is lost on a dark one); on a swipe row's cards it is
+  drawn inside, where the row does not cut it. Acceptance (`flow.test.ts`): `orders at a
+breakpoint start at 0, so grounds and the page texture stay behind a section moved first`,
+  `a link's focus ring shows on any ground, inside a swipe row's card`.
 - **Motion**: Scroll motion, below.
 
 Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`, `a fixed box

@@ -35,6 +35,8 @@ export default {
   'Upload image': 'Tải ảnh lên',
   'Edit text': 'Chỉnh sửa văn bản',
   'Crop image': 'Cắt ảnh',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Thay ảnh',
   Copy: 'Sao chép',
   Cut: 'Cắt',
@@ -231,6 +233,7 @@ export default {
     'Chọn một hoặc nhiều định dạng. Mỗi định dạng có một bản sao riêng, được bố trí lại cho vừa — thiết kế này vẫn được giữ nguyên.',
   W: 'R',
   H: 'C',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Bố trí lại các phần tử cho vừa (không kéo giãn)',
   Resize: 'Đổi kích thước',
   'Create copies ({count})': 'Tạo bản sao ({count})',
@@ -801,6 +804,9 @@ export default {
   'More rows and columns…': 'Thêm hàng và cột…',
   'Number of columns': 'Số cột',
   'Number of rows': 'Số hàng',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Ẩn trang chiếu',
   'Show slide': 'Hiện trang chiếu',
   'Hidden slide': 'Trang chiếu bị ẩn',
@@ -1161,6 +1167,7 @@ export default {
   'Screen recording': 'Ghi màn hình',
   Recording: 'Đang ghi',
   'Stop recording': 'Dừng ghi',
+  'Smart Upscale': 'Phóng to thông minh',
   'Remove background': 'Xóa nền',
   'Edit image': 'Chỉnh sửa hình ảnh',
   SmartArt: 'SmartArt',
@@ -1632,6 +1639,7 @@ export default {
   'Working…': 'Đang xử lý…',
   'Check spelling': 'Kiểm tra chính tả',
   'Translate slide': 'Dịch trang chiếu',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Đã kiểm tra chính tả. Không có gì cần sửa.',
   'Nothing to translate.': 'Không có nội dung để dịch.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2189,6 +2197,8 @@ export default {
   'Loops anywhere, no sound': 'Lặp lại ở mọi nơi, không có âm thanh',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Một bố cục để kết xuất thành video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Đã xuất. Một số chuyển động giữ nguyên ở trạng thái cuối: {elements}',
   'Remotion project (.zip)': 'Dự án Remotion (.zip)',
@@ -2327,6 +2337,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Độ đậm và độ rộng của phông chữ chuyển về giá trị riêng của nó trong khi mờ dần hiện ra.',
   'Start axes': 'Trục ban đầu',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Kim đồng hồ đo lướt qua giá trị rồi ổn định.',
   Damping: 'Độ tắt dần',
@@ -3454,13 +3468,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Chép lời nói…',
   'Transcribe speech': 'Chép lời nói',
-  Transcribe: 'Chép lời',
-  'Detect automatically': 'Tự động phát hiện',
-  Model: 'Mô hình',
-  'Standard ({size})': 'Tiêu chuẩn ({size})',
-  'Better, slower ({size})': 'Tốt hơn, chậm hơn ({size})',
-  'Speech to text is not available in this build.':
-    'Tính năng chuyển giọng nói thành văn bản không có trong bản dựng này.',
   'All speech': 'Toàn bộ lời nói',
   'Closing this tab stops the transcription.': 'Đóng tab này sẽ dừng việc chép lời.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3468,7 +3475,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'Thay phụ đề bên dưới clip này bằng bản chép lời?',
   'The sound to transcribe is longer than an hour.': 'Âm thanh cần chép lời dài hơn một giờ.',
-  'The speech stays on this device.': 'Lời nói được giữ lại trên thiết bị này.',
   'Downloading the speech model… {percent}%': 'Đang tải xuống mô hình giọng nói… {percent}%',
   'Transcribing… {percent}%': 'Đang chép lời… {percent}%',
   'The speech could not be transcribed.': 'Không thể chép lại lời nói.',
@@ -3534,4 +3540,34 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

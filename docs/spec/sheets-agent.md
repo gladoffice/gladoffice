@@ -30,7 +30,7 @@ Until the first workbook is open, requests wait for it: the grid holds a placeho
 
 The dock's system prompt is the workbook guidance in `ai/prompts/base.md` (also the
 dev hook's skill prompt) plus the editor's limits (never save or export; only
-`create_document` makes a new unsaved CSV). It tells the model to read before
+`create_document` makes a new unsaved CSV or chart video). It tells the model to read before
 writing, to answer questions in text, to compute counts and totals with
 `aggregate_range` (with `where` for a conditional total) instead of copying rows,
 never to write scratch, probe or helper cells into the user's workbook, to stay on
@@ -413,11 +413,11 @@ starts with` (app).
   In the CLI and MCP each cell goes whole, as in the grid's own Sort (the save's `sort-rows`): its
   format, its note and its link go with it, those of the file and those the batch gave before the
   sort. Validations, conditional formats and sparklines stay where they are, and so does a link over
-  several cells. The link of a cell copied earlier in the batch goes along too. A `moveRange` or a
-  `copyRange` of everything whose cells have a validation or conditional format given earlier in
-  the batch, and whose target the rule does not cover, is refused with the way out (a later batch),
-  as the save would leave the rule behind. A rule given earlier reads the cells where a `moveRange`
-  puts them;
+  several cells. The links and notes of cells moved or copied earlier in the batch go along too. A
+  `moveRange` or a `copyRange` of everything is refused with the way out (a later batch) when its
+  source or its target has a validation or conditional format given earlier in the batch, unless the
+  rule covers both, as the save would leave the rule where it is. A rule given earlier, its thresholds
+  too, reads the cells where a `moveRange` puts them;
   a validation cut at its first cell keeps each cell's own check. The assistant's `sort_range` in
   the editor still moves values only. Acceptance
   (`packages/cli/tests/xlsx-moved-cells.test.ts`):
@@ -425,6 +425,12 @@ starts with` (app).
   `sortRange takes notes and links along, and leaves rules where they are`,
   `sortRange and … go in one batch`,
   `the link of a copied cell goes along when the copy is sorted`,
+  `a copy clears the link of the cell it covers, also when a later sort moves that cell`,
+  `a moved link and note go along when the cells are sorted after it`,
+  `a move within a sheet before a sort leaves the notes and links of other cells alone`,
+  `a note and a link moved to another sheet stay when their old column is deleted after it`,
+  `cells are not pasted under a validation given to them earlier in the batch`,
+  `the thresholds of a rule of the batch follow the cell they read`,
   `cells with a validation or format of the same batch are not moved without it`,
   `a validation of the batch cut at its first cell still checks each cell by its own`,
   `sortRange orders a sheet the same batch made and filled`.
@@ -1068,6 +1074,9 @@ values into a new CSV document and opens it with `EditorContext.openNew` as a ne
 unsaved tab. The workbook is unchanged. The output tab is independent: undoing the
 run does not close it; the user closes or undoes it there. The tool is advertised
 only when the mount has `openNew`.
+
+`create_document {type: 'video', range, sheetId?, kind?, title?, periods?, seconds?, portrait?}`
+makes a chart film of a range the same way, a new unsaved video ([data-film.md](data-film.md)).
 
 ## Merging attached workbooks
 

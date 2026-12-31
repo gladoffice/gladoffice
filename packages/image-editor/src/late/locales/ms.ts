@@ -61,6 +61,7 @@ export default {
   alignBottom: 'Jajarkan tepi bawah',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Menggunakan penapis… {percent}',
   upscaleEnhance: 'Pembesaran dan penambahbaikan pintar',
@@ -81,6 +82,7 @@ export default {
   resampleSmooth: 'Licin',
   resampleNearest: 'Jiran terdekat',
   contentFillToolHint: 'Lukis di sekeliling objek untuk membuangnya',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Isi pilihan dengan kandungan di sekelilingnya',
   selectAreaFirst: 'Pilih kawasan terlebih dahulu',
   // English until translated

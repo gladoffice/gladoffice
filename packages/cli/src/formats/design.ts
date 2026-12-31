@@ -42,6 +42,8 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
+import { templateShardFile } from '@gladoffice/templates/shards'
+import { siteFile, sitePictures, templatesAvailable } from '../library-site'
 import { modelLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-rules/model-sources'
 import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
@@ -427,19 +429,56 @@ interface AssetDir {
 
 export type LoadedTemplate = Template & { assetDirs: AssetDir[] }
 
-/** `--template <id|file.json>`: a library id (in a checkout) or a template JSON file. */
-export function loadTemplate(
+const noTemplate = (id: string, suggestion: string) =>
+  new CliError(EXIT.file, `no template "${id}"`, undefined, {
+    reason: 'file_not_found',
+    suggestion,
+  })
+
+/** a library template of an installation without the library, from our site; its pictures come with `withPictures` */
+async function siteTemplate(id: string, env: NodeJS.ProcessEnv): Promise<LoadedTemplate> {
+  const bytes = await siteFile(env, 'templates', templateShardFile(id))
+  const shard = JSON.parse(bytes?.toString('utf8') ?? '{}') as Record<string, Template>
+  if (!Object.hasOwn(shard, id))
+    throw noTemplate(id, 'check the id with `gladoffice design search`')
+  return { ...shard[id]!, assetDirs: [] }
+}
+
+/** the template with its pictures at hand: a template from our site names them only */
+export async function withPictures(
+  t: LoadedTemplate,
+  env: NodeJS.ProcessEnv,
+): Promise<LoadedTemplate> {
+  if (t.assetDirs.length) return t
+  const names = JSON.stringify(t.pages).matchAll(/"asset:([a-z0-9][a-z0-9-]*\.[a-z]+)"/g)
+  return {
+    ...t,
+    assetDirs: [
+      {
+        dir: await sitePictures(
+          env,
+          [...names].map((m) => m[1]!),
+        ),
+      },
+    ],
+  }
+}
+
+/** `--template <id|file.json>`: a library id or a template JSON file. */
+export async function loadTemplate(
   spec: string,
+  env: NodeJS.ProcessEnv,
   resolvePath: (p: string) => string,
   checkRead: (p: string) => void,
   warn: (warning: Warning) => void,
-): LoadedTemplate {
+): Promise<LoadedTemplate> {
   let file: string
   let assetDirs: AssetDir[]
   const libraryId = TEMPLATE_ID.test(spec) && !spec.endsWith('.json')
   if (libraryId) {
     const dir = templatesDir()
     if (!dir) {
+      if (templatesAvailable(env)) return siteTemplate(spec, env)
       throw unavailable(
         `template "${spec}": this installation has no template library`,
         'library:templates',
@@ -451,12 +490,10 @@ export function loadTemplate(
     if (!existsSync(file)) {
       const ids = readdirSync(dir).map((n) => n.replace(/\.json$/, ''))
       const guess = didYouMean(spec, ids)
-      throw new CliError(EXIT.file, `no template "${spec}"`, undefined, {
-        reason: 'file_not_found',
-        suggestion: guess
-          ? `did you mean "${guess}"?`
-          : 'check the id with `gladoffice design search`',
-      })
+      throw noTemplate(
+        spec,
+        guess ? `did you mean "${guess}"?` : 'check the id with `gladoffice design search`',
+      )
     }
   } else {
     file = resolvePath(spec)
@@ -657,6 +694,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
       : [
           'Before a new design, page or deck, read the full design guide (`gladoffice guide design design`): brief, colour, type, composition, pictures, copy and review.',
           'For a video, also read `gladoffice guide design video-motion`: shots, beats, easing, cuts, photos, footage and a software demo.',
+          'A table as a chart film: `gladoffice design create --data {file, sheet, range, periods: columns|rows, kind: race|columns|line|ring, title, seconds: 10 to 180, portrait, region: "DE"} --out film.glad`; only file (.xlsx, .gladsheet, .csv) is required. detail.film says how the table was read and what the film leaves out; every element of it can be edited.',
           'Custom motion (effect keyframes, params.kf): `gladoffice guide design keyframes` lists every field, easing and param.',
         ]),
   ].join('\n')

@@ -80,14 +80,17 @@ export function payloadFileSheets(
     if (!state) continue
     const specs = shiftsAfter(ops, -1, id)
     const go = cellAfter(ops, -1, id)
+    const cut: SheetFileState['cut'] = []
     const notes = state.notes.flatMap((note) => {
       const moved = go(note.row, note.column)
+      if (!moved) cut.push({ row: note.row, column: note.column, note })
       return moved ? [{ ...note, ...moved }] : []
     })
     const links = new Map(
       [...state.links].flatMap(([ref, target]) => {
         const { row, column } = parseAddress(ref)
         const moved = go(row, column)
+        if (!moved) cut.push({ row, column, target })
         return moved ? [[formatAddress(moved.row, moved.column), target] as const] : []
       }),
     )
@@ -167,6 +170,7 @@ export function payloadFileSheets(
       ),
       notes,
       links,
+      cut,
     })
   }
   return out

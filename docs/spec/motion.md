@@ -164,6 +164,7 @@ heading and its acceptance test names; the anchors below keep old links to this 
     - <a id="turntable-3d"></a>[`turntable-3d`](motion/build-batches.md#turntable-3d)
     - <a id="axis-morph"></a>[`axis-morph`](motion/build-batches.md#axis-morph)
     - <a id="axis-lens"></a>[`axis-lens`](motion/build-batches.md#axis-lens)
+    - <a id="axis-wave"></a>[`axis-wave`](motion/build-batches.md#axis-wave)
   - <a id="915-the-motion-showcase-2026-10-22"></a>[9.15 The motion showcase (2026-10-22)](motion/build-batches.md#915-the-motion-showcase-2026-10-22)
 - [Motion: build order, the hand-made flagships](motion/build-flagships.md)
   - <a id="916-hand-made-flagships-batch-1-photography-painting-and-drawing-2026-10-22"></a>[9.16 Hand-made flagships, batch 1: photography, painting and drawing (2026-10-22)](motion/build-flagships.md#916-hand-made-flagships-batch-1-photography-painting-and-drawing-2026-10-22)

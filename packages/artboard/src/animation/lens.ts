@@ -18,6 +18,8 @@ export interface LensPlan {
   /** the drift's seeded phases and its period, ms */
   sd: [number, number]
   d: number
+  /** 1: no lens but a crest that passes through the letters in reading order (`axis-wave`) */
+  wave?: 1
   /** 1: the lens drifts by itself (the loop trigger); else it follows the pointer */
   loop?: 1
   /** the periods the drift plays (a bounded loop, docs/spec/motion.md, 1.5); absent: endless */
@@ -29,6 +31,8 @@ export interface LensRuntime {
   falloff(dist: number, r: number): number
   /** where the drifting lens is `t` ms into its loop (shares of the box) and its strength */
   point(plan: LensPlan, t: number): { x: number; y: number; k: number }
+  /** how much a letter `at` (0–1 along the text) swells `t` ms into a wave's loop */
+  crest(plan: LensPlan, t: number, at: number): number
   /**
    * The lens on `el` (a text box) `local` ms into its step: its graphemes wrapped in spans
    * for the run; `u` puts the element's own text nodes back.
@@ -71,6 +75,13 @@ export function artboardLens(
       // it fades in over its first 600 ms
       k: Math.min(1, Math.max(0, t / 600)),
     }
+  }
+  // half the text wide; off either end as a period starts and ends, so the text rests there
+  const crest = (plan: LensPlan, t: number, at: number) => {
+    // before its delay is over the text rests
+    const u = Math.max(0, t / plan.d) % 1
+    const dist = Math.abs(at - (1.5 * u - 0.25))
+    return dist < 0.25 ? Math.pow(Math.cos(2 * Math.PI * dist), 2) : 0
   }
   const rgb = (c: string): number[] | null => {
     const m = /^#([0-9a-f]{6})$/i.exec(c)
@@ -150,10 +161,12 @@ export function artboardLens(
     const round = (n: number) => Math.round(n * 100) / 100
 
     /** each letter as the lens at (x, y) with strength k makes it */
-    const apply = (x: number, y: number, k: number) => {
+    const apply = (x: number, y: number, k: number) =>
+      swell((i) => k * falloff(Math.hypot(at[i]!.x - x, (at[i]!.y - y) * aspect), plan.r))
+    /** each letter swollen by `by` (0–1) */
+    const swell = (by: (i: number) => number) => {
       spans.forEach((s, i) => {
-        const p = at[i]!
-        const f = k * falloff(Math.hypot(p.x - x, (p.y - y) * aspect), plan.r)
+        const f = by(i)
         const mix = (a: number, b: number | undefined) => (b === undefined ? a : a + (b - a) * f)
         const st = s.style
         if (f < 0.002) {
@@ -198,6 +211,11 @@ export function artboardLens(
         if (paused) clock.pause()
         anims.push(clock)
       }
+      const place = (n: number) => {
+        if (plan.wave) return swell((i) => crest(plan, n, (i + 0.5) / spans.length))
+        const q = point(plan, n)
+        apply(q.x, q.y, q.k)
+      }
       let last = NaN
       const tick = () => {
         raf = 0
@@ -205,14 +223,12 @@ export function artboardLens(
         if (!clock || t === null || clock.playState === 'idle') return
         const n = local + Number(t)
         if (n !== last) {
-          const q = point(plan, n)
-          apply(q.x, q.y, q.k)
+          place(n)
           last = n
         }
         next(tick)
       }
-      const q = point(plan, local)
-      apply(q.x, q.y, q.k)
+      place(local)
       next(tick)
     } else {
       // the pointer moves the lens; it eases after it and fades when the pointer leaves
@@ -296,7 +312,7 @@ export function artboardLens(
     })
   }
 
-  return { falloff, point, mount, axes }
+  return { falloff, point, crest, mount, axes }
 }
 
 /** the lens's source, embedded in exported HTML when a page has an axis lens or morph */

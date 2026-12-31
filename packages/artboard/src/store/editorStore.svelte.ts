@@ -26,7 +26,7 @@ import { uid } from '../utils/id'
 import { addComment, deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
 import { takePicture } from '../utils/crop'
-import { copyPages } from '../utils/resize'
+import { copyPages, type ScaleContent } from '../utils/resize'
 import { foldAfter, resizeFolded } from '../fold/fold'
 import type { PageFold } from '../types-fold'
 import { amended } from './edit-stamp'
@@ -54,7 +54,7 @@ import {
   shareUnchanged,
   type RestyleDeps,
 } from '../restyle/restyle'
-import { importDesignMdDocument } from '../restyle/designmd'
+import { importDesignMdDocument, type BrandKit } from '../restyle/designmd'
 import type {
   DesignApplied,
   DesignApplyOptions,
@@ -264,7 +264,7 @@ class EditorStore extends Steps {
     this.#mutate((d) => removeRamp(d, base))
   }
 
-  resizeDoc(width: number, height: number, scaleContent: boolean, fold?: PageFold | null) {
+  resizeDoc(width: number, height: number, scaleContent: ScaleContent, fold?: PageFold | null) {
     this.#mutate((d) => resizeFolded(d, width, height, scaleContent, fold))
   }
 
@@ -690,12 +690,12 @@ class EditorStore extends Steps {
    * undo step. What changed, or null when nothing was applied; rejects for a file without
    * colour tokens (`code: 'no-tokens'`).
    */
-  async importDesignMd(markdown: string): Promise<DesignMdReport | null> {
+  async importDesignMd(source: string | BrandKit): Promise<DesignMdReport | null> {
     const service = this.designService
     if (!service?.importDesignMd) return null
     let report: DesignMdReport | null = null
     const done = await this.#restyle(async (doc) => {
-      const applied = await importDesignMdDocument(doc, service, markdown, this.designDeps)
+      const applied = await importDesignMdDocument(doc, service, source, this.designDeps)
       report = applied.report
       return applied
     })

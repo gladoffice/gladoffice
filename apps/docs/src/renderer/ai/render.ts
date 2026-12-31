@@ -10,9 +10,12 @@ import type { AgentImage, AgentProgress, ToolExecution } from '@gladoffice/platf
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import {
   bytesImage,
+  canvasImage,
   renderPages,
   renderRatio,
   renderScale,
+  ruledCanvas,
+  ruledRatio,
 } from '@gladoffice/platform/agent-render'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t } from '@gladoffice/docs-core/i18n/locale'
@@ -57,6 +60,23 @@ function documentIsEmpty(editor: Editor): boolean {
   return empty
 }
 
+const PT_PER_PX = 0.75
+
+/** a page picture with rulers in points, for a page of `width` × `height` CSS px */
+async function ruledPicture(
+  jpeg: Uint8Array,
+  [width, height]: readonly [number, number],
+  grid: boolean,
+): Promise<AgentImage> {
+  const bitmap = await createImageBitmap(new Blob([new Uint8Array(jpeg)], { type: 'image/jpeg' }))
+  const canvas = document.createElement('canvas')
+  canvas.width = bitmap.width
+  canvas.height = bitmap.height
+  canvas.getContext('2d')?.drawImage(bitmap, 0, 0)
+  bitmap.close()
+  return canvasImage(ruledCanvas(canvas, width * PT_PER_PX, height * PT_PER_PX, { grid }))
+}
+
 /** The first preview page on screen, else the first page (0-based). */
 function pageInView(pages: readonly HTMLElement[]): number {
   const view = pages[0]?.ownerDocument.defaultView
@@ -87,13 +107,22 @@ export async function renderDocs(
     const indexes = renderPages(input, pages.length, opened ? 0 : pageInView(pages), 1)
     progress({ done: 0, total: indexes.length })
     const { sheetPictures } = await import('../../web/pdf-export/render')
+    const rulers = input.rulers === true
+    /** the CSS px size of each drawn page */
+    let sizes: (readonly [number, number])[] = []
     const draw = async () => {
+      sizes = []
       try {
         return await sheetPictures(
           indexes.map((index) => pages[index]!),
           () => isCurrent() && !signal.aborted,
           documentFonts(editor),
-          (width, height) => renderRatio(width, height, scale),
+          (width, height) => {
+            sizes.push([width, height])
+            return rulers
+              ? ruledRatio(width * PT_PER_PX, height * PT_PER_PX, scale) * PT_PER_PX
+              : renderRatio(width, height, scale)
+          },
           (done, total) => progress({ done, total }),
         )
       } catch (error) {
@@ -123,7 +152,11 @@ export async function renderDocs(
           'The page preview showed no content although the document has content; nothing was rendered. Render again in a moment, and do not describe the page until a render shows it.',
         )
     }
-    const images: AgentImage[] = pictures.map((jpeg) => bytesImage(jpeg, 'image/jpeg'))
+    const images: AgentImage[] = rulers
+      ? await Promise.all(
+          pictures.map((jpeg, i) => ruledPicture(jpeg, sizes[i]!, input.grid === true)),
+        )
+      : pictures.map((jpeg) => bytesImage(jpeg, 'image/jpeg'))
     const numbers = indexes.map((index) => index + 1)
     const blankNumbers = numbers.filter((_, i) => blank[i])
     const note = !blankNumbers.length

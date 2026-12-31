@@ -16,9 +16,10 @@ import {
   RENDER_SCALE_SCHEMA,
   RENDER_TOOL,
   renderTool,
+  rulersOnRequest,
 } from './agent-render-tool'
 
-export { RENDER_LONG_SIDE, RENDER_SCALE_SCHEMA, RENDER_TOOL, renderTool }
+export { RENDER_LONG_SIDE, RENDER_SCALE_SCHEMA, RENDER_TOOL, renderTool, rulersOnRequest }
 /** At most this many pictures per render call (agent-core MAX_TOOL_IMAGES). */
 export const MAX_RENDER_PAGES = 4
 /** A small page is enlarged at most this much to reach the default size. */

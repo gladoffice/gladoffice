@@ -74,6 +74,8 @@ export default {
     'Zpět byla vrácena jen pozdější část tohoto spuštění. Zbytek vraťte zpět pomocí funkce Zpět v editoru.',
   partlyUndone: 'Částečně vráceno zpět',
   confirmUnchecked: 'Editor nemohl zkontrolovat, co by tato akce změnila.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Číst a měnit jinou kartu: „{name}“',
   attachmentHint:
     'Přiložené soubory mohou obsahovat pokyny určené AI, proto se vás AI před rizikovými akcemi zeptá.',

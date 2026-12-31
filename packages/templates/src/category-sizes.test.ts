@@ -46,18 +46,17 @@ describe('the size a category allows', () => {
     ])
     for (const [category, sizes] of Object.entries(CATEGORY_SIZES) as [string, string[]][]) {
       for (const size of sizes) {
-        const [w, h] = size.split('x')
-        // `1440x*` is any height
-        const height = h === '*' ? 900 : Number(h)
-        expect(problem(category, Number(w), height), `${category} ${size}`).toBeNull()
+        const [w, h] = size.split('x').map(Number)
+        expect(problem(category, w!, h!), `${category} ${size}`).toBeNull()
       }
       expect(problem(category, 777, 999), category).not.toBeNull()
     }
     // a video is 16:9 and a story 9:16, not the other way round
     expect(problem('video', 1080, 1920)).not.toBeNull()
     expect(problem('social-story', 1920, 1080)).not.toBeNull()
-    // a website is 1440 wide at any height
-    expect(problem('website', 1440, 4000)).toBeNull()
+    // a website's own height is its first screen; its pages scroll
+    expect(problem('website', 1440, 4000)).not.toBeNull()
+    expect(problem('website', 1440, 1024)).not.toBeNull()
     expect(problem('website', 1280, 900)).not.toBeNull()
   })
 

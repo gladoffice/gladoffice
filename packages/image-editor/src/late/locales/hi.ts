@@ -61,6 +61,7 @@ export default {
   alignBottom: 'निचले किनारे संरेखित करें',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'फ़िल्टर लागू किया जा रहा है… {percent}',
   upscaleEnhance: 'स्मार्ट अपस्केल और सुधार',
@@ -81,6 +82,7 @@ export default {
   resampleSmooth: 'चिकना',
   resampleNearest: 'निकटतम पिक्सेल',
   contentFillToolHint: 'हटाने के लिए ऑब्जेक्ट के चारों ओर रेखा खींचें',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'चुने हुए हिस्से को उसके आसपास के हिस्से से भरें',
   selectAreaFirst: 'पहले कोई क्षेत्र चुनें',
   // English until translated

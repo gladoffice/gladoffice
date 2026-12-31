@@ -280,6 +280,8 @@ export default {
   openingWorkspace: 'Membuka ruang kerja anda…',
   downloadingEditor: 'Memuat turun editor {name}…',
   editorFrameTitle: 'Editor {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
@@ -336,6 +338,8 @@ export default {
   convertReasonOpenFailed: 'Fail ini tidak dapat dibuka',
   convertReasonNotOffered: '{format} tidak ditawarkan untuk fail ini',
   convertReasonTooLong: 'Penukaran mengambil masa terlalu lama',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Pelayar ini tidak dapat mengeksport video',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
   errorDiskFull:
@@ -832,6 +836,7 @@ export default {
     '{name} mengandungi fail yang besar ({size}). Sejarah menyimpan salinan penuh bagi setiap perubahan, jadi saiz folder bertambah sebanyak itu setiap kali.',
   gitIgnoresDocument:
     'Git mengabaikan “{path}”, jadi versi “{name}” disimpan pada peranti ini, bukan dalam sejarah folder.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Simpan dengan nota…',

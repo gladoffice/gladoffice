@@ -10,6 +10,7 @@
     "**/dist/**",
     "**/dist-*/**",
     "**/locales/**",
+    "**/*-locales/**",
     "**/i18n/**",
     "**/*.test.ts",
     "**/*.test.tsx",

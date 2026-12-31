@@ -6,12 +6,29 @@ import { toBase64, dataUrlBytes } from '@gladoffice/platform/base64'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import { locate } from '@gladoffice/artboard/agent/op-common'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
+import type { Pixels } from '@gladoffice/image-editor/pixels'
 import type { CommandContext } from '../registry'
 import { cutoutModelDir } from '../resources'
-import { pictureBrowser } from './image-browser'
+import { pictureBrowser, type PictureBrowser } from './image-browser'
 import { loadPicture, pngBytes } from './image-file'
 
 type Cutouts = Map<string, { src: string; transparent: number; from: string } | null>
+
+/** the pixels of an element's picture, a data URL; `name` is what an error calls it */
+export async function elementPixels(
+  src: string,
+  name: string,
+  browser: PictureBrowser,
+  ctx: CommandContext,
+): Promise<Pixels> {
+  const bytes = dataUrlBytes(src)
+  // the command line's picture reader has no SVG: the browser draws it, as the app's codec does
+  if (src.startsWith('data:image/svg+xml')) {
+    const { MAX_SIDE } = await import('@gladoffice/image-editor/doc')
+    return browser.decode(bytes, `${name} (SVG)`, { maxSide: MAX_SIDE })
+  }
+  return (await loadPicture(name, browser, ctx, bytes, false)).doc.flatten()
+}
 
 /**
  * Each picture a batch's `removeBackground` names, cut out before the batch runs; no
@@ -29,10 +46,9 @@ export async function designCutouts(
     return op === 'removeBackground' && typeof id === 'string' ? [{ index, id }] : []
   })
   if (!wanted.length || !modelDir) return {}
-  const [{ nodeSubject }, { cutOutPixels }, { MAX_SIDE }] = await Promise.all([
+  const [{ nodeSubject }, { cutOutPixels }] = await Promise.all([
     import('@gladoffice/cutout/node'),
     import('@gladoffice/image-editor/agent'),
-    import('@gladoffice/image-editor/doc'),
   ])
   const find = nodeSubject(modelDir)
   const browser = pictureBrowser(ctx.env)
@@ -43,11 +59,7 @@ export async function designCutouts(
       // a picture new in the batch, or no picture: the op says why
       if (cutouts.has(id) || el?.type !== 'image' || !el.src?.startsWith('data:')) continue
       try {
-        const bytes = dataUrlBytes(el.src)
-        // the command line's picture reader has no SVG: the browser draws it, as the app's codec does
-        const pixels = el.src.startsWith('data:image/svg+xml')
-          ? await browser.decode(bytes, `${id} (SVG)`, { maxSide: MAX_SIDE })
-          : (await loadPicture(id, browser, ctx, bytes, false)).doc.flatten()
+        const pixels = await elementPixels(el.src, id, browser, ctx)
         const transparent = await cutOutPixels(pixels, find)
         cutouts.set(
           id,

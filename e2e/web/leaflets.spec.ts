@@ -4,6 +4,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
+import { openTemplate } from './fly-through-helpers'
 import { editor } from './helpers'
 
 test('a roll fold shows its panels, a new page is its inside, and the PDF has marks', async ({
@@ -64,4 +65,36 @@ test('undo takes the fold away in one step', async ({ page }) => {
   await page.keyboard.press('Control+z')
   await expect(frame.locator('[data-fold-line]')).toHaveCount(0)
   await expect(frame.locator('[data-fold-panel]')).toHaveCount(0)
+})
+
+test('the folded preview closes from flat to the cover', async ({ page }, testInfo) => {
+  const { frame } = await openTemplate(page, 'brochure-bracken-tide-harvest-g31000')
+  await frame.getByRole('button', { name: 'Resize', exact: true }).click()
+  const resize = frame.getByRole('dialog', { name: 'Resize design' })
+  await resize.locator('[data-fold-row]').getByRole('combobox').click()
+  await frame.getByRole('option', { name: 'Roll fold (trifold)' }).click()
+  await resize.getByRole('button', { name: 'Resize', exact: true }).click()
+  await expect(resize).toBeHidden()
+
+  await frame.locator('.artboard-viewport').click({ button: 'right', position: { x: 10, y: 10 } })
+  await frame.getByRole('menuitem', { name: 'Folded preview…' }).click()
+  const preview = frame.getByRole('dialog', { name: 'Folded preview' })
+  const cover = preview.locator('[data-fold-face="outside"]').first()
+  await expect(cover).toHaveAttribute('style', /background-image/, { timeout: 30_000 })
+  await page.screenshot({ path: testInfo.outputPath('part.png') })
+
+  /** what stands in the middle of the stage */
+  const middle = () =>
+    preview.locator('.stage').evaluate((stage) => {
+      const box = stage.getBoundingClientRect()
+      const at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+      return at?.getAttribute('data-fold-face')
+    })
+  const slider = preview.getByRole('slider', { name: 'Folded preview' })
+  await slider.focus()
+  await page.keyboard.press('Home')
+  await expect.poll(middle).toBe('inside')
+  await page.keyboard.press('End')
+  await expect.poll(middle).toBe('outside')
+  await page.screenshot({ path: testInfo.outputPath('closed.png') })
 })

@@ -7,6 +7,9 @@ import { expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
 import { readGladFile, run, tempDir } from './helpers'
 
+/** a deck that shows its brand's name on its slides */
+const TEMPLATE = 'presentation-surma-safer-waters-g34039'
+
 const MD = [
   '# Acme — design system',
   '```css',
@@ -166,4 +169,40 @@ it.each(['docs', 'design'])('the %s guide creates a themed file from DESIGN.md',
   if (domain === 'docs') expect(await themeXml(join(cwd, 'doc.docx'))).toContain('E4572E')
   else
     expect((await readGladFile(join(cwd, 'start.glad'))).design.items.colour).toMatch(/^designmd:/)
+})
+
+it('applyBrand gives a template the logo, its colours and the fonts', async () => {
+  const dir = tempDir()
+  // a 2 × 1 PNG in #c81e28
+  const png =
+    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGM4IacBRAAIqQIdPFZnmwAAAABJRU5ErkJggg=='
+  writeFileSync(join(dir, 'logo.png'), Buffer.from(png, 'base64'))
+  const glad = join(dir, 'deck.glad')
+  const made = await run(['design', 'create', '--template', TEMPLATE, '--out', glad, '--json'], {
+    cwd: dir,
+  })
+  expect(made.code, made.stdout).toBe(0)
+  const op = { op: 'applyBrand', src: 'logo.png', name: 'Acme', headingFont: 'Sora' }
+  const applied = await run(['design', 'apply', glad, '--ops', ops(dir, [op]), '--json'], {
+    cwd: dir,
+  })
+  expect(applied.code, applied.stdout).toBe(0)
+  const doc = await readGladFile(glad)
+  expect(doc.design.items.colour).toMatch(/^brand:/)
+  expect(doc.design.imported.colour.values.light.primary.toLowerCase()).toBe('#c81e28')
+  expect(doc.design.imported.fonts.values.heading.family).toBe('Sora')
+  expect(JSON.stringify(doc.pages)).toContain('"role":"logo"')
+  // a file that is no picture is a refused op
+  const refused = await run(
+    [
+      'design',
+      'apply',
+      glad,
+      '--ops',
+      ops(dir, [{ ...op, src: 'https://a.test/x.png' }]),
+      '--json',
+    ],
+    { cwd: dir },
+  )
+  expect(refused.code).not.toBe(0)
 })

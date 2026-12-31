@@ -174,11 +174,13 @@ export const complete = <T extends object>(own: T | undefined, en: T): T =>
 
 /**
  * A language's video words, or English while they lack a key the English words have: after the
- * English source changes, until the translation catches up (8.1, Video, Strings).
+ * English source changes, until the translation catches up (8.1, Video, Strings). The craft
+ * lines may lack: one line less is better than the whole block in English.
  */
 export function videoWords(own: VideoStrings | undefined): VideoStrings {
   const en = PROMPT_EN.video!
-  return own && Object.keys(en).every((key) => own[key as keyof VideoStrings] !== undefined)
+  const { craft: _, ...needed } = en
+  return own && Object.keys(needed).every((key) => own[key as keyof VideoStrings] !== undefined)
     ? own
     : en
 }

@@ -37,6 +37,8 @@ export default {
   'Upload image': 'رفع صورة',
   'Edit text': 'تحرير النص',
   'Crop image': 'اقتصاص الصورة',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'استبدال الصورة',
   Copy: 'نسخ',
   Cut: 'قص',
@@ -233,6 +235,7 @@ export default {
     'اختر تنسيقًا واحدًا أو أكثر. يحصل كل تنسيق على نسخته الخاصة بتخطيط معاد ترتيبه ليناسب الحجم — ويبقى هذا التصميم كما هو.',
   W: 'ع',
   H: 'ا',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'إعادة ترتيب العناصر لتناسب الحجم (دون تمديد)',
   Resize: 'تغيير الحجم',
   'Create copies ({count})': 'إنشاء نسخ ({count})',
@@ -801,6 +804,9 @@ export default {
   'More rows and columns…': 'المزيد من الصفوف والأعمدة…',
   'Number of columns': 'عدد الأعمدة',
   'Number of rows': 'عدد الصفوف',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'إخفاء الشريحة',
   'Show slide': 'إظهار الشريحة',
   'Hidden slide': 'شريحة مخفية',
@@ -1160,6 +1166,7 @@ export default {
   'Screen recording': 'تسجيل الشاشة',
   Recording: 'جارٍ التسجيل',
   'Stop recording': 'إيقاف التسجيل',
+  'Smart Upscale': 'التكبير الذكي',
   'Remove background': 'إزالة الخلفية',
   'Edit image': 'تحرير الصورة',
   SmartArt: 'SmartArt',
@@ -1629,6 +1636,7 @@ export default {
   'Working…': 'جارٍ العمل…',
   'Check spelling': 'تدقيق إملائي',
   'Translate slide': 'ترجمة الشريحة',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'تم التدقيق الإملائي. لا شيء يحتاج إلى تصحيح.',
   'Nothing to translate.': 'لا يوجد ما يُترجم.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2165,6 +2173,8 @@ export default {
   'Loops anywhere, no sound': 'يتكرر في كل مكان، بلا صوت',
   'HyperFrames (HTML)': 'تصدير HyperFrames (HTML)',
   'A composition to render as video': 'تركيبة تُعرض كفيديو',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'تم التصدير. تبقى بعض الحركات في حالتها النهائية: {elements}',
   'Remotion project (.zip)': 'مشروع Remotion (.zip)',
@@ -2293,6 +2303,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'ينتقل سُمك الخط وعرضه إلى قيمتيهما الخاصتين أثناء ظهوره تدريجيًا.',
   'Start axes': 'المحاور الابتدائية',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.': 'يتجاوز مؤشر القياس قيمته ثم يستقر.',
   Damping: 'التخميد',
   Quiver: 'رجفة',
@@ -3404,12 +3418,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'تحويل الكلام إلى نص…',
   'Transcribe speech': 'تحويل الكلام إلى نص',
-  Transcribe: 'تحويل إلى نص',
-  'Detect automatically': 'اكتشاف تلقائي',
-  Model: 'النموذج',
-  'Standard ({size})': 'قياسي ({size})',
-  'Better, slower ({size})': 'أفضل وأبطأ ({size})',
-  'Speech to text is not available in this build.': 'تحويل الكلام إلى نص غير متوفر في هذا الإصدار.',
   'All speech': 'كل الكلام',
   'Closing this tab stops the transcription.':
     'يؤدي إغلاق علامة التبويب هذه إلى إيقاف تحويل الكلام إلى نص.',
@@ -3418,7 +3426,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'هل تريد استبدال الترجمات الموجودة تحت هذا المقطع بالنص المستخرج من الكلام؟',
   'The sound to transcribe is longer than an hour.': 'الصوت المراد تحويله إلى نص أطول من ساعة.',
-  'The speech stays on this device.': 'يبقى الكلام على هذا الجهاز.',
   'Downloading the speech model… {percent}%': 'جارٍ تنزيل نموذج الكلام… {percent}%',
   'Transcribing… {percent}%': 'جارٍ تحويل الكلام إلى نص… {percent}%',
   'The speech could not be transcribed.': 'تعذّر تحويل الكلام إلى نص.',
@@ -3484,4 +3491,34 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

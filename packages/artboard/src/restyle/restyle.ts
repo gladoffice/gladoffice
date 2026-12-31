@@ -17,6 +17,7 @@ import type {
 } from '../types'
 import { refreshGenerated } from '../utils/generated'
 import { forEachDocumentElement } from '../utils/pages'
+import type { LogoPixels } from './brand'
 import type { DesignApplied, DesignApplyOptions, DesignItems, DesignService } from './service'
 
 /** What a restyle needs from the browser; tests replace it. */
@@ -31,6 +32,8 @@ export interface RestyleDeps {
     name: string,
     weight?: IconWeight,
   ) => Promise<IconGeometry | null>
+  /** a picture's pixels (default: the browser draws it) */
+  pixels?: (src: string) => Promise<LogoPixels>
 }
 
 const defaultFonts = async (texts: TextElement[]) =>

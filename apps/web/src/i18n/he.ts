@@ -275,6 +275,8 @@ export default {
   openingWorkspace: 'סביבת העבודה נפתחת…',
   downloadingEditor: 'הורדת העורך ({name})…',
   editorFrameTitle: 'עורך {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'לא ניתן לטעון את העורך. יש לבדוק את החיבור ולנסות שוב. צריך לטעון עורך פעם אחת במצב מקוון לפני שאפשר לפתוח אותו במצב לא מקוון.',
   couldNotOpenTitle: 'לא ניתן לפתוח את {name}',
@@ -326,6 +328,8 @@ export default {
   convertReasonOpenFailed: 'לא ניתן היה לפתוח את הקובץ הזה',
   convertReasonNotOffered: '{format} אינו זמין עבור קובץ זה',
   convertReasonTooLong: 'ההמרה ארכה זמן רב מדי',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'הדפדפן הזה אינו יכול לייצא וידאו',
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
   errorDiskFull:
@@ -801,6 +805,7 @@ export default {
     'ב-{name} יש קובץ גדול ({size}). ההיסטוריה שומרת עותק מלא בכל שינוי, ולכן התיקייה גדלה בנפח הזה בכל פעם.',
   gitIgnoresDocument:
     'Git מתעלם מהקובץ “{path}”, ולכן הגרסאות של “{name}” נשמרות במכשיר הזה ולא בהיסטוריה של התיקייה.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'שמירה עם הערה…',

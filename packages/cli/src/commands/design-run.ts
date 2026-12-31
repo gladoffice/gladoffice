@@ -17,7 +17,7 @@ import {
   describeDesign,
   DESIGN_CHECKS,
   designFromTemplate,
-  loadTemplate,
+  withPictures,
   parseDesign,
   readDesignFile,
   saveDesign,
@@ -28,10 +28,19 @@ import {
   type ElementSummary,
   type PageSummary,
 } from '../formats/design'
-import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
+import {
+  applyTemplateTo,
+  asScenes,
+  searchTemplates,
+  templateFlag,
+  templateOf,
+  warnMissingImages,
+  writeContentTo,
+} from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
 import type { IgnoredField } from '@gladoffice/artboard/agent/content'
 import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
+import { readTexts } from '@gladoffice/artboard/agent/text-ops'
 import { critiqueWithFixes } from '@gladoffice/artboard/agent/design-fix'
 import { cliLayouter } from '../formats/font-layouter'
 import { pageTexts, reviewErrors } from '@gladoffice/artboard/agent/design-review'
@@ -57,7 +66,7 @@ import { pack, unpack } from './design-pack'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
 import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
-import { runApplyBatch } from '../batch'
+import { pinnedFailure, runApplyBatch } from '../batch'
 import { pictureLibrary, geoReader, readSvgAsset } from '../resources'
 import { mapContext } from '@gladoffice/artboard/agent/map-context'
 import { prepareFlyThroughPresets } from '@gladoffice/artboard/agent/fly-through-ops'
@@ -76,6 +85,7 @@ import { designMdDesign, designMdError, readDesignMd } from '../formats/design-m
 import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { designCutouts } from '../formats/design-cutouts'
+import { designLogos } from '../formats/design-logos'
 import { fillMediaLengths, opMediaLengths } from '@gladoffice/artboard/media/probe'
 import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -165,6 +175,10 @@ async function read(
   const { path, doc } = await load(file, ctx)
   if (flagBool(args, 'masters')) return readMasters(path, doc, args)
   const only = pageFlag(args, doc)
+  if (flagBool(args, 'texts')) {
+    const texts = readTexts(doc, only).texts
+    return { summary: `${basename(path)}: ${texts.length} texts`, detail: { texts } }
+  }
   const summary = describeDesign(doc, only)
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
   // the outline is the human output; --json carries the same as detail, with each family's
@@ -332,11 +346,14 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const flyThroughPresets = await prepareFlyThroughPresets(ops, readSvgAsset)
     const pictures = await designCutouts(ops, doc, ctx)
     if ('failure' in pictures) return { failure: pictures.failure }
+    const logos = await designLogos(ops, ctx)
+    if ('failure' in logos) return { failure: logos.failure }
     // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
     const map = await mapContext(ops, doc, geoReader(ctx.env))
     const mediaLengths = await opMediaLengths(ops)
     const r = applyDesignOps(doc, ops, {
       ...pictures,
+      ...logos,
       ...map,
       audio,
       mediaLengths,
@@ -353,6 +370,8 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     if (err instanceof PictureSourceError) return missing(err.index, err.op, err.message)
     if (err instanceof SubtitleSourceError) return missing(err.index, 'setCaptions', err.message)
     if (err instanceof AudioSourceError) return missing(err.index, 'addAudioClip', err.message)
+    const failure = pinnedFailure(err)
+    if (failure) return { failure }
     throw err
   }
 }
@@ -514,9 +533,14 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     kind === 'video' && template === undefined
       ? videoSize(flagString(args, 'blank') ?? '16:9')
       : flagString(args, 'blank')
-  if ((template === undefined) === (blank === undefined)) {
-    throw new CliError(EXIT.usage, 'give exactly one of --template or --blank', undefined, {
-      reason: template === undefined ? 'missing_argument' : 'invalid_argument',
+  const data = flagString(args, 'data')
+  const sources = [template, data === undefined ? blank : flagString(args, 'blank'), data]
+  const given = sources.filter((s) => s !== undefined).length
+  if (given !== 1 || (data !== undefined && kind !== undefined && kind !== 'video')) {
+    const message =
+      given === 1 ? '--data makes a video' : 'give exactly one of --template, --blank or --data'
+    throw new CliError(EXIT.usage, message, undefined, {
+      reason: given ? 'invalid_argument' : 'missing_argument',
     })
   }
   if (kind !== undefined && !KINDS.includes(kind)) {
@@ -543,12 +567,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
   let doc: ArtboardDocument
   const detail: Record<string, unknown> = stylePrompt === undefined ? {} : { style, stylePrompt }
   if (template !== undefined) {
-    const t = loadTemplate(
-      template,
-      (p) => resolveInput(p, ctx),
-      (p) => assertAllowed(p, ctx.env, 'read'),
-      ctx.warn,
-    )
+    const t = asScenes(await withPictures(await templateOf(template, ctx), ctx.env), kind)
     const made = designFromTemplate(t)
     doc = made.doc
     if (name) doc.name = name
@@ -556,14 +575,14 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     detail.template = t.id
     // a video template's library music, rendered into the file (docs/spec/video.md, 1)
     if (doc.kind === 'video') await withTemplateMusic(doc, templateMusic(t), detail, ctx)
-    if (made.missingAssets.length) {
-      detail.missingAssets = made.missingAssets
-      ctx.warn({
-        code: 'images_missing',
-        message: `${made.missingAssets.length} template image(s) were not found and became placeholders`,
-        suggestion: 'set image sources with updateElement { "set": { "src": "data:…" } }',
-      })
-    }
+    if (made.missingAssets.length) detail.missingAssets = made.missingAssets
+    warnMissingImages(detail, ctx)
+  } else if (data !== undefined) {
+    const { filmFromData } = await import('../formats/data-film')
+    const film = await filmFromData(data, ctx)
+    doc = film.doc
+    if (name) doc.name = name
+    Object.assign(detail, film.detail)
   } else {
     doc = blankDesign(blank!, name, kind as ArtboardDocument['kind'] | undefined)
   }
@@ -595,19 +614,6 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       hint: `${stylePrompt === undefined ? '' : 'design in the style of detail.stylePrompt; '}run \`gladoffice design read\` for the element ids, then \`gladoffice design apply\``,
     },
   }
-}
-
-/** `--template <id|file.json>` for apply-template and write */
-function templateFlag(args: ParsedArgs, ctx: CommandContext) {
-  const spec = flagString(args, 'template')
-  return spec === undefined
-    ? undefined
-    : loadTemplate(
-        spec,
-        (p) => resolveInput(p, ctx),
-        (p) => assertAllowed(p, ctx.env, 'read'),
-        ctx.warn,
-      )
 }
 
 /**
@@ -696,14 +702,7 @@ async function search(
     throw new CliError(EXIT.usage, q, undefined, {
       reason: query === undefined ? 'missing_argument' : 'invalid_argument',
     })
-  const { hits, hint } = await searchTemplates(q, (id) =>
-    loadTemplate(
-      id,
-      (p) => resolveInput(p, ctx),
-      (p) => assertAllowed(p, ctx.env, 'read'),
-      ctx.warn,
-    ),
-  )
+  const { hits, hint } = await searchTemplates(q, (id) => templateOf(id, ctx), ctx.env)
   return {
     summary: hits.length
       ? [
@@ -825,7 +824,7 @@ async function applyTemplate(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { path, doc, notes } = await load(file, ctx)
-  const template = templateFlag(args, ctx)
+  const template = await templateFlag(args, ctx)
   if (!template)
     throw new CliError(EXIT.usage, 'missing --template <id|file.json>', undefined, {
       reason: 'missing_argument',
@@ -845,6 +844,7 @@ async function applyTemplate(
       ? undefined
       : { templatePage, page, layout: flagBool(args, 'layout') },
   )
+  warnMissingImages(result.detail, ctx)
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
   const { output, dry, errors, check } = await save(path, notes, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
@@ -877,7 +877,8 @@ async function write(
       { reason: 'invalid_json' },
     )
   }
-  const result = writeContentTo(doc, input, templateFlag(args, ctx))
+  const result = writeContentTo(doc, input, await templateFlag(args, ctx))
+  warnMissingImages(result.detail, ctx)
   if (!Array.isArray(input)) warnUnknownFields(ctx.warn, input as object, ['pages'])
   // a field the format does not take is ignored, not refused: scripts send extra keys
   for (const f of (result.detail.ignored ?? []) as IgnoredField[])

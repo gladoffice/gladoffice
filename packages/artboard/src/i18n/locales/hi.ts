@@ -36,6 +36,8 @@ export default {
   'Upload image': 'इमेज अपलोड करें',
   'Edit text': 'टेक्स्ट संपादित करें',
   'Crop image': 'इमेज क्रॉप करें',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'इमेज बदलें',
   Copy: 'कॉपी करें',
   Cut: 'कट करें',
@@ -232,6 +234,7 @@ export default {
     'एक या अधिक फ़ॉर्मैट चुनें। हर फ़ॉर्मैट की अपनी कॉपी बनेगी, जिसका लेआउट नए आकार के अनुसार बदला जाएगा — यह डिज़ाइन जैसा है वैसा ही रहेगा।',
   W: 'चौ.',
   H: 'ऊँ.',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'तत्वों का लेआउट आकार के अनुसार बदलें (बिना खींचे)',
   Resize: 'आकार बदलें',
   'Create copies ({count})': 'कॉपियाँ बनाएँ ({count})',
@@ -807,6 +810,9 @@ export default {
   'More rows and columns…': 'अधिक पंक्तियाँ और स्तंभ…',
   'Number of columns': 'स्तंभों की संख्या',
   'Number of rows': 'पंक्तियों की संख्या',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'स्लाइड छिपाएँ',
   'Show slide': 'स्लाइड दिखाएँ',
   'Hidden slide': 'छिपी हुई स्लाइड',
@@ -1167,6 +1173,7 @@ export default {
   'Screen recording': 'स्क्रीन रिकॉर्डिंग',
   Recording: 'रिकॉर्डिंग जारी है',
   'Stop recording': 'रिकॉर्डिंग रोकें',
+  'Smart Upscale': 'स्मार्ट अपस्केल',
   'Remove background': 'बैकग्राउंड हटाएँ',
   'Edit image': 'इमेज संपादित करें',
   SmartArt: 'SmartArt',
@@ -1637,6 +1644,7 @@ export default {
   'Working…': 'प्रक्रिया जारी है…',
   'Check spelling': 'वर्तनी जाँचें',
   'Translate slide': 'स्लाइड का अनुवाद करें',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'वर्तनी जाँच पूरी हुई। सुधार की ज़रूरत नहीं है।',
   'Nothing to translate.': 'अनुवाद करने के लिए कुछ नहीं है।',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2198,6 +2206,8 @@ export default {
   'Loops anywhere, no sound': 'कहीं भी लूप होता है, बिना आवाज़ के',
   'HyperFrames (HTML)': 'HyperFrames प्रोजेक्ट (HTML)',
   'A composition to render as video': 'वीडियो के रूप में रेंडर होने वाला कंपोज़िशन',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'निर्यात हो गया। कुछ गति अपनी अंतिम स्थिति में रुकी रहती है: {elements}',
   'Remotion project (.zip)': 'Remotion प्रोजेक्ट (.zip)',
@@ -2333,6 +2343,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'फ़ॉन्ट की मोटाई और चौड़ाई उभरते समय अपने मान तक पहुँचती है।',
   'Start axes': 'शुरुआती धुरियाँ',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'मीटर की सुई अपने मान से आगे जाकर ठहर जाती है।',
   Damping: 'अवमंदन',
@@ -3460,12 +3474,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'बोली को ट्रांसक्राइब करें…',
   'Transcribe speech': 'बोली को ट्रांसक्राइब करें',
-  Transcribe: 'ट्रांसक्राइब करें',
-  'Detect automatically': 'अपने-आप पहचानें',
-  Model: 'मॉडल',
-  'Standard ({size})': 'मानक ({size})',
-  'Better, slower ({size})': 'बेहतर, धीमा ({size})',
-  'Speech to text is not available in this build.': 'इस बिल्ड में स्पीच-टू-टेक्स्ट उपलब्ध नहीं है।',
   'All speech': 'सारी बोली',
   'Closing this tab stops the transcription.': 'यह टैब बंद करने पर ट्रांसक्रिप्शन रुक जाएगा।',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3474,7 +3482,6 @@ export default {
     'इस क्लिप के नीचे के कैप्शन को ट्रांसक्रिप्ट से बदलें?',
   'The sound to transcribe is longer than an hour.':
     'ट्रांसक्राइब की जाने वाली ध्वनि एक घंटे से लंबी है।',
-  'The speech stays on this device.': 'बोली इसी डिवाइस पर रहती है।',
   'Downloading the speech model… {percent}%': 'स्पीच मॉडल डाउनलोड हो रहा है… {percent}%',
   'Transcribing… {percent}%': 'ट्रांसक्राइब हो रहा है… {percent}%',
   'The speech could not be transcribed.': 'बोली को ट्रांसक्राइब नहीं किया जा सका।',
@@ -3540,4 +3547,34 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

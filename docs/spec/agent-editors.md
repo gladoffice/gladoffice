@@ -1005,6 +1005,25 @@ say which lines changed, in the interface language`).
 
 - Edits are refused in Slide Master view; the agent edits masters from the slides with the
   master ops (Slide masters and layouts, below).
+- **The veil** (decision 2026-12-31). While one batch of the AI's edits runs (one edit call, of
+  the panel's assistant or an outside AI) for longer than half a second, a veil lies over the
+  canvas with "AI is editing…" and **Stop**; a shorter one shows nothing, so nothing flickers. It
+  goes with the batch, not with the run: an outside AI pauses inside a run to look and think. It
+  covers the canvas only: the page list, the wheel, a finger or the middle button still turn,
+  scroll and zoom the page; a press, a drop and a menu on the canvas do nothing. It never takes
+  the focus, and typing goes on; an edit the user makes meanwhile makes the batch refuse itself,
+  as always ([agent-rpc.md](agent-rpc.md)). A screen reader hears it once for each batch that
+  shows it. Stop takes the veil away at once; the batch then changes nothing (what one had
+  already put in place stays), the panel's run ends as with its own Stop, and an outside AI is
+  told that the user pressed Stop, for every call until it ends its run (`tab_end_run`).
+  Work that holds the page itself, with no wait in it, cannot show the veil. Code:
+  `agent/changes.ts`, `components/canvas/AgentVeil.svelte`; `batch` of the shared surface.
+  Acceptance (`packages/artboard/src/components/canvas/AgentVeil.test.ts`): `a batch over half a
+second shows the veil, which goes with the batch`; `a batch under half a second shows nothing,
+then or later`; `Stop takes the veil away, changes nothing and ends the run`; `the veil is
+announced once and leaves the focus where it is`; `the canvas under the veil still scrolls, and
+takes no press`; `packages/ai-web/tests/agent-session-transcript.test.ts`: `the editor's own Stop
+ends the run as the panel's does`.
 - Context: name, kind, size, page count, current page and the selected elements. The
   document context names the selection in a line of its own (page, ids and text) and
   says that "this", "it" or "the selected …" in the request mean those elements, so an
@@ -1099,8 +1118,10 @@ ids: see addPage's copies)`. Before, ops without a `page` field dropped it and e
 that page`). `addPage` with `duplicate` returns `copies`, each original element id
   with its copy's id (`addPage with duplicate returns the ids of the copies`).
   `resizeDocument {width, height, scaleContent?}` is Resize › Resize this design: the
-  document's page size, its content re-laid-out as the dialog does (`scaleContent`,
-  default true: uniform scale and edge anchoring, a deck's slides as one piece); refused on a
+  document's page size; `scaleContent` `true` (the default, unlike the dialog's: agents and
+  scripts rely on it) lays the content out again with uniform scale and edge anchoring, a
+  deck's slides as one piece; `"whole"`, the dialog's default, scales each page as one drawing;
+  `false` leaves it; refused on a
   website or app, which has no Resize (editors.md, Resize by kind). A deck takes any size, as Slide Size's
   custom size does (`design_apply resizeDocument changes the document and undo run
 restores it`; asked for a vertical 1080×1920 video the model said its tools could not
@@ -1390,6 +1411,8 @@ no reason`). A new number input starts at 0, or at its nearest bound when 0 is o
     "each worked sequence exports a page that reflows at its breakpoints", "the fixed
     sidebar exports its menu at tablet: its items are links".
 
+  - `applyBrand {src, name?, headingFont?, bodyFont?}`: a brand kit on the whole design, from
+    its logo ([stylepick.md](stylepick.md) 8.1, A brand kit; alone in its batch in the app).
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
     alone in its batch, one undo step.
@@ -2270,7 +2293,14 @@ by the app (canvas pixels) and the CLI (pngjs).
   most 1568 px and it is at most 1 MB, else a downscaled copy (box filter, then 0.7
   steps until it fits), as the app's render tool limits its pictures; the files keep
   their full size (`attaches a large picture smaller than the PNG on disk`).
-- Docs, Sheets, PDF in the app and Code & Text draw no rulers yet.
+- PDF and Docs in the app: `render {rulers?, grid?}`, off by default, since most looks at a
+  page need none. A PDF's read in the native points its tools' rectangles take: x from the
+  left, y up from the bottom, from the crop box's corner; a page with a rotation gets none
+  and the output says so, as its rectangles run along other edges than the picture's. Docs'
+  read in points from the page corner, as a floating picture's `x` and `y` with `anchor`
+  `page`.
+- Sheets and Code & Text have none, by design (2026-12-31): their tools take cells and lines,
+  and no tool of theirs takes a position on the picture.
 
 Pages outside the document, more than four pages, a malformed range or a scale out of
 range are refused with `invalid` and a short message; a hidden Code preview or a grid
@@ -2278,7 +2308,11 @@ that is not on screen answer `unsupported`. Rendering never changes the document
 
 - `rulers label page units at nice steps and fit the picture limits`,
   `rulers draw a band with ticks and digits and an optional grid`
-  (`packages/platform/tests/rulers.test.ts`), `render draws rulers by default and
+  `rulers of a PDF page count up from its bottom left corner`
+  (`packages/platform/tests/rulers.test.ts`), `PDF render draws rulers in native points on
+request, and none on a rotated page` (`apps/pdf/tests/app/pdf-render-rulers.test.ts`),
+  `Docs render draws rulers in points on request`
+  (`apps/docs/tests/shared-agent-render.test.ts`), `render draws rulers by default and
 leaves them out on request` (artboard), `render adds rulers to the PNGs on request`
   (`packages/cli/tests/render.test.ts`)
 - `render pictures default to a 1568 px long side, scaled by the scale input`

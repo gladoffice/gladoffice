@@ -6,6 +6,7 @@ import {
   type Page,
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
+import { contrast } from '../src/core/color'
 import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import { writeChart } from '../src/engine/charts'
 import { writeIcon } from '../src/engine/icons'
@@ -139,6 +140,26 @@ const chart = (type: string, series: unknown[], more = {}): ChartElement =>
   }) as ChartElement
 
 describe('charts', () => {
+  // docs/spec/stylepick.md 4.2, Chart style: the styles of 2026-12-30; older ones are not yet held to it
+  it.each([
+    'silent-film',
+    'inflatable-3d',
+    'embroidered-frieze',
+    'pencil-test',
+    'knolling',
+    'gyotaku',
+    'microscopy',
+    'ink-in-water',
+  ])('every series colour of %s reaches 3:1 on its light and dark page', (id) => {
+    const { charts, colour } = resolveStyle(id).values
+    const pale = (['light', 'dark'] as const).flatMap((set) =>
+      charts.seriesRoles
+        .filter((role) => contrast(colour[set][role], colour[set].ground) < 3)
+        .map((role) => `${set} ${role} ${colour[set][role]}`),
+    )
+    expect(pale).toEqual([])
+  })
+
   const values = {
     seriesRoles: ['primary', 'accent'] as ChartValues['seriesRoles'],
     gridlines: true,

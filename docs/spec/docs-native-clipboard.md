@@ -261,9 +261,12 @@ From another program's HTML a paste keeps, beside fonts and sizes: text colours,
 the background of a span, as one of Word's sixteen highlight colours where it is one and as
 shading where it is not (white is the page's own); superscript and subscript, also in text with
 a size of its own; the centred, right or justified alignment of paragraphs, headings and list
-items; and the fill of table cells (`keeps colours by name, a highlight, and superscript in text
+items; the fill of table cells, which Excel gives by a class in its `<style>`; and inline code, as
+text in its own font or Consolas, since a Word file has no inline code (`keeps colours by name, a highlight, and superscript in text
 of its own size`, `keeps the alignment of paragraphs, headings and list items, and the fill of
-cells`, `apps/docs/tests/paste-web-html.test.ts`). An empty line of plain text is an empty
+cells`, `keeps the fill Excel gives a cell by its class, and takes nothing but a colour from it`,
+`keeps superscript inside a sized span of a table cell`, `gives inline code a font of its own,
+which the file keeps`, `apps/docs/tests/paste-web-html.test.ts`). An empty line of plain text is an empty
 paragraph (`keeps the empty lines of plain text`, `apps/docs/tests/paste-text-marks.test.ts`).
 
 Acceptance:

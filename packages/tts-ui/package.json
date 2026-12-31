@@ -4,10 +4,13 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "The speech dialog shared by the Video and Audio editors: text, voice, speed, Preview, and the first-use download with progress and Cancel (loaded on use)",
+  "description": "The speech dialogs the editors share: text to speech (Video, Audio), speech to text (Video, Audio) and dictation (Docs), loaded on use",
   "exports": {
     ".": "./src/index.ts",
-    "./agent-speech": "./src/agent-speech.ts"
+    "./agent-speech": "./src/agent-speech.ts",
+    "./dictation": "./src/dictation.ts",
+    "./strings": "./src/i18n.ts",
+    "./transcribe": "./src/transcribe.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
@@ -16,6 +19,7 @@
   "dependencies": {
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/stt": "*",
     "@gladoffice/tts": "*",
     "@gladoffice/ui": "*",
     "svelte": "^5.61.1"

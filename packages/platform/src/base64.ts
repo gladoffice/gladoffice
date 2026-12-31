@@ -7,16 +7,21 @@
 const native = Uint8Array as unknown as { fromBase64?: (text: string) => Uint8Array<ArrayBuffer> }
 type WithToBase64 = Uint8Array & { toBase64?: () => string }
 
-/** Bytes as base64, in chunks small enough for `String.fromCharCode`. */
-export function toBase64(bytes: Uint8Array): string {
-  if (typeof (bytes as WithToBase64).toBase64 === 'function')
-    return (bytes as WithToBase64).toBase64!()
+/** Bytes as a string of one char per byte, in chunks small enough for `String.fromCharCode`. */
+export function binaryString(bytes: Uint8Array): string {
   const parts: string[] = []
   for (let i = 0; i < bytes.length; i += 0x8000)
     parts.push(
       String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000) as unknown as number[]),
     )
-  return btoa(parts.join(''))
+  return parts.join('')
+}
+
+/** Bytes as base64. */
+export function toBase64(bytes: Uint8Array): string {
+  if (typeof (bytes as WithToBase64).toBase64 === 'function')
+    return (bytes as WithToBase64).toBase64!()
+  return btoa(binaryString(bytes))
 }
 
 /** The bytes of a binary string (each char code 0–255), into one preallocated array. */

@@ -1868,6 +1868,17 @@
       "status": "covered"
     },
     {
+      "id": "context.Folded preview…",
+      "label": "Folded preview…",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/dialogs/FoldPreview.test.ts › the preview shows each panel's two sides and closes with the slider",
+        "e2e/web/leaflets.spec.ts › the folded preview closes from flat to the cover"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.Hide fold guides",
       "label": "Hide fold guides",
       "surface": "context-menu",
@@ -3603,6 +3614,19 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.image.Generate a picture",
+      "label": "Generate a picture",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
+      "tests": [
+        "packages/artboard/src/media/generate-picture.test.ts › a generated picture fills its frame in one undo step, with alt text and the mark",
+        "packages/ai-web/tests/picture-dialog.test.ts › nothing is sent before Generate, and the dialog names the provider and the cost"
+      ],
+      "status": "covered",
+      "manual": true,
+      "note": "also panel.elements.Generate a picture: without a frame it is a new picture"
+    },
+    {
       "id": "toolbar.image.Replace image",
       "label": "Replace image",
       "surface": "toolbar",
@@ -3663,6 +3687,17 @@
       "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
       "tests": [
         "e2e/web/picture-shape.spec.ts › crop to shape clips the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.image.Smart Upscale",
+      "label": "Smart Upscale",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.test.ts › Smart Upscale shows its progress and replaces the picture in one undo step",
+        "e2e/web/image-editor-upscale.spec.ts › a design's picture is upscaled in its box and one undo restores it"
       ],
       "status": "covered"
     },
@@ -3934,6 +3969,17 @@
       "defined": "packages/artboard/src/components/toolbar/PageControls.svelte",
       "tests": [
         "packages/artboard/src/components/toolbar/page-controls.test.ts › Bulk create opens the bulk dialog"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.page.Translate document…",
+      "label": "Translate document…",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/PageControls.svelte",
+      "tests": [
+        "packages/artboard/src/translate/translate.test.ts › replace is one undo step",
+        "e2e/web/translate-document.spec.ts › Slides: a deck is translated in place, and one Undo takes it back"
       ],
       "status": "covered"
     },
@@ -5161,7 +5207,8 @@
       "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H typed in Resize this design are the size the design gets",
-        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize without re-lay-out keeps the elements where they were"
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize scales the page as one drawing, and lays it out again only when asked",
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize without scaling keeps the elements where they were"
       ],
       "status": "covered"
     },
@@ -5182,6 +5229,17 @@
       "tests": [],
       "status": "exempt",
       "note": "dialog title; see dialog.zoom.Insert"
+    },
+    {
+      "id": "dialog.upscale.Cancel",
+      "label": "Cancel",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte",
+      "manual": true,
+      "tests": [
+        "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.test.ts › Smart Upscale shows its progress and replaces the picture in one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.zoom.Cancel",
@@ -5253,6 +5311,16 @@
       "tests": [],
       "status": "exempt",
       "note": "panel name; its items are the other panel.design entries"
+    },
+    {
+      "id": "panel.design.Use a logo…",
+      "label": "Use a logo…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/DesignPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/DesignPanel.test.ts › Use a logo gives the design the logo's colours"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.design.Remove shades",

@@ -180,14 +180,15 @@ export function samePlace(from: MusicDoc, to: MusicDoc): (seconds: number) => nu
     const at = playbackAt(here, seconds)
     for (let i = at?.index ?? -1; i >= 0; i--) {
       const own = here.bars[i]!
-      const found = there.bars.findIndex(
-        (b) =>
-          b.section.id === own.section.id &&
-          b.bar === own.bar &&
-          b.pass === own.pass &&
-          b.repeatPass === own.repeatPass,
-      )
-      if (found >= 0) return secondsAtTick(there, found, at!.tick)
+      const same = (b: Arrangement['bars'][number]) =>
+        b.section.id === own.section.id &&
+        b.bar === own.bar &&
+        b.pass === own.pass &&
+        b.repeatPass === own.repeatPass
+      // D.C. and D.S. play a bar again in the same pass
+      const nth = here.bars.slice(0, i).filter(same).length
+      const found = there.bars.filter(same)[nth]
+      if (found) return secondsAtTick(there, there.bars.indexOf(found), at!.tick)
     }
     return 0
   }

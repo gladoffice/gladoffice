@@ -283,6 +283,8 @@ export default {
   openingWorkspace: 'Je werkruimte wordt geopend…',
   downloadingEditor: 'Editor ({name}) wordt gedownload…',
   editorFrameTitle: '{kind}-editor: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'De editor kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. Een editor moet één keer online zijn geladen voordat hij offline kan openen.',
   couldNotOpenTitle: '{name} kan niet worden geopend',
@@ -339,6 +341,8 @@ export default {
   convertReasonOpenFailed: 'Dit bestand kon niet worden geopend',
   convertReasonNotOffered: '{format} is niet beschikbaar voor dit bestand',
   convertReasonTooLong: 'De conversie duurde te lang',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Deze browser kan geen video exporteren',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   errorDiskFull:
@@ -848,6 +852,7 @@ export default {
     '{name} bevat een groot bestand ({size}). De geschiedenis bewaart bij elke wijziging een volledige kopie. De map groeit dus telkens met die bestandsgrootte.',
   gitIgnoresDocument:
     'Git negeert ‘{path}’, dus versies van ‘{name}’ worden op dit apparaat bewaard, niet in de geschiedenis van de map.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Opslaan met notitie…',

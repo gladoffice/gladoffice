@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Nahrát obrázek',
   'Edit text': 'Upravit text',
   'Crop image': 'Oříznout obrázek',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Nahradit obrázek',
   Copy: 'Kopírovat',
   Cut: 'Vyjmout',
@@ -233,6 +235,7 @@ export default {
     'Vyberte jeden nebo více formátů. Každý dostane vlastní kopii s přeskupeným rozvržením — tento návrh zůstane beze změny.',
   W: 'Š',
   H: 'V',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Přeskupit prvky, aby se vešly (bez roztažení)',
   Resize: 'Změnit velikost',
   'Create copies ({count})': 'Vytvořit kopie ({count})',
@@ -805,6 +808,9 @@ export default {
   'More rows and columns…': 'Další řádky a sloupce…',
   'Number of columns': 'Počet sloupců',
   'Number of rows': 'Počet řádků',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Skrýt snímek',
   'Show slide': 'Zobrazit snímek',
   'Hidden slide': 'Skrytý snímek',
@@ -1165,6 +1171,7 @@ export default {
   'Screen recording': 'Nahrávání obrazovky',
   Recording: 'Nahrávání',
   'Stop recording': 'Zastavit nahrávání',
+  'Smart Upscale': 'Chytré zvětšení',
   'Remove background': 'Odstranit pozadí',
   'Edit image': 'Upravit obrázek',
   SmartArt: 'SmartArt',
@@ -1634,6 +1641,7 @@ export default {
   'Working…': 'Zpracovávání…',
   'Check spelling': 'Zkontrolovat pravopis',
   'Translate slide': 'Přeložit snímek',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Pravopis zkontrolován. Není co opravovat.',
   'Nothing to translate.': 'Není co přeložit.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2201,6 +2209,8 @@ export default {
   'Loops anywhere, no sound': 'Opakuje se všude, bez zvuku',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Kompozice k vykreslení jako video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exportováno. Některé pohyby zůstanou v koncovém stavu: {elements}',
   'Remotion project (.zip)': 'Projekt Remotion (.zip)',
@@ -2337,6 +2347,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Tloušťka a šířka písma přejdou na vlastní hodnoty, zatímco se plynule objevuje.',
   'Start axes': 'Počáteční osy',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Ručička měřidla přejede svou hodnotu a ustálí se.',
   Damping: 'Útlum',
@@ -3462,13 +3476,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Přepsat řeč…',
   'Transcribe speech': 'Přepsat řeč',
-  Transcribe: 'Přepsat',
-  'Detect automatically': 'Rozpoznat automaticky',
-  Model: 'Model',
-  'Standard ({size})': 'Standardní ({size})',
-  'Better, slower ({size})': 'Lepší, pomalejší ({size})',
-  'Speech to text is not available in this build.':
-    'Převod řeči na text není v tomto sestavení k dispozici.',
   'All speech': 'Veškerá řeč',
   'Closing this tab stops the transcription.': 'Zavřením této karty se přepis zastaví.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3476,7 +3483,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'Nahradit titulky pod tímto klipem přepisem?',
   'The sound to transcribe is longer than an hour.': 'Zvuk k přepisu je delší než hodina.',
-  'The speech stays on this device.': 'Řeč zůstává v tomto zařízení.',
   'Downloading the speech model… {percent}%': 'Stahování řečového modelu… {percent} %',
   'Transcribing… {percent}%': 'Přepisování… {percent} %',
   'The speech could not be transcribed.': 'Řeč se nepodařilo přepsat.',
@@ -3542,4 +3548,34 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

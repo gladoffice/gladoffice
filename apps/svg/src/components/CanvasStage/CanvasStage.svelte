@@ -17,7 +17,7 @@
   import { ZOOM_STEP } from '../../hooks/useKeyboardShortcuts.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import { loadTextFonts, textFaces } from '../../utils/text-fonts'
-  import { ikTargetOf } from '../../store/bone-actions'
+  import { ikTargetOf } from '../../bones/pose'
   import { boneParts } from '../BonesPanel/tree'
   import { adjustHandles, handleKit, layerMenu, textEditBox } from '../../lazy-parts'
   import CanvasNode from './CanvasNode.svelte'
@@ -445,7 +445,7 @@
       {/if}
       <!-- above the selection handles: a bone's tip wins over a part's handle (svg-bones.md) -->
       {#if shownBones.length > 0}
-        {@const BoneOverlay = handleKit.need(() => {})?.BoneOverlay}
+        {@const BoneOverlay = handleKit.need()?.BoneOverlay}
         {#if BoneOverlay}
           <BoneOverlay
             bones={shownBones}

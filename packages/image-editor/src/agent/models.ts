@@ -43,7 +43,7 @@ export async function modelOp(
         'out_of_range',
       )
     const result = await env.upscale!(layer.pixels, scale)
-    // with the menu command's chunk, loaded on use (apps/web/config/shared-helpers.ts, upscaleParts);
+    // loaded on use, without the menu command (apps/web/config/shared-helpers.ts, imageSize);
     // the batch's group makes its steps one
     const { upscaleSteps } = await import('../size/upscale')
     upscaleSteps(doc, layer, scale, result, label)
@@ -66,7 +66,7 @@ export async function modelOp(
   }
   const keepGrain = (raw.keepGrain as number | undefined) ?? 0
   const result = await env.denoise!(layer.pixels)
-  // the same mix and step as the Filter menu's, from the menu command's chunk
+  // the same mix and step as the Filter menu's, as above
   const { denoiseMix, upscaleSteps } = await import('../size/upscale')
   denoiseMix(layer.pixels, result, keepGrain, doc.selection)
   upscaleSteps(doc, layer, 1, result, label)

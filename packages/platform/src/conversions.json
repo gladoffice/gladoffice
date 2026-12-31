@@ -70,6 +70,26 @@
           "notice": "lossy"
         },
         {
+          "id": "glad",
+          "ext": "glad",
+          "via": "outline-deck",
+          "from": [
+            "docx",
+            "docm",
+            "dotx",
+            "dotm",
+            "gladdoc",
+            "doc",
+            "odt",
+            "rtf",
+            "pages",
+            "md",
+            "markdown",
+            "html",
+            "htm"
+          ]
+        },
+        {
           "id": "pdf",
           "ext": "pdf",
           "via": "export",
@@ -146,6 +166,11 @@
           "via": "save",
           "needs": "office-converter",
           "notice": "converter"
+        },
+        {
+          "id": "glad",
+          "ext": "glad",
+          "via": "outline-deck"
         },
         {
           "id": "xlsm",

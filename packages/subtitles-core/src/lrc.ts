@@ -149,8 +149,25 @@ export function roomFor(doc: SubtitleDoc, start: number): SubtitleDoc {
   }
 }
 
-export function writeLrc(doc: SubtitleDoc): string {
-  const offset = doc.offset ?? 0
+/** `text` without the empty stamps that would now end a line of `cues` early */
+function withoutStale(text: string, cues: readonly Cue[], offset: number): string {
+  const stale = (stamp: string) => {
+    const at = readStamp(stamp) - offset
+    return cues.some((cue) => cue.start < at && at < cue.end)
+  }
+  return text.replace(/(\r\n|\n|\r|^)([^\r\n]+)/g, (all, eol: string, line: string) => {
+    const found = LINE.exec(line)
+    if (!found || found[2]!.trim()) return all
+    const stamps = found[1]!.match(new RegExp(STAMP, 'g'))!
+    const kept = stamps.filter((stamp) => !stale(stamp))
+    return kept.length === stamps.length ? all : kept.length ? eol + kept.join('') : ''
+  })
+}
+
+export function writeLrc(edited: SubtitleDoc): string {
+  const offset = edited.offset ?? 0
+  const current = (text: string) => withoutStale(text, edited.cues, offset)
+  const doc = { ...edited, head: current(edited.head), leads: edited.leads.map(current) }
   const decimals = doc.grid === 1 ? 3 : 2
   const same = (cue: Cue) => cue.src?.start === cue.start && cue.src.text === cue.text
   // a line with several stamps stays one line while all its cues are as they were

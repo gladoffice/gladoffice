@@ -175,7 +175,7 @@ from the score's start.
   meter, one line each (`3 a/3 3.000 s 6/8 100 bpm`), plus the score's end second; JSON in
   `detail.timeline`. Without the flag the summary gives only the score's length in seconds.
 - **`music_render` end.** Without `end`, a render stops at the score's end (its last bar
-  line) with a 20 ms fade (`RENDER_END_FADE_SECONDS`), so a 2-bar score of 4 s renders 4 s, not
+  line, also after bars of rest) with a 20 ms fade (`RENDER_END_FADE_SECONDS`), so a 2-bar score of 4 s renders 4 s, not
   7 s with the reverb tail; `tail: true` (`--tail`) keeps the release and reverb tail as
   before. `end` renders exactly to that second, as before.
 - **`music_apply` cascades and quiet.** An op rejected only because an earlier op of the batch
@@ -200,6 +200,7 @@ Acceptance (`packages/music-core/tests/conform.test.ts` for the planner and the 
 - `mcp music_conform plans and applies over the protocol` (`packages/cli/tests/mcp-workflows-music.test.ts`)
 - `music read --timeline lists each bar's start second`
 - `music render without --end stops at the score's end with a short fade; --tail keeps the tail`
+- `a render holds the bars of rest at the end of the score, and --end reaches into them`
 - `music apply reports a cascade failure once with the count of later ops that refer to it`
 - `music apply --quiet gives counts instead of per-op records`
 

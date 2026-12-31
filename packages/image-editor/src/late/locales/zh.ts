@@ -56,6 +56,7 @@ export default {
   alignBottom: '底边对齐',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: '正在应用滤镜… {percent}',
   upscaleEnhance: '智能放大与增强',
@@ -75,6 +76,7 @@ export default {
   resampleSmooth: '平滑',
   resampleNearest: '最邻近',
   contentFillToolHint: '沿物体边缘圈选，即可将其移除',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: '用周围内容填充选区',
   selectAreaFirst: '请先框选一个区域',
   // English until translated

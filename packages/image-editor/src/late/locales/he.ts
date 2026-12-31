@@ -59,6 +59,7 @@ export default {
   alignBottom: 'יישור הקצוות התחתונים',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'מחיל את המסנן… {percent}',
   upscaleEnhance: 'הגדלה ושיפור חכמים',
@@ -79,6 +80,7 @@ export default {
   resampleSmooth: 'חלק',
   resampleNearest: 'השכן הקרוב ביותר',
   contentFillToolHint: 'יש להקיף את האובייקט כדי להסיר אותו',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'מילוי האזור הנבחר מהשטח שסביבו',
   selectAreaFirst: 'יש לבחור אזור תחילה',
   // English until translated

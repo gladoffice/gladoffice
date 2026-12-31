@@ -60,6 +60,7 @@ export default {
   alignBottom: 'Выровнять по нижнему краю',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Применение фильтра… {percent}',
   upscaleEnhance: 'Умное увеличение и улучшение',
@@ -80,6 +81,7 @@ export default {
   resampleSmooth: 'Со сглаживанием',
   resampleNearest: 'Ближайший сосед',
   contentFillToolHint: 'Обведите объект, чтобы удалить его',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Заполнить выделение содержимым вокруг него',
   selectAreaFirst: 'Сначала выделите область',
   // English until translated

@@ -282,6 +282,8 @@ export default {
   openingWorkspace: 'Ihr Arbeitsbereich wird geöffnet…',
   downloadingEditor: 'Editor ({name}) wird heruntergeladen…',
   editorFrameTitle: '{kind}-Editor: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Der Editor konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ein Editor muss einmal online geladen worden sein, bevor er offline geöffnet werden kann.',
   couldNotOpenTitle: '{name} konnte nicht geöffnet werden',
@@ -339,6 +341,8 @@ export default {
   convertReasonOpenFailed: 'Diese Datei konnte nicht geöffnet werden',
   convertReasonNotOffered: '{format} wird für diese Datei nicht angeboten',
   convertReasonTooLong: 'Die Konvertierung hat zu lange gedauert',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Dieser Browser kann keine Videos exportieren',
   storageUnavailable: 'Der Browserspeicher ist nicht verfügbar: {error}',
   errorDiskFull:
@@ -854,6 +858,7 @@ export default {
     '„{name}“ enthält eine große Datei ({size}). Im Verlauf wird bei jeder Änderung eine vollständige Kopie gespeichert. Der Ordner wächst jedes Mal um diese Größe.',
   gitIgnoresDocument:
     'Git ignoriert „{path}“, daher werden Versionen von „{name}“ auf diesem Gerät abgelegt und nicht im Verlauf des Ordners.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Mit Notiz speichern…',

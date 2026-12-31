@@ -274,6 +274,8 @@ export default {
   openingWorkspace: '正在打开工作区…',
   downloadingEditor: '正在下载{name}编辑器…',
   editorFrameTitle: '{kind}编辑器：{name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     '编辑器无法加载。请检查网络连接后重试。编辑器需要先在联网时加载过一次，才能离线打开。',
   couldNotOpenTitle: '无法打开{name}',
@@ -323,6 +325,8 @@ export default {
   convertReasonOpenFailed: '无法打开此文件',
   convertReasonNotOffered: '此文件不支持转换为{format}',
   convertReasonTooLong: '转换耗时过长',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: '此浏览器无法导出视频',
   storageUnavailable: '浏览器存储不可用：{error}',
   errorDiskFull: '磁盘已满。请释放空间后重试，或使用“另存为”将打开的文档保存到其他位置。',
@@ -779,6 +783,7 @@ export default {
     '“{name}”中有一个大文件（{size}）。历史记录会为每次更改保留完整副本，因此文件夹每次都会增加这么多空间。',
   gitIgnoresDocument:
     'Git忽略了“{path}”，因此“{name}”的版本保留在此设备上，而不在文件夹的历史记录中。',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: '保存并添加备注…',

@@ -10,7 +10,7 @@ import {
   parentIndex,
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { NodeId } from '../model/types'
+import type { Bone, NodeId, PathNode, SceneNode } from '../model/types'
 import { versionCache } from '../model/version-cache'
 import { sampleTrack } from '../engine/sample'
 import { mixRotation, solveOneBone, solveTwoBone } from './ik'
@@ -328,6 +328,26 @@ export function cachedPoseAt(project: BoneProject, timeMs: number): Pose {
   return poseCache.get(project, timeMs, () => poseAt(project, timeMs))
 }
 
+/**
+ * The bones a path bends over, its own first; null for a layer that is rigid or on no bone.
+ */
+export function bendBones(project: BoneProject, node: SceneNode): BoneId[] | null {
+  if (node.type !== 'path' || !node.bendBoneIds?.length || !node.boneId) return null
+  const ids = [...new Set([node.boneId, ...node.bendBoneIds])].filter((id) => project.bones?.[id])
+  return ids.length > 1 ? ids : null
+}
+
+/** A path on those of its bones that exist: the first is its own, any more bend it. */
+export function withKnownBones(node: PathNode, bones: Record<BoneId, Bone>): PathNode {
+  const { boneId, bendBoneIds = [], ...rest } = node
+  const [own, ...more] = [...new Set([boneId, ...bendBoneIds])].filter((id) => id && bones[id])
+  return {
+    ...rest,
+    ...(own ? { boneId: own } : {}),
+    ...(more.length ? { bendBoneIds: more as BoneId[] } : {}),
+  }
+}
+
 /** `partMatrix` from bone matrices already worked out (`now`, stretched, and the setup ones). */
 export function partMatrixWith(
   project: BoneProject,
@@ -337,7 +357,9 @@ export function partMatrixWith(
   /** the document's groups (`parentIndex`), when many parts are looked up */
   parents?: () => ReadonlyMap<NodeId, NodeId>,
 ): Matrix {
-  const boneId = project.nodes[nodeId]?.boneId
+  const node = project.nodes[nodeId]
+  // a bending path's points move, not its matrix (bones/skin.ts)
+  const boneId = node && !bendBones(project, node) ? node.boneId : undefined
   const current = boneId ? now.get(boneId) : undefined
   const inverse = boneId ? invertMatrix(setup.get(boneId) ?? IDENTITY) : null
   if (!current || !inverse) return IDENTITY
@@ -419,5 +441,12 @@ export function drawnMatrix(project: BoneProject, id: NodeId, worlds: BoneWorlds
         matrixForTransform(project.nodes[nodeId]!.transform),
       ),
     IDENTITY,
+  )
+}
+
+/** The IK target that moves when `boneId` (a bone of that constraint's chain) is dragged. */
+export function ikTargetOf(project: BoneProject, boneId: BoneId): BoneId | null {
+  return (
+    validIk(project).find((constraint) => constraint.boneIds.includes(boneId))?.targetId ?? null
   )
 }

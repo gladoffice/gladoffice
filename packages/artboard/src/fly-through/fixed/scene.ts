@@ -7,6 +7,7 @@
 import type { CanvasElement } from '../../types'
 import type { FixedObject, FixedFlyThrough, FixedState } from '../../types-fly-through'
 import { morphTween } from '../../animation/morph'
+import { mixColors } from '../../utils/color'
 import { span, type PlaneShot } from '../kind'
 import type { Track } from '../track'
 
@@ -120,6 +121,18 @@ export function objectAtStop(object: FixedObject, track: Track, index: number): 
   if (before === undefined) return at(after)
   if (after === undefined || after === before) return at(before)
   return mix(at(before), at(after), (index - before) / (after - before))
+}
+
+/** the looks' colours blended by their shares, as the layer draws them over one another */
+export function shownColour(at: FixedObjectAt): string | undefined {
+  let colour: string | undefined
+  let sum = 0
+  for (const { look, weight } of at.looks) {
+    if (look.colour === undefined || weight <= 0) continue
+    sum += weight
+    colour = colour === undefined ? look.colour : mixColors(colour, look.colour, weight / sum)
+  }
+  return colour
 }
 
 /** the object at driver `t`: between the two stops around it, by Morph's tween */

@@ -18,7 +18,6 @@
   import { SetArtboardCommand } from '../../store/project-commands'
   import type { Command, NodePropsPatch, NodePropsPatches } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
-  import { setNodesBone } from '../../store/bone-actions'
   import { BOOLEAN_MODES, booleanSelection, booleanShapeIds } from '../../store/boolean-actions'
   import { boneEntries, indentedName } from '../BonesPanel/tree'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
@@ -29,7 +28,7 @@
   import KeyframeButton from './KeyframeButton.svelte'
   import NumberInput from '../NumberInput.svelte'
   import NumericProperty from './NumericProperty.svelte'
-  import { boneSection, handleKit } from '../../lazy-parts'
+  import { boneSection, handleKit, withHandles } from '../../lazy-parts'
   import { familyValue, loadTextFonts, textFaces } from '../../utils/text-fonts'
 
   const TEXT_ALIGNMENTS = [
@@ -227,6 +226,14 @@
     const ids = selectedIds.map((id) => project.nodes[id]?.boneId ?? '')
     return ids.every((id) => id === ids[0]) ? (ids[0] ?? '') : null
   })
+  // the further bones the one selected path bends over; null: it cannot bend
+  const bendWith = $derived.by(() => {
+    const node = selectedIds.length === 1 ? project.nodes[selectedIds[0]!] : undefined
+    return node?.type === 'path' && node.boneId && bones.length > 1
+      ? (node.bendBoneIds ?? [])
+      : null
+  })
+  const BEND_BONES = 'bend:'
 
   function executePatches(patches: NodePropsPatches, label: string, mergeKey?: string) {
     const command = SetNodePropsCommand(selectedIds, patches)
@@ -811,10 +818,42 @@
             ]}
             onchange={(event) => {
               const value = event.currentTarget.value
-              if (value !== MIXED_BONE) setNodesBone(editor, selectedIds, value || null)
+              const ids = selectedIds
+              if (value !== MIXED_BONE)
+                withHandles((kit) => kit.setNodesBone(editor, ids, value || null))
             }}
           />
         </div>
+        {#if bendWith}
+          <div class="wide-property-field" title={t('bones.bendWithHint')}>
+            <span aria-hidden="true">{t('bones.bendWith')}</span>
+            <LazySelect
+              aria-label={t('bones.bendWith')}
+              disabled={editor.mode.mode !== 'design'}
+              action
+              value={BEND_BONES}
+              options={[
+                {
+                  value: BEND_BONES,
+                  label:
+                    bendWith.map((id) => project.bones?.[id]?.name).join(', ') || t('bones.none'),
+                  disabled: true,
+                },
+                ...bones
+                  .filter(({ bone }) => bone.id !== attachedBone)
+                  .map((entry) => ({
+                    value: entry.bone.id,
+                    label: `${bendWith.includes(entry.bone.id) ? '✓ ' : ''}${indentedName(entry)}`,
+                  })),
+              ]}
+              onchange={(event) => {
+                const { value } = event.currentTarget
+                const id = selectedIds[0]!
+                withHandles((kit) => kit.toggleBendBone(editor, id, value))
+              }}
+            />
+          </div>
+        {/if}
       </section>
     {/if}
 

@@ -3,7 +3,7 @@
 // a page's own role wins, a Slides placeholder has its placeholder's role, and a page
 // without roles has a minimal set inferred from its geometry and text. This module is the
 // one to replace once every template carries its own roles.
-import type { ElementRole, PageRole } from '../roles'
+import type { ElementRole, PageRole, SectionKind } from '../roles'
 import type { CanvasElement, GroupElement, Page, PlaceholderRole, TextElement } from '../types'
 import { elementAabb, rectsIntersect } from '../utils/geometry'
 import { placedElements } from '../utils/placed'
@@ -30,6 +30,8 @@ export interface Slot {
   items?: GroupElement[]
   /** the box of the item group (a card) it sits in, outside a collection */
   card?: Box
+  /** the kind of the website band it sits in */
+  section?: SectionKind
 }
 
 export interface PageRoles {
@@ -499,6 +501,20 @@ function inferPageRole(
   return index === count - 1 && count > 1 ? 'closing' : 'section'
 }
 
+/** the kind of the innermost website band each element sits in */
+function sectionKinds(
+  els: CanvasElement[],
+  kind?: SectionKind,
+  out = new Map<CanvasElement, SectionKind>(),
+): Map<CanvasElement, SectionKind> {
+  for (const el of els) {
+    if (kind) out.set(el, kind)
+    if (el.type === 'group')
+      sectionKinds(el.children, (el.role === 'section' && el.section) || kind, out)
+  }
+  return out
+}
+
 /** What a page holds, by role, and what it is for. */
 export function pageRoles(
   page: Page,
@@ -511,6 +527,11 @@ export function pageRoles(
   const elements = side === 'source' ? page.elements.map(linked) : page.elements
   const copies = textCopies({ ...page, elements }, size)
   const { slots, things } = slotsOf(elements, area, side, area, true, copies)
+  const kinds = sectionKinds(elements)
+  for (const slot of slots) {
+    const section = kinds.get(slot.el)
+    if (section) slot.section = section
+  }
   if (page.role) return { role: page.role, ownRole: true, slots, things, copies }
   // a template's first page is its cover
   const role =

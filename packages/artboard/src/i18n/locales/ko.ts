@@ -35,6 +35,8 @@ export default {
   'Upload image': '이미지 업로드',
   'Edit text': '텍스트 편집',
   'Crop image': '이미지 자르기',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': '이미지 바꾸기',
   Copy: '복사',
   Cut: '잘라내기',
@@ -231,6 +233,7 @@ export default {
     '형식을 하나 이상 선택하세요. 각 형식마다 크기에 맞게 다시 배치한 사본이 만들어지며, 이 디자인은 그대로 유지됩니다.',
   W: '너비',
   H: '높이',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': '크기에 맞게 요소 재배치(늘리지 않음)',
   Resize: '크기 조정',
   'Create copies ({count})': '사본 만들기({count})',
@@ -802,6 +805,9 @@ export default {
   'More rows and columns…': '행 및 열 더 보기…',
   'Number of columns': '열 개수',
   'Number of rows': '행 개수',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': '슬라이드 숨기기',
   'Show slide': '슬라이드 숨기기 해제',
   'Hidden slide': '숨겨진 슬라이드',
@@ -1162,6 +1168,7 @@ export default {
   'Screen recording': '화면 녹화',
   Recording: '녹화 중',
   'Stop recording': '녹화 중지',
+  'Smart Upscale': '스마트 확대',
   'Remove background': '배경 제거',
   'Edit image': '이미지 편집',
   SmartArt: 'SmartArt',
@@ -1632,6 +1639,7 @@ export default {
   'Working…': '처리 중…',
   'Check spelling': '맞춤법 검사',
   'Translate slide': '슬라이드 번역',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': '맞춤법 검사를 마쳤습니다. 수정할 내용이 없습니다.',
   'Nothing to translate.': '번역할 내용이 없습니다.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2189,6 +2197,8 @@ export default {
   'Loops anywhere, no sound': '어디서나 반복, 소리 없음',
   'HyperFrames (HTML)': 'HyperFrames(HTML)',
   'A composition to render as video': '비디오로 렌더링할 컴포지션',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     '내보냈습니다. 일부 모션은 마지막 상태로 유지됩니다: {elements}',
   'Remotion project (.zip)': 'Remotion 프로젝트(.zip)',
@@ -2323,6 +2333,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     '페이드 인되면서 글꼴의 굵기와 너비가 각자의 값으로 바뀝니다.',
   'Start axes': '시작 축',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     '계기판 바늘이 값을 지나쳤다가 제자리에 안정됩니다.',
   Damping: '감쇠',
@@ -3446,13 +3460,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': '음성 받아쓰기…',
   'Transcribe speech': '음성 받아쓰기',
-  Transcribe: '받아쓰기',
-  'Detect automatically': '자동 감지',
-  Model: '모델',
-  'Standard ({size})': '표준({size})',
-  'Better, slower ({size})': '더 정확하지만 느림({size})',
-  'Speech to text is not available in this build.':
-    '이 빌드에서는 음성 텍스트 변환을 사용할 수 없습니다.',
   'All speech': '모든 음성',
   'Closing this tab stops the transcription.': '이 탭을 닫으면 받아쓰기가 중지됩니다.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3460,7 +3467,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     '이 클립 아래의 자막을 받아쓴 내용으로 바꾸시겠습니까?',
   'The sound to transcribe is longer than an hour.': '받아쓸 소리가 1시간보다 깁니다.',
-  'The speech stays on this device.': '음성은 이 장치를 벗어나지 않습니다.',
   'Downloading the speech model… {percent}%': '음성 모델 다운로드 중… {percent}%',
   'Transcribing… {percent}%': '받아쓰는 중… {percent}%',
   'The speech could not be transcribed.': '음성을 받아쓰지 못했습니다.',
@@ -3526,4 +3532,34 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

@@ -5049,7 +5049,11 @@ a month's grid has every day once in any time zone`.
   palette's More Colors opens our own colour square and hex field in the panel; a field with a
   live preview picks as the colour moves, one without (`live={false}`) shows it in the well and
   picks once when the palette closes, one undo step, as the native input's `change` did; the
-  palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`.
+  palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`, the
+  Office swatches' names (tooltip and accessible name) too, in the words of Docs' ribbon palette
+  (`the swatches are named in the page's language`, `packages/ui/tests/color-dropdown.test.ts`;
+  `the shared palette names its swatches as the ribbon does, in every language`,
+  `apps/docs/tests/ribbon-color-names.test.ts`).
   A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
   square, and the colour waits for it. Escape closes the palette before a popover around the
   field (`Escape closes the palette before a popover around the field`), and the keyboard

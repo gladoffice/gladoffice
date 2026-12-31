@@ -15,6 +15,7 @@ import {
   PenTool,
   Presentation,
 } from 'lucide'
+import type { LossyItem } from '../../export/hyperframes/write'
 import { exportsToRemotion, playsAsVideo } from '../../export/formats'
 import { t } from '../../i18n'
 import type { DocKind } from '../../types'
@@ -128,6 +129,18 @@ export function exportTiles(kind: DocKind, video: boolean, toPptx: boolean): For
   if (kind === 'deck') return [...(toPptx ? [PPTX] : []), HANDOUTS, ...shown]
   if (kind === 'design') return [...shown, ...(toPptx ? [PPTX] : []), WORD]
   return shown
+}
+
+/** the notice of what a HyperFrames export could not carry; '' when nothing */
+export const hyperFramesNotice = (lossy: LossyItem[]): string => {
+  const names = (sound: boolean) =>
+    [...new Set(lossy.filter((l) => (l.what === 'duck') === sound).map((l) => l.name))].join(', ')
+  const [elements, music] = [names(false), names(true)]
+  const motion =
+    elements && t('Exported. Some motion stays at its end state: {elements}', { elements })
+  if (!music) return motion
+  const sound = t('The music does not get quieter under the voice: {names}', { names: music })
+  return motion ? `${motion}\n${sound}` : t('Exported. {notes}', { notes: sound })
 }
 
 /**

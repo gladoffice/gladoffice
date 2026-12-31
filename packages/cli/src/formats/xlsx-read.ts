@@ -198,6 +198,8 @@ interface SheetRead {
   columnWidths?: Record<string, number>
   /** with `formats`: row heights in points for rows the file sizes */
   rowHeights?: Record<string, number>
+  /** the workbook counts its dates from 1904 */
+  date1904?: true
   /** formulas left empty because the formula engine could not load the workbook */
   not_evaluated?: NotEvaluated
   /** for the command's warnings, not its detail */
@@ -412,6 +414,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         ...(wider ? { columnsShown: width, columnsTotal: meta.columnCount } : {}),
         ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
         features: sheetFeatures(wb, meta, result, bounds.startRow, lastRow),
+        ...(wb.date1904 ? { date1904: true } : {}),
         ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
         ...(warnings.length ? { warnings } : {}),
       }

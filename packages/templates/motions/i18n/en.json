@@ -15,7 +15,7 @@
   "math-diagram": ["Maths and geometry", "math animation", "geometry animation"],
   "paper-unfold": ["Folding paper", "paper folding", "pop-up paper"],
   "parallax-layers": ["Parallax layers", "parallax", "2.5d"],
-  "pencil-test": ["Pencil test", "pencil animation", "rough animation"],
+  "pencil-test": ["Pencil animation test", "pencil test", "pencil animation", "rough animation"],
   "photo-montage": ["Photo and clip montage", "photo montage", "video montage"],
   "pixel-stepped": ["Pixel steps", "pixel animation", "stepped animation"],
   "puppet": ["Character animation", "character animated", "puppet animation"],

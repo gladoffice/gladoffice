@@ -196,16 +196,25 @@ describe('music panel: track settings', () => {
     expect(peak(render(one).left)).toBeGreaterThan(1e-3)
   })
 
-  it('a drum step button turns that step on and off', async () => {
+  it('a drum grid step turns on and, pressed on, off', async () => {
     const ui = await open()
+    ui.row('kick')
+    flushSync(() =>
+      [...ui.host.querySelectorAll<HTMLButtonElement>('.music-disclosure')]
+        .find((b) => b.textContent === en.drumGrid)!
+        .click(),
+    )
+    await vi.waitFor(() => expect(ui.host.querySelector('.music-drum-row')).not.toBeNull(), 15_000)
     const steps = () =>
-      ui.row('kick', true).querySelectorAll<HTMLButtonElement>(`[aria-label="${en.steps}"] button`)
+      ui.host.querySelector('.music-drum-row')!.querySelectorAll<HTMLButtonElement>('.music-step')
     const before = (await ui.saved()).tracks.find((t) => t.id === 'kick')!.pattern
     const off = [...steps()].findIndex((b) => b.getAttribute('aria-pressed') === 'false')
     flushSync(() => steps()[off]!.click())
     const after = (await ui.saved()).tracks.find((t) => t.id === 'kick')!.pattern
     expect(after?.role === 'drums' && after.steps[off]).toBeGreaterThan(0)
     expect(steps()[off]!.getAttribute('aria-pressed')).toBe('true')
+    // loud, soft, off
+    flushSync(() => steps()[off]!.click())
     flushSync(() => steps()[off]!.click())
     expect((await ui.saved()).tracks.find((t) => t.id === 'kick')!.pattern).toEqual(before)
   })

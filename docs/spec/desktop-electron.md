@@ -449,7 +449,8 @@ agree:
   answers `{ ok }` or `{ error }` and the preload unwraps it.
 - **Events.** One channel, `gladoffice:event`, `(name, payload)`, sent to the main window
   only: `window-maximized`, `close-requested`, `open-files`, `bridge-mail`,
-  `agent-message`, `agent-permission-answered`, `update-status`, `quickbar-open-recent` (the
+  `agent-message`, `agent-permission-answered`, `update-status`, `phone-remote` (phone-remote.md),
+  `quickbar-open-recent` (the
   quick bar window has its own channel, `gladoffice:quickbar-event`: `quickbar-files`,
   `quickbar-shown`, `quickbar-toggle`: the shortcut while the bar has the focus).
 - **The gate's checks, in order.** The sender is the main window and the calling frame's

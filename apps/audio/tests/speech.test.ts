@@ -68,6 +68,6 @@ describe('Insert speech', () => {
     ]
     for (const source of sources)
       expect(source).not.toMatch(/^\s*import (?!type)[^\n]*@gladoffice\/tts/m)
-    expect(sources[0]).toContain("import('@gladoffice/tts-ui')")
+    expect(sources[1]).toContain("import('./insert-speech')")
   })
 })

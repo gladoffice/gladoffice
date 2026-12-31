@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Unggah gambar',
   'Edit text': 'Edit teks',
   'Crop image': 'Pangkas gambar',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Ganti gambar',
   Copy: 'Salin',
   Cut: 'Potong',
@@ -233,6 +235,7 @@ export default {
     'Pilih satu format atau lebih. Masing-masing mendapat salinannya sendiri dengan tata letak disesuaikan — desain ini tetap seperti semula.',
   W: 'L',
   H: 'T',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Atur ulang elemen agar pas (tanpa meregangkan)',
   Resize: 'Ubah ukuran',
   'Create copies ({count})': 'Buat salinan ({count})',
@@ -806,6 +809,9 @@ export default {
   'More rows and columns…': 'Baris dan kolom lainnya…',
   'Number of columns': 'Jumlah kolom',
   'Number of rows': 'Jumlah baris',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Sembunyikan slide',
   'Show slide': 'Tampilkan slide',
   'Hidden slide': 'Slide tersembunyi',
@@ -1166,6 +1172,7 @@ export default {
   'Screen recording': 'Perekaman layar',
   Recording: 'Merekam',
   'Stop recording': 'Hentikan perekaman',
+  'Smart Upscale': 'Perbesar secara cerdas',
   'Remove background': 'Hapus latar belakang',
   'Edit image': 'Edit gambar',
   SmartArt: 'SmartArt',
@@ -1637,6 +1644,7 @@ export default {
   'Working…': 'Sedang memproses…',
   'Check spelling': 'Periksa ejaan',
   'Translate slide': 'Terjemahkan slide',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Ejaan diperiksa. Tidak ada yang perlu diperbaiki.',
   'Nothing to translate.': 'Tidak ada yang perlu diterjemahkan.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2214,6 +2222,8 @@ export default {
   'Loops anywhere, no sound': 'Berulang di mana saja, tanpa suara',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Komposisi untuk dirender sebagai video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Diekspor. Sebagian gerakan tetap pada keadaan akhirnya: {elements}',
   'Remotion project (.zip)': 'Proyek Remotion (.zip)',
@@ -2355,6 +2365,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Bobot dan lebar font bergerak ke nilainya sendiri sambil memudar masuk.',
   'Start axes': 'Sumbu awal',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Jarum pengukur berayun melewati nilainya lalu menetap.',
   Damping: 'Redaman',
@@ -3491,12 +3505,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Transkripsikan ucapan…',
   'Transcribe speech': 'Transkripsikan ucapan',
-  Transcribe: 'Transkripsikan',
-  'Detect automatically': 'Deteksi otomatis',
-  Model: 'Model',
-  'Standard ({size})': 'Standar ({size})',
-  'Better, slower ({size})': 'Lebih baik, lebih lambat ({size})',
-  'Speech to text is not available in this build.': 'Ucapan ke teks tidak tersedia di versi ini.',
   'All speech': 'Semua ucapan',
   'Closing this tab stops the transcription.': 'Menutup tab ini akan menghentikan transkripsi.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3505,7 +3513,6 @@ export default {
     'Ganti takarir di bawah klip ini dengan transkrip?',
   'The sound to transcribe is longer than an hour.':
     'Suara yang akan ditranskripsikan lebih panjang dari satu jam.',
-  'The speech stays on this device.': 'Ucapan tetap berada di perangkat ini.',
   'Downloading the speech model… {percent}%': 'Mengunduh model ucapan… {percent}%',
   'Transcribing… {percent}%': 'Mentranskripsikan… {percent}%',
   'The speech could not be transcribed.': 'Ucapan tidak dapat ditranskripsikan.',
@@ -3571,4 +3578,34 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

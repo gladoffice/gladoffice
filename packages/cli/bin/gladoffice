@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The gladoffice launcher: runs the entry chunk dist/gladoffice.mjs. In a repository
 // checkout the build is (re)run first when it is missing or older than the sources
-// it is made from (under the shared ../tmp/cli-build.lock where there is one), so
+// it is made from (under ../tmp/cli-build.lock where there is a shared tmp/), so
 // `node packages/cli/bin/gladoffice` always runs the current code.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, statSync } from 'node:fs'
@@ -11,6 +11,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const bundle = join(root, 'dist', 'gladoffice.mjs')
+// build.mjs writes it after everything else, so a build killed halfway does not count
+const complete = join(root, 'dist', 'build-meta.json')
 
 /** Sources the bundle is built from (relative to the repository root). */
 const SOURCES = [
@@ -66,9 +68,12 @@ function newest(source) {
 if (existsSync(join(root, 'build.mjs'))) {
   const repo = join(root, '..', '..')
   const sources = SOURCES.map((d) => join(repo, d)).filter((d) => existsSync(d))
-  const built = existsSync(bundle) ? statSync(bundle).mtimeMs : 0
+  const built = existsSync(bundle) && existsSync(complete) ? statSync(complete).mtimeMs : 0
   if (sources.some((d) => newest(d) > built)) {
     const build = [process.execPath, join(root, 'build.mjs')]
+    const run = (command) => spawnSync(command[0], command.slice(1), { stdio: ['ignore', 2, 2] })
+    // this launcher again, under the lock: whoever held it before may have built already
+    const underLock = process.env.GLADOFFICE_CLI_BUILD_ONLY === '1'
     // several worktrees on one machine build one after the other, under a lock of their own: the
     // long web and Rust builds hold build.lock for up to half an hour. A plain checkout builds at once
     // the shared tmp/ sits beside the main checkout, which a worktree reaches only through
@@ -77,29 +82,39 @@ if (existsSync(join(root, 'build.mjs'))) {
       cwd: repo,
       encoding: 'utf8',
     })
-    const lock =
+    const shared =
       common.status === 0 && common.stdout.trim()
-        ? join(dirname(dirname(common.stdout.trim())), 'tmp', 'cli-build.lock')
+        ? join(dirname(dirname(common.stdout.trim())), 'tmp')
         : ''
-    const locked = lock !== '' && existsSync(lock)
-    process.stderr.write(
-      `gladoffice: building dist/ from the checkout${locked ? ` under ${lock}` : ''}…\n`,
-    )
-    const r = locked
-      ? spawnSync('flock', [lock, ...build], { stdio: ['ignore', 2, 2] })
-      : spawnSync(build[0], build.slice(1), { stdio: ['ignore', 2, 2] })
+    const lock = join(shared, 'cli-build.lock')
+    const locked = !underLock && shared !== '' && existsSync(shared)
+    if (!underLock)
+      process.stderr.write(
+        `gladoffice: building dist/ from the checkout${locked ? ` under ${lock}` : ''}…\n`,
+      )
+    let r = locked
+      ? spawnSync('flock', [lock, process.execPath, fileURLToPath(import.meta.url)], {
+          stdio: ['ignore', 2, 2],
+          env: { ...process.env, GLADOFFICE_CLI_BUILD_ONLY: '1' },
+        })
+      : run(build)
+    // macOS and Windows have no flock
+    if (locked && r.error?.code === 'ENOENT') r = run(build)
     if (r.error && existsSync(bundle))
       process.stderr.write(
         `gladoffice: dist/ is older than the sources and was not rebuilt (${r.error.message}); rebuild it with: ${locked ? `flock ${lock} ` : ''}node ${build[1]}\n`,
       )
     else if (r.status !== 0) {
-      process.stderr.write(
-        'gladoffice: the build of dist/ failed (the error above names the missing input). ' +
-          'A fresh checkout needs `bun install`, `bun run assets:fetch` and `bun run build:wasm` at the repository root.\n',
-      )
+      // under the lock the launcher that waits says it
+      if (!underLock)
+        process.stderr.write(
+          'gladoffice: the build of dist/ failed (the error above names the missing input). ' +
+            'A fresh checkout needs `bun install`, `bun run assets:fetch` and `bun run build:wasm` at the repository root.\n',
+        )
       process.exit(r.status ?? 3)
     }
   }
+  if (process.env.GLADOFFICE_CLI_BUILD_ONLY === '1') process.exit(0)
 }
 
 if (!existsSync(bundle)) {

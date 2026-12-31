@@ -173,6 +173,7 @@ export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
   'close-discard': 'confirmCloseDiscard',
   'overwrite-file': 'confirmOverwriteFile',
   'use-other-tab': 'confirmUseOtherTab',
+  'generate-picture': 'confirmGeneratePicture',
 }
 /** The wording of a `delete-content` notice that says what it counts. */
 export const CONFIRM_UNIT_KEYS: Record<DestructiveUnit, AgentPanelKey> = {
@@ -851,6 +852,11 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       } catch {
         emit({ notice: 'actionFailed' })
       }
+    },
+    /** a control beside the panel was refused by the editor (true), or did its work */
+    refused(refused: boolean) {
+      if (refused || state.notice === 'actionFailed')
+        emit({ notice: refused ? 'actionFailed' : null })
     },
     async undo(runId: string) {
       if (

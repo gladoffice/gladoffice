@@ -62,6 +62,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         choices: ['all', 'none'],
         description: 'docx→pdf: all shows comments and changes (default); none, the final text',
       },
+      { key: 'template', description: 'docx/md→glad: its look' },
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
       { key: 'scale', description: '1-3 (2)' },
       {
@@ -192,7 +193,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'create',
     images: true,
     description:
-      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes, images, charts, tables on a 1280x720 canvas; guide slides spec). Use it for a short deck (up to about 5 slides) or concrete content without a design brief: write the ops or the spec, then slides_audit for the geometry (or audit=true here). The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive decks a person will present. Give exactly one of ops or spec.',
+      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes, images, charts, tables on a 1280x720 canvas; guide slides spec). For a short deck (up to about 5 slides) or concrete content without a design brief; then slides_audit (or audit=true here). Longer or design-sensitive decks: deck_start / deck_page / deck_build. Give exactly one of ops or spec.',
     fixed: ['--type', 'pptx'],
     options: [
       {
@@ -237,7 +238,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows; html, for replaceBlocks, marks pictures and notes as <img data-keep="…">.',
+      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. full gives whole block text, range narrows; html, for replaceBlocks, marks pictures and notes as <img data-keep="…">.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       'password',
@@ -252,6 +253,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'sections',
       'fields',
       'notes',
+      'texts',
     ],
   },
   {
@@ -289,7 +291,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, and accessibility (alternative text, headings, table header rows, contrast, link texts, language, title), with the op that settles a finding in suggest; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
+      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, and accessibility (alternative text, headings, table header rows, contrast, link texts, language, title), with the op that settles a finding in suggest; on a .gladdoc first its files (a merge conflict marker, with file and line).',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: ['password'],
   },
@@ -372,7 +374,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'pdf',
     verb: 'apply',
     description:
-      'Edit a PDF with a batch of the PDF editor\'s ops, listed in guide("pdf"): read guide("pdf", <group>) for their fields first. Groups: forms (fill, reset, flatten; pdf_read lists the fields), pages (rotate, delete, insert, duplicate, reorder, resize, N-up), page-files (merge another PDF, extract, split, crop), markup (highlights, shapes, text boxes, stamps, notes, links; change, move or remove annotations), signature (a signature picture), decoration (watermarks, headers and footers, page numbers, Bates, backgrounds), document (Info, bookmarks, compress), redaction.',
+      'Edit a PDF with a batch of the PDF editor\'s ops, listed in guide("pdf"): read guide("pdf", <group>) for their fields first. Groups: forms (fill, reset, flatten; pdf_read lists the fields), pages (rotate, delete, insert, duplicate, reorder, resize, N-up), page-files (merge another PDF, extract, split, crop), markup (highlights, shapes, text boxes, stamps, notes, links), signature (a signature picture), decoration (watermarks, headers and footers, page numbers, Bates, backgrounds), document (Info, bookmarks, compress), redaction.',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [
       {
@@ -449,7 +451,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow, columns mixing numbers and text, numbers stored as text; on a .gladsheet first its files (a merge conflict marker with file and line, rows and formulas to review after a git merge); one finding per issue.',
+      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow, columns mixing numbers and text, numbers stored as text; on a .gladsheet first its files (a merge conflict marker with file and line, rows and formulas to review after a git merge).',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: ['password'],
   },
@@ -468,6 +470,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'max-chars',
       { key: 'units', choices: READ_UNITS },
       'password',
+      'texts',
     ],
   },
   {

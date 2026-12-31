@@ -23,6 +23,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
  */
 import type { Fragment as PmFragment, Mark, MarkType, Schema } from '@tiptap/pm/model'
 import { Fragment } from '@tiptap/pm/model'
+import { CODE_BLOCK_PRESET } from '../code-paragraph'
 
 export { isForeignPasteHtml } from './paste-source'
 
@@ -40,17 +41,39 @@ function declared(el: HTMLElement, prop: string): string {
   if (prop === 'vertical-align' && /^SU[PB]$/.test(el.tagName))
     return el.tagName === 'SUP' ? 'super' : 'sub'
   const ofText = !/^(background-color|vertical-align)$/.test(prop) || el.tagName === 'SPAN'
-  return ofText ? el.style.getPropertyValue(prop) : ''
+  const own = ofText ? el.style.getPropertyValue(prop) : ''
+  // a file has no inline code but its font; a page's `monospace` names none
+  if (prop === 'font-family' && el.tagName === 'CODE')
+    return [own, CODE_BLOCK_PRESET.font].filter(Boolean).join(', ')
+  return own
 }
 
-/** Table subtrees are left alone: spreadsheet payloads route through the
- *  cell-unwrap lanes, and web-table cell styling keeps today's behavior. */
-const TABLE_SUBTREE = /^(TABLE|THEAD|TBODY|TFOOT|TR|TD|TH)$/
+/** Excel says a cell's fill by a class (`.xl65 { background: #DDEBF7; … }`) and nothing on it. */
+function fillExcelCells(doc: Document): boolean {
+  const fills = new Map<string, string>()
+  for (const { textContent } of doc.querySelectorAll('style'))
+    for (const [, name, rules] of textContent!.matchAll(/\.(xl\d+)\s*\{([^{}]*)\}/g)) {
+      const fill = /(?:^|[;\s])background(?:-color)?\s*:\s*([^;]+)/i.exec(rules!)?.[1]
+      if (fill) fills.set(name!, fill.trim())
+    }
+  if (!fills.size) return false
+  for (const cell of doc.querySelectorAll<HTMLElement>('td, th')) {
+    const fill = [...cell.classList].map((name) => fills.get(name)).find(Boolean)
+    // the browser takes nothing but a colour here
+    if (fill && !cell.style.backgroundColor) cell.style.backgroundColor = fill
+  }
+  return true
+}
+
+/** Tables keep what the parser reads by itself, but text in one of these inside a cell has its
+ *  look from every element around it up to the first block. */
+const IN_CELL = 'sup, sub, code'
+const INLINE = /^(SPAN|SUP|SUB|CODE)$/
 
 /**
  * Copy block-level inline font/size/color declarations down onto the spans
- * the mark parser reads. Every text node outside table subtrees gets its
- * nearest ancestor declaration per property, either on its existing direct
+ * the mark parser reads. Every text node outside tables (and the raised, lowered and code text in
+ * them) gets its nearest ancestor declaration per property, either on its existing direct
  * span parent (without overriding what that span declares itself) or via a
  * new wrapping span. Returns the input unchanged on any parse failure.
  */
@@ -58,25 +81,31 @@ export function pushDownWebInlineStyles(html: string): string {
   try {
     const doc = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
     const body = doc.body
+    let changed = fillExcelCells(doc)
+    // it names no font, and would hide the one its code element gets
+    for (const el of body.querySelectorAll<HTMLElement>('code [style]'))
+      if (/^monospace$/i.test(el.style.fontFamily)) el.style.fontFamily = ''
     const textNodes: Text[] = []
     const collect = (el: Element): void => {
       for (const child of [...el.childNodes]) {
         if (child.nodeType === 3 /* TEXT_NODE */) {
-          if ((child.textContent ?? '').trim()) textNodes.push(child as Text)
+          if ((child.textContent ?? '').trim() && (!el.closest('table') || el.closest(IN_CELL)))
+            textNodes.push(child as Text)
         } else if (child.nodeType === 1 /* ELEMENT_NODE */) {
           const tag = (child as Element).tagName
-          if (TABLE_SUBTREE.test(tag) || tag === 'SCRIPT' || tag === 'STYLE') continue
+          if (tag === 'SCRIPT' || tag === 'STYLE') continue
           collect(child as Element)
         }
       }
     }
     collect(body)
-    if (textNodes.length === 0) return html
 
     // nearest inline declaration per property, from the text node's element
     // chain up to (and including) body — blocks and spans alike
     const effective = (node: Text, prop: string): string => {
+      const inTable = !!node.parentElement?.closest('table')
       for (let el = node.parentElement; el; el = el.parentElement) {
+        if (inTable && !INLINE.test(el.tagName)) continue
         const v = declared(el, prop)
         if (v) return v
         if (el === body) break
@@ -84,7 +113,6 @@ export function pushDownWebInlineStyles(html: string): string {
       return ''
     }
 
-    let changed = false
     for (const node of textNodes) {
       const parent = node.parentElement
       if (!parent) continue

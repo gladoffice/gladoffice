@@ -20,6 +20,12 @@ export const RENDER_SCALE_SCHEMA = {
   description: `Size against the default (long side ${RENDER_LONG_SIDE} px), 1: less for an overview, more only for small detail.`,
 } as const
 
+/** The ruler switches of a render that draws none unless asked (`lead`: what they measure). */
+export const rulersOnRequest = (lead: string) => ({
+  rulers: { type: 'boolean', description: `${lead}, default false` },
+  grid: { type: 'boolean', description: 'with rulers: faint lines at their labels' },
+})
+
 /** The `render` catalog entry: a read tool, so it stays on read-only documents. */
 export function renderTool(
   description: string,

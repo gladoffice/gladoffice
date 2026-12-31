@@ -7,30 +7,17 @@
  */
 import type { ArtboardDocument, CanvasElement } from '../../types'
 import type { FixedFlyThrough } from '../../types-fly-through'
-import { mixColors } from '../../utils/color'
 import type { Track } from '../track'
 import { fixedBox, fixedPlace } from './paint'
-import { objectAtStop, type FixedObjectAt } from './scene'
+import { objectAtStop, shownColour, type FixedObjectAt } from './scene'
 
 /** the Morph name PowerPoint pairs an object by */
 const fixedMorphName = (id: string) => `!!fixed-${id}`
 
-/** the looks' colours blended by their shares, as the layer draws them over one another */
-function blended(at: FixedObjectAt): string | undefined {
-  let colour: string | undefined
-  let sum = 0
-  for (const { look, weight } of at.looks) {
-    if (look.colour === undefined || weight <= 0) continue
-    sum += weight
-    colour = colour === undefined ? look.colour : mixColors(colour, look.colour, weight / sum)
-  }
-  return colour
-}
-
 /** the object as an element of slide `page` at its state there */
 function objectOnSlide(at: FixedObjectAt, track: Track, page: string): CanvasElement {
   const el = at.element
-  const colour = blended(at)
+  const colour = shownColour(at)
   const field = el.type === 'shape' ? 'fill' : el.type === 'text' ? 'color' : null
   const box = fixedBox(el, fixedPlace(track, track))
   return {

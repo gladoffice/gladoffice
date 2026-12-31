@@ -5,6 +5,8 @@ import {
   type EntrySource,
   type MutationPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { ZipSource } from '@gladoffice/platform/file-zip'
+import { utf8Part } from '@gladoffice/xlsx-gateway/glad/utf8-part'
 import type { CentralEntry } from '@gladoffice/zip-gate'
 import { CliError, EXIT } from '../result'
 import { PACKAGE_LIMITS, readPartBytes, readZipDirectory } from '../limits'
@@ -96,3 +98,26 @@ export function workbookPackage(bytes: Buffer) {
 }
 
 export type WorkbookPackage = ReturnType<typeof workbookPackage>
+
+const WORKBOOK = 'xl/workbook.xml'
+
+/** The workbook part in UTF-8 when the package stores it as UTF-16; else null. */
+export function utf16Workbook(input: ZipSource): Uint8Array | null {
+  const dir = readZipDirectory(input, PACKAGE_LIMITS.xlsx)
+  const entry = dir?.entries.find((e) => Buffer.from(e.rawName).toString() === WORKBOOK)
+  return entry ? utf8Part(readPartBytes(input, entry)) : null
+}
+
+/** The package with `part` as its workbook part, every other part as it was. */
+export function withWorkbookPart(bytes: Uint8Array, part: Uint8Array): Promise<Uint8Array> {
+  const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const { write } = workbookPackage(buffer).plan({
+    replaced: new Map([[WORKBOOK, new TextDecoder().decode(part)]]),
+    added: new Map(),
+    addedBinary: new Map(),
+    removedEntries: [],
+    addedEntries: [],
+    touchedEntries: [WORKBOOK],
+  })
+  return write()
+}

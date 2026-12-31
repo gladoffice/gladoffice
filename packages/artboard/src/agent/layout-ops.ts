@@ -339,7 +339,7 @@ function constraintsOp(
     }
     patch.constraints = { h: op.h ?? now.h, v: op.v ?? now.v }
   }
-  if (op.pin !== undefined) Object.assign(patch, pinPatch(op.pin))
+  if (op.pin !== undefined) Object.assign(patch, pinPatch(op.pin, bp))
   if (!Object.keys(patch).length) throw new OpError('give absolute, h, v or pin')
   commit(doc, page, writeAt(plain(page), op.id, bp, { layout: patch }))
 }
@@ -416,7 +416,7 @@ function breakpointOp(doc: ArtboardDocument, kind: 'site' | 'app', op: Ops['setB
   }
   if (op.ratio !== undefined) {
     only('ratio', el.type === 'image', 'a picture has a crop ratio')
-    patch.layout = { ratio: nul(op.ratio) }
+    patch.layout = { ratio: op.ratio ?? 0 }
   }
   if (Object.keys(patch).length) next = writeAt(next, op.id, bp, patch)
   if (op.hidden !== undefined) next = setHiddenAt(next, op.id, bp, op.hidden)

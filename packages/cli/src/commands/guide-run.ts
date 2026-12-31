@@ -28,7 +28,8 @@ import {
 import { CliError, EXIT, unavailable, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
-import { stylepickDataDir, templatesDir } from '../resources'
+import { templatesAvailable } from '../library-site'
+import { stylepickDataDir } from '../resources'
 import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { createGuideSearch } from './guide-search'
 import { viewersGuide } from './viewers'
@@ -37,6 +38,7 @@ import { FILE_OPS, isListed, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 import { DOC_INFO_OP, docInfoEntry } from '../formats/doc-info'
+import { TEXTS_OP, writeTextsEntry } from '../formats/office-texts'
 
 const TRACK_HOW =
   'make edits as tracked changes with `gladoffice docs apply <file> --ops <ops.json> --track --author "Name"` (MCP docs_apply: "track": true, "author": "Name")'
@@ -190,9 +192,9 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (topic && guides && Object.hasOwn(guides, topic)) return { summary: await guides[topic]!() }
   const { catalog, text } = await load(domain, topic, flagBool(args, 'index'))
   if (!topic) {
-    const missingTemplates = domain === 'design' && templatesDir() === null
+    const missingTemplates = domain === 'design' && !templatesAvailable(ctx.env)
     const capability = missingTemplates
-      ? '<!-- cli -->Template catalogue unavailable in this installation. `design search` needs the offline template library. With a local template file, use `design create --template <file.json>`.<!-- /cli --><!-- mcp -->Template catalogue unavailable in this installation. `design_templates` needs the offline template library. With a local template file, use `design_create {"template":"file.json","out":"design.glad"}`.<!-- /mcp -->'
+      ? '<!-- cli -->Template catalogue unavailable in this installation. `design search` needs the template library (GLADOFFICE_LIBRARY_SITE is off). With a local template file, use `design create --template <file.json>`.<!-- /cli --><!-- mcp -->Template catalogue unavailable in this installation. `design_templates` needs the template library (GLADOFFICE_LIBRARY_SITE is off). With a local template file, use `design_create {"template":"file.json","out":"design.glad"}`.<!-- /mcp -->'
       : domain === 'design'
         ? 'Template catalogue available in this installation.'
         : ''
@@ -340,6 +342,7 @@ async function load(
         'Every op: { "op": "<name>", "target": { "slide": <index|"s_n">, "el"?: "e_*" }, ...fields }.',
         "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (no target), or `create --type pptx --design-md <file>`.",
         `The file's Info (title, author, subject, …) is set with ${DOC_INFO_OP} (no target; \`gladoffice guide slides ${DOC_INFO_OP}\`).`,
+        `To translate the whole deck: read with --texts, then ${TEXTS_OP}, then \`gladoffice slides audit\` for the boxes that overflow.`,
         'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `gladoffice slides read <file>` lists ids and geometry.',
         "Each record's `created` gives the new element's id as `gladoffice slides read` lists it, so a later batch targets it without reading again.",
         'Vocabulary:',
@@ -389,7 +392,7 @@ function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
     doc: `${DESIGN_MD_NOTE}. It becomes an applyTheme (colours, heading and body fonts).`,
   })
   // the file's Info, written by slides apply itself (docs/spec/document-info.md, CLI and MCP)
-  ops.push(docInfoEntry('deck'))
+  ops.push(docInfoEntry('deck'), writeTextsEntry('deck'))
   const groups = docs.OP_GROUPS.map((g) => ({
     name: g,
     summary: docs.OP_GUIDES[g].summary,
@@ -413,6 +416,7 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
     'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
     FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --from doc.md --design-md DESIGN.md --out doc.docx`.",
+    `To translate the whole document: read with --texts, then ${TEXTS_OP} (it keeps the formatting through marks).`,
     `Tracked changes: ${TRACK_HOW}; \`gladoffice guide docs track-changes\` covers accepting them and comments.`,
     'Heading numbering (1, 1.1, 1.1.1): {"op":"defineList","headings":true,"levels":[{"format":"decimal","text":"%1"},{"format":"decimal","text":"%1.%2"},{"format":"decimal","text":"%1.%2.%3"}]} numbers every Heading 1-3 through its style, as Word does; never type numbers into heading text.',
     GLADDOC_NOTE,

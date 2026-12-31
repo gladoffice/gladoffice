@@ -51,6 +51,47 @@ const ICS = [
   'END:VCALENDAR',
 ].join('\r\n')
 
+test('an all-day event on the first of a month opens at that month, also west of Greenwich', async () => {
+  vi.stubEnv('TZ', 'America/Los_Angeles')
+  try {
+    const day = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'DTSTART;VALUE=DATE:20260201', 'SUMMARY:Fair']
+    const text = [...day, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+    const root = host()
+    const handle = await mountEditor(root, context(file(text, 'fair.ics')))
+    ;[...root.querySelectorAll('button')].find((b) => b.textContent === 'Month')!.click()
+    flushSync()
+    expect(root.querySelector('.vc-month-title')!.textContent).toBe('February 2026')
+    handle.dispose()
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
+test('a long calendar makes one date formatter for its list, not one for each event', async () => {
+  const events = Array.from({ length: 300 }, (_, i) =>
+    ICS.split('\r\n')
+      .slice(1, -1)
+      .map((line) => (/RRULE/.test(line) ? `UID:${i}` : line)),
+  )
+  const long = ['BEGIN:VCALENDAR', ...events.flat(), 'END:VCALENDAR'].join('\r\n')
+  let made = 0
+  const DateTimeFormat = Intl.DateTimeFormat
+  Intl.DateTimeFormat = class extends DateTimeFormat {
+    constructor(...options: ConstructorParameters<typeof DateTimeFormat>) {
+      super(...options)
+      made++
+    }
+  } as typeof DateTimeFormat
+  try {
+    const root = host()
+    await mountEditor(root, context(file(long, 'years.ics')))
+    expect(root.querySelectorAll('[data-calendar-event]')).toHaveLength(300)
+    expect(made).toBeLessThan(20)
+  } finally {
+    Intl.DateTimeFormat = DateTimeFormat
+  }
+})
+
 test('an ics opens as a list and a month view with event details', async () => {
   const root = host()
   const handle = await mountEditor(root, context(file(ICS, 'classes.ics')))

@@ -47,7 +47,7 @@ export {
   SITE_PAGE_ROLES,
   TEXT_ROLES,
 }
-import { ANIMATION_EFFECTS } from './animation-effects.mjs'
+import { ANIMATION_EFFECTS, LOOP_EFFECTS } from './animation-effects.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -104,21 +104,6 @@ const HOVER_EFFECTS = new Set([
   // batch 3: a press (docs/spec/motion.md, 9.12) and a tilt (9.11)
   'tap-press',
   'hover-tilt',
-])
-const LOOP_EFFECTS = new Set([
-  'float',
-  'rotate-loop',
-  'heartbeat',
-  'line-boil',
-  'mesh-drift',
-  'marquee',
-  // the gallery effects (docs/spec/motion.md, 9.13)
-  'fire-flicker',
-  'lamp-flicker',
-  // batch 4 (docs/spec/motion.md, 9.14)
-  'shader-bg',
-  'living-photo',
-  'turntable-3d',
 ])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
@@ -779,7 +764,7 @@ function checkElement(errors, el, W, H, path, cat) {
         ((el.type !== 'shape' && el.type !== 'image') ||
           !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
       (a.effect === 'living-photo' && el.type !== 'image') ||
-      ((a.effect === 'axis-morph' || a.effect === 'axis-lens') && el.type !== 'text') ||
+      (['axis-morph', 'axis-lens', 'axis-wave'].includes(a.effect) && el.type !== 'text') ||
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||

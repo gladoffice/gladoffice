@@ -59,6 +59,7 @@ export default {
   alignBottom: '아래쪽 가장자리 정렬',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: '필터 적용 중… {percent}',
   upscaleEnhance: '스마트 확대 및 보정',
@@ -79,6 +80,7 @@ export default {
   resampleSmooth: '부드럽게',
   resampleNearest: '최근접 이웃',
   contentFillToolHint: '제거할 물체의 둘레를 그리세요',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: '주변 영역의 내용으로 선택 영역 채우기',
   selectAreaFirst: '먼저 영역을 선택하세요',
   // English until translated

@@ -279,6 +279,8 @@ export default {
   openingWorkspace: '작업 공간을 여는 중…',
   downloadingEditor: '{name} 편집기 다운로드 중…',
   editorFrameTitle: '{kind} 편집기: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',
@@ -333,6 +335,8 @@ export default {
   convertReasonOpenFailed: '이 파일을 열 수 없습니다',
   convertReasonNotOffered: '이 파일은 {format} 형식을 지원하지 않습니다',
   convertReasonTooLong: '변환하는 데 너무 오래 걸렸습니다',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: '이 브라우저에서는 동영상을 내보낼 수 없습니다',
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
   errorDiskFull:
@@ -816,6 +820,7 @@ export default {
     '“{name}”에는 큰 파일({size})이 있습니다. 기록은 변경할 때마다 파일 전체의 사본을 보관하므로 폴더가 그만큼 커집니다.',
   gitIgnoresDocument:
     'Git이 “{path}” 파일을 무시하므로 “{name}”의 버전은 폴더의 기록이 아닌 이 기기에 보관됩니다.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: '메모를 남기고 저장…',

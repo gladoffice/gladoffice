@@ -3,6 +3,7 @@
  * Stems (docs/spec/music/synthesizer.md, Stems): each track of a score rendered alone, as it
  * sounds in the mix before the compressor and the limiter. One track is held at a time.
  */
+import { volumeCurveGain } from '@gladoffice/gladformat/curve'
 import { arrange } from '../arrange'
 import type { MusicDoc, Track } from '../model'
 import { playedScore } from '../played-track'
@@ -11,6 +12,7 @@ import { CutReverb, tailCuts } from './cuts'
 import { outputStage } from './master'
 import {
   SAMPLE_RATE,
+  renderEnd,
   renderLength,
   renderSegment,
   segmentSpecs,
@@ -59,12 +61,14 @@ export function scoreStems(score: MusicDoc, options: StemOptions = {}): Stems {
   const plan = reverbPlan(doc.master.reverb, sampleRate)
   // the whole score's length and cuts, whichever track is rendered: the stems line up
   const cuts = tailCuts(doc, arrangement, sampleRate).reverb
-  const total = renderLength(specs, plan.tail)
-  const length =
-    options.to === undefined ? total : Math.min(total, Math.round(options.to * sampleRate))
+  const sound = renderLength(specs, plan.tail)
+  const length = renderEnd(arrangement, sound, sampleRate, options.to)
   const heard = specs
     .map((spec) => ({ spec, gains: trackGains(doc, spec) }))
-    .filter(({ gains }) => gains.dryL || gains.dryR)
+    .filter(
+      ({ spec, gains }) =>
+        (gains.dryL || gains.dryR) && (spec.volume?.some((p) => volumeCurveGain(p.value)) ?? true),
+    )
   const tracks = doc.tracks.filter((track) => heard.some(({ spec }) => spec.track.id === track.id))
   // without the limiter's curve the master's drive and level are one gain: the stems add up
   const gain = outputStage({ ...doc.master, limiter: false })(1)

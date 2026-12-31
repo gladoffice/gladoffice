@@ -861,7 +861,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
       canSaveFolders: () => !!pickers().showDirectoryPicker,
-      ...projectFolder({ storage, visible, pickers, ensureWritable }),
+      ...projectFolder({ storage, visible, pickers, ensureWritable, handles, inTurn }),
       openFolder: () =>
         visible('Open files', async () => {
           let picked: DirectoryHandleLike

@@ -15,6 +15,7 @@ export default {
   silence: 'Ticho',
   effects: 'Efekty',
   insertSpeech: 'Vložit řeč…',
+  transcribeSpeech: 'Přepsat řeč…',
   speechTrack: 'Řeč',
   record: 'Nahrávat',
   stopRecording: 'Zastavit nahrávání',
