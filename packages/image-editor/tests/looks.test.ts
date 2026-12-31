@@ -13,7 +13,12 @@ import { PictureDoc } from '../src/doc'
 import { loadFilter } from '../src/filters/filter'
 import { runFilter } from '../src/filters/filter.worker'
 import { en as late } from '../src/late/locales/en'
-import { LOOK_GROUPS, LOOKS, lookById, type Look } from '../src/looks/looks'
+import { decodePsd, encodePsd } from '../src/formats/psd'
+import { composite } from '../src/layers/composite'
+import { groupLayer } from '../src/layers/model'
+import { forPsd, fromPsd } from '../src/layers/psd'
+import { addLookLayers } from '../src/looks/layers'
+import { layered, LOOK_GROUPS, LOOKS, lookById, type Look } from '../src/looks/looks'
 import { myLooks } from '../src/looks/mine'
 import { LOOK_ADJUSTMENTS, LOOK_FILTERS, renderLook } from '../src/looks/render'
 import { blank, type Pixels } from '../src/pixels'
@@ -224,6 +229,85 @@ describe('looks', () => {
     expect(out.data).toEqual(renderLook(src, look, 60, 0.5).data)
     // the dialog's preview on a scaled copy scales the look's distances
     expect(def.fields).toEqual([expect.objectContaining({ key: 'scale', px: true })])
+  })
+})
+
+describe('looks as adjustment layers', () => {
+  const layeredLooks = LOOKS.filter(layered)
+  const names = { group: 'Look', of: (key: string) => key }
+  /** the largest difference of a channel */
+  const apart = (a: Pixels, b: Pixels) =>
+    a.data.reduce((worst, v, i) => Math.max(worst, Math.abs(v - b.data[i]!)), 0)
+
+  it('a look as layers shows what the look on the pixels gives, at any Amount', () => {
+    expect(layeredLooks.length).toBeGreaterThan(10)
+    for (const look of layeredLooks)
+      for (const amount of [100, 60]) {
+        const doc = new PictureDoc(40, 20, photo(40, 20))
+        addLookLayers(doc, look, amount, names)
+        expect(doc.layers.map((l) => l.kind)).toEqual([
+          undefined,
+          ...look.steps.map(() => 'adjustment'),
+          'group',
+        ])
+        const want = renderLook(photo(40, 20), look, amount)
+        expect(apart(composite(doc.layers, 40, 20), want), look.id).toBeLessThanOrEqual(1)
+        // one step, and the pixels under it are untouched
+        expect(doc.history.steps.map((s) => s.label)).toEqual(['looks'])
+        expect(doc.layers[0]!.pixels.data).toEqual(photo(40, 20).data)
+        doc.undo()
+        expect(doc.layers).toHaveLength(1)
+      }
+  })
+
+  it('look layers keep to the selection and stay in the group of the layer below', () => {
+    const doc = new PictureDoc(40, 20, photo(40, 20))
+    groupLayer(doc, 'Photo')
+    doc.active = 0
+    doc.selection = boxMask(40, 20, [0, 0, 20, 20])
+    addLookLayers(doc, lookById('sepia')!, 100, names)
+    const own = doc.layers[doc.active]!
+    expect(own).toMatchObject({ kind: 'group', name: 'Look', parent: doc.layers.at(-1)!.id })
+    const got = composite(doc.layers, 40, 20)
+    const want = renderLook(photo(40, 20), lookById('sepia')!, 100)
+    for (let y = 0; y < 20; y++)
+      for (let x = 0; x < 40; x++) {
+        const from = x < 20 ? want : photo(40, 20)
+        for (let c = 0; c < 4; c++) {
+          const i = (y * 40 + x) * 4 + c
+          expect(Math.abs(got.data[i]! - from.data[i]!)).toBeLessThanOrEqual(1)
+        }
+      }
+  })
+
+  it('look layers come back from a PSD as layers that show the same', () => {
+    for (const look of layeredLooks) {
+      const doc = new PictureDoc(40, 20, photo(40, 20))
+      addLookLayers(doc, look, 60, names)
+      const flat = composite(doc.layers, 40, 20)
+      const file = encodePsd(forPsd(doc.layers as never), 40, 20, flat)
+      const back = fromPsd(decodePsd(file).layers)
+      expect(back.map((l) => l.kind)).toEqual(doc.layers.map((l) => l.kind))
+      expect(back.at(-1)!.opacity).toBeCloseTo(0.6, 2)
+      const opened = back.map((l, i) => ({ ...doc.layers[i]!, adjustment: l.adjustment }))
+      // Temperature and tint has no layer there: it is written as Levels, in whole numbers
+      expect(apart(composite(opened as never, 40, 20), flat), look.id).toBeLessThanOrEqual(3)
+    }
+  })
+
+  it('applyLook asLayer adds the layers, and refuses a look with a filter step', async () => {
+    const doc = new PictureDoc(16, 16, photo(16, 16))
+    const done = await applyImageOps(doc, [
+      { op: 'applyLook', look: 'food', amount: 50, asLayer: true },
+    ])
+    expect(done).toMatchObject({ changed: true })
+    expect(doc.layers.at(-1)).toMatchObject({ kind: 'group', name: 'Food', opacity: 0.5 })
+    expect(doc.layers).toHaveLength(5)
+    const refused = await applyImageOps(doc, [{ op: 'applyLook', look: 'lofi', asLayer: true }])
+    expect(refused).toMatchObject({
+      failure: { error: expect.stringMatching(/lofi has a filter step.*faded/) },
+    })
+    expect(doc.layers).toHaveLength(5)
   })
 })
 

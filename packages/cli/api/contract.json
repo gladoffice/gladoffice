@@ -224,6 +224,7 @@
         "brief": "value",
         "category": "value",
         "content": "value",
+        "data": "value",
         "design-md": "value",
         "dry-run": "switch",
         "embed-fonts": "value",
@@ -250,7 +251,7 @@
         "texts": "switch",
         "type": "value"
       },
-      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
+      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH> | --data <json|file>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
     },
     "docs": {
       "options": {
@@ -944,6 +945,17 @@
     "design_create": {
       "blank": {
         "type": "string"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "items": {},
+            "type": "array"
+          },
+          {
+            "type": "object"
+          }
+        ]
       },
       "design_md": {
         "type": "string"
@@ -14088,6 +14100,9 @@
             "minimum": 0,
             "type": "number"
           },
+          "asLayer": {
+            "type": "boolean"
+          },
           "layer": {
             "minimum": 0,
             "type": "integer"
@@ -15465,6 +15480,47 @@
         "fields": {},
         "group": "size"
       },
+      "flare": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "hue": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "placeX": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "placeY": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 100,
+            "minimum": 5,
+            "type": "number"
+          }
+        },
+        "group": "filter"
+      },
       "flattenFrames": {
         "fields": {},
         "group": "frames",
@@ -16486,6 +16542,46 @@
           }
         },
         "group": "select"
+      },
+      "rainbow": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "placeX": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "placeY": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 200,
+            "minimum": 5,
+            "type": "number"
+          },
+          "width": {
+            "maximum": 50,
+            "minimum": 2,
+            "type": "number"
+          }
+        },
+        "group": "filter"
       },
       "rasterizeLayer": {
         "fields": {
@@ -35430,6 +35526,17 @@
       "params": {
         "blank": {
           "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "object"
+            }
+          ]
         },
         "design_md": {
           "type": "string"

@@ -93,7 +93,9 @@ test('looks: thumbnails come, a look previews, Amount 0 is the original, OK is o
   await expect.poll(() => signature(canvas)).toBe(before)
 })
 
-test('looks: a look saved under a name is there after a reload, and is deleted', async ({ page }) => {
+test('looks: a look saved under a name is there after a reload, and is deleted', async ({
+  page,
+}) => {
   let root = await openPicture(page)
   let list = await openLooks(root)
   await list.getByRole('option', { name: 'Sepia' }).click()

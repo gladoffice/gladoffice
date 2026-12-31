@@ -3769,8 +3769,8 @@ steps: readonly LookStep[] }`, `LookStep = { kind: 'adjustment'; id; values } | 
   The recipes were tuned on a contact sheet of portraits, landscapes, food and street photos
   from the picture library: each look distinct, no harsh clipping of skin.
 
-- **AI op** `applyLook {look, amount?, layer?}` (filter group): `look` one of the ids above,
-  `amount` 0–100 (100); the same `renderLook` on the active layer inside the selection, one
+- **AI op** `applyLook {look, amount?, asLayer?, layer?}` (filter group): `look` one of the ids above,
+  `amount` 0–100 (100), `asLayer` (As adjustment layers); the same `renderLook` on the active layer inside the selection, one
   step "Looks" (in the app it runs in the filter worker). The guide lists every id with its
   one-line description. CLI and MCP run it as any `image_apply` op.
 
@@ -3876,13 +3876,37 @@ amount}]}`, at most 50; `src/looks/mine.ts` over `src/own-presets.ts`, which My 
   work on a document open in the app; a run on a file alone has no browser, so there it takes
   `look` with `amount`, which gives the same pixels.
 
-Acceptance (`packages/image-editor/tests/looks-ui.test.ts`, `looks.test.ts`):
+##### As adjustment layers (Beta, decision 2026-12-31)
+
+- **What it does:** **Add as adjustment layers** in the dialog puts the chosen look above the active
+  layer, in its group, as one step "Looks": a group named after the look (or my look), one
+  adjustment layer in it for each step, the group's opacity the Amount, the selection its mask.
+  The group passes through, so the picture shows what the look on the pixels gives (to a level of
+  rounding), each step opens in its own dialog, and the pixels stay. As every adjustment layer it
+  acts on all layers below, not on the active one alone; the button's tooltip says so.
+- **Which looks:** those whose steps are all adjustments (12 of the 21: Faded, Warm, Cool, Fresh,
+  Teal & orange, Vivid, Muted, Food and the four of Black & white). The nine others blur, sharpen,
+  or add grain or a vignette. Those are filters, which read neighbouring pixels or the place in
+  the picture, and no adjustment layer here or in a PSD does. For them the button is off and its
+  tooltip says why; no part of a look is left out silently, and no new kind of layer is made.
+- **PSD:** nothing new to lose. The group, its opacity and mask and Curves, Hue/Saturation, Color
+  Balance and Black & White go in as Photoshop's own; Temperature and tint, as before, as Levels
+  that show the same.
+- **`applyLook {asLayer: true}`** does the same for the assistant, the CLI and MCP, and refuses the
+  nine by name. Core: `src/looks/layers.ts`, `layered` in `looks.ts`.
+
+Acceptance of both parts (`packages/image-editor/tests/looks-ui.test.ts`, `looks.test.ts`):
 
 - `a look saved under a name comes first, brings its Amount and paints the same`
 - `a look of mine is renamed and deleted, and Undo brings it back`
 - `My looks holds at most 50, and a damaged store or an unknown look reads as none`
 - (`e2e/web/image-editor-looks.spec.ts`) `looks: a look saved under a name is there after a reload,
 and is deleted`
+- `Add as adjustment layers leaves the pixels and closes; a look with a filter says why not`
+- `a look as layers shows what the look on the pixels gives, at any Amount`
+- `look layers keep to the selection and stay in the group of the layer below`
+- `look layers come back from a PSD as layers that show the same`
+- `applyLook asLayer adds the layers, and refuses a look with a filter step`
 - `applyLook takes one of My looks by its name, with the Amount it was saved with`
 - (`apps/web/tests/settings-transfer.test.ts`) `every stored settings key is exported or excluded`
   finds a `localStorage` name wherever it is written, not only beside a storage call

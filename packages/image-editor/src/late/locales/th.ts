@@ -260,6 +260,10 @@ export default {
   myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
   renameMyLook: 'Rename…',
   myLookDeleted: 'Look deleted',
+  lookAsLayers: 'Add as adjustment layers',
+  lookAsLayersTip: 'A group of adjustment layers over everything below, each open to changes',
+  lookNotLayers:
+    'This look also blurs, sharpens or adds grain or a vignette, which adjustment layers cannot do',
   lossNotKept: 'การบันทึกที่นี่จะไม่เก็บสิ่งต่อไปนี้จากไฟล์ไว้: {items}',
   lossAsks: 'การบันทึกครั้งแรกจะถามว่าจะบันทึกไว้ที่ใด ไฟล์ต้นฉบับจึงคงอยู่ตามเดิมได้',
   lossPages: 'หน้าอื่น',

@@ -5,7 +5,10 @@
  * it runs in the filter worker, as the dialog's OK.
  */
 import type { PictureDoc } from '../doc'
-import { lookById, LOOKS } from '../looks/looks'
+import { rejectedOp } from '@gladoffice/platform/op-catalog'
+import type { LateKey } from '../late/strings.svelte'
+import { addLookLayers } from '../looks/layers'
+import { layered, lookById, LOOKS } from '../looks/looks'
 import { myLooks } from '../looks/mine'
 import lookFilter from '../filters/look'
 import type { RenderHelpers } from './auto'
@@ -38,6 +41,9 @@ export const LOOK_NOTES: Readonly<Record<string, string>> = {
 }
 
 export const LOOK_OP = 'applyLook'
+const LAYERED = LOOKS.filter(layered)
+  .map((l) => l.id)
+  .join(', ')
 
 export const LOOK_OP_DEF: OpDef = {
   op: LOOK_OP,
@@ -55,6 +61,10 @@ export const LOOK_OP_DEF: OpDef = {
       100,
       'percent of the look over the original; default 100, or what one of My looks was saved with',
     ),
+    asLayer: {
+      type: 'boolean',
+      description: `add a group of adjustment layers above the layer, over everything below, instead of changing pixels; amount is its opacity. Only ${LAYERED}`,
+    },
     layer: LAYER,
   },
   examples: ['{"op":"applyLook","look":"vintageFilm","amount":70}'],
@@ -75,13 +85,24 @@ export async function lookOp(
   h: RenderHelpers,
 ): Promise<string> {
   h.pick()
-  h.needPixels()
   // a built-in id wins over a look of the person's own with that name
   const own = lookById(raw.look as string)
     ? undefined
     : myLooks.all().find((l) => l.name === raw.look)
   const look = lookById(own?.look ?? (raw.look as string))!
   const amount = (raw.amount as number | undefined) ?? own?.amount ?? 100
+  if (raw.asLayer) {
+    if (!layered(look))
+      throw rejectedOp(
+        `${look.id} has a filter step, which no adjustment layer holds; as layers: ${LAYERED}`,
+      )
+    if (!amount) return `${look.id} at 0 % adds nothing`
+    const group =
+      own?.name ?? h.late(`look${look.id[0]!.toUpperCase()}${look.id.slice(1)}` as LateKey)
+    addLookLayers(doc, look, amount, { group, of: h.name })
+    return `${look.id} look at ${amount} % added as group #${doc.active} of ${look.steps.length} adjustment layers`
+  }
+  h.needPixels()
   const values = { look: look.id, amount, scale: 1 }
   const whole = h.whole(lookFilter, values)
   if (h.filter) {

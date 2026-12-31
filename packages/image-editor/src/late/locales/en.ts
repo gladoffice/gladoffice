@@ -279,6 +279,10 @@ export const en = {
   myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
   renameMyLook: 'Rename…',
   myLookDeleted: 'Look deleted',
+  lookAsLayers: 'Add as adjustment layers',
+  lookAsLayersTip: 'A group of adjustment layers over everything below, each open to changes',
+  lookNotLayers:
+    'This look also blurs, sharpens or adds grain or a vignette, which adjustment layers cannot do',
   // the notice as a file opens that holds more than a save keeps; {items}: a list of the
   // lines below, joined as the language joins a list ("other pages, guides, and smart objects")
   lossNotKept: 'Saving here does not keep this from the file: {items}.',

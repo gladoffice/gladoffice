@@ -6,7 +6,7 @@
 // picker, the panel or the first `,` `.` key.
 import type { EditorState } from '../editor/state.svelte'
 import { lateText } from '../late/strings.svelte'
-import { MAX_OWN, ownPresets, type OwnPreset } from '../own-presets'
+import { ownPresets, type OwnPreset } from '../own-presets'
 import {
   STROKE_FIELDS,
   brushDefaults,

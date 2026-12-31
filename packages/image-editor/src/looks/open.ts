@@ -7,12 +7,13 @@ import { isPlatformCancellation } from '@gladoffice/platform'
 import { bounds } from '../adjust/maths'
 import { lateText, type LateKey } from '../late/strings.svelte'
 import { fitInto } from '../fit-into'
+import type { Key } from '../i18n'
 import type { Pixels } from '../pixels'
 import type { CommandSurface, ToolContext } from '../tools/context'
 import { filterSession, hasPixels, loadFilter } from '../filters/filter'
 import type { FilterDef } from '../filters/def'
 import { filtered } from '../filters/run'
-import type { Look } from './looks'
+import { lookById, type Look } from './looks'
 import type { MyLook } from './mine'
 
 /** a thumbnail's long side in CSS pixels (--pe-look-size in LooksDialog.svelte) */
@@ -108,6 +109,14 @@ export async function openLooks(
   ]
   ctx.dialog(Dialog, {
     def,
+    addLayers: async (id: string, amount: number, group: string) => {
+      const { addLookLayers } = await import('./layers')
+      await ctx.enqueue(() => {
+        const at = ctx.doc.layers.indexOf(surface.stackLayer)
+        const names = { group, of: (key: Key) => ctx.t(key) }
+        if (at >= 0) addLookLayers(ctx.doc, lookById(id)!, amount, names, at, surface.selection)
+      })
+    },
     session: filterSession(ctx, def, surface),
     small: () =>
       smallCopy(layer.pixels, box, Math.round(THUMB * (globalThis.devicePixelRatio || 1))),

@@ -330,4 +330,7 @@ export const LOOKS: readonly Look[] = [
   },
 ]
 
+/** whether it can be adjustment layers: no step is a filter, which has no such layer */
+export const layered = (look: Look): boolean => look.steps.every((s) => s.kind === 'adjustment')
+
 export const lookById = (id: string): Look | undefined => LOOKS.find((look) => look.id === id)

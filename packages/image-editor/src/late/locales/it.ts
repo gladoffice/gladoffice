@@ -264,6 +264,10 @@ export default {
   myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
   renameMyLook: 'Rename…',
   myLookDeleted: 'Look deleted',
+  lookAsLayers: 'Add as adjustment layers',
+  lookAsLayersTip: 'A group of adjustment layers over everything below, each open to changes',
+  lookNotLayers:
+    'This look also blurs, sharpens or adds grain or a vignette, which adjustment layers cannot do',
   lossNotKept: 'Salvando qui non vengono conservati questi elementi del file: {items}.',
   lossAsks: 'Al primo salvataggio viene chiesto dove salvare, così l’originale può restare com’è.',
   lossPages: 'le altre pagine',

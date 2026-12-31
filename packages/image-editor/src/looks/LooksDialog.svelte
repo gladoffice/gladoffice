@@ -17,7 +17,7 @@
   import type { Pixels } from '../pixels'
   import type { DialogProps } from '../tools/context'
   import { lateText } from '../late/strings.svelte'
-  import { LOOK_GROUPS, LOOKS, type Look } from './looks'
+  import { layered, LOOK_GROUPS, lookById, LOOKS, type Look } from './looks'
   import { myLooks, type MyLook } from './mine'
   import { groupName, lookName, renderThumbs } from './open'
 
@@ -27,10 +27,12 @@
     def,
     session,
     small,
+    addLayers,
   }: DialogProps & {
     def: FilterDef
     session: AdjustSession
     small: () => Promise<{ pixels: Pixels; scale: number }>
+    addLayers: (look: string, amount: number, group: string) => Promise<void>
   } = $props()
   const uid = $props.id()
   const code = $derived(ctx.lang ?? 'en')
@@ -87,6 +89,13 @@
   export function ok() {
     if (values) session.ok(values)
     else session.cancel()
+  }
+  const canLayer = $derived(!!values && layered(lookById(values.look)!))
+  function asLayers() {
+    if (!values) return
+    session.cancel()
+    close()
+    void addLayers(values.look, amount, own?.name ?? lookName(code, lookById(values.look)!))
   }
   export function cancel() {
     session.cancel()
@@ -281,6 +290,14 @@
       >
     {/if}
   </div>
+  <button
+    type="button"
+    class="pe-text-button pe-look-layers"
+    disabled={!canLayer}
+    title={t(values && !canLayer ? 'lookNotLayers' : 'lookAsLayersTip')}
+    onclick={asLayers}
+    data-pe-look-layers>{t('lookAsLayers')}</button
+  >
   {#if naming}
     <input
       class="pe-look-name"
@@ -306,7 +323,7 @@
     /* four tiles a row */
     width: calc(4 * (var(--pe-look-size) + 12px) + 3 * 4px);
     max-width: 100%;
-    max-height: min(50vh, 420px);
+    max-height: min(40vh, 420px);
     overflow-y: auto;
   }
   .pe-looks-heading {
@@ -369,6 +386,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 8px;
+  }
+  .pe-look-layers {
+    align-self: start;
   }
   .pe-look-name {
     min-height: 28px;

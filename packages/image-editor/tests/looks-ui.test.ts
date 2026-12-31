@@ -210,6 +210,26 @@ describe('Looks dialog', () => {
     expect(options($)[1]!.getAttribute('aria-selected')).toBe('true')
   })
 
+  it('Add as adjustment layers leaves the pixels and closes; a look with a filter says why not', async () => {
+    const { $, doc } = mountEditor({ doc: new PictureDoc(40, 30, photo(40, 30)), packs: [filters] })
+    const before = [...doc.layer.pixels.data]
+    await openLooks($)
+    const button = $('[data-pe-look-layers]') as HTMLButtonElement
+    expect(button.disabled).toBe(true)
+    await fireEvent.click($('[data-pe-look="lofi"]')!)
+    expect(button.disabled).toBe(true)
+    expect(button.title).toContain('grain')
+    await fireEvent.click($('[data-pe-look="sepia"]')!)
+    await fireEvent.input($('[data-pe-look-amount]')!, { target: { value: '70' } })
+    await fireEvent.click(button)
+    expect($('[data-pe-dialog]')).toBeNull()
+    await waitFor(() => expect(doc.layers).toHaveLength(4))
+    expect(doc.layers.map((l) => l.name).slice(1)).toEqual(['Black and white', 'Curves', 'Sepia'])
+    expect(doc.layers[3]).toMatchObject({ kind: 'group', opacity: 0.7 })
+    expect([...doc.layers[0]!.pixels.data]).toEqual(before)
+    expect(doc.history.steps).toHaveLength(1)
+  })
+
   it('My looks holds at most 50, and a damaged store or an unknown look reads as none', async () => {
     for (let i = 0; i < MAX_OWN; i++) myLooks.add(`look ${i}`, { look: 'warm', amount: 50 })
     const { $ } = mountEditor({ doc: new PictureDoc(8, 8, photo(8, 8)), packs: [filters] })

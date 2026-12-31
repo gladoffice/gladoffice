@@ -262,6 +262,10 @@ export default {
   myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
   renameMyLook: 'Rename…',
   myLookDeleted: 'Look deleted',
+  lookAsLayers: 'Add as adjustment layers',
+  lookAsLayersTip: 'A group of adjustment layers over everything below, each open to changes',
+  lookNotLayers:
+    'This look also blurs, sharpens or adds grain or a vignette, which adjustment layers cannot do',
   lossNotKept: '여기에서 저장하면 파일의 다음 항목이 유지되지 않습니다: {items}.',
   lossAsks: '처음 저장할 때 저장 위치를 물으므로 원본은 그대로 둘 수 있습니다.',
   lossPages: '다른 페이지',
