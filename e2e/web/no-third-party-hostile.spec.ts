@@ -618,6 +618,15 @@ const cases: Case[] = [
     title: 'EPUB',
     file: hostileEpub,
     arrives: ['chapter-img.png', 'chapter-anchor'],
+    refused: [
+      'http://ext-epub.invalid/chapter-font.woff',
+      'http://ext-epub.invalid/chapter-img.png',
+      'http://ext-epub.invalid/chapter-poster.png',
+      'http://ext-epub.invalid/chapter-link.css',
+      'https://ext-epub.example.net/chapter-srcset.png',
+      'https://ext-epub.example.net/chapter-svg-image.png',
+      'https://ext-epub.example.net/chapter-import.css',
+    ],
     views: {
       'turn pages': async ({ page }) => {
         await expect
