@@ -617,7 +617,7 @@ fallback the id of the shape`); a picture without `spPr` gets an empty one.
     relationship identifies the main part, the same rules rebuild it on save.
     Acceptance (`packages/ooxml-repair/tests/repair.test.ts`):
     `a save rebuilds a missing content types manifest from surviving relationships`. When the
-    package's own relationships (`_rels/.rels`) are absent or name no main part, and that part
+    package's own relationships (`_rels/.rels`) are absent or name no main part there is, and that part
     is in its usual place (`word/document.xml`, `xl/workbook.xml`, `ppt/presentation.xml`),
     they name it again (2026-12-31): `a save writes a missing first relationships part for a
 main part in its usual place`. A main part elsewhere is not guessed: such a file does not open

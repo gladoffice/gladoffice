@@ -478,6 +478,11 @@ describe('repairPackage', () => {
     )
     expect(rels).toContain('Id="rId1"')
     expect(rels).toMatch(/Id="rId2" Type="[^"]*\/officeDocument" Target="word\/document.xml"/)
+    // a relationship whose part is not there names none, and goes
+    const stale = ROOT_RELS.replace('word/document.xml', 'word/old.xml')
+    const mended = repairDocx(docx('<w:p/>', { '_rels/.rels': strToU8(stale) }))
+    expect(text(mended, '_rels/.rels')).toMatch(/\/officeDocument" Target="word\/document.xml"/)
+    expect(text(mended, '_rels/.rels')).not.toContain('old.xml')
     // which part is the main one is not guessed
     const other = zipSync({
       '[Content_Types].xml': strToU8(CT()),
