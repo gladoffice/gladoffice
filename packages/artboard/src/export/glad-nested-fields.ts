@@ -137,7 +137,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'group.autoLayout': 'align direction gap justify lineGap padding swipe wrap',
   'group.autoLayout.padding': 'b l r t',
   'group.diagram': 'layout nodes',
-  'group.diagram.nodes[]': 'id kind label level links picture text',
+  'group.diagram.nodes[]': 'collapsed id kind label level links picture text',
   'group.diagram.nodes[].links[]': 'label to',
   'group.honeycomb': 'columns gap',
   'group.map': 'camera colors highlights places projection region routes states values',

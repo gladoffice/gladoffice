@@ -22,9 +22,9 @@ const { docx, stats } = await convertHtmlToDocx({ url }, driver, {
 
 `driver` is a `BrowserDriver` (`src/driver.ts`): the host owns the browser and
 supplies a page-like adapter. `src/drivers/playwright.ts` implements it over
-playwright-core and a locally installed Chrome for tests and the CLI; the app's
-is `apps/web/src/html2docx-page.ts`, a page of the content origin. The converter
-never closes the driver.
+playwright-core and a locally installed Chrome for tests and the CLI; the app
+supplies an Electron `webContents` implementation. The converter never closes
+the driver.
 
 CLI (single file, needs Chrome; `CHROME_PATH` overrides the lookup):
 
@@ -40,7 +40,7 @@ npx tsx packages/html2docx/tools/cli.ts input.html output.docx --verbose
 - `src/convert.ts` — orchestration: viewport/authored-width detection, lazy
   image warm-up, extractor injection, element screenshots, generation.
 - `src/generate/` — IR → OOXML (`docx` library).
-- `tests/features.test.ts` — end-to-end cases, each rendering in Chrome.
+- `tests/features.test.ts` — 66 end-to-end cases, each rendering in Chrome.
 
 The generation layer was ported from untyped CommonJS with `strict: false`;
 types are tightened file by file without logic changes.

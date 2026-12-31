@@ -162,9 +162,7 @@ function figureItems(cells: Cells) {
   const words = names.map((_, i) => i).filter((i) => rows[0]![i] && !columns.includes(i))
   return {
     items: columns.map((i) => ({ value: rows[0]![i]!, label: names[i]! })),
-    caption: words
-      .map((i, k) => (k && names[i] ? `${names[i]}: ` : '') + rows[0]![i]!)
-      .join(' · '),
+    caption: words.map((i, k) => (k && names[i] ? `${names[i]}: ` : '') + rows[0]![i]!).join(' · '),
   }
 }
 
@@ -343,9 +341,7 @@ export function infographicsOf(doc: ArtboardDocument, page: Page, id: string): I
   const height = pageHeight(doc, page)
   const size = {
     width: Math.round(Math.max(table.width, free ? doc.width * 0.5 : 0)),
-    height: Math.round(
-      Math.max(table.height, free ? Math.min(height, doc.width * 0.6) * 0.45 : 0),
-    ),
+    height: Math.round(Math.max(table.height, free ? Math.min(height, doc.width * 0.6) * 0.45 : 0)),
   }
   const place = {
     x: free ? clamp(table.x, 0, Math.max(0, doc.width - size.width)) : table.x,
