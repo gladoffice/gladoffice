@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const ja = {
   appRemoveBackground: '背景の削除',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: '画像を編集',
   appDelimitedSaveTitle: '{format}形式で保存しますか？',
   appDelimitedSaveBody:
@@ -309,8 +311,11 @@ export const ja = {
     '結合すると最初の値だけが残ります。{count, plural, other {#個のセル}}をクリアしました。この操作は大きすぎるため、元に戻せません。',
   appPivotSheetNoStructural:
     'このシートのピボットテーブルはセルと一緒に移動しません — ここでは行や列の挿入と削除、セルの結合はできません。ピボットテーブルのないシート（データのコピーなど）で変更してください。',
-  appPivotSourceNoStructural:
-    'ピボットテーブルはこのシートからデータを読み込んでいます — ここでは行は挿入できますが、列やセルは挿入できず、何も削除できません。値はそのまま変更するか、別のシートにコピーして作業してください。',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'ピボットテーブルは、行または列が挿入または削除されたシートからデータを読み込んでいます — このままでは保存できません。これらの変更を元に戻してから保存してください。',
   appSaveSerializeFailed: 'ブックを保存できませんでした。編集内容は開いたままです',

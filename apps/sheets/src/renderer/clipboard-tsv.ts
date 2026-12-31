@@ -29,7 +29,7 @@ import { displayText } from '@gladoffice/sheets-core/display-text'
 import { MOVE_RANGE_MUTATION, SET_RANGE_VALUES_MUTATION } from './app-constants'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-import { loadedWorkbookVisuals } from './visuals-loader'
+import { loadedWorkbookVisuals, mayHaveCellPictures } from './visuals-loader'
 
 type ClipboardCell = ICellData & { displayV?: string }
 
@@ -98,7 +98,7 @@ export function installCellClipboard(
   const clipboardService = injector.get(ISheetClipboardService)
   const pictures = (sheetId: string) => {
     const state = stateRef.current
-    if (!state?.file.sheets.some((s) => s.cellImages.length)) return []
+    if (!state || !mayHaveCellPictures(state)) return []
     // until the visuals' code is in, the pictures stand where the file has them
     return (
       loadedWorkbookVisuals()?.cellImagesNow(state, sheetId) ??

@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const cs = {
   appRemoveBackground: 'Odstranit pozadí',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Upravit obrázek',
   appDelimitedSaveTitle: 'Uložit jako {format}?',
   appDelimitedSaveBody:
@@ -298,8 +300,11 @@ export const cs = {
     'Sloučením se zachová jen první hodnota. {count, plural, one {Vymazána # buňka} few {Vymazány # buňky} many {Vymazáno # buňky} other {Vymazáno # buněk}}. Tato operace je příliš velká na to, aby šla vrátit zpět.',
   appPivotSheetNoStructural:
     'Kontingenční tabulka na tomto listu by se neposunula spolu se svými buňkami — řádky a sloupce zde nelze vkládat ani odstraňovat a buňky nelze slučovat. Změnu proveďte na listu bez kontingenční tabulky, například v kopii dat.',
-  appPivotSourceNoStructural:
-    'Kontingenční tabulka čte data z tohoto listu — řádky sem vkládat lze, ale sloupce ani buňky ne, a nic nelze odstranit. Měňte hodnoty přímo, nebo pracujte s kopií na jiném listu.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'Kontingenční tabulka čte data z listu, ve kterém byly vloženy nebo odstraněny řádky či sloupce — to nelze uložit. Vraťte tyto změny zpět a poté uložte.',
   appSaveSerializeFailed: 'Sešit nelze uložit; vaše úpravy zůstávají v otevřeném dokumentu',

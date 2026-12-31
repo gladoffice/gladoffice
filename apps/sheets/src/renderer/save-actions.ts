@@ -11,6 +11,7 @@ import { FormulaDataModel } from '@univerjs/engine-formula'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { pivotAxes } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
+import { sourceColumns } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sheetProtectionWrite } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type { WorkbookFilterState } from '../shared/desktop-api'
@@ -30,8 +31,9 @@ import {
   toSaveVisualAdds,
   toSaveVisualEdits,
 } from './edit-journal'
+import { brokenArrayValues } from './fixed-arrays'
 import { fileFormulaAt } from './file-cells'
-import { cellAreas, isHeld as held } from './held-cells'
+import { cellAreas, isArrayResult, isHeld as held } from './held-cells'
 import { t } from './i18n/locale'
 import { deletedAsErrors, toSaveTableGrowth } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -127,6 +129,7 @@ export async function handleSave(
   const arrays = state.arrayFormulas
   const asWritten = runtime ? deletedAsErrors(runtime, state) : (formula: string) => formula
   for (const edit of edits) if (edit.formula) edit.formula = asWritten(edit.formula)
+  if (runtime) edits.push(...brokenArrayValues(runtime, state))
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -136,12 +139,16 @@ export async function handleSave(
   const tableAdditions = toSaveTableAdds(state.editJournal)
   const pivotAdditions = toSavePivotAdds(state.editJournal).map((pivot) => {
     const sheet = runtime!.univerAPI.getActiveWorkbook()!.getSheetBySheetId(pivot.sourceSheetId)!
-    const { startRow, endRow, startColumn } = pivot.sourceArea
+    const { startRow, endRow, startColumn, endColumn } = pivot.sourceArea
+    const header = sheet.getRange(startRow, startColumn, 1, endColumn - startColumn + 1)
+    const columns = sourceColumns(pivot.fieldNames, header.getValues()[0]!)
     const labels: Record<string, string> = {}
     for (const { fields, items } of Object.values(pivotAxes(pivot))) {
       for (const [level, field] of fields.entries()) {
         const members = new Set(items[level])
-        const col = startColumn + field
+        const offset = columns[field]
+        if (offset === null || offset === undefined) continue
+        const col = startColumn + offset
         const range = sheet.getRange(startRow + 1, col, endRow - startRow, 1)
         const patterns = range.getNumberFormats()
         range.getRawValues().forEach(([value], i) => {
@@ -151,7 +158,7 @@ export async function handleSave(
         })
       }
     }
-    return { ...pivot, labels }
+    return { ...pivot, labels, sourceColumns: columns }
   })
   const sparklineAdditions = toSaveSparklineAdds(state.editJournal)
   const sheetOps = toSaveSheetOps(state.editJournal)
@@ -272,7 +279,8 @@ export async function handleSave(
         runtime,
         state,
         (cell, ...at) =>
-          held(cell) || !!(cell?.f && arrays.size && fileFormulaAt(state, ...at, arrays)),
+          !isArrayResult(cell) &&
+          (held(cell) || !!(cell?.f && arrays.size && fileFormulaAt(state, ...at, arrays))),
       ),
       bulkConstantFills,
       structuralOps,

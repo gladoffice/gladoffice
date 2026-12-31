@@ -353,12 +353,14 @@ export function ImageVisual({
   onRemoveBackground,
   onEditPicture,
   onEditPictureInTab,
+  onPlaceInCell,
 }: {
   readonly file: VisualHost
   readonly visual: WorkbookVisualObject
   readonly onRemoveBackground?: (src: string) => void
   readonly onEditPicture?: (src: string) => void
   readonly onEditPictureInTab?: (src: string) => void
+  readonly onPlaceInCell?: (src: string) => void
 }): React.JSX.Element {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   // External drawing relationships have no package media. Keep their XML in the
@@ -388,6 +390,9 @@ export function ImageVisual({
             : []),
           ...(onEditPictureInTab
             ? [{ label: t('appEditPictureInTab'), action: () => onEditPictureInTab(source) }]
+            : []),
+          ...(onPlaceInCell
+            ? [{ label: t('appPlaceInCell'), action: () => onPlaceInCell(source) }]
             : []),
         ]}
       />

@@ -42,9 +42,11 @@ import type {
   SheetSparklineAddition,
   SheetStructuralOps,
   SheetTableAddition,
+  SheetCellImageAddition,
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { pictureFrame } from '@gladoffice/xlsx-gateway/glad/picture-frame'
 import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   PASSWORD_REFUSAL,
@@ -214,6 +216,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const outlines = new Map<string, Map<number, number>>()
   const tables: SheetTableAddition[] = []
   const visuals: SheetVisualAddition[] = []
+  const cellImages: SheetCellImageAddition[] = []
   const chartEdits: WorkbookChartEdit[] = []
   const visualEdits = new Map<string, WorkbookVisualEdit>()
   /** chart part → the chart as this batch's editChart ops have left it */
@@ -642,16 +645,17 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       }
       case 'addImage': {
         const sheet = name(op.sheetId)
-        const image = await loadImage(op.path, input.ctx, i)
+        const { mediaType, base64, width, height } = await loadImage(op.path, input.ctx, i)
         const base = parseAddress(op.anchorCell)
-        // the app's frame: ~80 px per column, ~22 px per row, scaled to a ≤480 px wide picture
-        const scale = Math.min(1, 480 / Math.max(1, image.width))
-        const columns = Math.min(16, Math.max(2, Math.round((image.width * scale) / 80)))
-        const rows = Math.min(40, Math.max(2, Math.round((image.height * scale) / 22)))
+        if (op.placement === 'inCell') {
+          cellImages.push({ sheetName: sheet, ...base, mediaType, base64 })
+          break
+        }
+        const { rows, columns } = pictureFrame(width, height)
         visuals.push({
           sheetName: sheet,
           anchor: frame(base.row, base.column, rows, columns),
-          image: { mediaType: image.mediaType, base64: image.base64 },
+          image: { mediaType, base64 },
         })
         break
       }
@@ -975,6 +979,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     })),
     definedNamesState: names === null ? null : { names, preserveNames: [] },
     visualAdditions: visuals,
+    cellImageAdditions: cellImages,
     sheetProtections: [...protections].map(([sheetName, wish]) => ({
       sheetName,
       ...sheetProtectionWrite(wish),

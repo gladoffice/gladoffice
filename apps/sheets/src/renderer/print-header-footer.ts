@@ -3,6 +3,7 @@
 
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { writtenDate } from '@gladoffice/platform/region'
+import { HEADER_FOOTER_TOKEN } from '@gladoffice/xlsx-gateway/glad/header-footer'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 import type { HeaderFooterParts } from './edit-journal'
@@ -93,11 +94,41 @@ export function buildHeaderFooterTemplate(
   )
 }
 
-/// Field codes → template HTML: &P/&N become Chromium's live pageNumber/
+/// The font a section's codes have set so far.
+interface HeaderFooterFont {
+  family?: string
+  bold: boolean
+  italic: boolean
+  sizePt?: number
+  color?: string
+  underline?: 'single' | 'double' | undefined
+  strike: boolean
+  raised?: 'super' | 'sub' | undefined
+}
+
+function fontCss(font: HeaderFooterFont, scale: number): string {
+  const rules: string[] = []
+  if (font.family)
+    rules.push(`font-family:'${font.family}',Calibri,'Helvetica Neue',Arial,sans-serif`)
+  if (font.bold) rules.push('font-weight:700')
+  if (font.italic) rules.push('font-style:italic')
+  if (font.sizePt || font.raised) {
+    const size = (font.sizePt ?? HEADER_FOOTER_FONT_SIZE_PT) * (font.raised ? 0.65 : 1)
+    rules.push(`font-size:${round(size * scale)}pt`)
+  }
+  if (font.raised) rules.push(`vertical-align:${font.raised}`)
+  if (font.color) rules.push(`color:${font.color}`)
+  const lines = [font.underline && 'underline', font.strike && 'line-through'].filter(Boolean)
+  if (lines.length) rules.push(`text-decoration:${lines.join(' ')}`)
+  if (font.underline === 'double') rules.push('text-decoration-style:double')
+  return rules.join(';')
+}
+
+/// Codes → template HTML: &P/&N become Chromium's live pageNumber/
 /// totalPages spans, static codes (&D &T &F &A, && literal) resolve now,
 /// &G becomes the section's picture (nothing when the slot has none, like
 /// Excel), &Z (the folder) prints nothing, as a web page is never told it,
-/// everything else is HTML-escaped verbatim.
+/// the font codes style what follows them, everything else is HTML-escaped verbatim.
 export function renderHeaderFooterHtml(
   text: string,
   fileName: string,
@@ -108,33 +139,37 @@ export function renderHeaderFooterHtml(
 ): string {
   let html = ''
   let literal = ''
+  const font: HeaderFooterFont = { bold: false, italic: false, strike: false }
+  const put = (content: string): void => {
+    const css = fontCss(font, scale)
+    html += css && content ? `<span style="${css}">${content}</span>` : content
+  }
   const flush = (): void => {
-    html += escapeMarkup(literal)
+    put(escapeMarkup(literal))
     literal = ''
   }
-  for (let index = 0; index < text.length; index += 1) {
-    const character = text[index] ?? ''
-    if (character !== '&') {
-      literal += character
+  for (const [token] of text.matchAll(HEADER_FOOTER_TOKEN)) {
+    if (!token.startsWith('&')) {
+      literal += token
       continue
     }
-    const code = text[index + 1]
-    if (code === undefined) {
-      literal += '&'
-      break
+    const code = token[1]!.toUpperCase()
+    if (/["\dKBIUESXY]/.test(code)) {
+      flush()
+      applyFontCode(font, code, token)
+      continue
     }
-    index += 1
     switch (code) {
       case '&':
         literal += '&'
         break
       case 'P':
         flush()
-        html += '<span class="pageNumber"></span>'
+        put('<span class="pageNumber"></span>')
         break
       case 'N':
         flush()
-        html += '<span class="totalPages"></span>'
+        put('<span class="totalPages"></span>')
         break
       case 'D':
         literal += writtenDate(now, {}, regionFormats().locale)
@@ -157,11 +192,34 @@ export function renderHeaderFooterHtml(
         }
         break
       default:
-        literal += `&${code}`
+        literal += token
     }
   }
   flush()
   return html
+}
+
+function applyFontCode(font: HeaderFooterFont, code: string, token: string): void {
+  if (code === '"') {
+    const [family = '', style = ''] = token.replace(/^&"|"$/g, '').split(',')
+    // "-" is the sheet's own font; the name comes from the file and goes into a style attribute
+    font.family = family === '-' ? '' : family.replace(/[^\p{L}\p{N} \-_.]/gu, '')
+    font.bold = /bold/i.test(style)
+    font.italic = /italic|oblique/i.test(style)
+  } else if (/\d/.test(code)) {
+    const size = Number(token.slice(1))
+    if (size >= 1 && size <= 409) font.sizePt = size
+  } else if (code === 'K') {
+    // a theme colour (`01+000`) prints black: its palette is not known here
+    const color = token.slice(2)
+    font.color = /^[0-9a-f]{6}$/i.test(color) ? `#${color}` : ''
+  } else if (code === 'B') font.bold = !font.bold
+  else if (code === 'I') font.italic = !font.italic
+  else if (code === 'S') font.strike = !font.strike
+  else if (code === 'U') font.underline = font.underline === 'single' ? undefined : 'single'
+  else if (code === 'E') font.underline = font.underline === 'double' ? undefined : 'double'
+  else if (code === 'X') font.raised = font.raised === 'super' ? undefined : 'super'
+  else font.raised = font.raised === 'sub' ? undefined : 'sub'
 }
 
 /// The picture at its declared size times the print scale (points → CSS px

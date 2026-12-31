@@ -3,6 +3,8 @@
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   appRemoveBackground: '去背景（抠图）',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: '编辑图片',
   appDelimitedSaveTitle: '保存为{format}？',
   appDelimitedSaveBody:
@@ -266,8 +268,11 @@ export const zh = {
     '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。此操作规模过大，无法撤销。',
   appPivotSheetNoStructural:
     '该工作表上的数据透视表不会随其单元格一起移动——这里不能插入或删除行和列，也不能合并单元格。请在没有数据透视表的工作表上进行更改，例如在数据的副本上。',
-  appPivotSourceNoStructural:
-    '数据透视表的数据来自该工作表——这里可以插入行，但不能插入列和单元格，也不能删除任何内容。请直接修改单元格里的值，或在另一个工作表里处理副本。',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
   appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',

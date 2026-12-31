@@ -42,6 +42,8 @@ export class SheetsChrome {
   })
   /** Set by the controller on every render, so each call reaches its latest closures. */
   actions: ChromeActions = IDLE_ACTIONS
+  /** The shell's question with its go-on button. */
+  confirm: (message: string, goOn: string) => Promise<boolean> = async () => false
   /** a GladOffice app hosts Sheets, not a browser tab (its keys differ: keyboard.ts) */
   readonly inApp: boolean
   /** the workbook's Document properties › Info, the bridge's (docs/spec/document-info.md) */

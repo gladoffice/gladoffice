@@ -275,19 +275,31 @@ the PivotTable is read opens its fields once it is`).
 - The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
   Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
   it, and Refresh then gave numbers without labels.
-- Rows can be inserted in a PivotTable source even when the output shares its sheet. The area it
-  reads goes with the cells, as a table does: rows above its first row move it, rows between its first
-  and last row widen it, and rows below it change nothing. The editor moves the area where each kind
-  keeps it (`movePivotSources`, `apps/sheets/src/renderer/sheet-pivots.ts`): in the journal for a new
-  one and for one of the file that was edited, which Undo and Redo move back and forth, while the
-  definition read from the file keeps its area and is read with the rows of the journal
-  (`pivotDefinition`). The save moves the area in the PivotTable's cache with the same rows, but not
-  in a cache it writes anew for an edited one, whose area is the final one already; a new one is
-  written after the rows. One rule serves both (`pivotSourceAfter`,
-  `packages/xlsx-gateway/src/glad/sheet-positions.ts`): only inserted rows move the area, so a source
-  that was cut and pasted is still read where it was. New rows count at the next Refresh.
-  Other insertions and deletions stay refused, including Subtotal and changes to a source
-  table referenced by name, in the CLI as in the editor.
+- Whole rows and columns go in and out of a PivotTable source, also when the output shares its sheet
+  (decision 2026-12-31; until then only rows could be inserted). The area it reads goes with the
+  cells, as a table does: lines before it move it, lines inside widen or narrow it, lines behind it
+  change nothing. The editor moves the area where each kind keeps it (`movePivotSources`,
+  `apps/sheets/src/renderer/sheet-pivots.ts`): in the journal for a new one and for one of the file
+  that was edited, which Undo puts back as it was, an edge column too; the definition read from the
+  file keeps its area and is read with the operations of the journal (`pivotDefinition`). The save
+  moves the area in the PivotTable's cache with the same operations, but not in a cache it writes anew
+  for an edited one, whose area is the final one already; a new one is written after them. One rule
+  serves both (`pivotSourceAfter`, `packages/xlsx-gateway/src/glad/sheet-positions.ts`): cells that
+  move by themselves do not move the area, so a source that was cut and pasted is still read where it
+  was. New rows count at the next Refresh.
+- A field is found by the name in its header, as Excel does (`sourceByField`,
+  `packages/xlsx-gateway/src/glad/pivot-fields.ts`): a column put in is no field until Edit
+  PivotTable, and a field whose column is gone stays in the cache without values. Before a person
+  deletes a column that a PivotTable shows, sums or filters by, the app asks and names both; the
+  assistant's and the CLI's op is refused with the same names. After it the PivotTable keeps its cells
+  and Refresh names the missing field; Undo restores the range and the field. Edit PivotTable is
+  refused when the columns changed and another PivotTable of the file shares the cache, whose fields
+  it names by number. The header row, one
+  row and one column of data stay, and cells, subtotals and dragged rows stay refused, in the CLI as in the editor.
+  Acceptance (`pivot-source-rows.test.ts`, `xlsx-trial-ops.test.ts`): `columns put in and taken out of
+the source are read by their headers, and Undo gives all back`, `a column whose field a PivotTable
+uses goes only after the question, from a new one and one of the file`, `columns go in and out of the
+source of a pivot, but not one it uses`.
 - A new PivotTable is not laid over another one, nor over its report filters: they take two columns
   above its body and the blank row between (`pivotTaken`,
   `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI). Until 2026-12-25 only
@@ -295,6 +307,10 @@ the PivotTable is read opens its fields once it is`).
 - A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
   another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
   sheet was missing, or read the other one.
+- The members of a new or edited PivotTable's rows, columns and report filters stand in Excel's order:
+  numbers, texts in the Region's language, TRUE and FALSE, blank (`memberOrder`); a member that a
+  Refresh finds comes last, as in Excel. Acceptance (`pivot-members.test.ts`): `the members of a new
+PivotTable are in order`.
 - Texts of a field that differ only in case are one member, named as the first of them is written, as
   in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
   and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).

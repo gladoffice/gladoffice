@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const es = {
   appRemoveBackground: 'Quitar fondo',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Editar imagen',
   appDelimitedSaveTitle: '¿Guardar como {format}?',
   appDelimitedSaveBody:
@@ -312,8 +314,11 @@ export const es = {
     'Al combinar solo se conserva el primer valor. {count, plural, one {Se borró # celda} many {Se borraron # de celdas} other {Se borraron # celdas}}. La operación es demasiado grande para deshacerla.',
   appPivotSheetNoStructural:
     'Una tabla dinámica de esta hoja no se movería con sus celdas — aquí no se pueden insertar ni eliminar filas y columnas, ni combinar celdas. Haz el cambio en una hoja sin tabla dinámica, por ejemplo en una copia de los datos.',
-  appPivotSourceNoStructural:
-    'Una tabla dinámica lee sus datos de esta hoja — aquí se pueden insertar filas, pero no columnas ni celdas, y no se puede eliminar nada. Cambia los valores directamente o trabaja con una copia en otra hoja.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'Una tabla dinámica lee sus datos de una hoja en la que se insertaron o eliminaron filas o columnas — esto no se puede guardar. Deshaz esos cambios y luego guarda.',
   appSaveSerializeFailed: 'No se pudo guardar el libro; tus cambios siguen en el documento abierto',

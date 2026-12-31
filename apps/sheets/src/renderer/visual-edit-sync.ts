@@ -12,6 +12,7 @@ import {
   type ISetFormulaCalculationResultMutation,
 } from '@univerjs/engine-formula'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { awaitsResults } from './calc-options'
 import { chartCategoryVector, seriesOrientation } from './chart-category-vector'
 import {
   applyChartStateEdit,
@@ -38,6 +39,7 @@ import {
   removeVisualAdd,
   updateVisualAdd,
 } from './edit-journal'
+import { isCellPicture, placeInCell } from './cell-picture-actions'
 import { t } from './i18n/locale'
 import {
   CHART_GRID_CELLS,
@@ -111,6 +113,25 @@ export function followCalculation(
     }
     for (const { visualId } of liveCharts(ctx)) queueChartRefResync(ctx, visualId, wrote)
   })
+}
+
+/** The longest a save waits for results that it writes as values. */
+const SAVE_WAIT_MS = 2000
+
+/** Before a save: the charts and the arrays with a fixed area, whose results can become values
+ *  (fixed-arrays.ts), have those of the edits made so far. */
+export async function settleForSave(ctx: VisualSyncContext): Promise<void> {
+  const runtime = ctx.univerRef.current
+  const state = ctx.lazyWorkbookRef.current
+  if (!runtime || !state) return
+  if (liveCharts(ctx).length === 0 && state.fixedArrays.size === 0) return
+  for (const end = Date.now() + SAVE_WAIT_MS; awaitsResults(runtime, state) && Date.now() < end;)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  const sync = ctx.chartSyncRef.current
+  if (!sync.timer) return
+  clearTimeout(sync.timer)
+  sync.timer = null
+  await runChartDataSync(ctx)
 }
 
 /// Every chart with this session's edits.
@@ -454,6 +475,8 @@ export function applyShapeEdit(
   const state = ctx.lazyWorkbookRef.current
   const runtime = ctx.univerRef.current
   if (!runtime) return false
+  // the demo workbook keeps its pictures over the cells
+  if (!state && changes.intoCell) return false
   // a picture replaced from a linked tab after the picture was deleted
   if (state && changes.imageDataUrl !== undefined && !visualPresent(state, visualId)) return false
   if (!state) {
@@ -477,6 +500,15 @@ export function applyShapeEdit(
         : t('appVisualNotEditable'),
     )
     return applied
+  }
+  if (changes.intoCell) {
+    const { url, ...cell } = changes.intoCell
+    if (isCellPicture(url))
+      return placeInCell(runtime, state, cell, url, () =>
+        applyShapeEdit(ctx, visualId, { remove: true }),
+      )
+    ctx.setMessage(t('appPictureBadType'))
+    return false
   }
   const chartPath = state.file.visuals.find((candidate) => candidate.id === visualId)?.chartPath
   const before = captureVisualJournal(state, visualId, chartPath)

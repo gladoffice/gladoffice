@@ -83,6 +83,11 @@ formula keeps the grid's last result").
   for ribbon actions) so a value and a format written to the same cell both revert. Invalid DSL leaves the workbook, the edit
   journal and the history unchanged. Formulas recalculate as for a manual edit, in
   fully loaded and streaming (lazy) workbooks alike.
+- An operation that rewrites cells from what they hold (`find_replace`, `sort_range`,
+  `remove_duplicates`, `text_to_columns`) is refused over cells that an earlier operation of the
+  batch writes, when either of the two works cell by cell (up to 2,000 cells): it was planned from
+  the old cells, so one of the two changes would be lost. The refusal asks for a second batch
+  (decision 2026-12-31; `refuses to rewrite cells that an earlier … of the batch changes`).
 - Stop is checked between the operations of a plan, and between the parts of one that waits: the
   plan is rolled back.
 - What the person does while a plan waits (rows that stream in, results, Goal Seek's
@@ -134,13 +139,12 @@ name has, in any case`.
   cell keeps its formula in the grid and in the saved file (test: "assistant format ops
   keep formulas", "set_hyperlink keeps the formula"). They used to rewrite each cell with
   its value.
-- Inserting columns or cells, or deleting rows, columns or cells, on a sheet a PivotTable
-  reads its data from is refused before it applies (AI ops and the grid's own row/column
-  commands alike, from the pivot definitions loaded at open). Inserted rows alone are taken:
-  the source goes with them (editors/spreadsheet-screen.md, A new PivotTable). The save
-  rewrites the pivot cache's source range for nothing else, so such a change used to leave the
-  workbook unsaveable (recovery and Save As failed). The save's own refusal, as a
-  backstop, is shown translated.
+- On a sheet a PivotTable reads its data from, whole rows and columns go in and out and the source goes
+  with them (editors/spreadsheet-screen.md, A new PivotTable). Inserting or deleting cells, a subtotal,
+  deleting the header row or all rows of data, and an op that deletes a column the PivotTable uses are
+  refused before they apply (AI ops and the grid's own commands alike, from the pivot definitions
+  loaded at open; the grid asks before a used column goes). The save's own refusal, as a backstop, is
+  shown translated.
 - `read_range` over cells past the sheet's data extent answers with the part inside
   the extent and says the rest is empty; a range wholly outside the extent, or an
   empty sheet, answers that every cell is empty. Neither is an error.
@@ -428,7 +432,8 @@ starts with` (app).
   `cells with a validation or format of the same batch are not moved without it`,
   `a validation of the batch cut at its first cell still checks each cell by its own`,
   `sortRange orders a sheet the same batch made and filled`.
-- **addImage** in the dock inserts a picture the user attached to the Send:
+- **addImage** (`placement: "inCell"` makes the picture the content of `anchorCell`; spreadsheet.md,
+  Drawings in cells) in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
   the plan applies, `ai/attachment-images.ts`); the insert is the picture insert's journal path

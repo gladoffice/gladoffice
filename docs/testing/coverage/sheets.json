@@ -497,6 +497,17 @@
       "status": "covered"
     },
     {
+      "id": "context.appPlaceInCell",
+      "label": "appPlaceInCell",
+      "surface": "context-menu",
+      "defined": "apps/sheets/src/renderer/workbook-visuals/shape-image.tsx",
+      "tests": [
+        "apps/sheets/tests/cell-picture-place.test.ts › comes from the menu of a picture that floats",
+        "apps/sheets/tests/cell-picture-place.test.ts › is one step with the picture that floated, and Undo gives the content back"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.appRemoveBackground",
       "label": "appRemoveBackground",
       "surface": "context-menu",

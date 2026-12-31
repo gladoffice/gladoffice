@@ -32,6 +32,11 @@ export const workbookCellEditSchema = z
     style: workbookStyleEditSchema.optional(),
     /// Per-run styling for a rich-text value; `value` holds the joined text.
     rich: z.array(richRunSchema).optional(),
+    /// A picture placed in the cell; the value is null then.
+    picture: z
+      .string()
+      .regex(/^data:image\/(?:png|jpeg|gif);base64,/)
+      .optional(),
     /// Clear Formats / Clear All: reset the cell to the default style before
     /// applying any `style` delta.
     styleReset: z.boolean().optional(),
@@ -537,6 +542,7 @@ export const workbookPivotAddSchema = z
     pageLevelItems: z.array(z.array(z.string())).max(4).optional(),
     pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
     labels: z.record(z.string(), z.string()).optional(),
+    sourceColumns: z.array(z.number().int().nonnegative().nullable()).max(200).optional(),
     /// Distinct row/column item captions in baked (first-appearance) order.
     rowItems: z.array(z.string()).min(1),
     /// Deduplicated member lists per row level (required for multi-level rows;

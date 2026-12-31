@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const pl = {
   appRemoveBackground: 'Usuń tło',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Edytuj obraz',
   appDelimitedSaveTitle: 'Zapisać jako {format}?',
   appDelimitedSaveBody:
@@ -308,8 +310,11 @@ export const pl = {
     'Scalanie zachowuje tylko pierwszą wartość. {count, plural, one {Wyczyszczono # komórkę} few {Wyczyszczono # komórki} many {Wyczyszczono # komórek} other {Wyczyszczono # komórki}}. Ta operacja jest zbyt duża, aby ją cofnąć.',
   appPivotSheetNoStructural:
     'Tabela przestawna w tym arkuszu nie przesunęłaby się razem ze swoimi komórkami — nie można tu wstawiać ani usuwać wierszy i kolumn ani scalać komórek. Wprowadź zmianę w arkuszu bez tabeli przestawnej, na przykład w kopii danych.',
-  appPivotSourceNoStructural:
-    'Tabela przestawna czyta dane z tego arkusza — można tu wstawiać wiersze, ale nie kolumny ani komórki, i niczego nie można usuwać. Zmieniaj wartości w miejscu albo pracuj na kopii w innym arkuszu.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
   appSaveSerializeFailed:

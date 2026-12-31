@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const de = {
   appRemoveBackground: 'Hintergrund entfernen',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Bild bearbeiten',
   appDelimitedSaveTitle: 'Als {format} speichern?',
   appDelimitedSaveBody:
@@ -313,8 +315,11 @@ export const de = {
     'Beim Verbinden bleibt nur der erste Wert erhalten. {count, plural, one {# Zelle} other {# Zellen}} geleert. Dieser Vorgang ist zu groß, um ihn rückgängig zu machen.',
   appPivotSheetNoStructural:
     'Eine PivotTable auf diesem Blatt würde nicht mit ihren Zellen mitwandern — hier können keine Zeilen und Spalten eingefügt oder gelöscht und keine Zellen verbunden werden. Nehmen Sie die Änderung auf einem Blatt ohne PivotTable vor, zum Beispiel in einer Kopie der Daten.',
-  appPivotSourceNoStructural:
-    'Eine PivotTable liest ihre Daten aus diesem Blatt — Zeilen können hier eingefügt werden, Spalten und Zellen jedoch nicht, und gelöscht werden kann nichts. Ändern Sie Werte direkt oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'Eine PivotTable liest ihre Daten aus einem Blatt, in dem Zeilen oder Spalten eingefügt oder gelöscht wurden — das lässt sich nicht speichern. Machen Sie diese Änderungen rückgängig und speichern Sie dann.',
   appSaveSerializeFailed:

@@ -723,6 +723,10 @@ export function EditableShapeVisual({
               return result && { dataUrl: await blobToDataUrl(result.blob) }
             })
           }
+          onPlaceInCell={(url) => {
+            const { fromRow: row, fromColumn: column } = visual.anchor
+            onEdit(visual.id, { intoCell: { sheetId: visual.sheetId, row, column, url } })
+          }}
           {...(linkHost.openLinked ? { onEditPictureInTab: (src: string) => openInTab(src) } : {})}
         />
       ) : (

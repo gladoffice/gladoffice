@@ -54,8 +54,8 @@ export async function mountEditor(
     container,
     delimited: {
       prepare: () => frame.chrome.actions.prepareDelimitedSave(),
-      choose: async (format) =>
-        (await import('./text-save')).chooseDelimitedSave(frame.chrome, format),
+      choose: async (format, onProgress) =>
+        (await import('./text-save')).chooseDelimitedSave(frame.chrome, format, onProgress),
       request: (format, source) => frame.chrome.actions.textSaveRequest(format, source),
       fullLoad: () => frame.chrome.actions.fullLoad(),
     },
@@ -68,6 +68,8 @@ export async function mountEditor(
   // precede Univer's. React then runs the controller and the panels that stay React.
   const frame = mountChrome(container, lang, context.platform.app !== undefined)
   frame.chrome.docInfo = bridge.docInfo
+  frame.chrome.confirm = (message, confirm) =>
+    context.platform.dialogs.confirm(message, { confirm })
   // The island runtime announces a switch as `gladoffice-lang-changed`; once its
   // dictionaries have loaded, this and the React LocaleProvider switch in one task.
   const stopLang = onLanguageReady((next) => {

@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const th = {
   appRemoveBackground: 'เอาพื้นหลังออก',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'แก้ไขรูปภาพ',
   appDelimitedSaveTitle: 'บันทึกเป็น {format} หรือไม่',
   appDelimitedSaveBody:
@@ -283,8 +285,11 @@ export const th = {
     'การผสานจะเก็บไว้เฉพาะค่าแรก ล้างแล้ว {count, plural, other {# เซลล์}} การดำเนินการนี้ใหญ่เกินกว่าจะเลิกทำได้',
   appPivotSheetNoStructural:
     'PivotTable ในแผ่นงานนี้จะไม่เลื่อนไปพร้อมกับเซลล์ของมัน — ไม่สามารถแทรกหรือลบแถวและคอลัมน์ หรือผสานเซลล์ที่นี่ได้ โปรดทำการเปลี่ยนแปลงในแผ่นงานที่ไม่มี PivotTable เช่น ในสำเนาของข้อมูล',
-  appPivotSourceNoStructural:
-    'PivotTable อ่านข้อมูลจากแผ่นงานนี้ — แทรกแถวที่นี่ได้ แต่แทรกคอลัมน์หรือเซลล์ไม่ได้ และลบสิ่งใดไม่ได้ โปรดเปลี่ยนค่าในตำแหน่งเดิม หรือทำงานกับสำเนาในแผ่นงานอื่น',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'PivotTable อ่านข้อมูลจากแผ่นงานที่มีการแทรกหรือลบแถวหรือคอลัมน์ — ไม่สามารถบันทึกได้ โปรดเลิกทำการเปลี่ยนแปลงเหล่านั้น แล้วจึงบันทึก',
   appSaveSerializeFailed: 'บันทึกสมุดงานไม่ได้ การแก้ไขของคุณยังอยู่ในเอกสารที่เปิดอยู่',

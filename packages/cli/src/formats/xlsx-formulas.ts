@@ -74,7 +74,7 @@ export const a1 = ({ sheetName, row, column }: SheetCell) =>
   `${sheetName}!${columnLabel(column)}${row + 1}`
 
 /** A sheet's formula cells from the engine's index, built in the background and whole once it completes. */
-async function sheetFormulaCells(
+export async function sheetFormulaCells(
   client: XlsxEngineClient,
   sessionId: string,
   sheet: { id: string; name: string },
@@ -365,7 +365,7 @@ type RecalcEdit = CellAt & { input: string }
 
 export const cellAt = ({ sheet, row, column }: CellAt) => `${sheet.toLowerCase()}|${row}|${column}`
 
-async function workbookFormulas(
+export async function workbookFormulas(
   client: XlsxEngineClient,
   wb: OpenedWorkbook,
 ): Promise<(CellAt & { formula: string })[]> {
@@ -563,7 +563,7 @@ export function recalcBands(bounds: Bounds, cap = RECALC_CELL_CAP): Bounds[] {
   return bands
 }
 
-async function recalcRange(
+export async function recalcRange(
   client: XlsxEngineClient,
   path: string,
   sheet: string,

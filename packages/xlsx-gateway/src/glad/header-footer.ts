@@ -6,8 +6,9 @@ const SECTIONS = { L: 'left', C: 'center', R: 'right' } as const
 type Section = (typeof SECTIONS)[keyof typeof SECTIONS]
 type Parts = { readonly [S in Section]?: string }
 
-// a font, a colour, a font size, any other code, or text; a last "&" alone is nothing
-const TOKEN = /&"[^"]*"?|&K.{0,6}|&\d+|&[^]|[^&]+/gi
+/** The tokens of a header or footer's text, for the parser here and the print layout: a font,
+ *  a colour, a font size, any other code, or text; a last "&" alone is nothing. */
+export const HEADER_FOOTER_TOKEN = /&"[^"]*"?|&K.{0,6}|&\d+|&[^]|[^&]+/gi
 
 /** Excel's code string by section: as the file has it, and without its formatting codes. Text
  *  before the first section marker is centered. */
@@ -18,7 +19,7 @@ function sections(encoded: string): Record<Section, { raw: string; text: string 
     right: { raw: '', text: '' },
   }
   let current: Section = 'center'
-  for (const [token] of encoded.matchAll(TOKEN)) {
+  for (const [token] of encoded.matchAll(HEADER_FOOTER_TOKEN)) {
     const code = token.startsWith('&') ? token[1]!.toUpperCase() : ''
     if (code === 'L' || code === 'C' || code === 'R') {
       current = SECTIONS[code]
@@ -46,6 +47,22 @@ export function decodeHeaderFooter(encoded: string): Parts | null {
     ['center', center.text],
     ['right', right.text],
   ])
+}
+
+/** The sections as they print: `parts`, the file's (`file`) when undefined, each with the file's
+ *  formatting codes while its text is still the file's (as `encodeHeaderFooter` saves it). */
+export function printedHeaderFooter(
+  parts: HeaderFooterParts | null | undefined,
+  file: string | undefined,
+): Parts | null {
+  if (parts === null) return null
+  const old = sections(file ?? '')
+  return filled(
+    Object.values(SECTIONS).map((name) => {
+      const text = parts ? (parts[name] ?? '') : old[name].text
+      return [name, text !== '' && text === old[name].text ? old[name].raw : text]
+    }),
+  )
 }
 
 /** The code string for `parts`: a section whose text the file has already keeps the file's

@@ -203,13 +203,13 @@ it('Subtotal beside a PivotTable or in its source is refused before it writes', 
   f.state.editJournal.pivotAdds[0] = { ...pivot!, sourceSheetId: 'total' }
   expect(await refused()).toEqual({ dialog: t('appPivotSheetNoStructural'), op: false })
   f.state.editJournal.pivotAdds[0] = { ...pivot!, sheetId: 'total' }
-  expect(await refused()).toEqual({ dialog: t('appPivotSourceNoStructural'), op: false })
+  expect(await refused()).toEqual({ dialog: t('appPivotSourceStays'), op: false })
   f.messages.length = 0
   const range = { startRow: 1, endRow: 1, startColumn: 0, endColumn: 2 }
   await f.command('sheet.command.insert-range-move-down', { range })
   const row = (at: number) => ({ startRow: at, endRow: at, startColumn: 0, endColumn: 25 })
   await f.command('sheet.command.move-rows', { range: row(1), fromRange: row(1), toRange: row(4) })
-  expect(f.messages).toEqual(Array(2).fill(t('appPivotSourceNoStructural')))
+  expect(f.messages).toEqual(Array(2).fill(t('appPivotSourceStays')))
   expect(cells('A2:C2')).toEqual([['East', 'Ann', 1]])
 })
 

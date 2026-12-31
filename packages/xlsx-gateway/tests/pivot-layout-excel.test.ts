@@ -35,8 +35,8 @@ describe('pivot layout as Excel writes it', () => {
     expect(layout.matrix).toEqual([
       ['Sum of Actual', 'Month', null, null],
       ['Category', '2027-01', '2027-02', 'Grand Total'],
-      ['Staff', 10, 12, 22],
       ['Goods', 5, null, 5],
+      ['Staff', 10, 12, 22],
       ['Grand Total', 15, 12, 27],
     ])
     expect(layout.headerRows).toBe(2)

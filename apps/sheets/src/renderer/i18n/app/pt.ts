@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const pt = {
   appRemoveBackground: 'Remover plano de fundo',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Editar imagem',
   appDelimitedSaveTitle: 'Salvar como {format}?',
   appDelimitedSaveBody:
@@ -314,8 +316,11 @@ export const pt = {
     'A mesclagem mantém apenas o primeiro valor. {count, plural, one {# célula limpa} many {# de células limpas} other {# células limpas}}. A operação é grande demais para ser desfeita.',
   appPivotSheetNoStructural:
     'Uma Tabela Dinâmica desta planilha não se moveria junto com suas células — não é possível inserir nem excluir linhas e colunas aqui, nem mesclar células. Faça a alteração em uma planilha sem Tabela Dinâmica, por exemplo em uma cópia dos dados.',
-  appPivotSourceNoStructural:
-    'Uma Tabela Dinâmica lê seus dados desta planilha — é possível inserir linhas aqui, mas não colunas nem células, e nada pode ser excluído. Altere os valores diretamente ou trabalhe em uma cópia em outra planilha.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'Uma Tabela Dinâmica lê seus dados de uma planilha em que linhas ou colunas foram inseridas ou excluídas — isso não pode ser salvo. Desfaça essas alterações e depois salve.',
   appSaveSerializeFailed:
