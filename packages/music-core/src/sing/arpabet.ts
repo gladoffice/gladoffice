@@ -2,9 +2,9 @@
 /**
  * ARPAbet phones, their one-character codes in the lexicon file, and the regular
  * inflections (-s, -ed, -ing and a few more) applied to ARPAbet pronunciations, after
- * misaki's stem rules (Apache-2.0). No imports: the data build (tools/tts/en/build.mjs)
- * imports this file by its path and drops every lexicon entry that `derive` already gets
- * right, so the runtime and the build always agree.
+ * misaki's stem rules (Apache-2.0); shared by speech (packages/tts) and the robot singer. No
+ * imports: speech's data build (tools/tts/en/build.mjs) imports this file by its path and drops
+ * every lexicon entry that `derive` already gets right, so the runtime and the build always agree.
  */
 
 const VOWELS = [

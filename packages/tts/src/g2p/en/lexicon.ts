@@ -5,13 +5,13 @@
  * regular inflections, then compounds (GladOffice → Glad + Office, one-way) and known
  * prefixes, and at last the letter-to-sound rules. After misaki's lexicon (Apache-2.0).
  */
+import { decodePhones, derive } from '@gladoffice/music-core/arpabet'
+import { letterToSound } from '@gladoffice/music-core/letter-to-sound'
 import { toMisaki } from './arpabet'
-import { decodePhones, derive } from './inflect'
-import { letterToSound } from './lts'
 import { applyStress, joinParts, spelled } from './stress'
 import { EXTRA_WORDS, FUNCTION_WORDS, HETERONYMS, LETTERS, READ_ACRONYMS } from './words'
 
-/** the English G2P data: the lexicon, word → phone codes (inflect.ts) */
+/** the English G2P data: the lexicon, word → phone codes (music-core's arpabet.ts) */
 export interface EnData {
   readonly lexicon: ReadonlyMap<string, string>
 }

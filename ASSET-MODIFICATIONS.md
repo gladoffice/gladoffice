@@ -897,6 +897,10 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   and the regular inflections the runtime rebuilds left out; `en/LICENSE-cmudict.txt`
   unmodified. Built by `tools/tts/en/build.mjs`.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
+- `packages/music-core/models/sing-en.txt` and `sing-zh.txt` (docs/spec/music/singer.md): cut from
+  the two files above by `packages/music-core/tools/sing-data.ts`: the CMU Pronouncing Dictionary's
+  words that a spelling dictionary lists, and pypinyin's readings of common characters and of the
+  words that read them another way. Each licence stands at the top of its file.
 
 ## Speech to text files (packages/stt/files, the `stt` pack)
 

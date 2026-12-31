@@ -69,6 +69,8 @@ const MAPPING: Mapping[] = [
   { preset: 'erhu', program: 110 },
   // voices, brass and winds
   { preset: 'choir', program: 52, imports: [52, 53, 54] },
+  { preset: 'singer', program: 54 },
+  { preset: 'singerHigh', program: 54 },
   { preset: 'trumpet', program: 56, imports: [56, 59] },
   { preset: 'trombone', program: 57, imports: [57] },
   { preset: 'tuba', program: 58, imports: [58] },
