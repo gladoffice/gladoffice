@@ -59,8 +59,9 @@ installation has is in `features` ([API version and features](#api-version-and-f
 - **What every packaging carries.** The bundle's own data, with no checkout: the style data
   named styles need (`style_prompt`, `design_create` `style`, `guide style`; the English
   prompts and briefs, owner decision 2026-11-19, agent-editors.md, Design items and the
-  AI). The template, picture, music and SVG asset libraries are not carried; the tools that need one
-  are left out of the tool list where it is missing, so the tool list depends on what is
+  AI). The template, picture, music and SVG asset libraries are not carried: templates and
+  music come from our sites when a command needs them ([ai.md](ai.md), Libraries from our
+  sites), and the tools that need another one are left out of the tool list where it is missing, so the tool list depends on what is
   installed (`tools/list` is authoritative).
   The package includes the PDF editor's fallback fonts for offline decorations.
   The Node bundle treats browser worker URLs as asset references. The CLI's browser
@@ -633,7 +634,7 @@ envelope with its findings, not an error.
   change to tools, parameters, ops, fields, error or issue codes and result shapes.
 - **`features`**: `{ svg, model3d, video, browser, libraries: { templates, pictures,
 music, styles, svgAssets }, addons: [] }`: the build's feature switches, whether a local browser
-  was found, which libraries are installed and the installed add-ons (none yet).
+  was found, which libraries can be used (installed, or from our sites) and the installed add-ons (none yet).
 - Both are in the MCP `initialize` answer as
   `capabilities.experimental.gladoffice = { api, features }`, in
   `gladoffice --version --json` (`{ status, version, api, features }`; `--version` prints

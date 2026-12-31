@@ -26,6 +26,7 @@ import {
   RENDER_FORMATS,
   renderMusic,
   renderScoreFile,
+  libraryFiles,
   searchLibrary,
   unavailableReason,
   type RenderFormat,
@@ -716,8 +717,9 @@ async function search(
     ...(sort ? { sort: sort as LibrarySort } : {}),
   }
   const lang = flagString(args, 'lang') ?? 'en'
-  const { total, pieces } = await searchLibrary(ctx.env, lang, request)
-  const instead = total ? undefined : await otherValues(ctx, lang, request)
+  const files = await libraryFiles(ctx.env)
+  const { total, pieces } = await searchLibrary(files, lang, request)
+  const instead = total ? undefined : await otherValues(files, lang, request)
   const cut = (text: string) =>
     [...text].length > 40 ? `${[...text].slice(0, 39).join('')}…` : text
   const length = (seconds: number, s = Math.round(seconds)) =>
@@ -779,7 +781,7 @@ const LIST_FACETS = {
  * learns the vocabulary (docs/spec/music-library.md, Agent tools).
  */
 async function otherValues(
-  ctx: CommandContext,
+  files: Awaited<ReturnType<typeof libraryFiles>>,
   lang: string,
   request: Record<string, unknown>,
 ): Promise<Record<string, { value: string; pieces: number }[]>> {
@@ -787,7 +789,7 @@ async function otherValues(
   for (const [facet, field] of Object.entries(LIST_FACETS)) {
     if (!request[facet]) continue
     const { [facet]: _dropped, limit: _limit, ...rest } = request
-    const { pieces } = await searchLibrary(ctx.env, lang, { ...rest, limit: 10_000 })
+    const { pieces } = await searchLibrary(files, lang, { ...rest, limit: 10_000 })
     const counts = new Map<string, number>()
     for (const piece of pieces)
       for (const value of piece[field]) counts.set(value, (counts.get(value) ?? 0) + 1)

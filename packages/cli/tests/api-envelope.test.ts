@@ -14,7 +14,7 @@ import { createMcpServer } from '../src/mcp/server'
 import { CliError, EXIT, EXIT_CODES } from '../src/result'
 import { run, tempDir } from './helpers'
 
-// the npm package: no template, picture or music library
+// an installation without a template, picture or music library, and no download of one
 vi.mock('../src/resources', async (original) => ({
   ...(await original<typeof import('../src/resources')>()),
   templatesDir: () => null,
@@ -23,7 +23,7 @@ vi.mock('../src/resources', async (original) => ({
 }))
 
 const SPEC = resolve(__dirname, '../../../docs/spec/agent-connector.md')
-const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off', GLADOFFICE_LIBRARY_SITE: 'off' }
 const registry = defaultRegistry(false, true)
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env, registry })
 

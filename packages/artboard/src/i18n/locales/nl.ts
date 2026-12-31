@@ -3582,6 +3582,7 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
   'Folded preview': 'Folded preview',
   'Folded preview…': 'Folded preview…',
   'Flat|leaflet': 'Flat|leaflet',

@@ -51,9 +51,10 @@ file of a skill folder (`skills/<name>/`, `SKILL.md` or a reference file beside 
 
 - **Libraries.** The template library (`packages/templates`), the image library and
   the music library come with the checkout after `bun run assets:fetch`; the npm package
-  carries none of them, so its MCP server lists no `design_templates`, `design_pictures`
-  or `music_library_*` tool and the commands answer `unavailable` with
-  `detail.needs: "library:<name>"`. `GLADOFFICE_MUSIC_LIBRARY` points at a music library
+  carries none of them. It downloads templates and music from our sites when a command needs
+  them (`src/library-site.ts`; `GLADOFFICE_LIBRARY_SITE=off` tries an installation without);
+  its MCP server lists no `design_pictures` and `design pictures` answers `unavailable` with
+  `detail.needs: "library:pictures"`. `GLADOFFICE_MUSIC_LIBRARY` points at a music library
   elsewhere. The style data is bundled into the package.
 - **Speech files.** The CLI reads `packages/tts/files/` after `bun run assets:fetch` in a
   checkout. Set `GLADOFFICE_TTS_DIR` to use files elsewhere. The npm package carries no

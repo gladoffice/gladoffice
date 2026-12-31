@@ -8,13 +8,13 @@ import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { tempDir } from './helpers'
 
-async function measured(installed: boolean): Promise<{ tools: number; kb: number }> {
+async function measured(npm: boolean): Promise<{ tools: number; kb: number }> {
   const ctx = createContext({ cwd: tempDir(), env: { ...process.env }, log: () => {} })
   const libraries = {
-    templates: installed,
-    music: installed,
-    pictures: installed,
-    svgAssets: installed,
+    templates: true,
+    music: true,
+    pictures: !npm,
+    svgAssets: !npm,
   }
   const server = await createMcpServer(ctx, { libraries })
   const [a, b] = InMemoryTransport.createLinkedPair()
@@ -37,11 +37,9 @@ it("the README states the MCP tool list's count and size as measured", async () 
       readme,
     )
   expect(stated, 'the README sentence').not.toBeNull()
-  const [full, npm] = [await measured(true), await measured(false)]
+  const [full, npm] = [await measured(false), await measured(true)]
   expect(Number(stated![1]), JSON.stringify({ full, npm })).toBe(full.tools)
-  expect(readme).toMatch(
-    /in the npm package, which carries no template, picture, music or SVG asset library/,
-  )
+  expect(readme).toMatch(/in the npm package, which has no picture or SVG asset library/)
   expect(Number(stated![3])).toBe(npm.tools)
   // a few words more or less in a tool text do not make the README wrong
   expect(Math.abs(Number(stated![2]) - full.kb), `${full.kb} KB`).toBeLessThan(3)

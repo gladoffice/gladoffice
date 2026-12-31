@@ -28,7 +28,8 @@ import {
 import { CliError, EXIT, unavailable, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
-import { stylepickDataDir, templatesDir } from '../resources'
+import { templatesAvailable } from '../library-site'
+import { stylepickDataDir } from '../resources'
 import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { createGuideSearch } from './guide-search'
 import { viewersGuide } from './viewers'
@@ -190,9 +191,9 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (topic && guides && Object.hasOwn(guides, topic)) return { summary: await guides[topic]!() }
   const { catalog, text } = await load(domain, topic, flagBool(args, 'index'))
   if (!topic) {
-    const missingTemplates = domain === 'design' && templatesDir() === null
+    const missingTemplates = domain === 'design' && !templatesAvailable(ctx.env)
     const capability = missingTemplates
-      ? '<!-- cli -->Template catalogue unavailable in this installation. `design search` needs the offline template library. With a local template file, use `design create --template <file.json>`.<!-- /cli --><!-- mcp -->Template catalogue unavailable in this installation. `design_templates` needs the offline template library. With a local template file, use `design_create {"template":"file.json","out":"design.glad"}`.<!-- /mcp -->'
+      ? '<!-- cli -->Template catalogue unavailable in this installation. `design search` needs the template library (GLADOFFICE_LIBRARY_SITE is off). With a local template file, use `design create --template <file.json>`.<!-- /cli --><!-- mcp -->Template catalogue unavailable in this installation. `design_templates` needs the template library (GLADOFFICE_LIBRARY_SITE is off). With a local template file, use `design_create {"template":"file.json","out":"design.glad"}`.<!-- /mcp -->'
       : domain === 'design'
         ? 'Template catalogue available in this installation.'
         : ''

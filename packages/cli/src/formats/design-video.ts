@@ -288,7 +288,7 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
 }
 
 /**
- * the music library's tempos, when the library is here (a checkout, or GLADOFFICE_MUSIC_LIBRARY),
+ * the music library's tempos, when the library is on disk (a checkout, or GLADOFFICE_MUSIC_LIBRARY; a check downloads nothing),
  * the shards' pieces too (docs/spec/music-library.md, Served files, `video/`)
  */
 function libraryTempos(env: NodeJS.ProcessEnv) {

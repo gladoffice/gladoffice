@@ -79,6 +79,8 @@ export interface ToolExecution {
   isError?: boolean
   /** true when the tool changed the underlying artifact (document / sheet / deck) */
   mutated?: boolean
+  /** the user pressed Stop in the editor during the call: the run ends as with the panel's Stop */
+  stopped?: boolean
   /** short human-readable label for activity UI */
   summary: string
   /**
