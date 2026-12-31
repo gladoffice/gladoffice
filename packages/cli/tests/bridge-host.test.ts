@@ -236,6 +236,27 @@ describe('gladoffice bridge-host', () => {
     })
   })
 
+  it('an older connector takes the incomplete open_status and leaves; the whole one is dropped', async () => {
+    const relay = await startRelay()
+    const old = await connectClient(relay)
+    old.send(message({ type: 'open_check', id: 'o1', path: '/home/u/a.docx' }))
+    const check = await until(() => relay.received.find((m) => m.type === 'open_check'))
+    const status = message({ type: 'open_status', id: 'o1', open: [], session: check.session! })
+    relay.send({ ...status, incomplete: true } as BridgeMessage)
+    // version 1 ignores a property it does not know
+    expect(await until(() => old.lines.find((m) => m.type === 'open_status'))).toMatchObject({
+      id: 'o1',
+      open: [],
+    })
+    old.socket.end()
+    await until(() => relay.received.find((m) => m.type === 'bye'))
+    relay.send(status)
+    const next = await connectClient(relay)
+    next.send(message({ type: 'open_check', id: 'o2', path: '/home/u/b.docx' }))
+    await until(() => relay.received.find((m) => m.type === 'open_check' && m.id === 'o2'))
+    expect(next.lines).toEqual([])
+  })
+
   it('bridge host publishes its endpoint and removes it when stdin closes', async () => {
     const relay = await startRelay(['/path/to/com.gladoffice.bridge.json', FIREFOX_EXTENSION_ID])
     const [endpoint] = await listEndpoints(relay.dir)

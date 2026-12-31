@@ -22,7 +22,10 @@ import { CliError, EXIT, type Warning } from './result'
 
 /** How long an endpoint may take to answer `open_check`. */
 const OPEN_CHECK_TIMEOUT_MS = 1000
-/** How much longer a late answer is listened for, only to warn when it has the file open. */
+/**
+ * How much longer a late answer is listened for: a browser's whole answer before a write, or any
+ * endpoint's only to warn when it has the file open.
+ */
 const LATE_MS = 3000
 /** How long an endpoint that did not answer is left out of the checks. */
 const UNANSWERED_DROP_MS = 5 * 60_000
@@ -45,6 +48,8 @@ interface OpenAnswer {
   open: OpenHit[]
   /** Endpoints that did not answer in time, counted as not having the file open, and their late answers. */
   unanswered: { endpoint: Endpoint; late: Promise<OpenTab[] | undefined> }[]
+  /** Browsers with a tab that never answered. */
+  silentTab: Endpoint[]
 }
 
 /** The tab `live save` writes for: it may write the path it has open itself. */
@@ -61,6 +66,8 @@ interface OpenScope {
   /** The real paths the command read (`resolveInput`), checked for unsaved changes after it ran. */
   inputs: Set<string>
   pending: Promise<void>[]
+  /** The browsers whose silent tab this command waited for and warned about, once for all its files. */
+  silentTabs: Set<string>
 }
 
 const scope = new AsyncLocalStorage<OpenScope>()
@@ -74,7 +81,13 @@ export function withOpenScope<T>(
   ctx: { env: NodeJS.ProcessEnv; warn: (warning: Warning) => void; mcp?: boolean },
   run: () => Promise<T>,
 ): Promise<T> {
-  const current: OpenScope = { env: ctx.env, warn: ctx.warn, inputs: new Set(), pending: [] }
+  const current: OpenScope = {
+    env: ctx.env,
+    warn: ctx.warn,
+    inputs: new Set(),
+    pending: [],
+    silentTabs: new Set(),
+  }
   return scope.run(current, async () => {
     const result = await run()
     await warnUnsavedInputs(current)
@@ -91,35 +104,42 @@ export function noteInput(real: string): void {
 /**
  * Ask one endpoint: its answer (a connection closed or refused without one: nothing open),
  * or, when it did not answer in `ms`, `late`, its answer within LATE_MS more (undefined
- * when none comes).
+ * when none comes). `whole`: an answer some tab is still missing from waits for the whole one
+ * as long (`silentTab` when it does not come); without it the first answer is taken.
  */
 function askEndpoint(
   endpoint: Endpoint,
   path: string,
-  ms: number,
-): Promise<{ open: OpenTab[] } | { late: Promise<OpenTab[] | undefined> }> {
+  whole: boolean,
+): Promise<{ open: OpenTab[]; silentTab: boolean } | { late: Promise<OpenTab[] | undefined> }> {
   return new Promise((resolve) => {
     const socket = createConnection(endpoint.address)
     const id = 'open-check'
     let phase: 'asking' | 'late' | 'done' = 'asking'
+    let partial: OpenTab[] | undefined
     let late: (open: OpenTab[] | undefined) => void = () => undefined
-    const done = (open: OpenTab[] | undefined) => {
+    const done = (last: OpenTab[] | undefined) => {
       if (phase === 'done') return
       const was = phase
+      const open = last ?? partial
       phase = 'done'
       clearTimeout(timer)
       socket.destroy()
-      if (was === 'asking') resolve({ open: open ?? [] })
+      if (was === 'asking') resolve({ open: open ?? [], silentTab: !last && !!partial })
       else late(open)
     }
     let timer = setTimeout(() => {
       phase = 'late'
       resolve({ late: new Promise((r) => (late = r)) })
       timer = setTimeout(() => done(undefined), LATE_MS)
-    }, ms)
+    }, OPEN_CHECK_TIMEOUT_MS)
     const decoder = createLineDecoder((result) => {
-      if (result.ok && result.message.type === 'open_status' && result.message.id === id)
-        done(result.message.open)
+      if (!result.ok || result.message.type !== 'open_status' || result.message.id !== id) return
+      const { open, incomplete } = result.message
+      if (!incomplete || !whole) return done(open)
+      partial = open
+      clearTimeout(timer)
+      timer = setTimeout(() => done(undefined), LATE_MS)
     })
     socket.on('connect', () =>
       socket.write(encodeLine(message<OpenCheckMessage>({ type: 'open_check', id, path }))),
@@ -131,11 +151,11 @@ function askEndpoint(
   })
 }
 
-/** Which tabs of the running endpoints have this real path open. */
+/** Which tabs of the running endpoints have this real path open; `whole` as in `askEndpoint`. */
 export async function askOpen(
   env: NodeJS.ProcessEnv,
   path: string,
-  ms = OPEN_CHECK_TIMEOUT_MS,
+  whole: (endpoint: Endpoint) => boolean = () => false,
 ): Promise<OpenAnswer> {
   const all = await listEndpoints(liveDirectory(env)).catch(() => [] as Endpoint[])
   // a stale endpoint is dropped for a while: it counts as not having the file open
@@ -143,8 +163,8 @@ export async function askOpen(
     const since = quiet.get(endpointKey(e))
     return since === undefined || Date.now() - since >= UNANSWERED_DROP_MS
   })
-  const answers = await Promise.all(endpoints.map((e) => askEndpoint(e, path, ms)))
-  const answer: OpenAnswer = { open: [], unanswered: [] }
+  const answers = await Promise.all(endpoints.map((e) => askEndpoint(e, path, whole(e))))
+  const answer: OpenAnswer = { open: [], unanswered: [], silentTab: [] }
   answers.forEach((reply, i) => {
     const endpoint = endpoints[i]!
     const key = endpointKey(endpoint)
@@ -157,6 +177,7 @@ export async function askOpen(
       })
     } else {
       quiet.delete(key)
+      if (reply.silentTab) answer.silentTab.push(endpoint)
       for (const tab of reply.open)
         answer.open.push({ ...tab, app: endpoint.kind, pid: endpoint.pid })
     }
@@ -183,6 +204,19 @@ function warnUnanswered(current: OpenScope | undefined, unanswered: OpenAnswer['
     )
 }
 
+/** The write goes on: refusing would let one frozen background tab stop every write. */
+function warnSilentTabs(current: OpenScope | undefined, endpoints: Endpoint[]) {
+  for (const endpoint of endpoints) {
+    current?.silentTabs.add(endpointKey(endpoint))
+    current?.warn({
+      code: 'open_check_unanswered',
+      message: `a GladOffice tab in ${endpoint.label} (${endpoint.kind} ${endpoint.pid}) did not answer whether the file is open there; it was written all the same`,
+      suggestion:
+        'ask the user whether the file is open in GladOffice: what is open there is the older version, and saving it would replace this change',
+    })
+  }
+}
+
 /** The environment of the command being run (its GLADOFFICE_ALLOWED_ROOTS), else the process's. */
 export const scopeEnv = (): NodeJS.ProcessEnv => scope.getStore()?.env ?? process.env
 
@@ -196,12 +230,16 @@ export async function assertNotOpen(
 ): Promise<void> {
   const { own } = options
   const current = scope.getStore()
-  const answer = await askOpen(options.env ?? current?.env ?? process.env, real)
+  const answer = await askOpen(
+    options.env ?? current?.env ?? process.env,
+    real,
+    (endpoint) => !current?.silentTabs.has(endpointKey(endpoint)),
+  )
   warnUnanswered(current, answer.unanswered)
   const hit = answer.open.find(
     (tab) => !own || tab.pid !== own.pid || tab.pageId !== own.pageId || tab.tabId !== own.tabId,
   )
-  if (!hit) return
+  if (!hit) return warnSilentTabs(current, answer.silentTab)
   throw new CliError(
     EXIT.usage,
     `${real} is open in GladOffice (${hit.title}${hit.dirty ? ', with unsaved changes' : ''}); nothing was written`,
