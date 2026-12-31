@@ -35,6 +35,7 @@ import {
 } from '../types'
 import { categoryOfKind, docKindFor, forEachElement, kindFamily } from '../utils/pages'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
+import { takePicture } from '../utils/crop'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { isGenerated, keepGenerated } from '../site/standard'
@@ -116,6 +117,7 @@ import {
   type StylePromptKind,
 } from '../stylepicker/types'
 import type { DesignItems } from '../restyle/service'
+import { aiMakes } from '@gladoffice/platform/ai-makes'
 import { toBase64 } from '@gladoffice/platform/base64'
 
 export type { Decider } from './decider'
@@ -570,25 +572,18 @@ export function createArtboardAgentSurface(
       return [...head, body].join('\n')
     },
     tools: () => {
-      const {
-        common,
-        pictures,
-        svgAssets,
-        slides,
-        templates,
-        styles,
-        video: videoTools,
-      } = artboardTools()
+      const kit = artboardTools()
       return [
-        ...common,
+        ...kit.common,
         ARTBOARD_RENDER,
         ...(marks.sent ? [ANNOTATIONS_TOOL] : []),
-        ...(library ? templates : []),
-        ...(pictureLibrary?.search ? pictures : []),
-        ...svgAssets,
-        ...(deck() ? slides : []),
-        ...(video() ? videoTools : []),
-        ...(store.stylePicker ? styles : []),
+        ...(library ? kit.templates : []),
+        ...(pictureLibrary?.search ? kit.pictures : []),
+        ...(aiMakes() === 'none' ? [] : kit.generated),
+        ...kit.svgAssets,
+        ...(deck() ? kit.slides : []),
+        ...(video() ? kit.video : []),
+        ...(store.stylePicker ? kit.styles : []),
       ].map((entry) =>
         entry.effect === 'edit'
           ? {
@@ -787,19 +782,19 @@ export function createArtboardAgentSurface(
           const next = produce(store.doc, (draft) => {
             const el = locate(draft as ArtboardDocument, id)?.el
             if (el?.type !== 'image') return
-            // as Replace › Suggested sets it (editorStore.setImageSource)
-            el.generated = undefined
-            el.src = src
-            el.picture = name
-            if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
-            el.naturalAspect = found.aspect
-            el.cropX = 0.5
-            el.cropY = 0.5
-            el.cropScale = 1
-            delete el.stretch
+            takePicture(el, src, found.aspect, name)
           })
           edit(run.id, () => install(next))
           return edited({ applied: true, id, picture: name }, t('Replaced an image'))
+        }
+        case 'generate_picture': {
+          if (run.outside || aiMakes() === 'none') return refuse('no AI provider makes pictures')
+          const { drawForAgent } = await import('../media/generate-picture')
+          const drawn = await drawForAgent(store, input, run.signal)
+          if (run.signal.aborted) return stopped()
+          if ('error' in drawn) return refuse(drawn.error)
+          edit(run.id, () => install(produce(store.doc, drawn.put)))
+          return edited({ applied: true, id: drawn.id }, t('Generated a picture'))
         }
         case 'svg_asset_search': {
           const found = await svgAssetHits(await svgSamples(), input, locale.current)

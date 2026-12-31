@@ -35,6 +35,8 @@ export default {
   'Upload image': '上传图片',
   'Edit text': '编辑文字',
   'Crop image': '裁剪图片',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': '替换图片',
   Copy: '复制',
   Cut: '剪切',

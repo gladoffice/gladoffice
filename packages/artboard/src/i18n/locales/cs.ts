@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Nahrát obrázek',
   'Edit text': 'Upravit text',
   'Crop image': 'Oříznout obrázek',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Nahradit obrázek',
   Copy: 'Kopírovat',
   Cut: 'Vyjmout',

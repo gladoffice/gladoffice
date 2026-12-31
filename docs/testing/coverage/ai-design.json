@@ -2314,6 +2314,15 @@
       "status": "covered"
     },
     {
+      "id": "tool.generate_picture",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/media/generate-picture.test.ts › the assistant has the tool only with a picture provider, asks first, and refuses an outside run"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "tool.picture_replace",
       "surface": "ai-tool",
       "defined": "packages/artboard/src/agent/surface.ts",

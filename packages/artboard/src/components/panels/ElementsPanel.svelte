@@ -334,6 +334,7 @@
         {t(label)}
       </button>
     {/each}
+    <GeneratePictureButton command="panel.elements.Generate a picture" look="zoom-btn" />
     <button
       type="button"
       data-insert-embed

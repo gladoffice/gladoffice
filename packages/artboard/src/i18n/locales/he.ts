@@ -35,6 +35,8 @@ export default {
   'Upload image': 'העלאת תמונה',
   'Edit text': 'עריכת טקסט',
   'Crop image': 'חיתוך תמונה',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'החלפת תמונה',
   Copy: 'העתקה',
   Cut: 'גזירה',

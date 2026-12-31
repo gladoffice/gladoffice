@@ -36,6 +36,8 @@ export default {
   'Upload image': 'อัปโหลดรูปภาพ',
   'Edit text': 'แก้ไขข้อความ',
   'Crop image': 'ครอบตัดรูปภาพ',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'เปลี่ยนรูปภาพ',
   Copy: 'คัดลอก',
   Cut: 'ตัด',
