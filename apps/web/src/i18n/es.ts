@@ -73,7 +73,7 @@ export default {
   untitled_audio: 'Audio sin título',
   label_subtitles: 'Subtítulos',
   action_subtitles: 'Nuevos subtítulos',
-  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su video',
+  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su vídeo',
   untitled_subtitles: 'Subtítulos sin título',
   label_scene3d: '3D',
   action_scene3d: 'Nueva escena 3D',
