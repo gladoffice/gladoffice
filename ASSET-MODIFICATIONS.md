@@ -670,6 +670,12 @@ shape and simplifies it. Natural Earth is in the public domain; the outlines car
 border, name or flag, are authored "GladOffice (Natural Earth data)" and are dedicated CC0 1.0
 like the rest of the library (`docs/spec/assets-sources.md`, Map data).
 
+Batch SVG-MORE1 (31 December 2026) added 308 drawings, and batch SUBJECTS1 (the same day) 30 with
+ready motions, drawn in code (`tools/svg-assets/subjects/`). Claude Opus 5.6 at medium effort drew
+all 338 for GladOffice as original work under CC0-1.0, the world map below excepted. That day 30
+older drawings got ready motions and `buildings-fuel-station-flat-cut` two more tags; only their
+metadata changed.
+
 `symbols-world-map-in-six-colours-flat-cut` (batch SVG-MORE1, 31 December 2026) is the outline
 of `symbols-map-world-mono-line`, so Natural Earth's land, thinned and coloured by continent (the
 line between Europe and Asia is a rough one along the Urals and the Caucasus). Its author field
@@ -1393,7 +1399,8 @@ collected from the internet, partly with transcripts made by an earlier Whisper,
 **Recognize text**: PaddlePaddle's official ONNX files (Apache-2.0; https://huggingface.co/PaddlePaddle, the repositories,
 revisions and source hashes are in `packages/ocr/tools/convert-ppocr.py`). Modified by GladOffice: that
 script moves the first and last steps into each graph; the weights are unchanged.
-`ppocr-characters.json` holds the recognisers' characters from their `inference.yml`.
+`ppocr-characters.json` holds the recognisers' characters from their `inference.yml`. The pack holds
+PaddleOCR's licence, `LICENSE-PaddleOCR`, as `packages/cutout/assets/ppocr` does.
 
 | File                           | Source                         |      Bytes | SHA-256                                                            |
 | ------------------------------ | ------------------------------ | ---------: | ------------------------------------------------------------------ |
@@ -1418,11 +1425,15 @@ and 2211 (page turn); kyles, Freesound 452572 (cash register); Julien_Matthey, F
 
 ## Music library pieces
 
-The 1,332 pieces in `packages/music-library/library/pieces/` are CC0 1.0 Universal score data,
+The 3,757 pieces in `packages/music-library/library/pieces/` are CC0 1.0 Universal score data,
 not recordings. The original pieces were written by AI models; each names its author
 in `meta.composer`. Classical score files are also CC0; their public-domain or CC0
 sources remain in their metadata. The dedication and full legal text are in
 `packages/music-library/library/LICENSE-CONTENT` (`docs/spec/music-library.md`).
+
+On 2026-12-31, 98 pieces composed by Claude Opus 5.6 at medium effort were added, 91 of them in 30
+styles that the library lacked. They are original work under CC0-1.0 like the rest; no recording,
+sample or existing score is in them.
 
 On 2026-10-26, 231 ready-encoded classical scores were added from the owner's
 `music-library/classical/top200` (144) and `top500` (87) batches. Their musical data,
