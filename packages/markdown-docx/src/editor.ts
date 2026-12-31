@@ -105,6 +105,12 @@ async function modules(footnotes: boolean) {
         },
       },
     }),
+    // a Word document's raised or lowered text on its way to HTML; Markdown has no form for it
+    core.Mark.create({
+      name: 'raised',
+      addAttributes: () => ({ tag: {} }),
+      renderHTML: ({ mark }) => [mark.attrs.tag, 0],
+    }),
     core.Extension.create({
       name: 'blockDirection',
       addGlobalAttributes: () => [

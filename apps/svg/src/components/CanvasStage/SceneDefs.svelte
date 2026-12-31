@@ -2,14 +2,13 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getContext } from 'svelte'
   import { isGradient, type GradientPaint, type Project } from '../../model/types'
   import { filterMarkup, filterRegion, hasEffects } from '../../model/effects'
   import { clipShapeOf } from '../../model/clip'
   import { drawnPaint } from '../../model/geometry'
   import { clipShapeMarkup } from '../../io/svg-serialization'
-  import { canvasMarkup } from '../../io/svg-preserve'
+  import { drawnMarkup } from '../../io/svg-preserve'
   import { drawnMarkers, markerColor, markerMarkup } from '../../model/markers'
   import { clipId, filterId, gradientId, markerId, RENDER_ID_PREFIX, transformToSvg } from './scene'
 
@@ -67,14 +66,15 @@
       })
       .join(''),
   )
+  const made = $derived(`${filters}${clips}${markers}`)
+  const kept = $derived(project.preserved?.defs ?? '')
 </script>
 
-{#if filters || clips || markers}
-  <defs>{@html trustedHtml(`${filters}${clips}${markers}`)}</defs>
-{/if}
-{#if project.preserved?.defs}
-  <defs>{@html trustedHtml(canvasMarkup(project.preserved.defs))}</defs>
-{/if}
+{#each [made, kept] as markup, index (index)}
+  {#if markup}
+    <defs {@attach (element: Element) => element.replaceChildren(...drawnMarkup(markup))}></defs>
+  {/if}
+{/each}
 <defs>
   {#each gradients as { id, paint } (id)}
     {#if paint.kind === 'radial-gradient'}

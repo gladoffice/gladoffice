@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { useContext } from 'react'
 import {
   type ChartTextBox,
   type ChartAxisText,
@@ -41,7 +42,7 @@ import {
   linePoints,
   niceAxisMaximum,
 } from './chart-parts'
-import { formatAxisValue, formatCategory } from './chart-numbers'
+import { ChartDates1904, formatAxisValue, formatCategory } from './chart-numbers'
 import { truncateLabel } from './scatter-pie'
 
 interface LineAreaChartProps extends ChartElementProps {
@@ -65,13 +66,20 @@ function lineChartLayout(
   bounds: ReturnType<typeof axisBounds>,
   isPercent: boolean,
   shiftBottomTitle: boolean,
+  date1904: boolean,
 ) {
   const numberFormat = isPercent ? '0%' : (valueAxis?.numFmt ?? primary.numberFormat)
   const layoutFor = (viewBoxHeight: number): { unit: number; extra: number } =>
     valueAxisLayout(
       textBox,
       viewBoxHeight,
-      valueLabelEm(bounds.ticks, valueAxis?.displayUnit, numberFormat, valueAxis?.hidden === true),
+      valueLabelEm(
+        bounds.ticks,
+        valueAxis?.displayUnit,
+        numberFormat,
+        valueAxis?.hidden === true,
+        date1904,
+      ),
       valueAxis?.labelSize ?? AXIS_LABEL_PT,
       axisSideReservePt(
         axisTitles?.value,
@@ -143,6 +151,7 @@ export function LineChart(
     readonly dispBlanksAs?: ChartMetadata['dispBlanksAs']
   },
 ): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
   const {
     seriesList,
     axisTitles,
@@ -192,7 +201,9 @@ export function LineChart(
         isStacked ? 0 : Math.min(...seriesList.flatMap((series) => [...series.values])),
       )
   const span = bounds.max - bounds.min
-  const categories = primary.categories.map((value) => formatCategory(value, categoryFormat))
+  const categories = primary.categories.map((value) =>
+    formatCategory(value, categoryFormat, date1904),
+  )
   const count = Math.max(1, primary.values.length - 1)
   // Stacked lines keep the 0 fillers (a blank contributes nothing to the
   // stack); only flat lines honor gap/span.
@@ -209,7 +220,15 @@ export function LineChart(
   // The group band occupies y 284-314; a bottom axis title moves below it
   // on an extended canvas instead of overprinting.
   const shiftBottomTitle = categoryGroups.length > 0 && Boolean(axisTitles?.category)
-  const layout = lineChartLayout(props, primary, categories, bounds, isPercent, shiftBottomTitle)
+  const layout = lineChartLayout(
+    props,
+    primary,
+    categories,
+    bounds,
+    isPercent,
+    shiftBottomTitle,
+    date1904,
+  )
   const { unit, extra, catFont, bottom } = layout
   return (
     <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>
@@ -324,7 +343,7 @@ export function LineChart(
               textAnchor="middle"
               className="data-label"
             >
-              {formatAxisValue(primary.values[index] ?? 0, primary.numberFormat)}
+              {formatAxisValue(primary.values[index] ?? 0, primary.numberFormat, date1904)}
             </text>
           ),
         )}
@@ -364,6 +383,7 @@ export function LineChart(
 }
 
 export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
   const {
     seriesList,
     axisTitles,
@@ -377,7 +397,9 @@ export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
   } = props
   const primary = seriesList[0]
   if (!primary) return <></>
-  const categories = primary.categories.map((value) => formatCategory(value, categoryFormat))
+  const categories = primary.categories.map((value) =>
+    formatCategory(value, categoryFormat, date1904),
+  )
   const count = Math.max(1, primary.values.length - 1)
   const isStacked =
     (grouping === 'stacked' || grouping === 'percentStacked') && seriesList.length > 1
@@ -416,7 +438,7 @@ export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
         onElement({ kind: 'series', seriesIndex })
       }
     : undefined
-  const layout = lineChartLayout(props, primary, categories, bounds, isPercent, false)
+  const layout = lineChartLayout(props, primary, categories, bounds, isPercent, false, date1904)
   const { unit, extra, catFont, bottom } = layout
   return (
     <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>
@@ -497,7 +519,7 @@ export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
             textAnchor="middle"
             className="data-label"
           >
-            {formatAxisValue(value, primary.numberFormat)}
+            {formatAxisValue(value, primary.numberFormat, date1904)}
           </text>
         ))}
       <AxisTitleTexts
@@ -532,9 +554,12 @@ export function RadarChart({
   readonly categoryAxis?: ChartAxisText | undefined
   readonly valueAxis?: ChartValueAxis
 } & ChartElementProps): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
   const primary = seriesList[0]
   if (!primary) return <></>
-  const categories = primary.categories.map((value) => formatCategory(value, categoryFormat))
+  const categories = primary.categories.map((value) =>
+    formatCategory(value, categoryFormat, date1904),
+  )
   const count = Math.min(Math.max(primary.values.length, 3), 12)
   const cx = 300
   const cy = 168
@@ -616,7 +641,7 @@ export function RadarChart({
           const [x, y] = vertex(index, Math.min(1, Math.max(0, value) / maximum) * r + 10)
           return (
             <text key={index} x={x} y={y} textAnchor="middle" className="data-label">
-              {formatAxisValue(value, primary.numberFormat)}
+              {formatAxisValue(value, primary.numberFormat, date1904)}
             </text>
           )
         })}

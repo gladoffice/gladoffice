@@ -113,6 +113,7 @@ function pairs(a: Bar, b: Bar, ca: BarContext, cb: BarContext): boolean {
     !b.repeatStart &&
     !b.segno &&
     !b.coda &&
+    !b.clefs &&
     !(a.ramp && b.tempo !== undefined) &&
     same(a.ending, b.ending) &&
     same(a.patterns, b.patterns)

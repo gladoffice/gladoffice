@@ -6,6 +6,8 @@ export const en = {
   appChartVideo: 'Chart video',
   appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'Remove background',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Edit image',
   appDelimitedSaveTitle: 'Save as {format}?',
   appDelimitedSaveBody:
@@ -295,8 +297,11 @@ export const en = {
     'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. This is too large to undo.',
   appPivotSheetNoStructural:
     'A PivotTable on this sheet would not move with its cells — rows and columns cannot be inserted or deleted here, nor cells merged. Make the change on a sheet without a PivotTable, for example in a copy of the data.',
-  appPivotSourceNoStructural:
-    'A PivotTable reads its data from this sheet — rows can be inserted here, but not columns or cells, and nothing can be deleted. Change values in place, or work on a copy on another sheet.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'A PivotTable reads its data from a sheet whose rows or columns were inserted or deleted — this cannot be saved. Undo those changes, then save.',
   appSaveSerializeFailed: 'The spreadsheet could not be saved; your edits remain open',

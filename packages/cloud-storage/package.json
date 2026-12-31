@@ -1,0 +1,24 @@
+{
+  "name": "@gladoffice/cloud-storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Open from and save to the user's own cloud storage: the provider contract and Google Drive (DOM-free; docs/spec/cloud-storage.md)",
+  "exports": {
+    ".": "./src/provider.ts",
+    "./google-drive": "./src/google-drive.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/platform": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

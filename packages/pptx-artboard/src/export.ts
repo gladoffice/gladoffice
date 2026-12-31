@@ -18,6 +18,7 @@ import {
   embedAsTextBox,
   deriveTheme,
   findElement,
+  hidesGraphics,
   mastersForExport,
 } from '@gladoffice/artboard/model'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
@@ -50,6 +51,7 @@ import {
   setSlideHidden,
   setSlideSize,
   withParseMemo,
+  type ChartBook,
   type OpenedPptx,
   type Slide,
 } from '@gladoffice/pptx-engine'
@@ -580,7 +582,8 @@ async function exportDeck(
     for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
   }
 
-  const books = chartBooks(opened)
+  const firstCharts = new Map<string, ChartBook>()
+  const books = chartBooks(opened, undefined, undefined, firstCharts)
   for (const [index, raw] of (deck ?? doc).pages.entries()) {
     const page = chained(raw)
     if (raw.timeline) notice.push({ page: index, kind: 'show-setting', element: 'Timeline' })
@@ -592,7 +595,8 @@ async function exportDeck(
     const part = parts?.layouts.get(page.layout ?? '')
     const copies = page.elements.filter((el) => el.master)
     const fits = !!part && drawnKey(copies) === part.drawn
-    if (parts && !fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+    if (hidesGraphics(page) || (parts && !fits))
+      setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
     const written = await writeElements(
       opened,
       index,
@@ -635,6 +639,7 @@ async function exportDeck(
     writeShowAnimation(opened, false)
   if (doc.show?.loop) writeShowLoop(opened, true)
   nameLeftOut(doc, notice)
+  if (firstCharts.size) source.firstCharts = firstCharts
   return { bytes: await savePptx(opened), notice, source }
 }
 

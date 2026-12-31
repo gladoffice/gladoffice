@@ -61,6 +61,7 @@ const CORE = [
   'scene3d-core',
   'sheets-core',
   'subtitles-core',
+  'cloud-storage',
   ...ENGINES,
 ]
 
@@ -102,6 +103,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/png',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',
+  // a ZIP's entry names from its bytes: no globals
+  '@gladoffice/platform/zip-names',
   '@gladoffice/platform/trusted-types',
   '@gladoffice/platform/timed-worker',
   '@gladoffice/platform/features',
@@ -178,6 +181,7 @@ const ALLOWED_SUBPATHS = new Set([
   // the artboard model's font fallbacks, script tables and hosted-font list, and the
   // yield helper
   '@gladoffice/fonts/fallback',
+  '@gladoffice/fonts/drawn-width',
   '@gladoffice/fonts/scripts',
   '@gladoffice/fonts/hosted/manifest.json',
   '@gladoffice/fonts/hosted',

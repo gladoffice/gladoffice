@@ -432,6 +432,30 @@ describe('what moves a target', () => {
     expect(path.keys).toHaveLength(2)
   })
 
+  it('keys of Mix or Bend alone move the chain', () => {
+    for (const [property, from, to] of [
+      ['ikMix', 0, 1],
+      ['ikBend', 1, -1],
+    ] as const) {
+      const project = makeProject({
+        bones: [
+          bone('upper', null, 0, 0, 0, 50),
+          bone('lower', 'upper', 50, 0, 0, 50),
+          bone('target', null, 60, 40),
+        ],
+        ik: [{ id: 'ik', name: 'ik', boneIds: ['upper', 'lower'], targetId: 'target', bend: 1 }],
+        tracks: [
+          boneTrack('lower', property, [
+            [0, from],
+            [500, to],
+          ]),
+        ],
+      })
+      const [path] = motionPaths(project, { boneId: 'upper', nodeIds: [] })
+      expect(path?.keys, property).toHaveLength(2)
+    }
+  })
+
   it('an IK chain moves with the offsets of its bones, not the rotation keys the solver overrides', () => {
     const chain = (tracks: ReturnType<typeof boneTrack>[]) =>
       makeProject({

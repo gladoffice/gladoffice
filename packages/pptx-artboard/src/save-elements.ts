@@ -205,7 +205,11 @@ export function followShape(
 /** An element apart from its place, size and turn; a group's children relative to its
  * box, so a group scaled with its children has the same content. */
 function content(el: CanvasElement): unknown {
-  const own = { ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 }
+  const own = {
+    ...{ ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
+    // not in a .pptx (the frames auto layout gives are)
+    ...{ layout: undefined, autoLayout: undefined, depth: undefined },
+  }
   if (el.type !== 'group') return own
   const part = (v: number, of: number) => Math.round((v / of) * 1e4)
   return {
@@ -275,21 +279,13 @@ const rewritesMedia = (c: CanvasElement, was: CanvasElement | undefined): boolea
       ),
     ))
 
-/** A group's own properties that are written on it in place. */
-const ownChanges = (g: GroupElement) =>
-  content({
-    ...g,
-    children: [],
-    name: undefined,
-    link: undefined,
-    animation: undefined,
-    animations: undefined,
-    opacity: 1,
-    // not written to a .pptx at all
-    locked: undefined,
-    role: undefined,
-    section: undefined,
-  })
+/** A group's own properties for which it is written again: the others are written on it in place,
+ * or are not in a .pptx at all (auto layout, depth, a lock, a role) */
+const ownChanges = ({ hidden, diagram, diagramParts }: GroupElement) => ({
+  hidden,
+  diagram,
+  diagramParts,
+})
 
 type Frame = { x: number; y: number; cx: number; cy: number }
 type Glue = { id: number; idx: number } | undefined
@@ -349,7 +345,7 @@ function childGlue(
  * are written as the export writes them, in their place in the group; removed ones go.
  * Returns each child's shape ids in the group, and whether the slide's timing has to be written
  * for the effects of a child (`retimed`), or null when the group has to be written again as a
- * whole: it has no child space or no children, other own properties changed, or a video or sound in a nested group changed. A nested group that
+ * whole: it has no child space or no children, its diagram changed, or a video or sound in a nested group changed. A nested group that
  * keeps its place is saved the same way, inside its parent (`nested`).
  */
 export async function patchGroup(
@@ -393,7 +389,7 @@ export async function patchGroup(
   if ([...changed].some((c) => rewritesMedia(c, before.get(c.id)))) return null
 
   const pages = doc.pages.map((p) => p.id)
-  const on = { opened, index, load, pages, notice }
+  const on = { opened, index, load, pages, notice, books }
   // the group's link: written first, as it parses the slide again
   if (!nested && !same(el.link, was.link))
     setElementLink(opened, index, findBySpid(opened, index, spid)!.id, linkTarget(pages, el.link))

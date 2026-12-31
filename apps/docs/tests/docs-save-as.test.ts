@@ -499,6 +499,30 @@ it('Docs Markdown output degrades unsupported content to its text with warnings'
   expect(result.diagnostics.every((item) => item.severity === 'warning')).toBe(true)
 })
 
+it('Docs Save As Web Page keeps raised and lowered text, and Markdown says that it is plain there', async () => {
+  const style = (vertAlign: string) => [{ type: 'docTextStyle', attrs: { vertAlign } }]
+  const content = [
+    { type: 'text', text: '10' },
+    { type: 'text', text: '2', marks: [...style('superscript'), { type: 'bold' }] },
+    { type: 'text', text: ' H' },
+    { type: 'text', text: '2', marks: style('subscript') },
+    { type: 'text', text: 'O' },
+  ]
+  const document = () => ({ type: 'doc', content: [{ type: 'docParagraph', content }] })
+  const save = async (target: 'html' | 'md') => {
+    const { bytes, diagnostics } = await encodeDocsAs(target, { ...unused, document, title: 'T' })
+    return { text: new TextDecoder().decode(bytes), codes: diagnostics.map((item) => item.code) }
+  }
+  const page = await save('html')
+  const body = new DOMParser().parseFromString(page.text, 'text/html').body
+  expect(body.querySelector('strong')?.textContent).toBe('2')
+  expect(body.querySelector('sup')?.textContent).toBe('2')
+  expect(body.querySelector('sub')?.textContent).toBe('2')
+  expect(body.textContent!.trim()).toBe('102 H2O')
+  expect(page.codes).toEqual([])
+  expect(await save('md')).toEqual({ text: '10**2** H2O\n', codes: ['unsupported-mark'] })
+})
+
 it('Docs converter targets convert the current DOCX without macros', async () => {
   const source = await withMacros('docm')
   const convert = vi.fn(async (_format: string, bytes: Uint8Array) => ({

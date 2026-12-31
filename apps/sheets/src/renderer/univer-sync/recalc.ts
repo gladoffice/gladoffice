@@ -7,7 +7,7 @@ import type { WorkbookRangeResult } from '../../shared/desktop-api'
 import { changesStructure, isSheetRemoved, journalSize, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
-import { cellAreas, isHeld } from '../held-cells'
+import { cellAreas, isArrayResult, isHeld } from '../held-cells'
 import { nameNow } from '../moved-file-state'
 import {
   type UniverRuntime,
@@ -59,7 +59,7 @@ export function heldNotice(
   within?: { readonly sheetId: string; readonly range: IRange },
 ): string | null {
   if (within && journalSize(state.editJournal) === 0) return null
-  const held = cellAreas(runtime, state, isHeld).filter(
+  const held = cellAreas(runtime, state, (cell) => isHeld(cell) && !isArrayResult(cell)).filter(
     (area) =>
       !within || (area.sheetId === within.sheetId && Rectangle.intersects(area, within.range)),
   )
@@ -165,9 +165,10 @@ export function storeFormulaText(
   for (const cell of cells) {
     if (!cell.formula) continue
     bySheet.set(`${cell.row}:${cell.column}`, cell.formula)
-    if (cell.arrayRef) {
-      const arrays = state.arrayFormulas.get(sheetId) ?? new Map<string, string>()
-      state.arrayFormulas.set(sheetId, arrays.set(`${cell.row}:${cell.column}`, cell.arrayRef))
+    if (!cell.arrayRef) continue
+    for (const arrays of [state.arrayFormulas, ...(cell.arrayFixed ? [state.fixedArrays] : [])]) {
+      const own = arrays.get(sheetId) ?? new Map<string, string>()
+      arrays.set(sheetId, own.set(`${cell.row}:${cell.column}`, cell.arrayRef))
     }
   }
 }

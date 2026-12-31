@@ -287,6 +287,8 @@ export interface Bar {
   tempoAt?: TempoAt[]
   /** 2.2: per track, its volume and pan over time (score-model.md, Curves) */
   curves?: Record<string, TrackCurves>
+  /** 2.2: per notes track, the clef from here to its next change (clefs.ts) */
+  clefs?: Record<string, TrackClef>
   repeatStart?: true
   /** how many times the passage plays */
   repeatEnd?: number

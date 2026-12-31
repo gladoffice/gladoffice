@@ -34,6 +34,68 @@ const cached = (xml: string) =>
     [...m[0].matchAll(/<c:v>([^<]*)<\/c:v>/g)].map((v) => Number(v[1])),
   )
 
+describe('charts over formulas', () => {
+  /** Two charts of one series each over B2, a number, and D2, a formula of it: the same points. */
+  async function charted() {
+    const out = await book(tempDir())
+    const ops = ['B1:B3', 'D1:D3'].map((dataRange) => ({
+      op: 'addChart',
+      chartType: 'column',
+      dataRange,
+    }))
+    const set = { op: 'setRange', range: 'C2:C3', values: [[0], [0]] }
+    expect((await apply(out, [set])).code).toBe(0)
+    const added = await apply(out, ops)
+    expect(added.code, added.stdout).toBe(0)
+    return out
+  }
+  const chartsOf = (path: string) => {
+    const files = unzipSync(readFileSync(path))
+    return [1, 2].map((n) => strFromU8(files[`xl/charts/chart${n}.xml`]!))
+  }
+
+  it('a batch gives a chart the new results of its formulas, and each series its own', async () => {
+    const out = await charted()
+    expect(chartsOf(out).flatMap(cached)).toEqual([
+      [100, 40],
+      [100, 40],
+    ])
+    expect((await apply(out, [{ op: 'setCell', address: 'B2', value: 7 }])).code).toBe(0)
+    expect(chartsOf(out).flatMap(cached)).toEqual([
+      [7, 40],
+      [7, 40],
+    ])
+    // rows that move, and a formula typed over
+    const next = [
+      { op: 'insertRows', row: 1, count: 1 },
+      { op: 'setFormula', address: 'D4', formula: '=B4/0' },
+    ]
+    const moved = await apply(out, next)
+    expect(moved.code, moved.stdout).toBe(0)
+    expect(chartsOf(out).flatMap(cached)).toEqual([[7, 40], [7]])
+  })
+
+  it('a chart whose formulas give what they gave stays byte for byte', async () => {
+    const out = await charted()
+    // a number the engine would not give: Excel's own is not judged
+    const files = unzipSync(readFileSync(out))
+    const part = 'xl/charts/chart2.xml'
+    files[part] = strToU8(strFromU8(files[part]!).replace('<c:v>100<', '<c:v>100.5<'))
+    writeFileSync(out, zipSync(files))
+    const before = chartsOf(out)
+    const applied = await apply(out, [{ op: 'setCell', address: 'F9', value: 7 }])
+    expect(applied.code, applied.stdout).toBe(0)
+    expect(chartsOf(out)).toEqual(before)
+    // what the engine cannot compute keeps the file's number
+    const odd = await apply(out, [
+      { op: 'setFormula', address: 'F8', formula: '=NOSUCHFUNCTION(B2)' },
+      { op: 'setFormula', address: 'C2', formula: '=F8' },
+    ])
+    expect(odd.code, odd.stdout).toBe(0)
+    expect(cached(chartsOf(out)[1]!)).toEqual([[100.5, 40]])
+  })
+})
+
 describe('addChart over formulas', () => {
   it('addChart plots formulas saved without a result with the engine values', async () => {
     const out = await book(tempDir())

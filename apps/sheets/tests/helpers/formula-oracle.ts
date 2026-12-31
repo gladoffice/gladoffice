@@ -407,6 +407,14 @@ export function readBook(bytes: Uint8Array): Book {
       if (si !== undefined && f.textContent) shared.set(si, { formula, ...at })
       formulas.set(id, formula)
     }
+    // the other results of an array with a fixed area are no values of their own
+    for (const [r, row] of grid.entries())
+      for (const [c, id] of row.entries()) {
+        const { array: size, cm } = formulas.get(id) ?? {}
+        if (!size || cm) continue
+        for (const line of grid.slice(r, r + size[0]))
+          for (const result of line.slice(c, c + size[1])) values.delete(result)
+      }
   }
   const names = new Map(
     all(xml('xl/workbook.xml'), 'definedName').map((name) => [

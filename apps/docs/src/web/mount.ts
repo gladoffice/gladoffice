@@ -46,6 +46,7 @@ import {
 import type { DocsHost } from './host'
 import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
 import { setGitFileInfo } from './git-file-info'
+import { dictation } from '../renderer/dictation.svelte'
 import { documentProperties } from '../renderer/document-properties.svelte'
 import type { MarkdownSaveReceipt } from './markdown-session'
 import { installEditState } from './edit-state'
@@ -532,8 +533,8 @@ export async function mountEditor(
     await languageReady
     setLang(currentLanguage)
     applyAiPanelPrefs(await common.getAiPanelPrefs())
-    cleanups.push(installScreenTips())
-    cleanups.push(installEditState())
+    cleanups.push(installScreenTips(), installEditState())
+    cleanups.push(dictation.stopBehind(context.front))
     const props = createComponentProps<BrowserDocsProps>({
       host,
       lang: currentLanguage,

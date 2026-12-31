@@ -725,7 +725,21 @@ export const en = {
   'Next placeholder': 'Next placeholder',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small|camera picture',
+  'Medium|camera picture': 'Medium|camera picture',
+  'Large|camera picture': 'Large|camera picture',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3525,13 +3539,6 @@ export const en = {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Transcribe speech…',
   'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
-  Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
-  'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
   'All speech': 'All speech',
   'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3540,7 +3547,6 @@ export const en = {
     'Replace the captions under this clip with the transcript?',
   'The sound to transcribe is longer than an hour.':
     'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
   'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
   'Transcribing… {percent}%': 'Transcribing… {percent}%',
   'The speech could not be transcribed.': 'The speech could not be transcribed.',

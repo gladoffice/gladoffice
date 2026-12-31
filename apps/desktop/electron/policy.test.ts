@@ -79,11 +79,15 @@ describe('permissions', () => {
     expect(permissionAllowed('geolocation', 'app://gladoffice/')).toBe(false)
   })
 
-  it('media is the microphone only: no camera, and no request without its types', () => {
+  it('media is the microphone and the camera, for the app only, and no request without its types', () => {
     const at = 'app://gladoffice/#/music'
     expect(permissionAllowed('media', at, ['audio'])).toBe(true)
-    expect(permissionAllowed('media', at, ['video'])).toBe(false)
-    expect(permissionAllowed('media', at, ['audio', 'video'])).toBe(false)
+    expect(permissionAllowed('media', at, ['video'])).toBe(true)
+    expect(permissionAllowed('media', at, ['unknown'])).toBe(false)
+    expect(permissionAllowed('media', 'https://example.com/', ['video'])).toBe(false)
+    expect(permissionAllowed('media', 'gladoffice-content://localhost/show.html', ['video'])).toBe(
+      false,
+    )
     expect(permissionAllowed('media', at, [])).toBe(false)
   })
 })

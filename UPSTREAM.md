@@ -17,13 +17,13 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 349           |
-| pptx-engine  | `6f20ab6380`    | 1373          |
+| pdf2docx     | `6f20ab6380`    | 357           |
+| pptx-engine  | `6f20ab6380`    | 1381          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3156          |
+| xlsx-gateway | `6f20ab6380`    | 3159          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
-| docx-engine  | `6f20ab6380`    | 4247          |
+| docx-engine  | `6f20ab6380`    | 4282          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -153,6 +153,8 @@ that no test misses. A whole engine takes hours.
 - `src/analyze/index.ts`, `src/analyze/footnotes.ts`: Excel and PowerPoint keep raised footnote
   numbers at both ends. Test: `tests/glad/footnotes.test.ts`.
 - `src/extract/index.ts`, `src/extract/pdfium.ts`, `src/ir.ts`, `src/analyze/stream.ts`: carry tagged cell positions from PDFium to borderless tables for Excel when headers bridge columns. Test: `tests/glad/tagged-cells.test.ts`.
+- `src/analyze/stream.ts`: rows far apart with the same columns join one table
+  (`src/glad/spaced-rows.ts`). Test: `tests/glad/spaced-rows.test.ts`.
 
 - `src/pipeline.ts`: `readIrDocument` runs the page loop over any reader of pages, and
   `graphicsGuard` can be off: the Design export (docs/spec/design-docx-export.md). Test:
@@ -242,8 +244,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `tests/glad/outline-on-style.test.ts`.
 - `src/builtin-layouts.ts`, `src/slide-transfer.ts`, `src/layout.ts`, `src/index.ts`: a new master
   or layout gets a number of its own, a part that uses the prefix `r` declares it, a new slide joins
-  its neighbour's section, and a pasted master is the deck's own only with the same pictures
-  (`src/glad/new-parts.ts`). Test: `tests/glad/new-parts.test.ts`.
+  its neighbour's section, and a pasted master is the deck's own only with the same pictures and
+  outside addresses (`src/glad/new-parts.ts`, `src/glad/quotes.ts`). Test: `tests/glad/new-parts.test.ts`.
 - `src/index.ts`: `openPptx` can give the main thread back between two slides; a slide that hides
   the master's graphics hides its footers too (`packages/pptx-artboard/tests/background.test.ts`);
   a layout's placeholder without a frame takes its master's, as in `src/layout.ts`
@@ -406,7 +408,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
   writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
-  a cache; a source that is a table's name is kept (`sourceName`). The source's part, the list of caches and the number formats are ours
+  a cache; a source that is a table's name is kept (`sourceName`). The source's part, the list of caches, the number formats and the PivotTable of a cache, found by
+  relationship wherever it is stored, are ours
   (`src/glad/pivot-parts.ts`). Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
   apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: shared and inline strings are read by
@@ -638,7 +641,10 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/numbering-defs.test.ts`), `w:em` escaped, `w:bidiVisual` of a new or copied table
   (`apps/docs/tests/table-trailing-paragraph.test.ts`, `apps/docs/tests/own-copy-paste.test.ts`),
   a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), the direction of a
-  paragraph in a cell (`apps/docs/tests/control-cell.test.ts`), one range around moved text that was changed since.
+  paragraph in a cell (`apps/docs/tests/control-cell.test.ts`), one range around moved text that was changed since,
+  a picture's left written, as its style may centre it, and its side in a right-to-left paragraph
+  (`tests/image-edit.test.ts`), and a tracked change of the table's columns kept
+  (`tests/block-revision-xml.test.ts`).
 - `src/parse.ts`, `src/parse-styles.ts`, `src/resolve-props.ts`, `src/generate.ts`: indents in characters and spacing in lines
   (`src/glad/line-units.ts`). Tests: `tests/char-line-units.test.ts`, `tests/char-unit-indents.test.ts`,
   where an unchanged first line stays in characters.

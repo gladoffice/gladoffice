@@ -2,6 +2,7 @@
 import type { Subsetter } from '@gladoffice/pdf-text/subset'
 import { fetchLive } from '@gladoffice/platform/fetch-live'
 import { deviceFaceFile } from './device-faces'
+import { drawnWidth } from './drawn-width.mjs'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { facesForWeight, familyFaces, inRange } from './loader'
 import { faceCharacters, forbidsEmbedding } from './sfnt'
@@ -96,8 +97,7 @@ export async function hostedFile(family: string, face: HostedFace): Promise<Uint
 /** The axes a hosted file is pinned to besides `wght`: CSS clamps font-stretch to its range. */
 export function pinnedAxes(face: HostedFace, style: SfntStyle = {}): Record<string, number> {
   const axes: Record<string, number> = { ...style.variation }
-  if (face.stretch)
-    axes.wdth = Math.min(face.stretch[1], Math.max(face.stretch[0], style.stretch ?? 100))
+  if (face.stretch) axes.wdth = drawnWidth(face.stretch, style.stretch)
   return axes
 }
 

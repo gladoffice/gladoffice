@@ -1220,7 +1220,21 @@ export default {
   'Next placeholder': 'Siguiente marcador de posición',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3528,13 +3542,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Transcribir voz…',
   'Transcribe speech': 'Transcribir voz',
-  Transcribe: 'Transcribir',
-  'Detect automatically': 'Detectar automáticamente',
-  Model: 'Modelo',
-  'Standard ({size})': 'Estándar ({size})',
-  'Better, slower ({size})': 'Mejor, más lento ({size})',
-  'Speech to text is not available in this build.':
-    'La conversión de voz a texto no está disponible en esta versión.',
   'All speech': 'Toda la voz',
   'Closing this tab stops the transcription.':
     'Si cierras esta pestaña, se detendrá la transcripción.',
@@ -3544,7 +3551,6 @@ export default {
     '¿Reemplazar los subtítulos bajo este clip por la transcripción?',
   'The sound to transcribe is longer than an hour.':
     'El audio que se va a transcribir dura más de una hora.',
-  'The speech stays on this device.': 'La voz no sale de este dispositivo.',
   'Downloading the speech model… {percent}%': 'Descargando el modelo de voz… {percent} %',
   'Transcribing… {percent}%': 'Transcribiendo… {percent} %',
   'The speech could not be transcribed.': 'No se pudo transcribir la voz.',

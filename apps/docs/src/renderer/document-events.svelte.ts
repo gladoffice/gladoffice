@@ -307,13 +307,13 @@ export function createDocumentEvents(
     }
   })
 
-  const startGapHfEdit = (el: HTMLElement) => {
+  const startGapHfEdit = (el: HTMLElement, shown?: HfView) => {
     if (st.readMode || file.isProtected || hfEditorRef.current) return
     const kind = el.dataset.hfKind as 'header' | 'footer' | undefined
     if (!kind) return
     const si = Number(el.dataset.hfSection ?? 0)
-    const variant = (el.dataset.hfVariant as HfView | undefined) ?? 'default'
-    const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
+    const variant = shown ?? (el.dataset.hfVariant as HfView | undefined) ?? 'default'
+    let pageIdx = Number(el.dataset.hfPageIdx ?? 0)
     const page = el.dataset.hfPage ?? '1'
     const resolved = hf.hfResolveAt(si, kind, variant)
     const place = () => [hf.hfSections.length, hf.hfSections[si]?.lastBlockIndex].join()
@@ -346,15 +346,21 @@ export function createDocumentEvents(
     hfEditorRef.current = handle
     setHfEditing({ kind, section: si, variant, pageIdx, owner: resolved.owner })
     // a re-pagination (Link to Previous, distance, another strip's commit) rebuilds the
-    // gap widgets: the open editor moves into the strip's new element instead of dying
-    const selector = `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`
+    // gap widgets: the open editor moves into the new element of a strip that shows the same
+    // header, on its own page where that still does
+    const selector = `.page-gap-hf.page-hf-${kind}[data-hf-section="${si}"][data-hf-variant="${variant}"]`
     const watch = () => {
       if (hfEditorRef.current !== handle) return
       if (!host.isConnected) {
-        const next = options.root()?.querySelector<HTMLElement>(selector)
+        const strips = [...(options.root()?.querySelectorAll<HTMLElement>(selector) ?? [])]
+        const next = strips.find((s) => s.dataset.hfPageIdx === String(pageIdx)) ?? strips[0]
         if (!next) {
           handle.exit()
           return
+        }
+        if (next.dataset.hfPageIdx !== String(pageIdx)) {
+          pageIdx = Number(next.dataset.hfPageIdx)
+          setHfEditing({ kind, section: si, variant, pageIdx, owner: resolved.owner })
         }
         saved = Array.from(next.childNodes)
         next.replaceChildren(handle.editor.view.dom)
@@ -392,7 +398,7 @@ export function createDocumentEvents(
   const isEdgeHf = (kind: 'header' | 'footer', pageIdx: number) =>
     pageIdx === (kind === 'header' ? 0 : lastPageIdx)
 
-  const openHfEditor = (kind: 'header' | 'footer', pageIdx?: number) => {
+  const openHfEditor = (kind: 'header' | 'footer', pageIdx?: number, variant?: HfView) => {
     hfEditorRef.current?.exit()
     const el =
       pageIdx === undefined || isEdgeHf(kind, pageIdx)
@@ -402,7 +408,7 @@ export function createDocumentEvents(
             ?.querySelector<HTMLElement>(
               `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`,
             )
-    if (el) startGapHfEdit(el)
+    if (el) startGapHfEdit(el, variant)
     else setHfAreaEditRequest({ kind, nonce: Date.now() })
   }
 
@@ -436,11 +442,13 @@ export function createDocumentEvents(
     const refocus = () => {
       if (hfEditorRef.current) sub?.commands.focus()
     }
-    // the switch gives the strip another text: its editor closes, and opens again on that one
+    // the switch gives the strip another text: its editor closes, and opens again on that one.
+    // A strip between pages has its old text until the pages are laid out again, so the variant
+    // is worked out here, and the open editor moves into the strip drawn then (startGapHfEdit)
     const reopen = () => {
-      if (!cur || !isEdgeHf(cur.kind, cur.pageIdx)) return
+      if (!cur) return
       flushSync()
-      openHfEditor(cur.kind, cur.pageIdx)
+      openHfEditor(cur.kind, cur.pageIdx, layout.pageHfVariant(cur.pageIdx))
     }
     // from the open strip, else for the page of the caret
     const { section, variant, pageIdx } = cur ?? layout.caretHf()

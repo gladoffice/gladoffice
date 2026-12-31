@@ -20,6 +20,7 @@ import {
   writeMusicText,
 } from './file-text'
 import { CURVE_MINOR, FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { clefsProblem } from './clefs'
 import { curvesProblem } from './curves'
 import { barCurvesSchema } from './curves-schema'
 import { keepsXml, needsCurveMinor } from './file-minor'
@@ -299,6 +300,7 @@ const barSchema = z.strictObject({
     .max(MAX_TEMPO_AT)
     .optional(),
   curves: barCurvesSchema,
+  clefs: z.record(z.string(), z.enum(TRACK_CLEFS)).optional(),
   repeatStart: z.literal(true).optional(),
   repeatEnd: z.number().int().min(2).max(16).optional(),
   ending: z.array(z.number().int().min(1).max(16)).min(1).max(16).optional(),
@@ -528,7 +530,7 @@ export function readMusicFile(input: Uint8Array | string): {
         )
       if (minor < CURVE_MINOR && needsCurveMinor(doc))
         throw new MusicFileError(
-          `a volume or pan curve, drum fills, or a track's transpose, needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
+          `a volume or pan curve, a clef change, drum fills, or a track's transpose, needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
           '',
         )
       if (keepsVoices(doc)) {
@@ -775,6 +777,9 @@ export function validateReferences(doc: MusicDoc): void {
         )
       const curve = curvesProblem(bar, contexts[b]!.ticks, (id) => tracks.has(id))
       if (curve) throw new MusicFileError(curve.message, `${barAt}.curves.${curve.at}`)
+      const clef = clefsProblem(bar, (id) => tracks.get(id)?.kind === 'notes')
+      if (clef !== undefined)
+        throw new MusicFileError(`"${clef}" is not a notes track`, `${barAt}.clefs.${clef}`)
       for (const [trackId, events] of Object.entries(bar.notes)) {
         const track = tracks.get(trackId)
         if (!track || track.kind !== 'notes')

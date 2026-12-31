@@ -56,6 +56,16 @@
       "note": "registered only for a video document (registerVideoOps); in the app file takes an attached sound (attachment:<index>)"
     },
     {
+      "id": "op.applyBrand",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/cli/tests/designmd.test.ts › applyBrand gives a template the logo, its colours and the fonts"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.cursorPath",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-cursor.ts",

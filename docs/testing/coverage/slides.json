@@ -48,6 +48,15 @@
       "min": 150
     },
     {
+      "id": "motion-axis-effects",
+      "files": [
+        "packages/artboard/src/animation/catalogue-axis.ts"
+      ],
+      "pattern": "\\bid: '([\\w-]+)'",
+      "prefix": "effect.",
+      "min": 3
+    },
+    {
       "id": "motion-camera",
       "files": [
         "packages/artboard/src/animation/catalogue-camera.ts"
@@ -2835,7 +2844,7 @@
       "id": "effect.axis-lens",
       "label": "Axis lens",
       "surface": "panel",
-      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "defined": "packages/artboard/src/animation/catalogue-axis.ts",
       "tests": [
         "packages/artboard/src/animation/batch4.test.ts › axis-lens swells the letters near the lens by a Gaussian of their distance"
       ],
@@ -2999,10 +3008,21 @@
       "id": "effect.axis-morph",
       "label": "Axis morph",
       "surface": "panel",
-      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "defined": "packages/artboard/src/animation/catalogue-axis.ts",
       "tests": [
         "packages/artboard/src/animation/batch4.test.ts › axis-morph moves the axes from from to the text",
         "packages/artboard/src/animation/batch4.test.ts › axis-morph as a loop breathes and rests at the text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.axis-wave",
+      "label": "Axis wave",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue-axis.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch4.test.ts › axis-wave passes a crest through the letters in turn and rests between",
+        "packages/artboard/src/animation/batch4.test.ts › axis-wave swells the letters at its crest only, and takes the spans away"
       ],
       "status": "covered"
     },

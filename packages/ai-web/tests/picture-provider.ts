@@ -3,7 +3,7 @@
 // (docs/spec/generated-pictures.md, Providers).
 export const PICTURE_KEY = 'sk-fake-picture-key'
 /** the first bytes of a PNG are enough: nothing here draws it */
-export const PNG = btoa('\x89PNG\r\n\x1a\nrest')
+const PNG = btoa('\x89PNG\r\n\x1a\nrest')
 
 export const PROVIDERS = {
   openai: { provider: 'openai', model: 'chat' },

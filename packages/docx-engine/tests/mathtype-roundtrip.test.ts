@@ -237,6 +237,16 @@ describe('MathType OLE decoding and round-trip', () => {
     expect(doc.blocks[0].runs?.[0]).toMatchObject({ text: '(5)', mathTypeFieldXml: field })
   })
 
+  it('gives a standalone MathType equation the spacing of its paragraph', async () => {
+    const parsed = await parseDocx(
+      await buildMathTypeDocx(
+        `<w:p><w:pPr><w:spacing w:after="480"/></w:pPr><w:r>${OBJECT_XML}</w:r></w:p>`,
+      ),
+    )
+    expect(parsed.blocks[0].formulaDisplay?.oleMathType).toBe(true)
+    expect(parsed.blocks[0].anchorLine?.format).toMatchObject({ spaceAfter: 480 })
+  })
+
   it('decodes a standalone MathType paragraph to vector MathML and preserves OLE bytes on untouched save', async () => {
     const src = await buildMathTypeDocx(
       `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="24"/></w:rPr>${OBJECT_XML}</w:r></w:p>`,

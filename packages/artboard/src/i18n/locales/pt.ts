@@ -1218,7 +1218,21 @@ export default {
   'Next placeholder': 'Próximo espaço reservado',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3512,13 +3526,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Transcrever fala…',
   'Transcribe speech': 'Transcrever fala',
-  Transcribe: 'Transcrever',
-  'Detect automatically': 'Detectar automaticamente',
-  Model: 'Modelo',
-  'Standard ({size})': 'Padrão ({size})',
-  'Better, slower ({size})': 'Melhor, mais lento ({size})',
-  'Speech to text is not available in this build.':
-    'A conversão de fala em texto não está disponível nesta versão.',
   'All speech': 'Toda a fala',
   'Closing this tab stops the transcription.': 'Fechar esta guia interrompe a transcrição.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3526,7 +3533,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'Substituir as legendas sob este clipe pela transcrição?',
   'The sound to transcribe is longer than an hour.': 'O som a transcrever tem mais de uma hora.',
-  'The speech stays on this device.': 'A fala permanece neste dispositivo.',
   'Downloading the speech model… {percent}%': 'Baixando o modelo de fala… {percent}%',
   'Transcribing… {percent}%': 'Transcrevendo… {percent}%',
   'The speech could not be transcribed.': 'Não foi possível transcrever a fala.',

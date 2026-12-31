@@ -13,6 +13,9 @@
 export interface PrintAreaHeights {
   /// Height repeated at the top of every page of this area.
   readonly repeatedHeightPt: number
+  /// Title rows that stand among the body rows: they repeat only on a page that starts with body
+  /// row `from` or a later one, as in Excel; an earlier page's head is `headPt` tall.
+  readonly titlesInBody?: { readonly from: number; readonly headPt: number } | undefined
   /// Body row heights in print order.
   readonly rowHeightsPt: readonly number[]
   /// Floating charts and pictures down the body, from the first body row's top: a break
@@ -56,13 +59,13 @@ export function fitToPageScale(input: FitToPageInput): number {
   }
   if (input.fitToHeight > 0 && input.printableHeightPt > 0) {
     const areas = input.areas.filter(
-      (area) => area.repeatedHeightPt + sumHeights(area.rowHeightsPt) > 0,
+      (area) => headHeight(area, 0) + sumHeights(area.rowHeightsPt) > 0,
     )
     // Plain division is an upper bound: pagination waste (unsplittable
     // rows, repeated headers) can only add pages, so step down from there
     // until every area's simulated page count fits its budget.
     for (const area of areas) {
-      const total = area.repeatedHeightPt + sumHeights(area.rowHeightsPt)
+      const total = headHeight(area, 0) + sumHeights(area.rowHeightsPt)
       scale = Math.min(scale, (input.printableHeightPt * input.fitToHeight) / total)
     }
     scale = Math.max(scale, MIN_PRINT_SCALE)
@@ -83,6 +86,12 @@ export function countPages(areas: readonly PrintAreaHeights[], capacityPt: numbe
   return areas.reduce((pages, area) => pages + pageStarts(area, capacityPt).length, 0)
 }
 
+/// The height of the head of a page that starts with body row `start`.
+export function headHeight(area: PrintAreaHeights, start: number): number {
+  const inBody = area.titlesInBody
+  return inBody && start < inBody.from ? inBody.headPt : area.repeatedHeightPt
+}
+
 /// The body row each page of one area starts with (the first is always 0),
 /// under the rule countPages counts by. Any unit works as long as the
 /// heights and the capacity share it.
@@ -93,15 +102,16 @@ export function pageStarts(
   keep = keepAreaVisuals(area, capacityPt),
 ): number[] {
   const starts = [0]
-  let used = area.repeatedHeightPt
+  let head = headHeight(area, 0)
+  let used = head
   area.rowHeightsPt.forEach((row, index) => {
     if (area.breaks?.has(index)) {
       starts.push(index)
-      used = area.repeatedHeightPt
-    } else if (used + row > capacityPt && used > area.repeatedHeightPt) {
+      used = head = headHeight(area, index)
+    } else if (used + row > capacityPt && used > head) {
       const at = keep ? keep(index, starts.at(-1)!) : index
       starts.push(at)
-      used = area.repeatedHeightPt
+      used = head = headHeight(area, at)
       for (let moved = at; moved < index; moved += 1) used += area.rowHeightsPt[moved]!
     }
     used += row

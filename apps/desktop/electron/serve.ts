@@ -20,7 +20,7 @@ const ISOLATION = {
   'X-Content-Type-Options': 'nosniff',
   // as the web build's _headers
   'Referrer-Policy': 'no-referrer',
-  'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), payment=()',
+  'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=()',
 }
 
 // Tauri's IPC and its Windows address of the content scheme mean nothing in Electron

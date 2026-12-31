@@ -1209,7 +1209,21 @@ export default {
   'Next placeholder': '次のプレースホルダー',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3465,13 +3479,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': '音声を文字起こし…',
   'Transcribe speech': '音声を文字起こし',
-  Transcribe: '文字起こし',
-  'Detect automatically': '自動検出',
-  Model: 'モデル',
-  'Standard ({size})': '標準({size})',
-  'Better, slower ({size})': '高精度、低速({size})',
-  'Speech to text is not available in this build.':
-    'このビルドでは音声テキスト変換を利用できません。',
   'All speech': 'すべての音声',
   'Closing this tab stops the transcription.': 'このタブを閉じると文字起こしが中止されます。',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3479,7 +3486,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'このクリップの下の字幕を文字起こしの結果に置き換えますか?',
   'The sound to transcribe is longer than an hour.': '文字起こしする音声が1時間を超えています。',
-  'The speech stays on this device.': '音声はこのデバイスの外に送信されません。',
   'Downloading the speech model… {percent}%': '音声モデルをダウンロードしています… {percent}%',
   'Transcribing… {percent}%': '文字起こししています… {percent}%',
   'The speech could not be transcribed.': '音声を文字起こしできませんでした。',

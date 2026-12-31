@@ -497,6 +497,17 @@
       "status": "covered"
     },
     {
+      "id": "context.appPlaceInCell",
+      "label": "appPlaceInCell",
+      "surface": "context-menu",
+      "defined": "apps/sheets/src/renderer/workbook-visuals/shape-image.tsx",
+      "tests": [
+        "apps/sheets/tests/cell-picture-place.test.ts › comes from the menu of a picture that floats",
+        "apps/sheets/tests/cell-picture-place.test.ts › is one step with the picture that floated, and Undo gives the content back"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.appRemoveBackground",
       "label": "appRemoveBackground",
       "surface": "context-menu",
@@ -571,6 +582,16 @@
       "tests": [
         "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog result writes the title and axis titles",
         "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog with an empty axis title removes it from the saved chart"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.chart-video",
+      "surface": "dialog",
+      "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
+      "tests": [
+        "apps/sheets/tests/chart-video.test.ts › the dialog makes a film and opens it",
+        "apps/sheets/tests/chart-video.test.ts › the dialog says why there is no film"
       ],
       "status": "covered"
     },
@@ -3050,6 +3071,16 @@
       "tests": [
         "e2e/web/sheets.spec.ts › the floating panels open over the grid and act on the workbook",
         "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone charts keep recommendations data and format controls usable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.chart-video-open",
+      "label": "appChartVideo",
+      "surface": "ribbon",
+      "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
+      "tests": [
+        "e2e/web/sheets-chart-video.spec.ts › a range becomes a chart film in the Video editor"
       ],
       "status": "covered"
     },

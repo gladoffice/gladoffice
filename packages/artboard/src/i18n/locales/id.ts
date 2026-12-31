@@ -1213,7 +1213,21 @@ export default {
   'Next placeholder': 'Tempat penampung berikutnya',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3505,12 +3519,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Transkripsikan ucapan…',
   'Transcribe speech': 'Transkripsikan ucapan',
-  Transcribe: 'Transkripsikan',
-  'Detect automatically': 'Deteksi otomatis',
-  Model: 'Model',
-  'Standard ({size})': 'Standar ({size})',
-  'Better, slower ({size})': 'Lebih baik, lebih lambat ({size})',
-  'Speech to text is not available in this build.': 'Ucapan ke teks tidak tersedia di versi ini.',
   'All speech': 'Semua ucapan',
   'Closing this tab stops the transcription.': 'Menutup tab ini akan menghentikan transkripsi.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3519,7 +3527,6 @@ export default {
     'Ganti takarir di bawah klip ini dengan transkrip?',
   'The sound to transcribe is longer than an hour.':
     'Suara yang akan ditranskripsikan lebih panjang dari satu jam.',
-  'The speech stays on this device.': 'Ucapan tetap berada di perangkat ini.',
   'Downloading the speech model… {percent}%': 'Mengunduh model ucapan… {percent}%',
   'Transcribing… {percent}%': 'Mentranskripsikan… {percent}%',
   'The speech could not be transcribed.': 'Ucapan tidak dapat ditranskripsikan.',

@@ -15,7 +15,9 @@ import {
   showDataAsToOoxml,
 } from '../domain/pivot-value-modes'
 import type { PivotRefreshLayout } from '../glad/pivot-definition'
+import { pivotOnCache } from '../glad/pivot-parts'
 import { patchPivotParts } from '../glad/pivot-patch'
+import { GLAD } from '../glad/switch'
 import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
 import { buildCacheDefinitionXml, buildPivotTableXml, type PivotAddition } from './xlsx-pivot-add'
 
@@ -87,6 +89,7 @@ async function findPivotTablePathForCache(
   pkg: MutablePackage,
   cachePath: string,
 ): Promise<string | null> {
+  if (GLAD) return pivotOnCache(pkg, cachePath)
   const allPaths = await pkg.paths()
   const tableRelsPattern = /^xl\/pivotTables\/_rels\/[^/]+\.rels$/
   for (const relsPath of allPaths) {

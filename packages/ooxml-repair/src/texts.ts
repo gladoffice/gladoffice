@@ -103,6 +103,7 @@ function runUnits(run: El, wraps: readonly Wrap[], link: boolean, lang: string):
     link: linked,
     key: clean,
     xml: (now = words) => {
+      // eslint-disable-next-line no-control-regex -- the characters XML 1.0 does not allow
       const shown = escapeText(now.replace(/[\0-\x08\v\f\x0e-\x1f]/g, ''))
       return word
         ? `<${tag}>${wordFormat(clean, prefix, lang, now)}<${prefix}t xml:space="preserve">${shown}</${prefix}t></${tag}>`
@@ -134,7 +135,7 @@ function wordFormat(format: string, prefix: string, lang: string, text: string):
   const twins = ['b', 'i', 'sz'].flatMap((name) => {
     const set = new RegExp(`<${prefix}${name}(?=[\\s/>])[^>]*/>`).exec(own)?.[0]
     const has = new RegExp(`<${prefix}${name}Cs\\b`).test(own)
-    return set && !has ? [set.replace(`${prefix}${name}`, `${prefix}${name}Cs`)] : []
+    return set && !has ? [set.replace(`${prefix}${name}`, () => `${prefix}${name}Cs`)] : []
   })
   const added = `${twins.join('')}<${prefix}rtl/>`
   if (!plain) return `<${prefix}rPr>${added}</${prefix}rPr>`

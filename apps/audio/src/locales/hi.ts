@@ -15,6 +15,7 @@ export default {
   silence: 'मौन',
   effects: 'इफ़ेक्ट',
   insertSpeech: 'स्पीच डालें…',
+  transcribeSpeech: 'बोली को ट्रांसक्राइब करें…',
   speechTrack: 'स्पीच',
   record: 'रिकॉर्ड करें',
   stopRecording: 'रिकॉर्डिंग रोकें',

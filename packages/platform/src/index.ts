@@ -25,6 +25,8 @@ export {
   setDialogHost,
 } from './platform'
 export type { PlatformOptions } from './platform'
+export { cloudHandle, setCloudHost } from './cloud-handle'
+export type { CloudHost } from './cloud-handle'
 export {
   PlatformError,
   PlatformCancelledError,
@@ -54,6 +56,8 @@ export {
   windowCommand,
 } from './desktop'
 export type { AppCommand, DesktopBridgeChannel, WindowCommand } from './desktop'
+import { cloudRecords } from './cloud-handle'
+import { CLOUD_STORAGE } from './cloud-build'
 import { keepWhenStored, persistentStorageRequest } from './mobile'
 import { createPlatform } from './platform'
 import { IndexedDbStorage } from './storage'
@@ -69,7 +73,12 @@ export const platform = createPlatform(
     ? desktopPlatformOptions()
     : isDesktopFrame()
       ? desktopFrameOptions()
-      : { storage: keepWhenStored(new IndexedDbStorage(), persistentStorageRequest()) },
+      : {
+          storage: keepWhenStored(
+            CLOUD_STORAGE ? cloudRecords(new IndexedDbStorage()) : new IndexedDbStorage(),
+            persistentStorageRequest(),
+          ),
+        },
 )
 export {
   decodeText,

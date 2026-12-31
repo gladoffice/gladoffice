@@ -3,7 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Block, CustomNumberingLevel } from '@gladoffice/docx-engine'
 import type { Lang } from '@gladoffice/i18n'
-import { effectiveBidi, selectionHasBidi } from '@gladoffice/docs-core/editor/direction'
+import { effectiveBidi, selectionHasBidi, shownAlign } from '@gladoffice/docs-core/editor/direction'
 import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
 import { activeParaAttrs } from './style-actions'
 import { rememberListPreset, type ListPresetKind } from './list-presets'
@@ -46,10 +46,7 @@ export function paragraphGroupState(editor: Editor, target: Editor) {
   const bidi = effectiveBidi(attrs)
   const styles = editor.storage.listNumbering?.styles
   return {
-    align:
-      attrs.align ??
-      styles?.get(String(attrs.styleId))?.display?.align ??
-      (bidi ? 'right' : 'left'),
+    align: shownAlign(styles, attrs),
     bidi,
     selectionBidi: !target.isDestroyed && selectionHasBidi(target),
     listBullet: !editor.isDestroyed && editor.isActive('docListItem', { kind: 'bullet' }),

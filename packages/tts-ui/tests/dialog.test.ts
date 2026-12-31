@@ -79,6 +79,8 @@ const open = async (
     mode: props.mode ?? 'insert',
     lang: props.lang ?? 'en',
     text: props.text ?? 'Hello there. How are you?',
+    colours: '',
+    returnFocus: undefined,
     onDone,
   })
   await settle()

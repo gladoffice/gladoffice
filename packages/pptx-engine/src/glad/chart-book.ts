@@ -60,7 +60,9 @@ export function chartPartOf(
 /**
  * Gives the chart just written as the part `chart` the workbook of `old`, the chart it comes
  * from. `sameData` says that no value, name or category was changed; `sameLook` that nothing else
- * was, and the part is the old one with the new data. False: it has a new one.
+ * was, and the part is the old one with the new data. `first`: the chart before earlier saves
+ * changed its data; what they wrote over, such as a formula, comes back with its value. False: it
+ * has a new one.
  */
 export function putChartBook(
   opened: OpenedPptx,
@@ -68,8 +70,9 @@ export function putChartBook(
   old: ChartBook,
   sameData: boolean,
   sameLook = false,
+  first = old,
 ): boolean {
-  if (!old.rel || putBack(opened, chart, old, sameData, sameLook)) return true
+  if (!old.rel || putBack(opened, chart, old, sameData, sameLook, first)) return true
   replaced.set(opened, replacedChartWorkbooks(opened) + 1)
   return false
 }
@@ -80,18 +83,21 @@ function putBack(
   old: ChartBook,
   sameData: boolean,
   sameLook: boolean,
+  first: ChartBook,
 ): boolean {
   const { archive } = opened
   const made = chartBook(archive, chart)
   if (!made.rel || !made.bytes) return true
   // a part that is not in the package has nothing to keep
   if (old.rel!.targetMode !== 'External' && !old.bytes) return true
-  const next = rebind(old, made, sameData)
+  let from = first
+  let next = rebind(from, made, sameData)
+  if (!next && from !== old) next = rebind((from = old), made, sameData)
   removeRelationshipAndCollectOwnedTarget(archive, chart, made.rel.id)
 
   let id: string
-  if (next && old.rel!.targetMode === 'External') {
-    id = appendRelationship(archive, chart, old.rel!.type, escapeXmlAttr(old.rel!.target))
+  if (next && from.rel!.targetMode === 'External') {
+    id = appendRelationship(archive, chart, from.rel!.type, escapeXmlAttr(from.rel!.target))
     const rels = relsPathFor(chart)
     const linked = archive
       .readText(rels)!
@@ -102,18 +108,18 @@ function putBack(
     const taken = !!old.path && archive.entries.has(old.path)
     // another chart on the same workbook keeps it as it was before this one's values went in
     if (taken && made.path === old.path && old.bytes) archive.entries.set(old.path!, old.bytes)
-    const bytes = next ? (next.bytes ?? old.bytes) : made.bytes
-    const ext = next ? old.path!.split('.').pop()! : 'xlsx'
+    const bytes = next ? (next.bytes ?? from.bytes) : made.bytes
+    const ext = next ? from.path!.split('.').pop()! : 'xlsx'
     let path = old.path!
-    if (!next || taken)
+    if (!next || taken || !path.endsWith(`.${ext}`))
       for (let n = 1; path === old.path || archive.entries.has(path); n++)
         path = `ppt/embeddings/Microsoft_Excel_Worksheet${n}.${ext}`
     if (bytes) archive.entries.set(path, bytes)
-    declareType(opened, path, ext, (next && old.type) || XLSX_CONTENT_TYPE)
+    declareType(opened, path, ext, (next && from.type) || XLSX_CONTENT_TYPE)
     id = appendRelationship(
       archive,
       chart,
-      next ? old.rel!.type : CHART_WORKBOOK_REL_TYPE,
+      next ? from.rel!.type : CHART_WORKBOOK_REL_TYPE,
       escapeXmlAttr(relTarget(chart, path)),
     )
   }

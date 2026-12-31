@@ -67,6 +67,29 @@ describe('Timeline bone tracks', () => {
     expect(row.querySelector('.timeline-row-label')!.getAttribute('title')).toContain('IK')
   })
 
+  it('a bend segment is shown held and offers no easing', async () => {
+    const { editor, view } = setup()
+    const { project } = editor.document
+    const bend = boneTrack('shin', 'ikBend', [
+      [0, 1],
+      [500, -1],
+    ])
+    editor.document.replaceProject({ ...project, tracks: [...project.tracks, bend] }, true)
+    editor.selection.selectBone('shin')
+    flushSync()
+    const [rotation, held] = view.container.querySelectorAll('.timeline-keyframe-segment')
+    expect(rotation!.classList.contains('is-hold')).toBe(false)
+    expect(rotation!.querySelector('button')).not.toBeNull()
+    expect(held!.classList.contains('is-hold')).toBe(true)
+    expect(held!.querySelector('button')).toBeNull()
+    const menuOf = async (name: RegExp) => {
+      await fireEvent.contextMenu(view.getAllByRole('button', { name })[0]!)
+      return view.getAllByRole('menuitem').map((item) => item.textContent?.trim())
+    }
+    expect(await menuOf(/IK bend keyframe/)).toEqual(['Delete'])
+    expect(await menuOf(/Rotation keyframe/)).toContain('Easing')
+  })
+
   it('Delete on a keyframe gives the focus to the timeline', () => {
     const { editor, view } = setup()
     editor.selection.selectBone('foot')

@@ -1120,6 +1120,26 @@
       "status": "covered"
     },
     {
+      "id": "palette.open-from-cloud",
+      "label": "Open from Google Drive…",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [
+        "apps/web/tests/components/cloud-menus.test.ts › the + menu and the palette open from and save to Google Drive"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "palette.save-to-cloud",
+      "label": "Save to Google Drive…",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [
+        "apps/web/tests/components/cloud-menus.test.ts › the + menu and the palette open from and save to Google Drive"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "palette.save",
       "label": "Save",
       "surface": "palette",
@@ -1566,6 +1586,28 @@
       "status": "covered"
     },
     {
+      "id": "file-menu.openFromCloud",
+      "label": "Open from Google Drive…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "packages/ui/tests/file-menu.test.ts › File lists Google Drive under Open and Save As only when the shell offers it",
+        "apps/web/tests/cloud-storage.test.ts › the File menu offers it, and its rows ask the shell"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.saveToCloud",
+      "label": "Save to Google Drive…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "packages/ui/tests/file-menu.test.ts › File lists Google Drive under Open and Save As only when the shell offers it",
+        "apps/web/tests/cloud-storage.test.ts › Save to Google Drive makes a file in the chosen folder, which the tab then has"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "file-menu.openFolder",
       "label": "Open folder…",
       "surface": "file",
@@ -1738,6 +1780,24 @@
       "defined": "apps/web/src/protocol.ts",
       "tests": [
         "apps/web/tests/workspace-file-menu.test.ts › the File menu offers Open folder… only in the desktop app"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.open-from-cloud",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/cloud-storage.test.ts › the File menu offers it, and its rows ask the shell"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.save-to-cloud",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/cloud-storage.test.ts › the File menu offers it, and its rows ask the shell"
       ],
       "status": "covered"
     },

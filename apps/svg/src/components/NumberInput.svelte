@@ -6,21 +6,20 @@
   the same step). Text that is empty or not a number sends nothing and shows the value again.
   The unit is written at the field's end; a value typed with another unit (`2mm`) converts
   with the shared parser, loaded when a field first takes the focus (docs/spec/shell.md, Units
-  inside number fields); the commit never waits for it, so a save or a new selection right
-  after it finds the document as it will stay.
+  inside number fields). Only such a value, left before the parser is there, waits for it in the
+  field, and is dropped like any typed text when the document or the selection changes first.
 -->
 <script module lang="ts">
   import type { parseUnitValue } from '@gladoffice/ui/units'
 
   /** the shared unit parser once loaded; SVG's offline copy keeps it (svgOnUse) */
   let parse: typeof parseUnitValue | undefined
-  function loadParser() {
-    if (!parse)
-      import('@gladoffice/ui/units').then(
-        (units) => (parse = units.parseUnitValue),
-        () => {},
-      )
-  }
+  let loading: Promise<void> | undefined
+  const loadParser = () =>
+    (loading ??= import('@gladoffice/ui/units').then(
+      (units) => void (parse = units.parseUnitValue),
+      () => void (loading = undefined),
+    ))
 </script>
 
 <script lang="ts">
@@ -109,6 +108,14 @@
 
   function commit() {
     const text = typed
+    if (!parse && text?.trim() && !Number.isFinite(Number(text))) {
+      void loadParser().then(() => {
+        if (typed !== text) return
+        if (parse) commit()
+        else typed = null
+      })
+      return
+    }
     typed = null
     const current =
       typedAt?.revision === editor.document.revision &&

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Fragment } from 'react'
+import { Fragment, useContext } from 'react'
 import { valueAxisScale } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from '../i18n/locale'
 import { CHAR_EM, type ChartAxisText } from '../chart-text-scale'
-import { formatAxisValue, formatLabelValue, withRegionMarks } from './chart-numbers'
+import { ChartDates1904, formatAxisValue, formatLabelValue, withRegionMarks } from './chart-numbers'
 import { type SeriesLike, seriesColor } from './install'
 import type { ChartMetadata, ChartSeries } from './chart-visual'
 import { truncateLabel } from './scatter-pie'
@@ -48,6 +48,7 @@ export function DataTable({
   readonly columnLeft: (index: number) => number
   readonly columnWidth: number
 }): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
   const { flags, rows, font, rowHeight, key, labelLeft, bottom } = layout
   const top = DATA_TABLE_TOP
   const right = 62 + columnWidth * categories.length
@@ -123,7 +124,12 @@ export function DataTable({
           >
             {series.blanks?.includes(index)
               ? ''
-              : formatLabelValue(series.values[index] ?? 0, undefined, series.numberFormat)}
+              : formatLabelValue(
+                  series.values[index] ?? 0,
+                  undefined,
+                  series.numberFormat,
+                  date1904,
+                )}
           </text>
         )),
       ])}
@@ -581,6 +587,7 @@ export function VerticalAxis({
   readonly displayUnit?: number | undefined
   readonly onSelect?: ((event: React.MouseEvent) => void) | undefined
 }): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
   const span = maximum - minimum || 1
   const list =
     ticks && ticks.length >= 2
@@ -597,7 +604,7 @@ export function VerticalAxis({
             )}
             {!hideLabels && (
               <text x="54" y={y + 4} textAnchor="end" className="axis-label">
-                {formatAxisValue(displayUnit ? tick / displayUnit : tick, numberFormat)}
+                {formatAxisValue(displayUnit ? tick / displayUnit : tick, numberFormat, date1904)}
               </text>
             )}
           </g>

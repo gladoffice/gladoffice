@@ -1069,8 +1069,8 @@ Rust: `keychain_entries_round_trip_and_forgetting_twice_is_fine`,
 
 The user marks up the page they see and hands the marks to an AI in one step (owner
 request, 2026-10-23; the idea comes from `uilianks/pxl`, MIT, "Annotate mode in the live
-viewer"). The canvas editors on the artboard have it; PDF follows once its Svelte
-rewrite lands. The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
+viewer"). The canvas editors on the artboard have it; the PDF editor's is designed below
+(PDF editor). The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
 
 - **When.** Only while an AI is reachable: an in-app provider is configured, or an outside
   AI is connected through the browser bridge ([browser-bridge.md](browser-bridge.md)).
@@ -1148,6 +1148,25 @@ Acceptance (`packages/artboard/src/annotate/annotate.test.ts` unless noted):
   (`packages/ai-web/tests/agent-panel-launch.test.ts`)
 - `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)
 - E2E (`e2e/web/annotate.spec.ts`): `annotating a slide sends the marks and pictures to the dock`
+
+### PDF editor (design, 2026-12-31; not built)
+
+The artboard's code cannot be called as it is: its 1,361 lines of source read the artboard's store, page
+elements and rasterizer. So the work is a move and a small host, about 1,000 lines moved and 400 new.
+
+- **One Annotate.** The set of marks and pins, their drawing, the bar and `annotations_read` move from
+  `packages/artboard/src/annotate/` to a package of their own, without a change in what they do. An
+  editor gives it a host: the page in view and its size, what lies under a point or a box, a picture
+  of the page, and whether an AI is reachable.
+- **The PDF host.** The marks lie over one page of the viewer, in the page's points as `render` and
+  the `pdf_*` tools count them, so zoom and rotation move them along. Under a mark it lists text lines,
+  pictures, form fields and annotations with the ids of `pdf_objects_list`, `pdf_fields_list` and
+  `pdf_notes_list`, so the AI can act on what is marked. The picture is that of the `render` tool.
+- **Not PDF annotations.** Marks for the AI are never saved, as in the other editors. The PDF
+  editor's own pen, shapes and notes stay what they are: part of the file.
+- **A PDF that forbids copying** has no Annotate, as `render` and the reading tools need that permission.
+- **Start, Send and After Send** are those above: the dock's Annotate button, or the top bar for an
+  outside AI alone.
 
 ## Design rules
 

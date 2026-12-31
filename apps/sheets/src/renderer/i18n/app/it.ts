@@ -6,6 +6,8 @@ export const it = {
   appChartVideo: 'Chart video',
   appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'Rimuovi sfondo',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Modifica immagine',
   appDelimitedSaveTitle: 'Salvare in {format}?',
   appDelimitedSaveBody:
@@ -317,8 +319,11 @@ export const it = {
     'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. L’operazione è troppo grande per essere annullata.',
   appPivotSheetNoStructural:
     'Una tabella pivot di questo foglio non si sposterebbe insieme alle sue celle — qui non è possibile inserire o eliminare righe e colonne, né unire celle. Esegui la modifica in un foglio senza tabelle pivot, ad esempio in una copia dei dati.',
-  appPivotSourceNoStructural:
-    'Una tabella pivot legge i suoi dati da questo foglio — qui è possibile inserire righe, ma non colonne o celle, e non è possibile eliminare nulla. Modifica i valori direttamente, oppure lavora su una copia in un altro foglio.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'Una tabella pivot legge i suoi dati da un foglio in cui sono state inserite o eliminate righe o colonne — in questo stato non è possibile salvare. Annulla queste modifiche, poi salva.',
   appSaveSerializeFailed:

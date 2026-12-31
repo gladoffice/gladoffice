@@ -56,11 +56,19 @@ box and a body click leaves the header`, `e2e/web/docs-header-footer.spec.ts`). 
 Page and Different Odd & Even Pages give the first page's header and the last page's footer
 another text: the open strip shows that one and keeps the caret (`Different First Page and
 Different Odd & Even keep the strip of the first page open for typing`,
-`apps/docs/tests/coverage-b-header-footer.test.ts`).
+`apps/docs/tests/coverage-b-header-footer.test.ts`). A strip between two pages does the same, and
+stays open when Link to Previous is switched off: its editor opens at once on the text the page has after the switch, and moves
+into the strip the page layout draws next, so nothing typed is lost (`a header between pages stays
+open for typing when a switch gives it another text`, `editing goes on at the first page when an empty header has no strip on its own page any more`, `e2e/web/docs-header-footer.spec.ts`). An editor only ever moves into a strip of the same section and kind of header.
 
 The alignment buttons show the paragraph's own alignment, else that of its style (`Docs Paragraph
 shows the alignment of the style where the paragraph names none`,
-`apps/docs/tests/svelte-paragraph-group.test.ts`).
+`apps/docs/tests/svelte-paragraph-group.test.ts`), and so do the Paragraph dialog and command
+search. The start side (left, or right in a right-to-left paragraph) is normally saved as no
+alignment. Where the style of the paragraph, the default style or the style of its table names one,
+no alignment would mean the style's, so the side is written: in the buttons, cell alignment, the
+Paragraph dialog and the agent's op, always in the editors of headers, notes and text boxes, and for
+a picture whose paragraph has a style (`apps/docs/tests/align-by-style.test.ts`).
 
 Full, compact and collapsed densities preserve `gladoffice.docs.ribbonCollapsed`, including
 legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing

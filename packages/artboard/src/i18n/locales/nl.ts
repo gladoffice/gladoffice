@@ -1217,7 +1217,21 @@ export default {
   'Next placeholder': 'Volgende tijdelijke aanduiding',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3508,13 +3522,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Spraak transcriberen…',
   'Transcribe speech': 'Spraak transcriberen',
-  Transcribe: 'Transcriberen',
-  'Detect automatically': 'Automatisch detecteren',
-  Model: 'Model',
-  'Standard ({size})': 'Standaard ({size})',
-  'Better, slower ({size})': 'Beter, langzamer ({size})',
-  'Speech to text is not available in this build.':
-    'Spraak-naar-tekst is niet beschikbaar in deze build.',
   'All speech': 'Alle spraak',
   'Closing this tab stops the transcription.': 'Als je dit tabblad sluit, stopt de transcriptie.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3523,7 +3530,6 @@ export default {
     'De ondertitels onder deze clip vervangen door de transcriptie?',
   'The sound to transcribe is longer than an hour.':
     'Het geluid om te transcriberen duurt langer dan een uur.',
-  'The speech stays on this device.': 'De spraak blijft op dit apparaat.',
   'Downloading the speech model… {percent}%': 'Spraakmodel downloaden… {percent}%',
   'Transcribing… {percent}%': 'Transcriberen… {percent}%',
   'The speech could not be transcribed.': 'De spraak kan niet worden getranscribeerd.',

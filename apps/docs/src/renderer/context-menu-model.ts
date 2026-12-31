@@ -320,7 +320,11 @@ export function contextMenuItems(
       }),
       edit('tableAlign', 'ribbonCellAlignment', {
         children: CELL_ALIGN.map(([v, h, key]) =>
-          tableAction(`align-${v}-${h}`, key, setCellAlignment(v, h)),
+          tableAction(
+            `align-${v}-${h}`,
+            key,
+            setCellAlignment(v, h, editor.storage.listNumbering?.styles),
+          ),
         ),
       }),
       edit('tableTextDir', 'ribbonTextDirection', {

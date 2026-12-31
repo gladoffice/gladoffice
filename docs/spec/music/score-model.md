@@ -130,6 +130,8 @@ Decisions taken while building (change them if you disagree):
   notes. The renderer shapes the track's segments before they are mixed (Synthesizer), so the
   reverb send follows the volume; a song without curves is rendered as before, to the bit. MIDI,
   MusicXML and ABC exports leave them out and say so. Tests: `packages/music-core/tests/curves.test.ts`.
+- **Clef changes** (2026-12-31). `Bar.clefs` names, for a notes track, the clef its staff is read in
+  from that bar's start to the track's next change (format-ops.md, Tracks › Clef changes).
 - **Drums are three tracks** (Kick, Snare, Hat), each an auto track with role `drums`, a
   drum preset and a row of 16th-note steps, so each has its own level, pan and reverb send.
 - **Ticks.** A tick is 1/192 of a whole note (48 to the quarter): a 64th is 3 ticks, a 32nd 6,

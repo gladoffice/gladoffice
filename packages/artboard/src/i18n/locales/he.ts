@@ -1205,7 +1205,21 @@ export default {
   'Next placeholder': 'מציין המיקום הבא',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3400,12 +3414,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'תמלול דיבור…',
   'Transcribe speech': 'תמלול דיבור',
-  Transcribe: 'תמלל',
-  'Detect automatically': 'זיהוי אוטומטי',
-  Model: 'מודל',
-  'Standard ({size})': 'רגיל ({size})',
-  'Better, slower ({size})': 'טוב יותר, איטי יותר ({size})',
-  'Speech to text is not available in this build.': 'המרת דיבור לטקסט אינה זמינה בגרסה זו.',
   'All speech': 'כל הדיבור',
   'Closing this tab stops the transcription.': 'סגירת כרטיסייה זו תפסיק את התמלול.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3413,7 +3421,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'להחליף את הכתוביות שמתחת לקליפ זה בתמלול?',
   'The sound to transcribe is longer than an hour.': 'השמע לתמלול ארוך משעה.',
-  'The speech stays on this device.': 'הדיבור נשאר במכשיר זה.',
   'Downloading the speech model… {percent}%': 'מוריד את מודל הדיבור… {percent}%',
   'Transcribing… {percent}%': 'מתמלל… {percent}%',
   'The speech could not be transcribed.': 'לא ניתן היה לתמלל את הדיבור.',

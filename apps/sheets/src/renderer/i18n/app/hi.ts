@@ -6,6 +6,8 @@ export const hi = {
   appChartVideo: 'Chart video',
   appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'बैकग्राउंड हटाएँ',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'इमेज संपादित करें',
   appDelimitedSaveTitle: '{format} के रूप में सहेजें?',
   appDelimitedSaveBody:
@@ -299,8 +301,11 @@ export const hi = {
     'मर्ज करने पर केवल पहला मान रहता है। {count, plural, one {# सेल साफ़ किया गया} other {# सेल साफ़ किए गए}}। यह इतना बड़ा है कि इसे पूर्ववत नहीं किया जा सकता।',
   appPivotSheetNoStructural:
     'इस शीट की पिवट टेबल अपने सेल के साथ नहीं खिसकेगी — यहाँ पंक्तियाँ और स्तंभ सम्मिलित या हटाए नहीं जा सकते, और सेल मर्ज भी नहीं किए जा सकते। बदलाव बिना पिवट टेबल वाली शीट पर करें, जैसे डेटा की किसी प्रति में।',
-  appPivotSourceNoStructural:
-    'पिवट टेबल अपना डेटा इसी शीट से पढ़ती है — यहाँ पंक्तियाँ सम्मिलित की जा सकती हैं, लेकिन स्तंभ या सेल नहीं, और कुछ भी हटाया नहीं जा सकता। मान यथास्थान बदलें, या किसी अन्य शीट पर उसकी प्रति बनाकर काम करें।',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'पिवट टेबल अपना डेटा ऐसी शीट से पढ़ती है जिसमें पंक्तियाँ या स्तंभ सम्मिलित किए या हटाए गए हैं — इसे सहेजा नहीं जा सकता। उन बदलावों को पूर्ववत करें, फिर सहेजें।',
   appSaveSerializeFailed:

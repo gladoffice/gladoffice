@@ -127,7 +127,8 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       { op: 'setDataValidation', range: 'A5', validation: { kind: 'checkbox' } },
     ])
     expect(r.code, r.stdout).toBe(0)
-    const saved = (await parts(out)).get('xl/worksheets/Sheet1.xml')!
+    // under the name its relationship gives it (spreadsheet.md, Part names in any letter case)
+    const saved = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(saved).toMatch(/sqref="B2"/)
     expect(saved).toMatch(/sqref="A5"/)
   })
@@ -1092,6 +1093,24 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ])
     expect(pie.code).not.toBe(0)
   })
+})
+
+it('addImage places a picture in a cell', async () => {
+  const dir = tempDir()
+  const out = await book(dir)
+  const png = join(dir, 'logo.png')
+  writeFileSync(png, PNG_1PX)
+  const op = { op: 'addImage', path: png, anchorCell: 'B2', placement: 'inCell' }
+  const r = await apply(out, [op])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  expect(r.json().detail.features).toMatchObject({ images: 1 })
+  const p = await parts(out)
+  const sheet = p.get('xl/worksheets/sheet1.xml')!
+  expect(sheet).toMatch(/<c r="B2"[^>]* t="e" vm="1"><v>#VALUE!<\/v><\/c>/)
+  expect(sheet).not.toContain('<drawing')
+  expect(p.get('xl/richData/_rels/richValueRel.xml.rels')).toMatch(/media\/image\d+\.png/)
+  const over = await apply(out, [op, { op: 'setCell', address: 'B2', value: 99 }])
+  expect(over.json().message).toContain('places a picture')
 })
 
 describe('gladoffice sheet read: features and --formats', () => {

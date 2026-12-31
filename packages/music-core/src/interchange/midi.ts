@@ -19,7 +19,13 @@ import {
 } from '../model'
 import { respell } from '../context-spelling'
 import { applyImportMix, type MixUnit } from './import-mix'
-import { lostCurves, type ImportOptions, type ImportResult, type InterchangeNote } from './report'
+import {
+  lostClefs,
+  lostCurves,
+  type ImportOptions,
+  type ImportResult,
+  type InterchangeNote,
+} from './report'
 import { cutText } from '@gladoffice/platform/cut-text'
 import { writableText } from '@gladoffice/gladformat/metadata'
 import { GM_NAMES, drumKeyForPreset, presetForProgram, programForPreset } from './gm'
@@ -555,7 +561,7 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
     kind: 'dropped',
     what: 'master effects, output gain and render seed are not represented in MIDI',
   })
-  report.push(...lostCurves(doc))
+  report.push(...lostCurves(doc), ...lostClefs(doc))
   // the title only (interchange.md, Song metadata)
   if (Object.keys(doc.meta).some((field) => field !== 'title'))
     report.push({

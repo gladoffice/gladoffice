@@ -49,6 +49,24 @@ describe('SVG file format', () => {
     expect(readSvgFile(text, 'a.svg')).toMatchObject({ fromMetadata: true, project })
   })
 
+  it("a file that spells out IK's default mix and softness opens from its model and saves without them", () => {
+    const project = makeProject({
+      bones: [
+        bone('thigh', null, 0, 0, 0, 40),
+        bone('shin', 'thigh', 40, 0, 0, 40),
+        bone('foot', null, 60, 10),
+      ],
+      nodes: [rect('part', {}, 'shin')],
+      ik: [{ id: 'leg', name: 'Leg', boneIds: ['thigh', 'shin'], targetId: 'foot', bend: 1 }],
+    })
+    const saved = serializeSvgFile(project)
+    const spelled = saved.replace(/"bend": ?1/, '$&, "mix": 1, "softness": 0')
+    expect(spelled).not.toBe(saved)
+    const opened = readSvgFile(spelled, 'a.svg')
+    expect(opened).toMatchObject({ fromMetadata: true, warnings: [] })
+    expect(serializeSvgFile(opened.project)).toBe(saved)
+  })
+
   it('a saved model whose group contains itself is refused, and opening it ends (review 2026-12-05)', () => {
     const project = makeProject({
       bones: [bone('arm', null, 0, 0, 0, 50)],

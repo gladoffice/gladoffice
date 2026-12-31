@@ -132,7 +132,8 @@ function isCutToOneCell(range: BaseAstNode, array: boolean): boolean {
         : !isConstant && passed.length > 0
     passed.push(argument)
   }
-  return isConstant || !passed.every((of) => BY_CELL.test(of) || BY_CELL_IN_A_CELL.test(of))
+  const byCell = array ? /^(?:IF|IFERROR|IFNA)\d$/ : BY_CELL_IN_A_CELL
+  return isConstant || !passed.every((of) => BY_CELL.test(of) || byCell.test(of))
 }
 
 /** Whether the engine takes this part of a formula for something else than Excel does. */
@@ -174,7 +175,7 @@ function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boole
 }
 
 /// Whether the engine's result of a formula would not be Excel's, whatever the inputs.
-const lacksFormula = (array: boolean) =>
+const lacksFormula = (array: boolean, isFixed = false) =>
   byShape(
     (formula, tree) =>
       // Google Sheets exports unevaluable functions as
@@ -187,20 +188,22 @@ const lacksFormula = (array: boolean) =>
       // a LAMBDA can lose a variable; Jan:Mar!B2 is other cells when a sheet comes or goes, and
       // Jan!B2:Jan!B5 is not
       /LAMBDA|(?<!!\$?[A-Z]*\$?\d*):(?:[\p{L}\p{N}_.\\]+|(?:[^:"']|'')*')!/iu.test(formula) ||
-      (array && mayBeArray(formula)) ||
+      (array && !isFixed && mayBeArray(formula)) ||
       (tree === undefined
         ? array
         : !tree || nodesOf(tree).some((node, _, all) => isUnknown(node, all, array))),
   )
 export const engineLacksFormula = lacksFormula(false)
 const lacksArray = lacksFormula(true)
+const lacksFixedArray = lacksFormula(true, true)
 
 /// A formula is held to the file's value only where the engine lacks it and the file has one; with
-/// nothing to keep, the engine's attempt beats a blank cell. A multi-cell array keeps its
+/// nothing to keep, the engine's attempt beats a blank cell. A dynamic array keeps its
 /// results together: a master spilling over cached followers reports #SPILL!.
 export function formulaCellKeepsCache(cell: {
   readonly formula?: string | undefined
   readonly arrayRef?: string | undefined
+  readonly arrayFixed?: true | undefined
   readonly value?: string | number | boolean | null | undefined
 }): boolean {
   if (!cell.formula) return false
@@ -210,7 +213,8 @@ export function formulaCellKeepsCache(cell: {
   if (!hasUsableCachedValue(cell.value)) return false
   if (!cell.arrayRef) return engineLacksFormula(cell.formula)
   const [first, last = first] = cell.arrayRef.split(':')
-  return first !== last || lacksArray(cell.formula)
+  if (first === last) return lacksArray(cell.formula)
+  return !cell.arrayFixed || lacksFixedArray(cell.formula)
 }
 
 /// Functions whose value comes from outside the workbook and is never computed here by design:

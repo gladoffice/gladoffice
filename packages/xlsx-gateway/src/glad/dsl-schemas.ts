@@ -113,9 +113,8 @@ export const editChartSchema = z.object({
 })
 
 // In the editor's dock a picture attached to the message ("attachment:<index>"); headless a local
-// file (~/ allowed) or an http(s) URL. No `placement` ("Place in Cell") until the app or the CLI
-// carries it out.
-export const addImageSchema = upstreams('add_image').omit({ placement: true })
+// file (~/ allowed) or an http(s) URL.
+export const addImageSchema = upstreams('add_image')
 
 // A table added this session in the editor, or one of the file's own in `sheet apply`
 // (sheets-agent.md, A file's own tables, shapes and visuals).

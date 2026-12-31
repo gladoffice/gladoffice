@@ -129,7 +129,7 @@
         <input
           type="text"
           inputmode="decimal"
-          {@attach typedUnit('s')}
+          {@attach typedUnit('s', true)}
           min="0"
           step="0.5"
           data-command="panel.animate.Advance after (seconds)"

@@ -3,4 +3,5 @@
 export * from './api'
 export { toSpeechRate } from './audio'
 export { transcriptCues, transcriptText } from './cues'
-export { LANGUAGES } from './tokenizer'
+export { SAMPLE_RATE } from './mel'
+export { LANGUAGES, UNSPACED } from './tokenizer'

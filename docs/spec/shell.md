@@ -4824,11 +4824,18 @@ the Inter Latin slice, once, before their CSS`.
   cannot convert (`em` into a pt field) leaves the value as it was. Where the shared box and
   parser do not fit an editor's first-open budget (quality.md, Budgets), the field keeps a
   lighter form: Docs' ribbon font size draws its unit with the box loaded just after the first
-  paint and reads another unit than pt with the parser loaded with the first key; SVG
+  paint and reads another unit than pt with the parser loaded with the focus; SVG
   Vector's Properties and colour picker keep their own field with the unit written at its end
   (`property-suffix`, px unless another; X, Y, W and H convert px without writing it) and load
-  the parser when a field takes the focus, so a commit never waits for it; its timeline fields
-  stay number fields that take a bare number (typed units there are Beta); the status bar's zoom field keeps its % while edited and takes a number with or
+  the parser when a field takes the focus. In both, a bare number applies at once; only a value
+  with a unit committed before the parser is there waits for it, shown as typed, and then
+  applies, unless the document (another field's value too) or the selection changed, Escape was pressed or (in Docs, whose
+  size applies on Enter only) the field was left meanwhile; a save in that moment does not have
+  it yet, and the document is unsaved again once it applies. Where the parser cannot load, the
+  field goes back to its value (`a value typed with a unit before the parser is there applies
+once it is`, `PropertiesPanel.units-cold.test.ts`; `a size typed in another unit before the
+parser is there applies once it is`, `apps/docs/tests/svelte-font-group.test.ts`). SVG Vector's
+  timeline fields stay number fields that take a bare number (typed units there are Beta); the status bar's zoom field keeps its % while edited and takes a number with or
   without %, never another unit. A slider field whose typing ends unreadable (`12em`) goes back
   to its value from before the typing; a field whose change rewrites the file (PDF annotation
   opacity) applies once the typing or the drag is done. Each editor keeps its
@@ -4890,7 +4897,17 @@ layer before a press selects another`, `Escape drops a typed or stepped value an
 selection`, `PropertiesPanel.multi.test.ts`). A field that previews its value live (`oninput`) goes back to the value from
   before the typing on Escape and when it is left empty or unreadable (`a live field goes back
 to its value from before the typing`); such fields change a dialog's draft or a tool's
-  setting, never the document, so typing adds no undo step. When the object changes in another way while text waits (an undo, an AI edit),
+  setting, never the document, so typing adds no undo step. A field previews live only where
+  nothing else in the dialog follows from its value: going back restores one value, not what
+  others took from it. So Docs' lengths apply when they are left, Paper size's alone while
+  typing (its errors and OK follow), and a refused `2em` changes nothing: no other length, and
+  no paragraph of a mixed selection (`a refused length leaves the indents of mixed paragraphs as
+they were`, `a refused length moves no other length of the Multilevel dialog`, `a live length
+left unreadable goes back to its value from before the typing`). Typing the shown value again
+  still counts as a choice for a mixed selection. A field of the artboard that may be empty (a
+  keyframe's properties, Advance after) goes back to empty after text that is no value, once it
+  was emptied (`text that is no value goes back to what an emptied field was left with`,
+  `typed-unit.test.ts`). When the object changes in another way while text waits (an undo, an AI edit),
   the text is dropped, never applied to the new object: a field of a selection names it
   (`target`). A field marks waiting text with `markTyped`
   (`@gladoffice/ui/popover-dismiss`), whose press listener is the one place that leaves it.
@@ -5256,6 +5273,34 @@ is dark with readable text in dark mode`).
   (`packages/ui/tests/show-modal-when.test.ts`): `a wanted dialog opens once with its
 cancel answer`, `an open dialog is left alone`, `a dialog no longer wanted closes only
 with close`.
+
+## Interface motion
+
+What the interface's own motion does today (2026-12-31). Motion in documents (docs/spec/motion.md)
+is not part of it, and Icon hover motion (Header) has its own rules.
+
+- **One token.** `--transition-fast` (`packages/ui/src/tokens.css`) is 150 ms on
+  `cubic-bezier(0.4, 0, 0.2, 1)`: hover, pressed and selected states. The artboard's
+  components write the same time and curve out. New code uses the token.
+- **Short.** A change of state takes at most 300 ms: menus 100 to 200 ms, a card's lift
+  200 ms. Only a decoration on Home, a call for attention (a flash, a shake, the spotlight), the
+  audience window's hints and a template card's scroll take longer; the test lists them. A
+  spinner turns once in about a second and a pulse takes 2 s, for as long as the wait lasts.
+- **Curves.** The token's, a CSS keyword, or one of the seven the test lists; a caret blinks in
+  steps.
+- **Reduced motion** (`prefers-reduced-motion: reduce`). In the shell's page one rule stops every
+  transition and slows every animation to 2 s (`apps/web/src/panels.css`), and Home's decorations
+  are off. SVG Vector stops all of its own in one rule (`apps/svg/src/styles/global.css`). The other
+  editors' frames load neither: menus and the spotlight stop by rules of
+  their own, while Docs' caret, loading and recording marks, four one-time animations and
+  small transitions still play. The test lists those animations, so no new one joins unseen. The
+  app's own Motion setting governs the icons' hover motion and documents, not the rest of the
+  interface.
+- Acceptance (`packages/ui/tests/interface-motion.test.ts`, over every stylesheet and component of
+  `apps/` and `packages/`): `a change of state takes at most 300 ms, but for the listed ones`,
+  `a motion uses the token curve, a keyword or a listed curve`, `an animation stops with reduced
+motion, but for the listed ones`. Motion started from script (the theme's reveal, Home's card moves,
+  smooth scrolling) is not read.
 
 ## Stored settings keys
 

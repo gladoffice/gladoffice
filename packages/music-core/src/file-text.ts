@@ -8,6 +8,7 @@
 import { readVersion } from '@gladoffice/gladformat/version'
 import { FILE_MINOR, FILE_SCHEMA } from './file-version'
 import { lowestMinor } from './file-minor'
+import { readClef, writeClefs } from './clefs'
 import { readCurve, writeCurves } from './curves'
 import { writeMusicMeta } from './file-meta'
 import {
@@ -444,7 +445,7 @@ export function writeBar(b: Bar): string {
       `ramp=${num(b.ramp.bpm)}:${num(b.ramp.bars)}${b.ramp.at === undefined ? '' : `:${num(b.ramp.at)}`}`,
     )
   if (b.tempoAt) out.push(`tempoAt=${b.tempoAt.map((t) => `${num(t.at)}:${num(t.bpm)}`).join(',')}`)
-  out.push(...writeCurves(b))
+  out.push(...writeClefs(b), ...writeCurves(b))
   if (b.segno) out.push('segno')
   if (b.coda) out.push('coda')
   if (b.repeatStart) out.push('repeatStart')
@@ -469,7 +470,7 @@ export function readBar(line: string): BarMarks {
       bar[token as (typeof BAR_FLAGS)[number]] = true
       continue
     }
-    if (readCurve(token, bar)) continue
+    if (readClef(token, bar) || readCurve(token, bar)) continue
     const kept = KEPT_BAR_XML.exec(token)
     if (kept) {
       const at = readInt(kept[2]!)

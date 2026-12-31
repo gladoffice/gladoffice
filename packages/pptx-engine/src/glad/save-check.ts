@@ -2,6 +2,7 @@
 import { Buffer } from 'buffer'
 import { XMLValidator } from 'fast-xml-parser'
 import type { PackageArchive } from '../zip'
+import { withRelationshipPrefix } from './quotes'
 
 /** each part's bytes that need no check: as opened, or found well-formed by a save */
 const known = new WeakMap<PackageArchive, Map<string, Uint8Array>>()
@@ -36,7 +37,8 @@ function check(path: string, xml: string): void {
 
 /**
  * Stops a save that would write a changed part that is not well-formed XML; `patched` has the
- * parts the save writes in place of the archive's.
+ * parts the save writes in place of the archive's. The validator knows no namespaces, so
+ * a changed part first gets the relationship prefix its new entries are written with.
  */
 export function checkParts(archive: PackageArchive, patched: ReadonlyMap<string, string>): void {
   for (const [path, xml] of patched) check(path, xml)
@@ -44,7 +46,11 @@ export function checkParts(archive: PackageArchive, patched: ReadonlyMap<string,
   if (!parts) known.set(archive, (parts = new Map()))
   for (const [path, bytes] of archive.entries) {
     if (patched.has(path) || isUntouched(archive, path) || !/\.(?:xml|rels)$/i.test(path)) continue
-    check(path, Buffer.from(bytes).toString('utf8'))
-    parts.set(path, bytes)
+    const text = Buffer.from(bytes).toString('utf8')
+    const xml = withRelationshipPrefix(text)
+    check(path, xml)
+    const written = xml === text ? bytes : Buffer.from(xml, 'utf8')
+    archive.entries.set(path, written)
+    parts.set(path, written)
   }
 }

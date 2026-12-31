@@ -99,6 +99,13 @@ it("editing a keyframe's values and easing changes the frame at that time", asyn
   top.value = '25'
   await fireEvent.change(top)
   expect(kf()[1]!.inset).toEqual([25, 0, 0, 0])
+  // every side emptied, one after another: the clip goes
+  for (const side of [0, 1, 2, 3]) {
+    const input = view.container.querySelector<HTMLInputElement>(`[data-kf-clip="${side}"]`)!
+    input.value = ''
+    await fireEvent.change(input)
+  }
+  expect(kf()[1]!.inset).toBeUndefined()
   view.unmount()
 })
 

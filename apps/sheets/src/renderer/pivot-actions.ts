@@ -20,6 +20,7 @@ import {
   pivotRefreshLayout,
   pivotWithDefinition,
 } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
+import { sourceByField, sourceColumns } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t, type StringKey } from './i18n/locale'
@@ -81,6 +82,21 @@ function pivotSourceValueFields(definition: WorkbookPivotDefinition): string[] {
     return source && source.formula === undefined ? [source.name] : []
   })
 }
+
+/** What a PivotTable reads now, a column for each of its fields. */
+const pivotSource = (
+  state: LazyWorkbookState,
+  definition: WorkbookPivotDefinition,
+  sheet: UniverWorksheet,
+) =>
+  sourceByField(
+    definition,
+    readPivotSourceGrid(
+      sheet.getRange(definition.sourceRef),
+      state.file.date1904 === true,
+      pivotSourceValueFields(definition),
+    ),
+  )
 
 interface FoundPivot {
   sheetId: string
@@ -213,11 +229,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
     if (!sourceSheet) {
       throw new Error(t('appPivotSourceSheetMissing', { name: definition.sourceSheet }))
     }
-    const sourceValues = readPivotSourceGrid(
-      sourceSheet.getRange(definition.sourceRef),
-      ctx.lazyWorkbookRef.current?.file.date1904 === true,
-      pivotSourceValueFields(definition),
-    )
+    const sourceValues = pivotSource(state, definition, sourceSheet)
     // (3) Automatic layout growth: when source data has new categories outside
     // the cache, first fold the new members into the layout (in memory), then
     // recompute; without new categories, take the existing data-area-only
@@ -342,16 +354,38 @@ export function pivotEditTarget(
     return { refusal: 'appPivotEditAggUnsupported' }
   }
   const sourceSheetId = pivotSourceSheetId(state, pivot.path)
-  if (!sourceSheetId || !runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sourceSheetId)) {
+  const sourceSheet = runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sourceSheetId ?? '')
+  if (!sourceSheetId || !sourceSheet) {
     return { refusal: 'appPivotSourceSheetNotFound', params: { name: definition.sourceSheet } }
   }
   const sourceBounds = parseRange(definition.sourceRef)
   const bounds = parseRange(pivot.outputRef)
-  // No calculated fields (guaranteed above), so cache-field indices map
-  // one-to-one to dialog field indices.
-  const fields: PivotField[] = definition.fields.map((field, index) => ({
-    label: field.name,
-    colIndex: sourceBounds.startColumn + index,
+  const { startRow, startColumn, endColumn } = sourceBounds
+  const header = sourceSheet.getRange(startRow, startColumn, 1, endColumn - startColumn + 1)
+  const labels = header.getValues()[0]!
+  // The dialog lists the columns as they are now; without calculated fields (guaranteed above)
+  // each of the PivotTable's has one, or is gone.
+  const columns = sourceColumns(
+    definition.fields.map(({ name }) => name),
+    labels,
+  )
+  // the new layout writes the cache's fields anew, and another PivotTable names them by number
+  if (
+    (labels.length !== columns.length || columns.some((column, at) => column !== at)) &&
+    state.file.sheets.some(({ pivotTables = [] }) =>
+      pivotTables.some(
+        ({ path, cachePath }) => path !== pivot.path && cachePath === pivot.cachePath,
+      ),
+    )
+  )
+    return {
+      refusal: 'appPivotEditUnsupported',
+      params: { reasons: 'columns of its source changed, and another PivotTable shares its data' },
+    }
+  const has = (field: number) => field >= 0 && columns[field] !== null
+  const fields: PivotField[] = labels.map((label, index) => ({
+    label: definition.fields[columns.indexOf(index)]?.name ?? String(label ?? ''),
+    colIndex: startColumn + index,
   }))
   return {
     context: {
@@ -372,14 +406,18 @@ export function pivotEditTarget(
       fields,
       sourceRange: definition.sourceRef,
       initial: {
-        rowFieldIndices: definition.rowFields.filter((field) => field >= 0),
-        colFieldIndices: definition.colFields.filter((field) => field >= 0),
-        values: definition.dataFields.map((dataField) => ({
-          fieldIndex: dataField.field,
-          agg: dataField.subtotal as 'sum' | 'count' | 'average' | 'max' | 'min',
-          ...(isPivotShowOption(dataField.showDataAs) ? { showDataAs: dataField.showDataAs } : {}),
-          ...(dataField.numFmt !== undefined ? { numFmt: dataField.numFmt } : {}),
-        })),
+        rowFieldIndices: definition.rowFields.filter(has).map((field) => columns[field]!),
+        colFieldIndices: definition.colFields.filter(has).map((field) => columns[field]!),
+        values: definition.dataFields
+          .filter(({ field }) => has(field))
+          .map((dataField) => ({
+            fieldIndex: columns[dataField.field]!,
+            agg: dataField.subtotal as 'sum' | 'count' | 'average' | 'max' | 'min',
+            ...(isPivotShowOption(dataField.showDataAs)
+              ? { showDataAs: dataField.showDataAs }
+              : {}),
+            ...(dataField.numFmt !== undefined ? { numFmt: dataField.numFmt } : {}),
+          })),
         targetCell: `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}`,
       },
     },
@@ -650,11 +688,7 @@ function applySlicerSelection(
   const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
   if (!sourceSheet) return t('appPivotSourceSheetMissing', { name: definition.sourceSheet })
   try {
-    const sourceValues = readPivotSourceGrid(
-      sourceSheet.getRange(definition.sourceRef),
-      ctx.lazyWorkbookRef.current?.file.date1904 === true,
-      pivotSourceValueFields(definition),
-    )
+    const sourceValues = pivotSource(state, definition, sourceSheet)
     const next = applyPivotSlicer(definition, sourceValues, slicer.field, selectedMembers)
     if (next === definition) return null
     const { data } = recomputePivotData(next, sourceValues)

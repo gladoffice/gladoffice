@@ -40,6 +40,7 @@ import {
   type ShownLines,
 } from './print-lines'
 import type { PrintVisual, PrintVisualSnapshot } from './print-visuals'
+import { paperInches, printPaper } from './print-paper'
 import { joinManualBreaks } from './univer-sync/wrap-autofit'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
@@ -192,36 +193,6 @@ export function printBorderWidthPt(style: number | undefined): number {
   }
 }
 
-/// OOXML paper-size code → Electron pageSize (custom sizes in inches; ECMA-376 §18.3.1.70).
-const PAPER_SIZES: Record<number, WorkbookExportPdfRequest['pageSize']> = {
-  1: 'Letter',
-  2: 'Letter',
-  3: 'Tabloid',
-  4: { width: 17, height: 11 },
-  5: 'Legal',
-  6: { width: 5.5, height: 8.5 },
-  7: { width: 7.25, height: 10.5 },
-  8: 'A3',
-  9: 'A4',
-  10: 'A4',
-  11: 'A5',
-  12: { width: 9.84, height: 13.9 },
-  13: { width: 7.17, height: 10.12 },
-  14: { width: 8.5, height: 13 },
-  15: { width: 8.46, height: 10.83 },
-  16: { width: 10, height: 14 },
-  18: 'Letter',
-}
-
-const PAPER_WIDTH_INCHES: Record<string, number> = {
-  Letter: 8.5,
-  Tabloid: 11,
-  Legal: 8.5,
-  A3: 11.69,
-  A4: 8.27,
-  A5: 5.83,
-}
-
 export function buildSheetPrintPayload(
   worksheet: PrintWorksheet,
   setup: EffectivePageSetup,
@@ -232,7 +203,7 @@ export function buildSheetPrintPayload(
   options: { readonly chartSheet?: boolean; readonly emptyAllowed?: boolean } = {},
 ): WorkbookExportPdfRequest {
   const margins = setup.margins
-  const pageSize = PAPER_SIZES[setup.paperSize] ?? 'A4'
+  const pageSize = printPaper(setup.paperSize)
   const landscape = setup.orientation === 'landscape'
   const lines = shownLines(worksheet)
   const shownVisuals = options.chartSheet
@@ -352,8 +323,12 @@ export function buildSheetPrintPayload(
     let printedRowHeightPt = 0
     // manual page breaks, marked for the page cutter (print-pages.ts)
     const isTitle = (row: number) => titles !== null && row >= titles.start && row <= titles.end
+    // Excel leaves title rows below the area's first row in their place and repeats them on the
+    // pages after it (docs/spec/editors/spreadsheet.md, Title rows inside the printed rows)
+    const inBody = titles !== null && titles.start > area.startRow
+    const titleMark = (row: number) => (inBody && isTitle(row) ? ' data-title-row' : '')
     const breakRows = pageBreakLines(
-      areaRows.filter((row) => !isTitle(row)),
+      areaRows.filter((row) => inBody || !isTitle(row)),
       setup.rowBreaks,
     )
     const breakColumns = pageBreakLines(bodyColumns, setup.colBreaks)
@@ -432,7 +407,7 @@ export function buildSheetPrintPayload(
       }
       const heightPt = Math.max(finitePt(worksheet.getRowHeight(row), 20) * 0.75, 10)
       printedRowHeightPt = Math.max(heightPt, textHeightPt)
-      return `<tr${breakMark(breakRows.has(row))} style="height:${round(heightPt)}pt">${cells.join('')}</tr>`
+      return `<tr${breakMark(breakRows.has(row))}${titleMark(row)} style="height:${round(heightPt)}pt">${cells.join('')}</tr>`
     }
 
     const headParts: string[] = []
@@ -441,7 +416,8 @@ export function buildSheetPrintPayload(
       const letters = areaColumns.map((column) => `<th class="hd">${columnLabel(column)}</th>`)
       headParts.push(`<tr><th class="hd"></th>${letters.join('')}</tr>`)
     }
-    if (titles) {
+    const headPt = repeatedHeightPt
+    if (titles && titles.start <= area.endRow) {
       for (let row = titles.start; row <= titles.end; row += 1) {
         rowTopPt.set(row, topPt)
         if (!lines.row(row)) continue
@@ -453,14 +429,16 @@ export function buildSheetPrintPayload(
 
     const bodyParts: string[] = []
     const rowHeightsPt: number[] = []
+    let titlesEnd = 0
     for (let row = area.startRow; row <= area.endRow; row += 1) {
       // Title rows already repeat via the table header.
-      if (isTitle(row)) continue
+      if (isTitle(row) && !inBody) continue
       rowTopPt.set(row, topPt)
       if (!lines.row(row)) continue
       bodyParts.push(bodyRow(row))
       rowHeightsPt.push(printedRowHeightPt)
       topPt += printedRowHeightPt
+      if (isTitle(row)) titlesEnd = rowHeightsPt.length
     }
     const anchored = shownVisuals.filter(
       (visual) =>
@@ -468,7 +446,8 @@ export function buildSheetPrintPayload(
         rowTopPt.has(visual.fromRow),
     )
     const visualsPt = bodySpans(anchored, rowTopPt, repeatedHeightPt)
-    areaHeights.push({ repeatedHeightPt, rowHeightsPt, visualsPt })
+    const titlesInBody = inBody ? { from: titlesEnd, headPt } : undefined
+    areaHeights.push({ repeatedHeightPt, rowHeightsPt, visualsPt, titlesInBody })
     const overlays = anchored.map((visual) =>
       visualOverlayHtml(visual, area.startColumn, columnLeftPt, rowTopPt),
     )
@@ -549,11 +528,12 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
     horizontalCentered: setup.horizontalCentered,
     verticalCentered: setup.verticalCentered,
     overThenDown: setup.overThenDown,
+    firstPageNumber: setup.firstPageNumber,
     landscape,
     pageSize,
     margins: { top: margins.top, bottom: margins.bottom, left: margins.left, right: margins.right },
     scale,
-    ...templates({ header: setup.header, footer: setup.footer }, 'odd'),
+    ...templates(setup.printed ?? setup, 'odd'),
     ...(setup.firstPage === null ? {} : { firstPage: templates(setup.firstPage, 'first') }),
     ...(setup.evenPages === null ? {} : { evenPages: templates(setup.evenPages, 'even') }),
   }
@@ -582,30 +562,6 @@ function computeScale(
     areas,
     widths,
   })
-}
-
-/// The sheet of paper as it prints, in inches (landscape turns it).
-export function paperInches(
-  pageSize: WorkbookExportPdfRequest['pageSize'],
-  landscape: boolean,
-): { width: number; height: number } {
-  const [width, height] =
-    typeof pageSize === 'string'
-      ? [PAPER_WIDTH_INCHES[pageSize] ?? 8.27, paperHeightInches(pageSize)]
-      : [pageSize.width, pageSize.height]
-  return landscape ? { width: height, height: width } : { width, height }
-}
-
-function paperHeightInches(name: string): number {
-  const heights: Record<string, number> = {
-    Letter: 11,
-    Tabloid: 17,
-    Legal: 14,
-    A3: 16.54,
-    A4: 11.69,
-    A5: 8.27,
-  }
-  return heights[name] ?? 11.69
 }
 
 /// Whether a cell's text runs on into empty neighbours, as Excel draws it: unwrapped

@@ -57,7 +57,7 @@ test.describe('with a download that does not end', () => {
 
     const frame = await open(page, video(true))
     await chooseTranscribe(frame)
-    const run = frame.locator('[data-captions-transcribe] [data-transcribe-run]')
+    const run = frame.locator('[data-transcribe-dialog] [data-transcribe-run]')
     await expect(run).toBeEnabled({ timeout: 30_000 })
     await run.click()
     await expect(run).toHaveCount(0)
@@ -89,7 +89,7 @@ test('Transcribe speech replaces the captions with the words of a narration', as
   test.setTimeout(600_000)
   const frame = await open(page, video(false))
   await chooseTranscribe(frame)
-  const dialog = frame.locator('[data-captions-transcribe]')
+  const dialog = frame.locator('[data-transcribe-dialog]')
   const run = dialog.locator('[data-transcribe-run]')
   // Transcribe shows until the list is read, then goes when the build has no models
   await expect(run.and(frame.locator(':enabled')).or(dialog.locator('p').first())).toBeVisible()

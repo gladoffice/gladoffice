@@ -51,20 +51,6 @@
   let styleAt = $state({ left: 0, bottom: 0 })
   let styleBox = $state<HTMLElement>()
   let picker = $state<HTMLInputElement>()
-  /** Transcribe speech…'s dialog, loaded on first use (docs/spec/stt.md, 4) */
-  let transcribe = $state.raw<Pick<
-    typeof import('./TranscribeDialog.svelte'),
-    'default' | 'transcribeInBackground'
-  > | null>(null)
-  async function openTranscribe() {
-    const dialog = await import('./TranscribeDialog.svelte').catch((error: unknown) =>
-      errorToast(t('The speech could not be transcribed.'), error),
-    )
-    if (!dialog || dialog.joinTranscription()) return
-    // each named here: check:dead-code does not see a name the markup takes from the module
-    const { default: Dialog, transcribeInBackground } = dialog
-    transcribe = { default: Dialog, transcribeInBackground }
-  }
 
   // a cue deleted or undone away is not selected
   $effect(() => {
@@ -234,17 +220,23 @@
   }
 
   function openMenu(e: MouseEvent) {
-    const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    const button = e.currentTarget as HTMLElement
+    const box = button.getBoundingClientRect()
     const none = !cues.length
     // above the timeline panel, so that its transport (Play, the clock) stays in view
-    const panel = (e.currentTarget as HTMLElement).closest('[data-video-timeline]')
+    const panel = button.closest('[data-video-timeline]')
     const top = panel?.getBoundingClientRect().top ?? box.top
     styleAt = { left: Math.max(8, box.left - 40), bottom: window.innerHeight - top + 4 }
     showContextMenu(box.left, box.bottom + 4, [
       { label: t('Import subtitles…'), onClick: () => picker?.click() },
       {
         label: t('Transcribe speech…'),
-        onClick: () => void openTranscribe(),
+        onClick: () =>
+          void import('./transcribe-job.svelte')
+            .then((job) => job.openTranscribe(config, button))
+            .catch((error: unknown) =>
+              errorToast(t('The speech could not be transcribed.'), error),
+            ),
       },
       { label: t('Export subtitles (.srt)'), onClick: () => void save('srt'), disabled: none },
       { label: t('Export subtitles (.vtt)'), onClick: () => void save('vtt'), disabled: none },
@@ -340,17 +332,6 @@
         if (file) void importSubtitles(file)
       }}
     />
-    {#if transcribe}
-      {@const { default: TranscribeDialog, transcribeInBackground } = transcribe}
-      <TranscribeDialog
-        onDone={(request) => {
-          // read before the dialog goes: the import it comes from is gone with it
-          const start = transcribeInBackground
-          transcribe = null
-          if (request) void start(request, config)
-        }}
-      />
-    {/if}
     {#if styleOpen}
       <div
         bind:this={styleBox}

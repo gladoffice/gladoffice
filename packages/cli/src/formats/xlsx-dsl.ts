@@ -78,6 +78,8 @@ import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
   readWorkbookMeta,
+  pictureCovered,
+  usedByPivots,
   diffCells,
   buildSheetPlan,
   patchToStyleEdit,
@@ -398,6 +400,8 @@ export async function runWorkbookDsl(
       }
       moveGiven(ops, sorted)
       const plan = tables.carry(sortPlan(current, sorted), sorted)
+      const covered = pictureCovered(ops, plan)
+      if (covered) rejected(index, normalized.op, covered)
       adapter.apply(plan)
       ops.push(sorted)
       plans.push(plan)
@@ -453,6 +457,15 @@ export async function runWorkbookDsl(
               `PivotTable "${pivot.name}" stands at ${areaText(now)}; no row or column goes in or out of it`,
             )
         }
+      }
+      if (op.op === 'deleteCols') {
+        const lost = usedByPivots(meta, ops, op as BatchOp, imported.sheetNamesById, before)
+        if (lost)
+          rejected(
+            index,
+            normalized.op,
+            `${lost}. Take the field out with editPivot first, or delete the PivotTable`,
+          )
       }
       ops.push(op)
       const position = ops.length - 1
@@ -585,6 +598,8 @@ export async function runWorkbookDsl(
           op: op.op,
           output: `0 replaced: no text in ${String(op.range)} holds "${String(op.find)}", or it already reads "${String(op.replace)}" (formulas and numbers are not searched)`,
         })
+      const covered = pictureCovered(ops, plan)
+      if (covered) rejected(index, op.op, covered)
       try {
         adapter.apply(plan)
       } catch (err) {

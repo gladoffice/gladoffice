@@ -717,10 +717,20 @@ schema`.
 ### Threaded comments
 
 PowerPoint 365 keeps its comments in a part of its own (relationship `…/office/2018/10/relationships/comments`).
-They are not shown yet: the import report counts a slide's comments and replies
-(`comment.threaded`, lost), the strip says "Threaded comments (kept in the file, not shown)", and
-a save keeps the part. Acceptance: `the import report counts a slide's threaded comments of
-PowerPoint 365, and a save keeps them` (`packages/pptx-artboard/tests/comments.test.ts`).
+They open as comments marked `readOnly` (decision 2026-12-31): author (`ppt/authors.xml`), time as
+written (the file names no time zone), text, replies, and `resolved` for the statuses `resolved`
+and `closed`. A thread's place is `p188:pos`, from the corner of the shape it is on or of the slide;
+without one, the pane's own place. The Comments pane shows them without Delete, the comment ops
+refuse to answer, resolve or delete them, and `slides read --full`, `design read` and their MCP tools
+list them with `readOnly: true`. Likes, tasks and formats are not shown.
+
+A save leaves the part as it is, and it goes only with its slide. A page that comes without the part (a
+new file, or a deleted slide brought back after a save) has them written as classic comments, as
+replies are. In a `.glad` they are ordinary comments. Acceptance: `threads of PowerPoint 365 open
+read-only, and a save keeps their part`, `a slide brought back after a save has its own thread, not that of
+one that looks like it` (`packages/pptx-artboard/tests/comments.test.ts`), `a thread of
+PowerPoint 365 has no Delete` (`CommentsPanel.test.ts`), `slides read --full lists the threads of
+PowerPoint 365 as read-only` (`packages/cli/tests/pptx.test.ts`).
 
 A person whose last comment goes, with it or with its slide, leaves the deck's author tables
 too, account included (`an author goes with the last comment of theirs, and the others stay`,
@@ -876,6 +886,10 @@ refused, with the id of each`).
     next to the others when those are empty; the cells of removed ones are emptied; the table
     around the data follows. The stored results of the workbook's formulas are removed, and
     Excel works them out when it opens; a text no cell shows any more goes too.
+  - Each save puts the data into the workbook as it was before the first save that changed them
+    (`PptxSource.firstCharts`, for as long as the file is open), so Undo after a save brings back what
+    a value was written over, a formula, an emptied cell or a replaced workbook. After a reopen
+    there is nothing to undo, and a value written over a formula stays a value.
   - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
     the way) a new `.xlsx` with only the chart's values replaces it. The app's notice counts
     it (Lossy on export), and `setChart` answers with a `warning`.
@@ -916,7 +930,10 @@ new ones`, `is replaced for a cleared name, as a column of a table has one, and 
 slide's chart is edited apart from the original's`; (`tests/save.test.ts`) `a chart whose data
 changed gets them in the cells of its workbook, save after save`, `a chart whose title changed
 keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
-  `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `new values and
+  `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `after %s, a save and
+Undo, a chart has the workbook of the file again`, `a workbook that new data replaced is back when they
+are undone, and is said to be lost once`, `Undo brings a formula back in a copied chart, a deleted one,
+and one pasted into a new deck`, `new values and
 names leave all else of a chart as the file has it, with its workbook or without`, `cleared %s of a
 chart stay cleared, and typed again keep its look`, `whatever is moved,
 grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so
@@ -1135,14 +1152,14 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      embedded object keeps its XML and does not fade. A
      changed video or sound in the group is written again like any other child and
      keeps its playback options (mute, volume and the rest of its timing node), as on
-     the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
-     there; a child is hidden in place (Hidden objects). Whenever a
+     the slide. A group's lock, roles, auto layout and depth are not in a `.pptx`, so they change
+     nothing there (`auto layout and a depth on a group, which no .pptx has, keep its objects`); a child is hidden in place (Hidden objects). Whenever a
      kept group's child that has animations is written again, the slide's timing is
      rebuilt so its animations follow it. A group flattened by an earlier save has its own
      effects on each of its shapes, as in Export, whenever the timing is written again (`a group
 written in one save keeps its own animation on every shape in the next`). A group written
-     again as a whole, as in Export (Groups), is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed, or one with a nested group that holds a video or sound and cannot be saved in place itself (`a video in a
+     again as a whole, as in Export (Groups), is one with no `chOff`/`chExt`, an empty one, one whose
+     diagram changed, or one with a nested group that holds a video or sound and cannot be saved in place itself (`a video in a
 nested group stays where it is through a change of it or beside it`). Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child changes`, `a child moved in its group keeps
@@ -1262,8 +1279,10 @@ lost an end tag is refused; the order of its parts is not looked for`.
      there. The engine repairs those when it reads a part's text, so the repair reaches the
      file with an edit of that part only. Acceptance: `a part another program wrote its own
 way keeps its bytes until it is edited`.
-     A changed slide, layout or master that uses the prefix `r` without declaring it gets the
-     declaration, or PowerPoint repairs the file. A master that comes with a pasted slide gets
+     A changed slide, layout, master or presentation part that uses the prefix `r` without
+     declaring it on its root gets the declaration, or the file does not open. Slide entries
+     written with an end tag count like the short ones. A master that comes with a pasted slide, as it does unless the deck has the same with the
+     same pictures and outside addresses, gets
      numbers of its own for itself and its layouts, a slide added with a layout joins the section
      of the slide before it, and a duplicate without its text has none in its groups. Acceptance:
      `pptx-engine/tests/glad/new-parts.test.ts`.
@@ -1545,8 +1564,10 @@ next edit, after a reopen or an undo, starts from the same state.
   stays `showMasterSp="0"`, without copies. Where a shape cannot be written (a picture that does not
   load, or that was never shown), the part keeps the old one, at the page's place for it, and the save
   says so for the first slide that shows it. A date, footer or number box the master shows on a slide
-  (`<p:hf>`) is no graphic of the slide: it follows its box in the master or layout. A slide whose
-  layout has no graphics left cannot say that it hides them: ones added later show on it.
+  (`<p:hf>`) is no graphic of the slide: it follows its box in the master or layout. A slide
+  that hides them has the page mark `hidesGraphics` (`showMasterSp="0"`), so it goes on hiding when its
+  layout has lost its last graphic and gets another. Its hidden copies, where it has some, go before
+  the mark: a file made before the mark has no other sign.
 - **Backgrounds.** A layout's background is written only when it is its own (`ownBackground`), and
   leaves the part when it stops being so. A slide with no `<p:bg>` gets one only when its page's
   background is not the one it inherits.
@@ -1565,7 +1586,11 @@ layout got and lost leaves no picture in the file`, `a picture that cannot be sh
 leaves the master’s own where the page has it`, `a placeholder comes back when a shape has its number
 by then`, `a new shape keeps its link, and a connector its shapes`, `a layout added to a deck whose
 second master changed shows its own master’s logo`, `a logo moved away and back between saves stays the
-master’s on its slides`, `a footer the master shows stays when its logo moves, and moves with its box`.
+master’s on its slides`, `a footer the master shows stays when its logo moves, and moves with its box`,
+`a slide that hides its background graphics hides one its master gets after it had none`, `two slides on
+one layout that show their graphics again in one save each show them once`, `a slide on no layout that
+shows its graphics again shows none the file’s layout has`; and
+`packages/artboard/src/utils/background.test.ts`.
 
 ### Slide master and layouts on export
 
@@ -1692,9 +1717,10 @@ animation effects as others or leaves them out` (each effect counted once, as
 `Saved to PowerPoint as pictures, no longer editable there: {count}` (an equation, an embedded
 object: in the file, so not among the elements left out), and
 `Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). The CLI and MCP warning
-`settings_left_out` names a locked element (`Lock`), a font weight other than 400 and 700 (`Weight`) and an embed,
+`settings_left_out` names a locked element (`Lock`), a font weight other than 400 and 700 (`Weight`), a font width
+(`Width`) or other axes (`Axes`) the file has no family for, and an embed,
 now a linked box (`Embed`), each once (`a lock and a weight PowerPoint does not have are named, once, and not as
-elements left out`). The app does not say these: nobody loses content by the first two, a notice that most
+elements left out`). The app does not say these: nobody loses content by any but the last, a notice that most
 design exports show teaches people to ignore it, and it has no word for an embed that fits a list. Export › PowerPoint outside the dialog (Save As)
 has the same text as a notice, and the CLI the warning `chart_workbooks_replaced`. A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
@@ -1732,7 +1758,10 @@ validates`.
 - **Font width and axes:** `fontStretch` becomes a hosted condensed or expanded sibling
   family where one is nearer (Archivo Narrow, Barlow Condensed, …), else it is lost, as
   `fontVariation` always is. PowerPoint has no width or axis setting; the text keeps its
-  family and weight, so this is not in the notice.
+  family and weight. A width that ends more than 8 % of the normal width away, and axes, are
+  named by the CLI and MCP only. Character spacing does not stand in for a width: set so that
+  the line is as long, it runs narrow letters into each other and pulls wide ones apart
+  (compared 2026-12-31 on Archivo, Open Sans and Instrument Sans).
 - **Line caps** `square` and `bar` are lost.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
   a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to

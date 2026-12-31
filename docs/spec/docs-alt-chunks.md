@@ -45,9 +45,16 @@ cannot screenshot elements.
   is not written. Lists the chunk defined are added to the numbering part. The chunk's
   part and relationship go: they hold what the edit took away
   ([docs-source-roundtrip.md](docs-source-roundtrip.md), What was deleted is gone).
+- A chunk kept as one block (RTF, for example) has no tracked form in a Word file: `w:altChunk` is
+  not allowed inside `w:ins` or `w:del`. With Track Changes on, deleting it leaves it in the saved
+  file without a mark, and moving it leaves it in both places; nothing is lost. Accept the change
+  before saving to take it out. A content control takes the change on the paragraphs and rows in it.
 
 Acceptance criteria:
 
+- `an embedded document has no tracked form: a tracked del keeps it as it is`,
+  `a tracked deletion of a content control marks the paragraphs inside it`
+  (`packages/docx-engine/tests/block-revision-xml.test.ts`)
 - `converts an HTML altChunk into paragraphs, lists and tables`
 - `keeps data images and never requests remote ones`
 - `shows merged altChunk table cells unmerged`

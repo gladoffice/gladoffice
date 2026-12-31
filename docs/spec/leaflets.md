@@ -98,7 +98,9 @@ opening row of a cross fold is upside down`, `horizontal folds stack the panels`
 proportions and survive a resize`, `a folded file that names no kind is a design, at its paper size`, `a right-to-left leaflet opens the other way`
 - `fold-file.test.ts`: `a file without a fold has no minor`, `a fold is written as minor 1 and read
 back`, `a malformed fold is dropped`
-- `fold-ops.test.ts`: `setFold folds every page, outside and inside in turn`, `a read lists the panels`
+- `fold-ops.test.ts`: `setFold folds every page, outside and inside in turn`, `a read lists the panels`,
+  `the answer outlives the edit, and its boxes end with the page`
+- `packages/templates/src/template-schema.test.ts`: `a fold takes as many panels as its type has`
 - `pdf-marks.test.ts`: `the trim box is the page and the bleed is 3 mm around it`, `a fold line has a
 mark at both ends`, `without marks the page is as before`
 - `ResizeDialog.test.ts`: `the fold is chosen where the size is, and one undo takes both back`;

@@ -329,7 +329,8 @@ export function insertHfInstrField(editor: Editor, instr: string, value: string)
 export const HF_COMMIT_EVENT = 'ai-docs-commit-tables'
 
 /** focus moving here keeps the header editor open (ribbon formatting acts on it, Word-style) */
-const KEEP_OPEN_SELECTOR = '.ribbon, [data-rb-panel], .modal, .modal-backdrop, .ctx-menu'
+const KEEP_OPEN_SELECTOR =
+  '.ribbon, [data-rb-panel], .modal, .modal-backdrop, .ctx-menu, [data-transcribe-dialog]'
 
 export interface HfEditorHandle {
   editor: Editor
@@ -383,6 +384,8 @@ export function mountHfEditor(
     return JSON.stringify(doc) === initialSig ? null : hfValueFromDoc(doc, opts.value, initialDoc)
   }
   let exited = false
+  // not the host: the editor moves into the strip a new page layout draws
+  const { dom } = editor.view
   const onCommitEvent = () => {
     const next = changed()
     if (next) opts.onCommit(next)
@@ -390,22 +393,22 @@ export function mountHfEditor(
   }
   const onFocusOut = (e: FocusEvent) => {
     const next = e.relatedTarget as HTMLElement | null
-    if (next && (host.contains(next) || next.closest(KEEP_OPEN_SELECTOR))) return
+    if (next && (dom.contains(next) || next.closest(KEEP_OPEN_SELECTOR))) return
     if (next) return exit()
     // no relatedTarget: either a real blur or Blink blurring the strip a
     // re-pagination is about to detach (dispatched synchronously, host still
     // connected). Decide once the removal has run: a detached host is re-hosted
     // or exited by its owner
     queueMicrotask(() => {
-      if (exited || !host.isConnected) return
-      if (document.activeElement && host.contains(document.activeElement)) return
+      if (exited || !dom.isConnected) return
+      if (document.activeElement && dom.contains(document.activeElement)) return
       exit()
     })
   }
   const close = (commit: boolean) => {
     if (exited) return
     exited = true
-    host.removeEventListener('focusout', onFocusOut)
+    dom.removeEventListener('focusout', onFocusOut)
     window.removeEventListener(HF_COMMIT_EVENT, onCommitEvent)
     const next = commit ? changed() : null
     dropActiveSubEditor(editor)
@@ -414,7 +417,7 @@ export function mountHfEditor(
     opts.onExit()
   }
   const exit = () => close(true)
-  host.addEventListener('focusout', onFocusOut)
+  dom.addEventListener('focusout', onFocusOut)
   window.addEventListener(HF_COMMIT_EVENT, onCommitEvent)
   editor.commands.focus('end')
   return { editor, changed, exit, discard: () => close(false) }

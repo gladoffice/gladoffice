@@ -456,7 +456,6 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Peralihan dan tetapan slaid',
   importObjects: 'Carta (kini imej) dan objek yang tidak disokong',
-  importComments: 'Komen berbenang (disimpan dalam fail, tidak dipaparkan)',
   agentDock: 'Pembantu AI',
   agentDockOpen: 'Buka pembantu AI',
   agentDockClose: 'Tutup pembantu AI',
@@ -820,6 +819,8 @@ export default {
   versionHistory: 'Sejarah versi',
   versionHistoryMenu: 'Sejarah versi…',
   openFolderMenu: 'Buka folder…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi direkodkan pada peranti ini.',
   versionPreview: 'Pratonton',

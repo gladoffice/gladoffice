@@ -97,7 +97,8 @@ for this work; the tests use a fake provider in the shape of each API.
 `packages/ai-web/src/pictures.ts` (which provider, the requests, reading the answers,
 errors), `picture-dialog.ts` and `PictureDialog.svelte` (the dialog, loaded on first use), each
 request through `withUsableConfiguration` and `keyedFetch`, so the key stays in the shell and a
-settings change stops it. `packages/artboard/src/media/generate-picture.ts` and
+settings change stops it. `packages/artboard/src/media/generate-picture.ts` (the assistant's),
+`components/generate-picture.ts` (the controls') and
 `packages/image-editor/src/generative-fill.ts` place the result. Budget: 1,000 source lines
 without dictionaries.
 

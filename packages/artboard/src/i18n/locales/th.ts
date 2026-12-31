@@ -1207,7 +1207,21 @@ export default {
   'Next placeholder': 'พื้นที่ที่สำรองไว้ถัดไป',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3426,13 +3440,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'ถอดเสียงพูด…',
   'Transcribe speech': 'ถอดเสียงพูด',
-  Transcribe: 'ถอดเสียง',
-  'Detect automatically': 'ตรวจหาโดยอัตโนมัติ',
-  Model: 'โมเดล',
-  'Standard ({size})': 'มาตรฐาน ({size})',
-  'Better, slower ({size})': 'ดีกว่า แต่ช้ากว่า ({size})',
-  'Speech to text is not available in this build.':
-    'การแปลงเสียงพูดเป็นข้อความไม่พร้อมใช้งานในรุ่นนี้',
   'All speech': 'เสียงพูดทั้งหมด',
   'Closing this tab stops the transcription.': 'การปิดแท็บนี้จะหยุดการถอดเสียง',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3440,7 +3447,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'แทนที่คำบรรยายใต้คลิปนี้ด้วยบทถอดความหรือไม่',
   'The sound to transcribe is longer than an hour.': 'เสียงที่จะถอดความยาวเกินหนึ่งชั่วโมง',
-  'The speech stays on this device.': 'เสียงพูดจะอยู่ในอุปกรณ์นี้เท่านั้น',
   'Downloading the speech model… {percent}%': 'กำลังดาวน์โหลดโมเดลเสียงพูด… {percent}%',
   'Transcribing… {percent}%': 'กำลังถอดเสียง… {percent}%',
   'The speech could not be transcribed.': 'ถอดเสียงพูดไม่สำเร็จ',

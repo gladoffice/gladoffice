@@ -1209,7 +1209,21 @@ export default {
   'Next placeholder': '다음 자리 표시자',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -3460,13 +3474,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': '음성 받아쓰기…',
   'Transcribe speech': '음성 받아쓰기',
-  Transcribe: '받아쓰기',
-  'Detect automatically': '자동 감지',
-  Model: '모델',
-  'Standard ({size})': '표준({size})',
-  'Better, slower ({size})': '더 정확하지만 느림({size})',
-  'Speech to text is not available in this build.':
-    '이 빌드에서는 음성 텍스트 변환을 사용할 수 없습니다.',
   'All speech': '모든 음성',
   'Closing this tab stops the transcription.': '이 탭을 닫으면 받아쓰기가 중지됩니다.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3474,7 +3481,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     '이 클립 아래의 자막을 받아쓴 내용으로 바꾸시겠습니까?',
   'The sound to transcribe is longer than an hour.': '받아쓸 소리가 1시간보다 깁니다.',
-  'The speech stays on this device.': '음성은 이 장치를 벗어나지 않습니다.',
   'Downloading the speech model… {percent}%': '음성 모델 다운로드 중… {percent}%',
   'Transcribing… {percent}%': '받아쓰는 중… {percent}%',
   'The speech could not be transcribed.': '음성을 받아쓰지 못했습니다.',

@@ -11,6 +11,7 @@ import {
   copySlide,
   createBlankPptx,
   getSlideAdvanceTime,
+  getCommentThreads,
   getSlideComments,
   getSlideHidden,
   getSlideLinks,
@@ -337,6 +338,16 @@ interface LayoutSummary {
 }
 export const PREVIEW_CHARS = 300
 
+interface SlideCommentSummary {
+  author: string
+  date: string
+  text: string
+  /** a PowerPoint 365 thread, which can only be read */
+  readOnly?: true
+  resolved?: true
+  replies?: { author: string; date: string; text: string }[]
+}
+
 export interface SlideSummary {
   index: number
   id: string
@@ -348,7 +359,7 @@ export interface SlideSummary {
   advanceMs?: number
   hidden?: true
   /** review comments on the slide (full) */
-  comments?: { author: string; date: string; text: string }[]
+  comments?: SlideCommentSummary[]
   notes?: string
 }
 
@@ -459,9 +470,25 @@ function summarizeSlide(
   if (advance !== null) out.advanceMs = advance
   if (getSlideHidden(slide)) out.hidden = true
   if (full) {
-    const comments = getSlideComments(opened.archive, slide.path)
-    if (comments.length)
-      out.comments = comments.map((c) => ({ author: c.author, date: c.dt, text: c.text }))
+    const threads = getCommentThreads(opened.archive, slide.path)
+    const comments: SlideCommentSummary[] = [
+      ...getSlideComments(opened.archive, slide.path).map((c) => ({
+        author: c.author,
+        date: c.dt,
+        text: c.text,
+      })),
+      ...threads.map((c) => ({
+        author: c.author,
+        date: c.at,
+        text: c.text,
+        readOnly: true as const,
+        ...(c.resolved ? { resolved: true as const } : {}),
+        ...(c.replies.length
+          ? { replies: c.replies.map((r) => ({ author: r.author, date: r.at, text: r.text })) }
+          : {}),
+      })),
+    ]
+    if (comments.length) out.comments = comments
     const notes = getSlideNotes(opened.archive, slide.path)
     if (notes) out.notes = notes
   }

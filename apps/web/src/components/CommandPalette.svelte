@@ -3,6 +3,8 @@
   import { LANGS } from '@gladoffice/i18n'
   import { isComposing } from '@gladoffice/ui/composing'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
+  import { openFromCloud, saveToCloud } from '../cloud/commands'
+  import { cloudHere } from '../cloud/here'
   import { homeCategories } from '../file-kind'
   import { nativeLanguageNames } from '../language'
   import { t } from '../i18n/runtime.svelte'
@@ -54,10 +56,28 @@
         })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },
+      ...(cloudHere
+        ? [
+            {
+              id: 'open-from-cloud',
+              label: t('openFromCloudMenu'),
+              run: () => void openFromCloud(),
+            },
+          ]
+        : []),
       ...(tab
         ? [
             { id: 'save', label: t('save'), run: () => requestSave(tab) },
             { id: 'save-as', label: t('saveAs'), run: () => requestSave(tab, true) },
+          ]
+        : []),
+      ...(tab && cloudHere
+        ? [
+            {
+              id: 'save-to-cloud',
+              label: t('saveToCloudMenu'),
+              run: () => void saveToCloud(tab),
+            },
           ]
         : []),
       { id: 'home', label: t('home'), run: () => activate('home') },

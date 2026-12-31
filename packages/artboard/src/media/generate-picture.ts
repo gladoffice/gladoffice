@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Generate a picture (docs/spec/generated-pictures.md): the user's own provider draws it, and it
-// goes in as an uploaded picture does. Loaded on first use, by the controls and the assistant.
-import { askPicture } from '@gladoffice/ai-web/picture-dialog'
+// goes in as an uploaded picture does. This is the assistant's way and what it shares with the
+// controls' (components/generate-picture.ts); both load on first use.
 import {
   makePicture,
   PictureError,
@@ -10,12 +10,8 @@ import {
 } from '@gladoffice/ai-web/pictures'
 import { imageTarget, locate } from '../agent/op-common'
 import type { AgentProgress } from '@gladoffice/platform'
-import { insertElements, pictureWidth, startedHere } from '../components/actions'
-import { errorToast } from '../components/overlays.svelte'
 import { importImageFile } from '../export/images'
-import { t } from '../i18n'
-import { locale } from '../i18n/locale.svelte'
-import { editor, findElement } from '../store/editorStore.svelte'
+import type { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, ImageElement } from '../types'
 import { GENERATED_MARK, takePicture } from '../utils/crop'
 import { createImage } from '../utils/factory'
@@ -33,7 +29,7 @@ interface Drawn {
 }
 
 /** `el` shows the picture, with alt text from its description and the mark. */
-function takeGenerated(el: ImageElement, { src, aspect, prompt, by, model }: Drawn): void {
+export function takeGenerated(el: ImageElement, { src, aspect, prompt, by, model }: Drawn): void {
   takePicture(el, src, aspect)
   const letters = [...prompt.replace(/\s+/g, ' ').trim()]
   while (letters.join('').length > ALT_LENGTH) letters.pop()
@@ -42,7 +38,7 @@ function takeGenerated(el: ImageElement, { src, aspect, prompt, by, model }: Dra
 }
 
 /** A new picture element as wide as `width`, in the picture's shape. */
-function generatedElement(picture: Drawn, width: number): ImageElement {
+export function generatedElement(picture: Drawn, width: number): ImageElement {
   const el = createImage({
     src: picture.src,
     naturalAspect: picture.aspect,
@@ -51,31 +47,6 @@ function generatedElement(picture: Drawn, width: number): ImageElement {
   })
   takeGenerated(el, picture)
   return el
-}
-
-/** Asks for a description, then puts the picture into the image element `id`, else a new one. */
-export async function generatePicture(id?: string): Promise<void> {
-  const from = startedHere()
-  const frame = id ? findElement(editor.page, id) : undefined
-  const made = await askPicture({
-    lang: locale.current,
-    ...(frame ? { aspect: frame.width / frame.height } : {}),
-  })
-  if (!made) return
-  try {
-    const picture = { ...made, ...(await importImageFile(made.blob)) }
-    const page = editor.doc.pages[editor.landing(from.page)]!
-    // the frame can go while the provider draws (another AI's edit, a file reload)
-    if (id && findElement(page, id)?.type === 'image')
-      editor.apart(() =>
-        editor.updateElements([id], (el) => {
-          if (el.type === 'image') takeGenerated(el, picture)
-        }),
-      )
-    else insertElements([generatedElement(picture, pictureWidth())], { from })
-  } catch (error) {
-    errorToast(t('Could not import {name}', { name: t('Generate a picture') }), error)
-  }
 }
 
 const SHAPES: Record<string, number> = { landscape: 3 / 2, square: 1, portrait: 2 / 3 }

@@ -8331,6 +8331,16 @@
       "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
     },
     {
+      "id": "home.dictate",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Dictate.svelte",
+      "tests": [
+        "apps/docs/tests/dictation.test.ts › Dictate shows its state, keeps the language chosen, and ends with Stop",
+        "e2e/web/dictation.spec.ts › Dictate writes what is said at the caret and turns the microphone off"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "home.find",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/Ribbon.svelte",

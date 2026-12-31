@@ -185,6 +185,9 @@ function sniffOpen(
       const family = MAIN_PART[entry.name]
       if (family) return { family }
     }
+    // part names ignore letter case; a workbook's are put right before it is read (xlsx-package.ts)
+    if (dir.entries.some((entry) => entry.name.toLowerCase() === 'xl/workbook.xml'))
+      return { family: 'xlsx' }
     const named = mainPartByRelationship(dir.entries, (entry) =>
       readZipEntryText(source, entry, parts?.[entry.name]),
     )

@@ -16,6 +16,44 @@ function opsFile(dir: string, name: string, ops: unknown[]): string {
 }
 
 describe('gladoffice create/slides (pptx ops)', () => {
+  it('slides read --full lists the threads of PowerPoint 365 as read-only', async () => {
+    const dir = tempDir()
+    const out = join(dir, 'threads.pptx')
+    const ops = opsFile(dir, 'notes.json', [{ op: 'setNotes', target: { slide: 0 }, text: 'n' }])
+    expect((await run(['create', '--type', 'pptx', '--ops', ops, '--out', out])).code).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const body = (text: string) =>
+      `<p188:txBody><a:p><a:r><a:t>${text}</a:t></a:r></a:p></p188:txBody>`
+    zip.file(
+      'ppt/comments/modernComment_1.xml',
+      `<p188:cmLst><p188:cm id="{C}" authorId="{A}" status="resolved" created="2026-12-01T09:00:00"><p188:replyLst><p188:reply id="{R}" authorId="{A}" created="2026-12-02T09:00:00">${body('Yes')}</p188:reply></p188:replyLst>${body('Really?')}</p188:cm></p188:cmLst>`,
+    )
+    zip.file(
+      'ppt/authors.xml',
+      '<p188:authorLst><p188:author id="{A}" name="Ada"/></p188:authorLst>',
+    )
+    const rels = 'ppt/slides/_rels/slide1.xml.rels'
+    zip.file(
+      rels,
+      (await zip.file(rels)!.async('string')).replace(
+        '</Relationships>',
+        '<Relationship Id="rId70" Type="http://schemas.microsoft.com/office/2018/10/relationships/comments" Target="../comments/modernComment_1.xml"/></Relationships>',
+      ),
+    )
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const read = await run(['slides', 'read', out, '--full', '--json'])
+    expect(read.json().detail.pages[0].comments).toEqual([
+      {
+        author: 'Ada',
+        date: '2026-12-01T09:00:00',
+        text: 'Really?',
+        readOnly: true,
+        resolved: true,
+        replies: [{ author: 'Ada', date: '2026-12-02T09:00:00', text: 'Yes' }],
+      },
+    ])
+  })
+
   it('builds a deck from ops, reads it back, and edits it in place', async () => {
     const dir = tempDir()
     const create = opsFile(dir, 'create.json', [
