@@ -3,7 +3,7 @@
   import { electron } from '@gladoffice/platform/desktop-window'
   import { isRepository, repositoryIn } from '@gladoffice/platform/github-place'
   import { githubFromTheDesktop, type PublishStatus } from '@gladoffice/platform/publish-site'
-  import { githubTokenPage } from '@gladoffice/platform/sign-in'
+  import { githubTokenPage, tokenShown } from '@gladoffice/platform/sign-in'
   import RepositoryChoice from '@gladoffice/ui/svelte/RepositoryChoice.svelte'
   import SignIn from '@gladoffice/ui/svelte/SignIn.svelte'
   import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
@@ -16,7 +16,7 @@
   /** Which website, and the token for it (docs/spec/site-content.md, 1, A) */
   let {
     view,
-    failure,
+    failure = $bindable(),
     onopen,
   }: {
     view: View
@@ -40,6 +40,12 @@
   const signedIn = $derived(status.as !== undefined)
   /** none is asked for while one is kept and did not fail */
   const asksToken = $derived(!status.token || (!!failure && !signedIn))
+  const given = $derived(asksToken && tokenShown(status, byToken) ? token.trim() : '')
+  /** somebody signed in or out: what failed before was another's */
+  async function changed() {
+    failure = undefined
+    await readStatus()
+  }
 
   async function submit(event: SubmitEvent) {
     event.preventDefault()
@@ -51,7 +57,7 @@
     // the address opens it with the token that is kept; one just written goes with the call
     if (!same) history.pushState(null, '', addressOf({ repository: name }))
     if (!same) dispatchEvent(new HashChangeEvent('hashchange'))
-    await onopen(token.trim() || undefined, remember)
+    await onopen(given || undefined, remember)
     working = false
   }
 </script>
@@ -86,8 +92,8 @@
     asks={asksToken}
     bind:byToken
     disabled={working}
-    onchange={readStatus}
-    onsignout={() => githubFromTheDesktop.forget().finally(readStatus)}
+    onchange={changed}
+    onsignout={() => githubFromTheDesktop.forget().finally(changed)}
   >
     <TokenField
       bind:token
@@ -112,9 +118,7 @@
   {#if wrong || failure}
     <p class="failure" role="alert" data-content-failure>{wrong ? t('failedName') : failure}</p>
   {/if}
-  <button
-    class="button primary"
-    disabled={working || !repository.trim() || (asksToken && !token.trim())}
+  <button class="button primary" disabled={working || !repository.trim() || (asksToken && !given)}
     >{working ? t('opening') : t('open')}</button
   >
 </form>

@@ -2,7 +2,7 @@
 // Signing in to publish from the desktop app (docs/spec/publish-sign-in.md): what the page and the main
 // process (apps/desktop/electron/sign-in.ts) say to each other. The page never gets a token.
 import { electron } from './desktop-window'
-import type { PublishFailure } from './publish-site'
+import type { PublishFailure, PublishStatus } from './publish-site'
 
 export type SignInService = 'github' | 'cloudflare'
 
@@ -22,6 +22,13 @@ export interface SignInChoice {
 
 /** where a person lets the app use a repository */
 export const GITHUB_INSTALL_PAGE = 'https://github.com/apps/gladoffice/installations/new'
+
+/**
+ * Whether the field for a token is shown, where one is asked for: what was typed counts only then.
+ * `byToken`: the person wants to paste one though they could sign in.
+ */
+export const tokenShown = (status: PublishStatus | undefined, byToken: boolean): boolean =>
+  !!status && (!status.signIn || byToken)
 
 /** GitHub's page for a new private repository, its name filled in */
 export const newRepositoryPage = (name: string): string =>

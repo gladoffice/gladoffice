@@ -117,7 +117,7 @@ export class Site {
   /** counts what was read or saved: who shows it reads this */
   private seen = $state(0)
   /** why GitHub turned the token down: the page asks for another one */
-  refused = $state<string>()
+  refused = $state.raw<{ said: string | undefined; signedOut: boolean }>()
   /** the entries with a draft on this device */
   readonly drafted = new SvelteSet<string>()
   readonly drafts
@@ -309,6 +309,6 @@ export function sayFailure(error: unknown): void {
     error instanceof ContentConflict ? t('failed', { error: error.message }) : failureText(error)
   const token =
     error instanceof PublishError && /^(?:token|permission|signed-out)$/.test(error.reason)
-  if (token && opened) opened.refused = text
+  if (token && opened) opened.refused = { said: text, signedOut: error.reason === 'signed-out' }
   else if (text) notify(text, true)
 }

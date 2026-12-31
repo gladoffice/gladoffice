@@ -31,16 +31,19 @@
   let asks = $state(false)
   let page = $state<HTMLElement>()
 
-  async function open(token?: string, remember?: boolean) {
+  /** `pressed`: the person asks for it anew, so a site that was turned down is opened again */
+  async function open(pressed = false, token?: string, remember?: boolean) {
     const { repository, branch } = view
-    const known = token ? undefined : siteAt(view)
-    failure = known?.refused
+    const held = siteAt(view)
+    const known = token || (pressed && held?.refused) ? undefined : held
+    failure = known?.refused?.said
     site = failure ? undefined : known
     asks = !site && (!repository || !!failure || (!token && !(await hasToken().catch(() => false))))
     // a new entry that was saved has its own address since, which no event told
     if (failure && location.hash.startsWith('#/content?')) query = location.hash.split('?')[1]!
-    // forgotten, not turned down
-    if (failure && !(await hasToken().catch(() => true))) failure = undefined
+    // forgotten, not turned down; a sign-in that ended is gone too, and is said
+    if (failure && !known?.refused?.signedOut && !(await hasToken().catch(() => true)))
+      failure = undefined
     if (site || asks) return
     try {
       const found = await openSite({ repository, branch }, token, remember)
@@ -143,7 +146,7 @@
       {/if}
     </div>
   {:else if asks}
-    <OpenSite {view} {failure} onopen={open} />
+    <OpenSite {view} bind:failure onopen={(token, remember) => open(true, token, remember)} />
   {:else}
     <div class="view">
       <a href="#/home">{shellText('backToHome')}</a>
