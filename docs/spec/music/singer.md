@@ -125,24 +125,26 @@ The same hand wrote both halves and the rules, so rarer words will fare worse th
 | Spanish    | 0 of 80              | 0 of 81                                | 0           |
 | Italian    | 1 of 81              | 2 of 81 (2.5 %)                        | 2           |
 | German     | 1 of 80              | 5 of 81 (6.2 %)                        | 3           |
-| Portuguese | 1 of 81              | 9 of 80 (11.3 %)                       | 9           |
+| Portuguese | 0 of 81              | 9 of 80 (11.3 %)                       | 7           |
 
 A review by another model then named about 40 words a language where the rules failed
-(`sing-spelling-reviewed.ts`). The rules were mended by spelling, not by word, and more words of the
+(`sing-spelling-reviewed.ts`). The rules were mended by spelling, not by word (but for the list below), and more words of the
 same kinds were counted to see that a rule does not only suit those named; they too were in view.
 
 | Language   | What failed                                             | Reviewed words, wrong before and after | Other words, before and after |
 | ---------- | ------------------------------------------------------- | -------------------------------------- | ----------------------------- |
 | French     | -ent that sounds, in nouns and adjectives               | 40, 0 of 40                            | 9, 0 of 46 (half are verbs)   |
-| Portuguese | open e and o under stress                               | 39, 1 of 40                            | 20, 13 of 52                  |
+| Portuguese | open e and o under stress                               | 39, 0 of 40                            | 20, 6 of 52                   |
 | Spanish    | í and ú beside a vowel on one note                      | 40, 0 of 40                            | 17, 0 of 28                   |
 | Italian    | cc and gg before e and i over two notes: a single sound | 40, 0 of 40                            | not counted                   |
 | German     | -tion                                                   | 40, 0 of 40                            | not counted                   |
 
 **Portuguese o:** no rule can tell open from closed. A stressed o before a last a or e is sung open
-(bola, forte), but closed before m, n, lh and ç. Of such words that is right for 37 of the 38 reviewed
-(1 before) and 14 of the 21 others (17 before): 51 of 59 in all. Those it now sings wrong are common
-ones: toda, boca, doce, hoje, sopa. Before a last o it stays closed (povo, but also logo).
+(bola, forte), but closed before m, n, lh and ç and in -ores (amores). Of such words that is right for
+37 of the 38 reviewed (1 before) and 14 of the 21 others (17 before): 51 of 59 in all. As those it gets
+wrong are common in songs, a list of 18 (`CLOSED_O`: toda, boca, doce, hoje…) goes before the rule; no
+other language has one; with it all 59 are right, but the list was made with them in view. Before
+a last o it stays closed (povo, but also logo).
 
 What spelling does not tell stays wrong: Portuguese e (velho, sete), Italian z (pranzo) and a stressed i
 without an accent (magia), long vowels before two consonants in German (Mond), and French words that
@@ -186,7 +188,8 @@ read by their own rules`, `words in a script without rules are sung on la`, `onl
 need are loaded`, `a word in Latin letters is read whole and shared out over its notes`, `an
 accent parts two vowels of one note, and a double consonant closes the note before`, `French sounds
 a silent end before a vowel, and drops a weak e before one on its note`, `a nasal vowel ends in the m, n
-or ng its next sound asks for`, `kanji are sung by the reading the file gives, and on la without one`, `a
+or ng its next sound asks for`, `Portuguese o is open before a last a or e, but for common words and
+-ores`, `kanji are sung by the reading the file gives, and on la without one`, `a
 Japanese version in kana or Latin letters is the reading of one with kanji`, `of several versions the
 one the score shows is sung, in its language`.
 

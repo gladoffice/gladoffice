@@ -86,6 +86,17 @@ const SOUNDED_ENT = [
   '[ct]i_?|(?<!b)li_?|^o_ri_', // patient, client
 ].join('|')
 
+/**
+ * Portuguese: a list, as the spelling does not tell and the rule for a stressed o would sing these
+ * open, which songs use all the time. Plurals too.
+ */
+const CLOSED_O =
+  'toda boca doce hoje sobre sopa gota garota bolsa esposa gorda boba tola doze fosse roxa mosca cebola'
+const closedO = CLOSED_O.split(' ')
+  .map((word) => word.split(/o(?=[^o]*$)/).map((part) => [...part].join('_')))
+  .map(([before, after]) => `(?<=^${before})o(?=_${after}s?$)`)
+  .join('|')
+
 const LATIN: Rules = [
   ["gli(?=[aeou])|gli(?=')", 'L Y'],
   ['gli', 'L Y IY'],
@@ -242,9 +253,10 @@ const LANGUAGES: Record<string, Rules> = {
     // stressed vowels that are more often open than closed; no accent marks them
     ['é|e(?=l%)|e(?=_l[ao]s?$)|e(?=_r(?:as?|o)$)|e(?=s_s?_?t?as?$)|(?<=qu)e(?=r$)', 'EH'],
     ["e(?=r_[^V'd-]{1,2}[aeo][ms]?$)|e(?=_(?:v[ae]|ga|[bdg]r[ae])[ms]?$)", 'EH'],
+    [closedO, 'O'],
     ['ó|o(?=l%)|(?<!r_r)o(?=z$)|(?<=[nvp])o(?=s_sos?$)', 'AO'],
-    // before the last a or e, but not before m, n, lh and ç: bola, forte, not folha, moça
-    ["o(?!_(?:lh|[Vmn])|[^V']*ç|r_que$)(?=(?:[qg]u|[^V'])+[ae][ms]?$)", 'AO'],
+    // before the last a or e, but not before m, n, lh and ç: bola, forte, not folha, moça, amores
+    ["o(?!_(?:lh|[Vmn]|res$)|[^V']*ç|r_que$)(?=(?:[qg]u|[^V'])+[ae][ms]?$)", 'AO'],
     ['iu', 'IY ~UH'],
     ['ui', 'UW ~IH'],
     // the weak ends of words

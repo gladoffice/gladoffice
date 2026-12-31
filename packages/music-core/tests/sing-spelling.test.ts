@@ -8,7 +8,7 @@ import { SPELLED } from './sing-spelling-words'
 /** words with a wrong sound; the counts may only fall */
 const MOST: [lang: string, most: Record<string, number>][] = [
   ['fr', { seen: 0, unseen: 0, reviewed: 0, other: 0 }],
-  ['pt', { seen: 1, unseen: 9, reviewed: 1, other: 13 }],
+  ['pt', { seen: 0, unseen: 7, reviewed: 0, other: 6 }],
   ['es', { seen: 0, unseen: 0, reviewed: 0, other: 0 }],
   ['it', { seen: 1, unseen: 2, reviewed: 0 }],
   ['de', { seen: 1, unseen: 3, reviewed: 0 }],

@@ -169,6 +169,22 @@ describe('sung words', () => {
     ])
   })
 
+  it('Portuguese o is open before a last a or e, but for common words and -ores', () => {
+    const vowel = (word: string) => readWords(texts(word), 'pt').at(-2)?.held
+    for (const word of ['bo-la', 'for-te', 'mo-das']) expect(vowel(word), word).toBe('AO')
+    for (const word of [
+      'to-da',
+      'to-das',
+      'bo-ca',
+      'do-ces',
+      'es-po-sa',
+      'so-bre',
+      'flo-res',
+      'a-mo-res',
+    ])
+      expect(vowel(word), word).toBe('O')
+  })
+
   it('kanji are sung by the reading the file gives, and on la without one', () => {
     expect(sung('桜(さくら) 君《きみ》が', 'ja')).toEqual(['S [A] K EU DX A', 'K [IY] M IY G A'])
     // the kana after a kanji are not the word
