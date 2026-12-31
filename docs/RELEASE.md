@@ -644,6 +644,25 @@ release's notes. Trigger the suite afterwards anyway.
   "Desktop"; open each page of `PAGES` in `tools/lighthouse-pages.mjs` three times (clear site
   data between runs), read LCP, TBT and CLS from the Metrics, take the median of three.
 
+- **HyperFrames lint** (decision 2026-12-31; before a release that changed the HyperFrames export,
+  by hand, never in code or CI): HyperFrames' own linter on what the fidelity harness exports. The
+  CLI is the version `tools/hyperframes-fidelity/package.json` names, installed only there; no other
+  download. The harness builds its page, so not beside another build:
+
+  ```bash
+  (cd tools/hyperframes-fidelity && npm ci --no-audit --no-fund --ignore-scripts)    # once
+  TMPDIR=~/.cache/gladoffice-e2e-tmp node tools/hyperframes-fidelity/run.mjs ../tmp/video-hf
+  export HYPERFRAMES_NO_TELEMETRY=1 HF_CLI_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 HYPERFRAMES_NO_UPDATE_CHECK=1
+  for dir in ../tmp/video-hf/*/hf; do
+    echo "== $dir"; node tools/hyperframes-fidelity/node_modules/hyperframes/bin/hyperframes.mjs lint "$dir"
+  done
+  ```
+
+  No sample has a video inside an element's time: save one from the Video editor (Save As,
+  HyperFrames Composition), unzip it into `../tmp/video-hf/video/hf` before the loop, and watch it once with the
+  CLI's `render`. Write the version, the errors and the warnings into
+  [spec/video.md](spec/video.md) (5, Contract); an error becomes a TODO line.
+
 - **Screen-reader spot checks** (owner, before every formal release, while the full suite
   runs): the five checks in [spec/quality.md](spec/quality.md) › Release checks › Screen
   readers (Home, opening Docs, the Docs ribbon, Settings, Save As), with VoiceOver and Safari
