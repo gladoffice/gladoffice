@@ -437,6 +437,15 @@ test('Firefox on a Linux runner gets a silent sound output, since it never start
     assert.match(job(text, name), /browsers: \$\{\{ matrix\.(browser|target\.browser) \}\}/, name)
 })
 
+test('Firefox on a Windows runner gets a virtual sound device, as those runners have none', () => {
+  const setup = readFileSync(new URL('.github/actions/web-setup/action.yml', repo), 'utf8')
+  const step = setup.split(/^ {4}- name: /m).find((s) => /sound-ci-helpers/.test(s)) ?? ''
+  assert.match(step, /if: runner\.os == 'Windows' && contains\(inputs\.browsers, 'firefox'\)/)
+  assert.match(step, /uses: LABSN\/sound-ci-helpers@[0-9a-f]{40}\b/)
+  // a driver that does not install fails the sound tests, not the whole shard
+  assert.match(step, /continue-on-error: true/)
+})
+
 test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core scan; the sites run in every level, and the sites level runs nothing else', () => {
   const text = suite()
   const jobs = [...text.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)].map((m) => m[1])
