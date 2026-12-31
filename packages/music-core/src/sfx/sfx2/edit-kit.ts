@@ -39,6 +39,7 @@ import {
   room,
   type Curve,
 } from './cinema-kit'
+import { fork } from './ui-games-kit'
 
 /** on between `from` and `to`, with edges of `edge` seconds */
 const gate = (t: number, from: number, to: number, edge: number) =>
@@ -186,14 +187,16 @@ function bubble(sr: number, rng: Random): Signal {
 
 const whooshWater: Sfx1Recipe = (sr, rng, s) => {
   const n = Math.round(s * sr)
-  const lumps = drift(n, sr, rng, 28)
+  // the drops keep their places at every sample rate: noise has a generator of its own
+  const water = fork(rng)
+  const lumps = drift(n, sr, water, 28)
   const surge = (t: number) => ramp(t, -0.04, 0.42) * Math.exp(-Math.max(0, t - 0.42) / 0.22)
   const wet = (t: number) => surge(t) * Math.abs(0.55 + 0.6 * lumps(t))
-  const out = air(n, sr, rng, (t) => 380 + 1000 * surge(t), 0.7, wet)
+  const out = air(n, sr, water, (t) => 380 + 1000 * surge(t), 0.7, wet)
   // the crest breaks into drops: spray in grains, with bubbles under it
   for (let k = 0; k < 150; k++) {
     const at = 0.26 + 0.75 * rng.next() ** 1.5
-    const drop = burst(sr, rng, between(rng, 2200, 7000), between(rng, 0.001, 0.005), 1.6)
+    const drop = burst(sr, water, between(rng, 2200, 7000), between(rng, 0.001, 0.005), 1.6)
     mix(out, drop, sr, at, between(rng, 0.1, 0.45) * surge(at) ** 0.5)
   }
   for (let k = 0; k < 75; k++) {
@@ -455,16 +458,18 @@ const hitSoft: Sfx1Recipe = (sr, rng, s) => {
   // a felt beater on a big skin: a contact of 8 ms leaves little above 500 Hz
   const n = Math.round(s * sr)
   const fall = (t: number) => 88 + 26 * Math.exp(-t / 0.05)
-  const out = tone(n, sr, fall, hit(0.008, 0.17), [1, 0.35, 0.12])
+  const out = tone(n, sr, fall, hit(0.008, 0.17), [1, 0.4, 0.3])
   for (const [f, level, tau] of [
     [140, 0.45, 0.1],
     [236, 0.4, 0.075],
+    // small speakers play only this
+    [430, 0.7, 0.09],
   ] as const) {
     const mode = tone(n, sr, () => f, hit(0.008, tau))
     mix(out, mode, sr, 0, level)
   }
   mix(out, lowpass(burst(sr, rng, 380, 0.03), sr, 700), sr, 0.002, 1.1)
-  return release(room(out, sr, 0.8, 1500, 0.35), sr, 0.35)
+  return release(room(drive(out, 1), sr, 0.8, 1500, 0.35), sr, 0.35)
 }
 
 const hitHard: Sfx1Recipe = (sr, rng, s) => {
@@ -562,7 +567,7 @@ const hitElectric: Sfx1Recipe = (sr, rng, s) => {
 }
 
 const subDropShort: Sfx1Recipe = (sr, rng, s) => {
-  const out = boom(s, sr, 41, 120, 0.075, 0.33, [1, 0.35, 0.22, 0.12, 0.08])
+  const out = boom(s, sr, 41, 120, 0.075, 0.33, [1, 0.4, 0.35, 0.3, 0.3, 0.25, 0.2, 0.15])
   mix(out, burst(sr, rng, 1500, 0.004), sr, 0, 0.5)
   return release(drive(out, 1.9), sr, 0.35)
 }
@@ -620,7 +625,8 @@ const glitchLong: Sfx1Recipe = (sr, rng, s) => {
       sr,
     )
   const source = svf(chord, sr, 'band', (t) => 900 + 1500 * Math.sin(5 * t) ** 2, 0.7)
-  mix(source, noise(n, rng), sr, 0, 0.12)
+  // noise from its own generator: how much is drawn depends on the sample rate, the slices must not
+  mix(source, noise(n, fork(rng)), sr, 0, 0.12)
   const out = buffer(s, sr)
   let at = 0.004
   while (at < s - 0.1) {
@@ -863,7 +869,7 @@ const projectorLoop: Sfx1Recipe = (sr, rng, s) => {
   const out = buffer(s, sr)
   for (let k = 0; k < s * 24; k++) {
     const at = (k + 0.2) / 24
-    mixRound(out, clack(sr, rng, between(rng, 590, 630), 0.008, 1), sr, at, between(rng, 0.8, 1))
+    mixRound(out, clack(sr, rng, between(rng, 590, 630), 0.008, 1), sr, at, between(rng, 1.6, 2))
     mixRound(out, burst(sr, rng, 2300, 0.005), sr, at + 0.017, between(rng, 0.35, 0.5))
     mixRound(out, burst(sr, rng, 240, 0.009, 1.5), sr, at + 0.003, 0.9)
   }
