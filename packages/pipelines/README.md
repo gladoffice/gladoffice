@@ -16,6 +16,7 @@ elements are built by running those ops (`src/slides/page-spec-native.ts`).
   (`parseDeckSpec`, `buildDeckPptx`), the outline (`parseOutline`, `PAGE_TYPES`,
   `LAYOUT_VARIANTS`), stage checks (`checkPageAgainstOutline`, `offPaletteColors`),
   `auditDeck`, `coverCropFractions`, and `SLIDES_GUIDES` (the guide text the CLI prints).
+- `./slides/outline`: the outline alone.
 - `./slides/layout-audit`: `auditSlideLayout`, `auditSlideFindings`, `formatAudit`, on its
   own subpath because `./slides` pulls in pptx-engine (Node only).
 

@@ -43,7 +43,7 @@
       "text": "Recursos ODF sem equivalente no Word podem ser simplificados na leitura do ODT."
     },
     {
-      "text": "Fontes ausentes no dispositivo são renderizadas com uma fonte semelhante, identificada em um aviso após exportar."
+      "text": "Fontes ausentes no dispositivo são renderizadas com uma fonte semelhante, informada em uma pergunta antes da exportação."
     }
   ],
   "sections": [

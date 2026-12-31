@@ -56,9 +56,10 @@ export function exportFontsAgreed(
     .then(({ confirmReplacedCellFonts }) =>
       confirmReplacedCellFonts(
         families,
-        (fonts) =>
+        (fonts, replaced) =>
           dialogs.confirm(t('appFontsReplacedAsk', { fonts }), {
             confirm: t('appFontsReplacedContinue'),
+            fonts: replaced,
           }),
         t('appFontsSimilar'),
         unreadable,

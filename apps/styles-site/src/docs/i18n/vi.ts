@@ -15,7 +15,7 @@ export default {
     'Cấu trúc tệp GladOffice và cách chương trình cũng như tác tử AI đọc, ghi và chỉnh sửa những tệp này.',
   fileFormats: 'Định dạng tệp',
   fileFormatsText:
-    'Chi tiết từng trường trong các định dạng .glad, .gladdoc, .gladsheet và .gladmusic.',
+    'Chi tiết từng trường trong các định dạng .glad, .gladdoc, .gladsheet, .gladmusic và .gladsound.',
   versioning: 'Phiên bản và khả năng tương thích',
   versioningText:
     'Cách hoạt động của hệ thống phiên bản, cách ứng dụng cũ xử lý tệp mới hơn và phiên bản mà trình ghi dùng khi tạo tệp.',
@@ -72,6 +72,7 @@ export default {
   opsSheets: 'Bảng tính',
   opsSlides: 'Bản trình chiếu',
   opsSvg: 'SVG',
+  opsSubtitles: 'Phụ đề',
   opsCodeText: 'Mã và văn bản',
   notFoundTitle: 'Không tìm thấy trang',
   notFoundText: 'Không có nội dung ở địa chỉ này. Có thể liên kết đã cũ hoặc bị nhập sai.',

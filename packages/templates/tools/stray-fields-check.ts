@@ -17,7 +17,8 @@ import { forEachDocumentElement } from '@gladoffice/artboard/utils/pages'
 import { forEachModelSource, modelRefId } from '../scripts/model-sources.mjs'
 import { forEachPictureSource } from '../scripts/picture-sources.mjs'
 
-const TEMPLATES_DIR = fileURLToPath(new URL('../templates', import.meta.url))
+const TEMPLATES_DIR =
+  process.env.TEMPLATES_DIR ?? fileURLToPath(new URL('../templates', import.meta.url))
 const SHOWN = 5
 
 /** the fields of one template's pages the reader would refuse, none when it reads whole */

@@ -2,7 +2,8 @@
 /**
  * The definitions alone of the library searches the editor agents share
  * (docs/spec/agent-editors.md, Library pictures; Library pictures and SVG assets in Docs and
- * PDF): `picture_search` of the image library and `svg_asset_search` of the SVG assets. Data
+ * PDF): `picture_search` of the image library, `svg_asset_search` of the SVG assets and
+ * `sound_search` of the built-in sounds. Data
  * only, so an editor's catalog can list them in its first open (the PDF editor's does) and
  * load the searches (`@gladoffice/image-editor/picture-search-tool`,
  * `@gladoffice/svg/asset-tools`) on the first call.
@@ -40,6 +41,24 @@ export function pictureSearchTool(then: string): AgentToolCapability {
     },
     effect: 'read',
   }
+}
+
+/** `sound_search` (docs/spec/sound-effects.md, Agents): run by music-core's `sfx-find` */
+export const SOUND_SEARCH_TOOL: AgentToolCapability = {
+  tool: {
+    name: 'sound_search',
+    description:
+      "Find built-in sounds by words in any language or category. Each hit: id (an op's sound), name, category, length, peak or seamless loop, band.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string' },
+        limit: { type: 'integer', minimum: 1, maximum: 40, description: 'default 12' },
+      },
+      required: ['query'],
+    },
+  },
+  effect: 'read',
 }
 
 /**
@@ -82,7 +101,7 @@ export const SVG_ASSET_SEARCH_TOOL: AgentToolCapability = {
   tool: {
     name: 'svg_asset_search',
     description:
-      'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit) whose names or tags match every query word, of one style or category if given. Each hit: id, name, tags, style, category, animated (moves in shows, videos and websites, still elsewhere), aspect. Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Their hits come first. Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both; users still find them in the library.',
+      'Find SVG assets (icons, illustrations, animated characters, loaders, maps, charts) whose names or tags match every query word. Each hit: id, name, tags, style, category, animated (moves in shows, videos and websites, still elsewhere), aspect. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both.',
     inputSchema: {
       type: 'object',
       properties: {

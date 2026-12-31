@@ -1,0 +1,79 @@
+{
+  "title": "Tệp GLADIMAGE: định dạng ảnh nhiều lớp | GladOffice",
+  "description": "Tệp .gladimage là ảnh nhiều lớp của ứng dụng Ảnh GladOffice, lưu để git theo dõi được. Xem bên trong có gì, mở và lưu thành PSD, PNG hoặc JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Ảnh nhiều lớp GladOffice",
+  "lead": "GLADIMAGE lưu ảnh cùng mọi thứ ứng dụng Ảnh GladOffice sửa được: lớp, nhóm, mặt nạ, điều chỉnh, văn bản, hình dạng và kiểu.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gladimage`, một tệp ZIP hoặc một thư mục chứa cùng các tệp đó"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Danh sách các lớp bằng JSON và một PNG cho mỗi lớp và mặt nạ"
+    },
+    {
+      "label": "Ảnh lớn nhất",
+      "value": "Mỗi cạnh 8192 pixel và 50 megapixel"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "`image.json` chứa kích thước và các lớp từ trên xuống dưới: tên, độ mờ đục, chế độ hòa trộn, mặt nạ, khóa, văn bản, hình dạng, kiểu và giá trị điều chỉnh."
+        },
+        {
+          "text": "Thư mục `media` chứa điểm ảnh của từng lớp dạng PNG, kể cả phần nằm ngoài khung vẽ. Lớp không đổi giữ nguyên tệp của nó."
+        },
+        {
+          "text": "Hồ sơ màu, tiêu đề và tác giả của ảnh. Dữ liệu máy ảnh của ảnh đã mở không được giữ."
+        }
+      ]
+    },
+    {
+      "h2": "Lưu trong git",
+      "paragraphs": [
+        "Lưu dưới dạng có **Thư mục ảnh có lớp của GladOffice (.gladimage)** khi trình duyệt ghi được thư mục: Chrome, Edge và ứng dụng máy tính. Khi đó mỗi lần lưu chỉ ghi những lớp đã thay đổi, và phép so sánh trong git nêu đúng tên lớp đã sửa."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Mở và lưu tệp và thư mục `.gladimage`, và ghi ảnh thành PSD, PNG, JPEG và các định dạng ảnh khác."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Lớp", "Mở bằng", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Mọi thứ ứng dụng Ảnh có",
+          "GladOffice",
+          "Ảnh bạn còn sửa tiếp, hoặc lưu trong git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": ["Có", "Photoshop và nhiều trình sửa ảnh", "Giao các lớp cho người khác"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Không", "Tất cả", "Ảnh hoàn chỉnh"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

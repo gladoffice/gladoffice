@@ -11,7 +11,7 @@
     },
     {
       "q": "Um arquivo não abre. O que posso fazer?",
-      "a": "Se o aplicativo não iniciar após 15 segundos, ou se falhar, a guia mostra **Não foi possível abrir**, com **Tentar novamente** e **Relatar no GitHub** para nos avisar. Se o título informar **Este navegador não consegue abrir** o arquivo, falta um recurso necessário para o formato, como um decodificador de fotos HEIC. A mensagem informa o que usar no lugar."
+      "a": "Se um aplicativo não iniciar após 15 segundos, ou se falhar, ou se um arquivo continuar abrindo depois de três minutos, a guia mostra **Não foi possível abrir**, com **Tentar novamente** e **Relatar no GitHub** para nos avisar. Um arquivo muito grande ainda pode abrir depois disso, e a mensagem então desaparece. Se o título informar **Este navegador não consegue abrir** o arquivo, falta no navegador um recurso necessário para o formato, como um decodificador de fotos HEIC, e a mensagem informa o que usar no lugar."
     },
     {
       "q": "Por que aparece uma barra de download quando um aplicativo abre?",

@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const vi = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Video biểu đồ',
+  appChartVideoNeedsTable: 'Trước tiên, hãy chọn một bảng có tiêu đề và số liệu.',
   appRemoveBackground: 'Xóa nền',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Đặt trong ô',
+  appPlaceOverCells: 'Đặt trên các ô',
   appEditPicture: 'Chỉnh sửa hình ảnh',
   appDelimitedSaveTitle: 'Lưu dưới dạng {format}?',
   appDelimitedSaveBody:
@@ -298,10 +298,10 @@ export const vi = {
   appPivotSheetNoStructural:
     'PivotTable trên trang tính này sẽ không di chuyển cùng các ô của nó — không thể chèn hoặc xóa hàng và cột, cũng không thể hợp nhất ô tại đây. Hãy thực hiện thay đổi trên trang tính không có PivotTable, ví dụ trong một bản sao của dữ liệu.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Một PivotTable lấy dữ liệu từ trang tính này. Phải giữ hàng tiêu đề, ít nhất một hàng và một cột dữ liệu, đồng thời không được chèn ô hoặc tổng phụ. Hãy chèn hoặc xóa cả hàng hay cả cột, hoặc chỉnh sửa bản sao trên trang tính khác.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} sử dụng {fields}. Sau khi xóa cột, PivotTable vẫn giữ các giá trị hiện có. Để làm mới, hãy chỉnh sửa PivotTable để bỏ trường này.',
+  appPivotFieldGoes: 'Xóa cột',
   appSaveErrPivotSourceShift:
     'PivotTable đọc dữ liệu từ một trang tính có hàng hoặc cột đã bị chèn hoặc xóa — không thể lưu như vậy. Hãy hoàn tác các thay đổi đó, rồi lưu.',
   appSaveSerializeFailed:
@@ -376,6 +376,8 @@ export const vi = {
   appPictureTooLarge: 'Không hỗ trợ hình ảnh vượt quá 20MB.',
   appPictureBadType: 'Chỉ hỗ trợ hình ảnh PNG, JPEG hoặc GIF.',
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
+  appSheetTooLargeForLines:
+    'Trang tính này quá lớn để lưu sau khi chèn, xóa, di chuyển, sắp xếp hoặc hợp nhất hàng, cột hay ô. Vẫn lưu được các chỉnh sửa trong ô. Hãy thực hiện thay đổi này trong Excel hoặc trong tệp nhỏ hơn.',
   appTableNeedsRows: 'Một bảng cần một hàng tiêu đề cùng ít nhất một hàng dữ liệu.',
   appTableTotalsRow: 'Không thể xóa hoặc di chuyển hàng tổng của bảng.',
   appTableMoveAcrossSheets:
@@ -522,7 +524,7 @@ export const vi = {
   appOpened: 'Đã mở {name} — các chỉnh sửa ô được lưu lại bằng ⌘S.',
   appOpenFailed: 'Không thể mở sổ làm việc.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice không thể lưu các ô đã thay đổi trong sổ làm việc này vì tệp bị hỏng hoặc được tạo theo cách bất thường. Hãy mở tệp trong Excel, lưu thành bản sao mới rồi làm việc trên bản sao đó.',
   appCsvCut:
     'Chỉ mở được một phần tệp này: mỗi trang tính chứa tối đa 1.048.576 hàng và 16.384 cột.',
   appGladsheetInvalid: 'Không thể đọc bảng tính GladOffice này: {details}',
@@ -1154,12 +1156,12 @@ export const vi = {
   appGroupProofing: 'Soát lỗi',
   appWorkbookStatsLabel: 'Thống kê sổ làm việc',
   appSheetsCellsFormulas: 'Trang tính, ô, công thức',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'Kiểm tra trợ năng',
+  appCheckAccessibilityDetail: 'Tìm những gì gây khó cho người nghe đọc sổ làm việc hoặc nhìn kém',
   appTranslate: 'Dịch',
   appGroupLanguage: 'Ngôn ngữ',
   appTranslateTitle: 'Dịch vùng chọn bằng AI',
+  appTranslateDocument: 'Dịch tài liệu…',
   appNewCommentDetail: 'Thêm hoặc sửa',
   appDeleteLabel: 'Xóa',
   appNoteAtSelection: 'Ghi chú tại vùng chọn',

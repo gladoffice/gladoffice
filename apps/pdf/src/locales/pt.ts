@@ -94,6 +94,7 @@ export default {
   'ribbon.review.pencil': 'Lápis',
   'ribbon.review.eraser': 'Borracha',
   'ribbon.review.stamp': 'Carimbo',
+  'ribbon.review.translateDocument': 'Traduzir documento…',
   'ribbon.review.comments': 'Todos os comentários',
   'ribbon.review.stamps.approved': 'Aprovado',
   'ribbon.review.stamps.notApproved': 'Não aprovado',
@@ -126,7 +127,7 @@ export default {
   'ribbon.protect.redactText': 'Marcar texto',
   'ribbon.protect.redactArea': 'Marcar área',
   'ribbon.protect.applyRedactions': 'Aplicar',
-  'ribbon.protect.hiddenData': 'Remove hidden data',
+  'ribbon.protect.hiddenData': 'Remover dados ocultos',
   'ribbon.protect.removeMetadata': 'Remover metadados',
   'ribbon.layout.insert': 'Inserir',
   'ribbon.layout.delete': 'Excluir',
@@ -233,7 +234,7 @@ export default {
   'dialogs.error.outOfMemory':
     '"{name}" é grande demais para ser aberto com a memória disponível. Feche outras guias e tente novamente.',
   'dialogs.error.tooLarge':
-    'O resultado seria grande demais para salvar, por isso nada foi alterado. Divida o PDF e tente novamente com as partes.',
+    'O resultado seria grande demais para salvar, por isso nada foi alterado. Divida o PDF e tente novamente com cada parte.',
   'dialogs.error.unexpected': 'Não foi possível concluir a operação. Tente novamente.',
   'dialogs.error.copyNotAllowed':
     'As permissões deste PDF não permitem copiar suas páginas sem a senha do proprietário.',
@@ -353,20 +354,21 @@ export default {
   'dialogs.properties.encrypted': 'Criptografado',
   'dialogs.properties.notEncrypted': 'Não criptografado',
   'dialogs.properties.signatures': 'Assinaturas digitais',
-  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.accessibility': 'Acessibilidade',
   'dialogs.properties.nothingMissing':
-    'Title, language, tags, text, figures and form fields: nothing missing',
-  'dialogs.properties.noTitle': 'No title',
-  'dialogs.properties.noLanguage': 'No language',
-  'dialogs.properties.notTagged': 'No tags for screen readers',
-  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
-  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
+    'Título, idioma, tags, texto, figuras e campos de formulário: nada faltando',
+  'dialogs.properties.noTitle': 'Sem título',
+  'dialogs.properties.noLanguage': 'Sem idioma',
+  'dialogs.properties.notTagged': 'Sem tags para leitores de tela',
+  'dialogs.properties.noTooltips':
+    'Campos de formulário sem dica de ferramenta: {count} (páginas: {pages})',
+  'dialogs.properties.noTabOrder': 'Ordem de Tab não definida (páginas: {pages})',
   'dialogs.properties.noText':
-    'Pages that are pictures without text: {pages}. {command} makes them readable.',
-  'dialogs.properties.noAlt': 'Figures without alternative text: {count} (pages: {pages})',
-  'dialogs.properties.setTabOrder': 'Set Tab order',
-  'dialogs.properties.figureAlt': 'Alternative text of the figure on page {page}',
-  'dialogs.properties.decorative': 'Decorative',
+    'Páginas que contêm apenas imagens: {pages}. Use {command} para torná-las legíveis.',
+  'dialogs.properties.noAlt': 'Figuras sem texto alternativo: {count} (páginas: {pages})',
+  'dialogs.properties.setTabOrder': 'Definir ordem de Tab',
+  'dialogs.properties.figureAlt': 'Texto alternativo da figura na página {page}',
+  'dialogs.properties.decorative': 'Decorativa',
   'dialogs.protect.title': 'Proteção por senha',
   'dialogs.protect.body': 'Criptografe o documento com AES-256.',
   'dialogs.protect.userPassword': 'Senha para abrir',
@@ -411,23 +413,23 @@ export default {
   'dialogs.applyRedactions.elsewhere': 'O texto tarjado ainda está em: {places}',
   'dialogs.applyRedactions.unsearched': 'Não pesquisado: {places}',
   'dialogs.hiddenData.found':
-    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+    'O PDF é regravado apenas com o que as páginas exibem, os links e os marcadores. Serão removidos:',
   'dialogs.hiddenData.none':
-    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+    'Nenhum dado oculto foi encontrado. Mesmo assim, “Remover” regrava o arquivo e elimina possíveis resíduos de salvamentos anteriores.',
   'dialogs.hiddenData.stays':
-    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
-  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
-  'dialogs.hiddenData.scripts': 'Scripts and actions',
-  'dialogs.hiddenData.tags': 'Tags for screen readers',
-  'dialogs.hiddenData.other': 'Other data',
+    'O conteúdo das páginas é mantido, inclusive texto invisível, como o texto reconhecido, e partes cortadas das imagens.',
+  'dialogs.hiddenData.forms': 'Campos de formulário (os valores permanecem nas páginas)',
+  'dialogs.hiddenData.scripts': 'Scripts e ações',
+  'dialogs.hiddenData.tags': 'Tags para leitores de tela',
+  'dialogs.hiddenData.other': 'Outros dados',
   'dialogs.hiddenData.signed':
-    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+    'Este PDF tem assinaturas digitais que perderiam a validade. Use uma cópia sem assinaturas.',
   'dialogs.hiddenData.redactions':
-    'Apply the redactions first: the text under the marks would stay in the file.',
+    'Aplique o tarjamento primeiro. O texto sob as marcações permaneceria no arquivo.',
   'dialogs.hiddenData.refused':
-    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+    'Não é possível regravar este PDF com segurança porque ele contém camadas ocultas, um formulário XFA ou conteúdo ilegível. Nada foi alterado.',
   'dialogs.hiddenData.changed':
-    'The document changed in the meantime. Open Remove hidden data again.',
+    'O documento foi alterado nesse meio-tempo. Abra “Remover dados ocultos” novamente.',
   'dialogs.removeMetadata.signed':
     'Este PDF tem assinatura digital. A remoção dos metadados reescreve todo o arquivo e invalida as assinaturas.',
   'dialogs.createId.title': 'Nova ID digital',
@@ -708,7 +710,7 @@ export default {
   'forms.xfa.saveMessage':
     'Salvar este PDF pode causar a perda de dados do formulário XFA. Mantenha uma cópia do arquivo original antes de continuar.',
   'forms.xfa.continueSave': 'Salvar mesmo assim',
-  'protect.hiddenDataRemoved': 'Hidden data removed.',
+  'protect.hiddenDataRemoved': 'Dados ocultos removidos.',
   'protect.metadataRemoved': 'Metadados do documento removidos.',
   'protect.alreadyEncrypted':
     'O documento já está protegido. Remova primeiro a segurança para alterá-la.',
@@ -1041,7 +1043,8 @@ export default {
   'aiSteps.annotationRemove': 'Anotação removida',
   'aiSteps.signature': 'Assinatura colocada',
   'aiSteps.bookmarksSet': 'Marcadores substituídos',
-  'aiSteps.accessibilitySet': 'Changed the accessibility of the document',
+  'aiSteps.accessibilitySet': 'Acessibilidade do documento alterada',
+  'aiSteps.textsWrite': 'Textos traduzidos gravados',
   'aiSteps.compress': 'PDF compactado',
   'aiSteps.ocr': 'Texto reconhecido',
   'aiSteps.render': 'Renderizado: {pages}',

@@ -2,7 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 import { createContext } from 'svelte'
-import type { AgentImage, LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
+import type { AgentImage, LibraryId, LibraryOpenOptions, Platform } from '@gladoffice/platform'
 import type { ArtboardDocument, DocKind } from '../types'
 import type { EditorStorage, TemplateLibrary } from '../host/catalog-types'
 import type { SemanticAsk } from '../export/semantic'
@@ -56,6 +56,8 @@ export interface EditorConfig {
     doc: ArtboardDocument,
     options?: { untitled?: boolean; late?: boolean },
   ) => void | Promise<void>
+  /** the same as a .pptx, for a changed copy of a deck opened from a PowerPoint file */
+  onCreatePptx?: (doc: ArtboardDocument) => Promise<void>
   /**
    * ask the user's AI provider (Website & App "Generate semantic code"); the button is
    * hidden without it, and by the host's AI gate until a provider is configured
@@ -66,6 +68,8 @@ export interface EditorConfig {
    * the user closed the dialog
    */
   saveExport: (blob: Blob, name: string) => Promise<boolean>
+  /** the host's question dialog, for the fonts an export replaces (font-embedding.md, 10) */
+  confirm?: Platform['dialogs']['confirm']
   /** an export or a recording runs, in words, until the function given back: closing the tab would stop it */
   onBusy?: (message: string) => () => void
   /**

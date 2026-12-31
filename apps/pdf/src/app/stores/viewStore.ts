@@ -33,7 +33,17 @@ export type FormTool =
   | 'field-signature';
 export type ProtectTool = 'sign' | 'redact-text' | 'redact-area';
 export type Tool =
-  'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop' | AnnotTool | FormTool | ProtectTool;
+  | 'hand'
+  | 'select'
+  | 'edit'
+  | 'addText'
+  | 'link'
+  | 'crop'
+  /** marks for an AI (docs/spec/ai.md, PDF editor), on while Annotate is */
+  | 'annotate'
+  | AnnotTool
+  | FormTool
+  | ProtectTool;
 /** Tools that drag a rectangle on the page stage. */
 export const RECT_TOOLS: readonly Tool[] = ['link', 'sign', 'redact-area'];
 export function isFormTool(t: Tool): t is FormTool {

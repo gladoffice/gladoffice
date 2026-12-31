@@ -2,6 +2,12 @@
 
 # GladOffice performance and native-dependency audit
 
+Each section is a record of its date. The first ones, up to the local Ubuntu check, describe the
+port of October 2026 (PDF.js, no shared memory, the first limits); the program has changed since:
+[spec/architecture.md](spec/architecture.md), [spec/quality.md](spec/quality.md) and
+[spec/native-compute.md](spec/native-compute.md) say what holds now. Paths under `../tmp/` are raw
+output on the build machine, not in the repository.
+
 ## Decision
 
 Ship the **Rust `speed` profile (`opt-level=3`)** for XLSX. At 10,000 rows it parsed/indexed 29% faster and performed a cold recalculation 29% faster than `s`, with a 15% lower cached recalculation time. The cost is **104,561 additional Brotli bytes** (10.6%), paid only when the spreadsheet worker is loaded. The shell never waits for that module.
@@ -22,9 +28,9 @@ These are focused engine measurements, not a whole-suite Lighthouse result or a 
 
 Raw samples, SHA-256 fingerprints and environment metadata are committed in:
 
-- [1,000-row measurements](packages/xlsx-wasm/measurements/profile-firefox-1000.json)
-- [10,000-row measurements](packages/xlsx-wasm/measurements/profile-firefox-10000.json)
-- [PDF codec compilation measurements](packages/xlsx-wasm/measurements/profile-pdf-codecs.json)
+- [1,000-row measurements](../packages/xlsx-wasm/measurements/profile-firefox-1000.json)
+- [10,000-row measurements](../packages/xlsx-wasm/measurements/profile-firefox-10000.json)
+- [PDF codec compilation measurements](../packages/xlsx-wasm/measurements/profile-pdf-codecs.json)
 
 ## XLSX binary and 1,000-row results
 
@@ -100,7 +106,7 @@ The source inventory found 563 native-oriented imports in 218 files in the pre-i
 
 ## Reproduction and remaining gates
 
-`packages/xlsx-wasm/scripts/build.mjs --all` builds all three Rust profiles. Set `WASM_OPT` to Binaryen 123 to create separate optimizer candidates. No optimizer is required for the selected default `speed` build. See [the package README](packages/xlsx-wasm/README.md) for toolchain prerequisites and client contracts.
+`packages/xlsx-wasm/scripts/build.mjs --all` builds all three Rust profiles. Set `WASM_OPT` to Binaryen 123 to create separate optimizer candidates. No optimizer is required for the selected default `speed` build. See [the package README](../packages/xlsx-wasm/README.md) for toolchain prerequisites and client contracts.
 
 ```
 bun run --filter @gladoffice/xlsx-wasm build:profiles

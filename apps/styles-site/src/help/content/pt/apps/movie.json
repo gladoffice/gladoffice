@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Legendas",
-      "text": "Adicione as legendas em sua própria linha ou importe um arquivo `.srt` ou `.vtt`. Você pode exportar nos dois formatos. **Estilo da legenda…** define fonte, tamanho e cores. **Palavras faladas** e **Palavras a seguir** permitem destacar as palavras à medida que são ditas. As legendas são gravadas na imagem do vídeo exportado. **Arquivo de legenda (.srt)** também salva um `.srt` separado ao lado dele."
+      "text": "Adicione as legendas em sua própria linha ou importe um arquivo `.srt` ou `.vtt`, e exporte nos dois formatos. **Transcrever fala…**, no menu da linha, escreve as legendas a partir do que é dito no vídeo, até uma hora, com um modelo de fala que roda no seu dispositivo e é baixado uma única vez. **Estilo da legenda…** define fonte, tamanho e cores, com **Palavras já ditas** e **Palavras a dizer** para legendas que se acendem palavra por palavra. As legendas são gravadas na imagem do vídeo exportado, e **Arquivo de legendas (.srt)** também salva um `.srt` ao lado dele, com um nome que evita que o player mostre as legendas duas vezes."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Modelos com som",
-      "text": "Comece com um modelo de vídeo horizontal, para celular ou story. Sua música, seus efeitos sonoros e suas legendas vêm junto."
+      "text": "Comece com um modelo de vídeo horizontal, para celular ou story. Sua música, seus efeitos sonoros e suas legendas vêm junto. Um modelo de apresentação também serve: cada slide vira uma cena, com as animações já cronometradas."
+    },
+    {
+      "glyph": "music",
+      "title": "Fotos no ritmo da música",
+      "text": "**Vídeo com fotos e música…**, no painel Arquivos enviados, monta cenas com até 200 fotos e as troca no ritmo da música. Escolha uma faixa da biblioteca ou um arquivo seu; um vídeo que já tem música segue o ritmo dela. Cada cena ganha um movimento lento de câmera, e tudo pode ser editado. No seu próprio arquivo, o ritmo é detectado no seu dispositivo, sem IA. Se nenhum for ouvido nos primeiros 45 segundos, as fotos mudam em intervalos iguais e uma mensagem avisa."
     },
     {
       "glyph": "file-code",
       "title": "Composições HTML para desenvolvedores",
       "text": "Exporte uma composição HyperFrames (HTML) ou um projeto Remotion pronto para executar e continue trabalhando no vídeo como código."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Grave a tela",
+      "text": "Elementos › Vídeo e áudio › **Gravação de tela** grava uma tela, uma janela ou uma guia por até 10 minutos como uma cena própria, com o seu microfone e a sua câmera se você os escolher. **Aplicar zoom onde algo acontece** adiciona zooms nos trechos movimentados, que você pode mover ou excluir na linha do tempo."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Filmes de gráficos a partir de uma tabela",
+      "text": "Uma corrida de barras, colunas que crescem, uma linha que se desenha ou um anel vêm do [app Planilha](apps/sheet): selecione a tabela lá e escolha Inserir › Gráficos › **Vídeo do gráfico**. O filme abre aqui com um título de abertura e um quadro final, tudo editável."
     }
   ],
   "sections": [
@@ -106,7 +121,7 @@
     },
     {
       "q": "O que a narração a partir de texto baixa e quais idiomas fala?",
-      "a": "Fala chinês e inglês. Uma palavra em inglês dentro de um roteiro em chinês é pronunciada em inglês. No primeiro uso, a janela informa que serão baixados cerca de 60 MB do próprio site do GladOffice, para o modelo de fala e os dados de pronúncia. Os arquivos ficam no navegador, e cada voz extra acrescenta cerca de 0,5 MB. Tudo funciona no dispositivo, sem assistente de IA nem chave de provedor."
+      "a": "Fala chinês e inglês. Uma palavra em inglês dentro de um roteiro em chinês é pronunciada em inglês. No primeiro uso, a janela informa que serão baixados cerca de 60 MB do próprio site do GladOffice, para o modelo de fala e os dados de pronúncia. Os arquivos ficam no navegador, e cada voz extra acrescenta cerca de 0,5 MB. A **Voz robótica**, última da lista, soa como uma máquina e não exige download. Tudo funciona no dispositivo, sem assistente de IA nem chave de provedor."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

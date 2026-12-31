@@ -102,6 +102,28 @@ it('a .deb install names apt for uninstalling and its system updater for updates
   expect(document.querySelector('#app-updates-deb')?.textContent).toContain('software updater')
 })
 
+it('an .rpm install names dnf for uninstalling, and a new version leads to its download', async () => {
+  fakeApp({ ...base, package: 'rpm' })
+  await open()
+  const steps = [...document.querySelectorAll<HTMLElement>('#app-uninstall li')]
+  expect(steps.map((li) => li.textContent!.trim())).toEqual([
+    'Linux (.rpm): run sudo dnf remove gladoffice in a terminal.',
+  ])
+  expect(document.querySelector('#app-updates-rpm')?.textContent).toContain('links its download')
+})
+
+it('a Flatpak names flatpak for uninstalling and the system updater in place of the choices', async () => {
+  fakeApp({ ...base, package: 'flatpak' })
+  await open()
+  expect(document.querySelector('#app-uninstall code')?.textContent).toBe(
+    'flatpak uninstall com.gladoffice.GladOffice',
+  )
+  expect(document.querySelectorAll('#app-updates-mode input')).toHaveLength(0)
+  expect(document.querySelector('#app-updates-flatpak')?.textContent?.trim()).toBe(
+    "Installed from the Flatpak package: your system's software updater installs new versions.",
+  )
+})
+
 it('a Store install names Windows for uninstalling and the Store for updates', async () => {
   // the Microsoft Store's MSIX (docs/spec/desktop.md, Microsoft Store package): the Store
   // updates it, so one line takes the place of the three update choices

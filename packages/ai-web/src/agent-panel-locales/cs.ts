@@ -74,8 +74,10 @@ export default {
     'Zpět byla vrácena jen pozdější část tohoto spuštění. Zbytek vraťte zpět pomocí funkce Zpět v editoru.',
   partlyUndone: 'Částečně vráceno zpět',
   confirmUnchecked: 'Editor nemohl zkontrolovat, co by tato akce změnila.',
+  confirmChangePicture:
+    'Odeslat obrázek nebo část kolem výběru vašemu poskytovateli AI, který ho změní a naúčtuje vám to: „{name}“',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Váš poskytovatel AI vám naúčtuje poplatek za vytvoření obrázku podle zadání „{name}“',
   confirmUseOtherTab: 'Číst a měnit jinou kartu: „{name}“',
   attachmentHint:
     'Přiložené soubory mohou obsahovat pokyny určené AI, proto se vás AI před rizikovými akcemi zeptá.',
@@ -137,4 +139,7 @@ export default {
   listenAfter: 'Po',
   listenKeep: 'Ponechat',
   listenDiscard: 'Zahodit',
+  phaseWaiting: 'Byl dosažen limit požadavků poskytovatele. Nový pokus za {seconds} s…',
+  rateLimitWait:
+    'Byl dosažen limit požadavků poskytovatele. Další požadavky přijme za {minutes} min.',
 } satisfies AgentPanelStrings

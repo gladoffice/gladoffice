@@ -2,12 +2,12 @@
   "title": "Soạn bản nhạc miễn phí, không tải tệp lên | GladOffice",
   "description": "Soạn và phát bản nhạc trong trình duyệt. Mở MusicXML, MIDI, ABC, thêm hợp âm, nhạc đệm và xuất MP3, WAV, FLAC hoặc bản nhạc PDF.",
   "h1": "Soạn, phát và chuyển đổi bản nhạc trong trình duyệt",
-  "lead": "Viết nốt trên khuông, thêm ký hiệu hợp âm và ban nhạc đệm, nghe ngay kết quả. Mở tệp MusicXML, MIDI, ABC và xuất âm thanh hoặc bản nhạc để in.",
+  "lead": "Viết nốt trên khuông, thêm ký hiệu hợp âm và ban nhạc đệm, rồi nghe ngay kết quả. Mở tệp MusicXML, MuseScore, MIDI, ABC và xuất âm thanh hoặc bản nhạc để in.",
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Tệp của bạn",
-      "text": "Bài nhạc lưu thành `.gladmusic`. MusicXML, MIDI hoặc ABC đã mở trở thành bài `.gladmusic` mới cùng tên, nên tệp gốc không bao giờ bị ghi đè."
+      "text": "Bài nhạc lưu thành `.gladmusic`. Tệp MusicXML, MuseScore, MIDI hoặc ABC đã mở trở thành bài `.gladmusic` mới cùng tên, nên tệp gốc không bao giờ bị ghi đè."
     },
     {
       "label": "Thư viện nhạc",
@@ -22,12 +22,12 @@
     {
       "glyph": "pencil-line",
       "title": "Viết nốt trên khuông",
-      "text": "Bấm vào khuông nhạc hoặc nhập A đến G để viết nốt, rồi dùng phím 1 đến 7 để chọn trường độ. Có dấu nối, chùm ba, dấu chấm dôi, hợp âm chung thân nốt và bè thứ hai. Bản nhạc nhập vào hiển thị tối đa tám bè trên mỗi khuông."
+      "text": "Bấm vào khuông nhạc hoặc gõ A đến G để viết nốt, rồi dùng phím 1 đến 7 để chọn trường độ. Có dấu nối, chùm ba, dấu chấm dôi, hợp âm chung thân nốt và tối đa bốn bè trên mỗi khuông (V chuyển sang bè tiếp theo), còn bản nhạc nhập vào hiển thị tối đa tám bè."
     },
     {
       "glyph": "layers",
       "title": "Hợp âm với ban nhạc đệm",
-      "text": "Nhập ký hiệu hợp âm như Am7 hoặc D/F# trên ô nhịp. Các rãnh đệm nền, hợp âm rải, bè trầm và trống chơi theo các hợp âm đó với phong cách đã chọn (Pop, Ballad, Rock, Disco, Bossa nova hoặc Waltz). Bạn có thể chuyển bất kỳ rãnh nào thành nốt để chỉnh sửa."
+      "text": "Nhập ký hiệu hợp âm như Am7 hoặc D/F# phía trên các ô nhịp. Các rãnh đệm nền, hợp âm rải, bè trầm và trống chơi theo các hợp âm đó với phong cách bạn chọn (trong đó có Pop, Ballad, Rock, Disco, Bossa nova, Waltz, Latin, Funk, Reggae và Country), và bạn có thể chuyển bất kỳ rãnh nào thành nốt để sửa. **Trống chuyển đoạn** dẫn từ đoạn này sang đoạn khác, **Lưới trống** đặt từng tiếng gõ, còn **Thêm mở đầu** và **Thêm đoạn kết** viết các phần đó từ chính hợp âm của bài."
     },
     {
       "glyph": "lightbulb",
@@ -52,17 +52,17 @@
     {
       "glyph": "arrow-up-down",
       "title": "Chuyển giọng và đổi điệu tính",
-      "text": "**Chuyển giọng** dịch cả bài hoặc vùng chọn theo quãng bất kỳ đến một quãng tám. Cài đặt bài hát đổi điệu tính, số chỉ nhịp, nhịp lấy đà và thêm thay đổi điệu tính, nhịp, nhịp độ ở ô nhịp chỉ định."
+      "text": "**Chuyển giọng** dịch cả bài hoặc vùng chọn theo một quãng bất kỳ, tối đa một quãng tám. Cài đặt bài hát đổi điệu tính, số chỉ nhịp và nhịp lấy đà, và thêm thay đổi điệu tính, nhịp, nhịp độ tại một ô nhịp chỉ định. **Viết cho** hiển thị một bè theo giọng mà nhạc cụ dịch giọng đọc, chẳng hạn kèn clarinet B♭, còn **Khóa nhạc từ đây** đổi khóa nhạc ở giữa bài."
     },
     {
       "glyph": "metronome",
       "title": "Phát, máy đếm nhịp và đếm lấy đà",
-      "text": "Phím cách dùng để phát và tạm dừng. Nút Dừng và Phát lặp nằm cạnh nút Phát. Máy đếm nhịp gõ ở mỗi phách khi phát; phần đếm lấy đà gõ một hoặc hai ô nhịp trước khi bắt đầu."
+      "text": "Phím cách dùng để phát và tạm dừng; nút Dừng và Phát lặp nằm cạnh nút Phát. Máy đếm nhịp gõ ở mỗi phách khi bài đang phát, và một hoặc hai ô nhịp đếm lấy đà vang lên trước khi bắt đầu. **Tốc độ tập** làm bài chậm lại đến 50 % mà vẫn giữ cao độ; bài và các tệp xuất giữ nguyên nhịp độ."
     },
     {
       "glyph": "keyboard",
       "title": "Bàn phím piano trên màn hình",
-      "text": "Hiện bàn phím dưới bản nhạc và nhấp phím để viết nốt đó. Giữ Shift rồi nhấp để thêm nốt vào hợp âm."
+      "text": "Hiện bàn phím dưới bản nhạc và nhấp một phím để viết nốt đó. Shift rồi nhấp để thêm nốt vào hợp âm. **Bàn phím MIDI** nhận nốt từ bàn phím được kết nối, còn **Ghi** viết lại những gì bạn chơi theo bài, căn vào lưới; trình duyệt của bạn phải hỗ trợ thiết bị MIDI."
     },
     {
       "glyph": "library",
@@ -72,19 +72,34 @@
     {
       "glyph": "printer",
       "title": "In bản nhạc",
-      "text": "**Bản nhạc PDF…** dàn bản nhạc trên trang A4 hoặc Letter với tiêu đề, nhà soạn nhạc và số trang. Bạn chọn có in các rãnh đệm hay không."
+      "text": "**Bản nhạc PDF…** dàn bản nhạc trên trang A4 hoặc Letter với tiêu đề, nhà soạn nhạc và số trang. Lời bài hát được in dưới nốt. Bạn chọn có in các rãnh đệm hay không."
     },
     {
       "glyph": "sparkles",
       "title": "AI đọc và sửa bản nhạc",
       "text": "Trợ lý AI là tùy chọn và được ẩn cho đến khi bạn thêm nhà cung cấp AI hoặc kết nối một tác nhân. Khi đó, trợ lý có thể đọc, viết và kiểm tra bản nhạc. Mỗi thay đổi của AI có thể hoàn tác trong một bước."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Piano roll và đường cong",
+      "text": "**Piano roll** hiển thị cùng các nốt đó trên lưới thời gian: nhấp đúp để viết một nốt, kéo để di chuyển, kéo đầu cuối của nốt để đổi trường độ. Nút **Âm lượng và pan theo thời gian** dưới các phím mở một làn để vẽ cả hai cho bất kỳ rãnh nào."
+    },
+    {
+      "glyph": "file-archive",
+      "title": "Stem để phối âm ở nơi khác",
+      "text": "Tệp › Xuất › **Stem** lưu mỗi rãnh thành một tệp âm thanh, tất cả cùng độ dài, trong một ZIP. Chúng không qua bộ nén và bộ giới hạn cuối cùng, nên bạn có thể phối lại trong chương trình khác."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Tablature guitar",
+      "text": "**Tablature** trong cài đặt của rãnh, ở thẻ **Rãnh**, đặt tablature dưới khuông nhạc cho guitar, bass, ukulele hoặc mandolin. Ứng dụng tính ngăn phím từ các nốt; đặt kẹp capo tại đó, hoặc chọn **Dây** của nốt đang chọn ở thẻ **Ký hiệu**. Tablature được in cùng bản nhạc và được giữ trong MusicXML."
     }
   ],
   "sections": [
     {
       "h2": "Mở tệp ký âm khác",
       "paragraphs": [
-        "Khi bạn mở MusicXML, bản nén (`.mxl`) hay không nén, MIDI hoặc ABC, ứng dụng chuyển tệp sang định dạng bản nhạc riêng và hiển thị **Báo cáo chuyển đổi** khi cần, theo từng phần và ô nhịp. Ứng dụng không tự thêm hoặc sửa nốt.",
+        "Khi bạn mở tệp MusicXML, nén (`.mxl`) hay không nén, tệp MuseScore (`.mscz` hoặc `.mscx`), tệp MIDI hoặc tệp ABC, ứng dụng chuyển nó sang bản nhạc định dạng riêng và hiển thị **Báo cáo chuyển đổi** khi cần, theo từng bè và ô nhịp. Ứng dụng không bao giờ tự bịa hay sửa nốt.",
         "Tệp `.xml` thông thường mở trong ứng dụng Mã và văn bản từ Trang chủ. Để mở MusicXML lưu dưới đuôi `.xml`, dùng Tệp › Nhập… trong ứng dụng Âm nhạc và bản nhạc."
       ]
     },
@@ -92,14 +107,8 @@
       "h2": "Giới hạn",
       "paragraphs": [
         "MP3, WAV và các tệp âm thanh khác mở trong [ứng dụng Âm thanh](apps/audio). Trong Nhạc và bản nhạc, dùng Thêm âm thanh tham chiếu… để chơi theo, hoặc Thu giai điệu hay Giai điệu từ tệp âm thanh… để chuyển một giai điệu thành nốt.",
-        "Lời bài hát được giữ và in, nhưng âm sắc nhạc cụ không hát lời. Với tệp MuseScore `.mscz`, hãy xuất MusicXML từ MuseScore rồi mở tệp đó."
+        "Lời bài hát được giữ và in, nhưng âm sắc không hát lời. Tệp MuseScore phải từ MuseScore 3 hoặc 4; hãy mở tệp cũ hơn trong đó rồi lưu lại. GladOffice không ghi tệp MuseScore, nên hãy xuất MusicXML để đưa ngược lại."
       ]
-    }
-  ],
-  "comingConversions": [
-    {
-      "text": "Sắp có tính năng mở tệp MuseScore `.mscz`.",
-      "coming": true
     }
   ],
   "faq": [

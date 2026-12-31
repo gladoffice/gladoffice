@@ -10,7 +10,7 @@ import { createFront } from '@gladoffice/platform/front'
 import { decodeAudio } from '../src/decode'
 import { clipEdges, clock, fitZoom, rulerLabel, seconds, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
-import { SFX } from '@gladoffice/music-core/sfx-ids'
+import { COMMON_SFX } from '@gladoffice/music-core/sfx-ids'
 import { muxOpus } from '@gladoffice/audio-core/encoders/ogg-mux'
 import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
 import { stubMicrophone } from './harness'
@@ -1904,9 +1904,9 @@ async function openSounds(name = 'Sound effects') {
   return vi.waitFor(() => {
     flushSync()
     const pop = host.querySelector<HTMLElement>(`[role="dialog"][aria-label="${name}"]`)
-    expect(pop?.querySelectorAll('[data-sfx]')).toHaveLength(SFX.length)
+    expect(pop?.querySelectorAll('[data-sfx]')).toHaveLength(COMMON_SFX.length)
     return pop!
-    // the first open compiles the lazy part and the artboard dictionary
+    // the first open compiles the lazy part and the names
   }, 20_000)
 }
 
@@ -1959,7 +1959,7 @@ describe('audio sound effects', () => {
     expect(button('Undo').disabled).toBe(true)
   })
 
-  it('the sound names come from the artboard dictionary in the UI language', async () => {
+  it("the sounds' names are in the UI language", async () => {
     const ctx = context(wavFile())
     ctx.lang = 'de'
     host = document.body.appendChild(document.createElement('div'))
@@ -1970,7 +1970,6 @@ describe('audio sound effects', () => {
       expect(button('Soundeffekte')).toBeDefined()
     })
     button('Soundeffekte').click()
-    // the artboard dictionary's German for `Applause|sound`, not a copy in Audio's own
     await vi.waitFor(() => {
       flushSync()
       const name = host.querySelector('[data-sfx="applause"] [data-sfx-name]')?.textContent

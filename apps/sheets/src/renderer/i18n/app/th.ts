@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const th = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'วิดีโอแผนภูมิ',
+  appChartVideoNeedsTable: 'เลือกตารางที่มีหัวเรื่องและตัวเลขก่อน.',
   appRemoveBackground: 'เอาพื้นหลังออก',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'วางในเซลล์',
+  appPlaceOverCells: 'วางเหนือเซลล์',
   appEditPicture: 'แก้ไขรูปภาพ',
   appDelimitedSaveTitle: 'บันทึกเป็น {format} หรือไม่',
   appDelimitedSaveBody:
@@ -288,10 +288,10 @@ export const th = {
   appPivotSheetNoStructural:
     'PivotTable ในแผ่นงานนี้จะไม่เลื่อนไปพร้อมกับเซลล์ของมัน — ไม่สามารถแทรกหรือลบแถวและคอลัมน์ หรือผสานเซลล์ที่นี่ได้ โปรดทำการเปลี่ยนแปลงในแผ่นงานที่ไม่มี PivotTable เช่น ในสำเนาของข้อมูล',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'PivotTable ใช้ข้อมูลจากชีตนี้ จึงต้องเก็บแถวหัวเรื่องและข้อมูลไว้อย่างน้อย 1 แถวกับ 1 คอลัมน์ และแทรกเซลล์หรือผลรวมย่อยไม่ได้ ให้แทรกหรือลบทั้งแถวหรือทั้งคอลัมน์ หรือทำงานกับสำเนาในชีตอื่น.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} ใช้ {fields} เมื่อลบคอลัมน์แล้ว PivotTable จะเก็บค่าเดิมไว้ แต่จะรีเฟรชไม่ได้จนกว่าจะแก้ไขให้ไม่ใช้ฟิลด์นี้.',
+  appPivotFieldGoes: 'ลบคอลัมน์',
   appSaveErrPivotSourceShift:
     'PivotTable อ่านข้อมูลจากแผ่นงานที่มีการแทรกหรือลบแถวหรือคอลัมน์ — ไม่สามารถบันทึกได้ โปรดเลิกทำการเปลี่ยนแปลงเหล่านั้น แล้วจึงบันทึก',
   appSaveSerializeFailed: 'บันทึกสมุดงานไม่ได้ การแก้ไขของคุณยังอยู่ในเอกสารที่เปิดอยู่',
@@ -361,6 +361,8 @@ export const th = {
   appPictureTooLarge: 'ไม่รองรับรูปภาพที่ใหญ่กว่า 20MB',
   appPictureBadType: 'รองรับเฉพาะรูปภาพ PNG, JPEG หรือ GIF',
   appPictureInserted: 'แทรกรูปภาพแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
+  appSheetTooLargeForLines:
+    'แผ่นงานนี้ใหญ่เกินกว่าจะบันทึกได้หลังจากแทรก ลบ ย้าย เรียงลำดับ หรือผสานแถว คอลัมน์ หรือเซลล์ การแก้ไขในเซลล์ยังบันทึกได้ โปรดทำการเปลี่ยนแปลงนี้ใน Excel หรือในไฟล์ที่เล็กกว่า',
   appTableNeedsRows: 'ตารางต้องมีแถวหัวเรื่องและข้อมูลอย่างน้อยหนึ่งแถว',
   appTableTotalsRow: 'ไม่สามารถลบหรือย้ายแถวผลรวมของตารางได้',
   appTableMoveAcrossSheets:
@@ -504,7 +506,7 @@ export const th = {
   appOpened: 'เปิด {name} แล้ว — การแก้ไขเซลล์บันทึกกลับด้วย ⌘S',
   appOpenFailed: 'เปิดสมุดงานไม่ได้',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice บันทึกเซลล์ที่เปลี่ยนในเวิร์กบุ๊กนี้ไม่ได้ เนื่องจากไฟล์เสียหายหรือถูกสร้างด้วยวิธีที่ไม่ปกติ เปิดไฟล์ใน Excel บันทึกเป็นสำเนาใหม่ แล้วทำงานในสำเนานั้น',
   appCsvCut: 'เปิดไฟล์นี้เพียงบางส่วน: ชีตหนึ่งรองรับได้สูงสุด 1,048,576 แถวและ 16,384 คอลัมน์',
   appGladsheetInvalid: 'ไม่สามารถอ่านสเปรดชีต GladOffice นี้ได้: {details}',
   appGladsheetNewer:
@@ -1122,12 +1124,12 @@ export const th = {
   appGroupProofing: 'การพิสูจน์อักษร',
   appWorkbookStatsLabel: 'สถิติสมุดงาน',
   appSheetsCellsFormulas: 'แผ่นงาน เซลล์ สูตร',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'ตรวจสอบการช่วยสำหรับการเข้าถึง',
+  appCheckAccessibilityDetail: 'ค้นหาสิ่งที่เป็นอุปสรรคต่อผู้ที่ฟังเวิร์กบุ๊กหรือมองเห็นได้น้อย',
   appTranslate: 'แปล',
   appGroupLanguage: 'ภาษา',
   appTranslateTitle: 'แปลส่วนที่เลือกด้วย AI',
+  appTranslateDocument: 'แปลเอกสาร…',
   appNewCommentDetail: 'เพิ่มหรือแก้ไข',
   appDeleteLabel: 'ลบ',
   appNoteAtSelection: 'บันทึกย่อที่ตำแหน่งที่เลือก',

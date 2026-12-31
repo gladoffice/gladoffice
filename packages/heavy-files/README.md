@@ -6,7 +6,8 @@ Heavy files on use (docs/spec/architecture.md, Heavy files on use): the build co
 files into a folder named by their content (`<path>/<hash>/`), in pieces of at most 20 MiB and
 gzipped when the host would not compress them, with a `files.json` list; a worker downloads
 them with progress and Cancel. Also the one onnxruntime-web runtime (`ort/<hash>/`) shared by
-Remove Background (`@gladoffice/cutout`) and speech (`@gladoffice/tts`).
+Remove Background (`@gladoffice/cutout`), speech (`@gladoffice/tts`) and speech to text
+(`@gladoffice/stt`).
 
 ## Public API
 

@@ -266,6 +266,8 @@ export interface PageNotePiece {
   toPx: number
   /** began on a page before, or belongs to a line there */
   onward?: true
+  /** the column of vertical text at whose end it stands, after the first */
+  band?: number
 }
 
 /** The rows of a floating table that a page shows apart from the text beside them. */
@@ -586,10 +588,11 @@ export interface FloatBox {
   noSpill?: boolean
 }
 
-/** A note of vertical text: its direction and the length of its lines */
+/** A note of vertical text: its direction, the length of its lines and the gap between columns */
 export interface NoteFlow {
   mode: TextFlowDirection
   linePx: number
+  gapPx?: number
 }
 
 /** Page-bottom footnote entry (number/text/estimated height): shared by canvas page gaps and the pagination preview */
@@ -618,6 +621,8 @@ export interface PageNoteItem {
   lineEndsPx?: number[]
   /** what of the note stands on the pages before */
   fromPx?: number
+  /** see PageNotePiece.band */
+  band?: number
   /** rich display runs (one group per paragraph); omitted for unformatted footnotes, rendering falls back to plain text */
   richParas?: Array<
     Array<{

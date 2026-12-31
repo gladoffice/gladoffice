@@ -431,6 +431,8 @@
   @media (width >= 40rem) {
     .backdrop {
       padding: 1.5rem;
+      /* below the window's own buttons, where the system draws them (title-bar.ts) */
+      padding-top: max(1.5rem, var(--title-bar-height, 0px));
     }
   }
 

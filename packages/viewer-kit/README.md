@@ -31,7 +31,8 @@ One entry, `.` (`src/index.ts`):
 
 ## Rules
 
-- A viewer never changes its file; a conversion is a new file the shell's export writes.
+- A viewer never changes its file, except the hex viewer; a conversion is a new file the shell's
+  export writes.
 - Nothing here may pull a viewer, encoder or writer into the shell's initial JavaScript
   (`tools/check-web-build.mjs`; viewers.md, Budgets).
 - Theme tokens only (`packages/ui/src/tokens.css`), no raw colours.

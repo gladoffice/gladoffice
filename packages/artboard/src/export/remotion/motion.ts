@@ -48,7 +48,7 @@ export function seriesExpr(values: number[], offset = 0): string {
 }
 
 /** the style expressions of simple series: only what moves or is not at rest */
-function styleOf(series: Simple[]): Record<string, string> {
+export function simpleStyle(series: Simple[]): Record<string, string> {
   const out: Record<string, string> = {}
   const col = (k: keyof Simple) => series.map((s) => s[k])
   const still = (k: keyof Simple, rest: number) => col(k).every((x) => r(x) === rest)
@@ -75,7 +75,7 @@ function complex(css: Record<string, string>): boolean {
   })
 }
 
-function simpleOf(st: ElementState | undefined, base: number): Simple {
+export function simpleOf(st: ElementState | undefined, base: number): Simple {
   if (!st) return { opacity: base, ...AT_REST }
   if (!st.visible) return { opacity: 0, ...AT_REST }
   return {
@@ -94,6 +94,8 @@ interface SceneStyles {
   styles: Map<string, Record<string, string>>
   /** element ids with what they lose */
   lossy: Map<string, Lossy>
+  /** the letters of each frame of the texts in `lettered` that lose nothing */
+  letters: Map<string, MotionFrame[][]>
 }
 
 /**
@@ -108,6 +110,8 @@ export function sceneStyles(
     clicks?: number[]
     texts?: Map<string, string>
     windowOf?: (id: string) => { from: number; to: number } | undefined
+    /** the texts written letter by letter (letters.ts) */
+    lettered?: ReadonlyMap<string, unknown>
   },
 ): SceneStyles {
   const states = Array.from({ length: opts.length + 1 }, (_, f) =>
@@ -117,6 +121,7 @@ export function sceneStyles(
   for (const s of states) for (const k of s.keys()) keys.add(k)
   const styles = new Map<string, Record<string, string>>()
   const lossy = new Map<string, Lossy>()
+  const letters = new Map<string, MotionFrame[][]>()
   const lose = (id: string, what: Lossy) => lossy.set(id, lossy.get(id) ?? what)
   for (const key of [...keys].sort()) {
     const id = key.split(/[#@]/)[0]!
@@ -129,8 +134,9 @@ export function sceneStyles(
       states[win ? Math.min(Math.max(f, win.from), Math.max(win.from, win.to - 1)) : f]!.get(key)
     let loss: Lossy | null = null
     for (let f = 0; f < states.length && !loss; f++) {
-      const st = at(f)
+      let st = at(f)
       if (!st) continue
+      if (opts.lettered?.has(key)) st = { ...st, segments: undefined }
       // colour keyframes are not written as interpolate() calls (custom-motion-extras.md 12.9)
       loss = lossOf(key, st) ?? (complex(stateCss(st)) || st.fc || st.sc ? 'other' : null)
     }
@@ -139,12 +145,18 @@ export function sceneStyles(
       continue
     }
     const base = opacityBase(timeline, id)
-    const style = styleOf(states.map((_, f) => simpleOf(at(f), base)))
+    const style = simpleStyle(states.map((_, f) => simpleOf(at(f), base)))
     if (Object.keys(style).length) styles.set(key, style)
+    if (opts.lettered?.has(key))
+      letters.set(
+        key,
+        states.map((_, f) => at(f)?.segments ?? []),
+      )
   }
   for (const id of lossy.keys())
-    for (const key of styles.keys()) if (key.split('#')[0] === id) styles.delete(key)
-  return { styles, lossy }
+    for (const map of [styles, letters])
+      for (const key of map.keys()) if (key.split('#')[0] === id) map.delete(key)
+  return { styles, lossy, letters }
 }
 
 /**
@@ -173,7 +185,7 @@ export function transitionStyle(tr: {
       rotate: fr.rotate ?? 0,
     })
   }
-  const style = styleOf(series)
+  const style = simpleStyle(series)
   const origin = transitionOrigin(tr.effect)
   if (origin && (style.scale || style.rotate)) style.transformOrigin = JSON.stringify(origin)
   return style

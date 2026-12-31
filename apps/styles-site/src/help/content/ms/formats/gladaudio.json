@@ -1,0 +1,47 @@
+{
+  "title": "Fail GLADAUDIO: format projek bunyi GladOffice | GladOffice",
+  "description": "Fail .gladaudio ialah projek bunyi dengan trek, klip, label dan rakaman asal. Lihat kandungannya, buka dalam pelayar dan simpan adunan sebagai WAV atau MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Projek audio GladOffice",
+  "lead": "GLADAUDIO menyimpan projek bunyi supaya anda boleh meneruskannya: trek, klip padanya, label dan setiap bunyi yang dimainkan oleh klip.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.gladaudio`, fail ZIP atau folder dengan fail yang sama"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Satu fail JSON dengan projek dan folder `media` yang mengandungi bunyi"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan di dalamnya",
+      "paragraphs": [
+        "Klip ialah sebahagian daripada bunyi: fail yang mana, dari mana, berapa panjang dan kedudukannya pada garis masa. Memotong, mengalih dan memudarkan mengubah nombor-nombor ini, jadi rakaman tidak pernah dikodkan semula dan kekal sebagai fail yang anda import.",
+        "Projek juga boleh menyimpan lagu sebagai `.gladmusic` dan bunyi sintesis sebagai `.gladsound`, yang dijana apabila projek dibuka, serta lengkung kelantangan dan pan bagi sesuatu trek."
+      ]
+    },
+    {
+      "h2": "Perkara yang perlu diketahui sebelum berkongsi",
+      "paragraphs": [
+        "Projek mengandungi setiap bunyinya secara penuh, termasuk bahagian yang anda potong. Untuk menyerahkan hanya apa yang didengar, simpan adunan sebagai WAV, FLAC, MP3, M4A atau Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka dan menyimpan projek sebagai fail atau folder, dan menulis adunan dalam format bunyi yang lazim."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

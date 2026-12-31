@@ -11,7 +11,7 @@ Spec: [docs/spec/tts.md](../../../docs/spec/tts.md), section 4. Runtime code:
 `packages/tts/files/en/` (git-ignored, pack group `tts`):
 
 - `lexicon.txt`: one `word code` line per word, sorted; the code is one character per
-  ARPAbet phone (`packages/tts/src/g2p/en/inflect.ts`). Only the first pronunciation of each
+  ARPAbet phone (`packages/music-core/src/sing/arpabet.ts`). Only the first pronunciation of each
   word is kept (a few words take CMUdict's second one, `PREFER` in the script), and every
   word that a regular inflection of a shorter entry already reads the same is dropped
   (`derive`, the same code the runtime uses).

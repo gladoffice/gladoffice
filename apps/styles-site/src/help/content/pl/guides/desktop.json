@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Kolejne pakiety dla systemu Linux, `.rpm` i Flatpak, pojawią się w wersji Beta. Do tego czasu AppImage działa w systemie Fedora i innych.",
+          "text": "Kolejne pakiety dla systemu Linux, `.rpm` i Flatpak, pojawią się później. Do tego czasu AppImage działa w systemie Fedora i innych.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Wszystko, czego potrzeba do otwarcia, konwersji i zapisania dokumentu, znajduje się w aplikacji: konwerter dokumentów, rozpoznawanie tekstu we wszystkich 21 językach i **Usuń tło**. Nic z tego nie jest pobierane przy pierwszym użyciu."
         },
         {
-          "text": "Natomiast **Inteligentne odszumianie** w edytorze obrazów przy pierwszym użyciu pobiera swój model ze strony GladOffice."
+          "text": "Natomiast **Inteligentne odszumianie** w edytorze obrazów i rozpoznawanie mowy (**Transkrybuj mowę…**, **Dyktuj**) przy pierwszym użyciu pobierają swój model ze strony GladOffice."
         },
         {
           "text": "Szablony, obrazy z biblioteki i czcionki GladOffice nadal są pobierane z witryn GladOffice przy pierwszym użyciu i zostają w pamięci podręcznej aplikacji. Dokument, który używa tylko czcionek Twojego systemu i żadnych obrazów z biblioteki, działa w pełni bez połączenia."
@@ -60,7 +60,16 @@
           "text": "Uruchomienie GladOffice, gdy już działa, przekazuje pliki do otwartego okna."
         },
         {
-          "text": "Wiersz kart jest paskiem tytułu okna i ma własne przyciski minimalizowania, maksymalizowania i zamykania."
+          "text": "Rząd kart jest paskiem tytułu okna i zawiera przyciski minimalizacji, maksymalizacji i zamykania. W Windows 11 wskaż przycisk maksymalizacji, aby wybrać układ przyciągania."
+        },
+        {
+          "text": "**Pasek szybkich poleceń** konwertuje i otwiera pliki z dowolnego programu: naciśnij Ctrl+Alt+Spacja (⌃⌥⌘Spacja na Macu), gdy GladOffice działa, a potem wpisz, czego chcesz, lub upuść plik. Nowy plik jest zapisywany obok starego. Ustawienia › **Pasek szybkich poleceń** zmieniają skrót lub wyłączają pasek."
+        },
+        {
+          "text": "**Konwertuj za pomocą GladOffice…** jest w menu kontekstowym plików w systemie Windows (w Windows 11 pod **Pokaż więcej opcji**), a po instalacji pakietu `.deb` także w menedżerach plików KDE i Cinnamon."
+        },
+        {
+          "text": "Podczas pokazu slajdów **Telefon jako pilot** zamienia telefon w tej samej sieci w pilota z twoimi notatkami i wskaźnikiem laserowym ([Prezentacja](apps/slides))."
         }
       ]
     },

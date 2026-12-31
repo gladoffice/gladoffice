@@ -83,7 +83,10 @@ async function ownPicture({ input, ctx }: ExportCall) {
   const { MAX_SIDE } = await import('@gladoffice/image-editor/doc')
   const browser = pictureBrowser(ctx.env)
   try {
-    return await browser.decode(readInput(input), basename(input), { maxSide: MAX_SIDE })
+    return await browser.decode(readInput(input), basename(input), {
+      maxSide: MAX_SIDE,
+      svg: true,
+    })
   } finally {
     await browser.close()
   }

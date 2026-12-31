@@ -35,7 +35,9 @@ it('a built-in sound added on the Sound effects lane is a clip at the playhead',
   expect(previewSound).toHaveBeenCalledWith('whoosh')
   expect(add).not.toHaveBeenCalled()
   await fireEvent.click(row.querySelector('[data-add-sound-choose]')!)
-  expect(add).toHaveBeenCalledWith(
+  // the click waits for the sounds' list
+  await vi.waitFor(() => expect(add).toHaveBeenCalled())
+  expect(add).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ track: 'sfx', src: 'whoosh', start: 1500, duration: 800 }),
   )
   expect(onclose).toHaveBeenCalled()
@@ -57,7 +59,31 @@ it('a video of many clips still takes a sound', async () => {
   const menu = render(AddClipMenu, { lane: 'sfx', at: 0, add, onclose: vi.fn() })
   flushSync()
   await fireEvent.click(menu.container.querySelector('[data-add-sound-choose]')!)
-  expect(add).toHaveBeenCalled()
+  await vi.waitFor(() => expect(add).toHaveBeenCalled())
+  menu.unmount()
+})
+
+it('a sound whose list cannot load says so, and the next click tries again', async () => {
+  loadVideo()
+  const add = vi.fn()
+  const menu = render(AddClipMenu, { lane: 'sfx', at: 0, add, onclose: vi.fn() })
+  flushSync()
+  const choose = menu.container.querySelector('[data-add-sound="whoosh"] [data-add-sound-choose]')!
+  vi.resetModules()
+  vi.doMock('@gladoffice/music-core/sfx-list', () => {
+    throw new Error('offline')
+  })
+  await fireEvent.click(choose)
+  await vi.waitFor(() =>
+    expect(menu.container.querySelector('[data-add-clip-error]')?.textContent).toMatch(
+      /^Could not import whoosh/i,
+    ),
+  )
+  expect(add).not.toHaveBeenCalled()
+  vi.doUnmock('@gladoffice/music-core/sfx-list')
+  vi.resetModules()
+  await fireEvent.click(choose)
+  await vi.waitFor(() => expect(add).toHaveBeenCalledOnce())
   menu.unmount()
 })
 

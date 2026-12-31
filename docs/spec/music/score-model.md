@@ -585,7 +585,8 @@ interface Lyric {
 - **Lyrics** belong to notes, not rests (a rest with a lyric is a parse error), and to
   one voice. A syllable with `begin` or `middle` is followed by a hyphen in the next
   syllable of its verse; `extend` draws the melisma line to the last note before the
-  verse's next syllable. Lyrics never sound. `setLyric` and `setLyrics` write them
+  verse's next syllable. Lyrics sound only on a
+  track whose instrument sings ([singer.md](singer.md)). `setLyric` and `setLyrics` write them
   (Op catalog); MusicXML keeps them both ways (Interchange › MusicXML). The notation
   layer is in `apps/music`; core keeps no layout data.
 - **Lyrics on the score** (2026-10-28, MCP test pass): the score (editor, PDF, images)
@@ -612,6 +613,13 @@ interface Lyric {
   `music notation keeps each staff’s syllables apart when the staves sing different words on
 the same beats`, `music notation keeps every note inside its bar when a bar of long
 syllables cannot fit the system`.
+- **Two voices' words**: a verse is one line under the staff, whichever voice sings. When two
+  voices of a staff sing different words of a verse on the same beat somewhere in a system, that
+  verse takes a line for each voice there, the lower voice number above, and the next staff moves
+  down for it (`lyricRows`). Voices that take turns, or sing the same word, share the line. The
+  lyrics field writes on the voice's own line. Tests: `music lyrics: two voices with different
+words on a beat have a line each`, `music lyrics: voices that take turns or sing the same word
+share the line`.
 - **Right-to-left interface**: the score's systems, with the names, chords and bar numbers
   over them, and the piano keyboard are laid out left to right in every interface language.
   Test: `the score and the piano run left to right in the Arabic interface`
@@ -632,15 +640,23 @@ syllables cannot fit the system`.
   `GLADOFFICE_FONTS_DIR`'s, else the script fallbacks its package carries, fonts.md, Script
   fallback);
   its other words stay in the standard Times faces, and a word those cannot draw (CJK)
-  goes the shaped way too. Nothing is left out silently: a character no font draws is
+  goes the shaped way too. It spaces the lyrics by the same faces' widths (`music render spaces
+Hebrew and Arabic lyrics by the faces the PDF draws them in`), and a release build of the
+  package refuses to leave one of its font files out (`a release build names the font file a
+partial asset checkout lacks`). Words of both kinds are written in score order, so a verse that
+  mixes directions reads back in order, and digits inside an Arabic syllable keep theirs (`music
+score PDF reads a verse of both directions back in score order`, `music score PDF reads
+Arabic-Indic digits inside a syllable back in their order`). Nothing is left out silently: a character no font draws is
   listed (the editor's export report; the CLI refuses, code `unsupported` naming the
   characters, unless
   `--allow-missing-fonts`, then `detail.missing`), and the CLI's `detail.warnings` says
-  that the extraction order of mixed-direction text is approximate (Beta). No hyphen
+  that the extraction order of mixed-direction text is approximate: a syllable that itself
+  holds several words or both directions. No hyphen
   follows a right-to-left syllable. An Arabic-script word split over notes keeps its
   joined letters: when a
   syllable continues (`begin` or `middle`) into the next and its last letter joins on to
-  the next letter (a dual-joining letter, such as س or ل, not ا, د, ر or و) and the next
+  the next letter (a dual-joining letter, such as س or ل, not ا, د, ر or و; `arabic-joining.ts`, generated from Unicode's ArabicShaping.txt by
+  `tools/gen-arabic-joining.mjs`) and the next
   syllable starts with an Arabic-script letter, the drawn syllable ends with a tatweel
   (U+0640) and the next one starts with one (سـ ـنة), so the letters take their medial
   and final forms. The tatweels are added at drawing time only: the stored text stays as

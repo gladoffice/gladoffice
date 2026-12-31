@@ -68,6 +68,7 @@ export async function mountEditor(
   // precede Univer's. React then runs the controller and the panels that stay React.
   const frame = mountChrome(container, lang, context.platform.app !== undefined)
   frame.chrome.docInfo = bridge.docInfo
+  frame.chrome.captureTexts = async () => (await import('./workbook-texts')).captureTexts(bridge)
   frame.chrome.confirm = (message, confirm) =>
     context.platform.dialogs.confirm(message, { confirm })
   // The island runtime announces a switch as `gladoffice-lang-changed`; once its
@@ -80,6 +81,7 @@ export async function mountEditor(
   linkHost.openLinked = context.openLinked
   linkHost.openNew = context.openNew
   linkHost.chartFilm = context.chartFilm
+  linkHost.readChartFilm = context.readChartFilm
   // behind another tab the grid rests (docs/spec/shell.md, Background tabs rest)
   frontHost.signal = context.front
   const reactHost = container.appendChild(document.createElement('div'))
@@ -141,6 +143,7 @@ export async function mountEditor(
       if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined
       if (linkHost.openNew === context.openNew) linkHost.openNew = undefined
       if (linkHost.chartFilm === context.chartFilm) linkHost.chartFilm = undefined
+      if (linkHost.readChartFilm === context.readChartFilm) linkHost.readChartFilm = undefined
       agentBinding?.dispose()
       stopLang()
       root.unmount()

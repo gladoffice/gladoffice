@@ -395,7 +395,7 @@
         data-screen-recording
         data-command="panel.elements.Screen recording"
         disabled={!!ui.recording}
-        onclick={() => void recordScreen()}
+        onclick={() => (video ? (ui.dialog = 'record-screen') : void recordScreen())}
         class="insert-embed"
       >
         <Icon icon={MonitorUp} size={16} />

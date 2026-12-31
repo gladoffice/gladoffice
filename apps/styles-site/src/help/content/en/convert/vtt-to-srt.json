@@ -3,7 +3,7 @@
   "description": "Turn WebVTT .vtt subtitles into SubRip .srt for video editors, media players and TVs. Free, in your browser, no upload. What is dropped and why.",
   "h1": "Convert VTT to SRT",
   "lead": "Turn WebVTT subtitles, for example from a web video or a recording, into an SRT file that video editors, media players and TVs read. The cues keep their times and text.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Why convert VTT to SRT",
     "text": "WebVTT is the subtitle format of the web, but many video editors, desktop players, TVs and upload forms expect SubRip `.srt` files. SRT is the simpler of the two and is read almost everywhere.",
@@ -12,17 +12,19 @@
   "steps": [
     {
       "title": "Open your VTT file",
-      "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.vtt` file, or drop it on the window.",
+      "text": "Press **Open Subtitles** on this page, then choose File › Open… and pick the `.vtt` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/shell-registry.ts kindRegistry code vtt",
-        "docs/spec/viewers.md › More formats in the existing editors"
+        "apps/web/src/shell-registry.ts kindRegistry subtitles vtt"
       ]
     },
     {
       "title": "Save as SRT",
-      "text": "Choose File › Save As…, then **SubRip Subtitles (.srt)** in the Save as type list.",
-      "src": ["apps/code/src/save-formats.ts targets vtt", "apps/web/src/i18n/en.ts saveFormat_srt"]
+      "text": "Choose File › Save As…, then **SubRip Subtitles (.srt)**. When the new format cannot hold something, the app names it first.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_srt",
+        "docs/spec/subtitles.md › 9. The editor (Save)"
+      ]
     },
     {
       "title": "Pick where to save",
@@ -97,7 +99,7 @@
       ]
     },
     {
-      "text": "Lines end with LF. If an older player needs Windows CRLF, open the new file and pick CRLF in the line-ending picker of the status bar.",
+      "text": "Lines end with LF. If an older player needs Windows CRLF, open the new file in Code & Text and pick CRLF in the status bar.",
       "src": [
         "packages/subtitles-core/src/document.ts convertText (lineEnd LF)",
         "docs/spec/conversions.md › 5 (Converted files are UTF-8 without a BOM with LF line endings)",
@@ -124,6 +126,6 @@
     "formats/srt",
     "formats/webm",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

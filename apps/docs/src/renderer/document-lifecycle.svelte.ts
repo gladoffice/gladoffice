@@ -276,12 +276,14 @@ export function createDocumentLifecycle(
   }
   /**
    * `embedFonts: false`: the bytes before the fonts are embedded (the font list's input);
-   * `recovery`: the recovery copy, which the field guard never refuses
+   * `recovery`: the recovery copy, which the field guard never refuses;
+   * `dropControls`: nor a cell that loses its content control, only for a copy kept as recovery
    */
   async function serializeDocument(options?: {
     embedFonts?: boolean
     left?: string[]
     recovery?: boolean
+    dropControls?: boolean
     /** called in the same step as the document is read, for the shell's revision */
     onSnapshot?: () => void
   }) {

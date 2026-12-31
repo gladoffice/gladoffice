@@ -40,6 +40,8 @@ import { REPO_ROOT, readLock, status } from '../../../tools/packs/packs-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
+// the Bun checks below read these templates too: a linked tools/ folder would find another checkout's
+process.env.TEMPLATES_DIR = templatesDir
 const catalog = loadCatalog()
 
 // optional CLI args: validate only the named files

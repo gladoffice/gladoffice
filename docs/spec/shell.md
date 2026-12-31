@@ -234,7 +234,8 @@ In right-to-left languages the order mirrors.
     window has no frame of its own; under `data-window-frame` the bar's empty parts drag
     the window (`app-region: drag`, its controls `no-drag`, as with Window Controls
     Overlay below), a double-click on an empty part maximises or restores (Chromium's own),
-    and three window buttons end the bar, calling the app's `window_minimize`,
+    and on Linux (on Windows the system draws them over the bar, as with the overlay below)
+    three window buttons end the bar, calling the app's `window_minimize`,
     `window_toggle_maximize` and `window_close` ([desktop-electron.md](desktop-electron.md#page-transport)): **Minimize**,
     **Maximize** (**Restore** while maximised) and **Close window**, each a 46 px wide
     button the bar's full height, flush with the window's edge, with a Lucide-style icon
@@ -268,7 +269,8 @@ maximized`, `the installed app follows the window controls overlay and its geome
     `the manifest asks for the window controls overlay before standalone`, `in a browser tab
 the top bar has no window buttons and no drag region`, `with the window controls overlay on
 the tab row stays clear of the browser's buttons and returns when it is turned off`, `the
-desktop window buttons end the bar in both themes and text directions`.
+desktop window buttons end the bar in both themes and text directions`, `where the system draws
+the desktop window's buttons, the bar draws none and dialogs open below them`.
 
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
@@ -1571,7 +1573,7 @@ editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
     the sound library", `openSoundEffects`), a link to
     `#/new/audio?sounds` that opens a new Audio tab with its Sound effects list open
     (owner decision, 2026-11-17; audio.md, Sound effects; New links). The number is the
-    length of the sound list the Audio editor offers (`SFX`, `@gladoffice/music-core/sfx-ids`,
+    number of sounds in the sound library (`SFX_IDS`, `@gladoffice/music-core/sfx-ids`,
     a few KiB without any signal code), read when Home loads its counts (idle, not in the
     first paint). The SVG Vector and Audio count links, like the others, are there from the
     first paint and show the library's name ("SVG assets", `svgAssets`; "Sound effects
@@ -4061,7 +4063,14 @@ comes first stays). Tests: `a notice that stays follows a language switch; an ed
 note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`,
 `a notice with a key is not shown again while one with that key is`.
 
-- **Wide windows:** a stack at the bottom inline-end corner, over the page.
+- **Wide windows:** a stack at the bottom inline-end corner, over the page. While the editor
+  in front has a dialog open in its frame, the notices are the strip of the phones instead, so
+  a notice never lies over the dialog's buttons (2026-12-31: Export could not be pressed until
+  the notice was closed). An editor in the shell's own page needs none of it: its dialog is in
+  the top layer, over the notices. Tests: `the notices are a strip while the editor's dialog is
+open, and go back to the corner after it` (`apps/web/tests/components/notices-strip.test.ts`);
+  E2E `a notice never covers the buttons of an open dialog in a wide window`
+  (`e2e/web/notice-dialog.spec.ts`).
 - **Phones (650px and narrower):** a strip between the header and the editor, in the
   page flow, so it never covers an editor. An editor's dialogs live inside its frame and
   cannot move out of the way of something the shell draws over the frame; the strip
@@ -4092,7 +4101,10 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   error toast is announced at once (role `alert`), the others politely (role `status`).
   It is a manual popover, so it shows over an open modal dialog, and while one is open it sits
   inside it (everything outside a modal dialog is inert): its buttons work and a screen reader
-  hears it; when the dialog closes it moves back out and stays for its time. It waits while the
+  hears it; when the dialog closes it moves back out and stays for its time. A live region put
+  into the page is announced again, so a toast already shown loses its role before it moves, and
+  the next toast is a new element with its role (`an error toast that moves out of a closed dialog
+is not announced again, and the next one is`). It waits while the
   pointer or the keyboard focus is on it, and gives the focus back where it was when it goes.
   Notices raised together
   (the warnings of one import, the alerts of one form script) are one toast, one notice
@@ -4623,7 +4635,7 @@ that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `eve
 module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
   gesture, `@gladoffice/ui/press-menu`), `the full web app keeps the bundled AAC encoder: its
 code, its Worker and its WebAssembly` (video.md, 4 › The bundled AAC encoder; no editor's
-  list holds it), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker, a PNG's Info reader and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
+  list holds it), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker, a PNG's Info reader, the check of a 16-bit picture and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API
@@ -4957,7 +4969,7 @@ typed for one target is dropped when another takes its place without a press`; i
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
   rows or groups before it come and go (rows are keyed by their group and their value with its
   type), or, when it goes or becomes disabled, passes it to the nearest row that stays and is
-  enabled, by the old order (next, then previous), else the trigger. `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select; in Design, Slides, Video and Website Undo and Redo act there all the same, as the focus stays on it after a pick (`Ctrl+Z and Ctrl+Y act with the focus on a Select, whose other keys stay its own`). Options or `disabled` changed while the list
+  enabled, by the old order (next, then previous), else the trigger. `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select; in Design, Slides, Video, Website, Image, SVG Vector and 3D model Undo and Redo act there all the same (`isUndoOnSelect`), as the focus stays on it after a pick (`Ctrl+Z and Ctrl+Y act with the focus on a Select, whose other keys stay its own`). Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
   select closes its list. The one difference: when the chosen option is removed, a native
   select falls back to its first enabled option on screen and in the form while its binding
@@ -5192,7 +5204,7 @@ time or colour field in its chrome`). Offline, the shared `Select` and the edito
   shell loads the stylesheet for itself and every editor mounted in the page; Docs, Sheets
   and PDF inline it into their frame's stylesheet; the artboard island, whose first-open
   CSS has a byte budget, states the same values in its own dialog styles: `Modal.svelte` for
-  every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
+  every artboard dialog and the choice dialog (`ChoiceDialog.svelte`), whose close is the editor's 28 px
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
 dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`), the × in a system colour in high contrast included.
@@ -5560,14 +5572,14 @@ with the next passing key`, `the first request after a reload carries the rememb
   in the empty conversation), Annotate is a composer tool button, and Music's AI button is
   gone because Send already reads the live selection (music/editor.md, Agent surface).
 - **Composer tool buttons** (`agent-dock-actions.ts`, the panel's `actions`). On a Design,
-  Website & App, Slides or Video tab (the artboard editors) the composer has **Annotate**
+  Website & App, Slides or Video tab (the artboard editors) and on a PDF tab the composer has **Annotate**
   (a pen-on-page icon, tooltip "Mark up this page for the AI") while the editor offers
-  annotate mode (an AI is reachable and Slide Master view is off; the editor reports it,
+  annotate mode (an AI is reachable, Slide Master view is off, a PDF allows copying; the editor reports it,
   `EditorContext.onAnnotate`). It toggles the editor's annotate mode (`EditorHandle.annotate`,
   shell message `annotate`) and is pressed while the mode is on; the annotate bar's Send then
   hands the marks to the dock as the user's message (ai.md, Annotate for AI). Acceptance
   (`apps/web/tests/agent-dock-actions.test.ts`): `annotate is a composer tool only on an
-artboard tab that offers it`, `the annotate tool toggles the editor's mode and shows it
+artboard or PDF tab that offers it`, `the annotate tool toggles the editor's mode and shows it
 pressed`; (`apps/web/tests/components/agent-dock.test.ts`) `the dock composer shows Annotate
 on an artboard tab while the editor offers it`; (`e2e/web/annotate.spec.ts`, started from the
   dock's Annotate) `annotating a slide sends the marks and pictures to the dock`.

@@ -161,7 +161,7 @@ warns when the in-app model cannot read pictures`). Nothing is blocked: the text
     guesses what they show) (`a model that cannot read pictures gets a line instead of
 them`).
   - Help texts avoid protocol jargon; the saved line says that nothing is sent until
-    Send or Test connection.
+    Send, Test connection or an AI command the user starts.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
     system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
@@ -735,8 +735,10 @@ before undoing or redoing in another tab`), the dock asks once per tab and run: 
     tool says there is none; it was asked about with an empty name); a tab without a
     title is named by its kind (`the dock asks once per run before reading or
 editing another tab`).
-  - A cost: `generate_picture` (`generate-picture`) destroys nothing, but the user's provider
-    charges for each picture, so every call is asked about, with its description
+  - A cost: `generate_picture` (`generate-picture`, or `change-picture` when a picture of the
+    document is sent) and the Image editor's `generative_fill` (`change-picture`) destroy
+    nothing, but the user's provider charges for each, so every call is asked about, with its
+    description
     ([generated-pictures.md](generated-pictures.md), Assistant, CLI and MCP).
   - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
@@ -902,13 +904,49 @@ output limit goes back to the model to split`). It is never a provider error.
     run goes on. It is never a provider error; before, the whole answer was
     `invalid-response` and the run ended (14 times in the showcase)
     (`a tool call whose arguments are not valid JSON goes back to the model`).
+- **Provider limits** (2026-12-31). The app keeps no table of models' sizes: a table goes
+  stale and knows no local model. It takes the limit from the provider's own refusal.
+  Budget: 200 source lines without strings.
+  - **Output.** A 400 that names the model's largest `max_tokens`, or what its context has
+    left beside the request (at least 1,024 tokens), sends the request once more with that
+    number (twice at most: vLLM names its context first, then what the request leaves of it;
+    `a context named as the limit is asked for less what the request takes`). The model's own limit is kept for the page's later requests, never stored
+    (`asks again with the limit the provider named, and at once the next time`). Before, this
+    showed as `too-large` and told the user to start a new chat, which could not help.
+  - **Context.** A `too-large` refusal before any text makes the conversation smaller and
+    sends it again: what came before the user's message is folded into a digest, made without
+    a request (an earlier summary stays in it), and the run's tool outputs are cut to 1,000
+    characters but for the newest; when that is not smaller, the newest too. The loop repeats
+    it while something can be cut, then ends with the problem (`folds the earlier conversation,
+keeping what the user asked`, `cuts older tool outputs of the run, then the newest`, `a
+message that cannot be made smaller ends the run with the error`; `a conversation too large
+for the model is folded and the message sent again`). The transcript shows "Earlier
+    conversation summarized", as after any fold. A run that fails all the same gives the
+    earlier conversation back unfolded (`a run that fails all the same leaves the earlier
+conversation as it was`), and one picture or file over its own limit (`file-too-large`) folds
+    nothing. An answer that fills the context (Anthropic's `model_context_window_exceeded`) is
+    cut off, as at the output limit (`an answer that fills the context is cut off, not
+finished`). A server that cuts a long request silently
+    (Ollama's default) is not seen.
+  - **Rate limit.** The time to wait is read from `retry-after-ms`, `Retry-After` or the
+    refusal's text (OpenAI's and Groq's "try again in 6.5s", Gemini's `retryDelay`): a browser
+    sees those headers only where the provider exposes them. Up to 60 seconds the dock waits,
+    says so in its status line and sends the same request again, at most three times and
+    never after text has shown; Stop ends the wait (`sends the request again after the time the
+provider named`, `Stop during the wait sends nothing more`). A longer wait ends the run
+    and the message names the minutes; a limit without a time ends it as before (`a long wait
+ends the run and names the time; so does a limit that never passes`, `a limit without a time is
+not waited for`). An account with nothing left, at its own spend
+    limit or at a day's quota is `quota`, no `rate-limit`; Qwen's `insufficient_quota` is its
+    limit a minute, so on a custom endpoint that word alone is a `rate-limit`; a single
+    request over the tokens a minute allows is `too-large`: waiting helps neither.
 - **Provider problems** (`ProviderError.problem`, `packages/ai-web/src/provider-problems.ts`;
   `kind` stays the coarse `unauthorized`, `rate-limit`, `network` or `endpoint`): `key`
-  (HTTP 401 or 403), `rate-limit` (429; also 402 and a 400 whose body says the account
+  (HTTP 401 or 403), `rate-limit` (429), `quota` (402, and a 429, each without a time to
+  wait, and a 400, whose body says the account
   has no balance, credit or quota left, such as DeepSeek's 402 "Insufficient Balance" or
   Anthropic's "credit balance is too low": its text asks the user to check their plan and
-  balance, where before it was `bad-request` and sent them to the model ID; live check
-  2026-11-07), `not-found` (404 on a custom endpoint: the base
+  balance, live check 2026-11-07), `not-found` (404 on a custom endpoint: the base
   URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, OpenRouter's
   404 "No endpoints found for …", or a 404
   from a fixed provider), `too-large` (413, or a 400 about the context length or request
@@ -925,7 +963,7 @@ ends, frees the editor and keeps the edit`) and `invalid-response`. The
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
   (`provider failures are classified by status and body`, `an account out of balance is
-the rate limit or quota, not a refused request`). An error sent inside a stream, after its
+its own problem, not a refused request`). An error sent inside a stream, after its
   HTTP 200, is classified alike by the status it carries (OpenRouter) or its name (Anthropic's
   `overloaded_error`, OpenAI's `rate_limit_exceeded`); one with neither is `invalid-response`
   (`an error sent inside a stream says what went wrong`).
@@ -1013,8 +1051,10 @@ choice`).
     seconds for, and every caller falls back to its rules on an error, so a slow model
     never ends the run (`a decision never thinks and gives up after its own deadline`).
 - **Network.** The only outgoing requests are the user's own AI provider, and only after
-  they configure it and press Use these settings, Test connection or Send (owner decision,
-  2026-12-06). The CLI
+  they configure it and press a button that sends (Use these settings, Test connection, Send,
+  Translate, Generate) (owner decision, 2026-12-06; decision 2026-12-31), the PDF timestamp server
+  the user names, when they sign, and embedded content the user added themselves, only after they
+  press Preview in the editor. The CLI
   calls no AI or decision service. Tests use a mocked provider;
   real CORS against each provider is a manual release check
   (`e2e/web/ai-live-deepseek.spec.ts` drives every editor against DeepSeek; it runs only
@@ -1069,8 +1109,8 @@ Rust: `keychain_entries_round_trip_and_forgetting_twice_is_fine`,
 
 The user marks up the page they see and hands the marks to an AI in one step (owner
 request, 2026-10-23; the idea comes from `uilianks/pxl`, MIT, "Annotate mode in the live
-viewer"). The canvas editors on the artboard have it; the PDF editor's is designed below
-(PDF editor). The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
+viewer"). The canvas editors on the artboard and the PDF editor have it (what differs there: PDF editor,
+below). The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
 
 - **When.** Only while an AI is reachable: an in-app provider is configured, or an outside
   AI is connected through the browser bridge ([browser-bridge.md](browser-bridge.md)).
@@ -1085,7 +1125,7 @@ viewer"). The canvas editors on the artboard have it; the PDF editor's is design
   the one way that user reaches it. Acceptance (`annotate/AnnotateBar.test.ts`): `the top
 bar offers Annotate for AI only to an outside AI without an in-app provider`, `the editor
 reports whether it offers annotate mode and whether it is on`.
-- **Marks are an overlay** (`packages/artboard/src/annotate/`): never part of the
+- **Marks are an overlay** (`packages/annotate`): never part of the
   document, never in its undo history, never saved, exported or copied into a recovery
   copy. They live in memory for the open page of this tab only. One set at a time: it
   belongs to the page it was drawn on; a mark on another page starts a new set.
@@ -1149,24 +1189,49 @@ Acceptance (`packages/artboard/src/annotate/annotate.test.ts` unless noted):
 - `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)
 - E2E (`e2e/web/annotate.spec.ts`): `annotating a slide sends the marks and pictures to the dock`
 
-### PDF editor (design, 2026-12-31; not built)
+### PDF editor
 
-The artboard's code cannot be called as it is: its 1,361 lines of source read the artboard's store, page
-elements and rasterizer. So the work is a move and a small host, about 1,000 lines moved and 400 new.
+Annotate works over a PDF page as above. What differs:
 
-- **One Annotate.** The set of marks and pins, their drawing, the bar and `annotations_read` move from
-  `packages/artboard/src/annotate/` to a package of their own, without a change in what they do. An
-  editor gives it a host: the page in view and its size, what lies under a point or a box, a picture
-  of the page, and whether an AI is reachable.
-- **The PDF host.** The marks lie over one page of the viewer, in the page's points as `render` and
-  the `pdf_*` tools count them, so zoom and rotation move them along. Under a mark it lists text lines,
-  pictures, form fields and annotations with the ids of `pdf_objects_list`, `pdf_fields_list` and
-  `pdf_notes_list`, so the AI can act on what is marked. The picture is that of the `render` tool.
-- **Not PDF annotations.** Marks for the AI are never saved, as in the other editors. The PDF
-  editor's own pen, shapes and notes stay what they are: part of the file.
+- **One Annotate.** The marks, the bar and `annotations_read` are `packages/annotate`, which the
+  artboard and the PDF editor share. An editor gives it a host (`src/host.ts`): the page in view,
+  what lies on it, its picture and the way to the in-app AI. The strings stay the artboard's
+  (`@gladoffice/artboard/strings-in`).
+- **The marks** are kept in the points of the page as the `pdf_*` tools give them (y up, before
+  the page's rotation), so zoom, rotation and a new crop move them along. The viewer shows several
+  pages at once: a mark goes to the page it is drawn on, and a comment typed before the first mark
+  goes with it. The bar shows the notes of the marked page, whichever page is scrolled to.
+- **The payload** has `pageNumber`, one-based as in the tools, in place of `pageId` and `pageIndex`.
+  A box's `x` and `y` are its left and bottom edge. The elements under a mark are text and
+  images (`id` is the `index` of `pdf_objects_list`), form fields (`fieldIndex` of
+  `pdf_fields_list`, with the field's name; a password field's value is never in it) and notes
+  and other review annotations (`name` of `pdf_notes_list`).
+- **The picture** is the page as the `render` tool draws it, without rulers.
+- **Not PDF annotations.** Marks for the AI are never saved. The PDF editor's own pen, shapes and
+  notes stay what they are: part of the file. Annotating puts the PDF's tools and selections down,
+  and choosing a tool ends it. Another file in the tab, or deleting the marked page,
+  drops the marks; other edits and Undo keep them.
+- **Send** reads the page again when a mark, a note or the PDF changed while it was read, and sends
+  nothing when the marks were cleared, the file was replaced or the last AI went. A page moved after
+  Send is named by its new number.
 - **A PDF that forbids copying** has no Annotate, as `render` and the reading tools need that permission.
-- **Start, Send and After Send** are those above: the dock's Annotate button, or the top bar for an
-  outside AI alone.
+- **Where it starts** with an outside AI alone: "Annotate for AI" at the end of the File row.
+- **Loading.** Nothing of it is in the PDF's first open: it loads when an AI is reachable and
+  goes with the last one; the bar loads when the mode is first turned on.
+
+Acceptance (`apps/pdf/tests/app/annotate.test.ts`):
+
+- `marks on a PDF page stay where they are through zoom, rotation and a crop`
+- `the payload names what lies under a mark with the ids of the PDF's list tools`
+- `the PDF offers Annotate only while an AI is reachable and copying is allowed`
+- `annotating puts the PDF's own tools down, and Esc or another tool ends it`
+- `a mark goes to the page it is drawn on and takes the comment with it`
+- `marks never enter the PDF, its history or its recovery copy`
+- `Send hands the marks to the dock, and annotations_read has them until the AI's edit`
+- `Send sends what is on the page when it goes out, and nothing once the marks are gone`
+- `deleting the marked page drops its marks, and a moved page is named by its new number`
+- `the PDF's File row has Annotate for AI only for an outside AI alone`
+- E2E (`e2e/web/annotate-pdf.spec.ts`): `annotating a PDF page sends the marks and pictures to the dock`
 
 ## Design rules
 
@@ -1189,6 +1254,17 @@ unknown id fails with the closest ids before anything is written). A style's pro
 (`style_prompt`, purpose `ai`) carries the style only, no guide (owner decision, 2026-11-08;
 stylepick.md 8.1): the in-app agent has the full guide in its system prompt, and outside agents
 read it on demand.
+**Directions first** (2026-12-31; TODO, huashu-design ideas). When the request for a deck of
+6 slides or more, a whole website or a film is open (a topic without an outline or content, and no
+style, brand, template or look), an agent offers three short directions in the same message as its
+question about the brief, waits once and builds the chosen one: `DIRECTIONS` (`design-rules.ts`, under 1 KB). The three differ
+in world, colour strategy and type, each with a signature move; one is bolder than expected. For any other request, when told to
+just do it, and in a scripted run, the agent chooses one, names it and builds. It is text alone: no control, no
+thumbnails, no request of its own. The in-app agent has it in its system prompt and outside
+agents in the MCP instructions, before `DESIGN_RULES`, and the design skill in its first step;
+the styles site's prompts leave it out, as they carry a style already. Acceptance: `the prompt
+offers three directions before a long design` (`surface-prompt.test.ts`), and the MCP
+instructions' test. Not measured with the design bench, whose briefs are answered in one shot.
 **The full design guide** (owner decisions, 2026-11-08). A blind test showed the
 template makers' `packages/templates/TASTE.md` (25 KB) designs a little better than the short
 rules, but it is too large to send every turn. `DESIGN_GUIDE`
@@ -1627,11 +1703,34 @@ content"`) and the `--content` help
   - **More entries than slots: more pages.** When a page's stats, items or people do not
     all find a slot on the template page it took (the entries left over would go to the
     notes or a spill page), the page is split: the first keeps every other field and as
-    many entries as found slots, each continuation page repeats the eyebrow and title,
+    many entries as found slots, or fewer so that all pages hold about as many (six where
+    five fit are three and three), each continuation page repeats the eyebrow and title,
     keeps the page role and takes the next entries, as many again. The template page
     choice already prefers a page that holds every entry; splitting comes after it. A
     page none of whose entries found a slot is not split (no template page of that kind
     holds them), and the document stays within 60 pages. `split` counts the pages added.
+  - **Several layouts for one page role** (decision 2026-12-31; budget 120 source lines). A
+    template may have several pages of one role, made for three, four or five entries. They
+    are ordinary pages with the same `role`: nothing in the file says how many entries a
+    page is for, it is counted from its slots (`keep/entries.ts`: the cards or collection
+    items with a `heading` are `items`, with a `stat` `stats`, with a `name` `people`; one
+    alone is no list), so every version opens such a template and existing templates count
+    too. A page made for as many entries as the content has is better than the others,
+    however often it was taken; two such pages take turns, and a page whose texts would
+    shrink much there may still take a roomier one. Applying a template to a deck with
+    content chooses in the same way. `template_search` and `design search` give the numbers
+    for the first five hits in `pageEntries`, beside `pageRoles` (`{"items":3}`, null for a
+    page without a list; the command line prints `content(3 items)`), so an outside AI can write
+    as many entries as a page holds, or name the page (`--template-page`). New from template
+    brings all of them, so each has sample content of its own that belongs to the deck
+    (AUTHORING.md, Several layouts for one role). A `label` that is only a number (a step
+    number in its disc) stays in a card that got an entry, and goes with an unused card.
+    Tests (`packages/artboard/src/agent/content-count.test.ts`): `write_content takes the page
+made for as many entries`, `the page made for as many entries is taken again and again`,
+    `two pages made for as many entries take turns`, `a filled card keeps its step number, and
+an unused card goes with its number`, `entries over the largest page are split
+evenly over the pages made for them`, `template_search says how many entries each page is
+made for`.
   - **Collections first.** A page whose entries found no slot as loose texts is laid
     again with its entries as the items of a collection; where the template page has a
     collection (an agenda's repeated heading/body items) and fewer texts are left over,
@@ -1791,7 +1890,7 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     (`deck`, `design`, `site`, `app`, `video`; a video's categories belong to `video`
     alone, video.md, 1); at most `limit` (default 8, at most 20) hits with
     id, name, category, size, page count, description and tags, and for the first five
-    their page roles (the templates are loaded for that). In the app, more than one hit
+    their page roles and entries (the templates are loaded for that). In the app, more than one hit
     also gets `recommended`: the hit a decision picks for the query (below). The
     decision sees each hit's page count. A website search for a one-page site (the query
     says landing page, one-page or single page, in English or the other UI languages'
@@ -1876,8 +1975,22 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
 - **Pictures** stay empty frames or keep the template's artwork (Keeping content).
   Where the user's provider makes pictures (OpenAI, Gemini, OpenRouter), "Generate a
   picture" fills a picture frame on request ([generated-pictures.md](generated-pictures.md)).
-- **Planned:** a separate intent decision before a run (today the model's tool choice, by the
-  system prompt).
+- **No intent step** (looked at 2026-12-31): a separate decision before a run would cost every
+  message a request and its wait. The model already reads the document before it writes, large
+  deletions and overwrites wait for Allow once (Confirming destructive actions), and a run is
+  one Undo. No record shows an edit it would have saved: the in-app assistant has no eval, and
+  the one for outside agents (tools/agent-evals) met every check, 41 of 41, in its first run.
+  To take up again only with such a case.
+- **No script tool** (looked at 2026-12-31): a sandboxed script over the document's data would
+  bring little that the ops do not. Its case is many cells computed at once: `fillRange` puts a
+  formula down 200,000 cells and `convertToValues` keeps the results; `findReplace`,
+  `textToColumns`, `removeDuplicates`, sorting and pivots do the rest, each checked, confirmed
+  and undone as an op. The code layer's sandbox could not be used as it is: its page draws on a
+  canvas and returns bitmaps, so data out needs a page of its own on the content origin. The
+  threats that would have to be shut: document text steering the script (its result goes
+  through the ops' own confirmation all the same), data leaving by network or navigation, a
+  script that never ends or fills the memory, a result too large for the page, and a script
+  mistaken for a trusted code element.
 - Acceptance (test names): `a deck generated from a topic is content applied to a
 template`, `the agent searches templates, and apply_template refuses a deck with content`,
   `write_content without a template uses the open deck's design`, `write_content picks
@@ -2028,8 +2141,9 @@ by its margin`).
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template
     tools above (Content first and template tools); MCP `design_templates`,
     `design_apply_template` and `design_write`. Outside a browser text is measured with
-    an estimate (per-script average advances, like the validator's overflow check)
-    instead of Pretext; a box that does not fit becomes a shrinking box at the step
+    an estimate (per-script average advances, like the validator's overflow check; a
+    figure takes the font's own width where that is much wider, `WIDE_FIGURES` in
+    `keep/fit.ts`, so "42" in Syncopate is not broken over two lines) instead of Pretext; a box that does not fit becomes a shrinking box at the step
     the estimate gives, and the editor fits it again when its text changes. The
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
@@ -2104,8 +2218,8 @@ another language`, `svg assets without the library answers unavailable`). The sa
     them, the in-app search too (video trial, 2026-12-11, where a precise query of several
     words found nothing; `svg assets finds assets by words in another language`).
     `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px]
-[--y px] [--lang code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file,
-asset, id?, page?, width?, x?, y?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
+[--y px] [--motion <id>] [--lang code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file,
+asset, id?, page?, width?, x?, y?, motion?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
     place or to `--out`, as the apply commands write: an `.svg` drawing gets the asset as
     one group of editable shapes with fresh ids, centred on the artboard and at most 80 % of
     it, as the SVG editor's Assets button inserts it (`withAsset`, `@gladoffice/svg/insert-asset`;
@@ -2119,6 +2233,12 @@ asset, id?, page?, width?, x?, y?, lang?, dry_run?, out?, force?}` put an asset 
     the asset and the new group or the element (`svg insert-asset puts an asset into a
 drawing as one group`, `svg insert-asset puts an asset into a design as a picture`,
     `svg insert-asset refuses an unknown asset and another kind of file`).
+    `--motion <id>` (MCP and in-app `motion`; decision 2026-12-31), `.glad` only: the asset goes
+    in as native parts with that ready motion playing (svg-asset-library.md, 10), not as a
+    picture, so not into an image element (`--id` with it is refused). A hit's `motions` lists
+    the ids an asset has; an unknown one is refused with that list. `detail.travel` is the
+    speed in px/s of a motion that walks in place (`svg insert-asset --motion puts an asset
+into a design with its parts moving`; `svg_asset_insert with a motion inserts moving parts`).
   - **Template pictures** (`asset:<file>`; bug found 2026-11-28 by the 3D space lead). A
     template names its pictures `asset:<file>` ([libraries.md](libraries.md); the validator
     reports one in a document, [agent-editors.md](agent-editors.md)), and a design the CLI

@@ -94,7 +94,7 @@
     },
     {
       "q": "Les métadonnées et la pochette sont-elles conservées ?",
-      "a": "Oui, quand vous enregistrez un FLAC en FLAC, même après modification. Enregistré en WAV, MP3 ou Ogg Opus, il garde le titre, l’artiste et l’album mais pas la pochette, et en M4A aucun d’eux ; un avis indique ce qui est laissé de côté."
+      "a": "Oui, quand vous enregistrez un FLAC en FLAC, même après modification. Enregistré en WAV, MP3 ou Ogg Opus, il garde le titre, l’artiste et l’album mais pas la pochette, et en M4A aucun d’eux\u00a0; un avis indique ce qui est laissé de côté."
     }
   ],
   "related": ["formats/wav", "formats/mp3", "formats/ogg"]

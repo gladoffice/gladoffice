@@ -8,6 +8,7 @@
     BetweenHorizontalStart,
     BetweenVerticalEnd,
     BetweenVerticalStart,
+    ChartPie,
     Grid3x3,
     SquareDashed,
     TableCellsMerge,
@@ -29,7 +30,10 @@
   import { changeCell as changeCellAt, changeTable, pickedCell } from '../canvas/tableCommands'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import IconBtn from '../ui/IconBtn.svelte'
+  import Popover from '../ui/Popover.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import TableStylePopover from './TableStylePopover.svelte'
@@ -62,6 +66,20 @@
 </script>
 
 <TableStylePopover {table} {change} />
+<Popover width={300}>
+  {#snippet trigger(open)}
+    <IconBtn
+      label={t('Make an infographic')}
+      data-command="toolbar.table.Make an infographic"
+      active={open}
+    >
+      <Icon icon={ChartPie} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <LazyPart part={lazyParts.infographics} id={table.id} onPick={close} />
+  {/snippet}
+</Popover>
 <ToolbarDivider />
 <IconBtn
   label={t('Insert row above')}

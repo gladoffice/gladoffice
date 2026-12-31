@@ -1,0 +1,31 @@
+{
+  "animated-data": ["Données animées", "graphique animé", "animation de données"],
+  "animated-map": ["Carte animée", "itinéraire animé", "animation cartographique"],
+  "camera-journey": ["Travelling continu", "mouvement de caméra", "survol"],
+  "continuous-line": ["Ligne continue", "animation monoligne", "trait continu"],
+  "cutaway": ["Vue en coupe", "coupe animée", "coupe transversale"],
+  "exploded-view": ["Vue éclatée", "éclaté animé", "schéma éclaté"],
+  "guiding-object": ["Objet fil rouge", "objet guide", "objet récurrent"],
+  "inflatable-type": ["Lettres gonflables", "typographie gonflable", "lettres ballons"],
+  "kinetic-type": ["Typographie cinétique", "typographie animée", "texte animé"],
+  "light-reveal": ["Révélation lumineuse", "faisceau lumineux", "jeu d’ombres et de lumière"],
+  "line-draw": ["Tracés progressifs", "animation de tracé", "effet d’écriture"],
+  "liquid": ["Formes liquides", "animation fluide", "morphing liquide"],
+  "match-cut": ["Raccord graphique", "match cut", "raccord de forme"],
+  "math-diagram": ["Maths et géométrie", "construction géométrique", "animation mathématique"],
+  "paper-unfold": ["Pliage de papier", "origami animé", "papier pop-up"],
+  "parallax-layers": ["Calques en parallaxe", "effet de parallaxe", "2,5D"],
+  "pencil-test": ["Pencil test", "test crayon", "animation au crayon"],
+  "photo-montage": ["Montage photo et vidéo", "montage au rythme", "diaporama animé"],
+  "pixel-stepped": ["Animation par pixels", "pixel art animé", "animation par paliers"],
+  "puppet": [
+    "Animation de personnages",
+    "marionnettes animées",
+    "animation de silhouettes découpées"
+  ],
+  "screen-demo": ["Démo à l’écran", "démo d’application", "capture vidéo d’écran"],
+  "silent-film": ["Cinéma muet", "film muet", "intertitres"],
+  "stop-motion": ["Stop motion", "image par image", "animation en pâte à modeler"],
+  "tapestry-scroll": ["Frise défilante", "rouleau peint", "panorama défilant"],
+  "whiteboard": ["Tableau blanc", "animation sur tableau blanc", "dessin à la craie"]
+}

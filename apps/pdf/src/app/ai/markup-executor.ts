@@ -55,7 +55,7 @@ export const PDF_MARKUP_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_markup_selection',
-      'Highlight, underline, strike out or squiggly-underline exactly the text the user selected for this run. Page text is unchanged.',
+      'Mark up the text the user selected. Highlight, underline, strike out or squiggly-underline exactly what is selected for this run. Page text is unchanged.',
       { type: markupType, color: schema.color, note: markupNote },
       ['color', 'note'],
     ),

@@ -4,7 +4,7 @@
  * `@gladoffice/tts`, loaded on use, reading the speech files from `GLADOFFICE_TTS_DIR` or
  * the checkout's `packages/tts/files/`.
  */
-import type { SpeakRequest, SpeechEngine, SpeechResult } from '@gladoffice/tts'
+import { ROBOT, type SpeakRequest, type SpeechEngine, type SpeechResult } from '@gladoffice/tts'
 import type { ResolvedSpeech } from '@gladoffice/artboard/agent/op-common'
 import { speechRequests } from '@gladoffice/artboard/agent/video-speech'
 import { speechFilesDir } from '../resources'
@@ -28,6 +28,8 @@ export { VOICES } from '@gladoffice/tts'
 /** the whole speech for `request`, or a CliError when this install has no speech files */
 export async function speak(request: SpeakRequest, env: NodeJS.ProcessEnv): Promise<SpeechResult> {
   const dir = speechFilesDir(env)
+  // the robot voice reads no files, so it needs no folder
+  if (request.voice === ROBOT) return (await engine(dir ?? '')).speakAll(request)
   const speech = dir ? await engine(dir) : undefined
   if (!speech || (await speech.availability()).state !== 'ready')
     throw new CliError(
@@ -37,7 +39,7 @@ export async function speak(request: SpeakRequest, env: NodeJS.ProcessEnv): Prom
       {
         reason: 'unsupported',
         suggestion:
-          'run `bun run assets:fetch` in a checkout, or set GLADOFFICE_TTS_DIR to the speech files',
+          'run `bun run assets:fetch` in a checkout, or set GLADOFFICE_TTS_DIR to the speech files, or use voice robot, which needs none',
       },
     )
   return speech.speakAll(request)

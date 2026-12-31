@@ -8,7 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./ai-mode": "./src/ai-mode.ts",
+    "./browser": "./src/browser.ts",
     "./features": "./src/features.ts",
+    "./site-handle": "./src/site-handle.ts",
     "./cloud-build": "./src/cloud-build.ts",
     "./cloud-file": "./src/cloud-file.ts",
     "./cloud-handle": "./src/cloud-handle.ts",
@@ -108,6 +110,7 @@
     "./agent-rpc": "./src/agent-rpc.ts",
     "./animated-image": "./src/animated-image.ts",
     "./png": "./src/png.ts",
+    "./png16": "./src/png16.ts",
     "./pdfium": "./src/pdfium.ts",
     "./search-lexicon": "./src/search-lexicon.ts",
     "./picture-mediums.mjs": "./src/picture-mediums.mjs",
@@ -115,7 +118,11 @@
     "./desktop-agent-host": "./src/desktop-agent-host.ts",
     "./desktop-network": "./src/desktop-network.ts",
     "./desktop-window": "./src/desktop-window.ts",
-    "./phone-remote": "./src/phone-remote.ts"
+    "./phone-remote": "./src/phone-remote.ts",
+    "./github-place": "./src/github-place.ts",
+    "./publish-site": "./src/publish-site.ts",
+    "./site-place": "./src/site-place.ts",
+    "./web-file-type": "./src/web-file-type.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

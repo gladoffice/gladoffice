@@ -45,6 +45,7 @@ export default {
   'toolbar.image.Crop': '이미지 자르기, 사진 잘라내기, 크롭',
   'toolbar.image.Filters': '사진 필터, 밝기, 대비, 채도, 흐림, 세피아, 흑백',
   'toolbar.image.Crop to shape': '도형으로 자르기, 원형 자르기, 이미지 마스크',
+  'toolbar.image.Smart Upscale': '화질 개선, 초해상도, 선명하게, 사진 크게 만들기',
   'toolbar.image.Remove background': '배경 제거, 누끼 따기, 배경 지우기, 투명 배경, 배경제거',
   'toolbar.image.Radius': '모서리 둥글게, 모서리 반경, 라운드 모서리',
   'panel.status.Pages': '페이지 미리보기, 페이지 썸네일, 페이지 목록',

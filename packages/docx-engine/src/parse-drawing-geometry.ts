@@ -76,6 +76,7 @@ export function lineBoxOf(
   box.borderColor = border ?? '000000'
   const arrowEnd = (name: string): boolean => {
     const type = attrsOf(findChild(ln ?? {}, name) ?? {})['type']
+    if (type === 'arrow') box.openArrow = true
     return !!type && type !== 'none'
   }
   const head = arrowEnd('a:headEnd')

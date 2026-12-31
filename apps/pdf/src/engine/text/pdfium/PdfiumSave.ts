@@ -3,6 +3,7 @@
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { needsReadable, type RawSave } from '@/engine/pdfdoc/finish-save';
+import { tagText } from '@/engine/text/pdfium/tagText';
 import type { Scrub } from '@/engine/pdfdoc/scrub';
 import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from '@/engine/pdfium/write';
 
@@ -10,6 +11,7 @@ import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from '@/engine/pdf
 export class PdfiumSave {
   static raw(doc: EditorDocument, incremental: boolean): RawSave {
     const m = doc.module;
+    const textTags = incremental ? [] : tagText(doc);
     const failedPages: number[] = [];
     for (const page of doc.loadedPages()) {
       try {
@@ -42,8 +44,8 @@ export class PdfiumSave {
       }),
     );
     const bytes = PdfiumSave.write(doc, FULL);
-    if (!needsReadable(bytes, scrub)) return { bytes, scrub };
-    return { bytes, scrub, readable: PdfiumSave.write(doc, WITHOUT_SECURITY) };
+    if (!needsReadable(bytes, scrub)) return { bytes, scrub, textTags };
+    return { bytes, scrub, textTags, readable: PdfiumSave.write(doc, WITHOUT_SECURITY) };
   }
 
   private static write(doc: EditorDocument, flags: number): Uint8Array {

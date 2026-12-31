@@ -134,6 +134,7 @@ const pageUsesMinor1 = (page: unknown): boolean =>
  */
 const minorOf = (doc: Json, pages: readonly unknown[]): number =>
   doc.recording !== undefined ||
+  (isObject(doc.site) && doc.site.publish !== undefined) ||
   pages.some(pageUsesMinor1) ||
   flyThroughUsesMinor1(doc.flyThrough) ||
   (Array.isArray(doc.masters) &&

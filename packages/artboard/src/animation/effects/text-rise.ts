@@ -3,7 +3,7 @@
 // from behind its baseline, as if pushed up from under the page. Its stagger, distance and
 // starting blur are parameters (9.35).
 import type { EffectContext, MotionEffect } from '../registry'
-import { lossy, segmentCount, segmentKeyframes, textParams } from './kit'
+import { easedSegments, lossy, segmentCount, textParams } from './kit'
 
 /** the split it plays by when the step has none */
 const BY = 'line'
@@ -30,15 +30,15 @@ export const textRise: MotionEffect = {
       seg: {
         by,
         ...(n !== undefined ? { n } : {}),
-        ...segmentKeyframes(
+        ...easedSegments(
+          ctx,
           [
             { o: 0, yp: distance, ...(blur ? { blur } : {}) },
             { o: 1, yp: 0, ...(blur ? { blur: 0 } : {}) },
           ],
-          ctx.easing ?? 'reveal',
+          'reveal',
+          { n, st: stagger, m: 0.6 },
         ),
-        st: stagger,
-        m: 0.6,
         c: true,
       },
     }

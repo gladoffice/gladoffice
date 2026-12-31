@@ -37,6 +37,12 @@
     },
     {
       "text": "Título, autores e idioma en las propiedades del documento PDF."
+    },
+    {
+      "text": "El índice, como marcadores anidados en el panel lateral del PDF."
+    },
+    {
+      "text": "Enlaces entre capítulos, a páginas web y a direcciones de correo, en los que puedes hacer clic."
     }
   ],
   "changes": [
@@ -48,9 +54,6 @@
     },
     {
       "text": "Cada página se guarda como imagen (unos 192 ppp, JPEG) con el texto encima, por lo que el PDF es mayor que el EPUB."
-    },
-    {
-      "text": "El índice no se convierte en marcadores PDF y no se puede hacer clic en los enlaces del PDF."
     }
   ],
   "faq": [

@@ -139,6 +139,7 @@ export default {
   'ribbon.protect.removeSecurity': 'إزالة كلمة المرور, إلغاء التشفير, فك قفل الملف',
   'ribbon.protect.removeMetadata':
     'إزالة البيانات الوصفية, تنظيف خصائص الملف, حماية الخصوصية, حذف بيانات الملف',
+  'ribbon.protect.hiddenData': 'فحص المستند, تنقية الملف, الخصوصية, نسخة نظيفة',
   'ribbon.protect.certify': 'توقيع رقمي, تصديق المستند, شهادة رقمية, توقيع باستخدام شهادة',
   'ribbon.protect.validate': 'التحقق من التوقيعات, فحص التوقيع, التحقق من الشهادة',
   'ribbon.signatures.trustStore': 'مخزن الشهادات الموثوقة, الشهادات الجذرية, معرفات موثوقة',

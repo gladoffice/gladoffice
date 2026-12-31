@@ -14,7 +14,8 @@ export default {
   homeLead:
     'Как устроены файлы GladOffice и как программы и ИИ-агенты их читают, записывают и редактируют.',
   fileFormats: 'Форматы файлов',
-  fileFormatsText: 'Форматы .glad, .gladdoc, .gladsheet и .gladmusic с описанием каждого поля.',
+  fileFormatsText:
+    'Форматы .glad, .gladdoc, .gladsheet, .gladmusic и .gladsound с описанием каждого поля.',
   versioning: 'Версии и совместимость',
   versioningText:
     'Как устроены версии, как старая версия приложения обрабатывает более новый файл и какую версию формата выбирает программа при записи.',
@@ -72,6 +73,7 @@ export default {
   opsSheets: 'Электронная таблица',
   opsSlides: 'Презентация',
   opsSvg: 'SVG',
+  opsSubtitles: 'Субтитры',
   opsCodeText: 'Код и текст',
   notFoundTitle: 'Страница не найдена',
   notFoundText:

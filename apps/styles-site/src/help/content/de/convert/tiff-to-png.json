@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Jeder Pixel der größten TIFF-Seite, verlustfrei bei 8 Bit pro Kanal."
+      "text": "Jeder Pixel der größten TIFF-Seite, verlustfrei."
     },
     {
       "text": "Transparenz, wenn die TIFF einen Alphakanal hat."
@@ -31,7 +31,7 @@
       "text": "Nur die größte Seite einer mehrseitigen TIFF wird umgewandelt."
     },
     {
-      "text": "Eine 16-Bit-TIFF wird zu einer 8-Bit-PNG. Die zusätzliche Tonwerttiefe für die Fotobearbeitung geht dadurch verloren."
+      "text": "Eine 16-Bit-TIFF wird zu einer 16-Bit-PNG, solange Sie nur Einstellungsebenen wie Tonwertkorrektur oder Gradationskurven hinzufügen. Malen, Zuschneiden oder jede andere Bearbeitung, die Stapelkonvertierung und manche Dateien, etwa eine gedrehte oder verkleinert geöffnete TIFF, ergeben 8 Bit pro Kanal."
     },
     {
       "text": "Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."

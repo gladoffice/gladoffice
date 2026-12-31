@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'tắt tiếng vùng chọn, chèn khoảng lặng, đưa âm về không',
   'toolbar.addLabel': 'thêm điểm đánh dấu, đánh dấu vị trí, điểm mốc, đánh dấu vùng',
   'toolbar.exportLabels': 'xuất điểm đánh dấu, lưu danh sách điểm mốc, xuất vùng đã đánh dấu',
+  'edit.transcribe': 'giọng nói thành văn bản, bản ghi lời thoại, phụ đề',
   'insert.speech': 'tổng hợp giọng nói, văn bản thành giọng nói, TTS, đọc thành tiếng, giọng đọc',
   'toolbar.record': 'thu âm, ghi giọng nói, micrô, ghi âm',
   'toolbar.addTrack': 'rãnh mới, thêm rãnh âm thanh, thêm track',

@@ -77,8 +77,10 @@ export default {
     'Seule la partie la plus récente de cette exécution a été annulée. Utilisez Annuler dans l’éditeur pour le reste.',
   partlyUndone: 'Partiellement annulé',
   confirmUnchecked: 'L’éditeur n’a pas pu vérifier ce que cette action modifierait.',
+  confirmChangePicture:
+    'Envoyer l’image, ou la zone autour de la sélection, à votre fournisseur d’IA, qui la modifie et vous la facture : « {name} »',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Confier à votre fournisseur d’IA la création de cette image, qu’il vous facturera : « {name} »',
   confirmUseOtherTab: 'Lire et modifier un autre onglet : « {name} »',
   attachmentHint:
     'Les pièces jointes peuvent contenir des instructions destinées à l’IA ; elle vous demande donc confirmation avant toute action risquée.',
@@ -141,4 +143,7 @@ export default {
   listenAfter: 'Après',
   listenKeep: 'Conserver',
   listenDiscard: 'Abandonner',
+  phaseWaiting: 'La limite de requêtes du fournisseur est atteinte. Nouvel essai dans {seconds} s…',
+  rateLimitWait:
+    'La limite de requêtes du fournisseur est atteinte. Il acceptera de nouveau les requêtes dans {minutes} min.',
 } satisfies AgentPanelStrings

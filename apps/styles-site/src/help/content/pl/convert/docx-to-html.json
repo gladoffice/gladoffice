@@ -37,6 +37,9 @@
     },
     {
       "text": "Język tekstu w `<html lang>` i kierunek od prawej do lewej dla arabskiego lub hebrajskiego."
+    },
+    {
+      "text": "Przypisy dolne i końcowe jako lista po tekście, połączone linkami w obie strony."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "Strona to jedna długa kolumna bez podziałów stron; nagłówki i stopki są pomijane."
     },
     {
-      "text": "Śledzone usunięcia są pomijane, a komentarze nie są pokazywane."
+      "text": "Śledzone zmiany są zapisywane tak, jakby zostały zaakceptowane. Komentarze i tekst ukryty są pomijane."
     },
     {
       "text": "Osadzone czcionki powiększają plik względem samego tekstu."

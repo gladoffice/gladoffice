@@ -45,7 +45,7 @@ function made(
   h: SoundHelpers,
   seed: number,
   cents: number,
-): { mono: Float32Array; label: string } {
+): { mono: Float32Array; label: string; note?: string; whole?: Channels } {
   const rate = state.doc.sampleRate
   const ratio = 2 ** (cents / 1200)
   if (op.op === 'insertSynth') {
@@ -66,13 +66,20 @@ function made(
       throw err
     }
   }
+  if (op.document) {
+    const document = state.modules.gladsound?.documentOf(op.document)
+    if (!document) throw new OpError('document is not loaded', 'op_rejected')
+    const whole = document.channels(rate)
+    const mono = ratio === 1 ? whole[0]!.slice() : resample(whole, rate * ratio, rate)[0]!
+    return { mono, label: document.name, note: document.note, whole }
+  }
   const sfx = state.modules.sfx
   if (!sfx) throw new OpError('insertSound is not loaded', 'op_rejected')
   const id = op.sound as SfxId
   if (!sfx.SFX_IDS.includes(id)) {
     const guess = didYouMean(id, [...sfx.SFX_IDS])
     throw new OpError(
-      `sound: no "${id}"${guess ? ` (did you mean "${guess}"?)` : ''}; one of ${sfx.SFX_IDS.join(', ')}`,
+      `sound: no "${id}"${guess ? ` (did you mean "${guess}"?)` : ''}`,
       'op_rejected',
       { ...(guess ? { did_you_mean: guess } : {}), usage: h.usageOf(op) },
     )
@@ -95,7 +102,7 @@ export function applySoundOp(state: SoundState, op: AudioOp, h: SoundHelpers): s
     notes.push(
       `vary ${signed(vary.db, 2)} dB, ${signed(vary.cents, 1)} cents, pan ${signed(vary.pan, 3)} (seed ${seed})`,
     )
-  const { mono, label } = made(state, op, h, seed, vary.cents)
+  const { mono, label, note = '', whole } = made(state, op, h, seed, vary.cents)
   const gainDb = (op.gainDb as number | undefined) ?? (op.op === 'insertSynth' ? -6 : 0)
   scaled(mono, gainDb + vary.db)
 
@@ -122,6 +129,14 @@ export function applySoundOp(state: SoundState, op: AudioOp, h: SoundHelpers): s
     channels = withReverb(channels, mono, doc.channelCount, rate, send, reverb)
     notes.push(`reverb send ${send} (+${TAIL_SECONDS} s tail)`)
   }
+
+  // unchanged, the clip plays the document itself, which stays editable
+  const kept = whole && gainDb === 0 && !op.vary && channels.length === 1 && send === 0
+  if (kept) channels = whole
+  else if (op.document)
+    notes.push(
+      'its layers cannot be edited here: gainDb, vary, pan and reverbSend make new samples (setTrack sets a level and a pan)',
+    )
 
   // the peak as heard: the dry sound with its reverb (a reverb tail can move a swell's peak later)
   const align = (op.align as string | undefined) ?? 'onset'
@@ -155,9 +170,14 @@ export function applySoundOp(state: SoundState, op: AudioOp, h: SoundHelpers): s
     else doc.overlay(track, start, channels)
   }
   state.selection = { track, start, end: start + length }
-  const what = op.op === 'insertSynth' ? `${label} sound` : String(op.sound)
+  const what =
+    op.op === 'insertSynth'
+      ? `${label} sound`
+      : op.document
+        ? `${label} (.gladsound)`
+        : String(op.sound)
   const verb = target === undefined ? 'placed' : mode === 'insert' ? 'inserted' : 'overlaid'
-  const head = `${verb} ${what} (${seconds(length, rate)} s) at ${seconds(start, rate)} s of ${h.nameOf(track)}`
+  const head = `${verb} ${what} (${seconds(length, rate)} s) at ${seconds(start, rate)} s of ${h.nameOf(track)}${note}`
   return notes.length ? `${head}; ${notes.join('; ')}` : head
 }
 

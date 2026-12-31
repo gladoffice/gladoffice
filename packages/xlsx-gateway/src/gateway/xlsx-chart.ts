@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { fitLabelPlaces, plotsWithOwnLabels } from '../glad/chart-labels'
+import { retitledAxis } from '../glad/chart-titles'
 import { editSeries, movedLegend, patchChartPart } from '../glad/chart-patch'
 import {
   numericCategoriesXml,
@@ -860,6 +861,8 @@ function setDateAxisTitle(chartXml: string, title: string | null): string {
 
 /// CT_*Ax order: the title slot follows axPos / gridlines.
 function patchAxisInnerTitle(axisInner: string, title: string | null): string {
+  const retitled = title === null ? undefined : retitledAxis(axisInner, escapeXmlText(title))
+  if (retitled) return retitled
   const stripped = axisInner.replace(/<c:title>[\s\S]*?<\/c:title>/, '')
   if (title === null) return stripped
   const anchor =

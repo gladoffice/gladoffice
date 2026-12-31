@@ -82,6 +82,7 @@ import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import { CODE_NOTES, CODE_OP_SCHEMAS, applyCodeOp } from './code-ops'
 import { FOLD_OP_SCHEMAS, applyFoldOp, foldSummary } from './fold-ops'
 import { foldAfter } from '../fold/fold'
+import { designUsed, type PagesUsed } from './page-ledger'
 import * as more from './more-ops'
 import {
   beforeOp,
@@ -174,6 +175,8 @@ interface DesignSummary {
   kind: DocKind
   width: number
   height: number
+  /** what the pages already use (page-ledger.ts) */
+  used?: PagesUsed
   pages: PageSummary[]
   pageCount: number
   elementCount: number
@@ -234,11 +237,13 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
     }
   })
   const sections = sectionRanges(doc)
+  const used = only === undefined ? designUsed(doc) : undefined
   return {
     name: doc.name,
     kind: doc.kind ?? 'design',
     width: doc.width,
     height: doc.height,
+    ...(used ? { used } : {}),
     pages: only === undefined ? pages : pages.filter((p) => p.index === only),
     pageCount: doc.pages.length,
     elementCount,

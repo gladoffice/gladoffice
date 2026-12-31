@@ -161,7 +161,7 @@ it('beneathText follows the last vertical line on each canvas page', async () =>
   disposals.push(mountPagination(context))
   const first = editor.view.dom.querySelector<HTMLElement>('.page-gap-notes')!
   expect(first.style.left).toBe('596px')
-  expect(context.setFootnotesArea).toHaveBeenCalledWith(expect.objectContaining({ left: 596 }))
+  expect(context.setFootnotesArea).toHaveBeenCalledWith([expect.objectContaining({ left: 596 })])
 })
 
 it('Docs pagination measures the owning editor and preserves page slices after edits', async () => {
@@ -226,6 +226,33 @@ it('a pass goes on behind blocks with footnotes that did not change', async () =
   editor.commands.insertContentAt(editor.state.doc.content.size, paragraph('One more'))
   await vi.advanceTimersByTimeAsync(1000)
   expect(debug()).toBeGreaterThan(before)
+})
+
+it('a pass makes no header, footer or notes again for the pages that stay as they were', async () => {
+  const { context, editor } = await fixture(4)
+  // the gaps between the pages take no room in the measured flow
+  context.measureSingleFlow = (pm, fn) => {
+    pm.querySelectorAll('p').forEach((p, i) => {
+      p.getBoundingClientRect = () => new DOMRect(0, 96 + i * 500, 624, 500)
+    })
+    return fn()
+  }
+  context.hfResolveAt = () => ({ value: { text: 'On every page' }, owner: 0 })
+  context.pageFootnotesOf = (_blocks, slices) =>
+    slices.map((_, i) => [{ id: String(i), no: i + 1, text: 'A note', height: 20 }])
+  disposals.push(mountPagination(context))
+  const drawn = () => [...editor.view.dom.querySelectorAll('.page-gap-hf, .page-gap-notes')]
+  const before = drawn()
+  expect(before).toHaveLength(9)
+  const make = vi.spyOn(document, 'createElement')
+  fonts.dispatchEvent(new Event('loadingdone'))
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(context.setLayoutFields).toHaveBeenCalledTimes(2)
+  const made = make.mock.results.filter(({ value }) =>
+    /page-gap-(hf|notes)/.test((value as HTMLElement).className),
+  )
+  expect(made).toHaveLength(0)
+  expect(drawn()).toEqual(before)
 })
 
 it('Docs pagination disposes listeners, timers and late font callbacks', async () => {

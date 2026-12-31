@@ -6,7 +6,7 @@ export default {
   notReady:
     'Les paramètres ont été enregistrés, mais l’assistant IA reste désactivé tant que le test de connexion n’a pas réussi.',
   byokNote:
-    'GladOffice ne propose ni serveur d’IA, ni compte, ni crédits. Seuls les boutons « Utiliser ces paramètres », « Tester la connexion » et « Envoyer » contactent le fournisseur que vous avez choisi, qui peut facturer l’utilisation de son service.',
+    'GladOffice ne propose ni serveur d’IA, ni compte, ni crédits. Seuls les boutons « Utiliser ces paramètres », « Tester la connexion » et « Envoyer », ainsi que les commandes d’IA que vous lancez, contactent le fournisseur que vous avez choisi, qui peut facturer l’utilisation de son service.',
   provider: 'Fournisseur',
   customProvider: 'Personnalisé compatible OpenAI',
   customBaseUrl: 'URL de base de l’API personnalisée',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'Le stockage du navigateur n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire lorsque c’est permis.',
   savedRemembered:
-    'Enregistré dans ce navigateur. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion.',
+    'Enregistré dans ce navigateur. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion, ou ne lancez pas de commande d’IA.',
   savedSession:
-    'Prêt. La clé est conservée jusqu’à la fermeture ou au rechargement de cette page. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion.',
+    'Prêt. La clé est conservée jusqu’à la fermeture ou au rechargement de cette page. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion, ou ne lancez pas de commande d’IA.',
   sessionNotStored:
     'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester dans le stockage du navigateur et revenir après un rechargement. Effacez les données de ce site dans les paramètres du navigateur pour la supprimer.',
   saveFailed: 'Impossible d’enregistrer les paramètres.',
@@ -81,7 +81,7 @@ export default {
   storageUnavailableDesktop:
     'Le trousseau du système n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire.',
   savedRememberedDesktop:
-    'Enregistré dans le trousseau du système. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion.',
+    'Enregistré dans le trousseau du système. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion, ou ne lancez pas de commande d’IA.',
   sessionNotStoredDesktop:
     'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester dans le trousseau du système et revenir après un redémarrage. Supprimez l’entrée GladOffice dans votre application de trousseau pour l’effacer.',
   forgetPartialDesktop:
@@ -99,7 +99,7 @@ export default {
   storageUnavailableMobile:
     'Le stockage sécurisé de cet appareil n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire.',
   savedRememberedMobile:
-    'Enregistré dans le stockage sécurisé de cet appareil. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion.',
+    'Enregistré dans le stockage sécurisé de cet appareil. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion, ou ne lancez pas de commande d’IA.',
   sessionNotStoredMobile:
     'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester sur cet appareil et revenir après un redémarrage. Effacez le stockage de GladOffice dans les réglages de l’appareil pour la supprimer.',
   forgetPartialMobile:
@@ -232,4 +232,6 @@ export default {
   unlockWrong: 'La phrase secrète est incorrecte.',
   unlockButton: 'Déverrouiller',
   unlockCancel: 'Annuler',
+  problem_quota:
+    'Le compte chez ce fournisseur n’a plus de solde ni de quota. Vérifiez votre forfait et votre solde auprès du fournisseur.',
 } satisfies AiPanelStrings

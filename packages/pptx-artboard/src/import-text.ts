@@ -178,6 +178,9 @@ function textLink(body: TextBody, ctx: SlideContext): ElementLink | undefined {
  * A text element for a text body inside `box` (local px). Returns null for a body with
  * no text, unless `empty` (an empty placeholder, which shows its prompt).
  */
+export const hasWords = ({ paragraphs }: TextBody): boolean =>
+  paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))
+
 export function textElement(
   body: TextBody,
   layout: RenderTextLayout | undefined,
@@ -187,8 +190,7 @@ export function textElement(
   empty = false,
   linkedBox = false,
 ): TextElement | null {
-  const blank = !body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))
-  if (blank && !empty) return null
+  if (!empty && !hasWords(body)) return null
   if (body.extrusion3d) note(ctx, 'text.layout', 'approx')
   // WordArt warp: arches, circles and waves draw along their path, envelopes glyph by
   // glyph (approx), the buttons unwarped (approx)

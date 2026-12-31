@@ -47,7 +47,7 @@
       "text": "Los objetos OLE incrustados pueden aparecer como imagen o no aparecer."
     },
     {
-      "text": "Las fuentes ausentes del dispositivo se dibujan con una similar y la aplicación las identifica después de exportar."
+      "text": "Las fuentes ausentes del dispositivo se dibujan con una similar, y una pregunta antes de exportar indica cuáles son."
     }
   ],
   "sections": [

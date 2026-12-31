@@ -11,7 +11,7 @@ import type { PhonemeWord } from './g2p/types'
 import type { SpeechChunk, SpeechResult } from './api'
 import { speechGain } from './loudness'
 import { SAMPLE_RATE, wordTimes } from './timing'
-import { tokenizeWords } from './tokenize'
+import { tokenizeWords, type WordTokens } from './tokenize'
 
 /** an opened model */
 export interface SpeechModel {
@@ -89,15 +89,22 @@ export async function* synthesize(
     const { ids, spans } = tokenizeWords(chunk)
     const style = styleFor(voice, ids.length - 2)
     const { audio, durations } = await unlessAborted(model.run(ids, style, speed), signal)
-    const kept = level(audio)
-    const times = wordTimes(spans, durations, {
-      trimmed: kept.trimmed,
-      length: kept.audio.length,
-      offset: start,
-    })
-    yield { audio: kept.audio, sampleRate: SAMPLE_RATE, words: times, start }
-    start += kept.audio.length / SAMPLE_RATE
+    const spoken = levelled(audio, spans, durations, start)
+    yield spoken
+    start += spoken.audio.length / SAMPLE_RATE
   }
+}
+
+/** a chunk's raw audio trimmed and levelled, with its word times; `start` is in the whole result */
+export function levelled(
+  raw: Float32Array,
+  spans: readonly WordTokens[],
+  durations: ArrayLike<number | bigint>,
+  start: number,
+): SpeechChunk {
+  const { audio, trimmed } = level(raw)
+  const words = wordTimes(spans, durations, { trimmed, length: audio.length, offset: start })
+  return { audio, sampleRate: SAMPLE_RATE, words, start }
 }
 
 /** a stream of chunks as one result */

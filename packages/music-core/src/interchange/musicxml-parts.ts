@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 /** MusicXML parts: each part's preset, first clefs and unpitched instruments. */
 import { PRESETS, type InstrumentPreset, type Track, type TrackClef } from '../model'
+import type { TrackTab } from '../tab'
 import { presetForProgram } from './gm'
 import { VOICE, plainName } from './import-mix'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
+import { OUR_PART } from './musicxml-written'
 
-/** our presets longest first, so a name finds the most specific one */
-const PRESET_NAMES = Object.keys(PRESETS).sort((a, b) => b.length - a.length)
+/**
+ * our presets longest first, so a name finds the most specific one; a part called "Singer" is
+ * a person's, not the robot singer's
+ */
+const PRESET_NAMES = Object.keys(PRESETS)
+  .filter((preset) => preset !== 'singer')
+  .sort((a, b) => b.length - a.length)
 /**
  * voice names the mix's pattern leaves out: without words they name instruments too (Bass,
  * Bassi), or they are Renaissance part names, plurals and spellings a choir score uses
@@ -110,15 +117,12 @@ export interface SourcePart {
   lastLane: Map<string, string>
   /** each staff's first clef, when it is one a track can have (Tracks › Clef) */
   clefs: Map<string, TrackClef>
+  /** the tablature of each staff that has one (musicxml-tab.ts) */
+  tabs: Map<string, TrackTab>
   /** our export wrote it (`OUR_PART`) */
   ours: boolean
 }
 
-/**
- * The mark our export starts each part with: its voice numbers are the track's own, and a
- * rit. or accel. written with the tempo playing is only shown (interchange.md, MusicXML).
- */
-export const OUR_PART = 'gladoffice:export'
 /** Whether a part's first measure carries `OUR_PART`. */
 export const isOurPart = (measures: Xml[]) =>
   children(measures[0], 'direction').some((d) =>

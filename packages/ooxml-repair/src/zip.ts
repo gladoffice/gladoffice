@@ -4,6 +4,10 @@
 
 // The Office package limits are office-zip.ts: has-macros reads this file without them.
 
+/** the zip level of a part that is written anew: other pictures and media are compressed already */
+export const zipLevel = (name: string): 0 | 6 =>
+  /\.(xml|rels|bin|vml|emf|wmf|bmp)$/i.test(name) ? 6 : 0
+
 /**
  * Each entry's modification time from the zip's central directory, so a rebuilt package
  * keeps them instead of taking the clock (two saves of the same content give the same

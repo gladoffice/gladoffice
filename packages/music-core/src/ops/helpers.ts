@@ -30,6 +30,7 @@ import {
   type VoiceNo,
 } from '../model'
 import { setBarClef } from '../clefs'
+import { setStrings } from '../tab'
 import { mapBarCurves } from '../curves'
 import { units, cutToBar, overwrite, takeTicks, startOf } from '../voice-edit'
 import type { BarsClip, NotesClip } from '../clipboard'
@@ -282,6 +283,7 @@ export function toRest(event: NoteEvent): void {
     'chord',
     'spelled',
     'chordVel',
+    'strings',
     'blend',
     'lyric',
     'orn',
@@ -382,6 +384,8 @@ interface ChordPart {
   pitch: number
   vel?: number
   tie: boolean
+  /** its chosen tab string */
+  string?: number
 }
 /** A note's pitches: `pitch` first, then its chord in order. */
 export function chordParts(event: NoteEvent): ChordPart[] {
@@ -389,8 +393,13 @@ export function chordParts(event: NoteEvent): ChordPart[] {
   const tied = (p: number) =>
     event.tie === true || (Array.isArray(event.tie) && event.tie.includes(p))
   return [
-    { pitch: event.pitch, vel: event.vel, tie: tied(event.pitch) },
-    ...(event.chord ?? []).map((p, i) => ({ pitch: p, vel: event.chordVel?.[i], tie: tied(p) })),
+    { pitch: event.pitch, vel: event.vel, tie: tied(event.pitch), string: event.strings?.[0] },
+    ...(event.chord ?? []).map((p, i) => ({
+      pitch: p,
+      vel: event.chordVel?.[i],
+      tie: tied(p),
+      string: event.strings?.[i + 1],
+    })),
   ]
 }
 /** Write `main` and the other pitches back, the chord sorted, ties and velocities kept. */
@@ -408,6 +417,10 @@ export function setChordParts(event: NoteEvent, main: ChordPart, others: ChordPa
     for (const key of ['chord', 'chordVel', 'blend', 'arp'] as const) delete event[key]
   }
   const parts = [main, ...sorted]
+  setStrings(
+    event,
+    parts.map((p) => p.string),
+  )
   if (event.tie !== undefined) {
     if (allTied && parts.every((p) => p.tie)) event.tie = true
     else {

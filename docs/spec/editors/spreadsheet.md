@@ -1567,6 +1567,60 @@ edit`. The styled fixtures
       whole-sheet bulk fills) still require the full-part planner and retain its
       allocation limit; the existing AI size gate also remains.
 
+      **Rows and columns in a worksheet over 64 MiB (2026-12-31).** _Built: the refusal at the command._
+      Inserting, deleting or moving rows, columns, cells or blocks, sorting, merging and subtotals
+      say at once that such a sheet cannot be saved with them, and change nothing. So does a paste
+      that passes the last row or column, brings or covers merged cells, or moves cut cells
+      (`largeSheetFailure`; the ribbon, menus, drag and shortcuts through the command gates, the
+      assistant through its op gates, a paste through the clipboard's `refusePaste`). Before, the save refused after the work was done. The size is
+      the part's as opened (`sourceXmlBytes`), the limit the save's own (`MAX_ENTRY_BYTES`). Cell
+      edits go on. A CSV, TSV or JSON file is not held: it is saved from the grid as text, moved
+      lines included. The CLI and MCP rewrite the part whole, up to their own limit of 256 MiB.
+      Budget: 90 source lines. Acceptance in `apps/sheets/tests/large-sheet-lines.test.ts`:
+      `rows, columns and blocks of a worksheet over the part limit are refused at the command`;
+      `the assistant is told why, and still writes cells of such a worksheet`;
+      `a worksheet at the limit takes a row, and so does a larger CSV, which is saved as text`;
+      and in `large-sheet-paste.test.ts`:
+      `a paste that adds rows, merges cells or moves cut ones is refused on a large worksheet`.
+      Still refused only by the save: row heights, column widths, hidden and grouped lines, filters
+      and new tables on such a sheet, and lines moved on another sheet that
+      a formula of the large one names.
+
+      _Designed, not built: the save of such changes._ Inserted,
+      deleted or moved lines renumber every row below them, or every cell, and can change any
+      formula, so the save has to write the whole part again. The way of cell edits does not serve:
+      it holds the chosen rows as text on both sides, and here they are all rows. What it needs:
+      1. _A pump in place of a plan._ The archive writer hands out the part in bands of whole rows
+         (8 MiB), takes each band back changed and compresses it before it gives the next, with one
+         band in memory. The reader keeps its place between bands: `readSheetRows` inflates the
+         part from its start on each call, which would be quadratic. The rest of the plan (other
+         parts, sheet list) is made before, as today.
+      2. _The one function for references._ A band is rewritten as a small worksheet by the code the
+         save has (`structure.ts`, `move-references.ts`), in JavaScript. A second one in Rust would
+         be faster and would drift from it.
+      3. _A first pass for what bands share:_ the master and range of each shared formula, whose
+         followers can lie in a later band and which is written out when its cells come to read
+         differently; the ranges of array formulas; the used extent. It also finds what the save
+         refuses (an array formula cut in two) before a byte is written.
+      4. _Head and tail as today:_ columns, merged cells, rules, links and filters stand before or
+         after the rows and go through `moveSheetParts` as a worksheet without rows.
+      5. _Formulas of other worksheets_ that name this one follow by the same pass, without new
+         numbers, when they too are over the limit; now such a save is refused.
+      6. _Stored results_ leave the formula cells as in any save that changes values.
+
+      Sorting, moved blocks and inserted cells take cells from one band to another, and moved rows
+      change the order of bands: they stay refused.
+
+      Why not now (read through on 2026-12-31): it needs more than 500 lines and changes to the
+      planner that upstream's updates would fight with. `planCellEditsToXlsx` (upstream's
+      `xlsx-gateway.ts`) holds each touched worksheet as one text through every step after the
+      rows have moved: cell edits, which are in the coordinates after the move and are nearly always in the
+      same save as a new row, shared formulas and arrays they break up, the used extent, styles,
+      links, rules, filters, notes and table headers. Each of those steps would need a form that
+      works in bands, beside the pump, its protocol in Rust and TypeScript and the first pass (350
+      lines by the earlier estimate, which left the edits out). The save still refuses what reaches
+      it, names the part and leaves the file as it was (`archive-source.ts`).
+
       Measured with Node 24 on the shared Linux machine, using the same generated
       47,234,793-byte CSV with 1,048,576 rows and five columns. The worksheet XML is
       199,252,868 bytes (190 MiB); the edited package is 23,965,421 bytes. The test
@@ -2864,14 +2918,27 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     PivotTable that is saved after a structural change takes the new charts and pictures into its own
     second phase. A PivotChart of the file keeps its part byte for byte through an unrelated edit, and
     renaming its PivotTable's sheet renames it in `c:pivotSource`. A sheet with a PivotTable cannot be
-    deleted, so none of them loses its source. A PivotTable that grows or shrinks after its chart was made
-    leaves the chart its cells (TODO.md). The screen draws a PivotChart as an ordinary chart,
+    deleted, so none of them loses its source. A PivotTable that is built again (a refresh, a slicer or
+    timeline, Edit PivotTable) builds its charts again in the same undo step, as Insert PivotChart
+    would (`pivot-chart-replot.ts`): those made from it in this session, and those of the file that
+    name it in `c:pivotSource`, on any sheet. When it still has as many series they keep their look;
+    otherwise a series keeps the colour of the one that had its name. The one series of a chart of
+    one value is called after the value, and so is the chart's title when it was the same; a series
+    that takes its name from a cell keeps it, as Excel's do ("Total" in Excel's language). A chart of the file whose
+    series cannot be replaced (Select Data refuses it too) keeps its cells then, and so does a chart
+    the assistant made in this session, which is bound by the save. The screen draws a PivotChart as an ordinary chart,
     whose values follow the cells it names. Acceptance (`apps/sheets/tests/pivot-chart-save.test.ts`):
     `a chart inserted from a cell of a new PivotTable is saved as its PivotChart`, `a chart from a
 PivotTable of the file is bound too, and an unrelated edit keeps the binding`, `a PivotChart over
 subtotals, which has no cell references, is bound by name`, `part of a PivotTable, and a scatter
 chart, stay ordinary charts`, `a PivotTable moved or refreshed after the chart was made is still its
-source`, `a chart whose PivotTable is not in the saved file is an ordinary chart`, `a series pointed at other cells is no longer the PivotTable’s, new values of the same cells are`, `renaming a sheet leaves the PivotCharts of a sheet whose name begins with its name and a "!"`; CLI
+source`, `a chart whose PivotTable is not in the saved file is an ordinary chart`, `a series pointed at other cells is no longer the PivotTable’s, new values of the same cells are`, `renaming a sheet leaves the PivotCharts of a sheet whose name begins with its name and a "!"`;
+    (`apps/sheets/tests/pivot-chart-replot.test.ts`) `a new category of a refresh is in the chart, and
+Undo takes it out`, `a slicer leaves the grand total out, and a series that goes leaves the others
+their colour`, `a PivotChart of the file is built again too, one with other cells is not`,
+    `Edit PivotTable gives the chart the new rows`, `another value of as many cells names the series and the chart anew`,
+    `a series named by a cell stays Total (and Ergebnis), and so does the title`,
+    `a new set of series drops the settings of the old ones by number, Select Data does not`; CLI
     (`packages/cli/tests/xlsx-pivot-chart.test.ts`): `a chart of a whole PivotTable is its PivotChart,
 and follows its sheet’s name`.
   - **Part names in any letter case:** package part names are case-insensitive (Open
@@ -3940,6 +4007,29 @@ original local names`, `names-like-functions.test.ts`). The save splits validati
   Typing or pasting against the bottom or right edge takes the empty strip into the table as a
   separate Undo step. Totals stop downward growth. Data, merges, tables and PivotTables block it.
   A formula below that reads the table stays outside it. Later moves act on the grown area.
+  **Tables that grow (2026-12-31).** Rows at the end of a table's data (typed, pasted, or added by
+  the assistant, the CLI or MCP with `addTableRow`) take along every reference to a whole column of
+  that data, with or without its header row, as in Excel: in formulas of all sheets, names, charts,
+  sparklines and the formulas of rules (`grow`, Moved references below). A reference to a part of
+  the column, to more than it, or to one cell stays. Two exceptions are ours: a range with only its
+  first row pinned (`B$2:B10`) is a running total and stays, where Excel lengthens the one in the
+  last row and so breaks it; and a rule's reference grows only with both rows pinned, as another one
+  means other cells in each cell of the rule. Columns at the right edge lengthen nothing. The source
+  of a PivotTable does not grow. Not lengthened in the file: references on another sheet too large
+  to rewrite (over 64 MiB of XML), which read what they read before. Acceptance
+  (`packages/xlsx-gateway/tests/grow-references.test.ts`) the cases of `a table that grows`;
+  (`apps/sheets/tests/reference-growth.test.ts`)
+  `typing under a table takes references to its whole column along, with Undo and in the file`,
+  `lines inserted before and after a growth, and a renamed sheet, leave the file as the grid`,
+  `the Undo of a growth keeps a formula that was as long, also after a rename and its Undo`,
+  `the charts read all rows of the column again, also after an Undo`,
+  `a formula written in the session grows, and comes back as it was`,
+  `a calculated column that reads its whole column has one formula in all rows`,
+  `the assistant’s addTableRow at the end takes them along too`;
+  (`packages/cli/tests/xlsx-table-growth.test.ts`)
+  `addTableRow at the end takes references to the whole column along: cells, names and charts`,
+  `a block moved in from another sheet before the growth is read as part of the column`,
+  `so does a table made in the same batch, and a row put in further up does not twice`.
   The save appends only the remaining difference after moves, using the current headers.
   A duplicate takes each file table's range at the time of copying. Later growth stays on the
   sheet where the entry was made.
@@ -4113,6 +4203,9 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
     `keeps computed errors after a change on another sheet, its deletion, or one of a name`.
   - A sorted formula is read as a copy so many rows further, as Excel does; other formulas do
     not follow a sort.
+  - A table that gets rows at its end moves no cell. The journal has it as an operation of its own,
+    `grow` (the data before it and the rows added), so that grid, names, rules, charts, Undo and
+    save read the same. Growths that follow each other are one operation in the save.
   - **In the file** the cell itself moves: its `<c>` with its own style, array range, rich
     text and marks (`cm`), whether by whole rows and columns, a sort, a block or cells
     inserted and deleted. The journal has the operation, in order across all sheets, and the

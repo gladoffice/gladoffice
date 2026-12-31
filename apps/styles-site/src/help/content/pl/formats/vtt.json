@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Co aplikacja Kod i tekst robi z WebVTT",
+      "h2": "Co aplikacja Napisy robi z WebVTT",
       "list": [
         {
-          "text": "Otwiera plik jako zwykły tekst, aby poprawić tekst i czasy, z funkcją Znajdź i zamień i wyrażeniami regularnymi."
+          "text": "Pokazuje napisy w tabeli, aby poprawiać słowa i czasy obok połączonego wideo. Identyfikatory, ustawienia napisów, notatki i style pozostają w pliku po zapisaniu."
         },
         {
           "text": "Plik › Zapisz jako… › Napisy SubRip (.srt) konwertuje plik. Wpisy są numerowane, czasy otrzymują `,` przed milisekundami i zawsze pokazują godziny, a `&amp;`, `&lt;`, `&gt;` i `&nbsp;` stają się znakami."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Edytuje napisy i ich czasy oraz zapisuje je jako WebVTT, SRT lub w innym formacie napisów."
+    },
+    {
       "app": "text",
-      "text": "Otwiera i zapisuje jako tekst oraz konwertuje na SRT przez Plik › Zapisz jako…"
+      "text": "Otwiera plik jako zwykły tekst przez Plik › Otwórz w edytorze, aby ręcznie edytować nagłówek, notatki i style."
     }
   ],
   "compare": {

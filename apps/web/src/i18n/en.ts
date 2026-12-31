@@ -460,6 +460,7 @@ export const en = {
   saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice Design Folder (.glad)',
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_gladimage: 'GladOffice Layered Image (.gladimage)',
@@ -473,6 +474,7 @@ export const en = {
   'saveFormat_svg_animated-webp': 'Animated WebP (.webp)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_hyperframes: 'HyperFrames Composition (.zip)',
   saveFormat_remotion: 'Remotion Project (.zip)',
   saveFormat_astro: 'Astro Project (.zip)',
@@ -485,7 +487,7 @@ export const en = {
   imageCount: '{n} images',
   openImageLibrary: 'Open the image library',
   // Home's Audio card count: the sound library's sounds (docs/spec/shell.md, Library count
-  // buttons); the same word as the library's own count ("101 sounds")
+  // buttons); the same word as the library's own count (over 1,000 sounds)
   soundEffectCount: '{n} sounds',
   openSoundEffects: 'Open the sound library',
   // the libraries (docs/spec/libraries.md)

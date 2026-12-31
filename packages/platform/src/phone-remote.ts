@@ -5,6 +5,7 @@ import { electron } from './desktop-window'
 
 /** what the phone reads, in finished texts */
 export interface PhoneState {
+  index: number
   slide: string
   notes: string
   elapsed: string
@@ -20,9 +21,19 @@ export interface PhoneWords {
   back: string
   black: string
   notes: string
+  slides: string
+  /** a slide's name, with {n} and {count} */
+  slide: string
+  point: string
   lost: string
   ended: string
   taken: string
+}
+
+/** a slide in the phone's list; `ratio` is its width over its height */
+export interface PhoneSlide {
+  ratio: number
+  hidden: boolean
 }
 
 export interface PhoneServer {
@@ -32,8 +43,20 @@ export interface PhoneServer {
   addresses: { name: string; address: string }[]
 }
 
-/** the phone's commands, its coming and going, and a server the app itself ended */
-export type PhoneEvent = 'next' | 'back' | 'black' | 'on' | 'away' | 'stopped'
+/**
+ * the phone's commands, a slide whose picture it waits for, its coming and going, and a server the
+ * app itself ended. `point` is the laser in thousandths of the slide, null when lifted.
+ */
+export type PhoneEvent =
+  | 'next'
+  | 'back'
+  | 'black'
+  | 'on'
+  | 'away'
+  | 'stopped'
+  | { go: number }
+  | { picture: number }
+  | { point: [number, number] | null }
 
 /** the most characters of notes the app takes */
 export const MAX_PHONE_NOTES = 100_000
@@ -42,10 +65,24 @@ export const MAX_PHONE_NOTES = 100_000
 export const hasPhoneRemote = (): boolean => !!electron()
 
 /** Rejects with 'offline', 'no-network' or the system's own text. */
-export const startPhoneRemote = (words: PhoneWords, state: PhoneState, address?: string) =>
-  electron()!.invoke('phone_remote_start', { words, state, address }) as Promise<PhoneServer>
+export const startPhoneRemote = (
+  words: PhoneWords,
+  slides: PhoneSlide[],
+  state: PhoneState,
+  address?: string,
+) =>
+  electron()!.invoke('phone_remote_start', {
+    words,
+    slides,
+    state,
+    address,
+  }) as Promise<PhoneServer>
 
 export const showOnPhone = (state: PhoneState) => electron()!.invoke('phone_remote_show', { state })
+
+/** a slide's picture (JPEG) for the phone that asked; no bytes when it could not be drawn */
+export const sendPhonePicture = (slide: number, jpeg: Uint8Array) =>
+  electron()!.invoke('phone_remote_picture', { slide }, jpeg)
 
 export const stopPhoneRemote = () => electron()!.invoke('phone_remote_stop')
 

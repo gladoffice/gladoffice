@@ -37,6 +37,9 @@
     },
     {
       "text": "Titel, auteurs en taal in de PDF-eigenschappen."
+    },
+    {
+      "text": "Verwijzingen die naar hun noot leiden, en een bladwijzer voor elke sectie van de inhoudsopgave."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Annotatie, genres en andere gegevens uit het titelblok van de FB2 worden niet afgedrukt."
-    },
-    {
-      "text": "Nootverwijzingen zijn niet aanklikbaar in de PDF en er zijn geen PDF-bladwijzers."
     },
     {
       "text": "Elke pagina is ook een afbeelding van ongeveer 192 dpi, dus de PDF is veel groter dan de FB2."

@@ -74,8 +74,9 @@ export default {
     '이 실행의 이후 부분만 실행 취소했습니다. 나머지는 편집기의 실행 취소를 사용하세요.',
   partlyUndone: '일부 실행 취소됨',
   confirmUnchecked: '이 작업으로 무엇이 변경되는지 편집기가 확인하지 못했습니다.',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmChangePicture:
+    '이미지 전체 또는 선택 영역 주변 부분을 AI 제공업체에 보내 변경합니다(요금 부과): “{name}”',
+  confirmGeneratePicture: 'AI 제공업체에 이미지 생성을 요청합니다(요금 부과): “{name}”',
   confirmUseOtherTab: '다른 탭 읽기 및 변경: “{name}”',
   attachmentHint:
     '첨부 파일에는 AI를 겨냥한 지침이 들어 있을 수 있으므로, AI는 위험한 작업 전에 먼저 확인합니다.',
@@ -137,4 +138,6 @@ export default {
   listenAfter: '이후',
   listenKeep: '유지',
   listenDiscard: '버리기',
+  phaseWaiting: '제공업체의 요청 한도에 도달했습니다. {seconds}초 후 다시 시도합니다…',
+  rateLimitWait: '제공업체의 요청 한도에 도달했습니다. {minutes}분 후에 다시 요청을 받습니다.',
 } satisfies AgentPanelStrings

@@ -350,7 +350,7 @@ export default {
   'export.saved': 'Salvato come {name}.',
   'export.saveFailed': 'Impossibile salvare il file.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'L’animazione ha troppi fotogrammi per salvarli singolarmente. Accorciala o riduci la frequenza dei fotogrammi.',
   'export.untitledSvg': 'SVG senza titolo',
   'export.animationNeeded': 'Aggiungi un’animazione per esportare video o GIF.',
   'export.preparing': 'Preparazione…',
@@ -582,15 +582,14 @@ export default {
   'io.svg.scriptPreserved':
     'Un elemento <script> a livello radice è stato conservato nell’intestazione del documento; non viene eseguito nell’editor.',
   'io.svg.scriptSaved': 'Lo script del file viene salvato insieme a esso.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'Scheletro DragonBones importato.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'Le immagini mancanti sono state omesse: scegli un file .zip con lo scheletro, il file delle texture e le immagini.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Sono stati omessi i ridimensionamenti trasversali delle ossa, quelli trasmessi ad altre ossa e le inclinazioni.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
-  'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'Sono stati omessi mesh, scheletri nidificati, cambi di colore, variazioni dell’ordine di disegno e deformazioni.',
+  'io.dragonbones.animations': 'Animazione «{name}» importata. Altre animazioni omesse: {count}.',
   'io.lottie.imported': 'Animazione Lottie importata.',
   'io.lottie.previewOriginal': 'Anteprima dell’animazione originale',
 
@@ -691,10 +690,10 @@ export default {
   'bones.treeLabel': 'Albero delle ossa',
   'bones.empty':
     'Ancora nessun osso. In modalità Design, scegli lo strumento Osso (B) e trascina da un’articolazione fino alla punta.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Crea rig dai nomi dei livelli',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Crea le ossa e la cinematica inversa (IK) di un personaggio con i livelli chiamati head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l e i corrispondenti nomi con -r',
+  'bones.autoRigMissing': 'Livelli mancanti per questo rig: {names}',
   'bones.kind': 'Osso',
   'bones.section': 'Osso',
   'bones.name': 'Nome dell’osso',
@@ -722,9 +721,9 @@ export default {
   'timeline.property.ikBend': 'IK: flessione',
   'bones.attachField': 'Osso',
   'bones.none': 'Nessuno',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Si piega con',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Il tracciato si piega anche con queste ossa: ogni punto segue le ossa più vicine. Seleziona un osso per aggiungerlo o rimuoverlo (modalità Progettazione)',
   'bones.attachTo': 'Collega all’osso',
   'bones.detach': 'Scollega dall’osso',
   'bones.attachedTo': 'Collegato a {name}',
@@ -899,13 +898,15 @@ export default {
   'io.vector.simplified':
     'Alcuni effetti non sono stati importati fedelmente e vengono mostrati semplificati.',
   'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area.drawing': 'Intero disegno',
+  'export.area.selection': 'Selezione',
+  'export.area.selectionHint':
+    'Solo i livelli selezionati, ritagliati ai limiti del loro contenuto.',
+  'export.area.artboards': 'Tutte le tavole',
+  'export.area.artboardsHint':
+    'Un file con il nome di ciascuna tavola, in un archivio ZIP ({count}).',
+  'export.area.empty': 'I livelli selezionati non contengono elementi visibili.',
+  'artboards.make': 'Crea tavole',
+  'artboards.artboard': 'Tavola',
+  'artboards.hint': 'Una parte del disegno che viene esportata in un file separato.',
 } satisfies Record<EnglishKey, string>

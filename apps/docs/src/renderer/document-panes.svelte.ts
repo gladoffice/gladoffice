@@ -314,8 +314,8 @@ export function createDocumentPanes(st: DocumentState) {
     endnotesAreaTop = value
   }
 
-  let footnotesArea = $state.raw<FootnoteArea | null>(null)
-  const setFootnotesArea = (value: FootnoteArea | null): void => {
+  let footnotesArea = $state.raw<FootnoteArea[] | null>(null)
+  const setFootnotesArea = (value: FootnoteArea[] | null): void => {
     footnotesArea = value
   }
 

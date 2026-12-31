@@ -35,13 +35,16 @@
       "text": "**Persamaan**, dilukis dengan fon matematik lengkap."
     },
     {
-      "text": "**Teks sebenar**, boleh dipilih dan dicari, dalam fon dokumen atau padanan hampir sama (dinamakan dalam notis eksport)."
+      "text": "**Teks sebenar**, boleh dipilih dan dicari, dalam fon dokumen atau padanan yang hampir sama (dinamakan sebelum eksport)."
     },
     {
       "text": "**Pautan web dan e-mel** kekal boleh diklik."
     },
     {
       "text": "**Penanda buku** daripada Tajuk 1 hingga Tajuk 6, disarang mengikut aras dan setiap satu menuju ke tajuknya. PDF dibuka dengan panel penanda buku dipaparkan."
+    },
+    {
+      "text": "**Tag untuk pembaca skrin**: tajuk, senarai, jadual, pautan dan teks alternatif gambar, mengikut susunan bacaan."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**Pembahagian halaman** mungkin berbeza daripada Word: aplikasi Dokumen menyusun dokumen sendiri, jadi dokumen panjang dengan susun atur luar biasa mungkin memisahkan baris atau halaman di tempat lain."
     },
     {
-      "text": "Tajuk dalam jadual, kotak teks, pengepala atau pengaki tidak mendapat penanda buku. Perenggan yang hanya dianggap tajuk kerana gaya senarai bernombor juga tidak mendapatnya."
+      "text": "Tajuk di dalam jadual, kotak teks, pengepala atau pengaki tidak mendapat penanda buku."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Adakah fon saya kelihatan betul?",
-      "a": "Untuk fon Microsoft biasa, GladOffice menggunakan fon percuma dengan lebar huruf yang sama (contohnya Carlito untuk Calibri), supaya baris dan halaman berakhir di tempat yang sama. Fon yang tiada salinannya diganti dengan fon serupa dan eksport memberitahu anda fon yang diganti. Dalam Chrome dan Edge, anda boleh membenarkan GladOffice menggunakan fon yang dipasang pada komputer."
+      "a": "Untuk fon Microsoft yang biasa, GladOffice menggunakan fon percuma dengan lebar huruf yang sama (contohnya Carlito untuk Calibri), supaya baris dan halaman terputus di tempat yang sama. Fon yang tiada salinannya diganti dengan fon serupa, dan aplikasi menamakannya serta bertanya sebelum menulis PDF. Dalam Chrome dan Edge, anda boleh membenarkan GladOffice menggunakan fon yang dipasang pada komputer anda."
     }
   ],
   "related": [

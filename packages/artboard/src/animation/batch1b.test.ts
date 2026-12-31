@@ -344,6 +344,45 @@ describe('the runtime pieces', () => {
     again.forEach((n, i) => expect(n).toBe(texts[i]))
   })
 
+  it('the words of a right-to-left line keep their places: marks around each, a number in one piece', () => {
+    const el = document.createElement('div')
+    document.body.replaceChildren(el)
+    const mount = (text: string, split: 'word' | 'grapheme') => {
+      el.textContent = text
+      const s = compileEffect(
+        { effect: 'text-pop', duration: 900, split },
+        { ...createText(), id: 't' },
+        CTX,
+        { text },
+      ) as PieceStep
+      const pieces = livePieces(host)
+      pieces.mount(el, { ...s, duration: 900 }, 0)
+      const wrapped = el.textContent
+      const numbers = [...el.querySelectorAll('[style*="isolate"]')].map((n) => n.textContent)
+      pieces.restore(el)
+      expect(el.textContent).toBe(text)
+      return { wrapped, numbers }
+    }
+    const R = '\u200f'
+    const L = '\u200e'
+    for (const split of ['word', 'grapheme'] as const) {
+      expect(mount('שלום Ann 10:30 טוב', split)).toEqual({
+        wrapped: `${R}שלום${R} ${L}Ann${L} ${L}10:30${L} ${R}טוב${R}`,
+        numbers: ['10:30'],
+      })
+      // Arabic-Indic digits are a number too, not letters
+      expect(mount('الساعة ١٠:٣٠', split)).toEqual({
+        wrapped: `${R}الساعة${R} ${R}١٠:٣٠${R}`,
+        numbers: ['١٠:٣٠'],
+      })
+      // left-to-right text is wrapped as ever
+      expect(mount('Hello 10:30', split)).toEqual({ wrapped: 'Hello 10:30', numbers: [] })
+      el.style.direction = 'rtl'
+      expect(mount('Hello big', split).wrapped).toBe(`${L}Hello${L} ${L}big${L}`)
+      el.style.direction = ''
+    }
+  })
+
   it('strips, overlays and parts are added for the run and removed after', () => {
     const root = document.createElement('div')
     root.innerHTML =

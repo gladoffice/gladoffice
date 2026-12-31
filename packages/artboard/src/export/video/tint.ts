@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Colour keyframes in the video export (docs/spec/motion/custom-motion-extras.md, 12.9): a
+// plain shape or line is painted by the compositor in its colour (`recolour`); any other
 // layer whose element changes colour is drawn from a picture captured once per colour it
 // shows (8-bit), the colour put on the page by the player itself, so the export paints the
-// nodes the player paints. Past MAX_TINTS colours the layer is drawn as the player shows it.
+// nodes the player paints. Past MAX_TINTS colours that layer is drawn as the player shows it.
 import type { MotionFrame } from '../../animation/frame'
 import type { ElementState } from '../../animation/sample'
 import type { Step, Timeline } from '../../animation/timeline'
 import type { Player } from '../../animation/player'
-import { paintOn } from '../../animation/effects/keyframes-colour'
+import { cssColour, paintOn } from '../../animation/effects/keyframes-colour'
+import type { VectorShape } from './scene'
 
 /** what planTints reads and writes of a layer (scene.ts LayerMeta) */
 interface TintLayer {
   chain: string[]
+  recolour?: VectorShape
   tints?: string[]
   sampled?: { from: number; to: number; at?: number }[]
 }
@@ -56,6 +59,16 @@ export function tintFrame(key: string): MotionFrame {
   return out
 }
 
+/** shape `v` in a key's colours, written as the player writes them */
+export function tinted(v: VectorShape, key: string): VectorShape {
+  const { fc, sc } = tintFrame(key)
+  return {
+    ...v,
+    ...(fc && v.fill ? { fill: cssColour(fc) } : {}),
+    ...(sc && v.stroke ? { stroke: cssColour(sc) } : {}),
+  }
+}
+
 /** the colour a layer shows in a state map: its own target's (the last of its chain) */
 export const layerTint = (
   layer: Pick<TintLayer, 'chain'>,
@@ -71,6 +84,7 @@ export const layerTint = (
  */
 export function planTints(layers: TintLayer[], frames: TintFrame[]): void {
   layers.forEach((layer, i) => {
+    if (layer.recolour) return
     const shown = frames.map((f) => f.ops.find((op) => op.layer === i)?.tint)
     const keys = [...new Set(shown.filter((k): k is string => !!k))].sort()
     if (!keys.length) return

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unzipSync } from 'fflate'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind, SaveFormat } from '@gladoffice/platform'
 import type { ConversionTarget, targetsFor } from '@gladoffice/platform/conversions'
 
@@ -70,6 +70,14 @@ const job = (name: string, choice?: ConversionChoice) => ({
   ...(choice ? { choice } : {}),
 })
 const docsPdf: ConversionChoice = { kind: 'docs', target: target({ id: 'pdf' }) }
+
+// the deck makers bring the artboard's code, whose first transform on a loaded machine takes most
+// of a test's time, and a rune module, their words
+beforeAll(async () => {
+  vi.stubGlobal('$state', (value: unknown) => value)
+  await import('../src/convert/outline')
+  vi.unstubAllGlobals()
+}, 120_000)
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -391,6 +399,29 @@ it('a deck or a document becomes a website or a video, named for it', async () =
   expect(result.files.map((file) => file.name)).toEqual(['talk-site.glad', 'plan-video.glad'])
   const kinds = await Promise.all(result.files.map(async (f) => (await readGlad(f.bytes)).kind))
   expect(kinds).toEqual(['site', 'video'])
+})
+
+it('a video becomes a presentation, and says what it leaves out', async () => {
+  const { readGlad, writeGlad } = await import('@gladoffice/artboard/export/glad-package')
+  const { outlineContent, outlineDeck } = await import('@gladoffice/artboard/agent/outline-content')
+  const { deckTurn } = await import('@gladoffice/artboard/agent/deck-turn')
+  const video = deckTurn(outlineDeck(outlineContent('# Plan\n\n## Why\n\n- one', 'plan')!), 'video')
+  video.captions = { cues: [{ id: 'c', start: 0, end: 900, text: 'Hello' }] }
+  const choice = {
+    kind: 'design' as const,
+    target: target({ id: 'deck', file: 'glad', via: 'deck-turn' }),
+  }
+  const film = {
+    ...job('film.glad', choice),
+    file: new File([(await writeGlad(video)) as BlobPart], 'film.glad'),
+  }
+  const result = await convertFiles([film])
+  expect(result.files.map((file) => file.name)).toEqual(['film-deck.glad'])
+  expect(result.notes.map(({ text }) => text)).toEqual([
+    'Audio tracks, captions and the film look are not in the presentation',
+  ])
+  const deck = await readGlad(result.files[0]!.bytes)
+  expect([deck.kind, deck.pages.length]).toEqual(['deck', video.pages.length])
 })
 
 it('a document becomes a presentation through its Markdown', async () => {

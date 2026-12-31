@@ -319,6 +319,45 @@ function mergeEntries(
   ]
 }
 
+/** what Lottie export writes beside the contours of one gallery shape */
+const CONTOUR_LIST_ITEMS = new Set(['sh', 'fl', 'gf', 'st', 'gs', 'tr'])
+
+/**
+ * The contours of one gallery shape as Lottie export writes them, one `sh` each and only the
+ * first with the shape's id, are one path again, so its hole stays a hole (docs/spec/
+ * svg-editor.md, Basic shapes). Only that: a list with a modifier or a keyed contour is not
+ * the exporter's, and stays as it is.
+ */
+function joinContours(entries: Entry[], items: JsonObject[]): Entry[] {
+  if (!items.every((item) => CONTOUR_LIST_ITEMS.has(String(item.ty)))) return entries
+  const ours = (entry: Entry | undefined): entry is ShapeEntry =>
+    entry?.kind === 'shape' && entry.item.mn === 'gladoffice:path' && isStatic(entry.outline)
+  const joined: Entry[] = []
+  for (let i = 0; i < entries.length;) {
+    const first = entries[i]!
+    const contours = [first]
+    i++
+    if (ours(first) && first.item.smId !== undefined)
+      for (let next = entries[i]; ours(next) && next.item.smId === undefined; next = entries[i]) {
+        contours.push(next)
+        i++
+      }
+    if (contours.length === 1) joined.push(first)
+    else
+      joined.push({
+        ...(first as ShapeEntry),
+        outline: mergeOutlines(
+          (contours as ShapeEntry[]).map((entry) => entry.outline),
+          1,
+          undefined,
+        )!.outline,
+        native: false,
+        evenOdd: items.some((item) => (item.ty === 'fl' || item.ty === 'gf') && item.r === 2),
+      })
+  }
+  return joined
+}
+
 /** A shape list's items as entries, its modifiers (and `inherited`, from outer lists) applied. */
 function readEntries(
   items: JsonObject[],
@@ -365,7 +404,7 @@ function readEntries(
     }
   })
   inherited.forEach((modifier) => applyModifier(entries, modifier, context))
-  return entries
+  return inherited.length > 0 ? entries : joinContours(entries, items)
 }
 
 /** A changed shape as a path in the list's coordinates, a trim as its dash where it can be. */

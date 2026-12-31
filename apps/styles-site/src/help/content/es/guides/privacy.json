@@ -12,7 +12,7 @@
           "text": "Sus propios archivos: las aplicaciones se cargan desde gladoffice.com; las fuentes, las plantillas, las imágenes de la biblioteca y la música, desde los sitios de GladOffice bajo el dominio gladoffice.com. Cada recurso se carga al usarlo por primera vez."
         },
         {
-          "text": "El conversor de documentos, los datos de reconocimiento de texto, los modelos para eliminar fondos y objetos y las voces de síntesis se descargan desde el sitio de GladOffice la primera vez que los usas, salvo si la aplicación web completa o la de escritorio ya los incluye."
+          "text": "El conversor de documentos, los datos de reconocimiento de texto, los modelos para eliminar fondos y objetos, ampliar, reducir el ruido y reconocer la voz, y las voces de síntesis se descargan desde el sitio de GladOffice la primera vez que los usas, salvo si la aplicación web completa o la de escritorio ya los incluye. Aquello con lo que trabajan no sale de tu dispositivo."
         },
         {
           "text": "Solo se contacta con tu proveedor de IA como se indica en [Configurar la IA](guides/ai)."
@@ -34,6 +34,15 @@
         },
         {
           "text": "Si usas un agente local o la instrucción que has copiado, tu agente o herramienta de IA se comunica con su propio proveedor según las condiciones de este. GladOffice no tiene acceso a ese tráfico."
+        },
+        {
+          "text": "Cuando otro sitio web abrió el archivo en GladOffice, después de que aceptaras en una página que indica ese sitio, Guardar envía el archivo editado de vuelta a él. Pasa entre dos páginas de tu navegador, y GladOffice no tiene ningún servidor en medio."
+        },
+        {
+          "text": "El **Mando con el móvil** de una presentación, en la aplicación de escritorio, envía las diapositivas y tus notas al teléfono por tu propia red, sin cifrado, hasta que cierras su panel o terminas la presentación. Úsalo solo en una red de confianza."
+        },
+        {
+          "text": "La cámara, el micrófono y la pantalla solo se leen mientras grabas o dictas, después de que tu navegador o tu sistema te lo pidan. Una grabación entra en tu documento y en ningún otro sitio. De lo que dictas solo entran las palabras; el sonido no se conserva."
         }
       ]
     },

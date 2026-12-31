@@ -96,6 +96,27 @@ it('steps are added, moved and removed, and an export stays last', () => {
   expect(listed(target)).toEqual(['image-clean', 'export'])
 })
 
+it('a step for Word files goes with the Office steps, and their formats are offered', () => {
+  const target = show()
+  add(target, 'office-replace')
+  expect(ready).toBeUndefined()
+  type(at(target, '[data-recipe-option="find"] input'), 'Acme')
+  expect(ready).toMatchObject([{ options: { find: 'Acme', replace: '', case: 'match' } }])
+  add(target, 'export')
+  const formats = () => {
+    click(at(target, '[data-recipe-option="to"] button'))
+    const rows = [
+      ...target.querySelectorAll<HTMLElement>('[data-recipe-option="to"] [role=option]'),
+    ]
+    click(at(target, '[data-recipe-option="to"] button'))
+    return rows.map((row) => row.dataset.value)
+  }
+  expect(formats()).toEqual(expect.arrayContaining(['pdf', 'csv']))
+  add(target, 'word-watermark')
+  expect(listed(target)).toEqual(['office-replace', 'word-watermark', 'export'])
+  expect(formats()).not.toContain('csv')
+})
+
 it('a watermark without its text does not run, and says so', () => {
   const target = show()
   add(target, 'pdf-watermark')

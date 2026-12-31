@@ -10,8 +10,9 @@ model (`@gladoffice/pptx-artboard`); the op vocabulary is `@gladoffice/pptx-ops`
 
 ## API
 
-Exports `.` (`src/glad/index.ts`: upstream's `src/index.ts` with our additions), `./custgeom`,
-`./table-grid`, `./identity`, `./named-action`, `./background-promote`:
+Exports `.` (`src/glad/index.ts`: upstream's `src/index.ts` with our additions) and light subpaths
+for charts (`./chart-*`, `./chartex-build`), SmartArt (`./dgm-*`), animations (`./anim-*`) and single
+rules (`./custgeom`, `./table-grid`, `./identity`, …; `package.json` lists them):
 
 - `PackageArchive`, `PPTX_ZIP_LIMITS`, `assertZipWithinLimits` (`src/zip.ts`, over `zip-gate`).
 - `scanSlide`, `parseTheme`, `resolveSchemeColor`, `listSlideLayouts`, `getSlideNotes`.

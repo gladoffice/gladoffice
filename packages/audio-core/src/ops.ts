@@ -47,7 +47,7 @@ import {
 } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { applyMetaOp, META_OP, metaOpFault } from './ops-meta'
-import { isSoundOp } from './ops-sound'
+import { isSoundOp, OR_DOCUMENT } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
@@ -142,6 +142,12 @@ function checkObject(
   return undefined
 }
 
+function documentFault(op: Record<string, unknown>): string | undefined {
+  const other = OR_DOCUMENT[op.op as string]
+  if (!other || (op[other] === undefined) !== (op.document === undefined)) return undefined
+  return `${other}: ${op.document ? 'give it or document, not both' : 'required, or document'}`
+}
+
 export type AudioOp = { op: AudioOpName } & Record<string, unknown>
 
 /** The op checked against its schema; an `OpError` naming the field otherwise. */
@@ -162,7 +168,8 @@ export function parseAudioOp(raw: unknown): AudioOp {
   const fault =
     name === META_OP
       ? metaOpFault(raw as Record<string, unknown>)
-      : checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>)
+      : (checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>) ??
+        documentFault(raw as Record<string, unknown>))
   if (fault) throw rejectedOp(fault, { usage: usageOf(name as AudioOpName) })
   return raw as AudioOp
 }
@@ -219,9 +226,14 @@ export interface AudioOpModules {
   tempo?: typeof import('./stretch').tempo
   pitch?: typeof import('./stretch').pitch
   /** the synthesizer and its list of sounds, for insertSound */
-  sfx?: Pick<typeof import('@gladoffice/music-core/sfx'), 'renderSfx' | 'SFX_IDS' | 'sfxInfo'>
+  sfx?: Pick<
+    typeof import('@gladoffice/music-core/sfx'),
+    'loadSfx' | 'renderSfx' | 'SFX_IDS' | 'sfxInfo'
+  >
   /** places insertSound's and insertSynth's sounds (./sound-place) */
   place?: typeof import('./sound-place').applySoundOp
+  /** a sound op's `document` read and rendered */
+  gladsound?: typeof import('./gladsound')
   /** the recipes, for insertSynth */
   synth?: Pick<typeof import('@gladoffice/music-core/sfx-synth'), 'renderSynth'>
   /** the reverb, for a sound op's reverbSend */
@@ -556,9 +568,13 @@ function applyOne(state: State, op: AudioOp): string {
             usage: usageOf(op.op),
           },
         )
-      const channels = fileOf(state, op)
+      const made = op.document
+        ? need(state.modules.gladsound, op).documentOf(op.document)
+        : undefined
+      const channels = made ? made.channels(rate) : fileOf(state, op)
       doc.replaceSource(clip.source, channels)
-      return `replaced the sound at ${seconds(clip.at, rate)} s of ${nameOf(doc, id)} with ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s)`
+      const what = made ? `${made.name} (.gladsound)` : String(op.file)
+      return `replaced the sound at ${seconds(clip.at, rate)} s of ${nameOf(doc, id)} with ${what} (${seconds(channels[0]?.length ?? 0, rate)} s)${made?.note ?? ''}`
     }
     case 'insertSynth':
     case 'insertSound': {
@@ -920,7 +936,11 @@ export async function prepareAudioOps(
   const modules: AudioOpModules = { files: new Map() }
   const names = new Set(ops.map((op) => op.op))
   if (names.has('noiseReduction')) modules.reduceNoise = (await import('./noise')).reduceNoise
-  if (names.has('insertSound')) modules.sfx = await import('@gladoffice/music-core/sfx')
+  if (names.has('insertSound')) {
+    modules.sfx = await import('@gladoffice/music-core/sfx')
+    await modules.sfx.loadSfx(ops.map((op) => op.sound))
+  }
+  if (ops.some((op) => op.document)) modules.gladsound = await import('./gladsound')
   if ([...names].some(isSoundOp)) modules.place = (await import('./sound-place')).applySoundOp
   if (names.has('insertSynth')) modules.synth = await import('@gladoffice/music-core/sfx-synth')
   if (ops.some((op) => isSoundOp(op.op) && op.reverbSend))

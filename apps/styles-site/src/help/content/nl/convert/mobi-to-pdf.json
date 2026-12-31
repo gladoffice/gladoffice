@@ -34,6 +34,9 @@
     },
     {
       "text": "Titel, auteurs en taal in de documenteigenschappen van de PDF."
+    },
+    {
+      "text": "Bladwijzers uit de inhoudsopgave, en aanklikbare links."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Elke pagina wordt opgeslagen als afbeelding van ongeveer 192 dpi met tekst erbovenop. De PDF is daardoor veel groter dan de MOBI."
-    },
-    {
-      "text": "Geen PDF-bladwijzers en geen aanklikbare links."
     }
   ],
   "faq": [

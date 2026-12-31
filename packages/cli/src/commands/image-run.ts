@@ -24,15 +24,19 @@ import type { Need } from '@gladoffice/image-editor/agent'
 import { RECOGNIZE_TEXT_OP } from '@gladoffice/image-editor/agent/ocr'
 import { NEW_IMAGE_OP } from '@gladoffice/image-editor/agent/new-image'
 import {
+  DEEP_OPS,
+  deepPicture,
   encodePicture,
   formatName,
   loadPicture,
+  lossesTo,
   notKept,
   pictureInput,
   previewPath,
   qualityStart,
   savedAs,
   saveFlags,
+  warnDeep,
   warnLosses,
   warnUndrawn,
   writeGladImageFolder,
@@ -114,7 +118,8 @@ async function read(
       suggestion: 'choose another --preview path',
     })
   const { doc, format, loses, undrawn } = await loadPicture(path, browser, ctx)
-  warnLosses(ctx, path, loses)
+  warnLosses(ctx, path, doc.deep ? loses.filter((loss) => loss !== 'bits') : loses)
+  if (doc.deep) warnDeep(ctx, path)
   warnUndrawn(ctx, path, undrawn)
   const head = `${basename(path)}: ${formatName(format)}, ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
   const preview = await writePreview(doc, previewAt)
@@ -215,7 +220,7 @@ async function apply(
     }
   }
   const source = creating ? new Uint8Array() : pictureInput(path)
-  const { doc, format, scaled, animation, loses, undrawn, newer, bytes: opened } = await load()
+  const { doc, format, scaled, animation, undrawn, newer, bytes: opened, ...told } = await load()
   const { width, height } = doc
   const target = wanted ?? format
   const flags = saveFlags(args, target, source)
@@ -335,7 +340,12 @@ async function apply(
           (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
         true,
       )
-  const saved = savedAs(target, flags, await qualityStart())
+  const deep = await deepPicture(picture, target, flags, opened)
+  const loses = lossesTo(told.loses, deep)
+  const saved: Record<string, unknown> = {
+    ...savedAs(target, flags, await qualityStart()),
+    ...(deep ? { bits: 16 } : {}),
+  }
   const detail: Record<string, unknown> = {
     ops: ops.length,
     ...aliasedDetail(aliased),
@@ -419,7 +429,9 @@ async function apply(
       undefined,
       {
         reason: 'invalid_argument',
-        suggestion: 'add --out <file> (--out with the same file and --force replaces it)',
+        suggestion: `add --out <file> (--out with the same file and --force replaces it)${
+          picture.deep && loses.includes('bits') ? `; ${DEEP_OPS}` : ''
+        }`,
       },
     )
   // the smaller picture never goes over the larger file (image-editor.md, Document)
@@ -432,7 +444,7 @@ async function apply(
     )
   const bytes = infoOnly
     ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(source, picture.info)
-    : await encodePicture(picture, target, flags, browser, opened)
+    : await encodePicture(picture, target, flags, browser, opened, deep)
   if (folder) detail.gladimage = await writeGladImageFolder(output, bytes)
   else await writeChecked(output, bytes)
   const what = ops.length ? `applied ${applied} op(s) to` : 'wrote'

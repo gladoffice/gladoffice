@@ -3,6 +3,7 @@
 import type { ArtboardDocument, Page, PlaceholderRole, SlideLayout, TextElement } from '../types'
 import { normalizeText, resolveStyle, textParagraphs } from '../text/runs'
 import { createText } from '../utils/factory'
+import { slideScale } from '../utils/pages'
 
 /** PowerPoint's built-in layouts on its 16:9 slide (EMU), scaled to the page */
 const BASE = { w: 12192000, h: 6858000 }
@@ -83,7 +84,7 @@ const BUILTIN: {
 
 /** the built-in layouts for a page of this size */
 export function builtinLayouts(width: number, height: number): SlideLayout[] {
-  const k = width / 1920
+  const k = slideScale({ width, height })
   return BUILTIN.map(({ id, name, boxes }) => ({
     id,
     name,

@@ -7,6 +7,7 @@
  * its own small reader of the asset format (sections 1–2), no DOM.
  */
 import { swatchColor } from '@gladoffice/ui/swatches'
+import type { Motion, PosedAsset } from '../rig/pose'
 import type { AssetFrames } from '../types-asset'
 import type {
   AssetBone,
@@ -66,10 +67,16 @@ function readXml(source: string): Node {
   return root
 }
 
-interface Meta {
+/** the asset's metadata (section 2), as far as this and its motions read it */
+export interface AssetMeta {
   id?: string
   name?: string
   rig?: string
+  view?: string
+  ground?: number | null
+  poses?: PosedAsset['poses']
+  /** a `parts` asset's ready motions (section 10, Own motions) */
+  motions?: Record<string, Motion & { spin?: Record<string, number> }>
   swatches?: AssetSwatch[]
   bones?: Record<string, { parent?: string | null; pivot?: number[]; tip?: number[] }>
   /** a pixel asset's (section 15): its grid and, animated, its clips */
@@ -481,6 +488,9 @@ export interface NativeAsset {
   group: GroupElement
   /** the viewBox's size in page px */
   frame: { width: number; height: number }
+  /** page px per viewBox unit */
+  scale: number
+  meta: AssetMeta
 }
 
 /**
@@ -503,7 +513,7 @@ export function assetElements(
     .find((n) => n.name === 'metadata')
     ?.children.find((n) => n.name === 'gladoffice:asset')
   if (!asset) throw new Error('The file is not an SVG library asset.')
-  const meta = JSON.parse(asset.text) as Meta
+  const meta = JSON.parse(asset.text) as AssetMeta
   const swatches = (meta.swatches ?? []).map((s) => ({ ...s }))
   const fit = 'box' in size ? Math.min(size.box.width / vw, size.box.height / vh) : 0
   // a pixel asset at whole multiples of its grid (its viewBox): 4×, or the most a box takes
@@ -597,7 +607,7 @@ export function assetElements(
     group.assetFrames = { fps: frames.fps, clips: frames.clips }
     playFirstClip(parts, frames)
   }
-  return { group, frame: { width: r2(vw * scale), height: r2(vh * scale) } }
+  return { group, frame: { width: r2(vw * scale), height: r2(vh * scale) }, scale, meta }
 }
 
 /**
@@ -641,7 +651,7 @@ function playFirstClip(parts: GroupElement[], frames: AssetFrames) {
 }
 
 /** the asset's rig: every bone's parent, pivot and end, in % of the asset group's box */
-function rigOf(meta: Meta, group: GroupElement, scale: number): AssetRig {
+function rigOf(meta: AssetMeta, group: GroupElement, scale: number): AssetRig {
   const id = meta.rig ?? 'none'
   const table = rigTable(id)
   const bones: Record<string, AssetBone> = {}

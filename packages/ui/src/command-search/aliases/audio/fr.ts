@@ -13,6 +13,7 @@ export default {
   'toolbar.addLabel': 'placer un marqueur, repère, point de repère, région',
   'toolbar.exportLabels':
     'exporter les marqueurs, liste des repères, feuille de marqueurs, cue sheet',
+  'edit.transcribe': 'parole en texte, transcription, sous-titres',
   'insert.speech': 'synthèse vocale, texte en parole, tts, voix de synthèse, lire à voix haute',
   'toolbar.record': 'enregistrer au micro, capturer le son, enregistrement vocal',
   'toolbar.addTrack': 'nouvelle piste, insérer une piste audio, multipiste',

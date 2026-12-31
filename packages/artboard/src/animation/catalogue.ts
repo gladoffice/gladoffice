@@ -40,33 +40,24 @@ import {
 import { AXIS_LENS, AXIS_MORPH, AXIS_WAVE } from './catalogue-axis'
 import { CAMERA_ROWS } from './catalogue-camera'
 import { FAMILY_ROWS, SHADER_ROW } from './catalogue-family'
+import type { MotionGroup } from './catalogue-groups'
 import { TRANSITION_ROWS } from './catalogue-transitions'
 import { CARD_FLIP_AXES } from './catalogue-turn'
 import type { ParamSpec, PreviewSample, Trigger } from './catalogue-types'
 
 export type * from './catalogue-types'
+export { GROUP_LABEL, GROUP_ORDER, type MotionGroup } from './catalogue-groups'
 
 export { CAMERA_ROWS, TRANSITION_ROWS }
 
-/** where the picker lists an entry */
-export type MotionGroup =
-  | 'entrance'
-  | 'text'
-  | 'emphasis'
-  | 'exit'
-  | 'loop'
-  | 'material'
-  | 'data'
-  | 'humour'
-  | 'web'
-  | 'path'
-  | 'media'
-  | 'camera'
-  | 'transition'
-
 /** what a document is for, as far as motion goes */
 export type { MotionCategory } from './motion-category'
-export { CATEGORY_TRIGGERS, motionCategory, triggerLabel } from './motion-category'
+export {
+  CATEGORY_TRIGGERS,
+  motionCategory,
+  templateCategory,
+  triggerLabel,
+} from './motion-category'
 
 export interface CatalogueRow {
   id: string
@@ -1139,40 +1130,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   ...FAMILY_ROWS,
 ]
 
-// ── groups and triggers
-
-/** the order of groups in the picker */
-export const GROUP_ORDER: readonly MotionGroup[] = [
-  'entrance',
-  'text',
-  'data',
-  'emphasis',
-  'exit',
-  'loop',
-  'material',
-  'humour',
-  'web',
-  'path',
-  'media',
-  'camera',
-  'transition',
-]
-
-export const GROUP_LABEL: Readonly<Record<MotionGroup, string>> = {
-  entrance: 'Entrance',
-  text: 'Text',
-  emphasis: 'Emphasis',
-  exit: 'Exit',
-  loop: 'Loops',
-  material: 'Handmade and material',
-  data: 'Charts and data',
-  humour: 'Humor',
-  web: 'Scroll & hover',
-  path: 'Motion paths',
-  media: 'Media',
-  camera: 'Camera',
-  transition: 'Page transition',
-}
+// ── categories and triggers
 
 const ANIMATED: readonly MotionCategory[] = ['presentation', 'website', 'app', 'video', 'design']
 const STAGED: readonly MotionCategory[] = ['presentation', 'video', 'design']

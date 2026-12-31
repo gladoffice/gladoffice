@@ -37,6 +37,9 @@
     },
     {
       "text": "Judul, penulis, dan bahasa dalam properti PDF."
+    },
+    {
+      "text": "Rujukan yang mengarah ke catatannya, dan markah untuk setiap bagian daftar isi."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Anotasi, genre, dan detail lain dari blok judul FB2 tidak dicetak."
-    },
-    {
-      "text": "Referensi catatan tidak bisa diklik dalam PDF, dan tidak ada markah PDF."
     },
     {
       "text": "Setiap halaman juga berupa gambar sekitar 192 dpi, sehingga PDF jauh lebih besar daripada FB2."

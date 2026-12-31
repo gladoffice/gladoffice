@@ -36,26 +36,23 @@
       "src": ["general: SubRip SRT format description; WHATWG HTML track element and WebVTT (W3C)"]
     },
     {
-      "h2": "What Code & Text does with SRT",
+      "h2": "What the Subtitles app does with SRT",
       "list": [
         {
-          "text": "Opens the file as plain text, so you can fix a typo, change a time or split a line. Find and Replace with regular expressions helps with many cues at once.",
-          "src": [
-            "apps/web/src/shell-registry.ts kindRegistry code",
-            "apps/code/src/languages.ts byName (srt and vtt stay plain text)",
-            "apps/code/src/strings.ts searchRegexp"
-          ]
+          "text": "Shows the cues in a table to correct the text, split and merge lines, and shift, stretch or sync the times beside the linked video.",
+          "src": ["docs/spec/subtitles.md › 9. The editor"]
         },
         {
-          "text": "Reads files in UTF-8, UTF-16 and older encodings such as GBK, Big5 or Windows-1252, which older subtitle files often use, and saves them as UTF-8 by default.",
-          "src": ["docs/spec/conversions.md §1"]
+          "text": "Reads files in UTF-8, UTF-16 and older encodings such as GBK, Big5 or Windows-1252, which older subtitle files often use, and saves an edited file in the encoding it had.",
+          "src": ["docs/spec/subtitles.md › 5. Encodings"]
         },
         {
-          "text": "File › Save As… › WebVTT Subtitles (.vtt) converts the file. The times get a `.` before the milliseconds, the cue numbers are dropped, and `<i>`, `<b>` and `<u>` are kept; other tags such as `<font>` are dropped.",
+          "text": "File › Save As… › WebVTT Subtitles (.vtt) converts the file, and ASS, SBV, TTML and LRC are in the same list. The times get a `.` before the milliseconds, the cue numbers are dropped, and `<i>`, `<b>` and `<u>` are kept; other tags such as `<font>` are dropped.",
           "src": [
             "docs/spec/conversions.md §5 Subtitles",
             "packages/subtitles-core/src/document.ts convertText",
-            "apps/web/src/i18n/en.ts saveFormat_vtt"
+            "apps/web/src/i18n/en.ts saveFormat_vtt",
+            "docs/spec/subtitles.md › 9. The editor"
           ]
         }
       ]
@@ -76,8 +73,11 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "There is no timeline or video preview: you edit the times as text.",
-          "src": ["apps/code/src/preview.ts previewKindFor"]
+          "text": "Colours and positions in tags such as `<font>` or `{\\an8}` are kept in the file but not shown on the picture.",
+          "src": [
+            "apps/code/src/preview.ts previewKindFor",
+            "docs/spec/subtitles.md › 1. The document"
+          ]
         },
         {
           "text": "The [Video app](apps/video) player loads no subtitle file next to a video.",
@@ -88,9 +88,17 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Edits, times and checks the cues beside their video, and saves them in seven subtitle formats.",
+      "src": ["docs/spec/subtitles.md › 9. The editor"]
+    },
+    {
       "app": "text",
-      "text": "Opens and saves it as text, and converts it to WebVTT through File › Save As….",
-      "src": ["apps/web/src/shell-registry.ts kindRegistry code", "docs/spec/conversions.md §5"]
+      "text": "Shows the file as plain text through File › Open with, for a look at the raw cues.",
+      "src": [
+        "apps/web/src/shell-registry.ts openWith srt, vtt",
+        "docs/spec/subtitles.md › 9. The editor"
+      ]
     }
   ],
   "compare": {
@@ -120,14 +128,18 @@
   "faq": [
     {
       "q": "Why do my subtitles show strange characters?",
-      "a": "The file was probably saved in an older regional encoding. Click the encoding in the status bar, choose Reopen with encoding and pick the right one, then save; the file is written as UTF-8.",
-      "src": ["docs/spec/conversions.md §1"]
+      "a": "The file was probably saved in an older regional encoding. Before you edit anything, click the encoding in the status line and pick the right one.",
+      "src": ["docs/spec/conversions.md §1", "docs/spec/subtitles.md › 5. Encodings"]
     },
     {
       "q": "Can I shift all the subtitle times at once?",
-      "a": "No, there is no command to shift or stretch the timings. You can change times one by one, or with Find and Replace.",
-      "src": ["apps/code/src/strings.ts", "apps/code/src/CodeEditor.svelte toolbar"]
+      "a": "Yes. In the Subtitles app, Timing › **Shift times…** moves all cues, or the selected one and all after it. **Change speed…** stretches them for another frame rate.",
+      "src": [
+        "apps/code/src/strings.ts",
+        "apps/code/src/CodeEditor.svelte toolbar",
+        "docs/spec/subtitles.md › 6. Edits"
+      ]
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

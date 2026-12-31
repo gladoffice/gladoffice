@@ -4,11 +4,12 @@
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
-import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
+import { COMMON_SFX } from '@gladoffice/music-core/sfx-ids'
 import { editor } from '../../store/editorStore.svelte'
 import type { ElementAnimation } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { previewSound } from '../../sound/player'
+import { isEffectSound } from '../../sound/sounds'
 import AnimatePanel from './AnimatePanel.svelte'
 import { recordAnimations, settled } from '../../../tests/animate-panel'
 import { clearToast, lastToast } from '../../../dev/src/toasts'
@@ -16,6 +17,11 @@ import { pick, rows, shown } from '../../../tests/select'
 
 // sounds never really play here: the preview button's calls are recorded
 vi.mock('../../sound/player', () => ({ previewSound: vi.fn() }))
+// the panel stands alone here: no shell with a sound library
+vi.mock('../config', async (original) => ({
+  ...(await original<typeof import('../config')>()),
+  getEditorConfig: () => ({}),
+}))
 
 // the first render waits for the panel's lazy chunk (the picker and its previews)
 vi.setConfig({ testTimeout: 30_000 })
@@ -417,17 +423,22 @@ it('every kind that animates offers the motion policy', async () => {
   }
 })
 
-it('the sound menu lists none and every sound sorted by label', async () => {
+it("the sound menu lists none, the common sounds and the document's own", async () => {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  // a sound of the library the document uses is in the menu too
+  doc.pages[0]!.transitionSound = 'gong'
   editor.loadDoc(doc)
   editor.select([])
   const pane = render(AnimatePanel)
   await settled()
   const menu = document.querySelector<HTMLButtonElement>('[data-sound-picker] [data-sound]')!
+  // the names load with the menu
+  await vi.waitFor(() => expect(shown(menu)).toBe('Gong'))
   const labels = rows(menu).map((o) => o.label)
   expect(labels[0]).toBe('None')
-  expect(labels).toHaveLength(SFX_IDS.length + 1)
-  const names = labels.slice(1) as string[]
+  expect(labels).toHaveLength(COMMON_SFX.length + 3)
+  expect(labels.at(-1)).toBe('From a .gladsound file…')
+  const names = labels.slice(1, -1) as string[]
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')))
   expect(names).toContain('Cash register')
   // a page with an imported sound shows it as the file's
@@ -436,6 +447,36 @@ it('the sound menu lists none and every sound sorted by label', async () => {
   })
   await settled()
   expect(shown(menu)).toBe('bell.wav (from the file)')
+  pane.unmount()
+})
+
+it("a gladsound file becomes a page's sound", async () => {
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const })
+  editor.select([])
+  const pane = render(AnimatePanel)
+  await settled()
+  const menu = document.querySelector<HTMLButtonElement>('[data-sound-picker] [data-sound]')!
+  const choose = (text: string) => {
+    vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (
+      this: HTMLInputElement,
+    ) {
+      Object.defineProperty(this, 'files', { value: [new File([text], 'blip.gladsound')] })
+      this.dispatchEvent(new Event('change'))
+    })
+    pick(menu, 'file')
+  }
+  choose('{"format":"gladsound","schema":1,"layers":[{"recipe":"tick"}]}')
+  await vi.waitFor(() => expect(editor.page.transitionSound).toBeDefined())
+  const sound = editor.page.transitionSound as { name: string; src: string }
+  expect(isEffectSound(sound)).toBe(true)
+  expect(sound.name).toBe('blip.gladsound')
+  expect(sound.src).toMatch(/^data:audio\/wav;base64,UklGR/)
+  await settled()
+  expect(shown(menu)).toBe('blip.gladsound (from the file)')
+  // a damaged one leaves the sound as it was
+  choose('{"format":"gladsound"}')
+  await settled()
+  expect(editor.page.transitionSound).toEqual(sound)
   pane.unmount()
 })
 

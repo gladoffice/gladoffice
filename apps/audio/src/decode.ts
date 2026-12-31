@@ -18,7 +18,7 @@ import {
   type Channels,
   type Label,
 } from '@gladoffice/audio-core'
-import { isScoreBytes } from '@gladoffice/audio-core/score-bytes'
+import { isGladsoundBytes, isScoreBytes } from '@gladoffice/audio-core/score-bytes'
 import { inSlices } from '@gladoffice/platform/slices'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isProject } from './formats'
@@ -117,6 +117,10 @@ export async function decodeAudio(
     await decoding?.()
     const { renderScoreSound } = await import('./score')
     return { ...(await renderScoreSound(bytes, signal)), bits: 16 }
+  }
+  if (isGladsoundBytes(bytes)) {
+    const { decodeGladsound } = await import('@gladoffice/audio-core/gladsound')
+    return { ...decodeGladsound(bytes), bits: 16 }
   }
   if (isWav(bytes)) {
     try {

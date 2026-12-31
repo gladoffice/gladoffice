@@ -21,7 +21,7 @@ import {
   type UniverRuntime,
   type LazyWorkbookState,
 } from '../univer-state'
-import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
+import { CELLS_MOVED_MUTATION, onlyFollows, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
 import { holdTableFilter } from '../sheet-gates'
 import {
@@ -103,7 +103,6 @@ import {
 } from '../app-constants'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { watchCutTables } from '../table-references'
-import { onlyFollows } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapProtectedRanges, nameNow } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
@@ -647,7 +646,9 @@ export function installJournalListener(deps: JournalListenerDeps) {
           : recordSetRangeValues(
               state.editJournal,
               params.subUnitId,
-              isUndo(params) ? inGrid(runtime, params) : params.cellValue,
+              isUndo(params)
+                ? inGrid(runtime, params.subUnitId, params.cellValue)
+                : params.cellValue,
               sharedFormulaResolverFor(runtime, params.subUnitId),
             )
     if (recorded.length === 0) return
@@ -682,10 +683,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
 }
 
 /// The Undo of a paste past the grid's end takes the added lines out first, then empties their cells.
-function inGrid(
-  runtime: UniverRuntime,
-  { subUnitId, cellValue }: { subUnitId: string; cellValue?: unknown },
-): unknown {
+function inGrid(runtime: UniverRuntime, subUnitId: string, cellValue: unknown): unknown {
   const sheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(subUnitId)
   if (!sheet || !cellValue) return cellValue
   const before = (end: number) => (entry: [string, unknown]) => Number(entry[0]) < end

@@ -158,7 +158,8 @@ export const TEXTBOX_VERTS: readonly TextboxVert[] = [
 export type EncloseStyle = 'none' | 'shrink' | 'enlarge'
 
 export interface EqLayout {
-  kind: 'enclose' | 'combine'
+  /** `ruby` is only read (the older formats' Phonetic Guide): `a` stands over `b` */
+  kind: 'enclose' | 'combine' | 'ruby'
   a: string
   b: string
   /** enclose only; a field read from the file keeps whatever sizes it has */
@@ -1164,8 +1165,6 @@ export interface SectionInfo {
   footerRefs: Partial<Record<'default' | 'first' | 'even', string>>
   /** editor-side: created by a not yet saved section break; its sectPr lives in the break paragraph's generated XML, not in a parsed block */
   pendingBreak?: true
-  /** layout only: columns of vertical text beside notes (docs-vertical-text.md, Known gaps) */
-  oneColumn?: true
 }
 
 /** one rich paragraph of a header / footer part */
@@ -1174,6 +1173,7 @@ export interface HfParagraph extends ParaFormat {
    *  the paragraph in its Header / Footer style. Its properties are already
    *  resolved into this format; the reference only names the style. */
   styleId?: string
+  styleRun?: HfStyleRun
   /** w:framePr w:xAlign — text frame floated at the margin edge; the line
    *  overlays the following paragraph's flow line instead of stacking (Word) */
   frameXAlign?: 'left' | 'center' | 'right'
@@ -1200,6 +1200,22 @@ export interface HfParagraph extends ParaFormat {
   /** geometry of the layout-table row the cells belong to */
   row?: HfTableRow
 }
+
+/** what a strip line's style says of its characters where the document's default says
+ *  otherwise: display only, its runs carry just their own properties */
+export type HfStyleRun = Pick<
+  Run,
+  | 'sizeHalfPoints'
+  | 'font'
+  | 'fontAscii'
+  | 'bold'
+  | 'italic'
+  | 'underline'
+  | 'strike'
+  | 'caps'
+  | 'color'
+  | 'charSpacingTwips'
+>
 
 /** display geometry of a header/footer layout-table row */
 export interface HfTableRow {
@@ -1260,6 +1276,7 @@ export type HfCellParaProps = Pick<
   styleId?: string
   /** the paragraph style's run size; runs without their own w:sz inherit it */
   sizeHalfPoints?: number
+  styleRun?: HfStyleRun
 }
 
 /** floating textbox holding header/footer paragraphs; placement fields mirror
@@ -2018,6 +2035,8 @@ export interface TableCell {
   richParas?: TableParagraph[]
   /** this cell's margin overrides (w:tcMar) */
   cellMarTwips?: CellMargins
+  /** those of them that a part of the table style gives; never saved */
+  styleMarTwips?: CellMargins
   /** nested tables inside this cell (shown as read-only sub-tables; bytes kept faithful by the outer table) */
   nestedTables?: TableModel[]
   /** anchored shapes/textboxes inside cell paragraphs (display-only; Word grows the row to hold them) */

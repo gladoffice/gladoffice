@@ -15,7 +15,7 @@ export default {
     'Struktur berkas GladOffice dan cara program serta agen AI membaca, menulis, dan menyuntingnya.',
   fileFormats: 'Format berkas',
   fileFormatsText:
-    'Penjelasan format .glad, .gladdoc, .gladsheet, dan .gladmusic bidang demi bidang.',
+    'Penjelasan format .glad, .gladdoc, .gladsheet, .gladmusic, dan .gladsound bidang demi bidang.',
   versioning: 'Versi dan kompatibilitas',
   versioningText:
     'Cara kerja versi, cara aplikasi lama menangani berkas yang lebih baru, dan versi yang dicantumkan program saat menulis berkas.',
@@ -71,6 +71,7 @@ export default {
   opsSheets: 'Lembar kerja',
   opsSlides: 'Presentasi',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitel',
   opsCodeText: 'Kode dan Teks',
   notFoundTitle: 'Halaman tidak ditemukan',
   notFoundText:

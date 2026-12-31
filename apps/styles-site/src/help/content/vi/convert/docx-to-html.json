@@ -37,6 +37,9 @@
     },
     {
       "text": "Ngôn ngữ văn bản trong `<html lang>`, cùng hướng phải sang trái cho tiếng Ả Rập hoặc Do Thái."
+    },
+    {
+      "text": "Cước chú và chú thích cuối thành một danh sách sau văn bản, liên kết hai chiều."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "Trang là một cột dài không ngắt trang; đầu trang và chân trang bị bỏ."
     },
     {
-      "text": "Nội dung xóa được theo dõi bị bỏ; bình luận không hiển thị."
+      "text": "Thay đổi được theo dõi được ghi như thể bạn đã chấp nhận. Nhận xét và văn bản ẩn bị bỏ."
     },
     {
       "text": "Phông nhúng làm tệp lớn hơn chỉ có văn bản."

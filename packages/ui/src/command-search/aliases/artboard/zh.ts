@@ -46,6 +46,7 @@ export default {
   'toolbar.image.Crop': '裁切图片，裁剪图像，截取画面',
   'toolbar.image.Filters': '图像滤镜，图片调色，亮度对比度，色彩饱和度，照片模糊，复古色，转灰度',
   'toolbar.image.Crop to shape': '形状裁剪，圆形裁图，图片剪切蒙版',
+  'toolbar.image.Smart Upscale': '提升画质，超分辨率，清晰化，图片放大变清晰',
   'toolbar.image.Remove background': '去背景（抠图），背景透明，移除背景，抠主体',
   'toolbar.image.Radius': '圆角半径，图片圆角',
   'panel.status.Pages': '页面缩略图，页面列表，显示页面栏，隐藏页面栏',

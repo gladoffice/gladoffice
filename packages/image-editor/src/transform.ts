@@ -2,7 +2,7 @@
 // Selection transforms (docs/spec/image-editor.md, Tools › Transform): the selection's
 // box maps onto a quadrilateral through one homography, sampled bilinearly, so flip,
 // rotate, scale and four-corner warp are the same function with different corners.
-import { sample, type Pixels } from './pixels'
+import { resting, sample, type Pixels } from './pixels'
 
 export type Point = [number, number]
 /** corners in order: top-left, top-right, bottom-right, bottom-left */
@@ -12,6 +12,11 @@ type Matrix = number[] // 3 × 3, row-major
 
 /** the box round a layer's content (its pixels that are not wholly transparent), or null */
 export function contentBox(p: Pixels): Box | null {
+  const r = resting.get(p)
+  if (r) {
+    const box = contentBox(r.pixels)
+    return box && [box[0] + r.x, box[1] + r.y, box[2] + r.x, box[3] + r.y]
+  }
   let [x0, y0, x1, y1] = [p.width, p.height, 0, 0]
   for (let y = 0; y < p.height; y++)
     for (let x = 0, i = y * p.width * 4 + 3; x < p.width; x++, i += 4)
@@ -208,8 +213,18 @@ export function placePixels(
   nearest = false,
 ): Uint8Array | null {
   const { width, height, data } = p
-  const { width: bw, height: bh } = lifted
-  const back = inverse(homography([0, 0, bw, bh], quad))
+  const { width: bw, height: bh, data: from } = lifted
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = inverse(homography([0, 0, bw, bh], quad)) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ]
   // Whole-pixel moves and flips need no interpolation.
   const [[mx, my], [x1, y1], [ex, ey], [x3, y3]] = quad
   const whole =
@@ -231,27 +246,66 @@ export function placePixels(
   for (let y = dy0; y < dy1; y++)
     for (let x = dx0; x < dx1; x++) {
       const q = y * width + x
-      let s: ArrayLike<number> = lifted.data
-      let k = 0
+      let r: number
+      let g: number
+      let b: number
+      let a: number
       if (whole) {
-        k = ((ey < my ? my - y - 1 : y - my) * bw + (ex < mx ? mx - x - 1 : x - mx)) * 4
+        const k = ((ey < my ? my - y - 1 : y - my) * bw + (ex < mx ? mx - x - 1 : x - mx)) * 4
         if (moved) moved[q] = liftedMask!.data[k + 3]!
+        r = from[k]!
+        g = from[k + 1]!
+        b = from[k + 2]!
+        a = from[k + 3]!
       } else {
-        const [sx, sy] = apply(back, x + 0.5, y + 0.5)
+        // `apply` and `sample` written out: they made an array a pixel, seconds on a layer of
+        // 50 megapixels
+        const w = m6 * (x + 0.5) + m7 * (y + 0.5) + m8
+        const sx = (m0 * (x + 0.5) + m1 * (y + 0.5) + m2) / w
+        const sy = (m3 * (x + 0.5) + m4 * (y + 0.5) + m5) / w
         if (sx < 0 || sy < 0 || sx > bw || sy > bh) continue
-        // sample() reuses its result array: read the mask first
         // clamped to the box, so the moved pixels keep crisp outer edges
         const cx = Math.min(bw - 1, Math.max(0, nearest ? Math.floor(sx) : sx - 0.5))
         const cy = Math.min(bh - 1, Math.max(0, nearest ? Math.floor(sy) : sy - 0.5))
         if (moved) moved[q] = sample(liftedMask!, cx, cy)[3]!
-        s = sample(lifted, cx, cy)
+        const left = Math.floor(cx)
+        const top = Math.floor(cy)
+        const fx = cx - left
+        const fy = cy - top
+        r = g = b = a = 0
+        let sum = 0
+        for (let j = 0; j < 2; j++) {
+          const wy = j ? fy : 1 - fy
+          if (wy === 0) continue
+          for (let i = 0; i < 2; i++) {
+            const wx = i ? fx : 1 - fx
+            if (wx === 0) continue
+            const share = wx * wy
+            sum += share
+            const k = ((top + j) * bw + left + i) * 4
+            const alpha = from[k + 3]! * share
+            r += from[k]! * alpha
+            g += from[k + 1]! * alpha
+            b += from[k + 2]! * alpha
+            a += alpha
+          }
+        }
+        if (a > 0) {
+          r /= a
+          g /= a
+          b /= a
+          a /= sum
+        }
       }
-      const sa = s[k + 3]! / 255
-      if (sa <= 0) continue
+      // NaN too, on a warp's horizon
+      if (!(a > 0)) continue
+      const sa = a / 255
       const i = q * 4
       const da = data[i + 3]! / 255
       const oa = sa + da * (1 - sa)
-      for (let c = 0; c < 3; c++) data[i + c] = (s[k + c]! * sa + data[i + c]! * da * (1 - sa)) / oa
+      data[i] = (r * sa + data[i]! * da * (1 - sa)) / oa
+      data[i + 1] = (g * sa + data[i + 1]! * da * (1 - sa)) / oa
+      data[i + 2] = (b * sa + data[i + 2]! * da * (1 - sa)) / oa
       data[i + 3] = oa * 255
     }
   return moved

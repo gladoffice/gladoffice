@@ -130,13 +130,30 @@ describe('gladoffice design: video', () => {
     expect(page.elements[0]!.animation).toMatchObject({ effect: 'float', trigger: 'loop' })
   })
 
-  it('an op with an unknown sound id is rejected with the list', async () => {
+  it('addAudioClip takes a gladsound, rendered to a WAV', async () => {
+    const dir = tempDir()
+    const { file } = await newVideo(dir)
+    const sound = join(dir, 'blip.gladsound')
+    const layers = [{ recipe: 'tick' }]
+    writeFileSync(sound, JSON.stringify({ format: 'gladsound', schema: 1, seconds: 0.5, layers }))
+    const r = await apply(file, [{ op: 'addAudioClip', file: sound }])
+    expect(r.code, r.stdout).toBe(0)
+    const [clip] = ((await readGladFile(file)) as ArtboardDocument).audio!
+    expect(clip).toMatchObject({ name: 'blip', duration: 500 })
+    expect(clip!.src).toMatch(/^data:audio\/(x-)?wav;base64,/)
+    writeFileSync(sound, JSON.stringify({ format: 'gladsound', schema: 1, layers: [] }))
+    const bad = await apply(file, [{ op: 'addAudioClip', file: sound }])
+    expect(bad.json().message).toContain('layers')
+  })
+
+  it('an op with an unknown sound id is rejected with the nearest one', async () => {
     const { file } = await newVideo(tempDir())
     const r = await apply(file, [{ op: 'addAudioClip', sound: 'chimes' }])
     expect(r.code).toBe(1)
     const failure = r.json().detail.failures[0]
-    expect(failure).toMatchObject({ index: 0, did_you_mean: 'chime' })
-    expect(failure.available).toContain('applause')
+    expect(failure).toMatchObject({ index: 0, code: 'target_not_found', did_you_mean: 'chime' })
+    // hundreds of ids: the search lists them (sound-effects.md, Agents)
+    expect(failure).not.toHaveProperty('available')
     const missing = await apply(file, [{ op: 'addAudioClip', file: join(tempDir(), 'none.mp3') }])
     expect(missing.code).toBe(2)
     expect(missing.json().message).toContain('no audio file')
@@ -315,6 +332,22 @@ describe('gladoffice design: video', () => {
       ['keyframes', 1000],
       ['keyframes', 1000],
     ])
+  })
+
+  it('zoomPath zooms a picture in on its places in the CLI', async () => {
+    const { file } = await newVideo(tempDir())
+    const r = await apply(file, [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: 'shot', x: 0, y: 0, width: 1920, height: 1080 },
+      },
+      { op: 'zoomPath', id: 'shot', stops: [{ at: 1000, until: 3000, x: 65, y: 35 }] },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const read = (await run(['design', 'read', file, '--json'])).json().detail
+    const shot = read.video.scenes[0].elements.find((e: { id: string }) => e.id === 'shot')
+    expect(shot.motions.map((m: { effect: string }) => m.effect)).toEqual(['keyframes'])
   })
 
   it('the CLI sets captions from a subtitle file and checks them', async () => {

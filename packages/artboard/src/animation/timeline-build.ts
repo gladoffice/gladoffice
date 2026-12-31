@@ -18,7 +18,7 @@ import { fnv1a } from './random'
 import { strokeOf, strokeRoute } from './parts'
 import { pathPoints } from './effects/path'
 import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
-import { slidePlaces } from './preset-player'
+import { presetEffect, slidePlaces } from './preset-player'
 import { sequenceSteps } from './sequence'
 import { pressGroups, pressOrigin } from './press'
 import { isEffectSound, soundKey } from '../sound/sounds'
@@ -195,6 +195,11 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     sequence!.add(a.order, [step, ...cats], rest)
   }
   for (const sequence of [onClick, ...onElement.values()]) sequence.end()
+  // a preset played letter by letter lasts until its last letter: what follows waits for it
+  for (const [step, { el, a }] of source) {
+    const text = textOf(el, step.paragraph)
+    if (text !== undefined) step.duration = presetEffect(a)?.lasts(text) ?? step.duration
+  }
   timeline.auto = placeMembers(
     synced(autoInTurn(fromAt(timeline.auto, source)), source, page),
     members,
@@ -237,8 +242,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
           text: textOf(el, step.paragraph),
           depth: depthOf(el, size),
           ...(a.pptxPreset ? { place: (places ??= slidePlaces(page)).get(el.id) } : {}),
-          // a colour paints the whole element, never one paragraph
-          ...(a.pptxPreset && step.paragraph === undefined ? { paint: paintable(el) } : {}),
+          // a colour paints the whole element or a paragraph's letters, never one paragraph
+          ...(a.pptxPreset ? { paint: paintable(el), para: step.paragraph !== undefined } : {}),
           ...(at ? { at } : {}),
           ...(paras.length
             ? { part: { index: paras.indexOf(step.paragraph!), count: paras.length } }

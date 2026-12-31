@@ -60,17 +60,31 @@ export async function replacedFontsOf(
 }
 
 /**
- * Whether the save goes on: true at once when every font is available here, else the
- * user's answer to the list of fonts that will be replaced.
+ * Whether a save or export that replaces `fonts` goes on: true at once when the user agreed to
+ * them all before in this open document (docs/spec/font-embedding.md, 10), else the answer.
  */
-async function confirmReplacedFonts(replaced: ReplacedFont[]): Promise<boolean> {
+export async function replacedFontsAgreed(
+  tab: Tab,
+  fonts: string[],
+  question: Parameters<typeof askConfirm>[0],
+): Promise<boolean> {
+  const families = fonts.map((family) => family.toLowerCase())
+  if (families.every((family) => tab.fontsAgreed.has(family))) return true
+  if (!(await askConfirm(question))) return false
+  for (const family of families) tab.fontsAgreed.add(family)
+  return true
+}
+
+/** Whether the save goes on: true at once when every font is available here. */
+async function confirmReplacedFonts(tab: Tab, replaced: ReplacedFont[]): Promise<boolean> {
   if (!replaced.length) return true
   // the list was just worked out with this module, so it is loaded already
   const { replacedFontsList } = await import('@gladoffice/fonts/substitution').catch(() => ({
     replacedFontsList: undefined,
   }))
   if (!replacedFontsList) return true
-  return askConfirm({
+  const families = replaced.map((font) => font.family)
+  return replacedFontsAgreed(tab, families, {
     title: t('saveAs'),
     message: t('fontsReplacedAsk', {
       fonts: replacedFontsList(replaced, t('fontNoticeSimilarFont')),
@@ -82,7 +96,7 @@ async function confirmReplacedFonts(replaced: ReplacedFont[]): Promise<boolean> 
 /**
  * The user's Save As names the fonts drawn here in another face before anything is written
  * (docs/spec/font-embedding.md, 10). The PDF editor's plain Save asks too, as it is how a PDF
- * is usually written, but once per set of fonts in the session.
+ * is usually written.
  */
 export async function fontsAgreed(
   tab: Tab,
@@ -91,12 +105,7 @@ export async function fontsAgreed(
   read: () => Promise<FontEmbedState | undefined>,
 ): Promise<boolean> {
   if (!saveAs && tab.kind !== 'pdf') return true
-  const replaced = await replacedFontsOf(tab, format, read)
-  const key = replaced.map((font) => font.family).join('\n')
-  if (!saveAs && key === tab.fontsAgreed) return true
-  if (!(await confirmReplacedFonts(replaced))) return false
-  if (!saveAs) tab.fontsAgreed = key
-  return true
+  return confirmReplacedFonts(tab, await replacedFontsOf(tab, format, read))
 }
 
 /**

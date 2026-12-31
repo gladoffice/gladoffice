@@ -4,12 +4,12 @@
   import { AudioLines, Mic, Play, Speech, Square } from 'lucide'
   import { Upload } from '../../../vendor/lucide/icons'
   import { t } from '../../../i18n'
-  import { locale } from '../../../i18n/locale.svelte'
   import { mediaAccept } from '../../../media/media'
+  import { GLADSOUND_ACCEPT, renderedSound } from '../../../media/gladsound'
   import { mediaTypeOf } from '../../../media/import'
   import { previewSound } from '../../../sound/player'
   import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-  import { SFX, SOUND_LABELS } from '../../../sound/sounds'
+  import { soundMenu } from '../../../sound/menu.svelte'
   import { editor } from '../../../store/editorStore.svelte'
   import type { AudioClip } from '../../../types'
   import {
@@ -40,9 +40,9 @@
 
   /**
    * What the `+` on a video's audio lane opens (docs/spec/video.md, 3. Audio rows): Music
-   * the background music picker in its clip mode, Sound effects the built-in sounds and an
-   * upload, Voice a recording from the microphone, an upload and narration from text
-   * (./narrate.ts, which adds its clip and captions itself). Each clip starts at the
+   * the background music picker in its clip mode, Sound effects the common built-in sounds, the sound
+   * library and an upload, Voice a recording from the microphone, an upload and narration
+   * from text (./narrate.ts, which adds its clip and captions itself). Each clip starts at the
    * playhead `at` (ms on the video's clock) and goes to `add`, the timeline's one undo step.
    * Mounted by `openAddClip` (./open.ts) on use.
    */
@@ -114,20 +114,27 @@
     else toast(t(CLIP_REFUSALS[made.reason]))
   }
 
-  // ── Sound effects: the built-in sounds by their names in the UI language
-  const sounds = $derived.by(() => {
-    const lang = locale.current
-    return SFX.map((s) => ({ id: s.id as SfxId, label: t(SOUND_LABELS[s.id]) })).sort((a, b) =>
-      a.label.localeCompare(b.label, lang),
-    )
-  })
+  // ── Sound effects: the common built-in sounds and the document's own
+  const menu = soundMenu()
+  let choice = 0
+  /** adds the sound once the list with its length is there; the last of several clicks counts */
+  async function choose(id: SfxId, name: string) {
+    const mine = ++choice
+    error = ''
+    const list = await import('@gladoffice/music-core/sfx-list').catch(() => undefined)
+    if (closed || mine !== choice) return
+    if (list) take(clipFromSound(editor.doc, list.sfxInfo(id), at))
+    else error = t('Could not import {name}', { name })
+  }
 
   // ── Upload (Sound effects and Voice)
   let fileInput = $state<HTMLInputElement>()
   let busy = $state(false)
-  async function upload(file: File | undefined) {
-    if (!file) return
+  async function upload(chosen: File | undefined) {
+    if (!chosen) return
     error = ''
+    const file = await renderedSound(chosen).catch(() => undefined)
+    if (!file) return void (error = t(CLIP_REFUSALS['not-audio']))
     const type = mediaTypeOf(file)
     if (type?.kind !== 'audio') return void (error = t(CLIP_REFUSALS['not-audio']))
     if (file.size > CLIP_MAX_BYTES) return void (error = t(CLIP_REFUSALS['too-big']))
@@ -382,7 +389,7 @@
 
     {#if lane === 'sfx'}
       <ul class="artboard-scroll sound-list" aria-label={t('Sounds')}>
-        {#each sounds as s (s.id)}
+        {#each menu.sounds as s (s.id)}
           <li class="sound" data-add-sound={s.id}>
             <button
               type="button"
@@ -398,7 +405,7 @@
               type="button"
               class="menu-row sound-choose"
               data-add-sound-choose
-              onclick={() => take(clipFromSound(editor.doc, s.id, at))}
+              onclick={() => void choose(s.id, s.label)}
             >
               <span class="sound-name">{s.label}</span>
             </button>
@@ -502,7 +509,7 @@
         bind:this={fileInput}
         type="file"
         class="file-input"
-        accept={mediaAccept('audio')}
+        accept={`${mediaAccept('audio')},${GLADSOUND_ACCEPT}`}
         data-add-clip-file
         onchange={(e) => {
           const input = e.currentTarget

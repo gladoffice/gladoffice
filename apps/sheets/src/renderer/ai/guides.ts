@@ -21,6 +21,8 @@ import { docInfoOpLine } from '@gladoffice/ooxml-repair/doc-info-op'
  * of every editor, docs/spec/agent-editors.md, Guides and the token budget).
  */
 
+const TEXTS_GUIDE = `{op:"writeTexts", texts:{id: text}, lang}: translate the whole workbook. Read every text with get_workbook_context {texts: 0}, then from its next on. Keep each mark <n>…</n> and <n/> exactly once around the same words. Texts that formulas, filters, lists or PivotTables compare with are not listed and stay.`
+
 interface GuideEntry {
   readonly description: string
   readonly content: string
@@ -54,9 +56,9 @@ const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   data: {
     description:
-      "Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates, Text to Columns, Subtotal, Goal Seek, calculation mode; the workbook's Info (setDocumentInfo)",
+      "Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates, Text to Columns, Subtotal, Goal Seek, calculation mode; the workbook's Info (setDocumentInfo), translating the whole workbook (writeTexts)",
     // the workbook's Info, the shared Office op (docs/spec/document-info.md, Agents)
-    content: `${dataGuide.trim()}\n\n## setDocumentInfo\n\n${docInfoOpLine('propose_operations', 'get_workbook_context')}\n`,
+    content: `${dataGuide.trim()}\n\n## setDocumentInfo\n\n${docInfoOpLine('propose_operations', 'get_workbook_context')}\n\n## writeTexts\n\n${TEXTS_GUIDE}\n`,
   },
   'financial-formatting': {
     description:

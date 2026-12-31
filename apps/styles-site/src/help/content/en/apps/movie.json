@@ -81,12 +81,14 @@
     {
       "glyph": "captions",
       "title": "Captions",
-      "text": "Add caption lines on their own row, or import an `.srt` or `.vtt` file, and export them as either. **Caption style…** sets the font, size and colours, with **Spoken words** and **Words to come** for captions that light up word by word. Captions are burned into the exported video, and **Subtitle file (.srt)** also saves an `.srt` beside it.",
+      "text": "Add caption lines on their own row, or import an `.srt` or `.vtt` file, and export them as either. **Transcribe speech…** in the row's menu writes them from what is said in the video, up to an hour, with a speech model that runs on your device and is downloaded once. **Caption style…** sets the font, size and colours, with **Spoken words** and **Words to come** for captions that light up word by word. Captions are burned into the exported video, and **Subtitle file (.srt)** also saves an `.srt` beside it, named so that a player does not show the captions twice.",
       "src": [
         "docs/spec/video.md › 10. Captions",
         "packages/artboard/src/components/video/CaptionRow.svelte (Import subtitles…, Export subtitles (.srt), (.vtt), Caption style…)",
         "packages/artboard/src/components/video/CaptionStyle.svelte",
-        "docs/spec/video.md › 10 Word-timed captions"
+        "docs/spec/video.md › 10 Word-timed captions",
+        "docs/spec/stt.md › 4. Video: Transcribe speech",
+        "docs/spec/video.md (besideVideo)"
       ]
     },
     {
@@ -108,9 +110,21 @@
     {
       "glyph": "layout-template",
       "title": "Templates with sound",
-      "text": "Start from a landscape, mobile or story video template. Its music, sound effects and captions come with it.",
+      "text": "Start from a landscape, mobile or story video template. Its music, sound effects and captions come with it. A presentation template works too: each slide becomes a scene, with its animations timed.",
       "src": [
-        "docs/spec/video.md › 1. The document (Templates, Templates with sound and captions), 2. The shell (Home card)"
+        "docs/spec/video.md › 1. The document (Templates, Templates with sound and captions), 2. The shell (Home card)",
+        "docs/spec/video.md › Presentations as videos"
+      ]
+    },
+    {
+      "glyph": "music",
+      "title": "Photos cut to music",
+      "text": "**Photos and music to video…** in the Uploads panel makes scenes from up to 200 photos and changes them on the beat of the music. Pick a piece from the library or your own file; a video that already has music is cut to that. Every scene gets a slow camera move, and all of it can be edited. In your own file the beat is found on your device, without AI. If none is heard in the first 45 seconds, the photos change at even times and a message says so.",
+      "src": [
+        "docs/spec/photo-film.md › What the user does",
+        "docs/spec/photo-film.md › The film",
+        "docs/spec/photo-film.md › Budget and limits",
+        "packages/artboard/src/i18n/en.ts Photos and music to video…"
       ]
     },
     {
@@ -121,6 +135,18 @@
         "docs/spec/video.md › 5. HyperFrames, 13. Remotion project export",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS hyperframes, remotion"
       ]
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Record the screen",
+      "text": "Elements › Video and audio › **Screen recording** records a screen, a window or a tab for up to 10 minutes as a scene of its own, with your microphone and camera if you choose them. **Zoom in where things happen** adds zooms to the busy places, which you can move or delete on the timeline.",
+      "src": ["docs/spec/video.md › 15. Screen recording and zooms"]
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Chart films from a table",
+      "text": "A bar race, growing columns, a drawn line or a ring comes from the [Spreadsheet app](apps/sheet): select the table there and choose Insert › Charts › **Chart video**. The film opens here with an opening title and a closing frame, all of it editable.",
+      "src": ["docs/spec/data-film.md › What the user does, The film"]
     }
   ],
   "sections": [
@@ -176,7 +202,7 @@
     },
     {
       "q": "What does narration from text download, and in which languages does it speak?",
-      "a": "It speaks Chinese and English, and an English word in a Chinese script is pronounced as English. The first time, the dialog shows a download of about 60 MB, the speech model and its pronunciation data, from GladOffice's own site. The files stay in the browser for later use, and each further voice adds about 0.5 MB. It runs on the device, so it does not need the AI assistant or a provider key.",
+      "a": "It speaks Chinese and English, and an English word in a Chinese script is pronounced as English. The first time, the dialog shows a download of about 60 MB, the speech model and its pronunciation data, from GladOffice's own site. The files stay in the browser for later use, and each further voice adds about 0.5 MB. **Robot voice**, last in the list, sounds like a machine and needs no download. It runs on the device, so it does not need the AI assistant or a provider key.",
       "src": [
         "docs/spec/tts.md › 1. Decisions, 6 (files)",
         "packages/tts/src/client.ts availability (model, G2P data, one voice and the runtime)",

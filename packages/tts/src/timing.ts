@@ -35,7 +35,9 @@ export function wordTimes(
   // (the samples so far over the rate) by a rounding
   const before = Math.round(offset * SAMPLE_RATE)
   const at = (token: number) => {
-    const sample = (edge[Math.min(token, edge.length - 1)] ?? 0) * FRAME_SAMPLES - trimmed
+    // rounded: the robot voice's sounds last parts of a frame
+    const sample =
+      Math.round((edge[Math.min(token, edge.length - 1)] ?? 0) * FRAME_SAMPLES) - trimmed
     return (before + Math.min(Math.max(sample, 0), length)) / SAMPLE_RATE
   }
   const out: WordTime[] = []

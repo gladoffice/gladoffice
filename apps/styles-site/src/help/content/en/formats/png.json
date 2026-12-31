@@ -5,11 +5,7 @@
   "name": "Portable Network Graphics",
   "lead": "PNG stores an image without losing any detail and can keep transparent areas. It suits screenshots, logos, diagrams and anything with sharp edges or text.",
   "facts": [
-    {
-      "label": "Extension",
-      "value": "`.png`",
-      "src": ["apps/web/src/file-kind.ts picture"]
-    },
+    { "label": "Extension", "value": "`.png`", "src": ["apps/web/src/file-kind.ts picture"] },
     {
       "label": "Media type",
       "value": "`image/png`",
@@ -70,7 +66,7 @@
       "h2": "What the Image app does with PNG",
       "paragraphs": [
         "The Image app opens PNG with the browser's own decoder and saves PNG without loss, transparency included. A new image is saved as PNG unless you choose another format, and SVG, HEIC, JPEG XL and camera RAW files, which the Image app opens but does not write, are saved as PNG too.",
-        "The editor works at 8 bits a channel, so a 16-bit PNG opens at 8 bits. An animated PNG (APNG) opens as frames with their delays, and an animation saved as PNG is written as APNG. Save As can also cut a still PNG to a palette of 256 down to 16 colours, which makes it smaller. When you save a changed PNG, its text chunks are kept, and its colours are converted to sRGB without the colour profile."
+        "The editor shows and paints 8 bits a channel. A 16-bit PNG is saved at 16 bits again as long as your only changes are adjustment layers such as Levels or Curves; a notice names the edits that keep them. An animated PNG (APNG) opens as frames with their delays, and an animation saved as PNG is written as APNG. Save As can also cut a still PNG to a palette of 256 down to 16 colours, which makes it smaller. When you save a changed PNG, its text chunks are kept, and its colours are converted to sRGB without the colour profile."
       ],
       "src": [
         "packages/image-editor/src/codec.ts encode decode",
@@ -80,7 +76,8 @@
         "apps/web/src/file-kind.ts picture openOnly",
         "packages/image-editor/src/shell.svelte.ts SAVES",
         "docs/spec/image-editor.md › Animation (Formats in and out: APNG)",
-        "docs/spec/image-editor.md › Full image editor › Formats (Save options) PNG: Colors"
+        "docs/spec/image-editor.md › Full image editor › Formats (Save options) PNG: Colors",
+        "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)"
       ]
     }
   ],
@@ -102,18 +99,9 @@
         "label": "PNG",
         "cells": ["Lossless", "Yes, smooth", "Screenshots, logos, text, diagrams"]
       },
-      {
-        "label": "JPG",
-        "cells": ["Lossy", "No", "Photos"]
-      },
-      {
-        "label": "WebP",
-        "cells": ["Lossy or lossless", "Yes, smooth", "Images on web pages"]
-      },
-      {
-        "label": "GIF",
-        "cells": ["Lossless, 256 colours", "On or off only", "Small animations"]
-      }
+      { "label": "JPG", "cells": ["Lossy", "No", "Photos"] },
+      { "label": "WebP", "cells": ["Lossy or lossless", "Yes, smooth", "Images on web pages"] },
+      { "label": "GIF", "cells": ["Lossless, 256 colours", "On or off only", "Small animations"] }
     ],
     "src": ["general: PNG, JPEG, WebP and GIF feature comparison, format specifications"]
   },

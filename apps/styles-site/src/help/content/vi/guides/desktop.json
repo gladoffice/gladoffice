@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Các gói Linux khác, `.rpm` và Flatpak, sẽ có trong bản Beta. Trước đó, AppImage chạy được trên Fedora và các hệ thống khác.",
+          "text": "Sẽ có thêm các gói Linux, `.rpm` và Flatpak. Trước đó, AppImage chạy được trên Fedora và các hệ thống khác.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Mọi thứ cần để mở, chuyển đổi và lưu tài liệu đều có trong ứng dụng: trình chuyển đổi tài liệu, nhận dạng chữ cho cả 21 ngôn ngữ và **Xóa nền**. Không phần nào trong số này phải tải về khi dùng lần đầu."
         },
         {
-          "text": "Riêng **Khử nhiễu thông minh** trong trình chỉnh sửa ảnh tải mô hình từ trang của GladOffice khi dùng lần đầu."
+          "text": "**Khử nhiễu thông minh** của trình chỉnh sửa ảnh và tính năng nhận dạng giọng nói (**Chép lời nói…**, **Đọc chính tả**) vẫn tải mô hình từ trang của GladOffice khi bạn dùng lần đầu."
         },
         {
           "text": "Mẫu, ảnh trong thư viện và phông chữ GladOffice vẫn được lấy từ các trang của GladOffice khi dùng lần đầu và được giữ trong bộ nhớ đệm của ứng dụng. Tài liệu chỉ dùng phông chữ của hệ thống và không có ảnh thư viện thì hoạt động đầy đủ mà không cần kết nối."
@@ -60,7 +60,16 @@
           "text": "Khi GladOffice đang chạy mà bạn mở lại, các tệp được chuyển cho cửa sổ đang mở."
         },
         {
-          "text": "Hàng thẻ chính là thanh tiêu đề của cửa sổ, có nút thu nhỏ, phóng to và đóng riêng."
+          "text": "Hàng thẻ chính là thanh tiêu đề của cửa sổ, chứa các nút thu nhỏ, phóng to và đóng. Trên Windows 11, trỏ vào nút phóng to để chọn bố cục gắn cửa sổ."
+        },
+        {
+          "text": "**Thanh nhanh** chuyển đổi và mở tệp từ bất kỳ chương trình nào: nhấn Ctrl+Alt+Space (⌃⌥⌘Space trên máy Mac) khi GladOffice đang chạy, rồi gõ điều bạn muốn hoặc thả một tệp vào. Tệp mới được ghi bên cạnh tệp cũ. Cài đặt › **Thanh nhanh** đổi phím tắt hoặc tắt tính năng này."
+        },
+        {
+          "text": "**Chuyển đổi bằng GladOffice…** nằm trong menu chuột phải của tệp trên Windows (trên Windows 11 là trong **Hiển thị thêm tùy chọn**) và, với gói `.deb`, trong trình quản lý tệp của KDE và Cinnamon."
+        },
+        {
+          "text": "Khi trình chiếu, **Điều khiển từ xa** biến điện thoại cùng mạng thành điều khiển từ xa có ghi chú của bạn và con trỏ laser ([Bản trình bày](apps/slides))."
         }
       ]
     },

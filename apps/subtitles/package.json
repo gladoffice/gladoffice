@@ -7,7 +7,8 @@
   "description": "GladOffice Subtitle editor: a table of cues with a linked video or sound, timing tools and checks (docs/spec/subtitles.md)",
   "exports": {
     ".": "./src/index.ts",
-    "./agent/surface": "./src/agent/surface.ts"
+    "./agent/surface": "./src/agent/surface.ts",
+    "./shortcut-list": "./src/shortcut-list.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

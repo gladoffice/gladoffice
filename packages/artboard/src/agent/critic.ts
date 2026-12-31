@@ -20,6 +20,7 @@ import {
 import { estimateLayouter } from './critic-layouter'
 import { checkContrast, checkFormContrast } from './critic-contrast'
 import { checkStyle } from './critic-style'
+import { checkKickers, checkTextTics, kickerHabit } from './critic-tics'
 import { checkCovered, checkCrossing, checkOverlaps } from './critic-overlap'
 import {
   checkAlignment,
@@ -79,6 +80,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
   const indexes = opts.pages ?? doc.pages.map((_, i) => i)
   // real-model evaluation, 2026-11-13: new site pages linked from nowhere
   const linked = kind === 'site' || kind === 'app' ? linkedPages(doc) : undefined
+  const habit = kickerHabit(doc)
   for (const index of indexes) {
     const page = doc.pages[index]
     if (!page) continue
@@ -116,6 +118,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
       }
       if (!covered) checkCrossing(c, t)
       checkLeftover(c, t)
+      checkTextTics(c, t)
       checkContrast(c, t)
       checkSmall(c, t)
       checkOrphans(c, t, body)
@@ -132,6 +135,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
     checkPictures(c)
     if (linked) checkUnlinked(c, linked)
     checkDeadEnds(c)
+    if (habit) checkKickers(c, habit)
     if (opts.style) checkStyle(c, opts.style)
   }
   const rank: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
@@ -147,7 +151,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
 }
 
 /** checks whose findings repeat on many texts of one style */
-const MERGED = new Set<CriticCheck>(['contrast', 'small-text'])
+const MERGED = new Set<CriticCheck>(['contrast', 'small-text', 'tic'])
 
 /**
  * The same finding on several texts of a page (a colour on a ground, a size) is one

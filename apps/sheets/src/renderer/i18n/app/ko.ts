@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const ko = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: '차트 동영상',
+  appChartVideoNeedsTable: '먼저 머리글과 숫자가 있는 표를 선택하세요.',
   appRemoveBackground: '배경 제거',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: '셀에 배치',
+  appPlaceOverCells: '셀 위에 배치',
   appEditPicture: '이미지 편집',
   appDelimitedSaveTitle: '{format} 형식으로 저장하시겠습니까?',
   appDelimitedSaveBody:
@@ -302,10 +302,10 @@ export const ko = {
   appPivotSheetNoStructural:
     '이 시트의 피벗 테이블은 셀과 함께 이동하지 않습니다 — 여기서는 행과 열을 삽입하거나 삭제할 수 없고, 셀을 병합할 수도 없습니다. 데이터 사본처럼 피벗 테이블이 없는 시트에서 변경하세요.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    '피벗 테이블이 이 시트의 데이터를 사용합니다. 머리글 행과 데이터 행 하나, 데이터 열 하나를 유지해야 하며 셀이나 부분합은 삽입할 수 없습니다. 행이나 열 전체를 삽입하거나 삭제하거나, 다른 시트에 사본을 만들어 작업하세요.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot}에서 {fields} 필드를 사용합니다. 열을 삭제해도 피벗 테이블의 값은 유지되지만, 해당 필드를 빼도록 피벗 테이블을 편집할 때까지 새로 고칠 수 없습니다.',
+  appPivotFieldGoes: '열 삭제',
   appSaveErrPivotSourceShift:
     '피벗 테이블은 행 또는 열이 삽입되거나 삭제된 시트에서 데이터를 가져옵니다 — 이 상태로는 저장할 수 없습니다. 해당 변경을 실행 취소한 후 저장하세요.',
   appSaveSerializeFailed: '통합 문서를 저장할 수 없습니다. 편집 내용은 열린 상태로 유지됩니다',
@@ -382,6 +382,8 @@ export const ko = {
   appPictureBadType: 'PNG, JPEG, GIF 이미지만 지원됩니다.',
   appPictureInserted: '이미지를 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   // Tables
+  appSheetTooLargeForLines:
+    '이 시트는 너무 커서 행, 열 또는 셀을 삽입, 삭제, 이동, 정렬하거나 병합한 뒤에는 저장할 수 없습니다. 셀 편집은 저장할 수 있습니다. 이 변경은 Excel이나 더 작은 파일에서 하세요.',
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
   appTableTotalsRow: '표의 요약 행은 삭제하거나 이동할 수 없습니다.',
   appTableMoveAcrossSheets:
@@ -532,7 +534,7 @@ export const ko = {
   appOpened: '{name}을(를) 열었습니다 — 셀 편집은 ⌘S로 파일에 저장합니다.',
   appOpenFailed: '통합 문서를 열 수 없습니다.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    '이 통합 문서는 파일이 손상되었거나 특이한 방식으로 만들어져 GladOffice에서 변경한 셀을 저장할 수 없습니다. Excel에서 열어 새 사본으로 저장한 뒤 그 사본에서 작업하세요.',
   appCsvCut: '파일의 일부만 열었습니다. 시트에는 최대 1,048,576행과 16,384열을 담을 수 있습니다.',
   appGladsheetInvalid: '이 GladOffice 통합 문서를 읽을 수 없습니다: {details}',
   appGladsheetNewer:
@@ -1181,12 +1183,12 @@ export const ko = {
   appGroupProofing: '언어 교정',
   appWorkbookStatsLabel: '통합 문서 통계',
   appSheetsCellsFormulas: '시트, 셀, 수식',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: '접근성 검사',
+  appCheckAccessibilityDetail: '통합 문서를 소리로 듣거나 저시력인 독자에게 방해가 되는 부분 찾기',
   appTranslate: '번역',
   appGroupLanguage: '언어',
   appTranslateTitle: 'AI로 선택 영역 번역',
+  appTranslateDocument: '문서 번역…',
   appNewCommentDetail: '추가 또는 편집',
   appDeleteLabel: '삭제',
   appNoteAtSelection: '선택 위치의 노트',

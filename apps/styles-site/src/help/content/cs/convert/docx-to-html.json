@@ -37,6 +37,9 @@
     },
     {
       "text": "Jazyk textu v `<html lang>` a směr zprava doleva pro arabštinu či hebrejštinu."
+    },
+    {
+      "text": "Poznámky pod čarou a vysvětlivky jako seznam za textem, propojené oběma směry."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "Stránka tvoří jeden dlouhý sloupec bez konců stránek; záhlaví a zápatí se vynechají."
     },
     {
-      "text": "Sledovaná odstranění se vynechají a komentáře se nezobrazují."
+      "text": "Sledované změny se zapíšou tak, jako byste je přijali. Komentáře a skrytý text se vynechají."
     },
     {
       "text": "Vložená písma zvětšují soubor oproti samotnému textu."

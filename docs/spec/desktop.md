@@ -172,7 +172,8 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   `fetch_send` unless its URL is on this computer (a local model; desktop-network.md, Requests
   to this computer), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
   answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
-  `acpProblem_offline`). A phone remote (phone-remote.md) is refused too. Turning the switch on
+  `acpProblem_offline`). A phone remote (phone-remote.md) and publishing a website
+  (publish-site.md) are refused too. Turning the switch on
   stops the local agents and the phone remote already running. A local AI provider on this
   computer keeps working, as its requests go through `fetch_send`, not Chromium.
 - **The start.** Only the switch (`settings.json`) is read before the window opens. The pinned
@@ -644,10 +645,10 @@ start at the document` (`apps/web/tests/workspace-git-folder.test.ts`), `holds_m
 The shell's top bar, the tab row, is the window's title bar (owner decision,
 2026-11-10; [shell.md](shell.md#header), The bar is the title bar):
 
-- **Windows and Linux**: the window has no native frame (`frame: false` in
-  `electron/main.ts`). The bar drags the window through `app-region: drag` under
+- **Windows and Linux**: the window has no native frame (`electron/window-buttons.ts`:
+  `frame: false` on Linux, `titleBarStyle: 'hidden'` on Windows). The bar drags the window through `app-region: drag` under
   `data-window-frame` (its empty parts; links, buttons, tabs and inputs are `no-drag` and
-  stay controls), and Chromium maximises or restores it on a double-click there; its own
+  stay controls), and Chromium maximises or restores it on a double-click there. On Linux its own
   Minimize, Maximize/Restore and Close window buttons call the commands `window_minimize`,
   `window_toggle_maximize` and `window_close` (which asks to close exactly as the system's
   button does; a close may wait for a git version still being made, git-folder.md, Saving),
@@ -665,10 +666,21 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
   onto a visible display, never the frame.
 - Real desktops (GNOME, KDE; Wayland, X11; Windows 10 and 11) are still to check with the
   Electron app (TODO.md).
-- **Windows 11 snap layouts** (the flyout on hovering Maximize) need the system to
-  hit-test the button as `HTMAXBUTTON`, which a button drawn in the page cannot answer.
-  Electron's `titleBarOverlay` draws the system's own buttons and gives the flyout: Beta
-  (owner decision 6 in desktop-electron.md). Win+Z and dragging to a screen edge still snap.
+- **Windows: the system draws the buttons** (Electron's `titleBarOverlay`; decision 6 in
+  desktop-electron.md; done 2026-12-31). Windows 11 opens its snap layouts only over a button
+  that answers `HTMAXBUTTON`, which one drawn in the page cannot. Budget: 60 lines without
+  tests, no new string.
+  - The page sees it as the installed web app's window controls overlay (shell.md, The bar is
+    the title bar): the bar keeps clear of the buttons on whichever side they are, and draws
+    its own only while there is no overlay. In a right-to-left Windows the buttons are at the
+    left, whatever the page's language.
+  - The buttons are 44 px high with no background of their own, so the bar's colour shows in
+    every shade. Only their symbols are coloured, black or white, from the page's
+    `theme-color`, which is the bar's colour. In a contrast theme they keep the system's
+    colours.
+  - They lie over everything in the page, so a modal dialog and the template preview start
+    below them. In full screen Electron gives them no height.
+  - Linux and macOS are as before.
 
 Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
 [shell.md](shell.md#header).
@@ -747,7 +759,8 @@ comparison table:
   **Check and install automatically** (the default), **Check and tell me**, **Don't
   check**. For a `.deb` a note says that it never updates itself. For the Microsoft Store
   package the three choices are hidden and one line says "Updated automatically by the
-  Microsoft Store" (`appUpdatesStore`).
+  Microsoft Store" (`appUpdatesStore`); for a Flatpak one says that the system's software updater
+  installs new versions.
 - **Storage**: the Install dialog's section (`StorageSection.svelte`), measured and
   cleared by the app: "Used about {size}" is everything in the app's data, local data,
   cache and config folders (`app_storage`); **Clear cached templates, fonts, pictures and
@@ -757,14 +770,15 @@ comparison table:
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
   app deletes an update waiting to install with the updater's cache folder,
   turns local agents off and stops them (their settings back to the defaults,
-  docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
+  docs/spec/ai-acp.md), deletes the keychain's AI entry and Cloudflare token, the update setting and any downloaded installer,
   the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder)),
   the spelling languages and added words (desktop-electron.md, Spelling in the documents editor)
   and every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`), and Home
   reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
-  › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
-  file (all three for a build of unknown kind). The Windows uninstaller also deletes the
+  › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; `.rpm`, `sudo dnf remove
+gladoffice`; Flatpak, `flatpak uninstall com.gladoffice.GladOffice`; AppImage, delete the
+  file; macOS, move it to the Trash (a build of unknown kind shows the released packages'). The Windows uninstaller also deletes the
   updater's folder (`%LOCALAPPDATA%\gladoffice-updater`).
 
 Acceptance (`apps/web/tests/components/app-updates-dialog.test.ts`): `Updates and
@@ -810,6 +824,7 @@ the main process, with our own minisign check before anything installs (owner de
   | `.deb` with our apt source | no check of its own: the system's software updater updates it                                        | the same          |
   | `.deb` without it          | a notice with **Download** (the release page in the browser)                                         | the same          |
   | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                            | the same          |
+  | Flatpak                    | no check of its own: the system's software updater updates it                                        | the same          |
 
   A `.deb` never updates itself: apt owns its files. The `.rpm` (Beta) is treated as a
   `.deb` without our apt source until a dnf repository exists
@@ -908,16 +923,15 @@ desktop-electron.md, Packaging and signing):
 | Linux   | AppImage (x86_64)                   | `package.mjs --linux deb,AppImage` on Linux                                                            |
 | Linux   | `.deb` (amd64)                      | the same run                                                                                           |
 | Linux   | `.rpm` (x86_64)                     | `package.mjs --linux rpm` on Linux; not released yet ([below](#the-rpm))                               |
-| Linux   | Flatpak                             | Beta (owner decision, 2026-12-11); until then the AppImage serves other systems                        |
+| Linux   | Flatpak (x86_64)                    | `flatpak.mjs` from a released `.deb`; not released yet ([below](#flatpak))                             |
 | Windows | NSIS installer (x64)                | `package.mjs --win` on Windows                                                                         |
 | Windows | MSIX (x64), for the Microsoft Store | the Windows run's app folder, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix)) |
 | macOS   | `.dmg` (arm64)                      | `package.mjs --mac --arch arm64` on macOS, unsigned ([below](#unsigned-macos-app))                     |
 | macOS   | `.dmg` (x64)                        | `package.mjs --mac --arch x64` on an Intel Mac; not released yet                                       |
 
 The Alpha update's Linux packages are the `.deb` and the AppImage only. The `.rpm` (a dnf
-repository later; it updates by download until then) and a Flatpak (first a self-hosted
-bundle and repository on our own site, with a Flathub submission prepared alongside) come
-in Beta.
+repository later; it updates by download until then) and a Flatpak (a self-hosted
+bundle and repository on our own site; no Flathub, [below](#flatpak)) come in Beta.
 
 The Linux packages carry no third-party code signature: the update packages carry the
 updater's own minisign signature ([Updates](#updates)) and the apt repository is signed with
@@ -936,6 +950,9 @@ suite, New packages). It holds the `.deb`'s files but our apt key, under the sam
 - **Dependencies** are library names (`libgtk-3.so.0()(64bit)`), which every rpm system's
   packages provide, whatever each system calls them.
 - **Version.** `1.0.0-alpha.1` is `1.0.0~alpha.1`, which rpm orders before 1.0.0.
+- **Installing** is `sudo dnf install ./GladOffice-linux-x86_64.rpm`. The package has no OpenPGP
+  signature: since version 6 `rpm -i` and `rpm -U` refuse it, while dnf takes a file the user
+  names.
 - **Updating.** rpm runs the old package's removal script after the new one's install step, and
   electron-builder's would take `/usr/bin/gladoffice` away; ours ends at once unless the last
   copy goes (`rpmAfterRemove`).
@@ -945,14 +962,70 @@ suite, New packages). It holds the `.deb`'s files but our apt key, under the sam
   it in a Fedora container, looks for libraries it does not ask for, starts the app
   (`launch-check.mjs`), updates it over itself and removes it.
 
-Before it is released: its name in `release-assets.json` and the Install dialog, its own steps
-under Uninstall in Updates & storage (until then it shows every package's), a size budget, and its
-job in `desktop-release.yml`.
+Before it is released: a green run of its job, its name in `release-assets.json` and the Install
+dialog, and its job in `desktop-release.yml`. The first run (52868812900, 2026-12-31) installed and
+started the app in Fedora 45 and stopped only at the script's own `rpm -U`, which refused the
+unsigned package; without the converter it is about 250 MiB.
 
 Acceptance (`node --test apps/desktop/scripts/*.test.mjs`): `the .rpm installs what the .deb
 does, without the apt key, and removes all of it`, `rpm inspection accepts the same files`,
 `rpm inspection rejects a mismatched version`, `rpm inspection rejects a launcher of another
 name` (the last three skip without `rpmbuild`).
+
+### Flatpak
+
+One package for every Linux system with Flatpak, from our own repository (decision 2026-12-11).
+Built and tested only by the workflow `desktop-flatpak.yml`, started by hand; not released yet.
+
+- **From the released `.deb`.** `scripts/flatpak.mjs build` puts the files of a tag's published
+  `.deb` into a Flatpak on `org.freedesktop.Platform` with `org.electronjs.Electron2.BaseApp`
+  (`refs` names both with their version). Nothing is compiled, so the Flatpak is the app the other
+  systems got, and making it can neither hold up nor change the desktop release. The desktop file,
+  the icon and the MIME definitions go under the app id, as Flatpak exports only those;
+  `com.gladoffice.GladOffice.metainfo.xml` is what software centres show. The file manager menus
+  stay out: Flatpak exports none.
+- **What the sandbox lets through** (`PERMISSIONS`): network; Wayland, or X11 where there is no
+  Wayland; sound; printers (`--socket=cups`), as `window.print()` opens GTK's own dialog, not the
+  print portal; `--filesystem=host`, as a save writes beside the file and renames, and document
+  folders, project folders, history in a folder and Recent need the real path, not the single file
+  the file portal gives; `--device=all` for the graphics card, the camera and MIDI keyboards; the
+  keychain (`org.freedesktop.secrets`) and "show in folder" (`org.freedesktop.FileManager1`).
+  Never `org.freedesktop.Flatpak`, which would let the app start any program of the system.
+- **What does not work inside it**: LibreOffice of the system (the app's own converter does the
+  work), local agents installed outside the home folder, and the agent connector of the system's
+  `gladoffice` command, which cannot see the app's socket.
+- **Updates are Flatpak's**: the app makes no check of its own (`flatpak` in `package-type`,
+  `Package::Flatpak`), and Updates & storage says that the system's software updater installs new
+  versions. The bundle names the repository, so an app installed from it is updated too.
+- **The repository** (`flatpak.mjs site`) is a static OSTree repository with the newest version
+  only, signed with the apt key, for a Cloudflare Pages project of its own,
+  `flatpak.gladoffice.com`. A Pages file may not exceed 25 MiB, so the few larger objects
+  (Electron, `app.asar`) are assets of the tag's release, `flatpak-<hash>.filez`, which
+  `_redirects` leads to. `gladoffice.flatpakref` installs the app, `gladoffice.flatpakrepo` adds
+  the repository. The bundle is `gladoffice-linux-x86_64.flatpak`. No asset starts with
+  `GladOffice-`: a later run of `desktop-release.yml` on the tag refuses such a file when it is
+  not in the signed `SHA256SUMS`.
+- **Checks.** `flatpak-smoke.sh` installs it from the repository, looks for libraries that neither
+  the runtime nor the base has, starts the app (`launch-check.mjs --flatpak`) and removes it. Once
+  signed, the repository must answer `flatpak update --appstream` with the published key.
+
+**Flathub is not planned** (owner decision, 2026-12-31). Its rules (docs.flathub.org, For app authors ›
+Requirements, read 2026-12-31) say that a manifest "must not contain AI-generated or AI-assisted
+content", that AI agents must not open the submission, and that all AI-made code in the app is to be
+disclosed. An open-source app must be built entirely from source without network, the store takes
+only stable releases, and an app that has "only existed for a very short period of time" is
+generally refused. The files here must not be sent there.
+
+Acceptance (`apps/desktop/scripts/flatpak.test.mjs`): `the Flatpak holds the .deb's app under names
+Flatpak exports, and says what it is`, `the desktop file's command is the Flatpak's and its icon the
+app id`, `the metainfo file is valid AppStream and calls a pre-release a development one`, `the
+sandbox lets no program of the system be started, and lets the app print`, `a file too large for the site is a release
+asset, and the site leads to it`, `the Flatpak workflow takes the tag's checked .deb, starts by hand
+and publishes nothing`; (`launch-check.test.mjs`) `a Flatpak's launcher gets its own arguments
+first and keeps the session bus`; (`updates.rs`) `a_flatpak_never_updates_itself_nor_checks_by_itself`;
+(`app-updates-dialog.test.ts`) `a Flatpak names flatpak for uninstalling and the system updater in
+place of the choices`, `an .rpm install names dnf for uninstalling, and a new version leads to its
+download`.
 
 ### Unsigned Windows installer
 
@@ -1293,6 +1366,10 @@ contributors`; site-pages.md, Licences page),
 `a release signs its update packages, publishes latest.json and builds the signed apt repository`
 (both renamed for electron-builder's feeds in step 10); the packaging tests in
 desktop-electron.md, Building the packages (step 8).
+Window buttons (`apps/desktop/electron/window-buttons.test.ts`): `only Windows draws its own
+window buttons over the bar`, `the Windows buttons follow the bar's colour, but not in a contrast
+theme`.
+
 Window (`apps/desktop/electron/window.test.ts`): `every close request waits for the page's
 pending version`, `a remembered position is used only on a visible display`; the IPC gate's
 window commands in desktop-electron.md, IPC calls.

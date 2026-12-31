@@ -44,7 +44,7 @@
       "text": "DOC lebih dahulu dibaca oleh LibreOffice, sehingga bidang lama, objek gambar, atau tata letak tidak umum bisa terlihat sedikit berbeda dari Word."
     },
     {
-      "text": "Font yang tidak ada di perangkat Anda digambar dengan font serupa, dan aplikasi menyebutkannya setelah ekspor."
+      "text": "Font yang tidak ada di perangkat Anda digambar dengan font serupa, dan aplikasi menyebutkannya sebelum menulis PDF."
     },
     {
       "text": "Setiap halaman memuat gambar 192 dpi di bawah teksnya, sehingga PDF bisa lebih besar daripada buatan Word."

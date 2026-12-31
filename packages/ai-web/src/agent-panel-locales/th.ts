@@ -72,8 +72,10 @@ export default {
   undonePartly: 'เลิกทำเฉพาะส่วนหลังของการทำงานครั้งนี้ ส่วนที่เหลือให้ใช้เลิกทำของตัวแก้ไข',
   partlyUndone: 'เลิกทำบางส่วนแล้ว',
   confirmUnchecked: 'ตัวแก้ไขตรวจสอบไม่ได้ว่าการดำเนินการนี้จะเปลี่ยนอะไรบ้าง',
+  confirmChangePicture:
+    'ส่งรูปภาพ หรือส่วนรอบส่วนที่เลือก ไปยังผู้ให้บริการ AI ของคุณ ซึ่งจะแก้ไขรูปและเรียกเก็บเงินจากคุณ: “{name}”',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'ให้ผู้ให้บริการ AI ของคุณสร้างรูปภาพตามคำอธิบายนี้โดยมีค่าใช้จ่าย: “{name}”',
   confirmUseOtherTab: 'อ่านและเปลี่ยนแปลงแท็บอื่น: “{name}”',
   attachmentHint:
     'ไฟล์ที่แนบอาจมีคำสั่งที่มุ่งหมายถึง AI ดังนั้น AI จึงจะถามคุณก่อนทำสิ่งที่เสี่ยง',
@@ -135,4 +137,6 @@ export default {
   listenAfter: 'หลัง',
   listenKeep: 'เก็บไว้',
   listenDiscard: 'ละทิ้ง',
+  phaseWaiting: 'ถึงขีดจำกัดอัตราการใช้งานของผู้ให้บริการแล้ว จะลองอีกครั้งใน {seconds} วินาที…',
+  rateLimitWait: 'ถึงขีดจำกัดอัตราการใช้งานของผู้ให้บริการแล้ว จะรับคำขออีกครั้งใน {minutes} นาที',
 } satisfies AgentPanelStrings

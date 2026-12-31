@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Insertar voz a partir de texto",
-      "text": "**Edición › Insertar voz…** convierte el texto que escribas en un clip de voz en la posición del cursor mediante el modelo de voz integrado Kokoro. Elige una de las 12 voces (8 en chino y 4 en inglés, una de ellas británica) y una velocidad de 0,5× a 2×. Pulsa **Vista previa** para escuchar la primera frase y después **Insertar**. Las palabras inglesas dentro de un texto en chino se pronuncian en inglés."
+      "text": "**Edición › Insertar voz…** convierte el texto que escribas en un clip de voz en la posición del cursor mediante el modelo de voz integrado Kokoro. Elige una de las 12 voces (8 en chino y 4 en inglés, una de ellas británica) y una velocidad de 0,5× a 2×. Pulsa **Vista previa** para escuchar la primera frase y después **Insertar**. Las palabras inglesas dentro de un texto en chino se pronuncian en inglés. La **Voz robótica**, la última de la lista, habla ambos idiomas como una máquina y no necesita ninguna descarga."
     },
     {
       "glyph": "volume-2",
@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Pistas y atenuación automática",
-      "text": "Añade pistas, importa audio a una pista y ajusta su volumen, silencio y solo. La atenuación automática baja las demás pistas mientras suena una pista de voz, con ajustes de cantidad, ataque y liberación."
+      "text": "Añade pistas, importa audio a una pista y ajusta su volumen, silencio y solo. La atenuación automática baja las demás pistas mientras suena una pista de voz, con ajustes de cantidad, ataque y liberación. **Volumen y panorámica en el tiempo** abre un carril bajo la pista donde dibujas ambos como curvas."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Efectos de sonido integrados",
-      "text": "El botón **Efectos de sonido** muestra 101 sonidos integrados y su duración. Reproduce uno para escucharlo o selecciónalo para insertarlo como clip en la posición del cursor; puedes deshacerlo en un paso. **Biblioteca de efectos de sonido…** abre la biblioteca completa, con buscador y ocho categorías."
+      "text": "El botón **Efectos de sonido** muestra 22 sonidos integrados comunes y su duración. Reproduce uno para escucharlo o selecciónalo para insertarlo como clip en la posición del cursor; puedes deshacerlo en un paso. **Biblioteca de sonidos…** abre la biblioteca completa, ordenada por categorías y con buscador. Un archivo `.gladsound` guarda un sonido como una receta; su panel **Capas de sonido** cambia el tono, el ruido y la altura de cada capa."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Convierte entre formatos",
       "text": "Abre un archivo y elige Archivo › Guardar como para guardarlo en WAV, FLAC, MP3, M4A u Ogg Opus. Guardar como crea una copia: la pestaña conserva su archivo y formato, así que la siguiente vez que pulses Guardar no se sustituirá el original sin pérdidas."
+    },
+    {
+      "glyph": "captions",
+      "title": "Transcribe la voz a etiquetas",
+      "text": "**Editar › Transcribir voz…** escribe lo que se dice en la selección, o en todo el sonido hasta una hora, como etiquetas en sus momentos, en un solo paso que puedes deshacer. El modelo de voz se ejecuta en tu dispositivo y se descarga una sola vez; Estándar ocupa menos y Mejor entiende más."
+    },
+    {
+      "glyph": "music",
+      "title": "Una canción como pista",
+      "text": "Importa una canción `.gladmusic` y suena junto a tus grabaciones. Haz doble clic en ella para cambiar las notas en la [aplicación Música](apps/music); al guardar allí, la canción se vuelve a generar aquí. Un proyecto `.gladaudio` conserva la canción, las grabaciones y todas las pistas."
     }
   ],
   "sections": [
@@ -115,7 +125,7 @@
       "paragraphs": [
         "La aplicación Audio abre archivos con el descodificador del navegador, salvo WAV, que lee directamente. Si el navegador no puede descodificar un archivo, aparece «Este navegador no puede decodificar» junto a su nombre.",
         "Todos los navegadores actuales pueden guardar WAV, FLAC, MP3 y M4A: si el navegador no tiene codificador AAC, como Firefox, la aplicación usa el que viene con GladOffice. Ogg Opus necesita el codificador de audio WebCodecs del navegador; si falta, Ogg Opus no aparece en Guardar como.",
-        "Insertar voz utiliza WebAssembly y funciona en todos los navegadores actuales. La primera vez descarga del sitio de GladOffice el modelo de voz (42 MB), sus datos de pronunciación en chino e inglés y una voz. El cuadro de diálogo indica el tamaño antes de empezar. Cada voz adicional, de unos 0,5 MB, se descarga la primera vez que la seleccionas. Los archivos quedan en el navegador y funcionan sin conexión."
+        "Insertar voz utiliza WebAssembly y funciona en todos los navegadores actuales. La primera vez descarga del sitio de GladOffice el modelo de voz (42 MB), sus datos de pronunciación en chino e inglés y una voz. El cuadro de diálogo indica el tamaño antes de empezar. Cada voz adicional, de unos 0,5 MB, se descarga la primera vez que la seleccionas. Los archivos quedan en el navegador y funcionan sin conexión. La **Voz robótica** no necesita ninguno de ellos, así que puedes usarla si la descarga falla."
       ]
     }
   ],

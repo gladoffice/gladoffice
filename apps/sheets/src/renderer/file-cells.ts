@@ -105,7 +105,7 @@ const hasMoved = ({ editJournal: { structuralOps, sheets } }: LazyWorkbookState)
  *  say nothing of the lines it had. */
 export const hasMovedCells = ({ structuralOps, arrivals }: EditJournal, sheetId: string): boolean =>
   (arrivals.get(sheetId)?.length ?? 0) > 0 ||
-  (structuralOps.get(sheetId)?.some(isCellMove) ?? false)
+  (structuralOps.get(sheetId)?.some((op) => isCellMove(op) && op.kind !== 'grow') ?? false)
 
 /** Where the lines of the file put a cell now and what its formula says there; undefined when it
  *  is all as in the file. */

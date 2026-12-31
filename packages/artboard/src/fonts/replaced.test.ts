@@ -2,18 +2,16 @@
 // @vitest-environment jsdom
 // Fonts that will be replaced (docs/spec/font-embedding.md, 10): Export names them first.
 import { resetDeviceFonts } from '@gladoffice/fonts'
+import type { ConfirmLabels } from '@gladoffice/platform'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createText } from '../utils/factory'
-import {
-  closeOverlays,
-  confirmReplacedFonts,
-  finishDialog,
-  overlays,
-} from '../components/overlays.svelte'
+import { confirmReplacedFonts } from '../components/overlays.svelte'
 import type { ArtboardDocument } from '../types'
 
+const confirm = vi.fn(async (_message: string, _labels?: ConfirmLabels) => true)
+
 afterEach(() => {
-  closeOverlays()
+  confirm.mockClear()
   vi.unstubAllGlobals()
   resetDeviceFonts()
 })
@@ -43,28 +41,28 @@ const doc = (...families: string[]) =>
 
 it('Export asks before writing when fonts will be replaced', async () => {
   nothingInstalled()
-  const cancelled = confirmReplacedFonts(doc('Inter', 'Calibri', 'Nowhere Sans'), 'pdf')
-  await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
-  expect(overlays.dialog?.message).toContain('Nowhere Sans → a similar font')
-  expect(overlays.dialog?.message).not.toContain('Calibri')
-  expect(overlays.dialog?.message).not.toContain('Inter')
-  finishDialog('cancel')
-  expect(await cancelled).toBe(false)
-  const accepted = confirmReplacedFonts(doc('Nowhere Sans'), 'pdf')
-  await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
-  finishDialog('export')
-  expect(await accepted).toBe(true)
+  confirm.mockResolvedValueOnce(false)
+  const mixed = doc('Inter', 'Calibri', 'Nowhere Sans')
+  expect(await confirmReplacedFonts(mixed, 'pdf', confirm)).toBe(false)
+  const [message, labels] = confirm.mock.calls[0]!
+  expect(message).toContain('Nowhere Sans → a similar font')
+  expect(message).not.toContain('Calibri')
+  expect(message).not.toContain('Inter')
+  // the shell remembers the answer by these names
+  expect(labels).toEqual({ title: 'Export', confirm: 'Export', fonts: ['Nowhere Sans'] })
+  expect(await confirmReplacedFonts(doc('Nowhere Sans'), 'pdf', confirm)).toBe(true)
+  expect(confirm).toHaveBeenCalledTimes(2)
   // every font available: no question
-  expect(await confirmReplacedFonts(doc('Inter', 'Calibri'), 'pdf')).toBe(true)
-  expect(overlays.dialog).toBeNull()
+  expect(await confirmReplacedFonts(doc('Inter', 'Calibri'), 'pdf', confirm)).toBe(true)
+  expect(confirm).toHaveBeenCalledTimes(2)
 })
 
 it('Export to a format that keeps font names asks nothing, and a failing check never stops it', async () => {
   nothingInstalled()
-  expect(await confirmReplacedFonts(doc('Nowhere Sans'), 'pptx')).toBe(true)
-  expect(await confirmReplacedFonts(doc('Nowhere Sans'), 'gladoffice')).toBe(true)
-  expect(overlays.dialog).toBeNull()
+  expect(await confirmReplacedFonts(doc('Nowhere Sans'), 'pptx', confirm)).toBe(true)
+  expect(await confirmReplacedFonts(doc('Nowhere Sans'), 'gladoffice', confirm)).toBe(true)
+  expect(confirm).not.toHaveBeenCalled()
   const broken = { pages: null } as unknown as ArtboardDocument
-  expect(await confirmReplacedFonts(broken, 'pdf')).toBe(true)
-  expect(overlays.dialog).toBeNull()
+  expect(await confirmReplacedFonts(broken, 'pdf', confirm)).toBe(true)
+  expect(confirm).not.toHaveBeenCalled()
 })

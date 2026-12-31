@@ -1,0 +1,42 @@
+{
+  "title": "GLADSOUND-Datei: ein Soundeffekt als Rezept | GladOffice",
+  "description": ".gladsound beschreibt einen Soundeffekt als Schichten aus Tönen und Rauschen, nicht als Aufnahme. Im Browser ansehen, ändern und als WAV oder MP3 speichern.",
+  "h1": "GLADSOUND",
+  "name": "GladOffice-Klang",
+  "lead": "GLADSOUND beschreibt, wie ein Klick, ein Wusch oder eine Glocke entsteht. Es ist eine kurze Textdatei, und GladOffice erzeugt den Klang daraus.",
+  "facts": [
+    { "label": "Erweiterung", "value": "`.gladsound`" },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    { "label": "Entwickelt von", "value": "GladOffice" },
+    {
+      "label": "Dateiart",
+      "value": "JSON-Text, eine Liste von Schichten"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was darin steckt",
+      "paragraphs": [
+        "Jede Schicht nennt ein Rezept, etwa Ton, Rauschen, gezupfte Saite, Glocke oder Aufprall, mit Tonhöhe, Pegel und der Geschwindigkeit, mit der sie verklingt. Eine Schicht kann später beginnen oder sich wiederholen, jedes Mal leiser. Die Datei kann ihren Titel, ihre Urheber und ihre Lizenz nennen.",
+        "Sie enthält keine Aufnahme, kein Skript und keine Adresse; beim Öffnen wird also nichts ausgeführt und nichts geladen."
+      ]
+    },
+    {
+      "h2": "Ändern und verwenden",
+      "paragraphs": [
+        "Die App Audio zeigt die Schichten im Bereich **Klangschichten**, wo Sie einen Wert ändern und das Ergebnis hören. Sobald Sie einen weiteren Clip, eine Marke oder eine Blende hinzufügen, kann die Datei das nicht mehr speichern, und „Speichern unter“ bietet stattdessen ein Projekt oder eine Audiodatei an.",
+        "In einer Präsentation gibt **Aus einer .gladsound-Datei…** am Ende des Menüs „Sound“ einer Folie oder Animation diesen Klang."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Öffnet den Klang mit seinen Schichten, speichert ihn als `.gladsound` und schreibt ihn als WAV, FLAC, MP3, M4A oder Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

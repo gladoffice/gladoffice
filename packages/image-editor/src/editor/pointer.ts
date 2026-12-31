@@ -157,9 +157,10 @@ function pick(
   const x = Math.floor(px)
   const y = Math.floor(py)
   if (x < 0 || y < 0 || x >= ed.doc.width || y >= ed.doc.height) return
-  const d = ed.compositeCtx.getImageData(x, y, 1, 1).data
+  const [r = 0, g = 0, b = 0, a] = ed.doc.flattenBox([x, y, x + 1, y + 1]).data
+  // a transparent pixel is black, whatever colour hides under it
   ed.colors[which] =
-    `#${[d[0]!, d[1]!, d[2]!].map((c) => c.toString(16).padStart(2, '0')).join('')}`
+    `#${(a ? [r, g, b] : [0, 0, 0]).map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
 export function refreshCursor(ed: EditorState) {

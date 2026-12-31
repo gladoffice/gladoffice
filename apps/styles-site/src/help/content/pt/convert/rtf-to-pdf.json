@@ -47,7 +47,7 @@
       "text": "Objetos OLE incorporados no RTF podem aparecer como imagem ou não aparecer."
     },
     {
-      "text": "Fontes ausentes no dispositivo são renderizadas com uma fonte semelhante, e o app as identifica após exportar."
+      "text": "Fontes ausentes no dispositivo são renderizadas com uma fonte semelhante, e uma pergunta antes da exportação informa quais."
     }
   ],
   "sections": [

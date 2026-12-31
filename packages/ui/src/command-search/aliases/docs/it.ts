@@ -41,6 +41,7 @@ export default {
   'home.shading': 'sfondo paragrafo, ombreggiatura paragrafo, riempimento paragrafo',
   'home.borders': 'bordo paragrafo, contorno paragrafo, incornicia paragrafo',
   'home.styles-pane': 'riquadro stili, elenco stili, stili dei titoli',
+  'home.dictate': 'digitazione vocale, riconoscimento vocale, microfono',
   'home.find': 'trova, cerca, ricerca testo',
   'home.replace': 'trova e sostituisci, cerca e sostituisci, sostituisci testo',
   'home.select-all': 'seleziona tutto, selezione totale, seleziona ogni elemento',

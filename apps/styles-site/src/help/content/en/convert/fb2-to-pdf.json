@@ -61,6 +61,13 @@
     {
       "text": "Title, authors and language in the PDF's properties.",
       "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"]
+    },
+    {
+      "text": "References that lead to their note, and a bookmark for each section of the contents.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As › PDF",
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
     }
   ],
   "changes": [
@@ -74,10 +81,6 @@
         "packages/ebook/src/convert/pdf.ts toPdf",
         "packages/ebook/src/convert/model.ts toModel"
       ]
-    },
-    {
-      "text": "Note references are not clickable in the PDF, and there are no PDF bookmarks.",
-      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     },
     {
       "text": "Each page is also an image of about 192 dpi, so the PDF is much larger than the FB2.",

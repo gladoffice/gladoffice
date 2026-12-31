@@ -2,12 +2,12 @@
   "title": "Notový editor zdarma, bez nahrávání | GladOffice",
   "description": "Pište a přehrávejte noty v prohlížeči. Otevřete MusicXML, MIDI a ABC, přidejte akordy a doprovod a exportujte MP3, WAV, FLAC či partituru PDF.",
   "h1": "Pište, přehrávejte a převádějte noty v prohlížeči",
-  "lead": "Pište noty do osnovy, přidejte akordové značky a doprovodnou kapelu a výsledek hned uslyšíte. Otevírejte MusicXML, MIDI a ABC a exportujte zvuk nebo partituru k tisku.",
+  "lead": "Pište noty do osnovy, přidejte akordové značky a doprovodnou kapelu a výsledek hned uslyšíte. Otevírejte MusicXML, MuseScore, MIDI a ABC a exportujte zvuk nebo partituru k tisku.",
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Vlastní soubory",
-      "text": "Skladby se ukládají jako `.gladmusic`. Otevřený MusicXML, MIDI nebo ABC se změní na novou skladbu `.gladmusic` stejného názvu, takže originál se nikdy nepřepíše."
+      "text": "Skladby se ukládají jako `.gladmusic`. Otevřený soubor MusicXML, MuseScore, MIDI nebo ABC se změní na novou skladbu `.gladmusic` stejného názvu, takže originál se nikdy nepřepíše."
     },
     {
       "label": "Hudební knihovna",
@@ -22,12 +22,12 @@
     {
       "glyph": "pencil-line",
       "title": "Pište noty do osnovy",
-      "text": "Klikněte do notové osnovy nebo zadejte A až G pro zápis noty; její délku zvolte klávesou 1 až 7. Podporovány jsou ligatury, trioly, tečky, akordy s jedním společným dříkem a druhý hlas. Importovaná partitura zobrazí až osm hlasů v osnově."
+      "text": "Klikněte do notové osnovy nebo zadejte A až G pro zápis noty; její délku zvolte klávesou 1 až 7. Podporovány jsou ligatury, trioly, tečky, akordy s jedním společným dříkem a až čtyři hlasy v osnově (V přejde na další hlas). Importovaná partitura zobrazí až osm hlasů."
     },
     {
       "glyph": "layers",
       "title": "Akordy s doprovodnou kapelou",
-      "text": "Nad takty zadejte akordové značky, například Am7 nebo D/F#. Stopy podkresu, arpeggia, basy a bicích z těchto akordů vytvoří doprovod ve zvoleném stylu (pop, balada, rock, disco, bossa nova nebo valčík). Kteroukoli stopu můžete převést na noty a upravit."
+      "text": "Nad takty zadejte akordové značky, například Am7 nebo D/F#. Stopy podkresu, arpeggia, basy a bicích z těchto akordů vytvoří doprovod ve zvoleném stylu (mimo jiné pop, balada, rock, disco, bossa nova, valčík, latin, funk, reggae a country). Kteroukoli stopu můžete převést na noty a upravit. **Přechody bicích** vedou z části do části, **Mřížka bicích** nastavuje každý úder a **Přidat intro** a **Přidat závěr** tyto části napíšou z akordů samotné skladby."
     },
     {
       "glyph": "lightbulb",
@@ -52,17 +52,17 @@
     {
       "glyph": "arrow-up-down",
       "title": "Transponujte a změňte tóninu",
-      "text": "**Transponovat** posune celou skladbu nebo výběr o libovolný interval až do oktávy. Nastavení skladby mění tóninu, taktové označení a předtakt a přidává změny tóniny, taktového označení a tempa v určeném taktu."
+      "text": "**Transponovat** posune celou skladbu nebo výběr o libovolný interval až do oktávy. Nastavení skladby mění tóninu, taktové označení a předtakt a přidává změny tóniny, taktového označení a tempa v určeném taktu. **Zapsáno pro** zobrazí part v tónině, kterou čte transponující nástroj, například klarinet in B♭, a **Klíč od tohoto taktu** změní klíč uvnitř skladby."
     },
     {
       "glyph": "metronome",
       "title": "Přehrávání, metronom a odpočet",
-      "text": "Mezerník spustí a pozastaví přehrávání. Vedle tlačítka Přehrát jsou tlačítka Zastavit a Smyčka. Metronom při přehrávání vyznačí každou dobu. Odpočet o jednom nebo dvou taktech zazní před spuštěním skladby."
+      "text": "Mezerník spustí a pozastaví přehrávání. Vedle tlačítka Přehrát jsou tlačítka Zastavit a Smyčka. Metronom při přehrávání vyznačí každou dobu. Odpočet o jednom nebo dvou taktech zazní před spuštěním skladby. **Tempo cvičení** skladbu zpomalí až na 50 % se stejnou výškou tónů; skladba a její exporty si tempo ponechají."
     },
     {
       "glyph": "keyboard",
       "title": "Klavírní klaviatura na obrazovce",
-      "text": "Zobrazte klaviaturu pod partiturou a kliknutím na klávesu vložte notu. Shift a kliknutí přidá notu do akordu."
+      "text": "Zobrazte klaviaturu pod partiturou a kliknutím na klávesu vložte notu. Shift a kliknutí přidá notu do akordu. **MIDI klaviatura** přebírá noty z připojené klaviatury a **Nahrát** zapíše, co hrajete spolu se skladbou, přichycené k mřížce; váš prohlížeč musí podporovat zařízení MIDI."
     },
     {
       "glyph": "library",
@@ -72,19 +72,34 @@
     {
       "glyph": "printer",
       "title": "Vytiskněte partituru",
-      "text": "**Partitura ve formátu PDF…** rozvrhne hudbu na stránky A4 nebo Letter s názvem, skladatelem a čísly stránek. Zvolíte, zda se vytisknou i doprovodné stopy."
+      "text": "**Partitura ve formátu PDF…** rozvrhne hudbu na stránky A4 nebo Letter s názvem, skladatelem a čísly stránek. Text písně se vytiskne pod notami. Zvolíte, zda se vytisknou i doprovodné stopy."
     },
     {
       "glyph": "sparkles",
       "title": "AI čte a upravuje partituru",
       "text": "Asistent AI je volitelný a nezobrazí se, dokud nepřidáte vlastního poskytovatele AI nebo nepřipojíte agenta. Pak může partituru číst, psát i kontrolovat. Každou jeho změnu lze vrátit jedním krokem."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Piano roll a křivky",
+      "text": "**Piano roll** zobrazí tytéž noty na časové mřížce: dvojím kliknutím notu napíšete, tažením ji přesunete a tažením jejího konce změníte délku. Tlačítko **Hlasitost a panorama v čase** pod klaviaturou otevře pruh, do kterého lze obojí nakreslit pro kteroukoli stopu."
+    },
+    {
+      "glyph": "file-archive",
+      "title": "Stemy pro mixování jinde",
+      "text": "Soubor › Exportovat › **Stemy** uloží jeden zvukový soubor na stopu, všechny stejně dlouhé, do ZIP. Vynechávají poslední kompresor a limitér, takže je můžete znovu smíchat v jiném programu."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Kytarová tabulatura",
+      "text": "**Tabulatura** v nastavení stopy na kartě **Stopy** ji zobrazí pod osnovou pro kytaru, baskytaru, ukulele nebo mandolínu. Aplikace z not vypočítá pražce; nastavte tam kapodastr nebo zvolte **Strunu** vybrané noty na kartě **Značky**. Vytiskne se s partiturou a uchová se v MusicXML."
     }
   ],
   "sections": [
     {
       "h2": "Otevírání dalších notových souborů",
       "paragraphs": [
-        "Při otevření souboru MusicXML, ať je komprimovaný (`.mxl`) nebo ne, souboru MIDI či ABC ho aplikace převede na vlastní partituru a v případě potřeby zobrazí **Zprávu o převodu** podle partu a taktu. Noty se nikdy nedomýšlejí ani neopravují.",
+        "Při otevření souboru MusicXML, ať je komprimovaný (`.mxl`) nebo ne, souboru MuseScore (`.mscz` nebo `.mscx`), souboru MIDI či ABC ho aplikace převede na vlastní partituru a v případě potřeby zobrazí **Zprávu o převodu** podle partu a taktu. Noty se nikdy nedomýšlejí ani neopravují.",
         "Běžný soubor `.xml` se z úvodní stránky otevře v aplikaci Kód a text. MusicXML uložený jako `.xml` otevřete přes Soubor › Importovat… v aplikaci Hudba a noty."
       ]
     },
@@ -92,14 +107,8 @@
       "h2": "Omezení",
       "paragraphs": [
         "MP3, WAV a další zvukové soubory se otevírají v [aplikaci Zvuk](apps/audio). V aplikaci Hudba a noty použijte Přidat referenční nahrávku…, abyste mohli hrát s ní, nebo Nahrát melodii či Melodie ze zvukového souboru…, abyste melodii převedli na noty.",
-        "Text písně se zachová a vytiskne, ale hlasy jej nezpívají. Pro soubor MuseScore `.mscz` exportujte MusicXML z MuseScore a otevřete jej."
+        "Text písně se zachová a vytiskne, ale hlasy jej nezpívají. Soubor MuseScore musí pocházet z MuseScore 3 nebo 4; starší v něm otevřete a znovu uložte. GladOffice soubory MuseScore nezapisuje, takže pro cestu zpět exportujte MusicXML."
       ]
-    }
-  ],
-  "comingConversions": [
-    {
-      "text": "Otevírání souborů MuseScore `.mscz` se připravuje.",
-      "coming": true
     }
   ],
   "faq": [

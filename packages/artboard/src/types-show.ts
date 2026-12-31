@@ -65,12 +65,14 @@ export interface TalkClip {
 
 export const TALK_CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const
 export const TALK_SIZES = ['small', 'medium', 'large'] as const
-export const TALK_SHAPES = ['rectangle', 'round'] as const
+export const TALK_SHAPES = ['rectangle', 'round', 'hexagon', 'heart'] as const
 
 /** where and how the presenter's camera picture stands over the slides */
 export interface TalkCameraLook {
   /** absent: bottom right */
   corner?: (typeof TALK_CORNERS)[number]
+  /** in place of a corner: how far right and down it is, as shares of the room the slide leaves it */
+  place?: [x: number, y: number]
   /** absent: medium */
   size?: (typeof TALK_SIZES)[number]
   /** absent: a rectangle */

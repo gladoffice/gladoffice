@@ -3,11 +3,14 @@
 # @gladoffice/svg
 
 The SVG Vector editor: vector drawings, icons and animations, static SVG artwork animated on
-a keyframe timeline, with skeletal bones; saves `.svg` and exports PNG, Lottie, dotLottie,
-MP4, WebM and GIF. Editing an SVG's source as text is Code & Text (`apps/code`);
+a keyframe timeline, with skeletal bones; saves `.svg`, imports Illustrator and PDF pages,
+Lottie and DragonBones, and exports PNG, PDF, Lottie, dotLottie, MP4, WebM, GIF, APNG and WebP. Editing an SVG's source as text is Code & Text (`apps/code`);
 rasterising it is Image. The internal name stays `svg` everywhere (kind, package, switch).
 
 ## Public API
+
+The entries that matter; the rest (`./io/*`, `./model/*`, …) serve the shell's batch, the CLI and the
+libraries, and are listed in `package.json`.
 
 - `.`: `mountEditor`, a page editor the shell mounts in its own page (no iframe).
 - `./artwork`: the sampler for SVG artwork placed in Design and Video; no Svelte or store.
@@ -38,8 +41,7 @@ rasterising it is Image. The internal name stays `svg` everywhere (kind, package
 ## Tests
 
 - `bun run --filter @gladoffice/svg test` and `bun run --filter @gladoffice/svg typecheck`
-- E2E: `e2e/web/svg.spec.ts`, `svg-agent`, `svg-artwork`, `svg-assets`, `svg-bones`,
-  `svg-export` and `docs-svg` (`.spec.ts`).
+- E2E: `e2e/web/svg.spec.ts`, `svg-*.spec.ts` and `docs-svg.spec.ts`.
 
 ## Rules
 

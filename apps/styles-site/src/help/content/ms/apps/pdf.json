@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Melindungi, memadam kandungan sensitif dan menandatangani secara digital",
-      "text": "Tetapkan atau buang kata laluan, buang teks atau kawasan sensitif secara kekal dan kosongkan metadata tersembunyi sebelum berkongsi fail. Tandatangani atau perakui dengan ID digital daripada fail `.p12` atau cipta ID baharu. Anda juga boleh mengesahkan tandatangan yang sudah ada dalam fail."
+      "text": "Tetapkan atau buang kata laluan, buang teks atau kawasan sensitif secara kekal, dan kosongkan metadata sebelum berkongsi. **Alih keluar data tersembunyi** menyenaraikan komen, lampiran, data borang, skrip dan semua perkara lain yang tidak dilukis pada halaman, lalu menulis semula fail tanpanya; medan borang menjadi kandungan halaman biasa, manakala komen dibuang bersama semua yang dilukisnya, seperti kotak teks, cop dan dakwat. Tandatangani atau perakui dengan ID digital daripada fail `.p12` atau ID baharu yang anda cipta, dan sahkan tandatangan yang sudah ada dalam fail."
     },
     {
       "glyph": "minimize-2",
       "title": "Pemampatan dan pemprosesan kelompok",
-      "text": "**Mampat** mengurangkan resolusi imej kepada 300, 150 atau 96 dpi serta boleh membuang metadata atau meratakan borang. **Kelompok** boleh memutar, menambah tera air atau penomboran Bates, meratakan atau memampatkan banyak PDF sekali gus. Anda mendapat ZIP berserta laporan; fail asal tidak berubah."
+      "text": "**Mampat** mengurangkan imej kepada 300, 150 atau 96 dpi serta boleh membuang metadata atau meratakan borang. **Kelompok** memutar, menambah tera air, penomboran Bates, meratakan atau memampatkan banyak PDF sekali gus dan memberi anda ZIP berserta laporan; fail asal kekal seperti sedia ada. Untuk meletakkan logo anda pada banyak PDF, atau menggabungkan pengecaman teks dengan langkah lain, gunakan resipi dalam Tukar kelompok ([Bermula](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Menukar dan mengekstrak",
       "text": "Tab **Tukar** menyimpan PDF sebagai Word, Excel, PowerPoint, imej atau teks biasa. **Ekstrak imej** menyimpan setiap imej kecuali ikon amat kecil dan pendua. **Ekstrak teks** menyalin atau menyimpan semua perkataan. Dengan alat Pilih, klik kanan pada imej untuk menyalin atau menyimpannya secara berasingan."
+    },
+    {
+      "glyph": "eye",
+      "title": "Jadikan PDF boleh diakses",
+      "text": "**Sifat dokumen** menunjukkan apa yang akan terlepas oleh pembaca skrin: tiada tajuk atau bahasa, tiada tag, halaman imbasan tanpa teks, medan borang tanpa petua alat atau susunan Tab, dan gambar tanpa teks alternatif. Tulis teks alternatif di sebelah setiap gambar, tandakannya sebagai hiasan, atau tetapkan susunan Tab di situ. Ini bukan semakan mengikut piawaian PDF/UA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Pembantu AI",
+      "text": "Dengan penyedia AI anda sendiri disambungkan, pembantu boleh menjawab soalan tentang PDF yang terbuka, mengisi borangnya dan menyunting halamannya. **Buat anotasi untuk AI** membolehkan anda melukis tanda dan menulis nota pada halaman untuk menunjukkan maksud anda. PDF yang melarang penyalinan tidak memberikan sebarang teksnya kepada pembantu."
+    },
+    {
+      "glyph": "languages",
+      "title": "Terjemah seluruh PDF",
+      "text": "Dengan penyedia AI anda sendiri disambungkan, Semakan › **Terjemah dokumen…** menulis teks dalam bahasa lain di tempat yang sama, dalam salinan baharu atau dalam fail terbuka. Kotak dialog menyenaraikan apa yang terpaksa dibiarkan seperti asal. Teks dihantar kepada penyedia anda."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
-        "**Ke Word** dan **Ke PowerPoint** menjalankan pengecaman teks terlebih dahulu pada salinan sementara setiap halaman yang mempunyai gambar tetapi tiada teks, dalam bahasa antara muka dan bahasa Inggeris pada 300 dpi. Perkataan yang dicam menggantikan gambar dan lukisan pada halaman itu dalam fail baharu; PDF anda tidak berubah. **Ke Excel** mengekalkan halaman imbasan seperti asal.",
+        "**Ke Word** dan **Ke PowerPoint** mula-mula menjalankan pengecaman teks pada salinan sementara setiap halaman yang mempunyai gambar tetapi tiada teks, dalam bahasa antara muka dan bahasa Inggeris pada 300 dpi. Halaman yang hanya mengandungi foto kekal sebagai gambar. Perkataan yang dicam menggantikan gambar dan lukisan pada halaman itu dalam fail baharu; PDF anda tidak berubah. **Ke Excel** mengekalkan halaman imbasan seperti asal.",
         "Penukar tidak boleh membaca fon yang dipasang pada peranti anda, jadi fail baharu merujuk fon Windows dan Mac yang lazim. Baris mungkin beralih ke baris baharu di tempat yang berbeza."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "Fail HTML yang melebihi 5 MB tidak boleh ditukar kepada PDF."
+        },
+        {
+          "text": "**Alih keluar data tersembunyi** menolak PDF bertandatangan dan PDF dengan redaksi yang belum anda gunakan, dan dimatikan untuk PDF yang dilindungi. Teks yang tersembunyi di bawah gambar, bahagian gambar yang dipangkas dan teks daripada pengecaman kekal dalam fail."
         }
       ]
     }

@@ -18,8 +18,9 @@ import mono from '@gladoffice/ui/fonts/LiberationMono-Regular.ttf?url';
 import monoBold from '@gladoffice/ui/fonts/LiberationMono-Bold.ttf?url';
 import latin from '../../assets/fonts/NotoSans-Regular.ttf?url';
 import rareHan from '../../assets/fonts/RareHan.ttf.gz?url';
-import { setOfficeFaceSource, type FontProgramCache } from '@/engine/text/config';
-import { configureFallbackFonts } from '@/engine/fonts/fallback';
+// relative: the CLI's typecheck reads this file too, and `@/` is the PDF editor's own path
+import { setOfficeFaceSource, type FontProgramCache } from '../engine/text/config';
+import { configureFallbackFonts } from '../engine/fonts/fallback';
 
 export function configureFonts(cache?: FontProgramCache, baseUrl = document.baseURI): void {
   const absolute = (url: string) => new URL(url, baseUrl).href;

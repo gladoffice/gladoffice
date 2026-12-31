@@ -251,8 +251,8 @@ top window has (`desktop-window.ts`, also read by the content frame and the conn
 - Window buttons: `windowCommand('minimize' | 'toggle_maximize' | 'close' | 'is_maximized')`
   calls `window_<name>`. The page knows it runs in the desktop app
   (`platform.app === 'desktop'`), so it registers no service worker and draws its own window
-  buttons on Windows and Linux; on macOS the window keeps the system's traffic lights
-  (`titleBarStyle: 'hidden'`) over the bar. The bar drags the window through
+  buttons on Linux; on Windows and macOS the system's lie over the bar (desktop.md, Window
+  frame). The bar drags the window through
   `app-region: drag` under `data-window-frame`, its controls `no-drag`, as the installed web
   app's title bar does.
 - Agents: every agent's messages come as the `agent-message` event
@@ -278,7 +278,8 @@ it`, `Electron: a closed compute port rejects the calls in flight and the next c
 new one`, `Electron: an agent's messages come in order, those before agent_start's answer
 included, and no other agent's`, `Tauri: a raw body sends each argument in a header`. Probe
 (`e2e/desktop/probe.spec.ts`): `the page knows it is the desktop app: no service worker, its
-own window buttons, a command and an event through the platform`.
+window buttons, a command and an event through the platform`, `on Windows the system draws the
+window buttons, and Maximize answers as one, which snap layouts need`.
 
 ## Security model
 
@@ -336,7 +337,7 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   ([architecture.md](architecture.md), Outside content).
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only
   the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts`,
-  `media` (microphone, for hum to score and recording; camera, for the picture of a recorded talk, decision 2026-12-31), `midi` (keyboard input)
+  `display-capture` (it lets the app ask, and shares nothing by itself: Sharing the screen, below), `media` (microphone, for hum to score and recording; camera, for the picture of a recorded talk, decision 2026-12-31), `midi` (keyboard input)
   and `screen-wake-lock` (Present). Test in `electron/policy.test.ts`:
   `only the app can use MIDI and even it cannot use system exclusive messages`.
   - **A menu's Paste reads the clipboard** (2026-12-24; `electron/menu-paste.ts`). The preload
@@ -362,6 +363,19 @@ pastes what another program copied, and no script reads it`, `the Sheets grid's
 right-click Paste pastes what another program copied`, `SVG Vector’s Edit › Paste places
 the picture another program copied`, `Paste run from command search pastes what another
 program copied`.
+- **Sharing the screen** (decision 2026-12-31; `electron/screen-share.ts`). Electron has no picker
+  for `getDisplayMedia`, so the main process asks: macOS 15 and later and Wayland show the system's
+  own, elsewhere a menu in the window lists the screens and the open windows with their pictures.
+  Nothing is shared without that choice, and none is remembered. On Wayland our
+  menu shows too when the system gave more than one source. Windows gives the computer's sound with
+  a whole screen; a window, macOS and Linux give the picture only.
+  - While a whole screen chosen in our menu is recorded, `screen_pointer_start` and
+    `screen_pointer_stop` note where the pointer is on it, ten times a second for at most ten
+    minutes (video.md, 15). A page that has not just been given a screen gets nothing, nor does
+    any on Wayland, where the pointer over other programs is not known.
+  - Acceptance (`electron/screen-share.test.ts`): `the screen or window chosen is shared, and
+closing the menu shares nothing`, `Wayland's own picker is not followed by ours`, `the pointer is
+noted on the chosen screen only, and only after a choice`, `the notes end by themselves`. A page that loads ends them too.
 - **No runtime requests of Electron's own.** Spelling: Windows and macOS use the system's
   checker (no download). On Linux Chromium fetches Hunspell dictionaries, from Google by
   default and even with the window's `spellcheck: false` (seen 2026-12-10): the download URL
@@ -450,6 +464,7 @@ agree:
 - **Events.** One channel, `gladoffice:event`, `(name, payload)`, sent to the main window
   only: `window-maximized`, `close-requested`, `open-files`, `bridge-mail`,
   `agent-message`, `agent-permission-answered`, `update-status`, `phone-remote` (phone-remote.md),
+  `publish-progress` (publish-site.md),
   `quickbar-open-recent` (the
   quick bar window has its own channel, `gladoffice:quickbar-event`: `quickbar-files`,
   `quickbar-shown`, `quickbar-toggle`: the shortcut while the bar has the focus).
@@ -574,6 +589,10 @@ asked for while the window waits for a pending version asks nothing more`.
   time, in the order they were asked. The user's input in the window (a click, tap, Enter
   or Space) only decides when a refused address on this computer may be asked again; no
   permission depends on it. Turning Work fully offline on stops the agents it started.
+- **Publishing a website** (`publish_*`; `electron/publish.ts`, publish-site.md, 3): the main
+  process asks in the app's native dialog before each publish and alone talks to Cloudflare or GitHub, in a
+  session whose guard lets out nothing else (`publishMayReach`). The page's `keychain_*` commands
+  take the AI entry alone, so they never read a token of Publish.
 - **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,
   `downloadFile`); any other download, from an embed or a content frame, is cancelled
   (`will-download`). Test: `only the app's own downloads are saved` (`policy.test.ts`).
@@ -995,8 +1014,8 @@ After Home shows on the first start of an AppImage, NSIS or macOS install, the a
   dialog keeps them unchanged, and choosing there (or importing settings that hold it) also
   counts as an answer: once answered, the question no longer shows, in this run either.
 - Every package that checks by itself asks: the AppImage, NSIS, macOS, a `.deb` without our
-  apt source, an `.rpm` and a build of unknown kind. A `.deb` with our apt source and the Store
-  package never ask (they never check).
+  apt source, an `.rpm` and a build of unknown kind. A `.deb` with our apt source, a Flatpak and
+  the Store package never ask (they never check).
 - "After Home shows" means Home is the view in front: when a launch file opens first, the
   question waits until Home is in front. It shows at most once a run.
 - The page reads `answered` from `updates_get` (beside `mode` and `package`); `updates_set_mode`
@@ -1100,8 +1119,9 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
   installs `com.gladoffice.GladOffice.xml`. macOS: `Info.plist`'s exported types move to `extendInfo`.
 - **Linux in the Alpha update: `.deb` and AppImage only** (owner decision, 2026-12-11). The
   `.rpm` (built when asked for; dnf repository later, it updates by download until then) and a
-  Flatpak go to Beta. The Flatpak comes first as a self-hosted bundle and repository on our
-  own site, with a Flathub submission prepared alongside it.
+  Flatpak go to Beta. The Flatpak is made from the released `.deb`, as a self-hosted bundle and
+  repository on our own site; Flathub is not planned
+  ([desktop.md](desktop.md#flatpak)).
 - Licence notices: Electron's `LICENSE` and `LICENSES.chromium.html` ship in every package
   and the Licences page links them; `native-notices.mjs` covers the addon's crates on all
   three systems (closing the Windows gap in TODO).
@@ -1310,7 +1330,7 @@ Sizes table updated):
 | Addon + `gladoffice-engine`                  | ≤ 30 MB (today's Rust code without Tauri and WebKit glue) |
 | `.deb`                                       | ≤ 425 MiB (owner decision, 2026-12-11)                    |
 | NSIS (the Windows installer)                 | ≤ 401 MiB (decision 2026-12-22)                           |
-| `.rpm` (Beta)                                | set from its first CI build; it holds the `.deb`'s files  |
+| `.rpm` (Beta)                                | ≤ 425 MiB, as the `.deb`, whose files it holds            |
 | AppImage                                     | ≤ 490 MiB (owner decision, 2026-12-11)                    |
 | RAM, Home open, idle 30 s (sum of PSS)       | ≤ the web app in Chrome + 120 MB                          |
 | RAM, compute process before any native call  | 0 (not started)                                           |
@@ -1546,7 +1566,8 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
 3. The first-run update question and the Ask me prompt (Updates, First run and Ask me).
 4. Mobile stays on Tauri on the shared core, not built now (Mobile).
 5. electron-builder at build time only (Packaging and signing).
-6. Windows window buttons: ours for the Alpha update, `titleBarOverlay` in Beta.
+6. Windows window buttons: ours for the Alpha update, `titleBarOverlay` in Beta (done
+   2026-12-31: desktop.md, Window frame).
 7. Tests: the full desktop E2E runs on Linux only (the web Chromium E2E covers the UI and
    the editors); Windows and macOS run a short smoke plus OS-integration checks. The web's
    full E2E stays on Linux in three browsers, with a real-Safari smoke on macOS and a Chrome

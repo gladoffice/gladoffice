@@ -168,6 +168,44 @@ it.each([
   },
 )
 
+it('a conversation too large for the model is folded and the message sent again', async () => {
+  await setConfiguration(config)
+  const state = editor()
+  const fetch = vi.fn().mockImplementation(async () => response('A long answer '.repeat(200)))
+  const session = createAgentSession({ surface: state.surface, sessionId: 'session', fetch })
+  sessions.push(session)
+  await session.send({ text: 'Name the blue logo' })
+  fetch
+    .mockReset()
+    .mockResolvedValueOnce(
+      new Response('{"error":{"code":"context_length_exceeded"}}', { status: 400 }),
+    )
+    .mockResolvedValue(response('Fine'))
+  expect(await session.send({ text: 'again' })).toMatchObject({ outcome: 'finished' })
+  expect(fetch).toHaveBeenCalledTimes(2)
+  const body = String(fetch.mock.calls[1]![1].body)
+  expect(body).toContain('Name the blue logo')
+  expect(body.length).toBeLessThan(String(fetch.mock.calls[0]![1].body).length)
+  expect(session.snapshot.displayMessages).toContainEqual(
+    expect.objectContaining({ note: 'summarized' }),
+  )
+})
+
+it('a rate limit too long to wait for leaves its time with the failure', async () => {
+  await setConfiguration(config)
+  const state = editor()
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(new Response('', { status: 429, headers: { 'retry-after': '340' } }))
+  const session = createAgentSession({ surface: state.surface, sessionId: 'session', fetch })
+  sessions.push(session)
+  expect(await session.send({ text: 'hello' })).toMatchObject({ errorKind: 'rate-limit' })
+  expect(session.snapshot).toMatchObject({ problem: 'rate-limit', wait: 340 })
+  expect(session.snapshot.displayMessages).toContainEqual(
+    expect.objectContaining({ note: 'failed', wait: 340 }),
+  )
+})
+
 it('a run that goes offline after an edit ends, frees the editor and keeps the edit', async () => {
   await setConfiguration(config)
   const state = editor()

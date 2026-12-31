@@ -261,7 +261,7 @@ describe('the video motion guide', () => {
       // library music and built-ins only when they fit; else a score of its own
       'only where it fits really well',
       'compose the score yourself on the anchor table',
-      '101 built-in sounds',
+      'or the built-in sounds',
       // the seven steps, with the sound tools (2026-11-21)
       'music_conform with the anchor table',
       '5/8 (2+3) or 6/8 (3+3)',
@@ -482,11 +482,7 @@ describe('the video motion guide', () => {
       })
     // the twin is one text: its "How to make it" block (outside AIs only: GladOffice, code or
     // a plan; owner-approved 2026-11-21), then the core sections and the recipes in one
-    // the count of GladOffice's built-in sounds is the op guide's alone (the twin names no tool)
-    const opText = `${VIDEO_MOTION_SOURCE}\n${VIDEO_RECIPES_SOURCE}`.replace(
-      'the 101 built-in sounds',
-      'the built-in sounds',
-    )
+    const opText = `${VIDEO_MOTION_SOURCE}\n${VIDEO_RECIPES_SOURCE}`
     const how = VIDEO_MOTION_NEUTRAL_SOURCE.indexOf('Motion for a video:')
     expect(VIDEO_MOTION_NEUTRAL_SOURCE.startsWith('How to make it')).toBe(true)
     const neutralText = VIDEO_MOTION_NEUTRAL_SOURCE.slice(how)

@@ -14,7 +14,8 @@ export default {
   homeLead:
     'GladOfficeファイルの構造と、プログラムやAIエージェントがファイルを読み書きしたり編集したりする方法を説明します。',
   fileFormats: 'ファイル形式',
-  fileFormatsText: '.glad、.gladdoc、.gladsheet、.gladmusicの各形式をフィールドごとに解説します。',
+  fileFormatsText:
+    '.glad、.gladdoc、.gladsheet、.gladmusic、.gladsoundの各形式をフィールドごとに解説します。',
   versioning: 'バージョンと互換性',
   versioningText:
     'バージョンの仕組み、古いアプリで新しいファイルを開いたときの動作、書き込み時に指定するバージョンを説明します。',
@@ -71,6 +72,7 @@ export default {
   opsSheets: '表計算',
   opsSlides: 'プレゼンテーション',
   opsSvg: 'SVG',
+  opsSubtitles: '字幕',
   opsCodeText: 'コードとテキスト',
   notFoundTitle: 'ページが見つかりません',
   notFoundText:

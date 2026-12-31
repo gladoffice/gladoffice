@@ -329,6 +329,7 @@ export const wordKey = (text) =>
  */
 export function parseBbox(html, dpi = 96) {
   const scale = dpi / 72
+  /** @type {{ width: number, height: number, words: { t: string, x: number, y: number }[] }[]} */
   const pages = []
   const pattern =
     /<page width="([\d.]+)" height="([\d.]+)">|<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g
@@ -337,7 +338,7 @@ export function parseBbox(html, dpi = 96) {
     else if (pages.length) {
       const text = wordKey(decoded(m[7]))
       if (text)
-        pages.at(-1).words.push({
+        pages.at(-1)?.words.push({
           t: text,
           x: Number(m[3]) * scale,
           y: ((Number(m[4]) + Number(m[6])) / 2) * scale,

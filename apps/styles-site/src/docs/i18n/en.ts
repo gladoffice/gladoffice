@@ -22,7 +22,8 @@ export default {
 
   // the pages' titles and one-line descriptions
   fileFormats: 'File formats',
-  fileFormatsText: 'The .glad, .gladdoc, .gladsheet and .gladmusic formats, field by field.',
+  fileFormatsText:
+    'The .glad, .gladdoc, .gladsheet, .gladmusic and .gladsound formats, field by field.',
   versioning: 'Versions and compatibility',
   versioningText:
     'How versions work, what an older app does with a newer file and which version a writer writes.',
@@ -86,6 +87,7 @@ export default {
   opsSheets: 'Spreadsheet',
   opsSlides: 'Presentation',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Code & Text',
 
   // the not-found page

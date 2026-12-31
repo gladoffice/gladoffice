@@ -83,7 +83,8 @@ export default {
   noWaveform: 'Não há forma de onda para este arquivo',
   mediaFailed: 'O navegador não consegue reproduzir {name}.',
   cannotOpen: 'Não é possível ler {name} como legendas.',
-  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
+  cannotOpenLine:
+    'Não foi possível ler {name} como arquivo de legendas: a linha {line} não é um XML válido.',
   badTimes:
     '{count, plural, one {# linha tem tempos que não podem ser lidos. Ela permanece no arquivo.} many {# de linhas têm tempos que não podem ser lidos. Elas permanecem no arquivo.} other {# linhas têm tempos que não podem ser lidos. Elas permanecem no arquivo.}}',
   encoding: 'Reabrir com codificação',
@@ -104,7 +105,7 @@ export default {
   loss_metadata: 'detalhes do arquivo',
   loss_markup: 'itálico, negrito e sublinhado',
   loss_characters: 'chaves e barras invertidas no texto',
-  loss_emptyCues: 'cues without text',
+  loss_emptyCues: 'legendas sem texto',
   loss_lineBreaks: 'quebras de linha dentro de uma legenda',
   loss_overlaps: 'os finais de legendas sobrepostas',
   loss_precision: 'milissegundos',

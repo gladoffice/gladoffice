@@ -37,6 +37,9 @@
     },
     {
       "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    },
+    {
+      "text": "Les renvois qui mènent à leur note, et un signet pour chaque section de la table des matières."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "L’annotation, les genres et les autres détails du bloc de titre FB2 ne sont pas imprimés."
-    },
-    {
-      "text": "Les appels de note ne sont pas cliquables et le PDF ne possède pas de signets."
     },
     {
       "text": "Chaque page est aussi une image d’environ 192 dpi : le PDF est donc beaucoup plus volumineux que le FB2."

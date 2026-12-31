@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const it = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Video del grafico',
+  appChartVideoNeedsTable: 'Seleziona prima una tabella con intestazioni e numeri.',
   appRemoveBackground: 'Rimuovi sfondo',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Posiziona nella cella',
+  appPlaceOverCells: 'Posiziona sopra le celle',
   appEditPicture: 'Modifica immagine',
   appDelimitedSaveTitle: 'Salvare in {format}?',
   appDelimitedSaveBody:
@@ -320,10 +320,10 @@ export const it = {
   appPivotSheetNoStructural:
     'Una tabella pivot di questo foglio non si sposterebbe insieme alle sue celle — qui non è possibile inserire o eliminare righe e colonne, né unire celle. Esegui la modifica in un foglio senza tabelle pivot, ad esempio in una copia dei dati.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Una tabella pivot usa i dati di questo foglio. Conserva la riga di intestazione, almeno una riga e una colonna di dati ed evita di inserire celle o subtotali. Inserisci o elimina righe e colonne intere oppure lavora su una copia in un altro foglio.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} usa {fields}. Se elimini la colonna, i valori restano nella tabella pivot. Per aggiornarla, dovrai prima togliere il campo dalla tabella.',
+  appPivotFieldGoes: 'Elimina colonna',
   appSaveErrPivotSourceShift:
     'Una tabella pivot legge i suoi dati da un foglio in cui sono state inserite o eliminate righe o colonne — in questo stato non è possibile salvare. Annulla queste modifiche, poi salva.',
   appSaveSerializeFailed:
@@ -404,6 +404,8 @@ export const it = {
   appPictureTooLarge: 'Le immagini oltre 20MB non sono supportate.',
   appPictureBadType: 'Sono supportate solo immagini PNG, JPEG o GIF.',
   appPictureInserted: 'Immagine inserita — scritta nel file al salvataggio (⌘S).',
+  appSheetTooLargeForLines:
+    'Questo foglio è troppo grande per essere salvato dopo che sono state inserite, eliminate, spostate, ordinate o unite righe, colonne o celle. Le modifiche alle celle si possono salvare. Apporta questa modifica in Excel o in un file più piccolo.',
   appTableNeedsRows: 'Una tabella richiede una riga di intestazione più almeno una riga di dati.',
   appTableTotalsRow: 'La riga dei totali di una tabella non può essere eliminata né spostata.',
   appTableMoveAcrossSheets:
@@ -558,7 +560,7 @@ export const it = {
   appOpened: '{name} aperto — le modifiche alle celle si salvano nel file con ⌘S.',
   appOpenFailed: 'Impossibile aprire la cartella di lavoro.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice non può salvare le celle modificate in questa cartella di lavoro perché il file è danneggiato o costruito in modo insolito. Aprila in Excel, salvala come nuova copia e lavora su quella copia.',
   appCsvCut:
     'È stata aperta solo una parte di questo file: un foglio può contenere al massimo 1.048.576 righe e 16.384 colonne.',
   appGladsheetInvalid: 'Impossibile leggere questo foglio di calcolo GladOffice: {details}',
@@ -1203,12 +1205,13 @@ export const it = {
   appGroupProofing: 'Strumenti di correzione',
   appWorkbookStatsLabel: 'Statistiche cartella di lavoro',
   appSheetsCellsFormulas: 'Fogli, celle, formule',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Verifica accessibilità',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Trova ciò che ostacola chi ascolta la cartella di lavoro o la vede poco',
   appTranslate: 'Traduci',
   appGroupLanguage: 'Lingua',
   appTranslateTitle: "Traduci la selezione con l'AI",
+  appTranslateDocument: 'Traduci documento…',
   appNewCommentDetail: 'Aggiungi o modifica',
   appDeleteLabel: 'Elimina',
   appNoteAtSelection: 'Nota in corrispondenza della selezione',

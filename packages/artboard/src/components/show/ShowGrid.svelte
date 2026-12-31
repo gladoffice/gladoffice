@@ -9,6 +9,7 @@
 
   let { doc, index, pick }: { doc: ArtboardDocument; index: number; pick: (i: number) => void } =
     $props()
+  const cell = $derived(doc.height > doc.width ? 110 : 200)
 </script>
 
 <div
@@ -17,6 +18,7 @@
   tabindex="-1"
   aria-label={t('See All Slides')}
   class="artboard-scroll overview"
+  style:grid-template-columns="repeat(auto-fill, minmax({cell}px, 1fr))"
   onclick={(e) => e.stopPropagation()}
   onkeydown={(e) => e.stopPropagation()}
 >
@@ -34,7 +36,7 @@
         page={p}
         width={doc.width}
         height={pageHeight(doc, p)}
-        targetWidth={200}
+        targetWidth={cell}
         number={i + 1}
         flyThrough={pageShot(doc, p, 'still', true)}
       />
@@ -50,7 +52,6 @@
     z-index: 10;
     display: grid;
     grid-auto-rows: min-content;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1rem;
     overflow-y: auto;
     background-color: color-mix(in oklab, var(--color-scrim) 95%, transparent);

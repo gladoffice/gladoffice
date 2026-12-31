@@ -129,6 +129,20 @@ function mediaNode({ spid, kind, loop, volume }: MediaTiming, id: number): strin
   )
 }
 
+/** These clips without the end at the next click, which would end a paused one the click lets go on. */
+export function playPastClicks(bodySuffix: string, spids: ReadonlySet<number>): string {
+  const timing = slideTiming(bodySuffix)
+  if (!timing || !spids.size) return bodySuffix
+  let xml = bodySuffix.slice(timing.start, timing.end)
+  for (const node of mediaNodes(xml).reverse()) {
+    const end = span(node.xml, 'p:endCondLst')
+    if (!end || !spids.has(mediaTiming(node.xml, node.kind)?.spid ?? -1)) continue
+    if (!/\bevt\s*=\s*["']onNext["']/.test(node.xml.slice(end.start, end.end))) continue
+    xml = xml.slice(0, node.start + end.start) + xml.slice(node.start + end.end)
+  }
+  return bodySuffix.slice(0, timing.start) + xml + bodySuffix.slice(timing.end)
+}
+
 /** Canonical lexical values for the engine's regex-based reader, on a copy only. */
 export function normalizedTimingXml(bodySuffix: string): string {
   const normalized = new Set([

@@ -53,6 +53,13 @@ const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
 /** The format as the export status names it: the menu's own name, not translated. */
 const FORMAT_NAMES: Record<string, string> = { musicxml: 'MusicXML', mid: 'MIDI', ogg: 'Ogg' }
 
+/**
+ * From this size a .gladmusic file is checked in the import Worker: the check takes about 0.4 s a
+ * 100 KB, and most songs are far shorter than the Worker's own start is worth (quality.md,
+ * Malformed files).
+ */
+const LONG_SCORE = 100 * 1024
+
 /** A file name from a score's title, for a score not yet saved. */
 function nameFor(title: string, fallback: string): string {
   // characters file systems refuse, control characters included
@@ -113,10 +120,15 @@ export async function mountEditor(
         // a package with samples, and the check of kept sounds, load on use (format-ops.md,
         // Kept instrument sounds)
         packaged = isMusicPackage(original.bytes)
+        const away = original.bytes.length >= LONG_SCORE && typeof Worker !== 'undefined'
         const opened = packaged
           ? (await import('@gladoffice/music-core/package')).readMusicPackage(original.bytes)
-          : await openMusicFile(original.bytes)
+          : away
+            ? await (await import('./import-score')).openInWorker(original)
+            : await openMusicFile(original.bytes)
         doc = opened.doc
+        // the Worker loaded this check for itself only
+        if (away && keepsSounds(doc)) await loadVoiceCheck()
         readOnly = !!opened.newer || packaged
       }
     } catch (error) {
@@ -205,7 +217,8 @@ export async function mountEditor(
           .filter(Boolean)
           .join(', '),
         what: note.what,
-      }),
+        // a note about the whole file has no place: "Dropped: …"
+      }).replace(' — : ', ': '),
     )
     if (groups.length > 50) lines.push(translate(current, 'reportMore', { n: groups.length - 50 }))
     // the default mix an import set: information, after the deviations

@@ -349,7 +349,7 @@ export default {
   'export.saved': 'Сохранено как {name}.',
   'export.saveFailed': 'Не удалось сохранить файл.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'В анимации слишком много кадров для сохранения по отдельности. Сократите анимацию или уменьшите частоту кадров.',
   'export.untitledSvg': 'SVG без названия',
   'export.animationNeeded': 'Добавьте анимацию, чтобы экспортировать видео или GIF.',
   'export.preparing': 'Подготовка…',
@@ -580,15 +580,15 @@ export default {
   'io.svg.scriptPreserved':
     'Элемент <script> корневого уровня сохранён в заголовке документа; в редакторе он не выполняется.',
   'io.svg.scriptSaved': 'Собственный скрипт файла сохраняется вместе с ним.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'Скелет DragonBones импортирован.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'Не найденные изображения пропущены. Выберите архив .zip со скелетом, файлом текстур и изображениями.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Поперечное масштабирование костей, наследование масштаба и скос не импортированы.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    'Сетки, вложенные скелеты, изменения цвета и порядка отрисовки, а также деформации не импортированы.',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'Анимация «{name}» импортирована. Других анимаций пропущено: {count}.',
   'io.lottie.imported': 'Анимация Lottie импортирована.',
   'io.lottie.previewOriginal': 'Просмотр исходной анимации',
 
@@ -678,10 +678,10 @@ export default {
   'bones.treeLabel': 'Дерево костей',
   'bones.empty':
     'Костей пока нет. В режиме дизайна выберите инструмент «Кость» (B) и протяните от сустава к кончику.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Создать скелет по именам слоёв',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Создаёт кости и обратную кинематику для персонажа со слоями head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l и такими же слоями с суффиксом -r',
+  'bones.autoRigMissing': 'Для создания скелета не хватает слоёв: {names}',
   'bones.kind': 'Кость',
   'bones.section': 'Кость',
   'bones.name': 'Имя кости',
@@ -709,9 +709,9 @@ export default {
   'timeline.property.ikBend': 'IK: изгиб',
   'bones.attachField': 'Кость',
   'bones.none': 'Нет',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Изгиб по костям',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Контур изгибается и по этим костям. Каждая точка следует за ближайшими к ней костями. Выберите кость, чтобы добавить или убрать её (режим «Дизайн»)',
   'bones.attachTo': 'Привязать к кости',
   'bones.detach': 'Отвязать от кости',
   'bones.attachedTo': 'Привязано к {name}',
@@ -885,14 +885,14 @@ export default {
   'io.vector.text': 'Часть текста не удалось импортировать, поэтому она пропущена.',
   'io.vector.simplified':
     'Некоторые эффекты не удалось импортировать точно; они показаны упрощённо.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'Область',
+  'export.area.drawing': 'Весь рисунок',
+  'export.area.selection': 'Выделение',
+  'export.area.selectionHint': 'Только выделенные слои, с обрезкой по границам их содержимого.',
+  'export.area.artboards': 'Все артборды',
+  'export.area.artboardsHint': 'В ZIP будет по одному файлу с именем каждого артборда ({count}).',
+  'export.area.empty': 'На выделенных слоях ничего не нарисовано.',
+  'artboards.make': 'Создать артборды',
+  'artboards.artboard': 'Артборд',
+  'artboards.hint': 'Часть рисунка, которую можно экспортировать отдельным файлом.',
 } satisfies Record<EnglishKey, string>

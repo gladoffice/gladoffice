@@ -183,6 +183,7 @@ const DIRECT: string[] = [
   'ribbon.protect.removeSecurity',
   'ribbon.protect.validate',
   'ribbon.review.comments',
+  'ribbon.review.translateDocument',
   'ribbon.signatures.trustStore',
   'ribbon.tabs.edit',
   'shortcuts.list',

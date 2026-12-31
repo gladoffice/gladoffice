@@ -3,7 +3,7 @@
 // upload, a recording, a built-in sound or a music library piece, and the producers the
 // store calls inside one history step to add, change and remove clips. Pure: no DOM.
 import { toBase64 } from '@gladoffice/platform/base64'
-import { isSfxId, sfxInfo, type SfxId } from '@gladoffice/music-core/sfx-ids'
+import type { SfxInfo } from '@gladoffice/music-core/sfx-list'
 import type { ArtboardDocument, AudioClip } from '../types'
 import { uid } from '../utils/id'
 import { forEachElement } from '../utils/pages'
@@ -53,9 +53,14 @@ export function audioDataUrl(bytes: Uint8Array, mime: string): string {
  * fade, no loop) are left out.
  */
 export function fitClip(clip: AudioClip): AudioClip {
-  const { offset: _o, volume: _v, fadeIn: _i, fadeOut: _f, loop: _l, ...rest } = fitMix(
-    fitTempo(clip),
-  )
+  const {
+    offset: _o,
+    volume: _v,
+    fadeIn: _i,
+    fadeOut: _f,
+    loop: _l,
+    ...rest
+  } = fitMix(fitTempo(clip))
   const start = Math.round(clamp(clip.start, 0, VIDEO_MAX - CLIP_MIN))
   const duration = Math.round(clamp(clip.duration, CLIP_MIN, VIDEO_MAX - start, CLIP_MIN))
   const out: AudioClip = { ...rest, start, duration }
@@ -141,15 +146,13 @@ export function clipFromAudio(
  */
 export function clipFromSound(
   doc: Pick<ArtboardDocument, 'audio'>,
-  id: SfxId,
+  info: SfxInfo,
   at: number,
   lane: AudioLane = 'sfx',
 ): ClipResult {
-  if (!isSfxId(id)) return { ok: false, reason: 'not-audio' }
-  const info = sfxInfo(id)
   return made(doc, {
     track: lane,
-    src: id,
+    src: info.id,
     name: info.label,
     at,
     ms: info.seconds * 1000,

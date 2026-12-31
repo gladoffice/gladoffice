@@ -62,7 +62,7 @@ export const TOOLS: ToolSpec[] = [
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: set query to search for ops and guide topics across domains, then follow the returned guide(domain, topic) call. guide() lists domains; guide(domain) lists groups and ops; topic reads the fields, notes and examples. guide("viewers") lists file readers. guide("slides", "design") is the staged deck workflow, guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide. Also gladoffice://guide/* resources.',
+      'The op reference: query searches ops and guide topics across domains; follow the guide(domain, topic) call it returns. guide() lists domains; guide(domain) lists groups and ops; topic reads the fields, notes and examples. guide("viewers") lists file readers. guide("slides", "design") is the staged deck workflow, guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide.',
     positionals: [
       {
         key: 'domain',

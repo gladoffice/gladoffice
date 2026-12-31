@@ -48,7 +48,7 @@ describe('sound ops in the CLI', () => {
     expect(bad.stdout + bad.stderr).toContain('tick takes freq')
   }, 180_000)
 
-  it("guide audio sound lists the recipes and the built-ins' metadata", async () => {
+  it('guide audio sound lists the recipes', async () => {
     const dir = tempDir()
     const r = await cli(['guide', 'audio', 'sound'], dir)
     expect(r.code, r.stdout + r.stderr).toBe(0)
@@ -57,10 +57,21 @@ describe('sound ops in the CLI', () => {
     for (const recipe of ['tone', 'noise', 'pluck', 'bell', 'impact', 'tick'])
       expect(text).toContain(`${recipe}: `)
     expect(text).toContain('partials [[1, 1, 0.28]')
-    const click = SFX_META.click
-    expect(text).toContain(
-      `click ${click.seconds}/${click.peak} s, ${click.band[0]}–${click.band[1]} Hz`,
+    expect(text).toContain('its id from `gladoffice guide audio sounds --query <words>`')
+  }, 180_000)
+
+  it('guide audio sounds finds sounds by a query', async () => {
+    const dir = tempDir()
+    const found = await cli(['guide', 'audio', 'sounds', '--query', 'applause'], dir)
+    expect(found.code, found.stdout + found.stderr).toBe(0)
+    const click = SFX_META.applause
+    expect(found.json().summary).toContain(
+      `applause: Applause, people, ${click.seconds} s, peak at ${click.peak} s, ${click.band[0]}–${click.band[1]} Hz`,
     )
-    expect(Object.keys(SFX_META)).toHaveLength(101)
+    // without words: how to search
+    const all = await cli(['guide', 'audio', 'sounds'], dir)
+    expect(all.json().summary).toMatch(
+      /built-in sounds; search by a word or a category: interface \(/,
+    )
   }, 180_000)
 })

@@ -2,10 +2,11 @@
 // @vitest-environment jsdom
 // The Living Photo panel with its switch on (docs/spec/living-photo.md, 2, 4.1 and 4.2): its
 // rows, the undo steps of its edits and the three entry points.
-import { fireEvent, render } from '@testing-library/svelte'
+import { cleanup, fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { presetLayers, type LivingPhoto } from '@gladoffice/living-photo'
+import { registerArtboardCapabilities } from '../../../host/capabilities'
 import { editor } from '../../../store/editorStore.svelte'
 import { createDocument, createImage } from '../../../utils/factory'
 import type { ImageElement } from '../../../types'
@@ -115,7 +116,9 @@ async function openPanel() {
   return view
 }
 
-afterEach(() => {
+afterEach(async () => {
+  cleanup()
+  await vi.waitFor(() => expect(session.busy).toBeNull())
   document.body.replaceChildren()
   editor.activePanel = null
   ui.living = null
@@ -202,11 +205,48 @@ describe('the Living Photo panel', () => {
     expect(steps()?.effect).toBe('living-photo')
   })
 
+  it('a picture that loses its Living Photo while the panel is open gets no new Detect', async () => {
+    openDoc()
+    const step = { effect: 'living-photo', trigger: 'loop', duration: 15000, delay: 0, order: 1 }
+    editor.updateElements(['p'], (el) => {
+      if (el.type === 'image') el.living = sea()
+      el.animation = step as ImageElement['animation']
+    })
+    await openPanel()
+    editor.undo()
+    flushSync()
+    expect(living()).toBeUndefined()
+    expect(session.busy).toBeNull()
+  })
+
+  it('closing the panel during Detect writes nothing', async () => {
+    openDoc()
+    let arrive = () => {}
+    detecting.wait = new Promise((resolve) => (arrive = resolve))
+    try {
+      const view = await openPanel()
+      expect(session.busy).toBe('detect')
+      const before = editor.past.length
+      await fireEvent.click(document.querySelector('[data-living-remove]')!)
+      view.unmount()
+      const after = editor.past.length
+      arrive()
+      await vi.waitFor(() => expect(session.busy).toBeNull())
+      expect(living()).toBeUndefined()
+      expect(steps()).toBeUndefined()
+      expect(after - before).toBeLessThanOrEqual(1)
+      expect(editor.past.length).toBe(after)
+    } finally {
+      arrive()
+      detecting.wait = null
+    }
+  })
+
   it('opening on a picture without living runs Detect and applies Sea in one undo step', async () => {
     openDoc()
     const before = editor.past.length
     await openPanel()
-    await settled()
+    await vi.waitFor(() => expect(living()?.masks).toBeDefined())
     expect(living()).toMatchObject({
       v: 1,
       horizon: 0.5,
@@ -238,6 +278,41 @@ describe('the Living Photo panel', () => {
     await session.fillAt(picture(), 1, 1, false)
     expect(editor.past.length).toBe(before + 2)
     expect(session.hasWater).toBe(true)
+  })
+
+  it("the image editor's selection becomes the chosen mask, one undo step", async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const selection = Uint8Array.from({ length: 16 }, (_, p) => (p < 8 ? 255 : 0))
+    const got = { blob: new Blob(['x']), width: 4, height: 4, selection, same: true }
+    const openImageEditor = vi.fn(async (_: { src: string; selection?: boolean }) => got)
+    registerArtboardCapabilities({ imageEditor: async () => ({ openImageEditor }) as never })
+    const before = editor.past.length
+    await fireEvent.click(document.querySelector('[data-living-select]')!)
+    await vi.waitFor(() => expect(living()!.masks).toBeDefined())
+    expect(openImageEditor.mock.calls[0]![0]).toMatchObject({ src: PHOTO, selection: true })
+    expect([...packedData!].filter((_, i) => i % 4 === 0)).toEqual([...selection])
+    expect(picture().src).toBe(PHOTO)
+    expect(editor.past.length).toBe(before + 1)
+  })
+
+  it('a picture changed in the image editor is applied too, and Cancel changes nothing', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const got = { blob: new Blob(['new']), width: 4, height: 4, selection: null, same: false }
+    const openImageEditor = vi.fn(async (): Promise<typeof got | null> => null)
+    registerArtboardCapabilities({ imageEditor: async () => ({ openImageEditor }) as never })
+    const button = document.querySelector('[data-living-select]')!
+    const before = editor.past.length
+    await fireEvent.click(button)
+    await vi.waitFor(() => expect(session.busy).toBeNull())
+    expect(editor.past.length).toBe(before)
+    openImageEditor.mockResolvedValueOnce(got)
+    await settled()
+    await fireEvent.click(button)
+    await vi.waitFor(() => expect(picture().src).not.toBe(PHOTO))
+    expect(living()!.masks).toBeUndefined()
+    expect(editor.past.length).toBe(before + 1)
   })
 
   it('Freeze subject freezes the subject next to water or sky, and says when it finds none or fails', async () => {
@@ -319,6 +394,32 @@ describe('the Living Photo panel', () => {
       await frozen
       expect(living()!.masks).toBeUndefined()
       expect(editor.past.length).toBe(before)
+    } finally {
+      subject.wait = subject.mask = null
+    }
+  })
+
+  it('Freeze subject writes nothing when an undo took the Living Photo away meanwhile', async () => {
+    openDoc()
+    editor.updateElements(['p'], (el) => {
+      if (el.type === 'image') el.living = sea()
+    })
+    let arrive = () => {}
+    subject.wait = new Promise((resolve) => (arrive = resolve))
+    subject.mask = new Uint8ClampedArray(16).fill(255)
+    const asked = subject.asked
+    try {
+      const frozen = session.freezeSubject(picture())
+      await vi.waitFor(() => expect(subject.asked).toBe(asked + 1))
+      editor.undo()
+      const before = editor.past.length
+      arrive()
+      await frozen
+      expect(living()).toBeUndefined()
+      expect(editor.past.length).toBe(before)
+      await vi.waitFor(() =>
+        expect(session.masks!.data.some((v, i) => i % 4 === 2 && v > 0)).toBe(false),
+      )
     } finally {
       subject.wait = subject.mask = null
     }

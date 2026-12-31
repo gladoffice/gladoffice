@@ -17,6 +17,7 @@ import {
 } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
 import { NO_LAYOUT_FIELDS } from '../src/renderer/layout-fields-pass'
+import { lastPageFootnoteAreas, verticalEndnoteAreas } from '../src/renderer/last-page-footnotes'
 import { buildPrintPageGaps } from '../src/renderer/pagination-print-gaps'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import {
@@ -833,6 +834,69 @@ describe('footnotes of vertical text', () => {
     blocks[1].top = 300
     blocks[2].top = 600
     expect(computeSectionedSlicesF2(blocks, gs, 930)[0].regions?.[0].columns[1].start).toBe(300)
+  })
+
+  it('the notes of each band stand at its own end, on the last canvas page too', () => {
+    const sec = section({ textDirection: 'tbRl', columns: 2, colSpace: 300 })
+    const { contentHeight: fill, contentWidth } = sectionGeoms([sec])[0]
+    const linePx = (contentWidth! - 20) / 2
+    const note = (id: string, band?: number, extra: object = {}) => ({
+      no: Number(id),
+      id,
+      text: id,
+      height: 20,
+      flow: { mode: 'tbRl' as const, linePx, gapPx: 20 },
+      ...(band ? { band } : {}),
+      ...extra,
+    })
+    const column = (start: number, end: number) => ({ start, end })
+    const slice = {
+      start: 0,
+      end: 500,
+      section: 0,
+      regions: [{ top: 0, height: fill, section: 0, columns: [column(0, 300), column(300, 500)] }],
+    }
+    const input = {
+      pageNotes: [[note('1'), note('2', 1), note('3', 1)]],
+      textEnds: [],
+      slices: [slice],
+      secList: [sec],
+      section: sec.settings,
+      hfHs: null,
+      singleHfPx: { headerPx: 0, footerPx: 0 },
+      mirrorMargins: false,
+      paperTop: 0,
+      paperLeft: 0,
+    }
+    const areas = lastPageFootnoteAreas(input)!
+    expect(areas.map(({ items }) => items.map(({ id }) => id))).toEqual([['1'], ['2', '3']])
+    expect(areas.map(({ width }) => width)).toEqual([36, 56])
+    expect(new Set(areas.map(({ left }) => left)).size).toBe(1)
+    expect(areas[1].top - areas[0].top).toBe(linePx + 20)
+    expect(areas.map(({ height }) => height)).toEqual([linePx, linePx])
+    // the endnotes begin in the first band and go on in the second
+    const ends = [note('1', 0, { height: 224, lineEndsPx: [84, 154] })]
+    const [first, second] = verticalEndnoteAreas({ ...input, pageNotes: [[]] }, ends, 200)
+    expect([first.width, second.width]).toEqual([100, 140])
+    expect(second.top - first.top).toBe(linePx + 20)
+    expect(second.left + second.width).toBe(first.left + first.width + 200)
+  })
+
+  it('a band that goes on inside a table repeats its header beside the rows', () => {
+    const sec = section({ textDirection: 'tbRl', columns: 2, colSpace: 300 })
+    const table: BlockBox = {
+      top: 0,
+      height: 40 * 30,
+      section: 0,
+      el: paragraph(0, 'doc-vert-block'),
+      tableRows: Array.from({ length: 40 }, (_, i) => ({ height: 30, isHeader: i === 0 })),
+    }
+    const gs = sectionGeoms([sec])
+    const pages = computeSectionedSlicesF2([table], gs, table.height)
+    expect(pages[0].regions![0].columns[1].repeatHeader).toEqual({ top: 0, height: 30 })
+    expect(verticalPageCss([table], pages, [sec], gs)).toMatch(
+      /\.pv-page\[data-pv-page="0"\] \.pv-col:nth-child\(2\) \.pv-content\.pv-repeat > \[data-idx="0"\]\{visibility:visible/,
+    )
   })
 })
 

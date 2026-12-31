@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Convierte datos y subtítulos",
-      "text": "Archivo › Guardar como… convierte JSON, YAML, TOML y XML entre sí (XML solo a JSON o YAML), escribe CSV desde JSON o YAML, lee CSV y TSV como JSON, YAML o XML y convierte subtítulos SRT a WebVTT y viceversa. Un archivo que no se puede analizar no se escribe y la barra de estado indica el motivo. Consulta [CSV a JSON](convert/csv-to-json) y [XML a YAML](convert/xml-to-yaml)."
+      "text": "Archivo › Guardar como… convierte JSON, YAML, TOML y XML entre sí (XML solo a JSON o YAML), escribe CSV desde JSON o YAML, lee CSV y TSV como JSON, YAML o XML y convierte subtítulos SRT a WebVTT y viceversa. Los archivos de subtítulos se abren primero en la [aplicación Subtítulos](apps/subtitles), que escribe más formatos. Un archivo que no se puede analizar no se escribe y la barra de estado indica el motivo. Consulta [CSV a JSON](convert/csv-to-json) y [XML a YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "La IA lee y edita el archivo",
       "text": "Si añades la clave de tu propio proveedor de IA, el asistente puede leer y editar el archivo abierto. Un agente que conectes mediante MCP o la línea de comandos puede hacer lo mismo. Sus cambios se pueden deshacer como cualquier otra edición."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Abre una carpeta como proyecto",
+      "text": "El botón **Proyecto** de la barra de herramientas muestra una carpeta de tu ordenador como árbol de archivos. Abre sus archivos de texto en pestañas, edítalos, añade, cambia de nombre o elimina archivos y guárdalos en la carpeta. Necesita Chrome, Edge o la aplicación de escritorio; `.git` y `node_modules` permanecen ocultos."
     }
   ],
   "sections": [

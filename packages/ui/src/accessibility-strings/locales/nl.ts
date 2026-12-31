@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Toegankelijkheid',
+  none: 'Niets gevonden.',
+  missing_alt_text: 'Geen alternatieve tekst',
+  empty_heading: 'Kop zonder tekst',
+  heading_skip: 'Kopniveau overgeslagen',
+  fake_heading: 'Tekst die alleen op een kop lijkt',
+  no_slide_title: 'Dia zonder titel',
+  duplicate_title: 'Titel van een eerdere dia',
+  table_header: 'Tabel zonder koprij',
+  sheet_name: 'Blad zonder eigen naam',
+  merged_header: 'Samengevoegde cellen in een koprij',
+  low_contrast: 'Tekst slecht leesbaar op de achtergrond',
+  red_negatives: 'Negatieve getallen alleen met rood aangegeven',
+  link_text: 'Koppeling met onduidelijke bestemming',
+  reading_order: 'Andere leesvolgorde dan de opmaak toont',
+  no_language: 'Geen documenttaal ingesteld',
+  no_title: 'Document zonder titel',
+  picture: 'Afbeelding',
+  altText: 'Wat de afbeelding toont',
+  save: 'Opslaan',
+  decorative: 'Decoratief',
+  makeParagraph: 'Omzetten in alinea',
+  makeHeading: 'Omzetten in Kop {level}',
+  repeatRow: 'Eerste rij op elke pagina herhalen',
+  setLanguage: 'Instellen op {language}',
+  setTitle: '“{title}” gebruiken',
+} satisfies Record<keyof typeof en, string>

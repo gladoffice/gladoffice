@@ -10,7 +10,7 @@ import { editor } from '../store/editorStore.svelte'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { plainCopy } from '../utils/plain-copy'
 import { saveHost } from '@gladoffice/pptx-artboard/save-host'
-import { pptxSaver, type Picture, type ToSaver } from './pptxSaver'
+import { pptxSaver, savePptxCopy, type Picture, type ToSaver } from './pptxSaver'
 
 const PNG = Uint8Array.from(
   atob(
@@ -44,6 +44,40 @@ async function deck() {
 }
 
 describe('pptx saver', () => {
+  it("a copy is written onto the opened file, and the deck's own saves do not see it", async () => {
+    const path = resolve(import.meta.dirname, '../../../../fixtures/slides/05-charts.pptx')
+    const bytes = new Uint8Array(readFileSync(path))
+    const { doc, source } = await importPptx(bytes)
+    doc.pages[0]!.elements.push(createText({ text: 'Ours' }))
+    const base = { bytes, source, snapshot: plainCopy({ ...doc }) }
+    base.snapshot.pages[0]!.elements.pop()
+    const worker = new LocalWorker()
+    const ended = vi.spyOn(worker, 'terminate')
+    const text = (file: Uint8Array) => strFromU8(unzipSync(file)['ppt/slides/slide1.xml']!)
+    const saver = pptxSaver(
+      base,
+      async () => null,
+      () => null,
+    )
+
+    const translated = plainCopy(doc)
+    const added = translated.pages[0]!.elements.at(-1)!
+    if (added.type === 'text') added.text = 'Notre'
+    const copy = await savePptxCopy(
+      translated,
+      base,
+      async () => null,
+      () => worker as unknown as Worker,
+    )
+    expect(ended).toHaveBeenCalledOnce()
+    expect(text(copy.bytes)).toContain('Notre')
+    expect(text(copy.bytes)).not.toContain('Ours')
+    const charts = (file: Uint8Array) =>
+      Object.keys(unzipSync(file)).filter((name) => /(charts|embeddings).*\w$/.test(name))
+    expect(charts(copy.bytes)).toEqual(charts(bytes))
+    expect(text((await saver.save(doc)).bytes)).toContain('Ours')
+  })
+
   it('reads what the charts of copied slides take along, in the worker only', async () => {
     const path = resolve(import.meta.dirname, '../../../../fixtures/slides/05-charts.pptx')
     const bytes = new Uint8Array(readFileSync(path))

@@ -55,6 +55,12 @@ its line`
 
 - A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip. Text
   beside a SET field is edited like any other; the field stays with the value it sets.
+  So is a paragraph of form fields nobody filled in (`tdf149507`): `form fields nobody filled in are
+an empty line, not a chip` in `packages/docx-engine/tests/field-display.test.ts`.
+- A Phonetic Guide written as an EQ field, as the older formats do (`EQ \* jc0 \* hps16 \o(\s\up
+19(reading),text)`), shows its reading over its text and keeps its field (`tdf138779`): `a phonetic
+guide written as an EQ field is one run that keeps its field` in
+  `packages/docx-engine/tests/eq-layout.test.ts`.
 
 Tests:
 
@@ -281,6 +287,18 @@ whose ink top is the cut, below a taller run on the same line`, `finds no break 
 break's text starts at the cut`; `apps/docs/tests/pagination-gaps.test.ts`: `marks a page turn
 no line starts at by its Y below the element top`; `e2e/web/docs-pagination.spec.ts`: `a page
 break before a line that opens with a superscript still gets its page gap`
+
+- **A page of the canvas is as tall as its paper.** Where a page break inside a paragraph, or the
+  turn between two lines of a paragraph or of a cell, ends a page early, its gap takes the room that
+  is left, as a turn between two blocks does, and the page's notes stand at the foot of the paper
+  (35 of the 150 files with several pages drew such a page short: page 2 of `wDateValueFormat` was
+  507 of 1123 px). A turn inside a row of several cells is a real gap too, with its margins, header
+  and footer: each cell that goes on makes the same room above its first line on the new page. It
+  was a dashed line without room. It still is where the line that goes on stands in a table within
+  the cell, which has no position of its own.
+
+Tests: `apps/docs/tests/page-gap-full-sheet.test.ts`: `when a page break inside a paragraph ends it
+early`, `when the turn falls in a row whose cells all go on`
 
 - **A pagination pass never moves the selection.** Gap and cut decorations change by
   history-free meta transactions that keep the document and the selection, and ProseMirror
@@ -521,6 +539,16 @@ their VML twins, as Word draws them.
   is the wider one (WC048, WC049).
 - **Bent and curved connectors** draw their own `a:avLst` bends, which may lie outside the shape's
   box, with their flips and the arrowheads of `a:headEnd` and `a:tailEnd`.
+- **Right-to-left paragraphs of a text box** start at the right, in a box edited in place and in
+  one drawn from its model.
+- **VML shape types.** A `v:shape` whose type's path has formulas (a triangle, a chevron) is drawn
+  as that type at its default adjust values, not as its box, also in a group.
+- **Arrowheads** are filled triangles in the line's colour, as Word's `triangle`, `stealth` and
+  the others nearly are; only `type="arrow"` is two open strokes.
+- **Flips.** A shape flipped left to right has its outline mirrored and its text as it was; one
+  flipped top to bottom has its text turned half round too, so `rot180-flipv`'s text stands
+  upright. A flipped picture in a group is mirrored whole. The outline of a preset shape is as
+  wide as its `a:ln w`.
 
 Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
@@ -542,6 +570,15 @@ paragraph's earlier lines`
 - `a connector keeps its bends, its flips and the ends its arrows stand at`, and in
   `apps/docs/tests/shape-svg.test.ts` `a bent connector turns where its adjust values say, also
 outside its box`
+- `packages/docs-core/tests/textbox-wordart.test.ts`: `a right-to-left paragraph of a text box starts
+at the right`
+- `packages/docx-engine/tests/wordart-vml.test.ts`: `a shape of a group is outlined at its own stroke weight, else 1 px`
+- `packages/docx-engine/tests/vml-shape-svg.test.ts`: `a shape type's path with formulas is drawn at
+its default adjust values`
+- `apps/docs/tests/shape-svg.test.ts`: `a line's arrowhead is filled in its colour and the line ends
+under it`, `an open arrowhead is two strokes`, `left to right: the outline is mirrored, with the
+text rectangle, and the text is not`, `top to bottom: the text turns half round with the
+shape`, `an outline takes the width of its line`
 - `children of a group with tiny child units keep their mapped size`
 
 ## 8. Charts
@@ -1128,6 +1165,12 @@ own w:ind, without the level ladder`
   a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
   3 px taller together, and the last body line moved to a second page. Shrink-only, like
   the strip base.
+- **A strip line looks as its style says.** The runs of a header or footer line, or of a cell
+  of its table, take the size, font, weight, colour and so on that the line's paragraph style
+  gives and they do not (`styleRun`, display only: a save writes the runs' own properties).
+  `Rec2015_018`'s footer is bold 7 pt by its style alone and was drawn regular at the
+  document's size. The first page's header, the last page's footer and the notes below it
+  stand beside the page and take the document's default font there too.
 - **Layout-table row heights and anchored text boxes.** A text box anchored in a header or
   footer table cell draws at its row. The strip reserves the row's declared height, including
   a row with only a floating box, and a wrap-none box adds no flow height of its own.
@@ -1154,7 +1197,12 @@ own w:ind, without the level ladder`
 Tests:
 
 - `apps/docs/tests/hf-page-background-phantom.test.ts`: `no phantom in Word 2007 mode or later`
-- `apps/docs/tests/hf-strut-size.test.ts`: `a paragraph whose runs all declare a smaller size
+- `packages/docx-engine/tests/hf-header-style.test.ts`: `a strip line carries what its style says
+of its characters beyond the default`
+- `apps/docs/tests/doc-style-css-hf-default-fs.test.ts`: `the first header and the last footer take
+the document font`
+- `apps/docs/tests/hf-strut-size.test.ts`: `a line's runs are drawn with what its style gives and
+they do not say`, `a paragraph whose runs all declare a smaller size
 takes it`, `a paragraph with an inheriting run keeps the strip base`
 - `packages/docx-engine/tests/hf-anchored-textbox.test.ts`:
   `a text box anchored in a header table cell is surfaced at its row`,

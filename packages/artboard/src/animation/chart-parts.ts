@@ -99,3 +99,7 @@ export function partTimes(el: CanvasElement, a: ElementAnimation): PartTime[] | 
     ...starts.map((at, i) => ({ index: i, delay: i ? at - starts[i - 1]! : 0, duration: POP })),
   ]
 }
+
+/** ms from the start of an effect to that of its last part, where the next delay counts from */
+export const partsRun = (el: CanvasElement, a: ElementAnimation): number =>
+  (partTimes(el, a) ?? []).slice(1).reduce((run, part) => run + part.delay, 0)

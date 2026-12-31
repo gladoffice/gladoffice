@@ -44,7 +44,7 @@
       "text": "De DOC wordt eerst door LibreOffice gelezen, dus oude velden, tekenobjecten of ongebruikelijke indelingen kunnen iets anders ogen dan in Word."
     },
     {
-      "text": "Lettertypen die niet op je apparaat staan, worden in een vergelijkbaar lettertype weergegeven. De app noemt ze na het exporteren."
+      "text": "Lettertypen die niet op je apparaat staan, worden in een vergelijkbaar lettertype weergegeven. De app noemt ze voordat ze de PDF schrijft."
     },
     {
       "text": "Elke pagina bevat onder de tekst een afbeelding van 192 dpi. De PDF kan daardoor groter zijn dan een PDF uit Word."

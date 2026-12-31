@@ -19,7 +19,7 @@ export const LOOK = {
   font: 'Jost',
 }
 /** what tells names apart: the style's three colours, then tones that sit with them */
-const SERIES = [
+export const SERIES = [
   '#2B4C7E',
   '#C8402E',
   '#7A9A4A',
@@ -32,6 +32,10 @@ const SERIES = [
   '#5B5F66',
 ]
 export const colourOf = (i: number) => SERIES[i % SERIES.length]!
+
+/** ms: the opening and the closing scene */
+export const OPEN = 2400
+export const CLOSE = 3200
 
 /** the page and its margin */
 export interface Frame {
@@ -73,6 +77,15 @@ export function fitted(text: string, size: number, width: number): string {
   const letters = Array.from(text)
   while (letters.length > 1 && widthOf(`${letters.join('')}…`, size) > width) letters.pop()
   return `${letters.join('').trimEnd()}…`
+}
+
+/** the largest size of `sizes` at which the title takes `most` lines or fewer; cut at the last */
+export function titleFit(title: string, sizes: readonly number[], width: number, most: number) {
+  const size = sizes.find((s) => linesOf(title, s, width) <= most) ?? sizes.at(-1)!
+  let text = title
+  while (linesOf(text, size, width) > most)
+    text = `${Array.from(text).slice(0, -2).join('').trimEnd()}…`
+  return { text, size, lines: linesOf(text, size, width) }
 }
 
 export function label(

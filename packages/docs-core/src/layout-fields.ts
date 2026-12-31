@@ -2,7 +2,7 @@
 // Fields Word evaluates against the page layout (docs/spec/docs-layout-fields.md):
 // STYLEREF in headers/footers and PAGEREF in the body. Display only: callers show
 // the results in decorations and header/footer strips, never in the document model.
-import type { HeaderFooter, HfParagraph, Run } from '@gladoffice/docx-engine'
+import type { HeaderFooter, HfParagraph, HfStyleRun, Run } from '@gladoffice/docx-engine'
 
 /** a top-level paragraph of the laid-out flow */
 export interface LayoutPara {
@@ -131,6 +131,42 @@ export function mapHfRuns(value: HeaderFooter, map: (run: Run) => Run): HeaderFo
     return runs !== p.runs || cellsChanged ? { ...p, runs, ...(cells ? { cells } : {}) } : p
   })
   return changed ? { ...value, paras } : value
+}
+
+const FONT_KEYS = ['font', 'fontAscii'] as const
+/** right-to-left runs read the style's complex-script twins instead of these */
+const LATIN_KEYS = ['sizeHalfPoints', 'bold', 'italic'] as const
+const OTHER_KEYS = ['underline', 'strike', 'caps', 'color', 'charSpacingTwips'] as const
+
+function withStyle(run: Run, style: HfStyleRun): Run {
+  const keys = [
+    ...(run.font || run.fontAscii ? [] : FONT_KEYS),
+    ...(run.rtl ? [] : LATIN_KEYS),
+    ...OTHER_KEYS,
+  ].filter((key) => run[key] === undefined && style[key] !== undefined)
+  return Object.assign({}, run, ...keys.map((key) => ({ [key]: style[key] })))
+}
+
+/** the strip as it is drawn: what a line's style gives stands on each of its runs */
+export function withHfStyleRuns(value: HeaderFooter): HeaderFooter {
+  if (!value.paras) return value
+  const paras = value.paras.map((p): HfParagraph => {
+    const { styleRun } = p
+    const cells = p.cells?.map((c) => ({
+      ...c,
+      paras: c.paras.map((runs, i) => {
+        const props = c.paraProps?.[i]
+        const style = { sizeHalfPoints: props?.sizeHalfPoints, ...props?.styleRun }
+        return runs.map((r) => withStyle(r, style))
+      }),
+    }))
+    return {
+      ...p,
+      runs: styleRun ? p.runs.map((r) => withStyle(r, styleRun)) : p.runs,
+      ...(cells ? { cells } : {}),
+    }
+  })
+  return { ...value, paras }
 }
 
 /** visible text of a canvas block: editor chrome (contenteditable=false widgets) is skipped */

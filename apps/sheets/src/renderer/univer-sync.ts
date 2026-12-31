@@ -76,7 +76,6 @@ export {
   readChartGridValues,
   readChartGrid,
   shownRangeValues,
-  CHART_GRID_CELLS,
   readChartRangeVector,
   disposeVisuals,
   columnLetter,

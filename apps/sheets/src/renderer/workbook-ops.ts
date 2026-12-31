@@ -58,6 +58,9 @@ import {
   removeTableAdd,
   updateTableAdd,
 } from './edit-journal'
+import type { ruleMutations } from './line-moves'
+import { dataOf, referenceGrowth } from './reference-growth'
+import { pushVisualUndo } from './univer-sync/visuals'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
@@ -176,6 +179,7 @@ export function applyAiTableRowAdd(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: AddTableRowOperation,
+  rulesFor: typeof ruleMutations,
 ): void {
   const tableEntry = state.editJournal.tableAdds.find(
     (t) => t.sheetId === op.sheetId && t.name.toLowerCase() === op.tableName.toLowerCase(),
@@ -183,9 +187,15 @@ export function applyAiTableRowAdd(
   if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
-  const edit = tableRowsInsert(tableEntry.area, op.row, op.count ?? 1)
+  const { area } = tableEntry
+  const edit = tableRowsInsert(area, op.row, op.count ?? 1)
   worksheet.insertRowsBefore(edit.index, edit.count)
   updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
+  if (!edit.append) return
+  const growth = { kind: 'grow', area: dataOf(area, 1), headers: 1, rows: [edit.count] } as const
+  const grow = referenceGrowth(runtime, rulesFor, op.sheetId, growth)
+  grow(false)
+  pushVisualUndo(runtime, { undo: () => grow(true), redo: () => grow(false) })
 }
 
 /// AI delete_table_row: removes one or more rows from a session-added table.

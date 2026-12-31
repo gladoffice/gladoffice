@@ -34,7 +34,13 @@ vi.mock('./draw', async (actual) => ({
   },
 }))
 
-import type { ArtboardDocument, CodeElement, ImageElement } from '../../types'
+import type {
+  ArtboardDocument,
+  CodeElement,
+  ElementAnimation,
+  GroupElement,
+  ImageElement,
+} from '../../types'
 import { createDocument, createGroup, createPage } from '../../utils/factory'
 import { createCode } from '../../code/model'
 import { drawableDocument } from '../../media/unknown-appearance'
@@ -124,6 +130,17 @@ describe('code elements in the video export', () => {
     const { meta } = await layersOf(doc)
     // each once: the still picture has both, the live frame neither
     expect(meta.layers.find((l) => l.media === 'c')!.code).toEqual({ alpha: 0.25 })
+    // also while they fade in: a step's opacity is a factor of theirs
+    const group = doc.pages[0]!.elements[0] as GroupElement
+    const animations = [
+      { effect: 'fade', duration: 500, delay: 0, trigger: 'auto', order: 0 } as ElementAnimation,
+    ]
+    doc.pages[0]!.elements = [
+      { ...group, animations, children: group.children.map((el) => ({ ...el, animations })) },
+    ]
+    const moving = (await layersOf(doc)).meta.layers.find((l) => l.media === 'c')!
+    expect(moving.chain).toEqual(['g', 'c'])
+    expect(moving.code).toEqual({ alpha: 0.25 })
   })
 
   it('code that does not run keeps its poster and is noted', async () => {

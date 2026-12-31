@@ -6,6 +6,8 @@ import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { configureProvider } from './agent-helpers'
 import { openRibbonTab, revealRibbonControl } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { cell } from './sheets-helpers'
+import { fill, ribbonControl } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block' })
 test.slow()
@@ -81,6 +83,38 @@ test('Docs: a document is translated into a copy with its formatting', async ({ 
   await tabs.nth(before - 1).click()
   const original = (await editor(page, 'docs')).locator('.editor-scroll .tiptap')
   await expect(original).toContainText('Read the manual first')
+})
+
+test('Sheets: a workbook is translated in place, what is compared stays, and one Undo takes it back', async ({
+  page,
+}) => {
+  await capitalsProvider(page)
+  // not newSheet, whose reload loses the key, kept in memory only
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await fill(frame, 'A1', [
+    ['Task', 'State'],
+    ['Paint', 'open'],
+    ['Total', { f: '=COUNTIF(B2:B2,"open")' }],
+  ])
+  await expect.poll(() => cell(frame, 'B3')).toBe(1)
+
+  await frame.locator('[data-command="tab.Review"]').click()
+  await (await ribbonControl(frame, 'ribbon.menu:appTranslate')).click()
+  await frame.locator('[data-command="ribbon.menu:appTranslate/document"]').click()
+  const dialog = frame.locator('dialog.translate-document')
+  await dialog.locator('input[type="radio"]').nth(1).check()
+  await dialog.locator('[data-translate-start]').click()
+  await expect(dialog.locator('[data-translate-done]')).toBeVisible()
+  await expect(dialog.locator('li')).toContainText(['open'])
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect.poll(() => cell(frame, 'A2')).toBe('PAINT')
+  expect(await cell(frame, 'B2')).toBe('open')
+  await expect.poll(() => cell(frame, 'B3')).toBe(1)
+
+  await frame.locator('[data-command="quick.undo"]').click()
+  await expect.poll(() => cell(frame, 'A2')).toBe('Paint')
+  expect(await cell(frame, 'A1')).toBe('Task')
 })
 
 test('Slides: a deck is translated in place, and one Undo takes it back', async ({ page }) => {

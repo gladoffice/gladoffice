@@ -283,6 +283,27 @@ it.each([
   },
 )
 
+it('a rate limit says when requests are taken again, in the status line and in the note', () => {
+  const { session, ui } = setup()
+  session.emit({ status: 'running', runId: 'r1', phase: 'waiting', wait: 20 })
+  flushSync()
+  expect(ui.getByRole('status').textContent).toBe(
+    agentPanelEnglish.phaseWaiting.replace('{seconds}', '20'),
+  )
+  session.emit({
+    status: 'idle',
+    phase: null,
+    error: 'not shown',
+    errorKind: 'rate-limit',
+    problem: 'rate-limit',
+    wait: 340,
+  })
+  flushSync()
+  expect(ui.getByRole('status').textContent).toBe(
+    agentPanelEnglish.rateLimitWait.replace('{minutes}', '6'),
+  )
+})
+
 it('switching session models isolates drafts, queues, messages and attachments', () => {
   const { session, model, component, ui } = setup()
   model.setDraft('Draft A')

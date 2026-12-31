@@ -34,6 +34,9 @@
     },
     {
       "text": "Tiêu đề, tác giả và ngôn ngữ trong thuộc tính PDF."
+    },
+    {
+      "text": "Mục lục thành dấu trang PDF, cùng các liên kết bấm được."
     }
   ],
   "changes": [
@@ -42,9 +45,6 @@
     },
     {
       "text": "Mỗi trang còn được lưu thành ảnh khoảng 192 dpi, làm tệp lớn hơn."
-    },
-    {
-      "text": "Mục lục sách không trở thành dấu trang PDF và liên kết không bấm được."
     }
   ],
   "faq": [

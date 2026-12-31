@@ -1,8 +1,53 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorDocument } from '../model/EditorDocument';
 import type { Page } from '../model/Page';
+import type { TextRun } from '../model/TextRun';
 import { collectMemberPtrs } from '../commands/editTextHelpers';
 import { readF32, withAlloc } from '../../pdfium/memory';
+import { RIGHT_TO_LEFT } from './lineWords';
+
+const LETTER = /[\p{L}\p{N}]/u;
+const lettersOf = (text: string) => [...text].filter((ch) => LETTER.test(ch));
+
+/** Whether a line is read from right to left: most of its letters are. */
+export function isRightToLeft(text: string): boolean {
+  const letters = lettersOf(text);
+  return letters.filter((ch) => RIGHT_TO_LEFT.test(ch)).length * 2 > letters.length;
+}
+
+/** The objects of a line, given from left to right, as they are read. */
+export function asRead<T>(objects: T[], texts: string[]): T[] {
+  if (objects.length !== texts.length || !isRightToLeft(texts.join(''))) return objects;
+  const read: number[] = [];
+  /** Words of the other direction, with the spaces between them. */
+  let words: number[] = [];
+  for (let i = texts.length - 1; i >= -1; i--) {
+    const text = texts[i];
+    if (text !== undefined && !RIGHT_TO_LEFT.test(text) && (words.length || LETTER.test(text))) {
+      words.unshift(i);
+      continue;
+    }
+    const first = words.findIndex((k) => LETTER.test(texts[k]!));
+    read.push(...words.slice(Math.max(0, first)), ...words.slice(0, Math.max(0, first)).reverse());
+    words = [];
+    if (i >= 0) read.push(i);
+  }
+  return read.map((i) => objects[i]!);
+}
+
+/** The lines of a run with their objects as they are read; the last can hold those of no line. */
+export function readingLines(run: TextRun): { ptrs: number[]; tag?: TextRun['tag'] }[] {
+  const lines = run.paragraphLineSlots.length ? run.paragraphLineSlots : [run];
+  const read = lines.map(({ mergedFromPtrs, mergedFromTexts, tag }) => ({
+    ptrs: asRead(mergedFromPtrs, mergedFromTexts),
+    tag,
+  }));
+  const known = new Set(read.flatMap(({ ptrs }) => ptrs));
+  const rest = collectMemberPtrs(run).filter((ptr) => !known.has(ptr));
+  return rest.length ? [...read, { ptrs: rest }] : read;
+}
+
+const membersOf = (run: TextRun) => [...new Set(readingLines(run).flatMap(({ ptrs }) => ptrs))];
 
 interface PageOrder {
   page: Page;
@@ -51,7 +96,7 @@ export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): v
       if (!previous?.length) {
         // A newly inserted line has no source slot. Find its visual successor,
         // but preserve its foreground paint order if any crossed object overlaps.
-        const members = [...new Set(collectMemberPtrs(run))].filter((p) => current.has(p));
+        const members = membersOf(run).filter((p) => current.has(p));
         if (!members.some((p) => !before.has(p)) || run.containerPtr) continue;
         const bounds = (ptr: number) =>
           withAlloc(m, 16, (p) => {
@@ -116,7 +161,7 @@ export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): v
         continue;
       }
       const old = new Set(previous);
-      const members = [...new Set(collectMemberPtrs(run))].filter((p) => current.has(p));
+      const members = membersOf(run).filter((p) => current.has(p));
       const inserted = members.filter((p) => !before.has(p));
       if (!inserted.length) continue;
       for (const ptr of inserted) desired.splice(desired.indexOf(ptr), 1);

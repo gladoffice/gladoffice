@@ -6,6 +6,7 @@ import { loadPresetPlayer } from '../../animation/preset-player'
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { collectFonts, embeddedFontCss } from '../../fonts/embed'
 import { documentText } from '../../layout/direction'
+import { readySounds } from '../../sound/sounds'
 import type { ArtboardDocument, Page } from '../../types'
 import { captionMeasurer } from '../video/captions'
 import { captionFontPage } from './captions'
@@ -30,6 +31,7 @@ export async function exportHyperFrames(
 ): Promise<HyperFramesExport> {
   if (source.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   await loadPresetPlayer(source.pages)
+  await readySounds(source)
   const doc = await inlineBlobImages(source)
   // the caption font, with the glyphs the captions draw (docs/spec/video.md, 10)
   const captionFonts = captionFontPage(doc)

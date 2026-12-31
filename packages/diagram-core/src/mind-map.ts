@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The mind map: a tidy tree to both sides of its root (docs/spec/diagrams.md, Layouts).
 import { childIndexes, type DiagramNode } from './model'
-import { boxFor, LEFT, RIGHT, sideOf, type Graph, type GraphBox } from './graph'
+import { boxFor, hiddenLabel, LEFT, RIGHT, sideOf, type Graph, type GraphBox } from './graph'
 
 const FONTS = [1.4, 1.1, 1]
 /** ems between a node and its children, and between two children; the main branches' first */
@@ -9,7 +9,7 @@ const ACROSS = [3.4, 2.4]
 const BETWEEN = [1.3, 0.6]
 const at = <T>(list: readonly T[], depth: number) => list[Math.min(depth, list.length - 1)]!
 
-export function mindMap(nodes: readonly DiagramNode[]): Graph {
+export function mindMap(nodes: readonly DiagramNode[], hides: ReadonlyMap<string, number>): Graph {
   const kidsOf = nodes.map((_, i) => childIndexes(nodes, i))
   // later top-level nodes are main branches too
   kidsOf[0]!.push(...childIndexes(nodes, -1).slice(1))
@@ -82,6 +82,7 @@ export function mindMap(nodes: readonly DiagramNode[]): Graph {
     const [from, to] = [boxes.get(i)!, boxes.get(k)!]
     const [fromSide, toSide] = dir > 0 ? ([RIGHT, LEFT] as const) : ([LEFT, RIGHT] as const)
     graph.links.push({
+      id: `line:${to.node.id}`,
       from: from.node.id,
       to: to.node.id,
       fromSide,
@@ -97,5 +98,9 @@ export function mindMap(nodes: readonly DiagramNode[]): Graph {
   }
   main.forEach((k, n) => link(0, k, 0, n < split ? 1 : -1))
   graph.boxes = nodes.map((_, i) => boxes.get(i)!)
+  for (const box of graph.boxes) {
+    const count = hides.get(box.node.id)
+    if (count) graph.labels.push(hiddenLabel(box, count, box.x < root.x ? 'left' : 'right'))
+  }
   return graph
 }

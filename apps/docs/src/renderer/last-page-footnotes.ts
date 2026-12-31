@@ -4,6 +4,7 @@ import type { SectionInfo, SectionSettings } from '@gladoffice/docx-engine'
 import {
   effectiveBottomPx,
   effectiveTopPx,
+  verticalNoteAreas,
   verticalNotesBox,
   verticalNotePlacement,
   pageNumbers,
@@ -74,7 +75,7 @@ interface CanvasNotes {
   paperTop: number
   paperLeft: number
 }
-export function lastPageFootnoteAreaOf(input: CanvasNotes): FootnoteArea | null {
+export function lastPageFootnoteAreas(input: CanvasNotes): FootnoteArea[] | null {
   const k = input.slices.length - 1
   const items = input.pageNotes[k] ?? []
   if (k < 0 || items.length === 0) return null
@@ -87,15 +88,12 @@ export function lastPageFootnoteAreaOf(input: CanvasNotes): FootnoteArea | null 
   const pageNo = input.secList ? pageNumbers(input.slices, input.secList)[k] : k + 1
   const left = input.paperLeft + twipsToPx(pageMargins(set, pageNo, input.mirrorMargins).left)
   const width = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
-  const { flow } = items[0]
-  if (flow) {
-    const thickness = items.reduce((sum, n) => sum + n.height, 0) + FOOTNOTE_SEPARATOR_H
+  if (items[0].flow) {
     const top = input.paperTop + effectiveTopPx(set, hf.headerPx)
     const page = { left, top, fill: width }
-    const from = verticalNotePlacement(thickness, input.textEnds[k], input.slices[k], width).top
-    return { ...verticalNotesBox(flow, page, from, thickness), items }
+    return verticalNoteAreas(items, page, input.textEnds[k], input.slices[k])
   }
-  return lastPageFootnoteArea({
+  const area = lastPageFootnoteArea({
     items,
     paperTop: input.paperTop,
     pageHeightPx: twipsToPx(set.pageHeight),
@@ -103,6 +101,7 @@ export function lastPageFootnoteAreaOf(input: CanvasNotes): FootnoteArea | null 
     left,
     width,
   })
+  return area && [area]
 }
 
 /** What of the endnotes, `top` down the flow, stands between `start` and `end` there: the slicer
@@ -144,7 +143,7 @@ export function endnoteColumns(
     const inFlow = (window.repeatHeader?.height ?? 0) + (rows[0]?.top ?? 0) - window.start
     return { rows, top: top + (window.endnotesY ?? inFlow) }
   }
-  type Part = ReturnType<typeof place> & { left: number; width?: number }
+  type Part = ReturnType<typeof place> & { left: number; width?: number; band?: number }
   const parts: Part[] = slice.regions?.flatMap((region): Part[] => {
     const section = sections[region.section]
     if (!section) return region.columns.map((col) => ({ ...place(col, region.top), left: 0 }))
@@ -155,7 +154,7 @@ export function endnoteColumns(
       const width = cols > 1 ? widths[c] : fill
       const left = sectionBidi(section) ? fill - x - width : x
       x += width + (gaps[c] ?? 0)
-      return { ...place(column, region.top), left, width }
+      return { ...place(column, region.top), left, width, band: c }
     })
   }) ?? [{ ...place(slice), left: 0 }]
   return parts.filter(({ rows }) => rows.length > 0)
@@ -171,8 +170,6 @@ export function verticalEndnoteAreas(
   const first = sectionFirstPages(slices)
   return slices.flatMap((slice, k) => {
     if (slice.end <= start) return []
-    const rows = endnoteRows(items, start, slice)
-    if (!rows.length) return []
     const set = secList?.[slice.section]?.settings ?? input.section
     const hf = input.hfHs?.[slice.section] ?? input.singleHfPx
     const left =
@@ -183,18 +180,17 @@ export function verticalEndnoteAreas(
       paper + effectiveTopPx(set, first[k] ? (hf.firstHeaderPx ?? hf.headerPx) : hf.headerPx)
     const notes = input.pageNotes[k]
     const h = notes?.length ? notes.reduce((sum, n) => sum + n.height, FOOTNOTE_SEPARATOR_H) : 0
-    const from =
-      (slice.repeatHeader?.height ?? 0) +
-      rows[0].top -
-      slice.start +
-      verticalNotePlacement(h, input.textEnds[k], slice, fill).endnoteShift
-    const width = rows.reduce((sum, row) => sum + row.height, 0)
-    return [
-      {
-        ...verticalNotesBox(items[0].flow!, { left, top, fill }, from, width),
-        items: rows.map((row) => row.item),
-        separator: rows[0].withSeparator,
-      },
-    ]
+    const { endnoteShift } = verticalNotePlacement(h, input.textEnds[k], slice, fill)
+    return endnoteColumns(items, start, slice, secList ?? []).map(({ rows, top: from, band }) => ({
+      ...verticalNotesBox(
+        items[0].flow!,
+        { left, top, fill },
+        from + endnoteShift,
+        rows.reduce((sum, row) => sum + row.height, 0),
+        band,
+      ),
+      items: rows.map((row) => row.item),
+      separator: rows[0].withSeparator,
+    }))
   })
 }

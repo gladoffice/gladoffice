@@ -24,15 +24,25 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
     name: 'get_workbook_context',
     description:
       'Get a workbook overview: all sheets (id/name/data-extent rows-columns), active sheet, current selection, known non-empty cell addresses. ' +
-      'For data-size questions (how many rows / how much data), answer from the data extent here instead of reading block by block; use read_range or read_cells when concrete values are needed.',
-    inputSchema: { type: 'object', properties: {}, required: [] },
+      'For data-size questions (how many rows / how much data), answer from the data extent here instead of reading block by block.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        texts: {
+          type: 'integer',
+          description:
+            'instead the texts to translate for writeTexts, from this one on: 0, then next',
+        },
+      },
+      required: [],
+    },
   },
   {
     name: 'read_range',
     description:
       'Read current values/formulas of a rectangular range as a grid with row numbers and column letters. ' +
       'The requested range is not the worksheet data extent: never infer total row or record count from its ending row; use get_workbook_context. ' +
-      'The preferred way to read data; max 2000 cells — read larger regions in several calls. ' +
+      'Max 2000 cells: read larger regions in several calls. ' +
       "A leading ' marks a number stored as text ('210): SUM and SUMIF skip it; the ' is not part of the text.",
     inputSchema: {
       type: 'object',
@@ -148,7 +158,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
     description:
       'Search the whole workbook (or one sheet) for cells whose value or formula matches a query; returns Sheet!Address with the cell content. ' +
       'Plain text matches as a case-insensitive substring; regex=true treats the query as a case-insensitive JavaScript regex; ' +
-      'errors_only=true finds formula error cells (#REF!, #DIV/0!, #VALUE!, #NAME?, #N/A, #NUM!, #NULL!) and query may then be omitted. ' +
+      'errors_only=true finds formula error cells (#REF!, #N/A and the like); query may then be omitted. ' +
       'For formula cells the matched value is the last calculated value. Prefer this over paging read_range when locating data or auditing errors.',
     inputSchema: {
       type: 'object',
@@ -240,10 +250,10 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
   {
     name: 'propose_operations',
     description:
-      'Submit a batch of change operations, applied to the workbook immediately (the user can roll back with the [Undo] button or ⌘Z). Basic operations: ' +
+      'Submit a batch of change operations, applied at once (the user can undo it). Basic operations: ' +
       '{op:"setCell",sheetId,address,value} | {op:"setFormula",sheetId,address,formula(starts with =)} | ' +
       '{op:"clearCell",sheetId,address} | {op:"renameSheet",sheetId,name}. ' +
-      'The fields of the other operations are in the guides — read guide <topic> before using them: ' +
+      'Fields of the other operations are in the guides, read guide <topic> first: ' +
       'writing(setRange/fillRange/copyRange/moveRange/convertToValues/clearRange/findReplace) | formatting(formatRange/applyCellStyle/setTheme) | ' +
       'layout(sortRange/mergeCells/unmergeCells/setRowHeight/setColWidth/autofitRowHeight/autofitColWidth/setRowsHidden/setColsHidden/groupRows/groupCols/setFreeze/setPageSetup) | ' +
       'structure(insertRows/deleteRows/insertCols/deleteCols/insertCells/deleteCells/addSheet/deleteSheet/' +
@@ -252,7 +262,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'pivot(addPivot/editPivot/refreshPivot) | ' +
       'table(addTable/addTableRow/addTableColumn/deleteTableRow/deleteTableColumn/deleteTable) | ' +
       'data(setHyperlink/setFilter/clearFilter/reapplyFilter/setFilterCriteria/addConditionalFormat/' +
-      'clearConditionalFormats/setDataValidation/setNote/addDefinedName/deleteDefinedName/removeDuplicates/textToColumns/subtotal/goalSeek/setCalculationMode/calculate/setDocumentInfo, the last alone in its batch). ' +
+      'clearConditionalFormats/setDataValidation/setNote/addDefinedName/deleteDefinedName/removeDuplicates/textToColumns/subtotal/goalSeek/setCalculationMode/calculate/setDocumentInfo/writeTexts, the last two alone). ' +
       'Limits: structural operations (row/column/cell insert-delete, subtotal, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
       'except the range-level bulk ops fillRange / copyRange / moveRange / convertToValues / clearRange / findReplace / sortRange / formatRange, which take up to 200,000 cells each ' +
       '(use fillRange to fill a formula or pattern down a whole column instead of huge setRange batches, ' +

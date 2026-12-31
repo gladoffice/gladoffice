@@ -9,7 +9,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'doorbell',
-  category: 'objects',
+  category: 'home',
   label: 'Doorbell',
   file: 'doorbell.wav',
   seconds: 2.0,
@@ -25,8 +25,10 @@ export function recipe(sr: number, _rng: Random, seconds: number): Signal {
   for (const [j, start] of at.entries()) {
     const f = j === 0 ? high : high / 2 ** (4 / 12)
     const bar = partials(seconds - start, sr, f, [
-      [1, 0.90, j === 0 ? 0.215 : 0.31], [2.756, 0.28, 0.110],
-      [5.406, 0.11, 0.046], [7.82, 0.045, 0.023],
+      [1, 0.9, j === 0 ? 0.215 : 0.31],
+      [2.756, 0.28, 0.11],
+      [5.406, 0.11, 0.046],
+      [7.82, 0.045, 0.023],
     ])
     shape(bar, sr, hit(0.0033, 10))
     mix(out, bar, sr, start, j === 0 ? 0.91 : 1)

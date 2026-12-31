@@ -35,13 +35,16 @@
       "text": "**Equazioni**, rese con un font matematico completo."
     },
     {
-      "text": "**Vero testo**, selezionabile e ricercabile, nei font del documento o in equivalenti simili (indicati nell'avviso di esportazione)."
+      "text": "**Vero testo**, selezionabile e ricercabile, nei font del documento o in equivalenti simili (indicati prima dell’esportazione)."
     },
     {
       "text": "**Collegamenti web ed email** restano cliccabili."
     },
     {
       "text": "**Segnalibri** da Titolo 1 a Titolo 6, organizzati per livello e collegati al titolo corrispondente. Il PDF si apre con il pannello dei segnalibri visibile."
+    },
+    {
+      "text": "**Tag per le utilità di lettura dello schermo**: titoli, elenchi, tabelle, collegamenti e testo alternativo delle immagini, in ordine di lettura."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**L'impaginazione** può differire da Word: l'app Documento impagina da sé, quindi un documento lungo con layout insolito può interrompere una riga o una pagina in un punto diverso."
     },
     {
-      "text": "Non si creano segnalibri per i titoli all’interno di tabelle, caselle di testo, intestazioni o piè di pagina, né per i paragrafi che sono titoli solo per effetto di uno stile di elenco numerato."
+      "text": "Non si creano segnalibri per i titoli all’interno di tabelle, caselle di testo, intestazioni o piè di pagina."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "I miei font avranno l'aspetto corretto?",
-      "a": "Per i comuni font Microsoft, GladOffice usa font gratuiti con le stesse larghezze dei caratteri (ad esempio Carlito per Calibri), così righe e pagine si interrompono negli stessi punti. Un font di cui non dispone viene sostituito con uno simile e l'esportazione ti indica quale. In Chrome ed Edge puoi consentire a GladOffice di usare i font installati sul computer."
+      "a": "Per i comuni font Microsoft, GladOffice usa font gratuiti con le stesse larghezze dei caratteri (ad esempio Carlito per Calibri), così righe e pagine si interrompono negli stessi punti. Un font di cui non dispone viene sostituito con uno simile, e l’app lo nomina e chiede conferma prima di scrivere il PDF. In Chrome ed Edge puoi consentire a GladOffice di usare i font installati sul computer."
     }
   ],
   "related": [

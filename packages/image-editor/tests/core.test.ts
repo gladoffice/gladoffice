@@ -89,7 +89,60 @@ describe('history', () => {
     expect(doc.dirty).toBe(false)
     doc.redo()
     expect(at(doc.layer.pixels, 20, 10)).toEqual([255, 0, 0, 255])
-    expect(doc.history.bytes).toBe(TILE * TILE * 4 * 2)
+    expect(doc.history.bytes).toBe(TILE * TILE * 4)
+  })
+
+  it('an edit of the whole layer keeps only the tiles it changed', () => {
+    // three tiles by two, the last column and row cut short
+    const doc = new PictureDoc(150, 100)
+    const was = doc.layer.pixels.data.slice()
+    doc.edit('fill', ({ data }) => {
+      data.set([1, 2, 3, 255], (70 * 150 + 149) * 4)
+      data.set([4, 5, 6, 255], (99 * 150 + 128) * 4)
+    })
+    const now = doc.layer.pixels.data.slice()
+    expect(doc.history.bytes).toBe(22 * 36 * 4)
+    doc.undo()
+    expect(doc.layer.pixels.data).toEqual(was)
+    doc.redo()
+    expect(doc.layer.pixels.data).toEqual(now)
+  })
+
+  it('a step keeps one side of its tiles and goes back and forth exactly', () => {
+    const doc = new PictureDoc(70, 10)
+    const states = [doc.layer.pixels.data.slice()]
+    for (const value of [40, 90, 200]) {
+      doc.edit('fill', ({ data }) => data.fill(value, value))
+      states.push(doc.layer.pixels.data.slice())
+    }
+    expect(doc.history.bytes).toBe(3 * 70 * 10 * 4)
+    for (let round = 0; round < 2; round++) {
+      for (const i of [2, 1, 0]) {
+        doc.undo()
+        expect(doc.layer.pixels.data).toEqual(states[i])
+      }
+      for (const i of [1, 2, 3]) {
+        doc.redo()
+        expect(doc.layer.pixels.data).toEqual(states[i])
+      }
+    }
+    // undone twice is undone once
+    const { last } = doc.history
+    last!.undo()
+    last!.undo()
+    expect(doc.layer.pixels.data).toEqual(states[2])
+  })
+
+  it('a finished edit holds no tiles of its own', () => {
+    const doc = new PictureDoc(150, 100)
+    const was = doc.layer.pixels.data.slice()
+    const edit = doc.begin('fill', doc.layer)!
+    edit.touchAll()
+    doc.layer.pixels.data.fill(9, 0, 4)
+    const step = edit.finish()!
+    expect(edit.tiles).toBe(0)
+    step.undo()
+    expect(doc.layer.pixels.data).toEqual(was)
   })
 
   it('the history drops the oldest steps past its limits', () => {

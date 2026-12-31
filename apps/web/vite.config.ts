@@ -38,12 +38,14 @@ import { staticOutput } from './config/static-output'
 import { DESKTOP_APP_ORIGINS, contentSite, productionAppOrigins } from './config/usercontent'
 import { devContentPages, usercontentSite } from './config/usercontent-site'
 import { cloudStorage, cloudStorageSetup } from './config/cloud-storage'
+import { openPage } from './config/open-page'
 import {
   appRoot,
   feature3d,
   featureSvg,
   featureVideo,
   featureLiving,
+  featureOpenUrl,
   fontsUrls,
   cardPictures,
   imagesUrls,
@@ -57,7 +59,7 @@ import {
   svgLibrary,
   templatesUrl,
 } from './config/build-env'
-import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
+import { svgLibraryCount, svgLibraryMotions, svgLibraryPacks } from './config/music-library'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
@@ -122,6 +124,7 @@ export default defineConfig(({ command }) => ({
     usercontentSite(resolve(repoRoot, 'dist-usercontent'), siteUrl),
     // before staticOutput, which lists what is in dist
     cloudStorage(outDir, resolve(repoRoot, 'dist-drive'), cloud),
+    openPage(outDir, !process.env.GLADOFFICE_MODELS_URL, featureOpenUrl),
     // JSON-LD, sitemap.xml and the .glad JSON Schema (docs/spec/architecture.md, Site metadata)
     siteMeta({
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
@@ -213,6 +216,10 @@ export default defineConfig(({ command }) => ({
     // each library bundle's pack, recorded on an inserted asset (svg-asset-library.md, 13)
     'import.meta.env.GLADOFFICE_SVG_LIBRARY_PACKS': JSON.stringify(
       JSON.stringify(svgLibraryPacks(repoRoot)),
+    ),
+    // the assets with motions of their own, for the Motion menu (svg-asset-library.md, 10)
+    'import.meta.env.GLADOFFICE_SVG_LIBRARY_MOTIONS': JSON.stringify(
+      JSON.stringify(svgLibraryMotions(svgLibrary)),
     ),
   },
   esbuild: { jsx: 'automatic' },

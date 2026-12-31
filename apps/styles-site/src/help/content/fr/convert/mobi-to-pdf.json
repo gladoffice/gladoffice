@@ -34,6 +34,9 @@
     },
     {
       "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    },
+    {
+      "text": "Des signets tirés de la table des matières et des liens cliquables."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Chaque page est stockée comme image d’environ 192 dpi surmontée du texte : le PDF est donc bien plus gros que le MOBI."
-    },
-    {
-      "text": "Aucun signet PDF ni lien cliquable."
     }
   ],
   "faq": [

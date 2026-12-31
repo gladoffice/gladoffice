@@ -5,7 +5,7 @@
 // pages, the Help site's format pages and the tests use it.
 
 /** GladOffice's own formats, each with a specification page (`file-formats/<id>`) */
-export const OWN_FORMATS = ['glad', 'gladdoc', 'gladsheet', 'gladmusic'] as const
+export const OWN_FORMATS = ['glad', 'gladdoc', 'gladsheet', 'gladmusic', 'gladsound'] as const
 export type OwnFormat = (typeof OWN_FORMATS)[number]
 
 /** a language's section root: `/docs`, `/de/docs` */

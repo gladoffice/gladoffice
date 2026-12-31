@@ -34,6 +34,9 @@
     },
     {
       "text": "Alle Schriften und Sprachen, als UTF-8 codiert."
+    },
+    {
+      "text": "Der Text der Fuß- und Endnoten nach dem Dokument, mit `[1]` an ihren Zeichen."
     }
   ],
   "changes": [

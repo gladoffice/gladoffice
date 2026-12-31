@@ -1,0 +1,48 @@
+{
+  "title": "Arquivo GLADSOUND: efeito sonoro como receita | GladOffice",
+  "description": "Um .gladsound descreve um efeito sonoro em camadas de tons e ruído, não como gravação. Veja o que há dentro, altere no navegador e salve em WAV ou MP3.",
+  "h1": "GLADSOUND",
+  "name": "Som do GladOffice",
+  "lead": "O GLADSOUND descreve como um clique, um zunido ou um sino é feito. É um arquivo de texto curto, e o GladOffice toca o som a partir dele.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "Criado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto JSON, uma lista de camadas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que há dentro",
+      "paragraphs": [
+        "Cada camada indica uma receita, como tom, ruído, corda pinçada, sino ou impacto, com a altura, o nível e a rapidez com que se extingue. Uma camada pode começar mais tarde ou se repetir, cada vez mais suave. O arquivo pode informar o título, os autores e a licença.",
+        "Ele não contém gravação, script nem endereço, então abri-lo não executa nem carrega nada."
+      ]
+    },
+    {
+      "h2": "Como alterar e usar",
+      "paragraphs": [
+        "O app Áudio mostra as camadas no painel **Camadas de som**, onde você altera um valor e ouve o resultado. Depois que você adiciona outro clipe, um marcador ou um esmaecimento, o arquivo não comporta mais o conteúdo, e Salvar como passa a oferecer um projeto ou um arquivo de som.",
+        "Em uma apresentação, **De um arquivo .gladsound…**, no fim do menu Som, atribui esse som a um slide ou a uma animação."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre o som com suas camadas, salva-o como `.gladsound` e o grava como WAV, FLAC, MP3, M4A ou Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

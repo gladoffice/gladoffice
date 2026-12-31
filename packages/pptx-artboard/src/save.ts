@@ -10,6 +10,7 @@ import {
   type CanvasElement,
   type GroupElement,
 } from '@gladoffice/artboard/model'
+import { readySounds } from '@gladoffice/artboard/sound/sounds'
 import {
   deleteElement,
   elementSpid,
@@ -67,6 +68,7 @@ import {
 import {
   canonicalMediaTargetXml,
   patchMediaTimingXml,
+  playPastClicks,
   readMediaTiming,
   retargetMediaTiming,
 } from './media-timing'
@@ -123,6 +125,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   if (same(doc, base.snapshot)) return { bytes: base.bytes, notice, source: base.source }
+  await readySounds(doc)
   let opened = await openPptx(base.bytes, undefined, true)
   // a deck saved with no slides has none to insert new ones after; without a layout to seed
   // one on, it exports afresh. Unedited, it stays as it was: the blank page the editor
@@ -532,6 +535,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
           !same(e.animations, oldById.get(e.id)?.animations) ||
           (!!page.camera && !same(e.depth, oldById.get(e.id)?.depth)),
       )
+    let resumed = new Set<number>()
     if (retimed || animationsChanged) {
       // a kept group's children keep their own animations, in nested groups too
       const inKept = (els: CanvasElement[]): ReturnType<typeof animatedOf> =>
@@ -557,7 +561,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       const camera = cameraAnimated(page, pageContext(doc, page), targets, (effect) =>
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
-      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, effects)
+      resumed = writeTiming(opened, index, [...camera, ...animated], notice, spidOf, effects)
       // written from the model, a list's build has every paragraph; one in a kept sequence has not
       const { bodySuffix } = opened.deck.slides[index]!
       for (const [n, spid] of unplayed)
@@ -582,7 +586,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         : retarget(el, from.elements[el.id], map[el.id]),
     )
     const live = opened.deck.slides[index]!
-    const timing = patchMediaTimingXml(live.bodySuffix, media)
+    const timing = playPastClicks(patchMediaTimingXml(live.bodySuffix, media), resumed)
     if (timing !== live.bodySuffix) {
       live.bodySuffix = timing
       live.structureDirty = true

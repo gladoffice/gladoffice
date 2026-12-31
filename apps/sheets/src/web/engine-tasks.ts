@@ -5,6 +5,7 @@
 // so the worker's first open loads only the engine.
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
+import type { workbookTexts } from '@gladoffice/sheets-core/workbook-texts'
 import type { SaveProblems, WorkbookSaveRequest } from '../shared/desktop-api'
 import { partCaseTask } from './part-case-task'
 import { contentDigest } from '@gladoffice/platform/content-digest'
@@ -31,6 +32,8 @@ export type TextOpened<T = unknown> = CsvOpenResult<T> & {
   /** the encoding in which some of its bytes are not valid: a save loses them */
   invalidBytes?: string
 }
+/** The texts of a workbook for a translation (docs/spec/translate-document.md, Workbooks). */
+export type WorkbookTexts = Awaited<ReturnType<typeof workbookTexts>>
 /** A repaired package; `textCut`: a cell's text over Excel's limit was cut in it. */
 export type Repaired = { bytes: Uint8Array; textCut: boolean }
 
@@ -172,6 +175,56 @@ export const sheetsTasks = {
     const written = await applyBrowserPlan(client, bytes, plan)
     context.progress()
     return written
+  },
+  async workbookTexts(context: EngineTaskContext, bytes: Uint8Array): Promise<WorkbookTexts> {
+    const { browserEntrySource } = await import('./archive-source')
+    const { workbookTexts } = await import('@gladoffice/sheets-core/workbook-texts')
+    return workbookTexts(await browserEntrySource(archiveClient(context, true), bytes))
+  },
+  async workbookTextEdits(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    given: Record<string, string>,
+    lang: string,
+  ) {
+    const { browserEntrySource } = await import('./archive-source')
+    const { workbookTextEdits } = await import('@gladoffice/sheets-core/workbook-texts')
+    const source = await browserEntrySource(archiveClient(context, true), bytes)
+    return workbookTextEdits(source, given, lang)
+  },
+  /** The workbook with a translation written into it. */
+  async translatedWorkbook(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    given: Record<string, string>,
+    lang: string,
+  ) {
+    const { applyBrowserPlan, browserEntrySource } = await import('./archive-source')
+    const { workbookTextEdits, workbookTextPlan } =
+      await import('@gladoffice/sheets-core/workbook-texts')
+    const { planCellEditsToXlsx } = await import('@gladoffice/xlsx-gateway/gateway/xlsx-gateway')
+    const client = archiveClient(context, true)
+    const source = await browserEntrySource(client, bytes)
+    const { edits, tooLong } = await workbookTextEdits(source, given, lang)
+    const { cells, sheets, chartEdits, noteStates, pageSetupStates } = workbookTextPlan(edits)
+    const none: [] = []
+    const plan = await planCellEditsToXlsx(
+      source,
+      cells,
+      none,
+      chartEdits,
+      sheets,
+      none,
+      none,
+      none,
+      none,
+      none,
+      null,
+      none,
+      pageSetupStates,
+      noteStates,
+    )
+    return { bytes: await applyBrowserPlan(client, bytes, plan), tooLong }
   },
   /** The Office compatibility repair; null when the package needed none. */
   async repair(

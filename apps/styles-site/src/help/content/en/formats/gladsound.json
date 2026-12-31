@@ -1,0 +1,50 @@
+{
+  "title": "GLADSOUND file: a sound effect kept as a recipe | GladOffice",
+  "description": "A .gladsound file describes a sound effect as layers of tones and noise, not as a recording. See what is inside, change it in your browser and save it as WAV or MP3.",
+  "h1": "GLADSOUND",
+  "name": "GladOffice sound",
+  "lead": "GLADSOUND describes how a click, a whoosh or a bell is made. It is a short text file, and GladOffice plays the sound from it.",
+  "facts": [
+    { "label": "Extension", "value": "`.gladsound`", "src": ["docs/format/gladsound.md"] },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.gladoffice.sound+json`",
+      "src": ["docs/format/gladsound.md"]
+    },
+    { "label": "Made by", "value": "GladOffice", "src": ["docs/format/gladsound.md"] },
+    {
+      "label": "Kind of file",
+      "value": "JSON text, a list of layers",
+      "src": ["docs/format/gladsound.md"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What is inside",
+      "paragraphs": [
+        "Each layer names a recipe, such as a tone, noise, a pluck, a bell or an impact, with its pitch, its level and how fast it dies away. A layer can start later or repeat, each time softer. The file can name its title, its authors and its licence.",
+        "It holds no recording, no script and no address, so opening one runs nothing and loads nothing."
+      ],
+      "src": [
+        "docs/format/gladsound.md",
+        "apps/audio/src/locales/en.ts recipeTone, recipeBell, recipeImpact"
+      ]
+    },
+    {
+      "h2": "Changing and using it",
+      "paragraphs": [
+        "The Audio app shows the layers in its **Sound layers** panel, where you change a value and hear the result. Once you add another clip, a label or a fade, the file can no longer hold it, and Save As offers a project or a sound file instead.",
+        "In a presentation, **From a .gladsound file…** at the end of the Sound menu gives a slide or an animation that sound."
+      ],
+      "src": ["docs/spec/sound-effects.md › .gladsound documents"]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opens the sound with its layers, saves it as `.gladsound` and writes it as WAV, FLAC, MP3, M4A or Ogg Opus.",
+      "src": ["docs/spec/sound-effects.md › .gladsound documents"]
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

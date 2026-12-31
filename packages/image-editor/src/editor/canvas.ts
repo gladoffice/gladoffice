@@ -4,7 +4,53 @@
 import { bounds, outlinePaths } from '../selection'
 import { edgeHandles, type Box, type Point } from '../transform'
 import { smooth } from '../view'
+import type { Source } from './large-view'
 import type { EditorState } from './state.svelte'
+
+/**
+ * the most pixels a picture has on one canvas of its own size; a larger one is drawn by
+ * ./large-view (Beyond 8 bits and 50 megapixels › The composite of the view)
+ */
+export const canvasLimit = { whole: 4096 * 4096 }
+/** from how many pixels of layers in all the idle ones rest (./rest-layers): 256 MB */
+export const restFrom = { pixels: 64_000_000 }
+let largeCode: typeof import('./large-view') | undefined
+
+/** the picture inside `box`, from `source`, onto what `paint` draws */
+export function putPicture(ed: EditorState, box: Box, source: Source) {
+  const { width, height } = ed.doc
+  const { composite } = ed
+  if (width * height > canvasLimit.whole && !ed.noLarge) {
+    if (largeCode) {
+      if (ed.large?.width === width && ed.large.height === height) return ed.large.put(box, source)
+      composite.width = composite.height = 0
+      ed.large = largeCode.largeView(width, height)
+      return ed.large.put([0, 0, width, height], source)
+    }
+    if (ed.large === undefined) {
+      ed.large = null
+      void import('./large-view')
+        .then(
+          (m) => void (largeCode = m),
+          // without its code (offline) the picture is drawn as a smaller one
+          () => void (ed.noLarge = true),
+        )
+        .then(() => recomposite(ed))
+    }
+    return
+  }
+  ed.large = undefined
+  if (composite.width !== width || composite.height !== height) {
+    composite.width = width
+    composite.height = height
+  }
+  const part = source(box)
+  ed.compositeCtx.putImageData(
+    new ImageData(part.data as Uint8ClampedArray<ArrayBuffer>, part.width, part.height),
+    box[0],
+    box[1],
+  )
+}
 
 /** the Move tool's handles and hover outline (./move-handles), loaded with the Move tool */
 export const mover: { code?: (typeof import('./move-handles'))['api'] } = {}
@@ -16,7 +62,12 @@ export const moveCode = () =>
 /** Pixel art's code (src/pixel/mode.ts), once the mode, the Pencil or a pixel option loaded it */
 export const pixelArt: { code?: typeof import('../pixel/mode') } = {}
 
-export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.doc.height]) {
+/** `source`: what the picture shows until the next call, when that is not the document (a dialog's preview) */
+export function recomposite(
+  ed: EditorState,
+  box: Box = [0, 0, ed.doc.width, ed.doc.height],
+  source: Source = (part) => ed.doc.flattenBox(part),
+) {
   const { doc } = ed
   // during a Move drag the picture without the moved pixels is built again (./move-live.ts)
   if (ed.live?.rebuild()) return
@@ -25,18 +76,24 @@ export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.
   const x1 = Math.min(doc.width, Math.ceil(box[2]))
   const y1 = Math.min(doc.height, Math.ceil(box[3]))
   if (x0 >= x1 || y0 >= y1) return
-  const part = doc.flattenBox([x0, y0, x1, y1])
-  ed.compositeCtx.putImageData(
-    new ImageData(part.data as Uint8ClampedArray<ArrayBuffer>, part.width, part.height),
-    x0,
-    y0,
-  )
+  putPicture(ed, [x0, y0, x1, y1], source)
+  if (doc.layers.length > 1 && doc.layers.length * doc.width * doc.height > restFrom.pixels) {
+    clearTimeout(ed.resting)
+    ed.resting = setTimeout(
+      () =>
+        void import('./rest-layers').then(
+          (m) => m.restLayers(ed),
+          () => {},
+        ),
+      2000,
+    )
+  }
   draw(ed)
 }
 
 /** the document's `onChange` */
 export function docChanged(ed: EditorState) {
-  const { doc, composite } = ed
+  const { doc } = ed
   // any change of the picture stops an animation's playback (Animation, Playback)
   ed.anim?.edited()
   ed.version++
@@ -49,9 +106,8 @@ export function docChanged(ed: EditorState) {
   // the start card goes for good at the first edit
   if (ed.starting && doc.history.steps.length) ed.starting = false
   // a step that changed the picture's size (Crop, or its undo)
-  if (composite.width !== doc.width || composite.height !== doc.height) {
-    composite.width = doc.width
-    composite.height = doc.height
+  if (ed.shownSize[0] !== doc.width || ed.shownSize[1] !== doc.height) {
+    ed.shownSize = [doc.width, doc.height]
     if (ed.vw && ed.vh) ed.view = ed.fit(doc.width, doc.height, ed.vw, ed.vh)
     rebuildAnts(ed)
   } else if (doc.selection !== ed.antsOf) rebuildAnts(ed) // a step that turned the selection, or its undo
@@ -115,7 +171,8 @@ function paint(ed: EditorState) {
   // a drag that ended without applying its live picture: dropped
   if (ed.live && (ed.live.grab !== ed.grab || ed.live.edit !== moving?.edit)) ed.live.drop()
   // a playing animation's frame instead of the picture; else onion skin over it (display only)
-  ctx.drawImage(ed.showing ?? ed.composite, x, y, w, h)
+  if (ed.showing || ed.large === undefined) ctx.drawImage(ed.showing ?? ed.composite, x, y, w, h)
+  else if (ed.large?.paint(ctx, ed.view, dpr, vw, vh)) draw(ed)
   // a Move drag's pixels at the frame (Move › Live pixels)
   if (!ed.showing) ed.live?.paint(ctx, x, y, zoom)
   if (!ed.showing) ed.anim?.onion(ctx, x, y, w, h)

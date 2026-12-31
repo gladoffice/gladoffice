@@ -2,6 +2,7 @@
 // The journal when cells move (docs/spec/editors/spreadsheet.md, Moved references): the move
 // is one operation, and what the user wrote goes along with it, formulas rewritten as in the
 // file. The file's own cells never go from the journal into the file.
+import { mergeGrowth, shrinking } from '@gladoffice/xlsx-gateway/glad/grow-references'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   cellMover,
@@ -161,6 +162,8 @@ export function inverseOf(move: Move): Move | undefined {
       move.rows.forEach((row, index) => (rows[row - startRow] = startRow + index))
       return { ...move, rows }
     }
+    case 'grow':
+      return shrinking(move)
   }
   return undefined
 }
@@ -180,7 +183,8 @@ export function moveEntries(
   type Rewrite = (text: string, step: Move, from: Place, to: Place) => string
   /** the text the move makes, or on Undo the one from before it */
   const textAfter = (kind: string, text: string, from: Place, to: Place, rewrite: Rewrite) => {
-    const was = undone?.texts.get(textKey(kind, from))?.get(text)
+    const lefts = undone?.texts.get(textKey(kind, from)) ?? []
+    const was = [...lefts].find(([left]) => isStill(left, text))?.[1]
     if (was !== undefined || !move) return was ?? text
     const left = rewrite(text, move, from, to)
     const key = textKey(kind, to)
@@ -345,7 +349,8 @@ export function recordMovedCells(
       )
     return back
   }
-  const unspread = [...new Set([sheetId, receiver])].map((id) => spreadFills(journal, id))
+  const spread = op.kind === 'grow' ? [] : new Set([sheetId, receiver])
+  const unspread = [...spread].map((id) => spreadFills(journal, id))
   const entries = moveEntries(journal, names, move)
   const tables = journal.tableAdds.filter((table) => table.sheetId === sheetId)
   for (const { name, area } of tables)
@@ -400,9 +405,10 @@ export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[
   const sheets = [...replayedSheets(journal)]
   const receivers = (move: CellMoveOp) =>
     sheets.filter((sheetId) => journal.arrivals.get(sheetId)?.includes(move))
-  return operationsOf(journal, sheets).map(({ sheetId, op }) => {
+  const ops = operationsOf(journal, sheets).map(({ sheetId, op }) => {
     if (op.kind !== 'move-range' || op.toSheet === undefined)
       return { sheetId, ...op } as WorkbookStructuralOp
     return { sheetId, ...op, into: from.get(op) === sheetId ? receivers(op) : [] }
   })
+  return mergeGrowth(ops)
 }

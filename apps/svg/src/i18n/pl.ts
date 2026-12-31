@@ -351,7 +351,7 @@ export default {
   'export.saved': 'Zapisano jako {name}.',
   'export.saveFailed': 'Nie udało się zapisać pliku.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'Animacja ma za dużo klatek, by zapisać je pojedynczo. Skróć ją lub zmniejsz liczbę klatek na sekundę.',
   'export.untitledSvg': 'SVG bez tytułu',
   'export.animationNeeded': 'Dodaj animację, aby wyeksportować wideo lub GIF.',
   'export.preparing': 'Przygotowywanie…',
@@ -584,15 +584,14 @@ export default {
   'io.svg.scriptPreserved':
     'Element <script> na poziomie głównym zachowano w nagłówku dokumentu; nie jest uruchamiany w edytorze.',
   'io.svg.scriptSaved': 'Własny skrypt pliku jest zapisywany razem z nim.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'Zaimportowano szkielet DragonBones.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
-  'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Pominięto obrazy, których nie znaleziono. Wybierz plik .zip zawierający szkielet, plik tekstur i obrazy.',
+  'io.dragonbones.scale': 'Pominięto skalowanie w poprzek kości, dziedziczenie skali i ścinanie.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    'Pominięto siatki, zagnieżdżone szkielety, zmiany kolorów i kolejności rysowania oraz deformacje.',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'Zaimportowano animację „{name}”. Liczba pominiętych animacji: {count}.',
   'io.lottie.imported': 'Zaimportowano animację Lottie.',
   'io.lottie.previewOriginal': 'Podgląd oryginalnej animacji',
 
@@ -691,10 +690,10 @@ export default {
   'bones.treeLabel': 'Drzewo kości',
   'bones.empty':
     'Brak kości. W trybie projektowania wybierz narzędzie Kość (B) i przeciągnij od stawu do końca.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Utwórz szkielet z nazw warstw',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Tworzy kości i układ IK postaci z warstw o nazwach head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l oraz ich odpowiedników z końcówką -r',
+  'bones.autoRigMissing': 'Brakuje warstw do utworzenia szkieletu: {names}',
   'bones.kind': 'Kość',
   'bones.section': 'Kość',
   'bones.name': 'Nazwa kości',
@@ -722,9 +721,9 @@ export default {
   'timeline.property.ikBend': 'IK: zgięcie',
   'bones.attachField': 'Kość',
   'bones.none': 'Brak',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Wygina się z',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Ścieżka wygina się też wraz z tymi kośćmi. Każdy punkt podąża za najbliższymi kośćmi. Wybierz kość, aby ją dodać lub usunąć (tryb projektowania)',
   'bones.attachTo': 'Dołącz do kości',
   'bones.detach': 'Odłącz od kości',
   'bones.attachedTo': 'Dołączono do: {name}',
@@ -896,14 +895,15 @@ export default {
   'io.vector.text': 'Nie udało się zaimportować części tekstu, więc ją pominięto.',
   'io.vector.simplified':
     'Niektórych efektów nie udało się dokładnie zaimportować; wyświetlono je w uproszczonej postaci.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'Obszar',
+  'export.area.drawing': 'Cały rysunek',
+  'export.area.selection': 'Zaznaczenie',
+  'export.area.selectionHint': 'Tylko zaznaczone warstwy, z kadrem dopasowanym do ich zawartości.',
+  'export.area.artboards': 'Wszystkie obszary',
+  'export.area.artboardsHint':
+    'Osobny plik dla każdego obszaru roboczego, z jego nazwą, w archiwum ZIP ({count}).',
+  'export.area.empty': 'Na zaznaczonych warstwach nic nie widać.',
+  'artboards.make': 'Utwórz obszary robocze',
+  'artboards.artboard': 'Obszar roboczy',
+  'artboards.hint': 'Część rysunku eksportowana do osobnego pliku.',
 } satisfies Record<EnglishKey, string>

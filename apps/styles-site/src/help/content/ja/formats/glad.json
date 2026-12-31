@@ -35,7 +35,7 @@
       "h2": "GLADファイルとは",
       "paragraphs": [
         "`.glad`はGladOfficeのキャンバス系アプリで内容を失わず保存する形式です。全ページ、要素、文字スタイル、アニメーション、切り替え、発表者ノート、設定など全機能を保ちます。PowerPoint、PNG、HTMLはそこからの出力で、編集を続けるのは`.glad`です。",
-        "`kind`が文書の種類と開く場所を決めます。`deck`は[プレゼンテーションアプリ](apps/slides)、`design`、`site`、`app`は[デザインアプリ](apps/design)で開き、サイトとアプリ画面はその中の[ウェブサイトとアプリ](apps/site)で扱います。"
+        "`kind`が文書の種類と開く場所を決めます。`deck`は[プレゼンテーションアプリ](apps/slides)、`design`は[デザインアプリ](apps/design)、`site`と`app`は[ウェブサイトとアプリ](apps/site)、`video`は[動画アプリ](apps/movie)で開きます。"
       ]
     },
     {

@@ -9,7 +9,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'birdsong',
-  category: 'nature',
+  category: 'animals',
   label: 'Birdsong',
   file: 'birdsong.wav',
   seconds: 3.0,
@@ -21,9 +21,15 @@ export const info: Sfx1Info = {
 export function recipe(sr: number, rng: Random, seconds: number): Signal {
   const out = buffer(seconds, sr)
   const phrases: [number, number, number][] = [
-    [0.002, 0.070, 0], [0.105, 0.071, 1], [0.206, 0.092, 2],
-    [0.332, 0.078, 0], [0.441, 0.061, 1], [0.546, 0.101, 2],
-    [0.689, 0.066, 1], [0.786, 0.056, 0], [0.872, 0.085, 2],
+    [0.002, 0.07, 0],
+    [0.105, 0.071, 1],
+    [0.206, 0.092, 2],
+    [0.332, 0.078, 0],
+    [0.441, 0.061, 1],
+    [0.546, 0.101, 2],
+    [0.689, 0.066, 1],
+    [0.786, 0.056, 0],
+    [0.872, 0.085, 2],
   ]
   const turn = 2 * Math.PI
   for (const [start, span, bird] of phrases) {
@@ -38,7 +44,8 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
       if (bird === 1) return f0 - 970 * u + 170 * Math.sin(turn * 1.4 * u)
       return f0 + 180 * Math.sin(turn * speed * t) + 210 * u
     }
-    const envelope = (t: number) => Math.sin(Math.PI * t / duration) ** (bird === 1 ? 2.7 : 2.1) *
+    const envelope = (t: number) =>
+      Math.sin((Math.PI * t) / duration) ** (bird === 1 ? 2.7 : 2.1) *
       (bird === 2 ? 0.23 + 0.77 * (0.5 - 0.5 * Math.cos(turn * speed * t)) ** 1.5 : 1)
     const whistle = tone(n, sr, freq, envelope, [1, bird === 1 ? 0.05 : 0.11])
     mix(out, whistle, sr, at + rng.next() * 0.004, 0.53 + 0.28 * rng.next())

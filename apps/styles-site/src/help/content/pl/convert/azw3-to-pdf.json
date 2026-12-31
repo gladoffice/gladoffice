@@ -34,6 +34,9 @@
     },
     {
       "text": "Tytuł, autorzy i język we właściwościach PDF."
+    },
+    {
+      "text": "Spis treści jako zakładki PDF i linki, które można klikać."
     }
   ],
   "changes": [
@@ -42,9 +45,6 @@
     },
     {
       "text": "Każda strona jest też zapisana jako obraz około 192 dpi, co zwiększa plik."
-    },
-    {
-      "text": "Spis treści książki nie staje się zakładkami PDF, a linków nie można klikać."
     }
   ],
   "faq": [

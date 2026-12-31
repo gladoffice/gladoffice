@@ -108,7 +108,7 @@ Related: [ai.md](ai.md) (the in-app agent and its settings),
      into that language (its English name and code), with the in-app request's rule
      sentence, keeping each run's styling and the layout; then list the paragraphs changed
      (`reviewPrompt`).
-   - **Translate document…** (Docs, Slides, Design; the language and terms of its dialog): read
+   - **Translate document…** (Docs, Sheets, Slides, Design; the language and terms of its dialog): read
      every text of the open document and write the translations back in place with `writeTexts`,
      under the in-app request's rule sentence; then list what stayed and what no longer fits
      (`translatePrompt`, `packages/ai-web/src/translate-document.ts`; translate-document.md).

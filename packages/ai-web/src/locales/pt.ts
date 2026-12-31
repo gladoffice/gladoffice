@@ -6,7 +6,7 @@ export default {
   notReady:
     'As configurações foram salvas, mas o assistente de IA continuará desativado até que o teste de conexão seja bem-sucedido.',
   byokNote:
-    'O GladOffice não oferece servidor de IA, conta nem créditos. Só os botões “Usar estas configurações”, “Testar conexão” e “Enviar” se comunicam com o provedor escolhido, que pode cobrar pelo uso.',
+    'O GladOffice não oferece servidor de IA, conta nem créditos. Só os botões “Usar estas configurações”, “Testar conexão” e “Enviar” e os comandos de IA que você inicia se comunicam com o provedor escolhido, que pode cobrar pelo uso.',
   provider: 'Provedor',
   customProvider: 'Personalizado compatível com OpenAI',
   customBaseUrl: 'URL base da API personalizada',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'O armazenamento do navegador não está disponível. As chaves ainda podem ser usadas na memória quando permitido.',
   savedRemembered:
-    'Salvo neste navegador. Nada é enviado até você pressionar Enviar ou Testar conexão.',
+    'Salvo neste navegador. Nada é enviado até você pressionar Enviar ou Testar conexão, ou iniciar um comando de IA.',
   savedSession:
-    'Pronto. A chave é mantida até esta página ser fechada ou recarregada. Nada é enviado até você pressionar Enviar ou Testar conexão.',
+    'Pronto. A chave é mantida até esta página ser fechada ou recarregada. Nada é enviado até você pressionar Enviar ou Testar conexão, ou iniciar um comando de IA.',
   sessionNotStored:
     'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar no armazenamento do navegador e voltar após recarregar. Limpe os dados deste site nas configurações do navegador para removê-la.',
   saveFailed: 'Não foi possível salvar as configurações.',
@@ -79,7 +79,7 @@ export default {
   storageUnavailableDesktop:
     'O chaveiro do sistema não está disponível. As chaves ainda podem ser usadas na memória.',
   savedRememberedDesktop:
-    'Salvo no chaveiro do sistema. Nada é enviado até você pressionar Enviar ou Testar conexão.',
+    'Salvo no chaveiro do sistema. Nada é enviado até você pressionar Enviar ou Testar conexão, ou iniciar um comando de IA.',
   sessionNotStoredDesktop:
     'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar no chaveiro do sistema e voltar após reiniciar. Remova a entrada do GladOffice no app de chaveiro para excluí-la.',
   forgetPartialDesktop:
@@ -97,7 +97,7 @@ export default {
   storageUnavailableMobile:
     'O armazenamento seguro deste dispositivo não está disponível. As chaves ainda podem ser usadas na memória.',
   savedRememberedMobile:
-    'Salvo no armazenamento seguro deste dispositivo. Nada é enviado até você pressionar Enviar ou Testar conexão.',
+    'Salvo no armazenamento seguro deste dispositivo. Nada é enviado até você pressionar Enviar ou Testar conexão, ou iniciar um comando de IA.',
   sessionNotStoredMobile:
     'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar neste dispositivo e voltar após reiniciar. Limpe o armazenamento do GladOffice nas configurações do dispositivo para excluí-la.',
   forgetPartialMobile:
@@ -226,4 +226,6 @@ export default {
   unlockWrong: 'A frase secreta está incorreta.',
   unlockButton: 'Desbloquear',
   unlockCancel: 'Cancelar',
+  problem_quota:
+    'A conta neste provedor não tem mais saldo nem cota. Confira seu plano e saldo com o provedor.',
 } satisfies AiPanelStrings

@@ -436,10 +436,11 @@ the Video editor's work: no second timeline, no talk editor.
   Present, on the current slide in the presenter window, never on the audience's page there. A camera that goes away, or 200 MB
   of picture in one go (about 50 minutes), ends the picture only: the mark says so, the talk goes on and what was
   recorded is kept.
-  - **Kept** in `recording.camera`: its clips, `corner` (bottom right when absent), `size` (medium when absent; a round one
-    is as wide as three quarters of a rectangular one: 15, 22 or 30 % of the slide's width), `shape` (a rectangle with round
-    corners when absent, or `round`) and the slides it is `hidden` on, also where such a slide was on show too briefly to be a scene of its own. The dialog shows these with a recording
-    that has a picture, each change one undo step, and **Remove camera picture**, which leaves the talk.
+  - **Kept** in `recording.camera`: its clips, `corner` (bottom right when absent), `place` (2026-12-31: instead of a corner, `[x, y]` as shares of the room
+    the slide leaves the picture, so it is whole at every edge), `size` (medium when absent: 15, 22 or 30 % of the slide's width; one that
+    is no rectangle is three quarters as wide), `shape` (a rectangle with round
+    corners when absent, `round`, `hexagon` or `heart`) and the slides it is `hidden` on, also where such a slide was on show too briefly to be a scene of its own. The dialog shows these with a recording
+    that has a picture (Position › **Custom** starts where the picture is and has a slider across and one down), each change one undo step, and **Remove camera picture**, which leaves the talk.
   - **In the video** it is a video element without sound on each scene, in its corner, at the time it was
     recorded; over the slide, the ink and the laser, under a black or white screen. Over a slide transition it
     stands still (video.md, 11, Still). It belongs to its scene, so the Video editor can move, crop or delete it scene by scene.
@@ -471,7 +472,7 @@ the Video editor's work: no second timeline, no talk editor.
 - **CLI, MCP and the assistant:** `design read` names the recording's length, its slides and how its camera picture is shown,
   `convert talk.glad --to mp4 --recording` (`webm` too) writes its video, `convert talk.glad --to pptx` its narration, with the
   warning `recording_not_in_pptx` for what is left out, and `removeRecording`
-  deletes it (`only: "camera"`: its camera picture). `setShowSettings` takes `camera`: `corner`, `size`,
+  deletes it (`only: "camera"`: its camera picture). `setShowSettings` takes `camera`: `corner` or `place`, `size`,
   `shape` and the slides (`hidden`, page indexes) without the picture. Starting a recording is a person's act and has no op.
 - **Privacy:** nothing leaves the device, the camera picture neither. The camera is allowed on GladOffice's own pages only:
   `Permissions-Policy: camera=(self)`, of the editor frames only the Slides one (`allow`; the others say `camera 'none'`), in the desktop app only
@@ -494,7 +495,9 @@ the Video editor's work: no second timeline, no talk editor.
   **Order of the slides** when the talk went back or jumped (a slide shown twice has both its times one after the other).
   The file is written on every save, so what was converted is kept while the talk stays as it is. The narration is put
   onto the finished file: the open deck keeps its `recording`, not media elements, and a slide the talk shows loses a narration the
-  file had, as when it is recorded again in PowerPoint. A save as .ppt or .odp leaves the whole recording out and says so.
+  file had, as when it is recorded again in PowerPoint. An opened deck keeps the code for a save offline (its on-use
+  parts), except the AAC encoder, which only the installed app keeps ([audio.md](../audio.md), Budgets): without it the save names the
+  **Voice recording**. A save as .ppt or .odp leaves the whole recording out and says so.
 
 - **A deck recorded in PowerPoint** opens with its narrations as what they are, sounds and videos that play with their
   slide, and each save keeps them, their marks and their times. They do not become a `recording`: that would lose something
@@ -503,6 +506,7 @@ the Video editor's work: no second timeline, no talk editor.
   picture and recording a slide again: 900 more with tests, nothing in the first open.
 - **Acceptance** (`talk/talk-video.test.ts`): `each time a slide was shown is a scene of its length`,
   `the camera's clips stand in their corner at their times, and not on a hidden slide`,
+  `a camera picture in a corner is moved from where it is, and a corner takes it back`,
   `a camera clip runs on over a split of its slide`, (`talk/retake.test.ts`) `a slide recorded again replaces its
 first time on show and moves what follows`, `nothing of the replaced clips is kept`, (`talk/takes.test.ts`) `each slide is a clip, cut where
 the next begins`, `a device that goes away keeps its clips`,

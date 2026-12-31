@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Elk formaat instellen",
-      "text": "Een nieuw ontwerp opent in A4 staand. Zolang de pagina leeg is, kun je ook kiezen voor A4 liggend, Vierkant of **Meer**. Met Bestand › Ontwerpformaat wijzigen geef je de pagina een ander formaat, bijvoorbeeld om van een A4-flyer een vierkant bericht te maken. In de lijst staat elk formaat één keer, met de papierformaten bovenaan en een schakelaar voor Staand en Liggend. De linialen geven de werkelijke afmetingen in inches aan: een A4-pagina is 8,27 inch breed."
+      "text": "Een nieuw ontwerp opent in A4 staand. Zolang de pagina leeg is, kun je ook kiezen voor A4 liggend, Vierkant of **Meer**. Met Bestand › Ontwerpformaat wijzigen geef je de pagina een ander formaat, bijvoorbeeld om van een A4-flyer een vierkant bericht te maken. **Inhoud passend schalen** houdt de pagina als één tekening; de andere keuze deelt de elementen opnieuw in voor de nieuwe vorm. In de lijst staat elk formaat één keer, met de papierformaten bovenaan en een schakelaar voor Staand en Liggend. De linialen geven de werkelijke afmetingen in inches aan: een A4-pagina is 8,27 inch breed."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "Onder Bibliotheken in het deelvenster Elementen voeg je via de **Afbeeldingenbibliotheek** en de **Bibliotheek met SVG-vectorillustraties** afbeeldingen en bewerkbare tekeningen in. Je kunt ook zoeken in pictogrammensets en een QR-code aanmaken voor een link of tekst. Met **Vervangen** bij een afbeelding krijg je suggesties uit de bibliotheek."
     },
     {
+      "glyph": "images",
+      "title": "Pagina’s van je foto’s",
+      "text": "**Foto’s naar pagina’s…** in het paneel Uploads verdeelt tot 200 foto’s, één tot drie per pagina, over een achtergrond in kleuren die uit de foto’s komen. Het werkt zonder AI op je apparaat, en je kunt elke foto daarna verplaatsen of bijsnijden."
+    },
+    {
       "glyph": "chart-column",
       "title": "Grafieken en tabellen",
-      "text": "Voeg grafieken en tabellen in en wijzig de getallen van een grafiek met **Gegevens bewerken**."
+      "text": "Voeg grafieken, tabellen, mindmaps en stroomdiagrammen in en wijzig de getallen van een grafiek met **Gegevens bewerken**. **Infographic maken** op de werkbalk van een geselecteerde tabel maakt er een grafiek, grote cijfers, een tijdlijn of kaarten van. Het biedt alleen aan wat alle tekst van de tabel kan bevatten, en heeft geen AI nodig."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Mindmaps en stroomdiagrammen",
+      "text": "Tab voegt een knooppunt toe onder het geselecteerde en Enter een ernaast, en het diagram ordent zichzelf. Sleep een knooppunt op een ander om de hele vertakking daarheen te verplaatsen. **Vertakking samenvouwen** verbergt wat onder een knooppunt zit en toont hoeveel knooppunten dat zijn; klik op het getal om het te openen. **Overzicht…** geeft het diagram als tekst om te bewerken, accepteert ook Mermaid-tekst met `flowchart` en `mindmap` en noemt wat het moest weglaten. **Kopiëren als Mermaid** kopieert het diagram als Mermaid-tekst."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Lettertypen op elke computer",
       "text": "De lettertypelijst bevat de GladOffice-lettertypen, geleverd vanaf onze eigen website, en de lettertypen op je apparaat. Sjablonen gebruiken alleen GladOffice-lettertypen, zodat een ontwerp op elke computer hetzelfde oogt."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Gevouwen folders",
+      "text": "Bestand › Ontwerpformaat wijzigen heeft een lijst **Vouw**: enkele vouw, wikkelvouw (drieluik), Z-vouw, luikvouw, accordeonvouw en kruisvouw. Het canvas toont de vouwlijnen, een veilige zone en de naam van elk paneel, en **Vouwvoorbeeld…** in het paginamenu vouwt het vel op het scherm. Voor de drukker kan een PDF **Afloop en snijtekens** krijgen, met 3 mm afloop."
+    },
+    {
+      "glyph": "palette",
+      "title": "Je logo en kleuren",
+      "text": "**Logo gebruiken…** in het paneel Ontwerp geeft een sjabloon de kleuren van je logo en zet het logo waar het sjabloon een merknaam toont. **DESIGN.md importeren…** neemt kleuren en lettertypen over uit een ontwerpbestand."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Ontwerp controleren",
+      "text": "**Bestand › Ontwerp controleren** loopt de pagina’s na op tekst die is afgekapt, te klein of slecht leesbaar is, elementen die bijna uitlijnen, uitgerekte afbeeldingen en achtergebleven tijdelijke tekst. Het draait op je apparaat en heeft geen AI nodig."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI-assistent en gegenereerde afbeeldingen",
+      "text": "Zodra je je eigen AI-aanbieder verbindt, kan de assistent een ontwerp opbouwen en wijzigen, en **Document vertalen…** maakt een kopie in een andere taal. **Afbeelding genereren…** tekent met OpenAI, Google Gemini of OpenRouter een afbeelding op basis van je beschrijving, of wijzigt de afbeelding in het geselecteerde kader, die dan ook wordt verstuurd. Het dialoogvenster noemt wie ze ontvangt en zegt dat de aanbieder ervoor rekent."
+    },
+    {
+      "glyph": "camera",
+      "title": "Levende foto",
+      "text": "Selecteer een foto en kies **Levende foto** om die in een lus te laten bewegen: water golft, wolken drijven, de zon gloeit en het hoofdonderwerp blijft stil. Schilder waar het water en de lucht zijn, laat **Detecteren** ze op je apparaat zoeken of gebruik **Selecteren in de afbeeldingseditor…** om ze met de selectiegereedschappen daar te markeren. De beweging speelt in een voorstelling en in een geëxporteerde video of website, en PowerPoint krijgt haar als herhalende video; een PNG, JPG of PDF heeft de stilstaande foto."
     }
   ],
   "sections": [

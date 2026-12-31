@@ -37,6 +37,9 @@
     },
     {
       "text": "Tajuk, pengarang dan bahasa dalam sifat PDF."
+    },
+    {
+      "text": "Rujukan yang membawa kepada notanya, dan penanda buku bagi setiap bahagian dalam isi kandungan."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Anotasi, genre dan butiran lain daripada blok tajuk FB2 tidak dicetak."
-    },
-    {
-      "text": "Rujukan nota tidak boleh diklik dalam PDF dan tiada penanda buku PDF."
     },
     {
       "text": "Setiap halaman juga menjadi imej kira-kira 192 dpi, jadi PDF jauh lebih besar daripada FB2."

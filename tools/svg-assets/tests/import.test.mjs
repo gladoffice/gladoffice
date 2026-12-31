@@ -327,6 +327,20 @@ test('the index holds exactly its fields, sorted', async () => {
   })
 })
 
+test('the index lists the ready motions of a parts asset', async () => {
+  const id = 'objects-teapot-rounded-cartoon'
+  const pour = {
+    duration: 900,
+    loop: false,
+    keys: [{ time: 0 }, { time: 900, values: { body: 2 } }],
+  }
+  const boil = { duration: 800, loop: true, keys: [{ time: 0 }, { time: 400, values: { lid: 2 } }] }
+  const svg = withMeta(fixture(`outline/${id}`), (meta) => (meta.motions = { pour, boil }))
+  const out = newOut()
+  await run({ approved: [id], from: [delivery({ [id]: svg })], out })
+  assert.deepEqual(readIndex(out).assets[0].motions, ['pour', 'boil'])
+})
+
 test('the library index declares CC0-1.0', async () => {
   // owner, 2026-11-17: the SVG asset library is CC0 1.0, like GladOffice's other pictures
   const out = newOut()

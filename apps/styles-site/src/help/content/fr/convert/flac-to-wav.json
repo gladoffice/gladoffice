@@ -37,7 +37,7 @@
       "text": "Le WAV fait environ deux fois la taille du FLAC, souvent davantage."
     },
     {
-      "text": "Le titre, l’artiste et l’album sont copiés dans le WAV ; la pochette ne l’est pas."
+      "text": "Le titre, l’artiste et l’album sont copiés dans le WAV\u00a0; la pochette ne l’est pas."
     },
     {
       "text": "Enregistrer sous lit la profondeur dans l’en-tête du FLAC et la propose en premier. Pour un FLAC 24 bits, **Audio WAV, 24 bits** est donc proposé d’emblée."

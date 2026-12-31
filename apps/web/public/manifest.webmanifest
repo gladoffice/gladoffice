@@ -158,6 +158,7 @@
         "audio/ogg": [".ogg"],
         "audio/opus": [".opus"],
         "application/vnd.gladoffice.audio+zip": [".gladaudio"],
+        "application/vnd.gladoffice.sound+json": [".gladsound"],
         "application/x-subrip": [".srt"],
         "text/vtt": [".vtt"],
         "text/x-ssa": [".ass", ".ssa"],

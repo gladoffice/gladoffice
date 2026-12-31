@@ -37,6 +37,12 @@
     },
     {
       "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    },
+    {
+      "text": "La table des matières, sous forme de signets imbriqués dans le volet latéral du PDF."
+    },
+    {
+      "text": "Les liens cliquables entre chapitres, vers des pages web et vers des adresses e-mail."
     }
   ],
   "changes": [
@@ -48,9 +54,6 @@
     },
     {
       "text": "Chaque page est stockée comme une image JPEG d’environ 192 dpi surmontée du texte : le PDF est donc plus volumineux que l’EPUB."
-    },
-    {
-      "text": "La table des matières ne devient pas des signets PDF et les liens ne sont pas cliquables."
     }
   ],
   "faq": [

@@ -1,0 +1,81 @@
+{
+  "title": "Soubor titulků ASS: co to je a jak ho upravit | GladOffice",
+  "description": "Soubor .ass obsahuje titulky s písmy, barvami, polohami a karaoke. Podívejte se, co je uvnitř, upravte text a časy v prohlížeči a převeďte ho na SRT nebo VTT.",
+  "h1": "ASS",
+  "name": "Titulky Advanced SubStation Alpha",
+  "lead": "ASS je formát titulků se styly: každý řádek může mít vlastní písmo, barvu, místo na obraze a efekt. Běžný je u anime a karaoke.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.ass`; starší verze je `.ssa`"
+    },
+    {
+      "label": "Autor",
+      "value": "SubStation Alpha a později Aegisub, editory titulků pro Windows"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Prostý text rozdělený na oddíly"
+    },
+    {
+      "label": "Časový krok",
+      "value": "Setina sekundy"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je uvnitř",
+      "paragraphs": [
+        "`[Script Info]` obsahuje název a velikost obrazu, pro který jsou polohy určeny. `[V4+ Styles]` pojmenovává styly s jejich písmy, barvami a okraji. `[Events]` má pro každý titulek jeden řádek `Dialogue:` s časy, stylem a textem; řádky `Comment:` se nezobrazují.",
+        "Kódy ve složených závorkách mění část řádku: `{\\i1}` zapne kurzívu, `{\\an8}` přesune řádek nahoru, `{\\k50}` časuje slabiku pro karaoke. `\\N` zalomí řádek. V souboru mohou být vložená písma."
+      ]
+    },
+    {
+      "h2": "Co dělá aplikace Titulky s ASS",
+      "list": [
+        {
+          "text": "Upravuje text a časy. Kódy zůstávají v textu viditelné."
+        },
+        {
+          "text": "Styly, komentáře a vložená písma ponechá v souboru, jak jsou. Nový titulek převezme styl předchozího."
+        },
+        {
+          "text": "Překrytí kontroluje jen v rámci jednoho stylu, protože nápisy a řeč se často zobrazují současně."
+        },
+        {
+          "text": "Ukládá jako SRT, WebVTT a další formáty s kurzívou, tučným písmem a podtržením. Styly, polohy a efekty před uložením vyjmenuje jako ztracené."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Upravuje řádky a časy a převádí je na SRT, WebVTT, SBV, TTML nebo LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Stylování", "Poloha", "Čtou ho"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": ["Písma, barvy, efekty", "Kdekoli", "Přehrávače pro počítač, například VLC a mpv"]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Základní značky v mnoha přehrávačích", "Žádná", "Téměř všechno"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["Třídy a CSS", "Nastavení titulků", "Webové prohlížeče"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Umí GladOffice zobrazit písma a barvy souboru ASS?",
+      "a": "Ne. Aplikace Titulky ukazuje kódy v textu a prostá slova na obraze. Styly vykresluje přehrávač, například VLC nebo mpv, a GladOffice je pro něj při uložení zachová."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

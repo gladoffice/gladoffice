@@ -121,11 +121,14 @@ describe('audit rules', () => {
     )
     expect(rules(tpl([text({ text: '© 2026' })]))).not.toContain('dingbats')
   })
-  it('deck-pages: presentations need 4–8 pages, a deck for the phone up to 10', () => {
+  it('deck-pages: presentations need 4–11 pages, a deck for the phone up to 10', () => {
     const pages = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ id: `p${i}`, elements: [image('asset:x.webp')] }))
     expect(rules(tpl([], { category: 'presentation', pages: pages(3) }))).toContain('deck-pages')
-    expect(rules(tpl([], { category: 'presentation', pages: pages(9) }))).toContain('deck-pages')
+    expect(rules(tpl([], { category: 'presentation', pages: pages(12) }))).toContain('deck-pages')
+    expect(rules(tpl([], { category: 'presentation', pages: pages(11) }))).not.toContain(
+      'deck-pages',
+    )
     const phone = { category: 'presentation', width: 1080, height: 1920 }
     expect(rules(tpl([], { ...phone, pages: pages(10) }))).not.toContain('deck-pages')
     expect(rules(tpl([], { ...phone, pages: pages(11) }))).toContain('deck-pages')

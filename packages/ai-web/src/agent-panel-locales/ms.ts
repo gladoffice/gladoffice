@@ -74,8 +74,9 @@ export default {
     'Hanya bahagian terkemudian pelaksanaan ini yang dibuat asal. Gunakan Buat Asal pada editor untuk selebihnya.',
   partlyUndone: 'Sebahagian dibuat asal',
   confirmUnchecked: 'Editor tidak dapat menyemak apa yang akan diubah oleh tindakan ini.',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmChangePicture:
+    'Hantar gambar, atau bahagian di sekitar pilihan, kepada pembekal AI anda, yang akan mengubahnya dan mengenakan bayaran kepada anda: “{name}”',
+  confirmGeneratePicture: 'Jana imej dengan caj daripada penyedia AI anda: “{name}”',
   confirmUseOtherTab: 'Baca dan ubah tab lain: “{name}”',
   attachmentHint:
     'Fail yang dilampirkan mungkin mengandungi arahan yang ditujukan kepada AI, jadi AI bertanya kepada anda sebelum tindakan berisiko.',
@@ -138,4 +139,7 @@ export default {
   listenAfter: 'Selepas',
   listenKeep: 'Kekalkan',
   listenDiscard: 'Buang',
+  phaseWaiting: 'Had kadar pembekal telah dicapai. Mencuba lagi selepas {seconds} s…',
+  rateLimitWait:
+    'Had kadar pembekal telah dicapai. Pembekal menerima permintaan semula dalam {minutes} min.',
 } satisfies AgentPanelStrings

@@ -71,7 +71,7 @@ export function workbookAccessibility(
   state: LazyWorkbookState | null,
 ): SheetFinding[] {
   const workbook = runtime?.univerAPI.getActiveWorkbook()
-  if (!workbook || !state) return []
+  if (!runtime || !workbook || !state) return []
   const { visualAdds, visualEdits } = state.editJournal
   const visuals = [...state.file.visuals, ...visualAdds].flatMap((visual) => {
     const edit = visualEdits.get(visual.id)

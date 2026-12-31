@@ -39,6 +39,11 @@ export const isPortraitSlide = (
   page?: Page,
 ): boolean => doc.kind === 'deck' && pageHeight(doc, page) > doc.width
 
+/** Text and spacing made for a 1920 px wide slide, on a slide of this size: a portrait one is read
+ * on a phone, so its text is larger for its width (body from 36 px at 1080, labels from 28). */
+export const slideScale = ({ width, height }: { width: number; height: number }): number =>
+  height > width ? width / 900 : width / 1920
+
 /**
  * The factor from a document's px to the CSS px WCAG reads a text size in (a laptop screen):
  * a deck's slide shown 1280 px wide (400 px a portrait one), a design or video at its design

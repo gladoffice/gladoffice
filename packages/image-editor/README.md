@@ -2,13 +2,16 @@
 
 # @gladoffice/image-editor
 
-The light image editor (Svelte 5): layers, brush and pen, text, selections, transforms
+The image editor (Svelte 5): layers, brush and pen, text, selections, transforms
 and warps, adjustments and filters, smudge, patch (content-aware fill) and cut-out, history,
-the image library, and many picture formats. It opens two ways: Edit picture, a full-screen
+the image library, its own layered format `.gladimage` (docs/spec/gladimage.md), PSD and many
+picture formats. It opens two ways: Edit picture, a full-screen
 modal over any editor, and the Image tab of the shell. The pixel work is plain TypeScript
 on RGBA buffers, tested without a browser. Remove Background's dialog is `@gladoffice/cutout`.
 
 ## Public API
+
+The entries that matter; `package.json` lists them all (each format's reader and writer is one).
 
 - `.`: `openImageEditor({ src, lang, signal?, target?, openInTab? })` resolves with
   `{ blob, width, height }` on Apply, `null` on Cancel, Escape or abort.
@@ -27,7 +30,7 @@ on RGBA buffers, tested without a browser. Remove Background's dialog is `@glado
 - `src/pixel/`: Pixel art (the mode, the Pencil, the tools' pixel options, the grid), loaded on use.
 - `src/layers/`, `src/adjust/`, `src/filters/`, `src/text/`, `src/size/`: layers, adjustments, filters, text, image size.
 - `src/outside.ts`, `src/size/reframe.ts`: a layer's pixels outside the canvas, and the canvas moved over the layers (Canvas size, Crop, Fit canvas to content, Reveal All).
-- `src/formats/`: format readers and writers (PSD, TIFF, GIF, AVIF, HEIC, ICO, BMP, TGA, PDF page), loaded on use.
+- `src/formats/`: format readers and writers (PSD, TIFF, GIF, AVIF, HEIC, ICO, BMP, TGA, PDF page), loaded on use; `deep.ts` and `deep-file.ts` keep the 16 bits a channel of a PNG or TIFF in a save.
 - `src/patch.ts`, `src/patchmatch.ts`, `src/patch.worker.ts`: content-aware fill in a worker.
 - `src/photo/`: the photo fixes' pixel work, Blur Background (lens blur by the cut-out's mask) and Remove Scratches & Dust (detector and fill).
 - `src/library/`: the picture browser, its own dictionary and the editor's dialog around it. `src/batch/`: batch convert. `src/agent/`: agent surface. `src/locales/`: strings.
@@ -37,7 +40,7 @@ on RGBA buffers, tested without a browser. Remove Background's dialog is `@glado
 ## Test
 
 - `bun run --filter @gladoffice/image-editor test` and `bun run --filter @gladoffice/image-editor typecheck`
-- E2E: `e2e/web/image-editor*.spec.ts` (about twenty specs, one per tool area)
+- E2E: `e2e/web/image-editor*.spec.ts` (one spec per tool area)
 
 ## Rules
 

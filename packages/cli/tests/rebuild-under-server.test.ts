@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { PDF_FALLBACK_FAMILIES } from '../src/bundled-font-families.mjs'
 import { tempDir } from './helpers'
 import { assets, entryOnlyIfComplete, esbuildOptions, lazyEntries, staleChunks } from '../build.mjs'
 
@@ -18,7 +19,7 @@ describe('a rebuild under a running server', () => {
     expect(paths).toContain('pdf-fonts/NotoSans-Regular.ttf')
     expect(paths.some((to: string) => to.startsWith('pdf-fonts/notosanssc/'))).toBe(false)
     // a release build (prepack) never ships without a carried family
-    expect(() => assets(hosted, true)).toThrow(`Missing ${join(hosted, 'notosans')}.`)
+    expect(() => assets(hosted, true)).toThrow(`Missing ${join(hosted, 'notosans', 'faces.json')}.`)
     // the Hebrew and Arabic faces travel with the bundle for score PDFs offline
     for (const slug of ['heebo', 'notosansarabic', 'sourceserif4']) {
       mkdirSync(join(hosted, slug))
@@ -28,6 +29,21 @@ describe('a rebuild under a running server', () => {
     expect(withScripts).toContain('pdf-fonts/heebo/faces.json')
     expect(withScripts).toContain('pdf-fonts/notosansarabic/faces.json')
     expect(withScripts).toContain('pdf-fonts/sourceserif4/faces.json')
+  })
+
+  it('a release build names the font file a partial asset checkout lacks', () => {
+    const hosted = tempDir()
+    writeFileSync(join(hosted, 'manifest.json'), '{"families":{}}')
+    for (const slug of PDF_FALLBACK_FAMILIES) {
+      mkdirSync(join(hosted, slug))
+      writeFileSync(join(hosted, slug, 'faces.json'), '{"faces":[{"file":"a.woff2"}]}')
+      if (slug !== 'heebo') writeFileSync(join(hosted, slug, 'a.woff2'), '')
+    }
+    expect(() => assets(hosted, true)).toThrow(`Missing ${join(hosted, 'heebo', 'a.woff2')}.`)
+    // a dev build goes on without it
+    expect(() => assets(hosted)).not.toThrow()
+    writeFileSync(join(hosted, 'heebo', 'a.woff2'), '')
+    expect(() => assets(hosted, true)).not.toThrow()
   })
 
   it('every font family the CLI package carries ships its OFL with the copyright line', () => {

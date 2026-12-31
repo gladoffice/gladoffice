@@ -58,7 +58,10 @@
           "text": "**Verschlüsselung.** Eine passwortgeschützte PDF fragt beim Öffnen nach ihrem Passwort und behält es beim Speichern. Schützen › Passwort fügt AES-256-Verschlüsselung mit Berechtigungen hinzu, Sicherheit entfernen entfernt sie."
         },
         {
-          "text": "**Metadaten.** Titel, Autor und weitere Dokumenteigenschaften. Schützen › Metadaten entfernen löscht sie vor dem Teilen einer Datei."
+          "text": "**Metadaten.** Titel, Autor und weitere Dokumenteigenschaften. Schützen › Metadaten entfernen löscht sie vor dem Teilen einer Datei, und Schützen › Versteckte Daten entfernen listet Kommentare, Anhänge, Formulardaten und Skripte auf und schreibt die Datei ohne sie neu."
+        },
+        {
+          "text": "**Tags für Screenreader.** Ein getaggtes PDF sagt, was Überschrift, Liste oder Tabelle ist und in welcher Reihenfolge gelesen wird. Die PDF-App zeigt in den Dokumenteigenschaften, was fehlt; dort können Sie den Alternativtext von Bildern schreiben und die Tab-Reihenfolge festlegen. Einer Datei ohne Tags fügt sie keine hinzu."
         }
       ]
     },

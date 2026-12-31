@@ -808,6 +808,7 @@ describe('MusicXML', () => {
       (await importMusicXml(part(...args))).doc.tracks[0]!.instrument.preset
     expect(await presetOf('Singstimme', 'Clarinet in B♭', 72, true)).toBe('choir')
     expect(await presetOf('Voice', 'Voice', 1, true)).toBe('choir')
+    expect(await presetOf('Singer', '', 1, true)).toBe('choir')
     expect(await presetOf('Bass', 'Violoncello', 43, true)).toBe('choir')
     expect(await presetOf('Soprano', 'Piano', 1, true)).toBe('choir')
     expect(await presetOf('Ténor', 'Flûte', 74, true)).toBe('choir')

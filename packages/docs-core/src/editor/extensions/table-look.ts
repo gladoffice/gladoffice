@@ -12,6 +12,7 @@ import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
 import { Plugin } from '@tiptap/pm/state'
 import { TableMap } from '@tiptap/pm/tables'
 import { Step, StepResult, type Mappable } from '@tiptap/pm/transform'
+import { ownCellMar } from '../convert/pm-table-model'
 import { collapsedCellBw } from '../convert/to-pm'
 import { TRACK_IGNORE } from '../revision-fields'
 import { DEFAULT_TABLE_LOOK } from '../table-properties'
@@ -59,7 +60,7 @@ function changedTables(old: PmNode, doc: PmNode): [PmNode, number][] {
 
 /** what the style of `table` gives its cells, by their position in it, as the reader works it out */
 export function cellLooks(table: PmNode, styles: Map<string, StyleInfo>): Map<number, Look> {
-  const { tblStyleId, tblLook, tblRowBandSize, docxIndex } = table.attrs
+  const { tblStyleId, tblLook, tblRowBandSize } = table.attrs
   const style = styles.get(tblStyleId)?.tableDisplay
   const ownSide = defaultParagraphStyle(styles)?.display?.align
   const { map, width, height } = TableMap.get(table)
@@ -77,7 +78,7 @@ export function cellLooks(table: PmNode, styles: Map<string, StyleInfo>): Map<nu
     const cell = cells[i]
     if (looks.has(pos) || !cell || cell.attrs.gridGap) return
     const row = Math.floor(i / width)
-    const { fill, borders, align, bold, color } = styledCell(
+    const { fill, borders, align, bold, color, cellMarTwips } = styledCell(
       style && bandsInRow(style, table.child(row).attrs.heightTwips),
       (tblLook as TableLook | null) ?? DEFAULT_TABLE_LOOK,
       {
@@ -87,12 +88,16 @@ export function cellLooks(table: PmNode, styles: Map<string, StyleInfo>): Map<nu
         col: (i % width) - rows[row]!.first,
         span: cell.attrs.colspan,
         cols,
-        // the save writes none for a table that is not the file's
-        bandSize: (docxIndex !== null && tblRowBandSize) || undefined,
+        bandSize: tblRowBandSize ?? undefined,
       },
     )
     starts.push(i)
+    const own = ownCellMar(cell.attrs)
+    const given = Object.entries(cellMarTwips ?? {}).filter(([side]) => !(own && side in own))
+    const styleCellMar = given.length ? Object.fromEntries(given) : null
     looks.set(pos, {
+      cellMar: own || styleCellMar ? { ...cellMarTwips, ...own } : null,
+      styleCellMar,
       styleFill: fill,
       styleBorders: borders,
       styleAlign: ownSide ? null : align,
@@ -128,6 +133,7 @@ const hasLook = (table: PmNode): boolean =>
         attrs.styleFill ||
         attrs.styleBorders ||
         attrs.styleAlign ||
+        attrs.styleCellMar ||
         attrs.bold ||
         attrs.color ||
         attrs.collapsedBw,
@@ -198,7 +204,7 @@ export const TableStyleLook = Extension.create({
     return [
       {
         types: ['docTable'],
-        // the table's own rows per band (w:tblStyleRowBandSize), kept by the save as it was read
+        // the table's own rows per band (w:tblStyleRowBandSize)
         attributes: { tblRowBandSize: { default: null as number | null } },
       },
     ]

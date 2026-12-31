@@ -191,8 +191,9 @@ export function auditTemplate(t, { fonts, names }) {
       )
   }
 
-  // a page of a deck for the phone holds one idea, so it may take more of them
-  const most = t.height > t.width ? 10 : 8
+  // a page of a deck for the phone holds one idea, so it may take more of them; a wide deck may
+  // add a page for three, four and five entries of one role
+  const most = t.height > t.width ? 10 : 11
   if (t.category === 'presentation' && (t.pages.length < 4 || t.pages.length > most))
     warn('deck-pages', 'pages', `${t.pages.length} pages — decks should have 4–${most}`)
 

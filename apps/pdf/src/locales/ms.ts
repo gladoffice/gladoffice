@@ -95,6 +95,7 @@ export default {
   'ribbon.review.pencil': 'Pen',
   'ribbon.review.eraser': 'Pemadam',
   'ribbon.review.stamp': 'Setem',
+  'ribbon.review.translateDocument': 'Terjemah dokumen…',
   'ribbon.review.comments': 'Semua komen',
   'ribbon.review.stamps.approved': 'Diluluskan',
   'ribbon.review.stamps.notApproved': 'Tidak diluluskan',
@@ -127,7 +128,7 @@ export default {
   'ribbon.protect.redactText': 'Tandakan teks',
   'ribbon.protect.redactArea': 'Tandakan kawasan',
   'ribbon.protect.applyRedactions': 'Gunakan',
-  'ribbon.protect.hiddenData': 'Remove hidden data',
+  'ribbon.protect.hiddenData': 'Alih keluar data tersembunyi',
   'ribbon.protect.removeMetadata': 'Alih keluar metadata',
   'ribbon.layout.insert': 'Sisip',
   'ribbon.layout.delete': 'Padam',
@@ -233,7 +234,7 @@ export default {
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi.',
   'dialogs.error.tooLarge':
-    'Hasilnya akan menjadi terlalu besar untuk disimpan, jadi tiada apa-apa diubah. Pisahkan PDF dan cuba lagi dengan bahagian-bahagiannya.',
+    'Hasilnya akan menjadi terlalu besar untuk disimpan, jadi tiada apa-apa diubah. Pisahkan PDF dan cuba lagi dengan setiap bahagian.',
   'dialogs.error.unexpected': 'Ini tidak dapat diselesaikan. Cuba lagi.',
   'dialogs.error.copyNotAllowed':
     'Tetapan kebenaran PDF ini tidak membenarkan halamannya disalin tanpa kata laluan pemilik.',
@@ -353,20 +354,20 @@ export default {
   'dialogs.properties.encrypted': 'Disulitkan',
   'dialogs.properties.notEncrypted': 'Tidak disulitkan',
   'dialogs.properties.signatures': 'Tandatangan digital',
-  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.accessibility': 'Kebolehcapaian',
   'dialogs.properties.nothingMissing':
-    'Title, language, tags, text, figures and form fields: nothing missing',
-  'dialogs.properties.noTitle': 'No title',
-  'dialogs.properties.noLanguage': 'No language',
-  'dialogs.properties.notTagged': 'No tags for screen readers',
-  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
-  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
+    'Tajuk, bahasa, tag, teks, rajah dan medan borang semuanya ada',
+  'dialogs.properties.noTitle': 'Tiada tajuk',
+  'dialogs.properties.noLanguage': 'Tiada bahasa',
+  'dialogs.properties.notTagged': 'Tiada tag untuk pembaca skrin',
+  'dialogs.properties.noTooltips': 'Medan borang tanpa petua alat: {count} (halaman: {pages})',
+  'dialogs.properties.noTabOrder': 'Tertib Tab belum ditetapkan (halaman: {pages})',
   'dialogs.properties.noText':
-    'Pages that are pictures without text: {pages}. {command} makes them readable.',
-  'dialogs.properties.noAlt': 'Figures without alternative text: {count} (pages: {pages})',
-  'dialogs.properties.setTabOrder': 'Set Tab order',
-  'dialogs.properties.figureAlt': 'Alternative text of the figure on page {page}',
-  'dialogs.properties.decorative': 'Decorative',
+    'Halaman dalam bentuk imej tanpa teks: {pages}. Gunakan {command} supaya halaman ini boleh dibaca.',
+  'dialogs.properties.noAlt': 'Rajah tanpa teks alternatif: {count} (halaman: {pages})',
+  'dialogs.properties.setTabOrder': 'Tetapkan tertib Tab',
+  'dialogs.properties.figureAlt': 'Teks alternatif rajah pada halaman {page}',
+  'dialogs.properties.decorative': 'Hiasan',
   'dialogs.protect.title': 'Perlindungan kata laluan',
   'dialogs.protect.body': 'Sulitkan dokumen dengan AES-256.',
   'dialogs.protect.userPassword': 'Kata laluan untuk membuka',
@@ -412,23 +413,23 @@ export default {
   'dialogs.applyRedactions.elsewhere': 'Teks yang dipadam masih terdapat dalam: {places}',
   'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.hiddenData.found':
-    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+    'PDF ditulis semula dengan hanya kandungan yang dipaparkan pada halamannya, pautan dan penanda bukunya. Kandungan berikut dialih keluar:',
   'dialogs.hiddenData.none':
-    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+    'Tiada data tersembunyi ditemui. Pilihan “Alih keluar” tetap menulis semula fail dan membuang sebarang sisa daripada penyimpanan terdahulu.',
   'dialogs.hiddenData.stays':
-    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
-  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
-  'dialogs.hiddenData.scripts': 'Scripts and actions',
-  'dialogs.hiddenData.tags': 'Tags for screen readers',
-  'dialogs.hiddenData.other': 'Other data',
+    'Kandungan yang dilukis pada halaman dikekalkan, termasuk teks yang tidak kelihatan seperti teks hasil pengecaman, serta bahagian imej yang dipangkas.',
+  'dialogs.hiddenData.forms': 'Medan borang (nilainya kekal pada halaman)',
+  'dialogs.hiddenData.scripts': 'Skrip dan tindakan',
+  'dialogs.hiddenData.tags': 'Tag untuk pembaca skrin',
+  'dialogs.hiddenData.other': 'Data lain',
   'dialogs.hiddenData.signed':
-    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+    'PDF ini ditandatangani secara digital dan tandatangannya akan menjadi tidak sah. Gunakan salinan tanpa tandatangan.',
   'dialogs.hiddenData.redactions':
-    'Apply the redactions first: the text under the marks would stay in the file.',
+    'Padam kandungan bertanda dahulu kerana teks di bawah tanda akan kekal dalam fail.',
   'dialogs.hiddenData.refused':
-    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+    'PDF ini tidak boleh ditulis semula dengan selamat kerana mengandungi lapisan tersembunyi, borang XFA atau kandungan yang tidak dapat dibaca. Tiada apa-apa diubah.',
   'dialogs.hiddenData.changed':
-    'The document changed in the meantime. Open Remove hidden data again.',
+    'Dokumen telah berubah sejak tadi. Buka “Alih keluar data tersembunyi” sekali lagi.',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Jika metadata dialih keluar, seluruh fail akan ditulis semula dan semua tandatangan akan menjadi tidak sah.',
   'dialogs.createId.title': 'ID digital baharu',
@@ -710,7 +711,7 @@ export default {
   'forms.xfa.saveMessage':
     'Menyimpan PDF ini mungkin menyebabkan kehilangan data borang XFA. Simpan salinan fail asal sebelum meneruskan.',
   'forms.xfa.continueSave': 'Simpan juga',
-  'protect.hiddenDataRemoved': 'Hidden data removed.',
+  'protect.hiddenDataRemoved': 'Data tersembunyi dialih keluar.',
   'protect.metadataRemoved': 'Metadata dokumen dialih keluar.',
   'protect.alreadyEncrypted':
     'Dokumen sudah dilindungi. Alih keluar keselamatan dahulu untuk mengubahnya.',
@@ -1040,7 +1041,8 @@ export default {
   'aiSteps.annotationRemove': 'Anotasi dibuang',
   'aiSteps.signature': 'Tandatangan diletakkan',
   'aiSteps.bookmarksSet': 'Penanda halaman diganti',
-  'aiSteps.accessibilitySet': 'Changed the accessibility of the document',
+  'aiSteps.accessibilitySet': 'Kebolehcapaian dokumen diubah',
+  'aiSteps.textsWrite': 'Menulis teks terjemahan',
   'aiSteps.compress': 'PDF dimampatkan',
   'aiSteps.ocr': 'Teks dicam',
   'aiSteps.render': 'Dirender: {pages}',

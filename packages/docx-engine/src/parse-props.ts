@@ -749,6 +749,10 @@ function hasDeletionInsideField(xml: string): boolean {
   return false
 }
 
+/** drawing kinds that need a display path of their own rather than a run image */
+export const RICH_DRAWING_RE =
+  /<c:chart|<cx:chart|<dgm:|r:dm=|<lc:lockedCanvas|<wps:wsp|<w:txbxContent/
+
 /** a caption's number and the chapter's number before it */
 const CAPTION_FIELD_RE = /^\s*(?:SEQ|STYLEREF)\s/i
 
@@ -767,11 +771,12 @@ export function onlyXeFields(xml: string): boolean {
   // an instruction-less field stays editable unless it nests another field,
   // which the empty-instruction run could not carry through a save
   if (instrs.some((text) => text.trim() === '') && fieldsNested(xml)) return false
-  // a caption beside its picture stays one block, which shows it under the picture
+  // a caption beside a chart, an object or a row of floating pictures stays one block, which draws both
   const caption =
     [...instrs, ...simple].some((text) => /^\s*SEQ\s/i.test(text!)) &&
     !fieldsNested(xml) &&
-    !/<w:(?:drawing|pict|object)\b/.test(xml)
+    !/<w:(?:pict|object)\b|<wp:anchor\b[^]*<wp:anchor\b/.test(xml) &&
+    (!xml.includes('<w:drawing') || (xml.includes('<pic:pic') && !RICH_DRAWING_RE.test(xml)))
   const simpleOk = simple.every((raw) => {
     const text = decodeEntities(raw!)
     return (

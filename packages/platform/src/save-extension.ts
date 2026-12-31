@@ -4,7 +4,7 @@ import { isTextFile } from './text'
 import type { BrowserFileHandle, OfficeFile } from './types'
 
 /** Formats written as text that only their own editor reads: never plain text to rename. */
-const textFormats = new Set(['rtf', 'gladmusic', 'musicxml', 'abc'])
+const textFormats = new Set(['rtf', 'gladmusic', 'gladsound', 'musicxml', 'abc'])
 /** Other spellings of a format's extension, accepted where the format's own is required. */
 const spellings: Record<string, string[]> = {
   jpg: ['jpeg'],

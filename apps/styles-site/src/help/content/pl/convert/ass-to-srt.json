@@ -1,0 +1,54 @@
+{
+  "title": "Konwersja napisów ASS na SRT za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień stylowane napisy .ass na zwykłe .srt do telewizorów, telefonów i serwisów wideo. Za darmo, w przeglądarce, bez wysyłania. Co zostaje, a jakie style giną.",
+  "h1": "Konwersja ASS na SRT",
+  "lead": "Zamień napisy Advanced SubStation Alpha na SubRip. Słowa, czasy i podstawowe wyróżnienia zostają; czcionki, kolory i położenia nie.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Po co konwertować ASS na SRT",
+    "text": "Odtwarzacze komputerowe dobrze wyświetlają ASS, ale wiele telewizorów, telefonów, edytorów wideo i formularzy przyjmuje tylko `.srt`."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik ASS",
+      "text": "Naciśnij **Otwórz Napisy** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż plik `.ass`."
+    },
+    {
+      "title": "Usuń to, co nie jest mową",
+      "text": "Opisy na ekranie i wiersze karaoke stają się w SRT zwykłymi napisami. Usuń te, których nie chcesz."
+    },
+    {
+      "title": "Zapisz jako SRT",
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **Napisy SubRip (.srt)**. Aplikacja wymienia, czego SRT nie może przechować; przejdź dalej i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy wiersz z czasem początku i końca oraz podziałami wierszy."
+    },
+    {
+      "text": "Kursywa, pogrubienie i podkreślenie, zapisane jako `<i>`, `<b>` i `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Czcionki, kolory, rozmiary i położenia są usuwane, więc napis u góry obrazu pojawia się na dole."
+    },
+    {
+      "text": "Karaoke, zanikanie i ruchy są usuwane; słowa zostają."
+    },
+    {
+      "text": "Nazwy mówców, wiersze komentarzy, dane skryptu i osadzone czcionki są pomijane."
+    },
+    {
+      "text": "Plik jest zapisywany w UTF-8."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy działa to też z plikami .ssa?",
+      "a": "Tak. Otwórz plik `.ssa` w ten sam sposób; to starsza wersja tego samego formatu."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

@@ -13,5 +13,10 @@
   "projectFolder": "GladOffice verwendet weder Ihren persönlichen Ordner noch einen übergeordneten oder versteckten Ordner. Wählen Sie stattdessen einen Projektordner.",
   "pageStopped": "GladOffice ist mehrmals abgestürzt. Möchten Sie versuchen, es erneut zu öffnen?",
   "tryAgain": "Erneut versuchen",
-  "close": "Schließen"
+  "close": "Schließen",
+  "publishTitle": "Diese Website veröffentlichen?",
+  "publishLead": "GladOffice stellt diese Website in Ihrem Cloudflare-Konto ins Internet, wo jeder sie öffnen kann. Ihr Name dort:",
+  "publishGithubLead": "GladOffice legt diese Website in Ihrem GitHub-Repository ab. Von dort kann sie ins Internet gelangen, wo jeder sie öffnen kann. Dateien der zuvor dort veröffentlichten Website werden ersetzt. Das Repository:",
+  "publishReplaces": "Sie ersetzt die Website, die Sie zuvor unter diesem Namen veröffentlicht haben.",
+  "publishAllow": "Veröffentlichen"
 }

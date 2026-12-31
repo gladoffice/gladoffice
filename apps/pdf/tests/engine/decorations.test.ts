@@ -201,6 +201,30 @@ describe('decorations', () => {
     doc.dispose();
   });
 
+  it('PDFium holds a watermark picture once, however many pages it tiles', async () => {
+    const doc = await PdfDocument.open(await createBlankDocument(100));
+    // noise, which does not compress: 120 KB a copy
+    let seed = 1;
+    const rgba = Uint8Array.from({ length: 200 * 200 * 4 }, (_, i) =>
+      i % 4 === 3 ? 255 : (seed = (seed * 16807) % 2147483647) & 255,
+    );
+    await addWatermark(doc, {
+      kind: 'image',
+      image: { rgba, width: 200, height: 200 },
+      opacity: 0.5,
+      rotation: 30,
+      scale: 0.2,
+      position: 'tile',
+      pages: Array.from({ length: 100 }, (_, i) => i),
+    });
+    // as PDFium writes it, before the save shares what is the same
+    expect(doc.rawSave().bytes.length).toBeLessThan(1_000_000);
+    expect(doc.m.FPDFPage_CountObjects(doc.page(99))).toBe(12);
+    const { data } = renderPage(doc, 99, { scale: 0.2 });
+    expect(data.some((value) => value < 200)).toBe(true);
+    doc.dispose();
+  });
+
   it('inserts a background beneath existing content', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     addBackground(doc, { color: { r: 255, g: 240, b: 200, a: 255 }, opacity: 1, pages: [0] });

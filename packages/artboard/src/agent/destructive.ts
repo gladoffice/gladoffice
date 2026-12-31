@@ -161,6 +161,7 @@ export function destructiveDesignCall(
       // a video takes a template whole (docs/spec/video.md, 1); one template page replaces
       // only an empty page or keeps the content (agent-editors.md, One template page)
       return input.templatePage === undefined &&
+        input.layout !== true &&
         (input.sampleContent === true || resolveKind(doc) === 'video') &&
         typeof input.id === 'string' &&
         templateExists(input.id) &&
@@ -171,7 +172,8 @@ export function destructiveDesignCall(
     case 'generate_picture': {
       // nothing is lost, but it costs the user money (docs/spec/generated-pictures.md)
       const prompt = String(input.prompt ?? '').trim()
-      return prompt ? { kind: 'generate-picture', name: prompt } : null
+      const kind = input.change === true ? 'change-picture' : 'generate-picture'
+      return prompt ? { kind, name: prompt } : null
     }
     default:
       return null

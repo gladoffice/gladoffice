@@ -382,6 +382,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
               links: list(obj({ to: str, label: str }, ['to'], true), {
                 maxItems: MAX_NODE_LINKS,
               }),
+              collapsed: yes,
             },
             ['id', 'text', 'level'],
             true,

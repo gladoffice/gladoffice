@@ -52,6 +52,13 @@
     {
       "text": "Title, authors and language in the PDF's document properties.",
       "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"]
+    },
+    {
+      "text": "Bookmarks from the table of contents, and clickable links.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As › PDF",
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
     }
   ],
   "changes": [
@@ -66,10 +73,6 @@
     {
       "text": "Each page is stored as an image of about 192 dpi with the text over it, so the PDF is much larger than the MOBI.",
       "src": ["packages/pdf-text/src/picture.ts pagePicture"]
-    },
-    {
-      "text": "No PDF bookmarks and no clickable links.",
-      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     }
   ],
   "faq": [

@@ -28,7 +28,8 @@ import { FIGURE_PENDING } from './lib/figure-pending.mjs'
 import { setAt, valueAt } from './lib/json-text-edit.mjs'
 import { mergeAllByStyle, ownPath, parentPath } from './lib/merge-by-style.mjs'
 
-const TEMPLATES_DIR = fileURLToPath(new URL('../templates', import.meta.url))
+const TEMPLATES_DIR =
+  process.env.TEMPLATES_DIR ?? fileURLToPath(new URL('../templates', import.meta.url))
 const LIBRARY_DIR = fileURLToPath(new URL('../../../apps/svg/library/bundles', import.meta.url))
 
 /** how far a template piece may sit from its asset piece, in % of the figure's height */

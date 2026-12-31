@@ -41,6 +41,7 @@ import { type GoalSeekResult, solveGoalSeek } from '../goal-seek'
 import { themeSchemes } from '../themes'
 import { type StringKey, t } from '../i18n/locale'
 import { cellsCommandId } from '../insert-delete-cells'
+import { ruleMutations } from '../line-moves'
 import {
   ensureTextToColumns,
   type SplitTextToColumnsParams,
@@ -56,10 +57,12 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { panelsAfterPivotEdit, refreshPivotTables } from '../pivot-actions'
+import { replotPivotCharts } from '../pivot-chart-replot'
 import { bringFilter, filtersOn, tableAround } from '../univer-sync/grid-filters'
 import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
 import { inOneStep } from '../undo-batch'
+import { setNote } from '../set-note'
 import { lazyGateFailure, editPivotTarget } from '../plan-operations'
 import { commandLines } from '../line-moves'
 import { tableLinesFailure } from '../sheet-gates'
@@ -321,7 +324,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'add_table') {
     applyAiTableAdd(runtime, state, op)
   } else if (op.op === 'add_table_row') {
-    applyAiTableRowAdd(runtime, state, op)
+    applyAiTableRowAdd(runtime, state, op, ruleMutations)
   } else if (op.op === 'add_table_column') {
     applyAiTableColumnAdd(runtime, state, op)
   } else if (op.op === 'delete_table_row') {
@@ -360,6 +363,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       },
     )
     panelsAfterPivotEdit(ctx.pivotContext(), context.pivotPath)
+    replotPivotCharts(ctx.pivotContext(), context.targetSheetId, context.pivotPath)
   } else if (op.op === 'set_hyperlink') {
     // The cell's link style undoes natively; the target lives in the journal and the
     // loaded-link index, so the op takes an undo step for them (sheets-agent.md, Undo).
@@ -687,29 +691,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     )
     if (removed === 0) return
   } else if (op.op === 'set_note') {
-    const target = sheetById(op.sheetId)
-    const noteRange = target.getRange(op.address)
-    // The note facade writes mutations without history: take one undo step (sheets-agent.md, Undo).
-    const before = noteRange.getNote()
-    const cell = parseAddress(op.address)
-    const after =
-      op.text === null
-        ? null
-        : {
-            // the save tells an edited note of the file from a new one by its id
-            id: before?.id ?? crypto.randomUUID(),
-            row: cell.row,
-            col: cell.column,
-            width: 220,
-            height: 90,
-            note: op.text,
-          }
-    const showNote = (note: typeof before) => () => {
-      if (note) noteRange.createOrUpdateNote(note)
-      else if (noteRange.getNote()) noteRange.deleteNote()
-    }
-    showNote(after)()
-    pushVisualUndo(runtime, { undo: showNote(before && { ...before }), redo: showNote(after) })
+    const { row, column } = parseAddress(op.address)
+    setNote(runtime, sheetById(op.sheetId), row, column, op.text)
   } else {
     const edit = await buildAiChartEdit(ctx.visualContext(), state, workbook, op)
     run.write(() => ctx.chartEditRef.current(op.chartPath, edit))

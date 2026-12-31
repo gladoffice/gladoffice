@@ -13,5 +13,10 @@
   "projectFolder": "GladOfficeではホームフォルダー、その上位のフォルダー、隠しフォルダーは使用できません。代わりにプロジェクトフォルダーを選んでください。",
   "pageStopped": "GladOfficeが何度も動作を停止しました。もう一度開いてみますか？",
   "tryAgain": "再試行",
-  "close": "閉じる"
+  "close": "閉じる",
+  "publishTitle": "このウェブサイトを公開しますか？",
+  "publishLead": "GladOfficeはこのウェブサイトをお使いのCloudflareアカウントからインターネットに公開します。誰でも開けるようになります。公開先の名前：",
+  "publishGithubLead": "GladOfficeはこのウェブサイトをGitHubリポジトリに保存します。そこからインターネットに公開でき、誰でも開けるようになります。以前そこに公開したウェブサイトのファイルは置き換えられます。リポジトリ：",
+  "publishReplaces": "以前この名前で公開したウェブサイトは置き換えられます。",
+  "publishAllow": "公開"
 }

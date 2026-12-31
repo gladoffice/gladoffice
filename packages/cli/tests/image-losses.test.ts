@@ -8,9 +8,10 @@ import { PNG } from 'pngjs'
 import { zlibSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { concat, pngChunk } from '@gladoffice/platform/png'
+import { readPng16, writePng16 } from '@gladoffice/platform/png16'
 import { pngProfile } from '@gladoffice/image-editor/formats/png-info'
 import { decodePsd, encodePsd } from '@gladoffice/image-editor/formats/psd'
-import { encodeTiff } from '@gladoffice/image-editor/formats/tiff'
+import { encodeTiff, readTiff16 } from '@gladoffice/image-editor/formats/tiff'
 import { en } from '@gladoffice/image-editor/late/en'
 import { run, tempDir } from './helpers'
 
@@ -164,9 +165,10 @@ it('image apply does not turn artboards in place when a later op is rejected', a
 it('image apply never writes a multi-page TIFF or a 16-bit PNG over itself', async () => {
   const dir = tempDir()
   const ops = flip(dir)
-  const deep = new Uint8Array(
-    PNG.sync.write(new PNG({ width: 4, height: 4 }), { bitDepth: 16 } as never),
-  )
+  // not one colour: a flip of that changes nothing
+  const rows = writePng16(2, 1, 1)
+  rows.row(Uint16Array.of(0, 40000))
+  const deep = rows.end()
   for (const [name, bytes, what] of [
     ['scan.tif', twoPages(), 'other pages'],
     ['deep.png', deep, 'more than 8 bits per channel'],
@@ -191,6 +193,45 @@ it('image apply never writes a multi-page TIFF or a 16-bit PNG over itself', asy
     expect(forced.code, forced.stdout + forced.stderr).toBe(0)
     expect(readFileSync(path).equals(Buffer.from(bytes))).toBe(false)
   }
+})
+
+it('image apply keeps 16 bits a channel under adjustment layers, in place and as TIFF', async () => {
+  const dir = tempDir()
+  const samples = Uint16Array.from({ length: 4 * 3 }, (_, i) => 1000 + i * 4321)
+  const out = writePng16(4, 1, 3)
+  out.row(samples)
+  // the profile of a wide-gamut picture stays, as its samples are not converted here
+  const plain = out.end()
+  const icc = pngChunk('iCCP', concat([ascii('P\0\0'), zlibSync(profile)]))
+  const path = join(dir, 'deep.png')
+  writeFileSync(path, concat([plain.subarray(0, 33), icc, plain.subarray(33)]))
+  const read = await cli(['image', 'read', path], dir)
+  expect(JSON.parse(read.stdout).warnings[0].message).toContain(en.lossDeep)
+  const ops = join(dir, 'ops.json')
+  writeFileSync(ops, JSON.stringify([{ op: 'invertColors', asLayer: true }]))
+  const rows = (found: ReturnType<typeof readPng16>) => {
+    const all: number[] = []
+    found!.each((row) => all.push(...row))
+    return all
+  }
+  const inverted = [...samples].map((v) => 65535 - v)
+  const tiff = await cli(['image', 'apply', path, '--ops', ops, '--out', 'deep.tif'], dir)
+  expect(tiff.code, tiff.stdout + tiff.stderr).toBe(0)
+  expect(JSON.parse(tiff.stdout).warnings ?? []).toEqual([])
+  expect(rows(readTiff16(readFileSync(join(dir, 'deep.tif'))))).toEqual(inverted)
+  const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  expect(rows(readPng16(readFileSync(path)))).toEqual(inverted)
+  expect(pngProfile(readFileSync(path))).toEqual(profile)
+  // on the pixels it would end them
+  writeFileSync(ops, JSON.stringify([{ op: 'invertColors' }]))
+  const refused = await cli(['image', 'apply', path, '--ops', ops], dir)
+  expect(refused.code).toBe(1)
+  expect(JSON.parse(refused.stdout || refused.stderr).suggestion).toContain('"asLayer": true')
+  // a plain conversion
+  const converted = await cli(['convert', path, 'copy.tif'], dir)
+  expect(converted.code, converted.stdout + converted.stderr).toBe(0)
+  expect(rows(readTiff16(readFileSync(join(dir, 'copy.tif'))))).toEqual(inverted)
 })
 
 it('image apply warns of content only where the written file lacks it', async () => {

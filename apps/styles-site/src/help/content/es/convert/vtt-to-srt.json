@@ -3,7 +3,7 @@
   "description": "Convierte WebVTT .vtt a SubRip .srt para editores de vídeo, reproductores y televisores. Gratis, en tu navegador, sin subir archivos. Qué se omite y por qué.",
   "h1": "Convertir VTT a SRT",
   "lead": "Convierte WebVTT, por ejemplo de un vídeo web o grabación, en SRT para editores de vídeo, reproductores y televisores. Los segmentos conservan tiempos y texto.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Por qué convertir VTT a SRT",
     "text": "WebVTT es el formato de subtítulos web, pero muchos editores, reproductores de escritorio, televisores y formularios esperan SubRip `.srt`. SRT es más sencillo y se lee casi en todas partes."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre tu archivo VTT",
-      "text": "Pulsa **Abrir Código y texto** en esta página, elige Archivo › Abrir… y selecciona el `.vtt`, o suéltalo en la ventana."
+      "text": "Pulsa **Abrir Subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.vtt`, o suéltalo en la ventana."
     },
     {
       "title": "Guarda como SRT",
-      "text": "Elige Archivo › Guardar como… y **Subtítulos SubRip (.srt)** en la lista Guardar como tipo."
+      "text": "Elige Archivo › Guardar como… y **Subtítulos SubRip (.srt)**. Cuando el nuevo formato no puede conservar algo, la aplicación lo indica antes."
     },
     {
       "title": "Elige dónde guardarlo",
@@ -53,7 +53,7 @@
       "text": "Se omiten la cabecera `WEBVTT` y los bloques `NOTE`, `STYLE` y `REGION`."
     },
     {
-      "text": "Las líneas terminan en LF. Si un reproductor antiguo necesita el formato CRLF de Windows, abre el archivo nuevo y selecciona CRLF en el control de finales de línea de la barra de estado."
+      "text": "Las líneas terminan en LF. Si un reproductor antiguo necesita el formato CRLF de Windows, abre el archivo nuevo en Código y texto y selecciona CRLF en la barra de estado."
     }
   ],
   "sections": [
@@ -70,6 +70,6 @@
     "formats/srt",
     "formats/webm",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

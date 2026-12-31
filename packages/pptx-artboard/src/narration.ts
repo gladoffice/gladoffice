@@ -31,6 +31,16 @@ const EVENTS = '{E180D4A7-C9FB-4DFB-919C-405C955672EB}'
 
 type Kind = 'audio' | 'video'
 
+const outline = (prst: string, adj?: number) =>
+  `<a:prstGeom prst="${prst}"><a:avLst>${adj ? `<a:gd name="adj" fmla="val ${adj}"/>` : ''}</a:avLst></a:prstGeom>`
+/** the camera picture's shapes; a hexagon's corners are a quarter of its width from the sides */
+const OUTLINES: Record<SlideNarration['pictures'][number]['shape'], string> = {
+  rectangle: outline('roundRect', 8000),
+  round: outline('ellipse'),
+  hexagon: outline('hexagon', 28868),
+  heart: outline('heart'),
+}
+
 /** The clip's node as PowerPoint writes a narration's: hidden unless it plays, and no click ends it. */
 const mediaNode = (kind: Kind, spid: number) =>
   `<p:${kind}${kind === 'audio' ? ' isNarration="1"' : ''}><p:cMediaNode vol="80000" showWhenStopped="0">` +
@@ -123,7 +133,7 @@ function narrate(opened: OpenedPptx, talk: SlideNarration) {
     plays.push({ at, anim: { ...anim, durationMs: Math.round(duration), mediaKind: kind } })
     nodes.push({ spid, kind, loop: false, rawXml: mediaNode(kind, spid) })
   }
-  for (const { box, crop, round, poster, ...clip } of talk.pictures)
+  for (const { box, crop, shape, poster, ...clip } of talk.pictures)
     add(
       'video',
       clip,
@@ -138,15 +148,12 @@ function narrate(opened: OpenedPptx, talk: SlideNarration) {
       },
       (xml) => {
         const [x, y] = [crop.x, crop.y].map((share) => Math.round(share * 100000))
-        const shape = round
-          ? '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>'
-          : '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 8000"/></a:avLst></a:prstGeom>'
         return xml
           .replace(
             '<a:stretch>',
             () => `<a:srcRect l="${x}" t="${y}" r="${x}" b="${y}"/><a:stretch>`,
           )
-          .replace('<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>', () => shape)
+          .replace('<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>', () => OUTLINES[shape])
       },
     )
   if (talk.voice)

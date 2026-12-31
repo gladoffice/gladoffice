@@ -52,7 +52,7 @@
       "h2": "Cara GladOffice membacanya",
       "paragraphs": [
         "Aplikasi Musik & partitur membaca MusicXML 3.x dan 4.0 tanpa permintaan jaringan, lalu mengonversinya ke partitur internal. Not, suara, tanda ikat, tuplet, not hias, pengulangan dan akhiran, dinamika, slur, ornamen, tanda pedal, serta lirik ikut dipindahkan.",
-        "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, dan warna dihilangkan: aplikasi menata ulang partitur untuk layar dan PDF. Penjarian dan glissando disimpan untuk ekspor MusicXML."
+        "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, dan warna tidak disertakan: aplikasi menata ulang partitur untuk layar dan PDF. Penjarian dan glissando disimpan untuk ekspor MusicXML. Tabulatur gitar menjadi tabulatur di bawah paranadanya."
       ]
     }
   ],
@@ -102,7 +102,7 @@
     },
     {
       "q": "Bisakah saya membuka berkas MuseScore?",
-      "a": "Belum: dukungan `.mscz` segera hadir. Untuk sementara, ekspor MusicXML dari MuseScore dan buka hasilnya."
+      "a": "Ya, berkas MuseScore 3 atau 4: lihat [MSCZ](formats/mscz). GladOffice tidak menulis berkas MuseScore; MusicXML adalah jalan untuk kembali."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

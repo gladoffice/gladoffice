@@ -772,7 +772,8 @@ not allow`, `refuses a template with NaN in a path`.
   an override of an `autoLayout` the element has not got, a path with `NaN`. The correction
   writes what the drawing shows. Acceptance (`src/stray-fields-check.test.ts`): `a value the
 format does not have is named with its path`, `library pictures and models are no dropped
-values`.
+values`. The validator hands its own templates folder to every Bun check (`TEMPLATES_DIR`), so a
+  tree whose `tools/` is a link checks its own files (`the tool reads the folder TEMPLATES_DIR names`).
 - **Rows in the desktop range.** Between 1024 px and the design width the padding and gaps
   shrink but fixed sizes do not (auto-layout.md, The desktop range), so a row of fixed-width
   boxes that fills a 1440 design pushes its last box past the window at 1280 (TR26, 2026-11-29).
@@ -850,7 +851,13 @@ conversion did not look at the size of a `video` template):
   shown on a phone. Every page keeps that size, and the deck is laid out for a tall screen (one
   idea a page, 4 to 10 pages, body text from 36 px, labels from 28), never a 16:9 deck turned on
   its side. Present, the presenter view and the exported HTML show every slide whole, on a landscape
-  screen between black sides (editors/presentation.md, Presenter view). A 9:16 design with no
+  screen between black sides (editors/presentation.md, Presenter view), the show's toolbar at the left
+  so that it covers none of the slide. What GladOffice sets itself is for a phone too (2026-12-31,
+  `slideScale`): the built-in layouts, the layouts of an opened .pptx, Header and Footer and content
+  written without a template take the slide's width over 900 (1920 on a wide slide), so body text is
+  36 px and labels 28 on 1080, and the entries of written content stand one under the other. Handouts
+  put 2 and 6 portrait slides side by side, the Word handouts keep each within three inches, and the
+  slide sorter and See All Slides have narrower cells. A 9:16 design with no
   slides to go through is still a Story or a Vertical Post; a 16:9 video still becomes a 16:9
   Presentation.
 - **A website's top-level height** is its first screen, 900 (decision 2026-12-30); the pages
@@ -1665,7 +1672,7 @@ top level, after `pages`:
   source is one of three, never bytes:
   - a music library piece: `piece` its id (the library's catalogue, video scores included)
     and `src` `""`;
-  - a built-in sound's id in `src` (`packages/music-core/src/sfx/ids.ts`);
+  - a built-in sound's id in `src` (`packages/music-core/src/sfx/groups.ts`);
   - a **synthesized sound** on the `sfx` lane: `synth` holds one recipe as data
     (`{ recipe, params?, seed, gainDb, pan? }`, video.md, 1, Audio tracks; the recipes and
     their ranges in sound-effects.md, Recipes) and `src` is `""`.
@@ -2195,7 +2202,8 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   content: each role's count (a role filled by a related one, such as a list in a body
   slot, counts a little less), the items in its collections, how far its text would
   shrink in the room its slots have, minus text left over (more than any shrink) and
-  slots left empty, with a small bonus for an inferred page role that matches, for the
+  slots left empty, with a bonus for a page made for as many entries (ai.md, Several layouts
+  for one page role), a small bonus for an inferred page role that matches, for the
   first and last page, and a small cost for using a template page again. A template
   page may be used for several pages; the deck keeps its order and size (template
   pages are laid out to fit it).
@@ -2211,7 +2219,10 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   takes the slot's style and the first sample paragraph's spacing; a list keeps its
   bullets or numbers. A collection repeats the template's item design for as many items as the
   content has (the template's own items first, then copies of the first), reflowed in
-  the template's grid and scaled down when a row would leave the page. What lies beside its
+  the template's grid and scaled down when a row would leave the page: beside the
+  template's own items or under all of them, never over one, also where the items of a row
+  stand at different heights (`more items than a staggered grid has stand beside or under
+its own, never over them`, `keep.test.ts`). What lies beside its
   cards, such as a heading, is content of its own, and its place there a slot. A table, chart or
   video takes a slot of its role, else a picture slot's box. Template decoration stays
   as it is; unused text, chart, table and collection slots are removed, an unused
@@ -2447,6 +2458,27 @@ groups included`). Picture alternatives use `<page id>/<element id>#alt` in `tex
 with its own key and instructions for the translator`, `opens a template with the
 translated alt from its language pack`, `keeps an image alt as written when the
 translation has no alt key`, `a new or changed image alt is stale until its job is applied`).
+  The words of a table (its cells) and of a chart (categories, series names, chart and axis
+  titles) are `texts` too (decision 2026-12-31), under `<page id>/<element id>#<hash>`, the
+  32-bit FNV-1a hash of the source word in 8 hex digits (`idHash`). So a key does not depend
+  on the row or column: adding, moving or changing other cells leaves it, and a word that
+  stands several times in one table or chart is translated once. A changed word has a new
+  key: it is stale as `new` and shown as written until translated, never with another cell's
+  words. Only words with language get a key; numbers, amounts and codes stay as they are. The
+  job item is a text's, with `role` `cell` or `chart` and the room of the cell (a chart word:
+  one line of the chart's width, a category its share of it). `fonts` works as for texts: a
+  cell's font is set on its runs, a chart's on the whole chart. A translated cell keeps its
+  paragraph settings and the run settings its whole paragraph shares (alignment, bold,
+  colour). These words have no `sizes` and no fit check, and a row does not grow with them:
+  the translator keeps to `maxChars`. A reader ignores a key it does not know, so older files
+  and older builds stay valid. Size budget: 120 lines of code without tests.
+  Acceptance (`src/table-translations.test.ts`): `a table's cells and a chart's words are job
+items, numbers are not`, `a cell's key stays when other cells change or rows move`, `a
+template opens with its cells and chart words translated, each cell in its own look`, `a cell
+of several looks keeps what all its runs share`, `translated cells and chart words take a
+font that draws them`, `a changed cell is stale until its job is applied`, `zh-TW converts
+the cells and chart words`, `a translation without cell keys leaves the table as written, an
+unknown key is ignored`.
   A post's words are `post`, by page id: `{ author?, category?, tags?, excerpt? }` (its
   `date` is a day, never translated); a field the translation lacks stays as written, and
   zh-TW converts zh's (acceptance: `a template with a post opened in another language shows

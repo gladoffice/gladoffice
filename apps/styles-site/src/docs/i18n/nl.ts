@@ -14,7 +14,8 @@ export default {
   homeLead:
     'Hoe GladOffice-bestanden zijn opgebouwd en hoe programma’s en AI-agenten ze lezen, schrijven en bewerken.',
   fileFormats: 'Bestandsindelingen',
-  fileFormatsText: 'De indelingen .glad, .gladdoc, .gladsheet en .gladmusic, veld voor veld.',
+  fileFormatsText:
+    'De indelingen .glad, .gladdoc, .gladsheet, .gladmusic en .gladsound, veld voor veld.',
   versioning: 'Versies en compatibiliteit',
   versioningText:
     'Hoe versies werken, wat een oudere app doet met een nieuwer bestand en welke formaatversie een programma bij het schrijven gebruikt.',
@@ -72,6 +73,7 @@ export default {
   opsSheets: 'Rekenblad',
   opsSlides: 'Presentatie',
   opsSvg: 'SVG',
+  opsSubtitles: 'Ondertitels',
   opsCodeText: 'Code en tekst',
   notFoundTitle: 'Pagina niet gevonden',
   notFoundText: 'Op dit adres staat niets. De link is mogelijk verouderd of verkeerd getypt.',

@@ -34,7 +34,7 @@ export function renderTool(
   return {
     tool: {
       name: RENDER_TOOL,
-      description: `${description} Returns pictures to check layout, overflow, overlap, colors and what the user sees.`,
+      description,
       inputSchema: {
         type: 'object',
         properties: { ...properties, scale: RENDER_SCALE_SCHEMA },

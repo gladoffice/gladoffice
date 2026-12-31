@@ -33,6 +33,9 @@
     },
     {
       "text": "Diagramy Mermaid a WaveDrom jako obrázky vykreslené stejně jako v náhledu."
+    },
+    {
+      "text": "Poznámky pod čarou zapsané jako `[^1]` jako skutečné poznámky pod čarou ve Wordu."
     }
   ],
   "changes": [

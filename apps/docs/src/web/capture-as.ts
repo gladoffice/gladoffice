@@ -67,7 +67,11 @@ export async function textRecoveryCopy(
     }
     if (capture.reason !== 'diagnostics') return undefined
   }
-  const { bytes } = await controller.serializeDocument({ recovery: true, onSnapshot })
+  const { bytes } = await controller.serializeDocument({
+    recovery: true,
+    dropControls: true,
+    onSnapshot,
+  })
   return {
     id: mount.session.id,
     name: savedName(mount.session.name, 'docx'),

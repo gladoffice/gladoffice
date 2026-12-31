@@ -241,6 +241,7 @@ function pivotFixture(twoSheets = false) {
     openFieldPicker: () => {},
     setMessage: (message) => f.messages.push(message),
     setPendingEdits: () => {},
+    refreshLazyVisuals: () => {},
   }
   const initial = [
     ['Region', 'Sum of Sales'],

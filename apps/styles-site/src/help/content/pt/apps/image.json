@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Reconhecer texto (OCR)",
-      "text": "**Imagem › Reconhecer texto (OCR)…** lê o texto da seleção ou da imagem inteira em um de 21 idiomas. O inglês também é reconhecido em qualquer caso. Copie o resultado com um clique ou escolha **Adicionar como camadas de texto** para criar uma camada de texto editável por linha sobre o original. O idioma escolhido fica salvo e também é usado como padrão pelo OCR do app PDF."
+      "text": "**Imagem › Reconhecer texto (OCR)…** lê o texto da seleção ou da imagem inteira em um de 21 idiomas, sempre reconhecendo também o inglês. Copie o resultado com um clique ou escolha **Adicionar como camadas de texto** para criar uma camada de texto editável por linha sobre o original. **Identificar fonte** indica as fontes do GladOffice mais parecidas com a de uma linha, e **Substituir por texto editável** apaga a linha impressa e a recompõe como texto real. O idioma escolhido fica salvo e também é usado como padrão pelo OCR do app PDF."
     },
     {
       "glyph": "move",
       "title": "Mover e alinhar camadas",
-      "text": "Com a ferramenta Mover, pressione para selecionar a camada mais acima que tenha um pixel visível sob o ponteiro. Arraste sem soltar para movê-la. Mantenha Ctrl (⌘ no Mac) pressionada para mover a camada ativa em vez dela. Se houver uma seleção, arrastar move os pixels selecionados. Um contorno discreto indica qual camada seria selecionada com um clique. O conteúdo da camada ativa tem um contorno com alças: arraste uma lateral ou um canto para redimensioná-lo, ou arraste logo do lado de fora de um canto para girá-lo. Com Shift, o movimento fica na horizontal, na vertical ou a 45°. Com Alt (Option no Mac), você arrasta uma cópia. Clique duas vezes em um texto para editá-lo. Os seis botões de **Alinhar** alinham a camada à seleção ou, se não houver seleção, à tela de pintura."
+      "text": "Com a ferramenta Mover, pressione para selecionar a camada mais acima que tenha um pixel visível sob o ponteiro e arraste sem soltar para movê-la. Mantenha Ctrl (⌘ no Mac) pressionada para mover a camada ativa em vez dela. Se houver uma seleção, arrastar move os pixels selecionados. Um contorno discreto indica qual camada seria selecionada com um clique. O conteúdo da camada ativa tem um contorno com alças: arraste uma lateral ou um canto para redimensioná-lo, ou arraste logo do lado de fora de um canto para girá-lo. Com Shift, o movimento fica na horizontal, na vertical ou a 45°. Com Alt (Option no Mac), você arrasta uma cópia. Clique duas vezes em um texto para editá-lo. Os seis botões de **Alinhar** alinham a camada à seleção ou, se não houver seleção, à tela de pintura. Clique com Ctrl ou Shift no painel Camadas para escolher várias camadas e movê-las, alinhá-las ou distribuí-las juntas. As partes movidas para fora da tela de pintura são mantidas, e **Imagem › Revelar tudo** as mostra de novo."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Ajustes de cor e filtros",
-      "text": "O menu Imagem oferece brilho/contraste, matiz/saturação, curvas, níveis, equilíbrio de cores, preto e branco, filtro de fotos, misturador de canais, cor seletiva, temperatura e matiz, HSL por cor, limiar, mapa de degradê, inversão de cores e dessaturação, com prévia em tempo real. A maioria desses ajustes também funciona como camada de ajuste que você pode modificar depois. O menu Filtro inclui desfoques, máscara de nitidez, passa-altas, ruído, mediana, pixelização, relevo e detecção de bordas. Na barra de opções e nas caixas de diálogo de ajustes, filtros e estilo de camada, cada controle deslizante com um número é também um campo numérico que exibe a unidade. Digite um valor ou use o controle que aparece logo abaixo enquanto o campo está em foco."
+      "text": "O menu Imagem oferece brilho/contraste, matiz/saturação, curvas, níveis, equilíbrio de cores, preto e branco, filtro de fotos, misturador de canais, cor seletiva, temperatura e matiz, HSL por cor, limiar, mapa de degradê, inversão de cores e dessaturação, com prévia em tempo real. A maioria desses ajustes também funciona como camada de ajuste que você pode modificar depois. O menu Filtro inclui desfoques, máscara de nitidez, ruído, pixelização e efeitos como vazamento de luz, halação, meio-tom, glitch, esboço a lápis e quadrinhos. **Estilos de foto…** tem cerca de vinte predefinições de filme e cor com um controle de **Quantidade**, e **Salvar em Meus estilos…** guarda uma predefinição com a Quantidade que você ajustou, em Meus estilos. Na barra de opções e nas caixas de diálogo de ajustes, filtros e estilo de camada, cada controle deslizante com um número é um campo numérico que exibe a unidade: digite um valor ou use o controle que aparece logo abaixo enquanto o campo está em foco."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Biblioteca de imagens",
       "text": "Em Arquivo › Novo a partir da biblioteca de imagens…, você pode pesquisar a biblioteca do GladOffice por assunto, estilo ou cor, ou navegar pelos grupos de assuntos e abrir a imagem escolhida em uma nova aba. Tanto o botão **Biblioteca de imagens** quanto Imagem › Inserir da biblioteca de imagens adicionam a imagem como uma nova camada."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Amplie e limpe fotos no seu dispositivo",
+      "text": "**Ampliação e aprimoramento inteligentes…**, no menu Imagem, amplia uma imagem com bordas nítidas, e **Redução de ruído inteligente…**, no menu Filtro, tira o ruído de uma foto escura. Os dois usam modelos que rodam no seu dispositivo, baixados uma única vez do próprio site do GladOffice: cerca de 2,4 MB para ampliar e cerca de 54 MB para reduzir ruído."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Preenchimento generativo com o seu provedor de IA",
+      "text": "Com OpenAI ou Google Gemini conectado, selecione uma área, escolha **Editar › Preenchimento generativo…** e descreva o que deve aparecer ali. A descrição e a parte da imagem ao redor da seleção vão para esse provedor, que cobra por isso. O resultado é uma nova camada, então a imagem abaixo continua como estava."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "AVIF e WebP sem perdas são gravados com codificadores integrados em todos os navegadores. WebP com perdas usa o codificador do navegador."
         },
         {
-          "text": "O formato [PSD](formats/psd) salva novamente todos esses elementos: o texto como camadas de texto do Photoshop e as formas como camadas de forma vetoriais. Inclui também uma cópia achatada para outros programas. A sombra do texto é salva apenas nos pixels: ao reabrir o arquivo, ela não está mais disponível como ajuste. GIF, PNG e WebP podem manter uma animação. Os demais formatos achatam a imagem."
+          "text": "O formato [PSD](formats/psd) salva novamente todos esses elementos: o texto como camadas de texto do Photoshop e as formas como camadas de forma vetoriais, com uma cópia achatada para outros programas. A sombra de um texto volta a ser um ajuste quando você abre o arquivo aqui; no Photoshop, ela faz parte dos pixels do texto. GIF, PNG e WebP podem manter uma animação. Os demais formatos achatam a imagem."
         },
         {
           "text": "[GIF](formats/gif) mantém a duração de cada quadro e o número de repetições de uma animação. Cada quadro tem de 16 a 256 cores, com pontilhamento opcional. Salvar um GIF estático achata as camadas, a menos que você defina uma duração de quadro. Arquivo › Exportar camadas como imagens… salva cada camada de imagem como PNG em um único ZIP."
@@ -179,7 +189,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "O editor trabalha com 8 bits por canal de cor. Um PNG, TIFF ou PSD de 16 bits abre em 8 bits."
+          "text": "O editor exibe e pinta com 8 bits por canal de cor. Um PNG ou TIFF de 16 bits continua sendo salvo em 16 bits quando as suas únicas alterações são camadas de ajuste de Brilho/Contraste, Níveis, Curvas, Inverter cores ou Temperatura e matiz; qualquer outra edição resulta em 8 bits, e um aviso informa isso quando o arquivo é aberto. Um PSD de 16 bits abre em 8 bits."
         },
         {
           "text": "Um JPEG, PNG, WebP ou PSD alterado mantém os dados da câmera e a localização, também quando você o salva em outro desses formatos. Para fazer cópias sem eles, use Arquivo › Conversão em lote…. As cores são convertidas para sRGB; só arquivos PSD e TIFF mantêm o perfil de cor. Uma imagem que você não alterou é salva como o arquivo original."

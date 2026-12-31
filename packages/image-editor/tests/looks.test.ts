@@ -100,7 +100,7 @@ describe('looks', () => {
           const def = adjustmentDef(step.id)!
           const map = LOOK_ADJUSTMENTS.get(step.id)!
           expect(def, where).toBeDefined()
-          expect([map.table, map.apply], where).toEqual([def.table, def.apply])
+          expect([map.tones, map.apply], where).toEqual([def.tones, def.apply])
         } else {
           expect(LOOK_FILTERS.get(step.id), where).toBeDefined()
           if (step.mix !== undefined) expect(step.mix).toBeGreaterThanOrEqual(0)

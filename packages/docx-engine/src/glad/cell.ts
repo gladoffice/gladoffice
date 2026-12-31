@@ -13,7 +13,7 @@ import {
   type CellParaPatch,
 } from '../generate'
 import { resolvePropChangeXml } from '../revision-xml'
-import type { ParaFormat, Run, TableCell, TableParagraph } from '../types'
+import type { GeneratedBlock, ParaFormat, Run, TableCell, TableParagraph } from '../types'
 import { holdsParagraphs, isRepeatingItem } from './inline-sdt'
 import { nestedSegments } from './nested-tables'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
@@ -27,8 +27,8 @@ export type CellParaFormat = ParaFormat &
 type RichPatch = Exclude<CellParaPatch, string | null>
 
 /** a w:pPr with one child put in its place, or taken out (null) */
-function withPPrChild(pPr: string, name: string, xml: string | null): string {
-  const open = /^<w:pPr(?: [^>]*)?>/.exec(pPr)?.[0]
+export function withPPrChild(pPr: string, name: string, xml: string | null): string {
+  const open = /^<w:pPr(?: [^>]*)?(?<!\/)>/.exec(pPr)?.[0]
   const children = open ? splitXmlChildren(pPr.slice(open.length, -'</w:pPr>'.length)) : []
   const others = children.filter((child) => child.name !== name)
   if (xml) {
@@ -38,6 +38,20 @@ function withPPrChild(pPr: string, name: string, xml: string | null): string {
   }
   if (!others.length) return ''
   return `${open ?? '<w:pPr>'}${others.map((child) => child.xml).join('')}</w:pPr>`
+}
+
+/** the kept properties of a paragraph given another style, level or list, those taken from `fresh` */
+export function restyledPPr(
+  { rawPPr = '', format }: GeneratedBlock,
+  fresh: ReadonlyArray<{ name: string; xml: string }>,
+): string {
+  const names = ['w:pStyle', 'w:numPr', 'w:outlineLvl']
+  // left and right turn with the direction the new style gives, unless the paragraph has its own
+  if (format?.bidiInherited && !stripPPrChange(rawPPr).includes('<w:bidi ')) names.push('w:jc')
+  return names.reduce(
+    (pPr, name) => withPPrChild(pPr, name, fresh.find((child) => child.name === name)?.xml ?? null),
+    rawPPr,
+  )
 }
 
 const inShell = (shell: TableParagraph['shell'], xml: string) =>
@@ -236,6 +250,23 @@ export function editedCell(
   const gone = new Set(commentsOf(opened).filter((id) => !stays.includes(id)))
   const carried = new Set([...commentsOf(patches), ...gone])
 
+  /** the controls that hold the original `i` and nothing else, for one written elsewhere */
+  const around = (i: number) => {
+    let [before, after] = [tcXml.slice(0, segs[i]!.start), tcXml.slice(segs[i]!.end)]
+    const shell = { openXml: '', closeXml: '' }
+    for (;;) {
+      const open = /<w:sdt(?:\s[^>]*)?>(?:(?!<w:sdt[\s>]|<\/w:sdt>)[^])*<w:sdtContent>\s*$/.exec(
+        before,
+      )
+      const close = /^\s*<\/w:sdtContent>\s*<\/w:sdt>/.exec(after)
+      if (!open || !close) return shell
+      shell.openXml = open[0] + shell.openXml
+      shell.closeXml += close[0]
+      before = before.slice(0, open.index)
+      after = after.slice(close[0].length)
+    }
+  }
+
   /** patch `w` as the original `i`, with those the edit removed after it (or before the first) */
   const kept = (w: number, i: number) => {
     const [entry, text] = [patches[w], paras[w]]
@@ -285,7 +316,12 @@ export function editedCell(
           const { source, format, shell } = patches[w] ?? {}
           const own = source === undefined && format
           const xml = paras[w] === null ? '' : write(paras[w]!, own ? '' : originals[source ?? i]!)
-          return inShell(shell, xml)
+          // Enter after the move: the first half has the control
+          const isMoved =
+            source !== undefined &&
+            !places.includes(source) &&
+            patches.findIndex((patch) => patch?.source === source) === w
+          return inShell(shell ?? (isMoved ? around(source) : undefined), xml)
         })
         .join('')
     const before = lead ? startAt(tcXml, seg, cursor) : seg.start

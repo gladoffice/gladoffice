@@ -22,12 +22,15 @@
     lang,
     onDone,
     openInTab,
+    selection = false,
   }: {
     src: string | Blob
     lang: () => string
     onDone: (result: ImageEditorResult | null) => void
     /** the host's label for Open in a new tab; no button without it */
     openInTab?: string
+    /** Apply also hands back the selection and whether the picture itself changed */
+    selection?: boolean
   } = $props()
 
   const code = $derived(uiLang(lang()))
@@ -46,6 +49,8 @@
 
   let doc = $state.raw<PictureDoc | null>(null)
   let type = 'image/png'
+  /** the picture as it came in, kept only to tell a host of `selection` that it is the same */
+  let first: ImageData['data'] | null = null
   let failed = $state<Key | null>(null)
   let canUndo = $state(false)
   let canRedo = $state(false)
@@ -66,6 +71,7 @@
         const opened = docFrom(picture, en.background)
         // a small picture opens in Pixel art mode, remembered by its address (Pixel art)
         opened.openedAs = typeof from === 'string' ? from : ''
+        if (selection) first = opened.flatten().data.slice()
         doc = opened
       },
       (error) => {
@@ -103,6 +109,12 @@
       width: flat.width,
       height: flat.height,
       ...(newTab ? { newTab, unsaved: doc.dirty } : {}),
+      ...(selection
+        ? {
+            selection: doc.selection,
+            same: first?.length === flat.data.length && flat.data.every((v, i) => v === first![i]),
+          }
+        : {}),
     })
   }
   const cancel = () => finish(null)

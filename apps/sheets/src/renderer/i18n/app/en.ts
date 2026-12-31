@@ -381,6 +381,8 @@ export const en = {
   appPictureTooLarge: 'Images over 20MB are not supported.',
   appPictureBadType: 'Only PNG, JPEG, or GIF images are supported.',
   appPictureInserted: 'Image inserted — written into the file on save (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'A table needs a header row plus at least one data row.',
   appTableTotalsRow: 'The totals row of a table cannot be deleted or moved.',
   appTableMoveAcrossSheets:
@@ -1181,6 +1183,7 @@ export const en = {
   appTranslate: 'Translate',
   appGroupLanguage: 'Language',
   appTranslateTitle: 'Translate the selection with AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Add or edit',
   appDeleteLabel: 'Delete',
   appNoteAtSelection: 'Note at selection',

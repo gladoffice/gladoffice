@@ -303,6 +303,8 @@ export default {
   instrument_sub808: '808-subbas',
   instrument_fmBass: 'FM-bas',
   instrument_choir: 'Koor',
+  instrument_singer: 'Robotzang',
+  instrument_singerHigh: 'Robotzang, hoog',
   instrument_timpani: 'Pauken',
   instrument_steelpan: 'Steeldrum',
   instrument_piano: 'Vleugel',

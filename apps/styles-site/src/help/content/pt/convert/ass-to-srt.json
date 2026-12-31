@@ -1,0 +1,54 @@
+{
+  "title": "Converter ASS em SRT grátis, sem envio | GladOffice",
+  "description": "Transforme legendas .ass estilizadas em .srt simples para TVs, celulares e sites de vídeo. Grátis, no navegador e sem envio. Veja o que se mantém e o que se perde.",
+  "h1": "Converter ASS em SRT",
+  "lead": "Transforme legendas Advanced SubStation Alpha em SubRip. As palavras, os tempos e a ênfase básica ficam; fontes, cores e posições não.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Por que converter ASS em SRT",
+    "text": "Os players de computador exibem bem o ASS, mas muitas TVs, celulares, editores de vídeo e formulários de envio aceitam apenas `.srt`."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo ASS",
+      "text": "Pressione **Abrir Legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.ass`."
+    },
+    {
+      "title": "Tire o que não é fala",
+      "text": "Letreiros e linhas de karaokê viram legendas comuns em SRT. Exclua as que você não quiser."
+    },
+    {
+      "title": "Salve como SRT",
+      "text": "Escolha Arquivo › Salvar Como… e depois **Legendas SubRip (.srt)**. O app informa o que o SRT não comporta; continue e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as linhas, com os tempos de início e fim e as quebras de linha."
+    },
+    {
+      "text": "Itálico, negrito e sublinhado, gravados como `<i>`, `<b>` e `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fontes, cores, tamanhos e posições são descartados, então um letreiro do alto da imagem aparece embaixo."
+    },
+    {
+      "text": "Karaokê, esmaecimentos e movimentos são descartados; as palavras ficam."
+    },
+    {
+      "text": "Nomes de quem fala, linhas de comentário, detalhes do script e fontes incorporadas ficam de fora."
+    },
+    {
+      "text": "O arquivo é gravado em UTF-8."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Também funciona com arquivos .ssa?",
+      "a": "Sim. Abra o arquivo `.ssa` da mesma forma; é a versão mais antiga do mesmo formato."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

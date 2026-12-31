@@ -171,6 +171,32 @@ export function tiffPage(b: Uint8Array) {
   return page ? { tiff, page, count: all.length } : null
 }
 
+/** how a TIFF of 16 bits a sample holds its picture; none for one that is not read again here */
+export function tiffLayout16(b: Uint8Array) {
+  const read = tiffPage(b)
+  if (!read) return undefined
+  const first = (tag: number, none: number) => read.tiff.nums(read.page.get(tag))[0] ?? none
+  const [photo, samples, alpha] = [first(262, 2), first(277, 1), first(338, 0)]
+  const grey = photo === 0 || photo === 1
+  const fits = grey
+    ? samples === 1 || (samples === 2 && alpha > 0)
+    : photo === 2 && (samples === 3 || samples === 4)
+  const bits = read.tiff.nums(read.page.get(258))
+  return fits &&
+    bits.length &&
+    bits.every((n) => n === 16) &&
+    // whole numbers, a pixel's samples together, upright
+    first(339, 1) === 1 &&
+    (first(284, 1) === 1 || samples === 1) &&
+    first(274, 1) === 1
+    ? {
+        channels: samples as 1 | 2 | 3 | 4,
+        inverted: photo === 0,
+        premultiplied: alpha === 1 && samples % 2 === 0,
+      }
+    : undefined
+}
+
 function tiff(b: Uint8Array): Loss[] {
   const read = tiffPage(b)
   if (!read) return []

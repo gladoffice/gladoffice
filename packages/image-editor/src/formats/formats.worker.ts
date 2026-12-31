@@ -3,10 +3,12 @@
 // a large PSD or AVIF takes seconds, and their libraries never share a chunk with the
 // editors that use the same ones (UTIF.js in Docs). Each format loads on its first request.
 import type { LayerData } from '../codec'
-import { flatten, isAdvanced, type Layer, type Pixels } from '../pixels'
+import { flatten, isAdvanced, resting, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
+import { packed, rest, unpacked } from '../rest'
 import type { ImageInfo } from '../agent/info'
 import type { OwnParts } from './carry'
+import type { DeepFile } from './deep-file'
 import type { Finish, finish } from './finish'
 import type { GladImage } from './gladimage'
 import type { Loss } from './losses'
@@ -24,6 +26,8 @@ export type FormatRequest =
   /** a PNG's Info, paper and losses */
   | { op: 'read-png'; bytes: Uint8Array }
   | ({ op: 'finish' } & Finish)
+  /** a file of 16 bits a channel from the opened one's samples */
+  | ({ op: 'encode-deep' } & DeepFile)
   | { op: 'decode-gladimage'; bytes: Uint8Array }
   /** a large picture the page decoded: drawn here at the editor's size (Off the page) */
   | { op: 'draw-bitmap'; bitmap: ImageBitmap; width: number; height: number }
@@ -81,7 +85,7 @@ export type PngReply = {
 }
 
 export type FormatReply =
-  | { bytes: Uint8Array }
+  | { bytes: Uint8Array | undefined }
   | ({ pixels: Pixels } & Partial<From>)
   | LayeredReply
   | { still: true }
@@ -124,7 +128,7 @@ export function transfers(reply: FormatReply): ArrayBuffer[] {
   if ('pixels' in reply) add(reply.pixels?.data)
   if ('layers' in reply)
     for (const layer of reply.layers) {
-      add(layer.pixels.data)
+      add((resting.get(layer.pixels)?.pixels ?? layer.pixels).data)
       add(layer.mask?.pixels.data)
     }
   return [...found]
@@ -173,6 +177,8 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
     }
     case 'finish':
       return (await import('./finish')).finish(request)
+    case 'encode-deep':
+      return { bytes: (await import('./deep-file')).deepFile(request) }
     case 'draw-bitmap': {
       const { bitmap, width, height } = request
       const pixels = drawnPixels(bitmap, width, height)
@@ -238,8 +244,15 @@ if (WorkerScope && self instanceof WorkerScope)
   self.onmessage = async (event: MessageEvent<{ id: number; request: FormatRequest }>) => {
     const { id, request } = event.data
     try {
-      const reply = await answer(request)
-      self.postMessage({ id, reply }, { transfer: transfers(reply) })
+      const reply = await answer(
+        'layers' in request ? { ...request, layers: unpacked(request.layers) } : request,
+      )
+      if ('layers' in reply) for (const { pixels } of reply.layers) rest(pixels)
+      const transfer = transfers(reply)
+      self.postMessage(
+        { id, reply: 'layers' in reply ? { ...reply, layers: packed(reply.layers) } : reply },
+        { transfer },
+      )
     } catch (error) {
       self.postMessage({ id, error: String(error) })
     }

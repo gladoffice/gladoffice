@@ -23,6 +23,7 @@ import {
   type SheetVisual,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
+import { CHART_GRID_CELLS } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
@@ -43,7 +44,6 @@ import { placeInCell } from './cell-picture-actions'
 import { isCellPicture } from './workbook-picture'
 import { t } from './i18n/locale'
 import {
-  CHART_GRID_CELLS,
   captureVisualJournal,
   pushVisualUndo,
   readChartGrid,

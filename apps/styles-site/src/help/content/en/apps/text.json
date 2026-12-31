@@ -94,11 +94,12 @@
     {
       "glyph": "arrow-left-right",
       "title": "Convert data and subtitles",
-      "text": "File › Save As… converts JSON, YAML, TOML and XML into each other (XML to JSON or YAML only), writes CSV from JSON or YAML, reads CSV and TSV into JSON, YAML or XML, and turns SRT subtitles into WebVTT and back. A file that does not parse is not written, and the status line says why. See [CSV to JSON](convert/csv-to-json) and [XML to YAML](convert/xml-to-yaml).",
+      "text": "File › Save As… converts JSON, YAML, TOML and XML into each other (XML to JSON or YAML only), writes CSV from JSON or YAML, reads CSV and TSV into JSON, YAML or XML, and turns SRT subtitles into WebVTT and back. Subtitle files open in the [Subtitles app](apps/subtitles) first, which writes more formats. A file that does not parse is not written, and the status line says why. See [CSV to JSON](convert/csv-to-json) and [XML to YAML](convert/xml-to-yaml).",
       "src": [
         "docs/spec/conversions.md §5",
         "apps/code/src/save-formats.ts targets",
-        "apps/code/tests/convert.test.ts"
+        "apps/code/tests/convert.test.ts",
+        "docs/spec/subtitles.md › 9. The editor"
       ]
     },
     {
@@ -153,6 +154,12 @@
         "docs/spec/ai.md › Settings",
         "docs/spec/agent-connector.md"
       ]
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Open a folder as a project",
+      "text": "The toolbar's **Project** button shows a folder on your computer as a file tree. Open its text files in tabs, edit them, add, rename or delete files, and save them back into the folder. It needs Chrome, Edge or the desktop app; `.git` and `node_modules` stay hidden.",
+      "src": ["docs/spec/editors/code-text.md › Project folder (Beta)"]
     }
   ],
   "sections": [

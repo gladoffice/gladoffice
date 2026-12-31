@@ -5,10 +5,12 @@
  * recipe-pdf-api.d.ts, since the shell does not compile this app.
  */
 import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
+import { dataUrlBytes } from '@gladoffice/platform/base64';
 import latin from '../assets/fonts/NotoSans-Regular.ttf?url';
 import rareHan from '../assets/fonts/RareHan.ttf.gz?url';
 import { configureFallbackFonts } from './engine/fonts/fallback';
 import { configurePdfium, pdfiumSource } from './engine/pdfium/module';
+import { decodeImageForEmbed } from './engine/text/util/imagePicking';
 import { encodeJpegInBrowser } from './engine/text/util/jpegEncoder';
 import { runPdfSteps } from './headless/recipe';
 import type * as api from './recipe-pdf-api';
@@ -21,8 +23,13 @@ export const recipePdf: typeof api.recipePdf = async (bytes, steps, signal) => {
   configureFallbackFonts({ url: absolute(latin) }, { url: absolute(rareHan) });
   return runPdfSteps(bytes, steps, {
     signal,
-    // no recipe step names another file
-    readFile: () => Promise.reject(new Error('a recipe reads no other file')),
+    logo: async (url) => {
+      const bytes = dataUrlBytes(url);
+      const { decoded, jpegBytes } = await decodeImageForEmbed(
+        new File([bytes as BlobPart], 'logo', { type: /^data:([^;]+)/.exec(url)?.[1] ?? '' }),
+      );
+      return { ...decoded, ...(jpegBytes ? { jpeg: jpegBytes } : {}) };
+    },
     encodeJpeg: encodeJpegInBrowser,
     ocrAssets: async () => (await import('@gladoffice/ocr/browser-assets')).browserOcrAssets(),
   });

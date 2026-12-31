@@ -27,6 +27,7 @@ export const CRITIC_CHECKS = [
   'form-unsent',
   'cta-no-target',
   'style',
+  'tic',
 ] as const
 export type CriticCheck = (typeof CRITIC_CHECKS)[number]
 

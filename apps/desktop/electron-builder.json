@@ -262,6 +262,13 @@
       "rank": "Owner"
     },
     {
+      "ext": ["gladsound"],
+      "name": "GladOffice sound",
+      "mimeType": "application/vnd.gladoffice.sound+json",
+      "role": "Editor",
+      "rank": "Owner"
+    },
+    {
       "ext": ["musicxml"],
       "name": "MusicXML score (GladOffice)",
       "mimeType": "application/vnd.recordare.musicxml+xml",
@@ -460,7 +467,7 @@
           }
         }
       ],
-      "NSCameraUsageDescription": "GladOffice uses the camera when you add your picture to a recorded presentation.",
+      "NSCameraUsageDescription": "GladOffice uses the camera when you add your picture to a recorded presentation or screen.",
       "NSMicrophoneUsageDescription": "GladOffice uses the microphone when you record audio or hum a tune into a score."
     }
   },

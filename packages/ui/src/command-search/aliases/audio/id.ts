@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'bisukan area pilihan, buat bagian senyap, hilangkan suara bagian ini',
   'toolbar.addLabel': 'tambah penanda, tandai waktu, buat label, titik cue',
   'toolbar.exportLabels': 'ekspor penanda, simpan daftar penanda, ekspor label, lembar cue',
+  'edit.transcribe': 'suara ke teks, transkrip, subtitel',
   'insert.speech': 'sisipkan suara dari teks, teks ke suara, sintesis suara, bacakan teks, TTS',
   'toolbar.record': 'rekam suara, mulai merekam, mikrofon, rekaman audio',
   'toolbar.addTrack': 'tambah trek, trek baru, tambah jalur audio, multitrack',

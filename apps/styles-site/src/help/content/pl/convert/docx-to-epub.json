@@ -34,21 +34,24 @@
       "text": "Spis treści z Nagłówkami 1 i 2."
     },
     {
-      "text": "Pierwszy obraz jako okładka, jeśli jest przed tekstem."
+      "text": "Pierwszy obraz jako okładka, jeśli jest przed tekstem. Strona tytułowa z polecenia Wstawianie › Strona tytułowa staje się osobną stroną."
     },
     {
       "text": "Akapity, listy, tabele, wyróżnienia, obrazy i linki internetowe."
     },
     {
-      "text": "Język książki wykryty z tekstu; tytułem jest nazwa pliku."
+      "text": "Tytuł, autorzy i język z właściwości dokumentu. Bez tytułu książka przyjmuje nazwę pliku, a bez języka aplikacja wykrywa go z tekstu."
+    },
+    {
+      "text": "Przypisy dolne i końcowe, połączone linkami z odnośnikami. Wiele czytników pokazuje je na miejscu."
+    },
+    {
+      "text": "Śledzone zmiany tak, jakby zostały zaakceptowane."
     }
   ],
   "changes": [
     {
-      "text": "Strony, nagłówki, stopki i numery stron nie istnieją w książce o płynnym układzie; strony układa czytnik."
-    },
-    {
-      "text": "Autor nie jest wypełniany; dodaj go w edytorze e-booków, jeśli sklep tego wymaga."
+      "text": "Strony, nagłówki, stopki i numery stron nie istnieją w książce o płynnym układzie; strony układa czytnik. Komentarze i tekst ukryty też są pomijane, a komunikat po eksporcie wymienia, co pominięto."
     },
     {
       "text": "Linki do innych plików na komputerze są usuwane; pozostają internetowe, e-mailowe i wewnątrz książki."
@@ -68,14 +71,14 @@
     {
       "h2": "EPUB w konwersji zbiorczej",
       "paragraphs": [
-        "Konwersja zbiorcza tworzy takie same e-booki z wielu plików Word, z jedną różnicą: pierwszego nagłówka używa jako tytułu, a nazwy pliku tylko wtedy, gdy brak nagłówka. W sekcji Ustawienia › EPUB wyłącz **Spis treści**, jeśli w nawigacji książki mają pozostać tylko rozdziały."
+        "Konwersja zbiorcza tworzy takie same e-booki z wielu plików Word, z jedną różnicą: dokument bez tytułu we właściwościach dostaje nazwę od pierwszego nagłówka, a od nazwy pliku tylko wtedy, gdy brak nagłówka. W sekcji Ustawienia › EPUB wyłącz **Spis treści**, jeśli w nawigacji książki mają pozostać tylko rozdziały."
       ]
     }
   ],
   "faq": [
     {
       "q": "Czy EPUB przejdzie kontrole sklepów?",
-      "a": "Moduł zapisu przestrzega struktury EPUB: wpis `mimetype`, kontener, metadane pakietu, zgodne manifest i spine oraz nawigacja. Sklepy mogą wymagać więcej, np. autora."
+      "a": "Moduł zapisu przestrzega struktury EPUB: wpis `mimetype`, kontener, metadane pakietu, zgodne manifest i spine oraz nawigacja. Sklepy mogą wymagać więcej, np. autora: wpisz go w Plik › Właściwości dokumentu przed eksportem."
     }
   ],
   "related": [

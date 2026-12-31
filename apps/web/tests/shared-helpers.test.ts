@@ -97,6 +97,7 @@ describe("the editors' shared helpers", () => {
             '@gladoffice/i18n/lazy-strings',
             // in the svelte chunk, which every opening loads
             '@gladoffice/platform/local-pref',
+            './letter-key',
           ].includes(name),
         ),
       ).toBe(true)
@@ -526,17 +527,32 @@ describe('the image editor on use', () => {
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBeUndefined()
   })
 
-  it('pixels outside the canvas are a chunk of their own, as parts without the editor load them', () => {
-    for (const name of ['outside', 'doc-steps', 'whole'])
+  it('pixels outside the canvas and the layers are a chunk of their own, as parts without the editor load them', () => {
+    for (const name of [
+      'outside',
+      'doc-steps',
+      'whole',
+      'layers/composite',
+      'layers/several',
+      'adjust/registry',
+      'adjust/levels.adjustment',
+    ])
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${name}.ts`)).toBe('image-outside')
   })
 
   it('what a batch recipe shares with the editor is code without its screen: the document, texts and sizes, a chunk each', () => {
     for (const [chunk, names] of Object.entries({
       'image-document': ['doc', 'pixels', 'selection', 'paint', 'brush/start'],
-      'image-paint': ['stroke', 'selection-shapes', 'brush/media', 'shape/drop-source'],
+      'image-paint': [
+        'stroke',
+        'selection-shapes',
+        'brush/media',
+        'shape/drop-source',
+        'patch',
+        'tools/retouch/dabs',
+      ],
       'image-text': ['text/commit', 'text/layout'],
-      'image-size': ['size/resize', 'rotate/angle', 'text/affine'],
+      'image-size': ['size/resize', 'rotate/angle', 'text/affine', 'fit-into'],
     }))
       for (const name of names)
         expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${name}.ts`), name).toBe(chunk)
@@ -551,9 +567,11 @@ describe('the image editor on use', () => {
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/filters/${name}`), name).toBe(
         ['filter', 'run'].includes(name.slice(0, -3))
           ? 'image-looks'
-          : apart.includes(name.slice(0, -3))
-            ? undefined
-            : 'image-filters',
+          : name === 'blur.ts'
+            ? 'image-outside'
+            : apart.includes(name.slice(0, -3))
+              ? undefined
+              : 'image-filters',
       )
   })
 
@@ -567,20 +585,23 @@ describe('the image editor on use', () => {
         name === 'Buttons.svelte' ? undefined : 'image-adjust',
       )
     expect(chunk('size/ImageSize.svelte?svelte&type=style&lang.css')).toBe('image-dialogs')
+    expect(chunk('text/TextToolOptions.svelte')).toBe('image-dialogs')
+    expect(chunk('text/editing.svelte.ts')).toBe('image-dialogs')
     expect(chunk('animation/apng.ts')).toBe('image-animation')
   })
 
-  it('the image tools and panels are four chunks, without what a batch recipe takes', () => {
+  it('the image bars, tools and panels are four chunks, without what a batch recipe takes', () => {
     const chunk = (file: string) => sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`)
     expect(chunk('tools/gradient.svelte.ts')).toBe('image-tools')
     expect(chunk('tools/paint/DabOptions.svelte?svelte&type=style&lang.css')).toBe('image-tools')
-    expect(chunk('tools/crop.svelte.ts')).toBe('image-select')
-    expect(chunk('warp/liquify.svelte.ts')).toBe('image-select')
+    expect(chunk('tools/crop.svelte.ts')).toBe('image-tools')
+    expect(chunk('warp/liquify.svelte.ts')).toBe('image-tools')
+    expect(chunk('editor/ToolOptions.svelte')).toBe('image-bars')
+    expect(chunk('editor/menu-rows.ts')).toBe('image-bars')
     expect(chunk('layers/LayersPanel.svelte')).toBe('image-panels')
     expect(chunk('looks/LooksDialog.svelte')).toBe('image-looks')
     expect(chunk('filters/PlaceHandles.svelte')).toBe('image-looks')
     for (const alone of [
-      'layers/several.ts',
       'looks/layers.ts',
       'looks/looks.ts',
       'looks/mine.ts',
@@ -589,8 +610,6 @@ describe('the image editor on use', () => {
       'photo/blur-background.ts',
       'tools/paint/drag.ts',
       'tools/pen/path.ts',
-      'tools/retouch/clone-paint.ts',
-      'tools/retouch/dabs.ts',
       'tools/select2/grow.ts',
       'warp/raster.ts',
     ])
@@ -770,4 +789,14 @@ describe("PDF's idle part", () => {
     // the close guards unsaved work: registered at once, never after a lazy load
     expect(main).toMatch(/void onWindowCloseRequested\(/)
   })
+})
+
+it("Annotate's shared chunks bring no editor into the other", () => {
+  const at = (path: string) => sharedLibraryChunk(`/repo/packages/${path}`)
+  for (const part of ['state.svelte.ts', 'payload.ts', 'tool.ts', 'AnnotateLayer.svelte'])
+    expect(at(`annotate/src/${part}`)).toBe('annotate')
+  expect(at('annotate/src/AnnotateBar.svelte')).toBe('annotate-bar')
+  expect(at('annotate/src/draw.ts')).toBe('annotate-bar')
+  // the artboard's own bar reads its store: a chunk apart from the shared one
+  expect(at('artboard/src/annotate/AnnotateBar.svelte')).toBe('AnnotateBar')
 })
