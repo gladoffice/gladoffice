@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'נגישות',
+  none: 'לא נמצאו בעיות.',
+  missing_alt_text: 'ללא טקסט חלופי',
+  empty_heading: 'כותרת ללא טקסט',
+  heading_skip: 'דילוג על רמת כותרת',
+  fake_heading: 'טקסט שרק נראה כמו כותרת',
+  no_slide_title: 'שקופית ללא כותרת',
+  duplicate_title: 'כותרת של שקופית קודמת',
+  table_header: 'טבלה ללא שורת כותרת',
+  sheet_name: 'גיליון ללא שם משלו',
+  merged_header: 'תאים ממוזגים בשורת כותרת',
+  low_contrast: 'טקסט שקשה לקרוא על הרקע שלו',
+  red_negatives: 'מספרים שליליים המסומנים באדום בלבד',
+  link_text: 'טקסט קישור שלא מתאר את היעד',
+  reading_order: 'סדר הקריאה שונה מסדר ההופעה',
+  no_language: 'לא הוגדרה שפה למסמך',
+  no_title: 'לא הוגדרה כותרת למסמך',
+  picture: 'תמונה',
+  altText: 'מה רואים בתמונה',
+  save: 'שמירה',
+  decorative: 'דקורטיבי',
+  makeParagraph: 'הפוך לפסקה',
+  makeHeading: 'החל סגנון כותרת {level}',
+  repeatRow: 'חזור על השורה הראשונה בכל עמוד',
+  setLanguage: 'הגדר שפה: {language}',
+  setTitle: 'השתמש ב־"{title}"',
+} satisfies Record<keyof typeof en, string>

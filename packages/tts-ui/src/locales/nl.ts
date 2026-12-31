@@ -42,13 +42,13 @@ export default {
   sttFailed: 'De spraak kan niet worden getranscribeerd.',
   sttDownloading: 'Spraakmodel downloaden… {percent}%',
   noMicrophone: 'De microfoon is niet beschikbaar.',
-  dictate: 'Dictate',
+  dictate: 'Dicteren',
   start: 'Start',
-  listening: 'Listening…',
+  listening: 'Luisteren…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'De browser heeft de microfoon geblokkeerd. Geef deze site via de adresbalk toegang tot de microfoon en klik opnieuw op Dicteren.',
   sttDownload: 'Spraakmodel downloaden…',
   transcribing: 'Transcriberen…',
   sttTooLong: 'Het geluid om te transcriberen duurt langer dan een uur.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'Geen spraak gedetecteerd.',
 } satisfies Record<keyof typeof en, string>

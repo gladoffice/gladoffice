@@ -4,32 +4,35 @@ import type { en } from './en'
 
 export default {
   openIdle:
-    'This page opens files that other websites send to GladOffice. No website is sending one now.',
-  openHome: 'Go to GladOffice',
-  openWaiting: 'Waiting for the file from {site}…',
-  openAsk: '{site} wants to open {name} in GladOffice',
+    'Deze pagina opent bestanden die andere websites naar GladOffice sturen. Op dit moment stuurt geen website iets.',
+  openHome: 'Naar GladOffice',
+  openWaiting: 'Wachten op het bestand van {site}…',
+  openAsk: '{site} wil {name} openen in GladOffice',
   openAskMore:
-    'The file opens on this device. When you save it in GladOffice, the edited file goes back to {site}.',
-  openOpen: 'Open',
-  openCancel: 'Cancel',
-  openDone: 'Done. You can close this tab.',
-  openKeep: 'Keep this tab open while you edit',
+    'Het bestand wordt op dit apparaat geopend. Als je het in GladOffice opslaat, gaat het bewerkte bestand terug naar {site}.',
+  openOpen: 'Openen',
+  openCancel: 'Annuleren',
+  openDone: 'Klaar. Je kunt dit tabblad sluiten.',
+  openKeep: 'Houd dit tabblad open terwijl je bewerkt',
   openKeepMore:
-    '{name} opened in a new tab. When you save it there, it goes back to {site} through this tab.',
-  openAgain: 'Open again',
-  openDownloadAsk: 'Download {name} from {site} and open it in GladOffice?',
-  openDownloadMore: '{site} sees that you download the file. Your edits do not go back to it.',
-  openDownload: 'Download',
-  openLoading: 'Downloading {name} from {site}…',
-  openReady: '{name} is downloaded',
-  openKeepHere: '{name} opened in a new tab. You can close this one.',
+    '{name} is in een nieuw tabblad geopend. Als je het daar opslaat, gaat het via dit tabblad terug naar {site}.',
+  openAgain: 'Opnieuw openen',
+  openDownloadAsk: '{name} downloaden van {site} en openen in GladOffice?',
+  openDownloadMore:
+    '{site} ziet dat je het bestand downloadt. Je wijzigingen gaan niet terug naar de site.',
+  openDownload: 'Downloaden',
+  openLoading: '{name} downloaden van {site}…',
+  openReady: '{name} is gedownload',
+  openKeepHere: '{name} is in een nieuw tabblad geopend. Je kunt dit tabblad sluiten.',
   openFailed:
-    '{name} could not be downloaded. It may be gone, or {site} does not let other websites read it.',
-  openTryAgain: 'Try again',
-  sentGone: 'The file is no longer there. Open it from the website again.',
-  sentSavesBack: 'Saving {name} sends it back to {site}.',
+    '{name} kan niet worden gedownload. Misschien bestaat het niet meer, of laat {site} andere websites het niet lezen.',
+  openTryAgain: 'Opnieuw proberen',
+  sentGone: 'Het bestand is er niet meer. Open het opnieuw vanaf de website.',
+  sentSavesBack: 'Bij het opslaan wordt {name} teruggestuurd naar {site}.',
   send_closed:
-    'The tab that links this file to {site} is closed, so it cannot be sent back. Your changes are kept on this device.',
-  send_refused: '{site} did not take the file. Your changes are kept on this device.',
-  send_silent: '{site} did not confirm that it has the file. Your changes are kept on this device.',
+    'Het tabblad dat dit bestand aan {site} koppelt, is gesloten, dus het kan niet worden teruggestuurd. Je wijzigingen blijven op dit apparaat bewaard.',
+  send_refused:
+    '{site} heeft het bestand niet aangenomen. Je wijzigingen blijven op dit apparaat bewaard.',
+  send_silent:
+    '{site} heeft de ontvangst van het bestand niet bevestigd. Je wijzigingen blijven op dit apparaat bewaard.',
 } satisfies Record<keyof typeof en, string>

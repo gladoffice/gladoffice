@@ -107,7 +107,7 @@ export default {
   convertTo: 'Converter para',
   convertOneForAll: 'Um formato para todos',
   convertPerType: 'Um formato por tipo',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Usar uma receita',
   convertPictures: 'Imagens',
   convertQuality: 'Qualidade',
   convertResize: 'Redimensionar',
@@ -282,7 +282,7 @@ export default {
   downloadingEditor: 'Baixando o editor de {name}…',
   editorFrameTitle: 'Editor de {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'A abertura do arquivo está demorando mais de 3 minutos. Ele pode estar danificado ou ser muito grande. Se abrir, ele aparecerá aqui.',
   editorLoadFailed:
     'Não foi possível carregar o editor. Verifique sua conexão e tente novamente. Um editor precisa ser carregado uma vez on-line antes de poder abrir off-line.',
   couldNotOpenTitle: 'Não foi possível abrir {name}',
@@ -340,12 +340,12 @@ export default {
   convertReasonNotOffered: '{format} não está disponível para este arquivo',
   convertReasonTooLong: 'A conversão demorou demais',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'O PDF guarda o desenho como imagem porque há um efeito, uma máscara ou uma fonte que ficaria diferente em formato vetorial.',
   convertReasonNoVideo: 'Este navegador não pode exportar vídeos',
   storageUnavailable: 'O armazenamento do navegador não está disponível: {error}',
   errorDiskFull:
     'O disco está cheio. Libere espaço e tente novamente, ou salve um documento aberto em outro local com “Salvar Como”.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'O arquivo excede o limite de {limit} MB para abrir aqui.',
   languageSaveFailed: 'Este navegador não permite salvar a escolha de idioma.',
   recoveryAvailable: 'Há uma cópia de recuperação local de “{name}”.',
   recoveryAvailableMany: 'Trabalho não salvo de uma sessão anterior: {n} documentos.',
@@ -438,7 +438,8 @@ export default {
   fontNoticeSimilarFont: 'uma fonte semelhante',
   fontsReplacedAsk: 'Estas fontes não estão disponíveis aqui e serão substituídas: {fonts}',
   fontsReplacedContinue: 'Continuar',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'Exibindo fontes semelhantes no lugar das indisponíveis neste dispositivo: {fonts}',
   editorChoiceLabel: 'Editor deste arquivo',
   openWithEditor: 'Abrir com {editor}',
   markdownAsSource: 'Editando o código-fonte do Markdown.',
@@ -529,7 +530,7 @@ export default {
   templateNotFound: 'Este link não leva a nenhum modelo. O modelo pode ter sido removido.',
   minimizeWindow: 'Minimizar',
   maximizeWindow: 'Maximizar',
-  restoreWindow: 'Restaurar abaixo',
+  restoreWindow: 'Restaurar tamanho',
   closeWindow: 'Fechar',
   versionLabel: 'Versão {version}',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
@@ -720,16 +721,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notação ABC (.abc)',
   saveFormat_glad: 'Design do GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
-  saveFormat_deck: 'Presentation Design (.glad)',
+  saveFormat_site: 'Design de site (.glad)',
+  saveFormat_video: 'Design de vídeo (.glad)',
+  saveFormat_deck: 'Design de apresentação (.glad)',
   saveFormat_gladdoc: 'Documento do GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Pasta de documento do GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Planilha do GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Pasta de planilha do GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Pasta de design do GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
-  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
+  saveFormat_gladsound: 'Som do GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Projeto de áudio do GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Pasta de projeto de áudio do GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Imagem em camadas do GladOffice (.gladimage)',
@@ -831,8 +832,8 @@ export default {
   versionHistory: 'Histórico de versões',
   versionHistoryMenu: 'Histórico de versões…',
   openFolderMenu: 'Abrir pasta…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Abrir do Google Drive…',
+  saveToCloudMenu: 'Salvar no Google Drive…',
   versionsNone:
     'Ainda não há versões. Sempre que este documento é salvo, uma versão fica armazenada neste dispositivo.',
   versionPreview: 'Visualizar',
@@ -849,9 +850,9 @@ export default {
     '{name} contém um arquivo grande ({size}). O histórico guarda uma cópia completa a cada alteração, então a pasta aumenta esse tanto a cada vez.',
   gitIgnoresDocument:
     'O Git ignora “{path}”, por isso as versões de “{name}” ficam armazenadas neste dispositivo, não no histórico da pasta.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: '{name} agora é uma pasta, e o histórico mostra o que mudou dentro dela.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Esta versão de {name} foi salva neste dispositivo porque houve uma falha ao gravá-la no histórico da pasta: {error}',
   saveWithNoteMenu: 'Salvar com observação…',
   saveWithNote: 'Salvar com observação',
   saveNote: 'Observação',
@@ -893,7 +894,7 @@ export default {
   hiddenDataRemoved:
     'Dados ocultos removidos. O documento foi reaberto e o histórico do comando Desfazer foi reiniciado.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Estas tabelas dinâmicas podem ainda conter valores das linhas e colunas removidas: {names}. Confira-as antes de compartilhar o arquivo.',
   hiddenDataFailed: 'Não foi possível inspecionar o documento: {error}',
   hiddenDataChanged:
     'O documento mudou durante a remoção dos dados ocultos, por isso nada foi removido. Tente novamente.',

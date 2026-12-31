@@ -42,13 +42,13 @@ export default {
   sttFailed: 'לא ניתן היה לתמלל את הדיבור.',
   sttDownloading: 'מוריד את מודל הדיבור… {percent}%',
   noMicrophone: 'המיקרופון אינו זמין.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'הכתבה',
+  start: 'התחלה',
+  listening: 'מאזין…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'הדפדפן חסם את הגישה למיקרופון. אפשרו לאתר להשתמש בו דרך שורת הכתובת, ואז לחצו שוב על ״הכתבה״.',
   sttDownload: 'מוריד את מודל הדיבור…',
   transcribing: 'מתמלל…',
   sttTooLong: 'השמע לתמלול ארוך משעה.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'לא זוהה דיבור.',
 } satisfies Record<keyof typeof en, string>

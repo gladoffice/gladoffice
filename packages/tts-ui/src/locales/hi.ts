@@ -42,13 +42,13 @@ export default {
   sttFailed: 'बोली को ट्रांसक्राइब नहीं किया जा सका।',
   sttDownloading: 'स्पीच मॉडल डाउनलोड हो रहा है… {percent}%',
   noMicrophone: 'माइक्रोफ़ोन उपलब्ध नहीं है।',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'बोलकर लिखें',
+  start: 'शुरू करें',
+  listening: 'सुन रहा है…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'ब्राउज़र ने माइक्रोफ़ोन ब्लॉक कर दिया है. पता बार में इस साइट को माइक्रोफ़ोन की अनुमति दें, फिर “बोलकर लिखें” दोबारा दबाएँ.',
   sttDownload: 'स्पीच मॉडल डाउनलोड हो रहा है…',
   transcribing: 'ट्रांसक्राइब हो रहा है…',
   sttTooLong: 'ट्रांसक्राइब की जाने वाली ध्वनि एक घंटे से लंबी है।',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'कोई बोली सुनाई नहीं दी.',
 } satisfies Record<keyof typeof en, string>

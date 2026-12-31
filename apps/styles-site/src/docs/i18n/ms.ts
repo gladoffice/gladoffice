@@ -14,7 +14,8 @@ export default {
   homeLead:
     'Cara fail GladOffice disusun serta cara atur cara dan ejen AI membaca, menulis dan menyuntingnya.',
   fileFormats: 'Format fail',
-  fileFormatsText: 'Format .glad, .gladdoc, .gladsheet dan .gladmusic, medan demi medan.',
+  fileFormatsText:
+    'Format .glad, .gladdoc, .gladsheet, .gladmusic dan .gladsound, medan demi medan.',
   versioning: 'Versi dan keserasian',
   versioningText:
     'Cara versi berfungsi, cara aplikasi lama mengendalikan fail yang lebih baharu dan versi yang direkodkan dalam fail oleh atur cara penulis.',
@@ -71,7 +72,7 @@ export default {
   opsSheets: 'Hamparan',
   opsSlides: 'Persembahan',
   opsSvg: 'SVG',
-  opsSubtitles: 'Subtitles',
+  opsSubtitles: 'Sari kata',
   opsCodeText: 'Kod dan teks',
   notFoundTitle: 'Halaman tidak ditemukan',
   notFoundText: 'Tiada apa-apa pada alamat ini. Pautan mungkin sudah lapuk atau tersalah taip.',

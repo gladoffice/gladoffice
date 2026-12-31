@@ -4,32 +4,35 @@ import type { en } from './en'
 
 export default {
   openIdle:
-    'This page opens files that other websites send to GladOffice. No website is sending one now.',
-  openHome: 'Go to GladOffice',
-  openWaiting: 'Waiting for the file from {site}…',
-  openAsk: '{site} wants to open {name} in GladOffice',
+    'Cette page ouvre les fichiers que d’autres sites web envoient à GladOffice. Aucun site n’en envoie pour le moment.',
+  openHome: 'Accéder à GladOffice',
+  openWaiting: 'En attente du fichier de {site}…',
+  openAsk: '{site} veut ouvrir {name} dans GladOffice',
   openAskMore:
-    'The file opens on this device. When you save it in GladOffice, the edited file goes back to {site}.',
-  openOpen: 'Open',
-  openCancel: 'Cancel',
-  openDone: 'Done. You can close this tab.',
-  openKeep: 'Keep this tab open while you edit',
+    'Le fichier s’ouvre sur cet appareil. Lorsque vous l’enregistrez dans GladOffice, le fichier modifié est renvoyé à {site}.',
+  openOpen: 'Ouvrir',
+  openCancel: 'Annuler',
+  openDone: 'Terminé. Vous pouvez fermer cet onglet.',
+  openKeep: 'Gardez cet onglet ouvert pendant la modification',
   openKeepMore:
-    '{name} opened in a new tab. When you save it there, it goes back to {site} through this tab.',
-  openAgain: 'Open again',
-  openDownloadAsk: 'Download {name} from {site} and open it in GladOffice?',
-  openDownloadMore: '{site} sees that you download the file. Your edits do not go back to it.',
-  openDownload: 'Download',
-  openLoading: 'Downloading {name} from {site}…',
-  openReady: '{name} is downloaded',
-  openKeepHere: '{name} opened in a new tab. You can close this one.',
+    '{name} s’est ouvert dans un nouvel onglet. Lorsque vous l’y enregistrez, il est renvoyé à {site} par cet onglet.',
+  openAgain: 'Rouvrir',
+  openDownloadAsk: 'Télécharger {name} depuis {site} et l’ouvrir dans GladOffice ?',
+  openDownloadMore:
+    '{site} voit que vous téléchargez le fichier. Vos modifications ne lui sont pas renvoyées.',
+  openDownload: 'Télécharger',
+  openLoading: 'Téléchargement de {name} depuis {site}…',
+  openReady: '{name} est téléchargé',
+  openKeepHere: '{name} s’est ouvert dans un nouvel onglet. Vous pouvez fermer celui-ci.',
   openFailed:
-    '{name} could not be downloaded. It may be gone, or {site} does not let other websites read it.',
-  openTryAgain: 'Try again',
-  sentGone: 'The file is no longer there. Open it from the website again.',
-  sentSavesBack: 'Saving {name} sends it back to {site}.',
+    'Impossible de télécharger {name}. Il n’existe peut-être plus, ou {site} n’autorise pas les autres sites web à le lire.',
+  openTryAgain: 'Réessayer',
+  sentGone: 'Le fichier n’est plus là. Ouvrez-le de nouveau depuis le site web.',
+  sentSavesBack: 'L’enregistrement de {name} le renvoie à {site}.',
   send_closed:
-    'The tab that links this file to {site} is closed, so it cannot be sent back. Your changes are kept on this device.',
-  send_refused: '{site} did not take the file. Your changes are kept on this device.',
-  send_silent: '{site} did not confirm that it has the file. Your changes are kept on this device.',
+    'L’onglet qui relie ce fichier à {site} est fermé : il ne peut donc pas être renvoyé. Vos modifications sont conservées sur cet appareil.',
+  send_refused:
+    '{site} n’a pas accepté le fichier. Vos modifications sont conservées sur cet appareil.',
+  send_silent:
+    '{site} n’a pas confirmé la réception du fichier. Vos modifications sont conservées sur cet appareil.',
 } satisfies Record<keyof typeof en, string>

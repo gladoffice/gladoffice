@@ -13,7 +13,7 @@ export default {
   empty: 'ไฟล์เก็บถาวรนี้ว่างเปล่า',
   noMatch: 'ไม่มีรายการที่ตรงกัน',
   tooLarge: 'ใหญ่เกินกว่าจะแตกไฟล์',
-  unpacking: 'Unpacking {name}…',
+  unpacking: 'กำลังแตกไฟล์ {name}…',
   extracting: 'กำลังแยกไฟล์ {done} จาก {total}…',
   extracted: '{count, plural, other {แยกไฟล์แล้ว # ไฟล์}}',
   encrypted: 'ไฟล์เก็บถาวรนี้ถูกเข้ารหัสและไม่สามารถเปิดได้',

@@ -5,7 +5,7 @@ export default {
   helpAbout: 'Về {topic}',
   notReady: 'Đã lưu cài đặt, nhưng trợ lý AI vẫn tắt cho đến khi kiểm tra kết nối thành công.',
   byokNote:
-    'GladOffice không cung cấp máy chủ AI, tài khoản hay tín dụng. Chỉ khi bạn nhấn “Dùng các cài đặt này”, “Kiểm tra kết nối” hoặc “Gửi”, ứng dụng mới liên hệ với nhà cung cấp đã chọn và có thể bạn sẽ phải trả phí sử dụng.',
+    'GladOffice không cung cấp máy chủ AI, tài khoản hay tín dụng. Chỉ “Dùng các cài đặt này”, “Kiểm tra kết nối”, “Gửi” và các lệnh AI bạn bắt đầu mới liên hệ với nhà cung cấp đã chọn, và nhà cung cấp có thể tính phí sử dụng.',
   provider: 'Nhà cung cấp',
   customProvider: 'Tùy chỉnh, tương thích OpenAI',
   customBaseUrl: 'URL gốc của API tùy chỉnh',
@@ -25,9 +25,9 @@ export default {
   storageUnavailable:
     'Không dùng được bộ nhớ trình duyệt. Khóa vẫn có thể được dùng trong bộ nhớ tạm khi được phép.',
   savedRemembered:
-    'Đã lưu trong trình duyệt này. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối.',
+    'Đã lưu trong trình duyệt này. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối, hoặc bắt đầu một lệnh AI.',
   savedSession:
-    'Sẵn sàng. Khóa được giữ cho đến khi trang này đóng hoặc tải lại. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối.',
+    'Sẵn sàng. Khóa được giữ cho đến khi trang này đóng hoặc tải lại. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối, hoặc bắt đầu một lệnh AI.',
   sessionNotStored:
     'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trong bộ nhớ trình duyệt và xuất hiện lại sau khi tải lại. Hãy xóa dữ liệu của trang này trong cài đặt trình duyệt để gỡ bỏ.',
   saveFailed: 'Không lưu được cài đặt.',
@@ -78,7 +78,7 @@ export default {
   storageUnavailableDesktop:
     'Không dùng được chuỗi khóa hệ thống. Khóa vẫn có thể được dùng trong bộ nhớ tạm.',
   savedRememberedDesktop:
-    'Đã lưu trong chuỗi khóa hệ thống. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối.',
+    'Đã lưu trong chuỗi khóa hệ thống. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối, hoặc bắt đầu một lệnh AI.',
   sessionNotStoredDesktop:
     'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trong chuỗi khóa hệ thống và xuất hiện lại sau khi khởi động lại. Hãy xóa mục GladOffice trong ứng dụng chuỗi khóa của bạn để gỡ bỏ.',
   forgetPartialDesktop:
@@ -96,7 +96,7 @@ export default {
   storageUnavailableMobile:
     'Không dùng được kho lưu trữ an toàn trên thiết bị này. Khóa vẫn có thể được dùng trong bộ nhớ tạm.',
   savedRememberedMobile:
-    'Đã lưu trong kho lưu trữ an toàn của thiết bị này. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối.',
+    'Đã lưu trong kho lưu trữ an toàn của thiết bị này. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối, hoặc bắt đầu một lệnh AI.',
   sessionNotStoredMobile:
     'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trên thiết bị này và xuất hiện lại sau khi khởi động lại. Hãy xóa dữ liệu lưu trữ của GladOffice trong phần cài đặt thiết bị để gỡ bỏ.',
   forgetPartialMobile:
@@ -226,5 +226,5 @@ export default {
   unlockButton: 'Mở khóa',
   unlockCancel: 'Hủy',
   problem_quota:
-    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
+    'Tài khoản ở nhà cung cấp này không còn số dư hoặc hạn mức. Hãy kiểm tra gói và số dư với nhà cung cấp.',
 } satisfies AiPanelStrings

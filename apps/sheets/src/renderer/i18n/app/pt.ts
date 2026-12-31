@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const pt = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Vídeo do gráfico',
+  appChartVideoNeedsTable: 'Selecione primeiro uma tabela com cabeçalhos e números.',
   appRemoveBackground: 'Remover plano de fundo',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Colocar na célula',
+  appPlaceOverCells: 'Colocar sobre células',
   appEditPicture: 'Editar imagem',
   appDelimitedSaveTitle: 'Salvar como {format}?',
   appDelimitedSaveBody:
@@ -319,10 +319,10 @@ export const pt = {
   appPivotSheetNoStructural:
     'Uma Tabela Dinâmica desta planilha não se moveria junto com suas células — não é possível inserir nem excluir linhas e colunas aqui, nem mesclar células. Faça a alteração em uma planilha sem Tabela Dinâmica, por exemplo em uma cópia dos dados.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Uma tabela dinâmica usa os dados desta planilha. Mantenha a linha de cabeçalho e pelo menos uma linha e uma coluna de dados. Não é possível inserir células ou subtotais. Insira ou exclua linhas ou colunas inteiras, ou trabalhe em uma cópia em outra planilha.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    'Em {pivot}, há referências a {fields}. Ao excluir a coluna, a tabela dinâmica mantém os valores, mas só poderá ser atualizada depois que você retirar esse campo da tabela.',
+  appPivotFieldGoes: 'Excluir coluna',
   appSaveErrPivotSourceShift:
     'Uma Tabela Dinâmica lê seus dados de uma planilha em que linhas ou colunas foram inseridas ou excluídas — isso não pode ser salvo. Desfaça essas alterações e depois salve.',
   appSaveSerializeFailed:
@@ -405,7 +405,7 @@ export const pt = {
   appPictureBadType: 'Somente imagens PNG, JPEG ou GIF são suportadas.',
   appPictureInserted: 'Imagem inserida — gravada no arquivo ao salvar (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Esta planilha é grande demais para ser salva depois que linhas, colunas ou células são inseridas, excluídas, movidas, classificadas ou mescladas. Edições de células podem ser salvas. Faça essa alteração no Excel ou em um arquivo menor.',
   appTableNeedsRows:
     'Uma tabela precisa de uma linha de cabeçalho e pelo menos uma linha de dados.',
   appTableTotalsRow: 'Não é possível excluir nem mover a linha de totais de uma tabela.',
@@ -566,7 +566,7 @@ export const pt = {
   appOpened: '{name} aberto — edições de células são salvas de volta com ⌘S.',
   appOpenFailed: 'Não foi possível abrir a pasta de trabalho.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'O GladOffice não consegue salvar células alteradas nesta pasta de trabalho, porque o arquivo está danificado ou montado de forma incomum. Abra-a no Excel, salve como uma nova cópia e trabalhe nessa cópia.',
   appCsvCut:
     'Apenas parte deste arquivo foi aberta: uma planilha comporta no máximo 1.048.576 linhas e 16.384 colunas.',
   appGladsheetInvalid: 'Não foi possível ler esta planilha do GladOffice: {details}',
@@ -1207,13 +1207,13 @@ export const pt = {
   appGroupProofing: 'Revisão de Texto',
   appWorkbookStatsLabel: 'Estatísticas da Pasta de Trabalho',
   appSheetsCellsFormulas: 'Planilhas, células, fórmulas',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Verificar acessibilidade',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Encontre o que atrapalha quem ouve a pasta de trabalho ou enxerga pouco',
   appTranslate: 'Traduzir',
   appGroupLanguage: 'Idioma',
   appTranslateTitle: 'Traduzir a seleção com IA',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Traduzir documento…',
   appNewCommentDetail: 'Adicionar ou editar',
   appDeleteLabel: 'Excluir',
   appNoteAtSelection: 'Anotação na seleção',

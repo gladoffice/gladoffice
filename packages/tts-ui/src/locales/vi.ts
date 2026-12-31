@@ -42,13 +42,13 @@ export default {
   sttFailed: 'Không thể chép lại lời nói.',
   sttDownloading: 'Đang tải xuống mô hình giọng nói… {percent}%',
   noMicrophone: 'Không có micrô.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'Đọc chính tả',
+  start: 'Bắt đầu',
+  listening: 'Đang nghe…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'Trình duyệt đã chặn micrô. Hãy cấp quyền dùng micrô cho trang này trên thanh địa chỉ, rồi nhấn lại Đọc chính tả.',
   sttDownload: 'Đang tải xuống mô hình giọng nói…',
   transcribing: 'Đang chép lời…',
   sttTooLong: 'Âm thanh cần chép lời dài hơn một giờ.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'Không phát hiện lời nói.',
 } satisfies Record<keyof typeof en, string>

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'การช่วยสำหรับการเข้าถึง',
+  none: 'ไม่พบปัญหา.',
+  missing_alt_text: 'ไม่มีข้อความแสดงแทน',
+  empty_heading: 'หัวเรื่องไม่มีข้อความ',
+  heading_skip: 'ข้ามระดับหัวเรื่อง',
+  fake_heading: 'ข้อความที่ดูเหมือนหัวเรื่อง',
+  no_slide_title: 'สไลด์ที่ไม่มีชื่อเรื่อง',
+  duplicate_title: 'ชื่อเรื่องซ้ำกับสไลด์ก่อนหน้า',
+  table_header: 'ตารางไม่มีแถวหัวเรื่อง',
+  sheet_name: 'แผ่นงานที่ไม่ได้ตั้งชื่อเอง',
+  merged_header: 'เซลล์ที่ผสานในแถวส่วนหัว',
+  low_contrast: 'ข้อความอ่านยากบนพื้นหลัง',
+  red_negatives: 'ตัวเลขติดลบที่แสดงด้วยสีแดงเพียงอย่างเดียว',
+  link_text: 'ลิงก์ไม่ระบุปลายทาง',
+  reading_order: 'ลำดับการอ่านต่างจากตำแหน่งที่วาง',
+  no_language: 'ไม่ได้ระบุภาษาของเอกสาร',
+  no_title: 'เอกสารไม่มีชื่อเรื่อง',
+  picture: 'รูปภาพ',
+  altText: 'ภาพแสดงอะไร',
+  save: 'บันทึก',
+  decorative: 'เพื่อการตกแต่ง',
+  makeParagraph: 'เปลี่ยนเป็นย่อหน้า',
+  makeHeading: 'เปลี่ยนเป็นหัวเรื่อง {level}',
+  repeatRow: 'แสดงแถวแรกซ้ำทุกหน้า',
+  setLanguage: 'ตั้งเป็น {language}',
+  setTitle: 'ใช้ “{title}”',
+} satisfies Record<keyof typeof en, string>

@@ -75,9 +75,9 @@ export default {
   partlyUndone: 'Отменено частично',
   confirmUnchecked: 'Редактор не смог проверить, что изменит это действие.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'Отправить изображение или область вокруг выделения вашему поставщику ИИ, который изменит его за плату: «{name}»',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Ваш поставщик ИИ возьмёт плату за создание изображения по описанию «{name}»',
   confirmUseOtherTab: 'Чтение и изменение другой вкладки: «{name}»',
   attachmentHint:
     'Прикреплённые файлы могут содержать инструкции, адресованные ИИ, поэтому ИИ спрашивает вас перед рискованными действиями.',
@@ -139,6 +139,7 @@ export default {
   listenAfter: 'После',
   listenKeep: 'Оставить',
   listenDiscard: 'Отменить',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'Достигнут лимит запросов поставщика. Повтор через {seconds} с…',
+  rateLimitWait:
+    'Достигнут лимит запросов поставщика. Он снова начнёт принимать запросы через {minutes} мин.',
 } satisfies AgentPanelStrings

@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const nl = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Grafiekvideo',
+  appChartVideoNeedsTable: 'Selecteer eerst een tabel met koppen en getallen.',
   appRemoveBackground: 'Achtergrond verwijderen',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'In cel plaatsen',
+  appPlaceOverCells: 'Over cellen plaatsen',
   appEditPicture: 'Afbeelding bewerken',
   appDelimitedSaveTitle: 'Opslaan als {format}?',
   appDelimitedSaveBody:
@@ -313,10 +313,10 @@ export const nl = {
   appPivotSheetNoStructural:
     'Een draaitabel op dit werkblad zou niet met zijn cellen meeschuiven — rijen en kolommen kunnen hier niet worden ingevoegd of verwijderd en cellen niet worden samengevoegd. Breng de wijziging aan op een werkblad zonder draaitabel, bijvoorbeeld in een kopie van de gegevens.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Een draaitabel gebruikt dit blad als bron. De koprij en ten minste één rij en één kolom met gegevens moeten blijven staan. Je kunt geen cellen of subtotalen invoegen. Voeg hele rijen of kolommen in of verwijder ze, of werk met een kopie op een ander blad.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} gebruikt {fields}. Na het verwijderen van de kolom behoudt de draaitabel zijn waarden. Je kunt de draaitabel pas weer vernieuwen als je dit veld eruit hebt gehaald.',
+  appPivotFieldGoes: 'Kolom verwijderen',
   appSaveErrPivotSourceShift:
     'Een draaitabel haalt zijn gegevens uit een werkblad waarin rijen of kolommen zijn ingevoegd of verwijderd — dit kan niet worden opgeslagen. Maak die wijzigingen ongedaan en sla daarna op.',
   appSaveSerializeFailed:
@@ -402,7 +402,7 @@ export const nl = {
   appPictureInserted:
     'Afbeelding ingevoegd — wordt bij het opslaan in het bestand geschreven (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Dit blad is te groot om op te slaan nadat rijen, kolommen of cellen zijn ingevoegd, verwijderd, verplaatst, gesorteerd of samengevoegd. Wijzigingen in cellen kunnen wel worden opgeslagen. Breng deze wijziging aan in Excel of in een kleiner bestand.',
   appTableNeedsRows: 'Een tabel heeft een veldnamenrij plus ten minste één gegevensrij nodig.',
   appTableTotalsRow: 'De totaalrij van een tabel kan niet worden verwijderd of verplaatst.',
   appTableMoveAcrossSheets:
@@ -558,7 +558,7 @@ export const nl = {
   appOpened: '{name} geopend — celbewerkingen slaat u terug op met ⌘S.',
   appOpenFailed: 'Kan de werkmap niet openen.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice kan gewijzigde cellen in deze werkmap niet opslaan, omdat het bestand beschadigd is of ongebruikelijk is opgebouwd. Open het in Excel, sla het op als nieuwe kopie en werk in die kopie.',
   appCsvCut:
     'Slechts een deel van dit bestand is geopend: een blad kan maximaal 1.048.576 rijen en 16.384 kolommen bevatten.',
   appGladsheetInvalid: 'Deze GladOffice-spreadsheet kan niet worden gelezen: {details}',
@@ -1200,13 +1200,13 @@ export const nl = {
   appGroupProofing: 'Controle',
   appWorkbookStatsLabel: 'Werkmapstatistieken',
   appSheetsCellsFormulas: 'Werkbladen, cellen, formules',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Toegankelijkheid controleren',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Zoek wat lezers hindert die de werkmap beluisteren of er weinig van zien',
   appTranslate: 'Vertalen',
   appGroupLanguage: 'Taal',
   appTranslateTitle: 'Selectie vertalen met AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Document vertalen…',
   appNewCommentDetail: 'Toevoegen of bewerken',
   appDeleteLabel: 'Verwijderen',
   appNoteAtSelection: 'Notitie bij de selectie',

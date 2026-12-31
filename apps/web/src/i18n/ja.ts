@@ -106,7 +106,7 @@ export default {
   convertTo: '変換先',
   convertOneForAll: 'すべて同じ形式',
   convertPerType: '種類ごとに形式を選択',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'レシピを使用',
   convertPictures: '画像',
   convertQuality: '画質',
   convertResize: 'サイズ変更',
@@ -280,7 +280,7 @@ export default {
   downloadingEditor: '{name}エディターをダウンロード中…',
   editorFrameTitle: '{kind}エディター: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'ファイルを開くのに3分以上かかっています。ファイルが破損しているか、サイズが非常に大きい可能性があります。読み込みが完了すると、ここに表示されます。',
   editorLoadFailed:
     'エディターを読み込めませんでした。接続を確認してもう一度お試しください。オフラインで開くには、一度オンラインでエディターを読み込む必要があります。',
   couldNotOpenTitle: '{name}を開けませんでした',
@@ -339,12 +339,12 @@ export default {
   convertReasonNotOffered: 'このファイルでは{format}を選択できません',
   convertReasonTooLong: '変換に時間がかかりすぎました',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'ベクター形式では見た目を再現できないエフェクト、マスク、またはフォントが使われているため、描画を画像としてPDFに保存します。',
   convertReasonNoVideo: 'このブラウザーではビデオをエクスポートできません',
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
   errorDiskFull:
     'ディスクがいっぱいです。空き容量を増やしてもう一度試すか、「名前を付けて保存」で開いているドキュメントを別の場所に保存してください。',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'ファイルのサイズが、ここで開ける上限の{limit}MBを超えています。',
   languageSaveFailed: 'このブラウザーでは言語の選択を保存できません。',
   recoveryAvailable: '「{name}」のローカル復元用コピーがあります。',
   recoveryAvailableMany: '前回のセッションの未保存の作業があります: {n}件のドキュメント。',
@@ -435,7 +435,7 @@ export default {
   fontNoticeSimilarFont: '似たフォント',
   fontsReplacedAsk: '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
   fontsReplacedContinue: '続行',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'このデバイスにないフォントは、似たフォントで表示しています：{fonts}',
   editorChoiceLabel: 'このファイルのエディター',
   openWithEditor: '{editor}で開く',
   markdownAsSource: 'Markdownのソースを編集しています。',
@@ -715,16 +715,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC記譜法(.abc)',
   saveFormat_glad: 'GladOfficeデザイン(.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
-  saveFormat_deck: 'Presentation Design (.glad)',
+  saveFormat_site: 'Webサイトデザイン(.glad)',
+  saveFormat_video: '動画デザイン(.glad)',
+  saveFormat_deck: 'プレゼンテーションデザイン(.glad)',
   saveFormat_gladdoc: 'GladOffice文書(.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice文書フォルダー(.gladdoc)',
   saveFormat_gladsheet: 'GladOfficeブック(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOfficeブックフォルダー(.gladsheet)',
   saveFormat_glad_folder: 'GladOfficeデザインフォルダー(.glad)',
   // English until translated (docs/format/gladaudio.md)
-  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
+  saveFormat_gladsound: 'GladOfficeサウンド(.gladsound)',
   saveFormat_gladaudio: 'GladOfficeオーディオプロジェクト(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOfficeオーディオプロジェクトフォルダー(.gladaudio)',
   saveFormat_gladimage: 'GladOfficeレイヤー付き画像(.gladimage)',
@@ -827,8 +827,8 @@ export default {
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',
   openFolderMenu: 'フォルダーを開く…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Google Driveから開く…',
+  saveToCloudMenu: 'Google Driveに保存…',
   versionsNone:
     'バージョンはまだありません。この文書を保存するたびに、このデバイスにバージョンが1つ保存されます。',
   versionPreview: 'プレビュー',
@@ -845,9 +845,9 @@ export default {
     '「{name}」には大きなファイル（{size}）が含まれています。変更ごとにファイル全体のコピーが履歴に残るため、そのたびにフォルダーの容量が同じ分だけ増えます。',
   gitIgnoresDocument:
     'Gitが「{path}」を無視するため、「{name}」のバージョンはフォルダーの履歴ではなく、このデバイスに保存されます。',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: '{name}はフォルダーになりました。履歴にはフォルダー内の変更が表示されます。',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    '{name}のこのバージョンをフォルダーの履歴に保存できなかったため、このデバイスに保存しました：{error}',
   saveWithNoteMenu: 'メモを付けて保存…',
   saveWithNote: 'メモを付けて保存',
   saveNote: 'メモ',
@@ -889,7 +889,7 @@ export default {
   hiddenDataRemoved:
     '非表示のデータを削除しました。ドキュメントを開き直したため、「元に戻す」の履歴がリセットされました。',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    '削除した行や列の値が次のピボットテーブルに残っている可能性があります：{names}。ファイルを共有する前に確認してください。',
   hiddenDataFailed: 'ドキュメントを検査できませんでした：{error}',
   hiddenDataChanged:
     '非表示のデータを削除している間にドキュメントが変更されたため、何も削除されませんでした。もう一度お試しください。',

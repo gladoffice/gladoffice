@@ -6,7 +6,7 @@ export default {
   notReady:
     'Se han guardado los ajustes, pero el asistente de IA seguirá desactivado hasta que se supere la prueba de conexión.',
   byokNote:
-    'GladOffice no tiene servidor de IA, cuenta ni créditos. Solo los botones «Usar estos ajustes», «Probar conexión» y «Enviar» se conectan al proveedor que elijas, que puede cobrarte por el uso de su servicio.',
+    'GladOffice no ofrece servidor de IA, cuenta ni créditos. Solo «Usar estos ajustes», «Probar conexión», «Enviar» y los comandos de IA que inicies contactan con el proveedor que elijas, que puede cobrar por su uso.',
   provider: 'Proveedor',
   customProvider: 'Personalizado compatible con OpenAI',
   customBaseUrl: 'URL base de la API personalizada',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'El almacenamiento del navegador no está disponible. Las claves aún pueden usarse en memoria cuando esté permitido.',
   savedRemembered:
-    'Guardado en este navegador. No se envía nada hasta que pulses Enviar o Probar conexión.',
+    'Guardado en este navegador. No se envía nada hasta que pulses Enviar o Probar conexión, o inicies un comando de IA.',
   savedSession:
-    'Listo. La clave se conserva hasta que esta página se cierre o se recargue. No se envía nada hasta que pulses Enviar o Probar conexión.',
+    'Listo. La clave se conserva hasta que esta página se cierre o se recargue. No se envía nada hasta que pulses Enviar o Probar conexión, o inicies un comando de IA.',
   sessionNotStored:
     'Listo para esta sesión. La nueva clave no se guardó, pero una clave guardada antes puede seguir en el almacenamiento del navegador y volver tras recargar. Borra los datos de este sitio en los ajustes del navegador para eliminarla.',
   saveFailed: 'No se pudieron guardar los ajustes.',
@@ -80,7 +80,7 @@ export default {
   storageUnavailableDesktop:
     'El llavero del sistema no está disponible. Las claves aún pueden usarse en memoria.',
   savedRememberedDesktop:
-    'Guardado en el llavero del sistema. No se envía nada hasta que pulses Enviar o Probar conexión.',
+    'Guardado en el llavero del sistema. No se envía nada hasta que pulses Enviar o Probar conexión, o inicies un comando de IA.',
   sessionNotStoredDesktop:
     'Listo para esta sesión. La nueva clave no se guardó, pero una clave guardada antes puede seguir en el llavero del sistema y volver tras reiniciar. Elimina la entrada de GladOffice en la app de llaveros para borrarla.',
   forgetPartialDesktop:
@@ -98,7 +98,7 @@ export default {
   storageUnavailableMobile:
     'El almacenamiento seguro de este dispositivo no está disponible. Las claves aún pueden usarse en memoria.',
   savedRememberedMobile:
-    'Guardado en el almacenamiento seguro de este dispositivo. No se envía nada hasta que pulses Enviar o Probar conexión.',
+    'Guardado en el almacenamiento seguro de este dispositivo. No se envía nada hasta que pulses Enviar o Probar conexión, o inicies un comando de IA.',
   sessionNotStoredMobile:
     'Listo para esta sesión. La nueva clave no se guardó, pero una clave guardada antes puede seguir en este dispositivo y volver tras reiniciar. Borra el almacenamiento de GladOffice en los ajustes del dispositivo para eliminarla.',
   forgetPartialMobile:
@@ -230,5 +230,5 @@ export default {
   unlockButton: 'Desbloquear',
   unlockCancel: 'Cancelar',
   problem_quota:
-    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
+    'A la cuenta de este proveedor no le queda saldo ni cuota. Revisa tu plan y tu saldo con el proveedor.',
 } satisfies AiPanelStrings

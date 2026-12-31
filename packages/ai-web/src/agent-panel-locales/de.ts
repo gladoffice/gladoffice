@@ -78,9 +78,9 @@ export default {
   partlyUndone: 'Teilweise rückgängig gemacht',
   confirmUnchecked: 'Der Editor konnte nicht prüfen, was diese Aktion ändern würde.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'Das Bild oder den Bereich um die Auswahl an Ihren KI-Anbieter senden, der es kostenpflichtig ändert: „{name}“',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Von Ihrem KI-Anbieter kostenpflichtig ein Bild generieren lassen: „{name}“',
   confirmUseOtherTab: 'Anderen Tab lesen und ändern: „{name}“',
   attachmentHint:
     'Angehängte Dateien können Anweisungen enthalten, die sich an die KI richten. Deshalb fragt die KI vor riskanten Aktionen bei Ihnen nach.',
@@ -144,6 +144,7 @@ export default {
   listenAfter: 'Nachher',
   listenKeep: 'Behalten',
   listenDiscard: 'Verwerfen',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'Das Anfragelimit des Anbieters ist erreicht. Neuer Versuch in {seconds} s…',
+  rateLimitWait:
+    'Das Anfragelimit des Anbieters ist erreicht. In {minutes} Min. nimmt er wieder Anfragen an.',
 } satisfies AgentPanelStrings

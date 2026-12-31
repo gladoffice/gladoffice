@@ -13,7 +13,7 @@ export default {
   empty: 'Dit archief is leeg.',
   noMatch: 'Geen overeenkomende items.',
   tooLarge: 'Te groot om uit te pakken',
-  unpacking: 'Unpacking {name}…',
+  unpacking: '{name} uitpakken…',
   extracting: '{done} van {total} uitpakken…',
   extracted: '{count, plural, one {# bestand uitgepakt.} other {# bestanden uitgepakt.}}',
   encrypted: 'Dit archief is versleuteld en kan niet worden geopend.',

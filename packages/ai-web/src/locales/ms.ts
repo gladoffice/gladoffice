@@ -6,7 +6,7 @@ export default {
   notReady:
     'Tetapan telah disimpan, tetapi pembantu AI kekal tidak aktif sehingga ujian sambungan berjaya.',
   byokNote:
-    'GladOffice tidak mempunyai pelayan AI, akaun atau kredit sendiri. Pembekal pilihan anda hanya dihubungi apabila anda menekan “Gunakan tetapan ini”, “Uji sambungan” atau “Hantar”, dan pembekal mungkin mengenakan bayaran.',
+    'GladOffice tidak mempunyai pelayan AI, akaun atau kredit sendiri. Hanya “Gunakan tetapan ini”, “Uji sambungan”, “Hantar” dan arahan AI yang anda mulakan menghubungi pembekal pilihan anda, yang mungkin mengenakan bayaran.',
   provider: 'Pembekal',
   customProvider: 'Tersuai serasi OpenAI',
   customBaseUrl: 'URL asas API tersuai',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'Storan pelayar tidak tersedia. Kunci masih boleh digunakan dalam memori jika dibenarkan.',
   savedRemembered:
-    'Disimpan dalam pelayar ini. Tiada apa-apa dihantar sehingga anda menekan Hantar atau Uji sambungan.',
+    'Disimpan dalam pelayar ini. Tiada apa-apa dihantar sehingga anda menekan Hantar atau Uji sambungan, atau memulakan arahan AI.',
   savedSession:
-    'Sedia. Kunci disimpan sehingga halaman ini ditutup atau dimuat semula. Tiada apa-apa dihantar sehingga anda menekan Hantar atau Uji sambungan.',
+    'Sedia. Kunci disimpan sehingga halaman ini ditutup atau dimuat semula. Tiada apa-apa dihantar sehingga anda menekan Hantar atau Uji sambungan, atau memulakan arahan AI.',
   sessionNotStored:
     'Sedia untuk sesi ini. Kunci baharu tidak disimpan, tetapi kunci yang disimpan sebelum ini mungkin kekal dalam storan pelayar dan kembali selepas dimuat semula. Kosongkan data tapak ini dalam tetapan pelayar untuk mengalih keluarnya.',
   saveFailed: 'Tidak dapat menyimpan tetapan.',
@@ -79,7 +79,7 @@ export default {
   storageUnavailableDesktop:
     'Keychain sistem tidak tersedia. Kunci masih boleh digunakan dalam memori.',
   savedRememberedDesktop:
-    'Disimpan dalam keychain sistem. Tiada apa-apa dihantar sehingga anda menekan Hantar atau Uji sambungan.',
+    'Disimpan dalam keychain sistem. Tiada apa-apa dihantar sehingga anda menekan Hantar atau Uji sambungan, atau memulakan arahan AI.',
   sessionNotStoredDesktop:
     'Sedia untuk sesi ini. Kunci baharu tidak disimpan, tetapi kunci yang disimpan sebelum ini mungkin kekal dalam keychain sistem dan kembali selepas dimulakan semula. Padam entri GladOffice dalam apl keychain anda untuk mengalih keluarnya.',
   forgetPartialDesktop:
@@ -97,7 +97,7 @@ export default {
   storageUnavailableMobile:
     'Storan selamat pada peranti ini tidak tersedia. Kunci masih boleh digunakan dalam memori.',
   savedRememberedMobile:
-    'Disimpan dalam storan selamat peranti ini. Tiada apa-apa dihantar sehingga anda menekan Hantar atau Uji sambungan.',
+    'Disimpan dalam storan selamat peranti ini. Tiada apa-apa dihantar sehingga anda menekan Hantar atau Uji sambungan, atau memulakan arahan AI.',
   sessionNotStoredMobile:
     'Sedia untuk sesi ini. Kunci baharu tidak disimpan, tetapi kunci yang disimpan sebelum ini mungkin kekal pada peranti ini dan kembali selepas dimulakan semula. Kosongkan storan GladOffice dalam tetapan peranti anda untuk memadamnya.',
   forgetPartialMobile:
@@ -226,5 +226,5 @@ export default {
   unlockButton: 'Buka kunci',
   unlockCancel: 'Batal',
   problem_quota:
-    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
+    'Akaun dengan pembekal ini tidak mempunyai baki atau kuota lagi. Semak pelan dan baki anda dengan pembekal itu.',
 } satisfies AiPanelStrings

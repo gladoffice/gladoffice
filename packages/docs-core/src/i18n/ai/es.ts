@@ -82,7 +82,7 @@ export const es = {
   aiSumSetPageSetup: 'Configuración de página actualizada',
   aiSumInsertSectionBreak: 'Salto de sección insertado',
   aiSumApplyCommands: 'Aplicar comandos de formato',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: 'Comprobar accesibilidad',
   aiSumFindText: 'Búsqueda realizada en el documento',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: 'Se buscó «{query}» en la biblioteca de imágenes',
@@ -98,7 +98,7 @@ export const es = {
   aiSumSetDesign: 'Diseño actualizado',
   aiCmdNone: 'No hay párrafos coincidentes; el documento no se modificó.',
   aiCmdNoneSkipped:
-    'No hay párrafos editables; el documento no se modificó ({count} elementos protegidos omitidos: las tablas y las imágenes no se pueden modificar con comandos de estilo).',
+    'No hay párrafos editables. El documento no se modificó (elementos protegidos omitidos: {count}). Las tablas y las imágenes no se pueden modificar con comandos de estilo.',
   aiCmdNoneUnchanged:
     '{count} párrafo(s) coincidente(s) quedaron sin cambios; el documento no se modificó.',
   aiCmdTextStyle: 'Estilo de texto actualizado en {count} párrafo(s)',
