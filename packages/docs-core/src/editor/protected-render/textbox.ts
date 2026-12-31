@@ -558,7 +558,7 @@ export function renderTextboxSpec(box: TextboxDisplay, opts?: { inCell?: boolean
       }${para.snapToGrid === false ? ' doc-nosnap' : ''}`,
     }
     if (para.styleId) pAttrs['data-style'] = para.styleId
-    if (para.bidi) pAttrs.dir = 'rtl'
+    if (para.bidi ?? para.bidiInherited) pAttrs.dir = 'rtl'
     if (pStyles) pAttrs.style = pStyles
     // empty paragraphs hold a <br> so the caret can land on them while editing
     return spans.length > 0 ? ['div', pAttrs, ...spans] : ['div', pAttrs, ['br', {}]]

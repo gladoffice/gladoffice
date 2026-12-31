@@ -331,7 +331,7 @@ const ENCLOSE_RE = /^\s*EQ\s*\\o\s*\\ac\s*\(\s*(\S)\s*,\s*([^,()\\]{1,2})\s*\)\s
 const COMBINE_RE =
   /^\s*EQ\s*\\o\s*\(\s*\\s\s*\\up\s*\d+\s*\(([^()\\]*)\)\s*,\s*\\s\s*\\do\s*\d+\s*\(([^()\\]*)\)\s*\)\s*$/iu
 const RUBY_RE =
-  /^\s*EQ\b.*?\\o\s*(?:\\a[dlrc]\s*)?\(\s*\\s\s*\\up\s*\d+\s*\(([^()\\]+)\)\s*,\s*([^(),\\]+)\)\s*$/iu
+  /^\s*EQ\s*(?:\\\*\s*(?:"[^"]*"|[^\s\\]+)\s*)*\\o\s*(?:\\a[dlrc]\s*)?\(\s*\\s\s*\\up\s*\d+\s*\(([^()\\]+)\)\s*,\s*([^(),\\]+)\)\s*$/iu
 
 /**
  * The instruction Word writes for Enclose Characters (`EQ \o\ac(○,A)`), for

@@ -572,6 +572,7 @@ paragraph's earlier lines`
 outside its box`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a right-to-left paragraph of a text box starts
 at the right`
+- `packages/docx-engine/tests/wordart-vml.test.ts`: `a shape of a group is outlined at its own stroke weight, else 1 px`
 - `packages/docx-engine/tests/vml-shape-svg.test.ts`: `a shape type's path with formulas is drawn at
 its default adjust values`
 - `apps/docs/tests/shape-svg.test.ts`: `a line's arrowhead is filled in its colour and the line ends

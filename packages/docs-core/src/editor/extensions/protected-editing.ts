@@ -600,6 +600,7 @@ function textboxDocJson(box: TextboxDisplay): Record<string, unknown> {
       shadingClear: para.shadingClear ?? null,
       borders: para.borders ?? null,
       bidi: para.bidi ?? null,
+      bidiInherited: para.bidiInherited ?? null,
       listMarker: para.listMarker ?? null,
     },
     content: runsToInline(para.runs),
@@ -637,6 +638,7 @@ function subEditorParas(sub: Editor): TextboxPara[] {
       'shadingClear',
       'borders',
       'bidi',
+      'bidiInherited',
       'listMarker',
     ] as const
     for (const key of keys) {

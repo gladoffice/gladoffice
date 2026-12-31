@@ -3432,6 +3432,7 @@ function collectTxbxParas(
           },
         ),
       )
+      if (!pPr && ctx.docDefaults?.bidi) para.bidiInherited = true
       if (styleId) para.styleId = styleId
       // tracked paragraph-property change: the record summary rides the display
       // model so the review list can show it, and the old formatting (modeled
@@ -4456,7 +4457,10 @@ function extractTextboxes(
         insetLeftPx: 0,
       }
       if (fill) box.fill = fill
-      if (stroke) box.borderColor = stroke
+      if (stroke) {
+        box.borderColor = stroke
+        box.borderWidthPx = vmlStrokeWeightPx(a['strokeweight']) ?? 1
+      }
       const name = nameOf(shape)
       if (name === 'v:roundrect') box.prst = 'roundRect'
       else if (name === 'v:oval') box.prst = 'ellipse'

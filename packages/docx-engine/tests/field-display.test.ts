@@ -372,6 +372,13 @@ describe('field paragraph display model', () => {
     )
     const { type, fieldDisplay } = doc.blocks[0]
     expect(type === 'paragraph' || fieldDisplay?.emptyLine).toBe(true)
+
+    // a field that is no form field, or a shape beside the form field, stays shown
+    const shape = '<w:r><w:pict><v:rect style="width:10pt;height:10pt"/></w:pict></w:r>'
+    for (const p of [field.replace('FORMTEXT', 'DATABASE'), field + shape]) {
+      const other = await parseDocx(await buildDocx({ bodyXml: `<w:p>${p}</w:p>` }))
+      expect(other.blocks[0].fieldDisplay?.emptyLine).toBeUndefined()
+    }
   })
 
   it('a lone field-end paragraph keeps its empty line with its own line rule', async () => {

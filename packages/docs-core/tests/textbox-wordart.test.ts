@@ -84,6 +84,9 @@ it('a right-to-left paragraph of a text box starts at the right', () => {
   const para = dom.querySelector<HTMLElement>('.doc-textbox-para')!
   expect(para.dir).toBe('rtl')
   expect(para.getAttribute('style')).toContain('margin-inline-start:10pt')
+  // right-to-left through its style or the document's defaults
+  const inherited = render({ paras: [{ runs: [{ text: 'right' }], bidiInherited: true }] })
+  expect(inherited.querySelector<HTMLElement>('.doc-textbox-para')!.dir).toBe('rtl')
 })
 
 it('a line shape draws its own width and Word dash pattern', async () => {

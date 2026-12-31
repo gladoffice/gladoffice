@@ -69,6 +69,9 @@ describe('enclosed and combined characters (EQ \\o fields)', () => {
       a: 'a b',
       b: 'cd',
     })
+    // more than the one guide: nothing of the field may be left out
+    expect(eqLayoutOf('EQ \\o(\\s\\up 6(→),a)·\\o(\\s\\up 6(→),b)')).toBeNull()
+    expect(eqLayoutOf('EQ \\f(1,2)\\o(\\s\\up 9(x),y)')).toBeNull()
     const parsed = await parseDocx(
       await buildDocx({ bodyXml: `<w:p><w:r><w:t>x</w:t></w:r>${field}</w:p>` }),
     )
