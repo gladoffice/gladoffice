@@ -12,6 +12,8 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { UnknownElement } from './types-unknown'
 import type { ElementLink } from './types-link'
 export * from './types-link'
+import type { Connector } from './types-connector'
+export type * from './types-connector'
 import type { ChartData } from './types-chart'
 export * from './types-chart'
 import type { Extensible } from './types-extensions'
@@ -948,27 +950,6 @@ export type ShapeDefaults = Partial<
 
 export type LineCap =
   'none' | 'arrow' | 'triangle' | 'stealth' | 'diamond' | 'circle' | 'square' | 'bar'
-
-/** A connector end glued to an element: its id and connection site (`connectionSites`). */
-export interface ConnectorEnd {
-  id: string
-  site: number
-}
-
-/**
- * PowerPoint's connector: the line runs from the box's top left to its bottom right
- * (flipped: from the other corners), straight, elbow or curved; glued ends follow their
- * elements (utils/connectors.ts).
- */
-export interface Connector {
-  kind: 'straight' | 'elbow' | 'curved'
-  /** an elbow or curve that leaves and arrives vertically (PowerPoint: turned 90°) */
-  vertical?: boolean
-  flipH?: boolean
-  flipV?: boolean
-  start?: ConnectorEnd
-  end?: ConnectorEnd
-}
 
 export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   type: 'line'

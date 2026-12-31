@@ -8,6 +8,7 @@ import {
   DIAGRAM_COLORS,
   DIAGRAM_LAYOUT_NAMES,
   DIAGRAM_LAYOUTS,
+  isGraphLayout,
   layoutDiagram,
   type Diagram,
   type DiagramLayout,
@@ -17,8 +18,10 @@ import {
 import type { CanvasElement, GroupElement, ImageElement, ShapeElement, TextElement } from '../types'
 import { uid } from '../utils/id'
 import { createImage, createLine, createShape, createText } from '../utils/factory'
-import { setPlainText } from '../text/runs'
+import { replaceRange } from '../text/runs'
 import { safeImageSrc } from '../export/safe-image-src'
+import type { DiagramGroup } from './find'
+import { graphChildren, OFFICE_LOOK, type GraphLook } from './graph'
 
 /** PowerPoint's names for the layouts (UI strings), in the Insert › SmartArt order */
 export const SMARTART_LAYOUTS: { id: DiagramLayout; label: string }[] = DIAGRAM_LAYOUTS.map(
@@ -54,7 +57,6 @@ const SHAPE_IDS: Record<NodeGeometry, string> = {
   polygon: 'rect',
 }
 
-export type DiagramGroup = GroupElement & { diagram: Diagram }
 type Parts = { shape?: ShapeElement; text?: TextElement; picture?: ImageElement }
 
 /** each node's children, found by id through `diagramParts` (so z-order does not matter) */
@@ -71,6 +73,79 @@ function partsOf(group: DiagramGroup): Map<string, Parts> {
     out.set(node, p)
   }
   return out
+}
+
+/** gives the box the text, its runs outside what differs as they are */
+function retext(el: TextElement, text: string): void {
+  const was = el.text
+  if (was === text) return
+  const shorter = Math.min(was.length, text.length)
+  let start = 0
+  while (start < shorter && was[start] === text[start]) start++
+  let end = 0
+  while (end < shorter - start && was.at(-1 - end) === text.at(-1 - end)) end++
+  replaceRange(el, start, was.length - end, text.slice(start, text.length - end))
+}
+
+/** what a node's place and kind say of its children; the rest of an element is its look */
+const PLACED = new Set(['id', 'x', 'y', 'width', 'height', 'rotation', 'text', 'fontSize', 'src'])
+/** what a new layout gives a child again */
+const LAYOUT_LOOK = new Set([
+  'shapeId',
+  'path',
+  'fill',
+  'stroke',
+  'strokeWidth',
+  'color',
+  'align',
+  'fontFamily',
+  'verticalAlign',
+])
+
+/**
+ * A mind map's or a flowchart's children (docs/spec/diagrams.md, Look): what the user changed
+ * of a child, seen by drawing `was` (the diagram before the op) again, stays; without `was` the
+ * layout is new and gives its look to all.
+ */
+function drawGraph(
+  diagram: Diagram,
+  width: number,
+  height: number,
+  look: GraphLook,
+  previous: Map<string, Parts>,
+  was?: Diagram,
+): { children: CanvasElement[]; parts: Record<string, string> } {
+  const partOf = (part: string, type: string) => {
+    const p = previous.get(part)
+    return p?.[type === 'image' ? 'picture' : (type as 'shape' | 'text')]
+  }
+  const idOf = (part: string, type: string) => partOf(part, type)?.id
+  const given = new Map(
+    was ? graphChildren(was, width, height, look, idOf).map(({ el }) => [el.id, el] as const) : [],
+  )
+  const parts: Record<string, string> = {}
+  const children = graphChildren(diagram, width, height, look, idOf).map(({ el, part }) => {
+    parts[el.id] = part
+    const old = partOf(part, el.type)
+    if (!old) return el
+    const first = given.get(old.id) as unknown as Record<string, unknown> | undefined
+    const own = Object.entries(old).filter(([key, value]) =>
+      PLACED.has(key)
+        ? false
+        : was
+          ? JSON.stringify(value) !== JSON.stringify(first?.[key])
+          : !LAYOUT_LOOK.has(key),
+    )
+    const next = Object.assign(el, Object.fromEntries(own)) as CanvasElement
+    // its own runs still say the old text
+    if (next.type === 'text' && old.type === 'text' && own.some(([key]) => key === 'paragraphs')) {
+      const { text } = next
+      next.text = old.text
+      retext(next, text)
+    }
+    return next
+  })
+  return { children, parts }
 }
 
 /**
@@ -142,7 +217,7 @@ function draw(
       rotation: 0,
       fontSize: Math.round(t.fontSize),
     }
-    if (text.text !== node.text) setPlainText(text, node.text)
+    retext(text, node.text)
     add(text, item.nodeId)
     if (item.picture && safeImageSrc(node.picture))
       add(
@@ -196,8 +271,15 @@ function draw(
 }
 
 /** a new diagram group in a `width` × `height` box at 0, 0 (the caller places it) */
-export function diagramGroup(diagram: Diagram, width: number, height: number): GroupElement {
-  const { children, parts } = draw(diagram, width, height)
+export function diagramGroup(
+  diagram: Diagram,
+  width: number,
+  height: number,
+  look: GraphLook = OFFICE_LOOK,
+): GroupElement {
+  const { children, parts } = isGraphLayout(diagram.layout)
+    ? drawGraph(diagram, width, height, look, new Map())
+    : draw(diagram, width, height)
   return {
     id: uid(),
     type: 'group',
@@ -216,15 +298,29 @@ export function diagramGroup(diagram: Diagram, width: number, height: number): G
 
 /**
  * Reads the node texts typed into the group's text boxes back into its diagram. A node
- * whose text box is gone keeps its own text.
+ * whose text box is gone keeps its own text; a link whose label is gone has none.
  */
 export function syncDiagramText(group: DiagramGroup): Diagram {
   const parts = partsOf(group)
+  const drawn = new Set(Object.values(group.diagramParts ?? {}))
+  const label = <T extends { label?: string }>(of: T, part: string): T => {
+    if (!of.label || !drawn.has(part)) return of
+    const text = parts.get(part)?.text?.text
+    if (text === of.label) return of
+    const { label: _was, ...rest } = of
+    return (text ? { ...rest, label: text } : rest) as T
+  }
   return {
     ...group.diagram,
-    nodes: group.diagram.nodes.map((n) => {
+    nodes: group.diagram.nodes.map((node) => {
+      const n = label(node, `label:${node.id}`)
       const text = parts.get(n.id)?.text?.text
-      return text !== undefined && text !== n.text ? { ...n, text } : n
+      const links = n.links?.map((l) => label(l, `link:${n.id}>${l.to}`))
+      return {
+        ...n,
+        ...(text !== undefined ? { text } : {}),
+        ...(links ? { links } : {}),
+      }
     }),
   }
 }
@@ -234,17 +330,16 @@ export function syncDiagramText(group: DiagramGroup): Diagram {
  * children laid out again in the group's box, what else is in the group kept below or above. Returns the node the op made or moved and the
  * id of that node's text box. Throws DiagramOpError when the op cannot apply.
  */
-export function editDiagram(group: DiagramGroup, op: DiagramOp) {
+export function editDiagram(group: DiagramGroup, op: DiagramOp, look: GraphLook = OFFICE_LOOK) {
   const previous = partsOf(group)
-  const { diagram, nodeId } = applyDiagramOp(syncDiagramText(group), op)
-  if (op.op === 'setLayout') group.name = nameOf(op.layout)
-  const { children, parts } = draw(
-    diagram,
-    group.width,
-    group.height,
-    previous,
-    op.op === 'setLayout',
-  )
+  const was = syncDiagramText(group)
+  const { diagram, nodeId } = applyDiagramOp(was, op)
+  const restyle = op.op === 'setLayout'
+  if (restyle) group.name = nameOf(op.layout)
+  const { width, height } = group
+  const { children, parts } = isGraphLayout(diagram.layout)
+    ? drawGraph(diagram, width, height, look, previous, restyle ? undefined : was)
+    : draw(diagram, width, height, previous, restyle)
   // without parts the children are a file's drawing, which ours takes the place of
   const drawn = group.diagramParts
   const first = group.children.findIndex((c) => drawn && Object.hasOwn(drawn, c.id))
@@ -262,42 +357,10 @@ export function editDiagram(group: DiagramGroup, op: DiagramOp) {
 /** each drawn node's text box id */
 export function nodeTextIds(group: DiagramGroup): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const [node, p] of partsOf(group)) if (p.text) out[node] = p.text.id
+  const parts = partsOf(group)
+  for (const { id } of group.diagram.nodes) {
+    const text = parts.get(id)?.text
+    if (text) out[id] = text.id
+  }
   return out
 }
-
-/** the node a child of a diagram group draws, if any */
-export function nodeOfChild(group: DiagramGroup, childId: string): string | undefined {
-  const parts = group.diagramParts ?? {}
-  return Object.hasOwn(parts, childId) ? parts[childId] : undefined
-}
-
-const linesOf = (text: string) =>
-  text
-    .split('\n')
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter(Boolean)
-
-/**
- * Whether a file's own drawing still says what its outline says. A diagram from a file shows
- * that drawing until its first node op draws ours in its place, so text typed into the
- * drawing would be lost: from then on the group is plain shapes.
- */
-function drawingMatches(group: DiagramGroup): boolean {
-  const known = new Set(group.diagram.nodes.flatMap((n) => linesOf(n.text)))
-  const says = (els: readonly CanvasElement[]): boolean =>
-    els.every((el) =>
-      el.type === 'group'
-        ? says(el.children)
-        : !('text' in el) ||
-          typeof el.text !== 'string' ||
-          linesOf(el.text).every((line) => known.has(line)),
-    )
-  return says(group.children)
-}
-
-export const isDiagram = (el: CanvasElement | undefined): el is DiagramGroup =>
-  el?.type === 'group' &&
-  !!el.diagram &&
-  !el.autoLayout &&
-  (!!el.diagramParts || drawingMatches(el as DiagramGroup))

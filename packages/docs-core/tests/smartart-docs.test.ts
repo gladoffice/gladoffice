@@ -12,14 +12,14 @@ import { executeTool } from '../src/ai/tools'
 import { smartArtActionAttrs, smartArtCommand, newSmartArtAttrs } from '../src/editor/smartart'
 import { diagramSpecOf } from '../src/editor/extensions/protected-box-spec'
 import { selectedSmartArt } from '../src/editor/smartart-pick'
-import type { Diagram } from '@gladoffice/diagram-core'
+import { createDiagram, sampleDiagram, type Diagram } from '@gladoffice/diagram-core'
 import { wordPictureSrc } from '../src/editor/image-actions'
 
 it('our drawing shows chevrons, polygons and diagonal lines in Docs', () => {
-  const spec = (...args: Parameters<typeof newSmartArtAttrs>) =>
-    JSON.stringify(diagramSpecOf(newSmartArtAttrs(...args).diagramDisplay))
-  expect(spec('chevron-process')).toContain('clip-path:polygon(0% 0%,75% 0%')
-  const hub = spec('radial', ['Hub', 'A', 'B', 'C', 'D', 'E'], [0, 1, 1, 1, 1, 1])
+  const spec = (diagram: Diagram) =>
+    JSON.stringify(diagramSpecOf(newSmartArtAttrs(diagram).diagramDisplay))
+  expect(spec(sampleDiagram('chevron-process', 'Text'))).toContain('clip-path:polygon(0% 0%,75% 0%')
+  const hub = spec(createDiagram('radial', ['Hub', 'A', 'B', 'C', 'D', 'E'], [0, 1, 1, 1, 1, 1]))
   expect(hub).toMatch(/transform-origin:0 50%;transform:rotate\(/)
 })
 
@@ -31,7 +31,7 @@ it('a click on a drawn node picks it for the node panel, whose action is one und
   })
   editor.commands.insertContentAt(0, {
     type: 'docProtected',
-    attrs: newSmartArtAttrs('basic-process', ['A', 'B', 'C']),
+    attrs: newSmartArtAttrs(createDiagram('basic-process', ['A', 'B', 'C'])),
   })
   // the insert is its own undo step, as a ribbon click is
   editor.view.dispatch(closeHistory(editor.state.tr))
@@ -55,7 +55,7 @@ it('a click on a drawn node picks it for the node panel, whose action is one und
 it('a node picture in Docs is PNG, JPEG or GIF bytes, drawn in the node and refused otherwise', () => {
   const png =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
-  const attrs = newSmartArtAttrs('basic-list', ['A', 'B'])
+  const attrs = newSmartArtAttrs(createDiagram('basic-list', ['A', 'B']))
   expect(smartArtActionAttrs(attrs, { picture: 'https://example.com/a.png' }, 'n1')).toBeNull()
   expect(
     smartArtActionAttrs(attrs, { picture: 'data:image/svg+xml;base64,PHN2Zy8+' }, 'n1'),
@@ -230,7 +230,7 @@ it('a picked SVG becomes a PNG node picture and an undrawable one is refused', a
 })
 
 it('the node panel actions are diagram-core’s and refuse what cannot apply', () => {
-  const attrs = newSmartArtAttrs('org-chart', ['Lead', 'Ana'], [0, 1])
+  const attrs = newSmartArtAttrs(createDiagram('org-chart', ['Lead', 'Ana'], [0, 1]))
   expect(smartArtActionAttrs(attrs, 'promote', 'n1')).toBeNull()
   const demoted = smartArtActionAttrs(attrs, 'addChild', 'n2')!
   expect((demoted.genDiagram as { nodes: { level: number }[] }).nodes.map((n) => n.level)).toEqual([
@@ -238,4 +238,39 @@ it('the node panel actions are diagram-core’s and refuse what cannot apply', (
   ])
   const relaid = smartArtActionAttrs(attrs, { layout: 'basic-cycle' })!
   expect((relaid.diagramDisplay as { shapes: unknown[] }).shapes.length).toBeGreaterThan(0)
+})
+
+it('a flowchart in Docs is drawn, edited and saved as Word SmartArt', async () => {
+  const parsed = await parseDocx(await buildBlankDocx())
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+  })
+  editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+  const inserted = run(editor, 'insert_smart_art', {
+    layout: 'flowchart-down',
+    outline: '(Start)\nWrite\nGood? -> [No] Write\n  [Yes] Print\n(End)',
+    afterBlockIndex: -1,
+  })
+  expect(inserted.isError, inserted.output).toBeFalsy()
+  const edited = run(editor, 'edit_smart_art', {
+    blockIndex: 0,
+    ops: [
+      { op: 'setLabel', id: 'n4', text: 'Fine' },
+      { op: 'link', id: 'n4', to: 'n2', text: 'Again' },
+    ],
+  })
+  expect(edited.isError, edited.output).toBeFalsy()
+  const { genDiagram } = diagramBlock(editor)
+  // steps, their arrows and their labels
+  expect(editor.view.dom.querySelectorAll('[data-node-id="n3"]').length).toBeGreaterThan(0)
+  expect(editor.view.dom.textContent).toContain('Again')
+
+  const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks, parsed.extras.elements)
+  const saved = await saveDocx(parsed, plan.saveBlocks, {})
+  if (xmllintAvailable()) expect(await validateOoxml(saved)).toEqual([])
+  const again = await parseDocx(saved)
+  const outline = again.blocks.find((b) => b.diagramDisplay)?.diagramDisplay?.diagram
+  expect(outline).toEqual(genDiagram)
+  editor.destroy()
 })

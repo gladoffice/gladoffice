@@ -12,6 +12,7 @@
     CornerDownRight,
     ImageOff,
     ImagePlus,
+    ListTree,
     Plus,
     Trash2,
   } from 'lucide'
@@ -19,14 +20,17 @@
     canApplyAction,
     DIAGRAM_LAYOUT_NAMES,
     DIAGRAM_LAYOUTS,
+    isFlowchart,
+    isGraphLayout,
     type Diagram,
     type DiagramAction,
     type DiagramLayout,
+    type NodeKind,
   } from '@gladoffice/diagram-core'
   import Select from './Select.svelte'
 
   type NodeButton = {
-    /** `data-smartart-action`: an action's name, `picture` or `removePicture` */
+    /** `data-smartart-action`: an action's name, `picture`, `removePicture` or `outline` */
     action: string
     label: string
     icon: typeof Plus
@@ -40,6 +44,7 @@
     label,
     onaction,
     onpicture,
+    onoutline,
     button,
   }: {
     diagram: Diagram
@@ -48,6 +53,8 @@
     onaction: (action: DiagramAction) => void
     /** Choose picture…: the host picks one and sends `{ picture }`; absent, no picture buttons */
     onpicture?: () => void
+    /** Outline…, of a mind map or a flowchart: the host shows the text (docs/spec/diagrams.md) */
+    onoutline?: () => void
     button: Snippet<[NodeButton]>
   } = $props()
 
@@ -59,6 +66,13 @@
     { action: 'demote', label: 'Demote', icon: ArrowRight },
     { action: 'moveUp', label: 'Move up', icon: ArrowUp },
     { action: 'moveDown', label: 'Move down', icon: ArrowDown },
+  ]
+
+  const KINDS: { value: NodeKind; label: string }[] = [
+    { value: 'step', label: 'Step' },
+    { value: 'start', label: 'Start' },
+    { value: 'decision', label: 'Decision' },
+    { value: 'end', label: 'End' },
   ]
 
   const node = $derived(diagram.nodes.find((n) => n.id === nodeId))
@@ -92,10 +106,30 @@
           },
         ]
       : []),
+    ...(onoutline && isGraphLayout(diagram.layout)
+      ? [
+          {
+            action: 'outline',
+            label: label('Outline…'),
+            icon: ListTree,
+            disabled: false,
+            run: onoutline,
+          },
+        ]
+      : []),
   ])
 </script>
 
 {#each buttons as b (b.action)}{@render button(b)}{/each}
+{#if isFlowchart(diagram.layout)}
+  <Select
+    label={label('Kind of step')}
+    data-smartart-kind=""
+    value={node?.kind ?? 'step'}
+    options={KINDS.map((k) => ({ value: k.value, label: label(k.label) }))}
+    onchange={(e) => onaction({ kind: e.currentTarget.value as NodeKind })}
+  />
+{/if}
 <Select
   label={label('Layout')}
   data-smartart-layout=""

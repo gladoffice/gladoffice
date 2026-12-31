@@ -15,6 +15,9 @@ const LAYOUT_KEYS: Record<DiagramLayout, StringKey> = {
   'basic-matrix': 'ribbonSmartArtBasicMatrix',
   'basic-venn': 'ribbonSmartArtBasicVenn',
   radial: 'ribbonSmartArtRadial',
+  'mind-map': 'ribbonSmartArtMindMap',
+  'flowchart-down': 'ribbonSmartArtFlowchart',
+  'flowchart-right': 'ribbonSmartArtFlowchartRight',
 }
 
 const KEYS = new Map<string, StringKey>([
@@ -31,6 +34,12 @@ const KEYS = new Map<string, StringKey>([
   ['Choose picture…', 'ribbonSmartArtChoosePicture'],
   ['Remove image', 'ribbonSmartArtRemovePicture'],
   ['Layout', 'ribbonSmartArtLayout'],
+  ['Kind of step', 'ribbonSmartArtKind'],
+  ['Step', 'ribbonSmartArtStep'],
+  ['Start', 'ribbonSmartArtStart'],
+  ['Decision', 'ribbonSmartArtDecision'],
+  ['End', 'ribbonSmartArtEnd'],
+  ['Outline…', 'ribbonSmartArtOutline'],
 ])
 
 /** the shared components' `label`: an English name in the Docs language */

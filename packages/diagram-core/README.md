@@ -2,8 +2,9 @@
 
 # @gladoffice/diagram-core
 
-SmartArt diagrams without a DOM: the node outline, our own layout engine for ten layouts
-and the node operations (docs/spec/smartart.md). Shared by the artboard's diagram element
+SmartArt diagrams without a DOM: the node outline, our own layout engine for ten of
+Office's layouts, mind maps and flowcharts, and the node operations (docs/spec/smartart.md,
+docs/spec/diagrams.md). Shared by the artboard's diagram element
 (Slides and the design editors), the design ops the in-app agent, the CLI and MCP call, the
 pptx import and export (pptx-artboard), Docs (docs-core) and the docx reader and writer
 (docx-engine).
@@ -15,6 +16,8 @@ pptx import and export (pptx-artboard), Docs (docs-core) and the docx reader and
   limits `MAX_DIAGRAM_NODES` (500) and `MAX_DIAGRAM_LEVEL` (32).
 - Ops: `applyDiagramOp(diagram, op)` → `{ diagram, nodeId? }` (a new diagram; the input is
   never changed), `DiagramOp`, `DiagramOpError`.
+- Mind maps and flowcharts: `GRAPH_LAYOUTS`, `isGraphLayout`, `isFlowchart`,
+  `outlineText(diagram)` and `diagramFromText(layout, text, previous?)`.
 - Layout: `layoutDiagram(diagram, width, height)` → `{ nodes, connectors }`: per drawn node
   its shape (geometry, accent, opacity), text box (font size, alignment) and picture box;
   arrows and line segments between them.
@@ -35,5 +38,6 @@ relationship types), `smartArtGuid`.
 ## Tests
 
 `bun run --filter @gladoffice/diagram-core test`: `tests/layout.test.ts` (geometry
-invariants of every layout and outline, `tests/check.ts`), `tests/ops.test.ts`,
+invariants of every layout and outline, `tests/check.ts`), `tests/graph.test.ts` (mind maps and
+flowcharts), `tests/outline-text.test.ts`, `tests/ops.test.ts`,
 `tests/ooxml.test.ts` (reading an Office data part).

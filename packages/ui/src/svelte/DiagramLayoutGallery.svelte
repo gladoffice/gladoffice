@@ -5,7 +5,6 @@
 <script lang="ts">
   import {
     DIAGRAM_LAYOUT_NAMES,
-    DIAGRAM_LAYOUTS,
     diagramDrawing,
     sampleDiagram,
     shapeOutline,
@@ -17,6 +16,7 @@
     label,
     onpick,
     commandPrefix,
+    layouts,
     disabled = false,
     buttonClass = '',
   }: {
@@ -24,6 +24,7 @@
     onpick: (layout: DiagramLayout) => void
     /** `data-command` of a layout's button is `<commandPrefix>.<layout>` */
     commandPrefix: string
+    layouts: readonly DiagramLayout[]
     disabled?: boolean
     buttonClass?: string
   } = $props()
@@ -31,10 +32,12 @@
   const W = 72
   const H = 48
   // the samples' text would be unreadable at this size: shapes only
-  const THUMBS = DIAGRAM_LAYOUTS.map((id) => ({
-    id,
-    shapes: diagramDrawing(sampleDiagram(id, ''), W, H).filter((s) => !s.texts || s.fillHex),
-  }))
+  const thumbs = $derived(
+    layouts.map((id) => ({
+      id,
+      shapes: diagramDrawing(sampleDiagram(id, ''), W, H).filter((s) => !s.texts || s.fillHex),
+    })),
+  )
 
   const points = (s: DrawnShape, outline: [number, number][]) =>
     outline.map(([x, y]) => `${s.xPx + x * s.wPx},${s.yPx + y * s.hPx}`).join(' ')
@@ -44,7 +47,7 @@
 </script>
 
 <div class="diagram-layouts" data-insert-smartart>
-  {#each THUMBS as thumb (thumb.id)}
+  {#each thumbs as thumb (thumb.id)}
     <button
       type="button"
       class="diagram-layout {buttonClass}"
@@ -87,7 +90,11 @@
               y={s.yPx}
               width={s.wPx}
               height={s.hPx}
-              rx={s.prst === 'roundRect' ? Math.min(s.wPx, s.hPx) * 0.12 : 0}
+              rx={s.prst === 'roundRect'
+                ? Math.min(s.wPx, s.hPx) * 0.12
+                : s.prst === 'flowChartTerminator'
+                  ? s.hPx / 2
+                  : 0}
               fill={fill(s)}
               fill-opacity={s.fillAlpha}
               transform={turn(s)}

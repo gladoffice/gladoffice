@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Our own layout engine for the ten SmartArt layouts (docs/spec/smartart.md, Layouts).
-import { childIndexes, subtreeEnd, type Diagram, type DiagramNode } from './model'
+// Our own layout engine for the ten SmartArt layouts (docs/spec/smartart.md, Layouts), and the
+// one place that says which engine draws a mind map or a flowchart (docs/spec/diagrams.md).
+import { flowchart } from './flowchart'
+import { fitGraph, type Graph } from './graph'
+import { mindMap } from './mind-map'
+import {
+  childIndexes,
+  subtreeEnd,
+  type Diagram,
+  type DiagramNode,
+  type OfficeLayout,
+} from './model'
 
 export interface Rect {
   x: number
@@ -507,7 +517,7 @@ const radial: LayoutFn = (o, roots, W, H) => {
   })
 }
 
-const LAYOUTS: Record<Diagram['layout'], LayoutFn> = {
+const LAYOUTS: Record<OfficeLayout, LayoutFn> = {
   'basic-list': basicList,
   'vertical-bullet-list': verticalBulletList,
   'basic-process': basicProcess,
@@ -520,14 +530,24 @@ const LAYOUTS: Record<Diagram['layout'], LayoutFn> = {
   radial,
 }
 
-/** the diagram laid out in a `width` × `height` box at 0, 0 */
+/** a mind map or a flowchart laid out in a `width` × `height` box at 0, 0 */
+export function layoutGraph({ layout, nodes }: Diagram, width: number, height: number): Graph {
+  const [w, h] = [Math.max(1, width), Math.max(1, height)]
+  return fitGraph(
+    layout === 'mind-map' ? mindMap(nodes) : flowchart(nodes, layout === 'flowchart-right', w, h),
+    w,
+    h,
+  )
+}
+
+/** a diagram in one of Office's layouts laid out in a `width` × `height` box at 0, 0 */
 export function layoutDiagram(
   diagram: Diagram,
   width: number,
   height: number,
 ): DiagramLayoutResult {
   const o = new Out(diagram.nodes)
-  LAYOUTS[diagram.layout](
+  LAYOUTS[diagram.layout as OfficeLayout](
     o,
     childIndexes(diagram.nodes, -1),
     Math.max(1, width),

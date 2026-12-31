@@ -321,7 +321,7 @@ export function pptxLossWarnings(losses: PptxLosses) {
   if (smartArtAsShapes.length)
     warnings.push({
       code: 'smartart_as_shapes',
-      message: `SmartArt that is turned, in another group, or whose shapes have links or animations of their own is saved as plain shapes: slide ${smartArtAsShapes.join(', ')}`,
+      message: `SmartArt that is a mind map or a flowchart, turned, in another group, or whose shapes have links or animations of their own is saved as plain shapes: slide ${smartArtAsShapes.join(', ')}`,
     })
   return warnings
 }

@@ -29,6 +29,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [help-site.md](help-site.md)                   | Help site (`/help`): pages for every app, format and common conversion, inside the styles site's Astro project    |
 | [docs-site.md](docs-site.md)                   | Developer docs (`/docs`): file formats, versions, samples, changelog, CLI, MCP, AI operations, generated          |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                             |
+| [diagrams.md](diagrams.md)                     | Mind maps and flowcharts: the outline and its text, the layouts, editing, files                                   |
 | [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
 | [data-film.md](data-film.md)                   | Data to video: a sheet range as an animated chart film (Sheets, CLI, MCP, assistant)                              |
 | [subtitles.md](subtitles.md)                   | Subtitle files and their editor (Beta): seven formats kept as they are, conversion, losses, encodings, timing     |

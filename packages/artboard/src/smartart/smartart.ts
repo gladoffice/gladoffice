@@ -3,6 +3,7 @@
 import { sampleDiagram, type Diagram, type DiagramLayout } from '@gladoffice/diagram-core'
 import type { GroupElement } from '../types'
 import { diagramGroup } from './element'
+import type { GraphLook } from './graph'
 
 export { SMARTART_LAYOUTS } from './element'
 export type SmartArtLayout = DiagramLayout
@@ -17,6 +18,7 @@ export function smartArt(
   height: number,
   label: string,
   diagram: Diagram = sampleDiagram(layout, label),
+  look?: GraphLook,
 ): GroupElement {
-  return diagramGroup({ ...diagram, layout }, width, height)
+  return diagramGroup({ ...diagram, layout }, width, height, look)
 }
