@@ -59,9 +59,6 @@ const HELD = {
   E3: '=_xlfn.NOTINUNIVER(B2)*TaxRate → 42',
   // the name has an operator
   I4: '=_xlfn.NOTINUNIVER(B4)*Loaded → 7',
-  F1: '=B2:B4*2 {F1:F3} → 800',
-  F2: '200',
-  F3: '600',
   G1: '=_xlfn._xlws.SORT(B2:B5) {G1:G4} → 100',
   G2: '200',
   G4: '400',
@@ -94,7 +91,7 @@ describe('formulas held to the value of the file', () => {
     const notice = 'last calculation in Excel'
     const b = await after(typed(1, 1, '1'))
     expect(b.messages.at(-1)).toContain(notice)
-    expect(b.messages.at(-1)).toMatch(/ \(Ledger!F1:F3, Ledger!G1:G4, .*Ledger!E3/)
+    expect(b.messages.at(-1)).toMatch(/ \(Ledger!G1:G4, .*Ledger!E3/)
     await perform(b, { ...typed(0, 0, '0.5'), sheet: 'Rates' })
     await perform(b, { kind: 'delete', axis: 'row', sheet: 'Stock', at: 2, count: 1 })
     await b.settle()
@@ -162,8 +159,8 @@ describe('formulas held to the value of the file', () => {
     // SUBTOTAL reads which rows are hidden: a save leaves what is computed to who opens the file
     const [hidden, asFile] = [cellsOf(await b.save(), 1), cellsOf(file, 1)]
     for (const [at, cell] of Object.entries(asFile))
-      expect([cell, cell.replace(/ → .*/, '')], at).toContain(hidden[at])
-    for (const at of ['E1', 'E3', 'F1', 'G1', 'P1', 'P2', 'P3', 'P4'])
+      expect([cell, cell.replace(/ → .*/, ''), /^F[23]$/.test(at) && ''], at).toContain(hidden[at])
+    for (const at of ['E1', 'E3', 'G1', 'P1', 'P2', 'P3', 'P4'])
       expect(hidden[at], at).toBe(asFile[at])
     // only what the workbook has no longer is an error
     b.runtime.univerAPI.getActiveWorkbook()!.deleteDefinedName('TaxRate')
@@ -201,8 +198,8 @@ describe('formulas held to the value of the file', () => {
     expect(now('F1 F2 G1 G4')).toEqual([800, 200, 100, 400])
     expect(cellsOf(await b.save(), 1)).toMatchObject({
       E3: HELD.E3,
-      F1: HELD.F1,
-      F2: HELD.F2,
+      F1: '=B2:B4*2 {F1:F3}',
+      F2: '',
       G1: HELD.G1,
       G4: HELD.G4,
       E1: '9',
@@ -253,7 +250,7 @@ describe('formulas held to the value of the file', () => {
     expect(cellsOf(saved, 1)).toMatchObject({
       E2: '=SUM(B3:B7*B3:B7) {E2} → 300000',
       E4: '=_xlfn.NOTINUNIVER(B3)*TaxRate → 42',
-      F2: '=B3:B5*2 {F2:F4} → 800',
+      F2: '=B3:B5*2 {F2:F4}',
       J3: '=SUMPRODUCT(1/COUNTIF(A3:A3003,A3:A3003)) → 4',
     })
   }, 60_000)
@@ -355,7 +352,6 @@ describe('formulas held to the value of the file', () => {
     const b = await after(typed(2, 6, '9'))
     const cells = cellsOf(await b.save(), 1)
     expect(cells).toMatchObject({ G1: '=_xlfn._xlws.SORT(B2:B5) {G1}', G2: '', G3: '9', G4: '' })
-    expect(cells).toMatchObject({ F1: HELD.F1, F3: HELD.F3 })
   }, 60_000)
 
   it('of a fixed array reopen as shown after a paste outside its first cell', async () => {
@@ -370,7 +366,7 @@ describe('formulas held to the value of the file', () => {
     const before = shown()
     expect(before).toEqual(['=B2:B4*2 → 800', 400, 600])
     const saved = await b.save()
-    expect(cellsOf(saved, 1)).toMatchObject({ F1: '=B2:B4*2 {F1} → 800' })
+    expect(cellsOf(saved, 1)).toMatchObject({ F1: '=B2:B4*2 {F1}', F3: '600' })
     expect(shown(await liveWorkbook(saved, 'again.xlsx'))).toEqual(before)
   }, 60_000)
 
@@ -434,7 +430,7 @@ describe('formulas held to the value of the file', () => {
       E1: '=SUM(Items[Cost])',
       // reads one row further down now, as sorted formulas do
       E2: '=SUM(B3:B6*B3:B6) {E2} → 300000',
-      F1: HELD.F1,
+      F1: '=B2:B4*2 {F1:F3}',
     })
   }, 60_000)
 })

@@ -531,6 +531,9 @@ pub struct CellRecord {
     /// `<f t="array" ref>`: the legacy CSE range this master formula fills.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub array_ref: Option<String>,
+    /// The array keeps this area: its cell has no metadata, which marks a dynamic one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub array_fixed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style_index: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]

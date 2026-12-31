@@ -4040,12 +4040,20 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     file wrote it, including its stored value. Acceptance (`apps/sheets/tests/formula-gate-live.test.ts`)
     `a one-cell array sums the products again when an operand changes`,
     `a one-cell array counts blanks below the grid`.
-  - Multi-cell arrays with stored results stay held. The reader sends the same `arrayRef`
-    for a fixed area and a dynamic spill. To compute fixed areas, carry the anchor's `cm`
-    through the range read and resolve it with `dynamicArrayMetadata`. At `setRuntimeData`
-    fit the result to the fixed area after moves, clipping it and filling missing positions
-    with `#N/A`. Check dependents, edits to the anchor, sort, Undo and reopen alongside a
-    dynamic array with the same formula that can still grow or shrink.
+  - An array with a fixed area, such as `{=B2:B4*2}` in F1:F3, computes when its operations work
+    element by element (`fixed-arrays.ts`). Its first cell gives every cell of the area its result:
+    one row or column repeats over the area, what is over is cut off, and a place without a result
+    is `#N/A`. What reads any cell of the area is computed after it. A row put into the area makes it
+    longer. The other cells cannot be sorted apart, as before; a content written into one stays, and
+    the save then writes that array with its first cell only and the other results as values. An
+    array is fixed when its cell has no `cm` in the file (`arrayFixed` of the range read); with
+    `cm` it counts as dynamic and stays held, as it may grow or shrink. TRANSPOSE, MMULT, LINEST and
+    other functions that make arrays stay held. Acceptance
+    (`apps/sheets/tests/fixed-arrays-live.test.ts`): `is calculated again with an edit, and so is
+what reads any of its cells`, `repeats a column, cuts off what is over, and says #N/A where
+nothing is`, `keeps its area in the saved file and is calculated when that is opened`,
+    `grows with a row put into it`, `leaves a value the user writes into it, and the save has all as
+shown`.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
     from the file. It asks the engine's own parser (`formula-parser.ts`): the tree Univer would run
     has a node for each function and name it does not know and each operator it misreads

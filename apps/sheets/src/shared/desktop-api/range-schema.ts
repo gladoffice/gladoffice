@@ -29,6 +29,8 @@ export const workbookCellRecordSchema = z
     formula: z.string().optional(),
     /// `<f t="array" ref>`: the legacy CSE range this master formula fills.
     arrayRef: z.string().max(64).optional(),
+    /** the array keeps that area; a dynamic one grows and shrinks */
+    arrayFixed: z.literal(true).optional(),
     styleIndex: z.number().int().nonnegative().optional(),
     rich: z.array(richRunSchema).optional(),
   })

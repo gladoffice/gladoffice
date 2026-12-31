@@ -1547,6 +1547,7 @@ pub(crate) struct CellBuilder {
     raw_value: String,
     formula: String,
     array_ref: Option<String>,
+    has_metadata: bool,
     /// Formula inherited from a shared-formula master (`<f t="shared" si/>`).
     shared_follower: bool,
     inline_text: String,
@@ -1590,6 +1591,7 @@ impl CellBuilder {
             raw_value: String::new(),
             formula: String::new(),
             array_ref: None,
+            has_metadata: attribute_value(reader, element, "cm")?.is_some(),
             shared_follower: false,
             inline_text: String::new(),
             inline_runs: Vec::new(),
@@ -1674,6 +1676,7 @@ impl CellBuilder {
             row: self.row,
             column: self.column,
             value,
+            array_fixed: formula.is_some() && self.array_ref.is_some() && !self.has_metadata,
             array_ref: if formula.is_some() {
                 self.array_ref
             } else {

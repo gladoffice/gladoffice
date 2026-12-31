@@ -19,13 +19,17 @@ export const hold = (cell: ICellData): ICellData => ({
 export const isHeld = (cell: unknown): boolean =>
   (cell as Nullable<ICellData>)?.custom?.held === true
 
+/** Whether a calculation has written the cell as a part of an array that keeps its area. The mark
+ *  has the value from before, for when the array is held again. */
+export const isArrayResult = (cell: Nullable<ICellData>): boolean => !!cell?.custom?.inArray
+
 /** Whether the cell has what ends with another content: the file's value, or a placed picture. */
 export const hasOwnContent = (cell: Nullable<ICellData>): boolean =>
   isHeld(cell) || !!cell?.custom?.picture
 
 /** What else is kept with such a cell; null for nothing. */
 export function withoutHold({ custom }: ICellData): ICellData['custom'] {
-  const { held: _, picture: _picture, ...rest } = custom ?? {}
+  const { held: _, picture: _picture, inArray: _inArray, ...rest } = custom ?? {}
   return Object.keys(rest).length > 0 ? rest : null
 }
 

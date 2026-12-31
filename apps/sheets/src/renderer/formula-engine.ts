@@ -8,6 +8,7 @@ import { installSheetRangeReferences } from './formula-3d-reference'
 import { installFormulaExcelFixes } from './formula-excel-fixes'
 import { installExtraFunctions } from './formula-extra-functions'
 import { installDateFunctions } from './formula-functions'
+import { installFixedArrays } from './fixed-arrays'
 import { installFormulaGuard } from './formula-guard'
 import { installFormulaLexerFix } from './formula-lexer-fix'
 import { installFormulaResults } from './formula-null-result'
@@ -60,6 +61,7 @@ export function installFormulaEngine(
   ]
   installTableReferences(runtime, stateRef)
   installHeldRelease(runtime, stateRef)
+  installFixedArrays(runtime, stateRef)
   installFormulaResults(runtime, stateRef)
   installPastGrid(
     runtime,

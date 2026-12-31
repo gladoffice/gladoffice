@@ -170,7 +170,7 @@ describe('sheet apply: the trial ops', () => {
     const added = { op: 'insertCols', sheet, column: 'B', count: 1 }
     const used = await apply(out, [added, { op: 'deleteCols', sheet, column: 'D', count: 1 }])
     expect(used.json().message).toContain('PivotTable "ExpensesByMonth" uses Actual')
-    const free = await apply(out, [added, { op: 'deleteCols', sheet, column: 'C', count: 1 }])
+    const free = await apply(out, [added, { op: 'deleteCols', sheet, column: 'A', count: 1 }])
     expect(free.code, free.stdout).toBe(0)
     expect(await part(out, 'xl/pivotCache/pivotCacheDefinition1.xml')).toContain('ref="A1:C4"')
   })
@@ -231,7 +231,7 @@ describe('sheet apply: the trial ops', () => {
     expect((await apply(out, [PIVOT])).code).toBe(0)
     const read = await run(['sheet', 'read', out, '--sheet', 'Summary', '--formats', '--json'])
     const formats = read.json().detail.formats
-    for (const cell of ['B16', 'C16', 'D16', 'B17', 'D18'])
+    for (const cell of ['B16', 'D16', 'B17', 'C17', 'D18'])
       expect(formats[cell], cell).toMatchObject({ numberFormat: '#,##0' })
     expect(formats.B15?.numberFormat).toBeUndefined()
   })

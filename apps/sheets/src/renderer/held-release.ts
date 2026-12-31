@@ -6,9 +6,10 @@ import { IDefinedNamesService } from '@univerjs/engine-formula'
 import { SetRangeValuesMutation } from '@univerjs/sheets'
 import { START_MUTATION } from './calc-options'
 import { fileFormulaAt, fileValueAt } from './file-cells'
+import { areaAt, valuesBefore } from './fixed-arrays'
 import { takeNewFunctions } from './formula-parser'
 import { indexedFormulaText } from './formula-view'
-import { hold, isHeld } from './held-cells'
+import { hold, isHeld, withoutHold } from './held-cells'
 import { nameNow } from './moved-file-state'
 import { constantCell } from './univer-sync/cell-text'
 import { holdFormulas } from './univer-sync/lazy-window'
@@ -54,7 +55,11 @@ function ask(runtime: UniverRuntime, state: LazyWorkbookState, names: string[]):
         if (!formula || !isNamed(formula)) return
         const arrayRef = fileFormulaAt(...at, state.arrayFormulas)
         const value = fileValueAt(...at)
-        const file = { row, column, formula, value: value ?? null, ...(arrayRef && { arrayRef }) }
+        const file = {
+          ...{ row, column, formula, value: value ?? null },
+          ...(arrayRef && { arrayRef }),
+          ...(fileFormulaAt(...at, state.fixedArrays) && { arrayFixed: true as const }),
+        }
         const [asked] = holdFormulas(state, nameNow(state, subUnitId), [file])
         if (!!asked!.held === isHeld(cell)) return
         changed.push({
@@ -62,8 +67,22 @@ function ask(runtime: UniverRuntime, state: LazyWorkbookState, names: string[]):
           sheetId: subUnitId,
           range: { startRow: row, endRow: row, startColumn: column, endColumn: column },
         })
+        const area = asked!.held && areaAt(...at)
+        if (area)
+          for (const [r, c, old] of valuesBefore(sheet.getSheet(), area)) {
+            ;(cellValue[r] ??= {})[c] = old
+            changed.push({
+              unitId: book.getId(),
+              sheetId: subUnitId,
+              range: { startRow: r, endRow: r, startColumn: c, endColumn: c },
+            })
+          }
         ;(cellValue[row] ??= {})[column] = asked!.held
-          ? { ...constantCell(file.value, false), f: null, custom: hold(cell).custom! }
+          ? {
+              ...constantCell(file.value, false),
+              f: null,
+              custom: hold({ custom: withoutHold(cell) }).custom!,
+            }
           : { f: formula, custom: { ...cell.custom, held: false } }
       })
     if (Object.keys(cellValue).length === 0) continue

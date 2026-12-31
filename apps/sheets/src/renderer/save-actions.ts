@@ -31,8 +31,9 @@ import {
   toSaveVisualAdds,
   toSaveVisualEdits,
 } from './edit-journal'
+import { brokenArrayValues } from './fixed-arrays'
 import { fileFormulaAt } from './file-cells'
-import { cellAreas, isHeld as held } from './held-cells'
+import { cellAreas, isArrayResult, isHeld as held } from './held-cells'
 import { t } from './i18n/locale'
 import { deletedAsErrors, toSaveTableGrowth } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -128,6 +129,7 @@ export async function handleSave(
   const arrays = state.arrayFormulas
   const asWritten = runtime ? deletedAsErrors(runtime, state) : (formula: string) => formula
   for (const edit of edits) if (edit.formula) edit.formula = asWritten(edit.formula)
+  if (runtime) edits.push(...brokenArrayValues(runtime, state))
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -277,7 +279,8 @@ export async function handleSave(
         runtime,
         state,
         (cell, ...at) =>
-          held(cell) || !!(cell?.f && arrays.size && fileFormulaAt(state, ...at, arrays)),
+          !isArrayResult(cell) &&
+          (held(cell) || !!(cell?.f && arrays.size && fileFormulaAt(state, ...at, arrays))),
       ),
       bulkConstantFills,
       structuralOps,

@@ -247,6 +247,10 @@ describe('withoutFormulaResults', () => {
     const out = withoutFormulaResults(xml, 'p', { dynamic })
     expect(out).toContain('<f t="array" ref="A1">SEQUENCE(2)</f>')
     expect(out).toContain('<f t="array" ref="B1:B2">ROW(A1:A2)</f>')
+    // with all its other results written as values, Excel has only the first left to write
+    expect(withoutFormulaResults(xml, 'p', { dynamic, written: new Set(['2|2']) })).toContain(
+      '<f t="array" ref="B1">ROW(A1:A2)</f>',
+    )
     // Codex review 14, P1-3: cm="01" names record 1
     expect(withoutFormulaResults(xml.replace('cm="1"', 'cm="01"'), 'p', { dynamic })).toContain(
       '<f t="array" ref="A1">SEQUENCE(2)</f>',

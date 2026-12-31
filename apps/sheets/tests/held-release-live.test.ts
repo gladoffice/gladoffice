@@ -47,8 +47,8 @@ describe('a held formula', () => {
     expect(b.values()).toEqual([8, 9, 7, 6, 5, 4, 3, 2])
     b.name('Later', '=2')
     await b.settle()
-    expect(b.values()).toEqual([800, 801, 7, 8000, 5, 4, 3, 2])
-    expect(b.held()).toEqual([3, 5, 6, 7])
+    expect(b.values()).toEqual([800, 801, 7, 8000, 5, 4, 800, 200])
+    expect(b.held()).toEqual([3, 5, 6])
     // the formulas are the file's, no edit of the user
     expect([...b.state().editJournal.cells.values()].flatMap((cells) => [...cells.keys()])).toEqual(
       [],
