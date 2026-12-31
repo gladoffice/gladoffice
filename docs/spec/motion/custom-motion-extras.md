@@ -181,7 +181,7 @@ over a card); before this they were faked with stacked copies cross-faded by opa
     strokes itself: editors/design-animation.md, Strokes drawn on natively) in its colour of
     the moment, whatever the number of colours (`LayerMeta.recolour`, 2026-12-31: a slow sky
     passed 64 colours and cost over 1 s a frame). Any other layer, a shape whose own
-    colour is fully see-through and one in a group with a still opacity is drawn from a picture captured once per colour it shows
+    colour is fully see-through and one in a see-through group is drawn from a picture captured once per colour it shows
     (8-bit, as the boil captures once per frame); more than 64 colours in such a layer: it
     is drawn as the player shows it while it has them;
   - the HyperFrames writer carries `fill`, `stroke` and the text colour as CSS keyframes

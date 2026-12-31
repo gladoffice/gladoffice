@@ -108,7 +108,7 @@ export interface LayerMeta {
   artwork?: true
   /**
    * an artwork whose frames a code element draws (code.ts), each at `alpha`: the opacity of
-   * it and its groups that no step sets, which its still picture has and a frame has not;
+   * it and its groups, which its still picture has and a frame has not;
    * a frame it cannot draw shows the poster
    */
   code?: { alpha: number }

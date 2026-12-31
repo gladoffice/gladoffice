@@ -301,8 +301,10 @@ export function splitLayers(
 } {
   const { targets, clips } = animatedTargets(timeline)
   for (const id of reveal) targets.add(id)
-  // the targets whose opacity the frames set (a clip's or blend's target, added below, has none)
-  const moved = new Set(targets)
+  // an element's own opacity as its captured picture has it: a step's is a factor of it, but a
+  // pixel asset's frame group is captured at full opacity (TargetGeom.rest)
+  const baked = (el: CanvasElement) =>
+    el.type === 'group' && el.assetFrame && targets.has(el.id) ? 1 : el.opacity
   const steps = allSteps(timeline)
   // the pictures in a plain frame, which move inside it from one picture of them
   const plain = new Set<string>()
@@ -324,12 +326,12 @@ export function splitLayers(
   if (glyphs) findLetters(page.elements)
   const lettered: Framed = (id) => letters.has(id)
   // the plain shapes the compositor strokes or paints itself, outside a group drawn at a scale
-  // of its own or with an opacity no frame sets (the captured pictures have it in them)
+  // of its own or see-through (the captured pictures have its opacity in them)
   const plainShapes = new Map<string, VectorElement>()
   const findShapes = (els: CanvasElement[]) => {
     for (const el of els)
       if (el.type === 'group') {
-        if (!el.drawScale && (el.opacity === 1 || moved.has(el.id))) findShapes(el.children)
+        if (!el.drawScale && baked(el) === 1) findShapes(el.children)
       } else if (vectorShape(el, els)) plainShapes.set(el.id, el)
   }
   if (strokes) findShapes(page.elements)
@@ -364,8 +366,7 @@ export function splitLayers(
     from = 0,
     quiet = false,
     faded = false,
-    // the opacity of the groups around them that no step moves: baked into still pictures,
-    // not into a live frame
+    // the opacity of the groups around them: baked into still pictures, not into a live frame
     fade = 1,
   ) => {
     for (const el of els) {
@@ -421,15 +422,7 @@ export function splitLayers(
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
       if (el.type === 'group' && !runs) {
-        walk(
-          el.children,
-          own,
-          box,
-          start,
-          still,
-          faded || el.opacity < 1,
-          moved.has(el.id) ? fade : fade * el.opacity,
-        )
+        walk(el.children, own, box, start, still, faded || el.opacity < 1, fade * baked(el))
         continue
       }
       const paras = [...measured.entries()]
@@ -472,7 +465,7 @@ export function splitLayers(
           ...(model || artwork ? { clock: runs ? 0 : start } : {}),
           ...(lives ? { clock: living.get(el.id)!, living: true as const } : {}),
           ...(artwork ? { artwork: true as const } : {}),
-          ...(runs ? { code: { alpha: moved.has(el.id) ? fade : fade * el.opacity } } : {}),
+          ...(runs ? { code: { alpha: fade * baked(el) } } : {}),
         })
     }
   }

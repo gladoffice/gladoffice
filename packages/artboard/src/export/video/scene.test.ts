@@ -458,6 +458,15 @@ describe('colour keyframes in the video export (custom-motion-extras.md 12.9)', 
         opacity: 0.5,
         children: [slow('dimmed', createShape(box), '#000000', '#ffffff', 'fillColor')],
       } as unknown as CanvasElement,
+      // and a moving one's: its steps' opacity is a factor of it
+      {
+        ...createShape(box),
+        type: 'group',
+        id: 'arriving',
+        opacity: 0.5,
+        animations: [fx({ effect: 'fade', duration: 500 })],
+        children: [slow('carried', createShape(box), '#000000', '#ffffff', 'fillColor')],
+      } as unknown as CanvasElement,
     ]
     const page: Page = { ...createPage(), elements }
     const t = buildTimeline(page, { width: 960, height: 540, seed: 's' })
@@ -479,7 +488,7 @@ describe('colour keyframes in the video export (custom-motion-extras.md 12.9)', 
       expect(layer.tints, id).toBeUndefined()
       expect(layer.recolour!.id).toBe(id)
     }
-    for (const id of ['lifted', 'ghost', 'outlined', 'dimmed']) {
+    for (const id of ['lifted', 'ghost', 'outlined', 'dimmed', 'carried']) {
       const layer = meta.layers[layerOf(id)]!
       expect(layer.recolour, id).toBeUndefined()
       expect(layer.sampled!.length, id).toBeGreaterThan(0)
