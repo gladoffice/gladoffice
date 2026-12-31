@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Kesan, penanda dan pemangkasan bentuk",
-      "text": "Di bawah **Kesan**, bentuk mendapat mod adunan, kabur atau bayang jatuh. Garis atau laluan boleh berakhir dengan anak panah, segi tiga, bulatan, segi empat sama atau sengkang, ditetapkan sebagai **Penanda awal** dan **Penanda akhir**. Isian boleh berupa kecerunan linear atau jejari, yang anda putar dan regangkan dengan pemegang pada bentuk. Sunting › Cipta Topeng Klip memaparkan satu bentuk hanya di dalam bentuk lain, dan **Cipta topeng kelegapan** memudarkannya mengikut terang gelap bentuk di atasnya."
+      "text": "Di bawah **Kesan**, bentuk mendapat mod adunan, kabur atau bayang jatuh. Garis atau laluan boleh berakhir dengan anak panah, segi tiga, bulatan, segi empat sama atau sengkang, ditetapkan sebagai **Penanda awal** dan **Penanda akhir**. Isian boleh berupa kecerunan linear atau jejari, yang anda putar dan regangkan dengan pemegang pada bentuk. Sunting › Cipta topeng pemotong memaparkan satu bentuk hanya di dalam bentuk lain, dan **Cipta topeng kelegapan** memudarkannya mengikut terang gelap bentuk di atasnya."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Tulang untuk watak",
-      "text": "Bina rangka dengan alat **Tulang**, sambungkan bahagian watak pada tulangnya, dan posisikan lengan atau kaki dengan menyeret sasaran IKnya. **Melentur dengan** menjadikan satu laluan melentur pada beberapa tulang. Apabila lapisan dinamakan head, chest, upper-arm-l dan sebagainya, **Pasang rangka mengikut nama lapisan** membina seluruh rangka. Fail DragonBones dimasukkan melalui Fail › Import Lottie…."
+      "text": "Bina rangka dengan alat **Tulang**, sambungkan bahagian watak pada tulangnya, dan posisikan lengan atau kaki dengan menyeret sasaran IKnya. **Melentur dengan** menjadikan satu laluan melentur pada beberapa tulang. Apabila lapisan dinamakan head, chest, upper-arm-l dan sebagainya, **Bina rig ikut nama lapisan** membina seluruh rangka. Fail DragonBones dimasukkan melalui Fail › Import Lottie…."
     },
     {
       "glyph": "library",

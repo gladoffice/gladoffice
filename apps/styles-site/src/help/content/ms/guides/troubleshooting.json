@@ -11,7 +11,7 @@
     },
     {
       "q": "Fail tidak boleh dibuka. Apakah yang boleh saya lakukan?",
-      "a": "Jika aplikasi belum bermula selepas 15 saat, atau gagal, atau fail masih dibuka selepas tiga minit, tabnya memaparkan **Tidak dapat dibuka** bersama **Cuba lagi**, dan **Laporkan di GitHub** untuk memaklumkan kami. Fail yang sangat besar mungkin masih terbuka selepas itu, dan mesej tersebut akan hilang. Apabila tajuknya menyatakan **Pelayar ini tidak dapat membuka** fail itu, pelayar anda tiada apa yang diperlukan oleh format tersebut, seperti penyahkod untuk foto HEIC, dan mesej menyatakan alternatif yang boleh digunakan."
+      "a": "Jika aplikasi belum bermula selepas 15 saat, atau gagal, atau fail masih dibuka selepas tiga minit, tabnya memaparkan **Tidak dapat membuka** bersama **Cuba lagi**, dan **Laporkan di GitHub** untuk memaklumkan kami. Fail yang sangat besar mungkin masih terbuka selepas itu, dan mesej tersebut akan hilang. Apabila tajuknya menyatakan **Pelayar ini tidak dapat membuka** fail itu, pelayar anda tiada apa yang diperlukan oleh format tersebut, seperti penyahkod untuk foto HEIC, dan mesej menyatakan alternatif yang boleh digunakan."
     },
     {
       "q": "Mengapakah bar muat turun muncul apabila aplikasi dibuka?",
