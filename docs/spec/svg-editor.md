@@ -101,7 +101,9 @@ Alpha ships it on, with no Preview label. With it off:
   selection box), the Node tool's points and Properties › Path, a line's or a path's markers,
   an embedded HTML layer's section, and Properties' Effects, font field and dropdowns (any
   selection; 2026-12-07, when those dropdowns became LazySelects: until the parts are there a
-  dropdown's label stands alone); since build 34 also the box a text layer is typed in
+  dropdown's label stands alone), and since 2026-12-31 the edits the Bone tool, Delete and
+  Properties make to bones, and Edit › Reverse path direction and Simplify path; a library
+  item's insertion loads with the first one; since build 34 also the box a text layer is typed in
   on the canvas (`TextEditBox.svelte`, its own chunk), and since 2026-12-24 Animate mode's
   timeline (`components/Timeline`, the `svg-timeline` chunk with the number field the onion
   skin's settings share, about 9 KB Brotli): a drawing without tracks opens in Design mode,

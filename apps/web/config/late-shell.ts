@@ -42,6 +42,10 @@ const LEFT_OUT: Rule[] = [
     why: 'large, and in the lists of the editors that use them',
   },
   {
+    module: /\/apps\/web\/src\/chart-film\.ts$/,
+    why: "Sheets' Data to video: the artboard's document model and .glad writer; the film opens in the Video editor, whose own code is stored with its first use too",
+  },
+  {
     module: /\/packages\/ui\/src\/command-search\//,
     why: "command search needs the editor's own half too, which only the lists of Sheets and Audio hold: in the other editors it opens offline only once it was used online",
   },

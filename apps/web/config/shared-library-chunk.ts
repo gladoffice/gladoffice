@@ -46,6 +46,7 @@ import {
   unitFields,
   unknownFile,
   uiShapes,
+  upscaleCommands,
   upscaleParts,
   imageAdjust,
   imageAnimation,
@@ -134,6 +135,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (appUpdates.test(path)) return 'app-updates'
   // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
   if (upscaleParts.test(path)) return 'upscale'
+  if (upscaleCommands.test(path)) return 'upscale-command'
   if (cutoutClient.test(path)) return 'cutout-client'
   // the image editor's long actions and the small on-use parts with them (config/shared-helpers.ts)
   if (imageOnUse.test(path)) return 'long-actions'

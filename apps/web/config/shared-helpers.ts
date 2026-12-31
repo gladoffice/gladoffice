@@ -561,15 +561,23 @@ export const lexiconExpand =
 
 /**
  * The image editor's Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance):
- * its command, the dialog with its page-side
- * client and tile maths, as ONE chunk, `upscale`, loaded when the Image menu's or the Crop
+ * the dialog with its page-side client and tile maths and the job on another editor's picture, as
+ * ONE chunk, `upscale`, loaded when the Image menu's or the Crop
  * flyout's row is chosen or the AI's `upscale` op runs; in no first open. Left to Rollup they
  * were six chunks of 0.3 to 3 KB, each a request on first use (AGENTS.md pitfall 9). Colorize's
- * command, client and merge (docs/spec/image-editor.md, Colorize) join it: a few KB, the same
- * dialog and model worker.
+ * client and merge (docs/spec/image-editor.md, Colorize) join it: a few KB, the same dialog and
+ * model worker.
  */
 export const upscaleParts =
-  /\/packages\/(?:image-editor\/src\/size\/(?:upscale-(?:command|picture)|colorize-command)\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+  /\/packages\/(?:image-editor\/src\/size\/upscale-picture\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+
+/**
+ * The menu commands of both, beside `upscale` and not in it: they import the editor's
+ * own code, and Design and Slides load `upscale` without the editor. In one chunk with it they
+ * made Rollup cut the image editor's first open in two (3 KB Brotli).
+ */
+export const upscaleCommands =
+  /\/packages\/image-editor\/src\/size\/(?:upscale|colorize)-command\.ts$/
 
 /**
  * The image editor's long actions with the small parts several on-use parts share and its

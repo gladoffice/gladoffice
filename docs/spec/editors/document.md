@@ -55,7 +55,8 @@ tools out of the static imports`.
   panels load when first shown (`docs-panels.ts`); idle preload includes the ruler,
   Navigation, Comments, Styles and Compare. The Markdown tools load for a Markdown file.
   Find stays in the first open, as what is typed right after Ctrl+F would go into the
-  document while it loads. The Ask AI popover loads the same way, and
+  document while it loads. The Paste Options button loads just after the first paint; a paste
+  before it is in shows none. The Ask AI popover loads the same way, and
   only once an AI provider is configured. Acceptance:
   `a ribbon tab other than Home loads on first use and renders as before`,
   `the ribbon keeps its height while a tab loads`,
