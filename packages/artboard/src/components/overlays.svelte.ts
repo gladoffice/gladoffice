@@ -6,7 +6,8 @@
  * confirm/choice dialogs and the right-click context menu.
  *
  * State lives here so any code — store actions, keyboard shortcuts, the web
- * app's pages — can open them; `OverlayHost` (mounted once by the app) draws them.
+ * app's pages — can open them; `OverlayHost` (mounted once by the app) draws them, a question with
+ * `dialogs/ChoiceDialog.svelte`, which loads with the first one.
  */
 import type { Platform } from '@gladoffice/platform'
 import { showToast, type ToastData } from '@gladoffice/ui/toast-bus'
