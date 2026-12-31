@@ -56,6 +56,7 @@ export default {
   colorizeHelp:
     'تلوّن الصورة الملتقطة بالأبيض والأسود. الألوان تقديرية، وخفض شدتها يعطي ألوانًا أهدأ.',
   colorizeFailed: 'لا تعمل ميزة «تلوين» على هذا الجهاز.',
+  recognizeText: 'التعرّف على النص',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

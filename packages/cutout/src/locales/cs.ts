@@ -56,6 +56,7 @@ export default {
   colorizeHelp:
     'Obarví černobílou fotografii. Barvy se odhadují a při nižší intenzitě budou jemnější.',
   colorizeFailed: 'Kolorování na tomto zařízení nefunguje.',
+  recognizeText: 'Rozpoznat text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

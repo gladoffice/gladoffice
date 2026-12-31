@@ -37,6 +37,22 @@ export const LARGER_MODELS = {
     gpu: true,
     memoryGb: 3,
   },
+  ocr: {
+    files: [
+      'larger/ppocr-characters.json',
+      'larger/ppocr-turn.onnx',
+      'larger/ppocr-v6-det.onnx',
+      'larger/ppocr-v6-rec.onnx',
+      'larger/ppocr-v5-korean-rec.onnx',
+      'larger/ppocr-v5-cyrillic-rec.onnx',
+      'larger/ppocr-v5-arabic-rec.onnx',
+      'larger/ppocr-v5-devanagari-rec.onnx',
+      'larger/ppocr-v5-thai-rec.onnx',
+    ],
+    name: 'recognizeText',
+    gpu: false,
+    memoryGb: 3,
+  },
 } as const satisfies Record<string, LargerModel>
 
 export type LargerId = keyof typeof LARGER_MODELS

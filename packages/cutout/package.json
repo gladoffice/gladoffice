@@ -15,6 +15,7 @@
     "./upscale-dialog": "./src/upscale-dialog.ts",
     "./colorize": "./src/colorize-client.ts",
     "./folder": "./src/folder.ts",
+    "./i18n": "./src/i18n.ts",
     "./larger": "./src/larger.ts",
     "./LargerModel.svelte": "./src/LargerModel.svelte",
     "./RemoveBackgroundDialog.svelte": "./src/RemoveBackgroundDialog.svelte"

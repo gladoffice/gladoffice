@@ -1096,6 +1096,77 @@ not held to two where it is unknown`, `packages/ocr/tests/pool.test.ts`). Lepton
 (`setMsgSeverity(L_SEVERITY_NONE)` when the library exports it, else its warnings are
 compiled out), so a new engine writes nothing to the app's error output.
 
+### OCR with the large model (PP-OCRv6)
+
+Desktop app only (decision 2026-12-31). Once its models are downloaded, `@gladoffice/ocr` reads
+pages with PaddleOCR's PP-OCRv6 medium (Apache-2.0, code and weights) on the app's ONNX Runtime
+instead of Tesseract. The callers (the PDF editor's OCR and Office conversion, the image editor's
+Recognize text, the AI attachments) do not change: `createOcrWorker` answers a worker with the
+same `recognize` and `terminate`, whose words have a box, a confidence, a line and a block.
+
+**Which languages.** One recogniser reads a page, chosen by the languages asked for; English goes
+with every one. Any other mix, Vietnamese (the models lack its tone-marked letters) and Hebrew
+(no model) stay with Tesseract.
+
+| Languages                                                       | Recogniser             |
+| --------------------------------------------------------------- | ---------------------- |
+| eng chi_sim chi_tra jpn fra deu spa por ita nld pol ces ind msa | PP-OCRv6 medium        |
+| kor, rus, ara, hin, tha                                         | that script's PP-OCRv5 |
+
+**When.** The app's caps offer `onnx`, the shared store of large models holds this one (its offer,
+size, download, checksum, removal and memory rule: Large models), and the languages have a
+recogniser. Else, and for any page that fails (`withNativeFallback`, label `large OCR`), the worker
+is the one of today: the app's Tesseract, then tesseract.js.
+
+**The models** are PaddlePaddle's official ONNX files with their first and last steps moved into the
+graph (`packages/ocr/tools/convert-ppocr.py`), so that only bytes cross the app's port: pixels go in
+as `uint8` `[N, H, W, 3]` RGB, the detector answers its map as `uint8`, and a recogniser answers
+the best character and its probability at each step (`int32`, `float32`) instead of 18,710 floats a
+step, 7 MB a line. The weights are not changed. One file, `ppocr-characters.json`, holds each
+recogniser's characters.
+
+**Reading a page** (`packages/ocr/src/large/`, no browser global, so tests run it in Node):
+
+1. The page's quarter turn, by the orientation model on a small copy. `recognizeBestOrientation`
+   asks it first and reads that way up; the other turns are read only when that reads poorly.
+2. Text regions, by the detector on a copy at most 1,920 pixels long: connected areas of the map,
+   each its smallest turned rectangle, grown by the model's own ratio. A slanted line keeps its slant.
+3. Each region, straightened to 48 pixels high (one much taller than wide is read from top to
+   bottom), goes through the recogniser in batches of like width.
+4. Words: the recogniser gives spaces and each character's place along the line. A word's edges
+   are the clear columns between two words, and a line's top and bottom are its first and last rows
+   with ink, so the boxes fit the print as Tesseract's do. Chinese, Japanese and Thai have no
+   spaces: a run without a wide gap is one word. Arabic is answered in reading order.
+5. Lines and blocks: regions of one height are one line; a clear gutter between two sides of
+   running text makes columns, a wide space makes a new block. A table's rows stay rows.
+
+It runs in one Web Worker for the page (`serveNativeOnnx` with `cpu`), however many workers the
+page pool asks for: the runtime already uses every core for one page, and the app keeps four
+sessions in all. The pool still draws the next pages meanwhile. The last `terminate` ends the
+Web Worker and its sessions.
+
+The Office conversion reads its pages in a worker of its own; it reaches the page's model through
+a `MessagePort` (`serveLarge`, `largeThrough`).
+
+Size budget: 950 lines of source without tests and the conversion script.
+
+Tables: not built. PaddleOCR's own figure for its small table model is 64 % and it needs another
+152 MB; the Office conversion finds ruled tables itself.
+
+Acceptance (`packages/ocr/tests/large.test.ts`, `large-worker.test.ts`):
+`a slanted region is its smallest turned rectangle, grown`, `a faint or tiny area is no region`,
+`a region is straightened, and a tall one read from top to bottom`,
+`repeated steps are one character and spaces part words`,
+`word edges are the clear columns between words and the box fits the ink`,
+`a wide gap parts words in a script without spaces`,
+`Arabic words are in reading order with numbers kept`,
+`two columns are read one after the other and a table by rows`,
+`one recogniser reads the languages asked for, or none does`,
+`the large model reads when it is here, else the worker of today`,
+`a page the large model cannot read is read by the worker of today`,
+`workers share one large model and the last to end closes it`,
+`the page's turn is asked first and read once`.
+
 ### Multi-core batch (owner, 2026-12-05; pulled forward 2026-12-10)
 
 Batch operations process files in parallel where the work leaves the page's thread (a worker,
