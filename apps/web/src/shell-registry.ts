@@ -39,6 +39,7 @@ import {
   pagedOnUse,
   pagedWorkerParts,
   imageLikely,
+  laterSounds,
   imageOnUse,
   imageWorkerParts,
   lazySelect,
@@ -530,7 +531,7 @@ export const kindBuild = {
     likelyAfterOpen: artboardLikely,
     onUseAfterOpen: [...artboardOnUse, talkOnUse],
     workersOnUse: artboardWorkers,
-    workerPartsOnUse: artboardWorkerParts,
+    workerPartsOnUse: [...artboardWorkerParts, laterSounds],
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
