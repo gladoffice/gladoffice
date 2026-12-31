@@ -344,7 +344,7 @@ export const materials: Sfx1Module[] = [
     b.room(0.35, 0.45)
     b.soften(2)
   }),
-  sound('wood-tap', 'Wood tap', 'tapwood', 1, 'wood, tap, table, desk, fingers', (b) => {
+  sound('wood-tap', 'Taps on wood', 'tapwood', 1, 'wood, tap, table, desk, fingers', (b) => {
     const table = body(540, PLATE, WOOD, 0.3)
     for (const [t, v] of [[0.005, 0.8], [0.19, 0.75], [0.375, 0.8], [0.56, 1]] as const) {
       b.strike(t, v, table, 0.0003, b.pick(0.98, 1.02))
@@ -454,7 +454,7 @@ export const materials: Sfx1Module[] = [
     b.soften(1.5)
   }),
   // ── glass ──
-  sound('glass-tap', 'Glass tap', 'glasstap', 0.95, 'glass, tap, spoon, toast, tink', (b) => {
+  sound('glass-tap', 'Taps on glass', 'glasstap', 0.95, 'glass, tap, spoon, toast, tink', (b) => {
     const glass = body(1640, RIM, GLASS, 0.1)
     for (const [t, v] of [[0.004, 0.8], [0.2, 0.75], [0.4, 1]] as const) {
       b.strike(t, v, glass, 0.00013)
@@ -479,8 +479,8 @@ export const materials: Sfx1Module[] = [
     b.puff(0.004, 0.7, 5200, 0.5, 0.003, 0.0002)
     // the crack runs on in jumps, each a run of tiny fractures
     for (const [t, v] of [[0.24, 0.4], [0.41, 0.3], [0.72, 0.75], [0.98, 0.3]] as const) {
-      b.strike(t, v, pane, 0.0001, b.pick(0.94, 1.1))
-      b.grains(t, t + 0.12, (s) => v * Math.exp((t - s) / 0.04), () => 380, [2800, 11000], 0.0014, 2)
+      b.strike(t, v / 3, pane, 0.0001, b.pick(0.94, 1.1))
+      b.grains(t, t + 0.25, (s) => 3 * v * Math.exp((t - s) / 0.08), line([t, 600], [t + 0.25, 100]), [2800, 11000], 0.0014, 2)
     }
     b.room(0.2, 0.35, 9000)
     b.soften(2.2)
@@ -608,10 +608,10 @@ export const materials: Sfx1Module[] = [
   }),
   // ── cloth, leather, rubber ──
   sound('cloth-rip', 'Cloth rip', 'clothrip', 1, 'cloth, fabric, rip, tear, clothes', (b) => {
-    // thread after thread at the pace of the weave, faster as the tear runs
+    // thread after thread, a little faster as the tear runs; an even pace would be a zip
     const pull = line([0, 0.2], [0.08, 0.8], [0.4, 0.7], [0.78, 1], [0.86, 0.05], [1, 0])
-    b.drive(0, 1, b.slip(1, line([0, 170], [0.3, 330], [0.8, 690]), 0.22, pull), [[1150, 0.8, 0.0014], [2300, 1, 0.0009], [4300, 0.8, 0.0005]])
-    b.air(0, 0.4, 1, [[2300, 0.6, 1], [5200, 0.7, 0.6]], pull)
+    b.drive(0, 1, b.slip(1, line([0, 200], [0.8, 400]), 0.7, pull), [[1150, 0.8, 0.0014], [2300, 1, 0.0009], [4300, 0.8, 0.0005]])
+    b.air(0, 0.7, 1, [[2300, 0.6, 1], [5200, 0.7, 0.6]], pull)
     b.room(0.12, 0.25)
   }),
   sound('cloth-rustle', 'Clothes rustle', 'clothes', 1.8, 'cloth, clothes, rustle, fabric, jacket', (b) => {
