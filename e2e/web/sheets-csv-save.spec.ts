@@ -69,10 +69,13 @@ test('a key pressed the moment a file opens is in the cell', async ({ page }, in
       observer.disconnect()
       input.focus()
       document.execCommand('insertText', false, '4')
+      input.dataset.firstKey = 'pressed'
     }).observe(document, { subtree: true, childList: true, attributeFilter: ['aria-busy'] })
   })
   const frame = await openText(page, info, 'csv')
   await expect(frame.locator('.status-msg')).toContainText(/Workbook fully loaded|rows available/)
+  // the rows can be there before the window takes its first key
+  await expect(frame.locator('[data-first-key]')).toBeAttached()
   await page.keyboard.type('2')
   await page.keyboard.press('Enter')
   await expect.poll(() => cell(frame, 'A1')).toBe(42)

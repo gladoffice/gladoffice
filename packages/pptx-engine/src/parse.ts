@@ -10,6 +10,7 @@
 import { namedActionOf } from './named-action'
 import { XMLParser } from './glad/parse-memo'
 import { diagramData } from './glad/diagram-data'
+import { inDiagramDirection } from './glad/mirror-shapes'
 import { outlineOver } from './glad/style-outline'
 import { layoutHierTree, parseHierConstraints } from './dgm-hier'
 import { scanSlide, type SpElement } from './scan'
@@ -1762,7 +1763,8 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
           colorsXml,
           layoutXml,
         )
-        if (shapes.length) el.previewShapes = shapes
+        if (shapes.length)
+          el.previewShapes = inDiagramDirection(shapes, dataXml, transform.offset.cx)
       }
     }
   }

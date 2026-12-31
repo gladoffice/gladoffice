@@ -46,6 +46,8 @@
     "=INDEX(TOROW({1,2;3,4},0,TRUE),1,2)": 3,
     "=TEXTJOIN(\",\",TRUE,UNIQUE(A1:A3,FALSE,TRUE))": "West",
     "=XLOOKUP(1,B1:B3,SEQUENCE(3))": 2,
+    "=SUM(INDEX(SEQUENCE(2,3),0,2))": 7,
+    "=SUM(CHOOSECOLS(SEQUENCE(2,3),-1,1))": 14,
     "=MAX({1,5,3})": 5
   }
 }

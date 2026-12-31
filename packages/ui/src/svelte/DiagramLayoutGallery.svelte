@@ -4,6 +4,7 @@
      and Docs. Names are Office's in English, passed through the host's `label`. -->
 <script lang="ts">
   import {
+    curveAsBand,
     DIAGRAM_LAYOUT_NAMES,
     diagramDrawing,
     sampleDiagram,
@@ -35,7 +36,9 @@
   const thumbs = $derived(
     layouts.map((id) => ({
       id,
-      shapes: diagramDrawing(sampleDiagram(id, ''), W, H).filter((s) => !s.texts || s.fillHex),
+      shapes: diagramDrawing(sampleDiagram(id, ''), W, H)
+        .filter((s) => !s.texts || s.fillHex)
+        .map((s) => curveAsBand(s)),
     })),
   )
 

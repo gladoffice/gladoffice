@@ -304,6 +304,66 @@ styles('kids', {
   kit: ['kickDrum', 'clap', 'shaker'],
 })
 
+// the styles of the pieces of 2026-12-31 (Adding jobs)
+styles('techno trance drum-and-bass trap-beat electro-swing', {
+  pluck: ['cleanGuitar', 'harp'],
+  lead: ['sawLead', 'supersaw', 'saxophone'],
+  organ: ['piano', 'choir'],
+  bass: ['sub808', 'fmBass'],
+  pad: ['stringSection', 'choir'],
+  kit: ['kick', 'snare', 'hat'],
+})
+styles('indie-rock punk-pop soft-rock surf-rock sports-anthem', {
+  pluck: ['cleanGuitar', 'distortionGuitar'],
+  lead: ['distortionGuitar', 'cleanGuitar', 'trumpet'],
+  organ: ['organ', 'piano'],
+  bass: ['fingerBass'],
+  pad: ['stringSection', 'choir'],
+})
+styles('disco contemporary-rnb ska quiz-show news-bed podcast-intro logo-ident', {
+  pluck: ['cleanGuitar', 'steelGuitar'],
+  lead: ['saxophone', 'trumpet', 'clarinet'],
+  organ: ['organ', 'piano'],
+  bass: ['fingerBass', 'slapBass'],
+  pad: ['stringSection', 'brassSection'],
+})
+styles('boogie-woogie ragtime', {
+  pluck: ['banjo', 'cleanGuitar'],
+  lead: ['clarinet', 'trumpet', 'saxophone'],
+  organ: ['piano'],
+  bell: ['xylophone', 'vibraphone'],
+  bass: ['doubleBass', 'tuba'],
+})
+styles('birthday-party classroom-calm sea-shanty', {
+  pluck: ['ukulele', 'steelGuitar', 'mandolin'],
+  lead: ['clarinet', 'fiddle', 'flute'],
+  organ: ['accordion', 'piano'],
+  bell: ['glockenspiel', 'marimba'],
+  bass: ['fingerBass', 'doubleBass'],
+  kit: ['kickDrum', 'clap', 'tambourine'],
+})
+styles('lullaby wedding remembrance ramadan-evening waltz-orchestra', {
+  pluck: ['harp', 'nylonGuitar'],
+  lead: ['cello', 'violin', 'clarinet'],
+  organ: ['piano', 'stringSection'],
+  bell: ['celesta', 'vibraphone'],
+  bass: ['doubleBass'],
+  pad: ['stringSection', 'choir'],
+  kit: ['timpani', 'triangle', 'shaker'],
+})
+palettes['ramadan-evening']!.pluck = ['oud', 'harp']
+styles('graduation-march spooky-halloween medieval-renaissance', {
+  pluck: ['harp', 'nylonGuitar'],
+  lead: ['flute', 'clarinet', 'violin'],
+  organ: ['stringSection', 'organ'],
+  bell: ['celesta', 'xylophone'],
+  bass: ['doubleBass', 'cello'],
+  pad: ['stringSection', 'choir'],
+  kit: ['timpani', 'snareDrum', 'tambourine'],
+})
+palettes['graduation-march']!.lead = ['brassSection', 'frenchHorn', 'flute']
+palettes['medieval-renaissance']!.kit = ['djembe', 'tambourine', 'triangle']
+
 const regional: Partial<Record<Preset, string[]>> = {
   taiko: [
     'japanese-traditional',
@@ -313,7 +373,7 @@ const regional: Partial<Record<Preset, string[]>> = {
     'mongolian-steppe',
   ],
   accordion:
-    'warm-acoustic pastoral game-cozy game-puzzle game-jingles holiday game-town celtic irish-folk balkan klezmer slavic-folk nordic-folk french-musette italian-tarantella polka-waltz german-oompah cajun-zydeco country-bluegrass tango fado'.split(
+    'warm-acoustic pastoral game-cozy game-puzzle game-jingles holiday game-town celtic irish-folk balkan klezmer slavic-folk nordic-folk french-musette italian-tarantella polka-waltz german-oompah cajun-zydeco country-bluegrass tango fado birthday-party kids medieval-renaissance sea-shanty'.split(
       ' ',
     ),
   guzheng: ['chinese-jiangnan', 'chinese-festive', 'east-asian'],
@@ -322,7 +382,7 @@ const regional: Partial<Record<Preset, string[]>> = {
   dizi: ['chinese-jiangnan', 'chinese-festive', 'east-asian'],
   koto: ['japanese-traditional', 'okinawan', 'east-asian'],
   shakuhachi: ['japanese-traditional', 'okinawan', 'east-asian'],
-  oud: ['arabic', 'persian', 'turkish'],
+  oud: ['arabic', 'persian', 'turkish', 'ramadan-evening'],
   ney: ['arabic', 'persian', 'turkish'],
   sitar: ['bhangra', 'bollywood', 'indian-classical'],
   kora: ['kora-west-africa', 'desert-blues'],

@@ -7,7 +7,7 @@
   // any other view itself. A family and a
   // sub-category have a page of their own: a view of another one (or none, from such a page)
   // opens that page instead of changing this one (Family page, Sub-category page).
-  import { onMount, untrack, type Snippet } from 'svelte'
+  import { onMount, tick, untrack, type Snippet } from 'svelte'
   import type { OccasionLinks, OccasionStrings } from '../lib/occasion.svelte'
   import OccasionMenu from './OccasionMenu.svelte'
   import { onStyleFavourites, readStyleFavourites } from '@gladoffice/ui/style-favourites'
@@ -262,8 +262,12 @@
       if (options.push === false) history.replaceState(null, '', url)
       else history.pushState(null, '', url)
     }
-    if (options.scroll && top && top.getBoundingClientRect().top < 0)
-      top.scrollIntoView({ block: 'start' })
+    if (!options.scroll || !top) return
+    if (top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start' })
+    // from the pager to the new page's first style, for the keyboard and a screen reader
+    void tick().then(() =>
+      top?.querySelector<HTMLElement>('.style-card')?.focus({ preventScroll: true }),
+    )
   }
   const set = (patch: Partial<BrowseState>) => go({ ...view, ...patch, page: 1 })
 
@@ -327,6 +331,13 @@
       row.scrollLeft += at.left - box.left - (box.width - at.width) / 2
     }
   })
+
+  // Chromium leaves a half-hidden link of a scrolling row where it is when Tab reaches it; a
+  // click's focus must not move the link away from under the pointer
+  function showTab(event: FocusEvent) {
+    const link = (event.target as HTMLElement).closest('a:focus-visible')
+    link?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
 
   // a family links its page (`familyLink`)
   const tabHref = (id?: string) => browseUrl(lang, { family: id, page: 1 })
@@ -392,7 +403,7 @@
     <OccasionMenu {lang} strings={occasionStrings} links={occasionLinks} />
   </div>
 
-  <aside class="browse-side" aria-label={strings.filters} bind:this={side}>
+  <aside class="browse-side" aria-label={strings.filters} bind:this={side} onfocusin={showTab}>
     <nav class="families" aria-label={strings.families}>
       <!-- the visitor's favourites (Favourites), their count once the page runs -->
       <a

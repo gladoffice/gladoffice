@@ -19,7 +19,7 @@ export function publishTargets(
   if (!canPublishSite()) return [new GithubTarget(published.github, id, githubOnTheWeb, true)]
   const targets = [
     new CloudflareTarget(published.cloudflare, name),
-    new GithubTarget(published.github, id, githubFromTheDesktop, false),
+    new GithubTarget(published.github, id, githubFromTheDesktop, false, name || undefined),
   ]
   return published.github && !published.cloudflare ? targets.reverse() : targets
 }

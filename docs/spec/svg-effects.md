@@ -177,8 +177,9 @@ in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mas
 - **SVG:** the group gets `mask="url(#mask-N)"` and `<defs>` a `<mask id="mask-N">` holding
   the mask layer's full markup (`mask-type="alpha"` in alpha mode; content
   in userSpaceOnUse, the group's own coordinates; `serializeMaskDefinitions`). The region is
-  explicit, on the canvas too: 200,000 units each way around the origin (`MASK_REGION`), as
-  the default region, the group's box and 10 %, is empty for a straight line. The animated
+  explicit, on the canvas too: 200,000 units wide and high around the origin (`maskRegion`), as
+  the default region, the group's box and 10 %, is empty for a straight line. For a mask layer
+  far from the origin (map coordinates) it is around the nearest multiple of 100,000. The animated
   SVG writes the mask layer with its animation.
 - **Lottie:** written unmasked, the mask layer left out, one warning
   (`io.lottie.maskIgnored`).
@@ -191,7 +192,8 @@ in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mas
   region or other units stays verbatim (a copy for each use would let a small file grow
   without a limit). So does a mask that inherits a style (from the root, a `<defs>` or a
   group around it, by attribute, `style` or stylesheet), as a layer holds only some of them;
-  what it inherits is written on the `<mask>`, so it draws the same from the kept `<defs>`.
+  what it inherits is written on the `<mask>`, also in place of `inherit`, a relative font size
+  in px, so it draws the same from the kept `<defs>`.
 - **PDF export:** written unmasked, the mask layer left out, with the notice
   `export.pdf.keptMarkup`.
 - **Agent:** `mask {ids, id?, name?, mode?}` (group `shapes`, default luminance);
@@ -209,6 +211,9 @@ in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mas
   - `a masked straight line keeps its mask region and opens as a masked group again`
   - `a mask two groups share, or on a clipping group, stays verbatim`
   - `a mask that inherits styles stays verbatim and takes them along`
+  - `a mask that says inherit takes the value it inherits`
+  - `a mask takes a relative font size once`
+  - `a masked group far from the origin keeps its artwork inside the mask region`
   - `the PDF export leaves the mask layer out and says so` (`io/pdf-export.test.ts`)
   - `mask and releaseMask make and release an opacity mask`
   - `the Edit menu makes and releases an opacity mask`

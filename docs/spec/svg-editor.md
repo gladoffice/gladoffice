@@ -344,8 +344,10 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   Code mode and SVG exports write the same; frames for PNG and video, and of an
   animated drawing in a Design video (`artwork.test.ts`), have the artboard's px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
 - **No namespace:** an SVG whose root has none, as inline SVG copied out of a web page, opens with its
-  shapes and is saved with the namespace. Acceptance (`io/svg-file.test.ts`): `a drawing copied out
-of a web page, without its namespace, opens with its shapes`.
+  shapes and is saved with the namespace; one whose `xlink:` links have no declaration, as HTML needs
+  none either, opens too, also in Code mode. Acceptance (`io/svg-file.test.ts`): `a drawing copied out
+of a web page, without its namespace, opens with its shapes`, `a drawing copied out of a web page
+with xlink links it does not declare opens`.
 - **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
   2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
   (markup the editor keeps as it is, `<defs>`, kept attributes, the metadata model's
@@ -1162,10 +1164,9 @@ opening`).
   letter boundaries, where the caret and the selection go, stay within 2 CSS px, and what
   the screen shows is the canvas's drawing, within 1 px. The test allows that edge 6 px there.
   This reading comes from the CI runner's screenshots; it is not yet confirmed on a real
-  Windows machine (TODO.md). Known limit (Firefox on macOS, CI 2026-12-31): the box's letters
-  lie 2–3 px towards the line's start at every zoom, and 9–11 px off at the edges of that
-  stretched text, so a press there can land a letter off; what the screen shows is exact, and
-  the test allows 3 and 11 px.
+  Windows machine (TODO.md). Firefox on macOS gives a text's box 2 px more before its first
+  letter and after its last (CI, 2026-12-31); the run is measured without them (`a browser that
+gives the run more room at both ends has the box on the letters`).
   The box follows its layer as drawn while it is open: animated, it is placed again on each
   frame while playing or seeking. The edited layer's
   selection handles are hidden while its box is open, so they cover no letter; a press
@@ -1437,7 +1438,9 @@ just before the release still snaps the rotation`;
   Loop; Copy not for PNG, PDF, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
   the animated SVG adds "-animated", so it never replaces the static one, and it writes two
   keys at one time, a jump, 0.1 ms apart (CSS merges two keyframes at one percentage;
-  `two keys at one time stay a jump in the animated SVG`). A frame export
+  `two keys at one time stay a jump in the animated SVG`): the key whose value the canvas shows
+  at that time keeps it, the first of them, or at the track's end the last (`at the time of a jump
+the animated SVG shows the value the canvas shows`). A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
 - **Export of a part** (Beta, 2026-12-31; `io/export-part.ts`, `io/drawn-bounds.ts`): on the
@@ -2240,8 +2243,8 @@ gets the note `io.vector.simplified`.
   in SVG Vector (`.ai` is an open-only format of the SVG kind: the Home card lists it,
   nothing saves it). Its first page becomes the tab's drawing, the others open in tabs of
   their own as above; the tab is named and saves as a new `.svg`, never over the `.ai`.
-  Save and export (also `exportAs`, for Batch convert and the CLI) wait for the import and
-  fail with its message when it fails, unless the user drew something since. Closing the tab
+  Save and export (the dialog's Download and Copy, and `exportAs`, for Batch convert and the CLI)
+  wait for the import and fail when it fails, unless the user drew something since. Closing the tab
   stops the import. What the user draws in the tab while it runs stays: every
   page then opens in a tab of its own. A PDF
   still opens in the PDF editor; File › Import Illustrator or PDF… reads one as art.
@@ -2259,7 +2262,8 @@ gets the note `io.vector.simplified`.
   (`io/vector-file.test.ts`), `an .ai opens as a new drawing that saves as .svg, never over
 the .ai`, `Save and export wait for the import, and fail when it fails`,
   `a drawing made after a failed import saves again and exports after its first save`
-  (`mount-ai.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
+  (`mount-ai.test.ts`), `a drawing still being imported, or whose import failed, is not saved or
+copied blank` (`ExportDialog.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
   assistant: `replaces the drawing with the page asked for, keeping its name; later ops edit
 it`, `a file it cannot read, a missing page or no reader is a message, and nothing
 changes` (`agent/vector-op.test.ts`), `importVector replaces the drawing with a page of an
@@ -3284,7 +3288,8 @@ size`, `a new centred or end-anchored text is shifted by its share of the box, c
 aside`, `over a drawn text the box spans the drawn run, whatever its anchor, direction or
 textLength`, `a new text's baseline is where CSS puts it: half the leading plus the
 ascent`, `a drawn text's box is measured from its drawn run and its resolved font`,
-  `repeated spaces typed in the box keep the caret on the drawn letters`, `a text set to a length
+  `repeated spaces typed in the box keep the caret on the drawn letters`, `line breaks in the
+file's text, which the box leaves out, take no caret place`, `a text set to a length
 by spacing puts the caret between the drawn letters`, `a squeezed text's caret reaches the end
 of its drawn run`, `right-to-left letters, and a browser without the letters' places, keep the
 input's caret`; (`CanvasStage.test.ts`) `the caret and the selection are drawn at the letters of

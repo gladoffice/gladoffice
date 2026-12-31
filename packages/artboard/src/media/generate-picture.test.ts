@@ -254,6 +254,17 @@ it('the assistant has the tool only with a picture provider, asks first, and ref
   expect(ai.make).toHaveBeenCalledTimes(2)
 })
 
+it('on an auto-generated page the assistant is refused before anything is drawn', async () => {
+  const run = { signal: new AbortController().signal, progress: vi.fn() }
+  const { doc } = editor
+  editor.loadDoc({ ...doc, kind: 'site', pages: [{ ...doc.pages[0]!, generated: '404' }] })
+  expect(await drawForAgent(editor, { prompt: 'a kite' }, run)).toMatchObject({
+    error: expect.stringContaining('auto-generated'),
+  })
+  expect(await drawForAgent(editor, { prompt: 'a kite', id: 'frame' }, run)).toHaveProperty('error')
+  expect(ai.make).not.toHaveBeenCalled()
+})
+
 it('a picture the user paid for is used by the next call when an edit refused the first', async () => {
   const progress = vi.fn()
   vi.useFakeTimers()

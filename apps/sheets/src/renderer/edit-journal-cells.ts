@@ -216,21 +216,23 @@ function mergeIntoJournal(
   cell: unknown,
   rangeWrite = false,
 ): JournalEntry | null {
-  const { mutation, undone } = journal.step ?? {}
+  const { mutation, undone, oldest } = journal.step ?? {}
   let sheetEntries = journal.cells.get(sheetId)
   let previous = sheetEntries?.get(`${row}:${column}`)
   const resets = (cell as { s?: unknown } | null | undefined)?.s === null
-  // Undo writes the grid's resolved colours even for a value edit. Before the first
-  // range write the file still has the theme references that those colours would replace.
   const untouched = !previous?.hasValue && !previous?.style && !previous?.styleReset
+  // Undo writes the grid's resolved colours even for a value edit, over the file's theme
+  // references: each edit keeps the style from before it. A new result of a formula is no edit.
+  const data = (cell ?? {}) as object
+  const recalculated = previous?.formula !== undefined && !('f' in data) && !('s' in data)
   let first: JournalEntry['reset']
   for (let one = undone?.length ? previous?.reset : undefined; one; one = one.reset)
     if (undone?.includes(one.by)) first = one
   if (first) {
     // Keep the first snapshot: one Undo may write the cell more than once.
     const { style: _style, styleReset: _styleReset, ...kept } = previous!
-    const { by: _by, ...style } = first
-    previous = { ...kept, ...style, reset: first }
+    const { by: _by, undone: _undone, ...style } = first
+    previous = { ...kept, ...style, reset: { ...first, undone: true } }
     const { s: _s, ...content } = (cell ?? { v: null, f: null }) as {
       s?: unknown
       v?: unknown
@@ -240,18 +242,21 @@ function mergeIntoJournal(
     sheetEntries!.set(`${row}:${column}`, previous)
     if (Object.keys(content).length === 0) return previous
   }
-  const reset =
-    (resets || (rangeWrite && untouched)) &&
-    mutation &&
-    !undone?.length &&
-    previous?.reset?.by !== mutation
-      ? {
-          by: mutation,
-          ...(previous?.style && { style: previous.style }),
-          ...(previous?.styleReset && { styleReset: true }),
-          ...(!untouched && previous?.reset && { reset: previous.reset }),
-        }
-      : previous?.reset
+  let reset = previous?.reset
+  if ((resets || (rangeWrite && !recalculated)) && mutation && !undone?.length)
+    if (reset?.by === mutation) reset = { ...reset, undone: false }
+    else {
+      // what was undone has no Redo after another edit, and what left the history no Undo
+      const before = untouched ? undefined : reset?.undone ? reset.reset : reset
+      for (let one = before; one; one = one.reset)
+        if (one.reset && one.reset.by < (oldest ?? 0)) one.reset = undefined
+      reset = {
+        by: mutation,
+        ...(previous?.style && { style: previous.style }),
+        ...(previous?.styleReset && { styleReset: true }),
+        ...(before && { reset: before }),
+      }
+    }
   const merged = mergeCellIntoEntry(previous, row, column, cell, !!undone && !undone.length)
   if (!merged) {
     if (previous && isHeld(cell)) sheetEntries!.delete(`${row}:${column}`)

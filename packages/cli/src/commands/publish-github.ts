@@ -18,7 +18,8 @@ import { flagBool, flagString } from '../args'
 import { designHtml, designProject } from '../exports/design'
 import type { CommandDef } from '../registry'
 import type { CliError } from '../result'
-import { exists, githubRefusal, githubToken, usage } from './publish-refusal'
+import type { Access } from '../sign-ins'
+import { exists, githubAccess, githubRefusal, usage } from './publish-refusal'
 
 interface GithubCall {
   path: string
@@ -42,7 +43,7 @@ function next({ site, worker }: GithubPublished): string {
     build && `build command ${build}`,
     site.folder && `root directory ${site.folder}`,
   ]
-  return `once: connect the repository in Cloudflare (${settings.filter(Boolean).join(', ')}): https://developers.cloudflare.com/workers/ci-cd/builds/#connect-a-new-worker`
+  return `once: open https://dash.cloudflare.com/?to=/:account/workers-and-pages/create, choose GitHub and ${site.repository}, and press Save and Deploy (${settings.filter(Boolean).join(', ')})`
 }
 
 export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['run']> {
@@ -62,7 +63,7 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
     })
   if (flagBool(args, 'astro') && flagBool(args, 'hugo'))
     throw usage('--astro and --hugo exclude each other')
-  const token = githubToken(ctx.env)
+  const access = await githubAccess(ctx.env)
   await call.writable()
 
   const site: GithubSite = {
@@ -82,9 +83,9 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
       files: siteFiles(bytes),
       site,
       document: doc.id,
-      token,
+      token: access.token,
       replace: flagBool(args, 'replace'),
-      fetch,
+      fetch: access.fetch,
       onProgress: (sent, total) => ctx.progress?.('file', sent, total),
     })
     await call.keep({ github: done.site })
@@ -100,15 +101,16 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
       detail: { ...place, ...rest, fonts },
       summaryOnly: true,
     }
-  } catch (error) {
+  } catch (thrown) {
+    const error = await access.ended(thrown)
     throw error instanceof PublishError
-      ? refusal(error, site, doc.site?.publish?.github?.actions)
+      ? refusal(error, site, access, doc.site?.publish?.github?.actions)
       : error
   }
 }
 
 /** `workflow`: the repository has ours, and taking it away needs Workflows too */
-function refusal(error: PublishError, site: GithubSite, workflow?: true): CliError {
+function refusal(error: PublishError, site: GithubSite, access: Access, workflow?: true): CliError {
   const { repository } = site
   switch (error.reason) {
     case 'content':
@@ -124,6 +126,7 @@ function refusal(error: PublishError, site: GithubSite, workflow?: true): CliErr
     default:
       return githubRefusal(error, {
         repository,
+        access,
         branch: site.branch,
         permission: `Contents, Read and write${site.actions || workflow ? ', and Workflows, Read and write,' : ''}`,
       })

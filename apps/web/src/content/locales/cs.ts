@@ -124,8 +124,6 @@ export default {
   tookTheirs: 'Teď je tu verze z GitHubu.',
   keptDraft: 'Váš koncept zůstává v tomto zařízení.',
   no: 'Ne',
-  noConfig:
-    'Tento repozitář neuvádí, co je jeho obsahem. Publikujte web z GladOffice znovu jako projekt Astro.',
   badConfig: 'V souboru .pages.yml je chyba: {reason}',
   configProblems: 'Některé části souboru .pages.yml nešlo přečíst a jsou vynechány:',
   failedName: 'Zapište repozitář ve tvaru owner/name.',

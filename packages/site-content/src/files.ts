@@ -62,7 +62,10 @@ export interface EntryFile {
 }
 
 /** The entries of a collection among all `paths` of the repository. */
-export function entriesIn(collection: Collection, paths: Iterable<string>): EntryFile[] {
+export function entriesIn(
+  collection: Placed & Pick<Collection, 'exclude' | 'filename' | 'subfolders'>,
+  paths: Iterable<string>,
+): EntryFile[] {
   const [, extension] = split(nameOf(collection.filename.template))
   const root = collection.path && `${collection.path}/`
   const found = new Map<string, EntryFile>()
@@ -70,10 +73,9 @@ export function entriesIn(collection: Collection, paths: Iterable<string>): Entr
     if (!file.endsWith(extension)) continue
     const { path, code } = localeOf(file, collection)
     if (collection.locales?.place && !code) continue
-    const name = nameOf(path)
-    if (!path.startsWith(root) || collection.exclude.includes(name) || name.startsWith('.'))
-      continue
-    if (!collection.subfolders && path.slice(root.length).includes('/')) continue
+    const below = path.slice(root.length)
+    if (!path.startsWith(root) || collection.exclude.includes(nameOf(path))) continue
+    if (/(?:^|\/)\./.test(below) || (!collection.subfolders && below.includes('/'))) continue
     const entry = found.get(path) ?? { path, locales: {} }
     found.set(path, entry)
     if (code) entry.locales[code] = file

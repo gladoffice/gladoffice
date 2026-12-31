@@ -118,8 +118,6 @@ export default {
   tookTheirs: 'Versi di GitHub kini ada di sini.',
   keptDraft: 'Draf anda disimpan pada peranti ini.',
   no: 'Tidak',
-  noConfig:
-    'Repositori ini tidak menyatakan apa kandungannya. Terbitkan semula tapak web daripada GladOffice sebagai projek Astro.',
   badConfig: '.pages.yml mempunyai kesilapan: {reason}',
   configProblems: 'Sebahagian .pages.yml tidak dapat dibaca dan diabaikan:',
   failedName: 'Tulis repositori sebagai owner/name.',

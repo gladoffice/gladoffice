@@ -124,8 +124,6 @@ export default {
   tookTheirs: 'Теперь здесь версия с GitHub.',
   keptDraft: 'Ваш черновик сохранён на этом устройстве.',
   no: 'Нет',
-  noConfig:
-    'В этом репозитории не указано, что является его содержимым. Опубликуйте сайт из GladOffice заново как проект Astro.',
   badConfig: 'В .pages.yml ошибка: {reason}',
   configProblems: 'Некоторые части .pages.yml не удалось прочитать, и они пропущены:',
   failedName: 'Укажите репозиторий в формате owner/name.',

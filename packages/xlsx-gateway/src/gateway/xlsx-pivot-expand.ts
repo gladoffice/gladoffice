@@ -424,7 +424,7 @@ const MODELLED_ELEMENTS: Readonly<Record<string, { attrs: string; children: stri
     children: 'cacheSource cacheFields',
   },
   cacheSource: { attrs: 'type', children: 'worksheetSource' },
-  worksheetSource: { attrs: 'ref sheet', children: '' },
+  worksheetSource: { attrs: 'name ref sheet', children: '' },
   cacheFields: { attrs: 'count', children: 'cacheField' },
   cacheField: { attrs: 'name numFmtId formula databaseField', children: 'sharedItems' },
   sharedItems: { attrs: `count longText ${ITEM_KINDS}`, children: 's n d b m' },

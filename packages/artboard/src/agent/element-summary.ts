@@ -169,6 +169,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       ? {
           diagram: {
             layout: el.diagram.layout,
+            ...(el.diagram.rtl === undefined ? {} : { rtl: el.diagram.rtl }),
             nodes: syncDiagramText(el).nodes.map((n) =>
               n.picture ? { ...n, picture: srcSummary(n.picture) } : n,
             ),

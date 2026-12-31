@@ -265,6 +265,8 @@ function diagram(
     nodes.flatMap((n) => [n.title, ...n.lines]),
     nodes.flatMap((n) => [0, ...n.lines.map(() => 1)]),
   )
+  // else its text says it
+  if (rtl) outline.rtl = true
   const group = smartArt(layout, size.width, size.height, '', outline)
   const onAccent = contrastRatio('#ffffff', look.accent) >= 3 ? '#ffffff' : '#1a1a1a'
   const shapes = group.children.filter((c) => c.type === 'shape')
@@ -277,7 +279,6 @@ function diagram(
     el.color = inside ? onAccent : look.ink
     el.fontFamily = look.font
     el.autofit = 'shrink'
-    if (rtl && el.align === 'left') el.align = 'right'
   }
   return group
 }

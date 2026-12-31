@@ -368,6 +368,11 @@ test('the pager moves through the pages', async ({ page }) => {
   // changing a filter goes back to page 1
   await choose(page.locator('[data-filter="complexity"]'), '5')
   await expect(page).toHaveURL(/\/c\/crafts-folk\?complexity=5$/)
+  // a filtered list changes in place: the keyboard goes on from the new page's first style
+  await browser(page, '/styles/?complexity=3')
+  await page.locator('.browse .pager').getByRole('link', { name: 'Next page' }).press('Enter')
+  await expect(page).toHaveURL(/complexity=3&page=2$/)
+  await expect(cards(page).first()).toBeFocused()
 })
 
 test('a shared address opens with its filters selected', async ({ page }) => {
@@ -1228,6 +1233,15 @@ test("a style page's top does not move when the style's fonts arrive after the f
   const after = await tops()
   // less than a line of the text
   for (const [i, top] of after.entries()) expect(Math.abs(top - before[i]!)).toBeLessThan(4)
+  // nor does the preview's bar grow when the page's script shows its buttons
+  await expect(page.locator('.frame-scheme')).toBeVisible()
+  const heights = await page.locator('.frame-bar').evaluate((bar) => {
+    const shown = bar.clientHeight
+    for (const el of bar.querySelectorAll<HTMLElement>('.frame-btn, .frame-lang-wrap'))
+      el.hidden = true
+    return [shown, bar.clientHeight]
+  })
+  expect(heights[1]).toBe(heights[0])
 })
 
 test('the search box keeps its width beside the longest occasion status', async ({ page }) => {

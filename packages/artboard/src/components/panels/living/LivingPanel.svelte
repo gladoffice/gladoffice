@@ -6,6 +6,9 @@
   import { elementLivingPlan, isLiving } from '../../../animation/living'
   import { loadLivingRuntime } from '../../../animation/living-runtime'
   import { t } from '../../../i18n'
+  import { isSfxId } from '@gladoffice/music-core/sfx-ids'
+  import { loopSoundOf } from '../../../sound/loop-sound'
+  import { isVideo } from '../../../video/model'
   import { editor } from '../../../store/editorStore.svelte'
   import { errorToast, toast } from '../../overlays.svelte'
   import SliderRow from '../../toolbar/SliderRow.svelte'
@@ -13,6 +16,8 @@
   import Segmented from '../../ui/Segmented.svelte'
   import Switch from '../../ui/Switch.svelte'
   import { ui } from '../../uiState.svelte'
+  import SoundPicker from '../SoundPicker.svelte'
+  import { AMBIENCE, ambienceOf, setAmbience } from './ambience'
   import {
     applyPreset,
     livingPicture,
@@ -299,6 +304,17 @@
         >
       </div>
     </section>
+
+    <!-- a video has its sound on its lanes -->
+    {#if living && !isVideo(editor.doc)}
+      {@const sound = ambienceOf(editor.page)}
+      <SoundPicker
+        value={sound && loopSoundOf(sound)}
+        only={AMBIENCE}
+        command="living"
+        onChange={(v) => void setAmbience(id, isSfxId(v) ? v : undefined).catch(report)}
+      />
+    {/if}
 
     <div class="row buttons end">
       <button type="button" class="btn" data-living-export onclick={() => exportLivingPicture(id)}

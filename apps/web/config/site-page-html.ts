@@ -36,7 +36,7 @@ export function decorateExternalLinks(html: string, strings: SiteStrings, siteUr
     )
     .replace(
       '</body>',
-      `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(strings.opensInNewTab)}</span>\n</body>`,
+      `<span id="site-external-link-hint" hidden>${escapeMarkup(strings.opensInNewTab)}</span>\n</body>`,
     )
 }
 

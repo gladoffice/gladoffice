@@ -486,12 +486,19 @@ test('the full suite holds Lighthouse to 95 on every page in four categories ove
   // 2026-11-22); Beta removes the flag to restore the performance gate
   assert.match(lighthouse, /--perf-report-only/)
   const sites = job(suite(), 'sites')
-  assert.equal(sites.match(/lighthouse-pages\.mjs[^\n]*--perf-report-only/g)?.length, 2)
+  assert.equal(sites.match(/lighthouse-pages\.mjs[^\n]*--perf-report-only/g)?.length, 5)
+  assert.equal(sites.match(/lighthouse-pages\.mjs/g)?.length, 5)
+  // axe-core, the keyboard and 320 px on every site: the small pages where the app's build is
+  assert.match(
+    sites,
+    /check:a11y-sites --project=styles --project=help --project=docs\n\s+--global-timeout/,
+  )
   assert.match(lighthouse, /exit "\$status"/)
   const a11y = job(suite(), 'a11y')
   assert.match(a11y, /scripts\['check:a11y'\]/)
   assert.match(a11y, /::warning::.*axe-core scan was skipped/)
-  assert.match(a11y, /bun run check:a11y/)
+  assert.match(a11y, /bun run check:a11y \|\|/)
+  assert.match(a11y, /bun run check:a11y-sites --project=small/)
   assert.match(a11y, /GLADOFFICE_A11Y_REPORT:/)
 })
 

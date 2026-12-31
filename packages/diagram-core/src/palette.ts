@@ -17,6 +17,21 @@ export const OFFICE_PALETTE: DiagramPalette = {
   ink: '#262626',
 }
 
+const ACCENT_SLOTS = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
+
+/** an Office theme's colours (rrggbb); a slot it does not say is the Office theme's */
+export function themePalette(
+  colors: Partial<Record<(typeof ACCENT_SLOTS)[number] | 'dk1' | 'lt1', string>> | null | undefined,
+): DiagramPalette {
+  const { accents, paper, ink } = OFFICE_PALETTE
+  const of = (c: string | undefined, other: string) => (c ? `#${c}` : other)
+  return {
+    accents: ACCENT_SLOTS.map((slot, i) => of(colors?.[slot], accents[i]!)),
+    paper: of(colors?.lt1, paper),
+    ink: of(colors?.dk1, ink),
+  }
+}
+
 const channels = (c: string) =>
   [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as [number, number, number]
 const mix = (a: string, b: string, share: number) => {

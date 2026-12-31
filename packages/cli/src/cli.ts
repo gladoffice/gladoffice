@@ -40,6 +40,7 @@ import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
 import { contentCommand } from './commands/content'
+import { loginCommand, logoutCommand } from './commands/login'
 import { publishCommand } from './commands/publish'
 import { verifySiteCommand } from './commands/verify-site'
 import { viewerCommands } from './commands/viewers'
@@ -124,6 +125,8 @@ export function defaultRegistry(
     .register(verifySiteCommand)
     .register(publishCommand)
     .register(contentCommand)
+    .register(loginCommand)
+    .register(logoutCommand)
   for (const command of viewerCommands)
     if (withBeta || !BETA_COMMANDS.includes(command.name)) registry.register(command)
   return registry

@@ -116,16 +116,21 @@ export function mixWindow(
     const own = s.duration !== undefined ? framesIn(s.duration) : n - offset
     const played = s.loop ? own : Math.min(own, n - offset)
     if (played <= 0) continue
-    const fadeIn = Math.min(played, framesIn(s.fadeIn))
-    const fadeOut = Math.min(played, framesIn(s.fadeOut))
+    // the fades are those of the whole sound, of which this may be one part
+    const before = framesIn(s.before ?? 0)
+    const rest = framesIn(s.after ?? 0)
+    const after = s.loop ? rest : Math.min(rest, n - offset - played)
+    const whole = before + played + after
+    const fadeIn = Math.min(whole, framesIn(s.fadeIn))
+    const fadeOut = Math.min(whole, framesIn(s.fadeOut))
     const a = Math.max(from, start)
     const b = Math.min(to, start + played)
     const cursor = { i: 0 }
     for (let f = a; f < b; f++) {
       const i = f - start
       let g = s.volume
-      if (i < fadeIn) g *= i / fadeIn
-      if (played - i < fadeOut) g *= (played - i) / fadeOut
+      if (before + i < fadeIn) g *= (before + i) / fadeIn
+      if (played - i + after < fadeOut) g *= (played - i + after) / fadeOut
       if (s.duck) g *= duckAt(s.duck, f, cursor)
       // an audio-row clip loops what follows its trim, as the preview plays it
       // (video/preview-audio.ts); a scene's media loop their whole source

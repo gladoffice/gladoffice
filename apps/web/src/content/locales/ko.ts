@@ -118,8 +118,6 @@ export default {
   tookTheirs: '이제 GitHub 버전이 표시됩니다.',
   keptDraft: '초안은 이 기기에 보관됩니다.',
   no: '아니요',
-  noConfig:
-    '이 리포지토리에는 콘텐츠 구성이 지정되어 있지 않습니다. GladOffice에서 웹사이트를 Astro 프로젝트로 다시 게시하세요.',
   badConfig: '.pages.yml에 오류가 있습니다: {reason}',
   configProblems: '.pages.yml의 일부를 읽을 수 없어 제외했습니다:',
   failedName: '리포지토리를 owner/name 형식으로 입력하세요.',

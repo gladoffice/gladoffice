@@ -33,6 +33,7 @@ import { brokenArrayValues } from './fixed-arrays'
 import { fileFormulaAt } from './file-cells'
 import { cellAreas, isArrayResult, isHeld as held } from './held-cells'
 import { t } from './i18n/locale'
+import { withSource } from './sheet-pivots'
 import { deletedAsErrors, toSaveTableGrowth } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
@@ -134,7 +135,8 @@ export async function handleSave(
   const visualAdditions = toSaveVisualAdds(state.editJournal)
   const tableGrowth = toSaveTableGrowth(runtime!, state)
   const tableAdditions = toSaveTableAdds(state.editJournal)
-  const pivotAdditions = toSavePivotAdds(state.editJournal).map((pivot) => {
+  const pivotAdditions = toSavePivotAdds(state.editJournal).map((add) => {
+    const pivot = withSource(state, add)
     const sheet = runtime!.univerAPI.getActiveWorkbook()!.getSheetBySheetId(pivot.sourceSheetId)!
     const { startRow, startColumn, endColumn } = pivot.sourceArea
     const header = sheet.getRange(startRow, startColumn, 1, endColumn - startColumn + 1)
@@ -166,7 +168,7 @@ export async function handleSave(
     sheetId: update.sheetId,
     newOutputRef: update.newOutputRef,
     ...(update.layout === undefined ? {} : { layout: update.layout }),
-    ...(update.relayout === undefined ? {} : { relayout: update.relayout }),
+    ...(update.relayout === undefined ? {} : { relayout: withSource(state, update.relayout) }),
   }))
   const definedNamesState = collectDefinedNamesState(ctx.univerRef.current, state)
   for (const name of definedNamesState?.names ?? []) name.formula = asWritten(name.formula)

@@ -646,6 +646,9 @@ jobs:
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           status=0
           node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out lighthouse --perf-report-only > lighthouse.md || status=1
+          # the small pages of this build; one run: only their performance varies, and it is not gated
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --out lighthouse/small --perf-report-only \
+            --pages about=/about,privacy=/privacy,licences=/licenses,connector=/connector >> lighthouse.md || status=1
           cat lighthouse.md >> "$GITHUB_STEP_SUMMARY"
           node tools/check-web-performance.mjs lighthouse/home-desktop-1.json || status=1
           exit "$status"
@@ -690,7 +693,10 @@ jobs:
           mkdir -p a11y
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
-          bun run check:a11y
+          status=0
+          bun run check:a11y || status=1
+          bun run check:a11y-sites --project=small || status=1
+          exit "$status"
       - name: Keep the report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -699,6 +705,7 @@ jobs:
           path: |
             a11y
             test-results/a11y
+            test-results/a11y-sites
             preview.log
           retention-days: 14
           if-no-files-found: ignore
@@ -798,18 +805,34 @@ jobs:
         run: >-
           bunx playwright test -c e2e/styles-site/help.config.ts --reporter=list,html
           --global-timeout=1800000
+      # axe-core, the keyboard and 320 px on one page of every type (docs/spec/accessibility.md, The sites)
+      - name: Accessibility of the sites
+        if: ${{ !cancelled() && inputs.level != 'lite' }}
+        env:
+          GLADOFFICE_A11Y_REPORT: ${{ github.workspace }}/a11y-sites.json
+        run: >-
+          bun run check:a11y-sites --project=styles --project=help --project=docs
+          --global-timeout=5400000
       - name: Lighthouse on the site pages
         if: ${{ !cancelled() && inputs.level != 'lite' }}
         shell: bash
         run: |
           node tools/serve-static.mjs dist-styles 4263 --pages > servers.log 2>&1 &
           node tools/serve-static.mjs dist-help 4900 --pages >> servers.log 2>&1 &
-          tools/ci/wait-for-url.sh servers.log http://127.0.0.1:4263/styles/ http://127.0.0.1:4900/help
+          node tools/serve-static.mjs dist-docs 4910 --pages >> servers.log 2>&1 &
+          tools/ci/wait-for-url.sh servers.log http://127.0.0.1:4263/styles/ http://127.0.0.1:4900/help http://127.0.0.1:4910/docs
           status=0
           node tools/lighthouse-pages.mjs http://127.0.0.1:4263 --runs 3 --out lighthouse-sites/styles --perf-report-only \
             --pages styles=/styles/,style=/styles/bauhaus > lighthouse-sites.md || status=1
           node tools/lighthouse-pages.mjs http://127.0.0.1:4900 --runs 3 --out lighthouse-sites/help --perf-report-only \
             --pages help=/help,app=/help/apps/pdf,conversion=/help/conversions/heic-to-jpg >> lighthouse-sites.md || status=1
+          # the other page types; one run: only performance varies from run to run, and it is not gated
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4263 --out lighthouse-sites/styles --perf-report-only \
+            --pages list=/styles/page/2,category=/styles/c/art-movements,subcategory=/styles/c/art-movements/early-modernism,calendar=/styles/calendar >> lighthouse-sites.md || status=1
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4900 --out lighthouse-sites/help --perf-report-only \
+            --pages formats=/help/formats,format=/help/formats/docx,conversions=/help/conversions,guide=/help/getting-started,shortcuts=/help/shortcuts/doc >> lighthouse-sites.md || status=1
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4910 --out lighthouse-sites/docs --perf-report-only \
+            --pages docs=/docs,cli=/docs/cli,operations=/docs/ai-operations/docs,file-format=/docs/file-formats/gladdoc >> lighthouse-sites.md || status=1
           cat lighthouse-sites.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
       - name: Reports
@@ -822,6 +845,7 @@ jobs:
             playwright-report-help
             lighthouse-sites
             lighthouse-sites.md
+            a11y-sites*.jsonl
           retention-days: 14
           if-no-files-found: ignore
       - name: Traces of failed tests

@@ -42,6 +42,8 @@ export interface PlannedPage {
   start: number
   /** ms until the next page appears */
   duration: number
+  /** ms the page lasts, of which this plan plays only a part (`planPart`) */
+  whole?: number
   /** when each click group starts, ms on the page's clock */
   clicks: number[]
   /** where the page's clock stands while the video's goes on (`pageClock`) */
@@ -193,7 +195,12 @@ export const planPart = (
   { from, to }: { from: number; to: number },
 ): VideoPlan => ({
   ...plan,
-  pages: plan.pages.map((page) => ({ ...page, start: -from, duration: to })),
+  pages: plan.pages.map((page) => ({
+    ...page,
+    start: -from,
+    duration: to,
+    whole: page.duration,
+  })),
   duration: to - from,
 })
 

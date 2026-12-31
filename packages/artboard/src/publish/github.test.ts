@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/publish-site.md, 7: GitHub in the Publish dialog. The repository is the core's own fake.
+import { knownSites } from '@gladoffice/platform/known-sites'
 import { fireEvent } from '@testing-library/svelte'
 import { unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
@@ -226,6 +227,8 @@ it('the dialog says how many articles stayed as they are in the repository', asy
   press('go')
   await shown('address')
   expect(part('kept')).toBeNull()
+  // the content manager offers it from now on
+  expect(knownSites()).toMatchObject([{ repository: 'ada/bakery', branch: 'main' }])
 
   const path = 'src/content/posts/bread.md'
   expect(github.files()).toHaveProperty([path])

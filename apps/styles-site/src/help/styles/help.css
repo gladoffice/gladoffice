@@ -156,19 +156,6 @@ code {
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
-.skip {
-  position: absolute;
-  inset-inline-start: 8px;
-  top: -64px;
-  background: var(--ink);
-  color: var(--bg);
-  padding: 8px 16px;
-  border-radius: 8px;
-  z-index: 30;
-}
-.skip:focus {
-  top: 8px;
-}
 
 /* --- breadcrumb ---------------------------------------------------------------------- */
 .crumbs {
@@ -473,9 +460,10 @@ main .cmap-box h3 a:hover {
   width: 24px;
   height: 24px;
 }
-/* dimmed: the chip stays opaque, its text, icon and border fade */
+/* dimmed: the chip stays opaque and its text readable (it can still be chosen); its icon and
+   border fade */
 .cmap[data-sel] .cmap-node:not(.is-src, .is-to) > :first-child {
-  color: color-mix(in srgb, var(--ink) 30%, var(--bg));
+  color: var(--muted);
   border-color: color-mix(in srgb, var(--line) 50%, var(--bg));
 }
 .cmap[data-sel] .cmap-node:not(.is-src, .is-to) .ficon {

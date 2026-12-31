@@ -7058,6 +7058,9 @@
                 "flowchart-right"
               ]
             },
+            "rtl": {
+              "type": "boolean"
+            },
             "nodes": {
               "type": "array",
               "items": {

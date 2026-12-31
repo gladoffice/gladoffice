@@ -180,6 +180,7 @@ export const ARTBOARD_LAYERS = {
     './PageRenderer.svelte',
     './video-encoder',
     './export-fonts',
+    './site/post-names',
     // the Keyboard shortcuts list for Help's keyboard pages (editors.md, Keyboard shortcuts button)
     './shortcut-list',
     // the Design editor's strings for another editor (svg-editor.md, Basic shapes)

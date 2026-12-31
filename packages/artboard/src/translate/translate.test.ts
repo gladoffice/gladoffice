@@ -145,6 +145,27 @@ describe('the texts of a deck', () => {
     ).toBeFalsy()
   })
 
+  it('SmartArt runs from the right in Arabic, and from the left again in English', () => {
+    const nodes = ['One', 'Two'].map((text, i) => ({ id: `n${i}`, text, level: 0 }))
+    const doc = deck(diagramGroup({ layout: 'chevron-process', nodes, rtl: false }, 600, 200))
+    const xs = () => {
+      const group = doc.pages[0]!.elements[0]!
+      if (!isDiagram(group)) throw new Error('not a diagram')
+      return group.children.flatMap((c) => (c.type === 'text' ? [c.x] : []))
+    }
+    const was = xs()
+    const put = (texts: string[], lang: string) =>
+      writeDesignTexts(
+        doc,
+        Object.fromEntries(designTexts(doc).map(({ id }, i) => [id, texts[i]!])),
+        lang,
+      )
+    put(['واحد', 'اثنان'], 'ar')
+    expect(xs()[0]).toBeGreaterThan(xs()[1]!)
+    put(['One', 'Two'], 'en')
+    expect(xs()).toEqual(was)
+  })
+
   it('boxes that still overflow are listed', () => {
     const long = 'a much longer text '.repeat(12)
     const doc = deck(

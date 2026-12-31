@@ -27,6 +27,7 @@ import {
 import { parseSheetElements } from './xlsx-sheets'
 import { sharedItemsXml, unlistedItemsXml } from '../glad/pivot-cache-items'
 import { isDateFormat, PivotMembers } from '../glad/pivot-members'
+import { losesField } from '../glad/pivot-definition'
 import * as ours from '../glad/pivot-parts'
 import { pivotNumberFormats } from '../glad/pivot-parts'
 import { cellStringText, sharedStringTexts } from '@gladoffice/ooxml-repair/shared-strings'
@@ -262,7 +263,7 @@ export async function applyPivotAdditions(
     // WPS can display the correct values without a manual refresh.
     const read = await readSourceRows(pkg, addition)
     // a source changed since the layout has values that no member stands for: Excel reads it again
-    const listed = buildCacheRecordsXml(read, addition)
+    const listed = losesField(addition) ? undefined : buildCacheRecordsXml(read, addition)
     const sourceRows = listed === undefined ? [] : read
     const recordsXml = listed ?? buildCacheRecordsXml([], addition)!
     const recordCount = sourceRows.length

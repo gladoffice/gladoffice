@@ -124,8 +124,6 @@ export default {
   tookTheirs: 'Teraz jest tu wersja z GitHub.',
   keptDraft: 'Twój szkic jest zachowany na tym urządzeniu.',
   no: 'Nie',
-  noConfig:
-    'To repozytorium nie określa, jaka jest jego treść. Opublikuj witrynę ponownie z GladOffice jako projekt Astro.',
   badConfig: '.pages.yml zawiera błąd: {reason}',
   configProblems: 'Niektórych części pliku .pages.yml nie udało się odczytać i zostały pominięte:',
   failedName: 'Wpisz repozytorium w formacie owner/name.',

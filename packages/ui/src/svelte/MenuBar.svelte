@@ -8,7 +8,7 @@
     label: string
     /** shown as is at the row's end: the editor formats it for the platform */
     shortcut?: string
-    disabled?: boolean
+    disabled?: boolean | undefined
     danger?: boolean
     /** present on radio and checkbox rows only; the checked one carries the mark */
     checked?: boolean
@@ -17,7 +17,7 @@
     /** the row's `data-command`, by which tests find the command wherever its row is */
     command?: string
     /** more attributes for the row (an editor's own test hooks, `data-…`) */
-    attrs?: Record<string, string>
+    attrs?: Record<string, string> | undefined
     run(): void
   }
 

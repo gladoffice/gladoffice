@@ -38,9 +38,19 @@ const { values } = parseArgs({
 
 const WORK = join(REPO, 'node_modules', '.cache', 'gladoffice-fuzz-campaign')
 const OUT = resolve(values.out)
-const SEED = Number(values.seed)
-const TIMEOUT_MS = Number(values.timeout) * 1000
-const RSS_LIMIT = Number(values.rss) * 2 ** 20
+/** a limit that is no number would open nothing and pass, or never end */
+const number = (name, above = 0) => {
+  const value = Number(values[name])
+  if (values[name].trim() && value > above) return value
+  throw new Error(`--${name} ${values[name]} is not a number above ${above}`)
+}
+const SEED = number('seed', -1)
+const MINUTES = number('minutes')
+const JOBS = number('jobs')
+const KEEP = number('keep', -1)
+const TIMEOUT_MS = number('timeout') * 1000
+const RSS_LIMIT = number('rss') * 2 ** 20
+const CASE = values.case === undefined ? undefined : number('case', -1)
 const folder = (path, pattern) =>
   readdirSync(join(REPO, path))
     .filter((name) => pattern.test(name))
@@ -61,7 +71,10 @@ const SEEDS = {
     'e2e/web/fixtures/pdf/form-scripts.pdf',
   ],
   glad: ['@seed.glad', 'e2e/web/fixtures/glad/photo.glad'],
-  svg: ['e2e/fixtures/conversion-matrix/viewers/drawing.svg'],
+  svg: [
+    'e2e/fixtures/conversion-matrix/viewers/drawing.svg',
+    'tools/svg-assets/tests/fixtures/people-goblin-scout-shaded-game.svg',
+  ],
   music: ['fixtures/music/morning-light.gladmusic'],
   midi: ['@seed.mid', 'e2e/fixtures/conversion-matrix/matrix.mid'],
   musicxml: [
@@ -81,7 +94,12 @@ const kinds = values.kinds ? values.kinds.split(',') : Object.keys(SEEDS)
 for (const kind of kinds) if (!SEEDS[kind]) throw new Error(`unknown kind ${kind}`)
 
 rmSync(WORK, { recursive: true, force: true })
-for (const path of [join(WORK, 'cases'), join(OUT, 'faults'), join(OUT, 'opened')])
+for (const path of [
+  join(WORK, 'cases'),
+  join(WORK, 'tmp'),
+  join(OUT, 'faults'),
+  join(OUT, 'opened'),
+])
   mkdirSync(path, { recursive: true })
 const harness = await bundleHarness(WORK)
 await makeGeneratedSeeds(harness, WORK)
@@ -128,9 +146,11 @@ class Opener {
     return { ...answer, ms: Date.now() - started }
   }
   #start() {
+    // an opener killed at work leaves its folders: here the next run takes them away
+    const tmp = join(WORK, 'tmp')
     /** @type {Child} */
     const child = spawn(process.execPath, ['--max-old-space-size=3072', harness, 'serve'], {
-      env: { ...process.env, FUZZ_REPO: REPO },
+      env: { ...process.env, FUZZ_REPO: REPO, TMPDIR: tmp, TEMP: tmp, TMP: tmp },
       stdio: ['pipe', 'pipe', 'pipe'],
     })
     let errors = ''
@@ -140,6 +160,8 @@ class Opener {
       if (line.startsWith('{"outcome"')) child.answer?.(JSON.parse(line))
     })
     child.on('close', (code, signal) => {
+      // one that ended between two files would let the next wait for its whole time
+      if (this.#child === child) this.stop()
       const memory = /heap out of memory|Allocation failed/i.test(errors)
       child.answer?.({
         outcome: memory ? 'memory' : 'crash',
@@ -186,17 +208,25 @@ async function checkSeeds() {
 
 async function work() {
   const opener = new Opener()
-  while (values.case ? next < 1 : Date.now() < until) {
+  while (CASE === undefined ? Date.now() < until : next < 1) {
     const at = next++
-    const job = values.case
-      ? makeCase(kinds[0], Number(values.case))
-      : makeCase(kinds[at % kinds.length], Math.floor(at / kinds.length))
+    const job =
+      CASE === undefined
+        ? makeCase(kinds[at % kinds.length], Math.floor(at / kinds.length))
+        : makeCase(kinds[0], CASE)
     let result = await opener.run(job)
-    // a process that has opened many files, or a busy machine, is no fault of this one
-    if (FAULTS.has(result.outcome)) result = await opener.run(job, true)
     const count = (counts[job.kind] ??= {})
+    // a process that has opened many files, or a busy machine, is no fault of this one
+    if (FAULTS.has(result.outcome)) {
+      const first = result
+      result = await opener.run(job, true)
+      if (!FAULTS.has(result.outcome)) {
+        count.unconfirmed = (count.unconfirmed ?? 0) + 1
+        console.log(`not again: ${job.kind} case ${job.n}: ${first.outcome} ${first.detail}`)
+      }
+    }
     count[result.outcome] = (count[result.outcome] ?? 0) + 1
-    if (values.case) console.log(result)
+    if (CASE !== undefined) console.log(result)
     if (FAULTS.has(result.outcome)) {
       const key = `${job.kind} ${result.outcome} ${String(result.detail).replace(/\d+/g, '#').slice(0, 120)}`
       const known = faults.get(key)
@@ -205,27 +235,32 @@ async function work() {
         const file = join(OUT, 'faults', basename(job.file))
         writeFileSync(file, readFileSync(job.file))
         faults.set(key, { times: 1, ...job, file, ...result })
+        writeReport()
         console.log(
           `FAULT ${job.kind} case ${job.n} (${job.seed}): ${result.outcome} ${result.detail}`,
         )
       }
     } else if (result.outcome === 'ok' && OFFICE.has(job.kind)) {
       kept[job.kind] = (kept[job.kind] ?? 0) + 1
-      if (kept[job.kind] <= Number(values.keep))
+      if (kept[job.kind] <= KEEP)
         writeFileSync(join(OUT, 'opened', basename(job.file)), readFileSync(job.file))
     }
-    if (!values.case) rmSync(job.file)
+    if (CASE === undefined) rmSync(job.file)
   }
   opener.stop()
 }
 
-if (!values.case) await checkSeeds()
-const minutes = Number(values.minutes)
-if (!(minutes > 0)) throw new Error(`--minutes ${values.minutes} is no number of minutes`)
-const until = Date.now() + minutes * 60_000
-await Promise.all(Array.from({ length: values.case ? 1 : Number(values.jobs) }, work))
-const report = { seed: SEED, minutes, counts, faults: [...faults.values()] }
-writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 2))
+/** At each new fault too, as a run may be stopped; one case leaves its campaign's report alone. */
+function writeReport() {
+  if (CASE !== undefined) return
+  const report = { seed: SEED, minutes: MINUTES, counts, faults: [...faults.values()] }
+  writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 2))
+}
+
+if (CASE === undefined) await checkSeeds()
+const until = Date.now() + MINUTES * 60_000
+await Promise.all(Array.from({ length: CASE === undefined ? Math.ceil(JOBS) : 1 }, work))
+writeReport()
 for (const [kind, count] of Object.entries(counts))
   console.log(
     `${kind.padEnd(9)} ${Object.entries(count)

@@ -123,7 +123,6 @@ export default {
   tookTheirs: 'النسخة التي على GitHub هنا الآن.',
   keptDraft: 'مسودتك محفوظة على هذا الجهاز.',
   no: 'لا',
-  noConfig: 'لا يبيّن هذا المستودع ما هو محتواه. انشر الموقع مجددًا من GladOffice كمشروع Astro.',
   badConfig: 'في .pages.yml خطأ: {reason}',
   configProblems: 'تعذّرت قراءة بعض أجزاء .pages.yml فأُهملت:',
   failedName: 'اكتب المستودع بالصيغة owner/name.',

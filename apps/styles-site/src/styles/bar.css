@@ -103,9 +103,6 @@ body:not(.home) > .shell-bar {
 .search input::placeholder {
   color: var(--text-secondary);
 }
-.search input:hover {
-  background: var(--hover);
-}
 .search input:focus {
   border-color: var(--text);
   background: var(--chrome-bg);
@@ -135,9 +132,13 @@ body:not(.home) > .shell-bar {
   border-radius: 8px;
   text-decoration: none;
 }
-.search-results a.active,
-.search-results a:hover {
-  background: var(--hover);
+/* a ring, not the hover colour, which takes some styles' text under 4.5:1 */
+.search-results a.active {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.search-results a:hover .search-name {
+  text-decoration: underline;
 }
 .search-name {
   font-weight: 650;
@@ -148,6 +149,7 @@ body:not(.home) > .shell-bar {
   color: var(--text-secondary);
 }
 .search-none {
+  margin: 0;
   padding: 8px 10px;
 }
 /* a phone: the field folds to its magnifier and spans the bar while focused */

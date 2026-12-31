@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A colour set made readable (docs/spec/styles-site.md, Each style page wears its own style),
 // and a template's set calmed for a whole page (Today's style, colours).
-import { ensureContrast, hexToOklch, oklchToHex } from '@gladoffice/stylepick/core/color'
+import { ensureContrast, hexToOklch, luminance, oklchToHex } from '@gladoffice/stylepick/core/color'
 
 /** Text on the ground and on surfaces passes 4.5:1, accents 3:1 (styles-site.md, Theme). */
 export function readable(set: Record<string, string>): Record<string, string> {
@@ -13,6 +13,20 @@ export function readable(set: Record<string, string>): Record<string, string> {
   for (const role of ['primary', 'accent']) out[role] = ensureContrast(out[role]!, out.ground!, 3)
   return out
 }
+
+const ROLES = ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accent2', 'line']
+
+/**
+ * A readable set as CSS variables, with two that follow from it: the primary as large text on
+ * the surface (3:1), and how a picture is printed on the primary under words in the ground's
+ * colour: darker under a light ground, lighter under a dark one.
+ */
+export const colourVars = (set: Record<string, string>): string =>
+  [
+    ...ROLES.map((role) => `--s-${role}:${set[role]}`),
+    `--s-primary-p:${ensureContrast(set.primary!, set.surface!, 3)}`,
+    `--s-print:${luminance(set.ground!) > luminance(set.primary!) ? 'multiply' : 'screen'}`,
+  ].join(';')
 
 /** `hex` with its OKLCH lightness in [lo, hi] and chroma at most `cmax`; unchanged if it is */
 function fit(hex: string, lo: number, hi: number, cmax: number): string {

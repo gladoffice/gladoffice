@@ -93,6 +93,9 @@ report. Remove personal data and keys.
 - The desktop app's **phone remote** for a slide show listens on the local network, only while
   the person has it on. The first phone with the code becomes the remote. The connection is not
   encrypted: anyone who can watch the network can see the slides, read the notes and turn slides.
+- **Publishing** a website sends its files, with the person's own token, to Cloudflare or GitHub when
+  they press Publish or run `gladoffice publish`. The content manager and `gladoffice content` read
+  and save the articles of such a website in the person's GitHub repository, with the same token.
 - The command line downloads a picture whose address stands in what it is asked to do, and OCR data,
   templates and music from GladOffice's sites ([Command line](packages/cli/README.md), Network).
 - `gladoffice mcp --http` listens on a port, on `127.0.0.1` unless told otherwise; another address

@@ -59,6 +59,8 @@ async function helpFor(argv: string[]): Promise<string> {
 const SKILL_COMMAND_OMISSIONS = new Map<string, string>([
   ['bridge-host', 'the browser starts it through the native messaging host; agents never run it'],
   ['publish', 'putting something online needs a person, so the MCP server has no such tool either'],
+  ['login', 'a person signs in, in their own browser; the MCP server has no such tool either'],
+  ['logout', 'as login'],
 ])
 
 /**

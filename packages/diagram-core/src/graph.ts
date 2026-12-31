@@ -3,7 +3,7 @@
 // links joined to their sides and labels, laid out in ems and fitted into the diagram's box.
 import type { DiagramNode } from './model'
 import type { Rect } from './layout'
-import { startsRightToLeft, textSize } from './text-size'
+import { textSize } from './text-size'
 
 /** a side of a box, in PowerPoint's order of a rectangle's connection sites */
 export const [TOP, LEFT, BOTTOM, RIGHT] = [0, 1, 2, 3] as const
@@ -127,15 +127,17 @@ export function hiddenLabel(box: GraphBox, count: number, side: 'left' | 'right'
   }
 }
 
+/** `r` in the mirror image of a drawing `width` wide */
+export const flipped = <R extends Rect>(r: R, width = 0): R => ({ ...r, x: width - r.x - r.width })
+
 const mirrorSide = (s: Side): Side => (s === LEFT ? RIGHT : s === RIGHT ? LEFT : s)
 
 function mirrored(g: Graph): Graph {
-  const flip = <R extends Rect>(r: R, width = 0): R => ({ ...r, x: width - r.x - r.width })
   return {
     boxes: g.boxes.map((b) => ({
-      ...flip(b),
-      text: flip(b.text, b.width),
-      ...(b.picture ? { picture: flip(b.picture, b.width) } : {}),
+      ...flipped(b),
+      text: flipped(b.text, b.width),
+      ...(b.picture ? { picture: flipped(b.picture, b.width) } : {}),
     })),
     links: g.links.map((l) => ({
       ...l,
@@ -144,7 +146,7 @@ function mirrored(g: Graph): Graph {
       points: l.points.map(([x, y]) => [-x, y] as Point),
     })),
     labels: g.labels.map((l) => ({
-      ...flip(l),
+      ...flipped(l),
       align: l.align === 'left' ? 'right' : l.align === 'right' ? 'left' : 'center',
     })),
   }
@@ -174,9 +176,9 @@ function boundsOf(g: Graph): Rect {
 /** px an em is at most in a `width` × `height` box: a small diagram is not blown up */
 export const largestEm = (width: number, height: number) => Math.min(40, height / 10, width / 14)
 
-/** the graph, in ems, scaled into the box and centred; mirrored for right-to-left text */
-export function fitGraph(graph: Graph, width: number, height: number): Graph {
-  const g = startsRightToLeft(graph.boxes.map((b) => b.node.text)) ? mirrored(graph) : graph
+/** the graph, in ems, scaled into the box and centred */
+export function fitGraph(graph: Graph, width: number, height: number, rtl: boolean): Graph {
+  const g = rtl ? mirrored(graph) : graph
   const b = boundsOf(g)
   const s = Math.min(width / b.width, height / b.height, largestEm(width, height))
   const dx = (width - b.width * s) / 2 - b.x * s

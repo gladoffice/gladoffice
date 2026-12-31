@@ -34,6 +34,8 @@ tests, each with a core, the desktop app, the dialog and a command; the budgets 
 File › Export design, for a website: below the formats, the row **Publish…** opens a
 dialog of its own. An app or another design has no such row.
 
+- **Sign in with Cloudflare** ([publish-sign-in.md](publish-sign-in.md)), and below it "Use an access
+  token instead", which brings the next field.
 - **API token**, only while none is kept, with a link to Cloudflare's page for a new token (its
   permissions chosen by the link) and the permissions it needs: Workers Scripts, Edit, and Account
   Settings, Read.
@@ -104,7 +106,8 @@ which alone talks to Cloudflare. What is protected: the token, and the user's na
    published before. Cancel is the default and the Escape answer. A script in the page or an agent
    can open the dialog but not answer it, as with an agent's permission (desktop-electron.md, Held
    commands). One publish at a time.
-2. **The page never gets the token.** `publish_status` says only whether there is one. It is kept in
+2. **The page never gets the token.** `publish_status` says only whether there is one, and who is signed
+   in. It is kept in
    the system keychain as `cloudflare-token`, once Cloudflare has accepted it; without a keychain,
    in memory until the app closes, and the dialog says so. The page's `keychain_*` commands take the
    AI entry and Google's sign-in (cloud-storage.md, 7) alone. Forget token and Clear all data remove it.
@@ -127,14 +130,15 @@ A malformed value is dropped on reading. The field is minor 1 of the format: a f
 ## 5. The command line
 
 `gladoffice publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace]` exports the
-folder as `convert --to html` does (with a local browser) and prints the address. The token comes only from the
-environment, `CLOUDFLARE_API_TOKEN`: an argument would stay in the shell's history. `--name` may be
+folder as `convert --to html` does (with a local browser) and prints the address. The token comes from the
+environment, `CLOUDFLARE_API_TOKEN`, else from `gladoffice login cloudflare`
+([publish-sign-in.md](publish-sign-in.md), 5): an argument would stay in the shell's history. `--name` may be
 left out for a document that was published before. `--replace` writes over a Worker the document did
 not publish. The document's `site.publish` is written back into the file, which is read
 again for it: an edit saved during the upload stays.
 
 `gladoffice publish <file.glad> --github <owner/repository> [--branch] [--folder]
-[--astro | --hugo] [--actions] [--replace]` makes the commit of part 7 with the token of `GITHUB_TOKEN` and prints the
+[--astro | --hugo] [--actions] [--replace]` makes the commit of part 7 with the token of `GITHUB_TOKEN`, else of `gladoffice login github`, and prints the
 repository's address and what connects it to Cloudflare. `--replace` takes the place of another
 document's website there, never of other files.
 
@@ -162,8 +166,10 @@ Options: branch (empty: the default one), folder, Publish as (Website files, Ast
 project; the form of the last publish), Publish with GitHub
 Actions, below which the project name stands while it is on: where the secrets are there already, the
 commit itself writes over the Worker of that name. GladOffice makes no repository: a token for one repository needs the repository first.
-After publishing the dialog names what is left to do once: for Cloudflare the project name, branch,
-root directory and, for a project, build command with a link to its guide, for Actions the project name (the
+In the desktop app **Sign in with GitHub** stands in the token's place, and then the repository is chosen from a
+list ([publish-sign-in.md](publish-sign-in.md), 2).
+After publishing the dialog names what is left to do once: for Cloudflare the button to press, the project name,
+branch, root directory and (for a project) build command with a link to its import page, for Actions the project name (the
 Worker the workflow writes over) and the two secrets with a link to the repository's page for them.
 
 **The token** needs Contents, Read and write, for that repository, and with the Actions option
@@ -171,7 +177,8 @@ Workflows, Read and write. In the web app the page keeps it: in memory, or with 
 `localStorage` (`gladoffice.publish.githubToken`, unencrypted as the dialog says; never in a settings
 backup). In the desktop app it is `github-token` in the keychain, and everything of part 3 holds: the
 native question each time, the token never back in the page, only `api.github.com` and only the paths
-below. It is in the `Authorization` header and nowhere else.
+below. It is in the `Authorization` header and nowhere else. The web app names three steps and links to
+GitHub's token page, which the link fills in.
 
 **In the repository**, at its root or in the chosen folder:
 

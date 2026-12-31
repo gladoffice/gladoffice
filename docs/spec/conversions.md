@@ -636,7 +636,9 @@ exports as an HTML page`.
   breaks) and `colspan`/`rowspan` (as merged cells) are read. A merge stops at the end of
   its row group (`a pasted row span ends with its row group`). Inline `white-space: pre-wrap`
   keeps tabs and line breaks, and consecutive `<br>` elements keep blank lines
-  (`pasted cells keep pre-wrapped text and consecutive breaks`). Elements copied on the canvas
+  (`pasted cells keep pre-wrapped text and consecutive breaks`). Of a longer table the first 500
+  rows come in, and a toast says so (`a table longer than 500 rows says that its first 500 came
+in`). Elements copied on the canvas
   mark the system clipboard (`application/x-gladoffice-elements`), so the editor's own
   copy wins over an older table there. `slides/paste-route.ts` decides synchronously;
   the parser `slides/paste-table.ts` loads on the paste that needs it.

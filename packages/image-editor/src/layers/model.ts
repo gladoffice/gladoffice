@@ -372,20 +372,32 @@ export function addAdjustmentLayer(
   index = doc.active,
   selection = doc.selection,
 ): Layer {
-  const active = doc.layers[index]!
-  const layer: Layer = {
-    ...makeLayer(blank(0, 0), name),
-    kind: 'adjustment',
-    adjustment: { id, values },
-  }
-  if (active.parent !== undefined) layer.parent = active.parent
+  const layer = adjustmentLayer(doc, { id, values }, name, doc.layers[index]!, selection)
+  insertAdjustment(doc, layer, index)
+  return layer
+}
+
+/** an adjustment layer for the place above `under`, not in the document yet */
+export function adjustmentLayer(
+  doc: PictureDoc,
+  adjustment: NonNullable<Layer['adjustment']>,
+  name: string,
+  under: Layer,
+  selection: Uint8Array | null,
+): Layer {
+  const layer: Layer = { ...makeLayer(blank(0, 0), name), kind: 'adjustment', adjustment }
+  if (under.parent !== undefined) layer.parent = under.parent
   if (selection) layer.mask = makeLayer(greyFrom(doc.width, doc.height, selection), '')
+  return layer
+}
+
+/** `layer` above the one at `index`, active, one step */
+export function insertAdjustment(doc: PictureDoc, layer: Layer, index: number): void {
   restructure(doc, 'newAdjustmentLayer', () => {
     doc.layers.splice(index + 1, 0, layer)
     doc.active = index + 1
     doc.target = 'pixels'
   })
-  return layer
 }
 
 /** an adjustment layer's new values, one step named after the adjustment */

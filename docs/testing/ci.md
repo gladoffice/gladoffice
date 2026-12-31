@@ -325,7 +325,8 @@ record new visual-diff baselines after an intended change:
   locally) and record the result in `docs/spec/quality.md`.
 - `a11y`: the complete axe-core scan of the app, `bun run check:a11y`
   (`e2e/a11y/`, docs/spec/accessibility.md, Automated scan), against the build on 4174,
-  with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings.
+  with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings. Then the small pages of
+  the same build, `bun run check:a11y-sites --project=small` (accessibility.md, The sites).
 - `sites`: with every pack, the style site (`build:styles-site`; its renders are kept as
   the artifact `suite-styles-renders`, 90 days and also when a later step fails, as 20,376
   renders from nothing take about 95 minutes; it starts from the newest one of any branch,
@@ -337,10 +338,13 @@ record new visual-diff baselines after an intended change:
   fails when no full build is there; a plain run without a build skips them), the Help site
   (`build-help.mjs --local-assets`, `GLADOFFICE_HELP_ALLOW_MISSING=1`) and the developer docs
   (`build-docs.mjs`), the first two's E2E on three browsers
-  (`e2e/styles-site/playwright.config.ts` and `help.config.ts`), then
+  (`e2e/styles-site/playwright.config.ts` and `help.config.ts`), then the accessibility of a
+  page of every type (`bun run check:a11y-sites`, accessibility.md, The sites) and
   Lighthouse on their pages (the style site's home and a style page, the Help home, an
-  app page and a conversion page; median of three runs, 95 in each category; Alpha:
-  performance report-only, `--perf-report-only`; Beta: restore ≥ 95). The sites read
+  app page and a conversion page: median of three runs; the other page types and the docs:
+  one run; 95 in each category; Alpha:
+  performance report-only, `--perf-report-only`; Beta: restore ≥ 95). The small pages'
+  Lighthouse is in the job `lighthouse`, which has their build. The sites read
   the app's data (file kinds, top bar, tokens, strings), so every level tests them.
 - `os-build-windows`, and `os-build-macos` in the macOS run: `test:web:unit`, the connector's install scripts
   (`packages/cli/tests/install-scripts.test.ts`, in every PowerShell there), `build:web`
