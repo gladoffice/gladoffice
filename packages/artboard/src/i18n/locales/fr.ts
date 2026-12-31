@@ -1242,6 +1242,7 @@ export default {
   'Recorded: {time}, {size} in this presentation':
     'Enregistrement : {time}, {size} dans cette présentation',
   'Record slide {n} again': 'Réenregistrer la diapositive {n}',
+  'Camera|webcam': 'Caméra',
   'Camera picture': 'Image de la caméra',
   'Remove camera picture': 'Supprimer l’image de la caméra',
   'Times of the clicks': 'Moments des clics',

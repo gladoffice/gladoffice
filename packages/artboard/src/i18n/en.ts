@@ -758,6 +758,7 @@ export const en = {
   'Record the presentation': 'Record the presentation',
   'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
   'Record slide {n} again': 'Record slide {n} again',
+  'Camera|webcam': 'Camera|webcam',
   'Camera picture': 'Camera picture',
   'Remove camera picture': 'Remove camera picture',
   'Times of the clicks': 'Times of the clicks',

@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const ko = {
-  appChartVideo: '차트 비디오',
+  appChartVideo: '차트 동영상',
   appChartVideoNeedsTable: '먼저 머리글과 숫자가 있는 표를 선택하세요.',
   appRemoveBackground: '배경 제거',
   appPlaceInCell: '셀에 배치',

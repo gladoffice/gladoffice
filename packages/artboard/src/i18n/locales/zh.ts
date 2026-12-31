@@ -1224,6 +1224,7 @@ export default {
   'Record the presentation': '录制演示文稿',
   'Recorded: {time}, {size} in this presentation': '已录制：{time}，在此演示文稿中占用{size}',
   'Record slide {n} again': '重新录制第{n}张幻灯片',
+  'Camera|webcam': '摄像头',
   'Camera picture': '摄像头画面',
   'Remove camera picture': '移除摄像头画面',
   'Times of the clicks': '点击的时间点',

@@ -14,7 +14,7 @@
 
 <Choice
   checked={!!camera.stream || camera.asking}
-  label={t('Camera')}
+  label={t('Camera|webcam')}
   change={(on) => void camera.turn(on)}
   data-talk-camera
 />
@@ -33,7 +33,7 @@
     <div class="camera-side">
       {#if camera.devices.length > 1}
         <Select
-          label={t('Camera')}
+          label={t('Camera|webcam')}
           data-talk-device
           value={camera.device}
           options={camera.devices.map((d) => ({ value: d.deviceId, label: d.label }))}

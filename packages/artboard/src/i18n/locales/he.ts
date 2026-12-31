@@ -1228,6 +1228,7 @@ export default {
   'Record the presentation': 'הקלטת המצגת',
   'Recorded: {time}, {size} in this presentation': 'הקלטה: {time}, תוספת של {size} למצגת זו',
   'Record slide {n} again': 'הקלטה מחדש של שקופית {n}',
+  'Camera|webcam': 'מצלמה',
   'Camera picture': 'תמונת מצלמה',
   'Remove camera picture': 'הסרת תמונת המצלמה',
   'Times of the clicks': 'זמני הלחיצות',
