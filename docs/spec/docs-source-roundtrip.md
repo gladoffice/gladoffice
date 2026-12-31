@@ -72,7 +72,12 @@ rules those cases hold:
   in place, also while other rows are inserted, deleted or moved; a change the save can only
   write by building the row again (text turned in a frame, another number of cells) would lose the control, so the save is refused
   with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
-  allowed, and takes that row's controls only.
+  allowed, and takes that row's controls only. A paragraph moved behind another one of its cell
+  takes the control that holds it alone along. The recovery copy of a refused save is written
+  without the control: it keeps the text and is saved as a new file first (Every field written
+  once). Budget: 25 lines of code, decision 2026-12-31.
+  - `a controlled paragraph moved within its cell keeps its control`
+  - `the recovery copy of a row that loses its control keeps its text`
   - `a row edited while another is deleted keeps its control and its bytes`
   - `a row written again without its controls refuses the save, also beside a deleted row`
 - A save declares on the document root the namespaces of what it writes (formulas `m:`,
@@ -584,6 +589,7 @@ engine.
   - `a picture put into a cell keeps what that cell and the others hold`
   - `a picture put into a table in a control keeps the control`: the control around the table, also with a row added
   - `typing beside a nested table keeps it and the text boxes of the cell`
+  - `a tab or a line break deleted beside a nested table is saved` (`edited-paragraph.test.ts`)
   - `an empty cell made of another one does not bring back what was deleted with that`: a place
     belongs to one cell; one made empty by a split or a shift has none
   - `Delete Cells, shift up, moves the text boxes with their text`: a row is patched in place only

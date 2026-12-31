@@ -146,14 +146,8 @@ function withoutGroupShell(xml: string, shell?: SdtShell): string {
  * surviving blocks are planned as new blocks, and `materializedNumIds` lists the
  * list numbering ids they use, for the caller to define.
  */
-export function pmDocToSavePlan(
-  inputDoc: PmNode,
-  originalBlocks: Block[],
-  elements?: ElementRanges,
-  comments?: CommentInfo[],
-  isRtl?: RtlByStyle,
-) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl)
+export function pmDocToSavePlan(...given: Parameters<typeof savePlanSteps>) {
+  const steps = savePlanSteps(...given)
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
@@ -175,8 +169,9 @@ export async function pmDocToSavePlanInSteps(
   isRtl: RtlByStyle | undefined,
   between: () => Promise<void>,
   budgetMs = 12,
+  recovery?: boolean,
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl, recovery)
   let start = performance.now()
   for (let step = steps.next(); ; step = steps.next()) {
     if (step.done) return step.value
@@ -193,6 +188,7 @@ function* savePlanSteps(
   elements?: ElementRanges,
   comments?: CommentInfo[],
   isRtl?: RtlByStyle,
+  recovery?: boolean,
 ): Generator<void, SavePlan & { materializedNumIds?: string[] }, void> {
   const separated = separateMovedComments(
     keepCommentEnds(inputDoc, originalBlocks, comments),
@@ -200,7 +196,7 @@ function* savePlanSteps(
   )
   inputDoc = separated.doc
   const plan = {
-    ...(yield* planSave(inputDoc, originalBlocks, isRtl)),
+    ...(yield* planSave(inputDoc, originalBlocks, isRtl, recovery)),
     comments: separated.comments,
   }
   const groups = elements ? altChunkGroups(originalBlocks, elements) : []
@@ -229,7 +225,7 @@ function* savePlanSteps(
   }
   return {
     ...plan,
-    ...(yield* planSave(doc, originalBlocks, isRtl)),
+    ...(yield* planSave(doc, originalBlocks, isRtl, recovery)),
     materializedNumIds: [...numIds],
   }
 }
@@ -238,6 +234,7 @@ function* planSave(
   inputDoc: PmNode,
   originalBlocks: Block[],
   isRtl?: RtlByStyle,
+  recovery?: boolean,
 ): Generator<void, SavePlan, void> {
   const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
@@ -445,12 +442,12 @@ function* planSave(
           const again = withOpened(node, { ...model, keepRows: rows })
           const bare = generateTableModelXml(again, patched ?? undefined)
           const xml = cells.around(node, again, bare)
-          // a rebuilt row has no content controls: the save refuses rather than drop one
-          // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
+          // a rebuilt row has no content controls: the save refuses rather than drop one silently, but
+          // for the recovery copy (docs-source-roundtrip.md); a deleted row takes its own with it
           const has = cellControls(xml)
           const lost = (row: PmNode, r: number) =>
             rows[r] === null && has[r]! - addedControls(model.rows[r]!) < cells.controls(row, idx!)
-          if (node.content?.some(lost)) throw new Error(t('appDocsCellControlMoved'))
+          if (!recovery && node.content?.some(lost)) throw new Error(t('appDocsCellControlMoved'))
           // a control around the table stays
           const [before = '', after = ''] = baseXml?.split(/<w:tbl[ >][^]*<\/w:tbl>/) ?? []
           pushBlock({

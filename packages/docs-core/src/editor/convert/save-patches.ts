@@ -358,8 +358,7 @@ export function tableTextsPatchFromModel(
     const textsOf = (cell: TableCell, originalCell: TableCell): CellTextsPatch | null => {
       // nested tables: diff cell texts per table; changes go through the recursive surgical patch
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
-        const isSame = !rows && cell.paras.join('\n') === originalCell.paras.join('\n')
-        const paras = (!isSame && ownParas(cell, originalCell)) || undefined
+        const paras = ownParas(cell, originalCell) ?? undefined
         const from = tablesOf(cell, originalCell)
         const nested = cell.nestedTables.map((nt, i) => {
           const origNt = originalCell.nestedTables![from[i]!]

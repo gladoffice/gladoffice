@@ -250,6 +250,23 @@ export function editedCell(
   const gone = new Set(commentsOf(opened).filter((id) => !stays.includes(id)))
   const carried = new Set([...commentsOf(patches), ...gone])
 
+  /** the controls that hold the original `i` and nothing else, for one written elsewhere */
+  const around = (i: number) => {
+    let [before, after] = [tcXml.slice(0, segs[i]!.start), tcXml.slice(segs[i]!.end)]
+    const shell = { openXml: '', closeXml: '' }
+    for (;;) {
+      const open = /<w:sdt(?:\s[^>]*)?>(?:(?!<w:sdt[\s>]|<\/w:sdt>)[^])*<w:sdtContent>\s*$/.exec(
+        before,
+      )
+      const close = /^\s*<\/w:sdtContent>\s*<\/w:sdt>/.exec(after)
+      if (!open || !close) return shell
+      shell.openXml = open[0] + shell.openXml
+      shell.closeXml += close[0]
+      before = before.slice(0, open.index)
+      after = after.slice(close[0].length)
+    }
+  }
+
   /** patch `w` as the original `i`, with those the edit removed after it (or before the first) */
   const kept = (w: number, i: number) => {
     const [entry, text] = [patches[w], paras[w]]
@@ -299,7 +316,8 @@ export function editedCell(
           const { source, format, shell } = patches[w] ?? {}
           const own = source === undefined && format
           const xml = paras[w] === null ? '' : write(paras[w]!, own ? '' : originals[source ?? i]!)
-          return inShell(shell, xml)
+          const isMoved = source !== undefined && !places.includes(source)
+          return inShell(shell ?? (isMoved ? around(source) : undefined), xml)
         })
         .join('')
     const before = lead ? startAt(tcXml, seg, cursor) : seg.start

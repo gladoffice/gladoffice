@@ -439,6 +439,23 @@ describe('left and right in a paragraph its style turns right to left', () => {
   })
 })
 
+it('a tab or a line break deleted beside a nested table is saved', async () => {
+  const nested = `<w:tbl><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:p>${run('In')}</w:p></w:tc></w:tr></w:tbl>`
+  for (const mark of ['<w:tab/>', '<w:br/>']) {
+    const line = `<w:p><w:r><w:t>a</w:t>${mark}<w:t>b</w:t></w:r></w:p>`
+    const bodyXml = `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc>${nested}${line}</w:tc></w:tr></w:tbl><w:p/>`
+    const { xml } = saved(
+      await editAndSave(bodyXml, (editor) => {
+        const at = after(editor, 'a', 1)
+        editor.commands.deleteRange({ from: at, to: at + 1 })
+      }),
+    )
+    expect(xml).toContain(nested)
+    expect(xml).not.toContain(mark)
+    expect(xml).toMatch(/>ab<|>a<.*>b</)
+  }
+})
+
 describe('a restyled paragraph', () => {
   const KEPT =
     '<w:kinsoku w:val="0"/><w:snapToGrid w:val="0"/><w:spacing w:before="0"/><w:textAlignment w:val="center"/>'

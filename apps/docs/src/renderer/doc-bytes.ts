@@ -37,6 +37,8 @@ export async function buildDocBytes(
     ctx.comments,
     rtlByStyle(doc.parsed),
     yieldToMain,
+    undefined,
+    options.recovery,
   )
   // Ink must be passed whenever any annotation exists (not only when
   // dirty): a regenerated anchor paragraph loses its ink run, and the
