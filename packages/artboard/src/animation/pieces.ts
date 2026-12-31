@@ -315,6 +315,8 @@ export function artboardPieces(
   function inline(el: HTMLElement, undos: (() => void)[]) {
     const units: Element[][] = []
     for (const t of textNodes(el)) {
+      // the space between the page's own boxes is no text
+      if (t.parentNode === el && !/\S/.test(t.data)) continue
       const made: HTMLElement[] = []
       for (const g of segment(t.data, 'grapheme')) {
         let span = made[made.length - 1]
