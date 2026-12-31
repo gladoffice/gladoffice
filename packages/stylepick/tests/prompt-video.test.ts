@@ -223,6 +223,28 @@ describe('video prompts', () => {
     for (const f of families) expect(PROMPT_EN.video!.subjects[f as PromptFamily], f).toBeTruthy()
   })
 
+  it("a video prompt gives the medium's craft where its family has one", async () => {
+    const craft = PROMPT_EN.video!.craft!
+    expect(Object.keys(craft).sort()).toEqual(['east-asian', 'photo', 'print'])
+    const ai = (id: string, lang = 'en') =>
+      stylePrompt({ [id]: promptData(id, lang) }, id, { lang, purpose: 'ai', kind: 'video' })
+    expect(await ai('photo-golden-hour')).toContain(`\n- ${craft.photo}\n`)
+    expect(await ai('risograph')).toContain(`\n- ${craft.print}\n`)
+    expect(await ai('ukiyo-e')).toContain(`\n- ${craft['east-asian']}\n`)
+    const memphis = await ai('memphis')
+    for (const line of Object.values(craft)) expect(memphis).not.toContain(line)
+  })
+
+  it('a language without craft lines keeps its own video words and leaves the line out', async () => {
+    const { craft: _, ...own } = PROMPT_EN.video!
+    expect(videoWords(own)).toBe(own)
+    const d = { ...promptData('photo-golden-hour', 'en'), family: 'photo' as const }
+    const text = sections(d, { ...PROMPT_EN, video: own })
+    expect(text).toContain(own.subjects.photo)
+    expect(text).not.toContain('Let the lens do the moving')
+    expect(text).not.toContain('undefined')
+  })
+
   it('the shared family table is the style data, as tools/prompts/families.ts writes it', () => {
     // fails after a change to data/styles.json: run bun tools/prompts/families.ts
     expect(readFileSync(new URL('../src/prompt/families.ts', import.meta.url), 'utf8')).toBe(
@@ -259,7 +281,7 @@ describe('video prompts', () => {
     const perOption = new Map<string, string>()
     let longest = 0
     for (const id of ids) {
-      const d = promptData(id, 'en')
+      const d = { ...promptData(id, 'en'), family: familyIn(FAMILY_STYLES, id) }
       longest = Math.max(longest, sections(d, PROMPT_EN).length)
       const key = JSON.stringify(d.motion)
       if (!perOption.has(key)) perOption.set(key, id)
