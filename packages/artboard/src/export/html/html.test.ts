@@ -341,6 +341,25 @@ describe('renderPageMarkup', () => {
     expect(a.style.display).toBe('inline')
   })
 
+  it.each(['textArchUp', 'textInflate'])(
+    'linked words of curved text (%s) are one SVG link each run',
+    (preset) => {
+      const d = doc()
+      const el = createText({ id: 'c', text: 'Go to our site now', warp: { preset } })
+      styleRange(el, 6, 14, { href: 'https://a.example/' })
+      d.pages[0].elements = [el]
+      const box = document.createElement('div')
+      box.innerHTML = renderPageMarkup(d, 0, () => null)
+      const links = [...box.querySelectorAll('[data-el-id="c"] a')]
+      expect(links.map((a) => a.textContent!.replaceAll(' ', ''))).toEqual(['oursite'])
+      const a = links[0]!
+      expect(a.namespaceURI).toBe('http://www.w3.org/2000/svg')
+      expect(a.getAttribute('href')).toBe('https://a.example/')
+      expect(a.getAttribute('target')).toBe('_blank')
+      expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+    },
+  )
+
   it('never writes a script link', () => {
     const d = doc()
     d.pages[0].elements = [createText({ id: 'js', link: { url: 'javascript:alert(1)' } })]

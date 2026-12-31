@@ -187,7 +187,9 @@ That drops overrides equal to the base and merges runs.
 
 A link on some of the words is a link of those words, never of their box (`a link on a word is not a
 link of its element`). One that all the words share is changed and removed on the words (`the link of
-all the words of a text box is changed and removed on them`).
+all the words of a text box is changed and removed on them`). Words of curved text (WordArt) link too,
+one link a run, in the show, a PDF and HTML, where the link is SVG's own `a` (`linked words of
+curved text are followed in the show`, `linked words of curved text (%s) are one SVG link each run`).
 
 PowerPoint keeps a picture of a box with an equation beside the box itself, in its
 `mc:Fallback`. A box with nothing but an equation is a shape filled with that picture; one

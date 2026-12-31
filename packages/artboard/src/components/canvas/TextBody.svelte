@@ -45,6 +45,16 @@
   const warp = $derived(!editing && el.warp ? warpPath(view) : null)
   /** an envelope warp: each glyph stretched between the preset's lines */
   const glyphs = $derived(!editing && el.warp && !warp ? warpGlyphs(view) : null)
+  /** the glyphs of each run: a linked run is one link, not one a letter */
+  const glyphRuns = $derived.by(() => {
+    const out: NonNullable<typeof glyphs>[] = []
+    for (const g of glyphs ?? []) {
+      const last = out.at(-1)
+      if (last?.[0]!.style === g.style) last.push(g)
+      else out.push([g])
+    }
+    return out
+  })
   const uid = $props.id()
   const warpId = `artboard-warp-${uid}`
   /** a highlight or an underline the runs carry (docs/spec/motion.md, 9.7) */
@@ -475,6 +485,9 @@
         textLength={warpLength(view) * 0.98}
         lengthAdjust="spacingAndGlyphs"
         >{#each textParagraphs(view) as p, i (i)}{#each p.runs as run, j (j)}{#if run.text}<tspan
+                data-link-page={own(runLinkAttrs(view, run).page)}
+                data-link-url={own(runLinkAttrs(view, run).url)}
+                data-link-show={own(runLinkAttrs(view, run).show)}
                 fill={run.color}
                 font-weight={run.fontWeight}
                 font-stretch={run.fontStretch === undefined ? undefined : `${run.fontStretch}%`}
@@ -495,23 +508,26 @@
     style:overflow="visible"
     style:filter={svgFilter}
   >
-    {#each glyphs as g, i (i)}
-      <text
-        transform="matrix({g.matrix.join(' ')})"
-        font-family={fontStack(g.style.fontFamily)}
-        font-size={g.style.fontSize}
-        font-weight={g.style.fontWeight}
-        font-style={g.style.italic ? 'italic' : 'normal'}
-        style={axesCss({
-          fontStretch: g.style.fontStretch,
-          fontVariation: view.fontVariation,
-        }).join(';') || undefined}
-        fill={g.style.color}
-        stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
-        stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
-        paint-order="stroke">{g.char}</text
-      >
-    {/each}
+    {#each glyphRuns as run, r (r)}{@const link = runLinkAttrs(view, run[0]!.style)}<g
+        data-link-page={own(link.page)}
+        data-link-url={own(link.url)}
+        data-link-show={own(link.show)}
+        >{#each run as g, i (i)}<text
+            transform="matrix({g.matrix.join(' ')})"
+            font-family={fontStack(g.style.fontFamily)}
+            font-size={g.style.fontSize}
+            font-weight={g.style.fontWeight}
+            font-style={g.style.italic ? 'italic' : 'normal'}
+            style={axesCss({
+              fontStretch: g.style.fontStretch,
+              fontVariation: view.fontVariation,
+            }).join(';') || undefined}
+            fill={g.style.color}
+            stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
+            stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
+            paint-order="stroke">{g.char}</text
+          >{/each}</g
+      >{/each}
   </svg>
 {:else if list}
   <div bind:this={node} style={boxCss}>
