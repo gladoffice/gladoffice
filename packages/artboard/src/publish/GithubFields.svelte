@@ -78,6 +78,9 @@
       <input type="checkbox" bind:checked={target.actions} {disabled} data-publish-actions />
       {t('Publish with GitHub Actions')}
     </label>
+    {#if target.project}
+      <p class="note" data-publish-project>{t('Project name')}: {target.project}</p>
+    {/if}
   </div>
 </details>
 <p class="note">{t('Everyone can see the files of a public repository.')}</p>
