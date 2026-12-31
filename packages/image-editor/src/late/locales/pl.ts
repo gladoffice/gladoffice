@@ -80,6 +80,7 @@ export default {
   resampleSmooth: 'Wygładzanie',
   resampleNearest: 'Najbliższy sąsiad',
   contentFillToolHint: 'Obrysuj obiekt, aby go usunąć',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Wypełnij zaznaczenie na podstawie otaczającego obszaru',
   selectAreaFirst: 'Najpierw zaznacz obszar',
   // English until translated

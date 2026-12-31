@@ -5,6 +5,7 @@
  * module loads when the bar is first pointed at or focused, or a menu opens (Budgets).
  */
 import '../late/words'
+import { aiMakes } from '@gladoffice/platform/ai-makes'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { MenuBarEntry, MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
 import MenuBarSubmenu from '@gladoffice/ui/svelte/MenuBarSubmenu.svelte'
@@ -15,7 +16,14 @@ import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
 import { colorizeShipped, denoiseShipped } from '@gladoffice/cutout/folder'
 import { hasColour } from '../adjust/chroma'
-import { contentAwareFill, copyPixels, pasteFromMenu, smartCommand, smartUpscale } from './actions'
+import {
+  contentAwareFill,
+  copyPixels,
+  generativeFill,
+  pasteFromMenu,
+  smartCommand,
+  smartUpscale,
+} from './actions'
 import { fitCanvas, removeBackground, revealAll, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
@@ -136,6 +144,23 @@ const fillRow = (ed: EditorState, mark: string): Row => ({
   title: lateText(ed.code, ed.hasSelection ? 'contentAwareFillTip' : 'selectAreaFirst'),
   mark,
 })
+
+/** Both fills; the generative one only while the user's provider fills (generated-pictures.md) */
+const fillRows = (ed: EditorState, mark: string): Section => [
+  fillRow(ed, mark),
+  ...(aiMakes() === 'fill'
+    ? [
+        {
+          id: 'generative-fill',
+          label: `${ed.t('generativeFill')}…`,
+          run: () => void generativeFill(ed),
+          disabled: ed.busy || !ed.hasSelection,
+          title: lateText(ed.code, ed.hasSelection ? 'generativeFillTip' : 'selectAreaFirst'),
+          mark: 'data-pe-generative-fill',
+        },
+      ]
+    : []),
+]
 
 const commandRow = (ed: EditorState, command: CommandDef): Row => {
   const off = ed.commandsOff.has(command.id)
@@ -332,7 +357,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
               mark: 'data-pe-paste-in-place',
             },
           ],
-          [fillRow(ed, 'data-pe-edit-fill')],
+          fillRows(ed, 'data-pe-edit-fill'),
         ]
       : id === 'select'
         ? [
@@ -365,7 +390,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 mark: 'data-pe-invert',
               },
             ],
-            [fillRow(ed, 'data-pe-menu-fill'), ...packSections(ed, 'select').flat()],
+            [...fillRows(ed, 'data-pe-menu-fill'), ...packSections(ed, 'select').flat()],
           ]
         : id === 'image'
           ? imageSections(

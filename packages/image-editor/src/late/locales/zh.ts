@@ -75,6 +75,7 @@ export default {
   resampleSmooth: '平滑',
   resampleNearest: '最邻近',
   contentFillToolHint: '沿物体边缘圈选，即可将其移除',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: '用周围内容填充选区',
   selectAreaFirst: '请先框选一个区域',
   // English until translated

@@ -80,6 +80,7 @@ export default {
   resampleSmooth: 'ناعم',
   resampleNearest: 'أقرب جار',
   contentFillToolHint: 'ارسم حول العنصر لإزالته',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'ملء التحديد بمحتوى المنطقة المحيطة',
   selectAreaFirst: 'حدّد منطقة أولًا',
   // English until translated

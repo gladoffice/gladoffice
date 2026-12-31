@@ -80,6 +80,7 @@ export default {
   resampleSmooth: 'Со сглаживанием',
   resampleNearest: 'Ближайший сосед',
   contentFillToolHint: 'Обведите объект, чтобы удалить его',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Заполнить выделение содержимым вокруг него',
   selectAreaFirst: 'Сначала выделите область',
   // English until translated

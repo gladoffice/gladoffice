@@ -81,6 +81,7 @@ export default {
   resampleSmooth: 'Làm mịn',
   resampleNearest: 'Láng giềng gần nhất',
   contentFillToolHint: 'Vẽ đường bao quanh đối tượng cần xóa',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Lấp vùng chọn bằng nội dung xung quanh',
   selectAreaFirst: 'Hãy chọn một vùng trước',
   // English until translated

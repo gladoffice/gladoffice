@@ -78,6 +78,7 @@ export default {
   resampleSmooth: 'เรียบเนียน',
   resampleNearest: 'เพื่อนบ้านใกล้สุด',
   contentFillToolHint: 'วาดล้อมรอบวัตถุเพื่อลบออก',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'เติมพื้นที่ที่เลือกด้วยเนื้อหาจากพื้นที่รอบข้าง',
   selectAreaFirst: 'เลือกบริเวณก่อน',
   // English until translated

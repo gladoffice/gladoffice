@@ -80,6 +80,7 @@ export default {
   resampleSmooth: 'Vloeiend',
   resampleNearest: 'Dichtstbijzijnde buur',
   contentFillToolHint: 'Teken rond het object om het te verwijderen',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Selectie vullen op basis van de omgeving',
   selectAreaFirst: 'Selecteer eerst een gebied',
   // English until translated

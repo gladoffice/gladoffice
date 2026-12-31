@@ -81,6 +81,7 @@ export default {
   resampleSmooth: 'Licin',
   resampleNearest: 'Jiran terdekat',
   contentFillToolHint: 'Lukis di sekeliling objek untuk membuangnya',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Isi pilihan dengan kandungan di sekelilingnya',
   selectAreaFirst: 'Pilih kawasan terlebih dahulu',
   // English until translated

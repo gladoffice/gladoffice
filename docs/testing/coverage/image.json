@@ -1813,6 +1813,17 @@
       "status": "covered"
     },
     {
+      "id": "menu.generativeFill",
+      "label": "generativeFill",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
+      "tests": [
+        "packages/image-editor/tests/generative-fill.test.ts › a fill changes no pixel outside the selection and is one layer and one undo step",
+        "packages/image-editor/tests/generative-fill.test.ts › the menu row shows only with a provider that fills"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.contentAwareFill",
       "label": "contentAwareFill",
       "surface": "menu",

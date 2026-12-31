@@ -81,6 +81,7 @@ export default {
   resampleSmooth: 'चिकना',
   resampleNearest: 'निकटतम पिक्सेल',
   contentFillToolHint: 'हटाने के लिए ऑब्जेक्ट के चारों ओर रेखा खींचें',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'चुने हुए हिस्से को उसके आसपास के हिस्से से भरें',
   selectAreaFirst: 'पहले कोई क्षेत्र चुनें',
   // English until translated

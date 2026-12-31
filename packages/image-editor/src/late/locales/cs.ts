@@ -81,6 +81,7 @@ export default {
   resampleSmooth: 'Hladké',
   resampleNearest: 'Nejbližší soused',
   contentFillToolHint: 'Obkreslete objekt, který chcete odstranit',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Vyplnit výběr obsahem z jeho okolí',
   selectAreaFirst: 'Nejprve vyberte oblast',
   // English until translated

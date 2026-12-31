@@ -46,6 +46,22 @@ export function contentAwareFill(
   })
 }
 
+/** Generative fill of the selection (docs/spec/generated-pictures.md), loaded on first use. */
+export function generativeFill(ed: EditorState) {
+  if (ed.busy) return
+  releaseHeld(ed)
+  const mask = captureSelection(ed)
+  if (!mask) return
+  return ed.enqueue(async () => {
+    ed.hold('generative-fill')
+    try {
+      await (await import('../generative-fill')).generativeFill(ed, mask)
+    } finally {
+      ed.release('generative-fill')
+    }
+  })
+}
+
 /** Only a chosen file takes a turn. A native picker opens during the click. */
 export async function addPicture(ed: EditorState) {
   const file = await ed.host.openPicture?.()
