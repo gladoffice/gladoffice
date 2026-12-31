@@ -34,6 +34,9 @@
     },
     {
       "text": "Všechna písma jazyků a jazyky v UTF-8."
+    },
+    {
+      "text": "Text poznámek pod čarou a vysvětlivek za dokumentem a `[1]` na místech jejich značek."
     }
   ],
   "changes": [

@@ -37,6 +37,12 @@
     },
     {
       "text": "Název, autoři a jazyk ve vlastnostech dokumentu PDF."
+    },
+    {
+      "text": "Obsah jako vnořené záložky v postranním panelu PDF."
+    },
+    {
+      "text": "Odkazy mezi kapitolami, na webové stránky a na e-mailové adresy, na které lze klikat."
     }
   ],
   "changes": [

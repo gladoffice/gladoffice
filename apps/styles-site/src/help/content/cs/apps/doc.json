@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Exportujte PDF, obrázky, webové stránky a e-knihy",
-      "text": "Soubor › Exportovat do PDF vytvoří PDF s textem, který lze označit, a se záložkou pro každý nadpis. Exportovat stránky jako obrázky… zapisuje jeden PNG na stránku. Soubor › Exportovat vytváří stránku HTML, složku webu nebo knihu EPUB."
+      "text": "Soubor › Exportovat do PDF vytvoří PDF s textem, který lze označit, se záložkou pro každý nadpis a se značkami, jazykem a alternativními texty, které potřebuje čtečka obrazovky. Exportovat stránky jako obrázky… zapisuje jeden PNG na stránku. Soubor › Exportovat vytváří stránku HTML, složku webu nebo knihu EPUB s poznámkami. Sledované změny se zapíšou tak, jako byste je přijali; komentáře se do webové stránky ani knihy nedostanou."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabulky, obrázky, tvary a rovnice",
-      "text": "Karta **Vložení** přidává tabulky, obrázky, grafy, tvary, WordArt, textová pole, iniciály, titulní strany, symboly, odkazy, záložky a křížové odkazy i kresby a ikony z knihovny **Grafika SVG**. Rovnice se zadávají v LaTeX a zobrazují se písmem Cambria Math, pokud ho zařízení má. Jinak se použije matematické písmo STIX Two Math poskytované přímo GladOffice."
+      "text": "Karta **Vložení** přidává tabulky, obrázky, grafy, obrázky SmartArt, myšlenkové mapy, vývojové diagramy, tvary, WordArt, textová pole, iniciály, titulní strany, symboly, odkazy, záložky a křížové odkazy i kresby a ikony z knihovny **Grafika SVG**. Rovnice se zadávají v LaTeX a zobrazují se písmem Cambria Math, pokud ho zařízení má. Jinak se použije matematické písmo STIX Two Math poskytované přímo GladOffice. **Osnova…** myšlenkové mapy nebo vývojového diagramu přijímá text Mermaid a **Kopírovat jako Mermaid** vám tam dá diagram v této podobě."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Asistent AI",
-      "text": "Po přidání klíče vašeho poskytovatele AI se zobrazí asistent, který píše, překládá, označuje komentáře za vyřešené a shrnuje revize. Jeho úpravy lze vrátit stejně jako vaše. Agent, kterého spustíte, například Claude Code nebo Codex, také může pracovat s otevřeným dokumentem přes MCP nebo příkazový řádek. Odstranění pozadí je nepotřebuje: model je součástí aplikace."
+      "text": "Po přidání klíče vašeho poskytovatele AI se zobrazí asistent, který píše, překládá, označuje komentáře za vyřešené a shrnuje revize. Jeho úpravy lze vrátit stejně jako vaše. Revize › Přeložit › **Přeložit dokument…** přeloží celý dokument do nové kopie nebo na místě, zachová rozložení i formátování a řídí se vaším seznamem termínů. Agent, kterého spustíte, například Claude Code nebo Codex, také může pracovat s otevřeným dokumentem přes MCP nebo příkazový řádek. Odstranění pozadí je nepotřebuje: model je součástí aplikace."
+    },
+    {
+      "glyph": "contact",
+      "title": "Hromadná korespondence",
+      "text": "Do dopisu napište pole jako `{{name}}`, nebo otevřete dopis s vlastními slučovacími poli Wordu, a zvolte **Soubor › Hromadná korespondence…**. Vložte řádky z tabulkového procesoru nebo otevřete tabulku `.xlsx`, `.csv` či `.tsv`, projděte záznamy a pak vytvořte jeden dokument se všemi kopiemi nebo samostatné soubory v ZIP. **Štítky** vyplní arch adresních štítků od první buňky tabulky."
+    },
+    {
+      "glyph": "mic",
+      "title": "Psaní diktováním",
+      "text": "Domů › Hlas › **Diktovat** zapisuje za kurzor, co říkáte, po jednotlivých frázích a po dvou minutách ticha se zastaví. Model rozpoznávání řeči běží na vašem zařízení: stáhne se jednou z vlastního webu GladOffice a váš hlas se nikam neodesílá ani neukládá."
+    },
+    {
+      "glyph": "eye",
+      "title": "Kontrola přístupnosti",
+      "text": "Revize › **Zkontrolovat přístupnost** vypíše, co překáží čtenářům se čtečkou obrazovky nebo se slabým zrakem: obrázky bez alternativního textu, přeskočené úrovně nadpisů, tabulky bez záhlaví, slabý kontrast, chybějící název nebo jazyk. Výběrem řádku přejdete na dané místo; tam, kde existuje jediná správná odpověď, provede změnu tlačítko."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Omezení",
       "paragraphs": [
-        "Velmi rozsáhlý dokument se otevře v Režimu čtení; stisknutím Esc jej začnete upravovat. Ve velkých dokumentech se při psaní nekontroluje pravopis, dokud kontrolu nezapnete v Revize › Pravopis."
+        "Velmi rozsáhlý dokument se otevře v Režimu čtení; stisknutím Esc jej začnete upravovat. Ve velkých dokumentech se při psaní nekontroluje pravopis, dokud kontrolu nezapnete v Revize › Pravopis.",
+        "Hromadná korespondence neodesílá e-maily a nemá podmínky. Při překladu zůstávají rovnice, kód, zamčené ovládací prvky obsahu a text uvnitř obrázků ve svém jazyce."
       ]
     }
   ],

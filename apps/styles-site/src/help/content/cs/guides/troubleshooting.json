@@ -11,7 +11,7 @@
     },
     {
       "q": "Soubor se neotevře. Co mám dělat?",
-      "a": "Pokud se aplikace nespustí do 15 sekund nebo selže, na její kartě se zobrazí **Nepodařilo se otevřít**, tlačítko **Zkusit znovu** a možnost **Nahlásit na GitHubu**, abyste nám dali vědět. Pokud nadpis oznámí **Tento prohlížeč nedokáže otevřít** soubor, prohlížeči chybí funkce potřebná pro daný formát, třeba dekodér fotografií HEIC. Zpráva poradí, co použít místo něj."
+      "a": "Pokud se aplikace nespustí do 15 sekund nebo selže, nebo se soubor otevírá i po třech minutách, na její kartě se zobrazí **Nepodařilo se otevřít**, tlačítko **Zkusit znovu** a možnost **Nahlásit na GitHubu**, abyste nám dali vědět. Velmi velký soubor se může i potom ještě otevřít a zpráva pak zmizí. Pokud nadpis oznámí **Tento prohlížeč nedokáže otevřít** soubor, prohlížeči chybí funkce potřebná pro daný formát, třeba dekodér fotografií HEIC. Zpráva poradí, co použít místo něj."
     },
     {
       "q": "Proč se při otevírání aplikace zobrazuje ukazatel stahování?",

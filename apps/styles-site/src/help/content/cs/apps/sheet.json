@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tabulky a kontingenční tabulky",
-      "text": "Naformátujte oblast jako tabulku Excel, vytvořte z výběru kontingenční tabulku či graf a filtrujte je průřezy a časovými osami."
+      "text": "Naformátujte oblast jako tabulku Excel, vytvořte z výběru kontingenční tabulku či graf a filtrujte je průřezy a časovými osami. Aktualizace přinese nové řádky a položky a překreslí kontingenční grafy; před odstraněním sloupce, který kontingenční tabulka používá, se aplikace zeptá."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Obrázky a odstranění pozadí",
-      "text": "Vložte obrázky, ikony, zaškrtávací políčka, textová pole, odkazy, rovnice a symboly. Klikněte pravým tlačítkem na obrázek a zvolte **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení; **Podle barvy** odstraní vybranou barvu. Nástroj jednou stáhne asi 5 nebo 7 MB z webu GladOffice a potom funguje offline. **Upravit obrázek** otevře obrázek v [editoru obrázků](apps/image)."
+      "text": "Vložte obrázky, ikony, zaškrtávací políčka, textová pole, odkazy, rovnice a symboly. **Umístit do buňky** vloží obrázek přímo do buňky, **Umístit nad buňky** ho položí na list. Klikněte pravým tlačítkem na obrázek a zvolte **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení; **Podle barvy** odstraní vybranou barvu. Nástroj jednou stáhne asi 5 nebo 7 MB z webu GladOffice a potom funguje offline. **Upravit obrázek** otevře obrázek v [editoru obrázků](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "Asistent AI",
-      "text": "Po přidání klíče vlastního poskytovatele AI otevřete tlačítkem AI na horní liště asistenta. Nabízí příkazy Kontrola pomocí AI a Analýza pomocí AI. Příkaz Přeložit najdete na kartě Revize. Asistent nebo agent připojený přes MCP či příkazový řádek může také nastavit krok osy grafu, přesunout řadu na vedlejší osu nebo přidat lineární spojnici trendu."
+      "text": "Po přidání klíče vlastního poskytovatele AI otevřete tlačítkem AI na horní liště asistenta. Nabízí příkazy Kontrola pomocí AI a Analýza pomocí AI. Příkaz Přeložit najdete na kartě Revize, pro výběr, nebo s **Přeložit dokument…** pro celý sešit. Texty, se kterými porovnává vzorec, filtr nebo rozevírací seznam, zůstanou beze změny a jsou vyjmenovány. Asistent nebo agent připojený přes MCP či příkazový řádek může také nastavit krok osy grafu, přesunout řadu na vedlejší osu nebo přidat lineární spojnici trendu."
     },
     {
       "glyph": "image-off",
       "title": "Obrázky z jiných webů",
       "text": "Vzorec `IMAGE()` odkazující na jiný web zobrazí zástupný symbol. Sešit nikdy nepřiměje aplikaci načíst něco z jiného webu."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Proměňte tabulku v grafové video",
+      "text": "Vyberte tabulku s nadpisy a zvolte Vložení › Grafy › **Video grafu**: závod sloupců, rostoucí sloupce, kreslenou čáru nebo prstenec. Nastavte styl, název, délku a orientaci na šířku či na výšku a film se otevře v [aplikaci Video](apps/movie), kde ho můžete upravit. Se sešitem není propojen: když se čísla změní, **Aktualizovat dřívější video grafu…** ho nakreslí znovu a zachová, co jste do něj přidali."
+    },
+    {
+      "glyph": "eye",
+      "title": "Kontrola přístupnosti",
+      "text": "Revize › **Zkontrolovat přístupnost** najde obrázky a grafy bez alternativního textu, listy, které se stále jmenují Sheet1, tabulky bez záhlaví a sloučené buňky v záhlaví. Alternativní text můžete napsat ve stejném panelu."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Omezení",
       "list": [
         {
-          "text": "Soubor `.xlsb` se otevře jako nová kopie `.xlsx` jen s hodnotami, vzorci a formáty data. Ostatní formátování se nepřenese."
+          "text": "Soubor `.xlsb` se otevře jako nová kopie `.xlsx` s hodnotami, vzorci, formáty čísel, názvy a skrytými listy. Písma, výplně, ohraničení a grafy se nepřenesou."
         },
         {
-          "text": "Pokud převodník dokumentů nemůže běžet, soubor `.xls` či `.ods` se otevře jako nová kopie `.xlsx` s hodnotami a formáty data. `.ods` zachová vzorce; u `.xls` se většina vzorců načte jen jako hodnoty."
+          "text": "Pokud převodník dokumentů nemůže běžet, soubor `.xls` či `.ods` se otevře jako nová kopie `.xlsx` s hodnotami, formáty data, názvy a skrytými listy. `.ods` zachová vzorce; u `.xls` se většina vzorců načte jen jako hodnoty."
         },
         {
           "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou; pro větší listy nastavte Oblast tisku."
+        },
+        {
+          "text": "Textový soubor s více než 250 000 buňkami uloží zadané hodnoty a vložené či odstraněné řádky a sloupce. Po zadání vzorce, vyplnění oblasti nebo přesunutí buněk ho uložte jako `.xlsx`."
+        },
+        {
+          "text": "Vložení, odstranění ani seřazení řádků nelze uložit v listu, jehož data mají po rozbalení víc než 64 MiB. Aplikace to oznámí a soubor ponechá tak, jak byl."
         }
       ]
     }

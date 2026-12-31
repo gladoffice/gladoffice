@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Změňte velikost na libovolnou",
-      "text": "Nový návrh se otevře ve formátu A4 na výšku. Dokud je stránka prázdná, můžete vybrat také A4 na šířku, Čtverec nebo **Další**. Příkazem Soubor › Změnit velikost návrhu můžete změnit rozměry stránky, například převést leták A4 na čtvercový příspěvek. Každá velikost je v seznamu jen jednou, nejprve jsou uvedeny formáty papíru a přepínačem můžete vybrat orientaci Na výšku nebo Na šířku. Pravítka ukazují skutečné rozměry stránky v palcích: stránka A4 je široká 8,27 palce."
+      "text": "Nový návrh se otevře ve formátu A4 na výšku. Dokud je stránka prázdná, můžete vybrat také A4 na šířku, Čtverec nebo **Další**. Příkazem Soubor › Změnit velikost návrhu můžete změnit rozměry stránky, například převést leták A4 na čtvercový příspěvek. Volba **Přizpůsobit velikost obsahu** ponechá stránku jako jednu kresbu; druhá možnost rozvrhne prvky pro nový tvar znovu. Každá velikost je v seznamu jen jednou, nejprve jsou uvedeny formáty papíru a přepínačem můžete vybrat orientaci Na výšku nebo Na šířku. Pravítka ukazují skutečné rozměry stránky v palcích: stránka A4 je široká 8,27 palce."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "V panelu Prvky v části Knihovny vkládá **Knihovna obrázků** obrázky a **Knihovna vektorové grafiky SVG** upravitelné kresby. Panel umožňuje i prohledávání sad ikon a vytvoření QR kódu z odkazu nebo textu. Příkaz **Nahradit** u obrázku nabízí obrázky z knihovny."
     },
     {
+      "glyph": "images",
+      "title": "Stránky z vašich fotek",
+      "text": "**Fotky na stránky…** v panelu Nahrané soubory rozvrhne až 200 fotek, jednu až tři na stránku, na pozadí v barvách z nich převzatých. Funguje na vašem zařízení bez AI a každou fotku můžete potom přesunout nebo oříznout."
+    },
+    {
       "glyph": "chart-column",
       "title": "Grafy a tabulky",
-      "text": "Vkládejte grafy a tabulky a měňte čísla grafu pomocí **Upravit data**."
+      "text": "Vkládejte grafy, tabulky, myšlenkové mapy a vývojové diagramy a měňte čísla grafu pomocí **Upravit data**. Tlačítko **Vytvořit infografiku** na panelu nástrojů vybrané tabulky ji promění v graf, velká čísla, časovou osu nebo karty. Nabízí jen to, do čeho se vejde celý text tabulky, a AI nepotřebuje."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Myšlenkové mapy a vývojové diagramy",
+      "text": "Tab přidá uzel pod vybraný a Enter vedle něj a diagram se uspořádá sám. Přetažením uzlu na jiný tam přesunete celou jeho větev. **Sbalit větev** skryje, co je pod uzlem, a ukáže, kolik uzlů to je; kliknutím na číslo větev rozbalíte. **Osnova…** nabízí diagram jako text k úpravám, přijme i text Mermaid `flowchart` a `mindmap` a vyjmenuje, co musela vynechat. **Kopírovat jako Mermaid** zkopíruje diagram jako text Mermaid."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Písma na každém počítači",
       "text": "Seznam písem obsahuje písma GladOffice poskytovaná z našeho webu a písma na vašem zařízení. Šablony používají jen písma GladOffice, takže návrh vypadá stejně na každém počítači."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Skládané letáky",
+      "text": "Soubor › Změnit velikost návrhu má seznam **Přehyb**: jednoduchý lom, zavinovací lom (na třetiny), lom do Z, okénkový, harmonikový a křížový lom. Plátno ukazuje linie ohybů, bezpečnou oblast a název každého panelu a **Náhled skládání…** v nabídce stránky list na obrazovce složí. Pro tiskárnu může mít PDF **Spadávku a ořezové značky** se spadávkou 3 mm."
+    },
+    {
+      "glyph": "palette",
+      "title": "Vaše logo a barvy",
+      "text": "**Použít logo…** v panelu Návrh dá šabloně barvy vašeho loga a umístí logo tam, kde šablona ukazuje název značky. **Importovat DESIGN.md…** převezme barvy a písma z designového souboru."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Kontrola návrhu",
+      "text": "**Soubor › Zkontrolovat návrh** projde stránky a hledá oříznutý, příliš malý nebo špatně čitelný text, prvky, které jsou téměř zarovnané, roztažené obrázky a ponechaný zástupný text. Běží na vašem zařízení a AI nepotřebuje."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistent AI a generované obrázky",
+      "text": "Po připojení vlastního poskytovatele AI může asistent návrh vytvořit a měnit a **Přeložit dokument…** udělá kopii v jiném jazyce. **Vygenerovat obrázek…** nakreslí obrázek podle vašeho popisu pomocí OpenAI, Google Gemini nebo OpenRouter, nebo změní obrázek ve vybraném rámečku, který se pak také odešle. Dialog uvádí, kdo ho dostane, a že si poskytovatel účtuje poplatek."
+    },
+    {
+      "glyph": "camera",
+      "title": "Živá fotografie",
+      "text": "Vyberte fotografii a zvolte **Živá fotografie**, aby se začala pohybovat ve smyčce: voda se vlní, mraky plynou, slunce září a hlavní motiv zůstane nehybný. Namalujte, kde je voda a obloha, nechte je najít na svém zařízení tlačítkem **Rozpoznat**, nebo je pomocí **Vybrat v editoru obrázků…** označte jeho nástroji pro výběr. Pohyb se přehraje při promítání a v exportovaném videu i webu a PowerPoint ho dostane jako video ve smyčce; PNG, JPG nebo PDF obsahují statickou fotografii."
     }
   ],
   "sections": [

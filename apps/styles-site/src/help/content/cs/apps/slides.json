@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Pero, laser a prázdná obrazovka",
-      "text": "Při promítání kreslete na snímek perem, ukazujte laserovým ukazovátkem nebo zatemněte či vyběl obrazovku klávesou B nebo W. Můžete také nacvičovat časování a vytvářet vlastní prezentace snímků."
+      "text": "Při promítání kreslete na snímek perem nebo zvýrazňovačem, ukazujte laserovým ukazovátkem nebo zatemněte či vybělte obrazovku klávesou B nebo W. Na konci se aplikace zeptá, zda chcete inkoust na snímcích ponechat. Můžete také nacvičovat časování a vytvářet vlastní prezentace snímků."
     },
     {
       "glyph": "sparkles",
       "title": "Animace, přechody a Morfování",
-      "text": "Přidejte animace vstupu, zvýraznění, odchodu a dráhy pohybu, přechody stránek a Morfování, který přesouvá odpovídající objekty z jednoho snímku na další."
+      "text": "Přidejte animace vstupu, zvýraznění, odchodu a dráhy pohybu, přechody stránek a Morfování, který přesouvá odpovídající objekty z jednoho snímku na další. Zapněte **Časovou osu** v panelu Animovat a časujte snímek podle hodin: promítání běží ke každému bodu pozastavení a tam počká na kliknutí."
     },
     {
       "glyph": "table",
       "title": "Tabulky, grafy, SmartArt a rovnice",
-      "text": "Vkládejte tabulky a grafy, diagramy SmartArt jako Základní proces a Organizační diagram a rovnice psané v LaTeX."
+      "text": "Vkládejte tabulky a grafy, diagramy SmartArt jako Základní proces a Organizační diagram, myšlenkové mapy, vývojové diagramy a rovnice psané v LaTeX. Tlačítko **Vytvořit infografiku** u vybrané tabulky ji bez AI nahradí grafem, velkými čísly, časovou osou nebo kartami. Myšlenková mapa nebo vývojový diagram může vzniknout i z textu Mermaid vloženého do **Osnova…**."
     },
     {
       "glyph": "layout-template",
       "title": "Předloha snímků a rozložení",
-      "text": "Tlačítko **Předloha snímků** na stavovém řádku místo snímků otevře předlohu a její rozložení. Po zavření se změny projeví ve snímcích. Uložit jako šablonu zachová vzhled prezentace v části Moje šablony."
+      "text": "Tlačítko **Předloha snímků** na stavovém řádku otevře předlohu a její rozložení místo snímků; po zavření se snímky podle ní upraví. Uložit jako šablonu zachová vzhled prezentace v Mých šablonách. V prezentaci vytvořené ze šablony začíná nabídka **Rozložení** skupinou **Doporučené**: až čtyři stránky šablony, na které se vejde všechno ze snímku, zobrazené s vaším vlastním obsahem."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Přidávejte komentáře ke snímkům, hledejte a nahrazujte text v celé prezentaci. Panel obrázku má příkaz **Odstranit pozadí**, jehož volba Odstranit jedním kliknutím rozpozná motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení (asi 5 nebo 7 MB se jednou stáhne z webu GladOffice). **Upravit obrázek** otevře [editor obrázků](apps/image) nad snímkem."
     },
     {
+      "glyph": "images",
+      "title": "Snímky z vašich fotek",
+      "text": "Zvolte **Fotky na stránky…** v panelu Nahrané soubory a vyberte fotky. Stanou se snímky v pořadí, v jakém jste je zadali, každá fotka tak velká, jak se vejde, s barvami z fotek za sebou. Nic se nikam neodesílá."
+    },
+    {
       "glyph": "shield-check",
       "title": "Kontrola a odstranění skrytých dat",
       "text": "**Soubor › Zkontrolovat dokument…** ukáže, co soubor aplikace PowerPoint obsahuje kromě snímků: údaje o autorovi a další vlastnosti, komentáře, skryté snímky, poznámky přednášejícího, vlastní XML a údaje o poloze ve fotografiích. Před odesláním prezentace zaškrtněte položky k odstranění a klikněte na Odebrat. Skrytý snímek se odstraní jen tehdy, když ho zaškrtnete."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Odkazované obrázky zůstávají nenačtené",
       "text": "Otevření prezentace nenačítá nic z jiného webu, ani obrázky či videa, na které pouze odkazuje."
+    },
+    {
+      "glyph": "mic",
+      "title": "Nahrání přednášky",
+      "text": "Prezentovat › **Nahrát…** nahrává váš hlas během prezentování, a pokud zaškrtnete **Kamera**, i obraz z kamery. Nahrávka zůstává v prezentaci: můžete ji přehrát, znovu nahrát jeden snímek, exportovat ji jako video nebo ji otevřít jako video k úpravám. Po uložení jako `.pptx` se z ní stane vlastní komentář PowerPointu s časováním snímků."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Ovládání telefonem",
+      "text": "V počítačové aplikaci zobrazí **Ovládání telefonem** v zobrazení předvádějícího QR kód. Telefon ve stejné síti pak přepíná snímky, ukazuje snímek a vaše poznámky a ukazuje prstem jako laserem. Spojení není šifrované: snímky a poznámky vidí každý, kdo může sledovat síť, takže použijte síť, které důvěřujete."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Kontrola návrhu a přístupnosti",
+      "text": "**Soubor › Zkontrolovat návrh** vypíše text, který se nevejde, slabý kontrast, nerovnoměrné mezery a prázdné rámečky obrázků; mnoho nálezů má tlačítko **Opravit**. **Soubor › Zkontrolovat přístupnost** hledá snímky bez nadpisu, obrázky bez alternativního textu a text čtený ve špatném pořadí. Kliknutím na nález na něj přejdete."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistent AI a překlad",
+      "text": "Po připojení vlastního poskytovatele AI asistent připravuje a upravuje snímky a **Přeložit dokument…** udělá kopii prezentace v jiném jazyce i s rozložením, poznámkami a grafy. **Vygenerovat obrázek…** v panelu Prvky si vyžádá obrázek od OpenAI, Google Gemini nebo OpenRouter; tento poskytovatel dostane váš popis a účtuje vám to."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Nová prezentace se ukládá jako `.glad`, formát GladOffice zachovávající vše, co editor umí. Prezentace otevřená z PowerPoint se ukládá jako PowerPoint. Druhý formát můžete vždy exportovat: PowerPoint přes Soubor › Exportovat návrh nebo **Soubor projektu** pro `.glad`.",
         "Některé věci existují jen v `.glad`: například jiné tloušťky písma než běžná a tučná a animace psacího stroje, která se v PowerPoint změní na setření. Export oznámí, kolik prvků se nepodařilo zapsat.",
-        "Export do MP4 dostane zvuk AAC i v prohlížečích bez vlastního kodéru AAC, jako je Firefox."
+        "Export do MP4 dostane zvuk AAC i v prohlížečích bez vlastního kodéru AAC, jako je Firefox.",
+        "Když uložíte kopii nebo exportujete prezentaci, jejíž písma v tomto počítači nejsou, upozornění je vyjmenuje spolu s podobnými písmy, kterými se zobrazují. V souboru zůstanou původní názvy písem.",
+        "Některé animace nelze v PowerPointu spouštět kliknutím, například tu, která pokračuje přes bod pozastavení. Export takové snímky vyjmenuje a nabídne je **Jako videoklipy**: vypadají správně, ale v PowerPointu na nich nelze nic upravovat.",
+        "Obrázek s **Živou fotografií** se do exportu do PowerPointu dostane jako video ve smyčce, které se spustí se svým snímkem. Statickou fotografií zůstane, když je otočený, průhledný, zaoblený, maskovaný nebo má efekty, když prohlížeč neumí kódovat video H.264 a když ukládáte do souboru PowerPoint, který jste otevřeli."
       ]
     }
   ],
