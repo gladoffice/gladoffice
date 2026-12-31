@@ -333,6 +333,8 @@ export default {
   convertReasonOpenFailed: 'यह फ़ाइल खोली नहीं जा सकी',
   convertReasonNotOffered: 'इस फ़ाइल के लिए {format} उपलब्ध नहीं है',
   convertReasonTooLong: 'रूपांतरण में बहुत ज़्यादा समय लगा',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'यह ब्राउज़र वीडियो निर्यात नहीं कर सकता',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   errorDiskFull:

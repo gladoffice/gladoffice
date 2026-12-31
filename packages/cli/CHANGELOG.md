@@ -386,6 +386,7 @@
 
 ### Changed
 
+- `convert` of an `.svg` to PDF writes vectors only where they look as the drawing does. A drawing with an effect, a mask, a see-through group of several layers or a font the export does not carry goes in as a picture, with a `pdf_export` warning; without a local browser the vectors stay, with a warning for each thing they leave out. `--page-size a4|letter` fits the drawing on that paper. `svg export --format pdf` always writes vectors.
 - The formula engine gives Excel's results for `WORKDAY` and `WORKDAY.INTL` with a range of holidays, `LOOKUP` over blank or unsorted keys, defined names with a relative reference, small normal and chi-square probabilities, and the function names from before Excel 2010 (`STDEV`, `VAR`, `PERCENTILE`…), which keep their spelling on save.
 - `SUMIF` and `AVERAGEIF` take the size of their criteria range, `SUMIFS` and its kind refuse ranges of different size (`#VALUE!`), `ROUND` rounds decimal halves as Excel does (`ROUND(1.005,2)` is 1.01), `TRIM` leaves one space between words, and `CHAR`, `CODE` and `UNICHAR` are computed.
 - `docs apply`: deleting a section break keeps the headers and footers the next section took from it, deleting a blank paragraph beside a table of contents keeps the field whole, and a replaced list item keeps its level.

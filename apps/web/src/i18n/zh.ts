@@ -323,6 +323,8 @@ export default {
   convertReasonOpenFailed: '无法打开此文件',
   convertReasonNotOffered: '此文件不支持转换为{format}',
   convertReasonTooLong: '转换耗时过长',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: '此浏览器无法导出视频',
   storageUnavailable: '浏览器存储不可用：{error}',
   errorDiskFull: '磁盘已满。请释放空间后重试，或使用“另存为”将打开的文档保存到其他位置。',

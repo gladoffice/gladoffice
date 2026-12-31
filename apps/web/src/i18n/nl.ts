@@ -339,6 +339,8 @@ export default {
   convertReasonOpenFailed: 'Dit bestand kon niet worden geopend',
   convertReasonNotOffered: '{format} is niet beschikbaar voor dit bestand',
   convertReasonTooLong: 'De conversie duurde te lang',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Deze browser kan geen video exporteren',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   errorDiskFull:

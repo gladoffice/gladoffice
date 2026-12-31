@@ -335,6 +335,8 @@ export default {
   convertReasonOpenFailed: 'Nie udało się otworzyć tego pliku',
   convertReasonNotOffered: 'Format {format} nie jest dostępny dla tego pliku',
   convertReasonTooLong: 'Konwersja trwała zbyt długo',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Ta przeglądarka nie może eksportować wideo',
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
   errorDiskFull:

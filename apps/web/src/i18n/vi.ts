@@ -335,6 +335,8 @@ export default {
   convertReasonOpenFailed: 'Không thể mở tệp này',
   convertReasonNotOffered: 'Tệp này không hỗ trợ {format}',
   convertReasonTooLong: 'Quá trình chuyển đổi mất quá nhiều thời gian',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Trình duyệt này không thể xuất video',
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
   errorDiskFull:

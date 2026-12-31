@@ -97,6 +97,51 @@ describe('svg export: PDF and media', () => {
     )
   })
 
+  it('convert svg→pdf fits the vectors on paper', async () => {
+    const dir = tempDir()
+    const res = await cli(['convert', await drawing(dir), '--to', 'pdf', '--page-size', 'a4'], dir)
+    expect(res.code, res.stderr).toBe(0)
+    const { width, height } = (await PDFDocument.load(readFileSync(join(dir, 'ball.pdf'))))
+      .getPage(0)
+      .getSize()
+    expect([width, height]).toEqual([841.89, 595.28])
+    const bad = await cli(
+      ['convert', join(dir, 'ball.svg'), '--to', 'pdf', '--page-size', 'b5', '--force'],
+      dir,
+    )
+    expect(bad.stderr + bad.stdout).toContain('--page-size b5')
+  })
+
+  it.skipIf(!browser)(
+    'convert svg→pdf holds a picture where vectors would look different, and says so',
+    async () => {
+      const dir = tempDir()
+      const path = join(dir, 'soft.svg')
+      writeFileSync(
+        path,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48"><rect width="40" height="40" style="mix-blend-mode:multiply"/></svg>',
+      )
+      const res = await cli(['convert', path, '--to', 'pdf'], dir)
+      expect(res.code, res.stderr).toBe(0)
+      expect(res.json().warnings).toEqual([
+        { code: 'pdf_export', message: expect.stringContaining('as a picture') },
+      ])
+      const pdf = readFileSync(join(dir, 'soft.pdf'))
+      expect(pdf.toString('latin1')).toMatch(/\/Subtype\s*\/Image/)
+      expect((await PDFDocument.load(pdf)).getPage(0).getSize()).toEqual({ width: 72, height: 36 })
+      // without a browser the vectors stay, with what they leave out
+      const bare = await run(['convert', path, '--to', 'pdf', '--force', '--json'], {
+        cwd: dir,
+        env: { ...env, CHROME_PATH: join(dir, 'none'), PATH: '' },
+      })
+      expect(bare.code, bare.stderr).toBe(0)
+      expect(readFileSync(join(dir, 'soft.pdf')).toString('latin1')).not.toMatch(
+        /\/Subtype\s*\/Image/,
+      )
+      expect(bare.json().warnings[0].message).toContain('left out')
+    },
+  )
+
   it.skipIf(!browser)(
     "svg export --format gif|mp4 runs the editor's exporter in the browser",
     async () => {

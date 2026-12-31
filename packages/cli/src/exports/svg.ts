@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The svg area's headless exports (exports/types.ts): loaded on first use. Each route is
-// `svg export` with the same options (docs/spec/svg-editor.md, Samples, (f)).
+// `svg export` with the same options (docs/spec/svg-editor.md, Samples, (f)); a PDF its
+// vectors would not show right holds a picture.
 import { join } from 'node:path'
 import { flagBool, flagString } from '../args'
 import type { SvgExportFormat } from '../formats/svg-export'
 import { WRITES } from '../formats/image-file'
 import { withTempDir } from '../formats/gladsheet'
-import { CliError, EXIT } from '../result'
+import { readInput } from '../fs'
+import { CliError, EXIT, type Warning } from '../result'
 import type { ExportCall, Produced } from './types'
 
 /** the `svg export --format` of a target extension that is not a format's own name */
@@ -15,6 +17,50 @@ const FORMAT: Record<string, SvgExportFormat> = {
   zip: 'frames',
   json: 'lottie',
   lottie: 'dotlottie',
+}
+
+/**
+ * The drawing as vectors, or as its picture where they would not look the same (Batch convert's
+ * rule; docs/spec/conversions.md 10.3). Without a browser to draw the picture the vectors stay,
+ * with a warning for each thing they leave out.
+ */
+async function pdf(call: ExportCall): Promise<Produced> {
+  const [{ exportFile }, pictures, { findBrowser }] = await Promise.all([
+    import('../commands/svg-run'),
+    import('./pdf'),
+    import('../formats/diagrams'),
+  ])
+  pictures.pageSizeOf(call.args)
+  const { args, ctx } = call
+  return withTempDir(async (dir) => {
+    const vectors = join(dir, 'drawing.pdf')
+    const said: Warning[] = []
+    const made = await exportFile(
+      call.input,
+      { ...args, flags: { ...args.flags, format: 'pdf', out: vectors } },
+      { ...ctx, warn: (warning) => said.push(warning) },
+    )
+    const { exact, ...detail } = made.detail as { exact: boolean; pagePt: { width: number } }
+    if (exact || !findBrowser(ctx.env)) {
+      said.forEach(ctx.warn)
+      return { bytes: readInput(vectors), detail }
+    }
+    const input = join(dir, 'drawing.png')
+    // the picture at 96 pixels an inch of the drawing's own page
+    const { width: _w, height: _h, scale: _s, resolution: _r, ...flags } = args.flags
+    const width = String(Math.max(1, Math.round((detail.pagePt.width * 96) / 72)))
+    const page = { ...call, args: { ...args, flags: { ...flags, width, dpi: '96' } } }
+    await produce({ ...page, to: 'png', output: input })
+    const why = said.filter(({ code }) => code === 'pdf_export').map(({ message }) => message)
+    ctx.warn({
+      code: 'pdf_export',
+      message: [
+        'the PDF holds the drawing as a picture, because vectors would not look the same',
+        ...why,
+      ].join('; '),
+    })
+    return pictures.produce({ ...page, from: 'png', input })
+  })
 }
 
 export async function produce(call: ExportCall): Promise<Produced> {
@@ -27,6 +73,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
       const made = await image.produce({ ...call, from: 'png', input })
       return { ...made, detail: { ...made.detail, from: call.from } }
     })
+  if (call.to === 'pdf') return pdf(call)
   const { exportFile } = await import('../commands/svg-run')
   // --resolution, as for a design's MP4: the output height in pixels, or the page's
   const resolution = flagString(call.args, 'resolution')

@@ -11,7 +11,9 @@ import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import { shapeToPathData } from '../engine/to-path'
 import { hasBackground } from '../model/background'
 import { clipShapeOf, drawnChildren, maskLayerOf } from '../model/clip'
+import { hasEffects } from '../model/effects'
 import { matrixForTransform, multiplyMatrices, type Matrix } from '../model/geometry'
+import { drawnMarkers } from '../model/markers'
 import type { Paint, Project, SceneNode, Stroke, TextNode, Vec2 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
 import { keepsPreservedPaint, rootSize, type SvgText } from './svg-serialization'
@@ -28,6 +30,8 @@ export interface PdfExportOptions {
   setupPose?: boolean
   /** text layers as outlines (Convert to outlines); others are written in Helvetica */
   text?: SvgText
+  /** the drawing fitted on paper, turned as the drawing is, inside a margin in points; none: a page its size */
+  paper?: { size: 'a4' | 'letter'; margin: number }
 }
 
 export interface PdfExportResult {
@@ -35,6 +39,70 @@ export interface PdfExportResult {
   pagePt: { width: number; height: number }
   /** what was left out or simplified, each kind once */
   notices: TranslationMessage[]
+  /** nothing was left out or simplified: the page looks as the drawing does */
+  exact: boolean
+}
+
+const PAPER = { a4: [595.28, 841.89], letter: [612, 792] } as const
+
+/** what a layer takes from the groups round it and the model keeps as attributes */
+const INHERITED = [
+  'fill-rule',
+  'clip-rule',
+  'fill-opacity',
+  'stroke-opacity',
+  'stroke-miterlimit',
+] as const
+type Inherited = Partial<Record<(typeof INHERITED)[number], string>>
+
+const inherit = (from: Inherited, attrs: Record<string, string> | undefined): Inherited => {
+  const own = INHERITED.filter((name) => attrs?.[name] && attrs[name].trim() !== 'inherit')
+  return own.length
+    ? { ...from, ...Object.fromEntries(own.map((n) => [n, attrs![n]!.trim()])) }
+    : from
+}
+
+/** kept attributes that change the look, each with the values that do not */
+const PLAIN: Record<string, RegExp> = {
+  'alignment-baseline': /^(auto|baseline|alphabetic)$/,
+  'baseline-shift': /^(0|baseline)$/,
+  'clip-path': /^none$/,
+  'dominant-baseline': /^(auto|alphabetic)$/,
+  dx: /^0?$/,
+  dy: /^0?$/,
+  filter: /^none$/,
+  'font-style': /^normal$/,
+  'font-variant': /^normal$/,
+  mask: /^none$/,
+  'paint-order': /^(normal|fill( stroke)?( markers)?)$/,
+  preserveAspectRatio: /^(none|xMidYMid( meet)?)$/,
+  rotate: /^0?$/,
+  style:
+    /^(?!.*(^|[;\s])(clip|filter|mask|offset|rotate|scale|text-shadow|text-transform|transform|translate|zoom))/s,
+  'text-decoration': /^none$/,
+  textLength: /^$/,
+  'vector-effect': /^none$/,
+  'word-spacing': /^(normal|0(px)?)$/,
+  'writing-mode': /^(lr|lr-tb|horizontal-tb)$/,
+}
+
+/** whether a layer has an effect or a kept attribute the page cannot show */
+const hasMore = (node: SceneNode): boolean =>
+  hasEffects(node) ||
+  !!node.blend ||
+  Object.keys(drawnMarkers(node)).length > 0 ||
+  Object.entries(node.attrs ?? {}).some(
+    ([name, value]) =>
+      // clip paths, masks and filters stay in the SVG only
+      (name !== 'fill' && name !== 'stroke' && value.includes('url(')) ||
+      (Object.hasOwn(PLAIN, name) && !PLAIN[name]!.test(value.trim())),
+  )
+
+/** where a layer is drawn: its px on the drawing, its opacity, and what it inherits */
+interface Place {
+  world: Matrix
+  opacity: number
+  kept: Inherited
 }
 
 type Lib = typeof import('pdf-lib')
@@ -60,6 +128,8 @@ interface Writer {
   textFamilies: Set<string>
   leftOut: Set<string>
   patternCount: number
+  /** a group's opacity went to each layer in it, so they show through one another */
+  groupOpacity: boolean
 }
 
 const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
@@ -78,10 +148,16 @@ export async function exportPdf(
   pdf.setCreator('GladOffice')
   pdf.setProducer('GladOffice')
   const size = rootSize(posed, posed.preserved?.rootAttributes)
-  const width = (fixedLength(size.width) || posed.width) * PT_PER_PX
-  const height = (fixedLength(size.height) || posed.height) * PT_PER_PX
+  let width = (fixedLength(size.width) || posed.width) * PT_PER_PX
+  let height = (fixedLength(size.height) || posed.height) * PT_PER_PX
+  const { paper } = options
+  if (paper) {
+    const [short, long] = PAPER[paper.size]
+    ;[width, height] = width > height ? [long, short] : [short, long]
+  }
   const page = pdf.addPage([width, height])
-  const scale = Math.min(width / posed.width, height / posed.height)
+  const edge = 2 * (paper?.margin ?? 0)
+  const scale = Math.min((width - edge) / posed.width, (height - edge) / posed.height)
   const pageMatrix: Matrix = {
     a: scale,
     b: 0,
@@ -104,9 +180,17 @@ export async function exportPdf(
     textFamilies: new Set(),
     leftOut: new Set(),
     patternCount: 0,
+    groupOpacity: false,
   }
   const { a, b, c, d, e, f } = pageMatrix
   w.ops.push(lib.pushGraphicsState(), lib.concatTransformationMatrix(a, b, c, d, e, f))
+  // a page the drawing's size cuts what lies off the artboard by itself
+  if (paper)
+    w.ops.push(
+      lib.rectangle(0, 0, posed.width, posed.height),
+      lib.PDFOperator.of(lib.PDFOperatorNames.ClipNonZero),
+      lib.endPath(),
+    )
   if (hasBackground(posed.background)) {
     const ground = rgbaOf(posed.background)
     if (ground) {
@@ -122,7 +206,12 @@ export async function exportPdf(
   }
   if (posed.preserved?.head.some((entry) => /<style[\s>]/i.test(entry))) w.notes.add('keptMarkup')
   const seen = new Set<string>()
-  for (const id of posed.rootIds) await drawNode(w, posed, id, IDENTITY, 1, seen)
+  const root: Place = {
+    world: IDENTITY,
+    opacity: 1,
+    kept: inherit({}, posed.preserved?.rootAttributes),
+  }
+  for (const id of posed.rootIds) await drawNode(w, posed, id, root, seen)
   w.ops.push(lib.popGraphicsState())
   page.pushOperators(...w.ops)
   const notices: TranslationMessage[] = []
@@ -138,15 +227,15 @@ export async function exportPdf(
     if (characters.length > 5) characters.splice(5, Infinity, '…')
     notices.push({ key: 'export.pdf.leftOut', vars: { characters: characters.join(' ') } })
   }
-  return { bytes: await pdf.save(), notices, pagePt: { width, height } }
+  const exact = !notices.length && !w.groupOpacity
+  return { bytes: await pdf.save(), notices, exact, pagePt: { width, height } }
 }
 
 async function drawNode(
   w: Writer,
   project: Project,
   id: string,
-  parent: Matrix,
-  parentOpacity: number,
+  parent: Place,
   seen: Set<string>,
 ): Promise<void> {
   const node = project.nodes[id]
@@ -157,16 +246,13 @@ async function drawNode(
     w.notes.add('keptMarkup')
     return
   }
-  // clip paths, masks and filters stay in the SVG only
-  if (
-    Object.entries(node.attrs ?? {}).some(
-      ([name, value]) => name !== 'fill' && name !== 'stroke' && value.includes('url('),
-    )
-  )
-    w.notes.add('keptMarkup')
+  if (hasMore(node)) w.notes.add('keptMarkup')
   const local = matrixForTransform(node.transform)
-  const world = multiplyMatrices(parent, local)
-  const opacity = parentOpacity * clamp(node.opacity)
+  const at: Place = {
+    world: multiplyMatrices(parent.world, local),
+    opacity: parent.opacity * clamp(node.opacity),
+    kept: inherit(parent.kept, node.attrs),
+  }
   const { lib } = w
   w.ops.push(
     lib.pushGraphicsState(),
@@ -174,16 +260,21 @@ async function drawNode(
   )
   if (node.type === 'group') {
     const shape = clipShapeOf(project, node)
-    if (shape) clipTo(w, shape)
+    if (shape) clipTo(w, shape, inherit(at.kept, shape.attrs))
     if (maskLayerOf(project, node)) w.notes.add('keptMarkup')
-    for (const child of drawnChildren(project, node))
-      await drawNode(w, project, child, world, opacity, seen)
+    const children = drawnChildren(project, node)
+    if (
+      clamp(node.opacity) < 1 &&
+      (children.length > 1 || project.nodes[children[0]!]?.type === 'group')
+    )
+      w.groupOpacity = true
+    for (const child of children) await drawNode(w, project, child, at, seen)
   } else if (node.type === 'image') {
-    await drawImage(w, node.href, node.width, node.height, node.attrs, opacity)
+    await drawImage(w, node.href, node.width, node.height, node.attrs, at.opacity)
   } else if (node.type === 'text' && w.text?.outlines?.get(node.id) === undefined) {
-    await drawText(w, node, world, opacity)
+    await drawText(w, node, at)
   } else {
-    drawShape(w, node, outlineOf(w, node)!, world, opacity)
+    drawShape(w, node, outlineOf(w, node)!, at)
   }
   w.ops.push(lib.popGraphicsState())
 }
@@ -198,16 +289,20 @@ function outlineOf(
 }
 
 /** Clips what the group draws to its clipping shape, until the group's state is restored. */
-function clipTo(w: Writer, shape: NonNullable<ReturnType<typeof clipShapeOf>>): void {
+function clipTo(
+  w: Writer,
+  shape: NonNullable<ReturnType<typeof clipShapeOf>>,
+  kept: Inherited,
+): void {
   const d = outlineOf(w, shape)
   if (d === undefined) return void w.notes.add('keptMarkup')
   tracePaths(w, pathDataToCubicPaths(d) ?? [], matrixForTransform(shape.transform))
   const N = w.lib.PDFOperatorNames
-  const evenOdd = (shape.attrs?.['clip-rule'] ?? '').trim() === 'evenodd'
+  const evenOdd = kept['clip-rule'] === 'evenodd'
   w.ops.push(w.lib.PDFOperator.of(evenOdd ? N.ClipEvenOdd : N.ClipNonZero), w.lib.endPath())
 }
 
-function applyPaint(w: Writer, node: SceneNode, world: Matrix, opacity: number) {
+function applyPaint(w: Writer, node: SceneNode, { world, opacity, kept }: Place) {
   const fill = keepsPreservedPaint(node, 'fill') ? keptPaint(w) : node.fill
   const strokePaint = keepsPreservedPaint(node, 'stroke') ? keptPaint(w) : node.stroke?.paint
   const stroke = node.stroke && strokePaint && strokePaint.kind !== 'none' ? node.stroke : null
@@ -216,21 +311,25 @@ function applyPaint(w: Writer, node: SceneNode, world: Matrix, opacity: number) 
   // SVG defaults: the fill's own alpha and the stroke's apart
   const fillAlpha = filled ? setPaint(w, fill, false, world) : 1
   const strokeAlpha = stroke ? setPaint(w, strokePaint!, true, world) : 1
-  setAlpha(w, opacity * fillAlpha, opacity * strokeAlpha)
-  if (stroke) setStroke(w, stroke)
+  setAlpha(
+    w,
+    opacity * fillAlpha * fraction(kept['fill-opacity']),
+    opacity * strokeAlpha * fraction(kept['stroke-opacity']),
+  )
+  if (stroke) setStroke(w, stroke, Number.parseFloat(kept['stroke-miterlimit'] ?? '') || 4)
   return { filled, stroke }
 }
 
 /** The path's fill and stroke, in the node's own space. */
-function drawShape(w: Writer, node: SceneNode, d: string, world: Matrix, opacity: number): void {
+function drawShape(w: Writer, node: SceneNode, d: string, at: Place): void {
   const paths = pathDataToCubicPaths(d)
   if (!paths?.length) return
-  const paint = applyPaint(w, node, world, opacity)
+  const paint = applyPaint(w, node, at)
   if (!paint) return
   const { filled, stroke } = paint
   const { lib } = w
   tracePaths(w, paths)
-  const evenOdd = (node.attrs?.['fill-rule'] ?? '').trim() === 'evenodd'
+  const evenOdd = at.kept['fill-rule'] === 'evenodd'
   const N = lib.PDFOperatorNames
   const name = filled
     ? stroke
@@ -297,7 +396,7 @@ function setPaint(w: Writer, paint: Paint, stroking: boolean, world: Matrix): nu
   return 1
 }
 
-function setStroke(w: Writer, stroke: Stroke): void {
+function setStroke(w: Writer, stroke: Stroke, miterLimit: number): void {
   const { lib } = w
   const caps = { butt: 0, round: 1, square: 2 } as const
   const joins = { miter: 0, round: 1, bevel: 2 } as const
@@ -305,8 +404,7 @@ function setStroke(w: Writer, stroke: Stroke): void {
     lib.setLineWidth(Math.max(0, stroke.width)),
     lib.setLineCap(caps[stroke.cap] as never),
     lib.setLineJoin(joins[stroke.join] as never),
-    // SVG's miter limit
-    lib.PDFOperator.of(lib.PDFOperatorNames.SetLineMiterLimit, [lib.PDFNumber.of(4)]),
+    lib.PDFOperator.of(lib.PDFOperatorNames.SetLineMiterLimit, [lib.PDFNumber.of(miterLimit)]),
   )
   const dash = stroke.dash.filter((n) => Number.isFinite(n) && n >= 0)
   if (dash.length && dash.some((n) => n > 0))
@@ -329,7 +427,7 @@ function setAlpha(w: Writer, fill: number, stroke: number): void {
 }
 
 /** Text no carried font outlines: Helvetica (bold from 600); said once. */
-async function drawText(w: Writer, node: TextNode, world: Matrix, opacity: number): Promise<void> {
+async function drawText(w: Writer, node: TextNode, at: Place): Promise<void> {
   const { lib } = w
   if (!node.text.trim()) return
   const family = node.fontFamily
@@ -354,7 +452,7 @@ async function drawText(w: Writer, node: TextNode, world: Matrix, opacity: numbe
     if (drawn.has(char.codePointAt(0)!)) text += char
     else if (/[^\p{C}\p{Z}\p{Default_Ignorable_Code_Point}]/u.test(char)) w.leftOut.add(char)
   if (!text) return
-  const paint = applyPaint(w, node, world, opacity)
+  const paint = applyPaint(w, node, at)
   if (!paint) return
   const width = font.widthOfTextAtSize(text, node.fontSize)
   const x = node.textAnchor === 'middle' ? -width / 2 : node.textAnchor === 'end' ? -width : 0
@@ -448,6 +546,8 @@ async function drawImage(
 }
 
 const clamp = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1)
+/** an opacity as CSS writes it: a number or a percentage; 1 for anything else */
+const fraction = (text = '1') => clamp(Number.parseFloat(text) / (text.endsWith('%') ? 100 : 1))
 const round = (value: number) => Math.round(value * 1000) / 1000
 
 export type { Rgba }

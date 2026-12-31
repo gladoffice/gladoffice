@@ -16,6 +16,7 @@ import {
 import type { Project, SceneNode } from '../model/types'
 import { MakeMaskCommand } from '../store/clip-actions'
 import { importSvg } from './svg-import'
+import { svgToPdf } from './batch-pdf'
 import { exportPdf } from './pdf-export'
 
 function projectOf(nodes: SceneNode[], overrides: Partial<Project> = {}): Project {
@@ -338,6 +339,65 @@ describe('exportPdf', () => {
     )
     expect(streams(result.bytes)).toMatch(/\/DCTDecode/)
     expect(streams(result.bytes)).not.toContain('CAMERA-DATA')
+  })
+
+  const drawn = async (body: string, options = {}, root = '') => {
+    const { project } = importSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100" ${root}>${body}</svg>`,
+    )
+    const result = await exportPdf(project, options)
+    return { ...result, content: streams(result.bytes) }
+  }
+
+  it('layers take fill rule, opacity and miter limit from the groups round them', async () => {
+    const { content, exact } = await drawn(
+      '<g fill-opacity="50%" stroke-miterlimit="10"><path d="M0 0H9V9Z" stroke="#000" stroke-opacity=".25"/></g>',
+      {},
+      'fill-rule="evenodd"',
+    )
+    expect(content).toMatch(/\bB\*/)
+    expect(content).toContain('/ca 0.5')
+    expect(content).toContain('/CA 0.25')
+    expect(content).toContain('10 M')
+    expect(exact).toBe(true)
+  })
+
+  it('a page is exact only when nothing was left out or simplified', async () => {
+    const rect = '<rect width="9" height="9"/>'
+    for (const [body, exact] of [
+      [rect, true],
+      [`<g opacity=".5">${rect}</g>`, true],
+      // the two show through one another
+      [`<g opacity=".5">${rect}${rect}</g>`, false],
+      ['<rect width="9" height="9" style="mix-blend-mode:multiply"/>', false],
+      ['<rect width="9" height="9" paint-order="stroke"/>', false],
+      ['<rect width="9" height="9" paint-order="normal" style="cursor:pointer"/>', true],
+      [
+        `<filter id="f"><feGaussianBlur stdDeviation="2"/></filter><g filter="url(#f)">${rect}</g>`,
+        false,
+      ],
+      ['<text>Name</text>', false],
+    ] as const)
+      expect((await drawn(body)).exact, body).toBe(exact)
+  })
+
+  it('on paper the drawing is fitted inside the margin, cut at its artboard', async () => {
+    const { bytes, content } = await drawn('<circle r="150"/>', {
+      paper: { size: 'a4', margin: 20.945 },
+    })
+    const page = (await PDFDocument.load(bytes)).getPage(0)
+    expect([page.getWidth(), page.getHeight()]).toEqual([841.89, 595.28])
+    expect(content).toMatch(/\n4 0 0 -4 20\.94\d* 497\.64 cm/)
+    expect(content).toMatch(/0 0 200 100 re\s+W\s+n\b/)
+  })
+
+  it('svgToPdf gives no page for a drawing the import changed', async () => {
+    const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`
+    const paper = { pageSize: 'fit', margin: 10 } as const
+    expect(await svgToPdf(svg('<path d="M0 0H9V9Z"/>'), 'a.svg', paper)).toBeInstanceOf(Uint8Array)
+    expect(await svgToPdf(svg('<path d="M0 0H9V9Z" fill="lab(50% 40 59)"/>'), 'a.svg', paper)).toBe(
+      null,
+    )
   })
 
   it('kept markup and other pictures are left out with a notice', async () => {

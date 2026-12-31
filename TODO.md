@@ -1680,7 +1680,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
-- [ ] Batch convert, SVG to PDF as vectors (decision 2026-12-30): since 2026-12-30 the PDF holds the SVG as a picture at its own size — spec: docs/spec/conversions.md
+- [x] Batch convert, SVG to PDF as vectors (decision 2026-12-30), in the page, the CLI and MCP; a drawing vectors would not show the same goes in as a picture, with a note (branch beta/image-use-1230, 2026-12-31) — spec: docs/spec/conversions.md 10.3
 - [ ] Docs, header editing closes in the strips between pages (found 2026-12-30): Different First Page, Different Odd & Even and Link to Previous off close the open editor there, and what is typed next goes nowhere; the first page's header and the last page's footer stay open (since 2026-12-30). Needed: the page layout says when it has redrawn its gaps, and the editor opens again on the new strip of the same page then, instead of looking for it one frame later (`startGapHfEdit`, `apps/docs/src/renderer/document-events.svelte.ts`) — spec: docs/spec/docs-ribbon-ui.md
 - [ ] Docs, Align Left does nothing on a paragraph centred by its style (found 2026-12-30): `alignAttrFor('left')` writes no alignment, which leaves the style's. Needed: the alignment written where the style names another one, in the buttons, the Paragraph dialog and the agent's op — spec: docs/spec/docs-ribbon-ui.md
 - [ ] Docs paste, what is still lost (found 2026-12-30): cell fills Excel gives by a class in its `<style>`, superscript inside a sized span of a table cell, and inline code, which is shown but saved as ordinary text — spec: docs/spec/docs-native-clipboard.md

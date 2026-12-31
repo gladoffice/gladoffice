@@ -336,6 +336,8 @@ export default {
   convertReasonOpenFailed: 'このファイルを開けませんでした',
   convertReasonNotOffered: 'このファイルでは{format}を選択できません',
   convertReasonTooLong: '変換に時間がかかりすぎました',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'このブラウザーではビデオをエクスポートできません',
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
   errorDiskFull:

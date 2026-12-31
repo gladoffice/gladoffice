@@ -390,7 +390,13 @@ export async function exportFile(
   const project = drawing.project
   if (format === 'pdf') {
     const { pdfFile } = await import('../formats/svg-media')
-    const { bytes, warnings, pagePt } = await pdfFile(project, time, ctx.env)
+    const size = flagString(args, 'page-size')
+    const { bytes, warnings, pagePt, exact } = await pdfFile(
+      project,
+      time,
+      ctx.env,
+      size === 'a4' || size === 'letter' ? { size, margin: 36 } : undefined,
+    )
     for (const warning of warnings) ctx.warn(warning)
     await writeChecked(output, bytes)
     return {
@@ -400,6 +406,7 @@ export async function exportFile(
         format,
         time,
         pagePt,
+        exact: exact && drawing.whole,
         bytes: bytes.length,
       },
     }

@@ -336,6 +336,8 @@ export default {
   convertReasonOpenFailed: 'File ini tidak dapat dibuka',
   convertReasonNotOffered: '{format} tidak tersedia untuk file ini',
   convertReasonTooLong: 'Konversi memakan waktu terlalu lama',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Browser ini tidak dapat mengekspor video',
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
   errorDiskFull:

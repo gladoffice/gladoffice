@@ -54,6 +54,8 @@ vi.mock('@gladoffice/image-editor/loss-text', () => ({
 }))
 const pictureToPdf = vi.hoisted(() => vi.fn(async () => new TextEncoder().encode('%PDF-1.7')))
 vi.mock('@gladoffice/pdf/picture-pdf', () => ({ pictureToPdf }))
+const svgToPdf = vi.hoisted(() => vi.fn(async (): Promise<Uint8Array | null> => null))
+vi.mock('@gladoffice/svg/io/batch-pdf', () => ({ svgToPdf }))
 
 const { convertFiles, convertedOutput, noteList } = await import('../src/convert/runner')
 
@@ -336,6 +338,20 @@ it('pictures to PDF go to the PDF editor with the page size and margin', async (
     margin: 15,
   })
   expect(result.files[0]).toMatchObject({ name: 'scan.pdf', mimeType: 'application/pdf' })
+})
+
+it('an SVG goes into the PDF as vectors, or as a picture with a note where they would differ', async () => {
+  const choice = { kind: 'svg' as const, target: target({ id: 'pdf', via: 'pictures-to-pdf' }) }
+  svgToPdf.mockResolvedValueOnce(new Uint8Array([7]))
+  const paper = { pageSize: 'a4' as const, margin: 15 }
+  const result = await convertFiles([job('a.svg', choice), job('b.svg', choice)], {
+    settings: { pdf: paper },
+  })
+  expect(svgToPdf).toHaveBeenCalledWith(expect.any(String), 'a.svg', paper)
+  expect(result.files[0]).toMatchObject({ name: 'a.pdf', bytes: new Uint8Array([7]) })
+  expect(result.files[0]!.notes).toBeUndefined()
+  expect(pictureToPdf).toHaveBeenCalledTimes(1)
+  expect(result.files[1]!.notes).toEqual([expect.stringContaining('as a picture')])
 })
 
 it('a conversion that takes too long is skipped with that reason', async () => {
