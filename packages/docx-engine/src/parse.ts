@@ -1936,6 +1936,7 @@ async function buildBlockOf(
       label: ole.formulaDisplay ? 'Equation' : 'Embedded object',
       previewText: ole.formulaDisplay ? ole.formulaDisplay.tokens.join('') : plainText(detect),
       ...ole,
+      ...(ole.formulaDisplay ? { anchorLine: anchorLineOf(xml, ctx) } : {}),
     }
   }
   if (detect.includes('<w:drawing')) {
