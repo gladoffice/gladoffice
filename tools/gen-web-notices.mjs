@@ -645,6 +645,13 @@ export function generateWebNotices({
       legalFiles(join(assets, 'denoise'), ['LICENSE-NAFNet']),
       'NAFNet by Megvii Research, converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on SIDD, which its authors publish under the MIT License.',
     )
+    add(
+      'Models: PP-OCRv6 medium, PP-OCRv5 mobile and PP-LCNet page orientation (Recognize text in the desktop app)',
+      'Apache-2.0 (code and weights)',
+      'https://github.com/PaddlePaddle/PaddleOCR',
+      legalFiles(join(assets, 'ppocr'), ['LICENSE-PaddleOCR']),
+      'PaddleOCR models by the PaddlePaddle authors, their first and last steps moved into the ONNX graphs by GladOffice, the weights unchanged (ASSET-MODIFICATIONS.md).',
+    )
   }
 
   // the README of each dictionary names its authors and licence

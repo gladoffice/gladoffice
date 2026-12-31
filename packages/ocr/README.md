@@ -27,7 +27,9 @@ The language codes, their names and the remembered OCR language are in
 - `bun run --filter @gladoffice/ocr test` and `bun run --filter @gladoffice/ocr typecheck`
   (stubs only; the real recognition is tested by `apps/pdf/tests/engine/ocr.test.ts`).
 
-In the desktop app `createOcrWorker` answers a worker on the app's own Tesseract when its
+In the desktop app `createOcrWorker` reads with PP-OCRv6 medium once its models are downloaded
+(`src/large/`; `browserOcrAssets().large` opens it; `./large-models` says which languages it reads,
+`./large-port` hands it to a worker). Else it answers a worker on the app's own Tesseract when its
 caps list every language (`src/native.ts`), with the same `recognize` and `terminate`; a page
 that fails there is read by tesseract.js ([native-compute.md](../../docs/spec/native-compute.md), OCR).
 
@@ -41,6 +43,7 @@ that fails there is read by tesseract.js ([native-compute.md](../../docs/spec/na
 - Import it lazily (`import('@gladoffice/ocr')`): tesseract.js is not in any first open.
 
 Spec: [docs/spec/editors/pdf.md](../../docs/spec/editors/pdf.md) (OCR),
-[docs/spec/native-compute.md](../../docs/spec/native-compute.md) (Multi-core OCR),
+[docs/spec/native-compute.md](../../docs/spec/native-compute.md) (Multi-core OCR, OCR with the
+large model),
 [docs/spec/image-editor.md](../../docs/spec/image-editor.md) (Recognize text),
 [docs/spec/architecture.md](../../docs/spec/architecture.md) (Heavy files on use).

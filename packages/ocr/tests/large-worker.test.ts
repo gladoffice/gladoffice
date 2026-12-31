@@ -12,8 +12,6 @@ vi.mock('@gladoffice/cutout/folder', () => ({
   modelsSite: () => 'site/',
   ortFolder: () => 'ort/',
 }))
-vi.mock('@gladoffice/cutout/i18n', () => ({ stringsFor: vi.fn(), uiLang: vi.fn() }))
-vi.mock('@gladoffice/ui/toast-bus', () => ({ showToast: vi.fn() }))
 vi.mock('@gladoffice/heavy-files/native-page', () => ({ serveNativeOnnx: vi.fn() }))
 vi.mock('@gladoffice/cutout/larger', () => ({
   async withLarger(_id: string, large: () => Promise<unknown>, standard: () => Promise<unknown>) {

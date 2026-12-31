@@ -21,7 +21,6 @@
     "@gladoffice/cutout": "*",
     "@gladoffice/heavy-files": "*",
     "@gladoffice/platform": "*",
-    "@gladoffice/ui": "*",
     "tesseract.js": "^7.0.0",
     "tesseract.js-core": "^7.0.0"
   },

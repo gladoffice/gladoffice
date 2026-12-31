@@ -2,10 +2,8 @@
 // The page's side of the large model (docs/spec/native-compute.md, OCR with the large model):
 // one worker a recogniser, shared by all who read with it and ended with the last.
 import { modelFolder, modelsSite, ortFolder } from '@gladoffice/cutout/folder'
-import { stringsFor, uiLang } from '@gladoffice/cutout/i18n'
 import { withLarger } from '@gladoffice/cutout/larger'
 import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
-import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OcrBlocks, OcrRotation } from '../index'
 import type { LargeOcrWorker } from './adapter'
 import { recogniserFor, type Recogniser } from './models'
@@ -22,19 +20,12 @@ interface Engine {
 
 const engines = new Map<Recogniser, Engine>()
 
-function tell(): void {
-  void stringsFor(uiLang(document.documentElement.lang)).then((strings) =>
-    showToast(strings.largerFell, 'info'),
-  )
-}
-
 /** The shared rule hears of a failure: no large model again in this visit, the user told once. */
 const failed = (error: unknown) =>
   withLarger(
     'ocr',
     () => Promise.reject(error),
     async () => {},
-    tell,
   )
 
 function start(recogniser: Recogniser): Engine {
@@ -117,6 +108,5 @@ export async function openLarge(langs: readonly string[]): Promise<LargeOcrWorke
     'ocr',
     () => join(engines.get(recogniser) ?? start(recogniser)),
     async () => null,
-    tell,
   )
 }
