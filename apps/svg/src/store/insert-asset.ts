@@ -8,9 +8,10 @@ import type { LibraryApply, LibraryInsertItem } from '@gladoffice/platform'
 import { readSvgFile } from '../io/svg-file'
 import { createGroup } from '../model/factories'
 import { NestedTooDeepError, nestsTooDeep } from '../model/levels'
-import type { NodeId, Project, SceneNode } from '../model/types'
+import type { NodeId, Project } from '../model/types'
 import { AddSnapshotCommand, cloneSnapshot } from './editor-actions'
 import { sourceOf } from './brought-content'
+import { withoutBones } from './clipboard'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
 
 /** an inserted asset is at most this share of the artboard, so it fits on it */
@@ -43,8 +44,7 @@ function assetSnapshot(
   const name = file.name.replace(/\.svg$/i, '') || 'Asset'
   const asset = readSvgFile(new TextDecoder().decode(file.bytes), file.name).project
   // the asset's shapes, without its bones (a drawing's own rig is not merged)
-  const nodes: Record<NodeId, SceneNode> = structuredClone(asset.nodes)
-  for (const node of Object.values(nodes)) delete node.boneId
+  const nodes = withoutBones(structuredClone(asset.nodes))
   const scale = Math.min(
     1,
     (FIT * target.width) / asset.width,

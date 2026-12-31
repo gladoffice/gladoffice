@@ -12,6 +12,7 @@ import {
   unbindMatrix,
 } from '../bones/bake'
 import type { BoneAnimation } from '../bones/bake'
+import { withBakedBends } from '../bones/skin-bake'
 import type { BoneId, BoneLocal } from '../bones/types'
 import { EASING_PRESETS } from '../engine/easing'
 import { arePathDataCompatible } from '../engine/interpolate'
@@ -764,10 +765,11 @@ function renderNode(
 }
 
 export function exportAnimatedSvg(
-  project: Project,
+  source: Project,
   /** `text`: fonts embedded or text as outlines (io/svg-text-export.ts) */
   opts: { loop: boolean; metadata?: string; text?: SvgText },
 ): string {
+  const project = withBakedBends(source)
   const context = createSvgSerializationContext(project, { outlines: opts.text?.outlines })
   const reachableIds = new Set(context.reachable.map((node) => node.id))
   const tracksByNode = new Map<string, Map<AnimatableProperty, AnimTrack>>()

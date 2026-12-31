@@ -563,6 +563,15 @@ export default {
   'io.svg.scriptPreserved':
     'เก็บองค์ประกอบ <script> ระดับราก (root) ไว้ในส่วนหัวของเอกสาร และจะไม่ถูกเรียกใช้ในตัวแก้ไข',
   'io.svg.scriptSaved': 'สคริปต์ของไฟล์จะถูกบันทึกไปพร้อมกับไฟล์',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'นำเข้าแอนิเมชัน Lottie แล้ว',
   'io.lottie.previewOriginal': 'ตัวอย่างแอนิเมชันต้นฉบับ',
 
@@ -671,6 +680,9 @@ export default {
   'timeline.property.ikBend': 'ทิศทางการงอ IK',
   'bones.attachField': 'กระดูก',
   'bones.none': 'ไม่มี',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'ยึดกับกระดูก',
   'bones.detach': 'แยกออกจากกระดูก',
   'bones.attachedTo': 'ยึดกับ {name}',

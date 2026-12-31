@@ -560,6 +560,15 @@ export default {
     '{count} תמונות מקושרות לא נטענות ומוצגות ריקות. הכתובות שלהן נשארות בקובץ.',
   'io.svg.scriptPreserved': 'רכיב <script> ברמת השורש נשמר בכותרת המסמך; הוא אינו מופעל בעורך.',
   'io.svg.scriptSaved': 'הסקריפט של הקובץ נשמר יחד איתו.',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'אנימציית Lottie יובאה.',
   'io.lottie.previewOriginal': 'תצוגה מקדימה של האנימציה המקורית',
 
@@ -669,6 +678,9 @@ export default {
   'timeline.property.ikBend': 'IK: כיפוף',
   'bones.attachField': 'עצם',
   'bones.none': 'ללא',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'צרף לעצם',
   'bones.detach': 'נתק מהעצם',
   'bones.attachedTo': 'מחובר אל {name}',

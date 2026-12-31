@@ -24,6 +24,7 @@ import {
   DetachNodesCommand,
   MoveBoneCommand,
   RemoveBoneCommand,
+  SetBendBonesCommand,
   SetBonePoseCommand,
   SetBoneSetupCommand,
   SetIkCommand,
@@ -254,6 +255,19 @@ function shownView(editor: Editor): BoneView {
     setupPose: editor.mode.mode === 'design',
     ...(patch ? { patch } : {}),
   }
+}
+
+/** Properties › Bends with: the path bends over `boneId` too, or no longer. */
+export function toggleBendBone(editor: Editor, nodeId: NodeId, boneId: BoneId): void {
+  const node = editor.document.project.nodes[nodeId]
+  if (node?.type !== 'path') return
+  const bones = node.bendBoneIds ?? []
+  editor.document.execute(
+    SetBendBonesCommand(
+      [nodeId],
+      bones.includes(boneId) ? bones.filter((id) => id !== boneId) : [...bones, boneId],
+    ),
+  )
 }
 
 /**

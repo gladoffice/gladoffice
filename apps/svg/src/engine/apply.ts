@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { partMatrices } from '../bones/pose'
+import { partMatrices, poseAt } from '../bones/pose'
+import { bentNodesOf } from '../bones/skin'
 import type { Pose, PosePatch } from '../bones/types'
 import {
   compensateTransformForAnchor,
@@ -105,7 +106,8 @@ export function sampledProjectAt(project: Project, timeMs: number): Project {
 
 /**
  * The document as it looks at `timeMs`: every animated property sampled, then each attached
- * part's bone matrix (`P⁻¹ · D · P`, `P` from the sampled groups) folded into its transform.
+ * part's bone matrix (`P⁻¹ · D · P`, `P` from the sampled groups) folded into its transform,
+ * and each bending path's points moved.
  * The canvas and the static SVG and PNG exports all show this. `patch` is a pose preview.
  * `setupPose` (Design mode) samples no bone track: the bones keep the setup pose, IK solved.
  * Without tracks and bones the same project object comes back.
@@ -118,9 +120,12 @@ export function displayProjectAt(
   options: { setupPose?: boolean; pose?: Pose } = {},
 ): Project {
   const sampled = sampledProjectAt(project, timeMs)
-  const matrices = partMatrices(sampled, options.setupPose ? null : timeMs, patch, options.pose)
-  if (matrices.size === 0) return sampled
+  const boneTime = options.setupPose ? null : timeMs
+  const matrices = partMatrices(sampled, boneTime, patch, options.pose)
+  const bent = bentNodesOf(project, sampled, () => options.pose ?? poseAt(sampled, boneTime, patch))
+  if (matrices.size === 0 && bent.length === 0) return sampled
   const nodes: Record<NodeId, SceneNode> = { ...sampled.nodes }
   for (const [id, matrix] of matrices) nodes[id] = nodeWithMatrix(nodes[id], matrix)
+  for (const node of bent) nodes[node.id] = node
   return { ...sampled, nodes }
 }

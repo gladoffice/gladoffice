@@ -12,9 +12,11 @@ import {
   multiplyMatrices,
 } from '../model/geometry'
 import { sampledProjectAt } from '../engine/apply'
+import { serializeEditablePath } from '../engine/path-edit'
 import type { Matrix } from '../model/geometry'
 import type { NodeId, Transform, Vec2 } from '../model/types'
 import {
+  bendBones,
   boneWorldMatrices,
   drawnMatrix,
   IDENTITY,
@@ -27,8 +29,10 @@ import {
   poseAt,
   setupPose,
   stretchedMatrices,
+  withKnownBones,
 } from './pose'
 import type { BoneWorlds } from './pose'
+import { bentPath, jumps } from './skin'
 import type {
   Bone,
   BoneId,
@@ -191,20 +195,25 @@ export function renameBone(project: BoneProject, boneId: BoneId, name: string): 
 /**
  * Deletes a bone: its children move to its parent keeping their world place, its parts are
  * detached keeping their look in `view` (the view on screen, as `detachNodes`), its tracks
- * and every IK constraint using it go.
+ * and every IK constraint using it go. A path that bends over it stays on its other bones.
  */
 export function removeBone(
   project: BoneProject,
   boneId: BoneId,
   view: BoneView = DESIGN_VIEW,
 ): BoneProject {
-  const bone = project.bones?.[boneId]
+  const { [boneId]: bone, ...others } = project.bones ?? {}
   if (!bone) return project
-  const parts = Object.values(project.nodes)
+  const nodes = { ...project.nodes }
+  for (const node of Object.values(nodes))
+    if (node.type === 'path' && bendBones(project, node)?.includes(boneId))
+      nodes[node.id] = withKnownBones(node, others)
+  const parts = Object.values(nodes)
     .filter((node) => node.boneId === boneId)
     .map((node) => node.id)
   // their look is matched in the document after the deletion (its IK gone too)
-  return keepLook(project, removeBoneOnly(withBone(project, parts, null), boneId), parts, view)
+  const after = removeBoneOnly(withBone({ ...project, nodes }, parts, null), boneId)
+  return keepLook(project, after, parts, view)
 }
 
 function removeBoneOnly(project: BoneProject, boneId: BoneId): BoneProject {
@@ -275,10 +284,15 @@ export function reparentBone(
   )
 }
 
-/** The attached nodes of `boneIds` that are not inside another of them (those move with their group). */
+/**
+ * The attached nodes of `boneIds` that are not inside another of them (those move with their
+ * group). A path that bends over another bone too stays: the bones are being fitted to it.
+ */
 function outermostParts(project: BoneProject, boneIds: Set<BoneId>): BoneNode[] {
   const parts = Object.values(project.nodes).filter(
-    (node) => node.boneId && boneIds.has(node.boneId),
+    (node) =>
+      node.boneId &&
+      (bendBones(project, node) ?? [node.boneId]).every((boneId) => boneIds.has(boneId)),
   )
   const ids = new Set(parts.map((node) => node.id))
   return parts.filter((node) => {
@@ -468,6 +482,31 @@ function keepLook(
   const shownNodes = { ...now.project.nodes }
   const shown = { ...now.project, nodes: shownNodes }
   const nodes = { ...after.nodes }
+  // a path shown bent keeps that outline as its own
+  const bend = (id: NodeId, d: string) => {
+    const bent = bentPath(before, id, old.project, old.worlds, d)
+    return bent?.moved ? serializeEditablePath(bent.path) : d
+  }
+  const bending = new Set(ids.filter((id) => bendBones(before, before.nodes[id]!)))
+  for (const id of bending) {
+    const node = nodes[id]
+    if (node?.type === 'path') nodes[id] = { ...node, d: bend(id, node.d) }
+  }
+  const tracks = after.tracks.map((track) =>
+    track.property === 'pathD' && bending.has(track.nodeId)
+      ? {
+          ...track,
+          // bent, keys of two shapes may fit each other: they jump as before
+          keyframes: track.keyframes.map((key, index, keys) => ({
+            ...key,
+            value: bend(track.nodeId, String(key.value)),
+            ...(keys[index + 1] && jumps(key, keys[index + 1]!)
+              ? { easing: { kind: 'hold' as const } }
+              : {}),
+          })),
+        }
+      : track,
+  )
   const scales = new Map<NodeId, ScaleFactors>()
   const rebound = new Set(ids)
   const affected = Object.keys(before.nodes)
@@ -494,13 +533,17 @@ function keepLook(
     nodes[id] = based.node
     scales.set(id, based.scales)
   }
-  return shiftTracks(after, { ...after, nodes }, scales)
+  return shiftTracks(after, { ...after, nodes, tracks }, scales)
 }
 
 function withBone(project: BoneProject, ids: NodeId[], boneId: BoneId | null): BoneProject {
   const nodes = { ...project.nodes }
   for (const id of ids) {
-    const { boneId: _old, ...node } = nodes[id] as BoneNode & { boneId?: BoneId }
+    const {
+      boneId: _old,
+      bendBoneIds: _bones,
+      ...node
+    } = nodes[id] as BoneNode & { bendBoneIds?: BoneId[] }
     nodes[id] = (boneId ? { ...node, boneId } : node) as BoneNode
   }
   return { ...project, nodes }
@@ -520,6 +563,26 @@ export function attachNodes(
   const ids = nodeIds.filter((id) => project.nodes[id] && project.nodes[id].boneId !== boneId)
   if (ids.length === 0) return project
   return keepLook(project, withBone(project, ids, boneId), ids, view)
+}
+
+/**
+ * The paths of `nodeIds` that are on a bone bend over `boneIds` too; none of them: rigid again.
+ * The shares of its points follow from the setup pose, where nothing moves.
+ */
+export function setBendBones(
+  project: BoneProject,
+  nodeIds: NodeId[],
+  boneIds: BoneId[],
+): BoneProject {
+  let nodes = project.nodes
+  for (const id of nodeIds) {
+    const node = nodes[id]
+    if (node?.type !== 'path' || !node.boneId) continue
+    const next = withKnownBones({ ...node, bendBoneIds: boneIds }, project.bones ?? {})
+    if (next.bendBoneIds?.join('\0') === node.bendBoneIds?.join('\0')) continue
+    nodes = { ...nodes, [id]: next }
+  }
+  return nodes === project.nodes ? project : { ...project, nodes }
 }
 
 /** Detaches nodes from their bones; they keep their look in `view`, as `attachNodes`. */
