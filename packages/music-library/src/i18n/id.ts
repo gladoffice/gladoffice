@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'Subbas 808',
   instrument_fmBass: 'Bas FM',
   instrument_choir: 'Paduan suara',
+  instrument_singer: 'Nyanyian robot',
+  instrument_singerHigh: 'Nyanyian robot, tinggi',
   instrument_timpani: 'Timpani',
   instrument_steelpan: 'Steelpan',
   instrument_piano: 'Piano grand',

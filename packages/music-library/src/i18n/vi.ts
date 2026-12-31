@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'Sub bass 808',
   instrument_fmBass: 'Bass FM',
   instrument_choir: 'Hợp xướng',
+  instrument_singer: 'Giọng hát robot',
+  instrument_singerHigh: 'Giọng hát robot, cao',
   instrument_timpani: 'Trống định âm',
   instrument_steelpan: 'Trống thép',
   instrument_piano: 'Piano grand',
