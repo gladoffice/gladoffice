@@ -349,6 +349,20 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames
     the user fills. A photograph never makes a template "illustrated".
+  - **A topic in a sentence** (2026-12-31; TODO, Without AI, the rest). A topic as people and
+    agents write it ("a talk about coral reefs for my biology class") holds more words than any
+    one template has, and found nothing: 6 of 10 such sentences on the catalogue of that day.
+    When a query has four words or more besides the function words and the search above finds
+    fewer than 8 templates, the 24 nearest follow them. Each word, with the lexicon's
+    synonyms, counts by how few templates have it and by where a template has it (its name
+    before its text). A template that shares only words of more than 5 % of the templates, or
+    only the category, is not near; a style named stays a condition. It is part of
+    `TemplateSearch.search`, so the gallery, the editor's library, the in-app agent
+    (`template_search`, and `write_content` without a template) and `design search` /
+    `design_templates` give the same list; no control and no text of its own. Budget: 60
+    source lines. Acceptance: `a topic in a sentence finds the templates nearest to it`, `a
+topic no template shares a subject with finds nothing`, `a short query never takes the nearest
+templates` (`packages/artboard/src/search/templateSearch.test.ts`).
   - **Names first** (owner, 2026-11-27: "The Lantern Below" listed 362 templates with that
     template buried among them; review of 2026-12-02: whole words only). The search finds the
     same templates as before, but for the names below; only their order changes. The templates the query names come

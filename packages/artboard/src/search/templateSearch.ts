@@ -5,7 +5,8 @@ import MiniSearch from 'minisearch'
 import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import type { TemplateMeta } from '../types'
 import { CJK_RE, foldDiacritics } from './lexicon-shards.mjs'
-import { QUERY_STOPWORDS, queryExpansion, type Lexicon, type Slot } from './expand'
+import { LATIN_LANGS, QUERY_STOPWORDS, queryExpansion, type Lexicon, type Slot } from './expand'
+import { stopWord } from '@gladoffice/i18n/search-rank'
 import {
   CJK_CODE_LENGTH,
   CJK_CODED_RE,
@@ -355,6 +356,16 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
   }
 }
 
+/** a query of this many words tells a topic, not a name or a kind */
+const TOPIC_WORDS = 4
+/** a topic with fewer results than this gets the nearest templates after them */
+const TOPIC_HITS = 8
+/** the nearest templates a topic gets */
+const TOPIC_NEAREST = 24
+/** a word more templates than this share of them have tells no subject */
+const COMMON_SHARE = 0.05
+const SENTENCE_LANGS = ['en', ...LATIN_LANGS]
+
 /** the index for a query: with the CJK words when the query has CJK */
 type Indexes = (cjk: boolean) => MiniSearch<IndexedTemplate>
 
@@ -381,13 +392,46 @@ function searcher(
   // its words stay subject words
   const namesStyle = (part: Slot) => part.concepts.some((c) => styles.has(c))
   const namesCategory = (part: Slot) => part.concepts.some((c) => categories.has(c))
+  const hitsIn = (mini: MiniSearch<IndexedTemplate>, parts: Slot[]) =>
+    mini.search({
+      combineWith: 'AND',
+      queries: parts.map((part) => slotQuery(part, namesStyle(part) ? STYLE_FIELDS : undefined)),
+    } as never)
   const idsIn = (mini: MiniSearch<IndexedTemplate>, parts: Slot[]) =>
-    mini
-      .search({
-        combineWith: 'AND',
-        queries: parts.map((part) => slotQuery(part, namesStyle(part) ? STYLE_FIELDS : undefined)),
-      } as never)
-      .map((r) => r.id as string)
+    hitsIn(mini, parts).map((r) => r.id as string)
+
+  /**
+   * The templates nearest to a topic told in a sentence (editors/design.md, Templates › A topic
+   * in a sentence): each word counts by how few templates have it. A style named stays a
+   * condition, and what shares only common words or the category is left out.
+   */
+  const nearest = (mini: MiniSearch<IndexedTemplate>, slots: Slot[]): string[] => {
+    const scores = new Map<string, { score: number; subject: boolean }>()
+    let allowed: Set<string> | undefined
+    for (const part of slots) {
+      if (part.concepts.length === 1 && stopWord(part.text, SENTENCE_LANGS)) continue
+      const hits = hitsIn(mini, [part])
+      if (namesStyle(part)) {
+        const kept = allowed
+        allowed = new Set(hits.map((r) => r.id as string).filter((id) => !kept || kept.has(id)))
+      }
+      if (!hits.length) continue
+      const weight = Math.log(mini.documentCount / hits.length)
+      const subject = !namesCategory(part) && hits.length <= mini.documentCount * COMMON_SHARE
+      for (const { id, score } of hits) {
+        const entry = scores.get(id) ?? { score: 0, subject: false }
+        // a word in the name or the tags says more than one deep in the text or a typo away
+        entry.score += weight * Math.sqrt(score / hits[0]!.score)
+        entry.subject ||= subject
+        scores.set(id, entry)
+      }
+    }
+    return [...scores]
+      .filter(([id, { subject }]) => subject && (!allowed || allowed.has(id)))
+      .sort((a, b) => b[1].score - a[1].score)
+      .slice(0, TOPIC_NEAREST)
+      .map(([id]) => id)
+  }
 
   return {
     extend: expansion.extend,
@@ -415,32 +459,39 @@ function searcher(
       const mini = index(
         CJK_RE.test(q) || slots.some((p) => p.concepts.some((c) => CJK_RE.test(c))),
       )
-      const ids = (parts: Slot[]) => idsIn(mini, parts)
-      // every part must match; if that leaves nothing, accept results missing any one part
-      // (one typo or unknown word) — never results matching just one word of a long query,
-      // unless that word is the query's style
-      const hits = ids(slots)
-      if (hits.length || slots.length < 2) return hits
-      // the results missing each word take turns, those keeping a named category first,
-      // so neither the category nor the subject disappears from the top of the list. A
-      // style word is never the one missing: results in another style would look like matches
-      const isStyle = slots.map(namesStyle)
-      const groups = slots
-        .flatMap((part, skip) =>
-          isStyle[skip]
-            ? []
-            : [{ kept: namesCategory(part) ? 0 : 1, ids: ids(slots.filter((_, k) => k !== skip)) }],
-        )
-        .filter((g) => g.ids.length)
-        .sort((a, b) => b.kept - a.kept)
-      const out = new Set<string>()
-      for (let i = 0; groups.some((g) => i < g.ids.length); i++)
-        for (const g of groups) if (i < g.ids.length) out.add(g.ids[i]!)
-      if (out.size) return [...out]
-      // nothing keeps the style words and all but one other word: the style words alone
-      const style = slots.filter((_, k) => isStyle[k])
-      return style.length && style.length < slots.length ? ids(style) : []
+      const found = matching(mini, slots)
+      return slots.length >= TOPIC_WORDS && found.length < TOPIC_HITS
+        ? [...new Set([...found, ...nearest(mini, slots)])]
+        : found
     },
+  }
+
+  function matching(mini: MiniSearch<IndexedTemplate>, slots: Slot[]): string[] {
+    const ids = (parts: Slot[]) => idsIn(mini, parts)
+    // every part must match; if that leaves nothing, accept results missing any one part
+    // (one typo or unknown word) — never results matching just one word of a long query,
+    // unless that word is the query's style
+    const hits = ids(slots)
+    if (hits.length || slots.length < 2) return hits
+    // the results missing each word take turns, those keeping a named category first,
+    // so neither the category nor the subject disappears from the top of the list. A
+    // style word is never the one missing: results in another style would look like matches
+    const isStyle = slots.map(namesStyle)
+    const groups = slots
+      .flatMap((part, skip) =>
+        isStyle[skip]
+          ? []
+          : [{ kept: namesCategory(part) ? 0 : 1, ids: ids(slots.filter((_, k) => k !== skip)) }],
+      )
+      .filter((g) => g.ids.length)
+      .sort((a, b) => b.kept - a.kept)
+    const out = new Set<string>()
+    for (let i = 0; groups.some((g) => i < g.ids.length); i++)
+      for (const g of groups) if (i < g.ids.length) out.add(g.ids[i]!)
+    if (out.size) return [...out]
+    // nothing keeps the style words and all but one other word: the style words alone
+    const style = slots.filter((_, k) => isStyle[k])
+    return style.length && style.length < slots.length ? ids(style) : []
   }
 }
 

@@ -743,6 +743,41 @@ describe('natural-language queries', () => {
   })
 })
 
+describe('a topic told in a sentence', () => {
+  const meta = (id: string, name: string, category: string, tags: string[]) => ({
+    id,
+    name,
+    category,
+    tags,
+    width: 1,
+    height: 1,
+    palette: [],
+  })
+  // enough others that a word two templates share tells a subject
+  const others = Array.from({ length: 60 }, (_, i) =>
+    meta(`other${i}`, `Number ${i}`, 'presentation', ['small', 'annual']),
+  )
+  const s = buildTemplateSearch(
+    [
+      ...others,
+      meta('reef', 'Reef Count', 'presentation', ['coral', 'ocean']),
+      meta('lab', 'Porch Lab', 'worksheet', ['biology', 'small']),
+    ] as never,
+    { lexicon: { coral: ['corail'] }, categoryTerms: { presentation: ['talk'] } },
+  )
+
+  it('a topic in a sentence finds the templates nearest to it', () => {
+    expect(s.search('a talk about coral bleaching for my biology evening')).toEqual(['reef', 'lab'])
+    expect(s.search('une histoire du corail pour ma grande soirée')).toEqual(['reef'])
+  })
+  it('a topic no template shares a subject with finds nothing', () => {
+    expect(s.search('a small annual talk about zeppelin mooring masts')).toEqual([])
+  })
+  it('a short query never takes the nearest templates', () => {
+    expect(s.search('coral zeppelin mooring')).toEqual([])
+  })
+})
+
 describe('style words', () => {
   const tpl = (id: string, category: string, tags: string[]) => ({
     id,
