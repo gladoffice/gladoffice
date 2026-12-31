@@ -37,6 +37,7 @@ import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError, watchFailedChunks } from './stale-build'
+import { setAiMakes } from '@gladoffice/platform/ai-makes'
 import { createFront } from '@gladoffice/platform/front'
 import { isProtectedPackage } from '@gladoffice/platform/protected-package'
 import {
@@ -220,6 +221,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentWriter = createAgentWriterClient({ sessionId, send })
   agentEndpoint.setAi(message.ai, message.aiPictures)
   setAiDirect(message.aiDirect !== false, message.aiPrompt === true)
+  setAiMakes(message.aiMakes ?? 'none')
   // the editor's Report on GitHub (docs/spec/quality.md, Bug reports): the click is in
   // this frame, so the issue page opens here, before anything awaits, and the copy runs
   // here too; the shell says where else to send it. The frame's own file names stay out.
@@ -380,6 +382,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     } else if (data.type === 'ai') {
       agentEndpoint.setAi(data.available, data.pictures)
       setAiDirect(data.direct !== false, data.prompt === true)
+      setAiMakes(data.makes ?? 'none')
     } else if (data.type === 'outside-ai') {
       outsideAi = outsideNames(data.names)
       handle?.setOutsideAi?.(outsideAi)

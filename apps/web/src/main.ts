@@ -309,6 +309,7 @@ else {
           modelReadsPictures,
           noEndpoint,
           onConfigurationChange,
+          providerMakes,
           rereadStored,
           usableConfiguration,
         },
@@ -324,6 +325,7 @@ else {
           ai.direct = !noEndpoint(configuration?.provider)
           // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
           ai.prompt = configuration?.provider === 'prompt'
+          ai.makes = providerMakes(configuration)
           // only a usable configuration in use shows the assistant (docs/spec/ai.md,
           // Usable configuration; One AI at a time)
           return usableConfiguration(configuration)

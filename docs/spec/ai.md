@@ -732,6 +732,9 @@ before undoing or redoing in another tab`), the dock asks once per tab and run: 
     tool says there is none; it was asked about with an empty name); a tab without a
     title is named by its kind (`the dock asks once per run before reading or
 editing another tab`).
+  - A cost: `generate_picture` (`generate-picture`) destroys nothing, but the user's provider
+    charges for each picture, so every call is asked about, with its description
+    ([generated-pictures.md](generated-pictures.md), Assistant, CLI and MCP).
   - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
     `pdf_compress` (`compress`); Sheets `propose_operations` deleting a sheet
@@ -1830,8 +1833,8 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
   without `--template` still needs a file with a design of its own, so there the outside
   agent chooses the template.
 - **Pictures** stay empty frames or keep the template's artwork (Keeping content).
-  Planned: where the user's provider generates images (OpenAI, Gemini), "Generate a
-  picture" fills a picture frame on request.
+  Where the user's provider makes pictures (OpenAI, Gemini, OpenRouter), "Generate a
+  picture" fills a picture frame on request ([generated-pictures.md](generated-pictures.md)).
 - **Planned:** a separate intent decision before a run (today the model's tool choice, by the
   system prompt).
 - Acceptance (test names): `a deck generated from a topic is content applied to a

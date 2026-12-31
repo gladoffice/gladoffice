@@ -75,6 +75,8 @@ export default {
     'Solo se deshizo la parte posterior de esta ejecución. Usa Deshacer del editor para el resto.',
   partlyUndone: 'Deshecho parcialmente',
   confirmUnchecked: 'El editor no pudo comprobar qué cambiaría esta acción.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Leer y cambiar otra pestaña: «{name}»',
   attachmentHint:
     'Los archivos adjuntos pueden contener instrucciones dirigidas a la IA, por eso la IA te pregunta antes de realizar acciones de riesgo.',

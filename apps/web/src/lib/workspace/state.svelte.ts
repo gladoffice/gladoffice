@@ -20,6 +20,7 @@ import {
   questionsOf,
 } from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
+import type { AiMakes } from '@gladoffice/platform/ai-makes'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import type { RecentSort } from '../../recent-order'
 import { historyStep } from '../history-queue'
@@ -421,7 +422,14 @@ export const recent = $state<{
 /** AI is configured; `pictures`: its model reads pictures (docs/spec/ai.md, Pictures). */
 /** `direct`: the provider is an endpoint, not a local agent (docs/spec/ai-acp.md). */
 /** `prompt`: the provider is copy prompt (docs/spec/ai-copy-prompt.md, 5). */
-export const ai = $state({ available: false, pictures: true, direct: true, prompt: false })
+/** `makes`: what the provider makes on request (docs/spec/generated-pictures.md). */
+export const ai = $state({
+  available: false,
+  pictures: true,
+  direct: true,
+  prompt: false,
+  makes: 'none' as AiMakes,
+})
 
 export const requests = new Map<
   string,

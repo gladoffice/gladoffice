@@ -32,6 +32,9 @@ const AI_CONTROLS: readonly (readonly [string, number])[] = [
   ['apps/pdf/src/app/components/ai/PdfAgentActions.svelte', 2],
   // Slides' AI review
   ['packages/artboard/src/components/toolbar/SlideReview.svelte', 1],
+  // Generate a picture…, and the Generate that sends it (Generative fill's too)
+  ['packages/artboard/src/components/toolbar/GeneratePictureButton.svelte', 1],
+  ['packages/ai-web/src/PictureDialog.svelte', 1],
   // Generate semantic code
   ['packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte', 1],
 ]
