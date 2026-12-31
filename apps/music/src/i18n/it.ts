@@ -454,6 +454,8 @@ export default {
   preset_sub808: 'Sub bass 808',
   preset_fmBass: 'Basso FM',
   preset_choir: 'Coro',
+  preset_singer: 'Canto robotico',
+  preset_singerHigh: 'Canto robotico, acuto',
   preset_clap: 'Clap',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Tamburello',

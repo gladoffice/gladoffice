@@ -435,6 +435,8 @@ export default {
   preset_sub808: '808超低音',
   preset_fmBass: 'FM贝司',
   preset_choir: '合唱',
+  preset_singer: '机械歌声',
+  preset_singerHigh: '机械歌声（高音）',
   preset_clap: '拍手声',
   preset_shaker: '沙锤',
   preset_tambourine: '铃鼓',

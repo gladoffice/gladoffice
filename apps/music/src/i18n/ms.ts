@@ -447,6 +447,8 @@ export default {
   preset_sub808: 'Sub bes 808',
   preset_fmBass: 'Bes FM',
   preset_choir: 'Koir',
+  preset_singer: 'Nyanyian robot',
+  preset_singerHigh: 'Nyanyian robot, tinggi',
   preset_clap: 'Tepukan',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Tamborin',

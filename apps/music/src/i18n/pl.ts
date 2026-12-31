@@ -453,6 +453,8 @@ export default {
   preset_sub808: 'Subbas 808',
   preset_fmBass: 'Bas FM',
   preset_choir: 'Chór',
+  preset_singer: 'Śpiew robotyczny',
+  preset_singerHigh: 'Śpiew robotyczny, wysoki',
   preset_clap: 'Klaśnięcie',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Tamburyn',

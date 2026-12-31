@@ -449,6 +449,8 @@ export default {
   preset_sub808: 'Subbas 808',
   preset_fmBass: 'FM basa',
   preset_choir: 'Sbor',
+  preset_singer: 'Robotický zpěv',
+  preset_singerHigh: 'Robotický zpěv, vysoký',
   preset_clap: 'Tlesknutí',
   preset_shaker: 'Shaker',
   preset_tambourine: 'Tamburína',

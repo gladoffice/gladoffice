@@ -455,6 +455,8 @@ export default {
   preset_sub808: 'Subgrave 808',
   preset_fmBass: 'Baixo FM',
   preset_choir: 'Coro',
+  preset_singer: 'Canto robótico',
+  preset_singerHigh: 'Canto robótico, agudo',
   preset_clap: 'Palmas',
   preset_shaker: 'Chocalho',
   preset_tambourine: 'Pandeirola',
