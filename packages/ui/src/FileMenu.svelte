@@ -142,6 +142,15 @@
           },
         ]
       : []),
+    ...(offer.cloud
+      ? [
+          {
+            label: offer.cloud.open,
+            command: 'file-menu.openFromCloud',
+            onSelect: shellRequest('gladoffice-open-from-cloud-request'),
+          },
+        ]
+      : []),
     ...(offer.openWith.length > 1
       ? [
           {
@@ -176,6 +185,16 @@
       disabled: !canSaveAs,
       onSelect: onSaveAs,
     },
+    ...(offer.cloud
+      ? [
+          {
+            label: offer.cloud.save,
+            command: 'file-menu.saveToCloud',
+            disabled: !canSaveAs,
+            onSelect: shellRequest('gladoffice-save-to-cloud-request'),
+          },
+        ]
+      : []),
     // a document in a git folder: the shell saves and asks for a note (git-folder.md)
     ...(offer.saveWithNote && !viewer
       ? [
