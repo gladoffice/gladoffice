@@ -273,11 +273,13 @@ export function createPictureAgentSurface(
       run.check()
       const done = await fillForAgent(host.doc(), prompt, name('generativeFill'), run)
       if ('error' in done) return refuse(done.error)
-      if (!done.step) return refuse('the picture cannot be edited now')
+      // the history holds the step under another identity (`PictureDoc.record`), which Undo run looks for
+      const step = done.step && host.doc().history.top
+      if (!step) return refuse('the picture cannot be edited now')
       return {
         mutated: true,
         output: JSON.stringify({ applied: true, layer: host.doc().active }),
-        summary: recorded(run.id, done.step),
+        summary: recorded(run.id, step),
       }
     } finally {
       host.busy?.(false)
