@@ -465,6 +465,15 @@ describe('settings transfer', () => {
     const [, file] = beside.files
     expect(file!.name).toBe('report (restored).docx')
     expect(beside.recovery[0]).toMatchObject({ id: file!.id, name: file!.name })
+    // a text file whose next save is Word: the copy's bytes are Word's
+    const word = { ...edited, name: 'report.docx' }
+    const text = { files: [{ ...report, name: 'report.md' }], recovery: [word] }
+    const third = host({ ownIds: true })
+    await restoreDocuments(third.host, text)
+    expect(third.recovery[0]).toMatchObject({ id: 'own-1', name: 'report.docx' })
+    third.files.push(doc('report', 'report.md', 'mine'))
+    await restoreDocuments(third.host, text)
+    expect(third.recovery[1]!.name).toBe('report (restored).docx')
   })
 
   it('a backup reads the recent files one at a time and skips one removed meanwhile', async () => {

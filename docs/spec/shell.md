@@ -4311,7 +4311,7 @@ nothing` (`apps/web/tests/components/settings-backup.test.ts`). The zip is writt
     preferences when it next opens. Documents are added to the recent files and to the
     recovery copies (offered when GladOffice next opens); a document whose id is already
     stored is kept beside it, the new one under a new id with " (restored)" after its name. The
-    recovery copy of a restored file takes that file's id and name, so opening the file from
+    recovery copy of a restored file takes that file's id, so opening the file from
     Recent offers the copy. An imported theme is the choice from then on, no longer the system's.
     Acceptance (`apps/web/tests/settings-transfer.test.ts`): `every stored settings key is
 exported or excluded`, `settings export and import round trip by category`, `keys never

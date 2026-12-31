@@ -137,6 +137,7 @@
   })
   $effect(() => () => {
     timeline.grid = null
+    forgetThumbs()
   })
   /** the ruler's beat and bar marks, those closer than 6 px left out */
   const marks = $derived(grid && timeline.beats ? rulerMarks(grid, 0, reach, timeline.zoom) : [])
@@ -346,10 +347,7 @@
   }
 
   // stop playing when the panel goes (another document, the kind changed)
-  $effect(() => () => {
-    timeline.stopPreview()
-    forgetThumbs()
-  })
+  $effect(() => () => timeline.stopPreview())
 
   /** a phone's width: the scene length field shows its unit, not its name */
   let windowWidth = $state(typeof window === 'undefined' ? 1024 : window.innerWidth)

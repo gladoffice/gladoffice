@@ -263,21 +263,23 @@ export function restoredName(name: string): string {
 /**
  * Adds a backup's documents to the recent files and the recovery copies; one whose id is
  * already stored is kept beside it, under a new id and a " (restored)" name. The recovery copy of
- * a restored file takes that file's id and name, by which opening the file finds it.
+ * a restored file takes that file's id, by which opening the file finds it.
  */
 export async function restoreDocuments(host: TransferHost, documents: Documents): Promise<number> {
   const beside = async (file: OfficeFile) =>
     (await host.hasDocument(file.id))
       ? { ...file, id: host.newId(), name: restoredName(file.name) }
       : file
-  const restored = new Map<string, Pick<OfficeFile, 'id' | 'name'>>()
+  const restored = new Map<string, { id: string; renamed: boolean }>()
   for (const file of documents.files) {
     const own = await beside(file)
-    restored.set(file.id, { id: await host.addFile(own), name: own.name })
+    restored.set(file.id, { id: await host.addFile(own), renamed: own !== file })
   }
   for (const file of documents.recovery) {
     const of = restored.get(file.id)
-    await host.putRecovery(of ? { ...file, ...of } : await beside(file))
+    // its own extension stays: the copy of a text file may be a Word document
+    const name = of?.renamed ? restoredName(file.name) : file.name
+    await host.putRecovery(of ? { ...file, id: of.id, name } : await beside(file))
   }
   return documents.files.length + documents.recovery.length
 }

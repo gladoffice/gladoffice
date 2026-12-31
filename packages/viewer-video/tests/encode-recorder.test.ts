@@ -87,10 +87,10 @@ test.each(['video', 'recorder'] as const)(
     const proto = HTMLMediaElement.prototype
     vi.spyOn(proto, 'load').mockImplementation(() => {})
     const src = Object.getOwnPropertyDescriptor(proto, 'src')!
-    let video!: HTMLMediaElement
-    vi.spyOn(proto, 'src', 'set').mockImplementation(function (this: HTMLMediaElement, v: string) {
+    const setter = vi.spyOn(proto, 'src', 'set')
+    const video = () => setter.mock.contexts.at(-1) as HTMLMediaElement
+    setter.mockImplementation(function (this: HTMLMediaElement, v: string) {
       src.set!.call(this, v)
-      video = this
       if (v) queueMicrotask(() => this.onloadeddata?.(new Event('loadeddata')))
     })
     vi.spyOn(proto, 'currentTime', 'get').mockReturnValue(0)
@@ -140,11 +140,11 @@ test.each(['video', 'recorder'] as const)(
       () => 'failed',
     )
     await vi.waitFor(() => expect(recorders[0]?.state).toBe('recording'))
-    if (which === 'video') video.onerror?.(new Event('error'))
+    if (which === 'video') video().onerror?.(new Event('error'))
     else {
       recorders[0]!.fail()
       ended = true
-      video.onended?.(new Event('ended'))
+      video().onended?.(new Event('ended'))
     }
     const waited = new Promise((resolve) => setTimeout(() => resolve('still waiting'), 200))
     expect(await Promise.race([settled, waited])).toBe('failed')
