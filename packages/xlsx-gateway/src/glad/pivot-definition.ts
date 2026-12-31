@@ -12,6 +12,7 @@ import type {
   PivotSharedItem,
 } from '../gateway/xlsx-pivot'
 import { areaText } from './move-references'
+import { usedSourceFields } from './pivot-fields'
 import { hasDates } from './pivot-members'
 
 /** What a refresh or a slicer can change in a definition: the members of the fields laid out, which
@@ -86,6 +87,14 @@ function axisLines(levels: number, lines: readonly PivotAddRowLine[]): PivotLayo
     })),
     { t: 'grand', members: fill([0]), depth: 0, dataField: 0 },
   ]
+}
+
+/** Whether its source has no column any more for a field it shows: blanks would be saved for the
+ *  values, where Excel says that the field is gone. */
+export function losesField(add: PivotAddition): boolean {
+  if (!add.sourceColumns?.includes(null)) return false
+  const used = usedSourceFields(newPivotDefinition(add, ''))
+  return add.sourceColumns.some((column, field) => column === null && used.has(field))
 }
 
 export function newPivotDefinition(add: NewPivot, sourceSheet: string): PivotDefinition {

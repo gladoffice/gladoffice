@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which charts of a saved workbook are PivotCharts (docs/spec/editors/spreadsheet.md, PivotCharts).
 import { SPREADSHEETML_NAMESPACES, xmlElements } from '@gladoffice/ooxml-repair/opc'
-import { parseRange } from '../domain/cell-address'
-import { splitSheetRef } from '../domain/chart-visual'
 import { escapeXmlText, type ChartAdd } from '../gateway/xlsx-drawing-add'
 import type { EntrySource } from '../gateway/xlsx-gateway'
 import { decodeXmlText } from '../gateway/xlsx-escapes'
+import { plotsPivot, type PlottedPivot } from './pivot-plot'
 import {
   partsNamedBy,
   partsOfSheet,
@@ -51,32 +50,23 @@ async function pivotTables(reader: WorkbookReader) {
   return found
 }
 
-/** Whether the ranges plot all values of the PivotTable and nothing beside it. Its grand totals may
- *  be there or not: Excel plots none. */
-function plotsPivot(refs: readonly string[], { sheet, xml }: { sheet: string; xml: string }) {
+/** Where a PivotTable stands, from its part. */
+function placed({ sheet, xml }: { sheet: string; xml: string }): PlottedPivot | undefined {
   const at = (...path: string[]) =>
     xmlElements(xml, SPREADSHEETML_NAMESPACES, ['pivotTableDefinition', ...path])
   const place = at('location')[0]?.attributes
-  if (!place || refs.length === 0) return false
-  const area = parseRange(place.get('ref') ?? '')
   const totals = (axis: string) =>
     at(axis, 'i').filter((line) => line.attributes.get('t') === 'grand').length
-  const top = area.startRow + Number(place.get('firstDataRow'))
-  const left = area.startColumn + Number(place.get('firstDataCol'))
-  const bottom = area.endRow - totals('rowItems')
-  const right = area.endColumn - totals('colItems')
-  const plotted = new Set<string>()
-  for (const ref of refs) {
-    const split = splitSheetRef(ref)
-    if (split?.sheetName.toLowerCase() !== sheet.toLowerCase()) return false
-    const cells = parseRange(split.range)
-    if (cells.startRow < top || cells.endRow > area.endRow) return false
-    if (cells.startColumn < left || cells.endColumn > area.endColumn) return false
-    for (let row = cells.startRow; row <= cells.endRow; row++)
-      for (let column = cells.startColumn; column <= cells.endColumn; column++)
-        if (row <= bottom && column <= right) plotted.add(`${row},${column}`)
-  }
-  return plotted.size > 0 && plotted.size === (bottom - top + 1) * (right - left + 1)
+  return (
+    place && {
+      sheet,
+      outputRef: place.get('ref') ?? '',
+      firstDataRow: Number(place.get('firstDataRow')),
+      firstDataCol: Number(place.get('firstDataCol')),
+      totalRows: totals('rowItems'),
+      totalColumns: totals('colItems'),
+    }
+  )
 }
 
 /** The last word on the charts a save adds, when every PivotTable is where it stays: one that plots
@@ -105,7 +95,10 @@ export async function settlePivotCharts(
     const refs = [...xml.matchAll(/<c:val><c:numRef><c:f>([^<]*)/g)].map(([, ref]) =>
       decodeXmlText(ref!),
     )
-    const pivot = [...pivots.values()].find((one) => plotsPivot(refs, one))
+    const pivot = [...pivots.values()].find((one) => {
+      const place = placed(one)
+      return place && plotsPivot(refs, place)
+    })
     if (!pivot) continue
     const bound = xml
       .replace('<c:chart>', (open) => pivotSourceXml(`[]${pivot.sheet}!${pivot.name}`) + open)
