@@ -2,6 +2,7 @@
 // docs/spec/editors/design-animation.md, Animated presentations
 import { describe, expect, it } from 'vitest'
 import { createChart } from '../chart/data'
+import { createMedia } from '../media/media'
 import { createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { effectsOf } from './effects'
@@ -64,6 +65,27 @@ describe('a slide timeline', () => {
     page.timeline = { length: 3000, segments: [{ start: 0 }, { start: 1000 }] }
     toClicks(page)
     expect(played(page)).toEqual([[], ['first 100', 'second 500']])
+  })
+
+  it('a clip with another effect on it still stops at a pause point, and a path keeps where it turns back', () => {
+    const clip = createMedia({ kind: 'audio', src: '', mimeType: 'audio/mpeg' })
+    const page = slide(
+      {
+        ...clip,
+        duration: 60000,
+        animations: [fx({ effect: 'play', duration: 0, at: 0 }), fx({ effect: 'spin', at: 300 })],
+      },
+      createShape({
+        animation: fx({ effect: 'path', path: 'M 0 0 L 200 0 L 0 0', at: 500, duration: 1000 }),
+      }),
+    )
+    // three quarters of the way: past the turn
+    effectsOf(page.elements[1]!)[0]!.easing = 'linear'
+    page.timeline = { length: 3000, segments: [{ start: 0 }, { start: 1250 }] }
+    toClicks(page, true)
+    const [sound, shape] = page.elements.map((el) => effectsOf(el))
+    expect(sound!.map((a) => a.effect).sort()).toEqual(['pause', 'play', 'play', 'spin'])
+    expect(shape![0]!.path).toMatch(/^M 0 0 L (19\d|200)(\.\d+)? 0 L \d+(\.\d+)? 0$/)
   })
 
   it('a by-paragraph build becomes a step for each paragraph', () => {

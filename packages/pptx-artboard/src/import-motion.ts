@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX import: animations and slide transitions (import.ts).
 import { paintable } from '@gladoffice/artboard/animation/effects/keyframes-colour'
+import { partsRun } from '@gladoffice/artboard/animation/chart-parts'
 import { playsPreset } from '@gladoffice/artboard/animation/preset-player'
 import { paragraphBuild } from '@gladoffice/artboard/model'
 import type {
@@ -16,14 +17,13 @@ import {
   type Slide,
   type SlideAnimation,
   isMediaEffect,
-  passesOf,
 } from '@gladoffice/pptx-engine'
 import { presetProgram } from '@gladoffice/pptx-engine/anim-behaviors'
 import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
 import { normalizedTimingXml } from './media-timing'
-import { readEffectSounds } from './sounds'
+import { effectStarts, readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
-import { pagePath, playedAs } from './anim-presets'
+import { movedPath, pagePath, pathEnd, playedAs, type Point } from './anim-presets'
 import { tinting } from './preset-colours'
 import { letterWait, styling, textWait } from './preset-letters'
 import { uncovers } from './preset-masks'
@@ -177,16 +177,22 @@ function importSequence(
   order: number,
   clickOn?: string,
 ): number {
-  /** `wait`: ms its letters go on after `end`, which the engine does not know */
-  let prev: { start: number; end: number; wait: number } | null = null
   // each effect's sound, in the engine's reading order (docs/spec/sound-effects.md)
   const sounds = readEffectSounds(opened, readable)
   let at = -1
   const items = getSlideAnimations(readable)
+  const starts = effectStarts(readable.bodySuffix)
   let through = -1
   /** each chart's build by category (export's chartBuild): its chart-grow and its steps so far */
-  const grows = new Map<CanvasElement, { grow: ElementAnimation; part: number; stagger: number }>()
-  const auto: { el: CanvasElement; animation: ElementAnimation }[] = []
+  const grows = new Map<
+    CanvasElement,
+    { grow: ElementAnimation; of: ReadEffect; part: number; stagger: number }
+  >()
+  const read: ReadEffect[] = []
+  /** where the paths so far left each shape: the page counts the next one from there */
+  const left = new Map<number, Point>()
+  /** the clips the last command paused, which another Pause lets go on */
+  const paused = new Set<number>()
   for (const a of items) {
     at += 1
     if (a.triggerSpid != null) continue
@@ -194,7 +200,6 @@ function importSequence(
     // the click on its object starts a sequence's first effect, whatever its own start says
     if (a.trigger === 'onClick' || (at === 0 && clickOn !== undefined)) {
       order += 1
-      prev = null
     }
     const duration =
       a.effect === 'appear' || a.effect === 'disappear'
@@ -202,27 +207,18 @@ function importSequence(
         : isMediaEffect(a.effect)
           ? 0
           : a.durationMs
-    // what follows waits for its repeats, which the page does not play
-    const lasts = duration * passesOf(a.presetXml)
-    const wait = waitOf(el, a)
-    // the engine's delays count from the step before: its start (withPrev) or end (afterPrev)
-    const start: number = !prev
-      ? a.delayMs
-      : a.trigger === 'afterPrev'
-        ? // a delay of the file counts from `end`, so it may hold the letters' wait already
-          prev.end + Math.max(prev.wait, a.delayMs)
-        : prev.start + a.delayMs
+    const start = starts[at]!
     // a chart build by category is one chart-grow: its categories are part of it
     const grow = el?.type === 'chart' && a.chart?.step === 'category' ? grows.get(el) : undefined
     if (grow) {
-      if (grow.part === 1) grow.stagger = a.delayMs
+      if (grow.part === 1) grow.stagger = start - grow.of.start
       grow.part += 1
       // its own duration: the categories' run plus the stagger between them (chartBuild)
       const span = grow.stagger * (grow.part - 1)
       grow.grow.duration = duration > span ? duration + span : 2 * duration
       if (grow.stagger !== 60) grow.grow.params = { stagger: grow.stagger }
       else delete grow.grow.params
-      prev = { start, end: start + duration, wait: 0 }
+      grow.of.last = grow.of.start + partsRun(el!, grow.grow)
       continue
     }
     const next = items[at + 1]
@@ -231,10 +227,14 @@ function importSequence(
       a.chart?.step === 'gridLegend' &&
       next?.spid === a.spid &&
       next.chart?.step === 'category'
-    const effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
+    let effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
+    if (effect === 'pause' && paused.delete(a.spid)) effect = 'play'
+    else if (effect === 'pause') paused.add(a.spid)
+    else if (isMediaEffect(a.effect)) paused.delete(a.spid)
     if (!el) note(ctx, 'animation.target', 'lost')
     if (at <= through) {
-      prev = { start, end: start + lasts, wait }
+      // a click of its own shows each later paragraph, unless they come by themselves
+      if (order === 0) read.at(-1)!.last = start
       continue
     }
     if (el && a.paragraph != null && el.type !== 'text') note(ctx, 'animation.effect', 'approx')
@@ -242,7 +242,7 @@ function importSequence(
       const animation: ElementAnimation = {
         effect,
         duration,
-        delay: Math.max(0, start - (prev?.start ?? 0)),
+        delay: 0,
         trigger: order === 0 ? 'auto' : 'click',
         order,
         ...(clickOn !== undefined && { clickOn }),
@@ -252,14 +252,20 @@ function importSequence(
       if (params) animation.params = params
       const sound = sounds[at]
       if (sound !== undefined) animation.sound = sound
-      if (charted) grows.set(el, { grow: animation, part: 0, stagger: 60 })
+      const of = { el, animation, start, last: start }
+      read.push(of)
+      if (charted) grows.set(el, { grow: animation, of, part: 0, stagger: 60 })
       // a motion path in page px (PowerPoint's is in fractions of the slide)
-      if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx.size)
+      if (effect === 'path') {
+        const path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx.size)
+        const from = clickOn === undefined ? left.get(a.spid) : undefined
+        animation.path = from ? movedPath(path, { x: -from.x, y: -from.y }) : path
+        left.set(a.spid, pathEnd(path))
+      }
       // the preset is written back while the effect stays (Animation presets)
       if (played?.key) animation.pptxPreset = played.key
       if (a.pathPreset) animation.pptxPreset = `path:${a.pathPreset}:0`
       if (ctx.effects && !charted) remember(ctx.effects, a, animation)
-      if (order === 0) auto.push({ el, animation })
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
@@ -300,15 +306,47 @@ function importSequence(
             : {}),
         }
     }
-    prev = { start, end: start + lasts, wait }
   }
-  // effects of one order play as their objects are painted, and each delay counts from the one
-  // before: where the file plays them otherwise (a narration's sound lies on top), orders say how
-  const painted = [...ctx.bySpid.values()]
-  const places = auto.map(({ el }) => painted.indexOf(el))
-  if (places.some((place, k) => k > 0 && place < places[k - 1]!))
-    auto.forEach(({ animation }, k) => (animation.order = k + 1 - auto.length))
+  setDelays(read, [...ctx.bySpid.values()])
   return order
+}
+
+/** an effect as read: when it starts in its click, and when the last of its parts does */
+interface ReadEffect {
+  el: CanvasElement
+  animation: ElementAnimation
+  start: number
+  last: number
+}
+
+/**
+ * Delays that start each effect when the file does. Effects of one order play as their objects
+ * are painted, each delay from the one before. The automatic ones the file plays otherwise get
+ * orders of their own (a narration's sound lies on top, one object's effects are listed out of
+ * turn); those of one click share its order, so
+ * one that starts before the one painted under it has a negative delay.
+ */
+function setDelays(read: readonly ReadEffect[], painted: readonly CanvasElement[]): void {
+  const places = new Map(painted.map((el, place) => [el, place]))
+  const place = ({ el }: ReadEffect) => places.get(el)!
+  const groups = new Map<number, ReadEffect[]>()
+  for (const e of read) groups.set(e.animation.order, [...(groups.get(e.animation.order) ?? []), e])
+  for (const [order, group] of groups) {
+    if (order > 0) group.sort((a, b) => place(a) - place(b))
+    else {
+      const listed = new Map(group.map((e, k) => [e, k]))
+      const before = (a: ReadEffect, b: ReadEffect) =>
+        place(a) - place(b) || listed.get(a)! - listed.get(b)!
+      group.sort((a, b) => a.start - b.start)
+      if (group.some((e, k) => k > 0 && before(e, group[k - 1]!) < 0))
+        group.forEach(({ animation }, k) => (animation.order = k + 1 - group.length))
+    }
+    let from = 0
+    for (const { animation, start, last } of group) {
+      animation.delay = start - from
+      from = last
+    }
+  }
 }
 
 // ── layouts and placeholders ────────────────────────────────────────────

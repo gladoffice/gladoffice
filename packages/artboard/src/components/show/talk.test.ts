@@ -269,12 +269,26 @@ it("the camera's picture is shown while recording and kept", async () => {
 
   // how it is shown, each an undo step
   const look = await find('[data-talk-look]')
+  const pick = (list: string, name: string) => {
+    look.querySelector<HTMLElement>(list)!.click()
+    flushSync()
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent!.trim() === name,
+    )!
+    option.click()
+    flushSync()
+  }
   look.querySelector<HTMLElement>('[role="switch"]')!.click()
-  ;[...look.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Round')!.click()
+  pick('[data-talk-corner]', 'Custom')
+  expect(editor.doc.recording!.camera!.place).toHaveLength(2)
+  expect(look.querySelectorAll('input[type="range"]')).toHaveLength(2)
+  pick('[data-talk-corner]', 'Bottom right')
+  pick('[data-talk-shape]', 'Heart')
   expect(editor.doc.recording!.camera).toMatchObject({
-    shape: 'round',
+    shape: 'heart',
     hidden: [editor.page.id],
   })
+  expect(editor.doc.recording!.camera).not.toHaveProperty('place')
   editor.undo()
   expect(editor.doc.recording!.camera).not.toHaveProperty('shape')
   flushSync()

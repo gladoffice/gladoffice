@@ -28,13 +28,19 @@ import {
 } from '@gladoffice/pptx-engine'
 import { presetProgram } from '@gladoffice/pptx-engine/anim-behaviors'
 import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
-import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
-import { keptPreset, writtenAs } from './anim-presets'
+import {
+  normalizedTimingXml,
+  patchMediaTimingXml,
+  playPastClicks,
+  readMediaTiming,
+} from './media-timing'
+import { keptPreset, movedPath, pathEnd, writtenAs, type Point } from './anim-presets'
 import { letterWait, textWait } from './preset-letters'
 import { fileEffect, type FileEffects } from './file-effects'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
+import { partsRun } from '@gladoffice/artboard/animation/chart-parts'
 import type { ExportNotice } from './export-paint'
 
 /** a zoom's picture is named as PowerPoint names its zooms, which is how it comes back */
@@ -71,6 +77,8 @@ type Animated = {
   chart?: { type: string; categories: number }
   /** a text's exit by line, word or letter, which PowerPoint gets as the whole text's */
   segments?: true
+  /** how long after a chart that grows its last part starts, on the page and in the file */
+  runs?: { page: number; file: number }
   /** its box on the slide (a block slams from its nearest edge) */
   box?: { x: number; y: number; width: number; height: number }
 }
@@ -80,6 +88,8 @@ const splitExit = (el: CanvasElement, { effect, params }: ElementAnimation) =>
   !el.warp &&
   effectOf(effect).kind === 'exit' &&
   ['line', 'word', 'grapheme'].includes(String(params?.split))
+
+const staggerOf = ({ params }: ElementAnimation) => Number(params?.stagger ?? 60) || 0
 
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
   effectsOf(el).map((animation) => {
@@ -95,6 +105,14 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
       ...(splitExit(el, animation) ? { segments: true } : {}),
       ...(el.type === 'chart'
         ? { chart: { type: el.chart.type, categories: el.chart.categories.length } }
+        : {}),
+      ...(el.type === 'chart' && animation.effect === 'chart-grow'
+        ? {
+            runs: {
+              page: partsRun(el, animation),
+              file: staggerOf(animation) * Math.max(0, el.chart.categories.length - 1),
+            },
+          }
         : {}),
     }
   })
@@ -199,9 +217,11 @@ function slidePath(path: string, width: number, height: number): string {
 /**
  * The steps with their delays. A step of a click may start before the one listed before it
  * (a negative delay, slide-clicks.ts), which PowerPoint's chain cannot say: such a click's
- * steps are put in the order of their starts.
+ * steps are put in the order of their starts. A delay counts from the last part of a chart, and
+ * the page and the file have not the same parts. The automatic steps are one chain, whatever
+ * their orders.
  */
-function byStart<T extends { animation: ElementAnimation; on?: number }>(
+function byStart<T extends Pick<Animated, 'animation' | 'runs'> & { on?: number }>(
   steps: readonly T[],
 ): (T & { delay: number })[] {
   const groups: T[][] = []
@@ -209,15 +229,14 @@ function byStart<T extends { animation: ElementAnimation; on?: number }>(
     const last = groups.at(-1)?.[0]
     const same =
       last &&
-      s.animation.trigger === 'click' &&
-      last.animation.trigger === 'click' &&
-      last.on === s.on &&
-      last.animation.order === s.animation.order
+      s.animation.trigger === last.animation.trigger &&
+      (s.animation.trigger === 'auto' ||
+        (last.on === s.on && last.animation.order === s.animation.order))
     if (same) groups.at(-1)!.push(s)
     else groups.push([s])
   }
   return groups.flatMap((group) => {
-    if (!group.some((s) => s.animation.delay < 0))
+    if (!group.some((s) => s.animation.delay < 0 || s.runs))
       return group.map((s) => ({ ...s, delay: s.animation.delay }))
     let at = 0
     let before: ElementAnimation | null = null
@@ -225,10 +244,12 @@ function byStart<T extends { animation: ElementAnimation; on?: number }>(
       // a group's one step comes again for each of its children, at the same start
       if (s.animation !== before) at += s.animation.delay
       before = s.animation
-      return { s, at }
+      const start = at
+      at += s.runs?.page ?? 0
+      return { s, at: start, last: start + (s.runs?.file ?? 0) }
     })
     placed.sort((a, b) => a.at - b.at)
-    return placed.map(({ s, at }, i) => ({ ...s, delay: at - (placed[i - 1]?.at ?? 0) }))
+    return placed.map(({ s, at }, i) => ({ ...s, delay: at - (placed[i - 1]?.last ?? 0) }))
   })
 }
 
@@ -248,6 +269,8 @@ function timing(
   anims: SlideAnimation[]
   sounds: (EffectSound | undefined)[]
   triggers: { spid: number; groups: number }[]
+  /** the clips that go on after a Pause */
+  resumed: Set<number>
 } {
   const written = new Map(
     animated.map(({ animation }) => [animation, writtenAs(animation, size)] as const),
@@ -289,6 +312,11 @@ function timing(
   let group: string | null = null
   /** the effect written last: a group's one step comes again for each of its children */
   let last: ElementAnimation | null = null
+  /** where the slide's own motion paths left each shape, px: a path of the file is from the shape's place */
+  const left = new Map<number, Point>()
+  /** the clips the last command paused, by sequence: PowerPoint's Play starts a clip again */
+  const paused = new Set<string>()
+  const resumed = new Set<number>()
   /** where each object's effects begin in `out` */
   const begins: { spid: number; at: number }[] = []
   for (const {
@@ -317,7 +345,15 @@ function timing(
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       delayMs: again ? 0 : delay,
     } as const
-    const { kept, less } = fileEffect(effects, of, animation, size)
+    const from = on === undefined ? left.get(spid) : undefined
+    const path = animation.path && from ? movedPath(animation.path, from) : animation.path
+    if (path && on === undefined && animation.effect === 'path') left.set(spid, pathEnd(path))
+    const clip = `${spid} ${on}`
+    const goesOn = animation.effect === 'play' && paused.has(clip)
+    if (goesOn) resumed.add(spid)
+    if (animation.effect === 'pause') paused.add(clip)
+    else if (MEDIA_COMMANDS.has(animation.effect)) paused.delete(clip)
+    const { kept, less } = fileEffect(effects, of, from ? { ...animation, path } : animation, size)
     if (kept) {
       const xml = kept.presetXml
         ?.replace(/(<p:spTgt\s[^>]*\bspid=")\d+/g, (_, head) => head + spid)
@@ -328,7 +364,7 @@ function timing(
       out.push(effect)
       continue
     }
-    const preset = written.get(animation)!
+    const preset = from && path ? writtenAs({ ...animation, path }, size)! : written.get(animation)!
     // effects PowerPoint plays as another one; a group's wipe clips each child on its own
     if (
       preset.lossy ||
@@ -357,30 +393,30 @@ function timing(
             ? 'top'
             : 'left'
           : undefined
-    const from = sided
+    const side = sided
       ? (animation.params?.from ?? own ?? (animation.effect === 'wipe' ? 'left' : undefined))
       : preset.effect === 'wipeOut'
         ? (animation.params?.to ?? 'left')
         : undefined
     const direction =
-      from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
-        ? from
+      side === 'left' || side === 'right' || side === 'top' || side === 'bottom'
+        ? side
         : preset.direction
     const effect: SlideAnimation = {
       ...step,
-      effect: preset.effect,
+      effect: goesOn ? 'mediaPause' : preset.effect,
       ...(direction ? { direction } : {}),
       ...(preset.variant ? { variant: preset.variant } : {}),
       ...(preset.pathPreset
         ? { motionPath: preset.motionPath, pathPreset: preset.pathPreset }
-        : animation.effect === 'path' && animation.path
-          ? { motionPath: slidePath(animation.path, size.width, size.height) }
+        : animation.effect === 'path' && path
+          ? { motionPath: slidePath(path, size.width, size.height) }
           : {}),
       durationMs: animation.duration,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
-      const build = chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0)
+      const build = chartBuild(effect, chart, staggerOf(animation))
       if (animation.sound !== undefined) sounds.set(build[0]!, animation.sound)
       out.push(...build)
       continue
@@ -411,7 +447,7 @@ function timing(
     spid,
     groups: out.slice(at, begins[i + 1]?.at).filter((a) => a.trigger === 'onClick').length,
   }))
-  return { anims: out, sounds: out.map((a) => sounds.get(a)), triggers }
+  return { anims: out, sounds: out.map((a) => sounds.get(a)), triggers, resumed }
 }
 
 /** PowerPoint's three transition speeds, nearest to the duration */
@@ -424,7 +460,7 @@ type SpidOf = (id: string) => number | null | undefined
 /**
  * The slide's main sequence, and those that clicks on objects start, from these animated
  * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are. `effects`:
- * those of the file this is saved onto.
+ * those of the file this is saved onto. Returns the clips a click lets go on after a Pause.
  */
 export function writeTiming(
   opened: OpenedPptx,
@@ -433,7 +469,7 @@ export function writeTiming(
   notice: ExportNotice[],
   spidOf: SpidOf,
   effects?: FileEffects,
-): void {
+): Set<number> {
   const slide = opened.deck.slides[index]!
   const targets = new Set<number>()
   const collect = (elements: SlideElement[]) => {
@@ -447,7 +483,7 @@ export function writeTiming(
   const media = readMediaTiming(slide.bodySuffix, { preserveXml: true }).filter((m) =>
     targets.has(m.spid),
   )
-  const { anims, sounds, triggers } = timing(
+  const { anims, sounds, triggers, resumed } = timing(
     animated,
     (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
     {
@@ -466,10 +502,11 @@ export function writeTiming(
   } else setSlideAnimations(slide, anims)
   // The engine can rebuild unfamiliar timing roots; clip loops still belong to
   // their surviving shapes even when that rebuild replaces the original tree.
-  slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
+  slide.bodySuffix = playPastClicks(patchMediaTimingXml(slide.bodySuffix, media), resumed)
   // the effects' sounds, in the engine's effect order (docs/spec/sound-effects.md)
   writeEffectSounds(opened, slide, sounds)
   if (triggers.length) slide.bodySuffix = splitTriggers(slide.bodySuffix, triggers)
+  return resumed
 }
 
 /** PowerPoint's move for each side a page comes from */
@@ -558,7 +595,7 @@ export function writeTransition(
  * pause points as clicks; any other page as it is
  */
 export function chained(page: Page): Page {
-  if (page.timeline) return clicksOnly(page)
+  if (page.timeline) return clicksOnly(page, true)
   const timed = (els: readonly CanvasElement[]): boolean =>
     els.some(
       (el) =>

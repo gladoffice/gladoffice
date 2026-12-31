@@ -850,7 +850,13 @@ conversion did not look at the size of a `video` template):
   shown on a phone. Every page keeps that size, and the deck is laid out for a tall screen (one
   idea a page, 4 to 10 pages, body text from 36 px, labels from 28), never a 16:9 deck turned on
   its side. Present, the presenter view and the exported HTML show every slide whole, on a landscape
-  screen between black sides (editors/presentation.md, Presenter view). A 9:16 design with no
+  screen between black sides (editors/presentation.md, Presenter view), the show's toolbar at the left
+  so that it covers none of the slide. What GladOffice sets itself is for a phone too (2026-12-31,
+  `slideScale`): the built-in layouts, the layouts of an opened .pptx, Header and Footer and content
+  written without a template take the slide's width over 900 (1920 on a wide slide), so body text is
+  36 px and labels 28 on 1080, and the entries of written content stand one under the other. Handouts
+  put 2 and 6 portrait slides side by side, the Word handouts keep each within three inches, and the
+  slide sorter and See All Slides have narrower cells. A 9:16 design with no
   slides to go through is still a Story or a Vertical Post; a 16:9 video still becomes a 16:9
   Presentation.
 - **A website's top-level height** is its first screen, 900 (decision 2026-12-30); the pages

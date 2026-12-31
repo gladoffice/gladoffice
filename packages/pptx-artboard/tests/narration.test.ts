@@ -48,8 +48,15 @@ const talk = (n = 1): SlideNarration[] => [
     advance: 9000,
     voice: { bytes: clip(n), duration: 9000 },
     pictures: [
-      { bytes: clip(n + 1), at: 0, duration: 1000, box, crop: { x: 0.21875, y: 0 }, round: true },
-      { bytes: clip(n + 2), at: 1500, duration: 7000, box, crop: { x: 0, y: 0 }, round: false },
+      {
+        bytes: clip(n + 1),
+        at: 0,
+        duration: 1000,
+        box,
+        crop: { x: 0.21875, y: 0 },
+        shape: 'heart',
+      },
+      { bytes: clip(n + 2), at: 1500, duration: 7000, box, crop: { x: 0, y: 0 }, shape: 'hexagon' },
     ],
     laser: [
       [
@@ -84,7 +91,7 @@ describe('a recorded talk in PowerPoint', () => {
       'evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:endCondLst>',
     )
     expect(xml).toContain('<a:srcRect l="21875" t="0" r="21875" b="0"/>')
-    expect(xml).toContain('prst="ellipse"')
+    expect(xml).toContain('prst="heart"')
     expect(xml.match(/<p:transition\b/g)).toHaveLength(xml.match(/advTm="9000"/g)!.length)
     expect(xml).toContain('<p14:tracePt t="150" x="3048000" y="6858000"/>')
     expect(opened.archive.readText('ppt/presProps.xml')).toContain('showNarration="1"')

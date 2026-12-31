@@ -77,6 +77,7 @@
 - `convert <files> --recipe <file> --out <folder>` (MCP `recipe`): runs a recipe saved in the app's Batch convert, a list of steps such as OCR, compress, watermark and an export format, on every file. Without files it checks the recipe and prints its steps.
 - `pdf apply --region <XX>` (MCP `pdf_apply` `region`) writes the `{date}` and `{time}` of headers, footers and page numbers as that region does; without it they follow the computer’s region.
 - `pdf apply` `pdf_ocr`: the warning `pages_not_read` names the pages whose text could not be recognized.
+- `setShowSettings` puts a recorded talk's camera picture anywhere: `camera.place` (`[x, y]`, 0 to 1, in place of `corner`), and `camera.shape` takes `hexagon` and `heart` too.
 - `convert talk.glad --to mp4 --recording` (`webm` too; MCP `recording`) writes the talk recorded while presenting as a video: its voice, the camera picture, the slides and the builds when they were clicked. `design read` shows `recording: {duration, slides, camera?}`, the op `removeRecording` deletes it (`only: "camera"`: its camera picture), and `setShowSettings` `camera: {corner, size, shape, hidden}` changes how that picture is shown.
 - `svg apply` (MCP `svg_apply`): `autoRig` gives a drawn person whose layers are named for the standard rig its bones, IK and motions; `svg read` hints at it when the names fit.
 - `svg apply` (MCP `svg_apply`): `setKeys` keys a bone's `scaleX`, its stretch along its own axis; `svg read --time` lists it.

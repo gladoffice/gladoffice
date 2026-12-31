@@ -3686,7 +3686,17 @@
               "enum": ["small", "medium", "large"]
             },
             "shape": {
-              "enum": ["rectangle", "round"]
+              "enum": ["rectangle", "round", "hexagon", "heart"]
+            },
+            "place": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
             },
             "hidden": {
               "type": "array",

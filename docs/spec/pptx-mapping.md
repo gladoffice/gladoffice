@@ -107,12 +107,16 @@ lies in the part PowerPoint keeps for it`).
      or over the whole box as Slides puts typed text, stays (`a text put elsewhere, or over the whole
 box, stays there`).
    - Saved onto the original, such a pair stays one shape; a text moved out of the rectangle, or a
-     shape left with neither fill nor outline, is written as two, so that opened again nothing has
+     placeholder left with neither fill nor outline, is written as two, so that opened again nothing has
      moved (`a text is where it was once saved and opened again: %s`, `a resized, adjusted or
 realigned shape stays one shape with its text`, `a group of such shapes, flipped or not, scales with
 their texts`, `a save without an edit changes nothing, a move only the place`).
-   - A preset with neither fill nor outline opens as its text alone, in the shape's whole box, as the
-     text's size is the shape's then (`a text alone in a preset shape is resized with it`).
+   - A preset with neither fill nor outline and a text rectangle opens as such a pair too, its shape
+     unseen, with the box's shadow and glow on the text (2026-12-31; `the text of an unseen shape stays
+in its part of it: one %s`, `an unseen shape's shadow falls on its text`). A placeholder, which is one
+     text box, one whose paragraphs have effects of their own, which a pair cannot play (`the text of an
+unseen shape with effects by paragraph is alone`), and a preset whose text has the whole box open as the text alone, whose size is the
+     shape's then (`a text alone in a preset shape is resized with it`).
 
 ## Units
 
@@ -780,8 +784,15 @@ centre is a Circle, and a wheel with five spokes a Wheel, both listed`.
 The play order follows the main sequence:
 
 - `onClick` starts a new click step: `trigger: 'click'` and `order = step`.
-- `withPrev` joins the current step: same `order`, and `delay` = its own delay.
-- `afterPrev` joins too: same `order`, `delay = previous delay + previous duration + own delay`.
+- `withPrev` and `afterPrev` join the current step: same `order`. An effect starts when the file
+  says: the delays of its time node and of the nodes around it, up to its click (PowerPoint puts what
+  comes after an effect in a node that starts at that one's end, so an effect's own delay is only a
+  part). `delay` is counted from the start before it, in painting order: one that starts before the
+  object painted under it has a negative delay, which the player and a save know (2026-12-31;
+  `effects of one click that play in another order than their objects are painted keep their starts`,
+  `an effect after another one keeps its own delay in PowerPoint's own timing`). A chart's growing parts
+  are counted too, on the page and in the file (`what plays after a %s chart that grows on the same
+click keeps its start`).
 - `withPrev` and `afterPrev` before the first click go to `trigger: 'auto'`. Effects of one `order` play
   as their objects are painted, so where the file plays the automatic ones in another order (a narration's
   sound lies on top and plays first) each gets an `order` of its own, 0 the last (2026-12-31; `automatic
@@ -1845,7 +1856,14 @@ Details for text elements:
 These cases go in a short export notice, not in the import report.
 
 A slide's timeline goes as clicks, one for each pause point (editors/design-animation.md, Animated
-presentations), named `Timeline` among what the file leaves out.
+presentations), named `Timeline` among what the file leaves out (`what plays over a pause point stops
+there and goes on after the click`).
+
+A shape's motion paths after its first: the file counts each from the shape's place on the slide, the
+page from where the path before left it (`a second motion path starts where the first ends, counted from
+the shape's place in the file`). Play on a clip that Pause stopped is written as another Pause and read
+back as Play: PowerPoint's Pause lets a paused clip go on, its Play starts it again. Such a clip's node has no end at
+the next click (`onNext`), which would end it there.
 
 The notice lists what the file leaves out (an element of a kind PowerPoint has no place for,
 a clip or a 3D model that could not be written, a picture that could not be read, a SmartArt

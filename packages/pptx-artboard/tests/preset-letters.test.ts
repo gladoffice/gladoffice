@@ -150,7 +150,11 @@ describe('PowerPoint presets on text (docs/spec/pptx-mapping.md, Animation prese
 
   it('what follows a preset played by letters waits for its last letter', async () => {
     const { doc } = await importPptx(
-      await deck([{ effect: 'drop' }, { effect: 'pulse', trigger: 'afterPrev' }]),
+      await deck([
+        { effect: 'drop' },
+        // PowerPoint's own files have the letters' wait in the start of what follows
+        { effect: 'pulse', trigger: 'afterPrev', delayMs: 500 * (LETTERS - 1) },
+      ]),
     )
     const [drop, pulse] = timelineOf(doc).clicks[0]!
     expect(drop!.duration).toBe(1000 + 500 * (LETTERS - 1))
@@ -205,12 +209,14 @@ describe('PowerPoint presets on text (docs/spec/pptx-mapping.md, Animation prese
       type: 'group',
       children: [{ ...shape, x: 0, y: 0 }, label({ x: 0, y: 0, width: 192 })],
     } as unknown as CanvasElement
-    const file = await deck(
-      [{ effect: 'underline' }, { effect: 'pulse', trigger: 'afterPrev' }],
-      group,
+    const { durMs, build } = program(await deck([{ effect: 'underline' }], group))
+    const delayMs = build!.stepMs! * (LETTERS - 1)
+    const { doc } = await importPptx(
+      await deck(
+        [{ effect: 'underline' }, { effect: 'pulse', trigger: 'afterPrev', delayMs }],
+        group,
+      ),
     )
-    const { durMs, build } = program(file)
-    const { doc } = await importPptx(file)
     const el = doc.pages[0]!.elements[0]!
     expect(el.type).toBe('group')
     expect(el.animations![0]!.delay).toBe(durMs + build!.stepMs! * (LETTERS - 1))

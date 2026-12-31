@@ -83,7 +83,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'doc.motion': 'family palette policy seed version',
   'doc.ramps[]': 'base colors',
   'doc.recording': 'camera duration ink laser screens slides voice',
-  'doc.recording.camera': 'clips corner hidden shape size',
+  'doc.recording.camera': 'clips corner hidden place shape size',
   'doc.recording.camera.clips[]': 'at duration src',
   'doc.recording.ink[]': 'at d end gone highlighter page',
   'doc.recording.screens[]': 'at color end',

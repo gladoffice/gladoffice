@@ -21,7 +21,7 @@ import { shownPages } from './print'
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 /** the thumbnail's width in pixels */
 const THUMBNAIL_PX = 960
-/** the thumbnail's width on paper (px at 96 to the inch): three inches, half a Letter or A4 column */
+/** the thumbnail's longer side on paper (px at 96 to the inch): three inches, half a Letter or A4 column */
 const SHOWN_PX = 288
 const RULE: CellBorder = { style: 'single', szEighths: 4, color: 'BFBFBF' }
 
@@ -48,7 +48,8 @@ export async function exportHandouts(doc: ArtboardDocument, opts: HandoutsOption
     const page = doc.pages[i]!
     const height = pageHeight(doc, page)
     const png = await render(page, doc.width, height, scale)
-    const shown = { widthPx: SHOWN_PX, heightPx: Math.round((SHOWN_PX * height) / doc.width) }
+    const k = SHOWN_PX / Math.max(doc.width, height)
+    const shown = { widthPx: Math.round(doc.width * k), heightPx: Math.round(height * k) }
     rows.push([
       slideCell(opts.label(i + 1), new Uint8Array(await png.arrayBuffer()), shown),
       notesCell(page.notes),

@@ -14,7 +14,7 @@ import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 import { LASER, LASER_OPACITY, laserRadius, showPen } from '../components/show/ink-look'
 import { talkScenes } from './scenes'
 import { SCENE_MIN } from '../video/model'
-import { cameraBox, cameraClips } from './camera'
+import { cameraBox, cameraClips, cameraOutline } from './camera'
 
 /** the black and white screens of `start` to `end`, over everything on the page */
 function screens(
@@ -156,7 +156,6 @@ function pictures(
 ) {
   const { camera } = talk
   if (!camera || camera.hidden?.includes(id)) return []
-  const { shape } = camera
   const box = cameraBox(camera, { width: doc.width, height: pageHeight(doc, page) })
   const clips = cameraClips(talk)
   return clips.flatMap(({ src, at, duration, offset, cut }, k) => {
@@ -182,13 +181,7 @@ function pictures(
         ...el,
         duration,
         fit: 'cover' as const,
-        clipShape:
-          shape === 'round'
-            ? { circle: [50, 50, 50] as [number, number, number] }
-            : {
-                inset: [0, 0, 0, 0] as [number, number, number, number],
-                round: Math.round(box.height * 0.08),
-              },
+        clipShape: cameraOutline(camera, box.height),
         clip: {
           muted: true as const,
           still: true as const,

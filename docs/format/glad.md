@@ -339,7 +339,8 @@ Record a talk). Every time in `recording` is ms on the recording's own clock, fr
   other audio) entry played from its start at `at` for `duration`; absent when none was kept.
 - `camera`: the speaker's picture: `clips` as the voice's, their `src` a `.webm` or `.mp4` entry; `corner`:
   `top-left`, `top-right`, `bottom-left` or `bottom-right` (absent); `size`: `small`, `medium` (absent) or
-  `large`; `shape`: `rectangle` (absent) or `round`; `hidden`: the ids of the pages shown without it.
+  `large`; `shape`: `rectangle` (absent), `round`, `hexagon` or `heart`; `place`: `[x, y]`, 0 to 1, in place of
+  a corner: how far right and down it is, as shares of the room the slide leaves it; `hidden`: the ids of the pages shown without it.
 - `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
   `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
   a reader, the slide before it staying); `back: true` shows it finished,

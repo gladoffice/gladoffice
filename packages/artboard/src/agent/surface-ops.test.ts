@@ -794,6 +794,16 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    "setShowSettings puts a recorded talk's camera picture anywhere",
+    [{ op: 'setShowSettings', camera: { place: [0.5, 0], shape: 'heart' } }],
+    () => {
+      expect(doc().recording!.camera).toMatchObject({ shape: 'heart', place: [0.5, 0] })
+      const { recording } = JSON.parse(JSON.stringify(describeDesign(doc())))
+      expect(recording.camera).toMatchObject({ shape: 'heart', place: [0.5, 0] })
+      expect(recording.camera).not.toHaveProperty('corner')
+    },
+  ],
+  [
     "setShowSettings places a recorded talk's camera picture",
     [
       {
