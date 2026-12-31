@@ -11,6 +11,7 @@ import {
   type Fill,
   type Page,
 } from '../types'
+import type { PhotoRead } from '../photos/read'
 import type { BrandPlaced, Logo } from '../restyle/brand'
 import type { CueInput } from '../video/model'
 import { textureBase, textureSpec } from '../textures'
@@ -216,6 +217,8 @@ export interface OpRecord {
   overflow?: string[]
   /** transcribeCaptions: the speech's language (video-transcribe.ts) */
   language?: string
+  /** addPhotos: the tempo the film is cut to */
+  bpm?: number
 }
 
 /** audio a host read for an op before the batch runs (video-ops.ts addAudioClip) */
@@ -228,6 +231,8 @@ export interface ResolvedAudio {
   /** a library piece's tempo (docs/spec/video.md, 3, Beat grid) */
   bpm?: number
   beatsPerBar?: number
+  /** addPhotos: puts a sound file's first beat where it is heard (video/heard-beat.ts) */
+  pieceStart?: number
   /** a library piece's score as it rendered, a `.gladmusic` data URL (video.md, 1, Score snapshot) */
   score?: string
 }
@@ -289,6 +294,8 @@ export interface OpContext {
   designMd?: (doc: ArtboardDocument, markdown: string) => ArtboardDocument
   /** each `applyBrand` logo read by the host, by its `src` */
   logos?: ReadonlyMap<string, Logo>
+  /** each `addPhotos` photo read by the host, by its `src` */
+  photos?: ReadonlyMap<string, PhotoRead>
   /**
    * the batch runs in best-effort mode: an op drops what it can drop and applies, with a
    * record warning, instead of being refused (a stepped keyframe ease, kf-step-ease.ts)

@@ -11,12 +11,12 @@ import {
   CLOSE,
   fitted,
   label,
-  linesOf,
   LOOK,
   OPEN,
   play,
   step,
   texts,
+  titleFit,
   widthOf,
   type Clock,
   type Frame,
@@ -39,15 +39,6 @@ export * from './data-film-plan'
 /** ms: the first growth and the finished chart before it closes */
 const GROWN = 1700
 const HOLD = 1400
-
-/** the largest size of `sizes` at which the title takes `most` lines or fewer; cut at the last */
-function titleFit(title: string, sizes: readonly number[], width: number, most: number) {
-  const size = sizes.find((s) => linesOf(title, s, width) <= most) ?? sizes.at(-1)!
-  let text = title
-  while (linesOf(text, size, width) > most)
-    text = `${Array.from(text).slice(0, -2).join('').trimEnd()}…`
-  return { text, size, lines: linesOf(text, size, width) }
-}
 
 const mark = (x: number, y: number, size: number) =>
   block({ x, y, width: size * 1.6, height: size * 0.22 }, LOOK.primary, { name: 'Mark' })

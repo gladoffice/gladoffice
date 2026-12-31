@@ -54,6 +54,7 @@
     "./layout/*": "./src/layout/*.ts",
     "./media/*": "./src/media/*.ts",
     "./model3d/*": "./src/model3d/*.ts",
+    "./photos/*": "./src/photos/*.ts",
     "./restyle/*": "./src/restyle/*.ts",
     "./search/*": "./src/search/*.ts",
     "./sound/*": "./src/sound/*.ts",

@@ -5260,6 +5260,43 @@
         },
         "group": "pages"
       },
+      "addPhotos": {
+        "fields": {
+          "beats": {
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "file": {
+            "type": "string"
+          },
+          "photos": {
+            "items": {
+              "properties": {
+                "alt": {
+                  "type": "string"
+                },
+                "src": {
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "piece": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "pictures"
+      },
       "addQrCode": {
         "fields": {
           "background": {

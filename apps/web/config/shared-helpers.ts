@@ -425,6 +425,14 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
+ * Photos to pages (docs/spec/photo-film.md): what the Uploads panel and the assistant read of
+ * photos and music, with the panel's action, as ONE lazy chunk, `photo-film`, on first use; in
+ * no first open. The rest of `photos/` stays out: the assistant's ops hold it.
+ */
+export const photoFilm =
+  /\/packages\/artboard\/src\/(?:agent\/photo-host|components\/photos-to-pages|video\/heard-beat)\.ts$/
+
+/**
  * The code layer's leaf modules (docs/spec/code-layer.md, 9): the runner, the protocol, the
  * trust record, the script helpers and the canvas's code clock, as ONE lazy chunk,
  * `code-layer`, beside the components that load it on use (`CodeLive.svelte` when a code

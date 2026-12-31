@@ -984,6 +984,16 @@
       "status": "covered"
     },
     {
+      "id": "op.addPhotos",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/photo-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/photo-ops.test.ts › addPhotos makes a film cut on the piece's beat",
+        "packages/cli/tests/design-photos.test.ts › design apply makes a film of photo files and a sound file"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.addQrCode",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/picture-ops.ts",

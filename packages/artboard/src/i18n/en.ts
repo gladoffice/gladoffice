@@ -1334,6 +1334,16 @@ export const en = {
   'Stop preview': 'Stop preview',
   'Upload images, video or audio': 'Upload images, video or audio',
   'Import HyperFrames composition': 'Import HyperFrames composition',
+  // Uploads › Photos to pages (docs/spec/photo-film.md)
+  'Photos to pages…': 'Photos to pages…',
+  'Photos and music to video…': 'Photos and music to video…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'Pages with the photos as large as they fit, in colors from the photos',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'Scenes cut on the beat of the music, in colors from the photos',
+  'Choose at most {count} photos at a time.': 'Choose at most {count} photos at a time.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'No steady beat was heard in the music, so the photos change at even times.',
   'Imported as a new scene.': 'Imported as a new scene.',
   'Imported as a new scene. Left out: {items}': 'Imported as a new scene. Left out: {items}',
   Scripts: 'Scripts',

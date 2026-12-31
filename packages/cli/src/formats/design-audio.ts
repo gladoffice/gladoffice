@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The audio a video's addAudioClip ops name (docs/spec/video.md, 6), read before the batch
+ * The audio a video's addAudioClip and addPhotos ops name (docs/spec/video.md, 6), read before the batch
  * runs: a local audio file (its length measured for WAV; other formats take the op's
  * duration), a `.gladsound` rendered to WAV, or a music library piece rendered to MP3 by the CLI's synthesizer
  * (`music render`), with its score (video.md, 1, Score snapshot). Built-in sounds need nothing.
@@ -33,10 +33,11 @@ const MIME: Record<string, string> = {
   gladsound: 'audio/wav',
 }
 
-/** an addAudioClip op whose source could not be read: the batch is refused naming it */
+/** an op whose sound could not be read: the batch is refused naming it */
 export class AudioSourceError extends Error {
   constructor(
     readonly index: number,
+    readonly op: string,
     message: string,
   ) {
     super(message)
@@ -103,7 +104,7 @@ async function readPiece(
 }
 
 /**
- * every file and piece the batch's addAudioClip ops name, by `file:<path>` or `piece:<id>`;
+ * every file and piece the batch's addAudioClip and addPhotos ops name, by `file:<path>` or `piece:<id>`;
  * a piece `doc` already stores renders its stored score
  */
 export async function readAudioSources(
@@ -112,17 +113,26 @@ export async function readAudioSources(
   doc?: Pick<ArtboardDocument, 'audio' | 'pages'>,
 ): Promise<Map<string, ResolvedAudio>> {
   const out = new Map<string, ResolvedAudio>()
-  for (const request of audioRequests(ops)) {
-    if (out.has(request.key)) continue
+  for (const request of audioRequests(ops, doc)) {
+    if (out.has(request.key) && !request.heard) continue
     try {
-      out.set(
-        request.key,
-        request.piece !== undefined
+      const sound =
+        request.clip ??
+        (request.piece !== undefined
           ? await readPiece(request.piece, ctx.env, doc && storedScore(doc, request.piece))
-          : readFile(request.file!, ctx),
-      )
+          : readFile(request.file!, ctx))
+      const heard =
+        request.heard &&
+        (await (
+          await import('./design-photos')
+        ).heardMusic(sound.src, request.file ?? sound.name, ctx.env))
+      out.set(request.key, { ...sound, ...heard })
     } catch (err) {
-      throw new AudioSourceError(request.index, err instanceof Error ? err.message : String(err))
+      throw new AudioSourceError(
+        request.index,
+        request.op,
+        err instanceof Error ? err.message : String(err),
+      )
     }
   }
   return out

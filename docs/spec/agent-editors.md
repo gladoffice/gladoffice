@@ -1898,6 +1898,8 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
     as Delete in the pane does.
   - `addComment` and `replyComment` return the new comment's id as `created`.
 - **Pictures** (op group `pictures`):
+  - `addPhotos {photos, title?, piece?, file?, beats?}` lays photos out on new pages, in a video
+    cut on the beat of its music ([photo-film.md](photo-film.md)). It runs in the CLI too.
   - `addQrCode {page, text, color?, background?, id?, x?, y?, width?}` is Insert › QR code:
     a re-encodable picture (`createQrImage`, the image keeps `generated`), with Insert › QR
     code's colours and size (240 px at the 1280 px design scale), centred unless placed. `setQrCode {id, text?, color?, background?}` encodes it again.
