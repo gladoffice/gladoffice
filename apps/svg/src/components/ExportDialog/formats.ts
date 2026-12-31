@@ -50,5 +50,8 @@ export const FORMATS = Object.keys(FORMAT_DETAILS) as ExportFormat[]
 
 export const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'apng', 'webp', 'frames'])
 
+/** One picture: these also write a part (docs/spec/svg-editor.md, Export of a part). */
+export const STILL_FORMATS = new Set<ExportFormat>(['static-svg', 'png', 'pdf', 'optimized-svg'])
+
 /** a tab's `data-command`, and its search entry's id */
 export const exportCommand = (format: ExportFormat) => `svg.export.${format}`

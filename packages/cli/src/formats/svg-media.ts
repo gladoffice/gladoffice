@@ -137,7 +137,12 @@ export async function mediaFile(
 }
 
 /** A frame sequence ZIP unpacked into `dir` (frame-0001.png …); the file count. */
-export async function writeFrames(dir: string, zip: Uint8Array, force: boolean): Promise<number> {
+export async function writeFrames(
+  dir: string,
+  zip: Uint8Array,
+  force: boolean,
+  wanted = /^frame-\d+\.png$/,
+): Promise<number> {
   mkdirSync(dir, { recursive: true })
   if (!force && readdirSync(dir).length > 0)
     throw new CliError(EXIT.file, `output folder is not empty: ${dir} (use --force)`, undefined, {
@@ -147,7 +152,7 @@ export async function writeFrames(dir: string, zip: Uint8Array, force: boolean):
   const { unzipSync } = await import('fflate')
   // the frames only: the ZIP's sprite sheet is the app's (svg-editor.md, Sprite sheet: the
   // CLI and MCP export of it is Beta)
-  const files = Object.entries(unzipSync(zip)).filter(([name]) => /^frame-\d+\.png$/.test(name))
+  const files = Object.entries(unzipSync(zip)).filter(([name]) => wanted.test(name))
   for (const [name, data] of files) await writeChecked(join(dir, name), data)
   return files.length
 }

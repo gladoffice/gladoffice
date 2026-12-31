@@ -268,6 +268,7 @@ export const OPS = {
       height: size(),
       rx: size('corner radius'),
       ry: size('vertical corner radius, default rx'),
+      artboard: bool('no paint; exports what lies in it, as `name`'),
     },
     required: ['x', 'y', 'width', 'height'],
     examples: ['{"op":"addRect","id":"sky","x":0,"y":0,"width":800,"height":600,"fill":"#bfe3ff"}'],

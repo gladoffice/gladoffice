@@ -25,7 +25,6 @@
   import SceneDefs from './SceneDefs.svelte'
   import { RENDER_ID_PREFIX, TEXT_DRAFT, type TextDraftView } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
-  import SnapGuides from './SnapGuides.svelte'
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
   const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
@@ -417,6 +416,11 @@
           />
         </g>
       {/if}
+      <!-- named artboards, once the idle editor has fetched the kit (svg-editor.md, Artboards) -->
+      {#if handleKit.component}
+        {@const { ArtboardOverlay } = handleKit.component}
+        <ArtboardOverlay project={displayProject} {zoom} />
+      {/if}
       <!-- the handles of a text being edited would cover its letters (svg-editor.md, Text) -->
       {#if interaction.selectionBBox && !editingTextId}
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
@@ -440,7 +444,8 @@
         {/if}
       {/if}
 
-      {#if interaction.snapGuides.length > 0}
+      {#if interaction.snapGuides.length > 0 && handleKit.component}
+        {@const { SnapGuides } = handleKit.component}
         <SnapGuides guides={interaction.snapGuides} />
       {/if}
       <!-- above the selection handles: a bone's tip wins over a part's handle (svg-bones.md) -->
