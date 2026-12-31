@@ -403,6 +403,11 @@ export const SLIDE_OP_SCHEMAS = {
           corner: z.enum(TALK_CORNERS).optional(),
           size: z.enum(TALK_SIZES).optional(),
           shape: z.enum(TALK_SHAPES).optional(),
+          place: z
+            .array(z.number().min(0).max(1))
+            .length(2)
+            .optional()
+            .describe('in place of corner: [x, y] as shares of the free room, 0.5 is the middle'),
           hidden: z
             .array(z.number().int().min(0).describe('0-based slide index'))
             .optional()
@@ -781,8 +786,8 @@ export function applySlideOp(
         const camera = doc.recording?.camera
         if (!camera)
           throw new OpError('the presentation has no recorded talk with a camera picture')
-        const { hidden, ...look } = op.camera
-        setCameraLook(camera, look)
+        const { hidden, place, ...look } = op.camera
+        setCameraLook(camera, { ...look, ...(place && { place: [place[0]!, place[1]!] }) })
         if (hidden)
           setCameraHidden(
             doc,

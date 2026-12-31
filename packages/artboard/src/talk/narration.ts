@@ -9,7 +9,7 @@ import { t } from '../i18n'
 import type { ArtboardDocument } from '../types'
 import type { TalkClip } from '../types-show'
 import { pageHeight } from '../utils/pages'
-import { cameraBox, cameraClips } from './camera'
+import { CAMERA_LOOK, cameraBox, cameraClips } from './camera'
 import { visits } from './scenes'
 import { CLIP_LEAST } from './takes'
 import { toMp4, type Mp4Clip } from './to-mp4'
@@ -154,7 +154,7 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
         },
         // it covers its box
         crop: { x: Math.max(0, (1 - 1 / wide) / 2), y: Math.max(0, (1 - wide) / 2) },
-        round: camera!.shape === 'round',
+        shape: camera!.shape ?? CAMERA_LOOK.shape,
       })
     }
     const laser = slide.spans.flatMap(({ from, to, at }) =>

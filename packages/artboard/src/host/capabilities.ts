@@ -11,7 +11,7 @@
  */
 import type { TemplateLibrary } from './catalog-types'
 import type { EffectContext, MotionEffect } from '../animation/registry'
-import type { ArtboardDocument, ChartElement, ElementAnimation } from '../types'
+import type { ArtboardDocument, ChartElement, ElementAnimation, TalkCameraLook } from '../types'
 
 /** `@gladoffice/templates` */
 export interface TemplatesModule {
@@ -58,7 +58,7 @@ export interface SlideNarration {
     box: { x: number; y: number; width: number; height: number }
     /** what is cut off at each side, as a share of the picture */
     crop: { x: number; y: number }
-    round: boolean
+    shape: NonNullable<TalkCameraLook['shape']>
   }[]
   /** the laser's trails: [ms, x, y] */
   laser: [at: number, x: number, y: number][][]
