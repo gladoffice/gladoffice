@@ -11,7 +11,7 @@ import {
   type TimeSig,
 } from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
-import { type Lost, type Report } from './musicxml-notes'
+import type { Lost, Report } from './musicxml-notes'
 import { OUR_PART } from './musicxml-parts'
 import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, TEMPO_FACTOR } from './musicxml-tempo'
 

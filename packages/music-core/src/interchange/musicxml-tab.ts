@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Tablature staves in MusicXML (docs/spec/music/interchange.md, MusicXML › Tablature). */
+/** The tablature staves of a MusicXML file (docs/spec/music/interchange.md, MusicXML › Tablature). */
 import { MAX_CAPO, MAX_STRINGS, MIN_STRINGS, TAB_TUNINGS, type TrackTab } from '../tab'
-import { STEP_PITCH, TAB_STRING } from './musicxml-notes'
+import { TAB_STRING } from './musicxml-notes'
+import { STEP_PITCH } from './musicxml-written'
 import { child, children, descendants, number, value, xmlText, type Xml } from './musicxml-xml'
 
 const pitchOf = (node: Xml, step: string, alter: string, octave: string): number =>
@@ -188,20 +189,3 @@ function unlink(measure: Xml, staff: string, twin: string) {
     return [{ name: 'forward', attrs: {}, text: '', children: children(node, 'duration') }]
   })
 }
-
-const tuningXml = (pitch: number, line: number): string => {
-  // sharps only: C C# D …
-  const names = ['C', 'C', 'D', 'D', 'E', 'F', 'F', 'G', 'G', 'A', 'A', 'B']
-  const step = names[pitch % 12]!
-  const alter = STEP_PITCH[step] === pitch % 12 ? '' : '<tuning-alter>1</tuning-alter>'
-  return `<staff-tuning line="${line}"><tuning-step>${step}</tuning-step>${alter}<tuning-octave>${Math.floor(pitch / 12) - 1}</tuning-octave></staff-tuning>`
-}
-
-/** The `<clef>` and `<staff-details>` of the second staff an exported tablature is. */
-export const tabStaffXml = (tab: TrackTab): { clef: string; details: string } => ({
-  clef: '<clef number="2"><sign>TAB</sign><line>5</line></clef>',
-  details: `<staff-details number="2"><staff-lines>${tab.strings.length}</staff-lines>${tab.strings
-    .map((pitch, i) => tuningXml(pitch, tab.strings.length - i))
-    .reverse()
-    .join('')}${tab.capo ? `<capo>${tab.capo}</capo>` : ''}</staff-details>`,
-})
