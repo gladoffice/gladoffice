@@ -679,6 +679,10 @@ export const en = {
   'Screen recording': 'Screen recording',
   Recording: 'Recording',
   'Stop recording': 'Stop recording',
+  'Convert to outlines': 'Convert to outlines',
+  'The text is a shape now.': 'The text is a shape now.',
+  'This text stays text: its font or its formatting cannot be converted to outlines.':
+    'This text stays text: its font or its formatting cannot be converted to outlines.',
   'Record the screen': 'Record the screen',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
     'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',

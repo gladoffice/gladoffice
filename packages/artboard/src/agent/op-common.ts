@@ -18,6 +18,7 @@ import { textureFill } from '../textures/procedural'
 import { designScaleOf } from '../utils/pages'
 import { relaidOut } from '../store/relaid-out'
 import type { GeoData } from '../map/build'
+import type { MadeOutlines } from './outline-ops'
 
 /**
  * What the design op modules share (design-ops.ts, arrange-ops.ts, slide-ops.ts): the
@@ -185,6 +186,8 @@ export const picture = z
 export interface OpRecord {
   op: string
   id?: string
+  /** textToOutlines: what the text is now */
+  type?: string
   page?: string
   created?: string
   changed?: number
@@ -294,6 +297,8 @@ export interface OpContext {
   /** each `removeBackground` picture's cut-out by element id and the picture it was cut from,
    * null when the model found no background (picture-host.ts; the CLI's design-cutouts.ts) */
   cutouts?: ReadonlyMap<string, { src: string; transparent: number; from: string } | null>
+  /** the shapes made of each `textToOutlines` text, by element id (outline-ops.ts) */
+  outlines?: MadeOutlines
   /** the geo pack's data for the batch's map ops (map-context.ts; docs/spec/map-element.md, 5) */
   geo?: GeoData
   /** the length of each video or audio file the batch embeds, ms by data URL, read before it runs (setSceneLength clip) */

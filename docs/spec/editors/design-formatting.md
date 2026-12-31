@@ -423,6 +423,32 @@ slide`, `a theme recolours tables, charts, pattern fills, bullets, glows and hig
 unless the theme changed`, `a colour scheme name with an ampersand keeps its spelling
 through saves`.
 
+### Convert to outlines
+
+Decision 2026-12-31. A text box becomes shapes of its letters, to fill with a picture, to draw on
+stroke by stroke, to morph, or to look the same where its font is missing.
+
+- **Where:** the text's right-click menu, and the op `textToOutlines {id}` for the assistant, the
+  CLI and MCP. One undo step; the text is no longer text, so nothing converts by itself.
+- **What it makes:** one shape, or a group of one shape for each text colour, in the text's place,
+  with its id, name, link, turn, opacity, outline, shadow, glow and time on the scene. Its
+  animations stay, except those that play letter by letter, word by word or by paragraph.
+- **How:** `fonts/glyph-outlines.ts` lays the text out with the suite's fontkit from the font files
+  an export carries; the SVG editor's Convert to outlines uses the same module. In the app the
+  lines are where the page breaks them; the CLI breaks them by the fonts' widths, which can differ
+  from a browser's by a word in a full line.
+- **What stays text,** with the reason: warped, vertical and justified text; underlined, struck,
+  highlighted, raised or lowered text; text that mixes writing directions; a page number, a date
+  or a calculated text; a font whose file cannot be read. In the CLI also lists, columns and boxes
+  with more than one size.
+- Size budget: 450 source lines, without tests and the module taken from the SVG editor.
+- Acceptance: (`text/text-shapes.test.ts`) `a text becomes one shape where its letters were`, `each
+colour is a shape of its own in a group`, `a turned text keeps its place`, `letter effects go and
+the others stay`, `what cannot be outlined says why`; (`agent/outline-ops.test.ts`)
+  `textToOutlines replaces the text, and refuses one changed in the same batch`;
+  (`packages/cli/tests/design-outlines.test.ts`) `the CLI turns a text into shapes`; E2E
+  (`e2e/web/text-outlines.spec.ts`) `outlined text covers what the text covered`.
+
 ### WordArt (Slides P3)
 
 - **Twelve WordArt styles** (`text/wordArt.ts`): fill, outline and shadow combinations in

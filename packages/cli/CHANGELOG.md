@@ -66,6 +66,7 @@
 
 ### Added
 
+- `design apply` (MCP `design_apply`): `textToOutlines {id}` turns a text into shapes of its letters.
 - `design apply` (MCP `design_apply`), video documents: `zoomPath {id, stops: [{at, until, x, y, scale?}]}` zooms in on places of a screen recording, a screenshot or a group, one after another, as ordinary Custom motion steps.
 - `svg export` and `convert` of an SVG to PNG, WebP, PDF or a plain SVG (MCP `convert`) take `--ids a,b`, which writes only those layers, cropped to what they draw, and `--artboards`, which writes every artboard as a file named after it, in a folder (`svg export`) or a `.zip`.
 - `pdf apply` (MCP `pdf_apply`) takes `pdf_accessibility_set`: the Tab order of form fields (`tabOrder` `auto`, `structure` or `rows`), and for the figures of a tagged PDF alternative text (`alt`) or the mark `decorative`. `pdf read --with accessibility` also lists `pages_without_text` and `figures_without_alt`.

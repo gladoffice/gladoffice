@@ -57,6 +57,8 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   setBreakpoint: [JSON.stringify(STRUCTURE_EXAMPLES.holyGrail)],
   // fly-through
   setFlyThrough: ['{"op":"setFlyThrough","kind":"road","theme":"neon"}'],
+  // text
+  textToOutlines: ['{"op":"textToOutlines","id":"title"}'],
   // maps
   addMap: ['{"op":"addMap","page":0,"id":"trip","region":"France"}'],
   // video

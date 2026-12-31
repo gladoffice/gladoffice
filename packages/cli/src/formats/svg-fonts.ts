@@ -33,7 +33,7 @@ async function familiesOf(nodes: TextNode[]): Promise<string[]> {
 }
 
 /** The text's GladOffice font files, only the slices its characters need. */
-function fontFiles(dir: string, families: string[], chars: Set<number>): EmbeddedFont[] {
+export function fontFiles(dir: string, families: string[], chars: Set<number>): EmbeddedFont[] {
   const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as {
     families: Record<string, HostedFamily>
   }

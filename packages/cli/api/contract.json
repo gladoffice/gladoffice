@@ -12215,6 +12215,15 @@
         },
         "group": "tables"
       },
+      "textToOutlines": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "text"
+      },
       "transcribeCaptions": {
         "fields": {
           "from": {
