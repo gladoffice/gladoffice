@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 382           |
-| pptx-engine  | `6f20ab6380`    | 1402          |
+| pptx-engine  | `6f20ab6380`    | 1457          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3363          |
@@ -264,6 +264,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/generate.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
 - `src/animation.ts`: Auto-reverse, and an amount of Spin or Grow/Shrink other than PowerPoint's own,
   keep the effect's bytes. Test: `packages/pptx-artboard/tests/anim-presets.test.ts`.
+- `src/animation.ts`: `p:timing` goes before the slide's own extension list, not into `p:cSld` with its
+  drawing's, and a narration keeps its one media node. Test: `tests/animation-media.test.ts`.
 - `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
   `tests/glad/animation-chart-build.test.ts`. Deleting the last animated shape keeps a sound that
   plays on its own. Test: `tests/animation-prune-bounded.test.ts`.

@@ -16676,6 +16676,9 @@
           "addLayers": {
             "type": "boolean"
           },
+          "identifyFonts": {
+            "type": "boolean"
+          },
           "language": {
             "enum": [
               "eng",
@@ -16700,6 +16703,9 @@
               "ind",
               "msa"
             ]
+          },
+          "replace": {
+            "type": "boolean"
           }
         },
         "group": "picture"
