@@ -27,7 +27,7 @@ report. Remove personal data and keys.
 - Every web release is built by GitHub Actions from a tag, with a SHA-256 manifest of every
   deployed file and a GitHub build attestation. Anyone can download the manifest from the release
   and compare the live site with it ([docs/RELEASE.md](docs/RELEASE.md), "Anyone can verify a
-  release").
+  release"), and `gladoffice verify-site https://gladoffice.com` does it in one command.
 - Dependencies are installed from lockfiles with integrity hashes and without install
   scripts. A new npm dependency needs a reviewed entry in a list, actions are pinned by commit,
   and a weekly scan reports known advisories ([docs/testing/ci.md](docs/testing/ci.md),

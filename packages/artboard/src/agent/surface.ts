@@ -207,10 +207,10 @@ const DOMAIN_PROMPT = [
 ]
 const TEMPLATE_PROMPT = [
   'apply_template changes layout when requested; on an empty document it brings sample text, so write_content follows. One template per request; never switch templates for a local edit. After write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
-  'A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
+  'A one-page website (a landing page with several sections) is one page, so describe it with write_design.',
 ]
 const DECK_PROMPT =
-  'This document is a presentation: pages are slides; placeholder boxes take text with setText. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width).'
+  'This document is a presentation: pages are slides; placeholder boxes take text with setText. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width); on a portrait slide 1080 px wide titles 72-110 px, body from 36 px, labels from 28 px, stacked.'
 
 const SITE_PROMPT =
   'A new page of a website or app is reached from its navigation: link it from the nav (and the footer nav when there is one) with setLink in the same batch that adds the page. Its pages are laid out by auto layout: change spacing, sizing, order and what tablet and phone show with the layout ops (setAutoLayout, setSizing, setConstraints, setBreakpoint; guide layout), not move, resize or fixPositions; put form fields in their section with addFormControl and parent.'

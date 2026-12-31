@@ -30,6 +30,6 @@ export const DESIGN_RULES = [
  */
 export const DIRECTIONS = [
   'Directions first: when the request is open (a topic alone: no content, style, brand or template) for a deck of 6 slides or more, a whole website or a film, offer three short directions in the same message as your question, and wait once.',
-  'Each has its world, colours and type, and signature move; one is bolder than expected.',
+  'The three differ in world, colour strategy and type, each with a signature move; one bolder than expected.',
   'Else, or when told to just do it or in a scripted run, choose one yourself, name it and build.',
 ].join(' ')

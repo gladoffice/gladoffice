@@ -268,7 +268,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'apply_template',
-        'Apply a template from template_search. sampleContent: true, an empty document or a video takes it whole with its sample text; a document with content is refused (use restyle_design, or write_content with a template). templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it (without templatePage: the best fit).',
+        'Apply a template from template_search. sampleContent: true, an empty document or a video takes it whole with its sample text; a document with content is refused (use restyle_design, or write_content with a template). templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it (default: the best fit).',
         {
           type: 'object',
           properties: {

@@ -211,7 +211,6 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
       // docs/spec/ai.md, Sample text is never the result
       expect(text).toContain('on an empty document it brings sample text, so write_content follows')
       expect(text).toContain('One template per request')
-      expect(text).toContain('Both tools replace all pages; use design_apply for local edits')
       expect(text).not.toContain('To change the look, apply another template')
     }
   })

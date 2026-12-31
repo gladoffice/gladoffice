@@ -101,7 +101,6 @@ A style's grain, halftone, texture or shadow stays off text and never costs legi
 - Show steps as a directed flow rather than bullets.
 - End on something real, such as a date, a contact or an ask, never "Thank you".
 - Each slide gets 2-4 sentences of speaker notes, written in the language of the deck.
-- A portrait deck has one idea a slide, stacked: titles 72-110 px, body from 36 px, labels from 28 px.
 
 **Posters, flyers, social posts, cards**
 

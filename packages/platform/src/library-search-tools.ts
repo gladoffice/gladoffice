@@ -82,7 +82,7 @@ export const SVG_ASSET_SEARCH_TOOL: AgentToolCapability = {
   tool: {
     name: 'svg_asset_search',
     description:
-      'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, maps, charts) whose names or tags match every query word, of one style or category if given. Each hit: id, name, tags, style, category, animated (moves in shows, videos and websites, still elsewhere), aspect. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both.',
+      'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, maps, charts) whose names or tags match every query word. Each hit: id, name, tags, style, category, animated (moves in shows, videos and websites, still elsewhere), aspect. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both.',
     inputSchema: {
       type: 'object',
       properties: {

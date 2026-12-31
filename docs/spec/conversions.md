@@ -1749,7 +1749,7 @@ and MCP. One core, `tableDeck(rows, name)` (`packages/artboard/src/agent/table-d
 file's name on a title slide, then a chart a slide, titled with its columns' names. The first
 row names the columns; a workbook gives its active sheet (`--sheet` on the command line).
 
-- **Labels**: the first column when it holds years, dates (2024年5月 too) or quarters, else the first column
+- **Labels**: the first column when it holds years, dates (also with the Chinese and Japanese signs for year, month and day) or quarters, else the first column
   that is not numbers (a row key only when no other has a different text in every row); without one, the row numbers. A column counts as numbers when four of
   five filled cells are: with thousands and decimal marks of either kind, a currency sign, a
   percent sign or accounting brackets. Columns named as row keys (Id, No., #, Code…) are left out.

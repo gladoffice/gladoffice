@@ -38,7 +38,7 @@ export const MORE_GROUPS: { name: string; summary: string; ops: MoreOpName[] }[]
   },
   {
     name: 'pictures',
-    summary: 'photo pages and films, QR codes, equations, cut-outs',
+    summary: 'photo pages, QR codes, equations, cut-outs',
     ops: Object.keys({ ...PHOTO_OP_SCHEMAS, ...PICTURE_OP_SCHEMAS }) as MoreOpName[],
   },
   {
