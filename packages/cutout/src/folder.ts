@@ -25,6 +25,9 @@ export const DENOISE_MODEL_FILE = 'nafnet-sidd-w32_fp16.onnx'
 export const LARGER_UPSCALE_FILE = 'larger/realesrgan-x4plus_fp16.onnx'
 export const LARGER_CUTOUT_FILE = 'larger/birefnet-lite_fp16.onnx'
 
+/** how long the models worker, and so its opened models, stays after its last request */
+export const MODELS_KEPT_MS = 120_000
+
 /** whether the build ships the AI fill model ('off' without the inpaint pack; on elsewhere, tests included) */
 export const aiFillShipped = (): boolean => import.meta.env.GLADOFFICE_AI_FILL !== 'off'
 

@@ -152,7 +152,8 @@ export function feather(mask: Float32Array, width: number, height: number, radiu
  * The picture's alpha from the model's first output (`size × size` saliency): stretched to
  * 0–1 (unless the model gives probabilities, which a stretch would turn into a subject where
  * there is none), scaled to `width × height` (bilinear), feathered by a pixel per 640 of the
- * longer side, near-0 and near-1 snapped so the background is fully clear. 0–255 per pixel.
+ * longer side (for a map of 320; a finer one needs less), near-0 and near-1 snapped so the
+ * background is fully clear. 0–255 per pixel.
  */
 export function subjectMask(
   output: ArrayLike<number>,
@@ -171,7 +172,7 @@ export function subjectMask(
   const range = Math.max(max - min, 1e-6)
   const small = new Float32Array(size * size)
   for (let i = 0; i < small.length; i++) small[i] = (output[i]! - min) / range
-  const radius = Math.round(Math.max(width, height) / 640)
+  const radius = Math.round((Math.max(width, height) / 640) * (MODEL_SIZE / size))
   const mask = feather(resample(small, size, size, 1, width, height), width, height, radius)
   const alpha = new Uint8ClampedArray(width * height)
   for (let i = 0; i < alpha.length; i++) {

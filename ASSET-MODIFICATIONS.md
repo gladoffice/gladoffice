@@ -866,6 +866,17 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified. It runs on the same onnxruntime-web files as Remove Background (`ort/<hash>/`)
   and is served from the models' folder, `cutout/<hash>/`.
 
+## The desktop app's larger models (packages/cutout/larger, the `larger` pack)
+
+- `realesrgan-x4plus_fp16.onnx`: Real-ESRGAN's x4plus (RRDBNet), the weights by Xintao Wang
+  (https://github.com/xinntao/Real-ESRGAN, BSD-3-Clause, Copyright (c) 2021, Xintao Wang,
+  `packages/cutout/assets/LICENSE-Real-ESRGAN`) from
+  https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+  (sha256 `4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1`). Modified by
+  GladOffice: converted to ONNX (opset 17) by `packages/cutout/tools/convert-larger.py`, with the
+  weights stored as float16 and cast to float32 for the computation; input and output as in
+  realesr-general-x4v3 above. Training data, disclosed like that model's: DF2K and OST.
+
 ## Offline speech files (packages/tts/files, the `tts` pack)
 
 - `model.onnx`: Kokoro-82M v1.1-zh (hexgrad, Apache-2.0), from the ONNX export

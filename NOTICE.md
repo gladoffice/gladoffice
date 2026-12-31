@@ -588,6 +588,10 @@ Wang), converted by GladOffice to ONNX with fp16 weights. The licence is in
 DF2K (DIV2K and Flickr2K) and OST. DIV2K's terms say it is "made available for academic
 research purpose only"; Flickr2K and OST state no licence.
 
+The desktop app also offers Real-ESRGAN's larger model (RealESRGAN_x4plus) for the same tool,
+downloaded only when the user asks for it: the same author, licence and conversion. Its authors name
+the same training data.
+
 ### Image editor AI fill model
 
 The AI mode of the image editor's Content-aware fill and Spot healing brush (removing an

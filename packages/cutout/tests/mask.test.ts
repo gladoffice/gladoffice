@@ -60,6 +60,19 @@ describe('One-click remove processing', () => {
     expect(feather(dot, 3, 3, 1)[0]).toBeCloseTo(9 / 4)
   })
 
+  it('a finer map is feathered less', () => {
+    // the subject is the right half; how many pixels of a row are neither clear nor solid
+    const soft = (size: number) => {
+      const map = Array.from({ length: size * size }, (_, i) => (i % size >= size / 2 ? 1 : 0))
+      return subjectMask(map, 1920, 2, size)
+        .slice(0, 1920)
+        .filter((a) => a > 0 && a < 255).length
+    }
+    // 6 px between two cells of the map and 3 px of blur on each side; then 2 and 1
+    expect(soft(320)).toBeGreaterThan(8)
+    expect(soft(1024)).toBeLessThan(5)
+  })
+
   it('applies the mask to the picture alpha, keeping colours', () => {
     const p = picture(2, 1, () => [10, 20, 30, 200])
     applyMask(p, new Uint8ClampedArray([0, 255]))

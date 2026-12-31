@@ -26,12 +26,11 @@ export async function downloadFailedText(error: unknown, code: string): Promise<
  * its reason (a cancellation) and stops the model: the worker is terminated when no other
  * request waits, and the next request starts a new one.
  */
-export function findSubject(
-  pixels: Pixels,
+export async function findSubject(
+  { width, height, data }: Pixels,
   progress?: (loaded: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<Uint8ClampedArray> {
-  const { width, height, data } = pixels
   const cut = async (larger: boolean) => {
     const reply = await ask(
       { type: 'cut', width, height, data, larger },
@@ -43,13 +42,18 @@ export function findSubject(
     if (reply.type !== 'mask') throw new Error('cutout worker answered out of turn')
     return reply.mask
   }
-  return withLarger(
+  const mask = await withLarger(
     'cutout',
-    () => cut(true),
+    async () => {
+      const found = await cut(true)
+      // no clear subject: its mask would clear the whole picture
+      return found.some((alpha) => alpha > 127) ? found : null
+    },
     () => cut(false),
     undefined,
     signal,
   )
+  return mask ?? cut(false)
 }
 
 /**

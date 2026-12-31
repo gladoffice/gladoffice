@@ -17,7 +17,13 @@ import { hasGpu } from '@gladoffice/heavy-files/ort'
 import { platform } from '@gladoffice/platform'
 import { freeMemoryGb } from '@gladoffice/platform/native-compute'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import { LARGER_CUTOUT_FILE, LARGER_UPSCALE_FILE, modelFolder, modelsSite } from './folder'
+import {
+  LARGER_CUTOUT_FILE,
+  LARGER_UPSCALE_FILE,
+  modelFolder,
+  modelsSite,
+  MODELS_KEPT_MS,
+} from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 
 interface LargerModel {
@@ -67,8 +73,13 @@ async function piecesOf(id: LargerId): Promise<Piece[]> {
   return files.every(Boolean) ? files.flatMap((pieces) => pieces!) : []
 }
 
-async function fits({ gpu, memoryGb }: LargerModel): Promise<boolean> {
-  if (((await freeMemoryGb()) ?? 0) < memoryGb) return false
+/** when each model last ran (Infinity: now): while it is open, its own memory is not free */
+const ran = new Map<LargerId, number>()
+
+async function fits(id: LargerId): Promise<boolean> {
+  const { gpu, memoryGb }: LargerModel = LARGER_MODELS[id]
+  const open = Date.now() - (ran.get(id) ?? -Infinity) < MODELS_KEPT_MS
+  if (!open && ((await freeMemoryGb()) ?? 0) < memoryGb) return false
   return !gpu || (await nativeGpu()) || hasGpu()
 }
 
@@ -78,7 +89,7 @@ export async function largerState(id: LargerId): Promise<LargerState> {
   const pieces = await piecesOf(id).catch(() => [])
   if (!pieces.length) return none
   const missing = await missingPieces(pieces, modelsSite())
-  const fit = await fits(LARGER_MODELS[id])
+  const fit = await fits(id)
   if (!missing.length) return { state: fit ? 'ready' : 'unfit', bytes: sum(pieces) }
   return fit ? { state: 'offer', bytes: sum(missing) } : none
 }
@@ -158,8 +169,12 @@ async function choose<T>(
   signal?.throwIfAborted()
   if (state === 'ready')
     try {
-      return await larger()
+      ran.set(id, Infinity)
+      const result = await larger()
+      ran.set(id, Date.now())
+      return result
     } catch (error) {
+      ran.delete(id)
       if (signal?.aborted) throw error
       console.warn(`GladOffice: the larger model (${id}) failed`, error)
       failed.add(id)

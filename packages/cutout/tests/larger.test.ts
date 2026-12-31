@@ -34,6 +34,7 @@ let served: Map<string, Uint8Array>
 let full: boolean
 let asked: string[]
 beforeEach(() => {
+  vi.restoreAllMocks()
   vi.resetModules()
   Object.assign(machine, { app: 'desktop', gb: 16, gpu: true })
   stored = new Map()
@@ -110,7 +111,7 @@ it('a removed model is offered again, and other models stay', async () => {
 })
 
 it('the standard model does the work when the larger one is absent, unfit or fails, and says so once', async () => {
-  const { downloadLarger, withLarger } = await load()
+  const { downloadLarger, largerState, withLarger } = await load()
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   const tell = vi.fn()
   const larger = vi.fn(async () => 'larger')
@@ -119,8 +120,15 @@ it('the standard model does the work when the larger one is absent, unfit or fai
   expect(await run()).toBe('standard')
   expect(tell).not.toHaveBeenCalled()
   await downloadLarger('upscale', () => {})
+  // from its start and while it stays open, its own memory is not free
+  larger.mockImplementationOnce(async () => {
+    machine.gb = 1
+    expect((await largerState('upscale')).state).toBe('ready')
+    return 'larger'
+  })
   expect(await run()).toBe('larger')
-  machine.gb = 1
+  expect(await run()).toBe('larger')
+  vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 120_001)
   expect(await run()).toBe('standard')
   expect(tell).toHaveBeenCalledOnce()
   machine.gb = 16
