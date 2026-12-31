@@ -300,7 +300,9 @@ function run(r: El, text = runText(r)): string {
     if (text === '') return ''
     const { bold, italic } = textFace(r)
     const face = [bold && 'font-weight:bold', italic && 'font-style:italic'].filter(Boolean)
-    return `<mtext${face.length ? ` style="${face.join(';')}"` : ''}>${esc(text)}</mtext>`
+    // a browser drops the spaces at the ends of a token and joins those in a row
+    const kept = text.replace(/^ +| +$| {2,}/g, (s) => '\u00a0'.repeat(s.length))
+    return `<mtext${face.length ? ` style="${face.join(';')}"` : ''}>${esc(kept)}</mtext>`
   }
   const font: MathFont = {}
   if (f.scr && f.scr !== 'roman') font.scr = f.scr as MathScript
@@ -308,9 +310,14 @@ function run(r: El, text = runText(r)): string {
   return tokens(text, font, f.sty === 'p')
 }
 
+/** Word draws the plain spaces of a run as wide as Cambria Math's */
+const RUN_SPACE = '<mspace width="0.22em"/>'
+
 /** a run's text as mn / mi / mo / mspace tokens, in its font */
 function tokens(text: string, font: MathFont, upright: boolean): string {
   const clean = text.replace(/[\u2062\u2063\u200B]/g, '')
+  // the gap in Word's own equations: 1 em a space there, not drawn yet (equations.md)
+  if (upright && /^ +$/.test(clean)) return ''
   const styled = styleText(clean, font)
   const changed = styled !== clean
   // an upright run of letters is one word (sin, max, a unit), as Word draws it
@@ -320,7 +327,13 @@ function tokens(text: string, font: MathFont, upright: boolean): string {
     /^[\p{L}][\p{L}\s]*$/u.test(clean.trim()) &&
     [...clean.trim()].length > 1
   )
-    return `<mi>${esc(clean.trim())}</mi>`
+    return clean.replace(/^( *)(.*?)( *)$/s, (_, before: string, word: string, after: string) =>
+      [
+        RUN_SPACE.repeat(before.length),
+        `<mi>${esc(word)}</mi>`,
+        RUN_SPACE.repeat(after.length),
+      ].join(''),
+    )
   const chars = [...styled]
   let out = ''
   let i = 0
@@ -345,7 +358,15 @@ function tokens(text: string, font: MathFont, upright: boolean): string {
       out += `<mspace width="${+width.toFixed(4)}em"/>`
       continue
     }
-    if (ch === ' ' || ch === '\t' || ch === '\u2061') continue
+    if (ch === ' ') {
+      // an operator brings its own space on both sides, a comma after it (`;` also ends the
+      // escaped < and >)
+      const own =
+        /^[,;\p{Sm}\p{Pd}]<\/mo>$/u.test(out.slice(-6)) || /[\p{Sm}\p{Pd}]/u.test(chars[i] ?? '')
+      if (!own) out += RUN_SPACE
+      continue
+    }
+    if (ch === '\t' || ch === '\u2061') continue
     if (/\p{L}/u.test(ch) || /[\u{1D400}-\u{1D7FF}]/u.test(ch)) {
       const normal = upright || changed || UPRIGHT.test(ch)
       out += `<mi${normal && [...token].length === 1 ? ' mathvariant="normal"' : ''}>${esc(token)}</mi>`

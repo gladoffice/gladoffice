@@ -122,6 +122,20 @@ describe('ommlToLatex', () => {
 })
 
 describe('ommlToMathML', () => {
+  it('a space of a run is drawn, but not after a comma or beside an operator', () => {
+    const SPACE = '<mspace width="0.22em"/>'
+    const math = (body: string) => ommlToMathML(`<m:oMath>${body}</m:oMath>`)
+    expect(math(r('1 a'))).toContain(`<mn>1</mn>${SPACE}<mi>a</mi>`)
+    expect(math(r('b, a'))).toContain('<mo>,</mo><mi>a</mi>')
+    expect(math(r('b,') + r(' a'))).toContain(`<mo>,</mo>${SPACE}<mi>a</mi>`)
+    expect(math(r(' for all ', P))).toContain(`${SPACE}<mi>for all</mi>${SPACE}`)
+    expect(math(r('b,') + r('  ', P) + r('a'))).toContain('<mo>,</mo><mi>a</mi>')
+    expect(math(r('b &lt; a'))).not.toContain('mspace')
+    expect(math(r(' if  x ', '<m:rPr><m:nor/></m:rPr>'))).toContain(
+      '<mtext>\u00a0if\u00a0\u00a0x\u00a0</mtext>',
+    )
+  })
+
   it('capital Greek is upright and a function name is followed by a thin space', () => {
     const mathml = ommlToMathML(
       `<m:oMath>${latexToOmml(String.raw`\Gamma \gamma \sin x`)}</m:oMath>`,
