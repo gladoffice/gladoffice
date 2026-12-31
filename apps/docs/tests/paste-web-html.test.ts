@@ -86,6 +86,53 @@ describe('formatting of a web page', () => {
     expect(aligns.slice(0, 4)).toEqual(['center', 'right', 'justify', null])
     expect(fills).toEqual(['DDEBF7', 'FFFF00', null])
   })
+
+  it('keeps the fill Excel gives a cell by its class, and takes nothing but a colour from it', () => {
+    const doc = paste(
+      '<html><head><style><!--table{mso-displayed-decimal-separator:"\\.";}\n' +
+        '.xl65\n\t{mso-style-parent:style0;\n\tbackground:#DDEBF7;\n\tmso-pattern:black none;}\n' +
+        '.xl66 {mso-pattern:auto none; background:yellow}\n.xl67{background:url(https://a.example/x)}\n' +
+        '.xl68{font-weight:700}--></style></head><body><table><tr><td class=xl65>a</td>' +
+        '<td class=xl66>b</td><td class=xl67>c</td><td class=xl68>d</td>' +
+        '<td class=xl65 style="background:red">e</td></tr></table></body></html>',
+    )
+    const fills: unknown[] = []
+    doc.descendants(
+      (node) => void (node.type.name === 'docTableCell' && fills.push(node.attrs.fill)),
+    )
+    expect(fills).toEqual(['DDEBF7', 'FFFF00', null, null, 'FF0000'])
+  })
+
+  it('keeps superscript inside a sized span of a table cell', () => {
+    const runs = runStyles(
+      paste(
+        '<table><tr><td style="font-size:20pt"><span style="font-size:12pt">E=mc<sup>2</sup></span>' +
+          '<p>x</p></td></tr></table>',
+      ),
+    )
+    const of = (text: string) => runs.find((run) => run.text === text)?.attrs
+    expect(of('2')).toMatchObject({ sizeHalfPoints: 24, vertAlign: 'superscript' })
+    expect(of('E=mc')).toMatchObject({ sizeHalfPoints: 24, vertAlign: null })
+    expect(of('x') ?? null).toBeNull()
+  })
+
+  it('gives inline code a font of its own, which the file keeps', () => {
+    const runs = runStyles(
+      paste(
+        '<p style="font-family:Georgia">Run <code>npm</code> or <code style="font-family:monospace">bun</code>' +
+          ' or <code style="font-family:Courier New">make</code></p><table><tr><td><code>ls</code> it</td></tr></table>',
+      ),
+    )
+    const font = (text: string) => runs.find((run) => run.text.trim() === text)?.attrs?.font ?? null
+    expect(['Run', 'npm', 'bun', 'make', 'ls', 'it'].map(font)).toEqual([
+      'Georgia',
+      'Consolas',
+      'Consolas',
+      'Courier New',
+      'Consolas',
+      null,
+    ])
+  })
 })
 
 describe('pushDownWebInlineStyles', () => {
