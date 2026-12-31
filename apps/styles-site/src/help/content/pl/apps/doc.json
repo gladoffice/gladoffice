@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Eksport PDF, obrazów, stron internetowych i e-booków",
-      "text": "Plik › Eksportuj PDF tworzy PDF z tekstem, który można zaznaczyć, i zakładką do każdego nagłówka. Eksportuj strony jako obrazy… zapisuje po jednym PNG na stronę. Plik › Eksportuj tworzy stronę HTML, folder witryny lub książkę EPUB."
+      "text": "Plik › Eksportuj PDF tworzy PDF z tekstem, który można zaznaczyć, zakładką do każdego nagłówka oraz znacznikami, językiem i tekstem alternatywnym potrzebnymi czytnikowi ekranu. Eksportuj strony jako obrazy… zapisuje po jednym PNG na stronę, a Plik › Eksportuj tworzy stronę HTML, folder witryny lub książkę EPUB z przypisami. Śledzone zmiany są zapisywane tak, jakby zostały zaakceptowane; komentarze nie trafiają do strony internetowej ani do książki."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabele, obrazy, kształty i równania",
-      "text": "Na karcie **Wstawianie** dodasz tabele, obrazy, wykresy, kształty, WordArt, pola tekstowe, inicjały, strony tytułowe, symbole, linki, zakładki, odsyłacze oraz rysunki lub ikony z biblioteki **Zasoby SVG**. Równania wpisuje się w LaTeX. Jeśli urządzenie ma czcionkę Cambria Math, równania są wyświetlane w niej. W przeciwnym razie używana jest czcionka matematyczna STIX Two Math udostępniana przez GladOffice."
+      "text": "Na karcie **Wstawianie** dodasz tabele, obrazy, wykresy, diagramy SmartArt, mapy myśli, schematy blokowe, kształty, WordArt, pola tekstowe, inicjały, strony tytułowe, symbole, linki, zakładki, odsyłacze oraz rysunki lub ikony z biblioteki **Zasoby SVG**. Równania wpisuje się w LaTeX. Jeśli urządzenie ma czcionkę Cambria Math, równania są wyświetlane w niej. W przeciwnym razie używana jest czcionka matematyczna STIX Two Math udostępniana przez GladOffice. **Konspekt…** mapy myśli lub schematu blokowego przyjmuje tekst Mermaid, a **Kopiuj jako Mermaid** w tym samym miejscu daje diagram w tej postaci."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Asystent AI",
-      "text": "Gdy dodasz klucz własnego dostawcy AI, pojawi się asystent. Może pisać, tłumaczyć, oznaczać komentarze jako rozwiązane i podsumowywać poprawki. Jego zmiany można cofać tak samo jak własne. Agent, którego uruchamiasz, np. Claude Code lub Codex, może też pracować z otwartym dokumentem przez MCP lub wiersz poleceń. Usuń tło nie wymaga żadnego z nich: model jest częścią aplikacji."
+      "text": "Gdy dodasz klucz własnego dostawcy AI, pojawi się asystent. Może pisać, tłumaczyć, oznaczać komentarze jako rozwiązane i podsumowywać poprawki. Jego zmiany można cofać tak samo jak własne. Recenzja › Przetłumacz › **Przetłumacz dokument…** tłumaczy cały dokument do nowej kopii lub na miejscu, zachowując układ i formatowanie oraz twoją listę terminów. Agent, którego uruchamiasz, np. Claude Code lub Codex, może też pracować z otwartym dokumentem przez MCP lub wiersz poleceń. Usuń tło nie wymaga żadnego z nich: model jest częścią aplikacji."
+    },
+    {
+      "glyph": "contact",
+      "title": "Korespondencja seryjna",
+      "text": "Wpisz w liście pola takie jak `{{name}}` albo otwórz list z własnymi polami korespondencji seryjnej programu Word i wybierz **Plik › Korespondencja seryjna…**. Wklej wiersze z arkusza kalkulacyjnego lub otwórz tabelę `.xlsx`, `.csv` albo `.tsv`, przejrzyj kolejne rekordy, a potem utwórz jeden dokument ze wszystkimi kopiami lub osobne pliki w archiwum ZIP. **Etykiety** wypełniają arkusz etykiet adresowych na podstawie pierwszej komórki tabeli."
+    },
+    {
+      "glyph": "mic",
+      "title": "Pisanie głosem",
+      "text": "Narzędzia główne › Głos › **Dyktuj** wpisuje to, co mówisz, za kursorem, fraza po frazie, i zatrzymuje się po dwóch minutach ciszy. Model mowy działa na twoim urządzeniu: pobiera się raz z własnej witryny GladOffice, a twój głos nie jest nigdzie wysyłany ani przechowywany."
+    },
+    {
+      "glyph": "eye",
+      "title": "Sprawdzanie dostępności",
+      "text": "Recenzja › **Sprawdź ułatwienia dostępu** wymienia to, co przeszkadza czytelnikom korzystającym z czytnika ekranu lub słabowidzącym: obrazy bez tekstu alternatywnego, pominięte poziomy nagłówków, tabele bez wiersza nagłówka, słaby kontrast, brak tytułu lub języka. Wybierz wiersz, aby przejść do tego miejsca; tam, gdzie jest jedna właściwa odpowiedź, przycisk wprowadza zmianę."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Ograniczenia",
       "paragraphs": [
-        "Przy otwieraniu bardzo dużego dokumentu włącza się Tryb czytania; naciśnij Esc, aby go edytować. W dużych dokumentach pisownia nie jest sprawdzana na bieżąco, dopóki nie włączysz jej przez Recenzja › Pisownia."
+        "Przy otwieraniu bardzo dużego dokumentu włącza się Tryb czytania; naciśnij Esc, aby go edytować. W dużych dokumentach pisownia nie jest sprawdzana na bieżąco, dopóki nie włączysz jej przez Recenzja › Pisownia.",
+        "Korespondencja seryjna nie wysyła e-maili i nie obsługuje warunków. W tłumaczeniu równania, kod, zablokowane formanty zawartości i tekst w obrazach pozostają w swoim języku."
       ]
     }
   ],
