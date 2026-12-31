@@ -3,7 +3,7 @@
 // builds for Word constructs the fidelity review found wrong.
 import { afterEach, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import type { Block, ChartDisplay, DiagramDisplay } from '@gladoffice/docx-engine'
+import type { Block, ChartDisplay, DiagramDisplay, ParaFormat } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc } from '../src/editor/convert'
 // loaded here, as a chart's node asks for it lazily and the file may end before it has come
@@ -26,6 +26,15 @@ function render(blocks: Block[]): HTMLElement {
 }
 
 const TEXT = 'Lorem ipsum dolor sit amet.'
+
+it('a paragraph whose style is right-to-left runs so, whatever its letters', () => {
+  const paragraph = (format?: ParaFormat) =>
+    render([
+      { type: 'paragraph', docxIndex: 0, runs: [{ text: TEXT }], format } as Block,
+    ]).querySelector<HTMLElement>('p')!.style.direction
+  expect(paragraph({ bidiInherited: true })).toBe('rtl')
+  expect(paragraph({})).toBe('ltr')
+})
 
 function smartArt(diagram: Partial<DiagramDisplay>): Block {
   return {

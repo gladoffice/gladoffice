@@ -18,7 +18,9 @@ import type { PmDocOptions, RunDefaults } from '../convert'
  * (dir=auto semantics); run w:rtl only decides weak-only text. Render-only: never
  * written back, and never subject to the explicit-bidi jc left/right swap. */
 export function inferredBidi(format: ParaFormat | undefined, runs: Run[] | undefined): boolean {
-  if (format?.bidi || !runs?.length) return false
+  if (format?.bidi) return false
+  if (format?.bidiInherited) return true
+  if (!runs?.length) return false
   const strong = firstStrongDir(runs.map((r) => r.text).join(''))
   if (strong) return strong === 'rtl'
   return runs.some((r) => r.rtl)
