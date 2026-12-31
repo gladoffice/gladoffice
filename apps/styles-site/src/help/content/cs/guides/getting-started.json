@@ -30,7 +30,7 @@
           "text": "U souborů Word, Excel a PowerPoint nechá krok receptu **Najít a nahradit text** vzorce, čísla, pole a adresy odkazů beze změny a poznámka uvede, na kolika místech starý text stále je. **Komprimovat obrázky v souboru** změní JPEG nebo PNG jen tehdy, když se tím zmenší. **Odebrat vlastnosti a osobní údaje** odstraní vlastnosti, jména autorů a metadata obrázků. Jakákoli změna zruší digitální podpis, o čemž vás informuje poznámka, a soubor, k jehož otevření je třeba heslo, je odmítnut."
         },
         {
-          "text": "Položka **Další prohlížeče souborů** na domovské stránce nabízí deset prohlížečů a nástroj **Hex**. Ten zobrazí bajty libovolného souboru bez ohledu na jeho typ a umožní je přepisovat (**Otevřít soubor v šestnáctkové soustavě**)."
+          "text": "Položka **Další prohlížeče** na domovské stránce nabízí deset prohlížečů a nástroj **Hex**. Ten zobrazí bajty libovolného souboru bez ohledu na jeho typ a umožní je přepisovat (**Otevřít soubor jako hex**)."
         },
         {
           "text": "Knihovna šablon řadí nejvýš šablony, které bude nejspíš chtít nejvíce lidí. Šablony pro určitou příležitost se posouvají výš s blížícím se termínem: šest týdnů před největšími svátky, jako jsou Vánoce, čínský Nový rok, Black Friday nebo Diwali, dva týdny před většinou ostatních příležitostí a týden před mezinárodními a osvětovými dny. Šablony pro události slavené jen v některých oblastech se jinde posouvají méně; aplikace vhodnost posuzuje podle jazyka prohlížeče. Pořadí se vypočítá v prohlížeči a nic se neodesílá."

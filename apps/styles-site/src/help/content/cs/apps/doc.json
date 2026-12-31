@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabulky, obrázky, tvary a rovnice",
-      "text": "Karta **Vložení** přidává tabulky, obrázky, grafy, obrázky SmartArt, myšlenkové mapy, vývojové diagramy, tvary, WordArt, textová pole, iniciály, titulní strany, symboly, odkazy, záložky a křížové odkazy i kresby a ikony z knihovny **Grafika SVG**. Rovnice se zadávají v LaTeX a zobrazují se písmem Cambria Math, pokud ho zařízení má. Jinak se použije matematické písmo STIX Two Math poskytované přímo GladOffice. **Osnova…** myšlenkové mapy nebo vývojového diagramu přijímá text Mermaid a **Kopírovat jako Mermaid** vám tam dá diagram v této podobě."
+      "text": "Karta **Vložení** přidává tabulky, obrázky, grafy, obrázky SmartArt, myšlenkové mapy, vývojové diagramy, tvary, WordArt, textová pole, iniciály, titulní strany, symboly, odkazy, záložky a křížové odkazy i kresby a ikony z nabídky **Knihovna grafiky SVG**. Rovnice se zadávají v LaTeX a zobrazují se písmem Cambria Math, pokud ho zařízení má. Jinak se použije matematické písmo STIX Two Math poskytované přímo GladOffice. **Osnova…** myšlenkové mapy nebo vývojového diagramu přijímá text Mermaid a příkazem **Kopírovat jako Mermaid** tam diagram v této podobě získáte."
     },
     {
       "glyph": "image-minus",

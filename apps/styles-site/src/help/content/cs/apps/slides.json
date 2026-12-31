@@ -77,7 +77,7 @@
     {
       "glyph": "images",
       "title": "Snímky z vašich fotek",
-      "text": "Zvolte **Fotky na stránky…** v panelu Nahrané soubory a vyberte fotky. Stanou se snímky v pořadí, v jakém jste je zadali, každá fotka tak velká, jak se vejde, s barvami z fotek za sebou. Nic se nikam neodesílá."
+      "text": "Zvolte **Fotky na stránky…** v panelu Nahrané soubory a vyberte fotky. Stanou se snímky v pořadí, v jakém jste je zadali, každá fotka tak velká, jak se vejde, na pozadí v barvách převzatých z fotek. Nic se nikam neodesílá."
     },
     {
       "glyph": "shield-check",
@@ -97,7 +97,7 @@
     {
       "glyph": "monitor-smartphone",
       "title": "Ovládání telefonem",
-      "text": "V počítačové aplikaci zobrazí **Ovládání telefonem** v zobrazení předvádějícího QR kód. Telefon ve stejné síti pak přepíná snímky, ukazuje snímek a vaše poznámky a ukazuje prstem jako laserem. Spojení není šifrované: snímky a poznámky vidí každý, kdo může sledovat síť, takže použijte síť, které důvěřujete."
+      "text": "V počítačové aplikaci zobrazí **Ovládání telefonem** v zobrazení předvádějícího QR kód. Telefon ve stejné síti pak přepíná snímky, ukazuje snímek a vaše poznámky a váš prst slouží jako laserové ukazovátko. Spojení není šifrované: snímky a poznámky vidí každý, kdo může sledovat síť, takže použijte síť, které důvěřujete."
     },
     {
       "glyph": "file-check",

@@ -76,7 +76,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistent AI",
-      "text": "Po připojení vlastního poskytovatele AI může asistent vytvářet a měnit stránky a **Přidat poznámky pro AI** umožňuje kreslit na stránku a ukázat, co máte na mysli. **Vygenerovat obrázek…** si vyžádá obrázek od OpenAI, Google Gemini nebo OpenRouter na vaše náklady tam."
+      "text": "Po připojení vlastního poskytovatele AI může asistent vytvářet a měnit stránky a **Přidat poznámky pro AI** umožňuje kreslit na stránku a ukázat, co máte na mysli. **Vygenerovat obrázek…** si vyžádá obrázek od OpenAI, Google Gemini nebo OpenRouter; zaplatíte ho u daného poskytovatele."
     }
   ],
   "sections": [

@@ -52,7 +52,7 @@
       "h2": "Jak ho GladOffice čte",
       "paragraphs": [
         "Aplikace Hudba a noty čte MusicXML 3.x a 4.0 bez síťových požadavků a převádí ho na vlastní partituru. Přenese noty, hlasy, ligatury, nepravidelná dělení, přírazy, repetice a volty, dynamiku, frázovací obloučky, ozdoby, pedálové značky i text.",
-        "Rozložení stránek, zalomení systémů, směry nožiček, trámce, písma a barvy vynechá: partituru znovu rozvrhne pro obrazovku a PDF. Prstoklad a glissando se uchovají pro export do MusicXML. Kytarová tabulatura se stane tabulaturou pod svou osnovou."
+        "Rozložení stránek, zalomení systémů, směry nožiček, trámce, písma a barvy se vynechají: aplikace partituru znovu rozvrhne pro obrazovku a PDF. Prstoklad a glissando se uchovají pro export do MusicXML. Kytarová tabulatura se stane tabulaturou pod svou osnovou."
       ]
     }
   ],

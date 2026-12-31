@@ -93,7 +93,7 @@
   ],
   "faq": [
     {
-      "q": "Titulky mi přicházejí o dvě sekundy pozdě. Jak to opravím?",
+      "q": "Titulky se mi zobrazují o dvě sekundy později. Jak to opravím?",
       "a": "Zvolte Časování › **Posunout časy…**, zadejte -2 sekundy a použijte na všechny titulky. Pokud se během filmu rozcházejí čím dál víc, použijte **Synchronizovat podle dvou titulků…** s jedním titulkem u začátku a jedním u konce."
     }
   ],

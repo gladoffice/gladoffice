@@ -72,7 +72,7 @@
     {
       "glyph": "sparkles",
       "title": "Vestavěné zvukové efekty",
-      "text": "Tlačítko **Zvukové efekty** zobrazí 101 vestavěných zvuků s jejich délkami. Zvuk si můžete přehrát nebo ho vložit jako klip na místo kurzoru, což lze vrátit jedním krokem. **Knihovna zvukových efektů…** otevře celou prohledávatelnou knihovnu s osmi kategoriemi. Soubor `.gladsound` uchovává zvuk jako recept; jeho panel **Vrstvy zvuku** mění tón, šum a výšku každé vrstvy."
+      "text": "Tlačítko **Zvukové efekty** zobrazí 101 vestavěných zvuků s jejich délkami. Zvuk si můžete přehrát nebo ho vložit jako klip na místo kurzoru, což lze vrátit jedním krokem. **Knihovna zvuků…** otevře celou prohledávatelnou knihovnu s osmi kategoriemi. Soubor `.gladsound` uchovává zvuk jako recept; jeho panel **Vrstvy zvuku** mění tón, šum a výšku každé vrstvy."
     },
     {
       "glyph": "arrow-right-left",
@@ -82,7 +82,7 @@
     {
       "glyph": "captions",
       "title": "Přepis řeči do značek",
-      "text": "**Úpravy › Přepsat řeč…** zapíše, co zazní ve výběru nebo v celé nahrávce dlouhé nejvýše hodinu, jako značky v příslušných časech, v jednom kroku zpět. Model rozpoznávání řeči běží na vašem zařízení a stáhne se jednou; Standardní je menší, Lepší toho rozpozná víc."
+      "text": "**Úpravy › Přepsat řeč…** zapíše, co zazní ve výběru nebo v celé nahrávce dlouhé nejvýše hodinu, jako značky v příslušných časech; vše lze vrátit jedním krokem. Model rozpoznávání řeči běží na vašem zařízení a stáhne se jednou; Standardní je menší, Lepší toho rozpozná víc."
     },
     {
       "glyph": "music",

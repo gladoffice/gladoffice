@@ -67,7 +67,7 @@
     {
       "glyph": "minimize-2",
       "title": "Komprese a hromadné zpracování",
-      "text": "**Komprimovat** sníží obrázky na 300, 150 nebo 96 dpi a může odstranit metadata nebo sloučit formuláře. **Dávka** v jednom běhu otočí, opatří vodoznakem, Batesovými čísly, sloučí nebo zkomprimuje mnoho PDF a dá vám ZIP se zprávou; původní soubory zůstanou beze změny. Chcete-li dát své logo na mnoho PDF nebo spojit rozpoznávání textu s dalšími kroky, použijte recept v Hromadném převodu ([Začínáme](guides/getting-started))."
+      "text": "**Komprimovat** sníží obrázky na 300, 150 nebo 96 dpi a může odstranit metadata nebo sloučit formuláře. Příkaz **Dávkově** v jednom běhu otočí, opatří vodoznakem, Batesovými čísly, sloučí nebo zkomprimuje mnoho PDF a dá vám ZIP se zprávou; původní soubory zůstanou beze změny. Chcete-li dát své logo na mnoho PDF nebo spojit rozpoznávání textu s dalšími kroky, použijte recept v Hromadném převodu ([Začínáme](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
