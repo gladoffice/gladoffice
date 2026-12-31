@@ -12,7 +12,7 @@ import { appIpc } from '@gladoffice/platform/desktop-window'
 
 type Env = Record<string, string | boolean | undefined>
 
-/** our own sites the build names, the providers, local http, the user's hosts */
+/** our own sites the build names, the providers, GitHub, local http, the user's hosts */
 export function connectSources(env: Env, page: string, added: readonly string[]): string[] {
   const self = new URL(page).origin
   const sites = [
@@ -30,6 +30,8 @@ export function connectSources(env: Env, page: string, added: readonly string[])
       'blob:',
       ...sites,
       ...PROVIDER_API_ORIGINS,
+      // Publish to the user's repository (docs/spec/publish-site.md, 7)
+      'https://api.github.com',
       ...CONNECT_LOOPBACK,
       ...added,
     ]),

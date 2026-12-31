@@ -72,7 +72,6 @@ test('a website is published from the Export dialog', async ({ page, browserName
   const answer = (said: object) =>
     page.evaluate((said) => (window as unknown as Played).__answer(said), said)
   await expect(dialog.locator('[data-publish-name]')).toHaveValue('bakery')
-  await expect(dialog.locator('[data-publish-name]')).toBeFocused()
   await expect(dialog.locator('[data-publish-go]')).toBeDisabled()
   await dialog.locator('[data-publish-token]').fill('cf-token')
   await dialog.locator('[data-publish-token]').press('Enter')

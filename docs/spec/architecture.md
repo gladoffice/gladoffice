@@ -1632,6 +1632,8 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
       `packages/ai-web/src/connect-hosts.ts`, the one list; a test reads every provider
       address of the AI settings and its client from the source and fails when one is
       missing (`every provider address the app knows is on the list`);
+    - `https://api.github.com`, to which the web app itself publishes a website when the user
+      presses Publish ([publish-site.md](publish-site.md), 7);
     - `http://localhost:*` and `http://127.0.0.1:*` (a local model server). `http://[::1]`
       is not on it: a CSP source cannot name an IPv6 address, which is also why the AI
       settings refuse `[::1]`;
@@ -1663,7 +1665,8 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
       Sectigo and FreeTSA (`/tsr`), never http in general (owner decision, 2026-11-13;
       [desktop-network.md](desktop-network.md#requests-sent-by-the-app)).
     - Acceptance: `apps/web/tests/connect-meta.test.ts` (`narrows connect-src to our sites,
-the providers, local http and the added hosts`, `every source
+the providers, local http and the added hosts`, `a website can be published to GitHub from the
+page`, `every source
 the meta allows is allowed by _headers`, `inserts nothing in the desktop app or on the
 dev server`, `every page entry narrows connections before loading the app`), `packages/ai-web/tests/connect-hosts.test.ts`
       (`every provider address the app knows is on the list`, `reads and keeps only valid

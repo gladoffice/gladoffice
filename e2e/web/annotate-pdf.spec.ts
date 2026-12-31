@@ -3,11 +3,14 @@
 // dock as the user's message, with the annotated and the clean page as pictures.
 import { expect, test } from '@playwright/test'
 import { configureProvider, mockMessages, textReply } from './agent-helpers'
+import { fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
 
 test.use({ serviceWorkers: 'block' })
 
 test('annotating a PDF page sends the marks and pictures to the dock', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
   const pdf = await openPdf(page)
   const paper = pdf.getByTestId('page-0')
   await expect(paper).toBeVisible()
