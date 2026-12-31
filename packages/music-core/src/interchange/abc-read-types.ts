@@ -32,6 +32,8 @@ export interface VoiceBar {
   layers: Item[][]
   fields: Omit<Bar, 'notes' | 'key' | 'timeSig' | 'chords' | 'tempoAt' | 'partial'>
   key: string
+  /** a clef change at the bar's start (Tracks › Clef changes) */
+  clef?: TrackClef
   /** undefined: free meter */
   meter?: TimeSig
   /** a multi-measure rest bar: its rest fills whatever the bar's length is */
@@ -42,6 +44,8 @@ export interface Voice {
   name?: string
   /** the clef its V: field (or a tune's K:) names (Tracks › Clef) */
   clef?: TrackClef
+  /** a clef change inside the bar being read, and how many items stood before it */
+  nextClef?: { clef: TrackClef; items: number }
   program?: number
   percussion?: boolean
   bars: VoiceBar[]

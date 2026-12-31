@@ -87,8 +87,11 @@ function button(target: HTMLElement, key: StringKey) {
   if (!found) throw new Error(`Missing button ${key}`)
   return found
 }
-function click(target: HTMLElement) {
-  flushSync(() => target.click())
+function click(element: HTMLElement) {
+  // a press leaves the field that is typed in before its click
+  const field = document.activeElement
+  if (field instanceof HTMLInputElement && field !== element) flushSync(() => field.blur())
+  flushSync(() => element.click())
 }
 function type(input: HTMLInputElement, value: string) {
   flushSync(() => {
@@ -256,6 +259,18 @@ it('Svelte table properties preserves AutoFit, alignment, float settings and mar
   })
   view.editor.commands.undo()
   expect(view.editor.state.doc.toJSON()).toEqual(original)
+})
+
+it('Table Properties reverses the columns, and Undo turns them back', () => {
+  const view = properties()
+  const box = field(view.target, 'ribbonTableRightToLeft')
+  expect(box.checked).toBe(false)
+  click(box)
+  click(button(view.target, 'ribbonOk'))
+  expect(view.editor.getAttributes('docTable').bidiVisual).toBe(true)
+  expect(view.editor.view.dom.querySelector('table')!.dir).toBe('rtl')
+  view.editor.commands.undo()
+  expect(view.editor.getAttributes('docTable').bidiVisual).toBe(false)
 })
 
 it('Svelte table properties commits row and column navigation independently', () => {

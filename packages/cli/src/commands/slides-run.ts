@@ -44,6 +44,7 @@ import {
   withInfoPatch,
 } from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+import { TEXTS_OP, readTexts, writtenTexts } from '../formats/office-texts'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -126,6 +127,10 @@ async function read(
   const { path, bytes } = await deckInput(file, args, ctx)
   const opened = await openDeck(bytes)
   const index = slideFlag(args, opened.deck.slides.length)
+  if (flagBool(args, 'texts')) {
+    const detail = await readTexts(bytes, 'pptx', index)
+    return { summary: `${basename(path)}: ${detail.texts.length} texts`, detail }
+  }
   const deck = describeDeck(
     opened,
     index,
@@ -189,6 +194,13 @@ async function apply(
     ctx,
     await slidesFieldErrors(parsed),
   )
+  let translated: Uint8Array | undefined
+  for (const [i, op] of (ops as ({ op: string } & Record<string, unknown>)[]).entries()) {
+    if (op.op !== TEXTS_OP || fieldErrors[i]) continue
+    const result = await writtenTexts(bytes, 'pptx', op, ops)
+    if ('error' in result) fieldErrors[i] = result.error
+    else translated = result.bytes
+  }
   const opened = await openDeck(bytes)
   const dryRun = flagBool(args, 'dry-run')
   // One transaction per op (runEach), in the executor's own isolation, so a best-effort
@@ -226,7 +238,7 @@ async function apply(
   })
   // --embed-fonts: the chosen fonts go into the saved deck (docs/spec/font-embedding.md, 6)
   const fonts = embedFontsFlag(args)
-  const saved = await saveDeck(opened)
+  const saved = translated ?? (await saveDeck(opened))
   // setDocumentInfo: its fields over the Info the file had (doc-info.ts)
   const info = docInfoPatch(ops)
   const written = await withInfoPatch(

@@ -1457,6 +1457,18 @@
       "manual": true
     },
     {
+      "id": "edit.transcribe",
+      "surface": "menu",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/transcribe.test.ts › Transcribe speech puts the words of the selection in as labels, one undo step",
+        "apps/audio/tests/transcribe.test.ts › Transcribe speech shows its download and stops on Cancel",
+        "e2e/web/dictation.spec.ts › Transcribe speech in Audio puts the words in as labels"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "insert.speech",
       "surface": "menu",
       "defined": "apps/audio/src/AudioEditor.svelte",

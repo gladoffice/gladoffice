@@ -15,6 +15,7 @@ export default {
   silence: 'Senyap',
   effects: 'Kesan',
   insertSpeech: 'Sisipkan pertuturan…',
+  transcribeSpeech: 'Transkripsikan pertuturan…',
   speechTrack: 'Pertuturan',
   record: 'Rakam',
   stopRecording: 'Henti rakaman',

@@ -408,6 +408,12 @@ export function clonePageMappingIds(
   visit(copy.elements)
   remapCtaBar(copy, ids)
   remapSync(copy.elements, ids)
+  // the comment ops name a comment by its id alone
+  const comments = new Map(copy.comments?.map((c) => [c.id, uid()]))
+  for (const c of copy.comments ?? []) {
+    c.id = comments.get(c.id)!
+    if (c.parent) c.parent = comments.get(c.parent) ?? c.parent
+  }
   return copy
 }
 

@@ -61,6 +61,7 @@ const CORE = [
   'scene3d-core',
   'sheets-core',
   'subtitles-core',
+  'cloud-storage',
   ...ENGINES,
 ]
 
@@ -79,6 +80,7 @@ const CORE_ENTRIES = {
     'src/layout/resolve.ts',
     'src/keep/fit.ts',
     'src/video/rows.ts',
+    'src/video/data-film.ts',
   ],
 }
 
@@ -179,6 +181,7 @@ const ALLOWED_SUBPATHS = new Set([
   // the artboard model's font fallbacks, script tables and hosted-font list, and the
   // yield helper
   '@gladoffice/fonts/fallback',
+  '@gladoffice/fonts/drawn-width',
   '@gladoffice/fonts/scripts',
   '@gladoffice/fonts/hosted/manifest.json',
   '@gladoffice/fonts/hosted',

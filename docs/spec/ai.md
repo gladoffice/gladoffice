@@ -661,7 +661,7 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     _Save_ writes the side shown and leaves the row open. _Closing the tab_ asks about unsaved changes as always, about the side shown; the choice is not stored. _A new
     message_ to the dock's assistant shows After first, before it reads the document: the
     conversation holds that edit, and a run on Before would drop it for good at its first
-    edit. The row's buttons wait while a run works, and its first edit closes the old choice;
+    edit. An editor that refuses the step (the file is open in another window) fails the message. The row's buttons wait while a run works, and its first edit closes the old choice;
     a run that only reads leaves it open. An outside agent's run works on the side shown.
   - **Every edit shows the row**, one nobody hears too (a rename, a label): nothing compares
     the sound.
@@ -682,7 +682,7 @@ inside the run leaves its steps and offers nothing`, `an outside run keeps its s
 offers nothing`; (`apps/audio/tests/agent-listen.test.ts`)
     `Audio plays on at the same second when the side changes`, `there and back before the
 other side is made plays on from the same second`, `a second past the end of the
-shorter side ends playback`, `Save writes the side shown`, `the sound of a run that Undo and Redo no longer
+shorter side ends playback`, `a pause inside a loop goes on from there on the other side`, `Save writes the side shown`, `the sound of a run that Undo and Redo no longer
 hold is let go`, `Discard gives back the very same
 tracks`; (`apps/music/tests/agent-listen.test.ts`)
     `Music switches between the score before and after a run`, `nothing is kept or
@@ -690,7 +690,7 @@ discarded while the file is open in another window`,
     `the same place is the same bar and beat`, `a bar the other side does not have is the nearest
 one before it`; (`apps/music/tests/player-progressive.test.ts`) `the other side of an edit joins
 at the same bar`; (`packages/ai-web/tests/agent-session-transcript.test.ts`) `every message shows
-After first, and a Continue names the run it continues`; (`apps/web/tests/components/agent-dock.test.ts`)
+After first, and a Continue names the run it continues`, `a message sent while the editor stays on Before does not read the document`; (`apps/web/tests/components/agent-dock.test.ts`)
     `the row shows only while the editor offers a choice`, `Keep closes the row and gives the
 message field the focus`, `a refused Keep says so and leaves the row`, `Discard is the run's Undo run`, `the row waits while a run works`; (`e2e/web/ai-listen.spec.ts`) `Audio: an AI edit is heard
 before and after, then discarded`, `Music: an AI edit is heard before and after, then
@@ -735,6 +735,9 @@ before undoing or redoing in another tab`), the dock asks once per tab and run: 
     tool says there is none; it was asked about with an empty name); a tab without a
     title is named by its kind (`the dock asks once per run before reading or
 editing another tab`).
+  - A cost: `generate_picture` (`generate-picture`) destroys nothing, but the user's provider
+    charges for each picture, so every call is asked about, with its description
+    ([generated-pictures.md](generated-pictures.md), Assistant, CLI and MCP).
   - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
     `pdf_compress` (`compress`); Sheets `propose_operations` deleting a sheet
@@ -1066,8 +1069,8 @@ Rust: `keychain_entries_round_trip_and_forgetting_twice_is_fine`,
 
 The user marks up the page they see and hands the marks to an AI in one step (owner
 request, 2026-10-23; the idea comes from `uilianks/pxl`, MIT, "Annotate mode in the live
-viewer"). The canvas editors on the artboard have it; PDF follows once its Svelte
-rewrite lands. The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
+viewer"). The canvas editors on the artboard have it; the PDF editor's is designed below
+(PDF editor). The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
 
 - **When.** Only while an AI is reachable: an in-app provider is configured, or an outside
   AI is connected through the browser bridge ([browser-bridge.md](browser-bridge.md)).
@@ -1145,6 +1148,25 @@ Acceptance (`packages/artboard/src/annotate/annotate.test.ts` unless noted):
   (`packages/ai-web/tests/agent-panel-launch.test.ts`)
 - `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)
 - E2E (`e2e/web/annotate.spec.ts`): `annotating a slide sends the marks and pictures to the dock`
+
+### PDF editor (design, 2026-12-31; not built)
+
+The artboard's code cannot be called as it is: its 1,361 lines of source read the artboard's store, page
+elements and rasterizer. So the work is a move and a small host, about 1,000 lines moved and 400 new.
+
+- **One Annotate.** The set of marks and pins, their drawing, the bar and `annotations_read` move from
+  `packages/artboard/src/annotate/` to a package of their own, without a change in what they do. An
+  editor gives it a host: the page in view and its size, what lies under a point or a box, a picture
+  of the page, and whether an AI is reachable.
+- **The PDF host.** The marks lie over one page of the viewer, in the page's points as `render` and
+  the `pdf_*` tools count them, so zoom and rotation move them along. Under a mark it lists text lines,
+  pictures, form fields and annotations with the ids of `pdf_objects_list`, `pdf_fields_list` and
+  `pdf_notes_list`, so the AI can act on what is marked. The picture is that of the `render` tool.
+- **Not PDF annotations.** Marks for the AI are never saved, as in the other editors. The PDF
+  editor's own pen, shapes and notes stay what they are: part of the file.
+- **A PDF that forbids copying** has no Annotate, as `render` and the reading tools need that permission.
+- **Start, Send and After Send** are those above: the dock's Annotate button, or the top bar for an
+  outside AI alone.
 
 ## Design rules
 
@@ -1332,8 +1354,8 @@ fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixe
 - **Fact check, measured.** `factCheck(pages, given)` (`packages/artboard/src/agent/design-review.ts`,
   pure, no imports, shared by the app and the CLI) scans each page's visible text for
   candidates: numbers with units and currencies, years, months, times, URLs, e-mails,
-  coordinates, platform names and offer words (free, unlimited, cancel anytime, trial,
-  discount…), and lists those whose value does not occur in the given text as `notInBrief`
+  coordinates, platform names, offer words (free, unlimited, cancel anytime, trial,
+  discount…) and claims (below), and lists those whose value does not occur in the given text as `notInBrief`
   (`{page, type, value, context}`, page 0-based; numbers compared by value, page counters and
   list numbers left out); and the given prices, month-and-year dates, URLs, quoted names and
   listed items that appear on no page as `missing` (`{type, value}`). The scanner does not
@@ -1349,6 +1371,15 @@ fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixe
     and the pages each have their own convention. The brief's number words one to twelve
     count as numbers. A number counts as part of a word only when a letter touches its first
     digit.
+  - **Claims the user never made** (`claim`; decision 2026-12-31). Models add "in store and
+    online", "award-winning" or their Chinese equivalents to a page nobody said that of. `CLAIMS` names the
+    usual ones (where it is sold, delivery, reach, awards, best seller, first or leading, trusted
+    by, certified, organic, sustainable, handmade, proven, limited, family-owned), each in
+    English and Chinese together, so a brief in one supports a page in the other. A claim
+    counts as the user's when the given text says it in any of these words or names what it rests on (a
+    website for "online", a shop for "in store"). Part of the measured check: no request of its
+    own. Other wordings and languages are left to the review sheet (`claims the user never
+made`, `packages/artboard/src/agent/design-review.test.ts`).
   - **Items split on list commas only**: a comma inside a number ("2,140 items repaired")
     does not split an item. An item's numbers count as words of it.
   - **Another language.** When the pages are written in another language than the given
@@ -1833,8 +1864,8 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
   without `--template` still needs a file with a design of its own, so there the outside
   agent chooses the template.
 - **Pictures** stay empty frames or keep the template's artwork (Keeping content).
-  Planned: where the user's provider generates images (OpenAI, Gemini), "Generate a
-  picture" fills a picture frame on request.
+  Where the user's provider makes pictures (OpenAI, Gemini, OpenRouter), "Generate a
+  picture" fills a picture frame on request ([generated-pictures.md](generated-pictures.md)).
 - **Planned:** a separate intent decision before a run (today the model's tool choice, by the
   system prompt).
 - Acceptance (test names): `a deck generated from a topic is content applied to a

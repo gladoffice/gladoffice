@@ -77,11 +77,12 @@ export function imageAppTools(): string[] {
  * edits a .pptx as a design; artboard agent/surface.ts `tools`), its video tools left out.
  */
 export function slidesAppTools(): string[] {
-  const { common, pictures, svgAssets, slides, templates, styles } = artboardTools()
+  const { common, pictures, generated, svgAssets, slides, templates, styles } = artboardTools()
   return [
     ARTBOARD_RENDER,
     ...common,
     ...pictures,
+    ...generated,
     ...svgAssets,
     ...slides,
     ...templates,

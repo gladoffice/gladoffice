@@ -54,6 +54,9 @@ export function flippedCropGeometry(el: ImageElement) {
   return crop
 }
 
+/** the mark of a picture the user's AI provider made (docs/format/glad.md, Extensions) */
+export const GENERATED_MARK = 'com.gladoffice.generated'
+
 /** Gives `el` another picture, its crop centred: a library `picture` counts as chosen by hand,
  * else it is the user's own; `asset`: the SVG sample. */
 export function takePicture(
@@ -77,4 +80,9 @@ export function takePicture(
   el.cropX = el.cropY = 0.5
   el.cropScale = 1
   delete el.stretch
+  if (el.extensions && GENERATED_MARK in el.extensions) {
+    const { [GENERATED_MARK]: _, ...kept } = el.extensions
+    if (Object.keys(kept).length) el.extensions = kept
+    else delete el.extensions
+  }
 }

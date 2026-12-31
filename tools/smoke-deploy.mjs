@@ -229,7 +229,7 @@ const CHECKS = {
     expectHeader(headers, 'x-content-type-options', 'nosniff', '/')
     expectHeader(headers, 'referrer-policy', 'no-referrer', '/')
     expectHeader(headers, 'strict-transport-security', /max-age=\d+/, '/')
-    expectHeader(headers, 'permissions-policy', /camera=\(\)/, '/')
+    expectHeader(headers, 'permissions-policy', /camera=\(self\)/, '/')
     expectHeader(headers, 'cache-control', /no-cache/, '/')
     // a hashed build file is cached for a year
     const html = await (await fetch(sites.main)).text()

@@ -5,10 +5,12 @@ import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
 import { appIpc } from '@gladoffice/platform/desktop-window'
 import type { MenuBarMenu, MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
 import { msg } from '../../i18n'
+import { withHandles } from '../../lazy-parts'
 import type { Editor } from '../../store/editor.svelte'
 import {
   arrangeSelection,
   canConvertSelectionToPath,
+  canEditSelectedPaths,
   convertSelectionToPath,
   deleteSelection,
   duplicateSelection,
@@ -22,11 +24,6 @@ import {
   hasClipboardContent,
   pasteClipboard,
 } from '../../store/clipboard'
-import {
-  canEditSelectedPaths,
-  reverseSelectedPaths,
-  simplifySelectedPaths,
-} from '../../store/path-ops-actions'
 import {
   canMakeClip,
   canMakeMask,
@@ -213,12 +210,12 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
         {
           ...row('edit.reversePath'),
           disabled: !canEditSelectedPaths(editor),
-          run: () => reverseSelectedPaths(editor),
+          run: () => withHandles((kit) => kit.reverseSelectedPaths(editor)),
         },
         {
           ...row('edit.simplifyPath'),
           disabled: !canEditSelectedPaths(editor),
-          run: () => simplifySelectedPaths(editor),
+          run: () => withHandles((kit) => kit.simplifySelectedPaths(editor)),
         },
         'separator',
         ...BOOLEAN_MODES.map((mode) => ({

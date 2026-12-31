@@ -12,6 +12,7 @@ import {
   UNPLACED_HINT,
   unplacedReport,
   writeContent,
+  type ContentSlide,
 } from '@gladoffice/artboard/agent/content'
 import {
   hitOf,
@@ -27,7 +28,7 @@ import { templatePageStep } from '@gladoffice/artboard/keep/template-page'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { searchCatalog, loadCatalog, catalogCategories } from '@gladoffice/artboard/template-search'
 import type { TemplateCatalog, TemplateMeta } from '@gladoffice/artboard/model'
-import type { ArtboardDocument, AudioClip } from '@gladoffice/artboard/types'
+import type { ArtboardDocument, AudioClip, DocKind } from '@gladoffice/artboard/types'
 import { templateMusicFor } from '@gladoffice/artboard/utils/template-sound'
 import { categoryOfKind, docKindFor, kindFamily } from '@gladoffice/artboard/utils/pages'
 import {
@@ -35,15 +36,44 @@ import {
   restyleRefusal,
   takeTemplate,
 } from '@gladoffice/artboard/utils/take-template'
+import { templateScenes } from '@gladoffice/artboard/talk/scenes'
 import { TEMPLATE_CATEGORIES } from '@gladoffice/templates/categories'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import lexiconShards from '@gladoffice/templates/lexicon-shards.json'
 import { decodeSummary, type Columns } from '@gladoffice/templates/summary-core'
 import { CATALOGUE_NAME_LANGS } from '@gladoffice/templates/translations-core'
+import { flagString, type ParsedArgs } from '../args'
+import { assertAllowed, resolveInput } from '../fs'
 import { siteFile, templatesAvailable } from '../library-site'
+import type { CommandContext } from '../registry'
 import { templatesDir } from '../resources'
 import { CliError, EXIT, unavailable } from '../result'
-import { designFromTemplate, type LoadedTemplate } from './design'
+import { designFromTemplate, loadTemplate, withPictures, type LoadedTemplate } from './design'
+
+export const templateOf = (spec: string, ctx: CommandContext) =>
+  loadTemplate(
+    spec,
+    ctx.env,
+    (p) => resolveInput(p, ctx),
+    (p) => assertAllowed(p, ctx.env, 'read'),
+    ctx.warn,
+  )
+
+/** `--template <id|file.json>`, when given */
+export async function templateFlag(args: ParsedArgs, ctx: CommandContext) {
+  const spec = flagString(args, 'template')
+  return spec === undefined ? undefined : withPictures(await templateOf(spec, ctx), ctx.env)
+}
+
+export function warnMissingImages(detail: Record<string, unknown>, ctx: CommandContext) {
+  const missing = detail.missingAssets as string[] | undefined
+  if (missing)
+    ctx.warn({
+      code: 'images_missing',
+      message: `${missing.length} template image(s) were not found and became placeholders`,
+      suggestion: 'set image sources with updateElement { "set": { "src": "data:…" } }',
+    })
+}
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
 
@@ -168,11 +198,21 @@ export async function searchTemplates(
   return { hits, ...(site && onePageQuery(q.query) ? { hint: ONE_PAGE_HINT_CLI } : {}) }
 }
 
+/** the template (or one page of it) for a document of `kind`: a video takes each slide as a scene (video.md, 1) */
+export const asScenes = (
+  t: LoadedTemplate,
+  kind: string | undefined,
+  whole = true,
+): LoadedTemplate =>
+  kind === 'video' && t.category === 'presentation' ? { ...t, ...templateScenes(t, whole) } : t
+
 /** a library template with its pictures inlined, as a template to lay pages out with */
 function inlined(t: LoadedTemplate) {
   const { doc, missingAssets } = designFromTemplate(t)
+  const { width, height, pages, flyThrough } = doc
   return {
-    t: { ...t, width: doc.width, height: doc.height, pages: doc.pages },
+    // the fly-through's stops are the new page ids
+    t: { ...t, width, height, pages, ...(flyThrough ? { flyThrough } : {}) },
     missing: missingAssets.length ? { missingAssets } : {},
   }
 }
@@ -189,7 +229,7 @@ export function applyTemplateTo(
   sample: boolean,
   onePage?: { templatePage: unknown; page?: unknown; layout?: unknown },
 ): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
-  const { t, missing } = inlined(template)
+  const { t, missing } = inlined(asScenes(template, doc.kind, !onePage))
   if (onePage) {
     // one page of it (docs/spec/agent-editors.md, One template page): added after the last
     // page unless --page names one; --layout names the page it lays out
@@ -248,6 +288,20 @@ export function writeContentTo(
       undefined,
       { reason: 'missing_argument' },
     )
+  const { doc: written, detail } = layContent(doc, parsed.slides, template, kind)
+  return {
+    doc: written,
+    detail: { ...detail, ...(parsed.ignored.length ? { ignored: parsed.ignored } : {}) },
+  }
+}
+
+/** The pages laid out with `template`, else with the file's own design. */
+export function layContent(
+  doc: ArtboardDocument,
+  slides: ContentSlide[],
+  template: LoadedTemplate | undefined,
+  kind: DocKind,
+): { doc: ArtboardDocument; detail: Record<string, unknown> } {
   // a video takes a design's templates and a design a video's (docs/spec/video.md, 1)
   if (template && kindFamily(docKindFor(template.category)) !== kindFamily(kind))
     throw new CliError(
@@ -256,7 +310,6 @@ export function writeContentTo(
       undefined,
       { reason: 'invalid_argument' },
     )
-  const slides = parsed.slides
   // a page without a role gets the rules' role
   const roles = slideRoles(slides, {}, kind)
   const size = { width: doc.width, height: doc.height }
@@ -275,7 +328,6 @@ export function writeContentTo(
       moved: result.moved,
       ...(result.split ? { split: result.split } : {}),
       ...(result.emptySections.length ? { emptySections: result.emptySections } : {}),
-      ...(parsed.ignored.length ? { ignored: parsed.ignored } : {}),
       ...(result.droppedLinks.length ? { droppedLinks: result.droppedLinks } : {}),
       ...(result.fonts.length ? { fonts: result.fonts } : {}),
       ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),

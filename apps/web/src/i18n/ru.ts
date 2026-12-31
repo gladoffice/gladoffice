@@ -281,6 +281,8 @@ export default {
   openingWorkspace: 'Открытие рабочего пространства…',
   downloadingEditor: 'Скачивание редактора ({name})…',
   editorFrameTitle: 'Редактор ({kind}): {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Не удалось загрузить редактор. Проверьте подключение и повторите попытку. Чтобы редактор открывался без сети, его нужно хотя бы раз загрузить онлайн.',
   couldNotOpenTitle: 'Не удалось открыть {name}',
@@ -456,7 +458,6 @@ export default {
   importAnimations: 'Анимации',
   importSlides: 'Переходы и параметры слайдов',
   importObjects: 'Диаграммы (теперь изображения) и неподдерживаемые объекты',
-  importComments: 'Цепочки комментариев (остаются в файле, не отображаются)',
   agentDock: 'ИИ-помощник',
   agentDockOpen: 'Открыть ИИ-помощника',
   agentDockClose: 'Закрыть ИИ-помощника',
@@ -828,6 +829,8 @@ export default {
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',
   openFolderMenu: 'Открыть папку…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Версий пока нет. При каждом сохранении документа в историю на этом устройстве добавляется его версия.',
   versionPreview: 'Предварительный просмотр',

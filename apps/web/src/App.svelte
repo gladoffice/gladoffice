@@ -39,6 +39,7 @@
   import { notify } from './lib/notices.svelte'
   import { followInstallRoute, install, installClosed } from './lib/install.svelte'
   import { platform } from '@gladoffice/platform'
+  import { setAiMakes } from '@gladoffice/platform/ai-makes'
   import type {} from '@gladoffice/ui/file-menu-host'
   import type { Component } from 'svelte'
   import { lazyOnOpen } from './lib/lazy-on-open.svelte'
@@ -196,9 +197,12 @@
       pictures: ai.pictures,
       direct: ai.direct,
       prompt: ai.prompt,
+      makes: ai.makes,
     } as const
     untrack(() => broadcast(message))
   })
+  // the editors in this page (Image) have no message: they read the shell's own root
+  $effect(() => setAiMakes(ai.available ? ai.makes : 'none'))
   // annotate mode is offered while an outside AI is connected (docs/spec/ai.md, Annotate for AI)
   $effect(() => {
     const message: ShellToEditor = { type: 'outside-ai', names: [...pageBridge.clients] }

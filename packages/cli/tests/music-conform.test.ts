@@ -3,7 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseMusicFile } from '@gladoffice/music-core'
+import { newScore, parseMusicFile } from '@gladoffice/music-core'
+import { renderMusic, songStems } from '../src/formats/music'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -123,6 +124,26 @@ describe('music film timing', () => {
     const human = await run(['music', 'read', path, '--timeline'], { cwd: dir, env })
     expect(human.stdout).toContain('2 a/2 2.400 s 4/4 100 bpm')
     expect(human.stdout).toContain('end 19.200 s')
+  })
+
+  it('a render holds the bars of rest at the end of the score, and --end reaches into them', async () => {
+    const doc = newScore()
+    doc.global.bpm = 120
+    const track = doc.tracks.find((t) => t.kind === 'notes')
+    doc.tracks = [track!]
+    const quarter = { pitch: 60, dur: { base: 4 as const } }
+    const rests = Array.from({ length: 9 }, () => ({ notes: {} }))
+    doc.sections = [{ id: 'a', name: 'A', bars: [{ notes: { [track!.id]: [quarter] } }, ...rests] }]
+    doc.form = ['a']
+    const seconds = async (options: object) =>
+      (await renderMusic(doc, 'wav', options)).detail.seconds
+    // the reverb ends in the second bar
+    expect(await seconds({})).toBe(20)
+    expect(await seconds({ end: 16 })).toBe(16)
+    expect(await seconds({ end: 99 })).toBe(20)
+    expect(await seconds({ tail: true })).toBe(20)
+    const { stems } = await songStems(doc, { lossy: false, muted: false, tail: false })
+    expect(stems.length / stems.sampleRate).toBe(20)
   })
 
   it("music render without --end stops at the score's end with a short fade; --tail keeps the tail", async () => {

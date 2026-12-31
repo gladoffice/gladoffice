@@ -354,6 +354,34 @@ it('an SVG goes into the PDF as vectors, or as a picture with a note where they 
   expect(result.files[1]!.notes).toEqual([expect.stringContaining('as a picture')])
 })
 
+it('a sheet becomes chart slides, a CSV as it is, a workbook through its CSV', async () => {
+  const { readGlad } = await import('@gladoffice/artboard/export/glad-package')
+  const choice = { kind: 'sheets' as const, target: target({ id: 'glad', via: 'outline-deck' }) }
+  const csv = 'Town,People\nLyon,5\nNice,3'
+  behaviour.save = async () => ({ bytes: new TextEncoder().encode(csv), mimeType: 'text/csv' })
+  const result = await convertFiles([job('towns.xlsx', choice)])
+  expect(hosts[0]!.save.mock.calls[0]![0]).toBe('csv')
+  const deck = await readGlad(result.files[0]!.bytes)
+  expect(deck.pages[1]!.elements.map((el) => el.type)).toEqual(['text', 'chart'])
+})
+
+it('a document becomes a presentation through its Markdown', async () => {
+  const { readGlad } = await import('@gladoffice/artboard/export/glad-package')
+  const choice = { kind: 'docs' as const, target: target({ id: 'glad', via: 'outline-deck' }) }
+  const markdown = new TextEncoder().encode('# Plan\n\n## Why\n\n- one\n\n![x](x.png)')
+  behaviour.save = async () => ({ bytes: markdown, mimeType: 'text/markdown' })
+  const result = await convertFiles([job('plan.docx', choice)])
+  expect(hosts[0]!.save.mock.calls[0]![0]).toBe('md')
+  expect(result.files[0]!.name).toBe('plan.glad')
+  // Docs' own notes stay beside it
+  expect(result.notes.map(({ text }) => text)).toEqual([
+    'an alert',
+    'The pictures of the document are not on the slides',
+  ])
+  const deck = await readGlad(result.files[0]!.bytes)
+  expect(deck.pages.map((page) => page.role)).toEqual(['title', 'content'])
+})
+
 it('a conversion that takes too long is skipped with that reason', async () => {
   const { HiddenEditorError } = await import('../src/hidden-editor')
   openHidden.mockRejectedValueOnce(new HiddenEditorError('timeout'))

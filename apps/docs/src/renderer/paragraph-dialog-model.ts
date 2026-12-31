@@ -3,7 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Block, StyleInfo } from '@gladoffice/docx-engine'
 import { closeHistory } from '@tiptap/pm/history'
-import { alignAttrFor, effectiveBidi } from '@gladoffice/docs-core/editor/direction'
+import { alignAttrIn, shownAlign } from '@gladoffice/docs-core/editor/direction'
 import type { Op } from '@gladoffice/docs-core/ai/ops'
 import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
 import { unitAttrs, type ParaUnits, type UnitScale } from '@gladoffice/docs-core/editor/para-units'
@@ -123,7 +123,7 @@ export function paragraphDraft(
     (styles && [...styles.values()].find((item) => item.type === 'paragraph' && item.isDefault)) ||
     undefined
   return {
-    align: (attrs.align as AlignValue | null) ?? (effectiveBidi(attrs) ? 'right' : 'left'),
+    align: shownAlign(styles, attrs) as AlignValue,
     outline: outlineLevelOf(editor).level,
     line: lineSpacingFromAttrs(attrs),
     indentLeft: Number(attrs.indentLeft) || 0,
@@ -196,7 +196,7 @@ export function applyParagraphDraft(
       ? {
           ...attrs,
           ...units,
-          align: alignAttrFor(draft.align, target.image ? false : effectiveBidi(target.attrs)),
+          align: alignAttrIn(editor, target.pos, draft.align),
         }
       : { ...attrs, ...units }
     if (Object.keys(own).length)

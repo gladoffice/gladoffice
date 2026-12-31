@@ -140,7 +140,12 @@ The shell refuses a file before its editor reads it when it is larger than 256 M
 limit in the tab's failure panel (`refusedForSize`, 2026-12-30; `a file past what its editor can
 open is refused before the editor loads`, `apps/web/tests/workspace-opening-progress.test.ts`);
 other kinds have the caps below;
-an editor's mount error or `onOpenFailed` becomes the tab's failure screen. Docs, Sheets,
+an editor's mount error or `onOpenFailed` becomes the tab's failure screen, and so does an
+opening still under the loading screen after three minutes, whatever it waits for
+(`watchOpening`, 2026-12-31). Nothing is stopped or refused by that: a file that opens after all
+removes the panel, and a prompt or the editor's own progress, which lift the loading screen, are
+not timed (`an opening that never ends gets the failure panel, and one that ends after all removes
+it`, `apps/web/tests/workspace-opening-progress.test.ts`). Docs, Sheets,
 PDF, Design and Slides run in same-origin `editor.html` iframes, Code & Text and Music in
 the shell page, so a parse on any of their page threads freezes the whole window.
 
@@ -2227,9 +2232,10 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
    - `main-headers`: the main site's CSP (`form-action 'none'`, `object-src 'none'`,
      `base-uri`, `frame-ancestors`; the font site in `font-src`, each picture site in
      `img-src`), COOP `same-origin`, COEP `require-corp`, `nosniff`, `no-referrer`,
-     `Strict-Transport-Security`, `Permissions-Policy` (no camera, location or payment; the
+     `Strict-Transport-Security`, `Permissions-Policy` (no location or payment; the
      microphone for the site itself, which Record in Audio and on a video's Voice lane asks
-     for, the editor frames allowed it by `allow`), `no-cache` on the page; a hashed
+     for, and the camera, which a recorded talk's picture asks for; the editor frames are allowed the
+     microphone by `allow`, the Slides one the camera too), `no-cache` on the page; a hashed
      `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
    - `content-site-headers`: every page of the build's `dist-usercontent/` on the content

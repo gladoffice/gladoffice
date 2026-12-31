@@ -323,6 +323,28 @@ async function fontOut(path: string, to: string, from: string) {
 /** the matrix design as a video with a caption (video.md, 10) */
 const CAPTIONED_GLAD = join(tempDir(), 'captioned.glad')
 
+/** the matrix table's columns of numbers as charts (conversions.md, 13) */
+const matrixCharts: Row['check'] = async (out, detail) => {
+  const doc = await readGladFile(out)
+  expect([doc.kind, detail.slides]).toEqual(['deck', doc.pages.length])
+  const chart = doc.pages[1].elements.find((el: { type: string }) => el.type === 'chart').chart
+  expect(chart.categories).toContain('Widget')
+  expect(chart.series[0].values).toContain(42)
+}
+
+/** the matrix document's headings, table and list as slides (conversions.md, 12) */
+const matrixDeck: Row['check'] = async (out, detail) => {
+  const doc = await readGladFile(out)
+  expect([doc.kind, doc.name, detail.slides]).toEqual([
+    'deck',
+    'Conversion Matrix',
+    doc.pages.length,
+  ])
+  const pages = JSON.stringify(doc.pages)
+  expect(pages).toContain('Widget')
+  expect(pages).toMatch(/first bullet|Second Page/)
+}
+
 const ROWS: Row[] = [
   {
     source: fx('matrix.pdf'),
@@ -421,7 +443,29 @@ const ROWS: Row[] = [
         expect(warnings.map((w) => w.code)).not.toContain('pictures_dropped')
       },
     },
+    {
+      source: fx('matrix.md'),
+      alias: ext,
+      to: 'glad',
+      check: matrixDeck,
+    },
   ]),
+  { source: fx('matrix.docx'), to: 'glad', check: matrixDeck },
+  { source: fx('matrix.csv'), to: 'glad', check: matrixCharts },
+  { source: fx('matrix.xlsx'), to: 'glad', check: matrixCharts },
+  { source: fx('matrix.xlsx'), alias: 'xlsm', to: 'glad', check: matrixCharts },
+  // the same outline in a library template's design (conversions.md, 12)
+  {
+    source: fx('matrix.md'),
+    to: 'glad',
+    args: ['--template', 'presentation-a-bowl-your-way-g10181'],
+    check: async (out, detail) => {
+      const doc = await readGladFile(out)
+      expect(detail.template).toBe('presentation-a-bowl-your-way-g10181')
+      expect(JSON.stringify(doc)).toContain('first bullet')
+      expect(doc.pages.length).toBe(detail.slides)
+    },
+  },
   {
     source: fx('matrix.docx'),
     to: 'md',

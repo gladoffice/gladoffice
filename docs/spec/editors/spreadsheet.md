@@ -1122,6 +1122,18 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   show the same; the file keeps its codes and numbers. Docs' and Slides' charts are not concerned.
   Acceptance (unit, `apps/sheets/tests/chart-region.test.ts`): `a chart's axis, labels and
 categories follow the Region`, `a chart in en-US is as before`, `text categories stay as written`.
+  Dates in a chart count from the workbook's epoch, 1904 too (`a %s of a 1904 workbook shows the
+dates of its cells`). A chart inserted from cells whose categories are all numbers has the number
+  format of the first of them at once, as Excel takes it, in the editor, by its assistant and by the
+  CLI, and is saved with numbers for them (`c:numRef`), not text. A chart keeps that format until
+  the file is opened again; its axis is linked to the cells, so it then has theirs, as in Excel. An
+  edit of the data or of the series keeps the numbers and their format, a blank category stays a gap,
+  and a text such as "0012" is saved as text. Acceptance (unit): `a chart of dates has the format of its cells before it
+is saved` (`apps/sheets/tests/ribbon-home-insert.test.ts`), `have the format of their first cell
+when they are numbers`, `are saved as numbers with that format, and as text once one is text`,
+  `keep their numbers and format through an edit`
+  (`packages/xlsx-gateway/tests/chart-values.test.ts`), `addChart over dates saves them as numbers,
+in the format of their cells` (`packages/cli/tests/xlsx-chart-series.test.ts`).
   Acceptance (Rust) `region_csv_reads_the_word_after_the_year`,
   (unit, `packages/sheets-core/tests/region-input.test.ts`)
   `only the short date’s word may follow the year`, `a typed date accepts English and regional AM and PM`,
@@ -1713,17 +1725,23 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       calamine without a formula and keep their stored values. Acceptance:
       `an imported xls keeps its array formula over its range and its repeated formulas`;
       Rust (`convert.rs`): `an_xls_array_formula_stays_one_array_formula_over_its_range`.
-    - An xlsx sheet the workbook names a chart sheet (its relationship type) converts as
+    - An xlsx or xlsb sheet the workbook names a chart sheet (its relationship type) converts as
       an empty sheet beside the others; any other sheet calamine cannot read, such as a
       worksheet without `sheetData`, fails the conversion rather than becoming a blank
       tab. Acceptance: Rust (`convert.rs`):
-      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`,
+      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`, `an_xlsb_with_a_chart_sheet_opens`,
       `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - XLS and XLSB keep the workbook date system, including for times and formula results.
       XLSB future functions keep their Excel names, including nested calls. An unreadable
-      call leaves the stored result. A time of day and a duration of an XLSB show as such, not as
-      dates; its other number formats are not read. Acceptance: `binary_workbooks_keep_the_1904_epoch`,
-      `xlsb_future_functions_and_stored_values`, `a_time_and_a_duration_of_an_xlsb_are_no_dates`.
+      call leaves the stored result. The cells of an XLSB keep their number formats (2026-12-31,
+      `xlsb_formats.rs`): the style index of the cell records and the format tables of
+      `xl/styles.bin`, which calamine does not give, are read beside it; fonts, fills, borders
+      and the formats of empty cells are not. Where a format cannot be read, a date shows as a
+      short date, a time of day and a duration as such, and any other number plain. Acceptance:
+      `binary_workbooks_keep_the_1904_epoch`, `xlsb_future_functions_and_stored_values`,
+      `an_xlsb_keeps_the_number_formats_of_its_cells`,
+      `an_xlsb_format_that_cannot_be_read_leaves_the_cell_plain`,
+      `a_time_and_a_duration_of_an_xlsb_are_no_dates`.
     - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
       corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
       `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel

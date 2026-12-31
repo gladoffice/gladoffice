@@ -3,6 +3,7 @@ out/
 dist/
 dist-tmpl/
 dist-usercontent/
+dist-drive/
 dist-font/
 dist-font[0-9]*/
 dist-img/
@@ -119,6 +120,7 @@ packages/templates/.render/
 # (docs/spec/i18n.md → Traditional Chinese)
 /apps/code/src/i18n/zh-TW.ts
 /apps/web/src/settings/locales/zh-TW.ts
+/apps/web/src/cloud/locales/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
 /apps/scene3d/src/locales/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts
@@ -156,6 +158,8 @@ packages/templates/.render/
 /packages/ai-web/src/agent-panel-queue-locales/zh-TW.ts
 /packages/ai-web/src/agent-panel-sheets-preset-locales/zh-TW.ts
 /packages/ai-web/src/locales/zh-TW.ts
+/packages/ai-web/src/picture-locales/zh-TW.ts
+/packages/ai-web/src/translate-document-locales/zh-TW.ts
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/artboard/src/fly-through/space/city-names/zh-TW.ts
 /packages/artboard/src/fly-through/space/place-names/zh-TW.ts

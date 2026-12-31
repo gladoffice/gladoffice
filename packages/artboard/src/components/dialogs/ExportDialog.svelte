@@ -27,7 +27,7 @@
   import { shownPages } from '../../export/print'
   import { safeFileName } from '../../export/gladoffice-file'
   import { exportStem } from '../../utils/first-title'
-  import { aiGenerationNow, copiesPrompt } from '../../host/ai-mode'
+  import { aiGenerationNow, copiesPrompt } from '@gladoffice/platform/ai-mode'
   import { resolveKind } from '../../export/html/kind'
   import { missingAlt, missingAltList } from '../../export/html/missing-alt'
   import { withoutGenerated } from '../../site/standard'

@@ -283,6 +283,8 @@ export default {
   openingWorkspace: 'Je werkruimte wordt geopend…',
   downloadingEditor: 'Editor ({name}) wordt gedownload…',
   editorFrameTitle: '{kind}-editor: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'De editor kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. Een editor moet één keer online zijn geladen voordat hij offline kan openen.',
   couldNotOpenTitle: '{name} kan niet worden geopend',
@@ -460,7 +462,6 @@ export default {
   importAnimations: 'Animaties',
   importSlides: 'Overgangen en diainstellingen',
   importObjects: 'Grafieken (nu afbeeldingen) en niet-ondersteunde objecten',
-  importComments: 'Opmerkingenthreads (blijven in het bestand, worden niet weergegeven)',
   agentDock: 'AI-assistent',
   agentDockOpen: 'AI-assistent openen',
   agentDockClose: 'AI-assistent sluiten',
@@ -833,6 +834,8 @@ export default {
   versionHistory: 'Versiegeschiedenis',
   versionHistoryMenu: 'Versiegeschiedenis…',
   openFolderMenu: 'Map openen…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Er zijn nog geen versies. Telkens wanneer je dit document opslaat, wordt er een versie op dit apparaat bewaard.',
   versionPreview: 'Voorbeeld',

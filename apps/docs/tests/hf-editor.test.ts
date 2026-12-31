@@ -400,6 +400,18 @@ describe('mountHfEditor', () => {
     expect(editor.isDestroyed).toBe(true)
   })
 
+  it('exits on a real blur after it moved into another strip', async () => {
+    const { host, editor } = mount(RICH)
+    const strip = document.createElement('div')
+    document.body.append(strip)
+    strip.append(editor.view.dom)
+    host.remove()
+    editor.view.dom.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+    await Promise.resolve()
+    expect(editor.isDestroyed).toBe(true)
+    strip.remove()
+  })
+
   it('inserts PAGE / NUMPAGES atoms and DATE fields through the ribbon helpers', () => {
     const commits: HeaderFooter[] = []
     const { handle, editor } = mount({ text: '' }, (next) => commits.push(next))

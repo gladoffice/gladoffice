@@ -515,6 +515,45 @@ describe('whole-table revisions in Word form', () => {
     expect(block!.table!.rows[0]![0]!.paras).toEqual(['one'])
   })
 
+  it.each(['ins', 'del'] as const)(
+    'an embedded document has no tracked form: a tracked %s keeps it as it is',
+    async (kind) => {
+      const chunk = '<w:altChunk r:id="rIdChunk"/>'
+      const type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/aFChunk'
+      const bytes = await buildDocx({
+        bodyXml: chunk + para('After'),
+        extraRels: `<Relationship Id="rIdChunk" Type="${type}" Target="/word/chunk.rtf"/>`,
+        extraParts: [{ path: 'word/chunk.rtf', xml: '{\\rtf1 x}', contentType: 'application/rtf' }],
+      })
+      const saved = await saveDocx(await parseDocx(bytes), [
+        { kind: 'original', docxIndex: 0, revision: { kind, author: 'Bo' } },
+        { kind: 'original', docxIndex: 1 },
+      ])
+      const zip = await JSZip.loadAsync(saved)
+      const body = await zip.file('word/document.xml')!.async('string')
+      expect(body).toContain(`<w:body>${chunk}<w:p>`)
+      expect(body).not.toMatch(/<w:(?:ins|del)[\s>]/)
+      expect(zip.file('word/chunk.rtf')).not.toBeNull()
+    },
+  )
+
+  it('a tracked deletion of a content control marks the paragraphs inside it', async () => {
+    const control = (content: string) =>
+      `<w:sdt><w:sdtPr><w:id w:val="5"/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+    const bytes = await buildDocx({
+      bodyXml: control(para('one') + para('two')) + para('After'),
+    })
+    const parsed = await parseDocx(bytes)
+    const xml = control(para('one') + para('two'))
+    const saved = await saveDocx(parsed, [
+      { kind: 'xml', xml, revision: { kind: 'del', author: 'Bo' } },
+    ])
+    const body = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    expect(body).not.toMatch(/<w:del [^>]*><w:(?:sdt|p)[\s>]/)
+    expect(body.match(/<w:delText/g)).toHaveLength(2)
+    expect(body).toMatch(/<w:sdtContent><w:p>.*<\/w:p><\/w:sdtContent>/)
+  })
+
   it('a save writes a tracked table as marked rows, which reopen as one block revision', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: para('x') }))
     const xml = generateTableModelXml({ rows: [[{ paras: ['one'] }], [{ paras: ['two'] }]] })

@@ -37,6 +37,7 @@ export default {
   'home.shading': 'paragraph background, fill',
   'home.borders': 'paragraph border, lines, box',
   'home.styles-pane': 'styles, heading styles, style list',
+  'home.dictate': 'speech to text, voice typing, microphone',
   'home.find': 'search, look up, locate',
   'home.replace': 'find and replace, substitute, swap',
   'home.select-all': 'select everything',

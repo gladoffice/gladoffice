@@ -235,7 +235,6 @@
         max={50 * TWIPS_PER_CM}
         {disabled}
         ariaLabel={t(label)}
-        live
         onCommit={(twips) => update((twips ?? 0) / TWIPS_PER_CM)}
         onEnter={submit}
       /></span
@@ -293,6 +292,14 @@
           >
         {/each}
       </div>
+      <label class="table-dialog-check"
+        ><input
+          type="checkbox"
+          checked={tableValue.rightToLeft}
+          onchange={(event) =>
+            updateTable('rightToLeft', { rightToLeft: event.currentTarget.checked })}
+        />{t('ribbonTableRightToLeft')}</label
+      >
     </section>
     <section class="table-properties-card">
       <h3>{t('ribbonWrapText')}</h3>

@@ -5,10 +5,18 @@ import { effectsOf } from '../animation/effects'
 import { sampleTimeline } from '../animation/sample'
 import { buildTimeline, pageContext } from '../animation/timeline'
 import { createMedia } from '../media/media'
-import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../types'
-import type { TalkRecording } from '../types-show'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ElementAnimation,
+  MediaElement,
+  Page,
+  Template,
+} from '../types'
+import type { TalkCamera, TalkRecording } from '../types-show'
 import { createDocument, createShape, createText } from '../utils/factory'
 import { planVideo } from '../export/video/plan'
+import { templateScenes } from './scenes'
 import { talkVideo } from './talk-video'
 
 const fade = (more: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -140,7 +148,10 @@ describe('a recorded talk as a video', () => {
     const video = talkVideo(
       deck([page('a'), page('b', [], { hidden: true })], {
         duration: 9000,
-        voice: 'data:audio/webm;base64,AAAA',
+        voice: [
+          { src: 'data:audio/webm;base64,AAAA', at: 10, duration: 3990 },
+          { src: 'data:audio/webm;base64,AAAB', at: 4000, duration: 5000 },
+        ],
         slides: [
           { page: 'a', at: 0 },
           { page: 'b', at: 4000 },
@@ -156,7 +167,69 @@ describe('a recorded talk as a video', () => {
       [2000, undefined],
     ])
     expect(new Set(video.pages.map((p) => p.id)).size).toBe(3)
-    expect(video.audio).toMatchObject([{ track: 'voice', start: 0, duration: 9000 }])
+    expect(video.audio).toMatchObject([
+      { track: 'voice', src: 'data:audio/webm;base64,AAAA', start: 10, duration: 3990 },
+      { track: 'voice', src: 'data:audio/webm;base64,AAAB', start: 4000, duration: 5000 },
+    ])
+  })
+
+  it("the camera's clips stand in their corner at their times, and not on a hidden slide", () => {
+    const src = 'data:video/webm;base64,AAAA'
+    const slides = [
+      { page: 'a', at: 0 },
+      { page: 'b', at: 4000 },
+      { page: 'c', at: 7000 },
+    ]
+    const clips = [
+      { src, at: 100, duration: 3900 },
+      { src, at: 4030, duration: 2980 },
+      { src, at: 7040, duration: 1960 },
+    ]
+    const pictures = (camera: Partial<TalkCamera>) =>
+      talkVideo(
+        deck([page('a'), page('b'), page('c')], {
+          duration: 9000,
+          slides,
+          screens: [{ at: 1000, end: 2000, color: 'black' }],
+          camera: { clips, ...camera },
+        }),
+      )!.pages.map((p) => p.elements.filter((el) => el.type === 'media'))
+    const [first, second, third] = pictures({})
+    expect(first).toMatchObject([
+      {
+        kind: 'video',
+        mimeType: 'video/webm',
+        x: 1460,
+        y: 805,
+        width: 422,
+        height: 237,
+        fit: 'cover',
+        clip: { muted: true },
+        depth: null,
+        time: { start: 100 },
+      },
+    ])
+    // the clip before stands on its last picture until the next one begins
+    expect(second!.map((el) => el.time)).toEqual([{ end: 30 }, { start: 30 }])
+    expect(second![0]).toMatchObject({ clip: { offset: 3900 }, duration: 3900 })
+    expect(third).toHaveLength(2)
+    const round = pictures({ shape: 'round', corner: 'top-left', size: 'large', hidden: ['b'] })
+    expect(round.map((els) => els.length)).toEqual([1, 0, 2])
+    expect(round[0]).toMatchObject([
+      { x: 38, y: 38, width: 432, height: 432, clipShape: { circle: [50, 50, 50] } },
+    ])
+  })
+
+  it('a camera clip runs on over a split of its slide', () => {
+    const video = talkVideo(
+      deck([page('a')], {
+        duration: 700_000,
+        slides: [{ page: 'a', at: 0 }],
+        camera: { clips: [{ src: 'data:video/mp4;base64,AAAA', at: 0, duration: 700_000 }] },
+      }),
+    )!
+    const media = video.pages.map((p) => p.elements[0] as MediaElement)
+    expect(media.map((el) => el.clip)).toEqual([{ muted: true }, { muted: true, offset: 600_000 }])
   })
 
   it('a click plays its build when it was clicked', () => {
@@ -395,5 +468,131 @@ describe('a recorded talk as a video', () => {
     expect(again.pages[0]!.elements[0]!.animation).toMatchObject({ effect: 'pause' })
     expect(number).toMatchObject({ text: '2' })
     expect(number).not.toHaveProperty('field')
+  })
+})
+
+describe('a presentation template as a video', () => {
+  const template = (pages: Page[], more: Partial<Template> = {}): Template => ({
+    id: 'pitch',
+    name: 'Pitch',
+    category: 'presentation',
+    tags: [],
+    width: 1920,
+    height: 1080,
+    palette: [],
+    pages,
+    ...more,
+  })
+
+  it("each slide is a scene as long as the deck's own video shows it", () => {
+    const source = template([
+      page('a', [
+        box('auto', fade({ trigger: 'auto', duration: 600 })),
+        box('first', fade()),
+        box('second', fade({ order: 1, duration: 4000 })),
+      ]),
+      page('b', [box('still')], {
+        transition: { effect: 'push', duration: 700 },
+        transitionSound: { src: 'whoosh', name: 'Whoosh' },
+      }),
+    ])
+    const before = structuredClone(source)
+    const video = templateScenes(source)
+    expect(source).toEqual(before)
+    expect(video).toMatchObject({ id: 'pitch', category: 'video', width: 1920 })
+    const [a, b] = video.pages
+    // builds a second apart, then a second and a half after the last one
+    expect(a!.elements.map((el) => effectsOf(el)[0])).toMatchObject([
+      { trigger: 'auto', at: 0, duration: 600 },
+      { trigger: 'auto', at: 1600, duration: 400 },
+      { trigger: 'auto', at: 3000, duration: 4000 },
+    ])
+    expect(a!.advanceAfter).toBe(8500)
+    expect(b).toMatchObject({
+      advanceAfter: 5000,
+      transition: { effect: 'push', duration: 700 },
+      transitionSound: { src: 'whoosh' },
+    })
+  })
+
+  it('keeps every slide, a timeline straight through its pause points and a loop', () => {
+    const { pages } = templateScenes(
+      template([
+        page('a', [], { hidden: true }),
+        page(
+          'b',
+          [
+            box('late', fade({ trigger: 'auto', at: 3000 })),
+            box('loop', fade({ trigger: 'loop' })),
+          ],
+          {
+            timeline: { length: 6000, segments: [{ start: 0 }, { start: 2000 }] },
+          },
+        ),
+      ]),
+    )
+    expect(pages.map((p) => [p.id, p.advanceAfter])).toEqual([
+      ['a', 5000],
+      ['b', 6000],
+    ])
+    expect(pages[1]).not.toHaveProperty('timeline')
+    expect(pages[1]!.elements.map((el) => effectsOf(el)[0])).toMatchObject([
+      { trigger: 'auto', at: 3000 },
+      { trigger: 'loop' },
+    ])
+  })
+
+  it('a fly-through takes its way before the slide begins', () => {
+    const stops = { a: { t: 0 }, b: { t: 1 } }
+    const { pages, flyThrough } = templateScenes(
+      template([page('a'), page('b', [box('in', fade())])], {
+        flyThrough: { kind: 'road', theme: 'dusk', stops } as unknown as Template['flyThrough'],
+      }),
+    )
+    expect(Object.keys(flyThrough!.stops!)).toEqual(['a', 'b'])
+    const travel = pages[1]!.advanceAfter! - 5000
+    expect(travel).toBeGreaterThan(0)
+    expect(effectsOf(pages[1]!.elements[0]!)[0]!.at).toBe(travel + 1000)
+    // one page of it joins a video that does not fly
+    const alone = templateScenes(
+      template([page('a'), page('b', [box('in', fade())])], {
+        flyThrough: { kind: 'road', theme: 'dusk', stops } as unknown as Template['flyThrough'],
+      }),
+      false,
+    )
+    expect(alone.pages[1]!.advanceAfter).toBe(5000)
+    expect(effectsOf(alone.pages[1]!.elements[0]!)[0]!.at).toBe(1000)
+  })
+
+  it("what another element's click starts stands there, as in the deck's own video", () => {
+    const { pages } = templateScenes(
+      template([page('a', [box('button'), box('answer', fade({ clickOn: 'button' }))])]),
+    )
+    expect(pages[0]!.elements[1]).not.toHaveProperty('hidden')
+    expect(effectsOf(pages[0]!.elements[1]!)).toEqual([])
+  })
+
+  it('a clip a timeline starts with its own Play still plays', () => {
+    const play: ElementAnimation = {
+      effect: 'play',
+      trigger: 'auto',
+      duration: 0,
+      delay: 0,
+      order: 0,
+      at: 1000,
+    }
+    const clip = createMedia({
+      kind: 'video',
+      src: 'data:video/mp4;base64,AAAA',
+      mimeType: 'video/mp4',
+    })
+    const { pages } = templateScenes(
+      template([
+        page('a', [{ ...clip, id: 'film', animation: play }], {
+          timeline: { length: 6000, segments: [{ start: 0 }] },
+        }),
+      ]),
+    )
+    expect(effectsOf(pages[0]!.elements[0]!)).toMatchObject([{ effect: 'play', at: 1000 }])
   })
 })

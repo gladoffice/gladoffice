@@ -24,8 +24,8 @@ fi
 
 # Chromium refuses to start for root with its sandbox on
 dnf install -y util-linux shadow-utils libstdc++ libatomic
-useradd --create-home check
-runuser -u check -- env HOME=/home/check "$node" "$(dirname "$0")/launch-check.mjs" /usr/bin/gladoffice
+useradd --create-home --home-dir /srv/check check
+runuser -u check -- env HOME=/srv/check "$node" "$(dirname "$0")/launch-check.mjs" /usr/bin/gladoffice
 
 # as an update does, this runs the old copy's removal script after the new one's install step
 rpm -U --replacepkgs "$rpm"

@@ -172,9 +172,9 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   `fetch_send` unless its URL is on this computer (a local model; desktop-network.md, Requests
   to this computer), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
   answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
-  `acpProblem_offline`). Turning the switch on stops the local agents already running. A local
-  AI provider on this computer keeps working, as its requests go through `fetch_send`, not
-  Chromium.
+  `acpProblem_offline`). A phone remote (phone-remote.md) is refused too. Turning the switch on
+  stops the local agents and the phone remote already running. A local AI provider on this
+  computer keeps working, as its requests go through `fetch_send`, not Chromium.
 - **The start.** Only the switch (`settings.json`) is read before the window opens. The pinned
   list (about 80,000 URLs, 11 MB) is read without blocking, and a request for one of our sites
   that comes before it is read waits for it; the stale-file prune runs after the window opened, and
@@ -680,8 +680,9 @@ browser: the Slides page opens an empty window and draws the notes, the timer, t
 next one into it. `electron/presenter-window.ts` allows that one pop-up; until 2026-12-24 every
 `window.open` was refused and the button did nothing.
 
-- **Only that window**: an empty address (`about:blank`) with the name `gladoffice-presenter`,
-  asked for in the main window, one at a time. Electron names the frame that opened a window only
+- **Only that window**: an empty address (`about:blank`) with a name `gladoffice-presenter-<frame>`
+  (each Slides frame's own; until 2026-12-31 the app knew only the name without the frame, so the
+  window did not open), asked for in the main window, one at a time. Electron names the frame that opened a window only
   once it exists, so it is made hidden, and one that a frame of another origin opened (a previewed
   embed) is destroyed without being shown. Every other pop-up stays refused.
 - **Its rights**: the main window's security settings and session (sandbox, context isolation, no
@@ -706,9 +707,11 @@ next one into it. `electron/presenter-window.ts` allows that one pop-up; until 2
   keeps no place of its own, asks nothing on closing, and never keeps the app running. Quitting
   (Cmd+Q) leaves it open until the main window closes, so Cancel in that window's question about
   unsaved changes goes on with the show.
+- **Phone remote**: a button in it lets a phone on the same network drive the show
+  ([phone-remote.md](phone-remote.md)).
 
 Acceptance: `apps/desktop/electron/presenter-window.test.ts` (`only an empty window with the
-presenter’s name may open`, `one at a time, and again once it is closed`, `it has the main
+presenter’s name may open`, `the name Slides gives its window is one the app opens`, `one at a time, and again once it is closed`, `it has the main
 window’s security settings and no preload, and shows once its opener is known`, `a window an embed
 opened under that name is closed, never shown`, `it goes nowhere, the app’s own pages included`,
 `it closes with the main window`, `quitting leaves it to the main window, whose question may be

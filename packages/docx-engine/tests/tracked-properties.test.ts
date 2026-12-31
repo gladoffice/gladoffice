@@ -34,7 +34,9 @@ describe('properties with a tracked format change', () => {
     const picture = '<w:r><w:drawing><wp:inline/></w:drawing></w:r>'
     const xml = (jc: string) => `<w:p><w:pPr>${jc}${tracked}</w:pPr>${picture}</w:p>`
     expect(patchImageParagraphXml(xml(''), { align: 'right' })).toBe(xml('<w:jc w:val="right"/>'))
-    expect(patchImageParagraphXml(xml('<w:jc w:val="right"/>'), { align: 'left' })).toBe(xml(''))
+    expect(patchImageParagraphXml(xml('<w:jc w:val="right"/>'), { align: 'left' })).toBe(
+      xml('<w:jc w:val="left"/>'),
+    )
   })
 
   it('a table written again keeps its tracked table and row changes', async () => {

@@ -54,7 +54,7 @@ import {
   shareUnchanged,
   type RestyleDeps,
 } from '../restyle/restyle'
-import { importDesignMdDocument } from '../restyle/designmd'
+import { importDesignMdDocument, type BrandKit } from '../restyle/designmd'
 import type {
   DesignApplied,
   DesignApplyOptions,
@@ -690,12 +690,12 @@ class EditorStore extends Steps {
    * undo step. What changed, or null when nothing was applied; rejects for a file without
    * colour tokens (`code: 'no-tokens'`).
    */
-  async importDesignMd(markdown: string): Promise<DesignMdReport | null> {
+  async importDesignMd(source: string | BrandKit): Promise<DesignMdReport | null> {
     const service = this.designService
     if (!service?.importDesignMd) return null
     let report: DesignMdReport | null = null
     const done = await this.#restyle(async (doc) => {
-      const applied = await importDesignMdDocument(doc, service, markdown, this.designDeps)
+      const applied = await importDesignMdDocument(doc, service, source, this.designDeps)
       report = applied.report
       return applied
     })
@@ -1179,7 +1179,7 @@ class EditorStore extends Steps {
 
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */
   setBackgroundGraphicsHidden(hidden: boolean) {
-    this.#mutate((d) => hideBackgroundGraphics(d.pages[this.pageIndex]!, hidden))
+    this.#mutate((d) => hideBackgroundGraphics(d, d.pages[this.pageIndex]!, hidden))
   }
 
   /** The page's background music, replacing any it had, as one undo step (Background music) */
@@ -1193,14 +1193,14 @@ class EditorStore extends Steps {
 
   /** Reset background: white, no picture, background graphics shown */
   resetPageBackground() {
-    this.#mutate((d) => resetBackground(d.pages[this.pageIndex]!))
+    this.#mutate((d) => resetBackground(d, d.pages[this.pageIndex]!))
   }
 
   /** Apply to all: every page gets this page's background, picture and graphics setting */
   applyBackgroundToAll() {
     this.#mutate((d) => {
       const from = d.pages[this.pageIndex]!
-      for (const page of d.pages) copyBackground(from, page)
+      for (const page of d.pages) copyBackground(d, from, page)
     })
   }
 

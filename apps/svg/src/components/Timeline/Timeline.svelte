@@ -28,7 +28,9 @@
   import { boneEntries } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import {
-    findKeyframe,
+    copiedKeyframes,
+    easedKeyframes,
+    takesEasing,
     getTimelineTickSpacing,
     snapKeyframeDelta,
     TIMELINE_MIN_HEIGHT,
@@ -265,6 +267,7 @@
         : [contextMenu.keyframeId]
       : [],
   )
+  const easedTargets = $derived(easedKeyframes(project, contextTargets))
   const marqueeBox = $derived(marquee ? normalizedBox(marquee) : null)
 
   // The dock is as tall as its rows, within a third of the editor, or as the user dragged
@@ -492,21 +495,7 @@
     if (modifier && letterKey(event) === 'c') {
       event.preventDefault()
       event.stopPropagation()
-      clipboard = selectedKeyframeIds.flatMap((id) => {
-        const match = findKeyframe(project, id)
-        return match
-          ? [
-              {
-                nodeId: match.track.nodeId,
-                ...(match.track.boneId !== undefined ? { boneId: match.track.boneId } : {}),
-                property: match.track.property,
-                time: match.keyframe.time,
-                value: match.keyframe.value,
-                easing: match.keyframe.easing,
-              },
-            ]
-          : []
-      })
+      clipboard = copiedKeyframes(project, selectedKeyframeIds)
       return
     }
     if (modifier && letterKey(event) === 'v') {
@@ -583,21 +572,25 @@
 
 {#snippet trackCell(track: AnimTrack, selected: boolean, propertyName: string)}
   {@const sortedKeyframes = [...track.keyframes].sort((a, b) => a.time - b.time)}
+  {@const eases = takesEasing(track)}
   <div class={['timeline-time-cell', selected && 'is-selected']}>
     {#each sortedKeyframes.slice(0, -1) as keyframe, index (`segment-${keyframe.id}`)}
       <span
-        class={['timeline-keyframe-segment', keyframe.easing.kind === 'hold' && 'is-hold']}
+        class={[
+          'timeline-keyframe-segment',
+          (!eases || keyframe.easing.kind === 'hold') && 'is-hold',
+        ]}
         style:left="{timeX(keyframe.time)}px"
         style:width="{((sortedKeyframes[index + 1].time - keyframe.time) * pixelsPerSecond) /
           1000}px"
-        ><button
-          class="timeline-easing-label"
-          type="button"
-          title={t('timeline.chooseEasing')}
-          onpointerdown={(event) => event.stopPropagation()}
-          onclick={(event) => openEasingMenu(event, keyframe.id)}
-          >{easingLabel(keyframe.easing)}</button
-        ></span
+        >{#if eases}<button
+            class="timeline-easing-label"
+            type="button"
+            title={t('timeline.chooseEasing')}
+            onpointerdown={(event) => event.stopPropagation()}
+            onclick={(event) => openEasingMenu(event, keyframe.id)}
+            >{easingLabel(keyframe.easing)}</button
+          >{/if}</span
       >
     {/each}
     {#each track.keyframes as keyframe (keyframe.id)}
@@ -606,7 +599,7 @@
         class={[
           'timeline-keyframe',
           (keyframeSelected || Math.abs(keyframe.time - currentTime) < 0.001) && 'is-selected',
-          keyframe.easing.kind === 'hold' && 'is-hold',
+          (!eases || keyframe.easing.kind === 'hold') && 'is-hold',
         ]}
         data-keyframe-id={keyframe.id}
         type="button"
@@ -923,64 +916,66 @@
         role="menuitem"
         onclick={() => deleteKeyframes(contextTargets)}>{t('menu.edit.delete')}</button
       >
-      <div role="separator"></div>
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div
-        class="timeline-submenu-wrap"
-        onpointerenter={() => {
-          easingSubmenuOpen = true
-        }}
-      >
-        <button
-          bind:this={easingTrigger}
-          type="button"
-          role="menuitem"
-          aria-label={t('timeline.chooseEasing')}
-          title={t('timeline.chooseEasing')}
-          onclick={() => {
+      {#if easedTargets.length > 0}
+        <div role="separator"></div>
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div
+          class="timeline-submenu-wrap"
+          onpointerenter={() => {
             easingSubmenuOpen = true
-          }}><span>{t('timeline.easing')}</span><Icon name="chevronRight" /></button
+          }}
         >
-        {#if easingSubmenuOpen}
-          <div
-            class="timeline-easing-submenu"
-            role="menu"
-            aria-label={t('timeline.easingPresets')}
-            {@attach submenuOf(easingTrigger)}
+          <button
+            bind:this={easingTrigger}
+            type="button"
+            role="menuitem"
+            aria-label={t('timeline.chooseEasing')}
+            title={t('timeline.chooseEasing')}
+            onclick={() => {
+              easingSubmenuOpen = true
+            }}><span>{t('timeline.easing')}</span><Icon name="chevronRight" /></button
           >
-            <button
-              type="button"
-              role="menuitem"
-              onclick={() => applyEasing(contextTargets, { kind: 'linear' })}
-              >{t('easing.linear')}</button
+          {#if easingSubmenuOpen}
+            <div
+              class="timeline-easing-submenu"
+              role="menu"
+              aria-label={t('timeline.easingPresets')}
+              {@attach submenuOf(easingTrigger)}
             >
-            <button
-              type="button"
-              role="menuitem"
-              onclick={() => applyEasing(contextTargets, { kind: 'hold' })}
-              >{t('easing.hold')}</button
-            >
-            <div role="separator"></div>
-            {#each PRESET_NAMES as name (name)}
               <button
                 type="button"
                 role="menuitem"
-                onclick={() => applyEasing(contextTargets, { kind: 'preset', name })}
-                >{presetLabel(name)}</button
+                onclick={() => applyEasing(easedTargets, { kind: 'linear' })}
+                >{t('easing.linear')}</button
               >
-            {/each}
-            <div role="separator"></div>
-            <button
-              type="button"
-              role="menuitem"
-              onclick={() => {
-                easingEditor = { ids: contextTargets, x: menu.x + 8, y: Math.max(48, menu.y - 170) }
-                contextMenu = null
-              }}>{t('timeline.customEasing')}</button
-            >
-          </div>
-        {/if}
-      </div>
+              <button
+                type="button"
+                role="menuitem"
+                onclick={() => applyEasing(easedTargets, { kind: 'hold' })}
+                >{t('easing.hold')}</button
+              >
+              <div role="separator"></div>
+              {#each PRESET_NAMES as name (name)}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onclick={() => applyEasing(easedTargets, { kind: 'preset', name })}
+                  >{presetLabel(name)}</button
+                >
+              {/each}
+              <div role="separator"></div>
+              <button
+                type="button"
+                role="menuitem"
+                onclick={() => {
+                  easingEditor = { ids: easedTargets, x: menu.x + 8, y: Math.max(48, menu.y - 170) }
+                  contextMenu = null
+                }}>{t('timeline.customEasing')}</button
+              >
+            </div>
+          {/if}
+        </div>
+      {/if}
     </div>
   {/if}
 

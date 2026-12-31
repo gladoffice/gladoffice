@@ -56,6 +56,16 @@
       "note": "registered only for a video document (registerVideoOps); in the app file takes an attached sound (attachment:<index>)"
     },
     {
+      "id": "op.applyBrand",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/cli/tests/designmd.test.ts › applyBrand gives a template the logo, its colours and the fonts"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.cursorPath",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-cursor.ts",
@@ -1046,6 +1056,16 @@
         "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
         "packages/cli/tests/design.test.ts › design setText removes stale runs from the saved file",
         "packages/artboard/src/agent/surface.test.ts › design surface applies catalog ops and undoes the run as one step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.writeTexts",
+      "label": "Write a translation of every text",
+      "surface": "op",
+      "defined": "packages/artboard/src/agent/text-ops.ts",
+      "tests": [
+        "packages/artboard/src/translate/translate.test.ts › writeTexts is a design op, and refuses wrong marks and ids"
       ],
       "status": "covered"
     },
@@ -2310,6 +2330,15 @@
       "defined": "packages/artboard/src/agent/surface.ts",
       "tests": [
         "packages/artboard/src/agent/surface-tools.test.ts › measure_text measures a text's lines and height at a width"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.generate_picture",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/media/generate-picture.test.ts › the assistant has the tool only with a picture provider, asks first, and refuses an outside run"
       ],
       "status": "covered"
     },

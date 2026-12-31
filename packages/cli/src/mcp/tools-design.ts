@@ -15,7 +15,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     description:
       'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): ids, roles, section kinds, post metadata, geometry in page px, text styles, fills, image sources (data URLs summarized), alt text and {{field}} placeholders; a video also its timeline. design_apply ops use these ids and page indexes.',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
-    options: ['page', 'masters'],
+    options: ['page', 'masters', 'texts'],
   },
   {
     name: 'design_apply',
@@ -46,7 +46,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'check',
     images: true,
     description:
-      'Check a .glad design: the template validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay boxes and numbers the issues on each page.',
+      'Check a .glad design: the template validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done.',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       'page',
@@ -63,10 +63,11 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it.',
+      'Create a .glad design from a template (its images inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
+      { key: 'data', kind: 'inline-json' },
       'name',
       { key: 'kind', choices: [...KINDS, 'website'] },
       {
@@ -152,7 +153,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply-template',
     description:
-      "Apply a library template to a .glad design. sample_content, or an empty design, takes the template whole; a document with content is refused (restyle it with design_apply and recolorDesign, or lay its content out on another template with design_write). A template page number takes one page of it instead: added with its sample content after page (an empty page is replaced), or with layout its layout on page, keeping that page's content.",
+      "Apply a library template to a .glad design. sample_content, or an empty design, takes the template whole; a document with content is refused (restyle it with recolorDesign, or use design_write). A template page number takes one page of it instead: added with its sample content after page (an empty page is replaced), or with layout its layout on page, keeping that page's content.",
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       {
@@ -178,7 +179,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'write',
     description:
-      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from design_templates, of the file's kind), else the file's own design. Pages without a role get one by the rules. Replaces every page.",
+      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from design_templates, of the file's kind), else the file's own design. Replaces every page.",
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       {

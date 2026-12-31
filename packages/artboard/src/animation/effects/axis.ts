@@ -2,7 +2,8 @@
 // The variable-axis text effects (docs/spec/motion.md, 2.14 and 9.14). `axis-morph`: the
 // text's weight, width and axes move from `from` to its own while it fades in (as a loop: it
 // breathes to `from` and back). `axis-lens`: letters swell near a lens that follows the
-// pointer, or drifts on a seeded path as a loop (lens.ts).
+// pointer, or drifts on a seeded path as a loop (lens.ts). `axis-wave`: a crest passes
+// through the letters in reading order, loop after loop, by the same runtime.
 import { cssEasing } from '../easing'
 import type { MotionEffect } from '../registry'
 import { mulberry32 } from '../random'
@@ -104,4 +105,30 @@ export const axisLens: MotionEffect = {
   reduced: 'none',
   pptx: null,
   video: 'as a loop: the frame renderer places the lens at lens.ts point(plan, t)',
+}
+
+export const axisWave: MotionEffect = {
+  id: 'axis-wave',
+  kind: 'loop',
+  duration: 3000,
+  easing: 'linear',
+  params: { axes: 'wght 900' },
+  keyframes: () => [
+    { o: 0, ph: 0 },
+    { o: 1, ph: 1 },
+  ],
+  runtime: (ctx) => ({
+    lens: {
+      ...parseAxes(ctx.params.axes),
+      r: 0,
+      l: 0,
+      sd: [0, 0],
+      d: Math.max(1, ctx.duration),
+      loop: 1,
+      wave: 1,
+    },
+  }),
+  reduced: 'none',
+  pptx: null,
+  video: 'the frame renderer places the crest at lens.ts crest(plan, t, at)',
 }

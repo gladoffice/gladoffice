@@ -723,6 +723,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `Enter inside a bookmarked paragraph leaves one bookmark over both halves, in the file too, and Go To lists it once`
   - `Backspace at the start of the next line gives the bookmark back as it was`
   - `a tracked join and a tracked split: Accept All and Reject All keep each bookmark once, on its words`
+  - `with Track Changes on, words typed over a paragraph break leave each bookmark its own words`
   - `Undo and Redo of joins, splits, cuts and pastes keep each bookmark on its words`
   - `joining header lines keeps a bookmark around both words`
   - `joining footnote paragraphs closes a bookmark at its surviving start`

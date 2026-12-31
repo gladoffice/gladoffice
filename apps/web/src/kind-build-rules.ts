@@ -178,7 +178,7 @@ export const officeLastSteps: AfterOpenRule = {
 export const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView|FoldLayer|AgentVeil)|toolbar\/(?:ChartDataDialog|ChartControls|LineControls|SmartArtControls|ShowMenu)|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|SegmentNotes)|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Translate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView|FoldLayer|AgentVeil)|toolbar\/(?:ChartDataDialog|ChartControls|LineControls|SmartArtControls|ShowMenu)|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|SegmentNotes)|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the fold guides of a leaflet, the veil while the AI edits, the notes of the segments of a timeline, the controls of a selected chart, line or diagram, the colour picker and the wheel pager',
   },
   {
@@ -412,7 +412,7 @@ export const hexOnUse = /* @__PURE__ */ viewerOnUse('viewer-hex', 'the reader vi
 export const svgLikely: AfterOpenRule[] = [
   {
     module: /\/apps\/svg\/src\/(?:hooks\/handles-kit|model\/shape-handles)\.ts$/,
-    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section, Properties' Effects, font field and dropdowns",
+    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section, Properties' Effects, font field and dropdowns, the edits of bones",
   },
   {
     module: /\/apps\/svg\/src\/components\/CanvasStage\/TextEditBox\.svelte$/,
@@ -434,6 +434,10 @@ export const svgOnUse: AfterOpenRule[] = [
   {
     module: /\/apps\/svg\/src\/components\/LayersPanel\/LayerContextMenu\.svelte$/,
     why: "the canvas's right-click layer menu, in the Layers panel's chunk (svg-editor.md, Lazy)",
+  },
+  {
+    module: /\/apps\/svg\/src\/store\/insert-asset\.ts$/,
+    why: "the insertion of an asset the shell's library sends the drawing (libraries.md, 3 and 5)",
   },
   {
     module: /\/apps\/svg\/src\/anim-overlay\//,
@@ -590,6 +594,10 @@ export const docsLikely: AfterOpenRule[] = [
     module: /\/packages\/ui\/src\/svelte\/UnitBox\.svelte$/,
     why: "the pt inside the Home tab's font size (FontGroup.svelte), drawn once it is in",
   },
+  {
+    module: /\/apps\/docs\/src\/web-svelte\/PasteOptions\.svelte$/,
+    why: 'Paste Options beside pasted text (docs-dialogs.ts); a paste before it is in shows none',
+  },
 ]
 
 /** Docs' parts loaded on first use and kept offline (`onUseAfterOpen`) */
@@ -611,7 +619,7 @@ export const docsOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog|MailMergeDialog|MarginDialog|PaperSizeDialog|ReferencesCaptionDialog|ReferencesSourceDialog)\.svelte$/,
+      /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog|MailMergeDialog|TranslateDialog|MarginDialog|PaperSizeDialog|ReferencesCaptionDialog|ReferencesSourceDialog)\.svelte$/,
     why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
   },
   {

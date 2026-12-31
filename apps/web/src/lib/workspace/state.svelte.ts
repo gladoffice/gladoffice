@@ -20,11 +20,14 @@ import {
   questionsOf,
 } from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
+import type { AiMakes } from '@gladoffice/platform/ai-makes'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import type { RecentSort } from '../../recent-order'
 import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
+import { openFromCloud, saveToCloud } from '../../cloud/commands'
+import { cloudHere } from '../../cloud/here'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
 import {
   autosave,
@@ -204,6 +207,8 @@ export class Tab {
   failureLimit = $state(false)
   /** the failure is about the user's input or a missing connection: no bug report (quality.md) */
   failureInput = $state(false)
+  /** `failure === true` because the opening takes very long, not because no editor came */
+  failureSlow = $state(false)
   /**
    * The file was made with a newer GladOffice (docs/spec/shell.md, A file of a newer
    * version): with `failure`, it did not open; without, it opened read-only. The panel or
@@ -257,6 +262,8 @@ export class Tab {
   sheetsEngines?: Set<string>
   autosaveTimer?: number
   loadingTimer?: number
+  /** the watch over an opening under the loading screen (tabs.ts, `watchOpening`) */
+  openingTimer?: number
   lastAutosaveError?: string
   /** A new PDF made from these files (Home's PDF card took a drop); never recent files. */
   sources?: OfficeFile[]
@@ -422,7 +429,14 @@ export const recent = $state<{
 /** AI is configured; `pictures`: its model reads pictures (docs/spec/ai.md, Pictures). */
 /** `direct`: the provider is an endpoint, not a local agent (docs/spec/ai-acp.md). */
 /** `prompt`: the provider is copy prompt (docs/spec/ai-copy-prompt.md, 5). */
-export const ai = $state({ available: false, pictures: true, direct: true, prompt: false })
+/** `makes`: what the provider makes on request (docs/spec/generated-pictures.md). */
+export const ai = $state({
+  available: false,
+  pictures: true,
+  direct: true,
+  prompt: false,
+  makes: 'none' as AiMakes,
+})
 
 export const requests = new Map<
   string,
@@ -698,6 +712,14 @@ export function startWorkspace(): void {
   })
   // File › Open folder… in an editor in this page (the desktop app; shell.md)
   window.addEventListener('gladoffice-open-folder-request', () => void openFolder())
+  // File › Open from and Save to Google Drive in an editor in this page (cloud-storage.md)
+  if (cloudHere) {
+    window.addEventListener('gladoffice-open-from-cloud-request', () => void openFromCloud())
+    window.addEventListener('gladoffice-save-to-cloud-request', () => {
+      const tab = activeTab()
+      if (tab) void saveToCloud(tab)
+    })
+  }
   // A command search entry "Save as <type>" in an editor in this page: Save As on that type
   // (command-search.md, Save as and export types; an editor in a frame sends the command)
   window.addEventListener('gladoffice-save-as-request', (event) => {

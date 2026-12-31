@@ -53,6 +53,11 @@ probe. Tests: `tests/acp-*.test.ts`, with a test-only Node agent host
 
 ## Decisions
 
+`askProvider(ask, { lang, at, signal })` from `@gladoffice/ai-web/ask-provider` sends one request
+to the user's provider for an editor's own control and tells a failure in the interface language.
+`TranslateDocumentDialog.svelte` is Translate document's dialog in Docs, Slides and Design; the
+editor gives it a `TranslateHost` (docs/spec/translate-document.md).
+
 `decide(state, questions, { configuration })` from `@gladoffice/ai-web/decide` answers
 typed questions (`noul`, `choice`, `score`) with one forced tool call to the user's chat
 model. See `docs/spec/ai.md`, Decisions.

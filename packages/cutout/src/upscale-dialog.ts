@@ -76,7 +76,7 @@ async function openDialog<T>(
         pixels: options.pixels,
         lang: options.lang,
         ...props,
-        onDone: (result) => finish(result as T | null),
+        onDone: (result: unknown) => finish(result as T | null),
       },
     })
   })
@@ -85,7 +85,11 @@ async function openDialog<T>(
 /** Open Smart Upscale & Enhance; resolves with the result on Apply, null on Close, Cancel or abort. */
 export function openUpscale(options: UpscaleOptions): Promise<UpscaleResult | null> {
   const { maxSide, maxArea } = options
-  return openDialog(options, { kind: 'upscale', maxSide, maxArea })
+  return openDialog(options, {
+    kind: 'upscale',
+    ...(maxSide === undefined ? {} : { maxSide }),
+    ...(maxArea === undefined ? {} : { maxArea }),
+  })
 }
 
 /** Open Smart Denoise; resolves with the result on Apply, null on Close, Cancel or abort. */

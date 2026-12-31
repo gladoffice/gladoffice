@@ -336,7 +336,7 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   ([architecture.md](architecture.md), Outside content).
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only
   the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts`,
-  `media` (microphone, for hum to score and recording), `midi` (keyboard input)
+  `media` (microphone, for hum to score and recording; camera, for the picture of a recorded talk, decision 2026-12-31), `midi` (keyboard input)
   and `screen-wake-lock` (Present). Test in `electron/policy.test.ts`:
   `only the app can use MIDI and even it cannot use system exclusive messages`.
   - **A menu's Paste reads the clipboard** (2026-12-24; `electron/menu-paste.ts`). The preload
@@ -449,7 +449,8 @@ agree:
   answers `{ ok }` or `{ error }` and the preload unwraps it.
 - **Events.** One channel, `gladoffice:event`, `(name, payload)`, sent to the main window
   only: `window-maximized`, `close-requested`, `open-files`, `bridge-mail`,
-  `agent-message`, `agent-permission-answered`, `update-status`, `quickbar-open-recent` (the
+  `agent-message`, `agent-permission-answered`, `update-status`, `phone-remote` (phone-remote.md),
+  `quickbar-open-recent` (the
   quick bar window has its own channel, `gladoffice:quickbar-event`: `quickbar-files`,
   `quickbar-shown`, `quickbar-toggle`: the shortcut while the bar has the focus).
 - **The gate's checks, in order.** The sender is the main window and the calling frame's

@@ -32,12 +32,13 @@ const mergeFieldParagraph = (
 const documentXmlOf = async (bytes: Uint8Array): Promise<string> =>
   (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
 
-/** the run of a field without a result: no text, the field as read */
+/** the run of a field without a result: no text, the field as read, the format a result gets */
 const empty = (instrField: string) => ({
   text: '',
   xeTerm: '',
   instrField,
   fldXml: expect.stringContaining(` ${instrField} </w:instrText>`),
+  fldFormat: expect.any(Object),
 })
 
 describe('MERGEFIELD', () => {

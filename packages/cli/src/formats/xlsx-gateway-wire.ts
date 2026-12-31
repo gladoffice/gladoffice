@@ -13,6 +13,7 @@ import {
   ownCell,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import {
@@ -49,7 +50,7 @@ import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
-import type { cellAfter } from './xlsx-batch-order'
+import { cellAfter, cellBefore, type BatchOp } from './xlsx-batch-order'
 import type { FileFilter, SheetFileState } from './xlsx-gateway-payloads'
 import { officePicture } from './picture-convert'
 
@@ -262,6 +263,7 @@ export function chartAddFromVisual(chart: ChartVisualState): ChartAdd | null {
       values: s.values,
       ...(s.valuesRef === undefined ? {} : { valuesRef: s.valuesRef }),
       ...(s.categoriesRef === undefined ? {} : { categoriesRef: s.categoriesRef }),
+      ...(s.categoryFormat === undefined ? {} : { categoryFormat: s.categoryFormat }),
       ...(s.color === undefined ? {} : { color: s.color }),
     })),
     ...(chart.legend === undefined ? {} : { legend: chart.legend }),
@@ -362,43 +364,72 @@ export function ruleFrom(
   return cut
 }
 
-type RuleDrafts = ReadonlyMap<string, { rules: { rule: object }[] }>
+type RuleDrafts = ReadonlyMap<string, { rules: { rule: object; ranges: readonly RangeBounds[] }[] }>
+
+/**
+ * The save moves and copies the rules of the file, before it writes the batch's: refused where
+ * that would leave one of the batch's behind.
+ */
+export function carryRules(
+  op: Extract<SheetOperation, { op: 'moveRange' | 'copyRange' }>,
+  name: (id: string) => string,
+  drafts: readonly RuleDrafts[],
+  reject: (message: string) => never,
+): void {
+  const copy = op.op === 'copyRange'
+  if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
+  const source = name(op.sourceSheetId ?? op.sheetId)
+  const dest = name(op.sheetId)
+  const from = parseRange(op.source)
+  const to = copyTargetBounds({ ...op, op: copy ? 'copy_range' : 'move_range' })
+  const given = (sheet: string, area: RangeBounds) =>
+    drafts
+      .flatMap((draft) => draft.get(sheet)?.rules ?? [])
+      .filter(({ ranges }) => ranges.some((range) => areasOverlap(range, area)))
+  // a fill down inside the rule's own range needs nothing
+  const fills = ({ ranges }: { ranges: readonly RangeBounds[] }) =>
+    source === dest && ranges.some((range) => holds(range, from) && holds(range, to))
+  if (![...given(source, from), ...given(dest, to)].every(fills))
+    reject(
+      'its cells have a validation or conditional format given earlier in this batch; send this op in a later batch',
+    )
+  if (!copy) moveRules(drafts, source, { from, to, toSheet: dest })
+}
 
 /** The rules the batch gave read the cells where a cut puts them. */
-export function moveRules(
+function moveRules(
   drafts: readonly RuleDrafts[],
   source: string,
   cut: { from: RangeBounds; to: RangeBounds; toSheet: string },
 ): void {
   const move = moveOf({ kind: 'move-range', ...cut }, source)!
-  for (const [home, { rules }] of drafts.flatMap((draft) => [...draft]))
-    for (const each of rules) {
-      const { subType } = each.rule as { subType?: string }
-      const keys = subType === 'formula' ? ['value'] : ['formula1', 'formula2']
-      each.rule = Object.fromEntries(
-        Object.entries(each.rule).map(([key, text]) => [
-          key,
-          keys.includes(key) && typeof text === 'string' && text.startsWith('=')
-            ? moveFormula(text, home, move)
-            : text,
-        ]),
-      )
+  /** a rule, or a threshold inside it */
+  const moved = (part: object, home: string): object => {
+    const { type, subType } = part as { type?: string; subType?: string }
+    const keys = [type, subType].includes('formula') ? ['value'] : ['formula1', 'formula2']
+    const follow = (value: unknown, key = ''): unknown => {
+      if (Array.isArray(value)) return value.map((one) => follow(one))
+      if (typeof value === 'object' && value) return moved(value, home)
+      return keys.includes(key) && typeof value === 'string' && value.startsWith('=')
+        ? moveFormula(value, home, move)
+        : value
     }
+    return Object.fromEntries(Object.entries(part).map(([key, value]) => [key, follow(value, key)]))
+  }
+  for (const [home, { rules }] of drafts.flatMap((draft) => [...draft]))
+    for (const each of rules) each.rule = moved(each.rule, home)
 }
 
 type Link = SheetHyperlinkEdits['edits'][number]
 
-/** The cells of `area` by the address each has after later sorts. */
-function cellsBefore(area: RangeBounds, go: ReturnType<typeof cellAfter>) {
-  const cells = new Map<string, { row: number; column: number }>()
-  for (let row = area.startRow; row <= area.endRow; row++)
-    for (let column = area.startColumn; column <= area.endColumn; column++) {
-      const at = go(row, column)
-      if (at) cells.set(formatAddress(at.row, at.column), { row, column })
-    }
-  return cells
-}
+const THREADED =
+  'has a threaded comment. Move it within this sheet or use Excel to move it across sheets.'
 
+/**
+ * The file's and the batch's notes and links are read as they stand after the whole batch. So each
+ * is taken `back` to its cell at the op, compared with the op's ranges there, and what the op puts
+ * down goes through `after`.
+ */
 export function carryAnnotations(
   op: Extract<SheetOperation, { op: 'moveRange' | 'copyRange' }>,
   name: (id: string) => string,
@@ -406,16 +437,16 @@ export function carryAnnotations(
   notes: Map<string, SheetNote[]>,
   edits: Map<string, Link[]>,
   reject: (message: string) => never,
-  /** where the sorts after the op put a cell of a sheet; the links are read as they stand after them */
-  after: (sheetId: string) => ReturnType<typeof cellAfter>,
+  ops: readonly BatchOp[],
 ) {
+  const index = ops.indexOf(op as unknown as BatchOp)
+  const after = cellAfter(ops, index, op.sheetId)
   const copy = op.op === 'copyRange'
   if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
   const source = name(op.sourceSheetId ?? op.sheetId)
   const dest = name(op.sheetId)
   const from = parseRange(op.source)
   const to = copyTargetBounds({ ...op, op: copy ? 'copy_range' : 'move_range' })
-  const sorted = after(op.sheetId)
   const move = moveOf({ kind: 'move-range', from, to, toSheet: dest }, source)!
   const sheets = [...new Set([source, dest])]
   const arrived: SheetNote[] = []
@@ -423,7 +454,23 @@ export function carryAnnotations(
   const pending: Link[] = []
   for (const sheet of sheets) {
     const state = file(sheet)
-    const go = cellMover(sheet, move)
+    const sheetId = sheet === dest ? op.sheetId : (op.sourceSheetId ?? op.sheetId)
+    const before = cellBefore(ops, index, sheetId)
+    const mover = cellMover(sheet, move)
+    const go = (row: number, column: number) => {
+      const was = before(row, column)
+      const at = was && mover(was.row, was.column)
+      if (was && !at) return null
+      // what leaves its place goes to `dest`
+      if (at?.sheet !== dest) return { sheet, row, column }
+      const put = after(at.row, at.column)
+      return put && { sheet: dest, ...put }
+    }
+    const copied = (own: { row: number; column: number }) => {
+      if (op.op !== 'copyRange') return null
+      const offset = copySourceOffset(op, own.row - from.startRow, own.column - from.startColumn)
+      return after(to.startRow + offset.row, to.startColumn + offset.column)
+    }
     const list = notes.get(sheet) ?? state.notes
     if (!copy && list.length) {
       const left = list.flatMap((note) => {
@@ -431,9 +478,7 @@ export function carryAnnotations(
         if (!at) return []
         if (at.sheet === sheet) return [{ ...note, row: at.row, column: at.column }]
         if (note.author.startsWith('tc='))
-          reject(
-            `${sheet}!${formatAddress(note.row, note.column)} has a threaded comment. Move it within this sheet or use Excel to move it across sheets.`,
-          )
+          reject(`${sheet}!${formatAddress(note.row, note.column)} ${THREADED}`)
         arrived.push({ ...note, row: at.row, column: at.column })
         return []
       })
@@ -449,28 +494,18 @@ export function carryAnnotations(
       links.set(ref, edit.target)
     }
     const kept: Link[] = []
-    const origins =
-      copy && links.size
-        ? cellsBefore(from, after(op.sourceSheetId ?? op.sheetId))
-        : new Map<string, never>()
     if (!copy) state.links.clear()
     for (const [ref, value] of links) {
       const { row, column } = parseAddress(ref)
       const at = go(row, column)
       if (copy) {
-        if (sheet === dest && holds(to, parseRange(ref)))
-          cleared.push({ ...sorted(row, column)!, target: null })
-        const own = sheet === source && origins.get(ref)
-        if (own) {
-          const offset = copySourceOffset(
-            op,
-            own.row - from.startRow,
-            own.column - from.startColumn,
-          )
-          pending.push({
-            ...sorted(to.startRow + offset.row, to.startColumn + offset.column)!,
-            target: value,
-          })
+        const own = before(row, column)
+        if (!own) continue
+        const cell = parseRange(formatAddress(own.row, own.column))
+        if (sheet === dest && holds(to, cell)) cleared.push({ row, column, target: null })
+        if (sheet === source && holds(from, cell)) {
+          const put = copied(own)
+          if (put) pending.push({ ...put, target: value })
         }
       } else if (at) {
         const target = value?.startsWith('#') ? moveLocation(value, sheet, move) : value
@@ -481,6 +516,28 @@ export function carryAnnotations(
       }
     }
     if (!copy && edits.has(sheet)) edits.set(sheet, kept)
+
+    // what stands in rows or columns deleted later is in neither list, and leaves with its cell
+    if (sheet !== source) continue
+    const until = cellAfter(ops.slice(0, index), -1, sheetId)
+    state.cut = state.cut?.filter((one) => {
+      const was = until(one.row, one.column)
+      if (!was || !holds(from, parseRange(formatAddress(was.row, was.column)))) return true
+      const at = copy ? null : mover(was.row, was.column)
+      const put = copy ? copied(was) : at && after(at.row, at.column)
+      if (one.note && !copy && put) {
+        if (sheet !== dest && one.note.author.startsWith('tc='))
+          reject(`${sheet}!${formatAddress(was.row, was.column)} ${THREADED}`)
+        arrived.push({ ...one.note, ...put })
+      } else if (one.target !== undefined && put) {
+        const { target } = one
+        pending.push({
+          ...put,
+          target: !copy && target?.startsWith('#') ? moveLocation(target, sheet, move) : target,
+        })
+      }
+      return copy
+    })
   }
   if (arrived.length) notes.set(dest, [...(notes.get(dest) ?? file(dest).notes), ...arrived])
   if (cleared.length || pending.length)

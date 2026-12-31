@@ -147,6 +147,60 @@ describe('loudness', () => {
     expect(20 * Math.log10(truePeak(mixed(out)))).toBeLessThanOrEqual(-1)
   }, 30_000)
 
+  it('a mix that never passes -1 dBTP is exported sample for sample', async () => {
+    let seed = 3
+    const noise = new Float32Array(framesIn(2500)).map(() => {
+      seed = (seed * 1_103_515_245 + 12_345) >>> 0
+      return seed / 2 ** 31 - 1
+    })
+    // loud at every edge of a measured block, where cutting the sound would invent a peak
+    const tone = new Float32Array(framesIn(2500)).map((_, i) =>
+      Math.cos((2 * Math.PI * 1000 * i) / RATE),
+    )
+    for (const source of [noise, tone])
+      for (const [db, held] of [
+        [-1.05, false],
+        [-0.95, true],
+      ] as const) {
+        const volume = 10 ** (db / 20) / truePeak([source])
+        const plain: AudioJob = {
+          ...job(),
+          sounds: [sound({ src: 'loud', start: 500, volume })],
+          sources: [['loud', [source]]],
+          frames: framesIn(3000),
+        }
+        const out = await masterMix(plain, null)
+        const [sum] = mixWindow(
+          plain.sounds,
+          new Map(plain.sources),
+          0,
+          RATE * 3,
+          RATE * 3,
+          1,
+          false,
+        )
+        const [left] = mixed(out)
+        expect(left.every((v, i) => v === sum[i])).toBe(!held)
+        expect(20 * Math.log10(truePeak(mixed(out)))).toBeLessThanOrEqual(-1)
+      }
+  }, 30_000)
+
+  it('a hot sound too short for a loudness is held under -1 dBTP', async () => {
+    const tone = new Float32Array(framesIn(50)).map((_, i) =>
+      Math.sin((2 * Math.PI * 1000 * i) / RATE),
+    )
+    const short: AudioJob = {
+      ...job(),
+      sounds: [sound({ src: 'tone', start: 1000 })],
+      sources: [['tone', [tone]]],
+      frames: framesIn(1050),
+    }
+    for (const target of [null, -14])
+      expect(20 * Math.log10(truePeak(mixed(await masterMix(short, target))))).toBeLessThanOrEqual(
+        -1,
+      )
+  })
+
   it('measuring gives the page back between seconds of sound, and stops on Cancel', async () => {
     const long: AudioJob = { ...job(), frames: framesIn(600_000) }
     const cancel = new AbortController()
@@ -167,6 +221,6 @@ describe('loudness', () => {
     expect(loudnessTarget({ kind: 'design', film: { loudness: -14 } })).toBeNull()
     // a silent mix is left as it is
     const quiet: AudioJob = { ...job(), sounds: [] }
-    expect(await masterMix(quiet, -14)).toBe(quiet)
+    expect(mixed(await masterMix(quiet, -14))[0].every((v) => v === 0)).toBe(true)
   })
 })

@@ -308,6 +308,22 @@ async function convertOne(
       ...(drawing ? { notes: [t('convertSvgAsPicture')] } : {}),
     }
   }
+  if (target.via === 'outline-deck') {
+    const { csvToDeck, markdownToDeck } = await import('./outline')
+    const id = kind === 'sheets' ? 'csv' : 'md'
+    // a Markdown or CSV file as it is, any other as its editor saves it
+    const source = /\.(md|markdown|csv)$/i.test(file.name)
+      ? { bytes, notes: [] }
+      : await convertOne(
+          file,
+          { kind, target: { id, ext: id, via: 'save' } },
+          settings,
+          options,
+          batch,
+        )
+    const deck = await (id === 'csv' ? csvToDeck : markdownToDeck)(source.bytes, stemOf(file.name))
+    return { ...deck, notes: [...(source.notes ?? []), ...(deck.notes ?? [])] }
+  }
   const pageEditor = pageEditors[kind]
   // an Office template opens as the new document File › Open makes of it
   const editor: HiddenEditor = await openHidden(

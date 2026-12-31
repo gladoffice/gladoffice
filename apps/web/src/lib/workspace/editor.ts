@@ -41,6 +41,7 @@ import {
   saveTab,
   unsavedEdit,
 } from './save'
+import { openFromCloud, saveToCloud } from '../../cloud/commands'
 import { fontEmbeddingAnswer } from './fonts'
 import {
   beginRename,
@@ -50,6 +51,7 @@ import {
   openVersionHistory,
   openWith,
   stopLoading,
+  watchOpening,
 } from './tabs'
 import { captureEditor, createCaptureKeeper } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
@@ -83,6 +85,9 @@ function receive(tab: Tab, data: EditorToShell): void {
   if (tab.agentMount?.receive(data)) return
   if (data.type === 'opening-progress') {
     tab.openingProgress = data.shown
+    // the prompt of a slow editor stands under its failure panel otherwise
+    if (tab.failure === true && tab.failureSlow) tab.failure = undefined
+    if (!data.shown && !tab.mounted) watchOpening(tab)
   } else if (data.type === 'stale-build') {
     window.dispatchEvent(new Event(STALE_BUILD_EVENT))
   } else if (data.type === 'mounted') {
@@ -193,6 +198,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       // Code that did not arrive gets the panel's own connection text, not the browser's.
       const notArrived = isStaleChunkError(data.message)
       tab.failure = notArrived ? true : data.message
+      tab.failureSlow = false
       tab.failureMessage = notArrived ? data.message : undefined
       tab.failureStack = data.stack
       tab.failureLimit = data.limit === true
@@ -304,6 +310,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'open-here') void openFiles(undefined, tab)
     else if (data.command === 'open-folder') void openFolder()
+    else if (data.command === 'open-from-cloud') void openFromCloud()
+    else if (data.command === 'save-to-cloud') void saveToCloud(tab)
     else if (data.command === 'palette') ui.paletteOpen = true
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary({ from: tab.id })
@@ -506,6 +514,7 @@ const opensUnsaved = (tab: Tab): boolean =>
 
 function initialize(tab: Tab, port: MessagePort): void {
   stopLoading(tab)
+  watchOpening(tab)
   if (tab.failure === true) tab.failure = undefined
   tab.newerFormat = undefined
   tab.frame!.contentWindow!.postMessage(
@@ -526,6 +535,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       aiPictures: ai.pictures,
       aiDirect: ai.direct,
       aiPrompt: ai.prompt,
+      aiMakes: ai.makes,
       outsideAi: [...pageBridge.clients],
       front: workspace.active === tab.id,
     } satisfies ShellToEditor,
@@ -556,6 +566,7 @@ export async function mountInPage(
   }
   if (tab.closed || tab.closing || refusedForSize(tab)) return
   stopLoading(tab)
+  watchOpening(tab)
   // a new mount of this tab replaces an earlier editor's open failure and newer-file notice
   if (typeof tab.failure === 'string') tab.failure = undefined
   tab.newerFormat = undefined

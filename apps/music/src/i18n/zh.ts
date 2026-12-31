@@ -630,6 +630,8 @@ export default {
   endingInvalid: '请用数字填写遍数，如1或1, 2。',
   clef: '谱号',
   clefAuto: '自动',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: '高音谱号',

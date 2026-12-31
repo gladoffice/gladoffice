@@ -284,6 +284,8 @@ export default {
   openingWorkspace: 'Ouverture de votre espace de travail…',
   downloadingEditor: 'Téléchargement de l’éditeur ({name})…',
   editorFrameTitle: 'Éditeur {kind} : {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'L’éditeur n’a pas pu se charger. Vérifiez votre connexion et réessayez. Un éditeur doit avoir été chargé une fois en ligne avant de pouvoir s’ouvrir hors ligne.',
   couldNotOpenTitle: 'Impossible d’ouvrir {name}',
@@ -459,7 +461,6 @@ export default {
   importAnimations: 'Animations',
   importSlides: 'Transitions et paramètres des diapositives',
   importObjects: 'Graphiques (désormais des images) et objets non pris en charge',
-  importComments: 'Fils de commentaires (conservés dans le fichier, non affichés)',
   agentDock: 'Assistant IA',
   agentDockOpen: 'Ouvrir l’assistant IA',
   agentDockClose: 'Fermer l’assistant IA',
@@ -838,6 +839,8 @@ export default {
   versionHistory: 'Historique des versions',
   versionHistoryMenu: 'Historique des versions…',
   openFolderMenu: 'Ouvrir un dossier…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Aucune version pour le moment. Une version est conservée sur cet appareil à chaque enregistrement de ce document.',
   versionPreview: 'Aperçu',

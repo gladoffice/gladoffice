@@ -39,6 +39,7 @@ export default {
     'Entourez ce qui doit disparaître, ou utilisez la sélection, puis faites-la glisser sur la zone à copier',
   contentAwareFill: 'Remplissage selon le contenu',
   patching: 'Remplissage…',
+  generativeFill: 'Generative fill',
   patchFailed: 'La zone n’a pas pu être remplie.',
   selectAll: 'Tout sélectionner',
   deselect: 'Désélectionner',

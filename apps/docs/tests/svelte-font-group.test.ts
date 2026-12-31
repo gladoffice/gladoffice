@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { pickMoreColor } from './helpers/more-colors'
 import { Editor } from '@tiptap/core'
+import { TextSelection } from '@tiptap/pm/state'
 import { LANGS } from '@gladoffice/i18n'
 import { resetDeviceFonts } from '@gladoffice/fonts/device'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -528,6 +529,54 @@ it('refuses a pending size Enter when the active target changes before cancellat
   expect(attrs(sub).sizeHalfPoints).toBe(28)
   expect(attrs(view.props.editor).sizeHalfPoints).toBe(24)
 })
+it('a size typed in another unit before the parser is there applies once it is', async () => {
+  let arrive = () => {}
+  const parser = docsDialogs.unitParser
+  const units = await parser.load()
+  const component = vi.spyOn(parser, 'component', 'get').mockReturnValue(undefined)
+  vi.spyOn(parser, 'load').mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        arrive = () => {
+          component.mockReturnValue(units)
+          resolve(units)
+        }
+      }),
+  )
+  const view = ui()
+  const sizes = () => computeFormatState(view.props.editor).fontSizePt
+  const enter = async () => {
+    view.size().focus()
+    await type(view.size(), '20px')
+    key(view.size(), 'Enter')
+  }
+  await enter()
+  expect(view.size().value).toBe('20px')
+  // left before the parser came: dropped, as any draft of this field
+  view.size().blur()
+  arrive()
+  await tick()
+  expect(sizes()).toBe(12)
+  // another place in the text selected meanwhile: dropped too
+  component.mockReturnValue(undefined)
+  await enter()
+  const { editor } = view.props
+  const { doc, selection } = editor.state
+  const select = (next: typeof selection) =>
+    editor.view.dispatch(editor.state.tr.setSelection(next))
+  select(TextSelection.create(doc, selection.from, selection.from + 1))
+  arrive()
+  await tick()
+  expect(editor.state.doc.eq(doc)).toBe(true)
+  expect(view.size().value).not.toBe('20px')
+  select(selection)
+  component.mockReturnValue(undefined)
+  await enter()
+  arrive()
+  await tick()
+  expect(sizes()).toBe(15)
+})
+
 for (const menu of ['fontSize', 'case', 'highlight', 'color'] as const) {
   it(`fences the open ${menu} menu before permission changes render`, async () => {
     const view = ui()

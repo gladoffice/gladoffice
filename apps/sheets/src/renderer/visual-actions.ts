@@ -20,6 +20,7 @@ import {
   isComboChartTypes,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { withCategoryFormat } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
 import { seriesDataEdit } from '@gladoffice/sheets-core/chart-series'
 import type {
@@ -40,6 +41,7 @@ import {
   updateVisualAdd,
 } from './edit-journal'
 import { isCellPicture, placeInCell } from './cell-picture-actions'
+import { readCellFormats } from './cell-formats'
 import { t } from './i18n/locale'
 import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pivot-actions'
 import { readPivotDefinition } from './sheet-pivots'
@@ -218,14 +220,12 @@ export async function handleInsertChart(
     return handleInsertPivotChart(ctx, chartKind)
   // Sidecar-backed read: the Univer grid returns empty for cells outside
   // the streamed window on partially loaded workbooks.
+  const dataRange = `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`
   let values: (string | number | boolean | null | undefined)[][]
+  let formats: string[][]
   try {
-    values = await readChartGridValues(
-      state,
-      runtime,
-      sheetId,
-      `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
-    )
+    values = await readChartGridValues(state, runtime, sheetId, dataRange)
+    formats = await readCellFormats(state, runtime, sheetId, dataRange)
   } catch (error) {
     ctx.setMessage(error instanceof Error ? error.message : t('appChartNeedsNumericColumn'))
     return
@@ -295,6 +295,12 @@ export async function handleInsertChart(
       })),
     },
   }
+  visual.chart!.series = withCategoryFormat(
+    visual.chart!.series,
+    dataRange,
+    values,
+    (row, column) => formats[row - startRow]?.[column - startColumn],
+  )
   pushVisualAddUndo(ctx, runtime, state, visual)
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(t('appChartInserted'))
@@ -603,6 +609,8 @@ export async function insertAiChartVisual(
   const target = workbook?.getSheetBySheetId(op.sheetId)
   if (!workbook || !target) throw new Error(`Unknown sheet: ${op.sheetId}`)
   const values = await readChartGridValues(state, runtime, op.sheetId, op.dataRange)
+  const formats = await readCellFormats(state, runtime, op.sheetId, op.dataRange)
+  const { startRow, startColumn } = parseRange(op.dataRange)
   const visual: WorkbookVisualObject = buildChartVisual({
     id: `added-chart-${Date.now().toString(36)}-${state.editJournal.visualAdds.length + 1}`,
     sheetId: op.sheetId,
@@ -613,6 +621,7 @@ export async function insertAiChartVisual(
     title: op.title,
     anchorCell: op.anchorCell,
     values,
+    numberFormatAt: (row, column) => formats[row - startRow]?.[column - startColumn],
     columnWidthPx: (column) => target.getColumnWidth(column),
   })
   write(() => pushVisualAddUndo(ctx, runtime, state, visual))

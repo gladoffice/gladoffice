@@ -37,6 +37,7 @@ import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError, watchFailedChunks } from './stale-build'
+import { setAiMakes } from '@gladoffice/platform/ai-makes'
 import { createFront } from '@gladoffice/platform/front'
 import { isProtectedPackage } from '@gladoffice/platform/protected-package'
 import {
@@ -220,6 +221,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentWriter = createAgentWriterClient({ sessionId, send })
   agentEndpoint.setAi(message.ai, message.aiPictures)
   setAiDirect(message.aiDirect !== false, message.aiPrompt === true)
+  setAiMakes(message.aiMakes ?? 'none')
   // the editor's Report on GitHub (docs/spec/quality.md, Bug reports): the click is in
   // this frame, so the issue page opens here, before anything awaits, and the copy runs
   // here too; the shell says where else to send it. The frame's own file names stay out.
@@ -380,6 +382,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     } else if (data.type === 'ai') {
       agentEndpoint.setAi(data.available, data.pictures)
       setAiDirect(data.direct !== false, data.prompt === true)
+      setAiMakes(data.makes ?? 'none')
     } else if (data.type === 'outside-ai') {
       outsideAi = outsideNames(data.names)
       handle?.setOutsideAi?.(outsideAi)
@@ -392,6 +395,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
         ...(data.saveWithNote ? { saveWithNote: data.saveWithNote } : {}),
         ...(data.openFolder ? { openFolder: data.openFolder } : {}),
+        ...(data.cloud ? { cloud: data.cloud } : {}),
         ...(data.saveTypes ? { saveTypes: data.saveTypes } : {}),
         ...(data.inspectDocument ? { inspectDocument: data.inspectDocument } : {}),
       }
@@ -482,6 +486,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         import('./office-pdf').then(({ convertOfficeToPdf }) =>
           convertOfficeToPdf(file, options, { lang: currentLang }),
         ),
+      chartFilm: (table, options) =>
+        import('./chart-film').then(({ chartFilm }) => chartFilm(table, options)),
     }
     const { mountEditor } = await loaders[message.kind]()
     if (disposed) return
@@ -655,6 +661,9 @@ window.addEventListener('gladoffice-save-with-note-request', () =>
 window.addEventListener('gladoffice-open-folder-request', () =>
   send({ type: 'command', command: 'open-folder' }),
 )
+// File › Open from and Save to Google Drive: the shell's (docs/spec/cloud-storage.md)
+for (const command of ['open-from-cloud', 'save-to-cloud'] as const)
+  window.addEventListener(`gladoffice-${command}-request`, () => send({ type: 'command', command }))
 // File › Inspect document…: the shell's dialog (docs/spec/office-hidden-data.md, Editors)
 window.addEventListener('gladoffice-inspect-document-request', () =>
   send({ type: 'command', command: 'inspect-document' }),

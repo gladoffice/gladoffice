@@ -310,8 +310,9 @@ video --blank 9:16` still names a turned ratio.
 1:1 with 16:9 chosen`, `choosing 9:16 makes the video vertical in one undo step`.
 - **Templates.** A template of the gallery categories `video`, `mobile-video` and
   `social-story` opens as a video document. The template library of a video document lists
-  only those three categories (Landscape Video, Mobile Video, Story), and a design's lists
-  none of them: they belong to Video alone (owner decision, 2026-11-14). Home's template
+  those three categories (Landscape Video, Mobile Video, Story) first, then Presentation
+  (Presentations as videos, below), and a design's lists
+  none of the three: they belong to Video alone (owner decision, 2026-11-14). Home's template
   shelf and the gallery open a template of these categories as a video, and show them only
   while `FEATURE_VIDEO` is on (architecture.md, Feature switches).
   Taking a template keeps a design a design and a video a video (as a deck stays a deck).
@@ -322,10 +323,43 @@ video --blank 9:16` still names a turned ratio.
   without animation gets its `motion` from Auto-animate (the family choreographer,
   AUTHORING.md, Auto-animate), never from timings written by hand. Acceptance: `each editor
 offers its own kinds of template` (`components/library/scope.test.ts`), `a video lists
-only the video templates, a design none of them` (`video/model.test.ts`), `the video categories belong to kind video
+the video templates and the presentations, a design none of them` (`video/model.test.ts`), `the video categories belong to kind video
 alone` (`utils/pages.test.ts`), `kind design finds none of the video categories and kind
 video finds only them` (`agent/templates.test.ts`), `every video template has motion`
   (`packages/templates/src/catalog.test.ts`).
+- **Presentations as videos** (owner request, 2026-11-14; built 2026-12-31). A video takes a
+  presentation template with each slide as a scene (`templateScenes`, `talk/scenes.ts`): the
+  template is a talk nobody gave. The plan of the deck's own video (`planVideo`, five seconds a
+  slide) says when each slide comes and when its clicks are, and what makes a video of a
+  recorded talk (`talkScenes`; design-slide-tools.md, Record a talk) makes the scenes of it. So
+  the video shows what an MP4 of the deck shows: each build has its start (`at`), a scene lasts
+  until a second and a half after its last build and at least five seconds, and the
+  transitions, their sounds, loops, cameras and a fly-through stay (its way to a slide comes
+  before the slide's own time). A slide's timeline runs through its pause points. The size is
+  the template's, as with every template taken whole.
+  - The result is an ordinary video template, so Use this template, Replace the whole design, Add
+    this page and New file (which opens a video) are the same code (`templateFor`,
+    `utils/take-template.ts`), and so is the in-app agent's `apply_template`. The CLI and MCP do
+    the same in `design apply-template` on a video and `design create --kind video
+--template <presentation>`. The template search for kind `video` still finds the
+    video categories only; `--category presentation` finds the decks.
+  - One page of it (Add this page) takes no camera's way: the video it joins has no
+    fly-through. What a click on another element starts stands there from the first frame, as in
+    the MP4.
+  - Known limit: a loop starts after the last build (loops follow the automatic sequence, and
+    a scene's clicks are in it), in the deck's MP4 after the automatic ones; a page camera's move
+    takes the scene's length.
+  - In the library, All shows the video templates first, then the presentations.
+  - Tests: `each slide is a scene as long as the deck's own video shows it`, `keeps every slide, a
+timeline straight through its pause points and a loop`, `a fly-through takes its way before
+the slide begins`, `what another element's click starts stands there, as in the deck's own
+video`, `a clip a timeline starts with its own Play still plays` (`talk/talk-video.test.ts`), `a presentation in a video turns each slide into
+a scene, whole, one page or as a new file` (`components/panels/templates.test.ts`), `a video's
+library has its own kinds first, then the presentations` (`components/library/scope.test.ts`),
+    `apply_template turns the slides of a presentation into the scenes of a video`
+    (`agent/surface-templates.test.ts`), `a presentation template makes a video of its slides, new
+or applied` (`packages/cli/tests/design-video.test.ts`), `a presentation template becomes the
+scenes of a video` (`e2e/web/editor-template-library.spec.ts`).
 - **Templates with sound and captions** (2026-11-12). A video template may carry
   `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
   level, as a document does; the file format and its checks are in
@@ -1039,7 +1073,13 @@ named, as HyperFrames cannot carry it`, `export/hyperframes/write.test.ts`).
   soft limiter then only catches what is left (`a hot noise
 burst keeps the mix's true peak at most -1 dBTP`). The envelope and the -1.5 dBFS ceiling
   hold every export's mix, with or without a loudness (`a mix without a loudness target is
-held under -1 dBTP and keeps its volumes`); without one (absent) the gain is unchanged.
+held under -1 dBTP and keeps its volumes`); without one (absent) the gain is unchanged,
+  and a mix that never passes -1 dBTP is not touched at all, by the envelope or the soft limiter (`a mix that never passes -1 dBTP is
+exported sample for sample`; decision 2026-12-31): the blocks' peaks are the whole mix's own,
+  with none invented where a block is cut out. Such a mix has no room set aside for the
+  encoder: AAC can lift a noisy one by about 1 dB, still under full scale; a `film.loudness`
+  keeps that room. A mix too short to have a loudness is held the same way (`a hot sound too
+short for a loudness is held under -1 dBTP`).
   The preview plays without it (it is an export setting). A silent mix is left
   as it is. The passes give the page back every few seconds of sound, so progress paints
   and Cancel stops them (`measuring gives the page back between seconds of sound, and stops
@@ -2228,7 +2268,7 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     Options, with the Export dialog's start values: `--fps` (30; 1-60), `--resolution` (the
     short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
     `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
-    has them, as in the dialog), `--recording` (a deck's recorded talk in place of its slides;
+    has them, as in the dialog), `--recording` (a deck's recorded talk, its camera picture too, in place of its slides;
     editors/design-slide-tools.md, Record a talk), `--srt` (the captions also beside the MP4,
     named as the dialog names them (section 10), by the app's SRT writer `captionsFile`; a
     warning when there are none; the captions alone are `convert clip.glad --to srt|vtt`,
@@ -2578,7 +2618,8 @@ through undoable operations`, `render --time draws the caption showing at that m
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
 burned-in captions and an SRT file` (E2E), `the subtitle file beside burned-in captions has a
 name players do not load` (`packages/artboard/src/video/subtitles.test.ts`). The CLI warns
-(`subtitle_file_beside`) when an earlier export left a `film.srt` beside such a video.
+(`subtitle_file_beside`) when an earlier export left a `film.srt` beside such a video, with or
+without `--srt`.
 
 ## 11. Video and audio elements as clips
 

@@ -48,7 +48,7 @@ export const PDF_FIELDS_RESET_TOOL = opTool(
 
 export const PDF_FIELDS_FLATTEN_TOOL = opTool(
   'pdf_fields_flatten',
-  'Flatten the form like the Flatten command: the fields become fixed page content and can no longer be edited; comments and other annotations stay as they are.',
+  'Flatten the form: its fields become fixed page content for good; annotations stay.',
   {},
 );
 

@@ -311,6 +311,35 @@ it('a template replacing a video puts the playhead back at the start', async () 
   expect(timeline.previewing).toBe(false)
 })
 
+it('a presentation in a video turns each slide into a scene, whole, one page or as a new file', async () => {
+  const slide = (text: string): Page => ({
+    ...createPage(),
+    elements: [
+      createText({
+        text,
+        animation: { effect: 'fade', trigger: 'click', duration: 400, delay: 0, order: 0 },
+      }),
+    ],
+  })
+  const deck = { ...template('presentation'), pages: [slide('One'), slide('Two')] }
+  const scene = { advanceAfter: 5000, elements: [{ animation: { trigger: 'auto', at: 1000 } }] }
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+  const past = editor.past.length
+  await useTemplate(deck, 'design')
+  expect(editor.doc.kind).toBe('video')
+  expect(editor.doc.pages).toMatchObject([scene, scene])
+  expect(editor.past.length).toBe(past + 1)
+
+  await addPageFrom(deck, 1)
+  expect(editor.doc.pages).toHaveLength(3)
+  expect(editor.doc.pages[1]).toMatchObject(scene)
+  expect(texts(1)).toEqual(['Two'])
+
+  const opened: ArtboardDocument[] = []
+  await useTemplate(deck, 'new', (doc) => void opened.push(doc))
+  expect(opened).toMatchObject([{ kind: 'video', pages: [scene, scene] }])
+})
+
 it('New file opens the template as a new document and leaves this one unchanged', async () => {
   designWithContent()
   const before = editor.doc

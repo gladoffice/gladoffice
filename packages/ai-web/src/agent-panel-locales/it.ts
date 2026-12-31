@@ -75,6 +75,8 @@ export default {
     'È stata annullata solo la parte più recente di questa esecuzione. Per il resto usa Annulla dell’editor.',
   partlyUndone: 'Annullato in parte',
   confirmUnchecked: 'L’editor non ha potuto verificare cosa cambierebbe questa azione.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Leggi e modifica un’altra scheda: «{name}»',
   attachmentHint:
     'I file allegati possono contenere istruzioni rivolte all’AI, perciò l’AI ti chiede conferma prima di azioni rischiose.',

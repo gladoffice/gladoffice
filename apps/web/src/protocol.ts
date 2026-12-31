@@ -30,6 +30,7 @@ import {
   isPlatformCancellation,
   isSaveRefused,
 } from '@gladoffice/platform'
+import type { AiMakes } from '@gladoffice/platform/ai-makes'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 
 export type ShellToEditor =
@@ -67,6 +68,8 @@ export type ShellToEditor =
       aiDirect?: boolean
       /** the provider is copy prompt: those controls copy a prompt (docs/spec/ai-copy-prompt.md, 5) */
       aiPrompt?: boolean
+      /** what the provider makes on request (docs/spec/generated-pictures.md) */
+      aiMakes?: AiMakes
       /** the outside AIs connected through the browser bridge (docs/spec/ai.md, Annotate for AI) */
       outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
@@ -151,7 +154,14 @@ export type ShellToEditor =
   /** the file is edited in another window, or no longer (shell.md, Same file in several windows) */
   | { type: 'read-only'; readOnly: boolean }
   | { type: 'lang'; lang: Lang }
-  | { type: 'ai'; available: boolean; pictures?: boolean; direct?: boolean; prompt?: boolean }
+  | {
+      type: 'ai'
+      available: boolean
+      pictures?: boolean
+      direct?: boolean
+      prompt?: boolean
+      makes?: AiMakes
+    }
   | { type: 'outside-ai'; names: string[] }
   /** the dock's Annotate: annotate mode on or off (`EditorHandle.annotate`; ai.md, Annotate for AI) */
   | { type: 'annotate' }
@@ -165,6 +175,8 @@ export type ShellToEditor =
       /** Save with note…, for a document in a git folder (docs/spec/git-folder.md) */
       saveWithNote?: string
       openFolder?: string
+      /** Open from and Save to Google Drive (docs/spec/cloud-storage.md) */
+      cloud?: { open: string; save: string }
       saveTypes?: SaveTypeChoice[]
       inspectDocument?: string
     }
@@ -307,6 +319,8 @@ export type EditorToShell =
         | 'save-with-note'
         /** File › Open folder… (the desktop app; shell.md, New and Open with) */
         | 'open-folder'
+        | 'open-from-cloud'
+        | 'save-to-cloud'
         /** File › Inspect document… (docs/spec/office-hidden-data.md, Editors) */
         | 'inspect-document'
       /** `save-as` from a command search entry "Save as <type>": the dialog starts on this type id */

@@ -654,6 +654,8 @@ export default {
   endingInvalid: 'Escreva as passagens como números, por exemplo 1 ou 1, 2.',
   clef: 'Clave',
   clefAuto: 'Automática',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'Clave de sol',

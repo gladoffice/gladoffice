@@ -41,6 +41,9 @@
   provideCalcLive(session.live)
   $effect(keepAwake)
   $effect(() => ui.talk?.screen(session.tools.screen))
+  $effect(() => {
+    if (ui.talk?.over) untrack(session.end)
+  })
   $effect(() => () => {
     ui.customShow = null
   })

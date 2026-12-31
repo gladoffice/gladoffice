@@ -19,6 +19,19 @@ import type { GroupElement, ShapeElement, TableElement } from '../types'
 const square = { width: 1080, height: 1080 }
 const story = { width: 1080, height: 1920 }
 
+it('the comments of a copied page have ids of their own, replies with their thread', () => {
+  const at = { author: 'A', text: 'T', at: '2026-12-31T00:00:00Z', x: 0, y: 0 }
+  const comments = [
+    { ...at, id: 'c' },
+    { ...at, id: 'r', parent: 'c' },
+  ]
+  const [copy] = copyPages({ ...square, pages: [{ ...createPage(), comments }] })
+  const [root, reply] = copy!.comments!
+  expect(['c', 'r']).not.toContain(root!.id)
+  expect(reply!.id).not.toBe('r')
+  expect(reply!.parent).toBe(root!.id)
+})
+
 describe('layout-aware resize', () => {
   it('never distorts shapes: circles stay circles', () => {
     const doc = createDocument(square)

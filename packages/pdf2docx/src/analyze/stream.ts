@@ -11,6 +11,7 @@
  * candidate has to clear every hard gate below AND a confidence threshold.
  * The confidence lands in the Table IR for P4's low-confidence downgrade.
  */
+import { spacedRows } from '../glad/spaced-rows'
 import { taggedCells } from '../glad/tagged-cells'
 import type { Interval, Rect } from '../geometry'
 import { intersectArea, median, mergeIntervals, rectUnion, rectUnionAll } from '../geometry'
@@ -144,6 +145,11 @@ function findCandidates(
   relaxKeyValue = false,
 ): UnitRow[][] {
   const runs: UnitRow[][] = []
+  const spaced = spacedRows(rows, {
+    gapRatio: SPARSE_GAP_MAX_RATIO,
+    alignEms: ALIGN_TOL_EMS,
+    pitchRatio: PITCH_CONT_RATIO,
+  })
   let run: UnitRow[] = []
   const flush = (): void => {
     // absorbed sub-minimum rows may not END a run — a table never finishes
@@ -169,7 +175,7 @@ function findCandidates(
     if (prev !== undefined) {
       const gap = prev.box.y0 - row.box.y1
       const refH = Math.max(prev.box.y1 - prev.box.y0, rowH)
-      gapOk = gap <= maxRowGapRatio * refH
+      gapOk = gap <= maxRowGapRatio * refH || spaced.has(row)
       // sparse-leading tables (P27): journal grids print 7pt digit rows at a
       // 20pt+ pitch, so the height-relative gap never holds. Two strongly
       // tabular rows still pair up under a wider ceiling…

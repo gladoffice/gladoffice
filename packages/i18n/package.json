@@ -12,7 +12,9 @@
     "./lazy-strings": "./src/lazy-strings.ts",
     "./numbering": "./src/numbering.ts",
     "./ocr-languages": "./src/ocr-languages.ts",
-    "./search-rank": "./src/search-rank.ts"
+    "./search-rank": "./src/search-rank.ts",
+    "./translate-languages": "./src/translate-languages.ts",
+    "./translate-texts": "./src/translate-texts.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

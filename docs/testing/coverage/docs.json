@@ -3957,6 +3957,16 @@
       "note": "gallery of 21 target languages (docs.translate:<code> / docs.translate-selection:<code>); the dock test runs French through a mocked provider"
     },
     {
+      "id": "review.translate-document",
+      "label": "Translate document…",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Review.svelte",
+      "tests": [
+        "e2e/web/translate-document.spec.ts › Docs: a document is translated into a copy with its formatting"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "review.ribbonNewComment",
       "label": "New Comment",
       "surface": "ribbon",
@@ -8319,6 +8329,16 @@
       ],
       "status": "exempt",
       "note": "a menu or dialog opener given a command id for command search; what it opens is tracked by its rows and dialog"
+    },
+    {
+      "id": "home.dictate",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Dictate.svelte",
+      "tests": [
+        "apps/docs/tests/dictation.test.ts › Dictate shows its state, keeps the language chosen, and ends with Stop",
+        "e2e/web/dictation.spec.ts › Dictate writes what is said at the caret and turns the microphone off"
+      ],
+      "status": "covered"
     },
     {
       "id": "home.find",

@@ -18,7 +18,6 @@ import { msg } from './i18n'
 import { timeline } from './lazy-parts'
 import { createBlankProject } from './model/factories'
 import { Editor as SvgEditor } from './store/editor.svelte'
-import { insertLibraryItem } from './store/insert-asset'
 import { enterMode } from './store/mode'
 import { importLottieDocument, openSvgText, openVectorFile } from './utils/file-operations'
 import './styles/theme.css'
@@ -232,7 +231,8 @@ export async function mountEditor(
       void editor.setLang(lang)
     },
     // an asset the shell's library chose for this drawing (libraries.md, 3 and 5)
-    insertLibraryItem: (item) => insertLibraryItem(editor, item),
+    insertLibraryItem: async (item) =>
+      (await import('./store/insert-asset')).insertLibraryItem(editor, item),
     setTheme(theme: 'light' | 'dark') {
       editor.theme = theme
     },

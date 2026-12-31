@@ -99,6 +99,7 @@ export const en = {
   resampleSmooth: 'Smooth',
   resampleNearest: 'Nearest neighbor',
   contentFillToolHint: 'Draw around the object to remove it',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Fill the selection from the area around it',
   selectAreaFirst: 'Select an area first',
   // the Levels and Temperature/Tint dialogs' Auto and eyedroppers, Auto Enhance's findings (Auto adjustments)

@@ -10,6 +10,7 @@
  */
 import { SCRIPTS, scriptRuns } from '@gladoffice/fonts/scripts'
 import { fullWidthFindings } from './fill-full-width-core.mjs'
+import { checkOverflow } from './text-overflow.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
@@ -47,7 +48,7 @@ export {
   SITE_PAGE_ROLES,
   TEXT_ROLES,
 }
-import { ANIMATION_EFFECTS } from './animation-effects.mjs'
+import { ANIMATION_EFFECTS, LOOP_EFFECTS } from './animation-effects.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -68,9 +69,6 @@ export const NAV_STYLES = new Set([
   'weight',
   'color',
 ])
-// scripts written without spaces between words; browsers wrap them between dictionary words
-const NO_SPACE_SCRIPTS = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
-const WORDS = new Intl.Segmenter('und', { granularity: 'word' })
 // the shader backgrounds' presets (SHADER_PRESETS in packages/artboard/src/animation/shader-presets.ts)
 const SHADER_PRESETS = new Set([
   'aurora',
@@ -104,21 +102,6 @@ const HOVER_EFFECTS = new Set([
   // batch 3: a press (docs/spec/motion.md, 9.12) and a tilt (9.11)
   'tap-press',
   'hover-tilt',
-])
-const LOOP_EFFECTS = new Set([
-  'float',
-  'rotate-loop',
-  'heartbeat',
-  'line-boil',
-  'mesh-drift',
-  'marquee',
-  // the gallery effects (docs/spec/motion.md, 9.13)
-  'fire-flicker',
-  'lamp-flicker',
-  // batch 4 (docs/spec/motion.md, 9.14)
-  'shader-bg',
-  'living-photo',
-  'turntable-3d',
 ])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
@@ -779,7 +762,7 @@ function checkElement(errors, el, W, H, path, cat) {
         ((el.type !== 'shape' && el.type !== 'image') ||
           !SHADER_PRESETS.has(a.params?.preset ?? 'aurora'))) ||
       (a.effect === 'living-photo' && el.type !== 'image') ||
-      ((a.effect === 'axis-morph' || a.effect === 'axis-lens') && el.type !== 'text') ||
+      (['axis-morph', 'axis-lens', 'axis-wave'].includes(a.effect) && el.type !== 'text') ||
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||
@@ -901,47 +884,13 @@ function checkElement(errors, el, W, H, path, cat) {
       }
       if (el.paragraphs !== undefined) {
         // rich text (schema 2): runs override the base style and join to `text`
-        for (const run of checkRuns(errors, el, where, cat))
-          checkScripts(run.fontFamily ?? el.fontFamily, run.text)
-      } else if (typeof el.text === 'string') checkScripts(el.fontFamily, el.text)
-      // crude overflow check: per-script width estimate (CJK glyphs are full-width,
-      // Arabic is cursive-compact; latin averages ~0.62em). Text wraps inside its box, so
-      // what cannot fit is a word wider than the box, or more wrapped lines than its height.
-      const lineWidth = (line) => {
-        let w = 0
-        for (const ch of line) {
-          if (/[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/.test(ch)) w += 1.0
-          else if (/[؀-ۿ]/.test(ch)) w += 0.5
-          else w += 0.62
-        }
-        return w * el.fontSize * (1 + (el.letterSpacing || 0))
+        const runs = checkRuns(errors, el, where, cat)
+        for (const run of runs) checkScripts(run.fontFamily ?? el.fontFamily, run.text)
+        checkOverflow(el, runs, where, cat)
+      } else {
+        if (typeof el.text === 'string') checkScripts(el.fontFamily, el.text)
+        checkOverflow(el, [], where, cat)
       }
-      const lines = String(el.text).split('\n')
-      // CJK breaks between any two characters; Thai, Lao, Khmer and Burmese between
-      // dictionary words (written without spaces); other scripts between words
-      const words = lines
-        .flatMap((line) => line.split(/[\s぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/))
-        .flatMap((word) =>
-          NO_SPACE_SCRIPTS.test(word) ? Array.from(WORDS.segment(word), (s) => s.segment) : [word],
-        )
-      const widestWord = Math.max(0, ...words.map(lineWidth))
-      if (widestWord > el.width * 1.45)
-        cat.warnings.push({
-          code: 'layout',
-          message: `${where}: a word is wider than its box (est ${Math.round(widestWord)}px vs ${el.width}px wide)`,
-        })
-      const wrapped = lines.reduce(
-        (sum, line) => sum + Math.max(1, Math.ceil(lineWidth(line) / el.width)),
-        0,
-      )
-      const estHeight = wrapped * el.fontSize * (el.lineHeight || 1.2)
-      // an auto-height box grows to its text, as does a text that hugs its lines in auto
-      // layout (the layout engine measures it); tools/render.mjs measures where it ends
-      if (el.autoHeight === false && el.layout?.height !== 'hug' && estHeight > el.height * 1.45)
-        cat.warnings.push({
-          code: 'layout',
-          message: `${where}: text likely overflows its box (est ${wrapped} lines, ${Math.round(estHeight)}px vs ${el.height}px tall)`,
-        })
       break
     }
     case 'shape':

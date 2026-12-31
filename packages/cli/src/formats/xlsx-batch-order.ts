@@ -245,7 +245,12 @@ export function cellAfter(ops: readonly BatchOp[], index: number, sheetId: unkno
   const steps = ops.slice(index + 1).flatMap((op): ((at: Cell) => Cell | null)[] => {
     if (op.sheetId === sheetId && isSorted(op)) {
       const go = cellMover('', moveOf(op.__sorted, '')!)
-      return [({ row, column }) => go(row, column)]
+      return [
+        (at) => {
+          const to = go(at.row, at.column)
+          return to && { row: to.row, column: to.column }
+        },
+      ]
     }
     return shiftsAfter([op], -1, sheetId).map((spec) => (at) => {
       const to = shiftIndex(at[spec.axis], spec)
@@ -254,6 +259,28 @@ export function cellAfter(ops: readonly BatchOp[], index: number, sheetId: unkno
   })
   return (row: number, column: number) =>
     steps.reduce<Cell | null>((at, step) => at && step(at), { row, column })
+}
+
+/** Where a cell of `sheetId` stood before the ops after `index`; null when one of them made it. */
+export function cellBefore(ops: readonly BatchOp[], index: number, sheetId: unknown) {
+  type Cell = { row: number; column: number }
+  const steps = ops.slice(index + 1).flatMap((op): ((at: Cell) => Cell | null)[] => {
+    if (op.sheetId === sheetId && isSorted(op)) {
+      const { area, rows } = op.__sorted
+      return [
+        ({ row, column }) => {
+          const sorted = column >= area.startColumn && column <= area.endColumn
+          return { row: (sorted ? rows[row - area.startRow] : undefined) ?? row, column }
+        },
+      ]
+    }
+    return shiftsAfter([op], -1, sheetId).map(({ axis, start, delta }) => (at) => {
+      if (at[axis] < start) return at
+      return at[axis] < start + delta ? null : { ...at, [axis]: at[axis] - delta }
+    })
+  })
+  return (row: number, column: number) =>
+    steps.reduceRight<Cell | null>((at, step) => at && step(at), { row, column })
 }
 
 /** The notes and links the batch gave before a sort go with their cells, as those of the file do. */

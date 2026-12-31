@@ -33,6 +33,8 @@ export interface ChartAddSeries {
   readonly blanks?: readonly number[] | undefined
   readonly valuesRef?: string | undefined
   readonly categoriesRef?: string | undefined
+  /// Set when the category cells are numbers: their number format.
+  readonly categoryFormat?: string | undefined
   readonly color?: string | undefined
   /// Per-point fills (`c:dPt`), keyed by 0-based point index.
   readonly pointColors?: Readonly<Record<string, string>> | undefined
@@ -592,6 +594,10 @@ export function buildChartXml(chart: ChartAdd): string {
   // Pie-likes have no axes: their titles are ignored.
   const catTitle =
     chart.axisTitles?.category === undefined ? '' : axisTitleXml(chart.axisTitles.category)
+  const catNumFmt =
+    chart.series[0]?.categoryFormat === undefined
+      ? ''
+      : '<c:numFmt formatCode="General" sourceLinked="1"/>'
   const valTitle = chart.axisTitles?.value === undefined ? '' : axisTitleXml(chart.axisTitles.value)
   // CT_Scaling order: orientation, max, min.
   const valScaling =
@@ -671,7 +677,7 @@ export function buildChartXml(chart: ChartAdd): string {
     return (
       groupXml +
       `<c:catAx><c:axId val="${axCat}"/><c:scaling><c:orientation val="minMax"/></c:scaling>` +
-      `<c:delete val="0"/><c:axPos val="b"/>${catTitle}<c:crossAx val="${axVal}"/></c:catAx>` +
+      `<c:delete val="0"/><c:axPos val="b"/>${catTitle}${catNumFmt}<c:crossAx val="${axVal}"/></c:catAx>` +
       `<c:valAx><c:axId val="${axVal}"/>${valScaling}` +
       `<c:delete val="0"/><c:axPos val="l"/>${gridlines}${valTitle}<c:crossAx val="${axCat}"/></c:valAx>` +
       (wantsSecondary
@@ -702,7 +708,7 @@ export function buildChartXml(chart: ChartAdd): string {
           `<c:axId val="${axCat}"/><c:axId val="${axVal}"/>` +
           `${plotCloseTag(chart.chartType)}` +
           `<c:catAx><c:axId val="${axCat}"/><c:scaling><c:orientation val="minMax"/></c:scaling>` +
-          `<c:delete val="0"/><c:axPos val="b"/>${catTitle}<c:crossAx val="${axVal}"/></c:catAx>` +
+          `<c:delete val="0"/><c:axPos val="b"/>${catTitle}${catNumFmt}<c:crossAx val="${axVal}"/></c:catAx>` +
           `<c:valAx><c:axId val="${axVal}"/>${valScaling}` +
           `<c:delete val="0"/><c:axPos val="l"/>${gridlines}${valTitle}<c:crossAx val="${axCat}"/></c:valAx>`
   const legend =
@@ -814,10 +820,11 @@ function buildSeriesXml(
     categories.length === 0
       ? ''
       : '<c:cat>' +
-        (series.categoriesRef
-          ? `<c:strRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
-            `<c:strCache>${pointCount(categories.length)}${strPoints(categories)}</c:strCache></c:strRef>`
-          : `<c:strLit>${pointCount(categories.length)}${strPoints(categories)}</c:strLit>`) +
+        (ours.numericCategoriesXml(series, categories) ??
+          (series.categoriesRef
+            ? `<c:strRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
+              `<c:strCache>${pointCount(categories.length)}${strPoints(categories)}</c:strCache></c:strRef>`
+            : `<c:strLit>${pointCount(categories.length)}${strPoints(categories)}</c:strLit>`)) +
         '</c:cat>'
   const val =
     '<c:val>' +
@@ -910,11 +917,12 @@ function buildScatterSeriesXml(series: ChartAddSeries, index: number): string {
   const xValues = categoriesAreNumeric ? numericCategories : series.values.map((_, i) => i)
   const xVal =
     '<c:xVal>' +
-    (categoriesAreNumeric && series.categoriesRef
-      ? `<c:numRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
-        `<c:numCache><c:formatCode>General</c:formatCode>` +
-        `${pointCount(xValues.length)}${numPoints(xValues)}</c:numCache></c:numRef>`
-      : `<c:numLit>${pointCount(xValues.length)}${numPoints(xValues)}</c:numLit>`) +
+    (ours.numericCategoriesXml(series, categories) ??
+      (categoriesAreNumeric && series.categoriesRef
+        ? `<c:numRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
+          `<c:numCache><c:formatCode>General</c:formatCode>` +
+          `${pointCount(xValues.length)}${numPoints(xValues)}</c:numCache></c:numRef>`
+        : `<c:numLit>${pointCount(xValues.length)}${numPoints(xValues)}</c:numLit>`)) +
     '</c:xVal>'
   const yVal =
     '<c:yVal>' +

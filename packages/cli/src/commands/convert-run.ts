@@ -55,12 +55,7 @@ import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { hasLegacyMacros } from '@gladoffice/platform/compound-file'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { AsyncLocalStorage } from 'node:async_hooks'
-import {
-  formatsForRegion,
-  setRegionScope,
-  type RegionFormats,
-} from '@gladoffice/sheets-core/region-formats'
+import { inRegion } from '../region-scope'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch, serialRunner, type BatchRunner } from './convert-batch'
 import { poolSize, serveConversions, workerRunner, type PoolData } from './convert-pool'
@@ -247,14 +242,6 @@ const KEEPS_MACROS: Readonly<Record<string, string>> = {
   ppsm: 'pptm',
   gladdoc: 'docm',
   gladsheet: 'xlsm',
-}
-
-const conversionRegion = new AsyncLocalStorage<RegionFormats>()
-setRegionScope(() => conversionRegion.getStore())
-
-/** Without a region: en-US, with a CSV's dates left text (spreadsheet.md, Region formats). */
-function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
-  return conversionRegion.run(formatsForRegion(region, true), work)
 }
 
 /** the sources `convert` writes PDF from: `.docx and .xlsx` */
@@ -503,6 +490,16 @@ async function produce(
       throw err
     }
   }
+  if (to === 'glad' && ['csv', 'xlsx', 'xlsm'].includes(from)) {
+    const { tableDesign } = await import('../formats/table-deck')
+    return tableDesign(input, from === 'csv', args, ctx)
+  }
+  if (to === 'glad') {
+    const { outlineDesign } = await import('../formats/outline')
+    const markdown =
+      from === 'docx' ? (await wordMarkdown(input, ctx)).markdown : readDataText(input)
+    return outlineDesign(markdown, basename(input, extname(input)), args, ctx)
+  }
   if (from === 'md' || from === 'markdown') {
     const text = readDataText(input)
     const title = basename(input, extname(input))
@@ -598,38 +595,8 @@ async function produce(
     }
   }
   if (to === 'md') {
-    const doc = await openDocument(readInput(input), 'read')
-    try {
-      const exported = documentHtml(doc, ctx.warn)
-      // Markdown counts on by itself: another number starts a list of its own
-      const html = exported.html.replace(/<\/li><li value="(\d+)"/g, '</li></ol><ol start="$1"><li')
-      const markdown = notesMarkdown(await htmlToMarkdown(html), exported.notes)
-      // a note's mark has an id
-      if (/<su[bp]>/.test(exported.html))
-        ctx.warn({
-          code: 'raised_text_flattened',
-          message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
-          suggestion: 'convert to HTML when they matter',
-        })
-      if (exported.skipped.images > 0) {
-        ctx.warn({
-          code: 'pictures_dropped',
-          message: `${exported.skipped.images} image(s) have no Markdown form and were dropped`,
-          suggestion: 'use `gladoffice docs read --html` when the images matter',
-        })
-      }
-      return {
-        bytes: Buffer.from(markdown.trimEnd() + '\n', 'utf-8'),
-        detail: {
-          blocks: doc.editor.state.doc.childCount,
-          skipped: exported.skipped,
-          formulas_as_text: exported.formulasAsText,
-          notes: exported.notes.length,
-        },
-      }
-    } finally {
-      closeDocument(doc)
-    }
+    const { markdown, detail } = await wordMarkdown(input, ctx)
+    return { bytes: Buffer.from(markdown, 'utf-8'), detail }
   }
   const r = await convertLegacyWorkbook(input, output)
   const source = readInput(input)
@@ -638,6 +605,45 @@ async function produce(
     ctx.warn({ code: 'legacy_sheet_loss', message: `The XLSX copy omits: ${lost.join(', ')}.` })
   const macros = hasLegacyMacros(source)
   return { detail: { ...r, ...(macros ? { macros_removed: true } : {}) } }
+}
+
+/** A Word document's Markdown; what it has no form for is warned about. */
+async function wordMarkdown(
+  input: string,
+  ctx: CommandContext,
+): Promise<{ markdown: string; detail: Record<string, unknown> }> {
+  const doc = await openDocument(readInput(input), 'read')
+  try {
+    const exported = documentHtml(doc, ctx.warn)
+    // Markdown counts on by itself: another number starts a list of its own
+    const html = exported.html.replace(/<\/li><li value="(\d+)"/g, '</li></ol><ol start="$1"><li')
+    const markdown = notesMarkdown(await htmlToMarkdown(html), exported.notes)
+    // a note's mark has an id
+    if (/<su[bp]>/.test(exported.html))
+      ctx.warn({
+        code: 'raised_text_flattened',
+        message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
+        suggestion: 'convert to HTML when they matter',
+      })
+    if (exported.skipped.images > 0) {
+      ctx.warn({
+        code: 'pictures_dropped',
+        message: `${exported.skipped.images} image(s) have no Markdown form and were dropped`,
+        suggestion: 'use `gladoffice docs read --html` when the images matter',
+      })
+    }
+    return {
+      markdown: markdown.trimEnd() + '\n',
+      detail: {
+        blocks: doc.editor.state.doc.childCount,
+        skipped: exported.skipped,
+        formulas_as_text: exported.formulasAsText,
+        notes: exported.notes.length,
+      },
+    }
+  } finally {
+    closeDocument(doc)
+  }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */

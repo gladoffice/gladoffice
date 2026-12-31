@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { fontWidth } from '../keep/fit'
 import { CJK_RE, NO_LINE_END, NO_LINE_START } from './critic-base'
 import type { TextLayouter } from './critic-types'
 
@@ -15,7 +16,7 @@ type Advance = (ch: string, font: string, size: number) => number | undefined
  * Lines from each character's advance, as `estimateMeasurer` breaks them (keep/fit.ts),
  * keeping CJK punctuation with its neighbour as browsers do. Advances come from `measure`
  * where it knows them (the CLI: the GladOffice font files), else from per-script averages
- * (CJK full width, Arabic half, others 0.6 em).
+ * (CJK full width, Arabic half, others 0.6 em at the font's width).
  */
 export function advanceLayouter(measure?: Advance): TextLayouter {
   return {
@@ -28,9 +29,10 @@ export function advanceLayouter(measure?: Advance): TextLayouter {
       let widest = 0
       for (const r of runs) {
         const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
+        const other = (0.6 * fontWidth(r.font)) / 100
         const advance = (ch: string) =>
           (measure?.(ch, r.font, size) ??
-            (CJK_RE.test(ch) || /[\u3000-\u303f]/.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) *
+            (CJK_RE.test(ch) || /[\u3000-\u303f]/.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : other) *
               size) + r.letterSpacing
         for (const piece of r.text.match(PIECES) ?? []) {
           let width = 0

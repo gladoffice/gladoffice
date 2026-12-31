@@ -76,11 +76,15 @@ interface ConfirmText {
  * Before a Save replaces a file another program changed (docs/spec/shell.md, A file changed on
  * disk): Save As is the primary button, so Enter never replaces the file.
  */
-export async function askChangedOnDisk(name: string): Promise<'replace' | 'save-as' | undefined> {
+export async function askChangedOnDisk(
+  name: string,
+  message = `${t('errorChangedOnDisk', { name })} ${t('changedOnDiskAsk')}`,
+  confirm = t('saveAs'),
+): Promise<'replace' | 'save-as' | undefined> {
   let replace = false
   const saveAs = await askConfirm({
-    message: `${t('errorChangedOnDisk', { name })} ${t('changedOnDiskAsk')}`,
-    confirm: t('saveAs'),
+    message,
+    confirm,
     other: { label: t('changedOnDiskReplace'), pick: () => (replace = true) },
   })
   return replace ? 'replace' : saveAs ? 'save-as' : undefined

@@ -274,6 +274,26 @@ export interface EditorContext {
     file: OfficeFile,
     options?: { signal?: AbortSignal; onProgress?(done: number, total: number): void },
   ): Promise<OfficeFile>
+  /**
+   * A table as an animated chart film (docs/spec/data-film.md): the bytes of a new video
+   * document, its values written by the Region. The code that draws it loads on first use.
+   */
+  chartFilm?(
+    table: {
+      names: string[]
+      periods: string[]
+      values: (number | null)[][]
+      unit?: { prefix?: string; suffix?: string; percent?: boolean; decimals?: number }
+      title?: string
+    },
+    options: {
+      kind: 'race' | 'columns' | 'line' | 'ring'
+      title: string
+      seconds: number
+      portrait: boolean
+      rest: string
+    },
+  ): Promise<Uint8Array>
   /** A new PDF tab made from these files: Home's PDF card took a drop. */
   sources?: OfficeFile[]
   /** Without a file or template: the canvas of a new design (Home's Website & App card). */
@@ -702,6 +722,10 @@ export interface SaveOptions {
    * disk). Without it the stored copy counts.
    */
   base?: Uint8Array | null
+  /** where a Save As goes, in place of the save picker: a file in the cloud (cloud-storage.md) */
+  target?: BrowserFileHandle
+  /** an AI's save: refused for a file in the cloud, which only the user sends to */
+  agent?: true
   /** the user chose to replace the file as it is on disk now */
   replace?: true
   /** the recovery copies this save makes obsolete: they go as the saved file is recorded, never before */
@@ -765,10 +789,17 @@ export interface Platform {
      * why it cannot be read, and is stored again. `ask` and `disk`: as on disk now, if readable
      * unasked, else the copy. `quick` (`ask` too): not waiting for a drive that never answers.
      * `signal` ends an `ask` that reads for long: what it then gives is not to be used.
+     * `agent`: an AI opens it, so a file in the cloud is not asked for (cloud-storage.md).
      */
     get(
       id: string,
-      options?: { ask?: boolean; disk?: boolean; quick?: boolean; signal?: AbortSignal },
+      options?: {
+        ask?: boolean
+        disk?: boolean
+        quick?: boolean
+        agent?: boolean | undefined
+        signal?: AbortSignal | undefined
+      },
     ): Promise<OfficeFile | undefined>
     /** Whether `get` gave this stored copy because the file itself could not be read. */
     isUnreadCopy?(file: OfficeFile): boolean

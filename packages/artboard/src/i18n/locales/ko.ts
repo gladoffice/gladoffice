@@ -35,6 +35,8 @@ export default {
   'Upload image': '이미지 업로드',
   'Edit text': '텍스트 편집',
   'Crop image': '이미지 자르기',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': '이미지 바꾸기',
   Copy: '복사',
   Cut: '잘라내기',
@@ -1207,7 +1209,21 @@ export default {
   'Next placeholder': '다음 자리 표시자',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -1637,6 +1653,7 @@ export default {
   'Working…': '처리 중…',
   'Check spelling': '맞춤법 검사',
   'Translate slide': '슬라이드 번역',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': '맞춤법 검사를 마쳤습니다. 수정할 내용이 없습니다.',
   'Nothing to translate.': '번역할 내용이 없습니다.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2330,6 +2347,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     '페이드 인되면서 글꼴의 굵기와 너비가 각자의 값으로 바뀝니다.',
   'Start axes': '시작 축',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     '계기판 바늘이 값을 지나쳤다가 제자리에 안정됩니다.',
   Damping: '감쇠',
@@ -3453,13 +3474,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': '음성 받아쓰기…',
   'Transcribe speech': '음성 받아쓰기',
-  Transcribe: '받아쓰기',
-  'Detect automatically': '자동 감지',
-  Model: '모델',
-  'Standard ({size})': '표준({size})',
-  'Better, slower ({size})': '더 정확하지만 느림({size})',
-  'Speech to text is not available in this build.':
-    '이 빌드에서는 음성 텍스트 변환을 사용할 수 없습니다.',
   'All speech': '모든 음성',
   'Closing this tab stops the transcription.': '이 탭을 닫으면 받아쓰기가 중지됩니다.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3467,7 +3481,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     '이 클립 아래의 자막을 받아쓴 내용으로 바꾸시겠습니까?',
   'The sound to transcribe is longer than an hour.': '받아쓸 소리가 1시간보다 깁니다.',
-  'The speech stays on this device.': '음성은 이 장치를 벗어나지 않습니다.',
   'Downloading the speech model… {percent}%': '음성 모델 다운로드 중… {percent}%',
   'Transcribing… {percent}%': '받아쓰는 중… {percent}%',
   'The speech could not be transcribed.': '음성을 받아쓰지 못했습니다.',
@@ -3539,4 +3552,28 @@ export default {
   'Flat|leaflet': 'Flat',
   'Closed|leaflet': 'Closed',
   'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

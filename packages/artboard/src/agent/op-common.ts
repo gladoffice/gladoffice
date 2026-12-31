@@ -11,6 +11,7 @@ import {
   type Fill,
   type Page,
 } from '../types'
+import type { BrandPlaced, Logo } from '../restyle/brand'
 import type { CueInput } from '../video/model'
 import { textureBase, textureSpec } from '../textures'
 import { textureFill } from '../textures/procedural'
@@ -204,6 +205,10 @@ export interface OpRecord {
   warnings?: string[]
   /** recolorDesign: the text boxes whose font changed (`changed`: the colours moved) */
   fonts?: number
+  /** applyBrand: where the logo and the name went */
+  brand?: BrandPlaced
+  /** writeTexts: the text boxes whose text no longer fits */
+  overflow?: string[]
   /** transcribeCaptions: the speech's language (video-transcribe.ts) */
   language?: string
 }
@@ -273,10 +278,12 @@ export interface OpContext {
   /** the video's speech transcribed for the batch's `transcribeCaptions` ops, by `transcribeKey` */
   transcripts?: ReadonlyMap<string, ResolvedTranscript>
   /**
-   * `importDesignMd`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
+   * `importDesignMd`, `applyBrand`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
    * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead
    */
   designMd?: (doc: ArtboardDocument, markdown: string) => ArtboardDocument
+  /** each `applyBrand` logo read by the host, by its `src` */
+  logos?: ReadonlyMap<string, Logo>
   /**
    * the batch runs in best-effort mode: an op drops what it can drop and applies, with a
    * record warning, instead of being refused (a stepped keyframe ease, kf-step-ease.ts)

@@ -35,6 +35,8 @@ export default {
   'Upload image': '上传图片',
   'Edit text': '编辑文字',
   'Crop image': '裁剪图片',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': '替换图片',
   Copy: '复制',
   Cut: '剪切',
@@ -1199,7 +1201,21 @@ export default {
   'Next placeholder': '下一个占位符',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -1622,6 +1638,7 @@ export default {
   'Working…': '处理中…',
   'Check spelling': '检查拼写',
   'Translate slide': '翻译幻灯片',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': '已检查拼写，无需修改。',
   'Nothing to translate.': '没有可翻译的内容。',
   'Spelling checked. Paragraphs changed: {count}.': '已检查拼写，修改了{count}个段落。',
@@ -2261,6 +2278,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     '淡入的同时，字体的字重和字宽变化为其自身的数值。',
   'Start axes': '起始字轴',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.': '仪表指针摆过其数值，然后稳定下来。',
   Damping: '阻尼',
   Quiver: '颤动',
@@ -3344,12 +3365,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': '转录语音…',
   'Transcribe speech': '转录语音',
-  Transcribe: '转录',
-  'Detect automatically': '自动检测',
-  Model: '模型',
-  'Standard ({size})': '标准（{size}）',
-  'Better, slower ({size})': '效果更好，速度较慢（{size}）',
-  'Speech to text is not available in this build.': '此版本不支持语音转文字。',
   'All speech': '全部语音',
   'Closing this tab stops the transcription.': '关闭此标签页将停止转录。',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3357,7 +3372,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     '要用转录文字替换此剪辑下方的字幕吗？',
   'The sound to transcribe is longer than an hour.': '要转录的声音超过一小时。',
-  'The speech stays on this device.': '语音不会离开此设备。',
   'Downloading the speech model… {percent}%': '正在下载语音模型…{percent}%',
   'Transcribing… {percent}%': '正在转录…{percent}%',
   'The speech could not be transcribed.': '无法转录语音。',
@@ -3428,4 +3442,28 @@ export default {
   'Flat|leaflet': 'Flat',
   'Closed|leaflet': 'Closed',
   'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

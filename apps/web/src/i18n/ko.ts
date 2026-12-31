@@ -279,6 +279,8 @@ export default {
   openingWorkspace: '작업 공간을 여는 중…',
   downloadingEditor: '{name} 편집기 다운로드 중…',
   editorFrameTitle: '{kind} 편집기: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',
@@ -448,7 +450,6 @@ export default {
   importAnimations: '애니메이션',
   importSlides: '화면 전환 및 슬라이드 설정',
   importObjects: '차트(이제 이미지) 및 지원되지 않는 개체',
-  importComments: '스레드 메모(파일에 그대로 남으며 표시되지 않음)',
   agentDock: 'AI 도우미',
   agentDockOpen: 'AI 도우미 열기',
   agentDockClose: 'AI 도우미 닫기',
@@ -803,6 +804,8 @@ export default {
   versionHistory: '버전 기록',
   versionHistoryMenu: '버전 기록…',
   openFolderMenu: '폴더 열기…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone: '아직 버전이 없습니다. 이 문서를 저장할 때마다 이 기기에 버전 하나가 보관됩니다.',
   versionPreview: '미리보기',
   versionCompare: '현재 버전과 비교',

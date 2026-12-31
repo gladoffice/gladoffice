@@ -6,6 +6,7 @@ export const onUse = {
   fontSize: 'Font size',
   selectHint: '⇧ adds to the selection, ⌥ subtracts',
   patching: 'Filling…',
+  generativeFill: 'Generative fill',
   patchFailed: 'The area could not be filled.',
   moreTools: 'More tools',
   pasteNoPicture: 'No image on the clipboard.',

@@ -43,7 +43,7 @@ import {
   type Written,
 } from './export'
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
-import { chartBooks, keepFirstBooks } from './chart-books'
+import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
 import { writeNotes } from './notes'
 import { holdSequences, releaseSequences, triggerIds } from './triggers'
@@ -156,8 +156,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   )
   const nameCopies = lostInCopies(opened, base, notice)
   const cachedCharts = new Set(base.source.cachedCharts)
-  const books = chartBooks(opened, base, cachedCharts)
-  const firstBooks = keepFirstBooks(opened, base)
+  const firstCharts = new Map(base.source.firstCharts)
+  const books = chartBooks(opened, base, cachedCharts, firstCharts)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   const sized = doc.width !== base.snapshot.width || doc.height !== base.snapshot.height
@@ -324,7 +324,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       if (!live) return false
       const slide = opened.deck.slides[index]!
       const xml = live.anchor.originalXml
-      const kept = await keepXml({ opened, index, load, pages, notice }, xml, el, was)
+      const kept = await keepXml({ opened, index, load, pages, notice, books }, xml, el, was)
       if (kept === null) return false
       if (kept !== xml) {
         live.anchor.originalXml = kept
@@ -390,7 +390,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const hides = opened.deck.slides[index]!.masterSpHidden
     const graphics = page.elements.filter((e) => e.master)
     // a slide that hides them stays so: its hidden copies are the layout's too
-    const staysHidden = hides && graphics.length > 0 && graphics.every((e) => e.hidden)
+    const hidden = graphics.length ? graphics.every((e) => e.hidden) : !!page.hidesGraphics
+    const staysHidden = hides && hidden
     const drawn = staysHidden
       ? { ...page, elements: graphics.map(({ hidden: _, ...e }) => e as CanvasElement) }
       : page
@@ -427,8 +428,16 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     // the master's shapes no longer fit: hide them (whatever the slide said before) and
     // write the slide's own copies
-    if (decorationsChanged || (fits && hides && graphics.length))
-      setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, !fits || !!staysHidden)
+    if (decorationsChanged || hidden) {
+      if (!hides) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+    } else if (
+      hides &&
+      // a page without graphics on a layout that has some goes on hiding them
+      (graphics.length
+        ? fits
+        : old.hidesGraphics && mastersFit(opened, index, doc, page, base, redrawn))
+    )
+      setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, false)
     // A new stacking order moves unchanged elements too; otherwise they keep their
     // place among the shapes the import skipped.
     const keptOrder = (ids: string[]) => ids.filter((id) => oldById.has(id) && onPage.has(id))
@@ -611,7 +620,6 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     // embedded fonts are kept for the letters of the slides as parsed
     if (inPlace) materializeSlide(opened, index)
   }
-  firstBooks({ snapshot: doc, source })
   commit(source)
   if (Object.keys(layoutParts.added).length)
     Object.assign((source.masters ??= {}), layoutParts.added)
@@ -649,6 +657,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop && !writeShowLoop(opened, !!doc.show?.loop))
     lost('Loop until Esc')
   await dropOldContentFrom(opened.archive.entries, 'pptx')
+  if (firstCharts.size) source.firstCharts = firstCharts
   return { bytes: await savePptx(opened), notice, source }
 }
 

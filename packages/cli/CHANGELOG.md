@@ -7,7 +7,7 @@
 ### Breaking
 
 - `convert` never writes over a file it reads, by name or through a link, with `--force` too: a PDF's or design's numbered pages take another name (`a-2-01.png`), any other such output is refused (`invalid_argument`).
-- `convert … --srt` (MCP `srt`) writes `subtitles-<name>.srt` beside a video with burned captions (`detail.srt` names it): VLC and mpv loaded `<name>.srt` by itself and showed the captions twice. With `--no-captions` it is `<name>.srt` as before, for the player to load.
+- `convert … --srt` (MCP `srt`) writes `subtitles-<name>.srt` beside a video with burned captions (`detail.srt` names it): VLC and mpv loaded `<name>.srt` by itself and showed the captions twice. With `--no-captions` it is `<name>.srt` as before, for the player to load. A `<name>.srt` left beside a video with burned captions is named by the warning `subtitle_file_beside`.
 - `sheet apply` (MCP `sheet_apply`): `moveRange` now cuts and pastes, including across sheets and onto overlapping cells. References follow the moved cells. Merged cells go with them; a move that would split a merge is refused. Use `copyRange` to shift relative references.
 - The CLI and MCP save a formula such as `=B2:B5*2` as a dynamic array so Excel shows every result. Use `=@B2:B5*2` for one value.
 - MCP `sheet_read`: `cols` is a string of column letters (`A,C,E:G`), as `--cols` takes; its schema asked for a number, so no call could use it.
@@ -68,10 +68,11 @@
 
 - The npm package has the template and music libraries: `design search`, a library id in `--template`, `music search` and `music open` (MCP `design_templates`, `music_library_search`, `music_library_open`, now listed) download what they need from GladOffice's own sites and keep it for offline use. `GLADOFFICE_LIBRARY_SITE=off` allows no download.
 - `design apply` (MCP `design_apply`): `resizeDocument` takes `scaleContent: "whole"`, which scales each page as one drawing, centred; `true`, the default, still lays the content out again.
+- `docs read`, `slides read` and `design read` have `--texts` (MCP `texts`): every text of the document as `{id, place, page?, text}`, its formats as marks `<1>…</1>`, to translate. The new op `writeTexts { texts, lang }` of `docs apply`, `slides apply` and `design apply` writes a translation back with its formatting, and sets the direction of the language.
 - `convert <files> --recipe <file> --out <folder>` (MCP `recipe`): runs a recipe saved in the app's Batch convert, a list of steps such as OCR, compress, watermark and an export format, on every file. Without files it checks the recipe and prints its steps.
 - `pdf apply --region <XX>` (MCP `pdf_apply` `region`) writes the `{date}` and `{time}` of headers, footers and page numbers as that region does; without it they follow the computer’s region.
 - `pdf apply` `pdf_ocr`: the warning `pages_not_read` names the pages whose text could not be recognized.
-- `convert talk.glad --to mp4 --recording` (`webm` too; MCP `recording`) writes the talk recorded while presenting as a video: its voice, the slides and the builds when they were clicked. `design read` shows `recording: {duration, slides}`, and the op `removeRecording` deletes it.
+- `convert talk.glad --to mp4 --recording` (`webm` too; MCP `recording`) writes the talk recorded while presenting as a video: its voice, the camera picture, the slides and the builds when they were clicked. `design read` shows `recording: {duration, slides, camera?}`, the op `removeRecording` deletes it (`only: "camera"`: its camera picture), and `setShowSettings` `camera: {corner, size, shape, hidden}` changes how that picture is shown.
 - `svg apply` (MCP `svg_apply`): `autoRig` gives a drawn person whose layers are named for the standard rig its bones, IK and motions; `svg read` hints at it when the names fit.
 - `svg apply` (MCP `svg_apply`): `setKeys` keys a bone's `scaleX`, its stretch along its own axis; `svg read --time` lists it.
 - `merge` fills Word's own `MERGEFIELD` fields and follows `NEXT` in a .docx, and `--labels` (MCP `labels`) makes a sheet of labels of its first table, a record per cell. A field is filled where it stands, so a table keeps its format; a field that spans several formats is filled in table cells too.
@@ -101,7 +102,8 @@
 - `sheet apply` `editChart` takes `switchRowColumn: true`: the series and the categories of the chart change places, as Switch Row/Column in the editor.
 - `render` (MCP `render`) of a Word or Excel file gives the warning `editor_notice` for what the editor said while it laid the pages out, such as a chart that is missing, as `convert` to PDF does; it said nothing.
 - Warning `text_in_picture` also for a workbook to PDF: it names the words, such as a chart's, that search and copy do not find.
-- `convert` of a design to pptx names a lock, a font weight other than regular and bold and an embed, which PowerPoint does not have, in the warning `settings_left_out`.
+- `convert` of a design to pptx names a lock, a font weight other than regular and bold, a font width or other font axis no family it can name comes near, and an embed, which PowerPoint does not have, in the warning `settings_left_out`.
+- `design check`, `design read` and the template commands measure text at its font width (`fontStretch`), with the font files or without.
 - `docs`, `sheet`, `slides`, `pdf` and `design read` (MCP `*_read`) answer `detail.fingerprint`, which names the version of the file that was read; `apply --fingerprint <id>` (MCP `fingerprint`) refuses a file that has changed since (`stale`, exit 2). A package folder has none.
 - `docs read --fields` (MCP `docs_read.fields`) also lists a field over several blocks, such as a table of contents, once with `lastBlockIndex`, and in `detail.headerFooterFields` the fields of the headers and footers by their `part`.
 - `create --type xlsx` from JSON (MCP `create_xlsx`): the cell `{ "date": "2026-01-15" }`, with an optional time, is a date. A date written as text stays text, as before; any other object in a cell is refused with its address.

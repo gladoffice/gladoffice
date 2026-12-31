@@ -1294,8 +1294,9 @@ variable axes), such as Archivo at 125 % or Fraunces' optical size.
   letters: Archivo → Archivo Narrow 81 %; Barlow → Barlow Semi Condensed 88 % or Barlow
   Condensed 74 %; PT Sans → PT Sans Narrow 81 %; Roboto → Roboto Condensed 88 %; Saira →
   Saira Semi Condensed 87 % or Saira Condensed 74 %). Otherwise the
-  width is left out, like `fontVariation`, without a notice: the text keeps its family
-  and weight and only its width changes. A PowerPoint import sets neither field.
+  width is left out, like `fontVariation`: the text keeps its family and weight and only
+  its width changes. The CLI and MCP name both losses, the app does not (pptx-mapping.md,
+  Lossy on export). A PowerPoint import sets neither field.
 - **Editing:** the text toolbar's **Weight and width** popover, beside Bold, has a Weight
   slider (100–900, the family's hosted range when it is a GladOffice font) and a Width
   slider (the family's hosted width range, in percent). Both style the selection while
@@ -1306,8 +1307,18 @@ variable axes), such as Archivo at 125 % or Fraunces' optical size.
   (50–200) and `fontVariation` (axis tags, never `wght`, `wdth` or `ital`) on text boxes,
   and `setRichText` runs take `fontStretch`, checked as a file's are (`text/axes.ts`).
   The fields are listed in the `elements` guide topic, so the manifest does not grow.
-- **Keeping content** measures text with the canvas 2D font shorthand, which has no
-  percentage widths: a box with a width is measured at its normal width (a known limit).
+- **Measuring** (Keeping content, `measure_text`, the design critic, the layout engine's
+  and the validator's estimates): the width counts wherever text is measured before it is
+  drawn, clamped to the family's hosted axis (`hostedWidth`; 100 without one).
+  - The canvas 2D font shorthand has nine width keywords and no percentages: `cssFont` names
+    the next wider one, so a text measured to fit does (80 % is measured at 87.5 %). Chromium
+    and Firefox then measure exactly as they draw; Safari ignores the keyword on a canvas and
+    measures the normal width (checked 2026-12-31: a known limit).
+  - The CLI measures with the font files, their width axis set to that step.
+  - Without a canvas or a font file the average advance of a letter is multiplied by the
+    percentage; Chinese, Japanese, Korean and Arabic, which fall back to families without the
+    axis, are not. The families' own letters differ (75 % draws 0.55 to 0.9 of the normal
+    width), so this stays an estimate.
 - **Templates:** the validator accepts `fontStretch` (50–200) only in a family hosted with
   a width axis, within its range, and `fontVariation` only with axes the family hosts,
   within their ranges; template runs may set `fontStretch` besides a family and weight.
@@ -1321,6 +1332,11 @@ variable axes), such as Archivo at 125 % or Fraunces' optical size.
   - `svg export writes font-stretch and variation settings`
   - `html export declares italic and width faces`
   - `pptx export names a hosted width sibling or leaves the width out`
+  - `the canvas font names the next wider step of a width the family has`
+  - `kept content is estimated at its font width`
+  - `every text estimate knows the font width`
+  - `the overflow estimate knows the font width`
+  - `the CLI measures text with the GladOffice fonts' own advances`
   - `the validator checks font width and axes against the hosted axes`
   - `the AI sets font width and variable axes within the file ranges`
   - `the weight and width popover styles the box and has no width without an axis` (E2E)

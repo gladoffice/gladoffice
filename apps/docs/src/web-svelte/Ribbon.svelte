@@ -48,6 +48,8 @@
   import { createRibbonLayout } from './ribbon-layout.svelte'
   import DocumentMenu from './DocumentMenu.svelte'
   import Clipboard from './Clipboard.svelte'
+  import Dictate from './Dictate.svelte'
+  import { dictation } from '../renderer/dictation.svelte'
   import FontGroup from './FontGroup.svelte'
   import ParagraphGroup from './ParagraphGroup.svelte'
   import StyleGallery from './StyleGallery.svelte'
@@ -347,6 +349,10 @@
       return () => notify?.(null)
     }
   })
+  // a document that is closed or locked takes no more dictation
+  $effect(
+    () => (void ownerIdentity, void documentIdentity, canEdit ? () => dictation.drop() : undefined),
+  )
   $effect(() => {
     const owner = props.editor
     const key = props.documentKey
@@ -859,6 +865,7 @@
           </div>
           <div class="ribbon-group-label">{t('ribbonGroupEditing')}</div>
         </div>
+        <Dictate {...props} {canEdit} target={() => target} />
       {:else if tab === 'insert' && Insert}
         <Insert
           {...props}

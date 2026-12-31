@@ -407,6 +407,7 @@ export const workbookVisualAddSchema = z
                 blanks: z.array(z.number().int().min(0)).optional(),
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),
+                categoryFormat: z.string().max(255).optional(),
                 color: hexColorSchema.optional(),
                 plot: z.enum(['barChart', 'lineChart']).optional(),
                 secondaryAxis: z.boolean().optional(),

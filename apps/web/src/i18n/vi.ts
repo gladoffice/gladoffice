@@ -280,6 +280,8 @@ export default {
   openingWorkspace: 'Đang mở không gian làm việc…',
   downloadingEditor: 'Đang tải xuống trình chỉnh sửa {name}…',
   editorFrameTitle: 'Trình chỉnh sửa {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Không tải được trình chỉnh sửa. Hãy kiểm tra kết nối và thử lại. Trình chỉnh sửa cần được tải trực tuyến một lần trước khi có thể mở ngoại tuyến.',
   couldNotOpenTitle: 'Không mở được {name}',
@@ -451,7 +453,6 @@ export default {
   importAnimations: 'Hoạt ảnh',
   importSlides: 'Chuyển tiếp và cài đặt trang chiếu',
   importObjects: 'Biểu đồ (nay là hình ảnh) và các đối tượng không được hỗ trợ',
-  importComments: 'Chuỗi nhận xét (được giữ trong tệp, không hiển thị)',
   agentDock: 'Trợ lý AI',
   agentDockOpen: 'Mở trợ lý AI',
   agentDockClose: 'Đóng trợ lý AI',
@@ -812,6 +813,8 @@ export default {
   versionHistory: 'Lịch sử phiên bản',
   versionHistoryMenu: 'Lịch sử phiên bản…',
   openFolderMenu: 'Mở thư mục…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Chưa có phiên bản nào. Mỗi lần lưu tài liệu này, một phiên bản sẽ được giữ lại trên thiết bị này.',
   versionPreview: 'Xem trước',

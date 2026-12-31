@@ -746,6 +746,19 @@ that counts with the pages stays in the text`). Without tags the two look the sa
   table cells and text boxes. External links use the same allowed schemes as PDF extraction.
 - **Tagged tables in PDF → Excel**: a borderless table with tagged cells uses their order in each row, so a header spanning a narrow gap cannot join two numeric columns.
   - `PDF to Excel separates tagged prices and totals and keeps multiword cells`
+- **Tables without lines whose rows stand far apart** (`packages/pdf2docx/src/glad/spaced-rows.ts`,
+  2026-12-31): three rows or more are one table up to a gap of 3.5 times their height when each has the
+  same number of pieces, three or more, every column keeps one edge or its middle, and the pitch is
+  even, except numbered entries whose last piece is a rising page number, which are a short contents
+  list. Measured on the borderless-table detector's input from the 6,702 PDFs up to 1.5 MB of the test collection,
+  with the PDFs' own table tags as the judge: tables found that are tables 625 → 627, tables found in
+  text that is none 925 → 925, in PDFs without tags 229 → 232. A table with two pieces a row stays text. So does one whose
+  narrow columns are read as one piece: splitting such pieces at the gaps their rows share gave one
+  more right table and 11 wrong ones (listings of code, lines of repeated letters), so it was left out.
+  - `rows far apart with the same columns and an even pitch are one table`
+  - `rows far apart stay text when the pitch is uneven or the columns do not line up`
+  - `a short contents list with its pages stays text`
+  - `two pieces a row, or two such rows, are not enough`
 - **Running text in PDF → Excel**: a paragraph of more lines is one cell with those lines, and a
   column that no table sizes is as wide as its widest such paragraph
   (`a column of running text is as wide as its paragraphs`,
@@ -933,7 +946,7 @@ nobody keeps a second copy.
     opens: string[] // extensions, the registry's
     targets: ConversionTarget[] // Save As first, then Export, in the editor's order
   }
-  type DedicatedId = 'picture-batch' | 'pictures-to-pdf'
+  type DedicatedId = 'picture-batch' | 'pictures-to-pdf' | 'outline-deck'
   export const conversions: readonly KindConversions[]
   /** the formats several editors open, the default editor first (File › Open with) */
   export const openWith: { extensions: string[]; editors: EditorKind[] }[]
@@ -959,6 +972,7 @@ nobody keeps a second copy.
   sees it; the Help site counts it (help-site.md, Never disagrees with the app).
 - Dedicated converters: `picture-batch` (section 4's `convertPictures`: PNG, JPEG, WebP,
   AVIF, TIFF, BMP, ICO from every picture the Image editor opens and from SVG), and
+  `outline-deck` (a document as a presentation, section 12), and
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files
   decoding, section 8: one PDF per picture).
 - Acceptance (`apps/web/tests/conversions-sync.test.ts`): `the conversion table matches the
@@ -1657,6 +1671,66 @@ pptx and glad drops the macros with a warning, pptm keeps them`, `convert dotx, 
 to the document Office makes from them`,
 `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
 
+## 12. A document as a presentation (decision 2026-12-31)
+
+A document's headings and lists become the slides of a `.glad` presentation, without AI, in
+Batch convert, the CLI and MCP. One core, `packages/artboard/src/agent/outline-content.ts`:
+`outlineContent(markdown, name)` gives the pages as content by role (ai.md, Content first), so
+the layout, the templates and the splitting of long pages are those of `write_content`. Every
+source comes as its Markdown: a Markdown file as it is, any other as Docs saves it.
+
+- **Title slide**: the only top heading, else the file's name; a short opening text (200
+  characters) is its subtitle.
+- **A heading is a slide**; a subheading is a slide with its parent's heading as the eyebrow.
+  Two to six subheadings with only a short text each are cards on their parent's slide. A
+  heading with nothing under it is a section slide.
+- **Lists are bullets**, nested entries after their own, seven a slide; more go on over slides of
+  the same title. **Text** up to 320 characters stands as written; a longer one shows the first
+  sentence of each paragraph as bullets, and the whole text is in the speaker notes. A
+  bullet of more than 320 characters, or a card of more than 200, shows its start and has the whole
+  in the notes, and long bullets go on over more slides. Code goes to the notes. A **quotation** is a quote slide. A **table** of up to four labelled figures is a
+  stats slide, any other a card a row, six a slide.
+- **At most 60 slides**: with more, the deepest headings fold into bullets on their parent's
+  slide, their text in the notes, one level after another. A document whose main headings alone
+  are too many, or without text, is refused with that reason.
+- **Pictures are left out**, and the result says so (page note; `pictures_dropped`).
+- **Batch convert** offers "GladOffice Design (.glad)" for every document except plain text. The slides are plain; a
+  template chosen in the editor then keeps their text (template-semantics.md, Keeping content).
+- **CLI and MCP**: `convert plan.docx --to glad [--template <id|file.json>]` (`template`), from
+  Markdown and Word (`.gladdoc` and Word's templates too). The result's detail is
+  `design write`'s: `slides`, `added`, `unplaced`.
+
+Acceptance: `packages/artboard/src/agent/outline-content.test.ts` (each rule above); `a
+document becomes a presentation through its Markdown` (`apps/web/tests/convert-runner.test.ts`);
+`a document reaches a presentation by its headings, plain text does not`
+(`packages/platform/tests/conversions.test.ts`); the matrix rows `md→glad`, `docx→glad`.
+
+## 13. A table as chart slides (decision 2026-12-31)
+
+A table's numbers become a `.glad` presentation of charts, without AI, in Batch convert, the CLI
+and MCP. One core, `tableDeck(rows, name)` (`packages/artboard/src/agent/table-deck.ts`): the
+file's name on a title slide, then a chart a slide, titled with its columns' names. The first
+row names the columns; a workbook gives its active sheet (`--sheet` on the command line).
+
+- **Labels**: the first column when it holds years, dates or quarters, else the first column
+  that is not numbers; without one, the row numbers. A column counts as numbers when four of
+  five filled cells are: with thousands and decimal marks of either kind, a currency sign, a
+  percent sign or accounting brackets. Columns named as row keys (Id, No., #, Code…) are left out.
+- **Which columns share a chart**: neighbours in the same unit, filled in the same rows, whose largest values are at most
+  5 times apart, up to four.
+- **The type**: rows in time are a line; one column of two to six shares that add up to 100 % (or
+  1. a doughnut; other tables columns, and with more than 12 rows the 10 largest as bars, with
+     "10 / 48" under the title. A last row that adds up the others in every
+     column of numbers is left out. A record of more than 1,000 rows shows the newest 1,000, and
+     says so in the same way.
+- A table without a column of numbers is refused with that reason. There is no `--template`:
+  templates have no place for a chart of any size yet.
+
+Acceptance: `packages/artboard/src/agent/table-deck.test.ts` (each rule above); `a sheet becomes
+chart slides, a CSV as it is, a workbook through its CSV` (`apps/web/tests/convert-runner.test.ts`);
+`a table reaches a presentation by its columns of numbers`
+(`packages/platform/tests/conversions.test.ts`); the matrix rows `csv→glad`, `xlsx→glad`.
+
 ## CLI matrix
 
 `packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`
@@ -1796,7 +1870,7 @@ routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated com
 | `.glad`, `.pptx` → `pdf`                                                                              | the Export dialog's PDF: one PDF page per page, the page picture with its uncovered text as real, selectable text in the faces it uses; links stay clickable. Text in a family with no bytes stays in the picture and warns `fonts_in_picture` naming the families                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `--scale 1\|2\|3` (picture density, × 144 dpi; default 2)                                                                                                                                                               |
 | `.glad`, `.pptx` → `png`, `jpg`                                                                       | the dialog's page pictures (`pagesZip`): one file per page. One page: the output file itself (default `<stem>.png`). Several: `<stem>-NN.<ext>` (NN 1-based, as the dialog's ZIP numbers them) beside it. An `--out` folder (existing, or ending in `/`) is the batch's: the pictures go into it, like `render`; a new `--out` without a picture extension is made a folder                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `--scale 1\|2\|3` (default 2); `jpg`: `--quality 1-100` (default 92)                                                                                                                                                    |
 | `.pptx`, `.pptm`, `.ppsx`, `.potx` → `glad`                                                           | the deck as Slides' Project file, in Node (Designs and decks below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                         |
-| `.glad` → `pptx`                                                                                      | the dialog's PowerPoint export (a deck's or a design's pages, one slide size); `detail.skipped` counts what the file leaves out (pptx-mapping.md, Lossy on export) and the `elements_skipped` warning and `detail.lost` name each by slide (1-based) and kind; animation effects PowerPoint plays as another or not at all are named in an `animations_changed` warning, not counted; charts of an imported deck that get a new Excel workbook of their values are counted in a `chart_workbooks_replaced` warning; a lock, a font weight other than regular and bold and an embed, which PowerPoint does not have, are named in a `settings_left_out` warning. A website, app or video refuses with `unsupported` (the app offers PowerPoint only for decks and designs)                                                                                                                               |                                                                                                                                                                                                                         |
+| `.glad` → `pptx`                                                                                      | the dialog's PowerPoint export (a deck's or a design's pages, one slide size); `detail.skipped` counts what the file leaves out (pptx-mapping.md, Lossy on export) and the `elements_skipped` warning and `detail.lost` name each by slide (1-based) and kind; animation effects PowerPoint plays as another or not at all are named in an `animations_changed` warning, not counted; charts of an imported deck that get a new Excel workbook of their values are counted in a `chart_workbooks_replaced` warning; a lock, a font weight other than regular and bold, a font width or axis it cannot come near and an embed, which PowerPoint does not have, are named in a `settings_left_out` warning. A website, app or video refuses with `unsupported` (the app offers PowerPoint only for decks and designs)                                                                                     |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx` → `html`                                                                             | the dialog's HTML export (`htmlExport`): a website or app as its **website folder in a zip** (the pages with their `<title>`, `lang` and viewport `<meta>`, `css/` with the `@media` rules of the pages' breakpoints and auto layout, `js/site.js` with the scripts that recompute calculated results and play forms and motion, `fonts/` with the fonts' licences; the app's export writes no description or Open Graph tags, and a page laid out at a fixed size scales by CSS container units, not `@media`), written as `<stem>-html.zip` when the output is the default `<stem>.html`; a deck, design or video as **one self-contained HTML file**                                                                                                                                                                                                                                                 | `--html-format folder\|single` (default as the dialog: website and app folder, the rest single); `--exact` (pages with auto layout export fixed)                                                                        |
 | `.glad`, `.pptx` → `hyperframes` (a `.glad`'s alias `zip`)                                            | the HyperFrames **video composition** (section video.md 5 and 6): `index.html` sized to the page with timed clips and `media/`, for HyperFrames' renderer. It is not a website: no `@media`, no scripts. Written as `<stem>-hyperframes.zip` when the output is the default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx` → `handouts`                                                                         | Slides' Handouts (Word) (`exportHandouts`, 7. Slides and Design): a row per slide, its number and picture beside its speaker notes; a deck only (a `.glad` of another kind refuses with `unsupported`). Written as `<stem>-handouts.docx` when the output is the default (2026-12-06, SL2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                         |

@@ -39,6 +39,7 @@ export default {
     'Zakreśl to, co ma zniknąć, lub użyj zaznaczenia, a następnie przeciągnij je na obszar, z którego kopiować',
   contentAwareFill: 'Wypełnienie z uwzględnieniem zawartości',
   patching: 'Wypełnianie…',
+  generativeFill: 'Generative fill',
   patchFailed: 'Nie udało się wypełnić obszaru.',
   selectAll: 'Zaznacz wszystko',
   deselect: 'Odznacz',

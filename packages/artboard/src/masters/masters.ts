@@ -188,6 +188,13 @@ export const layoutGraphics = (masters: MasterPage[], lp: MasterPage | undefined
   ...graphics(lp),
 ]
 
+/** whether a page hides its background graphics: its copies say so (one may be shown again by
+ * itself, and a file made before the mark has no other sign), the mark where it has none */
+export function hidesGraphics(page: Page): boolean {
+  const copies = page.elements.filter((el) => el.master)
+  return copies.length ? copies.some((el) => el.hidden) : !!page.hidesGraphics
+}
+
 /**
  * The background graphics a slide on `layout` shows, as its own `master` copies (new ids)
  * for New Slide and Change Layout: those a slide on that layout shows (what the import
@@ -200,12 +207,8 @@ export function masterGraphicsFor(
 ): CanvasElement[] | undefined {
   const copies = (els: CanvasElement[]) =>
     els.map((el): CanvasElement => ({ ...cloneElement(el), locked: true, master: true }))
-  // a slide that hides them (or hid them, saved: showMasterSp="0") shows nothing to copy
   const shown = doc.pages.find(
-    (p) =>
-      p.layout === layout &&
-      p.elements.some((el) => el.master) &&
-      !p.elements.some((el) => el.master && el.hidden),
+    (p) => p.layout === layout && p.elements.some((el) => el.master) && !hidesGraphics(p),
   )
   if (shown) return copies(shown.elements.filter((el) => el.master))
   const lp = doc.masters?.find((m) => m.kind === 'layout' && m.layout === layout)
@@ -236,7 +239,7 @@ export function placeOnLayout(doc: ArtboardDocument, page: Page, layout: SlideLa
     else if (contrastRatio(el.color, firstColour(page.background)) < 3) el.color = '#ffffff'
   }
   if (!copies) return
-  const hidden = page.elements.some((el) => el.master && el.hidden)
+  const hidden = hidesGraphics(page)
   page.elements = [
     ...copies.map((el) => (hidden ? { ...el, hidden: true } : el)),
     ...page.elements.filter((el) => !el.master),
@@ -324,8 +327,10 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
     }
     if (graphicsChanged) {
       const shown = page.elements.filter((el) => el.master && !isFooterBox(el))
-      // a slide that hid them in PowerPoint has no copies
-      const hidden = shown.some((el) => el.hidden) || (!shown.length && drew.length > 0)
+      // a .glad made before the mark says it of a slide from PowerPoint by having no copies
+      const hidden = hidesGraphics(page) || (!shown.length && drew.length > 0)
+      if (hidden) page.hidesGraphics = true
+      else delete page.hidesGraphics
       const copies = layoutGraphics(masters, lp).map((el): CanvasElement => ({
         ...cloneElement(el),
         locked: true,

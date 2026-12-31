@@ -371,3 +371,36 @@ describe('Import DESIGN.md in the Design panel', () => {
     expect(await line('ar')).toBe('تم تطبيق Acme: الألوان والخطوط')
   })
 })
+
+describe('A brand kit in the Design panel', () => {
+  it("Use a logo gives the design the logo's colours", async () => {
+    const { panel } = await open(both())
+    editor.setDesignService(fakeDesignService(), {
+      loadFonts: async () => {},
+      measurer: async () => undefined,
+      pixels: async () => ({ w: 1, h: 1, data: new Uint8Array([200, 30, 40, 255]) }),
+    })
+    editor.addElements([createText({ id: 'b', role: 'brand', text: 'Old Name' })])
+    const view = await panel()
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
+      this: HTMLInputElement,
+    ) {
+      Object.defineProperty(this, 'files', {
+        value: [new File(['x'], 'logo.png', { type: 'image/png' })],
+      })
+      this.onchange?.(new Event('change'))
+    })
+    view.querySelector<HTMLButtonElement>('[data-use-logo]')!.click()
+    click.mockRestore()
+    await vi.waitFor(() =>
+      expect(view.querySelector('[data-designmd-result]')?.textContent).toBe(
+        'The design has the logo’s colors. Logos placed: 1.',
+      ),
+    )
+    expect(editor.doc.pages[0]!.elements[0]).toMatchObject({ type: 'image', role: 'logo' })
+    flushSync()
+    expect(view.querySelector('[data-design-item="colour"] [data-option]')!.textContent).toBe(
+      'From the logo',
+    )
+  })
+})

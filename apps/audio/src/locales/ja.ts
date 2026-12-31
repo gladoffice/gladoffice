@@ -15,6 +15,7 @@ export default {
   silence: '無音',
   effects: 'エフェクト',
   insertSpeech: '合成音声を挿入…',
+  transcribeSpeech: '音声を文字起こし…',
   speechTrack: '合成音声',
   record: '録音',
   stopRecording: '録音を停止',

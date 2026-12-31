@@ -17,7 +17,7 @@ import {
 } from '../model'
 import { parseChord, parseKey } from '../theory'
 
-export type GeneratedSection = 'intro' | 'ending'
+type GeneratedSection = 'intro' | 'ending'
 
 const INTRO_BARS = 4
 const TAG_BARS = 2

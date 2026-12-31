@@ -31,13 +31,13 @@
   import Pagination from './Pagination.svelte'
   import Ribbon from './Ribbon.svelte'
   import Find from './Find.svelte'
-  import PasteOptions from './PasteOptions.svelte'
   import HeaderFooter from './HeaderFooter.svelte'
   import PageNotes from './PageNotes.svelte'
   import StatusBar from './StatusBar.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import DocsDialogs from './DocsDialogs.svelte'
+  import { docsDialogs } from './docs-dialogs'
   import { docsPanels } from './docs-panels'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import { lazyToastHost, type LazyPart } from '@gladoffice/ui/svelte/lazy-part'
@@ -84,6 +84,7 @@
   const AccessibilityPanel = $derived(docsPanels.accessibility.component)
   const AiAskPopover = $derived(docsPanels.ask.component)
   const InkOverlay = $derived(docsPanels.ink.component)
+  const PasteOptions = $derived(docsDialogs.pasteOptions.component)
   const need = (part: LazyPart<unknown>) => part.need(showStatusError)
   let rootClick: MouseEvent | undefined
   let readModeFocusRequest: Element | null | undefined
@@ -323,7 +324,10 @@
               onQueueAdd={vm.queueAdd}
               onQueueUpdate={vm.queueUpdate}
               onQueueRemove={vm.queueRemove}
-            />{/key}{/if}{#if vm.doc}<PasteOptions editor={editorIdentity} {lang} />{/if}
+            />{/key}{/if}{#if vm.doc && docsDialogs.pasteOptions.need( () => {} ) && PasteOptions}<PasteOptions
+            editor={editorIdentity}
+            {lang}
+          />{/if}
         <div class="editor-area">
           <main
             class={`editor-scroll${vm.imageDragOver ? ' image-drop-target' : ''}${vm.doc ? '' : ' start-screen-host'}`}

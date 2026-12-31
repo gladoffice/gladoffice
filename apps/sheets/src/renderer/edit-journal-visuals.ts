@@ -371,6 +371,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
           ...(series.blanks === undefined ? {} : { blanks: series.blanks }),
           ...(series.valuesRef === undefined ? {} : { valuesRef: series.valuesRef }),
           ...(series.categoriesRef === undefined ? {} : { categoriesRef: series.categoriesRef }),
+          ...(series.categoryFormat === undefined ? {} : { categoryFormat: series.categoryFormat }),
           ...(series.color === undefined ? {} : { color: series.color }),
           ...(series.pointColors === undefined || series.pointColors.length === 0
             ? {}

@@ -72,8 +72,12 @@ the style's, also after an edit and a save`).
 numbers of Word lists right after another in Markdown`, `keeps the numbers of a list that starts
 again right after another in Markdown`).
 - Superscript and subscript are `<sup>` and `<sub>` in HTML, in what an assistant reads and in what
-  it or `insertContent` writes. Markdown has neither: `convert` warns `raised_text_flattened`
-  (`Word to Markdown says that raised and lowered text becomes plain`).
+  it or `insertContent` writes, in a quotation and a table cell too, whose bold, italic, underlined,
+  struck and linked text stays as well (`a table cell keeps the marks and links of its text as they
+were read`). Markdown has neither: `convert` warns `raised_text_flattened`
+  (`Word to Markdown says that raised and lowered text becomes plain`), and Save As says that
+  formatting was lost (`Docs Save As Web Page keeps raised and lowered text, and Markdown says that
+it is plain there`).
 
 What the walk leaves out and keeps:
 

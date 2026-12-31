@@ -39,6 +39,7 @@ export default {
     'Rodea lo que debe desaparecer, o usa la selección, y arrástrala al área desde la que copiar',
   contentAwareFill: 'Relleno según el contenido',
   patching: 'Rellenando…',
+  generativeFill: 'Generative fill',
   patchFailed: 'No se pudo rellenar el área.',
   selectAll: 'Seleccionar todo',
   deselect: 'Deseleccionar',

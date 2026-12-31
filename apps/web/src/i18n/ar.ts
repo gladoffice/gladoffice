@@ -278,6 +278,8 @@ export default {
   openingWorkspace: 'جارٍ فتح مساحة العمل…',
   downloadingEditor: 'جارٍ تنزيل المحرر ({name})…',
   editorFrameTitle: 'محرر {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',
   couldNotOpenTitle: 'تعذّر فتح {name}',
@@ -443,7 +445,6 @@ export default {
   importAnimations: 'الرسوم المتحركة',
   importSlides: 'الانتقالات وإعدادات الشرائح',
   importObjects: 'المخططات (أصبحت الآن صورًا) والكائنات غير المدعومة',
-  importComments: 'سلاسل التعليقات (تبقى في الملف ولا تُعرض)',
   agentDock: 'مساعد الذكاء الاصطناعي',
   agentDockOpen: 'فتح مساعد الذكاء الاصطناعي',
   agentDockClose: 'إغلاق مساعد الذكاء الاصطناعي',
@@ -797,6 +798,8 @@ export default {
   versionHistory: 'محفوظات الإصدارات',
   versionHistoryMenu: 'محفوظات الإصدارات…',
   openFolderMenu: 'فتح مجلد…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'لا توجد إصدارات بعد. في كل مرة تحفظ فيها هذا المستند، يُحتفظ بإصدار منه على هذا الجهاز.',
   versionPreview: 'معاينة',

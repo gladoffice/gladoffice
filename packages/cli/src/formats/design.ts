@@ -694,6 +694,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
       : [
           'Before a new design, page or deck, read the full design guide (`gladoffice guide design design`): brief, colour, type, composition, pictures, copy and review.',
           'For a video, also read `gladoffice guide design video-motion`: shots, beats, easing, cuts, photos, footage and a software demo.',
+          'A table as a chart film: `gladoffice design create --data {file, sheet, range, periods: columns|rows, kind: race|columns|line|ring, title, seconds: 10 to 180, portrait, region: "DE"} --out film.glad`; only file (.xlsx, .gladsheet, .csv) is required. detail.film says how the table was read and what the film leaves out; every element of it can be edited.',
           'Custom motion (effect keyframes, params.kf): `gladoffice guide design keyframes` lists every field, easing and param.',
         ]),
   ].join('\n')

@@ -269,6 +269,8 @@
       {@render dialog(lazyParts.backgroundMusic, ['background-music'])}
     {:else if ui.dialog === 'document-properties'}
       {@render dialog(lazyParts.documentProperties, ['document-properties'])}
+    {:else if ui.dialog === 'translate'}
+      {@render dialog(lazyParts.translate, ['translate'])}
     {:else if ui.dialog === 'site-settings'}
       {@render dialog(lazyParts.siteSettings, ['site-settings'])}
     {/if}
@@ -279,7 +281,7 @@
     {#if ui.presenting}{#if kind === 'site' || kind === 'app'}<LazyPart
           part={lazyParts.webPresent}
           onfail={endShow}
-        />{:else if kind === 'video'}{#await import('./components/video/index') then video}<video.PlayFullScreen
+        />{:else if kind === 'video' || ui.playDoc}{#await import('./components/video/index') then video}<video.PlayFullScreen
           />{/await}{:else}<LazyPart part={lazyParts.present} onfail={endShow} />{/if}{/if}
     {#if ui.presenter}<LazyPart part={lazyParts.presenter} />{/if}
     <!-- toasts, confirmations and context menus -->

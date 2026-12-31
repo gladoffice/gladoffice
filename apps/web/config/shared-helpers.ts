@@ -529,13 +529,14 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * changed styles (`renderer/engine-on-use.ts`); Replace All outside the body
  * (`renderer/replace-elsewhere.ts`); and the reading of a paste
  * (`renderer/paste-html.ts`), which a paste before it is in waits for; and Update Field on the
- * numbers of captions (`editor/caption-numbers.ts`), a new bookmark (`editor/new-bookmark.ts`). ONE chunk, `docs-text`, fetched while idle
+ * numbers of captions (`editor/caption-numbers.ts`), a new bookmark (`editor/new-bookmark.ts`),
+ * what Dictate does (`dictation-run.ts`). ONE chunk, `docs-text`, fetched while idle
  * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:dictation-run|doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -560,15 +561,23 @@ export const lexiconExpand =
 
 /**
  * The image editor's Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance):
- * its command, the dialog with its page-side
- * client and tile maths, as ONE chunk, `upscale`, loaded when the Image menu's or the Crop
+ * the dialog with its page-side client and tile maths and the job on another editor's picture, as
+ * ONE chunk, `upscale`, loaded when the Image menu's or the Crop
  * flyout's row is chosen or the AI's `upscale` op runs; in no first open. Left to Rollup they
  * were six chunks of 0.3 to 3 KB, each a request on first use (AGENTS.md pitfall 9). Colorize's
- * command, client and merge (docs/spec/image-editor.md, Colorize) join it: a few KB, the same
- * dialog and model worker.
+ * client and merge (docs/spec/image-editor.md, Colorize) join it: a few KB, the same dialog and
+ * model worker.
  */
 export const upscaleParts =
-  /\/packages\/(?:image-editor\/src\/size\/(?:upscale-(?:command|picture)|colorize-command)\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+  /\/packages\/(?:image-editor\/src\/size\/upscale-picture\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+
+/**
+ * The menu commands of both, beside `upscale` and not in it: they import the editor's
+ * own code, and Design and Slides load `upscale` without the editor. In one chunk with it they
+ * made Rollup cut the image editor's first open in two (3 KB Brotli).
+ */
+export const upscaleCommands =
+  /\/packages\/image-editor\/src\/size\/(?:upscale|colorize)-command\.ts$/
 
 /**
  * The image editor's long actions with the small parts several on-use parts share and its

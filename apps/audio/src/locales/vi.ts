@@ -15,6 +15,7 @@ export default {
   silence: 'Khoảng lặng',
   effects: 'Hiệu ứng',
   insertSpeech: 'Chèn giọng nói…',
+  transcribeSpeech: 'Chép lời nói…',
   speechTrack: 'Giọng nói',
   record: 'Ghi âm',
   stopRecording: 'Dừng ghi âm',

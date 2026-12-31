@@ -375,6 +375,7 @@ export const INSERT: RibbonTab = {
             ),
           ),
         ),
+        large('appChartVideo', 'appFromSelection', '🎞', 'chart-video-open'),
         largeMenu(
           'appPivotChart',
           '🗠',

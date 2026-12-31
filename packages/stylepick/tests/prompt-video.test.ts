@@ -223,6 +223,31 @@ describe('video prompts', () => {
     for (const f of families) expect(PROMPT_EN.video!.subjects[f as PromptFamily], f).toBeTruthy()
   })
 
+  it("a video prompt gives the medium's craft for every family", async () => {
+    const craft = PROMPT_EN.video!.craft!
+    const families = readJson<{ id: string }[]>('data/families.json').map((f) => f.id)
+    expect(Object.keys(craft).sort()).toEqual(families.sort())
+    for (const [family, line] of Object.entries(craft))
+      expect(line.length, family).toBeLessThanOrEqual(360)
+    const ai = (id: string) =>
+      stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'en', purpose: 'ai', kind: 'video' })
+    for (const family of families) {
+      const text = await ai(FAMILY_STYLES[family]!.split(' ')[0]!)
+      for (const [other, line] of Object.entries(craft))
+        expect(text.includes(`\n- ${line}\n`), `${family}: ${other}`).toBe(other === family)
+    }
+  })
+
+  it('a language without craft lines keeps its own video words and leaves the line out', async () => {
+    const { craft: _, ...own } = PROMPT_EN.video!
+    expect(videoWords(own)).toBe(own)
+    const d = { ...promptData('photo-golden-hour', 'en'), family: 'photo' as const }
+    const text = sections(d, { ...PROMPT_EN, video: own })
+    expect(text).toContain(own.subjects.photo)
+    expect(text).not.toContain('Let the lens do the moving')
+    expect(text).not.toContain('undefined')
+  })
+
   it('the shared family table is the style data, as tools/prompts/families.ts writes it', () => {
     // fails after a change to data/styles.json: run bun tools/prompts/families.ts
     expect(readFileSync(new URL('../src/prompt/families.ts', import.meta.url), 'utf8')).toBe(
@@ -259,7 +284,7 @@ describe('video prompts', () => {
     const perOption = new Map<string, string>()
     let longest = 0
     for (const id of ids) {
-      const d = promptData(id, 'en')
+      const d = { ...promptData(id, 'en'), family: familyIn(FAMILY_STYLES, id) }
       longest = Math.max(longest, sections(d, PROMPT_EN).length)
       const key = JSON.stringify(d.motion)
       if (!perOption.has(key)) perOption.set(key, id)

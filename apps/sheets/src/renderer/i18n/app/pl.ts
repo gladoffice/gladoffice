@@ -3,6 +3,8 @@
 import type { zh } from './zh'
 
 export const pl = {
+  appChartVideo: 'Chart video',
+  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'Usuń tło',
   appPlaceInCell: 'Place in Cell',
   appPlaceOverCells: 'Place over Cells',

@@ -274,6 +274,8 @@ export default {
   openingWorkspace: '正在打开工作区…',
   downloadingEditor: '正在下载{name}编辑器…',
   editorFrameTitle: '{kind}编辑器：{name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     '编辑器无法加载。请检查网络连接后重试。编辑器需要先在联网时加载过一次，才能离线打开。',
   couldNotOpenTitle: '无法打开{name}',
@@ -431,7 +433,6 @@ export default {
   importAnimations: '动画',
   importSlides: '切换效果和幻灯片设置',
   importObjects: '图表（现为图片）和不支持的对象',
-  importComments: '对话式批注（保留在文件中，不显示）',
   agentDock: 'AI助手',
   agentDockOpen: '打开AI助手',
   agentDockClose: '关闭AI助手',
@@ -766,6 +767,8 @@ export default {
   versionHistory: '版本历史记录',
   versionHistoryMenu: '版本历史记录…',
   openFolderMenu: '打开文件夹…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone: '尚无版本。每次保存此文档时，都会在此设备上保留一个版本。',
   versionPreview: '预览',
   versionCompare: '与当前版本比较',

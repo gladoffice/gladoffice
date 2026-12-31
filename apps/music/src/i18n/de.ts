@@ -654,6 +654,8 @@ export default {
   endingInvalid: 'Schreiben Sie die Durchgänge als Zahlen, zum Beispiel 1 oder 1, 2.',
   clef: 'Schlüssel',
   clefAuto: 'Automatisch',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'Violinschlüssel',

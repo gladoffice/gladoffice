@@ -586,6 +586,16 @@
       "status": "covered"
     },
     {
+      "id": "dialog.chart-video",
+      "surface": "dialog",
+      "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
+      "tests": [
+        "apps/sheets/tests/chart-video.test.ts › the dialog makes a film and opens it",
+        "apps/sheets/tests/chart-video.test.ts › the dialog says why there is no film"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.consolidate",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
@@ -3061,6 +3071,16 @@
       "tests": [
         "e2e/web/sheets.spec.ts › the floating panels open over the grid and act on the workbook",
         "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone charts keep recommendations data and format controls usable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.chart-video-open",
+      "label": "appChartVideo",
+      "surface": "ribbon",
+      "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
+      "tests": [
+        "e2e/web/sheets-chart-video.spec.ts › a range becomes a chart film in the Video editor"
       ],
       "status": "covered"
     },

@@ -281,6 +281,8 @@ export default {
   openingWorkspace: 'Membuka ruang kerja Anda…',
   downloadingEditor: 'Mengunduh editor {name}…',
   editorFrameTitle: 'Editor {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Editor tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi. Editor harus dimuat sekali saat online sebelum dapat dibuka secara offline.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
@@ -454,7 +456,6 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Transisi dan pengaturan slide',
   importObjects: 'Bagan (sekarang berupa gambar) dan objek yang tidak didukung',
-  importComments: 'Utas komentar (tetap ada di file, tidak ditampilkan)',
   agentDock: 'Asisten AI',
   agentDockOpen: 'Buka asisten AI',
   agentDockClose: 'Tutup asisten AI',
@@ -817,6 +818,8 @@ export default {
   versionHistory: 'Riwayat versi',
   versionHistoryMenu: 'Riwayat versi…',
   openFolderMenu: 'Buka folder…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi dicatat di perangkat ini.',
   versionPreview: 'Pratinjau',

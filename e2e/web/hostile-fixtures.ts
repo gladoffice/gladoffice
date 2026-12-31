@@ -722,7 +722,7 @@ export function hostileIpynb(): HostileFile {
         cell_type: 'markdown',
         metadata: {},
         source: lines(
-          `# Hostile notebook\n\n![remote](${u('md-image.png')})\n\n<img src="${u('md-html-img.png', true)}">\n\n<iframe src="${u('md-iframe')}"></iframe>\n`,
+          `# Hostile notebook\n\n![remote](${u('md-image.png')})\n\n<img src="${u('md-html-img.png', true)}">\n\n<iframe src="${u('md-iframe')}"></iframe>\n\n[link](${u('md-link')})\n`,
         ),
         attachments: {},
       },

@@ -129,6 +129,7 @@ export const DESIGN_OP_GROUPS = [
       'applyTheme',
       'recolorDesign',
       'importDesignMd',
+      'applyBrand',
       'findReplace',
       'applyHeaderFooter',
       'addSection',

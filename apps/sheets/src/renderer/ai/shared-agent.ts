@@ -60,21 +60,27 @@ import basePrompt from './prompts/base.md?raw'
 const PROMPT = `${basePrompt.trim()}
 
 # This editor
-- ${SAVE_THROUGH_WORKSPACE} Never rename files or fetch remote images. Only create_document, when listed, creates a new unsaved CSV document of one sheet.`
+- ${SAVE_THROUGH_WORKSPACE} Never rename files or fetch remote images. Only create_document, when listed, creates a new unsaved CSV document of one sheet or a chart video of a range.`
 /** Unsaved CSV through EditorContext.openNew, never the file system. */
 const OUTPUT_TOOL: AgentToolDef = {
   name: 'create_document',
   description:
-    "Create a NEW unsaved CSV document from ONE worksheet of this workbook and open it in a background tab. The current workbook is not modified and nothing is saved; the user decides whether to save it. Pass sheetId (id from get_workbook_context; defaults to the active sheet). The document holds the sheet's current displayed values (formula results; no formulas or formatting). title names the document (defaults to the sheet name). Only type 'csv' is available.",
+    "Create a NEW unsaved document in a background tab; the workbook is unchanged and the user decides about saving it. Type 'csv' (default): ONE worksheet's displayed values, no formulas or formatting. Type 'video': an animated chart film of a range that holds a table with headings (names, points in time, numbers).",
   inputSchema: {
     type: 'object',
     properties: {
-      type: { type: 'string', enum: ['csv'], description: "document type (only 'csv')" },
-      sheetId: {
+      type: { type: 'string', enum: ['csv', 'video'] },
+      sheetId: { type: 'string', description: 'defaults to the active sheet' },
+      title: { type: 'string', description: 'without extension' },
+      range: { type: 'string', description: 'video: A1:F9' },
+      kind: { type: 'string', enum: ['race', 'columns', 'line', 'ring'] },
+      periods: {
         type: 'string',
-        description: 'the worksheet to copy; defaults to the active sheet',
+        enum: ['columns', 'rows'],
+        description: 'time runs along',
       },
-      title: { type: 'string', description: 'document name without extension' },
+      seconds: { type: 'number' },
+      portrait: { type: 'boolean' },
     },
     required: [],
   },
@@ -448,16 +454,27 @@ export function createSheetsAgentSurface(
   }
 
   /** Copy one worksheet into a new unsaved CSV tab; the workbook is unchanged. */
-  function createDocument(input: Record<string, unknown>, edits: RunEdits): ToolExecution {
+  async function createDocument(
+    input: Record<string, unknown>,
+    edits: RunEdits,
+  ): Promise<ToolExecution> {
     const summary = t('aiToolCreateDocument')
     const refuse = (output: string): ToolExecution => ({ output, isError: true, summary })
-    if (input.type !== undefined && input.type !== 'csv')
-      return refuse("Only type 'csv' is available: this creates an unsaved CSV document.")
+    if (input.type !== undefined && input.type !== 'csv' && input.type !== 'video')
+      return refuse("type is 'csv' or 'video'.")
     if (input.sheetId !== undefined && typeof input.sheetId !== 'string')
       return refuse('sheetId must be a string.')
     if (input.title !== undefined && typeof input.title !== 'string')
       return refuse('title must be a string.')
     const ctx = context()
+    if (input.type === 'video') {
+      const { agentFilm } = await import('../chart-video')
+      const sheetId = (input.sheetId as string | undefined) ?? edits.sheetId
+      const made = await agentFilm(ctx.state, ctx.runtime, sheetId, input)
+      if (typeof made === 'string') return refuse(made)
+      options.openNew!(made.file, { background: true })
+      return { output: made.output, summary }
+    }
     const sheet = csvSheetById(ctx.runtime, (input.sheetId as string | undefined) ?? edits.sheetId)
     if (!sheet) return refuse('The worksheet is not available (unknown sheetId).')
     // A streamed sheet holds only its loaded region; never write partial data.

@@ -276,15 +276,17 @@ before the style's, also after an edit and a save`) and
   Properties › Row › Specify height (`setRowProps`, the patch the dialog writes): `height`
   is twips or a length, `null` back to automatic; `rule` is `atLeast` (default) or
   `exact`; `rows` defaults to every row.
-- `setTableProperties {target, align?, cellMargins?, allowRowBreak?}` (apply_ops,
-  2026-12-07): Table Properties › Table's alignment (`left`, `center`, `right`: `tblAlign`)
+- `setTableProperties {target, align?, rightToLeft?, cellMargins?, allowRowBreak?}` (apply_ops,
+  2026-12-07): Table Properties › Table's alignment (`left`, `center`, `right`: `tblAlign`),
+  Columns from right to left (`bidiVisual`)
   and Options › default cell margins (`cellMar`, sides not given keep theirs, from Word's
   0 / 108 / 0 / 108 twips), and Row › Allow row to break across pages for every row
   (`setRowProps {cantSplit}`), the attrs the dialog writes. Text wrapping around a table
   measures the rendered table and is not offered; the dialog has no preferred width or
   indent field. Acceptance (`packages/docs-core/tests/table-properties-op.test.ts`):
   `setTableProperties sets the alignment, the default cell margins and row breaking like the dialog`,
-  `setTableProperties refuses unknown values and an empty change`;
+  `setTableProperties refuses unknown values and an empty change`,
+  `setTableProperties reverses the columns of a table in the file and turns them back`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply setTableProperties and deleteTableCells write the table dialogs`.
 - `deleteTableRow` and Delete Row preserve the grid outside the deleted rows. A merge

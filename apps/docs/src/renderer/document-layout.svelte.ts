@@ -774,6 +774,16 @@ export function createDocumentLayout(
     return block ? { block, el } : null
   }
 
+  /** whose header and footer a page as laid out shows by the settings as they are now */
+  const pageHf = (slices: PageSlice[], pageIdx: number): { section: number; variant: HfView } => {
+    const { section } = slices[pageIdx]!
+    const sections = hf.hfSections
+    const titlePg = sections.length > 1 ? sections[section]?.titlePg : st.titlePg
+    const first = sectionFirstPages(slices)[pageIdx]!
+    const pageNo = pageNumbers(slices, sections)[pageIdx]!
+    return { section, variant: hfVariantOf(titlePg, first, st.evenOddHf, pageNo) }
+  }
+
   /** the section and the kind of the header and footer on the page of the caret */
   const caretHf = (): { section: number; variant: HfView; pageIdx?: number } => {
     const layout = pageLayoutRef.current
@@ -783,7 +793,6 @@ export function createDocumentLayout(
       return { section: st.activeSection, variant: 'default' }
     }
     const { slices } = layout
-    const { sections } = layout
     let top = at.el.getBoundingClientRect().top
     try {
       top = editor.view.coordsAtPos(editor.state.selection.head).top
@@ -792,12 +801,13 @@ export function createDocumentLayout(
     }
     const [offset] = offsetsInBlock(at.el, [top], st.zoom / 100)
     const pageIdx = pageAt(slices, at.block.top + (at.block.spaceBeforePx ?? 0) + offset! + 1) - 1
-    const { section } = slices[pageIdx]!
-    const titlePg = sections.length > 1 ? sections[section]?.titlePg : st.titlePg
-    const first = sectionFirstPages(slices)[pageIdx]!
-    const pageNo = pageNumbers(slices, sections)[pageIdx]!
-    const variant = hfVariantOf(titlePg, first, st.evenOddHf, pageNo)
-    return { section, variant, pageIdx }
+    return { ...pageHf(slices, pageIdx), pageIdx }
+  }
+
+  /** the variant of a page's strips after a switch, before the pages are laid out again */
+  const pageHfVariant = (pageIdx: number): HfView | undefined => {
+    const slices = pageLayoutRef.current?.slices
+    return slices?.[pageIdx] && pageHf(slices, pageIdx).variant
   }
 
   $effect(() => {
@@ -843,6 +853,7 @@ export function createDocumentLayout(
     },
     notesInOrder,
     caretHf,
+    pageHfVariant,
     get gridPitchPt() {
       return gridPitchPt
     },

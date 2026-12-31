@@ -336,6 +336,8 @@ export const en = {
   openingWorkspace: 'Opening your workspace…',
   downloadingEditor: 'Downloading the {name} editor…',
   editorFrameTitle: '{kind} editor: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',
   couldNotOpenTitle: 'Could not open {name}',
@@ -550,7 +552,6 @@ export const en = {
   importAnimations: 'Animations',
   importSlides: 'Transitions and slide settings',
   importObjects: 'Charts (now images) and unsupported objects',
-  importComments: 'Threaded comments (kept in the file, not shown)',
   starFile: 'Star “{name}”',
   unstarFile: 'Remove the star from “{name}”',
   removeRecent: 'Remove “{name}” from the list',
@@ -853,6 +854,8 @@ export const en = {
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',
   openFolderMenu: 'Open folder…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
   versionPreview: 'Preview',
   versionCompare: 'Compare with current',

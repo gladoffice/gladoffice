@@ -168,7 +168,10 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
     '{"op":"addTrack","kind":"auto","role":"drums","drum":"snare"}',
   ],
   setTrackName: ['{"op":"setTrackName","track":"melody","name":"Violin I"}'],
-  setTrackClef: ['{"op":"setTrackClef","track":"melody","clef":"tenor"}'],
+  setTrackClef: [
+    '{"op":"setTrackClef","track":"melody","clef":"tenor"}',
+    '{"op":"setTrackClef","track":"melody","clef":"bass","section":"a","bar":3}',
+  ],
   respellNotes: ['{"op":"respellNotes","section":"a","bar":1,"toBar":4,"track":"melody"}'],
   setTrackTranspose: ['{"op":"setTrackTranspose","track":"melody","semitones":-2}'],
   freezeTrack: ['{"op":"freezeTrack","track":"arp"}'],

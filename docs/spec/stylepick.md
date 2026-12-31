@@ -1844,6 +1844,13 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   here (one phrase at a time, caused cuts, density, the reading formula, photos, realism,
   captions, the beat, loops) are the motion guide's now, and only there, so the prompt never
   says two different things.
+- **Craft of the medium** (2026-12-31, all 15 families). The
+  Video section ends with one line of what a maker in the medium knows (`video.craft` by
+  family, at most 360 characters in English): the moves and the camera that are native to it,
+  one pitfall with its mend, and its sounds. It names no tool, no style and no number the
+  Motion section or the guide gives, and says nothing that is wrong for one of the family's
+  styles. A language whose lines are not translated yet has none: `craft` is the one key
+  `videoWords` does not ask for.
 - **Motion guide** (owner decision, 2026-11-18: every video uses the latest motion guide).
   A video prompt ends with the video motion guide in its tool-neutral form
   (`VIDEO_MOTION_NEUTRAL`, owner decision 2026-11-18: the same sections, rules and numbers as
@@ -1880,7 +1887,9 @@ style's motion option, or its first alternative that moves`, `a video prompt giv
 in ms and frames at 30 fps, and no library calls`, `shot length follows the motion
 personality's energy`, `a video prompt without motion data keeps the Video rules`, `a video
 prompt plans shots around a carrier with a signature transition and never a cross-fade`, `exits are 40-50 %
-shorter than the style's title arrival`, `a video prompt ends with the motion guide and repeats none of its rules`, `a video prompt names the style's acting subject`, `the shared family table is the style data, as
+shorter than the style's title arrival`, `a video prompt ends with the motion guide and repeats none of its rules`, `a video prompt names the style's acting subject`, `a video prompt gives the medium's craft
+for every family`, `a language without craft lines keeps its own video words and leaves
+the line out`, `the shared family table is the style data, as
 tools/prompts/families.ts writes it`, `a language whose video words lack a key falls back to the English
 video words`, `every motion effect and transition in the data has words`, `the Motion and Video
 sections stay within their character budget`, `video prompt output stays stable in all six
@@ -2248,6 +2257,40 @@ record label).
   dark set. This is an exception to 4.2's "dark sets with colour", which was a restyling
   concern.
 - Samples (8 styles × 3 purposes) were shown to Tom and approved on 2026-10-20.
+
+#### A brand kit (decision 2026-11-15)
+
+A logo makes any design the brand's: its colours, two fonts, and the logo itself where the
+design shows a logo or a brand's name. By rules, no AI. A kit is not stored or listed: it is
+the logo file and the names given with it.
+
+- **The kit is a DESIGN.md plus a picture.** `readLogo(pixels)` (`packages/artboard/src/restyle/
+brand.ts`, pure) groups the opaque pixels by colour in OKLab and gives up to three colours with
+  a hue (OKLCH chroma 0.04 or more), the largest first; a colour under 3 % of the logo is an
+  edge's blend and is not counted. `brandMarkdown(kit, logo)` writes them as a DESIGN.md: the
+  first is primary, then secondary and accent, exactly as in the logo; the ground is white, the
+  text a very dark tone of the first; a grey or black logo gives a black design. It then goes
+  through `importDesignMd`, so every rule above holds (fonts we do not serve, hand-set
+  properties, one undo step). The options are recorded as `brand:<hash>` and shown as "From the
+  logo".
+- **The logo's place** (`placeBrand`). Every element with the role `logo` becomes the picture,
+  whole and centred in its box; pieces of one mark that overlap are one logo. A logo wider than
+  1.5 times its height writes the name itself: it takes the room of the mark and of the brand text
+  beside it, and that text goes. A page without one shows it in place of its `brand` texts, at the
+  text's own side, at least 1.6 times its font size tall. Only texts with the document's most
+  frequent brand text count: a running title with the same role stays. Links and layout stay.
+  A logo with clear pixels of which more than a third has less than 1.6:1 contrast with the
+  place's ground would be lost there: the place keeps its text and is counted. With a name given,
+  the brand text beside a logo, or where the logo would be lost, becomes that name. A page
+  with neither role gets no logo: the result says so.
+- **Editor.** The Design panel has **Use a logo…** under Import DESIGN.md…: it asks for a picture
+  and says in the result line how many logos were placed.
+- **Agents, CLI and MCP.** One op, `applyBrand { src, name?, headingFont?, bodyFont? }`: `src` is an
+  attached picture in the app, a picture file or a library picture on the command line. In the
+  app it is alone in its batch, like `importDesignMd`.
+- Tests: `packages/artboard/src/restyle/brand.test.ts`, `applyBrand gives a template the logo, its
+colours and the fonts` (`packages/cli/tests/designmd.test.ts`), `Use a logo gives the design the
+logo's colours` (`DesignPanel.test.ts`).
 
 ### 8.2 Style bundles and the data subpaths (architecture refactor, 2026-11-15)
 

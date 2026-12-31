@@ -46,6 +46,21 @@ describe('comments panel', () => {
     return { target, app }
   }
 
+  it('a thread of PowerPoint 365 has no Delete', () => {
+    const { target, app } = threads()
+    editor.loadDoc({
+      ...editor.documentNow,
+      pages: editor.documentNow.pages.map((p) => ({
+        ...p,
+        comments: p.comments!.map((c) => (c.id === 'o' ? c : { ...c, readOnly: true })),
+      })),
+    })
+    flushSync()
+    const items = [...target.querySelectorAll('[data-comment]')]
+    expect(items.map((li) => !!li.querySelector('.delete'))).toEqual([false, true])
+    void unmount(app)
+  })
+
   it('the pane shows replies under their thread and a resolved thread as done', () => {
     const { target, app } = threads()
     const items = [...target.querySelectorAll<HTMLElement>('[data-comment]')]

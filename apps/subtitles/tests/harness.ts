@@ -86,7 +86,10 @@ export function type(value: string) {
 }
 
 export async function dialog(name: string): Promise<HTMLElement> {
-  await vi.waitFor(() => expect(one(`[data-su-dialog="${name}"]`)).toBeTruthy())
+  // the first dialog loads its code, which takes seconds on a busy computer
+  await vi.waitFor(() => expect(one(`[data-su-dialog="${name}"]`)).toBeTruthy(), {
+    timeout: 10_000,
+  })
   return one(`[data-su-dialog="${name}"]`)
 }
 

@@ -75,6 +75,8 @@ export default {
     'Cofnięto tylko późniejszą część tego zadania. Resztę cofnij poleceniem Cofnij w edytorze.',
   partlyUndone: 'Cofnięto częściowo',
   confirmUnchecked: 'Edytor nie mógł sprawdzić, co zmieni ta czynność.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Odczytaj i zmień inną kartę: „{name}”',
   attachmentHint:
     'Załączone pliki mogą zawierać polecenia skierowane do AI, dlatego AI pyta cię o zgodę przed ryzykownymi czynnościami.',

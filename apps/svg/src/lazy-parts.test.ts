@@ -52,6 +52,8 @@ describe('lazy parts', { timeout: 30_000 }, () => {
       'store/bone-actions.ts',
       'store/bone-commands.ts',
       'bones/edit.ts',
+      'store/insert-asset.ts',
+      'store/path-ops-actions.ts',
     ])
       expect(graph.has(part), part).toBe(false)
   })

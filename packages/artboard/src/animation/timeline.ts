@@ -14,7 +14,7 @@ import type {
 } from '../types'
 import { pageHeight } from '../utils/pages'
 import { effectsOf } from './effects'
-import { countUpFrames } from './countup'
+import { countStepFrames } from './countup'
 import { depthOf } from './depth'
 import { documentSeed } from './random'
 import { strokeOf } from './parts'
@@ -193,7 +193,7 @@ export function previewTimeline(
     const step: Step = { id, effect: a.effect, duration: a.duration, delay: 0 }
     if (a.path) step.path = a.path
     if (a.effect === 'count-up' && el.type === 'text') {
-      const count = countUpFrames(el.text, a.duration, a.easing)
+      const count = countStepFrames(el.text, a)
       if (count) step.count = count
     }
     // an effect on a chart's parts previews on them (batch 2)

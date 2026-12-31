@@ -15,6 +15,7 @@ export default {
   silence: 'ความเงียบ',
   effects: 'เอฟเฟกต์',
   insertSpeech: 'แทรกเสียงพูด…',
+  transcribeSpeech: 'ถอดเสียงพูด…',
   speechTrack: 'เสียงพูด',
   record: 'บันทึกเสียง',
   stopRecording: 'หยุดบันทึกเสียง',

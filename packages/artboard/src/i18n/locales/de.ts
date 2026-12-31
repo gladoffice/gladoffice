@@ -36,6 +36,8 @@ export default {
   'Upload image': 'Bild hochladen',
   'Edit text': 'Text bearbeiten',
   'Crop image': 'Bild zuschneiden',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Bild ersetzen',
   Copy: 'Kopieren',
   Cut: 'Ausschneiden',
@@ -1213,7 +1215,21 @@ export default {
   'Next placeholder': 'Nächster Platzhalter',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',
@@ -1645,6 +1661,7 @@ export default {
   'Working…': 'Wird bearbeitet…',
   'Check spelling': 'Rechtschreibung prüfen',
   'Translate slide': 'Folie übersetzen',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Rechtschreibung geprüft. Keine Korrekturen nötig.',
   'Nothing to translate.': 'Nichts zu übersetzen.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2375,6 +2392,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Schriftstärke und Breite der Schrift wechseln beim Einblenden zu ihren eigenen Werten.',
   'Start axes': 'Startachsen',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Eine Zeigernadel schwingt über ihren Wert hinaus und pendelt sich ein.',
   Damping: 'Dämpfung',
@@ -3517,13 +3538,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Sprache transkribieren…',
   'Transcribe speech': 'Sprache transkribieren',
-  Transcribe: 'Transkribieren',
-  'Detect automatically': 'Automatisch erkennen',
-  Model: 'Modell',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Besser, langsamer ({size})',
-  'Speech to text is not available in this build.':
-    'Die Spracherkennung ist in dieser Version nicht verfügbar.',
   'All speech': 'Gesamte Sprache',
   'Closing this tab stops the transcription.':
     'Wenn Sie diesen Tab schließen, wird die Transkription abgebrochen.',
@@ -3533,7 +3547,6 @@ export default {
     'Untertitel unter diesem Clip durch das Transkript ersetzen?',
   'The sound to transcribe is longer than an hour.':
     'Der zu transkribierende Ton ist länger als eine Stunde.',
-  'The speech stays on this device.': 'Die Sprachaufnahme bleibt auf diesem Gerät.',
   'Downloading the speech model… {percent}%': 'Sprachmodell wird heruntergeladen… {percent} %',
   'Transcribing… {percent}%': 'Wird transkribiert… {percent} %',
   'The speech could not be transcribed.': 'Die Sprache konnte nicht transkribiert werden.',
@@ -3605,4 +3618,28 @@ export default {
   'Flat|leaflet': 'Flat',
   'Closed|leaflet': 'Closed',
   'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

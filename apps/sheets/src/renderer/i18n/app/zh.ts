@@ -2,6 +2,8 @@
 // Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
+  appChartVideo: 'Chart video',
+  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: '去背景（抠图）',
   appPlaceInCell: 'Place in Cell',
   appPlaceOverCells: 'Place over Cells',

@@ -280,6 +280,8 @@ export default {
   openingWorkspace: 'Membuka ruang kerja anda…',
   downloadingEditor: 'Memuat turun editor {name}…',
   editorFrameTitle: 'Editor {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
@@ -454,7 +456,6 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Peralihan dan tetapan slaid',
   importObjects: 'Carta (kini imej) dan objek yang tidak disokong',
-  importComments: 'Komen berbenang (disimpan dalam fail, tidak dipaparkan)',
   agentDock: 'Pembantu AI',
   agentDockOpen: 'Buka pembantu AI',
   agentDockClose: 'Tutup pembantu AI',
@@ -818,6 +819,8 @@ export default {
   versionHistory: 'Sejarah versi',
   versionHistoryMenu: 'Sejarah versi…',
   openFolderMenu: 'Buka folder…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi direkodkan pada peranti ini.',
   versionPreview: 'Pratonton',

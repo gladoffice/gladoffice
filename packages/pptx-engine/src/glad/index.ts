@@ -18,7 +18,6 @@ export {
   chartBook,
   type ChartBook,
   chartPartOf,
-  firstChartBook,
   putChartBook,
   replacedChartWorkbooks,
 } from './chart-book'

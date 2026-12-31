@@ -104,9 +104,11 @@ export async function speechSound(
   let length = 0
   for (const src of new Set(sounds.map((s) => s.src)))
     if (/^(data|blob):/.test(src)) length += (await probeMedia(src))?.duration ?? 0
+  signal?.throwIfAborted()
   if (length > MAX_SOUND) throw new SpeechTooLong()
   let refused: SpeechTooLong | undefined
-  let decoded = 0
+  /** ms of each file: one played at two speeds is decoded for each */
+  const decoded = new Map<string, number>()
   const { renderSfx } = await import('@gladoffice/music-core/sfx')
   const { sources } = await readSources(sounds, {
     rate: SPEECH_RATE,
@@ -115,9 +117,10 @@ export async function speechSound(
       try {
         const { channels, sampleRate } = await decode(src)
         const mono = toSpeechRate(channels, sampleRate)
-        decoded += (mono.length * 1000) / SPEECH_RATE
+        decoded.set(src, (mono.length * 1000) / SPEECH_RATE)
         // a decoder may add padding to the length the header gave
-        if (decoded > MAX_SOUND + 1000) throw new SpeechTooLong()
+        if ([...decoded.values()].reduce((a, b) => a + b) > MAX_SOUND + 1000)
+          throw new SpeechTooLong()
         return { channels: [mono], sampleRate: SPEECH_RATE }
       } catch (error) {
         if (error instanceof SpeechTooLong) refused = error

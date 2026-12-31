@@ -63,7 +63,7 @@ describe('the app scheme', () => {
       expect(response.headers.get('X-Content-Type-Options'), path).toBe('nosniff')
       expect(response.headers.get('Referrer-Policy'), path).toBe('no-referrer')
       expect(response.headers.get('Permissions-Policy'), path).toBe(
-        'camera=(), microphone=(self), geolocation=(), payment=()',
+        'camera=(self), microphone=(self), geolocation=(), payment=()',
       )
     }
   })

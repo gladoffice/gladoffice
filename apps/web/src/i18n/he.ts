@@ -275,6 +275,8 @@ export default {
   openingWorkspace: 'סביבת העבודה נפתחת…',
   downloadingEditor: 'הורדת העורך ({name})…',
   editorFrameTitle: 'עורך {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'לא ניתן לטעון את העורך. יש לבדוק את החיבור ולנסות שוב. צריך לטעון עורך פעם אחת במצב מקוון לפני שאפשר לפתוח אותו במצב לא מקוון.',
   couldNotOpenTitle: 'לא ניתן לפתוח את {name}',
@@ -441,7 +443,6 @@ export default {
   importAnimations: 'הנפשות',
   importSlides: 'מעברים והגדרות שקופית',
   importObjects: 'תרשימים (כעת תמונות) ואובייקטים שאינם נתמכים',
-  importComments: 'שרשורי הערות (נשמרים בקובץ, לא מוצגים)',
   agentDock: 'עוזר AI',
   agentDockOpen: 'פתיחת עוזר ה-AI',
   agentDockClose: 'סגירת עוזר ה-AI',
@@ -788,6 +789,8 @@ export default {
   versionHistory: 'היסטוריית גרסאות',
   versionHistoryMenu: 'היסטוריית גרסאות…',
   openFolderMenu: 'פתח תיקייה…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone: 'עדיין אין גרסאות. בכל שמירה של המסמך הזה נשמרת גרסה שלו במכשיר הזה.',
   versionPreview: 'תצוגה מקדימה',
   versionCompare: 'השוואה לגרסה הנוכחית',

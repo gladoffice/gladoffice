@@ -9,7 +9,6 @@ import {
   type Track,
 } from '@gladoffice/audio-core'
 import { isScore } from '@gladoffice/audio-core/score-bytes'
-import type { Spoken } from '@gladoffice/audio-core/ops'
 
 /** The track plays as recorded: from 0, whole or cut into clips that adjoin, nothing set on it. */
 export function asRecorded(track: Track): boolean {
@@ -72,24 +71,6 @@ export class HeardMix {
     return channels
   }
 }
-
-/** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
-export interface SpeechMade {
-  speech: Spoken
-  text: string
-  voice: string
-  speed: number
-  speechLang: 'zh' | 'en'
-}
-
-/** the `tts` op of what the dialog handed back */
-export const speechOp = ({ text, voice, speed, speechLang }: SpeechMade) => ({
-  op: 'tts',
-  text,
-  voice,
-  speed,
-  lang: speechLang,
-})
 
 export interface Selection {
   track: string

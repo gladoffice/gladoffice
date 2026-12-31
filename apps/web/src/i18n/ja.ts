@@ -279,6 +279,8 @@ export default {
   openingWorkspace: 'ワークスペースを開いています…',
   downloadingEditor: '{name}エディターをダウンロード中…',
   editorFrameTitle: '{kind}エディター: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'エディターを読み込めませんでした。接続を確認してもう一度お試しください。オフラインで開くには、一度オンラインでエディターを読み込む必要があります。',
   couldNotOpenTitle: '{name}を開けませんでした',
@@ -455,7 +457,6 @@ export default {
   importAnimations: 'アニメーション',
   importSlides: '画面切り替えとスライドの設定',
   importObjects: 'グラフ（現在は画像）とサポートされていないオブジェクト',
-  importComments: 'スレッド形式のコメント（ファイルには残りますが、表示されません）',
   agentDock: 'AIアシスタント',
   agentDockOpen: 'AIアシスタントを開く',
   agentDockClose: 'AIアシスタントを閉じる',
@@ -822,6 +823,8 @@ export default {
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',
   openFolderMenu: 'フォルダーを開く…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'バージョンはまだありません。この文書を保存するたびに、このデバイスにバージョンが1つ保存されます。',
   versionPreview: 'プレビュー',

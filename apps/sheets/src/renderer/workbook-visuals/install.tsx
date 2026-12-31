@@ -43,6 +43,7 @@ interface Disposable {
 export interface VisualHost {
   readonly sessionId: WorkbookFile['sessionId']
   readonly visuals: readonly WorkbookVisualObject[]
+  readonly date1904?: boolean | undefined
 }
 
 /// Chart edits key on the chart part path for file charts and on the visual

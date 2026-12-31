@@ -2,10 +2,10 @@
 
 exports[`video prompts > video prompt output stays stable in all six languages 1`] = `
 {
-  "en ink-wash": "feffe1faca729566",
-  "en memphis": "4fc78cb0c29f0e64",
-  "en pixel-8bit": "f45353f7ebd8a025",
-  "en prof-record-label": "a93b689cfa406227",
+  "en ink-wash": "e2d72a2821fbdbf1",
+  "en memphis": "ab6e2036a8127518",
+  "en pixel-8bit": "1fb1947806a2db6c",
+  "en prof-record-label": "cd09c950975e8f49",
   "es ink-wash": "994c0751fea68593",
   "es memphis": "d54141b2eeb2f335",
   "es pixel-8bit": "90af1e8a6762f5a5",

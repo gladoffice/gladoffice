@@ -140,4 +140,11 @@ export async function renderMathInHtml(html: string): Promise<string> {
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+/** a presentation made from a document's outline has no place for its pictures */
+export const picturesLeftOut = (count: number): Warning => ({
+  code: 'pictures_dropped',
+  message: `${count} picture(s) of the document are not on the slides`,
+  suggestion: 'add them with design apply',
+})
+
 export const MARKDOWN_WARNING_CODES = ['diagrams_kept_as_code', 'pictures_dropped'] as const

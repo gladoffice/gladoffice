@@ -113,7 +113,7 @@ describe('patchImageParagraphXml', () => {
     expect(out).toContain('<a:ext cx="1828800" cy="914400"/>')
   })
 
-  it('adds, replaces and removes w:jc', () => {
+  it('adds and replaces w:jc, and writes left, as a style may centre the picture', () => {
     const xml = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
     const centered = patchImageParagraphXml(xml, { align: 'center' })
     expect(centered).toContain('<w:pPr><w:jc w:val="center"/></w:pPr>')
@@ -123,7 +123,16 @@ describe('patchImageParagraphXml', () => {
     expect(right).not.toContain('w:val="center"')
 
     const cleared = patchImageParagraphXml(right, { align: null })
-    expect(cleared).not.toContain('<w:jc')
+    expect(cleared).toContain('<w:pPr><w:jc w:val="left"/></w:pPr>')
+  })
+
+  it.each([
+    ['left', 'right'],
+    ['right', 'left'],
+    ['center', 'center'],
+  ] as const)('%s in a right-to-left paragraph is written as %s', (align, jc) => {
+    const xml = (own = '') => `<w:p><w:pPr><w:bidi/>${own}</w:pPr><w:r><w:t>x</w:t></w:r></w:p>`
+    expect(patchImageParagraphXml(xml(), { align })).toBe(xml(`<w:jc w:val="${jc}"/>`))
   })
 
   it('inserts w:jc before the paragraph-mark rPr', () => {
