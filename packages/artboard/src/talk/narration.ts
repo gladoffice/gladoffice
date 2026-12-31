@@ -21,6 +21,9 @@ interface Part {
   duration: number
 }
 
+/** a camera part too short to be seen, ms */
+const SLIVER = 200
+
 /** a slide's own time in the talk; one shown several times has them one after another */
 interface Told {
   index: number
@@ -114,7 +117,11 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
       ? await once(`voice ${page.id} ${slide.length}`, said, () => voiceOf(said, slide.length))
       : null
     if (said.length && !voice) voiceLost = true
-    const seen = camera && !camera.hidden?.includes(page.id) ? partsOf(camera.clips, slide) : []
+    // the clip before runs on for a moment into its slide until the next begins (takes.ts)
+    const seen =
+      camera && !camera.hidden?.includes(page.id)
+        ? partsOf(camera.clips, slide).filter(({ duration }) => duration >= SLIVER)
+        : []
     const pictures: SlideNarration['pictures'] = []
     for (const [k, part] of seen.entries()) {
       const clip: Mp4Clip | null = await once(`camera ${page.id} ${k}`, [part], () =>

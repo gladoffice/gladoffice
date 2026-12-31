@@ -75,7 +75,10 @@ it("the camera's clips are placed on their slides, and stay off a hidden one", a
     deck({
       duration: 9000,
       camera: {
-        clips: [{ src: 'cam', at: 100, duration: 8900 }],
+        clips: [
+          { src: 'cam', at: 100, duration: 5960 },
+          { src: 'last', at: 6060, duration: 2940 },
+        ],
         shape: 'round',
         hidden: ['b'],
       },
@@ -88,7 +91,7 @@ it("the camera's clips are placed on their slides, and stay off a hidden one", a
   )
   expect(mp4.mock.calls).toEqual([
     ['cam', 0, 3900],
-    ['cam', 5900, 3000],
+    ['last', 0, 2940],
   ])
   const [first, hidden, last] = written.map((s) => s.pictures)
   expect(first).toMatchObject([
@@ -96,7 +99,8 @@ it("the camera's clips are placed on their slides, and stay off a hidden one", a
   ])
   expect(first![0]!.box.x + first![0]!.box.width).toBeCloseTo(0.98)
   expect(hidden).toEqual([])
-  expect(last).toMatchObject([{ at: 0, duration: 3000 }])
+  // not the 60 ms the clip before ran on
+  expect(last).toMatchObject([{ at: 60, duration: 2940 }])
 })
 
 it('a slide shown twice has both times one after another, and what is not kept is named', async () => {
