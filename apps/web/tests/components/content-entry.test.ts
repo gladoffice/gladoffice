@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
+import { notices } from '../../src/lib/notices.svelte'
 import { find, harness, POSTS, signIn, type } from './content-harness.svelte'
 
 const storage = vi.hoisted(() => ({ value: undefined as unknown }))
@@ -108,6 +109,33 @@ it('a new article is written with a picture and saved as one commit', async () =
   expect(text).toContain('url: https://a.example')
   expect(text).toMatch(/\n\nWarm\.\n$/)
   expect(github.files()).toHaveProperty(['public/assets/loaf.png'])
+})
+
+it('a conflict shows both versions, and neither is lost', async () => {
+  const { github } = await open(ONE)
+  const theirs = POSTS[ONE]!.replace('One', 'Theirs')
+  const conflict = async () => {
+    type(await input('title'), 'Mine')
+    await press('[data-content-save]')
+    return find('[data-content-conflict]')
+  }
+  github.push({ [ONE]: theirs })
+  const dialog = await conflict()
+  expect([...dialog.querySelectorAll('mark')].map((each) => each.textContent)).toEqual([
+    'title: Mine',
+    'title: Theirs',
+  ])
+  await press('[data-content-theirs]')
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Theirs'))
+  const undo = notices.at(-1)!.actions[0] as { run(): void }
+  undo.run()
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Mine'))
+
+  github.push({ [ONE]: theirs.replace('First', 'Their') })
+  await conflict()
+  await press('[data-content-mine]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
+  expect(state()).toBe('Saved')
 })
 
 it('a draft opens again, and Discard brings the file back', async () => {

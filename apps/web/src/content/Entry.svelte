@@ -7,6 +7,7 @@
   import { inModal } from '@gladoffice/ui/modal'
   import { tick, untrack } from 'svelte'
   import { currentLang } from '../i18n/runtime.svelte'
+  import Conflict from './Conflict.svelte'
   import { EntryForm } from './entry.svelte'
   import FieldInput from './FieldInput.svelte'
   import { addressOf, failureText, type Site } from './site.svelte'
@@ -211,6 +212,17 @@
       {/if}
     </div>
   </div>
+  {#if form.conflict}
+    <Conflict
+      {form}
+      title={heading}
+      onkeep={() => void finish(() => form.keepMine())}
+      ondrop={() => {
+        form.drop()
+        location.replace(address())
+      }}
+    />
+  {/if}
 {/if}
 
 <style>
