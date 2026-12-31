@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated.
 import type { en } from './en'
 
 export default {
@@ -7,7 +6,7 @@ export default {
   cloudGoOn: 'Teruskan',
   cloudWaiting:
     'Teruskan dalam tetingkap Google. Tetingkap itu akan ditutup secara automatik apabila anda selesai.',
-  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
+  cloudWaitingBrowser: 'Teruskan dalam pelayar anda. Apabila selesai di sana, kembali ke sini.',
   cloudOpenAgain: 'Buka semula tetingkap',
   cloudWindowDone: 'Selesai. Anda boleh menutup tetingkap ini.',
   cloudSaveWhere: 'Di mana dalam Google Drive fail ini hendak disimpan?',
