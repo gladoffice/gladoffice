@@ -2,6 +2,7 @@
 // Presenter View's window, the one pop-up the app opens (docs/spec/desktop.md, Presenter window):
 // the Slides page opens it empty and draws the notes, the timer and the slides into it.
 import type { BrowserWindow, BrowserWindowConstructorOptions, Screen } from 'electron'
+import { answersPermission } from './agent-guard'
 import { APP_ORIGIN } from './policy'
 import { placeOn, type WindowState } from './window-state'
 
@@ -11,9 +12,9 @@ interface Asked {
   frameName: string
 }
 
-/** the name is `NAME` in packages/artboard/src/components/show/presenter-launch.ts */
+/** the name is `NAME` in packages/artboard/src/components/show/presenter-launch.ts, one per frame */
 export const isPresenterWindow = ({ url, frameName }: Asked): boolean =>
-  url === 'about:blank' && frameName === 'gladoffice-presenter'
+  url === 'about:blank' && /^gladoffice-presenter-[a-z0-9]+$/.test(frameName)
 
 export class PresenterWindow {
   private window: BrowserWindow | undefined
@@ -23,10 +24,13 @@ export class PresenterWindow {
   private filled = false
   /** the app is quitting, which closes every window in this turn */
   private quitting = false
+  /** the user's last click, tap, Enter or Space in it */
+  private lastPress = -Infinity
 
   constructor(
     private readonly main: BrowserWindow,
     private readonly screen: Pick<Screen, 'getAllDisplays' | 'getDisplayMatching'>,
+    private readonly onClosed: () => void = () => {},
   ) {
     main.webContents.on('did-create-window', (window) => this.opened(window))
     main.on('enter-full-screen', () => (this.filled = true))
@@ -63,8 +67,13 @@ export class PresenterWindow {
     // Electron names the opener only now: a previewed embed can ask for the same name
     if (window.webContents.opener?.origin !== APP_ORIGIN) return window.destroy()
     this.window = window
+    this.lastPress = -Infinity
+    window.webContents.on('input-event', (_, input) => {
+      if (answersPermission(input)) this.lastPress = Date.now()
+    })
     window.on('closed', () => {
       this.window = undefined
+      this.onClosed()
       if (!this.filled) this.back()
     })
     // the main window may still ask about unsaved changes, and Cancel goes on with the show;
@@ -111,6 +120,11 @@ export class PresenterWindow {
     const here = this.screen.getDisplayMatching(this.main.getBounds())
     const others = this.screen.getAllDisplays().filter(({ id }) => id !== here.id)
     return others.find((display) => display.internal === internal) ?? others[0]
+  }
+
+  /** it is open and the user pressed something in it within the last five seconds */
+  pressed(): boolean {
+    return !!this.window && Date.now() - this.lastPress <= 5_000
   }
 
   /** the app was asked to quit (Cmd+Q) */

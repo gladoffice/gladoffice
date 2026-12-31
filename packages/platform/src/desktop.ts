@@ -8,7 +8,7 @@
 // it saves through the system's document picker, with handles that write through native
 // commands.
 import { mimeTypeForName } from './browser'
-import { appIpc } from './desktop-window'
+import { appIpc, electron } from './desktop-window'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
 
 /** How the native file commands start a refusal (apps/desktop/native/core/src/atomic_save.rs,
@@ -36,6 +36,8 @@ import type {
 import type { PlatformOptions } from './platform'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 
+export { electron }
+
 interface TauriInternals {
   invoke<T>(
     command: string,
@@ -54,7 +56,6 @@ export interface ElectronDesktop {
   pathOf(file: File): string
 }
 
-export const electron = () => appIpc()?.window.gladofficeDesktop as ElectronDesktop | undefined
 /** the mobile app's IPC */
 const tauri = () => appIpc()?.window.__TAURI_INTERNALS__ as TauriInternals | undefined
 
