@@ -20,6 +20,7 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
+  getSlideAnimations,
   openPptx,
   savePptx,
   setSlideAnimations,
@@ -154,6 +155,65 @@ describe('PowerPoint presets on text (docs/spec/pptx-mapping.md, Animation prese
     const [drop, pulse] = timelineOf(doc).clicks[0]!
     expect(drop!.duration).toBe(1000 + 500 * (LETTERS - 1))
     expect(pulse!.delay).toBe(drop!.duration)
+  })
+
+  it('a By Paragraph build of letters keeps its paragraphs apart in the file, and comes back as one', async () => {
+    const file = await deck([{ effect: 'drop' }], label({ text: 'One\nThree\nGo' }))
+    const wait = program(file).build!.stepMs!
+    const { doc } = await importPptx(file)
+    const text = doc.pages[0]!.elements[0]!
+    Object.assign(text.animation!, { byParagraph: true, trigger: 'auto', order: 0 })
+    const bytes = (await exportPptx(doc)).bytes
+    const written = getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)
+    expect(written.map((a) => [a.paragraph, a.trigger, a.delayMs])).toEqual([
+      [0, 'afterPrev', 0],
+      [1, 'afterPrev', wait * 2],
+      [2, 'afterPrev', wait * 4],
+    ])
+    const again = (await importPptx(bytes)).doc
+    const back = again.pages[0]!.elements[0]!
+    expect([back.animation?.byParagraph, back.animations]).toEqual([true, undefined])
+    expect(timelineOf(again).auto.map((s) => s.delay)).toEqual(
+      timelineOf(doc).auto.map((s) => s.delay),
+    )
+  })
+
+  it('a letter that waits keeps the colour it has: its run’s, or an earlier effect’s', async () => {
+    for (const effect of ['brushColor', 'growWithColor'] as const) {
+      const { doc } = await importPptx(await deck([{ effect }]))
+      const now = letters(doc, 5)
+      expect(now[0]!.fc, effect).toHaveLength(4)
+      expect(
+        now.slice(1).map((l) => l.fc),
+        effect,
+      ).toEqual(Array(LETTERS - 1).fill(undefined))
+    }
+    const { doc } = await importPptx(
+      await deck([{ effect: 'brushColor' }, { effect: 'growWithColor' }]),
+    )
+    const brushed = letters(doc, 1e5, {
+      ...timelineOf(doc),
+      clicks: timelineOf(doc).clicks.slice(0, 1),
+    })
+    expect(letters(doc, 5).at(-1)!.fc).toEqual(brushed.at(-1)!.fc)
+  })
+
+  it('what follows a text style on a shape with text waits for its last letter', async () => {
+    const shape = createShape({ shapeId: 'rect', x: 96, y: 108, width: 192, height: 108 })
+    const group = {
+      ...createShape({ x: 96, y: 108, width: 192, height: 108 }),
+      type: 'group',
+      children: [{ ...shape, x: 0, y: 0 }, label({ x: 0, y: 0, width: 192 })],
+    } as unknown as CanvasElement
+    const file = await deck(
+      [{ effect: 'underline' }, { effect: 'pulse', trigger: 'afterPrev' }],
+      group,
+    )
+    const { durMs, build } = program(file)
+    const { doc } = await importPptx(file)
+    const el = doc.pages[0]!.elements[0]!
+    expect(el.type).toBe('group')
+    expect(el.animations![0]!.delay).toBe(durMs + build!.stepMs! * (LETTERS - 1))
   })
 
   it('a turned text moves its letters along the slide, and warped text plays whole', async () => {

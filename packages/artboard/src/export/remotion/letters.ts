@@ -49,9 +49,13 @@ export function splitLetters(root: DocumentFragment, inline: Map<string, boolean
     if (!el) continue
     const before = new Set(el.querySelectorAll('span'))
     pieces.mount(el, { duration: 1, seg: { by: 'grapheme', ...(i && { i }) } }, 0)
-    Array.from(el.querySelectorAll('span'))
-      .filter((n) => !before.has(n) && !n.childElementCount && /\S/.test(n.textContent ?? ''))
-      .forEach((n, k) => n.setAttribute('data-letter', `${key}~${k}`))
+    let k = -1
+    for (const n of el.querySelectorAll('span')) {
+      if (before.has(n) || n.childElementCount) continue
+      // a space that begins a run goes with the letter before it
+      if (/\S/.test(n.textContent ?? '')) k += 1
+      if (k >= 0) n.setAttribute('data-letter', `${key}~${k}`)
+    }
   }
 }
 

@@ -721,7 +721,10 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   effect by letters.
 - A letter's own size and place, which Drop, Flip, Whip and Shimmer reckon with, are not known before
   the text is laid out: it counts as half its font size wide and 1.2 times as high, in the middle of its
-  text box. A run with a colour of its own takes the preset's colour from the text box's.
+  text box. A letter keeps the colour it has until its turn; then a run with a colour of its own takes
+  the preset's from the text box's.
+- An automatic By Paragraph build is written with the letters' wait in the delay of each later paragraph,
+  and read back as one build.
 - Known limits: a paragraph moves as if it stood where its text box does. PowerPoint moves a shape's
   letters inside it, where the shape moves whole here. An effect with no wait (Swivel, Grow & Turn) may
   turn each letter about itself. So an effect on a group or a paragraph, one of those on a text box, and
@@ -750,12 +753,15 @@ plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out
 `a text box plays an effect without a wait whole, and is listed as PowerPoint may play its letters`;
 `tests/preset-letters.test.ts`: `%s plays the time nodes of the file on each letter, one after the
 other`, `a text style stays, under a later effect of the same text too, and at once with less motion`,
-`what follows a preset played by letters waits for its last letter`, `a turned text moves its letters
+`what follows a preset played by letters waits for its last letter`, `a By Paragraph build of letters
+keeps its paragraphs apart in the file, and comes back as one`, `a letter that waits keeps the colour it
+has: its run’s, or an earlier effect’s`, `what follows a text style on a shape with text waits for its
+last letter`, `a turned text moves its letters
 along the slide, and warped text plays whole`, `a text style on a shape without text, on a group and on
 a paragraph`, `a preset of letters is saved as the file had it`;
 `packages/artboard/src/animation/text-looks-dom.test.ts`: `each is an inline span with the space after
-it, and waits for its turn`, `a later effect of the text, by letters or whole, leaves them their look`,
-`letters that go back to their own look leave the text as it was`;
+it, and waits for its turn`, `a space that begins a run goes with the letter before it`, `a later
+effect of the text, by letters or whole, leaves them their look`, `letters that go back to their own look leave the text as it was`;
 `packages/artboard/src/export/video/text-looks.test.ts`: `one picture shows how they stay, and a later
 effect of the text plays on it`, `letters that go back to their own look leave the text at rest`;
 `packages/artboard/src/components/dialog-load-failure.test.ts`: `a show with PowerPoint’s own effects

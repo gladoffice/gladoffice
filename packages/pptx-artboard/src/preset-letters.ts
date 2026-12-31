@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // PowerPoint's presets on text: played letter by letter, and those that change the look of
 // the letters (docs/spec/pptx-mapping.md, Animation presets, Letters and Text styles).
+import type { CanvasElement } from '@gladoffice/artboard/model'
 import type { EffectContext } from '@gladoffice/artboard/animation/registry'
 import { animatedSegments } from '@gladoffice/artboard/animation/segment'
+import { textOf } from '@gladoffice/artboard/animation/timeline-compile'
 import type { AnimEffectProgram } from '@gladoffice/pptx-engine/anim-behaviors'
 import { tinting } from './preset-colours'
 
@@ -34,6 +36,27 @@ export const letterCount = (text: string | undefined) =>
 /** ms from the start of the first letter to that of the last */
 export const lettersWait = (wait: number | undefined, text: string | undefined) =>
   (wait ?? 0) * Math.max(0, letterCount(text) - 1)
+
+/**
+ * ms the letters of an element's text, or of one paragraph, wait for one another. A shape with
+ * text is a group: its text plays by letters where only their look changes, else it moves whole.
+ */
+export function textWait(
+  el: CanvasElement,
+  program: AnimEffectProgram,
+  wait: number | undefined,
+  paragraph?: number,
+): number {
+  const texts = el.type !== 'group' ? [el] : inLine(program) ? el.children : []
+  return Math.max(
+    0,
+    ...texts.map((t) =>
+      t.type === 'text' && !t.warp
+        ? lettersWait(wait, textOf(t, t === el ? paragraph : undefined))
+        : 0,
+    ),
+  )
+}
 
 /** where a letter stands on the slide, as near as is known before the text is laid out */
 export function letterContext(ctx: EffectContext): EffectContext {

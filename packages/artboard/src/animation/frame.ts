@@ -321,6 +321,9 @@ export function frameAt(
   const q = curve ? curve(Math.min(1, Math.max(0, p))) : Math.min(1, Math.max(0, p))
   const out: MotionFrame = {}
   for (const [prop, stops] of tracksOf(frames)) {
+    // a colour has no rest: before the first keyframe that names it there is none
+    // (a curve may go below 0, where the first keyframe holds)
+    if (Math.max(0, q) < stops[0]!.o && !(prop in REST)) continue
     // the last stop at or before q (the first segment before it), by bisection
     let i = 0
     let hi = stops.length - 2

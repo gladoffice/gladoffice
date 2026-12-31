@@ -16,7 +16,7 @@ import {
   type AnimFrame,
 } from '@gladoffice/pptx-engine/anim-behaviors'
 import { keptPreset } from './anim-presets'
-import { ownColours, tint, tinted, tinting } from './preset-colours'
+import { tint, tinted, tinting } from './preset-colours'
 import {
   inLine,
   letterContext,
@@ -32,7 +32,7 @@ import { maskPolygon, maskSteps, uncovers } from './preset-masks'
  * factor), weight and underline (frame.ts `fs`, `fw`, `ul`), four numbers each for the fill or
  * text colour and the outline's, then the points of the clip polygon (%)
  */
-type Sample = { o: number; v: number[] }
+type Sample = { o: number; v: number[]; waits?: true }
 
 const REST = [1, 0, 0, 1, 1, 0, 1, 0, 0]
 const TINT = REST.length
@@ -157,15 +157,20 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
 
 /**
  * the samples of one letter, which waits for its turn: not there yet before its entrance, else
- * as it was
+ * as it was, in whatever colour (a run's own, an earlier effect's)
  */
-function waiting(list: Sample[], enters: boolean, own: number[], duration: number): Sample[] {
+function waiting(list: Sample[], enters: boolean, tints: boolean, duration: number): Sample[] {
   const [first, ...rest] = list as [Sample, ...Sample[]]
-  const v = enters ? [0, ...first.v.slice(1)] : [...REST, ...own]
-  if (far(v, first.v) <= 1) return list
+  const v = enters ? [0, ...first.v.slice(1)] : [...REST, ...first.v.slice(TINT)]
+  if (!tints && far(v, first.v) <= 1) return list
   // a letter that waits shows the last keyframe at 0, so its turn comes just after
   const o = Math.min(0.5, 0.1 / Math.max(1, duration))
-  return [{ o: 0, v }, { o, v }, { o, v: first.v }, ...rest.filter((s) => s.o > o)]
+  return [
+    { o: 0, v, waits: true },
+    { o, v, waits: true },
+    { o, v: first.v },
+    ...rest.filter((s) => s.o > o),
+  ]
 }
 
 /** the samples as keyframes, with the fields that ever leave their rest */
@@ -177,7 +182,7 @@ function keyframesOf(list: Sample[], colours: ReturnType<typeof tinted>): Motion
   const clips = list[0]!.v.length > MASK
   if (![fades, travels, sizes, turned, clips, looks.length, colours.length].some(Boolean)) return []
   const even = list.every(({ v }) => Math.abs(v[3]! - v[4]!) < TOLERANCE[3]!)
-  return list.map(({ o, v }) => {
+  return list.map(({ o, v, waits }) => {
     const [opacity, x, y, w, h, rotate] = v as [number, number, number, number, number, number]
     return {
       o,
@@ -188,7 +193,7 @@ function keyframesOf(list: Sample[], colours: ReturnType<typeof tinted>): Motion
       ...(clips && { polygon: v.slice(MASK) }),
       ...Object.fromEntries(looks.map((f) => [f, v[['fs', 'fw', 'ul'].indexOf(f) + 6]!])),
       ...Object.fromEntries(
-        colours.map(({ field }) => {
+        (waits ? [] : colours).map(({ field }) => {
           const at = field === 'fc' ? TINT : TINT + 4
           return [field, v.slice(at, at + 4)]
         }),
@@ -216,7 +221,7 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
         ? waiting(
             samples(program, letterContext(ctx), true),
             cls === 'entr',
-            ownColours(program, ctx),
+            colours.length > 0,
             duration,
           )
         : samples(program, ctx, cls === 'emph')

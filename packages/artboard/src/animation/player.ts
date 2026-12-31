@@ -100,23 +100,18 @@ export function artboardPlayer(
   }
   function nodes(s: { id: string; paragraph?: number }): HTMLElement[] {
     // compared, not put in a selector: an id from a file may hold any character
-    const own: HTMLElement[] = Array.prototype.filter.call(
-      root.querySelectorAll('[data-el-id]'),
-      (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
-    )
+    const having = (n: HTMLElement, name: string, value: string) =>
+      [...n.querySelectorAll<HTMLElement>('[' + name + ']')].filter(
+        (c) => c.getAttribute(name) === value,
+      )
+    const own = having(root, 'data-el-id', s.id)
     if (s.paragraph == null) return own
-    const at = String(s.paragraph)
-    const out: HTMLElement[] = []
-    for (const n of own)
-      Array.prototype.forEach.call(n.querySelectorAll('[data-para-index]'), (p: HTMLElement) => {
-        if (p.getAttribute('data-para-index') === at) out.push(p)
-      })
-    return out
+    return own.flatMap((n) => having(n, 'data-para-index', String(s.paragraph)))
   }
   /** a part of a target: its SVG geometry (`stroke`, `fill`) or what the renderer marked */
   function partNodes(el: HTMLElement, part: string): HTMLElement[] {
     const geometry = part === 'stroke' || part === 'fill'
-    let found = el.querySelectorAll(
+    let found = el.querySelectorAll<HTMLElement>(
       geometry
         ? 'path,line,polyline,polygon,rect,circle,ellipse'
         : part === 'outline'
@@ -126,10 +121,8 @@ export function artboardPlayer(
     // a text's hover fill drawn by the button it lies on (docs/spec/motion.md, 9.33)
     if (part === 'hover-fill' && !found.length)
       found = root.querySelectorAll('[data-for="' + el.getAttribute('data-el-id') + '"]')
-    return Array.prototype.filter.call(
-      found,
-      (n: HTMLElement) =>
-        !geometry || !n.closest('mask,defs,clipPath,marker,pattern,filter,[data-motion-part]'),
+    return [...found].filter(
+      (n) => !geometry || !n.closest('mask,defs,clipPath,marker,pattern,filter,[data-motion-part]'),
     )
   }
   /**
@@ -355,13 +348,9 @@ export function artboardPlayer(
         n.classList.remove(HIDDEN)
         // a copy to look at: no links to follow or focus, no second video or sound
         n.setAttribute('inert', '')
-        Array.prototype.forEach.call(
-          n.querySelectorAll('[data-el-id],video,audio'),
-          (c: HTMLElement) =>
-            c.localName === 'video' || c.localName === 'audio'
-              ? c.remove()
-              : c.removeAttribute('data-el-id'),
-        )
+        for (const c of n.querySelectorAll('[data-el-id],video,audio'))
+          if (c.localName === 'video' || c.localName === 'audio') c.remove()
+          else c.removeAttribute('data-el-id')
       } else {
         n = document.createElement('i')
         n.style.background = p.color || 'currentColor'
@@ -455,7 +444,7 @@ export function artboardPlayer(
     }
     const fill = p.fill ? norm(p.fill) : ''
     const stroke = p.stroke ? norm(p.stroke) : ''
-    const all: Element[] = [el].concat(Array.prototype.slice.call(el.querySelectorAll('*')))
+    const all: Element[] = [el, ...el.querySelectorAll('*')]
     for (const n of all) {
       // a run with a colour of its own keeps it; masks, clips and fills' tiles are not paint
       if (n.hasAttribute('data-run') || n.closest('mask,clipPath,marker,pattern,filter')) continue
@@ -471,13 +460,10 @@ export function artboardPlayer(
       const shape = el.querySelector('[data-shape-d]')
       const m = /url\(#([^)]+)\)/.exec((shape && shape.getAttribute('fill')) || '')
       const grad = m
-        ? Array.prototype.find.call(
-            el.querySelectorAll('linearGradient,radialGradient'),
-            (g: Element) => g.id === m[1],
-          )
+        ? [...el.querySelectorAll('linearGradient,radialGradient')].find((g) => g.id === m[1])
         : null
       if (grad)
-        Array.prototype.forEach.call(grad.querySelectorAll('stop'), (n: Element, i: number) => {
+        grad.querySelectorAll('stop').forEach((n, i) => {
           if (i < (p.stops || 0)) out.push([n, 'stopColor', 'gc', i * 4])
         })
     }

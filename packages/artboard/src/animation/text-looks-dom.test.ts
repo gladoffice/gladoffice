@@ -57,9 +57,9 @@ const wave = step({
   ]),
 })
 
-function show(auto: Step[]) {
+function show(auto: Step[], html = HTML) {
   const root = document.createElement('div')
-  root.innerHTML = `<div data-el-id="a">${HTML}</div>`
+  root.innerHTML = `<div data-el-id="a">${html}</div>`
   const node = root.firstElementChild as HTMLElement
   const player = artboardPlayer(root, { auto, clicks: [] }, livePieces)
   player.reset()
@@ -89,6 +89,14 @@ describe('letters whose look changes', () => {
     expect(node.innerHTML).not.toContain('style')
     player.cancel()
     expect(node.innerHTML).toBe(HTML)
+  })
+
+  it('a space that begins a run goes with the letter before it', () => {
+    const { node, at } = show([underline], '<p>Hey<b> you</b></p>')
+    const now = at(100)
+    expect(now.map((p) => p.text)).toEqual(['H', 'e', 'y', ' ', 'y', 'o', 'u'])
+    expect(now[3]!.delay).toBe(now[2]!.delay)
+    expect(node.textContent).toBe('Hey you')
   })
 
   it('a later effect of the text, by letters or whole, leaves them their look', () => {
