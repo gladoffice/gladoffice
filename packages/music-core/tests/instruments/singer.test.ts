@@ -105,10 +105,16 @@ it('an s is noise above 4 kHz and a t is a silence', () => {
 })
 
 it('vowels are equally loud from low to high', () => {
-  const levels = [45, 57, 69, 81].flatMap((midi) =>
-    (['IY', 'A', 'UW'] as const).map(
-      (held) => 20 * Math.log10(rmsAt(phrase(vowel(held, midi)), 0.3, 0.9)),
-    ),
-  )
-  expect(Math.max(...levels) - Math.min(...levels)).toBeLessThan(2)
+  const voices = [
+    [SINGERS.singer, [45, 57, 69, 81]],
+    [SINGERS.singerHigh, [52, 64, 76, 88]],
+  ] as const
+  for (const [voice, pitches] of voices) {
+    const levels = pitches.flatMap((midi) =>
+      (['IY', 'A', 'UW'] as const).map(
+        (held) => 20 * Math.log10(rmsAt(phrase(vowel(held, midi), {}, voice), 0.3, 0.9)),
+      ),
+    )
+    expect(Math.max(...levels) - Math.min(...levels)).toBeLessThan(2)
+  }
 })

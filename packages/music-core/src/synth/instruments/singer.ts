@@ -288,22 +288,25 @@ function sing(body: Body, { midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput
   return out
 }
 
+/** Both singers' parameters; `depth`, `rate` and `delay` are the vibrato's. */
+const params = (d: Record<'brightness' | 'breath' | 'depth' | 'rate' | 'delay', number>) => ({
+  tone: { default: 1, min: 0.75, max: 1.4, step: 0.01, unit: '' },
+  brightness: { default: d.brightness, min: 0, max: 1, step: 0.01, unit: '' },
+  breath: { default: d.breath, min: 0, max: 0.3, step: 0.01, unit: '' },
+  glide: { default: 0.05, min: 0, max: 0.3, step: 0.01, unit: 's' },
+  vibratoDepth: { default: d.depth, min: 0, max: 60, step: 1, unit: 'cents' },
+  vibratoRate: { default: d.rate, min: 2, max: 9, step: 0.1, unit: 'Hz' },
+  vibratoDelay: { default: d.delay, min: 0, max: 1, step: 0.01, unit: 's' },
+  release: { default: 0.08, min: 0.03, max: 0.6, step: 0.01, unit: 's' },
+})
+
 export const SINGERS = {
   singer: {
     group: 'synth',
     author: 'Claude Opus 5.6 medium',
     range: [40, 84],
     sings: true,
-    params: {
-      tone: { default: 1, min: 0.75, max: 1.4, step: 0.01, unit: '' },
-      brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
-      breath: { default: 0.03, min: 0, max: 0.3, step: 0.01, unit: '' },
-      glide: { default: 0.05, min: 0, max: 0.3, step: 0.01, unit: 's' },
-      vibratoDepth: { default: 14, min: 0, max: 60, step: 1, unit: 'cents' },
-      vibratoRate: { default: 5.5, min: 2, max: 9, step: 0.1, unit: 'Hz' },
-      vibratoDelay: { default: 0.3, min: 0, max: 1, step: 0.01, unit: 's' },
-      release: { default: 0.08, min: 0.03, max: 0.6, step: 0.01, unit: 's' },
-    },
+    params: params({ brightness: 0.5, breath: 0.03, depth: 14, rate: 5.5, delay: 0.3 }),
     seconds: (p: Params, hold: number) => hold + p.release!,
     render: (input: VoiceInput) => sing(HIS, input),
   },
@@ -312,16 +315,7 @@ export const SINGERS = {
     author: 'Claude Opus 5.6 medium',
     range: [52, 88],
     sings: true,
-    params: {
-      tone: { default: 1, min: 0.75, max: 1.4, step: 0.01, unit: '' },
-      brightness: { default: 0.45, min: 0, max: 1, step: 0.01, unit: '' },
-      breath: { default: 0.06, min: 0, max: 0.3, step: 0.01, unit: '' },
-      glide: { default: 0.05, min: 0, max: 0.3, step: 0.01, unit: 's' },
-      vibratoDepth: { default: 22, min: 0, max: 60, step: 1, unit: 'cents' },
-      vibratoRate: { default: 5.8, min: 2, max: 9, step: 0.1, unit: 'Hz' },
-      vibratoDelay: { default: 0.35, min: 0, max: 1, step: 0.01, unit: 's' },
-      release: { default: 0.08, min: 0.03, max: 0.6, step: 0.01, unit: 's' },
-    },
+    params: params({ brightness: 0.45, breath: 0.06, depth: 22, rate: 5.8, delay: 0.35 }),
     seconds: (p: Params, hold: number) => hold + p.release!,
     render: (input: VoiceInput) => sing(HERS, input),
   },
