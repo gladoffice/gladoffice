@@ -112,6 +112,27 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
 - **Pinyin:** a word's reading from the phrase data; otherwise each character's most
   common reading. Polyphones are decided by the word (yinhang reads hang, xingzou reads
   xing).
+- **Our own polyphone readings** (`polyphones.ts`, 2026-12-31): the pinned data reads a
+  character that stands alone in one way only, so it misread about one in five sentences written
+  to test the 48 most frequent polyphones. Two additions, both our own (no outside word list),
+  mend it for the pack's data and the robot voice's small data alike:
+  - `POLYPHONE_WORDS`: about 200 words the data lacks or reads otherwise, also added to the
+    segmentation dictionary.
+  - `RULES`: for a character no word of the phrase data decides, patterns on up to eight
+    characters on either side and the first letter of a part-of-speech tag, first match wins:
+    huan2 before the person or thing given back, hang2 after a numeral or zhe, na and yi, dei3
+    after a pronoun or adverb and de5 after a verb, di4 after a measure word or before a verb
+    "to be", and so on. A character without a match keeps the data's reading. The tags are
+    jieba's and often wrong for single characters (cai2 "cut" and fei1 "fly" are nouns there), so
+    a rule may rest on a tag only where a wrong one falls back to the data's reading.
+  - The de, di of a word whose data says di4 or de2 (mudi, caodi, huode) keeps it; misaki makes
+    every word-final de, di and de neutral.
+  - Limits: no model, about 150 lines, under 30 KB compressed (6 KB as built), the same speed.
+  - Traditional Chinese is not converted, as before: the dictionaries are Simplified, so most of
+    its characters are read one by one. The rules whose characters are the same in both scripts
+    apply; the others do not, and nothing gets worse.
+  - Still open: a reading that only the sense tells (`youshi cha`, "sometimes bad" or "a time
+    difference"), and rare uses outside the rules.
 - **Tone sandhi:** third-tone sandhi (3-3 becomes 2-3, in words and across short word
   groups as misaki's rule does); yi "one" keeps tone 1 before a pause, at the end and in
   numbers, ordinals and dates (shi yi yue, "November", and di yi, "first"), takes tone 2
@@ -138,6 +159,12 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   development time by misaki with the same data (pypinyin default, not `large_pinyin`;
   `tools/tts/zh/golden.py`) and checked by hand; every case where we differ on purpose
   ("November" and other misaki rule errors) is listed in the test with its reason.
+- **Polyphone tests** (`tests/g2p-zh-polyphones.test.ts`): 597 sentences of our own, each with the
+  expected reading of one character. The readings were tuned on every other sentence; the other
+  half was only counted: 224 of 295 right before, 291 after (tuned half: 240 and 301 of 302).
+  Tests: `reads the tuned half, but for what is named here`, `reads at least 291 of the 295
+sentences of the other half`, `a rule leaves its neighbours alone`, `a Traditional text gets the
+rules whose characters are the same`.
 
 ## 4. English G2P (`src/g2p/en/`)
 
