@@ -156,7 +156,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   )
   const nameCopies = lostInCopies(opened, base, notice)
   const cachedCharts = new Set(base.source.cachedCharts)
-  const books = chartBooks(opened, base, cachedCharts)
+  const firstCharts = new Map(base.source.firstCharts)
+  const books = chartBooks(opened, base, cachedCharts, firstCharts)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   const sized = doc.width !== base.snapshot.width || doc.height !== base.snapshot.height
@@ -323,7 +324,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       if (!live) return false
       const slide = opened.deck.slides[index]!
       const xml = live.anchor.originalXml
-      const kept = await keepXml({ opened, index, load, pages, notice }, xml, el, was)
+      const kept = await keepXml({ opened, index, load, pages, notice, books }, xml, el, was)
       if (kept === null) return false
       if (kept !== xml) {
         live.anchor.originalXml = kept
@@ -650,6 +651,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop && !writeShowLoop(opened, !!doc.show?.loop))
     lost('Loop until Esc')
   await dropOldContentFrom(opened.archive.entries, 'pptx')
+  if (firstCharts.size) source.firstCharts = firstCharts
   return { bytes: await savePptx(opened), notice, source }
 }
 

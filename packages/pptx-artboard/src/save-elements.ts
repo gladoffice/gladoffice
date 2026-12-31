@@ -393,7 +393,7 @@ export async function patchGroup(
   if ([...changed].some((c) => rewritesMedia(c, before.get(c.id)))) return null
 
   const pages = doc.pages.map((p) => p.id)
-  const on = { opened, index, load, pages, notice }
+  const on = { opened, index, load, pages, notice, books }
   // the group's link: written first, as it parses the slide again
   if (!nested && !same(el.link, was.link))
     setElementLink(opened, index, findBySpid(opened, index, spid)!.id, linkTarget(pages, el.link))

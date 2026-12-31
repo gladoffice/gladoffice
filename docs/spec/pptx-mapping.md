@@ -876,6 +876,10 @@ refused, with the id of each`).
     next to the others when those are empty; the cells of removed ones are emptied; the table
     around the data follows. The stored results of the workbook's formulas are removed, and
     Excel works them out when it opens; a text no cell shows any more goes too.
+  - Each save puts the data into the workbook as it was before the first save that changed them
+    (`PptxSource.firstCharts`, for as long as the file is open), so Undo after a save brings back what
+    a value was written over, a formula, an emptied cell or a replaced workbook. After a reopen
+    there is nothing to undo, and a value written over a formula stays a value.
   - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
     the way) a new `.xlsx` with only the chart's values replaces it. The app's notice counts
     it (Lossy on export), and `setChart` answers with a `warning`.
@@ -916,7 +920,9 @@ new ones`, `is replaced for a cleared name, as a column of a table has one, and 
 slide's chart is edited apart from the original's`; (`tests/save.test.ts`) `a chart whose data
 changed gets them in the cells of its workbook, save after save`, `a chart whose title changed
 keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
-  `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `new values and
+  `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `after %s, a save and
+Undo, a chart has the workbook of the file again`, `a workbook that new data replaced is back when they
+are undone, and is said to be lost once`, `new values and
 names leave all else of a chart as the file has it, with its workbook or without`, `cleared %s of a
 chart stay cleared, and typed again keep its look`, `whatever is moved,
 grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so

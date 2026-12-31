@@ -190,7 +190,7 @@ async function writePart(
   }
 
   const rewritten: Written = []
-  const on = { opened, index: at, load, pages: doc.pages.map((p) => p.id), notice }
+  const on = { opened, index: at, load, pages: doc.pages.map((p) => p.id), notice, books }
   /** writes the change of a shape into it; false when it has to be written anew */
   const keep = async (el: CanvasElement, was: CanvasElement, spid: number) => {
     const live = findBySpid(opened, at, spid)

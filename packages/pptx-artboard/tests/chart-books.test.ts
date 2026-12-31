@@ -395,6 +395,111 @@ it.each<[string, (chart: ChartElement['chart']) => void]>([
     expect(strFromU8(again[part]!)).toBe(strFromU8(zip[part]!))
 })
 
+/** the third chart's workbook, whose first value is a formula */
+async function formulaDeck() {
+  const zip = unzipSync(await deck())
+  const [path, book] = Object.entries(zip).find(
+    ([p, part]) =>
+      p.endsWith('.xlsx') &&
+      strFromU8(unzipSync(part)['xl/worksheets/sheet9.xml']!).includes('Gamma'),
+  )!
+  const parts = unzipSync(book)
+  const sheet = 'xl/worksheets/sheet1.xml'
+  parts[sheet] = strToU8(
+    strFromU8(parts[sheet]!).replace(/(<c r="B2"[^>]*>)<v>3</, '$1<f>B3-2</f><v>3<'),
+  )
+  expect(strFromU8(parts[sheet]!)).toContain('<f>B3-2</f>')
+  zip[path] = zipSync(parts)
+  return { zip, book: zip[path] }
+}
+
+type Chart = ChartElement['chart']
+it.each<[string, (chart: Chart) => void]>([
+  ['a value', (chart) => (chart.series[0]!.values[0] = 40)],
+  ['a series and a category more', (chart) => addRow(chart)],
+  ['no series but another', (chart) => (chart.series = [{ name: 'New', values: [1] }])],
+])('after %s, a save and Undo, a chart has the workbook of the file again', async (_what, edit) => {
+  const { zip, book } = await formulaDeck()
+  let { doc, base } = await open(zipSync(zip))
+  const el = () => chartsIn(doc.pages[1]!.elements)[0]!
+  const save = async () => {
+    const saved = await savePptxOnto(structuredClone(doc), base)
+    expect(exportLosses(saved.notice).workbooks ?? 0).toBe(0)
+    base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+    return Object.values(unzipSync(saved.bytes)).filter(
+      (part) => part.length === book.length && part.every((byte, i) => byte === book[i]),
+    ).length
+  }
+  const was = structuredClone(el().chart)
+  edit(el().chart)
+  expect(await save()).toBe(0)
+  // a new title between, which the undone data leave alone
+  el().chart.title = 'Delta'
+  expect(await save()).toBe(0)
+  Object.assign(el().chart, structuredClone({ ...was, title: 'Delta' }))
+  expect(await save()).toBe(1)
+  expect((await chartsOf(base.bytes))[1]).toEqual([
+    'Delta 3  Gamma Gamma', // no plain number stands in the formula's cell
+  ])
+  // Redo and Undo, and a copy made after them
+  edit(el().chart)
+  expect(await save()).toBe(0)
+  Object.assign(el().chart, structuredClone({ ...was, title: 'Delta' }))
+  doc.pages[0]!.elements.push(copyOf(el()))
+  expect(await save()).toBe(2)
+})
+function addRow({ categories, series }: Chart) {
+  categories.push('Q3')
+  series[0]!.values.push(9)
+  series.push({ name: 'South', values: [1, 2, 3] })
+}
+
+it('a workbook that new data replaced is back when they are undone, and is said to be lost once', async () => {
+  const zip = unzipSync(await deck())
+  for (const [name, part] of Object.entries(zip)) {
+    if (name.endsWith('.xlsx')) {
+      zip[name.replace(/xlsx$/, 'xlsb')] = part
+      delete zip[name]
+    } else if (/chart\d+\.xml\.rels$/.test(name))
+      zip[name] = strToU8(strFromU8(part).replace(/\.xlsx/g, '.xlsb'))
+    else if (name === '[Content_Types].xml')
+      zip[name] = strToU8(
+        strFromU8(part)
+          .replace(/<Override [^>]*\.xlsx"[^>]*>/g, '')
+          .replace(/(Extension=")xlsx/, '$1xlsb'),
+      )
+  }
+  // what a real .xlsb has, which no reader here takes for cells
+  const [name] = Object.keys(zip).filter((n) => n.endsWith('.xlsb'))
+  zip[name!] = strToU8('not a workbook of XML')
+  let { doc, base } = await open(zipSync(zip))
+  const changed: string[] = []
+  const save = async () => {
+    const saved = await savePptxOnto(structuredClone(doc), base)
+    base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+    changed.push(
+      Object.keys(unzipSync(saved.bytes))
+        .filter((n) => n.endsWith('.xlsb'))
+        .join(),
+    )
+    return exportLosses(saved.notice).workbooks ?? 0
+  }
+  const books = Object.keys(zip).filter((n) => n.endsWith('.xlsb'))
+  const charts = doc.pages.flatMap((p) => chartsIn(p.elements))
+  const was = structuredClone(charts.map((el) => el.chart))
+  const all = (edit: (chart: Chart) => void) => charts.forEach((el) => edit(el.chart))
+  all((chart) => (chart.series[0]!.values[0]! += 10))
+  const lost = await save()
+  expect(lost).toBeGreaterThan(0)
+  all((chart) => (chart.series[0]!.values[0]! += 10))
+  expect(await save()).toBe(0)
+  charts.forEach((el, i) => (el.chart = structuredClone(was[i]!)))
+  expect(await save()).toBe(0)
+  expect(changed.at(-1)!.split(',')).toHaveLength(books.length)
+  const after = unzipSync(base.bytes)
+  expect(Object.values(after).map((part) => strFromU8(part))).toContain('not a workbook of XML')
+})
+
 it('a chart written again keeps its alternative text, and a new one has none', async () => {
   const zip = unzipSync(await deck())
   const part = 'ppt/slides/slide1.xml'

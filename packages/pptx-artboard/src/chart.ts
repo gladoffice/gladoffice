@@ -10,7 +10,13 @@ import {
   type ChartData,
   type ChartElement,
 } from '@gladoffice/artboard/model'
-import type { ChartModel, EmuRect, NewChartKind, NewChartOptions } from '@gladoffice/pptx-engine'
+import type {
+  ChartBook,
+  ChartModel,
+  EmuRect,
+  NewChartKind,
+  NewChartOptions,
+} from '@gladoffice/pptx-engine'
 import {
   buildChartNode,
   HeuristicMetrics,
@@ -624,6 +630,10 @@ export const chartMark = (el: CanvasElement): unknown =>
 /** Gives the chart of `el`, written as the part `chart`, its workbook (./chart-books). `kept` is
  * false when it came from a file and has a new one with only its values; `descr` is the
  * alternative text it had there, as its attribute has it. */
-export type ChartBooks = (el: ChartElement, chart: string) => { kept: boolean; descr?: string }
+export interface ChartBooks {
+  (el: ChartElement, chart: string): { kept: boolean; descr?: string }
+  /** the chart before this session's saves, for new data in its part in place */
+  first?(el: ChartElement): ChartBook | undefined
+}
 /** Without the file a chart came from, its workbook is not at hand. */
 export const noChartBooks: ChartBooks = (el) => ({ kept: chartMark(el) === undefined })
