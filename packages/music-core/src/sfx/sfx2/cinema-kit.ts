@@ -132,6 +132,25 @@ export function around(x: Signal, run: (twice: Signal) => Signal): Signal {
   return run(twice).slice(x.length)
 }
 
+/** `around` for a filter that settles within `lead` seconds and has no clock of its own */
+export function settled(x: Signal, sr: number, lead: number, run: (led: Signal) => Signal): Signal {
+  const n = Math.round(lead * sr)
+  const led = new Float64Array(n + x.length)
+  led.set(x.subarray(x.length - n))
+  led.set(x, n)
+  return run(led).slice(n)
+}
+
+/** a slow curve worked out every 32 samples and drawn straight in between */
+export function slow(n: number, sr: number, f: Curve): Curve {
+  const points = Array.from({ length: Math.ceil(n / 32) + 2 }, (_, k) => f((k * 32) / sr))
+  return (t) => {
+    const at = (t * sr) / 32
+    const k = Math.floor(at)
+    return points[k]! + (at - k) * (points[k + 1]! - points[k]!)
+  }
+}
+
 export function mixRound(out: Signal, src: Signal, sr: number, at: number, gain: number): void {
   const start = Math.round(at * sr)
   for (let i = 0; i < src.length; i++) {

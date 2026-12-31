@@ -37,6 +37,8 @@ import {
   ramp,
   release,
   room,
+  settled,
+  slow,
   type Curve,
 } from './cinema-kit'
 
@@ -222,13 +224,8 @@ const whipPan: Sfx1Recipe = (sr, rng, s) => {
   const cut = 0.29
   const rush = (t: number) => (t < cut ? (t / cut) ** 2.6 : Math.exp(-(t - cut) / 0.017))
   const out = air(n, sr, rng, (t) => 650 + 4600 * clamp01(t / cut) ** 2, 1.1, rush)
-  mix(
-    out,
-    air(n, sr, rng, (t) => 240 + 500 * clamp01(t / cut), 1.4, rush),
-    sr,
-    0,
-    0.8,
-  )
+  const body = (t: number) => 240 + 500 * clamp01(t / cut)
+  mix(out, air(n, sr, rng, body, 1.4, rush), sr, 0, 0.8)
   mix(out, burst(sr, rng, 2200, 0.007), sr, cut - 0.004, 0.9)
   return out
 }
@@ -240,13 +237,8 @@ const zoomIn: Sfx1Recipe = (sr, rng, s) => {
     t < end ? (0.08 + (0.92 * t) / end) ** 1.5 : Math.exp(-(t - end) / 0.02)
   const out = tone(n, sr, (t) => 150 * 2 ** (2.6 * (t / end) ** 1.4), near, DULL)
   shape(out, sr, () => 0.5)
-  mix(
-    out,
-    air(n, sr, rng, (t) => 420 * 2 ** (3.6 * clamp01(t / end)), 1.3, near),
-    sr,
-    0,
-    0.9,
-  )
+  const wind = (t: number) => 420 * 2 ** (3.6 * clamp01(t / end))
+  mix(out, air(n, sr, rng, wind, 1.3, near), sr, 0, 0.9)
   mix(out, boom(0.2, sr, 82, 70, 0.02, 0.05), sr, end, 0.9)
   return out
 }
@@ -339,12 +331,14 @@ const slideLock: Sfx1Recipe = (sr, rng, s) => {
 
 const bassDrop: Sfx1Recipe = (sr, rng, s) => {
   const n = Math.round(s * sr)
-  const fall = (t: number) => 33 + 165 * Math.exp(-t / 0.5)
-  const out = drive(tone(n, sr, fall, hit(0.006, 1.2), [1, 0.4, 0.25, 0.12, 0.06]), 1.7)
-  const wash = air(n, sr, rng, (t) => 160 + 3200 * Math.exp(-t / 0.3), 0.8, hit(0.004, 0.32))
-  mix(out, wash, sr, 0, 0.55)
+  // the fall is the sound: three octaves at an even pace, held at full level to the bottom
+  const fall = (t: number) => 260 * 2 ** ((-3 * t) / s)
+  const hold = (t: number) => 0.75 + 0.25 * Math.exp(-t / 0.2)
+  const out = drive(tone(n, sr, fall, hold, [1, 0.5, 0.35, 0.25, 0.18, 0.12, 0.08]), 1.7)
+  const wash = (t: number) => 5200 * 2 ** ((-4 * t) / s)
+  mix(out, air(n, sr, rng, wash, 0.9, hold), sr, 0, 0.3)
   mix(out, burst(sr, rng, 2000, 0.008), sr, 0, 0.5)
-  return release(out, sr, 0.7)
+  return release(out, sr, 0.6)
 }
 
 // ── trailer ────────────────────────────────────────────────────────────
@@ -386,13 +380,19 @@ const braam: Sfx1Recipe = (sr, rng, s) => {
 
 const trailerHit: Sfx1Recipe = (sr, rng, s) => {
   const out = buffer(s, sr)
-  mix(out, boom(s, sr, 47, 60, 0.03, 0.7), sr, 0, 0.8)
-  mix(out, boom(0.9, sr, 88, 60, 0.02, 0.16), sr, 0.004, 0.8)
-  mix(out, boom(0.7, sr, 141, 70, 0.018, 0.1), sr, 0.013, 0.6)
-  mix(out, burst(sr, rng, 520, 0.09), sr, 0, 2.8)
-  mix(out, burst(sr, rng, 2600, 0.022), sr, 0, 1.6)
-  drive(out, 1.4)
-  return release(room(out, sr, 4.5, 3800, 1.1), sr, 0.6)
+  // two strokes of a row of big drums, "da-DUM": no player is quite together with the next
+  for (const [at, level] of [
+    [0.004, 0.45],
+    [0.25, 1],
+  ] as const) {
+    for (let k = 0; k < 9; k++) {
+      const drum = boom(0.8, sr, between(rng, 74, 190), 55, 0.018, between(rng, 0.07, 0.15))
+      // the stick's slap on the skin
+      mix(drum, burst(sr, rng, between(rng, 1100, 3400), 0.012), sr, 0, 1.5)
+      mix(out, drum, sr, at + between(rng, 0, 0.026), 0.4 * level)
+    }
+  }
+  return release(room(drive(out, 1.2), sr, 1.9, 5200, 0.55), sr, 0.5)
 }
 
 const subBoom: Sfx1Recipe = (sr, rng, s) => {
@@ -501,7 +501,9 @@ const stringRiser: Sfx1Recipe = (sr, rng, s) => {
     const slide = (t: number) =>
       f * 2 ** (climb * (t / s) ** pace + 0.013 * Math.sin(TAU * vibrato * t + phase))
     const tremolo = (t: number) => 0.62 + 0.38 * Math.sin(TAU * bow * t + 2 * phase)
-    mix(desk, tone(n, sr, slide, tremolo, SAW.slice(0, 24)), sr)
+    // the wood below passes little above the fourteenth harmonic
+    const player = tone(n, sr, slow(n, sr, slide), slow(n, sr, tremolo), SAW.slice(0, 14))
+    mix(desk, player, sr)
   }
   mix(desk, noise(n, rng), sr, 0, 0.35)
   // the box's air and wood resonances and the bridge's broad hill
@@ -554,6 +556,9 @@ const silenceDrop: Sfx1Recipe = (sr, rng, s) => {
 const droneDarkLoop: Sfx1Recipe = (sr, rng, s) => {
   const n = Math.round(s * sr)
   const out = buffer(s, sr)
+  const steady = [1, 0.6, 0.45, 0.3, 0.2, 0.12, 0.07, 0.04].map(
+    (level, k): [number, number, number] => [k + 1, level, Infinity],
+  )
   for (const [f, level, turns] of [
     [41.2, 0.5, 1],
     [41.5, 0.5, 2],
@@ -564,19 +569,21 @@ const droneDarkLoop: Sfx1Recipe = (sr, rng, s) => {
     [174.6, 0.25, 3],
   ] as const) {
     const phase = between(rng, 0, TAU)
-    const breathe = (t: number) => 0.65 + 0.35 * Math.sin((TAU * turns * t) / s + phase)
-    const voice = tone(n, sr, () => grid(f, s), breathe, [1, 0.6, 0.45, 0.3, 0.2, 0.12, 0.07, 0.04])
+    const breathe = slow(n, sr, (t) => 0.65 + 0.35 * Math.sin((TAU * turns * t) / s + phase))
+    const voice = partials(s, sr, grid(f, s), steady)
     // each voice starts somewhere else in its cycle, or all would be steepest at the join
-    mixRound(out, voice, sr, between(rng, 0, s), level)
+    mixRound(out, shape(voice, sr, breathe), sr, between(rng, 0, s), level)
   }
   const wander = (t: number) => 260 * 2 ** (0.6 * Math.sin((TAU * t) / s))
   mix(out, loopAir(n, sr, rng, 'band', wander, 1.6), sr, 0, 0.7)
   // far metal singing in the draught
+  const draught = noise(n, rng)
   for (const f of [466, 739, 1108]) {
-    const gust = (t: number) => 1 - Math.cos((TAU * t) / s + f)
-    mix(out, shape(loopAir(n, sr, rng, 'band', f, 45), sr, gust), sr, 0, 0.8)
+    const gust = slow(n, sr, (t) => 1 - Math.cos((TAU * t) / s + f))
+    const metal = settled(draught, sr, 0.5, (x) => svf(x, sr, 'band', f, 45))
+    mix(out, shape(metal, sr, gust), sr, 0, 0.8)
   }
-  return around(out, (x) => room(x, sr, 3, 2000, 0.5))
+  return settled(out, sr, 3, (x) => room(x, sr, 3, 2000, 0.5))
 }
 
 // ── science fiction ────────────────────────────────────────────────────
@@ -962,8 +969,8 @@ export const cinema: Sfx1Module[] = [
   sound('spin', 'transitions', 'Spin', 'spin', 1.3, 'rotate, turn, whirl, twirl, transition', spin),
   sound('slide-lock', 'transitions', 'Slide and lock', 'slidelck', 0.6, 'rail, latch, click, snap, mechanism', slideLock),
   sound('bass-drop', 'transitions', 'Bass drop', 'bassdrop', 2.8, 'sub, deep, fall, cinematic, dubstep', bassDrop),
-  sound('braam', 'transitions', 'Braam', 'braam', 3.5, 'trailer, brass, horn, epic, cinematic', braam),
-  sound('trailer-hit', 'transitions', 'Trailer hit', 'trailhit', 3.2, 'epic, impact, cinematic, drum, title', trailerHit),
+  sound('braam', 'transitions', 'Trailer horn', 'braam', 3.5, 'braam, brass, horn, epic, cinematic', braam),
+  sound('trailer-hit', 'transitions', 'Trailer drums', 'trailhit', 2, 'epic, drums, double hit, impact, title', trailerHit),
   sound('sub-boom', 'transitions', 'Sub boom', 'subboom', 3, 'bass, deep, explosion, rumble, cinematic', subBoom),
   sound('metal-hit', 'transitions', 'Metal hit', 'metalhit', 2.8, 'steel, clang, industrial, impact, plate', metalHit),
   sound('ticking-tension-loop', 'ambience', 'Ticking tension', 'ticktens', 4, 'clock, countdown, suspense, thriller, loop', tickingTensionLoop),
