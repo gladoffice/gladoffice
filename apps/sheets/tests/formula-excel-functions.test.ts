@@ -96,6 +96,13 @@ it('CHOOSECOLS and CHOOSEROWS take a list of positions', async () => {
     '=INDEX(CHOOSECOLS(A1:C2,{3,1}),2,1)': 60,
     '=SUM(CHOOSECOLS(A1:C2,{1,4}))': '#VALUE!',
     '=SUM(CHOOSECOLS(A1:C2,A1:B1))': 93,
+    '=SUM(CHOOSECOLS(A1:C2,"2"))': 52,
+    '=SUM(CHOOSECOLS(A1:C2,1/0))': '#DIV/0!',
+    '=COUNTA(CHOOSEROWS(A1:C3,3,1))': 3,
+    '=SUM(CHOOSECOLS(7,{1,-1}))': 14,
+    // more positions than a call takes arguments
+    '=SUM(CHOOSEROWS(SEQUENCE(150000),SEQUENCE(150000)))': 11_250_075_000,
+    '=SUM(CHOOSECOLS(SEQUENCE(1,3),SEQUENCE(150000,1,3,0)))': 450_000,
   }
   expect(await results(Object.keys(cases), cells)).toEqual(Object.values(cases))
 })

@@ -144,10 +144,11 @@ function readCell(cell: ICellData, own: string | undefined, date1904: boolean): 
 
 /**
  * Copied rows with a quoted cell as the HTML Univer reads: its own reader of plain text knows
- * no quotes, so a line break inside them began another row. Undefined for other text.
+ * no quotes, so a line break inside them began another row. Undefined for other text. Excel takes
+ * the quotes off one quoted cell alone too, `"Hello"` from a text editor.
  */
 export function quotedTable(text: string): string | undefined {
-  if (!/(^|[\t\r\n])"/.test(text) || !/[\t\r\n]/.test(text)) return undefined
+  if (!/(^|[\t\r\n])"/.test(text) || !/[\t\r\n]|^"(?:[^"]|"")+"$/.test(text)) return undefined
   const cell = (value: string) => `<td>${escapeMarkup(value).replaceAll('\n', '<br>')}</td>`
   const rows = copiedRows(text).map((row) => `<tr>${row.map(cell).join('')}</tr>`)
   return `<table>${rows.join('')}</table>`

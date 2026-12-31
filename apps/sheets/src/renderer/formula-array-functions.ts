@@ -3,10 +3,11 @@
 // Held values): Univer compares a number with a text letter by letter, tells `a` from `A`, and
 // takes the text "10" for the number.
 import {
+  ArrayValueObject,
+  ErrorType,
+  ErrorValueObject,
   functionLookup,
   functionMath,
-  NumberValueObject,
-  type ArrayValueObject,
   type BaseFunction,
   type BaseValueObject,
 } from '@univerjs/engine-formula'
@@ -82,15 +83,37 @@ function making(list: unknown, name: string): BaseFunction {
   return made
 }
 
+const rowsOf = (value: BaseValueObject): Cell[][] =>
+  value.isArray() ? ((value as ArrayValueObject).getArrayValue() as Cell[][]) : [[value]]
+
 /** Excel takes the positions as lists too (`{1,3}`); Univer only one by one. */
-function choosing(name: string): BaseFunction {
+function choosing(name: 'CHOOSECOLS' | 'CHOOSEROWS'): BaseFunction {
   const chosen = new (builtin(functionLookup, name))(name)
-  const { calculate } = chosen
   chosen.calculate = function (from, ...positions) {
-    const each = positions.flatMap((one) =>
-      one.isArray() ? (one as ArrayValueObject).getArrayValue().flat() : [one],
-    )
-    return calculate.call(this, from, ...each.map((one) => one ?? NumberValueObject.create(0)))
+    if (from.isError()) return from
+    const rows = rowsOf(from)
+    const size = name === 'CHOOSEROWS' ? rows.length : (rows[0]?.length ?? 0)
+    const chosenAt: number[] = []
+    for (const cell of positions.flatMap((one) => rowsOf(one).flat())) {
+      const position = cell?.isString() ? cell.convertToNumberObjectValue() : cell
+      if (position?.isError()) return position
+      const at = Math.trunc(Number(position?.getValue() ?? 0))
+      if (at === 0 || Math.abs(at) > size) return ErrorValueObject.create(ErrorType.VALUE)
+      chosenAt.push(at < 0 ? at + size : at - 1)
+    }
+    const taken =
+      name === 'CHOOSEROWS'
+        ? chosenAt.map((at) => rows[at]!)
+        : rows.map((row) => chosenAt.map((at) => row[at]))
+    return ArrayValueObject.create({
+      calculateValueList: taken as (BaseValueObject | null)[][],
+      rowCount: taken.length,
+      columnCount: taken[0]!.length,
+      unitId: this.unitId ?? '',
+      sheetId: this.subUnitId ?? '',
+      row: this.row,
+      column: this.column,
+    })
   }
   return chosen
 }

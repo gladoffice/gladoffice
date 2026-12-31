@@ -130,7 +130,16 @@ it('a quoted cell of plain text keeps its line breaks, tabs and quotes', async (
   await paste('L5', '"one\ntwo"\n')
   // a quote that does not hold the whole cell is part of the text
   await paste('L7', '"Hi," she said\t5" pipe\n"open\tend')
+  // one cell alone without a line end after it
+  await paste('L9', '"say ""hi"""')
+  await paste('L10', '"Hello"')
+  await paste('L11', '"Hi," she said')
   const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(again.sheet('Ledger').getRange('L9:L11').getRawValues().flat()).toEqual([
+    'say "hi"',
+    'Hello',
+    '"Hi," she said',
+  ])
   expect(again.sheet('Ledger').getRange('L1:N8').getRawValues()).toEqual([
     ['Name', 'North\nEast <1>', 5],
     ['a\tb', 'say "hi"', 6],
