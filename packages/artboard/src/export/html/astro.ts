@@ -259,7 +259,7 @@ const externalLinks = {
   hooks: {
     /** @param {any} options */
     'astro:config:setup': ({ config }) => {
-      config.markdown.processor.options.hastPlugins?.push({
+      config.markdown?.processor?.options?.hastPlugins?.push({
         name: 'external-links',
         element: {
           filter: ['a'],
