@@ -15,6 +15,7 @@
     swatchGridMove,
     type ColorSwatch,
   } from '../color-palette'
+  import { swatchNames } from '../strings-color-picker'
   import MoreColors from './MoreColors.svelte'
 
   let {
@@ -59,10 +60,12 @@
     title: string
   }
   const current = $derived(value ? normalizeSwatchHex(value) : null)
+  const names = swatchNames()
+  const named = ({ hex, name }: ColorSwatch): Cell => ({ hex, title: names[hex] ?? name })
   const rows: Cell[][] = $derived([
-    themeSwatches.map((swatch) => ({ hex: swatch.hex, title: swatch.name })),
+    themeSwatches.map(named),
     ...themeShades.map((shades) => shades.map((hex) => ({ hex, title: `#${hex}` }))),
-    standardSwatches.map((swatch) => ({ hex: swatch.hex, title: swatch.name })),
+    standardSwatches.map(named),
   ])
   let root: HTMLDivElement | undefined = $state()
   let focusPos: string | null = $state(null)

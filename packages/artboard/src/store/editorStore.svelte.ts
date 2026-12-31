@@ -26,7 +26,7 @@ import { uid } from '../utils/id'
 import { addComment, deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
 import { takePicture } from '../utils/crop'
-import { copyPages } from '../utils/resize'
+import { copyPages, type ScaleContent } from '../utils/resize'
 import { foldAfter, resizeFolded } from '../fold/fold'
 import type { PageFold } from '../types-fold'
 import { amended } from './edit-stamp'
@@ -264,7 +264,7 @@ class EditorStore extends Steps {
     this.#mutate((d) => removeRamp(d, base))
   }
 
-  resizeDoc(width: number, height: number, scaleContent: boolean, fold?: PageFold | null) {
+  resizeDoc(width: number, height: number, scaleContent: ScaleContent, fold?: PageFold | null) {
     this.#mutate((d) => resizeFolded(d, width, height, scaleContent, fold))
   }
 

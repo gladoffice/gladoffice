@@ -15,16 +15,14 @@
     SECTION_GAIN_RANGE,
     TRACK_CLEFS,
     composersText,
-    fittingStyles,
     notesTracks,
     withComposers,
     instrumentSpecs,
     trackVoice,
-    type AccompanimentStyleId,
-    type DrumPattern,
     type MusicDoc,
     type Track,
   } from '@gladoffice/music-core'
+  import Accompaniment from './Accompaniment.svelte'
   import type { MusicController } from './controller.svelte'
   import {
     KEYS,
@@ -104,13 +102,11 @@
   const fixed = (value: number, step: number) =>
     step >= 1 ? String(Math.round(value)) : value.toFixed(step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3)
 
-  function toggleStep(track: Track, step: number) {
-    const pattern = track.pattern as DrumPattern
-    const steps = pattern.steps.map((v, i) => (i === step ? (v > 0 ? 0 : 1) : v))
-    apply([{ op: 'setTrackPattern', track: track.id, pattern: { ...pattern, steps } }])
-  }
-
   let newSection = $state('')
+  const GENERATED = [
+    { generate: 'intro', add: 'addIntro', name: 'intro' },
+    { generate: 'ending', add: 'addEnding', name: 'outro' },
+  ] as const
 
   /** Tracks: add (a notes track or an accompaniment role), delete, duplicate, reorder. */
   const NEW_KINDS = [
@@ -181,11 +177,10 @@
   /** Track rows whose Track settings are open (Tracks in the panel › Mixer rows). */
   let expanded = $state<Record<string, boolean>>({})
 
-  /** Accompaniment styles that fit the song's meter (Accompaniment styles). */
-  const styles = $derived(fittingStyles(doc))
-
   /** Mix for: '' is the whole song, else a section's id (Tracks in the panel › Mix for). */
   let mixScope = $state('')
+  /** the drum grid is open */
+  let drums = $state(false)
   const scopeSection = $derived(doc.sections.find((s) => s.id === mixScope) ?? null)
   const levelOf = (track: Track) =>
     scopeSection ? (scopeSection.mix?.[track.id]?.gainDb ?? 0) : track.mix.gainDb
@@ -338,34 +333,7 @@
         >
       </form>
       {#if doc.tracks.some((track) => track.kind === 'auto')}
-        <div class="music-mix-for">
-          <span>{t('accompanimentStyle')}</span>
-          <!-- pick-to-run: a pick applies the style and the list shows "Choose…" again -->
-          <LazySelect
-            action
-            aria-label={t('accompanimentStyle')}
-            value=""
-            options={[
-              { value: '', label: t('chooseStyle') },
-              { value: 'none', label: t('style_none') },
-              ...styles.map((style) => ({
-                value: style.id as string,
-                label: t(`style_${style.id}`),
-              })),
-            ]}
-            onchange={(event) => {
-              const id = event.currentTarget.value as AccompanimentStyleId | 'none'
-              if (id)
-                apply([
-                  {
-                    op: 'setAccompanimentStyle',
-                    style: id,
-                    ...(scopeSection ? { section: scopeSection.id } : {}),
-                  },
-                ])
-            }}
-          />
-        </div>
+        <Accompaniment {doc} {strings} {apply} section={scopeSection?.id} />
       {/if}
       <div class="music-mix-for">
         <span>{t('mixFor')}</span>
@@ -378,6 +346,18 @@
           ]}
         />
       </div>
+      {#if doc.tracks.some((track) => track.pattern?.role === 'drums')}
+        <button
+          type="button"
+          class="music-disclosure"
+          data-command="music.drumGrid"
+          aria-expanded={drums}
+          onclick={() => (drums = !drums)}>{t('drumGrid')}</button
+        >
+        {#if drums && late.DrumGrid.need(lateFailed)}
+          <late.DrumGrid.component {doc} {strings} {apply} section={scopeSection} />
+        {/if}
+      {/if}
       {#each doc.tracks as track, index (track.id)}
         {@const specs = instrumentSpecs(track)}
         {@const params = trackVoice(track).params}
@@ -639,20 +619,7 @@
                 />
                 <output>{fixed(track.mix.reverbSend, 0.01)}</output>
               </label>
-              {#if track.pattern?.role === 'drums'}
-                <div class="music-steps" role="group" aria-label={t('steps')}>
-                  {#each track.pattern.steps as velocity, step (step)}
-                    <button
-                      type="button"
-                      class="music-step"
-                      class:beat={step % 4 === 0}
-                      aria-pressed={velocity > 0}
-                      title={t('stepN', { n: step + 1 })}
-                      onclick={() => toggleStep(track, step)}
-                    ></button>
-                  {/each}
-                </div>
-              {:else if track.pattern?.role === 'arp'}
+              {#if track.pattern?.role === 'arp'}
                 {@const pattern = track.pattern}
                 <div class="music-field">
                   <span id="{uid}-{track.id}-arp">{t('arpRate')}</span>
@@ -959,6 +926,21 @@
           aria-label={t('newSection')}>{t('addSection')}</button
         >
       </form>
+      {#if doc.tracks.some((track) => track.kind === 'auto')}
+        <div class="music-section-row">
+          {#each GENERATED as { generate, add, name } (generate)}
+            <button
+              type="button"
+              class="music-tool"
+              data-command={`music.${add}`}
+              title={t('generateHint')}
+              disabled={!doc.sections.some((s) => s.bars.some((bar) => bar.chords?.length))}
+              onclick={() => apply([{ op: 'addSection', name: t(name), generate }])}
+              >{t(add)}</button
+            >
+          {/each}
+        </div>
+      {/if}
       <h2>{t('form')}</h2>
       <div class="music-form" role="list">
         {#each doc.form as id, i (i)}

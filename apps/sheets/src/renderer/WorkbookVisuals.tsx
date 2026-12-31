@@ -34,10 +34,9 @@ export {
   comboBarIndices,
   comboCategorySeries,
   legendSwatchColor,
-  formatPiePercent,
   categoryTickLines,
   categoryTickStride,
-  formatAxisValue,
 } from './workbook-visuals/chart-parts'
+export { formatAxisValue, formatPiePercent } from './workbook-visuals/chart-numbers'
 export { LineChart } from './workbook-visuals/line-charts'
 export { ScatterChart } from './workbook-visuals/scatter-pie'

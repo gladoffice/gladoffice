@@ -3,13 +3,22 @@
  * The desktop app's git folders (docs/spec/git-folder.md, Code): thin calls of the native
  * commands, which keep every path inside a folder the user turned on.
  */
-import type { DirectoryHandleLike } from './directory-handle'
-import type { GitComparison, GitFolderHost, GitVersion } from './types'
+import { type DirectoryHandleLike, isDirectoryHandle } from './directory-handle'
+import { keepMutations } from './recent-files'
+import type { StoredFile } from './storage-types'
+import type {
+  BrowserFileHandle,
+  GitComparison,
+  GitFolderHost,
+  GitVersion,
+  PlatformStorage,
+  StoredHandle,
+} from './types'
 
 type Invoke = <T>(command: string, args?: Record<string, unknown>, body?: Uint8Array) => Promise<T>
 
 /** Files framed as `unframeFiles` reads them, for a raw request body. */
-function frameFiles(files: ReadonlyMap<string, Uint8Array>): Uint8Array {
+export function frameFiles(files: ReadonlyMap<string, Uint8Array>): Uint8Array {
   const encoder = new TextEncoder()
   const parts: Uint8Array[] = []
   const u32 = (value: number) => {
@@ -79,6 +88,42 @@ async function packageFolderNames(handle: DirectoryHandleLike): Promise<string[]
     },
   })
   return owned ? [...listed.keys()].filter((p) => p === 'mimetype' || owned.has(p)) : undefined
+}
+
+/** The document's file becomes its folder (`Platform.files.toFolder`), and its records say so. */
+export async function fileToFolder(
+  {
+    storage,
+    handles,
+  }: {
+    storage: PlatformStorage
+    handles: Map<string, BrowserFileHandle | DirectoryHandleLike | null>
+  },
+  id: string,
+  path: string,
+  files: ReadonlyMap<string, Uint8Array>,
+): Promise<boolean> {
+  const handle = handles.get(id)
+  // a Save As before this turn may have given the document another file
+  if (!handle || isDirectoryHandle(handle) || !('path' in handle) || handle.path !== path)
+    return false
+  const folder = await handle.toFolder?.(files)
+  if (!folder) return false
+  handles.set(id, folder)
+  try {
+    // alone first: it fits where a full storage has no room for the document's copy
+    await storage.write([
+      { store: 'handles', key: id, value: { id, handle: folder } satisfies StoredHandle },
+    ])
+    const stored = await storage.get<StoredFile>('files', id)
+    if (stored)
+      await storage.write(
+        keepMutations({ ...stored, file: { ...stored.file, form: 'folder' as const } }),
+      )
+  } catch (error) {
+    console.warn('GladOffice could not record that a document is a folder now', error)
+  }
+  return true
 }
 
 export function desktopGitFolder(

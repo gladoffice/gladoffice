@@ -60,6 +60,7 @@ export default {
   alignBottom: '下端揃え',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'フィルターを適用中… {percent}',
   upscaleEnhance: 'スマート拡大・補正',

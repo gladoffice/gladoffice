@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The hex dump's rows and the window of them on screen (docs/spec/conversions.md, Unknown files). */
 
-const ROW_BYTES = 16
+export const ROW_BYTES = 16
 /** each row's height in CSS pixels; the dump's font size fits it */
 export const ROW_HEIGHT = 20
 /**
@@ -12,6 +12,12 @@ export const MAX_SCROLL_HEIGHT = 8_000_000
 /** rows rendered above and below the visible ones */
 const OVERSCAN = 4
 
+/** the file's bytes, or those bytes with the edits over them */
+export interface Bytes {
+  readonly length: number
+  subarray(start: number, end: number): Uint8Array
+}
+
 interface Row {
   offset: string
   hex: string
@@ -21,7 +27,7 @@ interface Row {
 const HEX = Array.from({ length: 256 }, (_, byte) => byte.toString(16).padStart(2, '0'))
 
 /** the row starting at row `index`: offset, 16 bytes in hex (a gap after 8), and ASCII with `.` for the rest */
-export function row(bytes: Uint8Array, index: number): Row {
+export function row(bytes: Bytes, index: number): Row {
   const start = index * ROW_BYTES
   const slice = bytes.subarray(start, start + ROW_BYTES)
   let hex = ''
@@ -35,6 +41,13 @@ export function row(bytes: Uint8Array, index: number): Row {
   const digits = bytes.length > 0xffffffff ? 12 : 8
   return { offset: start.toString(16).padStart(digits, '0'), hex, ascii }
 }
+
+/** where a column's first digit stands in a row's hex, in characters */
+export const digitAt = (column: number) => column * 3 + (column < 8 ? 0 : 1)
+
+/** the column under a character of a row's hex; a gap belongs to the byte before it */
+export const columnAt = (character: number) =>
+  Math.min(ROW_BYTES - 1, Math.max(0, Math.floor((character < 24 ? character : character - 1) / 3)))
 
 export const rowCount = (size: number) => Math.ceil(size / ROW_BYTES)
 

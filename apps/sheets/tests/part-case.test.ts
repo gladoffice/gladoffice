@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { unzipSync, zipSync } from 'fflate'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { partCaseRenames, renameZipEntries } from '../src/web/part-case'
-import { partCaseFixed } from '../src/web/engine-tasks'
+import { partCaseFixed, sheetsTasks } from '../src/web/engine-tasks'
 
 async function renamed(bytes: Uint8Array) {
   const entries = unzipSync(bytes)
@@ -285,4 +285,24 @@ it('an oversized relationship part never stops the open', async () => {
     return names.map((name) => ({ name, bytes: entries[name]! }))
   })
   expect(out).toBeNull()
+})
+
+it('a workbook part in UTF-16 is written as UTF-8 before the open, under its standard name', async () => {
+  const bytes = await blankWith((parts) => {
+    const source = text(parts['xl/workbook.xml']).replace(/encoding="[^"]*"/, 'encoding="UTF-16"')
+    parts['xl/WorkBook.xml'] = new Uint8Array(Buffer.from('\ufeff' + source, 'utf16le'))
+    delete parts['xl/workbook.xml']
+  })
+  const call = (command: string, archive: Uint8Array, given: unknown) => {
+    const parts = unzipSync(archive)
+    if (command === 'readEntries')
+      return (given as string[]).map((name) => ({ name, bytes: parts[name]! }))
+    const { replacements } = given as { replacements: { name: string; bytes: Uint8Array }[] }
+    for (const part of replacements) parts[part.name] = part.bytes
+    return zipSync(parts)
+  }
+  const context = { call, progress: () => {} } as never
+  const out = await sheetsTasks.partCase(context, bytes)
+  expect(text(unzipSync(out!)['xl/workbook.xml'])).toMatch(/^<\?xml [^>]*encoding="UTF-8"/)
+  expect(await sheetsTasks.partCase(context, out!)).toBeNull()
 })

@@ -51,7 +51,7 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
   import { templateMusicReady } from '../template-music-wait.svelte'
-  import { exportTiles, videoNotice, type Format } from './export-formats'
+  import { exportTiles, hyperFramesNotice, videoNotice, type Format } from './export-formats'
   import { canEncodeWebpFrames } from '../../export/video/webp-probe'
   import ExportFooter from './ExportFooter.svelte'
   import ExportFormats from './ExportFormats.svelte'
@@ -466,20 +466,9 @@
         const out = await exportHyperFrames(doc, { uiLang: htmlLang(locale.current) })
         missingFonts = out.missingFonts
         saved = await save(out.blob, `${name}-hyperframes.zip`)
-        const kept = [
-          ...new Set(
-            out.lossy.map((l) =>
-              l.what === 'duck' ? `${l.name} (${t('Duck under voice')})` : l.name,
-            ),
-          ),
-        ]
-        if (saved && kept.length) {
-          toast(
-            t('Exported. Some motion stays at its end state: {elements}', {
-              elements: kept.join(', '),
-            }),
-            { duration: 8000 },
-          )
+        const told = hyperFramesNotice(out.lossy)
+        if (saved && told) {
+          toast(told, { duration: 8000 })
           close()
           return
         }

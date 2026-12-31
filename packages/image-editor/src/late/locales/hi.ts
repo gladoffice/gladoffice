@@ -61,6 +61,7 @@ export default {
   alignBottom: 'निचले किनारे संरेखित करें',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'फ़िल्टर लागू किया जा रहा है… {percent}',
   upscaleEnhance: 'स्मार्ट अपस्केल और सुधार',

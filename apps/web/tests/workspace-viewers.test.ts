@@ -199,6 +199,33 @@ it('a viewer keeps no recovery copy and makes no new document', async () => {
   expect(contexts[0]!.canOpen!('README', 'text/plain')).toBe(true)
 })
 
+it('the hex viewer saves its edits into the file and keeps a recovery copy', async () => {
+  const opened = { ...book, id: 'raw', name: 'raw.bin' }
+  const tab = workspace.createTab('hex', opened)
+  let context!: EditorContext
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, given: EditorContext): Promise<EditorHandle> => {
+      context = given
+      return {
+        save: async () => ({ ...opened, bytes: new Uint8Array([1, 2, 9]), rev: 1 }),
+        saveFormats: () => [],
+        dispose: vi.fn(),
+      }
+    },
+  }))
+  expect(tab.dirty).toBe(false)
+  context.onEdit!(1)
+  expect(tab.dirty).toBe(true)
+  await workspace.autosave(tab)
+  expect(f.autosave.put).toHaveBeenCalledTimes(1)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).not.toHaveBeenCalled()
+  const [saved] = f.files.save.mock.calls[0]!
+  expect(saved).toMatchObject({ id: 'raw', name: 'raw.bin' })
+  expect([...saved.bytes]).toEqual([1, 2, 9])
+  expect(tab.dirty).toBe(false)
+})
+
 it('choosing a viewer asks for a file of its formats; cancelling leaves things as they were', async () => {
   f.files.open.mockRejectedValueOnce(new DOMException('canceled', 'AbortError'))
   await workspace.openFilesIn('font')

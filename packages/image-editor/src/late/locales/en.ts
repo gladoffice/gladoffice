@@ -67,6 +67,8 @@ export const en = {
   alignBottom: 'Align bottom edges',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  // the notice of a move that is refused, as no pixel of the layer could be kept there
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   // the notice while a filter runs on the whole layer (Filter menu, OK); {percent}: how much is done, as 40%
   applyingFilter: 'Applying the filter… {percent}',

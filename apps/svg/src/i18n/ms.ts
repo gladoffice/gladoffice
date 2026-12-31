@@ -579,6 +579,15 @@ export default {
   'io.svg.scriptPreserved':
     'Elemen <script> peringkat akar dikekalkan dalam pengepala dokumen; ia tidak dijalankan dalam editor.',
   'io.svg.scriptSaved': 'Skrip milik fail ini turut disimpan bersamanya.',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'Animasi Lottie telah diimport.',
   'io.lottie.previewOriginal': 'Pratonton animasi asal',
 
@@ -709,6 +718,9 @@ export default {
   'timeline.property.ikBend': 'Lenturan IK',
   'bones.attachField': 'Tulang',
   'bones.none': 'Tiada',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Lekatkan pada tulang',
   'bones.detach': 'Tanggalkan daripada tulang',
   'bones.attachedTo': 'Dilekatkan pada {name}',

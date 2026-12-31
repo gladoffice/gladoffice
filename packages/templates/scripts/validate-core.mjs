@@ -164,8 +164,8 @@ export function authorProblem(author) {
 
 /**
  * The sizes (`<width>x<height>`, px) of the categories whose size the specs state
- * (template-semantics.md, Sizes by category); `<width>x*` is any height. A category not here
- * comes in many sizes and has none checked.
+ * (template-semantics.md, Sizes by category). A category not here comes in many sizes and has
+ * none checked.
  */
 export const CATEGORY_SIZES = {
   // a deck is 16:9 (editors/design.md, Templates: the Slides size filter)
@@ -176,20 +176,25 @@ export const CATEGORY_SIZES = {
   'vertical-post': ['1080x1920'],
   'youtube-thumbnail': ['1280x720'],
   'mobile-app': ['390x844'],
-  website: ['1440x*'],
+  website: ['1440x900'],
 }
 
 /**
  * Templates already in the library that break CATEGORY_SIZES, waiting for the owner's call.
  * Remove an id when its size or category is fixed (a test fails on one that passes).
  */
-export const SIZE_PENDING = new Set(['vertical-post-entre-rios-cloud-ronda-g11087'])
+export const SIZE_PENDING = new Set([
+  'vertical-post-entre-rios-cloud-ronda-g11087',
+  // websites whose height is not the first screen's 900: only `height` changes there
+  'website-courtyard-game-nights-g8576',
+  'website-parcel-three-studio-g8573',
+  'website-small-stops-nairobi-g10087',
+  'website-weather-lantern-days-g8569',
+  'website-xian-small-shop-ledger-g10091',
+])
 
-/** Whether `<width>x<height>` is one of `sizes` (`<width>x*` is any height). */
-const sizeAllowed = (sizes, width, height) =>
-  sizes.some(
-    (s) => s === `${width}x${height}` || (s.endsWith('x*') && s.split('x')[0] === String(width)),
-  )
+/** Whether `<width>x<height>` is one of `sizes`. */
+const sizeAllowed = (sizes, width, height) => sizes.includes(`${width}x${height}`)
 
 /** The categories whose pages scroll: a page's own `height` is any (AUTHORING.md, Websites and Mobile apps). */
 const SCROLLING = new Set(['website', 'mobile-app'])
@@ -202,7 +207,7 @@ const SCROLLING = new Set(['website', 'mobile-app'])
 export function categorySizeProblem(t) {
   if (!Object.hasOwn(CATEGORY_SIZES, t.category)) return null
   const sizes = CATEGORY_SIZES[t.category]
-  const allowed = sizes.map((s) => s.replace('x*', ' wide').replace('x', '×')).join(', ')
+  const allowed = sizes.map((s) => s.replace('x', '×')).join(', ')
   const refuse = (where, width, height) =>
     `${where}size ${width}×${height} is not one a ${t.category} template allows (${allowed}): move it to the category its size fits`
   if (!sizeAllowed(sizes, t.width, t.height)) return refuse('', t.width, t.height)

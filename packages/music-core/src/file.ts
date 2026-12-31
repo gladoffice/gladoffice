@@ -20,9 +20,9 @@ import {
   writeMusicText,
 } from './file-text'
 import { CURVE_MINOR, FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
-import { curvesProblem, hasCurves } from './curves'
+import { curvesProblem } from './curves'
 import { barCurvesSchema } from './curves-schema'
-import { keepsXml } from './file-minor'
+import { keepsXml, needsCurveMinor } from './file-minor'
 import { MAX_TRANSPOSE } from './written-key'
 import { readMusicMeta } from './file-meta'
 import { MAX_LYRIC_TEXT } from './lyrics'
@@ -403,6 +403,7 @@ export const musicDocSchema = z.strictObject({
     bpm: finite,
     key: z.string().max(20),
     timeSig: timeSigSchema,
+    fills: z.literal(true).optional(),
   }),
   seed: z.number().int().min(0).max(0xffffffff),
   // 2.1: checked by lyricVersionsProblem in validateReferences (lyric-versions.ts)
@@ -525,9 +526,9 @@ export function readMusicFile(input: Uint8Array | string): {
           `a kept MusicXML element needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
           '',
         )
-      if (minor < CURVE_MINOR && (hasCurves(doc) || doc.tracks.some((t) => t.transpose)))
+      if (minor < CURVE_MINOR && needsCurveMinor(doc))
         throw new MusicFileError(
-          `a volume or pan curve, or a track's transpose, needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
+          `a volume or pan curve, drum fills, or a track's transpose, needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
           '',
         )
       if (keepsVoices(doc)) {

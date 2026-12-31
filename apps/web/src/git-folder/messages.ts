@@ -145,6 +145,9 @@ export function outsideAiMessage(agent: string, tools: readonly string[]): strin
   return aiMessage(`${agent || 'outside agent'} (${list(names)})`)
 }
 
+/** The version in which a document's file became its folder; its content is the one before's. */
+export const folderMessage = (name: string): string => `Keep ${name} as a folder`
+
 /** `Restore to <date time> version`, the time as the interface shows it. */
 export function restoreMessage(time: string): string {
   return `Restore to ${time} version`

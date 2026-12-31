@@ -18,6 +18,8 @@ export interface SurfaceAgentSkillOptions {
   onExecuted?(call: AgentToolCall, execution: ToolExecution): void
   /** The editor stopped answering (timeout) or its frame went away. */
   onEditorLost?(): void
+  /** The user pressed Stop in the editor (docs/spec/agent-editors.md, The veil). */
+  onStopped?(): void
   /** A running tool reported how far it has come (docs/spec/agent-rpc.md, Long calls). */
   onProgress?(call: AgentToolCall, progress: AgentProgress): void
   /**
@@ -109,6 +111,7 @@ export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): Agen
         return rejected(`The editor refused this action (${reply.code}): ${reply.message}`)
       if (!execution(reply.value)) return rejected('The editor returned an invalid result.')
       options.onExecuted?.(call, reply.value)
+      if (reply.value.stopped) options.onStopped?.()
       return reply.value
     },
     async verifyResponse(text, executed) {

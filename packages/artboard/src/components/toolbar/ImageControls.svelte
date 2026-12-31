@@ -276,6 +276,13 @@
 {#if single && img.src && !img.generated && img.equation === undefined}
   <button
     type="button"
+    data-upscale-open
+    data-command="toolbar.image.Smart Upscale"
+    class={GHOST_BTN}
+    onclick={() => (ui.dialog = 'upscale-picture')}>{t('Smart Upscale')}</button
+  >
+  <button
+    type="button"
     data-remove-background-open
     data-command="toolbar.image.Remove background"
     class={GHOST_BTN}

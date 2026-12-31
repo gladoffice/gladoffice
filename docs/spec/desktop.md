@@ -1110,6 +1110,30 @@ The public key is `PUBLIC_KEY` in `native/core/src/updates.rs` (`release-assets.
 `version:` it names with the release's tag, so an older signed `SHA256SUMS` is not taken for this one. On Windows, `Get-FileHash <file>` gives the SHA-256 to
 compare with the file's line in `SHA256SUMS`.
 
+## Homebrew
+
+Decision 2026-12-31: Linux first, from the AppImage; macOS once its package is signed. The cask
+is `apps/desktop/homebrew/gladoffice.rb`, a template that holds no version and no hash.
+`node apps/desktop/scripts/homebrew-cask.mjs <version> <SHA256SUMS>` prints it filled in from a
+published release, and refuses a release without the AppImage. The result goes by hand into
+`Casks/gladoffice.rb` of the tap `gladoffice/homebrew-tap`, which GladTerm shares and its release
+creates: never a second tap, and never a change to GladTerm's files there
+([RELEASE.md](../RELEASE.md), Homebrew).
+
+- `brew install --cask gladoffice/tap/gladoffice` moves the AppImage to
+  `~/Applications/GladOffice.AppImage` and writes its menu entry with its file types.
+- **Updates stay the app's.** `auto_updates true` says that the app updates itself; its rename
+  replaces the file in `~/Applications` ([desktop-electron.md](desktop-electron.md), Updates).
+  `brew upgrade` takes such a cask only when the installed app appears older or the user asks for
+  it, and puts a published release in the same place. Not tried with Homebrew yet.
+- `brew uninstall` leaves the user's data. `--zap`, which the user asks for by name, also moves
+  `~/.config/GladOffice` (settings, recovery copies) and the updater's cache to the trash.
+
+Acceptance (`apps/desktop/scripts/homebrew-cask.test.mjs`): `the Homebrew cask names the version,
+the hash and the AppImage of the release`, `the Homebrew cask is for x86_64 Linux and leaves updates
+to the app`, `the Homebrew cask's stanzas are in the order brew style asks for`, `a release without
+the AppImage and a tag for a version are refused`.
+
 ## Release workflow
 
 Release order (decisions 2026-12-14, 2026-12-23 and 2026-12-27): the web app goes live first and

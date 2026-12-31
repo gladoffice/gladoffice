@@ -30,7 +30,7 @@ const HOW_TO: Record<string, string[]> = {
     'align and distribute move layers by their boxes on the artboard; layers inside a selected group move with it.',
   ],
   path: [
-    'How to: d is SVG path data in the path’s own coordinates (M, L, H, V, C, S, Q, T, A, Z, absolute or relative).',
+    'How to: d is SVG path data in the path’s own coordinates, every command.',
     'reversePath, simplifyPath, breakPath and joinPath keep curves and carry pathD keys along. Each M starts a subpath; a closing point on the start is not an anchor. offsetPath refuses a path with pathD keys.',
     'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
   ],
@@ -41,7 +41,7 @@ const HOW_TO: Record<string, string[]> = {
   bones: [
     'A person who is to walk: draw and name the parts as autoRig wants them, then autoRig and applyMotion.',
     'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin on to the ankle); attach each part to its bone.',
-    'How to animate a limb with IK: addIk on the shin (Examples) takes in the thigh and makes the target bone foot at the ankle: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on. flipBend turns the knee the other way.',
+    'How to animate a limb with IK: addIk on the shin (Examples) takes in the thigh and makes the target, foot at the ankle, which is a bone: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on. flipBend turns the knee the other way.',
     'Squash and stretch: key a bone’s scaleX (1: as drawn). Its parts stretch along the bone, its child bones move with its tip and keep their size, and an IK limb reaches farther.',
     'Pin a limb, then let go: key ikMix (0–1) or ikBend (1 or -1, held) on the chain’s last bone.',
     'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',

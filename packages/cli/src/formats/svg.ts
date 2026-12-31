@@ -44,6 +44,8 @@ export interface OpenedDrawing {
   fromMetadata: boolean
   /** the importer's notes, in English */
   warnings: string[]
+  /** the model holds all of the drawing (`readWhole`) */
+  whole: boolean
   /**
    * a model of a newer minor (read with what this version does not know ignored, or not read
    * at all and opened from its markup): never written back over the file (`assertNotOverNewerDrawing`)
@@ -107,9 +109,11 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
   }
   // a newer major's model is not read: the drawing alone would drop its bones and keyframes
   if (opened.newerFormat) throw newerFormatError(new NewerFormatError(opened.newerFormat))!
+  const { readWhole } = await import('@gladoffice/svg/io/batch-pdf')
   return {
     project: opened.project,
     fromMetadata: opened.fromMetadata,
+    whole: readWhole(text, opened),
     ...(opened.newer ? { newer: opened.newer } : {}),
     warnings: [
       ...opened.warnings,
@@ -174,7 +178,7 @@ export function svgOpCatalog(): OpCatalog {
   return catalogCache
 }
 
-const NOTATION = `${FIELD_NOTATION} \`gladoffice svg read <file>\` shows the layer, bone and IK ids.`
+const NOTATION = `${FIELD_NOTATION} \`gladoffice svg read <file>\` shows the ids.`
 
 /**
  * `guide svg` lists the groups with each op's signature; `guide svg <group>` prints the

@@ -442,7 +442,7 @@ export const musicNoteValues =
  * right after the first open (`late-parts.svelte.ts`), so they are no request each.
  */
 export const musicLate =
-  /\/apps\/music\/src\/(?:MarksPanel|MasterPanel|LyricVersions|IssueList)\.svelte(?:\?|$)/
+  /\/apps\/music\/src\/(?:DrumGrid|MarksPanel|MasterPanel|LyricVersions|IssueList)\.svelte(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
@@ -560,7 +560,7 @@ export const lexiconExpand =
 
 /**
  * The image editor's Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance):
- * its command, the step that puts the result into the picture, the dialog with its page-side
+ * its command, the dialog with its page-side
  * client and tile maths, as ONE chunk, `upscale`, loaded when the Image menu's or the Crop
  * flyout's row is chosen or the AI's `upscale` op runs; in no first open. Left to Rollup they
  * were six chunks of 0.3 to 3 KB, each a request on first use (AGENTS.md pitfall 9). Colorize's
@@ -568,7 +568,7 @@ export const lexiconExpand =
  * dialog and model worker.
  */
 export const upscaleParts =
-  /\/packages\/(?:image-editor\/src\/size\/(?:upscale(?:-command)?|colorize-command)\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+  /\/packages\/(?:image-editor\/src\/size\/(?:upscale-(?:command|picture)|colorize-command)\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
 
 /**
  * The image editor's long actions with the small parts several on-use parts share and its
@@ -593,14 +593,24 @@ export const upscaleParts =
  * Loading), and the loaders of Smart Upscale, Colorize, the shortcuts list and the command
  * search (`editor/on-use.ts`: their lists of files, 0.2 KB Brotli, left the first open on
  * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB): ONE
- * chunk, `long-actions`, with the Layers column, its
+ * chunk, `long-actions`, with `image-paint` (below) beside it, the Layers column, its
  * editable names and its rows' choosing (`layer-rows.ts`), which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|selection-shapes|frame-reach|key-sections|align-offset|layer-rows|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|frame-reach|key-sections|layer-rows|paste|cutout|brush\/(?:preview|choice|begin))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+
+/**
+ * The stroke engine and the small mask and shape helpers that the image ops of a batch recipe and
+ * of the agent take without the editor: a chunk beside `long-actions`, which imports it. In
+ * `long-actions` they made that chunk, and the editor's own code behind it, theirs, so Rollup cut
+ * the editor's first open in two (3 KB Brotli). For the same reason `size/upscale.ts` is in
+ * `image-size` and not with its menu command in `upscale`.
+ */
+export const imagePaint =
+  /\/packages\/image-editor\/src\/(?:selection-shapes|align-offset|shape\/drop-source|stroke|brush\/(?:media|presets|fields|bristles|grain|ink|random|wet))\.ts$/
 
 /**
  * A layer's pixels outside the canvas, and the document's steps that later parts take
@@ -626,7 +636,7 @@ export const imageText =
 
 /** What changes a picture's size, frame or angle: ONE chunk (5 KB instead of 7 KB in 7). */
 export const imageSize =
-  /\/packages\/image-editor\/src\/(?:size\/(?:canvas|fit|map-texts|reframe|resize|scale-sources|turn)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
+  /\/packages\/image-editor\/src\/(?:size\/(?:canvas|fit|map-texts|reframe|resize|scale-sources|turn|upscale)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE

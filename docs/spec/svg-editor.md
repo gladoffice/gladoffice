@@ -177,7 +177,8 @@ picture`, `large SVGs opened together, one closed while it loads, open whole`.
   written only above 0: a file writes the lowest minor its content needs. Minor 1
   (2026-12-04) adds the gallery `shape` layer (Basic shapes), minor 2 (2026-12-24) a
   layer's `origin` (Source coordinates), minor 3 (2026-12-30) a bone's stretch
-  (svg-bones.md, Stretch); a file with none of them stays minor 0. The metadata element uses the namespace
+  (svg-bones.md, Stretch), minor 4 (2026-12-31) a path that bends over several bones
+  (svg-bones.md, Mesh skinning); a file with none of them stays minor 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
   A higher major does not read the model (the reader's `NewerFormatError`, format
@@ -1524,12 +1525,16 @@ same bytes as the dialog`.
   linear and radial gradients as PDF shadings (axial and radial, padded), the artboard
   background when it has one, and PNG and JPEG pictures (fitted as `xMidYMid meet`).
   PDF uses fixed root dimensions at 96 px per inch and fits the viewBox inside them.
+  `fill-rule`, `clip-rule`, `fill-opacity`, `stroke-opacity` and `stroke-miterlimit` also come
+  from the groups round a layer and the root. The result's `exact` is true when nothing was left
+  out or simplified, a see-through group of several layers included (its opacity goes to each
+  layer): Batch convert writes vectors only then (conversions.md 10.3).
   Text keeps its fill and stroke even in Helvetica. Text is drawn as outlines from the fonts the export carries (the Convert to outlines
   code); text no carried font draws is written in Helvetica, and characters Helvetica
   cannot write are left out. What a PDF page cannot hold is left out or simplified, and
   each kind is said once (a notice in the app, a result warning with code `pdf_export` in
-  the CLI): `export.pdf.keptMarkup` (clip paths, masks, filters and other kept SVG markup
-  are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica; not said of
+  the CLI): `export.pdf.keptMarkup` (clip paths, masks, filters, blur, shadow, blend modes,
+  markers and other kept SVG markup are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica; not said of
   Helvetica itself),
   `export.pdf.leftOut` (names the characters left out, once each, five at most, and is there
   only when a character that shows was: `names five characters at most, no invisible one, and
@@ -1545,7 +1550,9 @@ no font for text in Helvetica`),
 are vector paths with their fill and stroke`, `a linear and a radial gradient become
 shadings`, `opacity and colour alpha become graphics states`, `the drawing is posed at
 the playhead`, `text without a carried font is Helvetica with a notice`, `kept markup and
-other pictures are left out with a notice`; (`ExportDialog.test.ts`) `the PDF tab saves a
+other pictures are left out with a notice`, `layers take fill rule, opacity and miter limit
+from the groups round them`, `a page is exact only when nothing was left out or simplified`, `on
+paper the drawing is fitted inside the margin, cut at its artboard`; (`ExportDialog.test.ts`) `the PDF tab saves a
 PDF through the shell`, `the PDF tab shows the size of the PDF it saves`.
 - **Sprite sheet** (owner decisions, 2026-11-19: Alpha adds no UI and no strings; the
   sheet tab, a frame-size control, pixel-art whole-pixel scaling and the CLI/MCP export are
@@ -1895,7 +1902,8 @@ figures as they were.
 
 ## Lottie import
 
-File › Import Lottie… (a `.json` or the first animation of a `.lottie`), a Lottie dropped
+File › Import Lottie… (a `.json` or the first animation of a `.lottie`; a DragonBones skeleton
+too, by its own importer: svg-bones.md, DragonBones import), a Lottie dropped
 in Design and Video (Artwork in Design and Video) and `lottieToSvg` share one importer,
 `io/lottie-import.ts` (the entry, the layers, masks and mattes), `lottie-import-shapes.ts`
 (a shape list), `lottie-import-style.ts` (fills, strokes, gradients),

@@ -1507,6 +1507,23 @@ content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embe
         isolated (COEP `require-corp`, CORP `cross-origin`); an embed loads other sites' scripts and is framed `credentialless` (Chromium). The
         site's `/*` rule refuses everything else (`default-src 'none'; frame-ancestors
 'none'`).
+      - A file's own script (`svg-run`, `lottie`) reaches no other host (decision 2026-12-31).
+        Its policy stops loads and connections but not two ways out, measured in all three
+        engines: the script could send its own frame to an address, since the app's
+        `frame-src` allows `https:` for embeds, and Chromium has no directive against WebRTC
+        (`webrtc 'block'` does nothing). So the page shows the script one frame further in,
+        an inner `srcdoc` frame whose navigation the page's own `default-src 'none'` refuses,
+        and the first script there deletes `RTCPeerConnection`. A frame the script made itself
+        would have a fresh one: Trusted Types (`require-trusted-types-for 'script'`, one
+        `default` policy, ours) refuse `srcdoc`, `javascript:` addresses, `document.write` and
+        `DOMParser`; `innerHTML` and the like work unless the text names `srcdoc`. The
+        desktop app also sets `disable_non_proxied_udp`. What is left: WebKit opens a
+        connection for `<link rel="preconnect">` (no request, but the host's name is the
+        script's to choose, so it can carry a few bytes of the file), and a browser
+        without Trusted Types (Firefox before 148, Safari before 26) keeps the frame of its
+        own. Tests: `a file's own script is guarded before it runs`
+        (`apps/web/tests/usercontent.test.ts`), `a file's own script reaches no other host`
+        (`e2e/web/outside-content.spec.ts`).
       - Messages, checked both ways: the page sends `gladoffice-content-ready` to its
         parent; the app answers that frame only (its `source`, origin `null`) with
         `{ type: 'gladoffice-content', … }`; the page takes it only from its parent, only from

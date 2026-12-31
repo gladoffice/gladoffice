@@ -5353,8 +5353,6 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 500,
-            "minItems": 1,
             "type": "array"
           },
           "layout": {
@@ -6646,7 +6644,15 @@
             "unit": "px"
           },
           "scaleContent": {
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "const": "whole",
+                "type": "string"
+              }
+            ]
           },
           "width": {
             "maximum": 20000,
@@ -18042,6 +18048,13 @@
             "type": "integer",
             "unit": "bars"
           },
+          "generate": {
+            "enum": [
+              "intro",
+              "ending"
+            ],
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -21443,6 +21456,9 @@
             "minimum": 20,
             "type": "number",
             "unit": "BPM"
+          },
+          "fills": {
+            "type": "boolean"
           },
           "keepTempos": {
             "type": "boolean"
@@ -32751,6 +32767,13 @@
       },
       "attach": {
         "fields": {
+          "bendWith": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
           "bone": {
             "required": true,
             "type": "string"

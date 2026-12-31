@@ -20,7 +20,7 @@ export function scoreText(doc: MusicDoc, only?: string): string {
   const lines = [
     `Title: ${doc.meta.title}${byline(doc.meta) ? ` by ${byline(doc.meta)}` : ''}`,
     ...(Object.keys(metadata).length ? [`Metadata: ${JSON.stringify(metadata)}`] : []),
-    `Tempo ${doc.global.bpm} BPM, ${doc.global.key}, ${doc.global.timeSig.join('/')}; form: ${doc.form.join(' ')}`,
+    `Tempo ${doc.global.bpm} BPM, ${doc.global.key}, ${doc.global.timeSig.join('/')}; form: ${doc.form.join(' ')}${doc.global.fills ? '; drum fills at section ends' : ''}`,
     // the lyric versions a lyric[<id>]= mark names (docs/format/gladmusic.md, Lyric versions)
     doc.lyrics
       ? `Lyric versions (default ${doc.lyrics.default}): ${Object.entries(doc.lyrics.versions)

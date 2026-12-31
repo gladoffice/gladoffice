@@ -50,7 +50,8 @@ import { connect, contentDigest, dropAgentLaunch } from './editor'
 import { openFolder } from './open'
 import { currentKind } from '../../renamed-kinds'
 import { fileNameFor } from '../../doc-name'
-import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
+import { editorKinds, kindForFile } from '../../file-kind'
+import { routeFile } from '../../route-file'
 import { install } from '../install.svelte'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
@@ -926,9 +927,9 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         unreadable(recovery.id, error)
         return undefined
       })
-      await learnGladKind(recovery.bytes)
-      const kind = kindForFile(recovery)
-      if (!kind || !hasRecoveryChanges(original, recovery)) continue
+      if (!hasRecoveryChanges(original, recovery)) continue
+      const kind = (await routeFile(recovery))?.kind
+      if (!kind) continue
       unclaimed.push({ recovery, kind, ...(original ? { original } : {}) })
     }
     if (unclaimed.length) offerRecovery(unclaimed)

@@ -60,6 +60,7 @@ export default {
   alignBottom: 'Allinea bordi inferiori',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Applicazione del filtro… {percent}',
   upscaleEnhance: 'Ingrandimento e miglioramento intelligenti',

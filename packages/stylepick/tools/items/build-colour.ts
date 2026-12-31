@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /** bun tools/items/build-colour.ts — data/items/colour.json from the 408 byeskills palettes. */
-import { rolesFromPalette, vividColour, type PaletteColours } from '../../src/items/colour'
+import {
+  rolesFromPalette,
+  vividColour,
+  type ColourValues,
+  type PaletteColours,
+} from '../../src/items/colour'
+import { COLOUR_ROLES } from '../../src/items/types'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { coloursFromStyles } from '../lib/colour'
@@ -83,7 +89,37 @@ const vivid = HUES.flatMap(([hue, name]) =>
     values: vividColour(hue, kind),
   })),
 )
-writeItem('colour', [...options, ...vivid], ROOT)
+// grey in every role, for a style whose never list rules out every hue (docs/spec/stylepick.md
+// 4.5); given role by role, as rolesFromPalette tints what a palette leaves open
+const greys = [
+  {
+    id: 'neutral-silver',
+    name: { en: 'Silver grey' },
+    light: ['#D9D9D9', '#C7C7C7', '#141414', '#4F4F4F', '#2B2B2B', '#5C5C5C', '#7D7D7D', '#A8A8A8'],
+    dark: ['#3D3D3D', '#4B4B4B', '#F2F2F2', '#B8B8B8', '#D9D9D9', '#A8A8A8', '#8C8C8C', '#636363'],
+  },
+  {
+    id: 'neutral-graphite',
+    name: { en: 'Graphite' },
+    light: ['#F4F4F4', '#E0E0E0', '#242424', '#666666', '#4A4A4A', '#7A7A7A', '#2E2E2E', '#C4C4C4'],
+    dark: ['#2B2B2B', '#383838', '#E6E6E6', '#999999', '#BDBDBD', '#8F8F8F', '#E0E0E0', '#505050'],
+  },
+  {
+    id: 'neutral-stone',
+    name: { en: 'Stone grey' },
+    light: ['#EEECE8', '#DDDAD4', '#26241F', '#69665F', '#55524B', '#857F77', '#3A3833', '#C3BFB7'],
+    dark: ['#2E2C28', '#3B3935', '#E9E6E0', '#9F9B93', '#CFCBC2', '#A29D94', '#7C7870', '#54514B'],
+  },
+]
+const roles = (hexes: string[]) =>
+  Object.fromEntries(COLOUR_ROLES.map((role, i) => [role, hexes[i]!])) as ColourValues['light']
+const neutral = greys.map(({ id, name, light, dark }) => ({
+  id,
+  name,
+  suits: { temperament: { intensity: -2 } },
+  values: { light: roles(light), dark: roles(dark) },
+}))
+writeItem('colour', [...options, ...vivid, ...neutral], ROOT)
 // every style's own palette, the default colour of that style (docs/spec/stylepick.md 4.3)
 const styleIds = readJson<{ id: string }[]>('data/styles.json').map((s) => s.id)
 const own = coloursFromStyles(styleIds, ROOT)

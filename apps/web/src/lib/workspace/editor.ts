@@ -55,7 +55,7 @@ import { captureEditor, createCaptureKeeper } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
 import { currentLang, t } from '../../i18n/runtime.svelte'
 import { askConfirm } from '../dialogs.svelte'
-import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
+import { editorKinds, fileKind, isViewer, kindForFile, savesFile, tileKind } from '../../file-kind'
 import type { ShellKey } from '../../i18n/en'
 import { errorDetails, isInputError } from '@gladoffice/platform/error-report'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
@@ -363,7 +363,7 @@ function openTabLibrary(tab: Tab, library: LibraryId, options: LibraryOpenOption
  * file that browser storage had no room for: it is where it was opened from.
  */
 async function armFirstRecovery(tab: Tab): Promise<void> {
-  if (isViewer(tab.kind)) return
+  if (!savesFile(tab.kind)) return
   const id = tab.docId
   const stored =
     !tab.dirty &&

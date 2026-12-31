@@ -37,6 +37,23 @@ pub(crate) fn keep_attributes(file: &File, dir: &Folder, name: &OsStr, replaced:
     let _ = file.set_permissions(Permissions::from_mode(mode));
 }
 
+/// Whether the file has an ACL, whose mask its group bits then are, or it cannot be told. On macOS
+/// an ACL stands beside the bits, which keep their meaning.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn may_have_acl(dir: &Folder, name: &OsStr) -> bool {
+    #[cfg(target_os = "macos")]
+    let _ = (dir, name);
+    #[cfg(target_os = "linux")]
+    if let Ok(file) = dir.open_read(name) {
+        use std::os::fd::AsRawFd;
+        // SAFETY: an open descriptor and a NUL-terminated name; a size of 0 writes nothing
+        let size = unsafe { libc::fgetxattr(file.as_raw_fd(), linux::ACL.as_ptr(), std::ptr::null_mut(), 0) };
+        let error = std::io::Error::last_os_error().raw_os_error();
+        return size >= 0 || !matches!(error, Some(libc::ENODATA | libc::EOPNOTSUPP));
+    }
+    cfg!(target_os = "linux")
+}
+
 #[cfg(target_os = "linux")]
 mod linux {
     use std::ffi::{CStr, OsStr};

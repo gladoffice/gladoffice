@@ -23,7 +23,7 @@ interface MusicDoc {
   format: 'gladmusic'
   schema: 1 // the file format's version (format-ops.md, File format)
   meta: MusicMeta // the common metadata (title required) and transcription?: format-ops.md, Song metadata
-  global: { bpm: number; key: string; timeSig: [number, number] } // key: "D major", "B minor"
+  global: { bpm: number; key: string; timeSig: [number, number]; fills?: true } // key: "D major", "B minor"; fills, 2.2: Accompaniment styles › Drum fills
   seed: number // every random value of a render derives from it
   sections: Section[] // in the order the score shows them
   form: string[] // section ids in play order; a section may repeat

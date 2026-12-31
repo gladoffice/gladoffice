@@ -20,7 +20,14 @@ import { draw } from './canvas'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 import { textClick } from './text.svelte'
-import { cancelTransform, land, partsOf, renderTransform, startTransform } from './transform'
+import {
+  cancelTransform,
+  land,
+  partsOf,
+  renderTransform,
+  sayTooFar,
+  startTransform,
+} from './transform'
 
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
 export async function finishPatch(
@@ -312,6 +319,7 @@ export function nudgePixels(ed: EditorState, layer: Layer, dx: number, dy: numbe
   let placed = place()
   // nothing of the layer would be kept there: it stays where the run had brought it
   if (partsOf(placed).some((part) => part.stays)) {
+    sayTooFar(ed)
     if (!run) return cancelTransform(ed)
     offset = run.offset
     placed = place()

@@ -11,8 +11,7 @@ import type { EditorState } from './editor/state.svelte'
 import { blank, type Pixels } from './pixels'
 import { bounds } from './selection'
 import { resizePixels } from './size/resize'
-
-type Box = readonly [x0: number, y0: number, x1: number, y1: number]
+import type { Box } from './transform'
 
 /**
  * What the provider sees: the selection's box and half its longer side round it, at least 128

@@ -59,6 +59,7 @@ export default {
   alignBottom: '아래쪽 가장자리 정렬',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: '필터 적용 중… {percent}',
   upscaleEnhance: '스마트 확대 및 보정',

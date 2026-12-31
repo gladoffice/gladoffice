@@ -590,6 +590,36 @@ describe('svg op catalog', () => {
     expect(poseAt(project, 0).goal).toBeDefined()
   })
 
+  it('attach bends a path over more bones, and says how a shape becomes one', () => {
+    const arm = run(blank(), [
+      { op: 'addBone', id: 'upper', from: { x: 0, y: 10 }, to: { x: 50, y: 10 } },
+      {
+        op: 'addBone',
+        id: 'fore',
+        parent: 'upper',
+        from: { x: 50, y: 10 },
+        to: { x: 100, y: 10 },
+      },
+      { op: 'addRect', id: 'sleeve', x: 0, y: 0, width: 100, height: 20 },
+    ])
+    const attach = { op: 'attach', ids: ['sleeve'], bone: 'upper', bendWith: ['fore'] }
+    expect(applySvgOpsWith(arm, [attach])).toEqual({
+      failure: expect.objectContaining({
+        error: expect.stringContaining('Try: {"op":"toPath","ids":["sleeve"]}'),
+      }),
+    })
+    const bending = run(arm, [{ op: 'toPath', ids: ['sleeve'] }, attach])
+    expect(bending.nodes.sleeve).toMatchObject({ boneId: 'upper', bendBoneIds: ['fore'] })
+    expect(JSON.stringify(describeSvgObject(bending))).toContain(
+      '"bone":"upper","bendWith":["fore"]',
+    )
+    // attached again without them it keeps them; none: rigid
+    const again = run(bending, [{ op: 'attach', ids: ['sleeve'], bone: 'upper' }])
+    expect(again.nodes.sleeve).toMatchObject({ bendBoneIds: ['fore'] })
+    const rigid = run(bending, [{ ...attach, bendWith: [] }])
+    expect(rigid.nodes.sleeve).not.toHaveProperty('bendBoneIds')
+  })
+
   it('transform of a keyed property is rejected, naming setKeys', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'box', x: 10, y: 10, width: 20, height: 20 },
