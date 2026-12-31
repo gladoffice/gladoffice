@@ -809,17 +809,19 @@ it('a mis-cased worksheet entry never keeps a stale value on apply', async () =>
   zip.remove('xl/worksheets/sheet4.xml')
   zip.file('xl/worksheets/Sheet4.xml', summary)
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
-  const before = readFileSync(file)
   const ops = join(tempDir(), 'ops.json')
   writeFileSync(ops, JSON.stringify([{ op: 'setCell', sheet: 'January', address: 'B8', value: 6 }]))
   const result = await run(['sheet', 'apply', file, '--ops', ops, '--json'])
-  if (result.code === 0)
-    expect((await cells(file, 'xl/worksheets/Sheet4.xml')).get('E8')).toEqual({
-      formula: 'SUM(January:March!B8)',
-      value: null,
-    })
-  // the writer finds parts by their exact names: it refuses, and the file is as it was
-  else expect(readFileSync(file).equals(before)).toBe(true)
+  expect(result.code).toBe(0)
+  // parts are found in any letter case: the file has the one part, under its relationship's name
+  const saved = await JSZip.loadAsync(readFileSync(file))
+  expect(Object.keys(saved.files).filter((name) => /sheet4/i.test(name))).toEqual([
+    'xl/worksheets/sheet4.xml',
+  ])
+  expect((await cells(file, 'xl/worksheets/sheet4.xml')).get('E8')).toEqual({
+    formula: 'SUM(January:March!B8)',
+    value: null,
+  })
 })
 
 /** A one-sheet ODS: A1 = 5 and B1 = of:=[.A1]*2 storing an old 2. */

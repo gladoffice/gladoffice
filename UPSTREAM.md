@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 382           |
-| pptx-engine  | `6f20ab6380`    | 1381          |
+| pptx-engine  | `6f20ab6380`    | 1402          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3363          |
 | xlsx-engine  | `6f20ab6380`    | 7527          |
-| docx-engine  | `6f20ab6380`    | 4330          |
+| docx-engine  | `6f20ab6380`    | 4333          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when

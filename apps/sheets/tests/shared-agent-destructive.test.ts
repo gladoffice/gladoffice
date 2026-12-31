@@ -97,18 +97,20 @@ it('freezing many formulas to values is asked about before anything changes', as
 it('a batch that would be refused is not asked about', async () => {
   const { f, assess } = setup()
   await f.begin()
-  // a PivotTable reads its source from Data: deleting rows there is refused on apply
+  // a PivotTable reads its source from Data: deleting cells there is refused on apply, as only
+  // whole rows and columns may go
   ;(f.state as { pivotDefinitions: Map<string, unknown> }).pivotDefinitions.set(
     'xl/pivotTables/pivotTable1.xml',
     { sourceSheet: 'Data' },
   )
-  expect(await assess([{ op: 'deleteRows', sheetId: 'data', row: 1, count: 12 }])).toBeNull()
+  const cells = { op: 'deleteCells', range: 'A1:J12', shift: 'up' }
+  expect(await assess([{ ...cells, sheetId: 'data' }])).toBeNull()
   // invalid DSL is refused too
   expect(await assess([{ op: 'deleteRows', sheetId: 'data', row: 0, count: 12 }])).toBeNull()
   // the same deletion elsewhere is still asked about
-  expect(await assess([{ op: 'deleteRows', sheetId: 'total', row: 2, count: 12 }])).toEqual({
-    kind: 'delete-rows',
-    count: 12,
+  expect(await assess([{ ...cells, sheetId: 'total' }])).toEqual({
+    kind: 'delete-cells',
+    count: 120,
   })
   // and nothing changed
   expect(f.state.editJournal.structuralOps.size).toBe(0)
