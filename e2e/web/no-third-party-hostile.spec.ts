@@ -749,10 +749,10 @@ test('.glad design in Recent files: its thumbnail is drawn without asking any ot
   const path = testInfo.outputPath(file.name)
   await writeFile(path, file.bytes)
   await openFile(page, path)
-  await editorFrame(page)
+  const editor = await editorFrame(page)
+  // the design holds its remote embeds when the thumbnail is drawn from it
+  await expect(editor.getByText(`ext-${EMBED_CASE}.example.net`).first()).toBeVisible()
   await settle(page)
-  // the design holds its remote embed when the thumbnail is drawn from it
-  expect(await references(page, testInfo, file.bytes)).toContain('player')
   steps.open = 'opened'
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   const thumbnail = page
