@@ -45,6 +45,9 @@ export default defineConfig({
         replacement: local('../../packages/i18n/src/$1.ts'),
       },
       ...Object.entries({
+        '@gladoffice/docx-engine/chart-workbook': local(
+          '../../packages/docx-engine/src/glad/chart-workbook.ts',
+        ),
         '@gladoffice/docx-engine/lazy-media': local('../../packages/docx-engine/src/lazy-media.ts'),
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),

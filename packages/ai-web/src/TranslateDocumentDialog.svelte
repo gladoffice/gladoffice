@@ -92,7 +92,8 @@
         !done.failed.length &&
         !done.kept?.length &&
         !done.overflow?.length &&
-        !done.controls
+        !done.controls &&
+        !done.labels
       ) {
         await done.open()
         return onClose()
@@ -152,6 +153,7 @@
       {/each}
       {#if result.overflow?.length}{@render places(t('overflow'), result.overflow)}{/if}
       {#if result.controls}<p>{t('controls')}</p>{/if}
+      {#if result.labels}<p>{t('labels')}</p>{/if}
     </div>
     <div class="gladoffice-dialog-actions">
       <button

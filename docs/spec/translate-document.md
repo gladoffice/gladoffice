@@ -36,23 +36,33 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
 
 ## What is translated
 
-| Text                                                                                       | Docs | Slides, Design |
-| ------------------------------------------------------------------------------------------ | ---- | -------------- |
-| Paragraphs, headings, lists, tables                                                        | yes  | yes            |
-| Headers, footers, footnotes, endnotes                                                      | yes  | none there     |
-| Text boxes and shapes' text, groups                                                        | yes  | yes            |
-| Alt text                                                                                   | yes  | yes            |
-| Chart title and axis titles                                                                | yes  | yes            |
-| Chart categories and series names                                                          | no   | yes            |
-| SmartArt                                                                                   | yes  | yes            |
-| Speaker notes                                                                              | -    | yes            |
-| Table of contents                                                                          | yes  | -              |
-| Comments, some content controls (below), fields' values, equations, code, pictures of text | no   | no             |
-| Text deleted with Track Changes; the slide master's own text; form controls' lists         | no   | no             |
+| Text                                                                               | Docs | Slides, Design |
+| ---------------------------------------------------------------------------------- | ---- | -------------- |
+| Paragraphs, headings, lists, tables                                                | yes  | yes            |
+| Headers, footers, footnotes, endnotes                                              | yes  | none there     |
+| Text boxes and shapes' text, groups                                                | yes  | yes            |
+| Alt text                                                                           | yes  | yes            |
+| Chart title and axis titles                                                        | yes  | yes            |
+| Chart categories and series names, in the chart and its workbook                   | yes  | yes            |
+| Comments                                                                           | yes  | no             |
+| SmartArt                                                                           | yes  | yes            |
+| Speaker notes                                                                      | -    | yes            |
+| Table of contents                                                                  | yes  | -              |
+| Some content controls (below), fields' values, equations, code, pictures of text   | no   | no             |
+| Text deleted with Track Changes; the slide master's own text; form controls' lists | no   | no             |
 
-What is not translated stays exactly as it was. A content control stays when it stands in a line
-(a name, a date), is locked, or shows the file's data; one around whole paragraphs, such as a
-cover page or a table of contents, is translated. The dialog names those that stay; the rest is in the help.
+What is not translated stays exactly as it was. A content control stays when it is
+locked, shows the file's data, or holds a choice (a date, a list, a checkbox, a picture); one in a
+line also when its text has several formats, as a translation could tear it in two. The others are
+translated, in a line (a name) and around whole paragraphs (a cover page, a table of contents).
+
+A Word file's chart (and a PowerPoint file's, for the CLI) keeps its categories and series names
+twice: in the chart, and in the workbook that Edit Data opens. Both get the translation, by the
+code that Docs' own chart edits use (`editWorkbook`), which also renames the columns of the table
+there; a workbook that cannot be read stays as it is. The names stay in a chart of two types, with
+categories of several levels, or of the newer kinds (waterfall, funnel).
+
+The dialog says that content controls or chart names stay; the rest is in the help.
 
 A text without a letter (numbers, dashes) is not sent.
 
@@ -136,9 +146,8 @@ An outside agent is the translator itself, so it gets the texts, not a provider 
 
 - `docs read --texts` / `docs_read { texts: true }`, and the same for `slides` and `design`: every
   text of the file as `{id, place, page?, text}` (page or slide from 0, as in the other reads), with
-  the marks above. In `docs` and `slides`, `notCovered` names chart
-  categories and series names (a file keeps them twice, in the chart and in its workbook) and
-  content controls that stay.
+  the marks above. In `docs` and `slides`, `notCovered` names the
+  chart categories and series names and the content controls that stay.
 - `sheet read --texts` / `sheet_read { texts: true }`: the same for a workbook, `at` in place of the
   page (`Costs`, `Costs!A1`), `--sheet` for one sheet, and `kept`: the texts that stay, each with why.
 - the op `writeTexts { texts: {id: text}, lang }` in `docs apply`, `slides apply`, `sheet apply` and
@@ -215,7 +224,10 @@ texts and to find what is compared.
 - `tracked insertions stay insertions and deleted text is not offered`
 - `a table of contents reads as its headings`
 - `the copy of a text box for older versions of Word gets the same text`
-- `a content control stays and is named`
+- `a content control in a line is translated in its place`
+- `comments are translated, their authors and ids kept`
+- `a chart's categories and series names go into the chart and its workbook`
+- `a content control that shows data or holds a choice stays and is named`
 - `Arabic sets the direction of paragraphs, runs and tables, and English takes it back`
 - `a presentation's texts come from its slides, notes, charts and SmartArt`
 - `a file written back with its own texts keeps every part's content`
@@ -249,6 +261,7 @@ texts and to find what is compared.
 
 - `a copy opens translated and leaves the document as it was`
 - `replace is one undo step, headers and notes included, and saves translated`
+- `a comment and a content control in a line are replaced with the text, one undo`
 - `replace writes nothing when the document changed meanwhile`
 - `the assistant reads every text and writes its translation, one undo with the run`
 
@@ -289,5 +302,5 @@ E2E (`e2e/web/translate-document.spec.ts`, a scripted provider):
 
 ## Not in the first version
 
-Open in `TODO.md`: PDF; chart labels, comments and content controls in Docs; keeping a .pptx deck's
+Open in `TODO.md`: PDF; keeping a .pptx deck's
 copy a .pptx.

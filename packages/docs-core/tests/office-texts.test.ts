@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { buildChartWorkbookXlsxBase64 } from '@gladoffice/docx-engine'
 import { officeTexts, writeOfficeTexts } from '../src/office-texts'
 
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -47,6 +48,8 @@ const word = (
 const part = (bytes: Uint8Array, name = 'word/document.xml') => strFromU8(unzipSync(bytes)[name]!)
 const run = (text: string, format = '') =>
   `<w:r>${format && `<w:rPr>${format}</w:rPr>`}<w:t xml:space="preserve">${text}</w:t></w:r>`
+const control = (inner: string, settings = '') =>
+  `<w:sdt><w:sdtPr>${settings}</w:sdtPr><w:sdtContent>${inner}</w:sdtContent></w:sdt>`
 const para = (inner: string) => `<w:p>${inner}</w:p>`
 const field = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
 const code = (text: string) => `<w:r><w:instrText xml:space="preserve">${text}</w:instrText></w:r>`
@@ -210,16 +213,104 @@ describe('a Word file', () => {
     ])
   })
 
-  it('a content control stays and is named', async () => {
-    const control = (inner: string, settings = '') =>
-      `<w:sdt><w:sdtPr>${settings}</w:sdtPr><w:sdtContent>${inner}</w:sdtContent></w:sdt>`
+  it('a content control in a line is translated in its place', async () => {
     const file = word(
-      para(run('Name: ') + control(run('Ada'))) +
+      para(run('Name: ') + control(run('first ') + run('name'), '<w:id w:val="9"/><w:text/>')) +
+        para(control(run('Whole line'))),
+    )
+    expect(await textsOf(file)).toEqual([
+      ['text', '<1>Name: </1><2>first name</2>'],
+      ['text', 'Whole line'],
+    ])
+    expect((await officeTexts(file, 'docx')).controls).toBe(false)
+    const xml = part(
+      await writeOfficeTexts(file, 'docx', { 'document/1': '<2>Vorname</2><1>: Name</1>' }, 'de'),
+    )
+    expect(xml).toContain(
+      '<w:sdt><w:sdtPr><w:id w:val="9"/><w:text/></w:sdtPr><w:sdtContent><w:r><w:t xml:space="preserve">Vorname</w:t></w:r></w:sdtContent></w:sdt><w:r>',
+    )
+    await expect(
+      writeOfficeTexts(file, 'docx', { 'document/1': '<1>Name</1><2></2>' }, 'de'),
+    ).rejects.toThrow(/marks/)
+  })
+
+  it('comments are translated, their authors and ids kept', async () => {
+    const comments = `${HEAD}<w:comments ${NS}><w:comment w:id="3" w:author="Ada">${para('<w:r><w:annotationRef/></w:r>' + run('Too long'))}</w:comment></w:comments>`
+    const file = word(para(run('Body')), { 'word/comments.xml': comments }, [
+      ['c', 'comments', 'comments.xml'],
+    ])
+    expect(await textsOf(file)).toEqual([
+      ['text', 'Body'],
+      ['comment', 'Too long'],
+    ])
+    const out = part(await shouted(file), 'word/comments.xml')
+    expect(out).toContain('w:id="3" w:author="Ada"')
+    expect(out).toMatch(/<w:annotationRef\/>.*TOO LONG/)
+  })
+
+  it("a chart's categories and series names go into the chart and its workbook", async () => {
+    const text = (f: string, ...values: string[]) =>
+      `<c:strRef><c:f>${f}</c:f><c:strCache><c:ptCount val="${values.length}"/>${values
+        .map((value, i) => `<c:pt idx="${i}"><c:v>${value}</c:v></c:pt>`)
+        .join('')}</c:strCache></c:strRef>`
+    const ser = (i: number, name: string, column: string) =>
+      `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx>${text(`Sheet1!$${column}$1`, name)}</c:tx><c:cat>${text('Sheet1!$A$2:$A$3', 'North &amp; co', '2024')}</c:cat><c:val><c:numRef><c:f>Sheet1!$${column}$2:$${column}$3</c:f><c:numCache><c:ptCount val="2"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="1"><c:v>2</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser>`
+    const chart = (series: string) =>
+      `${HEAD}<c:chartSpace ${NS}><c:chart><c:plotArea>${series}</c:plotArea></c:chart><c:externalData r:id="b1"/></c:chartSpace>`
+    const book = await buildChartWorkbookXlsxBase64(
+      ['North & co', '2024'],
+      [
+        { name: 'Sales', values: [1, 2] },
+        { name: 'Costs', values: [1, 2] },
+      ],
+    )
+    const withChart = (series: string) => {
+      const parts = unzipSync(
+        word(
+          para('<w:r><w:drawing><c:chart r:id="c1"/></w:drawing></w:r>'),
+          {
+            'word/charts/chart1.xml': chart(series),
+            'word/charts/_rels/chart1.xml.rels': rels(['b1', 'package', '../embeddings/book.xlsx']),
+          },
+          [['c1', 'chart', 'charts/chart1.xml']],
+        ),
+      )
+      parts['word/embeddings/book.xlsx'] = Uint8Array.from(atob(book), (c) => c.charCodeAt(0))
+      return zipSync(parts)
+    }
+    const file = withChart(
+      `<c:barChart>${ser(0, 'Sales', 'B')}${ser(1, 'Costs', 'C')}</c:barChart>`,
+    )
+    expect(await textsOf(file)).toEqual([
+      ['chart', 'North & co'],
+      ['chart', 'Sales'],
+      ['chart', 'Costs'],
+    ])
+    expect((await officeTexts(file, 'docx')).labels).toBe(false)
+    const out = await shouted(file)
+    const now = part(out, 'word/charts/chart1.xml')
+    expect(now.match(/NORTH &amp; CO/g)).toHaveLength(2)
+    expect(now).toContain('<c:v>SALES</c:v>')
+    const inBook = Object.values(unzipSync(unzipSync(out)['word/embeddings/book.xlsx']!))
+      .map((bytes) => strFromU8(bytes))
+      .join('')
+    for (const words of ['NORTH &amp; CO', 'SALES', 'COSTS']) expect(inBook).toContain(words)
+    expect(inBook).not.toContain('Sales')
+
+    const two = withChart(
+      `<c:barChart>${ser(0, 'Sales', 'B')}</c:barChart><c:lineChart>${ser(1, 'Costs', 'C')}</c:lineChart>`,
+    )
+    expect(await officeTexts(two, 'docx')).toMatchObject({ texts: [], labels: true })
+  })
+
+  it('a content control that shows data or holds a choice stays and is named', async () => {
+    const file = word(
+      para(run('Due: ') + control(run('Monday'), '<w:date/>')) +
         control(para(run('Bound')), '<w:dataBinding w:xpath="/a"/>') +
         control(para(run('Free'))),
     )
     expect(await textsOf(file)).toEqual([
-      ['text', 'Name:'],
+      ['text', 'Due:'],
       ['text', 'Free'],
     ])
     expect((await officeTexts(file, 'docx')).controls).toBe(true)

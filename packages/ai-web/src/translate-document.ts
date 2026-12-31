@@ -31,6 +31,8 @@ export interface TranslateResult {
   overflow?: readonly PlacedText[]
   /** the document has content controls, which stay */
   controls?: boolean
+  /** it has charts whose categories and series names stay */
+  labels?: boolean
   /** opens the copy; absent when the text was replaced */
   open?: () => unknown
 }

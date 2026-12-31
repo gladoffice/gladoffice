@@ -8,6 +8,7 @@
   "description": "docx parsing (Block tree with docxIndex anchors), OOXML fragment generation, paragraph-patch save",
   "exports": {
     ".": "./src/index.ts",
+    "./chart-workbook": "./src/glad/chart-workbook.ts",
     "./math": "./src/math.ts",
     "./doc-properties": "./src/doc-properties.ts",
     "./metafile": "./src/metafile.ts",

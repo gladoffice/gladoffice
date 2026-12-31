@@ -49,10 +49,14 @@ export async function readTexts(
   kind: 'docx' | 'pptx',
   page?: number,
 ): Promise<Record<string, unknown> & { texts: unknown[] }> {
-  const { texts, controls } = await officeTexts(bytes, kind)
+  const { texts, controls, labels } = await officeTexts(bytes, kind)
   const notCovered = [
-    'chart categories and series names',
-    ...(controls ? ['content controls that stand in a line, are locked or show data'] : []),
+    ...(labels
+      ? ['categories and series names of charts with several types or levels, or of a newer type']
+      : []),
+    ...(controls
+      ? ['content controls that are locked, show data, hold a choice or several formats']
+      : []),
   ]
   return {
     texts: listedTexts(page === undefined ? texts : texts.filter((text) => text.page === page + 1)),

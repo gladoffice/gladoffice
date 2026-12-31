@@ -9,6 +9,7 @@ const local = (rel: string) => fileURLToPath(new URL(rel, import.meta.url))
 export default defineConfig({
   resolve: {
     alias: {
+      '@gladoffice/docx-engine/chart-workbook': local('../docx-engine/src/glad/chart-workbook.ts'),
       '@gladoffice/docx-engine/lazy-media': local('../docx-engine/src/lazy-media.ts'),
       '@gladoffice/docx-engine': local('../docx-engine/src/index.ts'),
       '@gladoffice/i18n/lazy-strings': local('../i18n/src/lazy-strings.ts'),

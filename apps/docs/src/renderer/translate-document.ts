@@ -43,7 +43,7 @@ export async function translateOpenDocument(
   ask: Ask = (request, signal) => askProvider(request, { lang, at, signal }),
 ): Promise<TranslateResult> {
   const { bytes, name, replaceBy } = await asFile(vm)
-  const { texts, controls } = await officeTexts(bytes, 'docx')
+  const { texts, controls, labels } = await officeTexts(bytes, 'docx')
   const done = await translateTexts(texts, {
     lang: choice.lang,
     terms: choice.terms,
@@ -52,7 +52,7 @@ export async function translateOpenDocument(
     translate: providerTranslator(ask),
   })
   const count = Object.keys(done.texts).length
-  const result = { count, failed: done.failed, controls }
+  const result = { count, failed: done.failed, controls, labels }
   if (!count) return result
   const translated = await writeOfficeTexts(bytes, 'docx', done.texts, choice.lang)
   signal.throwIfAborted()

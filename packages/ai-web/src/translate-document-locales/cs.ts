@@ -26,6 +26,7 @@ export default {
   thread: 'Not translated, because these comments are signed by their authors:',
   overflow: 'The text no longer fits in these boxes:',
   controls: 'Some content controls are not translated.',
+  labels: 'The categories and series names of some charts are not translated.',
   failed: 'The document could not be translated. Nothing was changed.',
   changed: 'The document was changed meanwhile. Nothing was replaced.',
   onPage: 'Page {page}',
