@@ -1816,7 +1816,7 @@ batch adds`, `packages/cli/tests/design-video-media.test.ts`);
     surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
     HyperFrames composition (`convert --to hyperframes`, or its older alias `--to zip`) and the MP4 itself (`convert --to mp4`,
     below).
-  - An op with an unknown sound id is rejected with the nearest one; times outside
+  - An op with an unknown sound id or piece id is rejected with the nearest one; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
 - **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
   section 1, or a video template, whose sound, captions and rendered library music come
