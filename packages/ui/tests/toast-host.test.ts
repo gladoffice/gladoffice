@@ -225,6 +225,23 @@ it('an error toast that moves out of a closed dialog is not announced again, and
   expect(toast()!.parentElement).toBe(dialog)
 })
 
+it('an error toast that moves while it fades out is not announced again', async () => {
+  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => (run(0), 0))
+  open()
+  const dialog = document.body.appendChild(document.createElement('dialog'))
+  dialog.showModal()
+  showToast('Export failed', 'error')
+  flushSync()
+  vi.advanceTimersByTime(4000)
+  flushSync()
+  expect(toast()!.classList).not.toContain('show')
+  dialog.close()
+  // the observer's turn only: `waitFor` would run the clock to the end of the fade
+  await Promise.resolve()
+  expect(toast()!.parentElement).toBe(document.body)
+  expect(toast()!.hasAttribute('role')).toBe(false)
+})
+
 it('a toast waits while the keyboard focus is on it, then gives the focus back', () => {
   open()
   const before = document.body.appendChild(document.createElement('input'))

@@ -27,6 +27,15 @@
   let close = $state<HTMLButtonElement>()
   let frame = $state<HTMLIFrameElement>()
   /**
+   * Not left to the browser: a frame of another process can take the focus after the dialog has
+   * looked where it went (`wrapTab`), which would bring it back to the button.
+   */
+  const intoFrame = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab' || event.shiftKey) return
+    event.preventDefault()
+    frame?.focus()
+  }
+  /**
    * The dialog's last Tab stop, which holds the focus for no longer than this: Tab out of the
    * frame arrives here and goes on to the close button; Shift+Tab from that button, which
    * `wrapTab` sends to the last stop, goes on into the frame. The page around a frame of
@@ -57,6 +66,7 @@
       bind:this={close}
       aria-label={closeLabel}
       onclick={onClose}
+      onkeydown={intoFrame}
     ></button>
   </div>
   <iframe

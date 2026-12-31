@@ -50,6 +50,8 @@
   /** counts the elements toasts are shown in: one that moved after it was heard is not used again */
   let element = $state(0)
   let heard = false
+  /** this toast was painted once, so a screen reader has it, also while it fades out */
+  let shown = false
   const place = (node: HTMLElement): void => {
     const document = node.ownerDocument
     const parent =
@@ -59,7 +61,7 @@
     if (!parent || parent === node.parentElement) return
     // a live region put into the page is announced again: once it was shown, it moves as plain
     // text, and the next toast gets an element of its own
-    if (visible) {
+    if (shown) {
       node.removeAttribute('role')
       heard = true
     }
@@ -98,8 +100,9 @@
     // Mount hidden first: transitions do not run on insertion, so the show class
     // lands a frame later for the fade and slide to play.
     visible = false
+    shown = false
     frame = window.requestAnimationFrame(() => {
-      frame = window.requestAnimationFrame(() => (visible = true))
+      frame = window.requestAnimationFrame(() => (visible = shown = true))
     })
     // an error with Copy error details or a toast with an action stays long enough to
     // reach the button

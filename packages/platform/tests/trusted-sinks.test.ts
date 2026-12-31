@@ -94,9 +94,12 @@ it('every HTML sink in our code goes through the svelte-html policy', SCAN, () =
   expect(bare).toEqual([])
 })
 
-/** Our own pictures and styles, constants of the build: nothing of a document is in them. */
+/**
+ * Our own pictures and styles, constants of the build, as the whole value: nothing of a document
+ * is in them, and nothing is added to them.
+ */
 const OWN_MARKUP =
-  /^(?:(?:icon|movingIcon|lucideIcon|fileTile|githubMark|swatchIcon)\(|(?:\w+_SVG|LIBRARY_ICON|ICONS\.\w+|gladofficeLogo|starIcon|chevron)\b|GLYPHS\[|`<style>\$\{ANIMATION_CSS\}<\/style>`)/
+  /^(?:(?:icon|movingIcon|lucideIcon|fileTile|githubMark|swatchIcon)\((?:[^()]|\([^()]*\))*\)|(?:\w+_SVG|LIBRARY_ICON|ICONS\.\w+|gladofficeLogo|starIcon|chevron)|GLYPHS\[\w+\]|`<style>\$\{ANIMATION_CSS\}<\/style>`)$/
 
 const MATHML = 'KaTeX and ommlToMathML write the MathML, trust off; the text is escaped'
 const ARTBOARD = 'packages/artboard/src/utils/html-makers.test.ts'
@@ -144,12 +147,30 @@ const MADE_SAFE: Record<string, string> = {
     'escaped, and rich outputs shown in frames of the content origin',
 }
 
+/** The whole argument of a call, from just after its opening bracket. */
+function argument(source: string): string {
+  let depth = 1
+  let end = 0
+  for (; end < source.length; end++) {
+    if (source[end] === '(') depth++
+    else if (source[end] === ')' && --depth === 0) break
+  }
+  return source.slice(0, end).trim().replace(/,$/, '')
+}
+
+it('a value is our own only when nothing is added to it', () => {
+  const own = ["icon('close'))}", 'fileTile(tileKind(tab.kind, tab.docKind)))}', 'CARET_SVG)}']
+  const added = ["icon('close') + name)}", 'CARET_SVG + name)}', "icon('a') || name)}"]
+  expect(own.filter((value) => OWN_MARKUP.test(argument(value)))).toEqual(own)
+  expect(added.filter((value) => OWN_MARKUP.test(argument(value)))).toEqual([])
+})
+
 it('every {@html} value is our own constant or is made safe where it is written', SCAN, () => {
   const values = new Set<string>()
   for (const file of ownFiles(/@html/)) {
     const source = code(readFileSync(resolve(root, file), 'utf8'))
     for (const match of source.matchAll(/\{@html\s+trustedHtml\(\s*/g)) {
-      const value = source.slice(match.index! + match[0].length)
+      const value = argument(source.slice(match.index! + match[0].length))
       if (!OWN_MARKUP.test(value)) values.add(`${file} ${/^[\w.]*/.exec(value)![0]}`)
     }
   }

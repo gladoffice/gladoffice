@@ -90,19 +90,6 @@ it('Tab that leaves a dialog from a text field before its buttons comes back to 
   expect(document.activeElement).toBe(outside)
 })
 
-it('Tab into a frame inside the dialog stays in the frame', async () => {
-  const node = dialog('<button>close</button><iframe></iframe><button>ok</button>')
-  const [first] = [...node.querySelectorAll('button')]
-  const frame = node.querySelector('iframe')!
-  first!.focus()
-  wrapTab(node, tab())
-  // a browser names no target for a focus that goes into a frame's page
-  first!.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }))
-  frame.focus()
-  await new Promise((resolve) => setTimeout(resolve))
-  expect(document.activeElement).toBe(frame)
-})
-
 it('Tab stays put in a dialog with no control and ignores other keys', () => {
   const node = dialog('<p>text</p>')
   node.focus()

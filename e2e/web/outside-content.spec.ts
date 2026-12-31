@@ -225,10 +225,30 @@ test.describe('an SVG opened in the SVG Vector editor', () => {
     const dot = dialog.frameLocator('iframe').frameLocator('iframe').locator('#dot')
     await expect(dot).toBeAttached()
     await expect(close).toBeFocused()
-    // a browser may also stop on the frame's page itself, before or after its controls
+    /** what holds the focus in the page, in the content page and in the drawing's own */
+    const focus = async () => {
+      const levels = [
+        page,
+        dialog.frameLocator('iframe'),
+        dialog.frameLocator('iframe').frameLocator('iframe'),
+      ]
+      const held = levels.map((level) =>
+        level.locator(':root').evaluate((root) => {
+          const active = root.ownerDocument.activeElement
+          return `${root.ownerDocument.hasFocus()} ${active?.localName} ${active?.className} ${active?.id}`
+        }),
+      )
+      return (await Promise.all(held)).join(' | ')
+    }
+    // a browser may also stop on the frame's page itself, before or after its controls; the
+    // focus reaches a frame of another process some time after the key
     const pressUntil = async (key: string, there: () => Promise<boolean>) => {
-      for (let i = 0; i < 6 && !(await there()); i++) await page.keyboard.press(key)
-      expect(await there(), key).toBe(true)
+      for (let i = 0; i < 6 && !(await there()); i++) {
+        const before = await focus()
+        await page.keyboard.press(key)
+        await expect.poll(focus, key).not.toBe(before)
+      }
+      await expect.poll(there, key).toBe(true)
     }
     const on = (what: Locator) => () => what.evaluate((e) => e === e.ownerDocument.activeElement)
     for (const key of [tabKey(page), tabKey(page, true)]) {
@@ -238,7 +258,6 @@ test.describe('an SVG opened in the SVG Vector editor', () => {
       await page.keyboard.press('Enter')
       await expect(dot).toHaveAttribute('fill', '#ff0000')
       await dot.evaluate((e) => e.setAttribute('fill', '#3276cd'))
-      await page.keyboard.press(key)
       await pressUntil(key, on(close))
     }
     await page.keyboard.press('Escape')

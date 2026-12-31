@@ -3,7 +3,7 @@
 // details): the browser's zoom, pressing twice, names nobody expects, a keyboard that takes
 // half the window, a turned phone, and controls that only a mouse uncovers.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { closeActive, dropFile, editor, fallbackFileApis } from './helpers'
 
 const PHONE = { width: 390, height: 844 }
 test.use({ viewport: PHONE, hasTouch: true })
@@ -67,7 +67,11 @@ test('names without a space, of the other direction and of pictures fit the tab 
     await fitsSideways(page)
     await expect(page.locator('.tab-close').last()).toBeInViewport({ ratio: 1 })
   }
-  await page.getByRole('button', { name: 'GladOffice home' }).tap()
+  // an open file has no Remove in the list
+  for (let left = names.length; left > 0; left--) {
+    await closeActive(page)
+    await expect(page.locator('.tab[role="tab"]')).toHaveCount(left - 1)
+  }
   const rows = page.locator('.recent-files li')
   await expect(rows).toHaveCount(names.length)
   await fitsSideways(page)
@@ -91,7 +95,7 @@ test('a keyboard that takes half the window leaves the field and the buttons of 
   const slides = await editor(page, 'slides')
   await slides.locator('.gladoffice-file-menu-trigger').tap()
   await slides.getByRole('menuitem', { name: /^(Document properties|Properties|Info)/ }).tap()
-  const dialog = page.locator('dialog[open]').or(slides.locator('dialog[open]')).first()
+  const dialog = slides.locator('dialog[open]')
   const field = dialog.locator('input:not([type="checkbox"]), textarea').first()
   await field.tap()
   await expect(field).toBeFocused()

@@ -40,10 +40,11 @@ it('Tab goes from the close button into the preview and on to the button again, 
     return event.defaultPrevented
   }
   expect(document.activeElement).toBe(close)
-  // forward the browser moves the focus itself, into the frame
-  expect(press(false)).toBe(false)
+  // not left to the browser: a frame of another process takes the focus late, and the dialog's
+  // own watch for a focus that leaves it would send it back to the button
+  expect(press(false)).toBe(true)
+  expect(document.activeElement).toBe(frame)
   // Tab at the end of the frame's page arrives at the last stop, from nowhere the page knows
-  frame.focus()
   end.dispatchEvent(new FocusEvent('focus', { relatedTarget: null }))
   expect(document.activeElement).toBe(close)
   expect(press(true)).toBe(true)
