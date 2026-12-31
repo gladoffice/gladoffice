@@ -65,7 +65,7 @@
     {
       "glyph": "scan-text",
       "title": "Kenali teks (OCR)",
-      "text": "**Gambar › Kenali teks (OCR)…** membaca teks dalam seleksi, atau seluruh gambar, dalam salah satu dari 21 bahasa, dan bahasa Inggris selalu ikut dibaca. Salin hasilnya sekali klik, atau **Tambahkan sebagai lapisan teks** untuk mendapat satu lapisan teks yang bisa diedit per baris, ditempatkan di atas aslinya. **Kenali font** menyebutkan font GladOffice yang paling mirip untuk satu baris, dan **Ganti dengan teks yang dapat diedit** menghapus baris cetaknya lalu menyusunnya lagi sebagai teks asli. Bahasa yang Anda pilih diingat, dan OCR di aplikasi PDF juga memulainya."
+      "text": "**Gambar › Kenali teks (OCR)…** membaca teks dalam seleksi, atau seluruh gambar, dalam salah satu dari 21 bahasa, dan bahasa Inggris selalu ikut dibaca. Salin hasilnya sekali klik, atau **Tambahkan sebagai lapisan teks** untuk mendapat satu lapisan teks yang bisa diedit per baris, ditempatkan di atas aslinya. **Kenali font** menyebutkan font GladOffice yang paling mirip untuk satu baris, dan **Ganti dengan teks yang dapat diedit** menghapus baris cetaknya lalu menyusunnya lagi sebagai teks asli. Bahasa yang Anda pilih diingat, dan OCR di aplikasi PDF juga mulai dengan bahasa itu."
     },
     {
       "glyph": "move",

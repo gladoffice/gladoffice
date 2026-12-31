@@ -11,7 +11,7 @@
     },
     {
       "q": "File tidak terbuka. Apa yang bisa saya lakukan?",
-      "a": "Jika aplikasi belum berjalan setelah 15 detik atau gagal, atau berkas masih dibuka setelah tiga menit, tabnya menampilkan **Tidak dapat dibuka** dengan **Coba lagi**, serta **Laporkan di GitHub** untuk memberi tahu kami. Berkas yang sangat besar mungkin tetap terbuka sesudahnya, dan pesannya lalu hilang. Jika judulnya berbunyi **Browser ini tidak dapat membuka** berkas tersebut, browser Anda tidak memiliki yang dibutuhkan format itu, misalnya dekoder untuk foto HEIC, dan pesannya menyebutkan apa yang bisa dipakai sebagai gantinya."
+      "a": "Jika aplikasi belum berjalan setelah 15 detik atau gagal, atau berkas masih dibuka setelah tiga menit, tabnya menampilkan **Tidak dapat membuka** dengan **Coba lagi**, serta **Laporkan di GitHub** untuk memberi tahu kami. Berkas yang sangat besar mungkin tetap terbuka sesudahnya, dan pesannya lalu hilang. Jika judulnya berbunyi **Browser ini tidak dapat membuka** berkas tersebut, browser Anda tidak memiliki yang dibutuhkan format itu, misalnya dekoder untuk foto HEIC, dan pesannya menyebutkan apa yang bisa dipakai sebagai gantinya."
     },
     {
       "q": "Mengapa bilah unduhan muncul saat aplikasi dibuka?",
