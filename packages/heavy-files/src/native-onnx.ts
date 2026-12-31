@@ -20,7 +20,7 @@ export type NativeInvoke = (
  * A model's bytes, or how to read them: a large model is read when its session opens and not
  * held beside it. What the reader answers is the session's own.
  */
-export type NativeModel = Uint8Array | (() => Promise<Uint8Array>)
+type NativeModel = Uint8Array | (() => Promise<Uint8Array>)
 
 // the types native_onnx_run takes; any other (float16 too) is refused before the call, so the
 // model falls back to onnxruntime-web
