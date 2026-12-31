@@ -702,6 +702,7 @@ export const he = {
   ribbonEditorSelectionPrompt:
     'הגה את התוכן שנבחר: תקן שגיאות הקלדה, פיסוק ודקדוק תוך שמירה על המשמעות המקורית ומבנה הפסקאות.',
   ribbonTranslateTo: 'תרגם ל{lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'אנגלית',
   ribbonLangSimplifiedChinese: 'סינית מפושטת',
   ribbonLangJapanese: 'יפנית',

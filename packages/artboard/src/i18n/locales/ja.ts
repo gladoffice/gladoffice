@@ -1638,6 +1638,7 @@ export default {
   'Working…': '処理中…',
   'Check spelling': 'スペルチェック',
   'Translate slide': 'スライドを翻訳',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'スペルチェックが完了しました。修正はありません。',
   'Nothing to translate.': '翻訳する内容がありません。',
   'Spelling checked. Paragraphs changed: {count}.':

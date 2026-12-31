@@ -54,14 +54,23 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'get_document_context',
     description:
-      'Get the latest state of the current document: block list (index|type|content preview), full-text stats (word/character counts) and the current selection.',
-    inputSchema: { type: 'object', properties: {}, required: [] },
+      'Latest state of the document: block list (index|type|content preview), full-text stats (word/character counts) and the current selection.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        texts: {
+          type: 'integer',
+          description: 'texts from this one (0) on, for writeTexts',
+        },
+      },
+      required: [],
+    },
   },
   {
     name: 'read_blocks',
     description:
       'Read the full content of a block range (restricted HTML). Previews in the block list are truncated; you must read the full original text with this tool before rewriting. ' +
-      'Long ranges are paged: a truncated result says which offset to continue from; concatenate the slices in order to get the full HTML.',
+      'Long ranges are paged: a truncated result says which offset to continue from.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -77,8 +86,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         },
         offset: {
           type: 'integer',
-          description:
-            'character offset to continue a truncated read (default 0); use the offset given in the previous truncation notice',
+          description: 'character offset to continue a truncated read (default 0)',
         },
       },
       required: ['startBlockIndex', 'endBlockIndex'],
@@ -176,7 +184,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'apply_ops',
     description:
-      `Run a list of formatting/structure ops as one atomic transaction (read guide ops for their fields first): ${[...opNames(), 'importDesignMd', 'setDocumentInfo'].join(', ')}. ` +
+      `Run a list of formatting/structure ops as one atomic transaction (read guide ops for their fields first): ${[...opNames(), 'importDesignMd', 'setDocumentInfo', 'writeTexts'].join(', ')}. ` +
       'Each op is a flat { op, target?, ...fields } object; fields are patches (present = set, null = clear, absent = untouched). Any invalid op rejects the whole batch with its usage line.',
     inputSchema: {
       type: 'object',

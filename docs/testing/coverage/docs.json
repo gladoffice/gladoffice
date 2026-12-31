@@ -3957,6 +3957,16 @@
       "note": "gallery of 21 target languages (docs.translate:<code> / docs.translate-selection:<code>); the dock test runs French through a mocked provider"
     },
     {
+      "id": "review.translate-document",
+      "label": "Translate document…",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Review.svelte",
+      "tests": [
+        "e2e/web/translate-document.spec.ts › Docs: a document is translated into a copy with its formatting"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "review.ribbonNewComment",
       "label": "New Comment",
       "surface": "ribbon",

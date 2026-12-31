@@ -207,6 +207,8 @@ export interface OpRecord {
   fonts?: number
   /** applyBrand: where the logo and the name went */
   brand?: BrandPlaced
+  /** writeTexts: the text boxes whose text no longer fits */
+  overflow?: string[]
   /** transcribeCaptions: the speech's language (video-transcribe.ts) */
   language?: string
 }

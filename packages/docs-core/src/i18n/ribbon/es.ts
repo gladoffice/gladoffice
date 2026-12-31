@@ -715,6 +715,7 @@ export const es = {
   ribbonEditorSelectionPrompt:
     'Revisa el contenido seleccionado: corrige erratas, puntuación y errores gramaticales manteniendo el significado original y la estructura de los párrafos.',
   ribbonTranslateTo: 'Traducir al {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'inglés',
   ribbonLangSimplifiedChinese: 'chino simplificado',
   ribbonLangJapanese: 'japonés',

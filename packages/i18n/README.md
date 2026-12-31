@@ -23,6 +23,8 @@ One entry, `.` (`src/index.ts`). The parts that matter:
 - `src/index.ts`: languages, formatting, shortcuts, dictionary helpers.
 - `src/key-names.ts`: localized key names per language, with their Microsoft sources.
 - `src/font-names.ts`: CJK font-family spellings per script (read by `@gladoffice/ui` `font-list`).
+- `src/translate-languages.ts`, `src/translate-texts.ts`: the languages a document is translated
+  into, and the marks, check and batches of Translate document (docs/spec/translate-document.md).
 - `src/search-rank.ts` (`@gladoffice/i18n/search-rank`): the one ranking of every search over
   named things, with per-language stop words (docs/spec/command-search.md, Ranking), which the
   libraries' query expander reuses (`stopWord`, `dictionaryApart`; libraries.md, 9).

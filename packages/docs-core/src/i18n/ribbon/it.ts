@@ -717,6 +717,7 @@ export const it = {
   ribbonEditorSelectionPrompt:
     'Correggi il contenuto selezionato: sistema refusi, punteggiatura ed errori grammaticali mantenendo il significato originale e la struttura dei paragrafi.',
   ribbonTranslateTo: 'Traduci in {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'inglese',
   ribbonLangSimplifiedChinese: 'cinese semplificato',
   ribbonLangJapanese: 'giapponese',

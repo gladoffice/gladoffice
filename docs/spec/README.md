@@ -68,6 +68,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                               |
 | [ai-acp.md](ai-acp.md)                         | Local agent (ACP): the AI panel on the user's own logged-in coding agent, agent hosts, client, settings           |
 | [ai-copy-prompt.md](ai-copy-prompt.md)         | Copy prompt: the AI panel copies a prompt for the user's own MCP-connected AI tool                                |
+| [translate-document.md](translate-document.md) | Translate document: a whole document, deck or design with the user's provider; the texts for outside agents       |
 | [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files                                          |
 | [office-hidden-data.md](office-hidden-data.md) | Inspect document: hidden data and personal information in docx, xlsx and pptx, removal, CLI `inspect` and `clean` |
 | [document-info.md](document-info.md)           | Document properties › Info: title, author, subject, keywords, company, category, comments; read, edited, saved    |

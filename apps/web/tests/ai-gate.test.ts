@@ -48,6 +48,7 @@ describe('AI gate', () => {
       .sort()
     expect(components).toEqual([
       'components/dialogs/ExportDialog.svelte',
+      'components/toolbar/PageControls.svelte',
       'components/toolbar/SlideReview.svelte',
     ])
   })
@@ -104,7 +105,7 @@ describe('AI gate', () => {
       'setAiDirect(data.direct !== false, data.prompt === true)',
     )
     // the artboard reads the flag at the click
-    expect(read('packages/artboard/src/host/ai-mode.ts')).toContain(
+    expect(read('packages/platform/src/ai-mode.ts')).toContain(
       "dataset.gladofficeAiDirect === 'prompt'",
     )
   })

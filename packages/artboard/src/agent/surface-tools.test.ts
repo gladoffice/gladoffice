@@ -278,6 +278,19 @@ describe('design_read on a design too large to read at once', () => {
     expect(read.pageIndex).toHaveLength(6)
     expect(read.pageIndex[5]).toMatchObject({ index: 5, name: 'Page 5', elements: 40 })
     expect(read.note).toMatch(/design_read \{ ?page/)
+    const texts = async (input: object) =>
+      out(
+        value(
+          await agent.execute({
+            runId: 'r',
+            call: { id: 'c', name: 'design_read', input: { texts: true, ...input } },
+          }),
+        ),
+      )
+    expect((await texts({})).error).toMatch(/pass page \(0-5\)/)
+    const page = await texts({ page: 5 })
+    expect(page.texts).toHaveLength(40)
+    expect(page.texts[0]).toMatchObject({ id: 'page-5/t5-0/0', page: 5 })
   })
 })
 

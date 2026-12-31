@@ -712,6 +712,7 @@ export const ms = {
   ribbonEditorSelectionPrompt:
     'Semak kandungan yang dipilih: betulkan kesalahan taip, tanda baca dan tatabahasa tanpa mengubah maksud asal dan struktur perenggan.',
   ribbonTranslateTo: 'Terjemah kepada {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'bahasa Inggeris',
   ribbonLangSimplifiedChinese: 'bahasa Cina Ringkas',
   ribbonLangJapanese: 'bahasa Jepun',

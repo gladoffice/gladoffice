@@ -1639,6 +1639,7 @@ export default {
   'Working…': '처리 중…',
   'Check spelling': '맞춤법 검사',
   'Translate slide': '슬라이드 번역',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': '맞춤법 검사를 마쳤습니다. 수정할 내용이 없습니다.',
   'Nothing to translate.': '번역할 내용이 없습니다.',
   'Spelling checked. Paragraphs changed: {count}.':

@@ -1648,6 +1648,7 @@ export default {
   'Working…': 'Przetwarzanie…',
   'Check spelling': 'Sprawdź pisownię',
   'Translate slide': 'Przetłumacz slajd',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Sprawdzono pisownię. Nie ma nic do poprawienia.',
   'Nothing to translate.': 'Nie ma nic do przetłumaczenia.',
   'Spelling checked. Paragraphs changed: {count}.':

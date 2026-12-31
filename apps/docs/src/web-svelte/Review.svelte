@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { translateDialog } from '../renderer/translate-dialog.svelte'
   import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
@@ -181,7 +182,7 @@
         <button
           bind:this={menus.translate}
           class="rb-big"
-          disabled={!loaded || props.readOnly || props.isProtected}
+          disabled={!loaded}
           data-tip={`${t('ribbonTranslateTip')} — ${t('ribbonAiCreditNote')}`}
           aria-expanded={props.dropdown === 'translate'}
           data-opens="review.translate"
@@ -189,8 +190,7 @@
           aria-label={t('ribbonTranslate')}
           aria-haspopup="menu"
           onclick={() => {
-            if (props.aiAvailable && loaded && !props.readOnly && !props.isProtected)
-              toggle('translate')
+            if (props.aiAvailable && loaded) toggle('translate')
           }}
         >
           <span class="rb-big-icon"
@@ -224,6 +224,16 @@
                 }}>{t('ribbonTranslateTo', { lang: t(ribbonLangKey(code)) })}</button
               >
             {/each}
+            <!-- it asks the provider itself, which a local agent has not (ai.md) -->
+            <button
+              class="gladoffice-ai-direct"
+              data-command="review.translate-document"
+              disabled={!loaded}
+              onclick={() => {
+                close()
+                translateDialog.open = true
+              }}>{t('ribbonTranslateDocument')}</button
+            >
           </div>
         {/if}
       </div>

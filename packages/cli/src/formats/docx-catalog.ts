@@ -11,6 +11,7 @@ import {
 } from '../op-catalog'
 import { DESIGN_MD_NOTE } from './design-md'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
+import { TEXTS_OP, writeTextsEntry } from './office-texts'
 import { docsModules } from './docx'
 import { REFERENCE_OPS, referenceNote, referenceSchemas } from './docx-references'
 
@@ -279,6 +280,7 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
   })
   // the file's Info (docs/spec/document-info.md, CLI and MCP)
   content.push(docInfoEntry('content'))
+  content.push(writeTextsEntry('content'))
   // the References tab (docx-references.ts)
   const refSchemas = referenceSchemas(mods.referenceTools.REFERENCE_TOOLS)
   const references: OpEntry[] = REFERENCE_OPS.map((op) => {
@@ -301,8 +303,8 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     {
       name: 'content',
       summary:
-        'new content, pictures, text boxes, charts, header/footer, page setup, breaks, design, watermark, styles, comments, tracked changes, footnotes, find',
-      ops: [...CONTENT_OPS.map(camelCase), 'importDesignMd', DOC_INFO_OP],
+        'new content, pictures, text boxes, charts, header/footer, page setup, breaks, design, watermark, styles, comments, tracked changes, footnotes, find, a translation',
+      ops: [...CONTENT_OPS.map(camelCase), 'importDesignMd', DOC_INFO_OP, TEXTS_OP],
     },
     {
       name: 'references',

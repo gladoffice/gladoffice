@@ -253,6 +253,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'sections',
       'fields',
       'notes',
+      'texts',
     ],
   },
   {
@@ -469,6 +470,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'max-chars',
       { key: 'units', choices: READ_UNITS },
       'password',
+      'texts',
     ],
   },
   {

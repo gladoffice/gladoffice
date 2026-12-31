@@ -1241,6 +1241,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/gladformat": "*",
+        "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",

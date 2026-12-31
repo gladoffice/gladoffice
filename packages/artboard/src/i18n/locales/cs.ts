@@ -1641,6 +1641,7 @@ export default {
   'Working…': 'Zpracovávání…',
   'Check spelling': 'Zkontrolovat pravopis',
   'Translate slide': 'Přeložit snímek',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Pravopis zkontrolován. Není co opravovat.',
   'Nothing to translate.': 'Není co přeložit.',
   'Spelling checked. Paragraphs changed: {count}.':

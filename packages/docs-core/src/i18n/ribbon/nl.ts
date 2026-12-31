@@ -713,6 +713,7 @@ export const nl = {
   ribbonEditorSelectionPrompt:
     'Corrigeer de geselecteerde inhoud: herstel typefouten, interpunctie en grammaticale fouten zonder de oorspronkelijke betekenis en alineastructuur te wijzigen.',
   ribbonTranslateTo: 'Vertalen naar het {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'Engels',
   ribbonLangSimplifiedChinese: 'Vereenvoudigd Chinees',
   ribbonLangJapanese: 'Japans',

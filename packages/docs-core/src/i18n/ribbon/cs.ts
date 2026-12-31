@@ -707,6 +707,7 @@ export const cs = {
   ribbonEditorSelectionPrompt:
     'Zkorigujte vybraný obsah: opravte překlepy, interpunkci a gramatické chyby a zachovejte původní význam i strukturu odstavců.',
   ribbonTranslateTo: 'Přeložit do jazyka {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'angličtina',
   ribbonLangSimplifiedChinese: 'zjednodušená čínština',
   ribbonLangJapanese: 'japonština',

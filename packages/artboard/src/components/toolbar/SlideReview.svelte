@@ -3,16 +3,13 @@
   import { Languages, SpellCheck } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import {
-    reviewPrompt,
-    reviewSlide,
-    TRANSLATE_LANGUAGES,
-    type ReviewMode,
-  } from '../../slides/review'
+  import { reviewPrompt, reviewSlide, type ReviewMode } from '../../slides/review'
+  import { TRANSLATE_LANGUAGES } from '@gladoffice/i18n/translate-languages'
   import { getEditorConfig } from '../config'
-  import { copiesPrompt } from '../../host/ai-mode'
+  import { copiesPrompt } from '@gladoffice/platform/ai-mode'
   import { toastWithUndo } from '../actions'
   import { toast } from '../overlays.svelte'
+  import { ui } from '../uiState.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { locale } from '../../i18n/locale.svelte'
   import Popover from '../ui/Popover.svelte'
@@ -114,6 +111,19 @@
               >
             {/each}
           </div>
+          <button
+            type="button"
+            class="{ITEM} whole"
+            data-translate-document
+            disabled={!!editor.masterView}
+            onclick={() => {
+              close()
+              ui.dialog = 'translate'
+            }}
+          >
+            <Icon icon={Languages} size={14} />
+            {t('Translate document…')}
+          </button>
         </div>
       {/snippet}
     </Popover>
@@ -157,6 +167,10 @@
   .languages {
     max-height: 16rem;
     overflow-y: auto;
+  }
+
+  .whole {
+    border-top: 1px solid var(--color-ink-100);
   }
 
   .item {

@@ -26,6 +26,10 @@ export const slidesCommand: CommandDef = {
       description: 'read: whole text and every table row instead of previews, plus speaker notes',
     },
     {
+      name: 'texts',
+      description: 'read: instead every text, with marks for its formatting, for writeTexts',
+    },
+    {
       name: 'layouts',
       description:
         'read: also list the deck layouts (name, index, path, placeholders, elements) and masters, for addSlideWithLayout and target.part',

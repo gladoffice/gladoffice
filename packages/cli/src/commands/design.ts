@@ -26,6 +26,10 @@ export const designCommand: CommandDef = {
         'read/check: only this 0-based page; apply-template with --template-page: the page it goes after or lays out',
     },
     {
+      name: 'texts',
+      description: 'read: instead every text, with marks for its formatting, for writeTexts',
+    },
+    {
       name: 'masters',
       description:
         "read: a deck's slide master (page 0) and layouts, with placeholders and slides, not its pages; edit them with the masters ops",

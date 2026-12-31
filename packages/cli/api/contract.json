@@ -247,6 +247,7 @@
         "style": "value",
         "template": "value",
         "template-page": "value",
+        "texts": "switch",
         "type": "value"
       },
       "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
@@ -274,6 +275,7 @@
         "revisions": "switch",
         "sections": "switch",
         "styles": "switch",
+        "texts": "switch",
         "track": "switch"
       },
       "usage": "docs <read|apply|check> <file.docx> [options]"
@@ -619,6 +621,7 @@
         "password": "value",
         "slide": "value",
         "spec": "value",
+        "texts": "switch",
         "units": "value"
       },
       "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>"
@@ -12185,6 +12188,19 @@
           }
         },
         "group": "elements"
+      },
+      "writeTexts": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "text"
       }
     },
     "docs": {
@@ -13955,6 +13971,19 @@
       "updateToc": {
         "fields": {},
         "group": "references"
+      },
+      "writeTexts": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "content"
       }
     },
     "image": {
@@ -28983,6 +29012,19 @@
           "target": {}
         },
         "group": "element"
+      },
+      "writeTexts": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "deck"
       }
     },
     "subtitles": {
@@ -35492,6 +35534,9 @@
         "page": {
           "minimum": 0,
           "type": "integer"
+        },
+        "texts": {
+          "type": "boolean"
         }
       }
     },
@@ -35822,6 +35867,9 @@
           "type": "boolean"
         },
         "styles": {
+          "type": "boolean"
+        },
+        "texts": {
           "type": "boolean"
         }
       }
@@ -36957,6 +37005,9 @@
         "slide": {
           "minimum": 0,
           "type": "integer"
+        },
+        "texts": {
+          "type": "boolean"
         },
         "units": {
           "enum": [

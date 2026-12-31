@@ -3973,6 +3973,17 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.page.Translate document…",
+      "label": "Translate document…",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/PageControls.svelte",
+      "tests": [
+        "packages/artboard/src/translate/translate.test.ts › replace is one undo step",
+        "e2e/web/translate-document.spec.ts › Slides: a deck is translated in place, and one Undo takes it back"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.picture-fill.Image or texture fill",
       "label": "Image or texture fill",
       "surface": "toolbar",

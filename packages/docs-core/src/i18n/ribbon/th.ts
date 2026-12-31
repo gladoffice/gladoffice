@@ -703,6 +703,7 @@ export const th = {
   ribbonEditorSelectionPrompt:
     'พิสูจน์อักษรเนื้อหาที่เลือก: แก้ไขคำผิด เครื่องหมายวรรคตอน และไวยากรณ์ โดยคงความหมายเดิมและโครงสร้างย่อหน้าไว้',
   ribbonTranslateTo: 'แปลเป็น{lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'ภาษาอังกฤษ',
   ribbonLangSimplifiedChinese: 'ภาษาจีนตัวย่อ',
   ribbonLangJapanese: 'ภาษาญี่ปุ่น',

@@ -714,6 +714,7 @@ export const zh = {
   ribbonEditorSelectionPrompt:
     '校对选中的内容：修正错别字、标点和语法错误，保持原意和段落结构不变。',
   ribbonTranslateTo: '翻译为{lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: '英文',
   ribbonLangSimplifiedChinese: '简体中文',
   ribbonLangJapanese: '日文',

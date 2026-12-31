@@ -1763,6 +1763,7 @@ export const en = {
   'Working…': 'Working…',
   'Check spelling': 'Check spelling',
   'Translate slide': 'Translate slide',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Spelling checked. Nothing to fix.',
   'Nothing to translate.': 'Nothing to translate.',
   'Spelling checked. Paragraphs changed: {count}.':
