@@ -754,7 +754,13 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   result). Comment
   markers between a cell's paragraphs are kept as bookmark markers are. A comment has one
   start (its first), end and reference (its last) in the saved body, so Enter inside its text
-  writes it once, and a range left without its start or end is not written. A comment the user deleted loses its markers at save
+  writes it once, and a range left without its start or end is not written. A block moved under
+  Track Changes (a table, a paragraph; by keys, a drag or an op) stands in the document twice, struck
+  and inserted, and so do its comments. The session goes on with the one comment; the save gives
+  every further place a copy of it with its replies, under ids of their own, as a cut and paste under
+  Track Changes does and as Word does (`separateMovedComments`), so that Accept and Reject of the
+  reopened file each leave a whole comment. A block that holds one end only leaves the range with
+  the struck one. A comment the user deleted loses its markers at save
   (`removeDeletedCommentMarkers`). A link the file wrote as a HYPERLINK field is written back
   with its original instruction while its target and tooltip stay the same. Quoted addresses
   and `\l "bookmark"` (with optional `\o "tip"`) become editable links. Other switches
@@ -783,6 +789,13 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `typing into a paragraph keeps a HYPERLINK field as a field`
   - `typing into a paragraph keeps a reference-only comment without a range`
   - `typing into a commented paragraph keeps the comment around its text`
+  - `apps/docs/tests/moved-comments.test.ts`: `<a table with a comment in a cell, …>, moved <down, up> by
+the <Here, Plain> block, keeps it when reopened` (Accept All, Reject All and Undo),
+    `a moved comment takes its replies along, each under an id of its own`,
+    `moved by one and then by another, every place has a whole comment`,
+    `a moved <table, paragraph> with one half settled (…) saves no range over both`,
+    `a table that holds one end of a comment leaves the range with the struck one`,
+    `a comment over text partly struck stays one`
   - `typing into the first paragraph of a comment over two paragraphs leaves it paired`
   - `typing into the last paragraph of a comment over two paragraphs leaves it paired`
   - `typing into a paragraph keeps a comment whose range holds no text`

@@ -68,7 +68,7 @@ import { blockToPmNode } from './to-pm'
 import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
-import { keepCommentEnds } from './comment-ends'
+import { keepCommentEnds, separateMovedComments, withCommentNames } from './comment-ends'
 import { cellWriter } from './cell-writer'
 import { withFieldNumbers, type FieldNumbers } from '../caption-numbers'
 import { asDirected, asStyled, type RtlByStyle } from './table-direction'
@@ -80,6 +80,8 @@ export { normalizeZoteroFieldParts }
 
 export interface SavePlan {
   saveBlocks: SaveBlock[]
+  /** the list to write when the save copied some (separateMovedComments) */
+  comments?: CommentInfo[]
   /**
    * Chart data edits. These patch the chart's own zip part, not the body
    * paragraph, which stays byte-identical. See chartPartPatches.
@@ -188,8 +190,15 @@ function* savePlanSteps(
   comments?: CommentInfo[],
   isRtl?: RtlByStyle,
 ): Generator<void, SavePlan & { materializedNumIds?: string[] }, void> {
-  inputDoc = keepCommentEnds(inputDoc, originalBlocks, comments)
-  const plan = yield* planSave(inputDoc, originalBlocks, isRtl)
+  const separated = separateMovedComments(
+    keepCommentEnds(inputDoc, originalBlocks, comments),
+    comments,
+  )
+  inputDoc = separated.doc
+  const plan = {
+    ...(yield* planSave(inputDoc, originalBlocks, isRtl)),
+    comments: separated.comments,
+  }
   const groups = elements ? altChunkGroups(originalBlocks, elements) : []
   const keptAt = (idx: number) =>
     plan.saveBlocks.findIndex((block) => block.kind === 'original' && block.docxIndex === idx)
@@ -214,7 +223,11 @@ function* savePlanSteps(
       return { ...node, attrs: { ...node.attrs, docxIndex: null } }
     }),
   }
-  return { ...(yield* planSave(doc, originalBlocks, isRtl)), materializedNumIds: [...numIds] }
+  return {
+    ...plan,
+    ...(yield* planSave(doc, originalBlocks, isRtl)),
+    materializedNumIds: [...numIds],
+  }
 }
 
 function* planSave(
@@ -364,7 +377,7 @@ function* planSave(
   const planNode = (node: PmNode) => {
     const revision = node.attrs?.blockRevision as SaveBlock['revision'] | null
     const pushBlock = (block: SaveBlock) => {
-      block = withNodeAlt(node, block, originalByIndex)
+      block = withCommentNames(node, withNodeAlt(node, block, originalByIndex), originalByIndex)
       recordSdtEmit(node, block, saveBlocks.length)
       const savedRevision =
         block.kind === 'original' && originalByIndex.get(block.docxIndex)?.blockRevision
