@@ -21,6 +21,9 @@ gladoffice setup --remove            # take it away again
 gladoffice verify-site https://gladoffice.com   # does the site serve exactly the released code?
 gladoffice verify-site https://gladoffice.com --all --manifest gladoffice-web-manifest.txt
 gladoffice publish site.glad --cloudflare --name my-site   # your website design on the web
+gladoffice publish site.glad --cloudflare --name my-site --account <id> --replace
+gladoffice publish site.glad --github me/my-site           # or commit it to your GitHub repository
+gladoffice publish site.glad --github me/my-site --branch main --astro --actions
 ```
 
 `gladoffice setup` registers, in one step, the browser extension's native host for every
