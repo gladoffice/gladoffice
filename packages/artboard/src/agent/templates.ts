@@ -155,13 +155,13 @@ export const TEMPLATE_SEARCH_INPUT = {
   properties: {
     query: {
       type: 'string',
-      description: 'a topic, style or kind of document',
+      description: 'a topic, style or kind',
     },
     category: {
       type: 'string',
       description: 'such as presentation, website, mobile-app, poster',
     },
     kind: { enum: [...KINDS] },
-    limit: { type: 'integer', description: `hits (default ${DEFAULT_HITS}, at most ${MAX_HITS})` },
+    limit: { type: 'integer', description: `default ${DEFAULT_HITS}, at most ${MAX_HITS}` },
   },
 } as const

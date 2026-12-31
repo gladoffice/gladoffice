@@ -59,7 +59,7 @@ export function artboardGuideTopics(): GuideTopic[] {
   topicsFrom = designOpCatalogBody()
   topics ??= [
     ...designGuideTopics(),
-    { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
+    { name: 'fonts', summary: 'self-hosted families by script', text: fontGuide },
     { name: 'check', summary: 'issues and fixes', text: () => CRITIC_GUIDE },
   ]
   return topics
@@ -78,11 +78,11 @@ export function artboardTools(): ArtboardTools {
   const opsSchema = {
     type: 'array',
     items: { type: 'object', properties: { op: { type: 'string' } }, required: ['op'] },
-    description: 'design ops, each with "op" and the fields its guide topic lists',
+    description: 'each with "op" and the fields its guide topic lists',
   }
   const pageInput = {
     type: 'integer',
-    description: '0-based page index (default: every page)',
+    description: '0-based (default: every page)',
   }
   const common: AgentToolCapability[] = [
     { tool: guideTool(artboardGuideTopics()), effect: 'read' },
@@ -104,7 +104,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'design_check',
-        'Validator errors and warnings, and layout and type issues of the open design, each with page px, ids and a fix (guide check).',
+        'Validator errors and warnings, and layout and type issues, each with page px, ids and a fix (guide check).',
         DESIGN_CHECK_INPUT,
       ),
       effect: 'read',
@@ -134,7 +134,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'restyle_design',
-        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors) and a self-hosted font family for all text.',
+        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors) and a self-hosted font for all text.',
         {
           type: 'object',
           properties: {
@@ -236,17 +236,13 @@ export function artboardTools(): ArtboardTools {
   const slides: AgentToolCapability[] = [
     SOUND_SEARCH_TOOL,
     {
-      tool: tool(
-        'add_slide',
-        'Add a slide made from a layout (its empty placeholders) after a slide.',
-        {
-          type: 'object',
-          properties: {
-            layout: { type: 'string', description: 'layout id or name (design_read)' },
-            after: { type: 'integer', description: '0-based (default: the last)' },
-          },
+      tool: tool('add_slide', 'Add a slide from a layout (its empty placeholders).', {
+        type: 'object',
+        properties: {
+          layout: { type: 'string', description: 'layout id or name (design_read)' },
+          after: { type: 'integer', description: '0-based (default: the last)' },
         },
-      ),
+      }),
       effect: 'edit',
     },
     {
@@ -262,7 +258,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits and the entries each page is made for (pageEntries), and the recommended hit. category or kind narrows it.',
+        'Search the template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits and the entries each page is made for (pageEntries), and the recommended hit.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',

@@ -32,8 +32,8 @@ export const GENERATED_DESIGN_SCHEMA = {
   type: 'object',
   properties: {
     name: { type: 'string' },
-    width: { type: 'number', description: 'px (a presentation keeps its own)' },
-    height: { type: 'number', description: 'px (a presentation keeps its own)' },
+    width: { type: 'number', description: 'px, as height (a presentation keeps its own)' },
+    height: { type: 'number' },
     pages: {
       type: 'array',
       items: {
@@ -43,7 +43,7 @@ export const GENERATED_DESIGN_SCHEMA = {
           name: { type: 'string' },
           role: { type: 'string' },
           post: { type: 'object', description: 'website post metadata, as in setPage' },
-          notes: { type: 'string', description: 'speaker notes of a slide' },
+          notes: { type: 'string', description: 'of a slide' },
           elements: {
             type: 'array',
             description:
