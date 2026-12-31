@@ -426,6 +426,10 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       })
     }
     expect(page(site([card(4)]))).not.toMatch(/data-gl-col|\[data-el-id="paper"\]\{display:none/)
+    // a panel under the lower part only is not under what stands above it
+    const low = card(4) as GroupElement
+    low.children[0] = { ...low.children[0]!, y: 50, height: 346 }
+    expect(page(site([low]))).toMatch(/\[data-el-id="paper"\]\{display:none/)
     // set in further than the phone's padding: closer to the edges, the text still on it
     const narrow = (padding: Insets) =>
       page(site([setOverride(card(30) as GroupElement, 'phone', { autoLayout: { padding } })]))

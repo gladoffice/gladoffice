@@ -125,7 +125,9 @@ export function leftPanels(page: Page, designWidth: number, widths: Width[]): Le
         !d.rotation &&
         BOXES.has(d.shapeId) &&
         !!flow.length &&
-        flow.every((c) => inside(c.x, c.y, c))
+        flow.every(
+          (c) => inside(c.x, c.y, c) && c.y >= d.y - 4 && c.y + c.height <= d.y + d.height + 4,
+        )
       const insets = widths.map((bp, i) => (whole && narrow[i] ? insetsAt(d, f, flow, bp) : null))
       const breaks = widths.map((_, i) => hidden[i]! || (narrow[i]! && !whole))
       /** every text in flow among `els` is drawn on the panel */
