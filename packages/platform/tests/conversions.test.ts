@@ -75,6 +75,14 @@ describe('the conversion table', () => {
     }
   })
 
+  it('a video reaches a presentation', () => {
+    expect(targetsFor('film.glad')).toContainEqual({
+      kind: 'design',
+      target: { id: 'deck', ext: 'deck', file: 'glad', via: 'deck-turn', docKind: ['video'] },
+    })
+    expect(exts('talk.pptx')).not.toContain('slides:deck')
+  })
+
   it('a table reaches a presentation by its columns of numbers', () => {
     for (const name of ['sales.csv', 'sales.xlsx', 'sales.ods'])
       expect(targetsFor(name)).toContainEqual({

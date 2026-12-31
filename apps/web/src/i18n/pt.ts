@@ -722,6 +722,7 @@ export default {
   saveFormat_glad: 'Design do GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'Documento do GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Pasta de documento do GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Planilha do GladOffice (.gladsheet)',

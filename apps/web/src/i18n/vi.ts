@@ -710,6 +710,7 @@ export default {
   saveFormat_glad: 'Thiết kế GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'Tài liệu GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Thư mục tài liệu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Bảng tính GladOffice (.gladsheet)',

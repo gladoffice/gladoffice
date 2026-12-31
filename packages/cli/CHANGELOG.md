@@ -66,6 +66,7 @@
 
 ### Added
 
+- `convert film.glad --to deck` (MCP `convert`) makes a presentation of a video, `film-deck.glad`: each scene is a slide on its own clock, for pause points to be added. The warning `video_parts_dropped` names the audio tracks, captions and film look it leaves out.
 - `.gladsound`, a sound effect as synthesizer layers (docs/format/gladsound.md): `audio read`, `apply`, `check`, `render` and `info` take one; `insertSound` and `replaceSound` take `document`, the layers as an object, in place of `sound` or `file`; `audio apply new.gladsound` with `insertSound` first makes the file; `audio read` gives it as `clips[].gladsound`; a video's `addAudioClip {file}` takes one, rendered to WAV. A `.gladaudio` that holds one is minor 4.
 - `design apply` (MCP `design_apply`): `textToOutlines {id}` turns a text into shapes of its letters.
 - `design apply` (MCP `design_apply`), video documents: `zoomPath {id, stops: [{at, until, x, y, scale?}]}` zooms in on places of a screen recording, a screenshot or a group, one after another, as ordinary Custom motion steps.
