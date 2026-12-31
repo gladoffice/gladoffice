@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Ścieżki i automatyczne ściszanie",
-      "text": "Dodawaj ścieżki, importuj dźwięk na ścieżkę i ustawiaj jej głośność, wyciszenie oraz solo. Automatyczne ściszanie obniża głośność innych ścieżek, gdy słychać ścieżkę głosową; możesz ustawić jego wielkość oraz czas narastania i zanikania."
+      "text": "Dodawaj ścieżki, importuj dźwięk na ścieżkę i ustawiaj jej głośność, wyciszenie oraz solo. Automatyczne ściszanie obniża głośność innych ścieżek, gdy słychać ścieżkę głosową; możesz ustawić jego wielkość oraz czas narastania i zanikania. **Głośność i panorama w czasie** otwiera pod ścieżką pas, w którym rysujesz obie jako krzywe."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Wbudowane efekty dźwiękowe",
-      "text": "Przycisk **Efekty dźwiękowe** wyświetla 101 wbudowanych dźwięków wraz z ich długością. Możesz odsłuchać dźwięk lub wybrać go, by wstawić klip w miejscu kursora. Wstawienie można cofnąć jednym krokiem. **Biblioteka efektów dźwiękowych…** otwiera całą bibliotekę z wyszukiwarką i podziałem na osiem kategorii."
+      "text": "Przycisk **Efekty dźwiękowe** wyświetla 101 wbudowanych dźwięków wraz z ich długością. Możesz odsłuchać dźwięk lub wybrać go, by wstawić klip w miejscu kursora. Wstawienie można cofnąć jednym krokiem. **Biblioteka dźwięków…** otwiera całą bibliotekę z wyszukiwarką i podziałem na osiem kategorii. Plik `.gladsound` przechowuje dźwięk jako przepis; jego panel **Warstwy dźwięku** zmienia ton, szum i wysokość każdej warstwy."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Konwersja między formatami",
       "text": "Otwórz plik i wybierz Plik › Zapisz jako, aby zapisać go w formacie WAV, FLAC, MP3, M4A lub Ogg Opus. Polecenie Zapisz jako tworzy kopię. Karta zachowuje dotychczasowy plik i jego format, więc kolejne użycie Zapisz nie zastąpi bezstratnego oryginału."
+    },
+    {
+      "glyph": "captions",
+      "title": "Zamiana mowy na etykiety",
+      "text": "**Edycja › Transkrybuj mowę…** spisuje to, co słychać w zaznaczeniu albo w całym dźwięku do godziny, jako etykiety w odpowiednich momentach, jednym krokiem do cofnięcia. Model mowy działa na twoim urządzeniu i pobiera się raz; Standardowy jest mniejszy, a Lepszy rozpoznaje więcej."
+    },
+    {
+      "glyph": "music",
+      "title": "Utwór jako ścieżka",
+      "text": "Zaimportuj utwór `.gladmusic`, a będzie grał obok twoich nagrań. Kliknij go dwukrotnie, aby zmienić nuty w [aplikacji Muzyka](apps/music); jej polecenie Zapisz renderuje utwór tutaj na nowo. Projekt `.gladaudio` przechowuje utwór, nagrania i wszystkie ścieżki."
     }
   ],
   "sections": [
