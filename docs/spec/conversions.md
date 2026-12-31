@@ -946,7 +946,7 @@ nobody keeps a second copy.
     opens: string[] // extensions, the registry's
     targets: ConversionTarget[] // Save As first, then Export, in the editor's order
   }
-  type DedicatedId = 'picture-batch' | 'pictures-to-pdf' | 'outline-deck'
+  type DedicatedId = 'picture-batch' | 'pictures-to-pdf' | 'outline-deck' | 'deck-turn'
   export const conversions: readonly KindConversions[]
   /** the formats several editors open, the default editor first (File › Open with) */
   export const openWith: { extensions: string[]; editors: EditorKind[] }[]
@@ -972,7 +972,9 @@ nobody keeps a second copy.
   sees it; the Help site counts it (help-site.md, Never disagrees with the app).
 - Dedicated converters: `picture-batch` (section 4's `convertPictures`: PNG, JPEG, WebP,
   AVIF, TIFF, BMP, ICO from every picture the Image editor opens and from SVG), and
-  `outline-deck` (a document as a presentation, section 12), and
+  `outline-deck` (a document as a presentation, section 12, or as a website or a video), `deck-turn`
+  (a deck as a website or a video, section 14; the target's `file` is the extension of what it
+  writes, `glad`), and
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files
   decoding, section 8: one PDF per picture).
 - Acceptance (`apps/web/tests/conversions-sync.test.ts`): `the conversion table matches the
@@ -1730,6 +1732,43 @@ Acceptance: `packages/artboard/src/agent/table-deck.test.ts` (each rule above); 
 chart slides, a CSV as it is, a workbook through its CSV` (`apps/web/tests/convert-runner.test.ts`);
 `a table reaches a presentation by its columns of numbers`
 (`packages/platform/tests/conversions.test.ts`); the matrix rows `csv→glad`, `xlsx→glad`.
+
+## 14. A deck or an outline as a website or a video (decision 2026-12-31)
+
+A presentation (a `.glad` deck or a PowerPoint file) and a document with headings become a `.glad`
+website or video to edit further, without AI, in Batch convert ("Website Design (.glad)", "Video
+Design (.glad)"), the CLI and MCP. One core, `deckTurn(deck, to, notes)`
+(`packages/artboard/src/agent/deck-turn.ts`). An outline is first the deck of section 12. The files are
+`<name>-site.glad` and `<name>-video.glad`. Hidden slides stay out, and speaker notes too unless
+`--notes` (MCP `notes`) asks for them.
+
+**Website** (`site/deck-read.ts` reads a slide, `site/deck-site.ts` lays it out): one page, a section a
+slide, never the slides under one another.
+
+- **What a slide says**: its texts by role (title, line above it, subtitle, the rest), pictures,
+  charts, tables and drawings. Page numbers, running headers and footers, corner logos, decoration, tiled
+  textures, entrances and masters stay out. A picture over the whole slide is the section's
+  background, under a veil the words can be read on.
+- **Its layout** follows the slide's: columns, cards, a picture beside its words. A list drawn
+  as rows of numbers, headings and texts is read entry by entry; steps above and below
+  a line stand on one side of it. On a phone columns stand under one another in that order, and a table or a drawing
+  too wide to read scrolls sideways in its own frame; the page never does.
+- **The look** is the deck's: its fonts, colours and each slide's background; the sizes are a
+  website's, by role. A colour too weak on its new ground takes the deck's own that reads best.
+- **Navigation** from the slide titles, the first few that fit, under a menu button on a phone. Slides that go on
+  under one title are one entry. A link to a slide goes to its section.
+- From a document the **whole text** is on the page: nothing is shortened, split over
+  slides or moved to the notes.
+
+**Video** (`video/deck-video.ts`): video.md, Presentations as videos.
+
+Known limits: a slide whose parts overlap freely is read from top to bottom; music, recordings and the video's own
+sound are not carried to a website; an outline in a template (`--template`) is as good as the slides
+that template has for it.
+
+Acceptance: `packages/artboard/src/site/deck-site.test.ts`, `packages/artboard/src/video/deck-video.test.ts`
+(each rule above); `apps/web/tests/convert-runner.test.ts`; `packages/platform/tests/conversions.test.ts`;
+the matrix rows to `site` and `video` from `glad`, `pptx`, `pptm`, `ppsx`, `potx`, `md` and `docx`.
 
 ## CLI matrix
 

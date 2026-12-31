@@ -721,6 +721,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notação ABC (.abc)',
   saveFormat_glad: 'Design do GladOffice (.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'Documento do GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Pasta de documento do GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Planilha do GladOffice (.gladsheet)',

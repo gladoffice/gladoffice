@@ -146,6 +146,13 @@ const outlineDeck: Offer = {
   via: 'outline-deck',
 }
 
+/** a deck, or the deck an outline makes, as a website or a video: a .glad too (conversions.md, 14) */
+const turned = (via: 'outline-deck' | 'deck-turn'): Offer[] =>
+  ['site', 'video'].map((id) => ({
+    format: { id, extensions: [id, 'glad'], mimeType: GLADOFFICE_MIME },
+    via,
+  }))
+
 const DOC_KINDS: DocKind[] = ['deck', 'design', 'site', 'app', 'video']
 const allOn = { webcodecs: true, canEncode: async () => true, recorder: () => true }
 const allOff = { webcodecs: false, canEncode: async () => false }
@@ -174,7 +181,7 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
           CONVERTER,
         ),
         ...exported(DOCS_EXPORT_FORMATS),
-        ...(ext === 'txt' ? [] : [outlineDeck]),
+        ...(ext === 'txt' ? [] : [outlineDeck, ...turned('outline-deck')]),
       ]
     },
     sheets: (ext) => [
@@ -198,6 +205,7 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
           ),
           // opened from PowerPoint: the Export dialog's Project file (the deck as a .glad) too
           ...exported(exportFormats(docKind, true, true), VIDEO),
+          ...(docKind === 'deck' ? turned('deck-turn') : []),
         ],
       })),
     pdf: () => exported(PDF_EXPORT_FORMATS),
@@ -205,7 +213,10 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
     design: () =>
       DOC_KINDS.map((docKind) => ({
         docKind,
-        offers: exported(exportFormats(docKind, true), VIDEO),
+        offers: [
+          ...exported(exportFormats(docKind, true), VIDEO),
+          ...(docKind === 'deck' ? turned('deck-turn') : []),
+        ],
       })),
     code: (ext) => [
       ...save(codeSaveFormats(`a.${ext}`) ?? []),
@@ -270,8 +281,12 @@ function merge(sources: string[], lists: Lists): ConversionTarget[] {
         let draft = drafts.get(key)
         if (!draft) {
           const { id, extensions, mimeType } = offer.format
-          // a zip bundle named by its id (HyperFrames, Remotion) is written as a .zip
-          const bundle = mimeType === 'application/zip' && extensions[0] === id && extensions[1]
+          // a zip bundle named by its id (HyperFrames, Remotion) is written as a .zip, a website
+          // or a video made of a deck as a .glad
+          const bundle =
+            (mimeType === 'application/zip' || mimeType === GLADOFFICE_MIME) &&
+            extensions[0] === id &&
+            extensions[1]
           draft = {
             target: {
               id,

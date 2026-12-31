@@ -774,6 +774,8 @@ export const en = {
   saveFormat_slides_webp: 'Animated WebP (.webp)',
   saveFormat_design_webp: 'Animated WebP (.webp)',
   'saveFormat_svg_animated-webp': 'Animated WebP (.webp)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_hyperframes: 'HyperFrames Composition (.zip)',
   saveFormat_remotion: 'Remotion Project (.zip)',
   saveFormat_astro: 'Astro Project (.zip)',

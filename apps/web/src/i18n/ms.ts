@@ -714,6 +714,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notasi ABC (.abc)',
   saveFormat_glad: 'Reka bentuk GladOffice (.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'Dokumen GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Folder dokumen GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Hamparan GladOffice (.gladsheet)',

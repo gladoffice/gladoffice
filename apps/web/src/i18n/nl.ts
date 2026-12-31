@@ -728,6 +728,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC-notatie (.abc)',
   saveFormat_glad: 'GladOffice-ontwerp (.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'GladOffice-document (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice-documentmap (.gladdoc)',
   saveFormat_gladsheet: 'GladOffice-spreadsheet (.gladsheet)',

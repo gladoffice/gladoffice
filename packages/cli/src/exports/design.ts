@@ -36,6 +36,8 @@ import {
 import { pictureBrowser } from '../formats/image-browser'
 import { qualityStart, savedAs, saveFlags } from '../formats/image-file'
 import { pictureTextNote } from '../text-in-picture'
+import type { DeckTurn } from '@gladoffice/artboard/agent/deck-turn'
+import { dialogName } from './dialog-name'
 import type { ExportCall, Produced } from './types'
 import { PICTURE_ONLY_SLIDES } from './design-routes'
 import { jpegQuality, scale, writePagePictures } from './page-pictures'
@@ -46,6 +48,7 @@ const OPTIONS: Record<string, readonly string[]> = {
   scale: ['pdf', 'png', 'jpg', 'zip', 'webp'],
   quality: ['jpg', 'mp4', 'webm', 'webp'],
   'html-format': ['html'],
+  notes: ['site', 'video'],
   exact: ['html'],
   fps: MOTION_FORMATS,
   resolution: MOTION_FORMATS,
@@ -101,6 +104,7 @@ async function produceFile(call: ExportCall): Promise<Produced> {
   if (to === 'zip' && from !== 'glad') return picturesZip(call)
   if (to === 'hyperframes' || to === 'zip') return hyperframes(call)
   if (to === 'glad') return projectFile(call)
+  if (to === 'site' || to === 'video') return turned(call, to)
   if (to === 'handouts') return handouts(call)
   if (to === 'astro') return astro(call)
   if (to === 'remotion') return remotion(call)
@@ -471,6 +475,14 @@ const NOT_RASTERIZED = new Set(['picture.metafile', 'fill.picture'])
  * the app's .glad writer. No browser: WMF, EMF and TIFF pictures stay empty and warn.
  */
 async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
+  const doc = await powerPointDeck(input, ctx)
+  return {
+    bytes: await serializeDesign(doc),
+    detail: { format: 'glad', kind: doc.kind, pages: doc.pages.length },
+  }
+}
+
+async function powerPointDeck(input: string, ctx: CommandContext): Promise<ArtboardDocument> {
   const { doc, report } = await openPresentation(input)
   const { fillDeco } = await import('@gladoffice/artboard/utils/deco')
   fillDeco(doc)
@@ -483,21 +495,25 @@ async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
       message: `${empty} WMF, EMF or TIFF picture(s) stay empty: the app turns them into PNGs in the browser`,
       suggestion: 'open the deck in the GladOffice app and save it as a project file there',
     })
-  return {
-    bytes: await serializeDesign(doc),
-    detail: { format: 'glad', kind: doc.kind, pages: doc.pages.length },
-  }
+  return doc
 }
 
-/**
- * The output under the dialog's name for a target named by its id (`--to hyperframes` →
- * `<name>-hyperframes.zip`); an output the caller named keeps its name.
- */
-function dialogName({ to, output, args, ctx }: ExportCall, ext: string): string {
-  if (!output.endsWith(`.${to}`)) return output
-  const written = output.slice(0, -to.length - 1) + `-${to}.${ext}`
-  resolveOutput(written, ctx, { force: flagBool(args, 'force'), fresh: true })
-  return written
+/** a deck as a website or a video, a .glad (docs/spec/conversions.md, 14; no browser) */
+async function turned(call: ExportCall, to: DeckTurn): Promise<Produced> {
+  const { input, from, args, ctx } = call
+  const deck = from === 'glad' ? await openDesign(input) : await powerPointDeck(input, ctx)
+  const kind = resolveKind(deck)
+  if (kind !== 'deck')
+    throw new CliError(EXIT.usage, `a ${kind} does not become a ${to}: a deck does`, undefined, {
+      reason: 'unsupported',
+    })
+  const { deckTurn } = await import('@gladoffice/artboard/agent/deck-turn')
+  const doc = deckTurn(deck, to, flagBool(args, 'notes'))
+  return {
+    bytes: await serializeDesign(doc),
+    output: dialogName(call, 'glad'),
+    detail: { format: 'glad', kind: to, slides: deck.pages.length, pages: doc.pages.length },
+  }
 }
 
 /** Slides' handouts (docs/spec/conversions.md, Handouts): a deck's slides and notes in Word */

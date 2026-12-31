@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// `convert <docx|md> --to glad`: a document's headings and lists as a presentation
-// (docs/spec/conversions.md, 12), plain or in a template's design.
+// `convert <docx|md> --to glad|site|video`: a document's headings and lists as a presentation
+// (docs/spec/conversions.md, 12), plain or in a template's design, or that as a website or a
+// video (14).
+import { deckTurn, type DeckTurn } from '@gladoffice/artboard/agent/deck-turn'
 import { outlineContent, outlineDeck } from '@gladoffice/artboard/agent/outline-content'
-import type { ParsedArgs } from '../args'
+import { flagBool, type ParsedArgs } from '../args'
 import type { Produced } from '../exports/types'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
@@ -13,10 +15,11 @@ import { picturesLeftOut } from './markdown'
 export async function outlineDesign(
   markdown: string,
   name: string,
+  to: 'glad' | DeckTurn,
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<Produced> {
-  const outline = outlineContent(markdown, name)
+  const outline = outlineContent(markdown, name, to === 'site')
   if (!outline)
     throw new CliError(
       EXIT.conversion,
@@ -36,5 +39,6 @@ export async function outlineDesign(
       )
     : { doc: plain, detail: { template: null, slides: plain.pages.length } }
   warnMissingImages(detail, ctx)
-  return { bytes: await serializeDesign(doc), detail }
+  const made = to === 'glad' ? doc : deckTurn(doc, to, flagBool(args, 'notes'))
+  return { bytes: await serializeDesign(made), detail }
 }

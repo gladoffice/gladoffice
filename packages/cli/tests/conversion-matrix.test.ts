@@ -345,6 +345,17 @@ const matrixDeck: Row['check'] = async (out, detail) => {
   expect(pages).toMatch(/first bullet|Second Page/)
 }
 
+const TURNS = ['site', 'video'] as const
+/** a deck, or the matrix document's slides, as a website or a video (conversions.md, 14) */
+const matrixTurn =
+  (to: (typeof TURNS)[number]): Row['check'] =>
+  async (out) => {
+    const doc = await readGladFile(out.replace(/\.\w+$/, `-${to}.glad`))
+    expect(doc.kind).toBe(to)
+    if (to === 'site') expect(doc.pages).toHaveLength(1)
+    else expect(doc.pages[0].advanceAfter).toBeGreaterThanOrEqual(3500)
+  }
+
 const ROWS: Row[] = [
   {
     source: fx('matrix.pdf'),
@@ -449,8 +460,10 @@ const ROWS: Row[] = [
       to: 'glad',
       check: matrixDeck,
     },
+    ...TURNS.map((to): Row => ({ source: fx('matrix.md'), alias: ext, to, check: matrixTurn(to) })),
   ]),
   { source: fx('matrix.docx'), to: 'glad', check: matrixDeck },
+  ...TURNS.map((to): Row => ({ source: fx('matrix.docx'), to, check: matrixTurn(to) })),
   { source: fx('matrix.csv'), to: 'glad', check: matrixCharts },
   { source: fx('matrix.xlsx'), to: 'glad', check: matrixCharts },
   { source: fx('matrix.xlsx'), alias: 'xlsm', to: 'glad', check: matrixCharts },
@@ -1098,6 +1111,16 @@ const ROWS: Row[] = [
       expect(detail).toMatchObject({ format: 'glad', pages: 5 })
     },
   })),
+  // a deck as a website or a video, in Node (conversions.md, 14)
+  ...TURNS.flatMap((to) => [
+    { source: MATRIX_DECK_GLAD, to, check: matrixTurn(to) } satisfies Row,
+    ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map((form): Row => ({
+      source: DECK,
+      ...(form === 'pptx' ? {} : { alias: form, deckForm: true as const }),
+      to,
+      check: matrixTurn(to),
+    })),
+  ]),
   // Slides' handouts and a website's Astro project (SL2, AB13), under the dialog's names
   ...(
     [

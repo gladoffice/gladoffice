@@ -665,6 +665,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC记谱法(.abc)',
   saveFormat_glad: 'GladOffice设计(.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'GladOffice文档(.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice文档文件夹(.gladdoc)',
   saveFormat_gladsheet: 'GladOffice工作簿(.gladsheet)',

@@ -90,6 +90,48 @@
           ]
         },
         {
+          "id": "site",
+          "ext": "site",
+          "file": "glad",
+          "via": "outline-deck",
+          "from": [
+            "docx",
+            "docm",
+            "dotx",
+            "dotm",
+            "gladdoc",
+            "doc",
+            "odt",
+            "rtf",
+            "pages",
+            "md",
+            "markdown",
+            "html",
+            "htm"
+          ]
+        },
+        {
+          "id": "video",
+          "ext": "video",
+          "file": "glad",
+          "via": "outline-deck",
+          "from": [
+            "docx",
+            "docm",
+            "dotx",
+            "dotm",
+            "gladdoc",
+            "doc",
+            "odt",
+            "rtf",
+            "pages",
+            "md",
+            "markdown",
+            "html",
+            "htm"
+          ]
+        },
+        {
           "id": "pdf",
           "ext": "pdf",
           "via": "export",
@@ -214,6 +256,20 @@
           "via": "save",
           "needs": "office-converter",
           "notice": "converter"
+        },
+        {
+          "id": "site",
+          "ext": "site",
+          "file": "glad",
+          "via": "deck-turn",
+          "docKind": ["deck"]
+        },
+        {
+          "id": "video",
+          "ext": "video",
+          "file": "glad",
+          "via": "deck-turn",
+          "docKind": ["deck"]
         },
         {
           "id": "pptm",
@@ -417,6 +473,20 @@
       "category": "design",
       "opens": ["glad", "vsdx", "vsd", "pub"],
       "targets": [
+        {
+          "id": "site",
+          "ext": "site",
+          "file": "glad",
+          "via": "deck-turn",
+          "docKind": ["deck"]
+        },
+        {
+          "id": "video",
+          "ext": "video",
+          "file": "glad",
+          "via": "deck-turn",
+          "docKind": ["deck"]
+        },
         {
           "id": "pdf",
           "ext": "pdf",

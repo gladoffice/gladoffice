@@ -63,6 +63,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'docx→pdf: all shows comments and changes (default); none, the final text',
       },
       { key: 'template', description: 'docx/md→glad: its look' },
+      { key: 'notes', kind: 'boolean', description: '→site/video: speaker notes' },
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
       { key: 'scale', description: '1-3 (2)' },
       {

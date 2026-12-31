@@ -50,6 +50,7 @@ import { regionFlag } from '../region-flag'
 import { CliError, EXIT } from '../result'
 import { allRoutes, OFFICE_FAMILY } from './convert'
 import { dedicatedFor } from '../exports/dedicated'
+import { dialogName } from '../exports/dialog-name'
 import { markupFlag } from '../exports/office-routes'
 import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
@@ -494,11 +495,12 @@ async function produce(
     const { tableDesign } = await import('../formats/table-deck')
     return tableDesign(input, from === 'csv', args, ctx)
   }
-  if (to === 'glad') {
+  if (to === 'glad' || to === 'site' || to === 'video') {
     const { outlineDesign } = await import('../formats/outline')
     const markdown =
       from === 'docx' ? (await wordMarkdown(input, ctx)).markdown : readDataText(input)
-    return outlineDesign(markdown, basename(input, extname(input)), args, ctx)
+    const made = await outlineDesign(markdown, basename(input, extname(input)), to, args, ctx)
+    return to === 'glad' ? made : { ...made, output: dialogName({ to, output, args, ctx }, 'glad') }
   }
   if (from === 'md' || from === 'markdown') {
     const text = readDataText(input)

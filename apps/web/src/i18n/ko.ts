@@ -699,6 +699,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC 악보 표기법 (.abc)',
   saveFormat_glad: 'GladOffice 디자인 (.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'GladOffice 문서 (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice 문서 폴더 (.gladdoc)',
   saveFormat_gladsheet: 'GladOffice 통합 문서 (.gladsheet)',

@@ -178,9 +178,11 @@ export async function convertFiles(
     // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`;
     // a target whose own file is a zip (a dotLottie) keeps its name
     const zipped = out.mimeType === 'application/zip' && !ZIP_TARGETS.has(ext)
+    // a website or a video made of a deck: `deck-site.glad`
+    const file = zipped ? 'zip' : job.choice?.target.file
     result.files.push({
-      name: zipped
-        ? batch.uniqueName(`${stemOf(job.file.name)}-${ext}`, 'zip', taken)
+      name: file
+        ? batch.uniqueName(`${stemOf(job.file.name)}-${ext}`, file, taken)
         : batch.uniqueName(stemOf(job.file.name), ext, taken),
       bytes: out.bytes,
       mimeType: out.mimeType,
@@ -321,8 +323,26 @@ async function convertOne(
           options,
           batch,
         )
-    const deck = await (id === 'csv' ? csvToDeck : markdownToDeck)(source.bytes, stemOf(file.name))
+    const deck = await (id === 'csv' ? csvToDeck : markdownToDeck)(
+      source.bytes,
+      stemOf(file.name),
+      target.id,
+    )
     return { ...deck, notes: [...(source.notes ?? []), ...(deck.notes ?? [])] }
+  }
+  if (target.via === 'deck-turn') {
+    const { deckTurned } = await import('./outline')
+    // a .glad as it is, a PowerPoint file as Slides' project file
+    const source = /\.glad$/i.test(file.name)
+      ? { bytes, notes: [] }
+      : await convertOne(
+          file,
+          { kind, target: { id: 'glad', ext: 'glad', via: 'export' } },
+          settings,
+          options,
+          batch,
+        )
+    return { ...source, ...(await deckTurned(source.bytes, target.id)) }
   }
   const pageEditor = pageEditors[kind]
   // an Office template opens as the new document File › Open makes of it

@@ -58,6 +58,23 @@ describe('the conversion table', () => {
     expect(exts('plan.txt')).not.toContain('docs:glad')
   })
 
+  it('a deck and an outline reach a website and a video, a table does not', () => {
+    for (const id of ['site', 'video']) {
+      const target = (via: string) => expect.objectContaining({ id, ext: id, file: 'glad', via })
+      for (const name of ['plan.docx', 'plan.md'])
+        expect(targetsFor(name)).toContainEqual({ kind: 'docs', target: target('outline-deck') })
+      expect(targetsFor('talk.pptx')).toContainEqual({
+        kind: 'slides',
+        target: target('deck-turn'),
+      })
+      expect(targetsFor('talk.glad')).toContainEqual({
+        kind: 'design',
+        target: expect.objectContaining({ id, docKind: ['deck'] }),
+      })
+      expect(exts('sales.csv')).not.toContain(`sheets:${id}`)
+    }
+  })
+
   it('a table reaches a presentation by its columns of numbers', () => {
     for (const name of ['sales.csv', 'sales.xlsx', 'sales.ods'])
       expect(targetsFor(name)).toContainEqual({
