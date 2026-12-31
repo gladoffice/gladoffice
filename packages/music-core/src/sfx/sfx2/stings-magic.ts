@@ -44,39 +44,10 @@ export const magic: Sfx1Module[] = [
       return k.room(out, 0.7, 3, 2500)
     },
   ),
-  // board against nail: it sticks and slips, first slowly, then nearly at a pitch
-  sound(
-    'creaking-floor',
-    'Creaking floor',
-    'creakflr',
-    'objects',
-    2,
-    'creak, floor, wood, haunted, step',
-    (k) => {
-      const out = k.buf()
-      for (const [at, s, lo, hi] of [
-        [0, 1.05, 22, 95],
-        [1.22, 0.55, 70, 30],
-      ] as const) {
-        const load = k.wander(4, 9)
-        const pace = glide(lo, hi, s)
-        const x = k.slips(s, (t) => pace(t) * (1 + 0.18 * load(t)), 0.12)
-        const wood = k.resonate(x, [
-          [290, 9, 0.7],
-          [540, 14, 1],
-          [930, 18, 0.9],
-          [1480, 16, 0.6],
-          [2350, 10, 0.3],
-        ])
-        k.add(out, shape(wood, k.sr, held(s, 0.12, 0.12)), at)
-      }
-      return k.room(out, 0.2, 0.8, 2800)
-    },
-  ),
   // openings and side passages are pipes: narrow resonances that swell as the draught shifts
   sound(
     'cave-wind-loop',
-    'Cave wind loop',
+    'Cave wind',
     'cavewind',
     'ambience',
     9,
@@ -226,7 +197,7 @@ export const magic: Sfx1Module[] = [
   // thick liquid: large slow bubbles that swell and give way, over the murmur of the boil
   sound(
     'potion-bubbling-loop',
-    'Potion bubbling loop',
+    'Potion bubbling',
     'potion',
     'objects',
     6,
@@ -234,11 +205,12 @@ export const magic: Sfx1Module[] = [
     (k) => {
       const long = k.s + LOOP_FADE
       const simmer = k.wander(0.3, 1.5)
-      const murmur = k.hiss(long, 'low', 420, 0.8, (t) => 0.26 * (1 + 0.4 * simmer(t)))
+      const steam = k.apart()
+      const murmur = steam.hiss(long, 'low', 420, 0.8, (t) => 0.26 * (1 + 0.4 * simmer(t)))
       const out = seamless(
         k.add(
           murmur,
-          k.hiss(long, 'band', 1900, 0.8, () => 0.012),
+          steam.hiss(long, 'band', 1900, 0.8, () => 0.012),
         ),
         k.sr,
         k.s,
@@ -264,7 +236,7 @@ export const magic: Sfx1Module[] = [
   // a turning drone: stacked fifths whose filters go round once every two and four seconds
   sound(
     'portal-loop',
-    'Portal loop',
+    'Portal',
     'portal',
     'ambience',
     8,
@@ -273,8 +245,21 @@ export const magic: Sfx1Module[] = [
       const long = k.s + LOOP_FADE
       const round = (seconds: number, phase: number) => (t: number) =>
         0.5 + 0.5 * Math.sin((TAU * t) / seconds + phase)
-      const out = k.buf(long)
-      // every pitch makes a whole number of cycles in 8 s
+      const swirl = round(2, 0.7)
+      const out = seamless(
+        k.hiss(
+          long,
+          'band',
+          (t) => 700 * 6 ** swirl(t),
+          4,
+          (t) => 0.7 * (0.25 + 0.5 * swirl(t)),
+        ),
+        k.sr,
+        k.s,
+      )
+      // every pitch makes whole cycles in 8 s, so the tones join themselves: a crossfade would
+      // double them. Their first moments, while the filters settle, are left out.
+      const settle = Math.round(LOOP_FADE * k.sr)
       for (const [f, seconds, phase] of [
         [55, 4, 0],
         [55.25, 2, 1],
@@ -284,31 +269,14 @@ export const magic: Sfx1Module[] = [
       ] as const) {
         const saw = k.tone(long, f, () => 1, harmonics(40, 0.8))
         const turn = round(seconds, phase)
-        k.add(
-          out,
-          svf(saw, k.sr, 'band', (t) => 260 * 9 ** turn(t), 3.5),
-          0,
-          0.5,
-        )
+        const voice = svf(saw, k.sr, 'band', (t) => 260 * 9 ** turn(t), 3.5)
+        k.add(out, voice.subarray(settle), 0, 0.5)
       }
       k.add(
         out,
-        k.tone(long, 55, () => 0.5, [1, 0.5]),
+        k.tone(k.s, 55, () => 0.5, [1, 0.5]),
       )
-      const swirl = round(2, 0.7)
-      k.add(
-        out,
-        k.hiss(
-          long,
-          'band',
-          (t) => 700 * 6 ** swirl(t),
-          4,
-          (t) => 0.25 + 0.5 * swirl(t),
-        ),
-        0,
-        0.7,
-      )
-      return k.room(seamless(out, k.sr, k.s), 0.35, 1.8, 4500, true)
+      return k.room(out, 0.35, 1.8, 4500, true)
     },
   ),
   // many tiny bells falling and thinning out, each too short to name its note
@@ -352,15 +320,15 @@ export const magic: Sfx1Module[] = [
     (k) => {
       const out = k.buf()
       const rough = k.wander(8, 22)
-      const strain = swell(1.1, 0.8)
-      const growl = k.slips(1.1, (t) => 44 + 22 * strain(t) + 7 * rough(t), 0.22)
+      const strain = swell(2.4, 0.4)
+      const growl = k.slips(2.4, (t) => 44 + 22 * strain(t) + 7 * rough(t), 0.22)
       const throat = k.resonate(growl, [
         [170, 3, 1],
         [390, 4, 1],
         [820, 5, 0.55],
         [1900, 4, 0.2],
       ])
-      k.add(out, shape(throat, k.sr, held(1.1, 0.25, 0.4)), 0, 7)
+      k.add(out, shape(throat, k.sr, held(2.4, 0.25, 1.4)), 0, 21)
       const flutter = k.wander(7, 17)
       const flame = (t: number) => held(2.7, 0.35, 1.1)(t) * (0.8 + 0.3 * flutter(t))
       const roar = k.hiss(2.7, 'low', (t) => 260 + 900 * flame(t), 0.7, flame)
@@ -370,7 +338,7 @@ export const magic: Sfx1Module[] = [
         0,
         0.4,
       )
-      k.add(roar, k.hiss(2.7, 'low', 120, 0.9, flame), 0, 1.5)
+      k.add(roar, k.hiss(2.7, 'low', 120, 0.9, flame), 0, 0.7)
       k.add(out, roar, 0.6, 1.2)
       const crackle = k.grains(2.7, (t) => 60 * flame(t) + 12, 0.0016)
       k.add(out, svf(crackle, k.sr, 'band', 2800, 0.8), 0.7, 1)

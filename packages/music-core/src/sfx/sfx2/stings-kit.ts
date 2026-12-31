@@ -6,6 +6,7 @@
 import type { Random } from '../../synth/prng'
 import { buffer, hit, mix, noise, partials, shape, svf, swell, tone, type Signal } from '../dsp'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
+import { fork } from './ui-games-kit'
 
 export type Curve = (t: number) => number
 /** ratio, level, decay (seconds) */
@@ -48,6 +49,14 @@ export class Kit {
     readonly rng: Random,
     readonly s: number,
   ) {}
+
+  /**
+   * The same render with a generator of its own, for noise: how much noise is drawn depends on
+   * the sample rate, and events drawn after it would fall differently at each rate.
+   */
+  apart() {
+    return new Kit(this.sr, fork(this.rng), this.s)
+  }
 
   between(a: number, b: number) {
     return a + (b - a) * this.rng.next()

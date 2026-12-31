@@ -8,6 +8,7 @@
 import { hit, shape, svf, swell } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Module } from '../sfx1/types'
+import { tame } from './places-kit'
 import { cartoon, festive } from './stings-fun'
 import { TAU, harmonics, held, midi, sound, type Mode } from './stings-kit'
 import { magic } from './stings-magic'
@@ -99,7 +100,7 @@ const musical: Sfx1Module[] = [
   // rosewood bars tuned 1 : 4 : 10 over tube resonators
   sound(
     'logo-mallet',
-    'Logo, mallets',
+    'Mallet logo',
     'logomall',
     'music',
     1.8,
@@ -122,7 +123,7 @@ const musical: Sfx1Module[] = [
   ),
   sound(
     'logo-piano',
-    'Logo, piano',
+    'Piano logo',
     'logopno',
     'music',
     3.2,
@@ -145,7 +146,7 @@ const musical: Sfx1Module[] = [
   // detuned saws behind a filter that opens and closes
   sound(
     'logo-synth',
-    'Logo, synth',
+    'Synth logo',
     'logosyn',
     'music',
     2.8,
@@ -259,7 +260,7 @@ const musical: Sfx1Module[] = [
   // two bars of thinking time at 120 beats a minute, played twice with a turned ending
   sound(
     'quiz-clock-loop',
-    'Quiz clock loop',
+    'Quiz clock',
     'quizclk',
     'music',
     8,
@@ -523,7 +524,7 @@ const musical: Sfx1Module[] = [
   // three turns of a record at 33⅓: its own scratch comes round every 1.8 s
   sound(
     'vinyl-crackle-loop',
-    'Vinyl crackle loop',
+    'Vinyl crackle',
     'vinyl',
     'music',
     5.4,
@@ -567,7 +568,7 @@ const musical: Sfx1Module[] = [
           [1.32, 0.35],
         ] as const)
           k.around(loop, k.hiss(0.03, 'band', 1900, 0.8, hit(0.0004, 0.0022)), turn * 1.8 + at, g)
-      return loop
+      return tame(loop, 15)
     },
   ),
   // loose rivets in a wooden box, shaken by a ball on a spring: the rattle keeps its rate as it fades
@@ -587,7 +588,7 @@ const musical: Sfx1Module[] = [
           [1.8, 0.6, 0.008],
         ]),
         0,
-        0.5,
+        0.17,
       )
       for (let at = 0.012; at < 1.6; at += 0.037 * k.between(0.9, 1.1)) {
         const x = k.slips(0.035, () => 260, 0.6)
@@ -604,7 +605,7 @@ const musical: Sfx1Module[] = [
           6 * Math.exp(-at / 0.42) * k.between(0.75, 1),
         )
       }
-      return k.room(out, 0.12, 0.5)
+      return k.room(tame(out, 10), 0.12, 0.5)
     },
   ),
   // folded sheet steel: two strong modes about a fifth apart, quickly damped by the hand
@@ -662,7 +663,7 @@ const musical: Sfx1Module[] = [
   // round bells with a loose ball, on a harness that is shaken twice a second
   sound(
     'sleigh-bells-loop',
-    'Sleigh bells loop',
+    'Sleigh bells',
     'sleigh',
     'music',
     4.8,

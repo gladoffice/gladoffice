@@ -485,10 +485,11 @@ export const festive: Sfx1Module[] = [
     'firecrackers, chinese new year, bang, festival, celebrate',
     (k) => {
       const fuse = held(2.3, 0.02, 0.3)
-      const out = k.hiss(k.s, 'band', 5000, 1, (t) => 0.03 * fuse(t))
+      const powder = k.apart()
+      const out = powder.hiss(k.s, 'band', 5000, 1, (t) => 0.03 * fuse(t))
       let at = 0
       while (at < 2.35) {
-        const bang = k.hiss(
+        const bang = powder.hiss(
           0.09,
           'low',
           k.between(2600, 7500),
@@ -646,7 +647,7 @@ export const festive: Sfx1Module[] = [
   // a big barrel drum with rim strokes, a pair of cymbals and a small gong; four bars
   sound(
     'lion-dance-loop',
-    'Lion dance drums loop',
+    'Lion dance drums',
     'liondanc',
     'music',
     6.4,
