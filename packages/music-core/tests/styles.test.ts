@@ -16,6 +16,7 @@ import {
   type DrumPattern,
   type MusicDoc,
 } from '../src'
+import { undoable } from './helpers'
 
 function applied(doc: MusicDoc, ops: unknown[]): MusicDoc {
   const result = applyMusicOps(doc, ops)
@@ -297,6 +298,88 @@ describe('accompaniment styles', () => {
     expect(parseMusicFile(text).global.fills).toBe(true)
     expect(() => parseMusicFile(text.replace('"minor": 2', '"minor": 1'))).toThrow('drum fills')
     expect(serializeText(newScore('Song'))).not.toContain('fills')
+  })
+
+  /** eight bars in A minor, a pad, arpeggio, bass and kit; B in 3/4 at another tempo */
+  const song = () =>
+    applied(newScore('Song'), [
+      { op: 'setGlobal', key: 'A minor', bpm: 120 },
+      ...['Am', 'F', 'C', 'E7'].map((symbol, i) => ({
+        op: 'setChord',
+        section: 'a',
+        bar: i + 1,
+        symbol,
+      })),
+      { op: 'addSection', name: 'B', id: 'b', bars: 3 },
+      { op: 'setBar', section: 'b', bar: 1, timeSig: [3, 4], tempo: 90, key: 'C major' },
+      { op: 'setChord', section: 'b', bar: 1, symbol: 'F' },
+      { op: 'setChord', section: 'b', bar: 3, beat: 3, symbol: 'G7' },
+    ])
+  const chords = (doc: MusicDoc, id: string) =>
+    doc.sections.find((s) => s.id === id)!.bars.map((b) => b.chords?.map((c) => c.symbol) ?? [])
+
+  it("an intro is the band on the first section's last four bars, before it", () => {
+    const start = song()
+    const doc = undoable(start, [{ op: 'addSection', name: 'Intro', generate: 'intro' }])
+    expect(doc.form).toEqual(['intro', ...start.form])
+    expect(doc.sections[0]!.id).toBe('intro')
+    expect(chords(doc, 'intro')).toEqual(chords(start, 'a').slice(-4))
+    expect(doc.sections.slice(1)).toEqual(start.sections)
+    const { bars, tracks } = arrange(doc)
+    for (const { track, events } of tracks)
+      expect(
+        events.some((e) => e.bar < 4),
+        track.id,
+      ).toBe(track.kind === 'auto')
+    // what follows sounds as before, later by the intro
+    const at = bars[4]!.start
+    const was = arrange(start)
+    for (const [i, { events }] of tracks.entries())
+      expect(events.filter((e) => e.bar >= 4).map((e) => [e.start - at, e.pitches])).toEqual(
+        was.tracks[i]!.events.map((e) => [e.start, e.pitches]),
+      )
+  })
+
+  it('an ending repeats the last two bars, slows and holds the home chord', () => {
+    const doc = undoable(song(), [{ op: 'addSection', name: 'Ending', generate: 'ending' }])
+    expect(doc.form.at(-1)).toBe('ending')
+    // the chord that sounds on from before is written, B's key, meter and tempo too
+    expect(chords(doc, 'ending')).toEqual([['F'], ['G7'], ['C']])
+    const { bars } = doc.sections.at(-1)!
+    expect(bars[0]).toMatchObject({ key: 'C major', timeSig: [3, 4], tempo: 90 })
+    expect(bars[1]!.ramp).toEqual({ bpm: 72, bars: 1 })
+    const { bars: played, tracks } = arrange(doc)
+    const last = played.length - 1
+    const on = (id: string) =>
+      tracks.find((t) => t.track.id === id)!.events.filter((e) => e.bar === last)
+    expect(on('bass')).toEqual([expect.objectContaining({ start: played[last]!.start, dur: 3 })])
+    expect(['kick', 'hat', 'snare', 'arp'].map((id) => on(id).length)).toEqual([1, 1, 0, 0])
+    expect(on('pad')).toHaveLength(1)
+  })
+
+  it("an ending in a minor key goes home to its minor chord, and to the song's own colour of it", () => {
+    const minor = applied(song(), [{ op: 'setForm', form: ['a'] }])
+    const end = (doc: MusicDoc) =>
+      chords(applied(doc, [{ op: 'addSection', name: 'End', generate: 'ending' }]), 'end').at(-1)
+    expect(end(minor)).toEqual(['Am'])
+    const last = minor.sections[0]!.bars.length
+    expect(
+      end(applied(minor, [{ op: 'setChord', section: 'a', bar: last, symbol: 'Am7' }])),
+    ).toEqual(['Am7'])
+  })
+
+  it('an intro or ending needs a band and chords, and places itself', () => {
+    const intro = { op: 'addSection', name: 'Intro', generate: 'intro' }
+    const error = (doc: MusicDoc, op: object) => {
+      const result = applyMusicOps(doc, [op])
+      return 'failure' in result ? result.failure.error : ''
+    }
+    const bare = applied(song(), [{ op: 'setAccompanimentStyle', style: 'none' }])
+    expect(error(bare, intro)).toMatch(/no auto tracks/)
+    const mute = song()
+    for (const s of mute.sections) for (const bar of s.bars) delete bar.chords
+    expect(error(mute, intro)).toMatch(/no chord symbols/)
+    expect(error(song(), { ...intro, bars: 8 })).toMatch(/leave out/)
   })
 
   it('setAccompanimentStyle none deletes every auto track and keeps the notes and chords', () => {

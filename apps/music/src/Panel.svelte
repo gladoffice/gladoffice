@@ -110,6 +110,10 @@
   }
 
   let newSection = $state('')
+  const GENERATED = [
+    { generate: 'intro', add: 'addIntro', name: 'intro' },
+    { generate: 'ending', add: 'addEnding', name: 'outro' },
+  ] as const
 
   /** Tracks: add (a notes track or an accompaniment role), delete, duplicate, reorder. */
   const NEW_KINDS = [
@@ -928,6 +932,20 @@
           aria-label={t('newSection')}>{t('addSection')}</button
         >
       </form>
+      {#if doc.tracks.some((track) => track.kind === 'auto')}
+        <div class="music-section-row">
+          {#each GENERATED as { generate, add, name } (generate)}
+            <button
+              type="button"
+              class="music-tool"
+              title={t('generateHint')}
+              disabled={!doc.sections.some((s) => s.bars.some((bar) => bar.chords?.length))}
+              onclick={() => apply([{ op: 'addSection', name: t(name), generate }])}
+              >{t(add)}</button
+            >
+          {/each}
+        </div>
+      {/if}
       <h2>{t('form')}</h2>
       <div class="music-form" role="list">
         {#each doc.form as id, i (i)}

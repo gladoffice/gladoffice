@@ -479,8 +479,12 @@ export const OP_SCHEMAS = {
       after: sectionRef.optional().describe('place after this section (default: last)'),
       bars: z.number().int().min(1).max(MAX_BARS).optional().describe('empty bars (default 4)'),
       inForm: z.boolean().optional().describe('append to the form (default true)'),
+      generate: z
+        .enum(['intro', 'ending'])
+        .optional()
+        .describe("bars for the band from the song's chords, first or last in the form"),
     })
-    .describe('Add a section of empty bars'),
+    .describe('Add a section: empty bars, or an intro or ending (name and id alone)'),
   renameSection: z
     .strictObject({
       op: z.literal('renameSection'),

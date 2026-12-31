@@ -892,6 +892,18 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   written, a silent row stays silent, and other drum voices play on. A drum track cannot be
   frozen (`freezeTrack`) while the song's last section also plays earlier, as its last bar then
   differs by pass; the refusal names the bar. Without `fills` every song plays as before.
+- **Intro and ending** (2026-12-31): two buttons under the Song tab's sections, **Add intro**
+  (`addIntro`) and **Add ending** (`addEnding`), for a song with an auto track; without a chord
+  symbol they are disabled. Each is one undo step, `addSection {name, generate: 'intro' |
+'ending'}`, and makes an ordinary section that is edited, moved and deleted like any other;
+  the notes tracks rest in it. The **intro** goes first in the sections and the form: the last four
+  bars the form's first section plays, as their end leads to the section's start. The **ending**
+  goes last: the last two bars played, the second slowing to 80 % of the tempo, then a bar of the
+  home chord (the last chord when its root is the key's, else the key's own triad), on which the
+  pads and one bass note are held, the kick and hi-hat strike once and the rest is silent. A
+  chord held into the first bar is written there, and so are a key, a meter and a tempo other
+  than the song's. A style of the source section alone is copied. Refused with a reason: no auto
+  track, no chord in those bars. Code: `packages/music-core/src/ops/generate-section.ts`.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
   and the styles that fit (`style_<id>`); choosing one
@@ -907,8 +919,12 @@ refuses one that does not fit`, `setAccompanimentStyle none deletes every auto t
 keeps the notes and chords`, `a style for one section writes that section's overrides and
 none silences it`, `drum fills end every section but the last in what the kit plays, and
 change nothing else`, `a drum fill takes a beat of a short or compound bar and stays in the
-bar`, `drum fills are saved in the song and need version 2.2`; (`apps/music/tests/ui2.test.ts`):
-  `Drum fills in the Tracks tab is one undoable step, shown for a kit alone`, `an
+bar`, `drum fills are saved in the song and need version 2.2`, `an intro is the band on the first section's last
+four bars, before it`, `an ending repeats the last two bars, slows and holds the home chord`,
+  `an ending in a minor key goes home to its minor chord, and to the song's own colour of it`,
+  `an intro or ending needs a band and chords, and places itself`; (`apps/music/tests/ui2.test.ts`):
+  `Drum fills in the Tracks tab is one undoable step, shown for a kit alone`, `Add intro and Add ending in the Song tab add a section each, one
+undoable step`, `an
 accompaniment style sets the band's patterns in one undoable step`, `No accompaniment in the
 Tracks tab removes the band in one undoable step`, `with a section in Mix for, the style
 applies to that section alone`; (`apps/music/tests/new-song.test.ts`): `a song silenced in

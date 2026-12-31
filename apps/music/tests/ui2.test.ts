@@ -442,6 +442,28 @@ describe('music accompaniment styles', () => {
     other.handle.dispose()
   })
 
+  it('Add intro and Add ending in the Song tab add a section each, one undoable step', async () => {
+    const ui = await open(starterScore('Song'))
+    ui.tab(en.song)
+    const button = (label: string) =>
+      [...ui.host.querySelectorAll<HTMLButtonElement>('.music-section-row button')].find(
+        (candidate) => candidate.textContent!.trim() === label,
+      )!
+    const before = await ui.saved()
+    button(en.addIntro).click()
+    button(en.addEnding).click()
+    const after = await ui.saved()
+    expect(after.sections.map((s) => s.name)).toEqual([
+      en.intro,
+      ...before.sections.map((s) => s.name),
+      en.outro,
+    ])
+    await ui.handle.undo!()
+    await ui.handle.undo!()
+    expect((await ui.saved()).form).toEqual(before.form)
+    ui.handle.dispose()
+  })
+
   it("an accompaniment style sets the band's patterns in one undoable step", async () => {
     const ui = await open(starterScore('Song'))
     const style = ui.host.querySelector<HTMLButtonElement>(

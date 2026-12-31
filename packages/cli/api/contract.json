@@ -18040,6 +18040,13 @@
             "type": "integer",
             "unit": "bars"
           },
+          "generate": {
+            "enum": [
+              "intro",
+              "ending"
+            ],
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },

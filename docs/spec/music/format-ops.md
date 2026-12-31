@@ -548,7 +548,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm`                |
 | tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                                 |
 | sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setAccompanimentStyle`, `setMaster`                                                                           |
-| song       | `setGlobal` (bpm, key, time signature, drum fills), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                                    |
+| song       | `setGlobal` (bpm, key, time signature, drum fills), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                        |
 
 - Lyric versions (owner decision, 2026-12-03; File format › Lyric versions):
   `addLyricVersion {lang, name?, id?, copyFrom?}` adds a version (its id `id`, else its
