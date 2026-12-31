@@ -29,6 +29,11 @@ export function cacheDateSerial(text: string, date1904: boolean): number | undef
   return (seconds - (date1904 ? DAYS_TO_1904 : behind) * DAY) / DAY
 }
 
+/** Excel has the day after for a last date without a time. */
+const lastDate = (serial: number, date1904: boolean) =>
+  (Number.isInteger(serial) ? cacheDate(serial + 1, date1904) : undefined) ??
+  cacheDate(serial, date1904)
+
 const numbersOf = (items: readonly PivotSharedItem[]) =>
   items.filter((item) => typeof item === 'number')
 
@@ -74,7 +79,7 @@ export function kindAttributes(
   const bound = (of: (a: number, b: number) => number) => numbers.reduce((a, b) => of(a, b))
   return {
     containsSemiMixedTypes: plain || blank ? undefined : '0',
-    containsNonDate: asDates && !plain ? '0' : undefined,
+    containsNonDate: !plain && !asNumbers ? '0' : undefined,
     containsDate: flag(asDates),
     containsString: plain ? undefined : '0',
     containsBlank: flag(blank),
@@ -84,7 +89,7 @@ export function kindAttributes(
     minValue: asNumbers ? String(bound(Math.min)) : undefined,
     maxValue: asNumbers ? String(bound(Math.max)) : undefined,
     minDate: asDates ? cacheDate(bound(Math.min), date1904) : undefined,
-    maxDate: asDates ? cacheDate(bound(Math.max), date1904) : undefined,
+    maxDate: asDates ? lastDate(bound(Math.max), date1904) : undefined,
     count: String(items.length),
     longText: flag(longTextAttribute(texts) !== ''),
   }

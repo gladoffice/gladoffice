@@ -8,7 +8,6 @@
  * to the original archive, so the live workbook and its journal never change.
  */
 import { FormulaDataModel } from '@univerjs/engine-formula'
-import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { sourceColumns } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'

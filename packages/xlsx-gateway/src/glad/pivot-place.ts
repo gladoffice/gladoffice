@@ -43,7 +43,12 @@ export const layoutPivot = (
   buildPivotLayout(
     rows,
     date1904 && op.groupings
-      ? { ...op, groupings: op.groupings.map((group) => ({ ...group, date1904 })) }
+      ? {
+          ...op,
+          groupings: op.groupings.map((group) =>
+            group.kind === 'date' ? { ...group, date1904 } : group,
+          ),
+        }
       : op,
     labels,
     (rows[0] ?? []).map((_, column) => sourceFormat(rows, formats, column)),

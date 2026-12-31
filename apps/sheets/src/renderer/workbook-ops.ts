@@ -7,7 +7,7 @@
  * helpers applied against the live Univer runtime. Extracted from App.tsx;
  * every function receives its runtime and state explicitly.
  */
-import { CellValueType, isDefaultFormat } from '@univerjs/core'
+import { isDefaultFormat } from '@univerjs/core'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import { constantCell } from './univer-sync/cell-text'
 import type {
@@ -50,6 +50,7 @@ import {
 import { layoutPivot, pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
+  plainCellValue,
   recordPivotAdd,
   recordPivotCacheRefresh,
   recordPivotRefreshUpdate,
@@ -296,11 +297,8 @@ export function readPivotSourceGrid(range: {
   getCellDatas(): ({ t?: unknown } | null | undefined)[][]
 }): PivotScalar[][] {
   const cells = range.getCellDatas()
-  // the grid keeps TRUE as the number 1 with a type
   return (range.getRawValues() as PivotScalar[][]).map((row, r) =>
-    row.map((value, c) =>
-      typeof value === 'number' && cells[r]?.[c]?.t === CellValueType.BOOLEAN ? value !== 0 : value,
-    ),
+    row.map((value, c) => plainCellValue(value, cells[r]?.[c]?.t) as PivotScalar),
   )
 }
 

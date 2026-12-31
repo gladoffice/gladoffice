@@ -167,7 +167,11 @@ describe('PivotTable members', () => {
 
   it('a field with a number that is no date is written with numbers', () => {
     expect(sharedItemsXml([45292, null], true, false)).toBe(
-      '<sharedItems containsNonDate="0" containsDate="1" containsString="0" containsBlank="1" minDate="2024-01-01T00:00:00" maxDate="2024-01-01T00:00:00" count="2"><d v="2024-01-01T00:00:00"/><m/></sharedItems>',
+      '<sharedItems containsNonDate="0" containsDate="1" containsString="0" containsBlank="1" minDate="2024-01-01T00:00:00" maxDate="2024-01-02T00:00:00" count="2"><d v="2024-01-01T00:00:00"/><m/></sharedItems>',
+    )
+    expect(sharedItemsXml([45292.75], true, false)).toContain('maxDate="2024-01-01T18:00:00"')
+    expect(sharedItemsXml([null], false, false)).toBe(
+      '<sharedItems containsNonDate="0" containsString="0" containsBlank="1" count="1"><m/></sharedItems>',
     )
     expect(sharedItemsXml([-1, 45292], true, false)).toContain('<n v="-1"/><n v="45292"/>')
     expect(sharedItemsXml([true, 'a'], false, false)).toBe(
@@ -196,12 +200,30 @@ describe('PivotTable members', () => {
       expect(field).toEqual({ name: 'Code', numFmt: '0.00', sharedItems: ['East', 7, 8, 'gone'] })
     })
 
+    it.each([
+      ['the editor', ['1', '0', 'East']],
+      ['the CLI', ['true', 'false', 'East']],
+    ])('finds the logical values that %s saved', (_who, items) => {
+      const rows: Row[] = [
+        [true, 1],
+        [false, 2],
+        ['East', 4],
+      ]
+      const field = old(items, rows, ['General', 'General', 'General'])
+      expect(field.sharedItems).toEqual([true, false, 'East'])
+    })
+
     it('is refused where one of them stands for two values', () => {
       const two: Row[] = [
         [7, 1],
         ['7.00', 2],
       ]
       expect(() => old(['7.00'], two, ['0.00', 'General'])).toThrow('"7.00" is not one value')
+      const both: Row[] = [
+        [1, 1],
+        [true, 2],
+      ]
+      expect(() => old(['1'], both, ['General', 'General'])).toThrow('is not one value')
       const again: Row[] = [
         [7, 1],
         [7, 2],

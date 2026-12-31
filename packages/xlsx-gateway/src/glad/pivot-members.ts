@@ -139,7 +139,7 @@ export function onSource(
       : field.sharedItems
     return { ...field, sharedItems, ...(numFmt === undefined ? {} : { numFmt }) }
   })
-  return { ...definition, fields }
+  return { ...definition, captionMembers: undefined, fields }
 }
 
 function shownValues(
@@ -158,7 +158,10 @@ function shownValues(
     const key = memberKey(value)
     if (!shown.has(key)) shown.set(key, { value, captions: new Set() })
     const format = String(formats[r]?.[column] ?? '')
-    shown.get(key)!.captions.add(caption(value, format).toLowerCase())
+    const { captions } = shown.get(key)!
+    // the editor saved TRUE as the 1 its grid keeps, the CLI as "true"
+    if (typeof value === 'boolean') captions.add(String(value))
+    captions.add(caption(Number(value), format).toLowerCase())
   })
   const listed = new Map<string, number[]>()
   sharedItems.forEach((item, at) => {
