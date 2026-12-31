@@ -8,7 +8,7 @@
  *
  *   src/sing/lexicon-en.json  "word codes" (src/sing/arpabet.ts): CMUdict's words that the
  *                       spelling dictionary lists or builds, and those the rules would read otherwise
- *   models/sing-zh.txt  "zh-ong 中种…", every common character by its first reading, then
+ *   models/sing-zh.txt  "zh-ong" and the characters read so, every common character by its first reading, then
  *                       "=word reading reading…" for the words that read one otherwise
  */
 import { readFileSync, writeFileSync } from 'node:fs'

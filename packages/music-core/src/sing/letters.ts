@@ -235,7 +235,7 @@ const SMALL: Record<string, string> = {
   ぉ: 'O',
 }
 
-/** The phones of kana; a small vowel or y replaces the vowel before it (しゃ, ふぁ). */
+/** The phones of kana; a small vowel or y replaces the vowel before it (shi + small ya, fu + small a). */
 export function kanaPhones(text: string): PhoneName[] {
   const out: PhoneName[] = []
   for (const char of text.normalize('NFC')) {
