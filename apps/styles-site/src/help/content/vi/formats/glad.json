@@ -35,7 +35,7 @@
       "h2": "Tệp GLAD là gì?",
       "paragraphs": [
         "Các ứng dụng dùng khung vẽ của GladOffice lưu tệp `.glad` mà không mất dữ liệu. Tệp giữ lại mọi thứ bạn có thể tạo hoặc chỉnh trong trình chỉnh sửa: từng trang, phần tử, kiểu văn bản, hoạt ảnh, hiệu ứng chuyển tiếp, ghi chú của người thuyết trình và cài đặt. PowerPoint, PNG và HTML là các bản xuất; bạn tiếp tục chỉnh sửa trên tệp `.glad`.",
-        "Trường `kind` cho biết loại tài liệu và quyết định ứng dụng nào sẽ mở tệp: `deck` mở trong [ứng dụng Bản trình bày](apps/slides); `design`, `site` và `app` mở trong [ứng dụng Thiết kế](apps/design). Trong ứng dụng này, trang web và màn hình ứng dụng thuộc mục [Trang web và ứng dụng](apps/site)."
+        "Trường `kind` cho biết loại tài liệu và quyết định ứng dụng nào sẽ mở tệp: `deck` mở trong [ứng dụng Bản trình bày](apps/slides), `design` trong [ứng dụng Thiết kế](apps/design), `site` và `app` trong [Trang web và ứng dụng](apps/site), còn `video` trong [ứng dụng Video](apps/movie)."
       ]
     },
     {

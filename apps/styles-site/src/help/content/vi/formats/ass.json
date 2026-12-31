@@ -1,0 +1,81 @@
+{
+  "title": "Tệp phụ đề ASS: là gì và cách sửa | GladOffice",
+  "description": "Tệp .ass chứa phụ đề có phông, màu, vị trí và karaoke. Xem bên trong có gì, sửa nội dung và thời gian trong trình duyệt, rồi chuyển sang SRT hoặc VTT.",
+  "h1": "ASS",
+  "name": "Phụ đề Advanced SubStation Alpha",
+  "lead": "ASS là định dạng phụ đề có kiểu dáng: mỗi dòng có thể có phông, màu, vị trí trên hình và hiệu ứng riêng. Định dạng này phổ biến với anime và karaoke.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.ass`; phiên bản cũ hơn là `.ssa`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "SubStation Alpha và sau đó là Aegisub, các trình sửa phụ đề cho Windows"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần chia thành các phần"
+    },
+    {
+      "label": "Bước thời gian",
+      "value": "Một phần trăm giây"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bên trong có gì",
+      "paragraphs": [
+        "`[Script Info]` chứa tiêu đề và kích thước khung hình mà các vị trí dựa vào. `[V4+ Styles]` đặt tên các kiểu cùng phông, màu và lề. `[Events]` có một dòng `Dialogue:` cho mỗi phụ đề, gồm thời gian, kiểu và văn bản; các dòng `Comment:` không được hiển thị.",
+        "Mã trong ngoặc nhọn thay đổi một phần của dòng: `{\\i1}` bắt đầu chữ nghiêng, `{\\an8}` đưa dòng lên trên cùng, `{\\k50}` định thời một âm tiết cho karaoke. `\\N` xuống dòng. Phông có thể được nhúng trong tệp."
+      ]
+    },
+    {
+      "h2": "Ứng dụng Phụ đề xử lý ASS như thế nào",
+      "list": [
+        {
+          "text": "Sửa nội dung và thời gian. Các mã vẫn hiện trong văn bản."
+        },
+        {
+          "text": "Giữ kiểu, chú thích và phông nhúng như trong tệp. Đoạn mới lấy kiểu của đoạn đứng trước."
+        },
+        {
+          "text": "Chỉ kiểm tra chồng lấn trong cùng một kiểu, vì chữ biển hiệu và lời thoại thường hiện cùng lúc."
+        },
+        {
+          "text": "Lưu thành SRT, WebVTT và các định dạng khác, giữ chữ nghiêng, đậm và gạch chân. Kiểu, vị trí và hiệu ứng được nêu là sẽ mất trước khi bạn lưu."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Sửa các dòng và thời gian, rồi chuyển chúng sang SRT, WebVTT, SBV, TTML hoặc LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Định kiểu", "Vị trí", "Được đọc bởi"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": ["Phông, màu, hiệu ứng", "Bất kỳ đâu", "Trình phát trên máy tính như VLC và mpv"]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Thẻ cơ bản trong nhiều trình phát", "Không", "Hầu hết mọi thứ"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["Lớp và CSS", "Thiết lập đoạn", "Trình duyệt web"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "GladOffice có hiển thị được phông và màu của tệp ASS không?",
+      "a": "Không. Ứng dụng Phụ đề hiển thị mã trong văn bản và chữ thuần trên hình. Trình phát như VLC hoặc mpv vẽ được các kiểu, và GladOffice giữ chúng cho trình phát khi bạn lưu."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

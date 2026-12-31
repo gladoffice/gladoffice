@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Bút, laser và màn hình trống",
-      "text": "Khi trình chiếu, vẽ bằng bút, chỉ bằng con trỏ laser hoặc làm trống màn hình bằng B hay W. Bạn cũng có thể tập dượt thời gian trình chiếu và tạo trình chiếu tùy chỉnh."
+      "text": "Trong khi trình chiếu, vẽ lên trang chiếu bằng bút hoặc bút dạ quang, chỉ bằng con trỏ laser, hoặc làm trống màn hình bằng B hay W. Khi kết thúc, ứng dụng hỏi có giữ nét mực trên các trang chiếu không. Bạn cũng có thể tập dượt thời gian và tạo trình chiếu tùy chỉnh."
     },
     {
       "glyph": "sparkles",
       "title": "Hoạt ảnh, chuyển tiếp và Biến hình",
-      "text": "Thêm hoạt ảnh xuất hiện, nhấn mạnh, biến mất, đường chuyển động, chuyển trang và Biến hình, giúp di chuyển đối tượng tương ứng từ trang này sang trang tiếp theo."
+      "text": "Thêm hoạt ảnh xuất hiện, nhấn mạnh, biến mất và đường chuyển động, hiệu ứng chuyển trang, và Biến hình, giúp di chuyển các đối tượng tương ứng từ trang chiếu này sang trang tiếp theo. Bật **Dòng thời gian** trong bảng Hiệu ứng chuyển động để căn thời gian cho trang chiếu theo đồng hồ: bài chiếu phát đến từng điểm dừng và đợi bạn nhấp."
     },
     {
       "glyph": "table",
       "title": "Bảng, biểu đồ, SmartArt và phương trình",
-      "text": "Chèn bảng, biểu đồ, sơ đồ SmartArt như Quy trình cơ bản và Sơ đồ tổ chức, cùng phương trình gõ bằng LaTeX."
+      "text": "Chèn bảng và biểu đồ, sơ đồ SmartArt như Quy trình cơ bản và Sơ đồ tổ chức, sơ đồ tư duy, lưu đồ và phương trình gõ bằng LaTeX. Nút **Tạo đồ họa thông tin** của bảng đang chọn đặt vào chỗ đó một biểu đồ, số liệu cỡ lớn, dòng thời gian hoặc thẻ, không dùng AI. Sơ đồ tư duy hoặc lưu đồ cũng có thể tạo từ văn bản Mermaid dán vào **Dàn ý…** của nó."
     },
     {
       "glyph": "layout-template",
       "title": "Trang chiếu cái và bố cục",
-      "text": "Nút **Trang chiếu cái** trên thanh trạng thái mở trang chiếu cái và các bố cục thay cho các trang chiếu. Khi đóng chế độ này, các trang chiếu áp dụng thay đổi. Lưu làm mẫu giữ giao diện của bản trình bày trong Mẫu của tôi."
+      "text": "Nút **Trang chiếu cái** trên thanh trạng thái mở trang chiếu cái và các bố cục thay cho các trang chiếu; khi bạn đóng lại, các trang chiếu áp dụng theo. Lưu làm mẫu giữ giao diện của bản trình bày trong Mẫu của tôi. Với bản trình bày tạo từ mẫu, menu **Bố cục** bắt đầu bằng **Gợi ý**: tối đa bốn trang của mẫu đủ chỗ cho mọi thứ trên trang chiếu, hiển thị bằng nội dung của chính bạn."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Bạn có thể nhận xét trên trang chiếu và tìm hoặc thay văn bản trong cả bản trình bày. Thanh công cụ ảnh có **Xóa nền**, trong đó Xóa bằng một lần nhấp dùng U²-Net, mô hình AI chạy trên thiết bị, để tìm chủ thể (khoảng 5 hoặc 7 MB, chỉ tải một lần từ trang GladOffice). **Chỉnh sửa ảnh** mở [ứng dụng Ảnh](apps/image) trên trang chiếu."
     },
     {
+      "glyph": "images",
+      "title": "Trang chiếu từ ảnh của bạn",
+      "text": "Chọn **Ảnh thành các trang…** trong bảng Tải lên rồi chọn ảnh. Chúng thành các trang chiếu theo thứ tự bạn đưa vào, mỗi ảnh lớn hết mức vừa trang, phía sau có màu lấy từ ảnh. Không có gì được gửi đi đâu."
+    },
+    {
       "glyph": "shield-check",
       "title": "Kiểm tra và xóa dữ liệu ẩn",
       "text": "**Tệp › Kiểm tra tài liệu…** liệt kê những gì tệp PowerPoint chứa ngoài các trang chiếu: tên tác giả và các thuộc tính khác, chú thích, trang chiếu ẩn, ghi chú của diễn giả, XML tùy chỉnh và vị trí ghi trong ảnh. Chọn những mục cần bỏ rồi nhấn Xóa trước khi gửi bản trình bày. Trang chiếu ẩn chỉ bị xóa nếu bạn đánh dấu trang đó."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Ảnh liên kết không được tải",
       "text": "Mở bản trình bày không tải gì từ trang khác, kể cả ảnh hoặc video chỉ được liên kết."
+    },
+    {
+      "glyph": "mic",
+      "title": "Ghi lại bài nói của bạn",
+      "text": "Trình chiếu › **Ghi lại…** ghi giọng nói của bạn trong khi trình bày, và cả hình từ camera nếu bạn chọn **Camera**. Bản ghi được giữ trong bản trình bày: phát lại, ghi lại riêng một trang chiếu, xuất thành video, hoặc mở dưới dạng video để sửa. Khi lưu thành `.pptx`, nó trở thành lời tường thuật riêng của PowerPoint kèm thời gian từng trang chiếu."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Điều khiển từ xa bằng điện thoại",
+      "text": "Trong ứng dụng máy tính, **Điều khiển từ xa** ở chế độ xem của người trình bày hiện một mã QR. Điện thoại trong cùng mạng sau đó chuyển trang chiếu, hiển thị trang chiếu và ghi chú của bạn, và dùng ngón tay của bạn làm con trỏ laser. Kết nối không được mã hóa: bất kỳ ai theo dõi được mạng đều có thể thấy trang chiếu và ghi chú, nên hãy dùng mạng bạn tin cậy."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Kiểm tra thiết kế và trợ năng",
+      "text": "**Tệp › Kiểm tra thiết kế** liệt kê văn bản không vừa khung, độ tương phản yếu, khoảng cách không đều và khung ảnh trống; nhiều mục có nút **Sửa**. **Tệp › Kiểm tra trợ năng** tìm trang chiếu không có tiêu đề, ảnh thiếu văn bản thay thế và văn bản được đọc sai thứ tự. Nhấn một mục để đến chỗ đó."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Trợ lý AI và dịch thuật",
+      "text": "Khi đã kết nối nhà cung cấp AI của riêng bạn, trợ lý soạn và sửa trang chiếu, và **Dịch tài liệu…** tạo một bản sao của bản trình bày bằng ngôn ngữ khác, giữ bố cục, ghi chú và biểu đồ. **Tạo ảnh…** trong bảng Phần tử yêu cầu OpenAI, Google Gemini hoặc OpenRouter tạo một bức ảnh; nhà cung cấp đó nhận mô tả của bạn và tính phí cho bạn."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Bản trình bày mới lưu thành `.glad`, định dạng GladOffice giữ mọi khả năng của trình chỉnh sửa. Bản mở từ PowerPoint lưu thành PowerPoint. Bạn luôn có thể xuất định dạng còn lại: PowerPoint từ Tệp › Xuất thiết kế, hoặc **Tệp dự án** cho `.glad`.",
         "Một số thứ chỉ có trong `.glad`: chẳng hạn độ đậm phông ngoài thường và đậm, hay hoạt ảnh máy đánh chữ, sẽ thành hiệu ứng quét trong PowerPoint. Khi xuất, ứng dụng báo số thành phần không ghi được.",
-        "Video MP4 xuất ra có âm thanh AAC, kể cả trên trình duyệt không có bộ mã hóa AAC riêng, như Firefox."
+        "Video MP4 xuất ra có âm thanh AAC, kể cả trên trình duyệt không có bộ mã hóa AAC riêng, như Firefox.",
+        "Khi bạn lưu bản sao hoặc xuất bản trình bày dùng phông mà máy tính này không có, một thông báo nêu tên chúng và các phông tương tự đang dùng để hiển thị. Tệp giữ nguyên tên phông gốc.",
+        "Một số hoạt ảnh không thể chạy bằng các cú nhấp trong PowerPoint, chẳng hạn hoạt ảnh kéo dài qua một điểm dừng. Khi xuất, ứng dụng nêu các trang chiếu đó và đề nghị đưa chúng vào **dưới dạng đoạn video**: trông đúng như ý, nhưng trong PowerPoint không sửa được gì trên chúng.",
+        "Ảnh có **Ảnh động** được đưa vào bản xuất PowerPoint dưới dạng video lặp bắt đầu cùng trang chiếu. Nó vẫn là ảnh tĩnh khi bị xoay, trong suốt một phần, bo góc, có mặt nạ hoặc hiệu ứng, khi trình duyệt không mã hóa được video H.264, và khi bạn lưu đè lên tệp PowerPoint bạn đã mở."
       ]
     }
   ],
