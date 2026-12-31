@@ -1228,6 +1228,15 @@ test("a style page's top does not move when the style's fonts arrive after the f
   const after = await tops()
   // less than a line of the text
   for (const [i, top] of after.entries()) expect(Math.abs(top - before[i]!)).toBeLessThan(4)
+  // nor does the preview's bar grow when the page's script shows its buttons
+  await expect(page.locator('.frame-scheme')).toBeVisible()
+  const heights = await page.locator('.frame-bar').evaluate((bar) => {
+    const shown = bar.clientHeight
+    for (const el of bar.querySelectorAll<HTMLElement>('.frame-btn, .frame-lang-wrap'))
+      el.hidden = true
+    return [shown, bar.clientHeight]
+  })
+  expect(heights[1]).toBe(heights[0])
 })
 
 test('the search box keeps its width beside the longest occasion status', async ({ page }) => {

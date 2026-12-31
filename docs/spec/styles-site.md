@@ -1158,7 +1158,8 @@ icon, each with its words as tooltip (`title`) and accessible name; Use is the o
 2026-11-01). The name truncates and the controls
 stay, from 320 px wide. The buttons and the picker are added by the page's script, so a
 page read without JavaScript shows only the name and Use; with it their room is kept from the
-first paint, so the bar does not grow to a second row on a phone when they show.
+first paint, so the bar does not grow to a second row on a phone when they show (E2E: `a style
+page's top does not move when the style's fonts arrive after the first paint`).
 
 - _Colour scheme._ The export draws its own scheme toggle; the copy in `preview/` hides it,
   and the bar's button switches the preview between its light and dark schemes instead. The
