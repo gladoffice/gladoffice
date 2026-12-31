@@ -443,7 +443,7 @@ to F5 without a noise tick`).
   the spectral centroid of a 1024-sample frame at each quarter, Hz) with the committed
   baseline `tests/fixtures/sound-fingerprints.json`, within 0.02 s, 0.75 dB and 4 %; a
   window quieter than −70 dB is not compared. A difference fails with this rule's text.
-  Its rendering takes about 4 s (2026-11-25).
+  One test for the presets and one for each group of sounds, each a few seconds (2026-12-31).
 - The baseline is written by `bun packages/music-core/tools/sound-fingerprint.ts --update`,
   **only for a new id or version**: it adds the ids it lacks and refuses when a released id's
   sound changed or an id is gone. Editing the baseline by hand is an owner decision.
