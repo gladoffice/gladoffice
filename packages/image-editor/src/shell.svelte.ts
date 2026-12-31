@@ -140,6 +140,7 @@ export async function mountEditor(
           editing(): boolean
           held(): boolean
           cancelDialog(): void
+          cancelAwaited(): () => void
           dialogOpen(): boolean
           previewing(): boolean
           finishPending(): void | Promise<void>
@@ -328,7 +329,6 @@ export async function mountEditor(
     const from = original
     try {
       const point = doc.savePoint()
-      if (!background) doc.filed = true
       const { width, height, active, paper, info, moved } = doc
       const picture = background
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info, moved }
@@ -438,6 +438,7 @@ export async function mountEditor(
           written.set(original.bytes, doc.savePoint())
           return { file: { ...original, rev: edits().rev } }
         }
+        if (!options?.background && !options?.copy) doc.filed = true
         // in an object, so that the promise does not hold a recovery copy's turn
         return {
           file: capture(type, named(name), picked, options?.background, options?.small),
@@ -454,10 +455,14 @@ export async function mountEditor(
         // a dialog still open at the Save's turn (kept by the long action it waited for, or
         // opened by the command before it) is cancelled too, its restoring step ahead of the
         // next turn
-        const file = await editor.enqueue(async () => {
-          if (options?.copy && editor.previewing()) throw new EditorNotReadyError()
-          return !options?.copy && editor.dialogOpen() ? null : finished()
-        })
+        const stop = options?.copy ? () => {} : editor.cancelAwaited()
+        const file = await editor
+          .enqueue(async () => {
+            stop()
+            if (options?.copy && editor.previewing()) throw new EditorNotReadyError()
+            return !options?.copy && editor.dialogOpen() ? null : finished()
+          })
+          .finally(stop)
         if (file) return file
         editor.cancelDialog()
       }
@@ -477,6 +482,7 @@ export async function mountEditor(
         name = file.name
         context.onTitle(name)
         if (!point) return
+        doc.filed = true
         original = file
         converted = unkept = false
         recovered = false
