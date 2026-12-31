@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // File › Mail merge… (docs/spec/cli-merge.md, In Docs): its table, its preview and its files. The
 // merge itself is docs-core's, as in the CLI.
-import { zipSync } from 'fflate'
+import { unzipSync, zipSync } from 'fflate'
 import { fieldOf, mergeDocument, type MergeRecord } from '@gladoffice/docs-core/mail-merge'
 import { joinCopies, splitName } from '@gladoffice/docs-core/mail-merge-join'
 import { MERGE_FIELD } from '@gladoffice/platform/text'
@@ -15,12 +15,16 @@ import type { ExportedFile } from '../web/host'
 export async function tableText(file: File): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (!/\.xls[xm]$/i.test(file.name)) return decodeText(bytes)?.text ?? ''
-  const [{ readSheetRows }, { respelledZip }] = await Promise.all([
+  const [{ readSheetRows }, { partCaseFixed }] = await Promise.all([
     import('@gladoffice/xlsx-gateway/gateway/xlsx-gateway'),
-    import('@gladoffice/ooxml-repair/part-case-zip'),
+    import('@gladoffice/xlsx-gateway/glad/part-case-check'),
   ])
   // it only hands the bytes to the zip reader, and finds the workbook's parts by exact name
-  const book = (await respelledZip(bytes)) as Parameters<typeof readSheetRows>[0]
+  const respelled = await partCaseFixed(bytes, async (zip, names) => {
+    const parts = unzipSync(zip, { filter: ({ name }) => names.includes(name) })
+    return Object.entries(parts).map(([name, data]) => ({ name, bytes: data }))
+  })
+  const book = (respelled ?? bytes) as Parameters<typeof readSheetRows>[0]
   return rowsAsText(await readSheetRows(book))
 }
 

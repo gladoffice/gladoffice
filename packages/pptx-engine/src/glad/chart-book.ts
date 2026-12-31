@@ -364,7 +364,9 @@ function rebind(
  */
 export function firstChartBook(first: ChartBook, now: ChartBook): Uint8Array | undefined {
   const next = first.type === now.type ? rebind(first, now, false) : undefined
-  const refs = (xml: string) => (xml.match(/<cx?:f\b[^>]*>[^<]*/g) ?? []).join()
+  // `'Sheet1'!B2` and `Sheet1!$B$2` are one cell
+  const refs = (xml: string) =>
+    (xml.match(/<cx?:f\b[^>]*>[^<]*/g) ?? []).join().replace(/'|&apos;|\$/g, '')
   return next && refs(next.xml) === refs(now.xml) ? (next.bytes ?? first.bytes) : undefined
 }
 

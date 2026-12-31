@@ -578,6 +578,8 @@ it('moving a ChartEx picture keeps its chart part', async () => {
 it('a value put back after a save has its formula again, whatever else of the chart changed', async () => {
   const sheet = 'xl/worksheets/sheet1.xml'
   const zip = unzipSync(await deck())
+  for (const path of Object.keys(zip).filter((p) => /charts\/chart\d+\.xml$/.test(p)))
+    zip[path] = strToU8(strFromU8(zip[path]!).replace(/<c:f>Sheet1!/g, "<c:f>'Sheet1'!"))
   for (const path of Object.keys(zip).filter((p) => p.endsWith('.xlsx'))) {
     const book = unzipSync(zip[path]!)
     book[sheet] = strToU8(
@@ -618,4 +620,12 @@ it('a value put back after a save has its formula again, whatever else of the ch
   expect(await saved(put(1, 5))).toEqual(['9,B30*2', whole, whole])
   expect(await saved(put(0, 1))).toEqual([whole, whole, whole])
   expect((await chartsOf(base.bytes)).flat().join()).toContain('Later')
+  // a copy changed before its first save has its original's
+  const copy = copyOf(chartsIn(doc.pages[0]!.elements)[0]!) as ChartElement
+  copy.chart.series[0]!.values[0] = 9
+  doc.pages[0]!.elements.push(copy)
+  expect(await saved(() => {})).toEqual(['9,B30*2', whole, whole, whole])
+  expect(
+    await saved(() => (chartsIn(doc.pages[0]!.elements).at(-1)!.chart.series[0]!.values[0] = 1)),
+  ).toEqual([whole, whole, whole, whole])
 })

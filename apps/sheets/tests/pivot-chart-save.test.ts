@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, PivotCharts: which charts the saved file binds to a PivotTable.
+import {
+  applyChartStateEdit,
+  type ChartVisualState,
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { renamePivotSource } from '@gladoffice/xlsx-gateway/glad/pivot-charts'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { handleRefreshPivot, type PivotActionContext } from '../src/renderer/pivot-actions'
@@ -142,4 +147,24 @@ it('a chart whose PivotTable is not in the saved file is an ordinary chart', asy
   const { parts } = await f.saved()
   expect(parts[CHART]).toContain('<c:barChart>')
   expect(parts[CHART]).not.toContain('pivot')
+})
+
+it('a series pointed at other cells is no longer the PivotTable’s, new values of the same cells are', () => {
+  const state = {
+    chartTypes: ['barChart'],
+    series: [{ name: 'Sum', categories: ['a'], values: [1], valuesRef: 'Data!$G$2:$G$2' }],
+    pivotTable: 'Pivot1',
+  } as unknown as ChartVisualState
+  const refreshed = { index: 0, values: [2], valuesRef: 'Data!$G$2:$G$2' }
+  expect(applyChartStateEdit(state, { series: [refreshed] }).pivotTable).toBe('Pivot1')
+  const other = { ...refreshed, valuesRef: 'Data!$K$2:$K$2' }
+  expect(applyChartStateEdit(state, { series: [other] }).pivotTable).toBeUndefined()
+})
+
+it('renaming a sheet leaves the PivotCharts of a sheet whose name begins with its name and a "!"', () => {
+  const source = (name: string) =>
+    `<c:pivotSource><c:name>[]${name}</c:name><c:fmtId val="0"/></c:pivotSource>`
+  const renamed = (name: string) => renamePivotSource(source(name), 'Sales', 'Totals')
+  expect(renamed('Sales!Pivot1')).toBe(source('Totals!Pivot1'))
+  expect(renamed('Sales!2026!Pivot1')).toBe(source('Sales!2026!Pivot1'))
 })

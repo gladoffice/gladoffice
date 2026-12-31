@@ -65,15 +65,17 @@ export function keepFirstBooks(opened: OpenedPptx, base: PptxBase) {
   const read = (of: Pick<PptxBase, 'snapshot' | 'source'>) =>
     [...framesIn(opened, of)].flatMap((framed) => {
       const held = heldBook(opened, framed)
-      return held?.book.path ? [[framed.el.id, held] as const] : []
+      return held?.book.path ? [{ ...held, id: framed.el.id, mark: chartMark(framed.el) }] : []
     })
-  const before = new Map(read(base))
+  const before = read(base)
   return (saved: Pick<PptxBase, 'snapshot' | 'source'>) => {
     const first = new Map(base.source.firstBooks)
-    for (const [id, { book, data }] of read(saved)) {
-      const was = before.get(id)
+    for (const { id, mark, book, data } of read(saved)) {
+      const was = before.find((b) => b.id === id)
       if (was?.data === data) continue
-      const own = first.get(id) ?? was?.book
+      // a copy that is new in the file comes from the chart with its mark
+      const from = was ?? (mark === undefined ? undefined : before.find((b) => b.mark === mark))
+      const own = first.get(id) ?? (from && (first.get(from.id) ?? from.book))
       if (!own) continue
       first.set(id, own)
       const bytes = firstChartBook(own, book)

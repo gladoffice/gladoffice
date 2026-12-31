@@ -10,7 +10,7 @@ import {
   misspelledParts,
   RELS_PART,
   RELS_SCAN_LIMIT,
-} from '@gladoffice/ooxml-repair/part-case-check'
+} from '@gladoffice/xlsx-gateway/glad/part-case-check'
 import { utf8Part } from '@gladoffice/xlsx-gateway/glad/utf8-part'
 import type { CentralEntry } from '@gladoffice/zip-gate'
 import { CliError, EXIT } from '../result'
@@ -138,28 +138,10 @@ export function partRenames(input: ZipSource): Promise<ReadonlyMap<string, strin
 export async function readableWorkbook(bytes: Uint8Array): Promise<Uint8Array> {
   const renames = await partRenames(bytes)
   const spelled = renames
-    ? (await import('@gladoffice/ooxml-repair/part-case')).renameZipEntries(bytes, renames)
+    ? (await import('@gladoffice/xlsx-gateway/glad/part-case')).renameZipEntries(bytes, renames)
     : bytes
   const part = utf16Workbook(spelled)
   return part ? withWorkbookPart(spelled, part) : spelled
-}
-
-/** `bytes`, an Office file of any kind, with its entries renamed, and `parts`, all of its parts
- * already read, renamed with them. */
-export async function respelled(
-  bytes: Uint8Array,
-  parts: Record<string, Buffer>,
-): Promise<Uint8Array> {
-  const renames = await misspelledParts(
-    Object.keys(parts),
-    async (names) => new Map(names.map((name) => [name, parts[name]!.toString()])),
-  )
-  if (!renames) return bytes
-  for (const [stored, name] of renames) {
-    parts[name] = parts[stored]!
-    delete parts[stored]
-  }
-  return (await import('@gladoffice/ooxml-repair/part-case')).renameZipEntries(bytes, renames)
 }
 
 /** The package with `part` as its workbook part, every other part as it was. */

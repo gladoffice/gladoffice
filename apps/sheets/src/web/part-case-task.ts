@@ -4,7 +4,7 @@
 // runs the same task without the rest of engine-tasks.ts.
 import type { BytesEntry, EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import { zipNames } from '@gladoffice/platform/zip-names'
-import { partCaseFixed } from '@gladoffice/ooxml-repair/part-case-check'
+import { partCaseFixed } from '@gladoffice/xlsx-gateway/glad/part-case-check'
 import { utf8Part } from '@gladoffice/xlsx-gateway/glad/utf8-part'
 
 const WORKBOOK = 'xl/workbook.xml'

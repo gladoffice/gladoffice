@@ -29,9 +29,6 @@
     "./opc": "./src/opc.ts",
     "./shared-strings": "./src/shared-strings.ts",
     "./main-part": "./src/main-part.ts",
-    "./part-case": "./src/part-case.ts",
-    "./part-case-check": "./src/part-case-check.ts",
-    "./part-case-zip": "./src/part-case-zip.ts",
     "./old-content": "./src/old-content.ts"
   },
   "scripts": {

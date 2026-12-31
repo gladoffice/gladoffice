@@ -28,11 +28,6 @@ and Slides and the CLI's `inspect` and `clean`
   then `repairPackage`).
 - `HIDDEN_DATA_CATEGORIES`, `HIDDEN_DATA_DEFAULTS`, `HIDDEN_DATA_DELETES_CONTENT`.
 
-`./part-case-check`, `./part-case` and `./part-case-zip`: an Office file's ZIP entries renamed to
-the spelling its relationships use, before its parts are read by name
-([docs/spec/editors/spreadsheet.md](../../docs/spec/editors/spreadsheet.md), Part names in any
-letter case).
-
 `./jpeg` (`src/hidden-data/jpeg.ts`): the JPEG helpers without the rest of hidden-data:
 `jpegMetadata`, `stripJpegMetadata`; `jpegOrientation` reads a picture's EXIF orientation and `jpegUpright` gives the turn and
 flip that set it upright, with the bytes marked orientation 1 (Docs' `insert_picture`, the

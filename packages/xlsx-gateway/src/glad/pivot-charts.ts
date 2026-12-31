@@ -33,7 +33,8 @@ export const namePivotSource = (sheet: string, chart: ChartAdd): ChartAdd =>
 export const renamePivotSource = (chartXml: string, from: string, to: string): string =>
   chartXml.replace(SOURCE, (all, open: string, _prefix, name: string) => {
     const text = decodeXmlText(name)
-    if (!text.toLowerCase().startsWith(key(from, ''))) return all
+    // a sheet's name may hold a "!" itself
+    if (text.slice(0, text.lastIndexOf('!')).toLowerCase() !== from.toLowerCase()) return all
     return open + escapeXmlText(to + text.slice(from.length))
   })
 

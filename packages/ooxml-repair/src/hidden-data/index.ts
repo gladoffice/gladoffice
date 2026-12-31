@@ -2,7 +2,6 @@
 // Inspect and remove hidden data (docs/spec/office-hidden-data.md): the entry the editors
 // load on use and the CLI calls. DOM-free.
 import { assertOfficeZip } from '../office-zip'
-import { respelledZip } from '../part-case-zip'
 import {
   customXml,
   externalLinks,
@@ -77,7 +76,7 @@ export function inspectHiddenParts(parts: Record<string, Uint8Array>, kind: Kind
 
 export async function inspectHiddenData(bytes: Uint8Array, kind: Kind): Promise<HiddenFinding[]> {
   await assertOfficeZip(bytes, kind)
-  return inspect(Pkg.open(await respelledZip(bytes)), kind)
+  return inspect(Pkg.open(bytes), kind)
 }
 
 function inspect(pkg: Pkg, kind: Kind): HiddenFinding[] {
@@ -103,13 +102,11 @@ export async function removeHiddenData(
 ): Promise<Uint8Array> {
   if (!categories.length) return bytes
   if (!checkedParts) await assertOfficeZip(bytes, kind)
-  const input = checkedParts ? bytes : await respelledZip(bytes)
-  const pkg = Pkg.open(input, checkedParts)
+  const pkg = Pkg.open(bytes, checkedParts)
   for (const category of HIDDEN_DATA_CATEGORIES) {
     const handler = HANDLERS[kind][category]
     if (handler && categories.includes(category) && handler.inspect(pkg))
       handler.remove(pkg, missing, pivots)
   }
-  const cleaned = await pkg.save(kind)
-  return cleaned === input ? bytes : cleaned
+  return pkg.save(kind)
 }

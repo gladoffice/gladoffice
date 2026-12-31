@@ -529,7 +529,14 @@ export function applyChartStateEdit(
       : {}),
     ...(derivedTypes === undefined ? {} : { chartTypes: derivedTypes }),
     // series of the user's own choice are no longer the PivotTable's
-    ...(edit.seriesSet && chart.pivotTable !== undefined ? { pivotTable: undefined } : {}),
+    ...(chart.pivotTable !== undefined &&
+    (edit.seriesSet ||
+      edit.series?.some(
+        ({ index, valuesRef }) =>
+          valuesRef !== undefined && valuesRef !== chart.series[index]?.valuesRef,
+      ))
+      ? { pivotTable: undefined }
+      : {}),
     ...(edit.title === undefined ? {} : { title: edit.title }),
     ...(edit.legend === undefined ? {} : { legend: edit.legend }),
     ...(edit.dataLabels === undefined ? {} : { dataLabels: edit.dataLabels }),

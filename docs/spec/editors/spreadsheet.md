@@ -2807,13 +2807,14 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     PivotTable that is saved after a structural change takes the new charts and pictures into its own
     second phase. A PivotChart of the file keeps its part byte for byte through an unrelated edit, and
     renaming its PivotTable's sheet renames it in `c:pivotSource`. A sheet with a PivotTable cannot be
-    deleted, so none of them loses its source. The screen draws a PivotChart as an ordinary chart,
+    deleted, so none of them loses its source. A PivotTable that grows or shrinks after its chart was made
+    leaves the chart its cells (TODO.md). The screen draws a PivotChart as an ordinary chart,
     whose values follow the cells it names. Acceptance (`apps/sheets/tests/pivot-chart-save.test.ts`):
     `a chart inserted from a cell of a new PivotTable is saved as its PivotChart`, `a chart from a
 PivotTable of the file is bound too, and an unrelated edit keeps the binding`, `a PivotChart over
 subtotals, which has no cell references, is bound by name`, `part of a PivotTable, and a scatter
 chart, stay ordinary charts`, `a PivotTable moved or refreshed after the chart was made is still its
-source`, `a chart whose PivotTable is not in the saved file is an ordinary chart`; CLI
+source`, `a chart whose PivotTable is not in the saved file is an ordinary chart`, `a series pointed at other cells is no longer the PivotTable’s, new values of the same cells are`, `renaming a sheet leaves the PivotCharts of a sheet whose name begins with its name and a "!"`; CLI
     (`packages/cli/tests/xlsx-pivot-chart.test.ts`): `a chart of a whole PivotTable is its PivotChart,
 and follows its sheet’s name`.
   - **Part names in any letter case:** package part names are case-insensitive (Open
@@ -2825,7 +2826,7 @@ and follows its sheet’s name`.
     recompressed), so the reader and the save planner see the same names: the parts
     they open by a fixed name (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
     its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`, `xl/theme/theme1.xml`;
-    `packages/ooxml-repair/src/fixed-parts.ts`) take that name when Office's relationship of their own type (styles
+    `packages/xlsx-gateway/src/glad/fixed-parts.ts`) take that name when Office's relationship of their own type (styles
     for `xl/styles.xml`, …; never another producer's type ending the same way) or none
     names them; every other entry, a worksheet stored as `xl/Styles.xml` included, takes
     the spelling its relationship gives it, resolved from the name its source part
@@ -2854,8 +2855,7 @@ and follows its sheet’s name`.
     The open session, its saves and an
     unedited export carry the corrected names; nothing is refused. Where
     (`part-case.ts` and `partCaseFixed` in `part-case-check.ts`, both in
-    `packages/ooxml-repair/src/`, where hidden data of every Office kind and Docs' mail merge
-    use them too, through `respelledZip` of `part-case-zip.ts`; the CLI's `readableWorkbook` in `xlsx-package.ts`; task
+    `packages/xlsx-gateway/src/glad/`; the CLI's `readableWorkbook` in `xlsx-package.ts`; task
     `partCase` in `apps/sheets/src/web/part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page, called
     by `bridge.ts` before the open; the corpus runner uses the
     same function through the engine, whose size limits apply).
