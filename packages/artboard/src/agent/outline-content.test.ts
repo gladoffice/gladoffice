@@ -122,6 +122,23 @@ describe('a document as a deck', () => {
       for (const el of page.elements) expect(el.y + el.height).toBeLessThanOrEqual(1080)
   })
 
+  it('slides for a phone hold the same text, the entries one under the other', () => {
+    const phone = { width: 1080, height: 1920 }
+    const list = Array(7)
+      .fill(`- ${'word '.repeat(25)}`)
+      .join('\n')
+    const text = `# A\n\n## B\n\n${list}\n\n## C\n\n### One\n\nx\n\n### Two\n\ny`
+    const deck = outlineDeck(outlineContent(text, 'f')!, phone)
+    expect(deck).toMatchObject(phone)
+    for (const page of deck.pages)
+      for (const el of page.elements) {
+        expect(el.x + el.width).toBeLessThanOrEqual(1080)
+        expect(el.y + el.height).toBeLessThanOrEqual(1920)
+      }
+    const [one, two] = deck.pages[2]!.elements.filter((el) => el.type === 'group')
+    expect(two!.y).toBeGreaterThanOrEqual(one!.y + one!.height)
+  })
+
   it('a table before short subsections keeps its slide', () => {
     const [, table, cards] = slides(
       '# A\n\n## B\n\n| Task | Owner |\n| --- | --- |\n| Deploy | Alex |\n\n### One\n\nx\n\n### Two\n\ny',

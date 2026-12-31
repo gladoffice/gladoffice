@@ -1772,8 +1772,13 @@ source comes as its Markdown: a Markdown file as it is, any other as Docs saves 
 - **CLI and MCP**: `convert plan.docx --to glad [--template <id|file.json>]` (`template`), from
   Markdown and Word (`.gladdoc` and Word's templates too). The result's detail is
   `design write`'s: `slides`, `added`, `unplaced`.
+- **Slides for a phone** (2026-12-31): `--width 1080 --height 1920` (MCP `width`, `height`), also
+  `--to video`, makes the plain slides portrait (template-semantics.md, Portrait decks). Without
+  them they are 1920 × 1080. Any other size is refused, and so are the two with `--template`,
+  which has a size of its own, or `--to site`. Batch convert has no choice for it.
 
-Acceptance: `packages/artboard/src/agent/outline-content.test.ts` (each rule above); `a
+Acceptance: `packages/artboard/src/agent/outline-content.test.ts` (each rule above);
+`packages/cli/tests/outline-size.test.ts` (Slides for a phone); `a
 document becomes a presentation through its Markdown` (`apps/web/tests/convert-runner.test.ts`);
 `a document reaches a presentation by its headings, plain text does not`
 (`packages/platform/tests/conversions.test.ts`); the matrix rows `md→glad`, `docx→glad`.
