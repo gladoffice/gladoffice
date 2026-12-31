@@ -67,6 +67,7 @@
 
 ### Added
 
+- `docs read`, `slides read` and `design read` have `--texts` (MCP `texts`): every text of the document as `{id, place, page?, text}`, its formats as marks `<1>…</1>`, to translate. The new op `writeTexts { texts, lang }` of `docs apply`, `slides apply` and `design apply` writes a translation back with its formatting, and sets the direction of the language.
 - `convert <files> --recipe <file> --out <folder>` (MCP `recipe`): runs a recipe saved in the app's Batch convert, a list of steps such as OCR, compress, watermark and an export format, on every file. Without files it checks the recipe and prints its steps.
 - `pdf apply --region <XX>` (MCP `pdf_apply` `region`) writes the `{date}` and `{time}` of headers, footers and page numbers as that region does; without it they follow the computer’s region.
 - `pdf apply` `pdf_ocr`: the warning `pages_not_read` names the pages whose text could not be recognized.
