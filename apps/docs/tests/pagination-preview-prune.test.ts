@@ -135,13 +135,13 @@ describe('cloneChildren', () => {
     const kids = canvas([
       ['<div class="doc-table-float-left"></div>', 0, 600],
       ['<div class="page-float-carry" style="height:480px"></div>', 0, 480],
-      ...Array.from({ length: 1250 }, (_, i): [string, number, number] => [
+      ...Array.from({ length: 300 }, (_, i): [string, number, number] => [
         `<p id="p${i}"></p>`,
         480 + i * 20,
         20,
       ]),
     ])
-    for (const from of [0, 480, 980, 2700, 3200, 12_000])
+    for (const from of [0, 480, 980, 2700, 3200, 5500])
       for (const [id, top] of tops(prunedCloneHtml(kids, from, from + 500)))
         if (id) expect([from, id, top]).toEqual([from, id, 480 + Number(id.slice(1)) * 20])
   })

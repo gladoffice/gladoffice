@@ -51,9 +51,9 @@ states that lost lines and notes:
 3. **Own heights, not the last answer.** The canvas is measured with the changes the pass before
    made (rows filled up at a cut, floating tables moved, text moved behind them). The slicer takes
    these off (`splitExtra`, `dyAppliedPx`, `carryAppliedPx`) and places a block by what the page
-   holds. A layout that reads its own last answer may swing between two for ever. The
-   gaps the canvas draws are hidden while it is measured, those in a split table together with the one
-   that takes the text past them, so a line beside the table is measured beside it.
+   holds. A layout that reads its own last answer may swing between two for ever. For
+   the canvas and for the preview the text is measured in one state (`.measuring-natural`), the gaps
+   hidden and the room of the repeated rows kept, so a line beside a split table wraps as it is drawn.
 4. **One division.** Each part of a floating table that is cut, moved or longer than the text beside
    it is a piece, in columns also. Canvas, preview, print and PDF draw these pieces and divide
    nothing again; the preview leaves out pages it does not show, but never the space
@@ -97,7 +97,8 @@ uses the height without it (`domHeight`).
 - In a section of columns a floating table that is placed from the margin or the page, not from the
   text, stands as far from the edge of its column: a part in the second column may lie beside the paper.
 - Endnotes in columns of different widths are measured in the narrowest; on the canvas itself they
-  stand in one block after the text, in print, preview and PDF in their columns.
+  stand in one block after the text, in print, preview and PDF in their columns. Nor does the canvas
+  cut a floating table where a column ends.
 - A heading kept with a table counts the table's first row alone, so a repeated header may stay with
   the heading while its first body row moves.
 - Sometimes Word leaves a line on its page although not one line of its footnote has room, and prints
@@ -156,5 +157,7 @@ smallest document that still fails. After a change of the slicer run many more:
 
 - `Docs prints every word once beside a floating table that repeats its header`, the same over
   three pages and with footnotes in its rows
+- `Docs prints every word once in two columns above footnotes`, and beside a floating table, and
+  before endnotes
 - `Docs prints every word once where sections of every two directions meet at footnotes that go on on
 the next page`

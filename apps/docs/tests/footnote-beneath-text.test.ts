@@ -101,7 +101,7 @@ describe('endnote area anchor', () => {
     const items: PageNoteItem[] = [{ no: 1, id: '1', text: 'n', height: 20 }]
     const out = appendEndnotesBlock(blocks, 100, items, 16)
     expect(out).toEqual({ top: 113, totalHeight: 149 })
-    expect(blocks[1]).toMatchObject({ top: 113, height: 36, isEndnotes: true })
+    expect(blocks[1]).toMatchObject({ top: 100, height: 49, spaceBeforePx: 13, isEndnotes: true })
   })
 
   it('a folded inter-block margin is not counted twice', () => {
