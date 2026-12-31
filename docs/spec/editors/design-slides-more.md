@@ -118,7 +118,9 @@ file validator keeps a filled background`, `hide background graphics hides the m
   Links on elements stay clickable, including grouped elements, as do links of single words,
   and a link to a slide goes to its page where that is exported
   (`PDF links preserve Unicode paths and unmatched parentheses`, `links to slides, and links of
-single words on each of their lines, work in the PDF`).
+single words on each of their lines, work in the PDF`). Words of curved text (WordArt on a
+  path or in an envelope) link in the show, the PDF (one box around the words) and HTML too (`a run link in
+curved text is one SVG anchor around its words`).
 - **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
   `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
 sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in
