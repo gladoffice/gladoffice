@@ -26,7 +26,6 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
-import { partsNamedBy } from '@gladoffice/xlsx-gateway/glad/save-parts'
 import { pivotBlock } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   pivotCacheReadsFromTable,
@@ -34,6 +33,7 @@ import {
 } from '@gladoffice/xlsx-gateway/glad/pivot-sources'
 import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
 import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
+import { partsNamedBy } from '@gladoffice/xlsx-gateway/glad/save-parts'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
