@@ -97,9 +97,7 @@ export function room(x: Signal, sr: number, decay: number, gain: number, damping
 
 /** `x` at an RMS of `target` */
 export function level(x: Signal, target = 1): Signal {
-  let sum = 0
-  for (const v of x) sum += v * v
-  const gain = target / (Math.sqrt(sum / x.length) || 1)
+  const gain = target / (rms(x) || 1)
   for (let i = 0; i < x.length; i++) x[i] = x[i]! * gain
   return x
 }
@@ -175,12 +173,64 @@ export const breath = (
   return shape(level(tract(air, sr, formants, size)), sr, amp)
 }
 
+/** one glottal cycle in 2048 steps: the air that flows, and how fast that changes */
+const STEPS = 2048
+const FLOW = Float64Array.from({ length: STEPS }, (_, i) => {
+  const u = i / STEPS
+  if (u < 0.4) return 0.5 - 0.5 * Math.cos((Math.PI * u) / 0.4)
+  return u < 0.56 ? Math.cos((Math.PI * (u - 0.4)) / 0.32) : 0
+})
+const CHANGE = FLOW.map((v, i) => (v - FLOW[(i + STEPS - 1) % STEPS]!) * STEPS * 0.1)
+
 /**
- * A voice without words: the derivative of Rosenberg's glottal pulse at `f0`, each cycle a
- * little early or late, plus `airy` of breath, through a tract. `effort` lifts what lies
- * above 1.2 kHz: a shout closes the cords faster than speech.
+ * What leaves the throat: the derivative of Rosenberg's glottal pulse at `f0`, each cycle a
+ * little early or late, plus `airy` of breath, the noise `air`.
  */
-export function voice(
+function glottis(
+  sr: number,
+  rng: Random,
+  seconds: number,
+  f0: Curve,
+  amp: Curve,
+  airy: Curve,
+  air: Signal,
+): Signal {
+  const cycles = fork(rng)
+  const out = buffer(seconds, sr)
+  let phase = 0
+  let pace = 1
+  let force = 1
+  let step = 0
+  let loud = 0
+  let windy = 0
+  for (let i = 0; i < out.length; i++) {
+    if ((i & 15) === 0) {
+      const t = i / sr
+      step = f0(t) / sr
+      loud = amp(t)
+      windy = airy(t)
+    }
+    const k = Math.floor(phase * STEPS)
+    out[i] = loud * force * CHANGE[k]! + windy * air[i]! * (0.4 + 0.6 * FLOW[k]!)
+    phase += step * pace
+    if (phase >= 1) {
+      phase -= 1
+      pace = 1 + 0.012 * cycles.gaussian()
+      force = 1 + 0.07 * cycles.gaussian()
+    }
+  }
+  return out
+}
+
+/**
+ * A throat's sound through a mouth. `effort` lifts what lies above 1.2 kHz: a shout closes
+ * the cords faster than speech.
+ */
+const spoken = (x: Signal, sr: number, formants: Formant[], size: number, effort: number) =>
+  tract(mix(x, svf(x, sr, 'high', 1200), sr, 0, effort), sr, formants, size)
+
+/** a voice without words, at an RMS of 1 */
+export const voice = (
   sr: number,
   rng: Random,
   seconds: number,
@@ -190,35 +240,58 @@ export function voice(
   size: number,
   airy: Curve,
   effort = 0.5,
-): Signal {
-  const cycles = fork(rng)
+): Signal => {
   const air = noise(Math.round(seconds * sr), fork(rng))
-  const out = new Float64Array(air.length)
-  let phase = 0
-  let before = 0
-  let pace = 1
-  let force = 1
-  let [pitch, loud, windy] = [0, 0, 0]
-  for (let i = 0; i < out.length; i++) {
-    if ((i & 15) === 0) [pitch, loud, windy] = [f0(i / sr), amp(i / sr), airy(i / sr)]
-    const f = pitch * pace
-    const flow =
-      phase < 0.4
-        ? 0.5 - 0.5 * Math.cos((Math.PI * phase) / 0.4)
-        : phase < 0.56
-          ? Math.cos((Math.PI * (phase - 0.4)) / 0.32)
-          : 0
-    const pulse = ((flow - before) * sr * 0.1 * force) / f
-    before = flow
-    out[i] = loud * pulse + windy * air[i]! * (0.4 + 0.6 * flow)
-    phase += f / sr
-    if (phase >= 1) {
-      phase -= 1
-      pace = 1 + 0.012 * cycles.gaussian()
-      force = 1 + 0.07 * cycles.gaussian()
-    }
+  return level(spoken(glottis(sr, rng, seconds, f0, amp, airy, air), sr, formants, size, effort))
+}
+
+function rms(x: Signal): number {
+  let sum = 0
+  for (let i = 0; i < x.length; i++) sum += x[i]! * x[i]!
+  return Math.sqrt(sum / x.length)
+}
+
+/** one voice of a crowd: when, how long, its pitch, its swell, its breath against that, its strength */
+export interface Call {
+  at: number
+  long: number
+  f0: Curve
+  amp: Curve
+  airy: number | Curve
+  gain: number
+}
+
+/**
+ * `count` shouting voices that share a few mouths ([vowel, size]), voice `i` the mouth
+ * `i % mouths.length`: a mouth's filters cost more than the voices, and in a crowd no one
+ * hears that they are shared.
+ */
+export function crowd(
+  sr: number,
+  rng: Random,
+  seconds: number,
+  mouths: [Formant[], number][],
+  count: number,
+  call: (i: number) => Call,
+): Signal {
+  const out = buffer(seconds, sr)
+  const throats = mouths.map(() => buffer(seconds, sr))
+  // one breath for all, each voice in another part of it
+  const breaths = noise(out.length * 2, fork(rng))
+  for (let i = 0; i < count; i++) {
+    const { at, long, f0, amp, airy, gain } = call(i)
+    const windy = typeof airy === 'number' ? (t: number) => airy * amp(t) : airy
+    const air = breaths.subarray(Math.floor((i / count) * out.length))
+    const x = level(glottis(sr, rng, long, f0, amp, windy, air))
+    mix(throats[i % mouths.length]!, x, sr, at, gain)
   }
-  return level(tract(mix(out, svf(out, sr, 'high', 1200), sr, 0, effort), sr, formants, size))
+  mouths.forEach(([formants, size], k) => {
+    const before = rms(throats[k]!)
+    const x = spoken(throats[k]!, sr, formants, size, 3)
+    // the vowel changes the colour, not the strength
+    mix(out, x, sr, 0, before / (rms(x) || 1))
+  })
+  return out
 }
 
 /** a vibrato and a slow drift of the pitch, as a factor */
@@ -237,7 +310,7 @@ export function clapField(
   amp: Curve,
 ): Signal {
   const out = buffer(seconds, sr)
-  const pool = Array.from({ length: 12 }, (_, i) => renderClap(CLAP_TYPES[i % 3]!, sr, rng))
+  const pool = Array.from({ length: 6 }, (_, i) => renderClap(CLAP_TYPES[i % 3]!, sr, rng))
   for (let t = 0; ;) {
     t -= Math.log(1 - rng.next()) / count
     if (t >= seconds) return out

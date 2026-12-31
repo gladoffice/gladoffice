@@ -29,6 +29,7 @@ import {
   voice,
   waver,
   clapField,
+  crowd,
   whistle,
   sound,
   type Curve,
@@ -45,7 +46,14 @@ export const voices: Sfx1Module[] = [
       const out = buffer(seconds, sr)
       for (let person = 0; person < 6; person++) {
         const type = CLAP_TYPES[person % 3]!
-        const hands = [0, 1, 2].map(() => renderClap(type, sr, rng))
+        const clap = renderClap(type, sr, rng)
+        // the same hands, a little flatter or more cupped each time
+        const hands = [1, 1.06, 0.95].map((k) =>
+          Float64Array.from({ length: Math.floor((clap.length - 1) / k) }, (_, i) => {
+            const j = Math.floor(i * k)
+            return clap[j]! + (clap[j + 1]! - clap[j]!) * (i * k - j)
+          }),
+        )
         const beat = between(rng, 0.21, 0.31)
         const near = between(rng, 0.45, 1)
         const stop = between(rng, 2.1, 2.7)
@@ -71,28 +79,33 @@ export const voices: Sfx1Module[] = [
     (sr, rng, seconds) => {
       const amp: Curve = (t) => (0.55 + 0.45 * ramp(t, 0, 1.1)) * (1 - ramp(t, 2.7, 3.5))
       const out = level(clapField(sr, rng, seconds, 420, amp))
-      for (let i = 0; i < 26; i++) {
-        const [at, long, high] = [
-          between(rng, 0, 1.9),
-          between(rng, 0.6, 1.4),
-          between(rng, 230, 520),
-        ]
-        const bend = waver(rng, 0.012)
-        const f0: Curve = (t) => high * (1 + 0.25 * swell(long)(t)) * bend(t)
-        const amps = hold(long, 0.12, 0.35)
-        const x = voice(
-          sr,
-          rng,
-          long,
-          f0,
-          amps,
-          pick(rng, [AH, OO, OH]),
-          1.15,
-          (t) => 0.35 * amps(t),
-          3,
-        )
-        mix(out, x, sr, at, between(rng, 0.05, 0.16))
-      }
+      const fans = crowd(
+        sr,
+        rng,
+        seconds,
+        [
+          [AH, 1.1],
+          [OO, 1.2],
+          [OH, 1.15],
+          [AH, 1.25],
+        ],
+        26,
+        () => {
+          const [at, long] = [between(rng, 0, 1.9), between(rng, 0.6, 1.4)]
+          const high = between(rng, 230, 520)
+          const bend = waver(rng, 0.012)
+          const f0: Curve = (t) => high * (1 + 0.25 * swell(long)(t)) * bend(t)
+          return {
+            at,
+            long,
+            f0,
+            amp: hold(long, 0.12, 0.35),
+            airy: 0.35,
+            gain: between(rng, 0.05, 0.16),
+          }
+        },
+      )
+      mix(out, fans, sr)
       for (const at of [0.7, 1.75])
         mix(
           out,
@@ -182,28 +195,29 @@ export const voices: Sfx1Module[] = [
     3.2,
     ['cheering', 'hooray', 'celebration', 'fans', 'party'],
     (sr, rng, seconds) => {
-      const out = buffer(seconds, sr)
-      for (let i = 0; i < 36; i++) {
-        const woo = i % 3 === 0
-        const [at, long] = [between(rng, 0, 0.45) + (i % 5 === 0 ? 0.8 : 0), between(rng, 1.1, 2.1)]
-        const high = woo ? between(rng, 380, 620) : between(rng, 210, 430)
-        const bend = waver(rng, 0.014)
-        const f0: Curve = (t) =>
-          high * (0.78 + 0.27 * ramp(t, 0, 0.3) - 0.2 * ramp(t, long * 0.5, long)) * bend(t)
-        const amp = hold(long, 0.09, long * 0.5)
-        const x = voice(
-          sr,
-          rng,
-          long,
-          f0,
-          amp,
-          woo ? OO : pick(rng, [AH, AH, EH]),
-          between(rng, 1.05, 1.3),
-          (t) => 0.3 * amp(t),
-          3,
-        )
-        mix(out, x, sr, at, between(rng, 0.3, 1) * (woo ? 0.6 : 1))
-      }
+      const out = crowd(
+        sr,
+        rng,
+        seconds,
+        [
+          [OO, 1.18],
+          [AH, 1.08],
+          [AH, 1.26],
+          [EH, 1.16],
+        ],
+        36,
+        (i) => {
+          const woo = i % 4 === 0
+          const at = between(rng, 0, 0.45) + (i % 5 === 0 ? 0.8 : 0)
+          const long = between(rng, 1.1, 2.1)
+          const high = woo ? between(rng, 380, 620) : between(rng, 210, 430)
+          const bend = waver(rng, 0.014)
+          const f0: Curve = (t) =>
+            high * (0.78 + 0.27 * ramp(t, 0, 0.3) - 0.2 * ramp(t, long * 0.5, long)) * bend(t)
+          const gain = between(rng, 0.3, 1) * (woo ? 0.6 : 1)
+          return { at, long, f0, amp: hold(long, 0.09, long * 0.5), airy: 0.3, gain }
+        },
+      )
       return room(out, sr, 1.2, 0.6)
     },
   ),
@@ -215,16 +229,26 @@ export const voices: Sfx1Module[] = [
     3.1,
     ['booing', 'dislike', 'disapproval', 'fans', 'angry'],
     (sr, rng, seconds) => {
-      const out = buffer(seconds, sr)
-      for (let i = 0; i < 32; i++) {
-        const [at, long] = [i * 0.015, between(rng, 1.5, 2.4)]
-        const low = between(rng, 95, 235)
-        const bend = waver(rng, 0.008)
-        const f0: Curve = (t) => low * (1.12 - 0.24 * (t / long)) * bend(t)
-        const amp = hold(long, 0.1, 0.8)
-        const x = voice(sr, rng, long, f0, amp, OO, between(rng, 1, 1.25), (t) => 0.1 * amp(t), 3)
-        mix(out, x, sr, at, between(rng, 0.4, 1))
-      }
+      const out = crowd(
+        sr,
+        rng,
+        seconds,
+        [
+          [OO, 1],
+          [OO, 1.08],
+          [OO, 1.16],
+          [OO, 1.25],
+        ],
+        32,
+        (i) => {
+          const long = between(rng, 1.5, 2.4)
+          const low = between(rng, 95, 235)
+          const bend = waver(rng, 0.008)
+          const f0: Curve = (t) => low * (1.12 - 0.24 * (t / long)) * bend(t)
+          const gain = between(rng, 0.4, 1)
+          return { at: i * 0.015, long, f0, amp: hold(long, 0.1, 0.8), airy: 0.1, gain }
+        },
+      )
       return room(out, sr, 1.3, 0.5)
     },
   ),
@@ -268,38 +292,38 @@ export const voices: Sfx1Module[] = [
     2.6,
     ['laugh', 'comedy', 'funny', 'sitcom', 'joke', 'crowd'],
     (sr, rng, seconds) => {
-      const out = buffer(seconds, sr)
-      for (let i = 0; i < 28; i++) {
-        const [at, rate, count] = [
-          between(rng, 0, 0.7),
-          between(rng, 4.3, 6),
-          Math.floor(between(rng, 5, 11)),
-        ]
-        const long = Math.min(count / rate, seconds - at)
-        const [high, size] = i % 2 ? [between(rng, 230, 420), 1.18] : [between(rng, 130, 230), 1]
-        const fall = between(rng, 0.2, 0.4)
-        const bend = waver(rng, 0.015)
-        const u = (t: number) => (t * rate) % 1
-        // each "ha" starts as breath and is voiced for less than half its time
-        const f0: Curve = (t) => high * (1.1 - fall * (t / long)) * (1.12 - 0.25 * u(t)) * bend(t)
-        const fade: Curve = (t) => 1 - 0.75 * (t / long)
-        const amp: Curve = (t) => fade(t) * ramp(u(t), 0.2, 0.32) * (1 - ramp(u(t), 0.5, 0.72))
-        const airy: Curve = (t) => fade(t) * (0.05 + 0.3 * swell(0.6)(u(t)))
-        const x = voice(
-          sr,
-          rng,
-          long,
-          f0,
-          amp,
-          pick(rng, [AH, AH, EH, UH]),
-          size * between(rng, 0.95, 1.08),
-          airy,
-          2.5,
-        )
-        // a few laugh close by, the others far behind
-        mix(out, x, sr, at, i < 5 ? 1 : between(rng, 0.12, 0.4))
-      }
-      room(out, sr, 0.8, 0.45)
+      // three laugh in front, one after another, so that their "ha ha" stays open; the rest behind
+      const front = [[0, 7, 210, 4.9], [0.85, 6, 330, 5.2], [1.55, 5, 165, 4.7]] as const // prettier-ignore
+      const out = crowd(
+        sr,
+        rng,
+        seconds,
+        [
+          [AH, 1],
+          [AH, 1.18],
+          [UH, 1.02],
+          [EH, 1.15],
+        ],
+        11,
+        (i) => {
+          const [at, count, high, rate] = front[i] ?? [
+            between(rng, 0, 0.8),
+            Math.floor(between(rng, 5, 9)),
+            i % 2 ? between(rng, 230, 400) : between(rng, 130, 220),
+            between(rng, 4.4, 5.6),
+          ]
+          const long = Math.min(count / rate, seconds - at)
+          const bend = waver(rng, 0.015)
+          const u = (t: number) => (t * rate) % 1
+          // each "ha" starts as breath, is voiced for less than half its time and stops
+          const f0: Curve = (t) => high * (1.12 - 0.3 * (t / long)) * (1.12 - 0.25 * u(t)) * bend(t)
+          const fade: Curve = (t) => 1 - 0.6 * (t / long)
+          const amp: Curve = (t) => fade(t) * ramp(u(t), 0.14, 0.24) * (1 - ramp(u(t), 0.4, 0.6))
+          const airy: Curve = (t) => 0.3 * fade(t) * swell(0.5)(u(t))
+          return { at, long, f0, amp, airy, gain: i < 3 ? 1 : between(rng, 0.12, 0.3) }
+        },
+      )
+      room(out, sr, 0.6, 0.25)
       return shape(out, sr, (t) => 1 - ramp(t, 1.8, 2.6))
     },
   ),
@@ -531,10 +555,10 @@ export const voices: Sfx1Module[] = [
     (sr, rng, seconds) => {
       const out = buffer(seconds, sr)
       // a sharp breath in that the closing glottis cuts off
-      const amp: Curve = (t) => ramp(t, 0, 0.03) * (1 - ramp(t, 0.105, 0.118))
+      const amp: Curve = (t) => ramp(t, 0, 0.03) * (1 - ramp(t, 0.08, 0.09))
       mix(
         out,
-        voice(sr, rng, 0.13, glide(250, 560, 0.11), amp, EH, 1.12, (t) => 0.35 * amp(t)),
+        voice(sr, rng, 0.1, glide(250, 420, 0.08), amp, EH, 1.12, (t) => 0.8 * amp(t)),
         sr,
         0,
       )
@@ -549,11 +573,11 @@ export const voices: Sfx1Module[] = [
           0.001,
         ),
         sr,
-        0.112,
-        0.9,
+        0.084,
+        3.2,
       )
-      mix(out, breath(sr, rng, 0.1, UH, hit(0.004, 0.018)), sr, 0.17, 0.22)
-      return room(out, sr, 0.35, 0.25)
+      mix(out, breath(sr, rng, 0.1, UH, hit(0.004, 0.018)), sr, 0.17, 0.1)
+      return room(out, sr, 0.35, 0.12)
     },
   ),
 ]

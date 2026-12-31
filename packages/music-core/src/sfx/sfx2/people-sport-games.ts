@@ -5,7 +5,6 @@ import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Module } from '../sfx1/types'
 import {
   between,
-  pick,
   ramp,
   hold,
   glide,
@@ -18,7 +17,7 @@ import {
   cycle,
   AH,
   OH,
-  voice,
+  crowd,
   waver,
   bubble,
   bounces,
@@ -160,7 +159,8 @@ export const sport: Sfx1Module[] = [
         sr,
         0.003,
       )
-      mix(out, burst(sr, rng, 1250, 0.8, 0.002, 0.009), sr, 0.003, 0.5)
+      // the boot slaps the leather
+      mix(out, burst(sr, rng, 1500, 0.9, 0.001, 0.011), sr, 0.003, 1.2)
       mix(out, sweep(sr, rng, 0.3, glide(1100, 500, 0.3), 1.2, swell(0.3, 0.5)), sr, 0.03, 0.07)
       return room(out, sr, 0.7, 0.15)
     },
@@ -183,32 +183,32 @@ export const sport: Sfx1Module[] = [
         [1250, 1.8, 0.5],
         [2500, 1.4, 0.2],
       ] as const) {
-        const surge = waver(rng, 0.09)
-        mix(
-          out,
-          sweep(sr, rng, seconds, f, q, (t) => swellUp(t) * surge(t * 1.7)),
-          sr,
-          0,
-          g,
-        )
+        mix(out, sweep(sr, rng, seconds, f, q, hit(0, Infinity)), sr, 0, g)
       }
-      for (let i = 0; i < 24; i++) {
-        const [at, long, high] = [
-          between(rng, 0.05, 0.5),
-          between(rng, 1.3, 2.6),
-          between(rng, 190, 440),
-        ]
-        const bend = waver(rng, 0.012)
-        const amp = hold(long, 0.25, long * 0.6)
-        const f0: Curve = (t) => high * (0.8 + 0.25 * ramp(t, 0, 0.4) - 0.15 * (t / long)) * bend(t)
-        mix(
-          out,
-          voice(sr, rng, long, f0, amp, pick(rng, [OH, AH]), 1.1, (t) => 0.3 * amp(t), 3),
-          sr,
-          at,
-          between(rng, 0.1, 0.32),
-        )
-      }
+      const surge = waver(rng, 0.09)
+      shape(out, sr, (t) => swellUp(t) * surge(t * 1.7))
+      const near = crowd(
+        sr,
+        rng,
+        seconds,
+        [
+          [OH, 1.05],
+          [AH, 1.15],
+          [OH, 1.2],
+          [AH, 1.05],
+        ],
+        24,
+        () => {
+          const [at, long] = [between(rng, 0.05, 0.5), between(rng, 1.3, 2.6)]
+          const high = between(rng, 190, 440)
+          const bend = waver(rng, 0.012)
+          const f0: Curve = (t) =>
+            high * (0.8 + 0.25 * ramp(t, 0, 0.4) - 0.15 * (t / long)) * bend(t)
+          const gain = between(rng, 0.1, 0.32)
+          return { at, long, f0, amp: hold(long, 0.25, long * 0.6), airy: 0.3, gain }
+        },
+      )
+      mix(out, near, sr)
       room(out, sr, 2.4, 0.6)
       return shape(svf(out, sr, 'low', 3800), sr, (t) => 1 - ramp(t, 2.9, 3.5))
     },
@@ -438,9 +438,9 @@ export const sport: Sfx1Module[] = [
       const out = buffer(seconds, sr)
       mix(out, thump(sr, 165, 58, 0.004, 0.05), sr, 0.003, 1)
       mix(out, burst(sr, rng, 330, 0.8, 0.003, 0.028), sr, 0.003, 0.6)
-      mix(out, burst(sr, rng, 1450, 0.7, 0.0015, 0.01), sr, 0.003, 0.6)
+      mix(out, burst(sr, rng, 1100, 0.7, 0.002, 0.008), sr, 0.003, 0.35)
       // the chain it hangs from
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 22; i++) {
         const at = 0.05 + 0.5 * rng.next() ** 1.4
         const link = between(rng, 0.85, 1.2)
         mix(
@@ -457,7 +457,7 @@ export const sport: Sfx1Module[] = [
           ),
           sr,
           at,
-          0.13 * Math.exp(-at / 0.25),
+          0.4 * Math.exp(-at / 0.3),
         )
       }
       return room(out, sr, 0.8, 0.25)
@@ -498,12 +498,12 @@ export const sport: Sfx1Module[] = [
             (rng.next() * n) / sr,
             0.3 * rng.next() ** 3,
           )
-        for (let slab = 0; slab < 4; slab++)
+        for (let slab = 0; slab < 9; slab++)
           for (const [late, force] of [
             [0, 1],
             [0.115, 0.8],
           ] as const) {
-            const at = 0.6 + slab * 1.25 + late
+            const at = 0.3 + (slab * seconds) / 9 + late
             put(
               struck(
                 sr,
@@ -516,7 +516,7 @@ export const sport: Sfx1Module[] = [
                 0.0008,
               ),
               at,
-              1.7 * force,
+              1.8 * force,
             )
             put(burst(sr, rng, 1400, 0.8, 0.001, 0.007), at, 0.5 * force)
           }

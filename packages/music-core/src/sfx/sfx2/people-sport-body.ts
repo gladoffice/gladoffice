@@ -70,7 +70,7 @@ export const body: Sfx1Module[] = [
   sound(
     'people',
     'chewing',
-    'Crunchy chewing',
+    'Chewing',
     2.8,
     ['eat', 'crunch', 'food', 'chips', 'bite', 'snack'],
     (sr, rng, seconds) => {

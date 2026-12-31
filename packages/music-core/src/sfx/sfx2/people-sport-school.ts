@@ -361,7 +361,7 @@ export const school: Sfx1Module[] = [
   sound(
     'objects',
     'prize-wheel',
-    'Wheel of fortune',
+    'Prize wheel',
     3.5,
     ['spin', 'luck', 'prize', 'game show', 'random', 'wheel'],
     (sr, rng, seconds) => {
