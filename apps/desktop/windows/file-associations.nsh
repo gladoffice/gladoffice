@@ -6,8 +6,8 @@
 ; so customInit keeps it as "<class>_backup" first; for each type GladOffice did not invent,
 ; customInstall puts that default back (none: removes ours, so the machine-wide default such
 ; as Office's applies) and lists GladOffice's class under the type's OpenWithProgids.
-; GladOffice's own formats (.glad, .gladdoc, .gladsheet, .gladaudio, .gladmusic) stay
-; GladOffice's.
+; GladOffice's own formats (.glad, .gladdoc, .gladsheet, .gladaudio, .gladmusic,
+; .gladsound) stay GladOffice's.
 ; The installer runs customInit in .onInit, then in its install section the old version's
 ; uninstaller (with --updated), APP_ASSOCIATE for every type and customInstall. The
 ; uninstaller runs customUnInstall before APP_UNASSOCIATE, which removes only the class key.
@@ -22,6 +22,7 @@
   !insertmacro ${MACRO} "gladsheet" "GladOffice spreadsheet"
   !insertmacro ${MACRO} "gladaudio" "GladOffice audio project"
   !insertmacro ${MACRO} "gladmusic" "GladOffice music score"
+  !insertmacro ${MACRO} "gladsound" "GladOffice sound"
 !macroend
 
 !macro GLADOFFICE_OTHER_TYPES MACRO
@@ -158,6 +159,7 @@
   !insertmacro ${MACRO} "markdown"
   !insertmacro ${MACRO} "txt"
   !insertmacro ${MACRO} "gladmusic"
+  !insertmacro ${MACRO} "gladsound"
   !insertmacro ${MACRO} "musicxml"
   !insertmacro ${MACRO} "mxl"
   !insertmacro ${MACRO} "mid"

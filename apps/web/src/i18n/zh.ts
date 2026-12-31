@@ -673,6 +673,7 @@ export default {
   saveFormat_gladsheet_folder: 'GladOffice工作簿文件夹(.gladsheet)',
   saveFormat_glad_folder: 'GladOffice设计文件夹(.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOffice音频项目(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice音频项目文件夹(.gladaudio)',
   saveFormat_gladimage: 'GladOffice分层图片(.gladimage)',

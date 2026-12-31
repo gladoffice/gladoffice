@@ -197,7 +197,19 @@ function deletedSeconds(
     : null
 }
 
-const SOUND_TYPES = ['wav', 'mp3', 'flac', 'ogg', 'opus', 'm4a', 'aac', 'mp4', 'webm', 'gladmusic']
+const SOUND_TYPES = [
+  'wav',
+  'mp3',
+  'flac',
+  'ogg',
+  'opus',
+  'm4a',
+  'aac',
+  'mp4',
+  'webm',
+  'gladmusic',
+  'gladsound',
+]
 
 /** A file of the run's attachments, decoded at the document's rate and channel count. */
 async function loadAttachment(

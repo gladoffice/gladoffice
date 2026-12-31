@@ -30,6 +30,8 @@
     "./label-parts": "./src/label-parts.ts",
     "./sound-clip": "./src/sound-clip.ts",
     "./synth-clip": "./src/synth-clip.ts",
+    "./gladsound": "./src/gladsound.ts",
+    "./recorded": "./src/recorded.ts",
     "./project": "./src/project.ts",
     "./project-fields": "./src/project-fields.ts",
     "./project-check": "./src/project-check.ts",

@@ -702,6 +702,7 @@ export default {
   saveFormat_gladsheet_folder: 'مجلد جدول بيانات GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'مجلد تصميم GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'مشروع صوتي من GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'مجلد مشروع صوتي من GladOffice (.gladaudio)',
   saveFormat_gladimage: 'صورة GladOffice بطبقات (.gladimage)',

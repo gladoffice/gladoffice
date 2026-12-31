@@ -56,8 +56,8 @@ of a newer minor version opens read-only ([README.md](README.md), Status).
 | Extension       | `.gladaudio` (a ZIP file, or a folder conventionally named `<name>.gladaudio`) |
 | Media type      | `application/vnd.gladoffice.audio+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 3; minor 1 added `tags`, minor 2 a track's `curves`, minor 3 a score among the sounds) |
-| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.3.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 4; minor 1 added `tags`, minor 2 a track's `curves`, minor 3 a score among the sounds, minor 4 a `.gladsound` among them) |
+| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.4.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
 | Reader, writer  | `readProject`, `decodeProject`, `writeProject`, `packProject` (`@gladoffice/audio-core/project`, DOM-free, loaded on use) |
 | The two forms   | `packPackage`, `unpackPackage`, `readPackageFolder`, `writePackageFolder` (`@gladoffice/platform/package-folder`, shared with `.glad`, `.gladdoc` and `.gladsheet`) |
 | Checker         | `checkProject` (`@gladoffice/audio-core/project-check`); `gladoffice audio check` |
@@ -672,7 +672,7 @@ other change:
   the clip's tooltip and the CLI's `check` warns `unknown_effect`. A known effect's `params` are
   strict.
 
-The minor that adds `effects` is a newer one to a reader of 1.3: it opens such a file read-only, as
+The minor that adds `effects` is a newer one to a reader of 1.4: it opens such a file read-only, as
 every newer minor.
 
 ## Media
@@ -751,6 +751,7 @@ without inflating it.
 | `opus`    | `audio/opus`  | Ogg Opus |
 | `weba`    | `audio/webm`  | WebM audio (a browser recording) |
 | `gladmusic` | `application/vnd.gladoffice.music+json` | minor 3: a score, in either form of [gladmusic.md](gladmusic.md) (below) |
+| `gladsound` | `application/vnd.gladoffice.sound+json` | minor 4: a sound effect as layers, [gladsound.md](gladsound.md) (below) |
 
 The extension must agree with the bytes (audio-core's `mediaExtOf`: `RIFF`/`RF64`/`BW64` …
 `WAVE`, `fLaC`, an MPEG audio frame, `ftyp` at offset 4, an ADTS header, `OggS` (for
@@ -765,6 +766,10 @@ of it from the first bar to the end of the last ring. `rate`, `channels` and `fr
 of that rendering; a later synthesizer that gives another length is cut or padded to `frames` like
 any decoder (Decoding), so the clips stay in time. A reader without a synthesizer may play such a
 clip as silence, but keeps the file. A project without a score stays at the lower minor.
+
+**A sound document** (minor 4). A clip may play a `.gladsound` in the same way, told by its
+`"format": "gladsound"`: its sound is what the synthesizer renders at 48 kHz, one channel. A
+project without one stays at the lower minor.
 
 **Not linked.** A source is always inside the package. Schema 1 has no link to a file
 elsewhere: a web page cannot open a path, a path names the user's folders when the file is

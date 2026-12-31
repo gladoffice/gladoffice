@@ -11,7 +11,7 @@ import { mix } from './mix'
 import type { AudioDoc, Channels } from './model'
 import type { AudioSelection } from './ops'
 import type { ProjectMeta } from './project-meta'
-import { isScore } from './score-bytes'
+import { isGladsound, isScore } from './score-bytes'
 import { sourceMediaOf } from './source-media'
 
 export { dbOf }
@@ -52,8 +52,11 @@ export interface AudioTrackInfo {
   /** its volume (dB added) and pan over time, points in seconds */
   curves?: Partial<Record<'volume' | 'pan', { at: number; value: number }[]>>
   /** where each clip plays, seconds */
-  /** `score`: the name of the `.gladmusic` it plays (docs/spec/audio.md, Score tracks) */
-  clips: { from: number; to: number; score?: string }[]
+  /**
+   * `score`: the name of the `.gladmusic` it plays (docs/spec/audio.md, Score tracks);
+   * `gladsound`: the sound document it plays (docs/spec/sound-effects.md)
+   */
+  clips: { from: number; to: number; score?: string; gladsound?: unknown }[]
   /** integrated LUFS, null when silent or too short */
   loudness: number | null
   /** dBFS, null when silent */
@@ -270,6 +273,9 @@ export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioI
         from: s(c.at),
         to: s(c.at + c.length),
         ...(isScore(c.source) ? { score: sourceMediaOf(c.source)?.name ?? 'score' } : {}),
+        ...(isGladsound(c.source)
+          ? { gladsound: JSON.parse(new TextDecoder().decode(sourceMediaOf(c.source)!.bytes)) }
+          : {}),
       }))
       const quiet = quietStretches(samples, rate, QUIET_DB, QUIET_SECONDS).map(([a, b]) => ({
         from: s(a),

@@ -2,7 +2,7 @@
 
 # GladOffice file formats
 
-GladOffice saves Word, Excel, PowerPoint, PDF and other standard files as they are. Three
+GladOffice saves Word, Excel, PowerPoint, PDF and other standard files as they are. Four
 kinds of document have formats of their own, because no standard format holds what they
 keep, and Word documents and Excel workbooks have one more each, for keeping them in git. This folder describes them, so that other programs and AI agents can read and write
 them.
@@ -14,6 +14,7 @@ them.
 | GladOffice document          | `.gladdoc`   | `application/vnd.gladoffice.document+zip` | Docs (Save as), the command line               | [gladdoc.md](gladdoc.md) |
 | GladOffice spreadsheet       | `.gladsheet` | `application/vnd.gladoffice.spreadsheet+zip` | Sheets (Save as), the command line          | [gladsheet.md](gladsheet.md) |
 | GladOffice audio project     | `.gladaudio` | `application/vnd.gladoffice.audio+zip`   | Audio (Save as), the command line               | [gladaudio.md](gladaudio.md) |
+| GladOffice sound             | `.gladsound` | `application/vnd.gladoffice.sound+json`  | Audio (a sound effect as layers), the command line | [gladsound.md](gladsound.md) |
 
 - A **`.glad`** file is a ZIP package, or a folder with the same entries: a stored
   `mimetype` entry first, the document's own fields and its page order as JSON in
@@ -38,6 +39,9 @@ them.
   `project.json`, and every sound a clip plays once under `media/`, kept as the bytes it was
   imported as. A clip is a slice of a sound at a place on the timeline, so an edit changes a
   line of JSON and never re-encodes a sound.
+- A **`.gladsound`** file is UTF-8 JSON: a sound effect as a short list of layers (tones, noise,
+  bells, hits) with their pitch, envelope and repeats, which the synthesizer renders the same
+  way every time.
 
 The **SVG Vector editor** saves an ordinary `.svg` that every browser shows and plays,
 not a format of its own. It adds its project model (layers, keyframes, bones) as JSON in a
@@ -161,14 +165,16 @@ compatibility, and GladOffice's own templates and data were converted.
 ## Versions and extensions
 
 Each format names its kind in `format` (`"glad"`, `"gladmusic"`, `"gladdoc"`, `"gladsheet"`,
-`"gladaudio"`; the SVG editor's model `"glad-svg"`) and carries its version as a **major**
+`"gladaudio"`, `"gladsound"`; the SVG editor's model `"glad-svg"`) and carries its version as a **major**
 number, `schema`, and an optional **minor**
 number, `minor` (absent means 0; a writer may leave out 0): in `.glad`'s `document.json`,
-in a `.gladmusic` file, in `.gladdoc`'s `document.json`, in `.gladsheet`'s
+in a `.gladmusic` or `.gladsound` file, in `.gladdoc`'s `document.json`, in `.gladsheet`'s
 `workbook.json` and in `.gladaudio`'s `project.json`. The rule below is the same for all
-five formats.
+of them but `.gladsound`, which keeps an unknown field, writes it back and names it
+([gladsound.md](gladsound.md), Versions, and what a reader does not know), and so opens a
+newer minor to edit.
 
-All five formats are **strict**:
+The other five formats are **strict**:
 
 - A field the format does not define is refused, and the error names its path, so a
   misspelt or invented field never goes unnoticed and is never lost on the next save. In
@@ -258,7 +264,7 @@ How a reader treats a version:
   converts an older one.
 
 The current versions are `.glad` schema 6 (minor 1; [glad.md](glad.md), Versions and extensions), `.gladmusic` schema 2 (minor 1; [gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
-schema 1, `.gladsheet` schema 1, `.gladaudio` schema 1 (minor 1: `tags`) and the SVG editor's model `glad-svg` schema 1.
+schema 1, `.gladsheet` schema 1, `.gladaudio` schema 1 (minor 1: `tags`), `.gladsound` schema 1 and the SVG editor's model `glad-svg` schema 1.
 
 ### Files inside files
 
@@ -282,11 +288,11 @@ them through GladOffice's own readers. The behaviour behind each field is specif
 
 The `.glad` and `.gladdoc` pages link to the JSON Schema GladOffice publishes for
 `document.json`, the `.gladsheet` page to the one for `workbook.json` and the `.gladaudio`
-page to the one for `project.json`; each is generated from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
+page to the one for `project.json`, the `.gladsound` page to the one for the file; each is generated from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
 envelope; the strings inside follow the grammar the page gives. Each schema is published at
 `gladoffice.com/schema/<name>.json` (the current version) and pinned at
 `gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.1.json`, `gladmusic-2.2.json`,
-`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.3.json`). `glad-6.0.json` stays at its
+`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.4.json`, `gladsound-1.0.json`). `glad-6.0.json` stays at its
 address with the schema of 6.1, which only adds fields.
 
 For an AI agent that makes files for a person to open, the shorter guide

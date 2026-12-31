@@ -707,6 +707,7 @@ export default {
   saveFormat_gladsheet_folder: 'GladOffice 통합 문서 폴더 (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice 디자인 폴더 (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOffice 오디오 프로젝트 (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice 오디오 프로젝트 폴더 (.gladaudio)',
   saveFormat_gladimage: 'GladOffice 레이어 이미지 (.gladimage)',

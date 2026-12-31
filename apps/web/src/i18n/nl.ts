@@ -735,6 +735,7 @@ export default {
   saveFormat_gladsheet_folder: 'GladOffice-spreadsheetmap (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-ontwerpmap (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOffice-audioproject (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice-audioprojectmap (.gladaudio)',
   saveFormat_gladimage: 'GladOffice-afbeelding met lagen (.gladimage)',

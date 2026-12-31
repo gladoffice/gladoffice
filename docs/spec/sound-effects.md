@@ -653,20 +653,101 @@ export) writes the sounds into the video's sound track as the show plays them
   imported one as `{ name }` (never its bytes).
 - `guide animation` lists the sound ids.
 
-## Later: `.gladsound` documents
+## `.gladsound` documents
 
-Owner decision (2026-10-24), after launch, not built:
+Decision 2026-10-24, built 2026-12-31. A `.gladsound` is a small JSON file that says how a
+sound is made; music-core renders it. The format is described for other programs in
+[docs/format/gladsound.md](../format/gladsound.md) and is final from its first version. It
+holds data only: no script, no sample, no address, so opening someone else's runs nothing
+and fetches nothing.
 
-- Sound effects become declarative JSON documents, `.gladsound`, made of building
-  blocks that `music-core` interprets: oscillators, noise, bells and partials, measured
-  band envelopes, filters, envelopes, repeats with seeded randomness, and reverb.
-- **No executable code.** A `.gladsound` holds data only, never JavaScript: opening
-  someone else's script would run arbitrary code.
-- The built-in recipes are rewritten in this form. Users open one, tweak it, save it
-  as their own sound and use it in Slides.
-- The music editor opens a `.gladsound` in a sound view (waveform, layer list,
-  parameter sliders, play, export WAV), not on a staff. Later still: an effects track in
-  a song that triggers sounds on beats.
+**Model.** A sound is a list of **layers**. A layer is one of the recipes `insertSynth` takes
+(Recipes, above: oscillators with harmonics, filtered noise, partials, envelopes, pitch and
+filter curves), with the same parameters, ranges and checks (`synth-spec.ts`), a start `at`, a
+level `gainDb` and an optional seeded `repeat`. There is no second set of building blocks: a
+recipe added for the op is a layer too, and the other way round.
+
+- `packages/music-core/src/sfx/sound-file.ts` reads, checks and writes (`readSoundFile`,
+  `soundFrom` for a document an op holds, `writeSoundFile`); `sound-render.ts` renders
+  (`renderSoundFile`, `soundFileWav`). Both are `@gladoffice/music-core/sound-file`, loaded on use.
+- **Rendering.** Each hit of each layer is `renderSynth` with a seed of its own (from the
+  file's seed, the layer's place and the hit's number), so a change in one layer never changes
+  another's noise. The sum is finished as every built-in sound is (`finish`: −16 LUFS, −1 dBFS
+  at most, faded ends). A `loop` is a circle: what passes its end sounds on at its start, so it
+  has no seam, and `finishLoop` finishes it.
+- **Unknown fields are kept** at every level and written back, and named as warnings; an unknown
+  recipe keeps its layer, silent. A known field with a bad value refuses the file with its path.
+  A newer minor therefore opens and saves without loss.
+
+### In the Audio editor
+
+- A `.gladsound` opens as one track that plays it. It is one more file a clip's sound comes
+  from, as a score is (audio.md, Score tracks): Import audio, Join, `addTrack`, `join` and
+  `replaceSound` take one, a project keeps the file itself under `media/`
+  (docs/format/gladaudio.md, Media, minor 4), and moving, cutting, fades and effects need nothing
+  of their own.
+- **Sound layers**, a panel under the tracks, shows while the cursor is on such a clip: each
+  layer with its recipe, Start, Level, Pitch, End pitch, Attack, Decay and Length (those its
+  recipe has), Remove layer, and one Add layer menu of the six recipes. A change renders the
+  sound and puts it in the place of the old one in every clip that plays it, one undo step
+  (`replaceSource`); the document lives with the samples, so Undo brings both back. What the
+  panel does not show (harmonics, the filter's Q, repeats) stays as it is and is changed in the
+  file or by an agent.
+- **Save.** While the whole document is one such sound (one clip from its start to its end, nothing
+  set on it or its track, no labels) Save and Save As write `.gladsound`; the document's Info goes
+  into its `meta` once it was changed. With anything more, Save asks for another format, and the
+  recovery copy is a project. While a clip plays a `.gladsound`, in any document, the sound formats
+  (WAV, FLAC…) are copies and the recovery copy keeps it, as for a score.
+
+### In Slides and Video
+
+- **Slides:** the Sound menu's last row, From a .gladsound file…, takes one; it is rendered
+  at 48 kHz and kept as a WAV, the way a sound from a PowerPoint file is (Model, above), so
+  PowerPoint, the HTML export and an earlier GladOffice play it.
+- **Video:** the upload of the Sound effects lane takes one the same way, and so does the CLI's `addAudioClip {file}`. Neither keeps the
+  document: change the `.gladsound` and choose it again.
+
+### CLI, MCP and the assistant
+
+No new command and no new tool:
+
+- `audio render x.gladsound --out x.wav` (MCP `audio_render`) renders one; `audio read` gives it as
+  `clips[].gladsound`; `audio check` checks its sound.
+- `insertSound` and `replaceSound` take `document`, a `.gladsound` as an object (`format` and
+  `schema` may be left out), in place of `sound` or `file`; one of the two is required. `audio apply new.gladsound` with `insertSound` as the
+  first op makes the file; with `replaceSound` it changes one. `guide audio sound` describes it.
+- An `--out x.gladsound` of anything more than one such sound is refused.
+
+### The built-in sounds stay code
+
+A built-in recipe was to become a document where that removes code. Measured on 2026-12-31 (Score,
+above, `envelope` from the present render): Pop comes to 0.22 dB, Success to 0.08 and Chime to 0.05,
+but the documents are as long as the code they replace, and need wiring besides. Click comes to
+3.9 dB; the others need a signal path the recipes do not have (a filter over a sum, frequency
+modulation, measured models). So all of them stay as they are.
+
+### Size
+
+Planned as at most 1,000 lines of source outside tests, locales and this description; it came to
+about 1,170, the JSON Schema (138) being the largest part not planned for. Not built: stereo
+layers, reverb and a filter over the whole sound (all can come as a minor), a sound track in a song,
+the document kept in a deck or a video.
+
+Acceptance (test names):
+
+- music-core `sound-file.test.ts`: `a sound file reads, writes its own layout and keeps what it
+does not know`, `a bad value refuses the file with its path`, `a newer major is refused as a
+newer file`, `the same file gives the same samples`, `a changed layer leaves the others' samples as
+they were`, `a repeat spaces, varies and fades its hits by its seed`, `a loop runs on from its
+end into its start`, `an unknown recipe keeps its layer, silent`, `the format page's examples
+read and are the writer's own layout`, `the schema takes what the reader takes`
+- audio-core `gladsound.test.ts`: `a project keeps a gladsound as itself and plays it again`,
+  `insertSound takes a document and replaceSound changes it`, `only a document that is one whole
+gladsound is written as one`
+- audio `gladsound.test.ts`: `a gladsound opens, is changed in its layers and is saved as itself`,
+  `with more than the sound in it Save asks for another format`
+- artboard: `a gladsound file becomes a page's sound`
+- cli `gladsound.test.ts`: `audio apply makes, reads, changes and renders a gladsound`
 
 ## Acceptance (test names)
 

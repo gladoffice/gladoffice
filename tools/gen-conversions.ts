@@ -230,7 +230,12 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
       ...exported(SVG_EXPORT_FORMATS, VIDEO),
     ],
     // Export offers the same list as Save As
-    audio: () => save(AUDIO_FORMATS, SOUND),
+    // a .gladsound holds no other file's sound: Save As offers it for one alone
+    audio: () =>
+      save(
+        AUDIO_FORMATS.filter((f) => f.id !== 'gladsound'),
+        SOUND,
+      ),
     subtitles: () => save(SUBTITLE_FORMATS),
     ebook: (ext) => save(bookConverters(async () => ({}) as never, ext === 'cbz')),
     archive: () => save(Object.values(ARCHIVE_FORMATS)),

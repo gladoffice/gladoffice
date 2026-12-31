@@ -694,6 +694,7 @@ export default {
   saveFormat_gladsheet_folder: 'תיקיית גיליון אלקטרוני GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'תיקיית עיצוב של GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'פרויקט שמע של GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'תיקיית פרויקט שמע של GladOffice (.gladaudio)',
   saveFormat_gladimage: 'תמונת GladOffice בשכבות (.gladimage)',

@@ -1525,6 +1525,7 @@ export const en = {
   Sound: 'Sound',
   'Play sound': 'Play sound',
   '{name} (from the file)': '{name} (from the file)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Mute sounds',
   'By {author}': 'By {author}',
   'Applause|sound': 'Applause|sound',

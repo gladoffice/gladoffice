@@ -738,6 +738,7 @@ export default {
   saveFormat_gladsheet_folder: 'Dossier de classeur GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Dossier de design GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Projet audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Dossier de projet audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Image GladOffice avec calques (.gladimage)',

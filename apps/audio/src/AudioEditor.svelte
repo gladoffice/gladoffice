@@ -40,7 +40,7 @@
   import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
   import type { AudioController } from './controller.svelte'
-  import { scoreAt } from './controller-parts'
+  import { gladsoundAt, scoreAt } from './controller-parts'
   import { EFFECTS, type Effect } from './effects'
   import { uiLang } from './i18n'
   import Track from './Track.svelte'
@@ -85,6 +85,8 @@
 
   const tracks = $derived((void c.version, c.doc.tracks))
   const length = $derived((void c.version, c.doc.length))
+  /** the synthesized sound at the cursor, whose layers show under the tracks */
+  const layered = $derived((void c.version, gladsoundAt(c.doc, c.selection)))
   // the transport's words for the tooltip and the name (docs/spec/audio.md, Where am I)
   const totalLength = $derived(t('totalLength', { time: clock(length / c.rate) }))
   const selectionSeconds = $derived(
@@ -708,6 +710,11 @@
       </div>
     </div>
   </div>
+  {#if layered}
+    {#await import('./SoundLayers.svelte') then { default: SoundLayers }}
+      <SoundLayers controller={c} source={layered} />
+    {/await}
+  {/if}
   <!-- a modeless dialog leaves Effects free: another effect opens its own dialog -->
   {#key dialog}
     {#if dialog && effectDialog.component}

@@ -30,7 +30,7 @@ export const OP_NOTES: Readonly<Record<AudioOpName, { note: string; example?: st
   },
   join: { note: 'Add a sound file after the end of the track.' },
   replaceSound: {
-    note: "Put another file in place of the sound the clip at `at` plays (default: the cursor), in every clip that plays it: each keeps its place, cut, gain and fades, and one that ran to the sound's end runs to the new end. For a cleaned take, or a score (.gladmusic) changed with the music tools: audio_read's clips name a score.",
+    note: "Put another file in place of the sound the clip at `at` plays (default: the cursor), in every clip that plays it: each keeps its place, cut, gain and fades, and one that ran to the sound's end runs to the new end. For a cleaned take, or a score (.gladmusic) changed with the music tools: audio_read's clips name a score. `document` in place of `file` puts a changed .gladsound there (guide audio sound).",
     example: '{"op":"replaceSound","track":"t2","at":0,"file":"song.gladmusic"}',
   },
   tts: {

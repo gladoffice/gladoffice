@@ -992,6 +992,7 @@ export default {
   Sound: 'Âm thanh',
   'Play sound': 'Phát âm thanh',
   '{name} (from the file)': '{name} (từ tệp)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Tắt âm thanh',
   'By {author}': 'Của {author}',
   'Applause|sound': 'Tiếng vỗ tay',

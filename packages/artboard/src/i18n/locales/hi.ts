@@ -998,6 +998,7 @@ export default {
   Sound: 'ध्वनि',
   'Play sound': 'ध्वनि चलाएँ',
   '{name} (from the file)': '{name} (फ़ाइल से)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'ध्वनियाँ म्यूट करें',
   'By {author}': '{author} द्वारा',
   'Applause|sound': 'तालियाँ',

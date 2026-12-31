@@ -86,6 +86,7 @@ async function describe(
     case 'aac':
     case 'ogg':
     case 'opus':
+    case 'gladsound':
       return describeSound(path, ext)
     default:
       throw new CliError(EXIT.usage, `unsupported file type: .${ext}`, undefined, {
@@ -281,7 +282,7 @@ async function describeSound(path: string, ext: string): Promise<Description> {
   const bytes = readInput(path)
   const { sniffBits, sniffCodec, sniffRate } = await import('@gladoffice/audio-core')
   const next = 'gladoffice audio read for tracks, loudness and quiet stretches'
-  if (ext === 'wav' || ext === 'flac') {
+  if (ext === 'wav' || ext === 'flac' || ext === 'gladsound') {
     const { openAudio } = await import('../formats/audio')
     const { doc, bits } = await openAudio(bytes, path)
     const seconds = Math.round((doc.length / doc.sampleRate) * 1000) / 1000

@@ -721,6 +721,7 @@ export default {
   saveFormat_gladsheet_folder: 'Folder hamparan GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder reka bentuk GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Projek audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder projek audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Imej Berlapis GladOffice (.gladimage)',
