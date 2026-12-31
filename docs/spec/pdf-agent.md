@@ -493,7 +493,10 @@ old value and a value was not checked; `pdf_fields_set`'s description says so (t
   refused (`unsupported`); the page count, sizes, Info and `security` are still given.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
-[--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
+[--password <pw>] [--region <XX>]` (MCP `pdf_apply`) runs a batch of ops in order on one open
+document. `--region` (MCP `region`) writes the `{date}` and `{time}` of headers, footers and page
+numbers as that region does; without it they follow the computer's (`pdf apply --region writes
+the dates of a footer and of page numbers as that region does`).
 Every op has the in-app tool's name and fields; an op that takes a Send attachment in the
 app takes a `file` path instead. The store-free part of each in-app op (its check and the
 edit it makes) lives beside the app's executor and both call it: `annotation-ops.ts`,
@@ -661,7 +664,8 @@ PDF guide names OCR once and guide search finds the OCR route`,
     adds the invisible text layer placed by word boxes, as Convert › OCR does, so the PDF
     becomes searchable. Without `languages` it reads English (the command line has no
     interface language). When every page already has text nothing changes and the op says
-    so, without loading language data. `pdf apply` and MCP `pdf_apply` run it. Language data
+    so, without loading language data. Pages that could not be read are named in the warning
+    `pages_not_read`; the others are searchable. `pdf apply` and MCP `pdf_apply` run it. Language data
     that cannot be had rejects that `pdf_ocr` op as `unavailable` with the offline advice,
     so `--mode best-effort` still applies the batch's other ops.
   - `convert` of a PDF to `docx`, `pptx` and `txt` first recognizes, on a copy, the pages

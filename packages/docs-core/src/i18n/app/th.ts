@@ -520,6 +520,7 @@ export const th = {
   appFormatNoteScripts: 'มาโครและสคริปต์ถูกนำออก',
   appFormatNoteHidden: 'ข้อความที่ซ่อนไว้อาจแสดงขึ้น',
   appFormatNoteFailed: 'ไม่สามารถแปลงไฟล์ได้',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable: 'รูปแบบนี้ต้องใช้ตัวแปลงเอกสาร ซึ่งไม่มีในบิลด์นี้',
   appDocsConverterDownload: 'กำลังดาวน์โหลดตัวแปลงเอกสาร… {percent}',
   appDocsConverterStart: 'กำลังเริ่มตัวแปลงเอกสาร…',

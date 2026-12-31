@@ -52,11 +52,15 @@ its character, unless that would read as markup (`&lt;b`).
 - **TTML** reads clock times, frames, ticks and offsets, and adds the `begin` of the elements
   around a paragraph. A cue moved to before its container starts takes the times off the
   containers and gives every cue its own. A file that is not well-formed XML is refused
-  (`SubtitleReadError`). Typed tags that do not match are written as text.
+  (`SubtitleReadError`) with the line where reading stopped. Typed tags that do not match are
+  written as text.
 - **LRC** holds a start for each line. A line ends where the next one starts, or at a stamp
   without text; the last line shows for 5 s until its end is edited. A line with several stamps
   is several cues, and stays one line while none of them is edited. `[offset:]` is counted in
-  the times shown and out again on Save.
+  the times shown and out again on Save. A line whose stamp is before a positive offset starts
+  at 0, as players show it (one that is over by then has no length). A stamp cannot be below 0, so
+  an edit that puts a cue where a negative offset leaves no stamp takes the offset off
+  (`[offset:0]`) and counts it in every stamp of the file.
 
 ## 3. Another format
 
@@ -68,7 +72,8 @@ Text goes through basic markup: `<i>`, `<b>` and `<u>` survive in every format t
 `convertDocument` names it, by code, in `losses`; an empty list means nothing is lost:
 `styles`, `positions`, `speakers`, `effects`, `wordTimes`, `notes`, `names` (cue identifiers),
 `metadata`, `markup` (italic, bold, underline), `characters` (braces and backslashes in ASS),
-`lineBreaks` and `overlaps` (LRC; also two lines of one start with ends of their own),
+`emptyCues` (LRC: a stamp without text is only the end of the line before it), `lineBreaks` and
+`overlaps` (LRC; also two lines of one start with ends of their own),
 `precision` (ASS and LRC have hundredths of a second),
 `badTimes`. For its own format it names what an edit put into an LRC file that LRC cannot hold.
 The words of a TTML CDATA section are text, and a WebVTT block with times on its second line is a
@@ -141,10 +146,12 @@ with; ASS, SSA, SBV, TTML (`.dfxp`) and LRC open in it alone. A new document is
   problem goes to the next one.
 - **Media** (Timing › Link video or sound): a file of the user's, for the session only and never
   stored. The cue at the playhead shows on the picture. A sound of up to 20 minutes is decoded at
-  8 kHz for the waveform, on which the selected cue's ends can be dragged; without one (longer,
-  over 200 MB, or not decodable) the player works alone. The browser decodes a file in one piece,
-  460 MB for 20 minutes, so a longer one needs a decoder that works in pieces. `[` and `]` put the selected cue's
-  start and end at the playhead. A selected cue moves the playhead while nothing plays.
+  8 kHz for the waveform, on which the selected cue's ends can be dragged. The browser decodes a
+  file in one piece, 460 MB for 20 minutes, so a longer one, or a file over 200 MB, is read and
+  decoded in pieces (Mediabunny, loaded for it) and only the lowest and highest sample of each
+  millisecond is kept. Without a waveform (over 6 hours, or not decodable) the player works alone.
+  `[` and `]` put the selected cue's start and end at the playhead. A selected cue moves the
+  playhead while nothing plays.
 - **Opening** says how many lines have times that cannot be read; they stay in the file. A file
   that is not plainly UTF-8 or UTF-16 shows its encoding in the status line, where another one can
   be chosen while nothing is edited, from the list of Code & Text; when the text does not read
@@ -171,12 +178,13 @@ and mixed line ends`, `an odd SRT reads whole`, `an SRT keeps the bytes of every
 settings, also when the cue after a note is deleted`, `an ASS file keeps styles, comments, fonts
 and the fields of a line it changes`, `a TTML file reads its clocks, frames, durations and
 containers, and stays XML`, `an LRC line ends at the next one or at an empty stamp, and its
-offset holds`, `every format turns into every other with its times, text and basic styles`,
+offset holds`, `an LRC offset larger than the first stamps gives no time before 0`, `a cue without
+text is named as a loss of LRC`, `every format turns into every other with its times, text and basic styles`,
 `names what the other format cannot hold`, `a gb18030 file stays in its encoding`, `a file in an encoding that is only guessed says so, and
 reads in the one chosen`.
 `packages/subtitles-core/tests/edit.test.ts` and `ops.test.ts`: `splits at a caret or a time and
 keeps the tags of both halves whole`, `shifts all or some cues, word times too, and never before
-zero`, `replaces outside markup only`, `reads speed and line length by script, without markup`,
+zero`, `an LRC offset leaves no cue late and refuses no change of speed`, `replaces outside markup only`, `reads speed and line length by script, without markup`,
 `every op of the catalogue runs, by its example or here`. `packages/cli/tests/subtitles.test.ts`:
 `edits in place and leaves the rest of the file as it is`, `writes another format and names what
 it cannot hold`, `keeps a GB18030 file in its encoding, and in UTF-8 what that lacks`, `says when
@@ -188,7 +196,7 @@ whichever row is pressed next`, `splits at the caret`, `shifts the chosen cues`,
 Save As`, `Save As names what the format cannot hold`, `a recovery copy that lost something asks
 where to save`, `an AI's save and a Duplicate ask nothing and say what was lost`, `a file that does not read
 well says so, and reads again in the encoding chosen`, `a file that does not read well is written
-over only when a person says so`. `wave.test.ts`: `a sound too long or too large to decode at once
-is not read`. `agent.test.ts`: `reads
+over only when a person says so`, `a TTML file that is not XML is refused with its line`.
+`wave.test.ts`: `a sound too long or too large to decode at once is decoded in pieces`. `agent.test.ts`: `reads
 the cues and edits them as one undo step`. `e2e/web/subtitles.spec.ts`: `opens an SRT, edits a cue and
 saves only that`, `Save As in LRC names what it loses before the file`.

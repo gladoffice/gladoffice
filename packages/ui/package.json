@@ -82,6 +82,7 @@
     "./svelte/DiagramLayoutGallery.svelte": "./src/svelte/DiagramLayoutGallery.svelte",
     "./svelte/DiagramNodePanel.svelte": "./src/svelte/DiagramNodePanel.svelte",
     "./svelte/ColorPicker.svelte": "./src/svelte/ColorPicker.svelte",
+    "./svelte/CurveLane.svelte": "./src/svelte/CurveLane.svelte",
     "./svelte/DocumentPropertiesDialog.svelte": "./src/svelte/DocumentPropertiesDialog.svelte",
     "./svelte/DocInfoFields.svelte": "./src/svelte/DocInfoFields.svelte",
     "./svelte/DateField.svelte": "./src/svelte/DateField.svelte",

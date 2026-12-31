@@ -5,7 +5,7 @@
 import { constants, deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi, type MockInstance } from 'vitest'
 import { deflateSync, Inflate, strFromU8, strToU8, zipSync } from 'fflate'
-import { checkAudioSizes, unzipAudioPackage } from '../src/audio-package'
+import { checkAudioSizes, GLADAUDIO_VERSION, unzipAudioPackage } from '../src/audio-package'
 import {
   fsaDirectory,
   packPackage,
@@ -43,6 +43,8 @@ const files = (entries: Record<string, string | Uint8Array>) =>
       typeof value === 'string' ? strToU8(value) : value,
     ]),
   )
+/** a minor this build does not write yet */
+const NEWER = GLADAUDIO_VERSION[1] + 1
 const project = (minor = 0, sources: string[] = []) =>
   JSON.stringify({
     format: 'gladaudio',
@@ -311,7 +313,9 @@ const fileTarget = (bytes: Uint8Array | undefined | 'unreadable'): WriteTarget =
 
 describe('one check before every write', () => {
   const ours = packPackage(files({ mimetype: AUDIO, 'project.json': project() }))
-  const newer = packPackage(files({ mimetype: AUDIO, 'project.json': project(3, [A]), [A]: 'a' }))
+  const newer = packPackage(
+    files({ mimetype: AUDIO, 'project.json': project(NEWER, [A]), [A]: 'a' }),
+  )
   const wav = strToU8('RIFF\0\0\0\0WAVEfmt ')
 
   it('a file of a newer project is never written over, in any format; a missing or other file is', async () => {
@@ -344,7 +348,7 @@ describe('one check before every write', () => {
   it('a target ZIP naming project.json twice, or one too large to read for its version, is refused', async () => {
     // a newer project.json appended after the first: which one counts is not known
     const twice = packPackage(
-      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(3) }),
+      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(NEWER) }),
     )
     const text = new TextDecoder('latin1').decode(twice)
     for (let i = text.indexOf('project.jsoo'); i >= 0; i = text.indexOf('project.jsoo', i + 1))
@@ -401,9 +405,9 @@ describe('one check before every write', () => {
     const dir = fsaDirectory(handle)
     await writePackageFolder(dir, files({ mimetype: AUDIO, 'project.json': project() }))
     // a checkout replaces the folder with a newer project while the tab is open
-    await dir.write('project.json', strToU8(project(3, [A])))
+    await dir.write('project.json', strToU8(project(NEWER, [A])))
     await expect(writeFolderHandle(handle, ours)).rejects.toMatchObject({ code: 'newer-package' })
-    expect(strFromU8(await dir.read('project.json'))).toBe(project(3, [A]))
+    expect(strFromU8(await dir.read('project.json'))).toBe(project(NEWER, [A]))
   })
 
   it('Save As a WAV over a file holding a newer project is refused by the platform', async () => {
@@ -574,7 +578,7 @@ describe('an audio project ZIP read strictly, and never inflated past what it de
   it('a central directory whose record count and length disagree is refused by the reader and the guard', async () => {
     // a newer project.json appended: the count names it, the recorded length ends before it
     const twice = packPackage(
-      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(3) }),
+      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(NEWER) }),
     )
     const text = new TextDecoder('latin1').decode(twice)
     for (let i = text.indexOf('project.jsoo'); i >= 0; i = text.indexOf('project.jsoo', i + 1))
@@ -597,7 +601,7 @@ describe('an audio project ZIP read strictly, and never inflated past what it de
     const newer = packPackage(
       files({
         mimetype: AUDIO,
-        'project.json': project(2, [A]),
+        'project.json': project(NEWER, [A]),
         [A]: 'a',
         'automation.json': '{}',
       }),
@@ -643,7 +647,7 @@ describe('an audio project ZIP: the fifth review', () => {
   it('a central directory that does not end where its end record starts is refused by the reader and the guard', async () => {
     // count and length agree, and both leave out the appended newer project.json
     const twice = packPackage(
-      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(3) }),
+      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(NEWER) }),
     )
     const text = new TextDecoder('latin1').decode(twice)
     for (let i = text.indexOf('project.jsoo'); i >= 0; i = text.indexOf('project.jsoo', i + 1))
@@ -670,7 +674,11 @@ describe('an audio project ZIP: the fifth review', () => {
     const xyz = 'media/0123456789abcdef.xyz'
     const zip = rawZip([
       { name: 'mimetype', data: strToU8(AUDIO), size: AUDIO.length },
-      { name: 'project.json', data: strToU8(project(2, [xyz])), size: project(2, [xyz]).length },
+      {
+        name: 'project.json',
+        data: strToU8(project(NEWER, [xyz])),
+        size: project(NEWER, [xyz]).length,
+      },
       { name: xyz, data: deflateSync(new Uint8Array(16)), size: 1024 ** 3, deflated: true },
     ])
     expect([...unzipAudioPackage(zip).keys()].sort()).toEqual(['mimetype', 'project.json'])

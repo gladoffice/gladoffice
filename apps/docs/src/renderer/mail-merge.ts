@@ -20,7 +20,7 @@ export async function tableText(file: File): Promise<string> {
   return rowsAsText(await readSheetRows(bytes as Parameters<typeof readSheetRows>[0]))
 }
 
-export interface MergeRequest {
+interface MergeRequest {
   template: Uint8Array
   /** the document's name without its extension */
   stem: string

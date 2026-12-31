@@ -10,9 +10,11 @@ import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { categoryOf, conversions } from '@gladoffice/platform/conversions'
 import { mapLimited } from '@gladoffice/platform/map-limited'
+import type { Recipe } from '@gladoffice/platform/recipes'
+import { recipeFormat } from '../formats/recipe'
 import { jobWeight } from './convert-pool'
 import { flagString, flagStrings, type ParsedArgs } from '../args'
-import { assertAllowed, resolveInput, sameFile } from '../fs'
+import { assertAllowed, guardInputs, landsOnInput, resolveInput, sameFile } from '../fs'
 import { isPackagePath } from '../package-folder'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, newerFormatError, type CommandResult, type ErrorReason } from '../result'
@@ -144,9 +146,10 @@ export async function runBatch(
   args: ParsedArgs,
   ctx: CommandContext,
   runner: BatchRunner,
+  recipe?: Recipe,
 ): Promise<CommandResult> {
   try {
-    return await batch(args, ctx, runner)
+    return await batch(args, ctx, runner, recipe)
   } finally {
     await runner.close?.()
   }
@@ -156,9 +159,10 @@ async function batch(
   args: ParsedArgs,
   ctx: CommandContext,
   runner: BatchRunner,
+  recipe?: Recipe,
 ): Promise<CommandResult> {
   const targets = parseTargets(flagStrings(args, 'to'))
-  if (!targets.all && !targets.byCategory.size)
+  if (!recipe && !targets.all && !targets.byCategory.size)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
       reason: 'missing_argument',
     })
@@ -201,9 +205,19 @@ async function batch(
       .filter((input) => sameFile(dirname(input), outDir))
       .map((input) => basename(input).toLowerCase()),
   )
+  // nor over one through a link in the out folder, nor over the recipe
+  const sources = [...inputs, ...(recipe ? [resolve(ctx.cwd, flagString(args, 'recipe')!)] : [])]
+  guardInputs(sources)
+  const given = { ...args, batch: { sources, recipe } }
+  const isTaken = (name: string) =>
+    taken.has(name.toLowerCase()) || landsOnInput(join(outDir, name))
   const planned = inputs.map((input) => {
+    const made = recipe && recipeFormat(recipe.steps, input)
+    if (made && 'skip' in made) return { input, skip: made.skip }
     const category = categoryOf(basename(input))
-    const to = (category && targets.byCategory.get(category)) ?? targets.all
+    const to = made
+      ? (made.convertTo ?? made.ext)
+      : ((category && targets.byCategory.get(category)) ?? targets.all)
     if (!to)
       return {
         input,
@@ -211,7 +225,7 @@ async function batch(
       }
     const stem = basename(input, extname(input))
     let name = `${stem}.${to}`
-    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${stem}-${n}.${to}`
+    for (let n = 2; isTaken(name); n++) name = `${stem}-${n}.${to}`
     taken.add(name.toLowerCase())
     return { input, to, out: join(outDir, name) }
   })
@@ -224,7 +238,7 @@ async function batch(
       ctx.log(`${++started} of ${jobs.length}: ${basename(input)}`)
       try {
         const file = resolveInput(input, ctx, 'any')
-        return { done: await runner.convert(file, to!, out!, args, ctx) }
+        return { done: await runner.convert(file, to!, out!, given, ctx) }
       } catch (error) {
         return {
           failure:

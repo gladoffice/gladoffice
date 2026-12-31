@@ -45,6 +45,7 @@ import type {
   LibraryResult,
 } from '@gladoffice/music-library'
 import type { IssueDraft } from '../check'
+import { sameFile } from '../fs'
 import {
   groupExamples,
   FIELD_NOTATION,
@@ -105,7 +106,7 @@ export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
  * version did not know would be lost. `--out` to another file writes this version's file.
  */
 export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string): void {
-  if (newer.has(doc) && resolve(input) === resolve(output))
+  if (newer.has(doc) && sameFile(input, output))
     throw new CliError(
       EXIT.usage,
       packaged.has(doc)
@@ -152,6 +153,7 @@ const MUSIC_GUIDE_INTRO = [
   'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5", in paste clips too); durations "1" "2" "4" "8" "16" "32" "64" (whole = 1) with "." or ".." for dots, or {base, dots?}. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
+  'Use addNotesAt to layer notes by time (48 ticks per quarter). Use reshapeNotes to move, resize, set velocity or remove a sounding note by any event in its tie chain.',
   'Writing a melody: setBarNotes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric[en]=Twin- for a syllable of lyric version en, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
   `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
   'Music for a film cut: music_conform turns the anchor times (hits, accents, a stop) into bars whose lines land on them and gives the ops; music_read with timeline gives the start second of every bar; setSectionMix cutTails makes a gap silent (no release or reverb from before); music_render without end stops at the end of the score.',
@@ -460,6 +462,14 @@ interface RenderOptions {
   tail?: boolean
   /** the reference recording and what of it to write (docs/spec/music/reference.md, Export) */
   reference?: { audio: ReferenceAudio; mix: ReferenceMix }
+}
+
+/** a `.gladmusic` as a sound, for a score track of an audio project (docs/spec/audio.md, Score tracks) */
+export async function renderScoreSound(bytes: Uint8Array) {
+  const { readScore, scoreSound } = await import('@gladoffice/audio-core/score-source')
+  const doc = await readScore(bytes)
+  await loadMusicData(doc)
+  return scoreSound(renderScore(doc))
 }
 
 /** seconds a render without `end` fades out over at the score's end (cli-and-acceptance.md, Film timing) */

@@ -168,6 +168,28 @@ it.each([
   },
 )
 
+it('a run that goes offline after an edit ends, frees the editor and keeps the edit', async () => {
+  await setConfiguration(config)
+  const state = editor()
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(response('', true))
+    .mockRejectedValue(new TypeError('Failed to fetch'))
+  const session = createAgentSession({ surface: state.surface, sessionId: 'session', fetch })
+  sessions.push(session)
+  expect(await session.send({ text: 'Append text' })).toMatchObject({
+    outcome: 'error',
+    errorKind: 'network',
+  })
+  expect(state.document()).toBe('base AI')
+  expect(session.snapshot.status).toBe('idle')
+  expect(state.surface.endRun).toHaveBeenCalledOnce()
+  // still offline, then online again
+  expect(await session.send({ text: 'again' })).toMatchObject({ outcome: 'error' })
+  fetch.mockReset().mockResolvedValue(response('Fine'))
+  expect(await session.send({ text: 'again' })).toMatchObject({ outcome: 'finished' })
+})
+
 it("the dock tells the transport its editor's domain", async () => {
   // the fake editor is a PDF editor: Auto thinks there (docs/spec/ai.md, Thinking)
   await setConfiguration({

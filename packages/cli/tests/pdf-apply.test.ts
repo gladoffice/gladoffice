@@ -749,6 +749,37 @@ describe('mcp pdf tools', () => {
     return { isError: r.isError === true, text: content.find((c) => c.type === 'text')?.text ?? '' }
   }
 
+  it('pdf apply --region writes the dates of a footer and of page numbers as that region does', async () => {
+    const dir = tempDir()
+    const file = writeMinimalPdf(join(dir, 'one.pdf'), ['One'])
+    const dates = ops(
+      dir,
+      [
+        {
+          op: 'pdf_header_footer_add',
+          pages: [1],
+          header: '',
+          footer: '{date}',
+          margin: 30,
+          size: 10,
+        },
+        { op: 'pdf_page_numbers_add', position: 'top-center', format: '{page} of {date}' },
+      ],
+      'dates.json',
+    )
+    const written = async (region: string) => {
+      const out = join(dir, `${region}.pdf`)
+      const r = await cli(['pdf', 'apply', file, '--ops', dates, '--out', out, '--region', region])
+      expect(r.code, r.stdout).toBe(0)
+      return (await texts(out))[0]!
+    }
+    const [german, american] = await Promise.all([written('de'), written('US')])
+    expect(german.match(/\b\d{1,2}\.\d{1,2}\.\d{4}\b/g)).toHaveLength(2)
+    expect(american.match(/\b\d{1,2}\/\d{1,2}\/\d{4}\b/g)).toHaveLength(2)
+    const bad = await cli(['pdf', 'apply', file, '--ops', dates, '--region', 'Germany'])
+    expect(bad.stdout + bad.stderr).toContain('not a two-letter region')
+  })
+
   it('pdf_apply adds a Unicode text watermark to all pages', async () => {
     const file = writeMinimalPdf(join(dir, 'watermark.pdf'), ['One', 'Two'])
     const out = join(dir, 'watermarked.pdf')

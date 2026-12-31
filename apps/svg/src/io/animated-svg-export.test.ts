@@ -118,6 +118,37 @@ describe('exportAnimatedSvg', () => {
     expect(wrapper?.firstElementChild?.getAttribute('fill')).toBe('#112233')
   })
 
+  it('two keys at one time stay a jump in the animated SVG', () => {
+    const linear = { kind: 'linear' } as const
+    const jump = (values: (number | string)[]) =>
+      [0, 500, 500, 1000].map((time, index) => ({
+        id: `k${index}`,
+        time,
+        value: values[index]!,
+        easing: linear,
+      }))
+    const shape = createPath({ id: 'shape', name: 'Shape', d: 'M0 0 L1 1' })
+    const exported = exportAnimatedSvg(
+      projectWithTracks(
+        [shape],
+        [
+          track('o', 'shape', 'opacity', jump([1, 1, 0.2, 0.6])),
+          track('x', 'shape', 'x', jump([0, 10, 20, 40])),
+          track('d', 'shape', 'pathD', jump(['M0 0 L1 1', 'M0 0 L2 2', 'M0 0 L3 3', 'M0 0 L4 4'])),
+        ],
+      ),
+      { loop: false },
+    )
+    expect(exported).toMatch(
+      /49\.99%\{opacity:1;[^}]*\}50%\{opacity:0\.2;[^}]*\}100%\{opacity:0\.6;/,
+    )
+    expect(exported).toMatch(
+      /49\.99%\{transform:translate\(10px, 0px\)[^}]*\}50%\{transform:translate\(20px, 0px\)/,
+    )
+    expect(exported).toContain('keyTimes="0;0.4999;0.5;1"')
+    expect(exported).toContain('values="M0 0 L1 1;M0 0 L2 2;M0 0 L3 3;M0 0 L4 4"')
+  })
+
   it('uses spline SMIL for compatible path data and honors loop versus one-shot export', () => {
     const morph = createPath({ id: 'morph', name: 'Morph', d: 'M0 0 L20 0 Z' })
     const pathTrack = track('path', morph.id, 'pathD', [

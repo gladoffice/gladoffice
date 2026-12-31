@@ -21,7 +21,7 @@ export const LAYER = int(
 
 export const LAYERS: Field = {
   type: 'array',
-  items: int(0),
+  items: int(0, undefined, 'layer index from image_read'),
   minItems: 1,
   maxItems: 1000,
   description:

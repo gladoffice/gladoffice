@@ -18,9 +18,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 290           |
-| pptx-engine  | `6f20ab6380`    | 1364          |
+| pptx-engine  | `6f20ab6380`    | 1373          |
 | pptx-ops     | `6f20ab6380`    | 106           |
-| pptx-render  | `6f20ab6380`    | 56            |
+| pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3121          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
 | docx-engine  | `6f20ab6380`    | 4218          |
@@ -268,6 +268,9 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `packages/pptx-render/tests/glad/chart.test.ts`.
 - `src/insert.ts`: a picture already in the deck keeps its part's extension. Test:
   `tests/glad/picture-ext.test.ts`.
+- `src/index.ts`: a member turned 45 to 135 degrees lies on its side in a group stretched unevenly
+  (`src/glad/lying.ts`). Test: `tests/glad/lying.test.ts`. `src/parse.ts`, `src/types.ts`: a picture
+  fill keeps what is cut off its sides. Test: `packages/pptx-artboard/tests/smartart.test.ts`.
 - `src/page-master.ts`: the notes and handout themes, copies of the deck's, have its pictures. Test:
   `tests/glad/theme-copy.test.ts`.
 - `src/font-replace.ts`: the font list a save writes has a fixed order (`check:locale-calls`).
@@ -335,6 +338,9 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
 - `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
 - `src/build-slide.ts`, `src/render-tree.ts`: the mark of an editable chart is read from the model, as in
   pptx-engine. Test: `tests/chart-layout-parts.test.ts`, where upstream looks for the text.
+- `src/coords.ts`: the same rule for a member that lies on its side as in pptx-engine. Test:
+  `tests/coords.test.ts`, with cases of ours. `src/fill.ts`, `src/render-tree.ts`: the crop of a picture fill,
+  as in pptx-engine.
 - `src/image-dpi.ts`: without the `Buffer` import, as it asks for the global itself: Docs opens
   without that package. Test: `tests/image-dpi.test.ts`, `tools/tests/check-web-build-lazy.test.mjs`.
 - `src/preset-geometry.ts`: the rounded callout as one outline, and a connector's bends far outside

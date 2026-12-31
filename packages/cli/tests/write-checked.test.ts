@@ -62,7 +62,7 @@ it('an audio project of a newer version saved there while the repair runs is nev
   const newer = packPackage(
     new Map([
       ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.audio+zip')],
-      ['project.json', new TextEncoder().encode('{"format":"gladaudio","schema":1,"minor":3}')],
+      ['project.json', new TextEncoder().encode('{"format":"gladaudio","schema":1,"minor":4}')],
     ]),
   )
   repair.during = () => writeFileSync(path, newer)

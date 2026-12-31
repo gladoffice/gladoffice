@@ -638,6 +638,7 @@
             animated={hasAnimatedTrack('fillColor')}
             several={nodes.length > 1}
             mixed={fillMixed}
+            onOpen={(open) => (editor.view.fillPickerOpen = open)}
             onChange={(paint: Paint, mergeKey) =>
               executePatch({ fill: paint }, 'Change fill', mergeKey)}
           />

@@ -12,6 +12,10 @@
       ['duplicateBar', () => env.apply([{ op: 'duplicateBar', section: m.section, bar: m.bar }])],
       ['deleteBar', () => env.apply([{ op: 'deleteBar', section: m.section, bar: m.bar }])],
       ['editChord', () => env.editChord(m)],
+      [
+        'respellNotes',
+        () => env.applyLate(env.spans(m).map((span) => ({ op: 'respellNotes', ...span }))),
+      ],
       ['pasteAsNewBars', () => void env.paste(m.section, m.bar)],
     ] as const
 </script>

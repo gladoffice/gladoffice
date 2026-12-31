@@ -14,6 +14,8 @@ interface Place {
 export interface RampWord extends Place {
   type: 'rit' | 'accel'
   report: Report
+  /** the tempo it reaches as a part of the one before, where the file says so */
+  factor?: number
   /** where the dashes written with it stop */
   stop?: Place
 }
@@ -54,6 +56,8 @@ export function writtenTempo(
   return bpm
 }
 
+/** The attribute of a rit.'s words that says how much slower: a MuseScore file's own (mscx.ts). */
+export const TEMPO_FACTOR = 'gladoffice-factor'
 /** The default amount of a ramp with no tempo to reach (score-model.md, Played tempo). */
 const FACTOR = { rit: 0.75, accel: 1.33 }
 
@@ -84,6 +88,9 @@ export function placeRamps(
       return word.index + 1 < bars.length ? [{ ...word, index: word.index + 1, at: 0 }] : []
     })
   const ramps = placed(words)
+  /** a line that stops at a bar's end reaches the next one, past the last bar too */
+  const stopOf = ({ stop }: RampWord): Place[] =>
+    !stop ? [] : stop.at < lengths[stop.index]! ? [stop] : [{ index: stop.index + 1, at: 0 }]
   const restored = placed(restores)
   // at one place the restored tempo comes first: an accel. there starts from it
   const events: (Place & { ramp?: RampWord; restore?: RestoreWord })[] = [
@@ -118,7 +125,7 @@ export function placeRamps(
       ...changes,
       ...restored,
       ...ramps.filter((other) => other !== ramp),
-      ...(ramp.stop ? [ramp.stop] : []),
+      ...stopOf(ramp),
     ]
       .filter((place) => order(place, ramp) > 0)
       .sort(order)
@@ -129,9 +136,10 @@ export function placeRamps(
     // the default amount is of the tempo last written, never of one a default reached: rit.
     // after rit. with no tempo between does not compound (Puccini's Crisantemi)
     const written = writtenTempo(bars, opening, ramp.index, ramp.at, defaults)
-    const amount = Math.round(written * FACTOR[ramp.type])
-    const bpm = goes ? target : Math.min(BPM_RANGE.max, Math.max(BPM_RANGE.min, amount))
-    if (bpm !== amount && !goes)
+    const amount = Math.round(written * (ramp.factor ?? FACTOR[ramp.type]))
+    const bpm =
+      goes && !ramp.factor ? target : Math.min(BPM_RANGE.max, Math.max(BPM_RANGE.min, amount))
+    if (bpm !== amount && bpm !== target)
       ramp.report('approximated', 'rit./accel. default amount limited to the tempo range')
     bar.ramp = {
       bpm,

@@ -512,12 +512,17 @@ export const DOC_VALUES: Record<string, Schema> = {
         ]),
       ),
       ink: list(
-        obj({ page: str, at: atLeast0, end: atLeast0, gone: atLeast0, d: str }, [
-          'page',
-          'at',
-          'end',
-          'd',
-        ]),
+        obj(
+          {
+            page: str,
+            at: atLeast0,
+            end: atLeast0,
+            gone: atLeast0,
+            d: str,
+            highlighter: { const: true },
+          },
+          ['page', 'at', 'end', 'd'],
+        ),
       ),
       laser: list(list(list({ type: 'number' }, { minItems: 3, maxItems: 3 }), { minItems: 1 })),
     },

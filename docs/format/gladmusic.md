@@ -18,8 +18,8 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Extension     | `.gladmusic`                             |
 | Media type    | `application/vnd.gladoffice.music+json`  |
 | Encoding      | UTF-8 JSON (a leading byte order mark is ignored) |
-| Version field | `"schema": 2` and, for a file with lyrics or whose tracks keep their sounds, `"minor": 1` (this version is 2.1; Versions and extensions) |
-| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.1.json](https://gladoffice.com/schema/gladmusic-2.1.json)) |
+| Version field | `"schema": 2` and, for a file that uses what a minor version added, `"minor": 1` or `2` (this version is 2.2; Versions and extensions) |
+| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.2.json](https://gladoffice.com/schema/gladmusic-2.2.json)) |
 | Reader        | `readMusicFile` / `parseMusicFile` (`packages/music-core/src/file.ts`) |
 | Writer        | `serializeText` / `writeMusicText` (`packages/music-core/src/file-text.ts`) |
 
@@ -80,7 +80,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
-| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics` or a `reference`, and none otherwise |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `2` when a bar has a curve of a track's volume or pan (Bar strings), else `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics` or a `reference`, and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (a string of at most 200 characters; the file's own, never taken from the file name), then, all optional, the common metadata (`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and `transcription` (The song's metadata, below) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
@@ -124,6 +124,7 @@ its licence `license` `"CC0-1.0"`, or `licenseText` `"Public domain"`.
 | `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a renamed preset opens under its new name; a name this version does not know is kept with its `params` and plays as a fallback: the nearest preset for a removed one, else its role's preset for an auto track, else the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults; a name the preset no longer has is kept but does not play); optional, both or neither (2.1): `engine` (the voice engine version, a whole number 1 to 1000; GladOffice writes `1`) and `voice` (the track's sound itself, below: Kept instrument sounds) |
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
+| `transpose`  | 2.2, notes tracks only, optional: how many semitones the part sounds from where its player reads it (a B♭ clarinet `-2`), a whole number from -36 to 36, not 0. The file's notes, chords and key stay the sounding ones; only the drawn staff moves |
 | `part`       | optional (2.1): 1 to 64 characters naming the part the track is a staff of; neighbouring tracks with the same `part` are one instrument's grand staff (a MusicXML import writes the part's id on each staff of a part of several staves; a MusicXML export writes each track as a part of its own and leaves `part` out) |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
 
@@ -164,6 +165,8 @@ in this order: the changes at the bar's start, the chord symbols, the marks at i
 | `tempo=96`                   | a new tempo in BPM |
 | `ramp=80:4`                  | reach 80 BPM over 4 bars (ritardando or accelerando) |
 | `tempoAt=96:100,144:90`      | tempo changes inside the bar: tick : BPM, … |
+| `volume[TRACK]=0:-60,96:0`   | 2.2: a curve of track `TRACK`'s volume: tick : dB, …; the dB are added to the track's level, −60 (silence) to 12 |
+| `pan[TRACK]=0:-1,144:1`      | 2.2: a curve of its pan: tick : pan, …; −1 (left) to 1 (right), in place of the track's `pan` |
 | `segno`, `coda`, `repeatStart` | flags |
 | `ending=1,2`                 | a volta: the passes that play this bar |
 | `SYMBOL` or `SYMBOL@BEAT`    | a chord symbol at beat 1, or at whole beat `BEAT` (1-based) |
@@ -177,6 +180,13 @@ across bar lines. A symbol that reads as a flag, or holds a character that bare 
 cannot hold (such as `=`), is braced: `{coda}`, `{N.C. 2}@3`. An unbraced `name=value`
 token whose name is not a mark above is refused (a newer minor version's mark: Versions
 and extensions).
+
+**Curves** (2.2). The points of a track's curve lie in the bars they sound in: ticks from the
+bar's start, rising, each before the bar's end, at most 256 in a bar for a track and a curve.
+As the song plays, a repeat's points again each time, they make one curve: the value moves
+in a straight line over time from point to point, across bars and sections, and holds before
+the first point and after the last. Any track may have them, an accompaniment track too, and
+a held note follows them while it sounds.
 
 ## Event strings
 
@@ -603,7 +613,10 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 ## Versions and extensions
 
-`schema` is the major version and the optional `minor` the minor one; this version is 2.1.
+`schema` is the major version and the optional `minor` the minor one; this version is 2.2.
+Version 2.2 added the curves of a track's volume and pan (the `volume[…]` and `pan[…]` bar
+tokens: Bar strings) and a transposing part's `transpose` (Tracks); an older reader opens such a
+song read-only, plays its steady levels and draws the part as it sounds.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
 instrument sounds), lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions) and
 the common metadata in `meta` with music's `transcription` (The song's metadata), the
@@ -612,7 +625,7 @@ and bar tokens: Kept MusicXML elements); a 2.0
 reader opens a file with kept sounds or lyrics read-only and plays the presets. Nothing was
 released before 2.1, so 2.0 never had a lyric mark or metadata field of its own: words are
 always in versions, and authors in `authors`. GladOffice writes the lowest version that holds
-the song: `"minor": 1` when the song has `lyrics` or a `reference`, a track keeps its sound or a
+the song: `"minor": 2` when a bar has a curve, `"minor": 1` when the song has `lyrics` or a `reference`, a track keeps its sound or a
 note or bar keeps a MusicXML element, and no `minor`
 (2.0) otherwise. Following the rule of [README.md](README.md) (Versions and extensions):
 
@@ -621,7 +634,7 @@ note or bar keeps a MusicXML element, and no `minor`
   version reads 2). Update GladOffice to open it." (the app shows its newer-file notice, the
   command line the `newer_format` code). An older schema gives "schema is not 2". A missing
   or non-integer schema gives "schema is not a number".
-- A file of the same major and a **newer minor** version (`"schema": 2, "minor": 2`) opens:
+- A file of the same major and a **newer minor** version (`"schema": 2, "minor": 3`) opens:
   keys this version does not define and marks its grammar does not have (an unknown `;mark`
   or `;name=value` in an event string, an unknown `name=value` in a bar string, an unknown
   field of a pattern) are ignored. GladOffice says the file was made by a newer GladOffice

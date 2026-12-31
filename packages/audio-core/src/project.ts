@@ -20,10 +20,12 @@ import {
   type Track,
 } from './model'
 import {
+  CURVES_MINOR,
   GLADAUDIO_MINOR,
   GLADAUDIO_SCHEMA,
   LIMITS,
   MEDIA_FILE,
+  TAGS_MINOR,
   type MediaExt,
 } from './project-fields'
 import {
@@ -47,6 +49,7 @@ import {
 import { keepableSource } from './source-keep'
 import { resampleTo } from './resample'
 import { keepSourceMedia, sourceMediaOf, type SourceMedia } from './source-media'
+import { noteSpeakers, speakersOf } from './speakers'
 import { readWav } from './wav'
 
 export { ProjectError, type ProjectJson, type ProjectMeta } from './project-json'
@@ -322,7 +325,16 @@ function fitted(channels: Channels, frames: number): Channels {
  */
 export async function decodeProject(
   pkg: ProjectPackage,
-  { decode, signal }: { decode?: SourceDecoder; signal?: AbortSignal } = {},
+  {
+    decode,
+    score,
+    signal,
+  }: {
+    decode?: SourceDecoder
+    /** renders a score (docs/spec/audio.md, Score tracks) */
+    score?: SourceDecoder
+    signal?: AbortSignal
+  } = {},
 ): Promise<{ doc: AudioDoc; info: ProjectInfo; warnings: ProjectWarning[] }> {
   const { project } = pkg
   const rate = project.sampleRate
@@ -346,19 +358,21 @@ export async function decodeProject(
       }
   const files = playedFiles(project)
   checkDecodedSize(project, pkg.media, files)
-  const missing = files.filter((f) => !OWN.has(MEDIA_FILE.exec(f)![2] as MediaExt))
-  if (missing.length && !decode) throw new SourceUnavailableError(missing)
+  const extOf = (file: string) => MEDIA_FILE.exec(file)![2] as MediaExt
+  const decoderOf = (file: string) => (extOf(file) === 'gladmusic' ? score : decode)
+  const missing = files.filter((f) => !OWN.has(extOf(f)) && !decoderOf(f))
+  if (missing.length) throw new SourceUnavailableError(missing)
   const decoded = new Map<string, Channels>()
   for (const file of files) {
     signal?.throwIfAborted()
     const source = project.sources.find((s) => s.file === file)!
     const bytes = pkg.media.get(file)!
-    const ext = MEDIA_FILE.exec(file)![2] as MediaExt
+    const ext = extOf(file)
     let channels: Channels
     try {
       channels = OWN.has(ext)
         ? (ext === 'wav' ? readWav(bytes) : readFlac(bytes)).channels
-        : (await decode!(bytes, source)).channels
+        : (await decoderOf(file)!(bytes, source)).channels
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') throw error
       if (!pkg.newer) throw new ProjectError(`${file} is empty or damaged`)
@@ -373,7 +387,7 @@ export async function decodeProject(
         message: `${file}: decoded to ${length} frames, the project says ${source.frames}; fitted to ${source.frames}`,
         file,
       })
-    const fit = fitted(channels, source.frames)
+    const fit = noteSpeakers(fitted(channels, source.frames), speakersOf(channels))
     const toRate = (c: Channels) =>
       source.rate === rate ? c : resampleTo(c, Math.round((source.frames * rate) / source.rate))
     // the fewer channels are resampled, so no buffer passes the size the decoded-size check counted
@@ -410,6 +424,7 @@ export async function decodeProject(
     mute: t.mute ?? false,
     solo: t.solo ?? false,
     ...(t.ducking ? { ducking: t.ducking } : {}),
+    ...(t.curves ? { curves: t.curves } : {}),
     ...(t.pan ? { pan: t.pan } : {}),
     ...(t.colour !== undefined ? { colour: t.colour } : {}),
     ...(t.extensions ? { extensions: t.extensions } : {}),
@@ -468,6 +483,13 @@ async function mediaFor(
 /** a clip id: c1, c2…, the first free number */
 const CLIP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
+/** the lowest minor that has what the file uses (README, Versions and extensions) */
+function minorOf(tracks: readonly ProjectTrack[], info: ProjectInfo, sounds: readonly string[]) {
+  if (sounds.some((file) => file.endsWith('.gladmusic'))) return { minor: 3 }
+  if (tracks.some((t) => t.curves)) return { minor: CURVES_MINOR }
+  return info.tags ? { minor: TAGS_MINOR } : {}
+}
+
 /**
  * The entries of a document's project (Layout): every sound a clip plays once under
  * `media/`, its own bytes or a render source; the clips with their ids (a new or repeated
@@ -492,7 +514,10 @@ export async function writeProject(
   const fileOf = async (channels: Channels): Promise<string> => {
     const known = files.get(channels)
     if (known) return known
-    const note = await mediaFor(channels, rate, render)
+    // samples an edit made have no note of their own
+    const note = await mediaFor(channels, rate, (c, r) =>
+      render(noteSpeakers(c, speakersOf(c) ?? doc.speakers), r),
+    )
     note.file ??= `media/${await mediaHash(note.bytes)}.${mediaExtOf(note.bytes)!}`
     if (!sources.has(note.file)) {
       sources.set(note.file, {
@@ -559,6 +584,7 @@ export async function writeProject(
       ...(track.mute ? { mute: true } : {}),
       ...(track.solo ? { solo: true } : {}),
       ...(track.ducking ? { ducking: { ...track.ducking } } : {}),
+      ...(track.curves ? { curves: track.curves } : {}),
       ...(track.colour !== undefined ? { colour: track.colour } : {}),
       clips,
       ...(track.extensions ? { extensions: { ...track.extensions } } : {}),
@@ -575,8 +601,8 @@ export async function writeProject(
   const project: ProjectJson = {
     format: 'gladaudio',
     schema: GLADAUDIO_SCHEMA,
-    // the lowest minor that has what the file uses (README, Versions and extensions)
-    ...(info.tags ? { minor: GLADAUDIO_MINOR, tags: info.tags } : {}),
+    ...minorOf(tracks, info, [...media.keys()]),
+    ...(info.tags ? { tags: info.tags } : {}),
     sampleRate: rate,
     channels: doc.channelCount,
     ...(info.bits === 24 ? { bits: 24 as const } : {}),

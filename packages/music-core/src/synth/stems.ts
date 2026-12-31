@@ -63,7 +63,7 @@ export function scoreStems(score: MusicDoc, options: StemOptions = {}): Stems {
   const length =
     options.to === undefined ? total : Math.min(total, Math.round(options.to * sampleRate))
   const heard = specs
-    .map((spec) => ({ spec, gains: trackGains(doc, spec.track, spec.section) }))
+    .map((spec) => ({ spec, gains: trackGains(doc, spec) }))
     .filter(({ gains }) => gains.dryL || gains.dryR)
   const tracks = doc.tracks.filter((track) => heard.some(({ spec }) => spec.track.id === track.id))
   // without the limiter's curve the master's drive and level are one gain: the stems add up

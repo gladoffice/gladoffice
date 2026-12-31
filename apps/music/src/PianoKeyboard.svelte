@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { blackKey } from './entry'
   import { pitchName, type KeyInfo } from '@gladoffice/music-core'
 
   /**
@@ -20,10 +21,9 @@
 
   const LOW = 36
   const HIGH = 96
-  const BLACK = new Set([1, 3, 6, 8, 10])
   const keys: { pitch: number; black: boolean; white: number }[] = []
   for (let pitch = LOW, white = 0; pitch <= HIGH; pitch++) {
-    const black = BLACK.has(pitch % 12)
+    const black = blackKey(pitch)
     keys.push({ pitch, black, white: black ? white : white++ })
   }
   let strip: HTMLDivElement

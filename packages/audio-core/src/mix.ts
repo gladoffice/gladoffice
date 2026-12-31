@@ -4,7 +4,9 @@
  * like): the sum of the tracks with each one's volume, pan, mute and solo; a track with
  * ducking lowers the others while it sounds. The editor, the CLI and MCP all render with it.
  */
+import { applyCurve, volumeCurveGain } from '@gladoffice/gladformat/curve'
 import { atOnce } from '@gladoffice/platform/slices'
+import { noteSpeakers } from './speakers'
 import {
   addClips,
   assertMixable,
@@ -72,8 +74,8 @@ export function mixSteps(doc: AudioDoc, from = 0, to = doc.length): Generator<vo
       const part = out.map((c) => c.subarray(start, start + step))
       const frames = part[0]!.length
       const [a, b] = [from + start, from + start + frames]
-      // only a ducking track is rendered on its own (its level drives the others); every
-      // other track adds its clips straight into the mix
+      // only a track that ducks (its level drives the others) or has curves is rendered on its
+      // own; every other track adds its clips straight into the mix
       const rendered = new Map<Track, Channels>()
       const gains = levels.size ? new Float32Array(frames).fill(1) : undefined
       for (const [track, level] of levels) {
@@ -82,9 +84,13 @@ export function mixSteps(doc: AudioDoc, from = 0, to = doc.length): Generator<vo
         levels.set(track, duck(gains!, samples, track.ducking!, sampleRate, window, level))
       }
       for (const track of heard) {
-        const gain = (c: number) => track.volume * panGain(track.pan, c, channelCount)
-        const samples = rendered.get(track)
+        const pan = track.curves?.pan ? 0 : track.pan
+        const gain = (c: number) => track.volume * panGain(pan, c, channelCount)
+        const samples =
+          rendered.get(track) ??
+          (track.curves ? renderClips(track.clips, channelCount, a, b) : undefined)
         if (samples) {
+          if (track.curves) shape(samples, track, a, track.ducking ? undefined : gains)
           for (let c = 0; c < channelCount; c++) {
             const target = part[c]!
             const source = samples[c]!
@@ -98,8 +104,17 @@ export function mixSteps(doc: AudioDoc, from = 0, to = doc.length): Generator<vo
       }
       yield
     }
-    return out
+    return noteSpeakers(out, doc.speakers)
   })()
+}
+
+/** a track's own samples, the first at frame `from`, times its curves and the ducking by others */
+function shape(samples: Channels, { curves }: Track, from: number, gains?: Float32Array): void {
+  samples.forEach((channel, c) => {
+    if (curves?.volume) applyCurve(channel, curves.volume, from, volumeCurveGain)
+    if (curves?.pan) applyCurve(channel, curves.pan, from, (v) => panGain(v, c, samples.length))
+    if (gains) for (let i = 0; i < channel.length; i++) channel[i]! *= gains[i]!
+  })
 }
 
 /**

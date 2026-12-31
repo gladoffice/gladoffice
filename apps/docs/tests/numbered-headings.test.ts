@@ -14,7 +14,7 @@ import { buildDocumentContext, serializeRangeToHtml } from '@gladoffice/docs-cor
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 import { withNumberedHeadings } from '@gladoffice/docs-core/numbered-headings'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { encodeDocsAs } from '../src/web/save-as'
+import { encodeDocsAs } from '../src/web/save-encode'
 import { exportMarkdownFile } from '../src/renderer/markdown-files'
 
 const p = (text: string, props = '') =>

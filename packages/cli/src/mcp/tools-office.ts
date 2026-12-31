@@ -34,6 +34,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'target format, or <category>=<format> (docs=pdf); a file\'s formats: export; all: guide("export")',
       },
       'out',
+      { key: 'recipe', description: 'recipe file, not to; alone: its steps' },
       'force',
       { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
       {
@@ -383,6 +384,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'fingerprint',
       'author',
+      { key: 'region', description: 'of {date}, e.g. DE' },
       'password',
       'dry-run',
       'out',

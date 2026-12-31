@@ -70,6 +70,32 @@ describe('the AI in use', () => {
     expect([use.aiInUse(), use.ai.available]).toEqual(['app', true])
   })
 
+  it('storage that stops answering changes nothing when the window comes back', async () => {
+    const use = await load()
+    use.setUsable(true)
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError')
+    })
+    use.applyStoredOnReturn(async () => true)
+    window.dispatchEvent(new Event('focus'))
+    await new Promise((done) => setTimeout(done, 0))
+    expect([use.aiInUse(), use.ai.available]).toEqual(['app', true])
+  })
+
+  it('a choice that could not be written stays over the older one still readable', async () => {
+    localStorage.setItem(KEY, 'outside')
+    const use = await load()
+    use.setUsable(true)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    use.chooseAi('app')
+    use.applyStoredOnReturn(async () => true)
+    window.dispatchEvent(new Event('focus'))
+    await new Promise((done) => setTimeout(done, 0))
+    expect([use.aiInUse(), use.ai.available]).toEqual(['app', true])
+  })
+
   it("another window's choice takes effect when this window comes back, and ends the outside sessions", async () => {
     // A had no key and an outside client; B saved the first key, which chose this app's AI
     const use = await load()

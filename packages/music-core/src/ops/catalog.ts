@@ -27,6 +27,9 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'deleteNote',
       'transpose',
       'moveNotes',
+      'addNotesAt',
+      'reshapeNotes',
+      'respellNotes',
       'addTuplet',
       'removeTuplet',
       'insertGrace',
@@ -86,16 +89,18 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'moveTrack',
       'setTrackName',
       'setTrackClef',
+      'setTrackTranspose',
       'freezeTrack',
     ],
   },
   {
     name: 'sound',
-    summary: 'instruments, mix, accompaniment patterns, master',
+    summary: 'instruments, mix, volume and pan over time, accompaniment patterns, master',
     ops: [
       'setTrackInstrument',
       'setTrackMix',
       'setSectionMix',
+      'setTrackCurve',
       'setTrackPattern',
       'setAccompanimentStyle',
       'setMaster',
@@ -153,15 +158,27 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
     '{"op":"setSectionMix","section":"a","track":"kick","mute":true}',
     '{"op":"setSectionMix","section":"a","track":"pad","gainDb":4}',
   ],
+  setTrackCurve: [
+    '{"op":"setTrackCurve","track":"pad","param":"volume","section":"a","bar":1,"toBar":2,"points":[{"value":-60},{"bar":2,"at":96,"value":0}]}',
+    '{"op":"setTrackCurve","track":"pad","param":"pan","section":"a","bar":1,"points":[]}',
+  ],
   addTrack: [
     '{"op":"addTrack","role":"bass","name":"Bass line"}',
     '{"op":"addTrack","kind":"auto","role":"drums","drum":"snare"}',
   ],
   setTrackName: ['{"op":"setTrackName","track":"melody","name":"Violin I"}'],
   setTrackClef: ['{"op":"setTrackClef","track":"melody","clef":"tenor"}'],
+  respellNotes: ['{"op":"respellNotes","section":"a","bar":1,"toBar":4,"track":"melody"}'],
+  setTrackTranspose: ['{"op":"setTrackTranspose","track":"melody","semitones":-2}'],
   freezeTrack: ['{"op":"freezeTrack","track":"arp"}'],
   moveNotes: [
     '{"op":"moveNotes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
+  ],
+  addNotesAt: [
+    '{"op":"addNotesAt","section":"a","notes":[{"bar":1,"at":24,"pitch":"E4","ticks":48}]}',
+  ],
+  reshapeNotes: [
+    '{"op":"reshapeNotes","section":"a","notes":[{"bar":1,"note":1}],"moveTicks":12,"vel":0.8}',
   ],
   paste: [
     '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":"D5","dur":"4"},{"pitch":"E5","dur":"2"}]}}',

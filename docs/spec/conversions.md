@@ -1393,6 +1393,83 @@ files' formats`, `on a phone the map lists the targets instead of arrows`; the H
   site's map E2E (`e2e/styles-site/help.spec.ts`) passes unchanged, and its page list is
   unchanged by the category moves.
 
+### 10.9 Recipes (decision 2026-12-30)
+
+A recipe is a saved list of steps that Batch convert, the CLI and the MCP `convert` tool run on
+many files. It is plain data, `{ "version": 1, "name": …, "steps": [{ "step": …, "options": {…} }] }`:
+no scripts, expressions, branches or loops. `@gladoffice/platform/recipes` is the one module that
+knows the steps, checks a recipe, writes it as a file or a link and says what a file becomes; the
+page, the CLI and MCP only call it.
+
+| Step              | Takes    | Options (start value)                                                                                                                                                                                                                       | What runs                                                                                                          |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pdf-ocr`         | PDF      | `languages` (`["eng"]`, up to 3)                                                                                                                                                                                                            | `pdf_ocr`, pages without text only                                                                                 |
+| `pdf-compress`    | PDF      | `quality` high, medium (start) or low                                                                                                                                                                                                       | `pdf_compress`                                                                                                     |
+| `pdf-watermark`   | PDF      | `text`, `size` 4–144 pt (48), `angle` (45), `opacity` % (25), `color`                                                                                                                                                                       | `pdf_watermark_add`, centred on every page                                                                         |
+| `pdf-clean`       | PDF      | none                                                                                                                                                                                                                                        | `cleanPdf`                                                                                                         |
+| `image-resize`    | pictures | `mode` percent or fit; `percent` 1–400 (50); `width` × `height` px (1920 × 1080), fit never enlarges                                                                                                                                        | the `imageSize` op                                                                                                 |
+| `image-watermark` | pictures | `mark` text or logo; `text` and `color`, or `logo` (a PNG, JPEG or WebP as a data URL, at most 300 KB); `position` nine points or `tile`; `size` % (30: the mark's longer side of the picture's shorter one); `angle` (0); `opacity` % (50) | the `text`, `insertPicture`, `transform`, `setLayer` and `move` ops                                                |
+| `image-compress`  | pictures | `quality` 1–100 (80)                                                                                                                                                                                                                        | the quality JPEG, WebP or AVIF is written with                                                                     |
+| `image-clean`     | pictures | none                                                                                                                                                                                                                                        | written without the file's EXIF, XMP and comments; the pixels are not written anew when no other step changes them |
+| `export`          | any      | `to`, a target of the conversion table; the last step only                                                                                                                                                                                  | the picture's writer, else the file's own converter                                                                |
+
+- **Angles** are degrees counter-clockwise, in both watermarks.
+- **One kind.** PDF steps and picture steps do not mix in a recipe: no file would fit both. A
+  recipe of `export` alone takes any file.
+- **Checked whole.** Unknown steps, fields and values, a missing version, more than 20 steps, a
+  name over 100 characters and a file over 1 MB are refused with what is wrong; a newer
+  version says that a newer GladOffice made it. A left-out option has its start value. An option its
+  mode does not use is dropped. A watermark without its text or logo opens for editing but does not
+  run.
+- **Opened once, written once.** PDF steps run in one op batch on the open document
+  (`apps/pdf/src/headless/recipe.ts`; only `pdf-clean`, which writes the file anew, divides
+  it). A picture is one open document (`packages/image-editor/src/batch/recipe.ts`), written once in its final format:
+  its own, PNG where that is not written (HEIC, camera RAW), or the exported picture format. `export` to another kind of file
+  gives the result to that file's converter; a picture goes there as a PNG, or a JPEG when the recipe has `image-compress`.
+- **Files that do not fit** are named with their reason, as 10.3's skipped files: another kind,
+  no such target, an animated picture (a step would keep one frame), `image-compress` where the written format has
+  no quality.
+- **No loss for nothing.** A picture no step changes keeps its bytes, and `image-compress` never
+  gives a larger file than it was given. What else the written format cannot keep (a TIFF's other
+  pages, a PSD's effects) is said in the notes. A TIFF to clean is always written anew.
+- **The watermark is a layer**: a text stays a text layer; a logo is a picture layer; `tile` is
+  one picture layer of the turned mark repeated in staggered rows. `.gladimage` and PSD keep it, other formats show it burnt in.
+- **The page.** "Use a recipe" is the third choice under Convert to. Its part loads when chosen: the saved recipes, the name, the steps (add, remove, Move up,
+  Move down, their options), Save, Delete, Save as file, Open file, Copy link. Saved recipes are in this browser's
+  storage (`gladoffice.convert.recipes`; the desktop app's own), and go with a settings
+  export. A storage that refuses says so.
+- **Links** are `#/convert?recipe=<base64url>`: the recipe is in the fragment, which no
+  browser sends to a server (a `recipe` in the address's search is not read). A logo is left
+  out, which the page says; the reader chooses one. A recipe from a file or link only fills the
+  form, with a line saying where it came from. It runs when Convert is pressed, and is saved when Save is.
+- **Cancel** ends as 10.3 says; it also stops text recognition at once. Pages that could not be
+  read are named (`pages_not_read`).
+- **CLI and MCP.** `gladoffice convert <files> --recipe <file> --out <folder>` (MCP
+  `recipe`); each output's format comes from the recipe, so `--to` is refused with it. Neither an input nor the recipe is ever written over. Without files,
+  `--recipe <file>` checks the recipe and prints its steps.
+- **Left out**, as they need engine work: a logo, a position or tiles in the PDF watermark;
+  steps for Office files; steps after an export.
+
+Acceptance:
+
+- Unit (`packages/platform/tests/recipes.test.ts`): the round trip through file and link, and what
+  a damaged, oversized, newer or unknown recipe is refused with.
+- MCP (`packages/cli/tests/mcp.test.ts`): `the convert tool runs a recipe, and alone it says its steps`.
+- Unit (`apps/pdf/tests/engine/headless-recipe.test.ts`, `packages/image-editor/tests/batch-recipe.test.ts`):
+  each step in its core; the watermark is a layer at its place and a tile covers the picture in one.
+- Unit (`apps/web/tests/convert-recipe.test.ts`): `a recipe names the files it does not take, and
+runs the others`, `the export at the end converts what the steps made, not the user's file`,
+  `Cancel keeps the finished files whole and nothing of the running one`; component
+  (`apps/web/tests/components/convert-recipe-part.test.ts`): `steps are added, moved and removed,
+and an export stays last`, `a link's recipe is shown as from outside, and a damaged one is
+refused`.
+- CLI (`packages/cli/tests/convert-recipe.test.ts`): `two steps run on ten files`, `the watermark is
+a layer in .gladimage and burnt in for PNG`, `a scan is read, marked, cleaned and exported as
+text`, `a file that does not fit is skipped with its reason`, `a recipe without files prints its
+steps, and a wrong one says what is wrong`; the size budget (`mcp.test.ts`).
+- E2E (`e2e/web/batch-recipe.spec.ts`, Chromium): `a recipe is built, saved, run on two pictures and
+opened from its link`.
+
 ## 11. Macro-enabled Office files (coordinator decision, 2026-11-25)
 
 One rule for `.docm` and `.dotm` (Docs), `.xlsm` and `.xltm` (Sheets; an `.xltm` opens as a
@@ -2153,10 +2230,10 @@ a link to each: `detail.file_urls`) and `skipped` (`{ input, code, message, sugg
 converted, else the exit code of the first refusal's code. One input without `--out` or with a file `--out`
 behaves as before. Output names are unique in the batch (`a.pdf`, `a-2.pdf`), and an input of
 the batch in the out folder counts as taken, so even with `--force` no output replaces an input
-(`convert a.docx a.pdf --to docs=pdf --out .` writes `a-2.pdf`). The MCP `convert` tool takes `files` (an array of paths and globs) in
+(`convert a.docx a.pdf --to docs=pdf --out .` writes `a-2.pdf`; a PDF's page pictures beside an input `a-01.png` are `a-2-01.png`, …). Any other output that would land on an input, by name or through a link, is refused. The MCP `convert` tool takes `files` (an array of paths and globs) in
 place of `file` when there are several, `to` as above and `out` as the folder; its schema
 stays within the MCP budget (`packages/cli/tests/mcp.test.ts`), trimming descriptions where
-needed.
+needed. `--recipe <file>` (MCP `recipe`) runs a recipe in place of `--to` (section 10.9).
 
 Acceptance (`packages/cli/tests/convert-batch.test.ts`): `convert takes several paths and
 globs into an out folder`, `--to per category picks each file's target`, `a file with no

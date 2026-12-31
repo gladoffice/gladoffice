@@ -75,6 +75,7 @@ import { writeComments } from './comments'
 import type { PptxSource } from './import'
 import { writeNotes } from './notes'
 import { recolorXml } from './recolor'
+import type { FileEffects } from './file-effects'
 import { FRAME_FILL, FRAME_LINE, frameDescr } from './frame'
 import { addSvgBlip } from './svg-blip'
 import { drawnKey, masterPackage, slotsFor } from './masters-export'
@@ -498,6 +499,7 @@ export function writeSlideSettings(
   page: Page,
   written: Written,
   notice: ExportNotice[],
+  effects?: FileEffects,
 ): void {
   notice.push(...lostOutlines(index, page.elements, written))
   writeLinks(
@@ -525,7 +527,7 @@ export function writeSlideSettings(
     if (el?.type !== 'group') return own
     return el.children.map((c) => spidOf(c.id)).find((spid) => spid !== undefined)
   }
-  if (animated.length) writeTiming(opened, index, animated, notice, spidOf)
+  if (animated.length) writeTiming(opened, index, animated, notice, spidOf, effects)
   if (page.transition || page.transitionSound)
     writeTransition(opened, index, page.transition, noteEffect, page.transitionSound)
   if (page.advanceAfter !== undefined)

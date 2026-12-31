@@ -108,6 +108,7 @@ function boneAwareCommand(
   project: Project,
   currentTime: number,
   autoKey: boolean,
+  posePatch: PosePatch | undefined,
 ): Command {
   const { boneId } = change
   // a chain's rotation below full mix is keyed as its FK value, which the mix blends with
@@ -119,7 +120,9 @@ function boneAwareCommand(
   for (const property of BONE_PROPERTIES) {
     const value = change.values[property]
     const before = property === 'scaleX' ? stretchOf(shown) : shown[property]
-    if (typeof value !== 'number' || !Number.isFinite(value) || value === before) continue
+    if (typeof value !== 'number' || !Number.isFinite(value)) continue
+    // a previewed property takes its keyed value back too
+    if (value === before && (posePatch?.[boneId]?.[property] ?? before) === before) continue
     // A rotation solved by IK cannot be keyed or previewed: the target drives it.
     if (property === 'rotation' && driven) continue
     if (hasTrack(project, { boneId }, property))
@@ -261,9 +264,12 @@ export function prepareAnimationAwareCommand(
   autoKey: boolean,
   /** the time the bones are shown at: null, the setup pose, in Design mode */
   boneTime: number | null = currentTime,
+  /** the pose preview shown now */
+  posePatch?: PosePatch,
 ): Command {
   if (command.bonePoseChange) {
-    return boneAwareCommand(command, command.bonePoseChange, project, currentTime, autoKey)
+    const change = command.bonePoseChange
+    return boneAwareCommand(command, change, project, currentTime, autoKey, posePatch)
   }
   const change = command.nodePropsChange
   if (!change) return command

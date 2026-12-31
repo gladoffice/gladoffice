@@ -4,12 +4,16 @@
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
+import { lazyParts } from '../lazy-parts'
 import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import { closeEditor, openEditor, stubBrowser } from '../test-editor'
 import { pageItems } from './contextMenu'
 
-beforeAll(stubBrowser)
+beforeAll(async () => {
+  stubBrowser()
+  await lazyParts.fold.load()
+})
 afterEach(() => {
   overlays.menu = null
   ui.foldGuides = true

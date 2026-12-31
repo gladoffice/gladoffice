@@ -15,6 +15,7 @@ import { checkParts, typesUntouched } from './glad/save-check'
 import { inSection, withRelationshipPrefix } from './glad/new-parts'
 import { slideInOrder } from './glad/slide-order'
 import { scaleTableGrid } from './glad/table-scale'
+import { liesOnItsSide } from './glad/lying'
 import { dropSlideFromCustomShows, parseCustomShows } from './custom-shows'
 import { readShowSetup, setShowSetup } from './show-setup'
 import { isLockedXml, patchAspectLockXml, patchLockXml } from './object-lock'
@@ -7329,12 +7330,12 @@ function throughGroups(
   let px = own.offset.x + cx / 2
   let py = own.offset.y + cy / 2
   let { rot, flipH, flipV } = own
+  let lying = liesOnItsSide(rot)
   for (let i = groups.length - 1; i >= 0; i--) {
     const g = groups[i]!
     const o = g.transform.offset
     const ch = childRect(g)
     const { sx, sy } = groupScale(g)
-    const lying = Math.abs(((((rot / 60000) % 180) + 180) % 180) - 90) < 45
     cx *= lying ? sy : sx
     cy *= lying ? sx : sy
     const dx = ((px - ch.x) * sx - o.cx / 2) * (g.transform.flipH ? -1 : 1)
@@ -7345,6 +7346,8 @@ function throughGroups(
     // a mirror turns the member's own angle the other way
     if (g.transform.flipH !== g.transform.flipV) rot = -rot
     rot += g.transform.rot
+    // group by group, as drawn (buildGroup, pptx-render)
+    lying = lying !== liesOnItsSide(g.transform.rot)
     flipH = flipH !== g.transform.flipH
     flipV = flipV !== g.transform.flipV
   }

@@ -343,6 +343,8 @@ export default {
   'export.copyFailed': 'कॉपी नहीं की जा सकी।',
   'export.saved': '{name} के रूप में सहेजा गया।',
   'export.saveFailed': 'फ़ाइल सहेजी नहीं जा सकी।',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'शीर्षकहीन SVG',
   'export.animationNeeded': 'वीडियो या GIF निर्यात करने के लिए ऐनिमेशन जोड़ें।',
   'export.preparing': 'तैयार किया जा रहा है…',

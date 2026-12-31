@@ -76,6 +76,28 @@ describe('present mode', () => {
     void unmount(app)
   })
 
+  it('Tab stays in the show and never reaches the editor behind it', () => {
+    const behind = document.body.appendChild(document.createElement('button'))
+    editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const })
+    ui.presenting = true
+    const app = mount(PresentMode, {
+      target: document.body.appendChild(document.createElement('div')),
+    })
+    flushSync()
+    const tab = (shiftKey = false) =>
+      (document.activeElement ?? document.body).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true }),
+      )
+    const exit = document.querySelector<HTMLElement>('[aria-label="Exit presentation"]')!
+    behind.focus()
+    tab(true)
+    expect(document.activeElement).toBe(exit)
+    tab()
+    expect(document.activeElement).not.toBe(exit)
+    expect(document.querySelector('.present-mode')!.contains(document.activeElement)).toBe(true)
+    void unmount(app)
+  })
+
   it('the show plays the transition sound going forward, not back, and not when muted', async () => {
     played.length = 0
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }

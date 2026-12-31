@@ -534,6 +534,7 @@ export const nl = {
   appFormatNoteScripts: 'macro’s en scripts zijn verwijderd',
   appFormatNoteHidden: 'verborgen tekst is nu mogelijk zichtbaar',
   appFormatNoteFailed: 'het bestand kon niet worden geconverteerd',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Voor deze indeling is de documentconverter nodig, die in deze build niet beschikbaar is.',
   appDocsConverterDownload: 'Documentconverter downloaden… {percent}',

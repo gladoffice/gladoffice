@@ -31,7 +31,7 @@ it('a run capture hands an executing tool the exact bytes of an accepted attachm
 
 it('returns the exact bytes of each supported score extension', async () => {
   const registry = createAgentAttachmentRegistry('session')
-  const extensions = ['musicxml', 'mxl', 'mid', 'midi', 'abc', 'xml']
+  const extensions = ['musicxml', 'mxl', 'mscz', 'mscx', 'mid', 'midi', 'abc', 'xml']
   const bytes = Uint8Array.of(42)
   const files = registry.register(extensions.map((ext) => new File([bytes], 'score.' + ext)))
   const capture = registry.capture(
@@ -73,6 +73,15 @@ it('a sound or video file registers and reaches an editor tool as exact bytes', 
   expect(() =>
     registry.register([new File([new Uint8Array(1)], 'tape.mkv', { type: 'video/x-matroska' })]),
   ).toThrow('unsupported')
+  capture.dispose()
+})
+
+it('a song registers and reaches an editor tool as exact bytes', async () => {
+  const registry = createAgentAttachmentRegistry('session')
+  const bytes = new TextEncoder().encode('{"format": "gladmusic"}')
+  const [song] = registry.register([new File([bytes], 'cue.gladmusic')])
+  const capture = registry.capture('session', [song!.id])
+  expect(await capture.file(song!.id, ['wav', 'gladmusic'])).toMatchObject({ ok: true, bytes })
   capture.dispose()
 })
 

@@ -105,6 +105,7 @@ export default {
   convertTo: '변환 형식',
   convertOneForAll: '모두 같은 형식',
   convertPerType: '유형별 형식',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: '이미지',
   convertQuality: '품질',
   convertResize: '크기 조정',

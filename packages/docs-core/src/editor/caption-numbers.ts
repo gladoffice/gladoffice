@@ -12,8 +12,8 @@ import {
   type Block,
   type FieldDisplay,
 } from '@gladoffice/docx-engine'
-import { fieldRuns } from '../ai/field-ops'
 import { fieldTextPatch } from './convert/save-patches'
+import { fieldRuns } from './field-runs'
 import { xmlOfNode } from './toc-field'
 
 export type FieldNumbers = Array<string | null>

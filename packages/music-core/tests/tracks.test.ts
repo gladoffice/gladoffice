@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   applyMusicOps,
   arrange,
   defaultTracks,
+  loadLateOps,
   musicOpCatalogBody,
   newScore,
   parseMusicFile,
@@ -14,6 +15,8 @@ import {
 } from '../src'
 import { MAX_TRACKS } from '../src/file'
 import { rejected, sample, undoable } from './helpers'
+
+beforeAll(loadLateOps)
 
 const ids = (doc: MusicDoc) => doc.tracks.map((t) => t.id)
 const track = (doc: MusicDoc, id: string) => doc.tracks.find((t) => t.id === id)!
@@ -295,6 +298,8 @@ describe('music editing ops', () => {
       'moveTrack',
       'freezeTrack',
       'moveNotes',
+      'addNotesAt',
+      'reshapeNotes',
       'paste',
       'deleteNotes',
       'clearBars',
@@ -344,6 +349,33 @@ describe('music track clefs (owner decision #5)', () => {
     const bad = JSON.parse(new TextDecoder().decode(serialize(newScore())))
     bad.tracks.find((t: { id: string }) => t.id === 'pad').clef = 'bass'
     expect(() => parseMusicFile(JSON.stringify(bad))).toThrow(/only a notes track has a clef/)
+  })
+
+  it('setTrackTranspose shows a part in its written key and moves no note', () => {
+    const before = newScore()
+    const doc = undoable(before, [{ op: 'setTrackTranspose', track: 'melody', semitones: -14 }])
+    expect(track(doc, 'melody').transpose).toBe(-14)
+    expect(doc.sections).toEqual(before.sections)
+    const bytes = serialize(doc)
+    expect(JSON.parse(new TextDecoder().decode(bytes)).minor).toBe(2)
+    expect(parseMusicFile(bytes).tracks.find((t) => t.id === 'melody')!.transpose).toBe(-14)
+    for (const semitones of [0, null]) {
+      const cleared = undoable(doc, [{ op: 'setTrackTranspose', track: 'melody', semitones }])
+      expect(new TextDecoder().decode(serialize(cleared))).toBe(
+        new TextDecoder().decode(serialize(before)),
+      )
+    }
+    expect(rejected(doc, [{ op: 'setTrackTranspose', track: 'pad', semitones: -2 }]).reason).toBe(
+      'op_rejected',
+    )
+    const drums = undoable(newScore(), [{ op: 'addTrack', preset: 'snare', id: 'kit' }])
+    expect(rejected(drums, [{ op: 'setTrackTranspose', track: 'kit', semitones: -2 }]).reason).toBe(
+      'op_rejected',
+    )
+    // an older version's file cannot hold it
+    const old = JSON.parse(new TextDecoder().decode(bytes))
+    delete old.minor
+    expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/transpose, needs "minor": 2/)
   })
 
   it("a track without a clef takes it from its notes or its instrument's range", () => {

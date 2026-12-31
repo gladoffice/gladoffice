@@ -105,6 +105,14 @@ describe('decorations', () => {
     expect(expandMacros('{file}', { page: 1, total: 1, file: 'US$& $$.pdf' })).toBe('US$& $$.pdf');
   });
 
+  it('draws a time whose region writes letters the template has not', async () => {
+    const doc = await PdfDocument.open(await makeFixture('two-pages'));
+    const spec = { header: {}, footer: { center: '{time}' }, margin: 36, style, pages: [0] };
+    await addHeaderFooter(doc, { ...spec, region: 'GR', date: new Date(2026, 8, 5, 15) });
+    expect(extractPageText(doc, 0)).toContain('μ.μ.');
+    doc.dispose();
+  });
+
   it('adds header and footer text that survives a save', async () => {
     const doc = await PdfDocument.open(await makeFixture('two-pages'));
     await addHeaderFooter(doc, {

@@ -6,8 +6,6 @@ import { homedir } from 'node:os'
 import {
   chmodSync,
   closeSync,
-  constants,
-  copyFileSync,
   existsSync,
   fsyncSync,
   linkSync,
@@ -311,6 +309,7 @@ export function writeOutput(
   existing?: () => Error,
 ): void {
   const link = lstatSync(asked, { throwIfNoEntry: false })?.isSymbolicLink()
+  if (landsOnInput(asked)) throw overInput(asked)
   // a link to nothing: writing would create its target, wherever it points
   if (link && !existsSync(asked))
     throw new CliError(EXIT.file, `${asked} is a link to a missing file; not written`, undefined, {
@@ -355,7 +354,7 @@ export function writeOutput(
       // read, and deleted since: not made anew
       assertUnchanged(realizedPath(abs))
       createNew(tmp, asked, existing ?? (() => outputExists(asked)))
-      rmSync(tmp)
+      rmSync(tmp, { force: true })
     } else replaceWith(tmp, abs, mode)
   } catch (err) {
     rmSync(tmp, { force: true })
@@ -388,18 +387,18 @@ function createNew(tmp: string, abs: string, existing: () => Error): void {
       linkSync(tmp, abs)
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw err
-      // a file system without hard links (FAT, some network shares): an exclusive copy
-      copyFileSync(tmp, abs, constants.COPYFILE_EXCL)
-      // other bytes than the temporary file's, which were synced; Windows syncs only a file
-      // open for writing
-      const fd = openSync(abs, 'r+')
+      // a file system without hard links (FAT, some network shares): an empty file takes the
+      // name, then the whole one its place; a copy cut short would leave a partial document
+      closeSync(openSync(abs, 'wx'))
+      // bytes there are another program's, which took the name while a rename was tried again
+      const taken = () => !!statSync(abs, { throwIfNoEntry: false })?.size
       try {
-        syncFile(fd)
+        replaceWith(tmp, abs, undefined, () => {
+          if (taken()) throw existing()
+        })
       } catch (failed) {
-        rmSync(abs, { force: true })
+        if (!taken()) rmSync(abs, { force: true })
         throw failed
-      } finally {
-        closeSync(fd)
       }
     }
   } catch (err) {
@@ -408,12 +407,13 @@ function createNew(tmp: string, abs: string, existing: () => Error): void {
   }
 }
 
-function replaceWith(tmp: string, abs: string, mode: number | undefined): void {
+function replaceWith(tmp: string, abs: string, mode: number | undefined, check?: () => void): void {
   if (mode !== undefined) chmodSync(tmp, mode)
   const real = realizedPath(abs)
   for (let attempt = 0; ; attempt++) {
     try {
       assertUnchanged(real)
+      check?.()
       renameSync(tmp, abs)
       return
     } catch (err) {
@@ -459,6 +459,7 @@ export function resolveOutput(
   const abs = spec ? absolutePath(spec, ctx) : opts.fallback
   if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
   assertAllowed(abs, ctx.env, 'write')
+  if (landsOnInput(abs)) throw overInput(abs)
   if (opts.fresh === 'required' && existsSync(abs))
     throw new CliError(EXIT.file, `output exists: ${abs}; choose a new --out path`, undefined, {
       reason: 'output_exists',
@@ -475,6 +476,12 @@ export function resolveOutput(
   return abs
 }
 
+const overInput = (abs: string) =>
+  new CliError(EXIT.file, `${abs} is an input of this command; not written over`, undefined, {
+    reason: 'invalid_argument',
+    suggestion: 'choose another --out',
+  })
+
 const outputExists = (abs: string) =>
   new CliError(EXIT.file, `output exists: ${abs} (use --force to overwrite)`, undefined, {
     reason: 'output_exists',
@@ -487,14 +494,27 @@ const outputExists = (abs: string) =>
  * refused), and every file written, the only files an HTTP client gets a download link for
  * (mcp/remote.ts, attachOutputs).
  */
-const writes = new AsyncLocalStorage<{ creates: Set<string>; written: Set<string> }>()
+const writes = new AsyncLocalStorage<{
+  creates: Set<string>
+  written: Set<string>
+  /** files no output may replace (`guardInputs`) */
+  inputs: Set<string>
+}>()
+
+/** from here on the command writes over none of `paths`, with --force neither */
+export const guardInputs = (paths: readonly string[]): void =>
+  paths.forEach((path) => writes.getStore()?.inputs.add(path))
+
+/** whether writing `abs` would replace a guarded input, by its name or through a link */
+export const landsOnInput = (abs: string): boolean =>
+  existsSync(abs) && [...(writes.getStore()?.inputs ?? [])].some((input) => sameFile(input, abs))
 
 /** `run` as one command; `written` collects its files (by default the enclosing request's). */
 export function withWrites<T>(
   run: () => Promise<T>,
   written: Set<string> = writes.getStore()?.written ?? new Set(),
 ): Promise<T> {
-  return writes.run({ creates: new Set(), written }, () => withReads(run))
+  return writes.run({ creates: new Set(), written, inputs: new Set() }, () => withReads(run))
 }
 
 /** Whether the command wrote a file. */

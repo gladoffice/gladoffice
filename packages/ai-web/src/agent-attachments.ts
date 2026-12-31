@@ -85,7 +85,9 @@ export interface AgentAttachmentRegistry {
 /** Binary scores, sound and video: bytes for an editor tool (ai-local-attachments.md). */
 type AttachmentKind = 'text' | 'scoreText' | 'media' | DocumentKind
 const mediaExtensions = new Set(
-  'mp3 m4a aac wav ogg oga opus flac mp4 m4v webm mov mid midi mxl lottie'.split(' '),
+  'mp3 m4a aac wav ogg oga opus flac mp4 m4v webm mov mid midi mxl mscz gladmusic lottie'.split(
+    ' ',
+  ),
 )
 const MEDIA_HAS_NO_TEXT =
   'This attachment is a score, sound or video file and has no text; editor tools that import scores or place media take it as "attachment:<index>".'
@@ -159,7 +161,7 @@ function classify(file: File): AttachmentKind | null {
   const byExtension = documentExtensions[extension]
   if (byExtension) return byExtension
   if (mediaExtensions.has(extension)) return 'media'
-  if (extension === 'musicxml' || extension === 'abc') return 'scoreText'
+  if (['musicxml', 'mscx', 'abc'].includes(extension)) return 'scoreText'
   const byMime = documentMimes[mime]
   if (binaryExtensions.has(extension)) return null
   // A text name with a document MIME type is ambiguous: reject rather than guess,

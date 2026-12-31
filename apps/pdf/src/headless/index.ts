@@ -6,6 +6,7 @@
  */
 export { cleanPdf } from '../engine/pdfdoc/clean-copy';
 export { applyPdfOps, type PdfApplyEnv, type PdfApplyResult, type PdfOutputFile } from './apply';
+export { runPdfSteps } from './recipe';
 export { pdfHeadlessOps, pdfOpCatalogBody } from './catalog';
 export { readPdfFields, readPdfFileInfo, type PdfFieldEntry } from './read';
 export {

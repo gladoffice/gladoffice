@@ -10,7 +10,7 @@ import { equationsOf, formulaLatex, inlineMathLatex } from '@gladoffice/docs-cor
 import { editorExtensions, TABLE_TRAILING_SKIP } from '@gladoffice/docs-core/editor/extensions'
 import { exportContent, notesInHtml } from '@gladoffice/docs-core/export-content'
 import { exportFile, type FileActionContext } from '../src/renderer/file-actions'
-import { encodeDocsAs } from '../src/web/save-as'
+import { encodeDocsAs } from '../src/web/save-encode'
 
 export interface Notes {
   footnotes: { id: string; text: string }[]

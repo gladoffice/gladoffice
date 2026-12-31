@@ -248,16 +248,27 @@ export function grandStaffParts(
   return parts
 }
 
+/** How far a track sounds from where its staff writes it; a drum voice's staff has no pitches. */
+export function trackTranspose(doc: MusicDoc, trackId: string): number {
+  const track = doc.tracks.find((t) => t.id === trackId)
+  return track && !DRUM_PRESETS.includes(track.instrument.preset) ? (track.transpose ?? 0) : 0
+}
+
 /**
  * The clef a notes track's staff shows (docs/spec/music.md, Tracks › Clef): its own, else
- * bass when most of its notes lie below middle C, else treble; with no note yet, the clef
+ * bass when most of its notes, as the staff writes them, lie below middle C, else treble; with no note yet, the clef
  * its instrument's range sits in. A drum voice has the percussion staff.
  */
-export function trackClef(doc: MusicDoc, trackId: string): TrackClef | 'percussion' {
+export function trackClef(
+  doc: MusicDoc,
+  trackId: string,
+  transpose = trackTranspose(doc, trackId),
+): TrackClef | 'percussion' {
   const track = doc.tracks.find((t) => t.id === trackId)
   if (!track) return 'treble'
   if (DRUM_PRESETS.includes(track.instrument.preset)) return 'percussion'
   if (track.clef) return track.clef
+  const middle = 60 + transpose
   let low = 0
   let all = 0
   for (const section of doc.sections)
@@ -265,9 +276,9 @@ export function trackClef(doc: MusicDoc, trackId: string): TrackClef | 'percussi
       for (const event of bar.notes[trackId] ?? [])
         if (event.pitch !== null) {
           all++
-          if (event.pitch < 60) low++
+          if (event.pitch < middle) low++
         }
   if (all) return low / all > 0.5 ? 'bass' : 'treble'
   const range = PRESETS[track.instrument.preset]?.range
-  return range && (range[0] + range[1]) / 2 < 60 ? 'bass' : 'treble'
+  return range && (range[0] + range[1]) / 2 < middle ? 'bass' : 'treble'
 }

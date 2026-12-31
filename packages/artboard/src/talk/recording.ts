@@ -45,6 +45,7 @@ function validRecording(v: unknown): boolean {
           ms(s.at) &&
           ms(s.end) &&
           (s.gone === undefined || ms(s.gone)) &&
+          (s.highlighter === undefined || s.highlighter === true) &&
           typeof s.d === 'string' &&
           STROKE.test(s.d),
       )) &&

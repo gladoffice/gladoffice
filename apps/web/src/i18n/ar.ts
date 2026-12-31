@@ -106,6 +106,7 @@ export default {
   convertTo: 'تحويل إلى',
   convertOneForAll: 'تنسيق واحد للجميع',
   convertPerType: 'تنسيق لكل نوع',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'صور',
   convertQuality: 'الجودة',
   convertResize: 'تغيير الحجم',

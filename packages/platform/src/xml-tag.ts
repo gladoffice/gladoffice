@@ -77,8 +77,11 @@ function split(name: string): { prefix: string | undefined; local: string } {
 
 /** Thrown by `xmlTags` for markup it cannot read. */
 export class XmlUnreadable extends Error {
-  constructor() {
+  /** where: the start of the tag or section that cannot be read, or the end of the text */
+  readonly at: number
+  constructor(at = 0) {
     super('unreadable XML markup')
+    this.at = at
   }
 }
 
@@ -98,8 +101,9 @@ export function readXmlTags(xml: string): XmlTag[] | null {
  * tag; throws `XmlUnreadable` where `readXmlTags` answers null (possibly after yielding).
  */
 export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
+  let at = 0
   const fail = (): never => {
-    throw new XmlUnreadable()
+    throw new XmlUnreadable(at)
   }
   const open: { name: string; bindings: Map<string, string> | undefined }[] = []
   const resolve = (
@@ -120,7 +124,6 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
     const close = xml.indexOf(closer, at + opener.length)
     return close < 0 ? fail() : close + closer.length
   }
-  let at = 0
   for (;;) {
     at = xml.indexOf('<', at)
     if (at < 0) break
@@ -236,6 +239,7 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
     }
     at = end
   }
+  at = xml.length
   if (open.length > 0) fail()
 }
 

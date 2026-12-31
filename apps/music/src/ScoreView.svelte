@@ -7,7 +7,8 @@
     arrange,
     byline,
     diatonicStep,
-    pitchName,
+    writtenKey,
+    writtenName,
     type ChordSlot,
     type Duration,
     type Issue,
@@ -19,7 +20,7 @@
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { chordTop, nameTop } from './score-labels'
-  import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
+  import { displayBars, inRange, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
@@ -30,6 +31,7 @@
   import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
+  import { followCursor } from './cursor-follow'
   import { cursorAt, first, glides, halfSpace, slots, staffAt, stepAt, tickAt } from './score-hit'
   import type { Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
@@ -162,8 +164,6 @@
       return first
     })
   })
-  const inRange = (range: BarRange | null, index: number) =>
-    !!range && index >= range.from && index <= range.to
   /** a drag along the bar-number strip selects the bars it crosses */
   let dragging = false
   /** each system's drawn bars, once drawn */
@@ -483,7 +483,8 @@
       return preset ? drumPitch(preset) : 38
     }
     // from the clef's top line (F5 treble, A3 bass, G4 alto, E4 tenor)
-    return Math.max(0, Math.min(127, staffStepPitch(staff.clef, stepAt(staff, y), bar.key)))
+    const read = staffStepPitch(staff.clef, stepAt(staff, y), writtenKey(bar.key, staff.transpose))
+    return Math.max(0, Math.min(127, read + (staff.transpose ?? 0)))
   }
 
   function slotAt(bar: DrawnBar, staff: DrawnStaff, x: number): Slot | undefined {
@@ -615,7 +616,7 @@
       top: staff.top,
       half: halfSpace(staff),
       step,
-      label: pitchName(pitch, bar.key),
+      label: writtenName(pitch, bar.key, staff.transpose),
       dur,
     }
   }
@@ -949,7 +950,6 @@
 
   // The cursor follows the music and stays visible where Play will resume.
   let cursor = $state<{ system: number; x: number; top: number; height: number } | null>(null)
-  const GLIDE = 0.1 // seconds: the .gliding transition in cursor.css
   const arrangement = $derived(arrange(controller.doc))
   /** the cursor being dragged: its system and x, until release seeks there */
   let grab = $state<{ system: number; x: number; pointer: { x: number; y: number } } | null>(null)
@@ -971,8 +971,8 @@
     }
   })
 
-  /** a playing cursor's next move is forward on its system: it glides (cursor.css) */
-  let glide = $state(false)
+  /** ms a playing cursor glides to its next place (cursor.css); 0 where it jumps */
+  let glide = $state(0)
   $effect(() => {
     const dragged = grab
     if (dragged) {
@@ -987,22 +987,14 @@
       cursor = player.cursorVisible ? cursorAt(drawn, arrangement, at) : null
       return
     }
-    // placed where the music is every GLIDE, it glides to the next place (cursor.css)
-    let frame = 0
-    let placed = -Infinity
-    const tick = (time: number) => {
-      if (time - placed >= GLIDE * 1000) {
-        placed = time
-        const next = cursorAt(drawn, arrangement, player.position())
-        glide = glides(cursor, next)
-        cursor = next
-      }
-      frame = requestAnimationFrame(tick)
+    const place = (at: number, moved: number, ms: number) => {
+      const next = cursorAt(drawn, arrangement, at)
+      glide = glides(cursor, next, moved, ms) ? ms : 0
+      cursor = next
     }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    return followCursor(() => player.position(), place)
   })
-  const gliding = $derived(glide && player.playing && !player.waiting && player.front && !grab)
+  const gliding = $derived(glide > 0 && player.playing && !player.waiting && player.front && !grab)
 
   /** The time under x in a system: the bar and beat there (docs/spec/music.md, Seeking). */
   function secondsAtX(system: number, x: number): number | null {
@@ -1302,6 +1294,7 @@
           {#if cursor?.system === index}
             <span
               class={['music-cursor', { gliding }]}
+              style:--music-glide="{glide}ms"
               style:transform="translateX({cursor.x}px)"
               style:top="{cursor.top}px"
               style:height="{cursor.height}px"
@@ -1310,6 +1303,7 @@
             <span
               class={['music-cursor-handle', { grabbed: !!grab, gliding }]}
               aria-hidden="true"
+              style:--music-glide="{glide}ms"
               style:transform="translateX({cursor.x}px)"
               style:top="{cursor.top}px"
               style:height="{cursor.height}px"

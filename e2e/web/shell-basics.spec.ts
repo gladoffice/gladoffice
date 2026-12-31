@@ -319,6 +319,16 @@ test('the active tab scrolls into view in a full strip without moving the page',
       () => window.scrollX === 0 && window.scrollY === 0 && document.body.scrollLeft === 0,
     )
   await expect.poll(inView).toBe(true)
+  // a vertical mouse wheel over the tabs scrolls them: the strip shows no scrollbar
+  await expect(strip).toHaveCSS('scrollbar-width', 'none')
+  await strip.evaluate((el) => (el.scrollLeft = 0))
+  await strip.hover({ position: { x: 100, y: 20 } })
+  // the wheel's listener comes after the first paint
+  await expect(async () => {
+    await page.mouse.wheel(0, 100)
+    expect(await strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  }).toPass()
+  expect(await pageStill()).toBe(true)
   // switching to a tab scrolled out of sight brings it back
   await strip.evaluate((el) => (el.scrollLeft = el.scrollWidth))
   await home(page)
@@ -378,6 +388,19 @@ test('the "+" menu shows which item has the keyboard focus in forced colours and
   await expect(items.first()).toBeFocused()
   await page.keyboard.press('Control+F6')
   await expect(menu).toBeHidden()
+  // Open file, the last item, opens the file picker
+  await plus.click()
+  const chooser = page.waitForEvent('filechooser')
+  await items.last().click()
+  await (
+    await chooser
+  ).setFiles({
+    name: 'picked.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('picked'),
+  })
+  await expect(menu).toBeHidden()
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('picked')
 })
 
 test("a tab's name field in the dark theme keeps the active tab's colour and the bar its shade", async ({

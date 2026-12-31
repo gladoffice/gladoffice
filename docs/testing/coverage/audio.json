@@ -296,6 +296,26 @@
       "status": "covered"
     },
     {
+      "id": "op.replaceSound",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/score-track.test.ts › replaceSound puts the changed score in every clip that plays it, where and as each was cut",
+        "packages/cli/tests/audio-project.test.ts › a score goes in as a track, is kept as itself and is replaced by its next version"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "op.setTrackCurve",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-curves.ts",
+      "tests": [
+        "packages/audio-core/tests/track-curves.test.ts › setTrackCurve replaces a part and removes, and refuses what a file cannot hold"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setTrack",
       "surface": "ai-op",
       "defined": "packages/audio-core/src/op-specs.ts",
@@ -969,6 +989,17 @@
       "manual": true
     },
     {
+      "id": "track.curves",
+      "surface": "track",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "apps/audio/tests/editor-commands.test.ts › the curve button shows the lane, whose points are undoable changes of the track",
+        "packages/ui/tests/curve-lane.test.ts › a press adds a point where it lands, and a drag moves it before it is written"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "track.ducking",
       "surface": "track",
       "defined": "apps/audio/src/Track.svelte",
@@ -1414,6 +1445,16 @@
         "apps/audio/tests/editor.test.ts › a preview plays the sound without moving the playhead"
       ],
       "status": "covered"
+    },
+    {
+      "id": "edit.score",
+      "surface": "menu",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "e2e/web/audio-score-track.spec.ts › a score goes in beside a recording, is edited in a linked tab and renders again"
+      ],
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "insert.speech",

@@ -222,7 +222,7 @@ export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|D
  * (`@gladoffice/platform/search-lexicon`, about 0.3 KB) and the shell's call that provides
  * it (`library-search.ts`) ride along: the shell provides the lexicon after its first paint,
  * so nothing of it is in a first open, and the library views that ask for it load later
- * (docs/spec/libraries.md, 9). The icons' hover motion (`icon-motion.ts`, its stylesheet
+ * (docs/spec/libraries.md, 9). The icons' hover motion (`bar-extras.ts`, its stylesheet
  * about 1.2 KB Brotli; shell.md, Icon hover motion) rides along too: in the shell's first CSS
  * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
  * hover. So does the shell's service worker code (`service-worker.ts`, about 1 KB): it
@@ -232,7 +232,7 @@ export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|D
  * (`theme-reveal.ts`, 0.8 KB): only a click needs them, and it must not wait for a request.
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/(?:search-lexicon|report-page|report-text|format-categories))|apps\/web\/src\/(?:middle-click|library-search|icon-motion|service-worker|lib\/theme-reveal))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/(?:search-lexicon|report-page|report-text|format-categories))|apps\/web\/src\/(?:middle-click|library-search|bar-extras|service-worker|lib\/theme-reveal))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
@@ -426,16 +426,23 @@ export const codeLayer =
   /\/packages\/artboard\/src\/code\/(?:runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts)(?:\?|$)/
 
 /**
- * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
- * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
- * is at its budget). Without this the engine, which music-core loads on use and the AI panel
- * loads too, would be a chunk of its own beside the dialog's. The reference recording's strip
- * and its playback, storage and export (docs/spec/music/reference.md) join it: also on use,
- * and too small for a request of their own; so do Export › Stems's dialog and ZIP
- * (docs/spec/music/interchange.md, Stems). Only these modules.
+ * Music's Transpose dialog with the late ops (docs/spec/music/editor.md, Late ops) as ONE lazy
+ * chunk, `music-note-values`, on first use; in no first open (Music's is at its budget).
+ * Without this the ops, which music-core loads on use and the AI panel loads too, would be a
+ * chunk of their own beside the dialog's. The reference recording's strip
+ * and its playback, storage and export (docs/spec/music/reference.md) and the piano roll
+ * and MIDI keyboard (docs/spec/music/editor.md) join it on use; so do Export › Stems's dialog
+ * and ZIP (docs/spec/music/interchange.md, Stems), too small for a request of their own.
  */
 export const musicNoteValues =
-  /\/(?:apps\/music\/src\/(?:(?:Transpose|StemsDialog)\.svelte|stems\.ts|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/(?:ops\/stretch|stem-files)\.ts)(?:\?|$)/
+  /\/(?:apps\/music\/src\/(?:(?:Transpose|StemsDialog)\.svelte|stems\.ts|MidiInput\.svelte|midi-in\.ts|roll\/(?:PianoRoll\.svelte|CurveRow\.svelte|roll\.ts)|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/(?:stem-files|record-take|played-notes|ops\/(?:late|stretch|apply-played|apply-curve|apply-respell))\.ts)(?:\?|$)/
+
+/**
+ * Music's Marks and Master tabs and its problems list as ONE lazy chunk, `music-late`, fetched
+ * right after the first open (`late-parts.svelte.ts`), so they are no request each.
+ */
+export const musicLate =
+  /\/apps\/music\/src\/(?:MarksPanel|MasterPanel|LyricVersions|IssueList)\.svelte(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
@@ -528,7 +535,7 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|numbering-overlay|list-formats|own-copy|caption-numbers|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -615,6 +622,28 @@ export const imageFilters =
   /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
 
 /**
+ * The dialogs of the image editor's adjustments as ONE chunk, `image-adjust`, loaded with the first
+ * one opened: 7.2 KB Brotli instead of 10.9 KB in 10 chunks, as they compress together. Not
+ * `Buttons.svelte`, which the filter and look dialogs import too.
+ */
+export const imageAdjust =
+  /\/packages\/image-editor\/src\/adjust\/(?:AutoEnhance|AutoRow|BlackWhite|ColorBalance|Curves|GradientMap|Histogram|Levels|Markers|Sliders|Threshold)\.svelte(?:\?|$)/
+
+/**
+ * The image editor's dialogs that only the opened editor loads, for the same reason ONE chunk,
+ * `image-dialogs` (4.6 KB instead of 6.4 KB in 5). Apart from `image-adjust`, which the
+ * adjustments' registry can load without the editor: together they made the editor's own code
+ * theirs, so Rollup cut its first open in two (4 KB Brotli). Not the look dialog, which imports
+ * `looks/open.ts`, which loads it.
+ */
+export const imageDialogs =
+  /\/packages\/image-editor\/src\/(?:size\/(?:CanvasSize|ImageSize)|rotate\/RotateAngle|text\/WarpText|layers\/LayerStyle)\.svelte(?:\?|$)/
+
+/** The image editor's readers and writers of animated files, ONE chunk (2.6 KB instead of 3.5 KB in 5). */
+export const imageAnimation =
+  /\/packages\/image-editor\/src\/animation\/(?:apng|decode|encode|stills|webp-anim)\.ts$/
+
+/**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a
  * late part first shows a word): a chunk per language, English left with its importer. Left to
  * Rollup, the other 20 joined the 287 KB Brotli chunk above (2026-12-12), so the first late
@@ -639,7 +668,7 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
  * nothing in Audio's opening does.
  */
 export const audioEffectParts =
-  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields)\.svelte|effect-run\.ts)(?:\?|$)/
+  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields|TrackCurve)\.svelte|effect-run\.ts)(?:\?|$)/
 
 /**
  * Code & Text's and Audio's Keyboard shortcuts lists (editors.md, Keyboard shortcuts button):
@@ -666,11 +695,12 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
  * model (`audio-core/src/model.ts`, with `label-moves.ts`), its peaks, its resampler and the
  * range effects, ONE chunk, `peaks`, in Audio's first open. The effects and the resampler are
  * also imported by the parts loaded on use (the effect runner, speech's loudness), which
- * otherwise cut each into a chunk of its own, one request more each in the opening. None
- * imports anything outside the five at run time.
+ * otherwise cut each into a chunk of its own, one request more each in the opening. So do the
+ * speakers' order, the curves, a kept source and the project's fields and tags, which the model
+ * reads: 0.6 KB less in one chunk than in five.
  */
 export const audioModelParts =
-  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects)\.ts$/
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|score-bytes)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/

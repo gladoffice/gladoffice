@@ -515,6 +515,7 @@ export const he = {
   appFormatNoteScripts: 'פקודות מאקרו וסקריפטים הוסרו',
   appFormatNoteHidden: 'ייתכן שטקסט שהיה מוסתר יוצג כעת',
   appFormatNoteFailed: 'לא ניתן היה להמיר את הקובץ',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable: 'פורמט זה דורש את ממיר המסמכים, שאינו זמין בגרסה זו.',
   appDocsConverterDownload: 'מוריד את ממיר המסמכים… {percent}',
   appDocsConverterStart: 'מפעיל את ממיר המסמכים…',

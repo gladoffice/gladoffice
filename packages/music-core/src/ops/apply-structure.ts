@@ -21,6 +21,7 @@ import { instrumentSpecs, keepSounds } from '../played-track'
 import { cleanMetadata, readMetadata } from '@gladoffice/gladformat/metadata'
 import { isMusicTitle } from '../file-meta'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
+import { CURVES, setBarCurve } from '../curves'
 import { keyName, parseKey } from '../theory'
 import { accompanimentStyleOps, fittingStyles } from '../styles'
 import type { MusicOp } from './schemas'
@@ -64,6 +65,7 @@ export function applyStructureOp(
         | 'moveTrack'
         | 'setTrackName'
         | 'setTrackClef'
+        | 'setTrackTranspose'
         | 'freezeTrack'
     }
   >,
@@ -407,6 +409,7 @@ export function applyStructureOp(
           delete bar.notes[track.id]
           bar.extra = bar.extra?.filter((x) => x.track !== track.id)
           if (!bar.extra?.length) delete bar.extra
+          for (const name of CURVES) setBarCurve(bar, track.id, name, [])
         }
         if (section.mix && track.id in section.mix) {
           delete section.mix[track.id]
@@ -440,6 +443,7 @@ export function applyStructureOp(
         for (const bar of section.bars) {
           copy(bar)
           if (bar.notes[track.id]) bar.notes[id] = clone(bar.notes[track.id]!)
+          if (bar.curves?.[track.id]) bar.curves[id] = clone(bar.curves[track.id]!)
           // as many as the bar can hold, so the score still saves
           for (const x of bar.extra?.filter((k) => k.track === track.id) ?? [])
             if (bar.extra!.length < MAX_KEPT_IN_BAR) bar.extra!.push({ ...x, track: id })
@@ -471,6 +475,15 @@ export function applyStructureOp(
       if (op.clef) track.clef = op.clef
       else delete track.clef
       return `track "${track.name}" (${track.id}): ${op.clef ?? 'clef chosen from its notes'}`
+    }
+    case 'setTrackTranspose': {
+      const track = findTrack(doc, op.track)
+      if (track.kind !== 'notes') throw rejected('only a notes track has a written key', op.op)
+      if (DRUM_PRESETS.includes(track.instrument.preset))
+        throw rejected("a drum voice's track has no written key", op.op)
+      if (op.semitones) track.transpose = op.semitones
+      else delete track.transpose
+      return `track "${track.name}" (${track.id}): ${op.semitones ? `sounds ${op.semitones} semitones from where it is written` : 'written as it sounds'}`
     }
     case 'freezeTrack': {
       const track = findTrack(doc, op.track)

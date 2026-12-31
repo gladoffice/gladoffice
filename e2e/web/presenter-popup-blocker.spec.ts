@@ -88,6 +88,7 @@ test('Alt+F5 from Present with the pop-up blocker on opens the presenter window'
   const frame = await open(page)
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   await expect(frame.locator('.present-mode')).toBeVisible()
+  await expect.poll(() => fullScreen(page)).toBe(true)
   const opened = context.waitForEvent('page')
   await page.keyboard.press('Alt+F5')
   const popup = await opened

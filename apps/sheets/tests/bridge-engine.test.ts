@@ -703,12 +703,12 @@ it('a workbook opened from another format saves without its converted values', a
   expect(new TextDecoder().decode(saved['xl/workbook.xml'])).toMatch(/fullCalcOnLoad="1"/)
 
   // a Save As with nothing edited (the renderer's empty journal) strips them too
-  const untouched = bridge.save({ background: false })
-  ;(
-    window as unknown as { gladofficeWeb: { useOriginalBytes(): void } }
-  ).gladofficeWeb.useOriginalBytes()
-  api.reportCloseSaveResult(true)
-  const original = unzipSync((await untouched).bytes)
+  const shell = window as unknown as { gladofficeWeb: { useOriginalBytes(): void } }
+  api.onCloseSaveRequest(() => {
+    shell.gladofficeWeb.useOriginalBytes()
+    api.reportCloseSaveResult(true)
+  })
+  const original = unzipSync((await bridge.save({ background: false })).bytes)
   const first = new TextDecoder().decode(original[sheetPart])
   expect(first).toMatch(/<f>A1\*3<\/f>/)
   expect(/<c r="B1"[^>]*>[\s\S]*?<\/c>/.exec(first)![0]).not.toContain('<v>')

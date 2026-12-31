@@ -107,6 +107,7 @@ export default {
   convertTo: 'इसमें बदलें',
   convertOneForAll: 'सभी के लिए एक फ़ॉर्मैट',
   convertPerType: 'हर प्रकार के लिए एक फ़ॉर्मैट',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'इमेज',
   convertQuality: 'गुणवत्ता',
   convertResize: 'आकार बदलें',

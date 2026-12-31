@@ -30,17 +30,20 @@ export async function openProject(
     await decoding?.()
   }
   const pkg = await readProject(bytes, signal ? { signal } : {})
+  // the browser's decoder, or the synthesizer, for what audio-core does not read; the step
+  // shows once
+  const decode = async (source: Uint8Array) => {
+    if (!shown) {
+      shown = true
+      await decoding?.()
+    }
+    const decoded = await decodeAudio(source, signal ? { signal } : {})
+    return { channels: decoded.channels, sampleRate: decoded.sampleRate }
+  }
   const { doc, info, warnings } = await decodeProject(pkg, {
     ...(signal ? { signal } : {}),
-    // the browser's decoder for what audio-core does not read; its step shows once
-    decode: async (source) => {
-      if (!shown) {
-        shown = true
-        await decoding?.()
-      }
-      const decoded = await decodeAudio(source, signal ? { signal } : {})
-      return { channels: decoded.channels, sampleRate: decoded.sampleRate }
-    },
+    decode,
+    score: decode,
   })
   // a newer minor's project takes no edit until Save As (docs/format/gladaudio.md, Versions)
   doc.readOnly = !!info.newer

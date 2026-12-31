@@ -67,6 +67,8 @@ describe('song metadata in other formats', () => {
       description: 'Rain & sea',
     })
     // licence text, when no SPDX expression says the terms
+    const word = await importMusicXml(exportMusicXml(song({ licenseText: 'Proprietary' })).text)
+    expect(word.doc.meta).toMatchObject({ licenseText: 'Proprietary' })
     const terms = exportMusicXml(song({ licenseText: 'All rights reserved by the choir' })).text
     expect(terms).toContain('<rights>All rights reserved by the choir</rights>')
     expect((await importMusicXml(terms)).doc.meta.licenseText).toBe(

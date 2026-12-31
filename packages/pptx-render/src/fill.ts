@@ -59,6 +59,7 @@ export function resolveFill(
         mode: fill.mode ?? 'stretch',
         ...(fill.alpha != null ? { alpha: fill.alpha } : {}),
         ...(fill.fillRect ? { fillRect: fill.fillRect } : {}),
+        ...(fill.srcRect ? { srcRect: fill.srcRect } : {}),
         ...(fill.duotone ? { duotone: fill.duotone } : {}),
         ...(fill.lum ? { lum: fill.lum } : {}),
         ...(fill.clrChange ? { clrChange: fill.clrChange } : {}),

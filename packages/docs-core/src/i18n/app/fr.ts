@@ -533,6 +533,7 @@ export const fr = {
   appFormatNoteScripts: 'les macros et les scripts ont été supprimés',
   appFormatNoteHidden: 'du texte masqué peut désormais apparaître',
   appFormatNoteFailed: 'le fichier n’a pas pu être converti',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Ce format nécessite le convertisseur de documents, qui n’est pas disponible dans cette version.',
   appDocsConverterDownload: 'Téléchargement du convertisseur de documents… {percent}',

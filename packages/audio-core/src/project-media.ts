@@ -6,9 +6,13 @@
  * lies beyond ±1. DOM-free.
  */
 import { sha256Hex } from '@gladoffice/platform/sha256'
+import { maskComment, withChannelMask } from './channel-mask'
 import { streamInfo } from './flac-decode'
 import type { Channels } from './model'
 import type { MediaExt } from './project-fields'
+import { isScoreBytes } from './score-bytes'
+import { speakersOf } from './speakers'
+import { withTags } from './tags'
 import { isWav } from './wav'
 
 /**
@@ -73,7 +77,7 @@ export function mediaExtOf(b: Uint8Array): MediaExt | undefined {
   if (tag(body, 0) === 'fLaC') return 'flac'
   if (body[0] === 0xff && (body[1]! & 0xe0) === 0xe0) return (body[1]! & 0x06) === 0 ? 'aac' : 'mp3'
   if (body !== b) return 'mp3'
-  return undefined
+  return isScoreBytes(b) ? 'gladmusic' : undefined
 }
 
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))
@@ -325,9 +329,17 @@ export function headerFrames(
   return { frames: 0, channels, readable: false }
 }
 
-/** a render source's file: 24-bit FLAC, or 32-bit float WAV when a sample passes ±1 */
+/**
+ * a render source's file: 24-bit FLAC, or 32-bit float WAV when a sample passes ±1, with the
+ * speakers noted for its channels
+ */
 export async function renderSourceBytes(channels: Channels, rate: number): Promise<Uint8Array> {
   const over = channels.some((c) => c.some((v) => v > 1 || v < -1))
-  if (over) return writeFloatWav(channels, rate)
-  return (await import('./flac')).encodeFlacFile(channels, rate, 24)
+  const mask = speakersOf(channels)
+  if (over) {
+    const wav = writeFloatWav(channels, rate)
+    return mask ? withChannelMask(wav, mask) : wav
+  }
+  const flac = (await import('./flac')).encodeFlacFile(channels, rate, 24)
+  return mask ? withTags(flac, undefined, { items: [maskComment(mask)] }) : flac
 }

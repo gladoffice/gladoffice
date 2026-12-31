@@ -32,6 +32,7 @@ import { jpegOrientation, stripJpegMetadata } from '@gladoffice/ooxml-repair/jpe
 import { pngOrientation } from '@gladoffice/ooxml-repair/png'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
+import { regionFlag } from '../region-flag'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
@@ -214,9 +215,11 @@ async function apply(
   const bytes = fresh ? null : readInput(path)
   const pictures = pdfPictures(ctx)
   const author = flagString(args, 'author')
+  const region = regionFlag(args)
   const env = {
     ...(password !== undefined ? { password } : {}),
     ...(author ? { author } : {}),
+    ...(region ? { region } : {}),
     fileName: basename(out ?? path),
     readFile: (other: string) => {
       const abs = resolveInput(other, ctx)

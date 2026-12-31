@@ -13,7 +13,7 @@ export const pdfCommand: CommandDef = {
   summary:
     "Read the text layer and form fields of a PDF page by page, or edit it with the PDF editor's ops: fill and flatten form fields, insert pages of another PDF, rotate, delete and reorder pages, extract and split into files.",
   usage:
-    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>]',
+    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]',
   options: [
     ...BATCH_OPTIONS,
     FINGERPRINT_OPTION,
@@ -61,6 +61,12 @@ export const pdfCommand: CommandDef = {
       name: 'author',
       value: 'name',
       description: 'apply: author of the notes, markup and replies the ops add (default "AI")',
+    },
+    {
+      name: 'region',
+      value: 'XX',
+      description:
+        "apply: write {date} and {time} as this region does, e.g. DE (default: the computer's)",
     },
   ],
   run: (args, ctx) => import('./pdf-run').then((m) => m.run(args, ctx)),

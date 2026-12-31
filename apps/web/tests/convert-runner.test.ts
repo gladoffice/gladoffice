@@ -49,6 +49,9 @@ vi.mock('@gladoffice/image-editor/batch', async (original) => ({
   convertPictures,
   pictureReasons: async () => () => 'unreadable',
 }))
+vi.mock('@gladoffice/image-editor/loss-text', () => ({
+  lossText: async (loses: string[]) => `not kept: ${loses}`,
+}))
 const pictureToPdf = vi.hoisted(() => vi.fn(async () => new TextEncoder().encode('%PDF-1.7')))
 vi.mock('@gladoffice/pdf/picture-pdf', () => ({ pictureToPdf }))
 
@@ -309,6 +312,18 @@ it('pictures go to the picture batch with quality and resize', async () => {
   expect((await convertFiles([job('photo.png', choice)])).skipped).toEqual([
     { name: 'photo.png', reason: 'unreadable' },
   ])
+})
+
+it('an animation converted to a still picture says so', async () => {
+  const choice = { kind: 'image' as const, target: target({ id: 'png', via: 'picture-batch' }) }
+  convertPictures.mockResolvedValueOnce({
+    files: [{ name: 'a.png', bytes: new Uint8Array(1), mimeType: 'image/png', animated: true }],
+    skipped: [],
+    canceled: false,
+  })
+  const { notes, skipped } = await convertFiles([job('a.gif', choice)])
+  expect(skipped).toEqual([])
+  expect(notes.map(({ text }) => text)).toEqual(['not kept: frames'])
 })
 
 it('pictures to PDF go to the PDF editor with the page size and margin', async () => {

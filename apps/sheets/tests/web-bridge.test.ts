@@ -43,6 +43,8 @@ const worker = vi.hoisted(() => ({
   csvCutRows: 0,
   /** what the editor's save plan writes */
   planned: new Uint8Array([9, 9]) as Uint8Array,
+  /** takes the values out of a converted workbook, in place of its bytes as they are */
+  strip: undefined as (() => Promise<Uint8Array>) | undefined,
   /** archives the save plans wrote */
   writes: 0,
   /** a worker task is running (`run`): what it calls runs in the engine worker */
@@ -203,7 +205,8 @@ vi.mock('../src/web/save-plan', () => ({
 // (formula-results-save.test.ts, bridge-engine.test.ts)
 vi.mock('../src/web/formula-results', () => ({
   changesValues: () => false,
-  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => bytes,
+  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) =>
+    worker.strip ? worker.strip() : bytes,
   requestBatch: () => ({ written: new Map(), structural: new Map(), renames: new Map() }),
 }))
 vi.mock('../src/web/print-pages', () => ({
@@ -645,6 +648,56 @@ describe('saving through the shell', () => {
     })
     // the journal is written after the edit made while the capture was asked for
     expect([capture.rev, next.rev]).toEqual([2, 3])
+    bridge.dispose()
+  })
+
+  it('a converted workbook still losing its values after its save timed out never answers the next save', async () => {
+    const stripped: ((bytes: Uint8Array) => void)[] = []
+    worker.strip = () => new Promise((done) => stripped.push(done))
+    onTestFinished(() => void (worker.strip = undefined))
+    const { bridge } = await mount({ file: book('Old.xls'), unchanged: true })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    onTestFinished(() => void vi.useRealTimers())
+    const timedOut = expect(bridge.save()).rejects.toThrow(/did not finish saving/)
+    await vi.waitFor(() => expect(stripped).toHaveLength(1))
+    vi.advanceTimersByTime(60_000)
+    await timedOut
+    vi.useRealTimers()
+    const second = bridge.save()
+    await vi.waitFor(() => expect(stripped).toHaveLength(2))
+    stripped[0]!(new Uint8Array([1, 1]))
+    await new Promise((done) => setTimeout(done))
+    stripped[1]!(new Uint8Array([2, 2]))
+    expect((await second).bytes).toEqual(new Uint8Array([2, 2]))
+    bridge.dispose()
+  })
+
+  it('a save after one that timed out waits for the old run and never takes its bytes', async () => {
+    const { bridge, api, edit } = await mount()
+    const write = api.saveWorkbookEdits
+    let release!: () => void
+    const held = new Promise<void>((done) => (release = done))
+    let writes = 0
+    api.saveWorkbookEdits = async (request: unknown) => {
+      const run = ++writes
+      if (run === 1) await held
+      worker.planned = new Uint8Array([run, run])
+      return write(request)
+    }
+    api.notifyPendingEdits('Data A1 one')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    onTestFinished(() => void vi.useRealTimers())
+    const first = bridge.save()
+    const timedOut = expect(first).rejects.toThrow(/did not finish saving/)
+    await vi.waitFor(() => expect(writes).toBe(1))
+    vi.advanceTimersByTime(60_000)
+    await timedOut
+    vi.useRealTimers()
+    edit()
+    api.notifyPendingEdits('Data A2 two')
+    const second = bridge.save()
+    release()
+    expect(await second).toMatchObject({ bytes: new Uint8Array([2, 2]), rev: 2 })
     bridge.dispose()
   })
 })

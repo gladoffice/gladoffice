@@ -4,12 +4,15 @@
  * `audio_read` (tracks, clips, selection, loudness and peak, the quiet stretches, the
  * sections; never the samples) and `checkAudio` for `audio_check`. Shared by the editor's agent and the CLI.
  */
+import type { CurvePoint } from '@gladoffice/gladformat/curve'
 import { dbOf, round } from './db'
 import { loudness, peakOf, quietStretches } from './effects'
 import { mix } from './mix'
 import type { AudioDoc, Channels } from './model'
 import type { AudioSelection } from './ops'
 import type { ProjectMeta } from './project-meta'
+import { isScore } from './score-bytes'
+import { sourceMediaOf } from './source-media'
 
 export { dbOf }
 
@@ -46,8 +49,11 @@ export interface AudioTrackInfo {
   mute: boolean
   solo: boolean
   ducking?: { amount: number; attack: number; release: number }
+  /** its volume (dB added) and pan over time, points in seconds */
+  curves?: Partial<Record<'volume' | 'pan', { at: number; value: number }[]>>
   /** where each clip plays, seconds */
-  clips: { from: number; to: number }[]
+  /** `score`: the name of the `.gladmusic` it plays (docs/spec/audio.md, Score tracks) */
+  clips: { from: number; to: number; score?: string }[]
   /** integrated LUFS, null when silent or too short */
   loudness: number | null
   /** dBFS, null when silent */
@@ -260,7 +266,11 @@ export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioI
     tracks: doc.tracks.map((track) => {
       const end = doc.trackEnd(track.id)
       const samples = doc.renderTrack(track.id, 0, end)
-      const clips = track.clips.map((c) => ({ from: s(c.at), to: s(c.at + c.length) }))
+      const clips = track.clips.map((c) => ({
+        from: s(c.at),
+        to: s(c.at + c.length),
+        ...(isScore(c.source) ? { score: sourceMediaOf(c.source)?.name ?? 'score' } : {}),
+      }))
       const quiet = quietStretches(samples, rate, QUIET_DB, QUIET_SECONDS).map(([a, b]) => ({
         from: s(a),
         to: s(b),
@@ -277,6 +287,16 @@ export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioI
         mute: track.mute,
         solo: track.solo,
         ...(track.ducking ? { ducking: { ...track.ducking } } : {}),
+        ...(track.curves
+          ? {
+              curves: Object.fromEntries(
+                Object.entries(track.curves).map(([name, points]) => [
+                  name,
+                  points.map((p: CurvePoint) => ({ at: p.at / rate, value: p.value })),
+                ]),
+              ),
+            }
+          : {}),
         clips: clips.slice(0, LIST),
         loudness: lufsOf(samples, rate),
         peakDb: dbOf(peakOf(samples)),

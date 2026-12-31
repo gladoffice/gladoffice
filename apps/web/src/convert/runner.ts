@@ -15,7 +15,8 @@ import { currentLang, t } from '../i18n/runtime.svelte'
 import { pageEditors } from '../page-editors'
 import { fromTemplate } from '../templates'
 import { PDF_PICTURE_START } from '../convert-plan'
-import type { targetsFor } from '@gladoffice/platform/conversions'
+import { targetsFor } from '@gladoffice/platform/conversions'
+import { recipeTarget, type RecipeStep } from '@gladoffice/platform/recipes'
 import {
   exportSettingsFor,
   type ExportOptionGroup,
@@ -29,6 +30,8 @@ interface ConvertJob {
   file: File
   /** the chosen kind and target (`targetsFor`); none when no kind opens the file */
   choice?: ConversionChoice
+  /** a recipe's steps (conversions.md 10.9), run before the choice or in its place */
+  recipe?: readonly RecipeStep[]
 }
 
 /** the options the page asked for; everything else takes the editors' defaults */
@@ -109,18 +112,31 @@ export async function convertFiles(
       options.progress(++started, jobs.length, onPage ?? job.file.name)
       await nextPaint()
     }
-    const { choice } = job
-    if (!choice || choice.target.via === 'ui')
-      return {
-        reason: choice
-          ? t('convertReasonNotOffered', { format: choice.target.ext.toUpperCase() })
-          : t('convertReasonCannot'),
-      }
-    // a video in a browser without WebCodecs' encoder: skipped before its editor opens
-    if (choice.target.needs === 'video-encoder' && typeof VideoEncoder === 'undefined')
-      return { reason: t('convertReasonNoVideo') }
+    let { file, choice } = job
     try {
-      return { out: await convertOne(job.file, choice, settings, options, batch), choice }
+      let notes: string[] = []
+      if (job.recipe) {
+        const { recipeFit, runSteps } = await import('./recipe')
+        const fit = recipeFit(job.recipe, file.name)
+        if ('reason' in fit) return fit
+        // an export alone has no step to run first
+        if (job.recipe[0]!.step !== 'export') {
+          const out = await runSteps(file, job.recipe, fit.ext, signal)
+          if (!fit.convertTo) return { out, ext: fit.ext }
+          notes = out.notes ?? []
+          file = new File([out.bytes as BlobPart], `${stemOf(file.name)}.${fit.ext}`, {
+            type: out.mimeType,
+          })
+          choice = targetsFor(file.name).find(({ target }) => target.ext === fit.convertTo)
+        }
+        if (!choice)
+          return { reason: t('convertReasonNotOffered', { format: fit.convertTo!.toUpperCase() }) }
+      }
+      const refused = refusal(choice)
+      if (refused || !choice) return { reason: refused ?? t('convertReasonCannot') }
+      const out = await convertOne(file, choice, settings, options, batch)
+      notes = [...notes, ...(out.notes ?? [])]
+      return { out: { ...out, notes }, ext: choice.target.ext }
     } catch (error) {
       // Cancel aborted the running file: nothing to report, nothing is exported
       return signal?.aborted ? undefined : { reason: reasonFor(error, choice) }
@@ -156,9 +172,9 @@ export async function convertFiles(
       result.skipped.push({ name: job.file.name, reason: outcome.reason })
       return
     }
-    const { out, choice } = outcome
+    const { out } = outcome
     // a video is named by what was written: an MP4 the browser wrote as WebM is a .webm
-    const ext = VIDEO_EXTS[out.mimeType.split(';')[0]!] ?? choice.target.ext
+    const ext = VIDEO_EXTS[out.mimeType.split(';')[0]!] ?? outcome.ext
     // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`;
     // a target whose own file is a zip (a dotLottie) keeps its name
     const zipped = out.mimeType === 'application/zip' && !ZIP_TARGETS.has(ext)
@@ -178,12 +194,28 @@ export async function convertFiles(
 }
 
 type Outcome =
-  | { out: { bytes: Uint8Array; mimeType: string; notes?: string[] }; choice: ConversionChoice }
+  | { out: { bytes: Uint8Array; mimeType: string; notes?: string[] }; ext: string }
   | { reason: string }
 
+/** why a target is refused before its file is opened */
+function refusal(choice: ConversionChoice | undefined): string | undefined {
+  if (choice?.target.via === 'ui')
+    return t('convertReasonNotOffered', { format: choice.target.ext.toUpperCase() })
+  // a video in a browser without WebCodecs' encoder
+  if (choice?.target.needs === 'video-encoder' && typeof VideoEncoder === 'undefined')
+    return t('convertReasonNoVideo')
+  return undefined
+}
+
 /** whether a file's conversion needs the page: all but pictures and files skipped at once */
-const needsPage = ({ choice }: ConvertJob): boolean =>
-  !!choice && choice.target.via !== 'ui' && choice.target.via !== 'picture-batch'
+const needsPage = ({ file, choice, recipe }: ConvertJob): boolean => {
+  if (recipe && recipe[0]!.step !== 'export') {
+    const made = recipeTarget(recipe, file.name)
+    // PDF steps share the page's one PDFium
+    return 'ext' in made && (made.ext === 'pdf' || !!made.convertTo)
+  }
+  return !!choice && choice.target.via !== 'ui' && choice.target.via !== 'picture-batch'
+}
 
 /** The files' notes in the order first given, each text once with its count (conversions.md 10.3). */
 export function noteList(files: readonly ConvertedFile[]): ConvertNote[] {
@@ -216,10 +248,11 @@ const COMPRESSED = new Set(
   ),
 )
 
-function reasonFor(error: unknown, choice: ConversionChoice): string {
+function reasonFor(error: unknown, choice: ConversionChoice | undefined): string {
   if (
-    error instanceof NotOffered ||
-    (error instanceof HiddenEditorError && error.reason === 'unsupported')
+    choice &&
+    (error instanceof NotOffered ||
+      (error instanceof HiddenEditorError && error.reason === 'unsupported'))
   )
     return t('convertReasonNotOffered', { format: choice.target.ext.toUpperCase() })
   if (error instanceof HiddenEditorError)
@@ -249,8 +282,11 @@ async function convertOne(
       },
       batch.pictureCodec,
     )
-    if (!done.files[0]) throw new Error(done.skipped[0]?.reason)
-    return done.files[0]
+    const [made] = done.files
+    if (!made) throw new Error(done.skipped[0]?.reason)
+    if (!made.animated) return made
+    const { lossText } = await import('@gladoffice/image-editor/loss-text')
+    return { ...made, notes: [await lossText(['frames'], [], currentLang(), false)] }
   }
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (target.via === 'pictures-to-pdf') {

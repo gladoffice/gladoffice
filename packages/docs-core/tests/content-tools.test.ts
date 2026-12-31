@@ -33,11 +33,11 @@ it('a raised character given in a selection keeps its font and leaves the words 
   const input = { html: '<sup>3</sup> km' }
   const result = await executeTool(editor, { id: 'edit', name: 'replace_selection', input }, ids)
   expect(result.isError).toBeFalsy()
-  const words = editor.getJSON().content![0]!.content!.slice(1)
+  const words = editor.getJSON().content![0]!.content!
   const style = (i: number) => words[i]!.marks?.find((m) => m.type === 'docTextStyle')?.attrs
-  expect(words).toMatchObject([{ text: '3' }, { text: ' km' }])
-  expect(style(0)).toMatchObject({ vertAlign: 'superscript', sizeHalfPoints: 32 })
-  expect(style(1)).toMatchObject({ vertAlign: null, sizeHalfPoints: 32 })
+  expect(words).toMatchObject([{ text: '10' }, { text: '3' }, { text: ' km' }])
+  expect(style(1)).toMatchObject({ vertAlign: 'superscript', sizeHalfPoints: 32, font: 'Arial' })
+  expect(style(2)).toMatchObject({ vertAlign: null, sizeHalfPoints: 32, font: 'Arial' })
   editor.destroy()
 })
 
