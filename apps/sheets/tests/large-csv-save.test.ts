@@ -41,7 +41,10 @@ it('an edited file too large to load in full is saved from its own lines', async
   const lines = Array.from({ length: 60_000 }, (_, at) => `${at + 1},1.50,"x",,y`)
   lines[2] = '3,short'
   const text = lines.join('\n')
-  const { runtime, state, settle } = await liveWorkbook(new TextEncoder().encode(text), 'rows.csv')
+  const { runtime, state, settle, run } = await liveWorkbook(
+    new TextEncoder().encode(text),
+    'rows.csv',
+  )
   const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
   const fullLoad = vi.fn()
   const save = (format: 'csv' | 'tsv' = 'csv') =>
@@ -92,8 +95,18 @@ it('an edited file too large to load in full is saved from its own lines', async
   moved[2] = '3,,short'
   moved[54_998] = moved[54_998]!.replace(',,', ',far too,')
   expect(await save()).toMatchObject({ content: moved.join('\n') })
-  // the grid may have put back what was taken out; a formula needs the whole sheet
+  // lines put in where some were taken out are blank, those an Undo puts back are the file's
+  sheet.deleteRow(30)
   sheet.insertRowBefore(30)
+  await settle()
+  const blank = [...moved]
+  blank[30] = ',,,,'
+  expect(await save()).toMatchObject({ content: blank.join('\n') })
+  await run('univer.command.undo')
+  await run('univer.command.undo')
+  await settle()
+  expect(await save()).toMatchObject({ content: moved.join('\n') })
+  sheet.getRange('F1').setValue({ f: '=A1' })
   await settle()
   expect(await save()).toBe(t('appCsvExportTooLarge'))
   expect(fullLoad).not.toHaveBeenCalled()

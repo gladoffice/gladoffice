@@ -1143,13 +1143,22 @@ it('addImage takes a picture of the workbook into a cell and out of one', async 
     cellPictures: [],
   })
   for (const [path, said] of [
-    ['cell:A1', 'no picture in cell A1 of'],
+    ['cell:A1', 'no picture in cell A1 of the sheet'],
     ['visual:v9', 'no picture "v9"'],
   ]) {
     const missing = await apply(out, [{ op: 'addImage', path, anchorCell: 'C2' }])
     expect(missing.code).not.toBe(0)
     expect(missing.json().message).toContain(said)
   }
+  // a merged cell takes it in its first cell; a sheet of the batch had no picture before it
+  const { id } = (await features()).visuals[0]!
+  const merged = await apply(out, [
+    { op: 'mergeCells', range: 'E6:G6' },
+    { op: 'addImage', path: `visual:${id}`, anchorCell: 'F6', placement: 'inCell' },
+  ])
+  expect(merged.code, merged.stdout + merged.stderr).toBe(0)
+  expect(await features()).toMatchObject({ cellPictures: ['E6'] })
+  expect((await apply(out, [{ op: 'addImage', path: 'cell:$E$6', anchorCell: 'A9' }])).code).toBe(0)
 })
 
 describe('gladoffice sheet read: features and --formats', () => {

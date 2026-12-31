@@ -343,11 +343,57 @@ describe('buildPrintPages', () => {
       'R1C5',
       'R1C6',
     ])
+    // a merge with rows above the titles keeps the repeated head's columns; one from a title row
+    // on says its text once
+    const rowsOf = (titles: string, merge: Merge, breaks: number[]) => {
+      const request = buildSheetPrintPayload(
+        worksheet(6, [merge]),
+        setup({ printTitles: titles, rowBreaks: breaks }),
+        'Book',
+        'S',
+      )
+      const doc = new DOMParser().parseFromString(request.html, 'text/html')
+      return ['thead tr', 'tbody tr'].map((rows) =>
+        Array.from(doc.querySelectorAll(rows), (row) =>
+          Array.from((row as HTMLTableRowElement).cells, (cell) => cell.textContent),
+        ),
+      )
+    }
+    expect(rowsOf('3:3', { row: 1, column: 0, rows: 2, columns: 1 }, [4])[0]).toEqual([
+      ['R2C1', 'R3C2'],
+    ])
+    const [head, rest] = rowsOf('1:1', { row: 0, column: 0, rows: 2, columns: 1 }, [])
+    expect(head).toEqual([['R1C1', 'R1C2']])
+    expect(rest![0]).toEqual(['', 'R2C2'])
     // the titles take no room on the first of the pages they are fitted to
     const fit = { fitToPage: true, fitToWidth: 2, fitToHeight: 0 }
     const fitted = layOut(12, fit)
     expect(fitted.request.scale).toBeCloseTo(659.52 / 700, 2)
     expect(fitted.printed).toHaveLength(2)
+    // a picture the second page would cut moves there whole, and counts so in the scale
+    const picture = {
+      id: 'v1',
+      fromRow: 0,
+      fromColumn: 5,
+      toRow: 0,
+      toColumn: 6,
+      offsetXPx: 0,
+      offsetYPx: 0,
+      widthPx: 180,
+      heightPx: 20,
+      html: '<img>',
+    }
+    const request = buildSheetPrintPayload(
+      worksheet(1, [], 10),
+      setup({ titleColumns: { start: 1, end: 2 }, ...fit }),
+      'Book',
+      'S',
+      new Map(),
+      { visuals: [picture], css: '' },
+    )
+    expect(request.scale).toBeCloseTo(659.52 / 700, 2)
+    const doc = new DOMParser().parseFromString(request.html, 'text/html')
+    expect(pages(buildPrintPages(doc, request, measure))).toHaveLength(2)
   })
 
   it('columns that do not fit across the page print on further pages, down then over', () => {

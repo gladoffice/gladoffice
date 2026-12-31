@@ -26,7 +26,7 @@ import type {
 import { applyChartStateEdit, splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
-import { outside } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { holds, outside } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import {
   areasOverlap,
@@ -628,11 +628,25 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         const sheet = name(op.sheetId)
         const { mediaType, base64, width, height } = await loadImage(op.path, input.ctx, i, {
           path: input.sourcePath,
-          sheet: before.sheets.find(({ id }) => id === op.sheetId)?.name ?? sheet,
+          sheet: before.sheets.find(({ id }) => id === op.sheetId)?.name,
         })
         const base = parseAddress(op.anchorCell)
         if (op.placement === 'inCell') {
-          cellImages.push({ sheetName: sheet, ...base, mediaType, base64 })
+          // a merged cell's content is in its first cell
+          const merge = (after.sheets.find(({ id }) => id === op.sheetId)?.merges ?? [])
+            .map(parseRange)
+            .find((area) =>
+              holds(area, {
+                ...base,
+                endRow: base.row,
+                endColumn: base.column,
+                startRow: base.row,
+                startColumn: base.column,
+              }),
+            )
+          const row = merge?.startRow ?? base.row
+          const column = merge?.startColumn ?? base.column
+          cellImages.push({ sheetName: sheet, row, column, mediaType, base64 })
           break
         }
         const { rows, columns } = pictureFrame(width, height)

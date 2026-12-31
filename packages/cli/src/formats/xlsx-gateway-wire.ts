@@ -297,21 +297,21 @@ export async function loadImage(
   source: string,
   ctx: PathContext | undefined,
   index: number,
-  /** the workbook the batch edits, and the op's sheet by the name it has there */
-  file: { path: string | undefined; sheet: string },
+  /** the workbook the batch edits, and the op's sheet by the name it has there, if it is there */
+  file: { path: string | undefined; sheet: string | undefined },
 ): Promise<LoadedImage> {
   const fail = (message: string): never => reject_(index, message)
   let bytes: Uint8Array
   const own = /^(visual|cell):(.*)$/.exec(source)
   if (own) {
     if (file.path === undefined) fail('needs the workbook file on disk')
-    const name = own[1] === 'cell' ? own[2]!.toUpperCase() : own[2]!
-    const by = own[1] === 'cell' ? { cell: name } : { visual: name }
+    const name = own[2]!
+    const by = own[1] === 'cell' ? { cell: parseAddress(name.toUpperCase()) } : { visual: name }
     const found = await filePicture(file.path!, file.sheet, by)
     bytes =
       found ??
       fail(
-        `${own[1] === 'cell' ? `no picture in cell ${name} of ${file.sheet}` : `no picture "${name}"`}: sheet read lists them under features.cellPictures and features.visuals`,
+        `${own[1] === 'cell' ? `no picture in cell ${name} of the sheet as the file has it` : `no picture "${name}"`}: sheet read lists them under features.cellPictures and features.visuals`,
       )
     if (bytes.length > MAX_IMAGE_BYTES) fail(`image larger than 20 MB: ${source}`)
   } else if (/^https?:\/\//i.test(source)) {

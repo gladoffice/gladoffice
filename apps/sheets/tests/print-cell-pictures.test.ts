@@ -130,11 +130,14 @@ it('a picture in a title row is on every page', async () => {
 
 it('text stops at a picture in the next cell', async () => {
   const b = await opened()
+  const columns = async () => (await b.print()).doc.querySelectorAll('col').length
+  const used = await columns()
   b.sheet.getRange('F30').setValue('a text far longer than its own cell is wide')
   const runsOn = async () => (await b.print('F30:H30')).doc.querySelectorAll('.ov').length
-  expect(await runsOn()).toBe(1)
+  expect([await runsOn(), await columns()]).toEqual([1, used + 1])
   b.place(29, 6)
-  expect(await runsOn()).toBe(0)
+  // and no longer widens the printed range
+  expect([await runsOn(), await columns()]).toEqual([0, used])
 }, 60_000)
 
 it('says so when a picture in a printed cell cannot be read', async () => {

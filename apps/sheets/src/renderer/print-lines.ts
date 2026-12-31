@@ -3,6 +3,7 @@
 /// filter hides, stay out as in Excel (docs/spec/editors/spreadsheet.md, Hidden rows and
 /// columns on paper), so merges, pictures and manual page breaks close up over them.
 
+import { FontCache } from '@univerjs/engine-render'
 import { cellModelValues } from '@gladoffice/sheets-core/json-table'
 import type { PrintWorksheet } from './print-html'
 import type { PrintCellPicture } from './print-cell-pictures'
@@ -147,6 +148,8 @@ interface PrintedMerge {
   readonly endColumn: number
   readonly rowSpan: number
   readonly columnSpan: number
+  /// the rest of a merge whose text stands in the rows printed above
+  readonly isRest: boolean
 }
 
 /// `parts` are the runs of rows that print one after another: title rows above, and the area's
@@ -169,6 +172,7 @@ export function mergeMaps(
     if (column > area.endColumn || endColumn < area.startColumn) continue
     const from = Math.max(column, area.startColumn)
     const columns = linesBetween(from, Math.min(endColumn, area.endColumn), shown.column)
+    let isRest = false
     for (const { start, end } of parts) {
       const rows = linesBetween(Math.max(row, start), Math.min(endRow, end), shown.row)
       if (rows.length === 0 || columns.length === 0) continue
@@ -176,7 +180,8 @@ export function mergeMaps(
       const key = `${rows[0]}:${columns[0]}`
       covered.delete(key)
       const spans = { rowSpan: rows.length, columnSpan: columns.length }
-      anchors.set(key, { row, column, endRow, endColumn, ...spans })
+      anchors.set(key, { row, column, endRow, endColumn, ...spans, isRest })
+      isRest = true
     }
   }
   return { anchors, covered }
@@ -231,5 +236,14 @@ export function shownVisual(
     widthPx,
     heightPx,
     drawn: { widthPx: visual.widthPx, heightPx: visual.heightPx },
+  }
+}
+
+/// FontCache measures on a canvas; without a document (Node) there is nothing to measure.
+export function measureText(text: string, font: string): number {
+  try {
+    return FontCache.getMeasureText(text, font).width
+  } catch {
+    return 0
   }
 }

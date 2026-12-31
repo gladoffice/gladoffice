@@ -6,7 +6,7 @@
 /// headings, header/footer). The main process turns the HTML into a PDF.
 
 import { BorderStyleTypes, type IStyleData } from '@univerjs/core'
-import { FontCache, getFontStyleString } from '@univerjs/engine-render'
+import { getFontStyleString } from '@univerjs/engine-render'
 import { htmlLang, type Lang } from '@gladoffice/i18n'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
@@ -19,6 +19,7 @@ import {
   type PageVariant,
 } from './print-header-footer'
 import {
+  acrossSpans,
   bodySpans,
   fitToPageScale,
   MAX_PRINT_SCALE,
@@ -29,6 +30,7 @@ import type { EffectivePageSetup, HeaderFooterPair } from './print-settings'
 import {
   finitePt,
   linesBetween,
+  measureText,
   mergeMaps,
   pageBreakLines,
   printedCells,
@@ -40,7 +42,12 @@ import {
   type ShownLines,
 } from './print-lines'
 import type { PrintVisual, PrintVisualSnapshot } from './print-visuals'
-import { cellPictureHtml, pictureBox, rowHeightPt } from './print-cell-pictures'
+import {
+  cellPictureHtml,
+  pictureBox,
+  rowHeightPt,
+  type PrintCellPicture,
+} from './print-cell-pictures'
 import { paperInches, printPaper } from './print-paper'
 import { joinManualBreaks } from './univer-sync/wrap-autofit'
 import { getLang, t } from './i18n/locale'
@@ -217,7 +224,14 @@ export function buildSheetPrintPayload(
     ? []
     : setup.printAreas.length > 0
       ? setup.printAreas.map(parseArea)
-      : [runOnArea(worksheet, usedArea(worksheet, shownVisuals, lines, cellPictures), lines)]
+      : [
+          runOnArea(
+            worksheet,
+            usedArea(worksheet, shownVisuals, lines, cellPictures),
+            lines,
+            cellPictures,
+          ),
+        ]
   const titles = setup.printTitles ? parseTitleRows(setup.printTitles) : null
   const headings = setup.printHeadings
   const gridlines = setup.printGridlines
@@ -264,17 +278,10 @@ export function buildSheetPrintPayload(
   for (const range of areas) {
     const areaRows = linesBetween(range.startRow, range.endRow, lines.row)
     const titleColumns = headColumns(range)
-    const isTitleColumn = (c: number) =>
-      leftTitles &&
-      leftTitles.start <= range.startColumn &&
-      c >= leftTitles.start &&
-      c <= leftTitles.end
+    const inTitles = (c: number) => !!leftTitles && c >= leftTitles.start && c <= leftTitles.end
+    const isTitleColumn = (c: number) => inTitles(c) && leftTitles!.start <= range.startColumn
     // Excel leaves the others in their place and repeats them on the pages after it, as title rows
-    const staysTitle = (c: number) =>
-      leftTitles &&
-      leftTitles.start > range.startColumn &&
-      c >= leftTitles.start &&
-      c <= leftTitles.end
+    const staysTitle = (c: number) => inTitles(c) && !isTitleColumn(c)
     const body = linesBetween(range.startColumn, range.endColumn, (c) => !isTitleColumn(c))
     const bodyColumns = body.filter(lines.column)
     const areaColumns = [...titleColumns, ...bodyColumns]
@@ -295,7 +302,9 @@ export function buildSheetPrintPayload(
     const own = { start: area.startRow, end: area.endRow }
     const parts =
       titles && !inBody ? [titles, { ...own, start: Math.max(own.start, titles.end + 1) }] : [own]
-    const merges = mergeMaps(worksheet, area, { ...lines, column: visible }, parts)
+    const mergesOf = (rows: typeof parts) =>
+      mergeMaps(worksheet, area, { ...lines, column: visible }, rows)
+    let merges = mergesOf(parts)
     // a hidden column keeps its place with no width
     const columnWidthsPt = Array.from({ length: columns }, (_, offset) =>
       visible(area.startColumn + offset)
@@ -304,15 +313,6 @@ export function buildSheetPrintPayload(
     )
     const widthOf = (c: number) => columnWidthsPt[c - area.startColumn]!
     const repeated = [...titleColumns, ...bodyColumns.filter(staysTitle)]
-    if (repeated.length)
-      widths.push({
-        repeatedHeightPt: rowHeaderPt + repeated.reduce((sum, c) => sum + widthOf(c), 0),
-        rowHeightsPt: bodyColumns.map(widthOf),
-        titlesInBody: {
-          from: bodyColumns.map((c) => !!staysTitle(c)).lastIndexOf(true) + 1,
-          headPt: rowHeaderPt,
-        },
-      })
     maxContentWidthPt = Math.max(
       maxContentWidthPt,
       rowHeaderPt + columnWidthsPt.reduce((total, width) => total + width, 0),
@@ -371,7 +371,7 @@ export function buildSheetPrintPayload(
         const span = anchor ? ` rowspan="${anchor.rowSpan}" colspan="${anchor.columnSpan}"` : ''
         // a merge whose first row or column is hidden still shows its text
         const at = anchor ?? { row, column }
-        const text = textAt(at.row, at.column)
+        const text = anchor?.isRest ? '' : textAt(at.row, at.column)
         const rawValue = read(at.row).raw[at.column - area.startColumn]
         const range = worksheet.getRange(at.row, at.column)
         const style = range.getCellStyleData()
@@ -381,7 +381,7 @@ export function buildSheetPrintPayload(
             (style?.fs ?? DEFAULT_FONT_SIZE_PT) * LINE_HEIGHT_FACTOR + CELL_VERTICAL_PADDING_PT,
           )
         }
-        const data = range.getCellData()
+        const data = anchor?.isRest ? null : range.getCellData()
         const fill = data?.custom?.horizontalAlignment === 'fill'
         const kind = style?.ul?.s === 1 && data?.custom?.accountingUnderline
         const shown = fill
@@ -453,6 +453,8 @@ export function buildSheetPrintPayload(
     }
     const headPt = repeatedHeightPt
     if (titles && titles.start <= area.endRow) {
+      // repeated without the rows beside them in the body
+      if (inBody) merges = mergesOf([titles])
       for (let row = titles.start; row <= titles.end; row += 1) {
         rowTopPt.set(row, topPt)
         if (!lines.row(row)) continue
@@ -460,6 +462,7 @@ export function buildSheetPrintPayload(
         repeatedHeightPt += printedRowHeightPt
         topPt += printedRowHeightPt
       }
+      if (inBody) merges = mergesOf(parts)
     }
 
     const bodyParts: string[] = []
@@ -480,6 +483,20 @@ export function buildSheetPrintPayload(
         columnLeftPt[visual.fromColumn - area.startColumn] !== undefined &&
         rowTopPt.has(visual.fromRow),
     )
+    if (repeated.length)
+      widths.push({
+        repeatedHeightPt: rowHeaderPt + repeated.reduce((sum, c) => sum + widthOf(c), 0),
+        rowHeightsPt: bodyColumns.map(widthOf),
+        titlesInBody: {
+          from: bodyColumns.map((c) => staysTitle(c)).lastIndexOf(true) + 1,
+          headPt: rowHeaderPt,
+        },
+        visualsPt: acrossSpans(
+          anchored,
+          (c) => columnLeftPt[c - area.startColumn]!,
+          rowHeaderPt + titleColumns.reduce((sum, c) => sum + widthOf(c), 0),
+        ),
+      })
     const visualsPt = bodySpans(anchored, rowTopPt, repeatedHeightPt)
     const titlesInBody = inBody ? { from: titlesEnd, headPt } : undefined
     areaHeights.push({ repeatedHeightPt, rowHeightsPt, visualsPt, titlesInBody })
@@ -618,7 +635,12 @@ function runsOnText(
 /// The used range with its last column moved right to cover the text that runs on past
 /// it (docs/spec/editors.md, Sheets, Text running past the last column). Only a row's last
 /// text cell can reach past the range; it starts at column A, so nothing runs on to its left.
-function runOnArea(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines): PrintArea {
+function runOnArea(
+  worksheet: PrintWorksheet,
+  area: PrintArea,
+  shown: ShownLines,
+  pictures: readonly PrintCellPicture[],
+): PrintArea {
   const columns = area.endColumn - area.startColumn + 1
   // too large to print anyway: the cell limit refuses it
   if (printedCells(area, shown) > MAX_PRINT_CELLS) return area
@@ -638,7 +660,8 @@ function runOnArea(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines
     while (column >= 0 && (line[column] ?? '') === '') column -= 1
     if (column < 0) continue
     const at = area.startColumn + column
-    if (!shown.column(at)) continue
+    // its text stops at a picture
+    if (!shown.column(at) || pictures.some((p) => p.row === row && p.column > at)) continue
     const range = worksheet.getRange(row, at)
     const style = range.getCellStyleData()
     const data = range.getCellData()
@@ -665,15 +688,6 @@ function runOnArea(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines
     endColumn = Math.max(endColumn, last)
   }
   return { ...area, endColumn }
-}
-
-/// FontCache measures on a canvas; without a document (Node) there is nothing to measure.
-function measureText(text: string, font: string): number {
-  try {
-    return FontCache.getMeasureText(text, font).width
-  } catch {
-    return 0
-  }
 }
 
 /// Excel's last column (XFD).

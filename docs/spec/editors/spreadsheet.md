@@ -1334,9 +1334,7 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     grid has a part in full first, up to 250,000 cells (`FULL_LOAD_MAX_CELLS`). Above that it
     writes the opened text's own lines with the edited cells in them (`editedCsv` in
     `csv-source.ts`, 2026-12-31), and with whole rows and columns inserted and deleted. After
-    a formula, a filled area, moved cells, or lines inserted after others were
-    deleted (an Undo can put deleted ones back so) it writes nothing and says that the file is too
-    large. Acceptance (unit,
+    a formula, a filled area or moved cells it writes nothing and says that the file is too large. Acceptance (unit,
     `apps/sheets/tests/large-csv-save.test.ts`): `an edited file over 50,000 cells is saved with
 every row`, `an edited file too large to load in full is saved from its own lines`, `a file too
 large to load in full says so, and loads nothing`.
