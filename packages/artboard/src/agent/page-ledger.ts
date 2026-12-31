@@ -176,7 +176,6 @@ export function pagesUsed(given: LedgerPage[]): PagesUsed | undefined {
 const KINDS: Partial<Record<CanvasElement['type'], LedgerItem['kind']>> = {
   text: 'text',
   image: 'picture',
-  video: 'picture',
   chart: 'chart',
   table: 'table',
   shape: 'shape',
@@ -207,7 +206,7 @@ export function designUsed(doc: ArtboardDocument): PagesUsed | undefined {
       const motion = new Set<string>(page.transition ? [page.transition.effect] : [])
       for (const { el, box, opacity } of flatten(page)) {
         for (const step of el.animations ?? []) motion.add(step.effect)
-        const kind = KINDS[el.type]
+        const kind = el.type === 'media' && el.kind === 'video' ? 'picture' : KINDS[el.type]
         if (!kind || (el.type === 'text' && !el.text.trim())) continue
         const solid = el.type === 'shape' && opacity * (fillColor(el.fill)?.a ?? 0) > 0.9
         items.push({
