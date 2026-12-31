@@ -490,7 +490,7 @@ describe('help site', () => {
     if (!existsSync(out)) return
     const root = readdirSync(out).filter(
       (name) =>
-        !/^(?:help|help\.html|404\.html|_headers|_redirects|sitemap-help-[A-Za-z-]+\.xml)$/.test(
+        !/^(?:help|help\.html|404\.html|_headers|_redirects|gladoffice-build\.json|sitemap-help-[A-Za-z-]+\.xml)$/.test(
           name,
         ) && !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(name),
     )
@@ -547,7 +547,7 @@ describe('help site', () => {
       '<b>Edit</b> the <code>.pdf</code> in the <a href="/apps/pdf">PDF app</a>.',
     )
     expect(renderText('See [the spec](https://example.org/a?b=1&c=2).', { page })).toBe(
-      'See <a href="https://example.org/a?b=1&amp;c=2" target="_blank" rel="noopener noreferrer">the spec</a>.',
+      'See <a href="https://example.org/a?b=1&amp;c=2" target="_blank" rel="noopener noreferrer" aria-describedby="site-external-link-hint">the spec</a>.',
     )
     expect(renderText('[Privacy](/privacy)', { page })).toBe('<a href="/privacy">Privacy</a>')
     // an app route of the main site (the intro's Install link)
@@ -681,6 +681,10 @@ describe('help site', () => {
     )
     expect(defs).toContain('<path id="gl-logo-word" d="M0 0h9"/>')
     expect(shareLogo('<p>no logo</p>').defs).toBe('')
+    // GitHub's mark, in the bar and in the phone's Menu
+    const mark = shareLogo('<a><path d="M8 0c4.42 0z"/></a><a><path d="M8 0c4.42 0z"/></a>')
+    expect(mark.parts).toEqual(['<a><use href="#gl-github"/></a><a><use href="#gl-github"/></a>'])
+    expect(mark.defs).toContain('<path id="gl-github" d="M8 0c4.42 0z"/>')
     expect(chromeScriptPath('x')).toMatch(/^\/help\/_assets\/site\.[0-9a-f]{10}\.js$/)
     // the built pages: one wordmark path each, the script as a file beside them
     const out = join(REPO, 'dist-help')
@@ -688,6 +692,10 @@ describe('help site', () => {
     const html = readFileSync(join(out, 'help', 'conversions', 'heic-to-jpg.html'), 'utf8')
     expect(html.match(/<path id="gl-logo-word"/g)).toHaveLength(1)
     expect(html.match(/<path class="gladoffice-logo-word"/g)).toBeNull()
+    expect(html.match(/<use href="#gl-github"\/>/g)).toHaveLength(2)
+    // the theme script is minified, and no tag repeats what another says
+    expect(/<script>([\s\S]*?)<\/script>/.exec(html)![1]!.trim()).not.toContain('\n')
+    expect(html).not.toMatch(/og:locale:alternate|twitter:(?:title|description)/)
     const src = /<script src="(\/help\/_assets\/site\.[0-9a-f]{10}\.js)" defer><\/script>/.exec(
       html,
     )?.[1]

@@ -323,6 +323,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `every page language has every English key with the same placeholders`
 - `new site translations preserve product, project, company and licence names`
 - `site pages ship in all 21 languages in app menu order`
+- `every static page, 404 included, starts with a skip link to its content in the page language`
 - `each page is written once per page language at its clean URL`
 - `each page has a canonical link and hreflang alternates for every page language`
 - `pages link only to official credit destinations and existing site contacts without loading third-party resources`

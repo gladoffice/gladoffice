@@ -84,7 +84,7 @@ const config: KnipConfig = {
         // the overflow walk (docs/testing/overflow.md): its own config, and two Bun scripts
         'e2e/web/{overflow.*.walk,overflow.config,overflow-dump,overflow-report}.ts',
         // the accessibility scan, a manual release check (docs/spec/accessibility.md)
-        'e2e/a11y/{scan.spec,playwright.config}.ts',
+        'e2e/a11y/{scan.spec,playwright.config,sites.spec,sites.config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
         // Run as a separate Bun process (e2e specs via execFileSync, e.g. scripts/moving-cube.ts;

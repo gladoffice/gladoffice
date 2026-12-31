@@ -129,6 +129,20 @@ const graph = JSON.stringify({
     </div>
     <Fragment set:html={chrome.footer} />
     <Fragment set:html={chrome.hint} />
+    {/* only a block that scrolls sideways is a Tab stop: an operations page has hundreds of blocks */}
+    <script is:inline>
+      ;(function () {
+        var blocks = document.querySelectorAll('.docs-main pre, .docs-main .tbl-wrap')
+        var mark = function () {
+          blocks.forEach(function (block) {
+            if (block.scrollWidth > block.clientWidth) block.tabIndex = 0
+            else block.removeAttribute('tabindex')
+          })
+        }
+        mark()
+        addEventListener('resize', mark)
+      })()
+    </script>
     <script is:inline src={SCRIPT_SRC} defer></script>
   </body>
 </html>

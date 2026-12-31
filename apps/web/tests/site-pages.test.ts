@@ -813,9 +813,8 @@ describe('site pages', () => {
         }
         const hint = doc.getElementById(a.getAttribute('aria-describedby')!)!
         expect(hint.textContent, a.href).toBe(SITE_DICTIONARIES[lang]!.opensInNewTab)
-        expect(
-          hint.classList.contains(a.closest('footer') ? 'site-footer-hint' : 'site-link-hint'),
-        ).toBe(true)
+        // a description may be hidden: it is read with its link and never as loose text
+        expect(a.closest('footer') ? hint.className === 'site-footer-hint' : hint.hidden).toBe(true)
       }
       dom.window.close()
     }
@@ -1005,7 +1004,7 @@ describe('site pages', () => {
   it('the Licences page links named projects, licences and organisations to their official sites in every page language', () => {
     for (const lang of siteLangs()) {
       const file = `${sitePagePath('licenses', lang, siteLangs())}.html`
-      const main = withoutExternalHints(files[file]!).match(/<main>([\s\S]*?)<\/main>/)![1]!
+      const main = withoutExternalHints(files[file]!).match(/<main [^>]*>([\s\S]*?)<\/main>/)![1]!
       for (const [name, url] of creditDestinations) {
         expect(main, `${file}: ${name}`).toContain(
           `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`,
@@ -1347,13 +1346,24 @@ describe('site pages', () => {
   it('About points to Licences instead of repeating licence details', () => {
     for (const lang of siteLangs()) {
       const html = files[`${sitePagePath('about', lang, siteLangs())}.html`]!
-      const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'))
+      const main = html.slice(html.indexOf('<main '), html.indexOf('</main>'))
       const strings = SITE_DICTIONARIES[lang]!
       expect(main).toContain(
         `href="${lang === 'en' ? '' : '../'}${sitePagePath('licenses', lang, siteLangs())}"`,
       )
       expect(main).not.toMatch(/THIRD-PARTY-NOTICES|LibreOffice|MIT License/)
       expect(main).toContain(strings.licensesTitle.replace(/&/g, '&amp;'))
+    }
+  })
+
+  it('every static page, 404 included, starts with a skip link to its content in the page language', () => {
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
+      const lang = (file.includes('/') ? file.split('/')[0] : 'en') as Lang
+      const { document } = new JSDOM(html).window
+      const first = document.querySelector('a, button, summary')!
+      expect(first.className, file).toBe('skip')
+      expect(first.textContent, file).toBe(shellStrings[lang].skipToContent)
+      expect(document.querySelector(first.getAttribute('href')!)?.localName, file).toBe('main')
     }
   })
 
@@ -1550,7 +1560,7 @@ describe('site pages', () => {
       const strings = SITE_DICTIONARIES[lang as Lang]!
       // Cloudflare Pages serves it at any depth: local links start at the site root
       for (const raw of [...attributes(html, 'href'), ...attributes(html, 'src')])
-        if (raw === GITHUB) continue
+        if (raw === GITHUB || raw === '#content') continue
         else expect(raw.startsWith('/') && !raw.startsWith('//'), `${file}: ${raw}`).toBe(true)
       const dom = new JSDOM(html)
       expect(dom.window.document.querySelector('.brand')!.getAttribute('href'), file).toBe('/')

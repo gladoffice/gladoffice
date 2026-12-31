@@ -368,6 +368,11 @@ test('the pager moves through the pages', async ({ page }) => {
   // changing a filter goes back to page 1
   await choose(page.locator('[data-filter="complexity"]'), '5')
   await expect(page).toHaveURL(/\/c\/crafts-folk\?complexity=5$/)
+  // a filtered list changes in place: the keyboard goes on from the new page's first style
+  await browser(page, '/styles/?complexity=3')
+  await page.locator('.browse .pager').getByRole('link', { name: 'Next page' }).press('Enter')
+  await expect(page).toHaveURL(/complexity=3&page=2$/)
+  await expect(cards(page).first()).toBeFocused()
 })
 
 test('a shared address opens with its filters selected', async ({ page }) => {
