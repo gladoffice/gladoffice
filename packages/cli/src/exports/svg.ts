@@ -56,7 +56,7 @@ async function pdf(call: ExportCall): Promise<Produced> {
     // the picture at 96 pixels an inch of the drawing's own page
     const { width: _w, height: _h, scale: _s, resolution: _r, ...flags } = args.flags
     const width = String(Math.max(1, Math.round((detail.pagePt.width * 96) / 72)))
-    let page = { ...call, args: { ...args, flags: { ...flags, width, dpi: '96' } } }
+    let page: ExportCall = { ...call, args: { ...args, flags: { ...flags, width, dpi: '96' } } }
     if (whole || detail.time) await produce({ ...page, to: 'png', output: input })
     else {
       // the file's own picture: what the import changed is wrong in the editor's too
