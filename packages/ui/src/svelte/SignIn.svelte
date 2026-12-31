@@ -223,7 +223,6 @@
 
   .row button:disabled {
     opacity: var(--disabled-opacity);
-    cursor: default;
   }
 
   .failure {
