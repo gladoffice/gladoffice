@@ -83,7 +83,7 @@ it('a right-to-left paragraph of a text box starts at the right', () => {
   const dom = render({ paras: [{ runs: [{ text: 'right' }], bidi: true, indentLeft: 200 }] })
   const para = dom.querySelector<HTMLElement>('.doc-textbox-para')!
   expect(para.dir).toBe('rtl')
-  expect(para.getAttribute('style')).toContain('margin-inline-start:10pt')
+  expect(para.style.getPropertyValue('margin-inline-start')).toBe('10pt')
   // right-to-left through its style or the document's defaults
   const inherited = render({ paras: [{ runs: [{ text: 'right' }], bidiInherited: true }] })
   expect(inherited.querySelector<HTMLElement>('.doc-textbox-para')!.dir).toBe('rtl')
