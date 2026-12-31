@@ -5,7 +5,8 @@
 The GladOffice PDF editor (Apache-2.0). It edits the text
 and images of existing PDFs in place while keeping the original fonts, and covers
 annotations and comments, forms, redaction, digital signatures, page layout, OCR,
-conversions and printing. Everything runs in the browser through WebAssembly.
+accessibility (tags, alternative text, reading order), comparing, batches, conversions and
+printing. The CLI and MCP server call the same code through `./headless`. Everything runs in the browser through WebAssembly.
 
 ## How it runs in GladOffice
 
@@ -39,8 +40,9 @@ Convert → To Word / Excel / PowerPoint rebuilds the document with
 `@gladoffice/pdf2docx` (`rebuild`, `rebuild-pptx`, `rebuild-xlsx`) in a worker
 (`src/engine/convert/office.worker.ts`). The worker loads the same PDFium WASM file as
 the viewer. In the browser the converter cannot read system fonts, so its line fitting
-is skipped and font substitution assumes the common Windows/macOS families. Scanned
-pages stay page images; OCR them first for editable text.
+is skipped and font substitution assumes the common Windows/macOS families. Word and
+PowerPoint recognise the text of scanned pages by themselves (`docs/spec/pdf-office-ocr.md`);
+Excel keeps no picture of a page.
 
 ## Assets (all served from our origin)
 
@@ -50,8 +52,8 @@ pages stay page images; OCR them first for editable text.
   `python3 scripts/build-cjk-font.py` (fonttools 4.63.0). The CJK fallback is the
   GladOffice Noto Sans SC, TC and JP families from `@gladoffice/fonts` (`docs/spec/fonts.md`).
 - `assets/tessdata`: tessdata_fast models for the 21 GladOffice languages, gzipped.
-- Both folders are the packed group `pdf` (docs/spec/architecture.md, Large files outside git):
-  in git until packs.json pins them, then fetched by `bun run assets:fetch`.
+- Both folders are the packed group `pdf` (docs/spec/architecture.md, Large files outside git),
+  fetched by `bun run assets:fetch`.
 - tesseract.js worker and its SIMD LSTM core come from `node_modules`.
 
 ## Development
@@ -62,7 +64,7 @@ bun run --filter @gladoffice/pdf test          # engine (node) and app (jsdom) u
 bun run dev                       # the GladOffice shell; open a PDF from Home
 ```
 
-Strings: `src/locales/en.json` is the source; every GladOffice language has its own file,
+Strings: `src/locales/en.ts` is the source; every GladOffice language has its own file,
 written by delegated translation models (`docs/spec/i18n.md`).
 `tests/app/i18n-parity.test.ts` checks keys and `{{placeholders}}` mechanically.
 
@@ -93,8 +95,9 @@ src/web/       the GladOffice island: mountEditor, host platform, theme, font UR
 src/engine/    PDF engine: pdfium/, text/ (in-place text editing core), sign/, ocr/,
                convert/ (incl. the pdf2docx worker), forms/, pdfdoc/
 src/platform/  the small host interface the app uses for extra input and output files
-src/app/       React UI: ribbon tabs, page stage layers, panels, dialogs, stores
-src/locales/   one JSON dictionary per GladOffice language (en is the source)
+src/headless/  reading, checking and changing a PDF without a page, for the CLI and MCP
+src/app/       Svelte 5 UI: ribbon tabs, page stage layers, panels, dialogs, stores, AI tools
+src/locales/   one dictionary per GladOffice language (en is the source)
 ```
 
 ## License

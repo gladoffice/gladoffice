@@ -2,7 +2,10 @@
 
 # Browser shell
 
-The homepage is the working office suite. It opens directly into file creation, file import, drag-and-drop, and recent files. No account, telemetry, remote file service or desktop process is involved.
+The GladOffice shell: Home, the tabs, files and their recovery copies, settings, the assistant's
+panel, the libraries, Batch convert, the install and update prompts, and the build of the whole
+site. Home opens straight into creating and opening files. There is no account, no telemetry and no
+file service.
 
 ## Run and verify
 
@@ -11,9 +14,9 @@ From the repository root, after installing the pinned dependencies and building 
 - `bun run --filter @gladoffice/web dev` starts the browser development server.
 - `bun run --filter @gladoffice/web build` writes the root static `dist/`. Its portable Node wrapper allocates an 8 GiB heap for the full office-engine bundle (12 GiB from 2026-11-26 to 2026-11-28; Rollup's module graph is about 5 GiB of it); set `GLADOFFICE_BUILD_HEAP_MB` to adjust it.
 - `bun run --filter @gladoffice/web preview` serves the built distribution locally.
-- `bun run --filter @gladoffice/web test` checks file routing and recovery ordering.
+- `bun run --filter @gladoffice/web test` runs the shell's unit tests: files, saving and recovery, tabs, settings, the site's pages, the build's configuration.
 - `bun run --filter @gladoffice/web typecheck` checks the shell and its typed platform/editor boundary.
-- `node tools/check-web-build.mjs` verifies the actual production module graph, six lazy editor chunks, service-worker guards, and the 150 KiB initial JavaScript Brotli budget.
+- `node tools/check-web-build.mjs` verifies the production module graph, every kind's first-open size and time budget, the parts switched off, the service worker, and the 150 KiB initial JavaScript Brotli budget.
 - `bunx playwright install --with-deps chromium firefox webkit` installs browser test prerequisites on a supported Ubuntu host.
 - `bunx playwright test -c e2e/web/playwright.config.ts` runs the real suite in all three engines against production output.
 
@@ -26,7 +29,7 @@ The browser test process starts its server as a child. This also works in execut
 
 Run Lighthouse with the pinned development dependency, desktop preset, and the production preview server, then `node tools/check-web-performance.mjs lighthouse.json`. The check requires a performance score of at least 95 and rejects WASM requests before first contentful paint. A blocked browser executable or unavailable system library is a verification blocker, not a successful test.
 
-The app-specific browser entrypoints are typechecked and tested separately by their owning apps. The shell's explicit typed `import.meta.glob` list deliberately does not merge their six ambient `Window` namespaces into one TypeScript program. It still compiles to six real dynamic imports. Preserve upstream engine unit tests and round-trip tests; passing the shell suite alone is not a substitute.
+The editors are type-checked and tested by their own workspaces; passing the shell's tests alone says nothing about them.
 
 The save model test plays 40 fixed sequences with the unit tests. After a change to saving, recovery copies, linked tabs or the file lock, run it longer on new seeds; it names the seed of what it finds, and `SAVE_MODEL_RUNS=1` with that seed plays it again:
 
@@ -36,20 +39,20 @@ The save model test plays 40 fixed sequences with the unit tests. After a change
 
 ## Isolation and file lifetime
 
-Every open tab owns a same-origin editor iframe. This isolates upstream CSS, keyboard handlers, and legacy renderer API globals while retaining the real upstream editor. Hidden frames remain mounted, so switching tabs preserves selection, undo state, and unsaved changes. The iframe is an application-isolation boundary, not a sandbox for arbitrary document JavaScript; HTML preview has its own stricter sandbox.
+A tab's editor runs in one of two ways. Documents, Spreadsheets, Presentations, PDF and the design editors run in a same-origin frame of their own, which keeps their CSS, keyboard handlers and globals apart. Every other editor and all viewers mount in the shell's page (`src/page-editors.ts`). `src/shell-registry.ts` holds the kinds. Hidden tabs stay mounted, so switching keeps the selection, the undo steps and unsaved changes. The frame is no sandbox for content the app did not write: that content shows in sandboxed frames from the content origin (docs/spec/architecture.md, Outside content).
 
-The frame's module accepts a single owning-parent handshake and establishes a private `MessageChannel`. The shell sends the initial file and theme. The editor reports its title, dirty notifications, completion, and errors. `handle.save()` only serializes. The shell holds the user-selected filesystem handle and performs the actual save or fallback download. A download means the browser was asked to download the file, not that the user has verified a disk copy. If serialization takes long enough to exhaust native picker activation, a continuation button obtains a fresh user gesture before saving; cancel leaves the document open.
+The frame's module accepts one handshake from the shell and gets a private `MessageChannel` (`src/editor-runtime.ts`). The shell sends the file, the theme and the language; the editor reports its title, changes, results and errors. `handle.save()` only serializes: the shell holds the file handle the user chose and writes the file, or starts a download. A download means the browser was asked to save the file, not that it is on disk. When serializing outlasts the browser's user activation, a button asks for one more click; Cancel leaves the document open.
 
 The recovery queue orders in-progress snapshots before file saves and discard operations. Saving during an edit cannot close over a newer unsaved change. Discard waits for the last snapshot before deleting it, preventing a late recovery write from resurrecting discarded content. Browser timestamps are not trusted for recovery detection; files are compared by content. Unmatched recovery copies are offered even if the open-tab session record was interrupted.
 
-Editors can ask the parent for toolbar actions using `gladoffice-save-request` (`detail.saveAs`), `gladoffice-open-request`, `gladoffice-home-request`, and `gladoffice-new-request` (`detail.kind`). The frame delivers `gladoffice-save-complete` with `{file, result, clean}` after a shell save. `clean` is false when newer changes exist. Theme changes use the canonical `theme` setting and the `gladoffice-theme-changed` event with `{theme}`.
+The full contract between the shell and an editor is docs/spec/architecture.md, Editor contract; saving, recovery and tabs are docs/spec/shell.md.
 
 ## Loading and offline use
 
-Initial HTML/CSS/JS contains only the shell and browser platform. Editor code, AI settings, PDF.js and spreadsheet WASM do not execute on the home path. Intent and idle prefetch begin after first paint. WASM precompilation runs in its own worker. Save-Data and slow connections suppress speculative background loads. Fonts remain editor- and glyph-demand loaded.
+The first HTML, CSS and JavaScript hold only the shell. Editors, AI settings and WebAssembly load when needed: after the first paint, on intent and while idle. WebAssembly compiles in a worker of its own. Save-Data and slow connections stop loading ahead. Fonts load with the editor and the characters that need them.
 
-The versioned service worker caches built application assets only. Provider API requests, user files, credential headers, query-string URLs and cross-origin responses are excluded. An editor must load once online before it can work offline. Updates wait for user consent and retain one prior asset-cache version for other open suite windows. Always save important files before clearing browser storage.
+The service worker keeps the built files, and what the user downloads for offline use. Provider requests, user files, keys, addresses with a query and other origins' responses are never cached, apart from our own font, picture and template sites (docs/spec/shell.md). An editor must have loaded once, or been downloaded, before it works offline. An update waits for the user's Reload.
 
-See [static hosting](STATIC-HOSTING.md) for HTTPS, headers, MIME types, compression and subdirectory deployment. The build includes verbatim license, notice, vendor and font attribution under `dist/licenses/`, linked from the suite home. PDF.js scripting is disabled, so QuickJS runtime assets are excluded; image/color codecs remain available.
+See [static hosting](STATIC-HOSTING.md) for HTTPS, headers, MIME types, compression and subdirectories. The build writes the licence texts and notices under `dist/licenses/`, linked from the Licences & credits page.
 
-The browser spreadsheet entry accepts XLSX. Legacy XLS, XLSM macros, CSV/TSV and ODS conversion/save-name flows are not exposed until verified; unsupported extensions are rejected rather than saved with a mismatched format. Slides accepts PPTX.
+Which files open where, and what each saves as: docs/spec/conversions.md and docs/spec/editors.md.
