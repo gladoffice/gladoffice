@@ -1569,18 +1569,21 @@ edit`. The styled fixtures
 
       **Rows and columns in a worksheet over 64 MiB (2026-12-31).** _Built: the refusal at the command._
       Inserting, deleting or moving rows, columns, cells or blocks, sorting, merging and subtotals
-      say at once that such a sheet cannot be saved with them, and change nothing
+      say at once that such a sheet cannot be saved with them, and change nothing. So does a paste
+      that passes the last row or column, brings or covers merged cells, or moves cut cells
       (`largeSheetFailure`; the ribbon, menus, drag and shortcuts through the command gates, the
-      assistant through its op gates). Before, the save refused after the work was done. The size is
+      assistant through its op gates, a paste through the clipboard's `refusePaste`). Before, the save refused after the work was done. The size is
       the part's as opened (`sourceXmlBytes`), the limit the save's own (`MAX_ENTRY_BYTES`). Cell
       edits go on. A CSV, TSV or JSON file is not held: it is saved from the grid as text, moved
       lines included. The CLI and MCP rewrite the part whole, up to their own limit of 256 MiB.
-      Budget: 60 source lines. Acceptance in `apps/sheets/tests/large-sheet-lines.test.ts`:
+      Budget: 90 source lines. Acceptance in `apps/sheets/tests/large-sheet-lines.test.ts`:
       `rows, columns and blocks of a worksheet over the part limit are refused at the command`;
       `the assistant is told why, and still writes cells of such a worksheet`;
-      `a worksheet at the limit takes a row, and so does a larger CSV, which is saved as text`.
+      `a worksheet at the limit takes a row, and so does a larger CSV, which is saved as text`;
+      and in `large-sheet-paste.test.ts`:
+      `a paste that adds rows, merges cells or moves cut ones is refused on a large worksheet`.
       Still refused only by the save: row heights, column widths, hidden and grouped lines, filters
-      and new tables on such a sheet, cells cut and pasted, and lines moved on another sheet that
+      and new tables on such a sheet, and lines moved on another sheet that
       a formula of the large one names.
 
       _Designed, not built: the save of such changes._ Inserted,

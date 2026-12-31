@@ -21,7 +21,7 @@ import {
 import { bringForCommand, filterModelOf } from '../univer-sync/grid-filters'
 import { lostPivotFields, changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import type { SheetsChrome } from '../../chrome/store.svelte'
-import { CanceledError, LocaleService, type IRange } from '@univerjs/core'
+import { CanceledError, LocaleService, type IMutationInfo, type IRange } from '@univerjs/core'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { IAutoFillService } from '@univerjs/sheets'
 import { ISheetClipboardService } from '@univerjs/sheets-ui'
@@ -34,7 +34,9 @@ import {
   REMOVE_SHEET_COMMAND,
   SHEET_LIFECYCLE_MUTATIONS,
   DV_MUTATIONS,
+  MERGE_MUTATIONS,
   MOVE_RANGE_MUTATION,
+  ROW_COLUMN_MUTATIONS,
   SET_RANGE_VALUES_COMMAND,
   STRUCTURAL_EDIT_COMMAND_PATTERN,
   CF_RULE_COMMAND_PATTERN,
@@ -75,9 +77,31 @@ function refused(deps: StructuralListenerDeps, sheetId: string, cells: unknown) 
   return !!reason
 }
 
+/** A paste past the grid's end adds lines, one of merged cells merges and one of cut cells moves them,
+ *  all by mutations, which the command gates do not see. */
+function refusedPaste(
+  deps: StructuralListenerDeps,
+  sheetId: string,
+  changes: readonly IMutationInfo[],
+) {
+  const state = deps.lazyWorkbookRef.current
+  const rearranged = changes.flatMap(({ id, params }) => {
+    if (id === MOVE_RANGE_MUTATION) {
+      const { from, to } = params as Record<'from' | 'to', { subUnitId: string }>
+      return [from.subUnitId, to.subUnitId]
+    }
+    return ROW_COLUMN_MUTATIONS[id] || MERGE_MUTATIONS[id] ? [sheetId] : []
+  })
+  if (state && rearranged.some((id) => largeSheetFailure(state, id))) {
+    deps.setMessage(t('appSheetTooLargeForLines'))
+    return true
+  }
+  return refused(deps, sheetId, changes)
+}
+
 export function installFormulaGates(deps: StructuralListenerDeps) {
   const injector = deps.runtime.univer.__getInjector()
-  const hook = { id: 'gladoffice.formula-limits', refusePaste: refused.bind(null, deps) }
+  const hook = { id: 'gladoffice.formula-limits', refusePaste: refusedPaste.bind(null, deps) }
   injector.get(ISheetClipboardService).addClipboardHook(hook)
   injector.get(IAutoFillService).addHook({
     id: hook.id,
