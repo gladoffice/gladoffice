@@ -1,0 +1,83 @@
+{
+  "title": "Arquivo GLADIMAGE: imagem em camadas do GladOffice | GladOffice",
+  "description": "Um .gladimage é uma imagem em camadas do app Imagem do GladOffice, pensada para o git acompanhar. Veja o que há dentro, abra e salve em PSD, PNG ou JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Imagem em camadas do GladOffice",
+  "lead": "O GLADIMAGE guarda uma imagem com tudo o que o app Imagem do GladOffice edita: camadas, grupos, máscaras, ajustes, texto, formas e estilos.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.gladimage`, um arquivo ZIP ou uma pasta com os mesmos arquivos"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Criado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Uma lista JSON das camadas e um PNG para cada camada e máscara"
+    },
+    {
+      "label": "Maior imagem",
+      "value": "8192 pixels por lado e 50 megapixels"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "`image.json` com o tamanho e as camadas de cima para baixo: nome, opacidade, modo de mesclagem, máscara, bloqueio, valores de texto, forma, estilo e ajuste."
+        },
+        {
+          "text": "A pasta `media` com os pixels de cada camada em PNG, inclusive os que estão fora da tela de pintura. Uma camada sem alterações mantém o seu arquivo."
+        },
+        {
+          "text": "O perfil de cor e o título e os autores da imagem. Os dados de câmera de uma foto aberta não são mantidos."
+        }
+      ]
+    },
+    {
+      "h2": "Como manter a pasta de trabalho no git",
+      "paragraphs": [
+        "Salvar como oferece **Pasta de imagem em camadas do GladOffice (.gladimage)** onde o navegador consegue gravar pastas: Chrome, Edge e o aplicativo para computador. Um salvamento grava então somente as camadas que mudaram, e uma comparação no git indica a camada editada."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre e salva arquivos e pastas `.gladimage` e grava a imagem como PSD, PNG, JPEG e outros formatos de imagem."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Camadas", "Abre em", "Melhor para"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Tudo o que o app Imagem tem",
+          "GladOffice",
+          "Uma imagem que você continua editando ou guarda no git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": [
+          "Sim",
+          "Photoshop e muitos editores de imagem",
+          "Entregar as camadas a outra pessoa"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Nenhuma", "Todos os programas", "A imagem finalizada"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

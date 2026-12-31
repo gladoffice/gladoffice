@@ -1,0 +1,101 @@
+{
+  "title": "Editor de legendas grátis: SRT, VTT, ASS e mais | GladOffice",
+  "description": "Edite, sincronize, confira e converta legendas no navegador. Abra SRT, WebVTT, ASS, SBV, TTML e LRC, vincule o vídeo e ajuste os tempos. Sem envio e sem conta.",
+  "h1": "Edite e sincronize legendas ao lado do vídeo",
+  "lead": "Corrija o texto, desloque ou estique os tempos, encontre legendas rápidas demais ou sobrepostas e salve o arquivo em outro formato de legenda.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Novo arquivo",
+      "text": "`Untitled.srt`, vazio"
+    },
+    {
+      "label": "Forma de onda",
+      "text": "Para um vídeo ou som vinculado de até 6 horas; um mais longo toca sem ela"
+    },
+    {
+      "label": "Velocidade de leitura",
+      "text": "Uma legenda é marcada acima de 20 caracteres por segundo, ou 11 em chinês, japonês e coreano"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Todas as legendas em uma tabela",
+      "text": "Cada linha mostra o início, o fim, o texto, os caracteres por segundo e eventuais problemas. Edite a legenda selecionada abaixo da tabela; adicione, divida, una ou exclua legendas e ordene-as por tempo. A divisão acontece no cursor do texto."
+    },
+    {
+      "glyph": "timer",
+      "title": "Desloque, estique e sincronize os tempos",
+      "text": "O menu **Temporização** tem **Deslocar tempos…**, **Alterar velocidade…**, para legendas feitas para outra taxa de quadros, e **Sincronizar em duas legendas…**, em que você informa quando duas legendas devem começar e as demais acompanham. Aplique a todas, às selecionadas ou à selecionada e a todas as seguintes."
+    },
+    {
+      "glyph": "play",
+      "title": "Sincronize pelo vídeo",
+      "text": "Temporização › **Vincular vídeo ou som…** reproduz o seu arquivo ao lado das legendas, com a legenda atual sobre a imagem e uma forma de onda em que você arrasta o início e o fim dela. As teclas `[` e `]` marcam o início e o fim da legenda no ponto de reprodução. O vínculo dura até você fechar a guia, e o arquivo de legenda não guarda o nome do vídeo."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Encontre problemas",
+      "text": "São marcadas as legendas que se sobrepõem, não têm texto, estão fora de ordem, deixam só um lampejo entre si, passam rápido demais ou têm uma linha longa demais. **Próximo problema** vai de um para o outro."
+    },
+    {
+      "glyph": "replace",
+      "title": "Localize e substitua",
+      "text": "Substitua uma palavra em todas as legendas, com diferenciação de maiúsculas e expressões regulares. As tags de itálico, cores e posições não são alteradas."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Converta entre formatos de legenda",
+      "text": "Arquivo › Salvar Como grava SRT, WebVTT, ASS, SSA, SBV, TTML ou LRC. Antes de você escolher onde salvar, o app informa o que o novo formato não comporta, como estilos, posições ou nomes de quem fala."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente de IA",
+      "text": "Com o seu provedor de IA conectado, o assistente pode corrigir o texto, ajustar os tempos e resolver os problemas. Cada edição dele é uma única etapa que pode ser desfeita, e excluir mais da metade das legendas exige a sua confirmação."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Como abrir arquivos de legenda",
+      "paragraphs": [
+        "Arquivos que descumprem um pouco as regras ainda abrem: SRT sem numeração ou sem linhas em branco, pontos no lugar de vírgulas, tempos abreviados. Uma linha cujo tempo não pode ser lido continua no arquivo, e o app informa quantas são.",
+        "Legendas antigas muitas vezes não estão em UTF-8. A linha de status mostra então a codificação, e você pode escolher outra enquanto não tiver editado nada. As codificações cirílicas, gregas, turcas, árabes, hebraicas, tailandesas e da Europa Central não são detectadas; escolha-as você mesmo quando as letras parecerem erradas."
+      ]
+    },
+    {
+      "h2": "Salvar e exportar",
+      "paragraphs": [
+        "Salvar altera apenas as legendas que você editou. Estilos, notas, configurações de legenda e fontes incorporadas continuam no arquivo como estavam, na codificação original, e um arquivo que você não editou é regravado byte por byte.",
+        "Quando Salvar causaria alguma perda, o app informa qual e continua por Salvar Como, para que o arquivo aberto não seja substituído sem você perceber. Um arquivo em outro formato é gravado em UTF-8."
+      ]
+    },
+    {
+      "h2": "Com outros apps",
+      "paragraphs": [
+        "Para desenhar as legendas na imagem de um vídeo, de modo que apareçam em qualquer player, salve primeiro o arquivo como SRT ou WebVTT. Depois abra o [editor de vídeo](apps/movie), importe o arquivo na linha Legendas e exporte o vídeo. A opção **Transcrever fala…** dele escreve legendas a partir do que é dito, que você pode exportar e corrigir aqui. Para ver um arquivo de legenda como texto simples, escolha Arquivo › Abrir com e selecione [Código e texto](apps/text)."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "O app não cria legendas a partir da fala e não tem um comando próprio de tradução."
+        },
+        {
+          "text": "Os estilos e posições de arquivos ASS são mantidos e exibidos como códigos no texto; a imagem ao lado das legendas mostra apenas as palavras."
+        },
+        {
+          "text": "Alterar a velocidade não estica a temporização interna de uma linha, como o karaokê em ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Minhas legendas aparecem dois segundos atrasadas. Como corrigir?",
+      "a": "Escolha Temporização › **Deslocar tempos…**, digite -2 segundos e aplique a todas as legendas. Se o atraso aumentar ao longo do filme, use **Sincronizar em duas legendas…** com uma legenda perto do início e outra perto do fim."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}
