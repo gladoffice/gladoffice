@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/ai.md, Checks for scripts and CI: `sheet check` reports columns that mix numbers and
 // text (mixed_types) and numbers stored as text (text_numbers), and leaves deliberate text alone.
-import { existsSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { strToU8, zipSync } from 'fflate'
+import { strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 
@@ -135,6 +135,18 @@ describe('sheet check data types', () => {
       ['error', 'xl/tables/table2.xml'],
       ['error', 'xl/drawings/drawing1.xml'],
     ])
+  })
+
+  it('broken_package says that no value can be changed in a workbook without its relationships', async () => {
+    const path = workbook([['A'], [1]])
+    expect(await issues(path, 'broken_package')).toEqual([])
+    const { '_rels/.rels': _, ...rootless } = unzipSync(readFileSync(path))
+    writeFileSync(path, zipSync(rootless))
+    const [found] = await issues(path, 'broken_package')
+    expect(found).toMatchObject({
+      level: 'warning',
+      message: expect.stringContaining('_rels/.rels'),
+    })
   })
 
   it('broken_xml names an empty part, a raw &, a second root and text after the root, and reads UTF-16', async () => {

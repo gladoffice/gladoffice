@@ -554,6 +554,8 @@ export const ja = {
     '.xlsまたは.odsとして保存するにはドキュメントコンバーターが必要ですが、ここでは利用できません。',
   appOpened: '{name}を開きました — セルの編集は ⌘Sでファイルに保存されます。',
   appOpenFailed: 'ブックを開けません。',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: 'ファイルの一部のみを開きました。シートの上限は1,048,576行、16,384列です。',
   appGladsheetInvalid: 'このGladOfficeブックを読み込めません：{details}',
   appGladsheetNewer:

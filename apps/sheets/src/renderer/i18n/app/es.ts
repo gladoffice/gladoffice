@@ -558,6 +558,8 @@ export const es = {
     'Guardar como .xls o .ods requiere el convertidor de documentos, que no está disponible aquí.',
   appOpened: 'Se abrió {name} — las ediciones de celdas se vuelven a guardar con ⌘S.',
   appOpenFailed: 'No se puede abrir el libro.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Solo se abrió parte de este archivo: una hoja admite como máximo 1.048.576 filas y 16.384 columnas.',
   appGladsheetInvalid: 'No se puede leer este libro de GladOffice: {details}',

@@ -555,6 +555,8 @@ export const nl = {
     'Opslaan als .xls of .ods vereist de documentconverter, die hier niet beschikbaar is.',
   appOpened: '{name} geopend — celbewerkingen slaat u terug op met ⌘S.',
   appOpenFailed: 'Kan de werkmap niet openen.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Slechts een deel van dit bestand is geopend: een blad kan maximaal 1.048.576 rijen en 16.384 kolommen bevatten.',
   appGladsheetInvalid: 'Deze GladOffice-spreadsheet kan niet worden gelezen: {details}',

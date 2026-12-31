@@ -563,6 +563,8 @@ export const pt = {
     'Salvar como .xls ou .ods requer o conversor de documentos, que não está disponível aqui.',
   appOpened: '{name} aberto — edições de células são salvas de volta com ⌘S.',
   appOpenFailed: 'Não foi possível abrir a pasta de trabalho.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Apenas parte deste arquivo foi aberta: uma planilha comporta no máximo 1.048.576 linhas e 16.384 colunas.',
   appGladsheetInvalid: 'Não foi possível ler esta planilha do GladOffice: {details}',

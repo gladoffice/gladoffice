@@ -2550,6 +2550,10 @@ file by its bytes when its extension says another kind`). The package limits are
   well-formed XML, which Excel would offer to repair: an empty part, a raw `&`, a second root
   and text outside the root too, in UTF-8 or UTF-16. Worksheets are left out: they can be
   very large.
+- **`sheet check` `broken_package`** (warning, 2026-12-31). The relationships of the package leave
+  in doubt which part is the workbook or a sheet (no `_rels/.rels`, a relationship id twice), so
+  every change of a value is refused; the message says why. The editor says it on opening
+  (docs/spec/editors/spreadsheet.md, A refused workbook).
 - **An Office file keeps its kind** (2026-12-24). `docs`, `sheet` and `slides apply`, `slides
 replace`, `merge` and `clean` refuse an `--out` whose extension is not the input's
   (`invalid_argument`, exit 1; a plain file and its `.gladdoc` or `.gladsheet` go to each other)
@@ -2579,6 +2583,7 @@ Acceptance:
 - `mixed_types names a numeric column with text in it` (`packages/cli/tests/sheet-data-checks.test.ts`)
 - `mixed_types leaves headers, blanks, layout columns and short columns alone` (same file)
 - `text_numbers lists numbers stored as text but not codes, Text-formatted or quote-prefixed cells` (same file)
+- `broken_package says that no value can be changed in a workbook without its relationships` (same file)
 - `broken_xml names a table, drawing or chart part that is not well-formed`, `broken_xml names
 an empty part, a raw &, a second root and text after the root, and reads UTF-16`, `sheet read
 and sheet check refuse --out, which they would not write` (same file)

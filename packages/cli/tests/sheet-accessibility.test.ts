@@ -112,3 +112,40 @@ it('sheet check lists pictures, charts and sheet names, and setAltText settles t
   expect(refused.code).not.toBe(0)
   expect(refused.stdout).toMatch(/not both/)
 })
+
+it('sheet check names cells hard to read and negative numbers that only red marks', async () => {
+  const dir = tempDir()
+  const [data, book, ops] = ['sales.json', 'sales.xlsx', 'ops.json'].map((f) => join(dir, f))
+  writeFileSync(
+    data!,
+    JSON.stringify([
+      ['Region', 'Q1'],
+      ['North', -120],
+      ['South', 80],
+    ]),
+  )
+  const ok = async (...args: string[]) => {
+    const res = await run([...args, '--json'])
+    expect(res.code, res.stdout + res.stderr).toBe(0)
+    return res.json().detail
+  }
+  const colours = async () =>
+    ((await ok('sheet', 'check', book!)).issues as Issue[])
+      .filter(({ code }) => code === 'low_contrast' || code === 'red_negatives')
+      .map(({ code, path }) => [code, path.split('!')[1]])
+  await ok('create', '--type', 'xlsx', '--from', data!, '--out', book!)
+  expect(await colours()).toEqual([])
+  const format = (range: string, look: object) => ({ op: 'formatRange', range, format: look })
+  writeFileSync(
+    ops!,
+    JSON.stringify([
+      format('A2:A3', { fontColor: '#CCCCCC' }),
+      format('B2:B3', { numberFormat: '#,##0;[Red]#,##0' }),
+    ]),
+  )
+  await ok('sheet', 'apply', book!, '--ops', ops!)
+  expect(await colours()).toEqual([
+    ['low_contrast', 'A2'],
+    ['red_negatives', 'B2'],
+  ])
+})

@@ -565,6 +565,8 @@ export const de = {
     'Zum Speichern als .xls oder .ods wird der Dokumentkonverter benötigt, der hier nicht verfügbar ist.',
   appOpened: '{name} geöffnet — Zellbearbeitungen werden mit ⌘S zurückgespeichert.',
   appOpenFailed: 'Die Arbeitsmappe kann nicht geöffnet werden.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Nur ein Teil dieser Datei wurde geöffnet: Ein Blatt fasst höchstens 1.048.576 Zeilen und 16.384 Spalten.',
   appGladsheetInvalid: 'Diese GladOffice-Arbeitsmappe kann nicht gelesen werden: {details}',

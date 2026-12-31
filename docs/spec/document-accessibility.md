@@ -204,15 +204,21 @@ the CLI from the file.
 | `sheet_name`       | a name a program gave (Sheet1, Tabelle1, Feuil1…) when more than one sheet is shown | none: the words are the author's    |
 | `table_header`     | a table without a header row                                                        | none: its first row may be data     |
 | `merged_header`    | merged cells in the first row of a table or of the sheet's filter                   | none: unmerging moves what is shown |
+| `low_contrast`     | text under 4.5:1 (3:1 from 18 pt, or 14 pt bold) on its fill                        | none: the colour is the author's    |
+| `red_negatives`    | a negative number that only red marks (`#,##0;[Red]#,##0`)                          | none: the format is the author's    |
 
+- `low_contrast` is told once a sheet for each pair of colours, at the first of its cells, and only where the cell itself
+  says what is seen: not in a table, a PivotTable or a conditional format, whose styles paint over it, not where the
+  number format has a colour (`[Blue]`) or shows nothing (`;;;`), and in the editor not for a text with formats inside.
+  A cell that names no colour is black on white; a pattern or gradient counts as the one colour that it is drawn in. The
+  editor knows the cells loaded so far and reads them again only after a change (`checkCells`, about 150 lines in all).
 - Hidden sheets are not checked. Pictures and charts in a group are described by the group, once. Our reader has a group as an
   object of its own only when it does not resize with cells (`editAs` `oneCell` or `absolute`); in another group a part without
   a text is reported and has no fix here. The group's own text counts for its parts in both.
 - Excel tables cannot hold merged cells, so `merged_header` speaks mostly of filtered ranges; a range that is
   neither a table nor filtered has no header row we can be sure of.
 - Alternative text is `descr` and `adec:decorative` of the object's `xdr:cNvPr`, written in place.
-- **Not told yet:** low contrast of cells, and red as the only mark of a negative number (left out for the size of
-  this part, decision 2026-12-31); blank sheets; the alt text of shapes, slicers and embedded objects.
+- **Not told yet:** low contrast in tables, PivotTables and conditional formats; blank sheets; the alt text of shapes, slicers and embedded objects.
 
 **Where it shows.** Review › Check Accessibility, the button and the list of Docs in a floating panel like the
 Watch Window. Alternative text is one undo step, by the op `setAltText` (`visualId`, and `text` or

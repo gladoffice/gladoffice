@@ -527,6 +527,8 @@ export const hi = {
     '.xls या .ods के रूप में सहेजने के लिए दस्तावेज़ कनवर्टर चाहिए, जो यहाँ उपलब्ध नहीं है।',
   appOpened: '{name} खोला गया — सेल संपादन ⌘S से फ़ाइल में वापस सहेजे जाते हैं।',
   appOpenFailed: 'कार्यपुस्तिका खोली नहीं जा सकी।',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'इस फ़ाइल का केवल एक हिस्सा खोला गया: एक शीट में अधिकतम 10,48,576 पंक्तियाँ और 16,384 स्तंभ हो सकते हैं।',
   appGladsheetInvalid: 'यह GladOffice स्प्रेडशीट पढ़ी नहीं जा सकी: {details}',
