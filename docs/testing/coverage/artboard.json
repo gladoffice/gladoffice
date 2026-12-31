@@ -5313,6 +5313,16 @@
       "note": "panel name; its items are the other panel.design entries"
     },
     {
+      "id": "panel.design.Use a logo…",
+      "label": "Use a logo…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/DesignPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/DesignPanel.test.ts › Use a logo gives the design the logo's colours"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "panel.design.Remove shades",
       "label": "Remove shades",
       "surface": "panel",

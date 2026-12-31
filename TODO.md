@@ -1678,6 +1678,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 ## Beta release
 
 ### Not started
+
 - [x] Docs, header editing closed in the strips between pages (found 2026-12-30): Different First Page and Different Odd & Even closed the open editor there, and what was typed next went nowhere (Link to Previous off kept it open in the test) — done 2026-12-31: the editor opens at once on the text the switch gives the page, and moves into the strip the page layout draws next (`e2e/web/docs-header-footer.spec.ts`) — spec: docs/spec/docs-ribbon-ui.md
 - [x] Docs, Align Left did nothing on a paragraph centred by its style (found 2026-12-30) — done 2026-12-31: left is written where the style of the paragraph or of its table names an alignment, in the buttons, cell alignment, the Paragraph dialog, header and text box editors, and on pictures; the agent's op did already (`apps/docs/tests/align-by-style.test.ts`) — spec: docs/spec/docs-ribbon-ui.md
 - [ ] Docs, the alignment buttons, the Paragraph dialog and command search show Left for a cell paragraph that only its table style centres (found 2026-12-31); Align Left itself works there. Needed: the alignment of the table style part the cell is in — spec: docs/spec/docs-ribbon-ui.md
