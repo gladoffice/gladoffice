@@ -64,15 +64,22 @@ bun run dev
 A **kind** is one editor or viewer (`docs`, `pdf`, `cad`, …). The SVG editor already has a switch
 that takes it out (`GLADOFFICE_FEATURE_SVG=off`); follow what it does for the others.
 
-**Hide it: three edits** (read from the code of that switch, not yet tried for another kind). The code
-stays, the build leaves the editor out:
+**Hide it: five edits** (read from the code, not yet tried). The code stays, the build leaves the
+editor out:
 
-1. `kindsWith` in `apps/web/src/shell-registry.ts`: let the filter also refuse the kind. File
-   opening, the new links and the build's list of editors come from it. To keep only a few, write
-   the list of kinds to keep there.
-2. `apps/web/src/home-cards.ts`: take its card out.
-3. `apps/web/src/page-editors.ts`: take its line out. Docs, Sheets, Slides, Design and PDF have no
-   line there; they run in a frame, and step 1 is enough.
+1. `kindsWith` in `apps/web/src/shell-registry.ts`: let the filter also refuse the kind. The build's
+   list of editors and most of file opening come from it. To keep only a few, write the list of
+   kinds to keep there.
+2. `apps/web/src/file-kind.ts`: `viewerKinds`, `pageViewers` and `mimeKinds` list every kind, hidden
+   or not (`Object.keys(editors)`); start them from `editorKinds`.
+3. `apps/web/src/open-with-choices.ts`: take the kind out of every `editors` list. The first one left
+   opens the file; without this a `.csv` still asks for a hidden Sheets.
+4. `apps/web/src/home-cards.ts`: take its card out. Design has three: Design, Website & App, Video.
+5. `apps/web/src/page-editors.ts`: take its line out. Docs, Sheets, Slides, Design and PDF have no
+   line there; they run in a frame.
+
+Convert still offers what the hidden editor would write: `offered` in
+`packages/platform/src/conversions.ts` has to refuse the kind too.
 
 **Remove it.** Take its name out of `EditorKind` in `packages/platform/src/types.ts` and run
 `bun run --filter @gladoffice/web typecheck`: it names the typed tables that still hold it. It
@@ -413,26 +420,33 @@ language is missing. Keep `en.ts`. `tools/zh-tw.mjs` makes `zh-TW.ts` from `zh.t
 
 ## Addresses
 
-A fork must not use our sites while it runs: we may change or close them, and your users did not
-choose us. The web build is safe without any setting: with none of these variables it serves
-everything from its own folder.
+A fork should not use our sites while it runs: we may change or close them, and your users did not
+choose us. With none of these variables the web build loads everything from its own folder, but its
+links and install commands still lead to us. The desktop app and the command line load from our
+sites until you change them.
 
-| Variable or place                                                                                      | What                                                                                                          |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `GLADOFFICE_SITE_URL`                                                                                  | Your site, for the page addresses and the sitemap. The default is ours: set it                                |
-| `GLADOFFICE_USERCONTENT_URL`                                                                           | The second origin for outside content (`dist-usercontent/`); without it `usercontent.<your host>`             |
-| `GLADOFFICE_TEMPLATES_URL`, `_IMAGES_URL`, `_FONTS_URL`, `_MUSIC_URL`                                  | Only to put these files on sites of their own (`dist-tmpl/`, `dist-img/`, `dist-font/`, `dist-music/`)        |
-| `GLADOFFICE_MODELS_URL`                                                                                | Only for the desktop app: where it fetches models                                                             |
-| `wrangler*.toml`, `.github/workflows/`                                                                 | Our hosting and releases: replace or delete                                                                   |
-| `apps/desktop/scripts/app-web.mjs`, `electron/spell.ts`                                                | The desktop app's asset sites and spelling dictionaries                                                       |
-| `apps/desktop/electron/updates.ts` (`REPOSITORY`), `publish` (above)                                   | Updates. Change both, with a signing key of your own, or your users would be offered our version              |
-| `packages/cli/src/library-site.ts`, `packages/cli/src/formats/ocr-node.ts`                             | Templates, music and text recognition data of the command line; `GLADOFFICE_LIBRARY_SITE` overrides the first |
-| `packages/bridge-protocol/src/constants.ts`, `apps/extension/src/browser.ts`                           | The site that the browser extension trusts                                                                    |
-| `packages/platform/src/error-report.ts`                                                                | Where bug reports go: send them to yourself                                                                   |
-| `apps/web/src/site-links.ts`, `components/TopBar.svelte`, `BarMenu.svelte`, `UpdateReadyPrompt.svelte` | Links to Help, styles and the source code                                                                     |
-| `packs.json` (`repo`)                                                                                  | Our data releases, used when you build. Mirror them: `bun run assets:fetch --from <address or folder>`        |
+| Variable or place                                                                                                               | What                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `GLADOFFICE_SITE_URL`                                                                                                           | Your site: page addresses, sitemap, and which site may show the content frames. The default is ours: set it            |
+| `GLADOFFICE_USERCONTENT_URL`                                                                                                    | The second origin for outside content (`dist-usercontent/`); without it `usercontent.<your host>`                      |
+| `GLADOFFICE_TEMPLATES_URL`, `_IMAGES_URL`, `_FONTS_URL`, `_MUSIC_URL`                                                           | Only to put these files on sites of their own (`dist-tmpl/`, `dist-img/`, `dist-font/`, `dist-music/`)                 |
+| `GLADOFFICE_MODELS_URL`                                                                                                         | Only for the desktop app: where it fetches models                                                                      |
+| `wrangler*.toml`, `.github/workflows/`                                                                                          | Our hosting and releases: replace or delete                                                                            |
+| `apps/desktop/scripts/app-web.mjs`, `electron/spell.ts`                                                                         | The desktop app's asset sites and spelling dictionaries                                                                |
+| `apps/desktop/electron/updates.ts` (`REPOSITORY`), `publish` (above)                                                            | Updates. Change both, or your users would be offered our version                                                       |
+| `apps/desktop/native/core/src/updates.rs` (`RELEASES`, `PUBLIC_KEY`)                                                            | The same for the native part: your releases and the public half of a signing key of your own                           |
+| `apps/desktop/apt/`, `flatpak/`, `homebrew/`, `scripts/apt-repo.mjs`, `scripts/flatpak.mjs`                                     | Linux packages. The `.deb` adds **our** package source to the user's system (`apt/postinst`): change it or take it out |
+| `apps/web/src/install-offer.ts`                                                                                                 | The Install dialog offers our desktop app                                                                              |
+| `apps/web/config/site-pages.ts`, `packages/ai-web/src/acp-settings.ts`, `packages/cli/connector/`, `packages/cli/src/launch.ts` | The contact address, and commands (`npx gladoffice`) that install our program from npm                                 |
+| `apps/web/public/llms.txt`, `robots.txt`                                                                                        | What search engines and AI tools read about the site                                                                   |
+| `packages/cli/src/library-site.ts`, `packages/cli/src/formats/ocr-node.ts`                                                      | Templates, music and text recognition data of the command line; `GLADOFFICE_LIBRARY_SITE` overrides the first          |
+| `packages/bridge-protocol/src/constants.ts`, `apps/extension/src/browser.ts`                                                    | The site that the browser extension trusts                                                                             |
+| `packages/platform/src/error-report.ts`                                                                                         | Where bug reports go: send them to yourself                                                                            |
+| `apps/web/src/site-links.ts`, `components/TopBar.svelte`, `BarMenu.svelte`, `UpdateReadyPrompt.svelte`                          | Links to Help, styles and the source code                                                                              |
+| `packs.json` (`repo`)                                                                                                           | Our data releases, used when you build. Mirror them: `bun run assets:fetch --from <address or folder>`                 |
 
-To find what is left: `rg -n 'gladoffice\.com|github\.com/gladoffice' apps packages -g '!**/tests/**'`.
+To find what is left:
+`rg -n 'gladoffice\.com|github\.com/gladoffice|npx (-y )?gladoffice' apps packages -g '!**/tests/**'`.
 How to serve the folders, with headers: [STATIC-HOSTING.md](../apps/web/STATIC-HOSTING.md).
 
 ## Updates
