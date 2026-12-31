@@ -416,7 +416,7 @@ describe('row shifts and renames read formula text as XML everywhere (Codex r9)'
     )
   })
 
-  it('a carriage return in a formula string stays a character reference', async () => {
+  it('a carriage return in a formula string stays one, escaped as Excel writes it', async () => {
     const source = await reshaped((parts) => {
       dropChain(parts)
       replaceIn(
@@ -427,7 +427,7 @@ describe('row shifts and renames read formula text as XML everywhere (Codex r9)'
       )
     })
     const saved = await applyCellEditsToXlsx(source, [], [], [], dataToArchive)
-    expect(await otherXml(saved.buffer)).toContain('<f>Archive!A1&amp;"&#13;"</f>')
+    expect(await otherXml(saved.buffer)).toContain('<f>Archive!A1&amp;"_x000D_"</f>')
   })
 
   it('a hyperlink whose attributes cannot be read fails the rename', async () => {

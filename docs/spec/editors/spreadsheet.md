@@ -2632,8 +2632,9 @@ stale cache sidecar converts with the engine's values`; (`packages/cli/tests/xls
     column shifts run over the same table of formula locations with the same XML read and
     escaped write, on the edited sheet too (CDATA stays text, thresholds move); its
     tables' formulas move unqualified, other parts' only where they name it; anchors
-    (`ref`, `sqref`) are read in either quote. A carriage return, tab or line feed written
-    into formula text or an attribute stays a character reference. A formula location
+    (`ref`, `sqref`) are read in either quote. A carriage return written into
+    formula text is `_x000D_` (Escapes in formula text); one in an attribute, a tab and a line
+    feed stay character references. A formula location
     whose attributes cannot be read fails the save. On the edited sheet, anchored items in
     deleted rows or columns are removed before destinations move, and a link whose
     destination is deleted keeps its text (a row move that would split it is still refused).
@@ -2865,7 +2866,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a table's calculated column on its own sheet moves with that sheet's rows`,
     `a single-quoted hyperlink anchor moves with its row`,
     `a second qualified end is never read as part of the first address`,
-    `a carriage return in a formula string stays a character reference`,
+    `a carriage return in a formula string stays one, escaped as Excel writes it`,
     `a hyperlink whose attributes cannot be read fails the rename`,
     `a range whose two ends name the sheet shrinks as one range` (CLI),
     `a link to a tab made later in the batch binds to that tab` (CLI),
