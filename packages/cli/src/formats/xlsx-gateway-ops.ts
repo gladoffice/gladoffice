@@ -65,7 +65,7 @@ import { addVisualEdit, findFileVisual } from './xlsx-file-objects'
 import { ERROR_VALUE } from './xlsx-read'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
-import { cellAfter, type BatchOp } from './xlsx-batch-order'
+import { cellAfter, cellBefore, type BatchOp } from './xlsx-batch-order'
 import {
   carryAnnotations,
   moveRules,
@@ -244,20 +244,22 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           const from = parseRange(op.source)
           const kind = op.op === 'copyRange' ? 'copy_range' : 'move_range'
           const to = copyTargetBounds({ ...op, op: kind } as never)
-          const left = [...(cf.get(source)?.rules ?? []), ...(dv.get(source)?.rules ?? [])].some(
-            ({ ranges }) =>
-              ranges.some((range) => areasOverlap(range, from)) &&
-              // a fill down inside the rule's own range needs nothing
-              !(source === name(op.sheetId) && ranges.some((range) => holds(range, to))),
-          )
-          if (left)
+          const dest = name(op.sheetId)
+          const given = (sheet: string, area: RangeBounds) =>
+            [...(cf.get(sheet)?.rules ?? []), ...(dv.get(sheet)?.rules ?? [])].filter(
+              ({ ranges }) => ranges.some((range) => areasOverlap(range, area)),
+            )
+          const [taken, covered] = [given(source, from), given(dest, to)]
+          // a fill down inside the rule's own range needs nothing
+          const fills = (rule: (typeof taken)[number]) =>
+            source === dest && taken.includes(rule) && rule.ranges.some((range) => holds(range, to))
+          if (![...taken, ...covered].every(fills))
             reject(
               i,
               op.op,
               'its cells have a validation or conditional format given earlier in this batch; send this op in a later batch',
             )
-          if (op.op === 'moveRange')
-            moveRules([cf, dv], source, { from, to, toSheet: name(op.sheetId) })
+          if (op.op === 'moveRange') moveRules([cf, dv], source, { from, to, toSheet: dest })
         }
         carryAnnotations(
           op,
@@ -266,7 +268,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           notes,
           hyperlinks,
           (message) => reject(i, op.op, message),
-          (sheet) => cellAfter(ops as unknown as BatchOp[], ops.indexOf(op), sheet),
+          cellAfter(ops as unknown as BatchOp[], ops.indexOf(op), op.sheetId),
+          (sheet) => cellBefore(ops as unknown as BatchOp[], ops.indexOf(op), sheet),
         )
         break
       case 'setHyperlink': {

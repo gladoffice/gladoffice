@@ -48,7 +48,7 @@ import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
-import type { cellAfter } from './xlsx-batch-order'
+import type { cellAfter, cellBefore } from './xlsx-batch-order'
 import type { FileFilter, SheetFileState } from './xlsx-gateway-payloads'
 import { officePicture } from './picture-convert'
 
@@ -367,34 +367,30 @@ export function moveRules(
   cut: { from: RangeBounds; to: RangeBounds; toSheet: string },
 ): void {
   const move = moveOf({ kind: 'move-range', ...cut }, source)!
-  for (const [home, { rules }] of drafts.flatMap((draft) => [...draft]))
-    for (const each of rules) {
-      const { subType } = each.rule as { subType?: string }
-      const keys = subType === 'formula' ? ['value'] : ['formula1', 'formula2']
-      each.rule = Object.fromEntries(
-        Object.entries(each.rule).map(([key, text]) => [
-          key,
-          keys.includes(key) && typeof text === 'string' && text.startsWith('=')
-            ? moveFormula(text, home, move)
-            : text,
-        ]),
-      )
+  /** a rule, or a threshold inside it */
+  const moved = (part: object, home: string): object => {
+    const { type, subType } = part as { type?: string; subType?: string }
+    const keys = [type, subType].includes('formula') ? ['value'] : ['formula1', 'formula2']
+    const follow = (value: unknown, key = ''): unknown => {
+      if (Array.isArray(value)) return value.map((one) => follow(one))
+      if (typeof value === 'object' && value) return moved(value, home)
+      return keys.includes(key) && typeof value === 'string' && value.startsWith('=')
+        ? moveFormula(value, home, move)
+        : value
     }
+    return Object.fromEntries(Object.entries(part).map(([key, value]) => [key, follow(value, key)]))
+  }
+  for (const [home, { rules }] of drafts.flatMap((draft) => [...draft]))
+    for (const each of rules) each.rule = moved(each.rule, home)
 }
 
 type Link = SheetHyperlinkEdits['edits'][number]
 
-/** The cells of `area` by the address each has after later sorts. */
-function cellsBefore(area: RangeBounds, go: ReturnType<typeof cellAfter>) {
-  const cells = new Map<string, { row: number; column: number }>()
-  for (let row = area.startRow; row <= area.endRow; row++)
-    for (let column = area.startColumn; column <= area.endColumn; column++) {
-      const at = go(row, column)
-      if (at) cells.set(formatAddress(at.row, at.column), { row, column })
-    }
-  return cells
-}
-
+/**
+ * The file's and the batch's notes and links are read as they stand after the whole batch. So each
+ * is taken `back` to its cell at the op, compared with the op's ranges there, and what the op puts
+ * down goes through `after`.
+ */
 export function carryAnnotations(
   op: Extract<SheetOperation, { op: 'moveRange' | 'copyRange' }>,
   name: (id: string) => string,
@@ -402,8 +398,8 @@ export function carryAnnotations(
   notes: Map<string, SheetNote[]>,
   edits: Map<string, Link[]>,
   reject: (message: string) => never,
-  /** where the sorts after the op put a cell of a sheet; the links are read as they stand after them */
-  after: (sheetId: string) => ReturnType<typeof cellAfter>,
+  after: ReturnType<typeof cellAfter>,
+  back: (sheetId: string) => ReturnType<typeof cellBefore>,
 ) {
   const copy = op.op === 'copyRange'
   if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
@@ -411,7 +407,6 @@ export function carryAnnotations(
   const dest = name(op.sheetId)
   const from = parseRange(op.source)
   const to = copyTargetBounds({ ...op, op: copy ? 'copy_range' : 'move_range' })
-  const sorted = after(op.sheetId)
   const move = moveOf({ kind: 'move-range', from, to, toSheet: dest }, source)!
   const sheets = [...new Set([source, dest])]
   const arrived: SheetNote[] = []
@@ -419,7 +414,17 @@ export function carryAnnotations(
   const pending: Link[] = []
   for (const sheet of sheets) {
     const state = file(sheet)
-    const go = cellMover(sheet, move)
+    const before = back(sheet === dest ? op.sheetId : (op.sourceSheetId ?? op.sheetId))
+    const mover = cellMover(sheet, move)
+    const go = (row: number, column: number) => {
+      const was = before(row, column)
+      const at = was && mover(was.row, was.column)
+      if (was && !at) return null
+      // what leaves its place goes to `dest`
+      if (at?.sheet !== dest) return { sheet, row, column }
+      const put = after(at.row, at.column)
+      return put && { sheet: dest, ...put }
+    }
     const list = notes.get(sheet) ?? state.notes
     if (!copy && list.length) {
       const left = list.flatMap((note) => {
@@ -445,28 +450,23 @@ export function carryAnnotations(
       links.set(ref, edit.target)
     }
     const kept: Link[] = []
-    const origins =
-      copy && links.size
-        ? cellsBefore(from, after(op.sourceSheetId ?? op.sheetId))
-        : new Map<string, never>()
     if (!copy) state.links.clear()
     for (const [ref, value] of links) {
       const { row, column } = parseAddress(ref)
       const at = go(row, column)
       if (copy) {
-        if (sheet === dest && holds(to, parseRange(ref)))
-          cleared.push({ ...sorted(row, column)!, target: null })
-        const own = sheet === source && origins.get(ref)
-        if (own) {
+        const own = before(row, column)
+        if (!own) continue
+        const cell = parseRange(formatAddress(own.row, own.column))
+        if (sheet === dest && holds(to, cell)) cleared.push({ row, column, target: null })
+        if (sheet === source && holds(from, cell)) {
           const offset = copySourceOffset(
             op,
             own.row - from.startRow,
             own.column - from.startColumn,
           )
-          pending.push({
-            ...sorted(to.startRow + offset.row, to.startColumn + offset.column)!,
-            target: value,
-          })
+          const put = after(to.startRow + offset.row, to.startColumn + offset.column)
+          if (put) pending.push({ ...put, target: value })
         }
       } else if (at) {
         const target = value?.startsWith('#') ? moveLocation(value, sheet, move) : value

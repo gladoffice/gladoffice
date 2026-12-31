@@ -410,11 +410,11 @@ starts with` (app).
   In the CLI and MCP each cell goes whole, as in the grid's own Sort (the save's `sort-rows`): its
   format, its note and its link go with it, those of the file and those the batch gave before the
   sort. Validations, conditional formats and sparklines stay where they are, and so does a link over
-  several cells. The link of a cell copied earlier in the batch goes along too. A `moveRange` or a
-  `copyRange` of everything whose cells have a validation or conditional format given earlier in
-  the batch, and whose target the rule does not cover, is refused with the way out (a later batch),
-  as the save would leave the rule behind. A rule given earlier reads the cells where a `moveRange`
-  puts them;
+  several cells. The links and notes of cells moved or copied earlier in the batch go along too. A
+  `moveRange` or a `copyRange` of everything is refused with the way out (a later batch) when its
+  source or its target has a validation or conditional format given earlier in the batch, unless the
+  rule covers both, as the save would leave the rule where it is. A rule given earlier, its thresholds
+  too, reads the cells where a `moveRange` puts them;
   a validation cut at its first cell keeps each cell's own check. The assistant's `sort_range` in
   the editor still moves values only. Acceptance
   (`packages/cli/tests/xlsx-moved-cells.test.ts`):
@@ -422,6 +422,10 @@ starts with` (app).
   `sortRange takes notes and links along, and leaves rules where they are`,
   `sortRange and … go in one batch`,
   `the link of a copied cell goes along when the copy is sorted`,
+  `a copy clears the link of the cell it covers, also when a later sort moves that cell`,
+  `a moved link and note go along when the cells are sorted after it`,
+  `cells are not pasted under a validation given to them earlier in the batch`,
+  `the thresholds of a rule of the batch follow the cell they read`,
   `cells with a validation or format of the same batch are not moved without it`,
   `a validation of the batch cut at its first cell still checks each cell by its own`,
   `sortRange orders a sheet the same batch made and filled`.

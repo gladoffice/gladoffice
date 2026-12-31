@@ -256,6 +256,28 @@ export function cellAfter(ops: readonly BatchOp[], index: number, sheetId: unkno
     steps.reduce<Cell | null>((at, step) => at && step(at), { row, column })
 }
 
+/** Where a cell of `sheetId` stood before the ops after `index`; null when one of them made it. */
+export function cellBefore(ops: readonly BatchOp[], index: number, sheetId: unknown) {
+  type Cell = { row: number; column: number }
+  const steps = ops.slice(index + 1).flatMap((op): ((at: Cell) => Cell | null)[] => {
+    if (op.sheetId === sheetId && isSorted(op)) {
+      const { area, rows } = op.__sorted
+      return [
+        ({ row, column }) => {
+          const sorted = column >= area.startColumn && column <= area.endColumn
+          return { row: (sorted ? rows[row - area.startRow] : undefined) ?? row, column }
+        },
+      ]
+    }
+    return shiftsAfter([op], -1, sheetId).map(({ axis, start, delta }) => (at) => {
+      if (at[axis] < start) return at
+      return at[axis] < start + delta ? null : { ...at, [axis]: at[axis] - delta }
+    })
+  })
+  return (row: number, column: number) =>
+    steps.reduceRight<Cell | null>((at, step) => at && step(at), { row, column })
+}
+
 /** The notes and links the batch gave before a sort go with their cells, as those of the file do. */
 export function moveGiven(ops: readonly BatchOp[], sorted: SortedOp): void {
   const go = cellAfter([sorted], -1, sorted.sheetId)
