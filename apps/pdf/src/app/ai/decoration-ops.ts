@@ -63,28 +63,47 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_watermark_add',
-      'Add a text watermark to the listed pages. Every page when pages is omitted; it stays within each visible page. Defaults: opacity 0.25, rotation 45, size 48, #808080.',
+      'Watermark pages with a text or picture. Every page when pages is omitted; it stays within each visible page. Defaults: center, opacity 0.25, rotation 45, text size 48, #808080, picture scale 30.',
       {
         pages,
         text: schema.text(),
+        attachment: schema.attachment,
+        scale: {
+          type: 'number',
+          minimum: 1,
+          maximum: 100,
+          description: 'Picture width, % of the page width.',
+        },
+        position: {
+          type: 'string',
+          enum: [...position.enum, 'middle-left', 'middle-right', 'center', 'tile'],
+        },
         opacity: { type: 'number', minimum: 0, maximum: 1, description: '0 to 1 fraction.' },
         rotation: { type: 'number', minimum: -360, maximum: 360, description: 'Degrees.' },
         size,
         color: schema.color,
       },
-      ['pages', 'opacity', 'rotation', 'size', 'color'],
+      ['pages', 'text', 'attachment', 'scale', 'position', 'opacity', 'rotation', 'size', 'color'],
     ),
     needs: ['modify'],
-    prepare(input, { pageCount }) {
+    picture: 'optional',
+    prepare(input, { pageCount, image }) {
+      if ((input.text === undefined) === !image)
+        throw new PdfAgentFailure('invalid', 'Give a text or a picture, one of them.');
       const indices = listed(input, pageCount);
       return {
         edit: {
           kind: 'watermark',
           spec: {
-            kind: 'text',
-            position: 'center',
+            ...(image
+              ? {
+                  kind: 'image' as const,
+                  image,
+                  scale: ((input.scale as number | undefined) ?? 30) / 100,
+                }
+              : { kind: 'text' as const, text: input.text as string }),
+            position: (input.position as WatermarkSpec['position'] | undefined) ?? 'center',
             pages: indices,
-            text: input.text as string,
             opacity: (input.opacity as number | undefined) ?? 0.25,
             rotation: (input.rotation as number | undefined) ?? 45,
             style: {
@@ -101,7 +120,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_header_footer_add',
-      'Add centered header and footer text to the pages. Pages are one-based; supports normal page macros.',
+      'Add a centered header and footer. Pages are one-based; supports normal page macros.',
       {
         pages: schema.pages(),
         header: { type: 'string', maxLength: 4096 },
@@ -136,9 +155,13 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
     },
   },
   {
-    tool: opTool('pdf_decoration_remove', 'Remove one exact saved decoration group.', {
-      groupId: { type: 'string', minLength: 1, maxLength: 512 },
-    }),
+    tool: opTool(
+      'pdf_decoration_remove',
+      'Remove a saved decoration. groupId names one group exactly.',
+      {
+        groupId: { type: 'string', minLength: 1, maxLength: 512 },
+      },
+    ),
     needs: ['modify'],
     prepare(input, { doc }) {
       const groupId = input.groupId as string;
@@ -152,7 +175,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_page_numbers_add',
-      'Add page numbers to the listed pages. Like the Page numbers command. Every page when pages is omitted. format must contain {page} and may contain {total}, e.g. "Page {page} of {total}". start is the number of the first listed page. Defaults: bottom-center, "{page}", start 1, margin 30, size 10, black.',
+      'Number the listed pages. Like the Page numbers command. Every page when pages is omitted. format must contain {page} and may contain {total}, e.g. "Page {page} of {total}". start is the number of the first listed page. Defaults: bottom-center, "{page}", start 1, margin 30, size 10, black.',
       {
         pages,
         position,
@@ -199,7 +222,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_bates_add',
-      'Stamp sequential Bates numbers on the listed pages. Like the Bates numbering command. Prefix + zero-padded number + suffix, in page order. Defaults: start 1, 6 digits, bottom-right, margin 24, size 10.',
+      'Add Bates numbers to the listed pages. Sequential, like the Bates numbering command. Prefix + zero-padded number + suffix, in page order. Defaults: start 1, 6 digits, bottom-right, margin 24, size 10.',
       {
         pages: schema.pages(1000),
         start: { type: 'integer', minimum: 0, description: 'number of the first page' },
@@ -249,7 +272,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_background_add',
-      'Put a background beneath the content of the listed pages. Like the Background command. A colour and/or a picture the user attached to this Send. fit keeps the picture proportions, fill stretches it to the page.',
+      'Add a background to the listed pages. It lies beneath their content, like the Background command. A colour and/or a picture the user attached to this Send. fit keeps the picture proportions, fill stretches it to the page.',
       {
         pages: schema.pages(1000),
         color: schema.color,

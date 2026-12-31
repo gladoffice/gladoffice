@@ -17,7 +17,7 @@ import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
 import { assertOfficeZip } from './office-zip'
 import { SIGNATURE_PART } from './has-signature'
-import { entryTimes, zipDirectory, type Entry } from './zip'
+import { entryTimes, zipDirectory, zipLevel, type Entry } from './zip'
 import { parse, serialize, type El } from './xml'
 import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
 import {
@@ -258,10 +258,7 @@ export async function repairPackage(
   const entries: Record<string, [Uint8Array, { level: 0 | 6; mtime: Date }]> = {}
   for (const n of names) {
     if (n.endsWith('/')) continue
-    entries[n] = [
-      changed[n] ?? all[n]!,
-      { level: /\.(xml|rels|bin|vml)$/i.test(n) ? 6 : 0, mtime: times.get(n) ?? fallback },
-    ]
+    entries[n] = [changed[n] ?? all[n]!, { level: zipLevel(n), mtime: times.get(n) ?? fallback }]
   }
   return zipSync(entries)
 }

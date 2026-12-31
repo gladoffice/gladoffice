@@ -21,6 +21,7 @@
     recipeKind,
     recipeText,
     recipeToLink,
+    stepFits,
     RECIPE_LIMITS,
     RECIPE_STEPS,
     RECIPE_SUFFIX,
@@ -88,16 +89,22 @@
   const kind = $derived(recipeKind(steps))
   const ends = $derived(steps.at(-1)?.step === 'export')
   const addable = $derived(
-    STEP_NAMES.filter((step) => {
-      const takes = RECIPE_STEPS[step].kind
-      return step === 'export' ? !ends : kind === 'any' || takes === kind
-    }),
+    STEP_NAMES.filter((step) =>
+      step === 'export' ? !ends : stepFits(kind, RECIPE_STEPS[step].kind),
+    ),
   )
-  // a file the recipe takes: its targets are the formats offered and give them their names (a
+  // files the recipe takes: their targets are the formats offered and give them their names (a
   // picture's WebP is "WebP", not the video editor's "Animated WebP")
-  const sample = $derived.by(() => {
-    const name = kind === 'pdf' ? 'a.pdf' : 'a.png'
-    return { file: new File([], name), choices: targetsFor(name) }
+  const SAMPLES = {
+    pdf: ['a.pdf'],
+    image: ['a.png'],
+    office: ['a.docx', 'a.xlsx', 'a.pptx'],
+    word: ['a.docx'],
+    any: ['a.png'],
+  }
+  const sample = $derived({
+    file: new File([], SAMPLES[kind][0]!),
+    choices: SAMPLES[kind].flatMap((name) => targetsFor(name)),
   })
   const formats = $derived([
     ...new Set(

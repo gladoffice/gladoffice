@@ -66,7 +66,7 @@ interface Paragraph {
 }
 
 const tagOf = (el: El) => /^<([^\s/>]+)/.exec(el.open)![1]!
-const up = (el: El, test: (el: El) => boolean): El | null => {
+export const up = (el: El, test: (el: El) => boolean): El | null => {
   let at = el.parent
   while (at && !test(at)) at = at.parent
   return at
@@ -184,9 +184,9 @@ const slideFormat = (format: string, prefix: string, lang: string) =>
     : `<${prefix}rPr lang="${lang}"/>`
 
 /** A field begun in one paragraph and ended in a later one, such as a table of contents. */
-type OpenFields = { result: boolean; code: string }[]
+export type OpenFields = { result: boolean; code: string }[]
 /** fields whose result is a list of the document's own words */
-const LIST_FIELD = /^\s*(TOC|TOA|INDEX|HYPERLINK)\b/i
+export const LIST_FIELD = /^\s*(TOC|TOA|INDEX|HYPERLINK)\b/i
 
 /**
  * A field is one thing, its value computed; a link's words are text inside it, and so are the
@@ -332,10 +332,10 @@ function storiesOf(pkg: Pkg, kind: TextKind): Story[] {
   ])
 }
 
-const isFallback = (el: El) => el.name === 'mc:Fallback'
+export const isFallback = (el: El) => el.name === 'mc:Fallback'
 const isDeleted = (el: El) => /^w:(del|moveFrom)$/.test(el.name)
 /** a content control whose text is locked, or comes from the file's data */
-const keepsItsText = (el: El) => {
+export const keepsItsText = (el: El): boolean => {
   const settings = el.name === 'w:sdt' && child(el, 'w:sdtPr')
   if (!settings) return false
   const lock = child(settings, 'w:lock')

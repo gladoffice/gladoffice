@@ -24,6 +24,9 @@ vi.mock('@gladoffice/pdf/recipe-pdf', () => ({ recipePdf }))
 const runPictureSteps = vi.hoisted(() => vi.fn())
 vi.mock('@gladoffice/image-editor/batch/recipe-file', () => ({ runPictureSteps }))
 
+const runOfficeSteps = vi.hoisted(() => vi.fn())
+vi.mock('@gladoffice/docs-core/office-recipe', () => ({ runOfficeSteps }))
+
 const { convertFiles } = await import('../src/convert/runner')
 
 const file = (name: string) => new File([new Uint8Array([1])], name)
@@ -71,6 +74,22 @@ it('a recipe names the files it does not take, and runs the others', async () =>
   ])
   expect(result.notes.map(({ text }) => text)).toEqual(['a note'])
   expect(recipePdf).toHaveBeenCalledTimes(1)
+})
+
+it('an Office file keeps its type, and what a step left is said', async () => {
+  runOfficeSteps.mockResolvedValue({
+    bytes: new Uint8Array([4]),
+    notes: [{ code: 'left', find: 'Acme', n: 2 }, { code: 'signature' }],
+  })
+  const steps = [completeStep('office-replace', { find: 'Acme' })]
+  const result = await convertFiles(jobs(steps, 'a.docm', 'b.xlsx', 'c.pdf'), {})
+  expect(result.files.map(({ name }) => name)).toEqual(['a.docm', 'b.xlsx'])
+  expect(runOfficeSteps.mock.calls.map(([, kind]) => kind)).toEqual(['docx', 'xlsx'])
+  expect(result.skipped).toEqual([
+    { name: 'c.pdf', reason: 'This recipe takes Word, Excel and PowerPoint files' },
+  ])
+  expect(result.notes[0]!.text).toContain('“Acme” still stands in 2 places')
+  expect(result.notes[1]!.text).toBe('The digital signature was removed, as the file changed')
 })
 
 it('a step that fails names its file', async () => {

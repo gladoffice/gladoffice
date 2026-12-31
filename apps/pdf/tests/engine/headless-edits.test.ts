@@ -196,6 +196,23 @@ describe('headless PDF edits', () => {
     expect(await reopen(removed.bytes!, (doc) => extractPageText(doc, 0))).not.toMatch(/DRAFT/);
   });
 
+  it('pdf apply puts a picture watermark on the pages, and takes a text or a picture', async () => {
+    const readPicture = async () => ({ rgba: new Uint8Array(16).fill(255), width: 2, height: 2 });
+    const run = async (op: object) =>
+      applyPdfOps(await makeFixture('two-pages'), [{ op: 'pdf_watermark_add', ...op }], {
+        ...env,
+        readPicture,
+      });
+    const made = await run({ file: 'logo.png', position: 'top-right', rotation: 0, scale: 10 });
+    const groups = await reopen(made.ok ? made.bytes! : new Uint8Array(), readDecorationGroups);
+    expect(groups).toMatchObject([{ kind: 'watermark' }]);
+    for (const op of [{}, { text: 'DRAFT', file: 'logo.png' }])
+      expect(await run(op)).toMatchObject({
+        ok: false,
+        failure: { error: 'Give a text or a picture, one of them.' },
+      });
+  });
+
   it('pdf apply inserts pages with their bookmarks, under the name of their file', async () => {
     const leaf = { title: 'Two', pageIndex: 1, y: 400, children: [] };
     const doc = await PdfDocument.open(await makeFixture('two-pages'));
