@@ -340,6 +340,8 @@ export const zh = {
   appPictureBadType: '只支持PNG、JPEG或GIF图片。',
   appPictureInserted: '图片已插入——保存时写入文件（⌘S）。',
   // Tables
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: '表格需要一行表头加至少一行数据。',
   appTableTotalsRow: '不能删除或移动表格的汇总行。',
   appTableMoveAcrossSheets: 'Sheets无法将此表格移到其他工作表。请使用“复制”，以保留原表格。',
@@ -476,6 +478,8 @@ export const zh = {
   appSheetsConverterUnavailable: '另存为.xls或.ods需要文档转换器，但此处不可用。',
   appOpened: '已打开{name}——单元格编辑用 ⌘S保存回文件。',
   appOpenFailed: '无法打开工作簿。',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: '仅打开了此文件的一部分：每个工作表最多容纳1,048,576行和16,384列。',
   appGladsheetInvalid: '无法读取此GladOffice工作簿：{details}',
   appGladsheetNewer:

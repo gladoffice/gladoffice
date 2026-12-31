@@ -42,13 +42,13 @@ export const PDF_FIELDS_SET_TOOL = opTool(
 
 export const PDF_FIELDS_RESET_TOOL = opTool(
   'pdf_fields_reset',
-  'Clear every form field (text empty, boxes unchecked), like the Reset form command.',
+  'Clear every form field. Text empty, boxes unchecked, like the Reset form command.',
   {},
 );
 
 export const PDF_FIELDS_FLATTEN_TOOL = opTool(
   'pdf_fields_flatten',
-  'Flatten the form: its fields become fixed page content for good; annotations stay.',
+  'Flatten the form. Its fields become fixed page content for good; annotations stay.',
   {},
 );
 

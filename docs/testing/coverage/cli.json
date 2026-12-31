@@ -1215,6 +1215,7 @@
       "tests": [
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset puts an asset into a drawing as one group",
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset puts an asset into a design as a picture",
+        "packages/cli/tests/svg-assets.test.ts › svg insert-asset --motion puts an asset into a design with its parts moving",
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset refuses an unknown asset and another kind of file"
       ],
       "status": "covered"

@@ -81,6 +81,7 @@ export async function mountEditor(
   linkHost.openLinked = context.openLinked
   linkHost.openNew = context.openNew
   linkHost.chartFilm = context.chartFilm
+  linkHost.readChartFilm = context.readChartFilm
   // behind another tab the grid rests (docs/spec/shell.md, Background tabs rest)
   frontHost.signal = context.front
   const reactHost = container.appendChild(document.createElement('div'))
@@ -142,6 +143,7 @@ export async function mountEditor(
       if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined
       if (linkHost.openNew === context.openNew) linkHost.openNew = undefined
       if (linkHost.chartFilm === context.chartFilm) linkHost.chartFilm = undefined
+      if (linkHost.readChartFilm === context.readChartFilm) linkHost.readChartFilm = undefined
       agentBinding?.dispose()
       stopLang()
       root.unmount()

@@ -75,6 +75,8 @@ export default {
     'Alleen het latere deel van deze uitvoering is ongedaan gemaakt. Gebruik Ongedaan maken in de editor voor de rest.',
   partlyUndone: 'Gedeeltelijk ongedaan gemaakt',
   confirmUnchecked: 'De editor kon niet controleren wat deze actie zou wijzigen.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Een ander tabblad lezen en wijzigen: ‘{name}’',

@@ -60,8 +60,12 @@ it('the band touches a sustained pitch and stays in its voice', () => {
     { voice: 2, pitch: 61, dur: { base: 1 } },
   ]
   const model = rollModel(doc, 'melody')
-  const notes = inBand(model.notes, 60, 130, 60, 62)
+  const notes = inBand(model.notes, 60, 130, 60, 62, 1)
   expect(notes.map((n) => n.pitch)).toEqual([60, 62])
+  expect(inBand(model.notes, 60, 130, 60, 62, 2).map((n) => n.pitch)).toEqual([61])
+  // the edited voice has no note there
+  expect(inBand(model.notes, 60, 130, 60, 62, 3).map((n) => n.pitch)).toEqual([60, 62])
+  expect(inBand(model.notes, 60, 130, 90, 92, 1)).toEqual([])
   expect(reshape('melody', notes, { moveTicks: 12, semitones: 2 })).toEqual([
     {
       op: 'reshapeNotes',

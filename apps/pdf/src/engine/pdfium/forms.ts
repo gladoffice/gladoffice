@@ -819,20 +819,25 @@ export function resetFields(doc: PdfDocument): void {
   }
 }
 
-/** Bake the form fields into the page content; comments stay (pdf-form-filling.md, Flatten). */
-export async function flattenForms(doc: PdfDocument): Promise<void> {
+/**
+ * Bake the form fields into the page content; comments stay (pdf-form-filling.md, Flatten). With
+ * `copies`, only those of these pages, whose boxes are copies of fields that stay.
+ */
+export async function flattenForms(doc: PdfDocument, copies?: readonly number[]): Promise<void> {
   const m = doc.m;
-  const flattened = allFields(doc).flatMap(({ pageIndex, field }) =>
+  const flattened = (copies ? [] : allFields(doc)).flatMap(({ pageIndex, field }) =>
     withWidget(doc, pageIndex, field.index, (annot) => [
       m.EPDFAnnot_GetObjectNumber(annot),
       m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
     ]),
   );
   // the bare values that PDFium draws on opening a form with /NeedAppearances get their formats
-  if (doc.keepAppearances()) redrawFields(doc);
+  if (!copies && doc.keepAppearances()) redrawFields(doc);
   await drawUndrawnText(doc);
   const appearances = await PdfDocument.open(doc.saveWithoutSecurity());
   try {
+    // the open document's own fields stay as they are, so only what the copies show gets its formats
+    if (copies && appearances.keepAppearances()) redrawFields(appearances);
     for (const { pageIndex, field } of allFields(appearances)) {
       if (field.type !== FIELD.CHECKBOX && field.type !== FIELD.RADIOBUTTON) continue;
       withWidget(appearances, pageIndex, field.index, (annot) => {
@@ -840,13 +845,13 @@ export async function flattenForms(doc: PdfDocument): Promise<void> {
           setFieldValue(appearances, pageIndex, field.index, true);
       });
     }
-    for (let p = 0; p < doc.pageCount; p++) flattenPageWidgets(doc, appearances, p);
+    for (const p of copies ?? Array(doc.pageCount).keys()) flattenPageWidgets(doc, appearances, p);
   } finally {
     appearances.dispose();
   }
   // PDFium leaves the fields and their values in /AcroForm; dropping them needs a full
   // rewrite, which would break a signed file's signatures
-  if (!m.FPDF_GetSignatureCount(doc.handle)) doc.excludeRedactedObjects(flattened);
+  if (!copies && !m.FPDF_GetSignatureCount(doc.handle)) doc.excludeRedactedObjects(flattened);
 }
 
 /** Build a rectangle placement helper used by the UI when placing new fields. */

@@ -129,10 +129,12 @@ async function check(
     path,
     async (xlsx) => {
       const bytes = readInput(xlsx)
-      const { issues } = await checkWorkbook(bytes, (cells) => computeFormulaCells(xlsx, cells))
+      const { issues, styled } = await checkWorkbook(bytes, (cells) =>
+        computeFormulaCells(xlsx, cells),
+      )
       // a part that cannot be read is the finding; the engine would only refuse the file for it
       if (issues.some((i) => i.code === 'broken_xml')) return issues
-      return [...issues, ...(await checkSheetAccessibility(xlsx, bytes))]
+      return [...issues, ...(await checkSheetAccessibility(xlsx, bytes, styled))]
     },
     { password },
   )

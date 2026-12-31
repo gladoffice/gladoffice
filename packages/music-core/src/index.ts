@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 export * from './model'
 export { clefChangeAt, hasClefs, heldClefs } from './clefs'
+export * from './tab'
 export { CURVE_RANGES, type CurveName } from './curves'
 export type { CurvePoint } from '@gladoffice/gladformat/curve'
 export { beatGroup, alignment, meterRests } from './voice-edit'

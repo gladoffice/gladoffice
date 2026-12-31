@@ -124,6 +124,9 @@ export class SetFontFamilyCommand implements Command {
     run.mergedFromBounds = [];
     run.mergedFromCharStarts = [];
     run.paragraphLineSlots = [];
+    run.leafTags = new Map(
+      emitted.flatMap(({ ptrs }, i) => ptrs.map((ptr) => [ptr, slots[i]?.tag] as const)),
+    );
     // Track every per-word leaf so later recolour/resize/move hit all words,
     // not just the anchor. Line height stays paragraph-only (>1 line).
     run.paragraphMemberPtrs = lineAnchors;

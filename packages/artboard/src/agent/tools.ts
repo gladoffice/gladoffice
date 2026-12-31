@@ -204,13 +204,14 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'generate_picture',
-        "Have the user's own AI provider draw one picture from prompt, which costs the user money and asks them first: only when they ask for a generated picture, or no library picture fits. Into the image element id in its frame's shape, else a new picture on the current page. One undo step.",
+        "Have the user's own AI provider draw one picture from prompt, which costs the user money and asks them first: only when they ask for a generated picture, or no library picture fits. Into the image element id in its frame's shape, else a new picture on the current page; with change, the picture in id is sent and comes back changed as prompt says. One undo step.",
         {
           type: 'object',
           properties: {
             prompt: { type: 'string', maxLength: 4000, description: 'subject, setting, style' },
             id: { type: 'string' },
             shape: { enum: ['landscape', 'square', 'portrait'], description: 'without id' },
+            change: { type: 'boolean', description: 'with id' },
           },
           required: ['prompt'],
         },
@@ -221,9 +222,10 @@ export function artboardTools(): ArtboardTools {
   const svgAssets: AgentToolCapability[] = [
     SVG_ASSET_SEARCH_TOOL,
     svgAssetInsertTool(
-      'Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). One undo step.',
+      "Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). motion: one of the asset's motions, inserts its parts as native groups that play it (not with id); travel in the answer is the px/s to move a walker by. One undo step.",
       {
         id: { type: 'string' },
+        motion: { type: 'string' },
         width: { type: 'number' },
         x: { type: 'number' },
         y: { type: 'number' },
@@ -262,7 +264,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits, and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
+        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits and how many entries each page is made for (pageEntries), and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',

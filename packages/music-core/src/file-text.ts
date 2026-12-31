@@ -186,6 +186,7 @@ function writeEvent(e: NoteEvent, names: string[]): string {
   if (e.rehearsal !== undefined) marks.push(`rehearsal=${text(e.rehearsal)}`)
   if (e.arp) marks.push(`arp=${e.arp}`)
   if (e.chordVel) marks.push(`chordVel=${e.chordVel.map(num).join(',')}`)
+  if (e.strings) marks.push(`strings=${e.strings.join(',')}`)
   if (e.pedalAt) marks.push(`pedalAt=${e.pedalAt.map((p) => `${num(p.at)}:${p.pedal}`).join(',')}`)
   if (e.soundLevel !== undefined) marks.push(`soundLevel=${num(e.soundLevel)}`)
   for (const lyric of e.lyric ?? []) marks.push(lyricText(lyric))
@@ -360,6 +361,9 @@ function readMark(e: NoteEvent, mark: string): void {
       return
     case 'chordVel':
       e.chordVel = numbers(value)
+      return
+    case 'strings':
+      e.strings = value.split(',').map(readInt)
       return
     case 'pedalAt':
       e.pedalAt = value.split(',').map((item) => {
@@ -701,6 +705,7 @@ function trackValue(t: Track): Record<string, unknown> {
     },
     ...(t.clef ? { clef: t.clef } : {}),
     ...(t.transpose ? { transpose: t.transpose } : {}),
+    ...(t.tab ? { tab: t.tab } : {}),
     ...(t.part ? { part: t.part } : {}),
     ...verbatim(t.extensions),
   }

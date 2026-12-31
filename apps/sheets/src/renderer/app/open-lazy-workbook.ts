@@ -20,6 +20,7 @@ import type { PlanContext } from '../plan-operations'
 import { dropLoadArtifacts } from '../load-undo-artifacts'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { loadedFindService } from '../find-loader'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { withDefaultBarLabels } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -368,10 +369,11 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
             },
           )
           // best effort, as the pivots above: without it the save still refuses
-          .then(() => window.desktopApi.readSheetCopyProblems?.(selected.sessionId))
-          .then((problems) =>
-            problems?.forEach((problem, id) => state.sheetCopyProblems?.set(id, problem)),
-          )
+          .then(() => window.desktopApi.readSaveProblems?.(selected.sessionId))
+          .then((problems) => {
+            problems?.copies.forEach((problem, id) => state.sheetCopyProblems?.set(id, problem))
+            if (problems?.refused) showToast(t('appOpenedUnsavable'), 'error')
+          })
           .catch(() => undefined)
         if (state.formulaMode) {
           void preloadEntireWorkbook(runtime, lazyWorkbookRef, setMessage)

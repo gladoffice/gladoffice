@@ -361,6 +361,8 @@ export const th = {
   appPictureTooLarge: 'ไม่รองรับรูปภาพที่ใหญ่กว่า 20MB',
   appPictureBadType: 'รองรับเฉพาะรูปภาพ PNG, JPEG หรือ GIF',
   appPictureInserted: 'แทรกรูปภาพแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'ตารางต้องมีแถวหัวเรื่องและข้อมูลอย่างน้อยหนึ่งแถว',
   appTableTotalsRow: 'ไม่สามารถลบหรือย้ายแถวผลรวมของตารางได้',
   appTableMoveAcrossSheets:
@@ -503,6 +505,8 @@ export const th = {
     'การบันทึกเป็น .xls หรือ .ods ต้องใช้ตัวแปลงเอกสาร ซึ่งไม่พร้อมใช้งานที่นี่',
   appOpened: 'เปิด {name} แล้ว — การแก้ไขเซลล์บันทึกกลับด้วย ⌘S',
   appOpenFailed: 'เปิดสมุดงานไม่ได้',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: 'เปิดไฟล์นี้เพียงบางส่วน: ชีตหนึ่งรองรับได้สูงสุด 1,048,576 แถวและ 16,384 คอลัมน์',
   appGladsheetInvalid: 'ไม่สามารถอ่านสเปรดชีต GladOffice นี้ได้: {details}',
   appGladsheetNewer:

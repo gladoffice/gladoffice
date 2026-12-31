@@ -8,7 +8,7 @@
 import type { AgentToolCapability } from '@gladoffice/platform'
 import { queryPositions } from '@gladoffice/platform/search-lexicon'
 import type { SvgAsset, SvgSamplesModule } from '../host/capabilities'
-import type { ArtboardDocument, ImageElement, Page } from '../types'
+import type { ArtboardDocument, CanvasElement, ImageElement, Page } from '../types'
 import { takePicture } from '../utils/crop'
 import { createImage } from '../utils/factory'
 import { pageHeight } from '../utils/pages'
@@ -53,6 +53,8 @@ export interface SvgAssetHit {
   category: string | undefined
   animated: boolean
   aspect: number
+  /** its ready motions, for `svg_asset_insert`'s `motion`; none when it has none */
+  motions?: string[]
 }
 
 export { SVG_ASSET_SEARCH_TOOL } from './svg-asset-search-tool'
@@ -79,12 +81,14 @@ export function svgAssetInsertTool(
 /**
  * The hits of `query` (a word of any language, through the lexicon; libraries.md, 9) of the
  * `style` and `category` given, if any, at most `limit` (1-20, default 8), or null when the
- * query is empty. `input` is svg_asset_search's.
+ * query is empty. `input` is svg_asset_search's. `withMotions`: for a caller whose
+ * svg_asset_insert takes a `motion`, each hit's ready motions.
  */
 export async function svgAssetHits(
   samples: AssetSearch,
   input: { query?: unknown; limit?: unknown; style?: unknown; category?: unknown },
   lang: string,
+  withMotions = false,
 ): Promise<{ assets: SvgAssetHit[] } | null> {
   const { query, limit, ...filter } = input
   const text = typeof query === 'string' ? query.trim() : ''
@@ -110,6 +114,11 @@ export async function svgAssetHits(
         count.set(asset, (count.get(asset) ?? 0) + 1)
     found = [...count].sort((a, b) => b[1] - a[1]).map(([asset]) => asset)
   }
+  const moving = withMotions ? await import('../media/svg-asset-motion') : null
+  const motionsOf = ({ motions, rig = '', view = '' }: SvgAsset) => {
+    const ids = moving ? (motions ?? moving.rigMotionIds(rig, view)) : []
+    return ids.length ? { motions: ids } : {}
+  }
   const hits = found
     .filter(
       (asset) =>
@@ -117,14 +126,15 @@ export async function svgAssetHits(
         (filter.category === undefined || asset.category === filter.category),
     )
     .slice(0, n)
-    .map(({ id, name, tags, style, category, animated, width, height }) => ({
-      id,
-      name,
-      tags,
-      style,
-      category,
-      animated,
-      aspect: Math.round((width / height) * 100) / 100,
+    .map((asset) => ({
+      id: asset.id,
+      name: asset.name,
+      tags: asset.tags,
+      style: asset.style,
+      category: asset.category,
+      animated: asset.animated,
+      aspect: Math.round((asset.width / asset.height) * 100) / 100,
+      ...motionsOf(asset),
     }))
   return { assets: hits }
 }
@@ -137,6 +147,25 @@ export async function findSvgAsset(
 ): Promise<SvgAsset | { error: string }> {
   const asset = (await assetsOf(samples, lang)).find((a) => a.id === id)
   return asset ?? { error: `no SVG asset "${String(id)}": use an id from svg_asset_search` }
+}
+
+/**
+ * What `svg_asset_insert` adds to a page without an image element: a picture or, with a
+ * `motion`, moving parts (svg-asset-library.md, 10), whose code is loaded here, once.
+ * `pack`: the library pack the asset was read from, kept on the group (13, Provenance).
+ */
+export async function svgAssetMaker(motion: unknown, pack?: string) {
+  const moving = motion === undefined ? null : await import('../media/svg-asset-motion')
+  return (
+    doc: Pick<ArtboardDocument, 'width' | 'height'>,
+    page: Page,
+    picture: SvgPicture,
+    name: string,
+    place: { width?: unknown; x?: unknown; y?: unknown },
+  ): { element: CanvasElement; travel?: number } | { error: string } =>
+    moving
+      ? moving.movingAssetElement(doc, page, picture.src, name, { ...place, motion, pack })
+      : { element: svgPictureElement(doc, page, picture, name, place) }
 }
 
 /** An asset's file as a picture source: an SVG data URL and its width / height */
@@ -158,7 +187,7 @@ export function fillWithSvgPicture(el: ImageElement, { src, aspect }: SvgPicture
  * `svg_asset_insert` without an image element: a new picture named `name` on `page`, `width`
  * px wide (default 40 % of the document's width), its top left at `x`, `y`, else centred.
  */
-export function svgPictureElement(
+function svgPictureElement(
   doc: Pick<ArtboardDocument, 'width' | 'height'>,
   page: Page,
   { src, aspect }: SvgPicture,

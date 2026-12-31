@@ -735,8 +735,10 @@ before undoing or redoing in another tab`), the dock asks once per tab and run: 
     tool says there is none; it was asked about with an empty name); a tab without a
     title is named by its kind (`the dock asks once per run before reading or
 editing another tab`).
-  - A cost: `generate_picture` (`generate-picture`) destroys nothing, but the user's provider
-    charges for each picture, so every call is asked about, with its description
+  - A cost: `generate_picture` (`generate-picture`, or `change-picture` when a picture of the
+    document is sent) and the Image editor's `generative_fill` (`change-picture`) destroy
+    nothing, but the user's provider charges for each, so every call is asked about, with its
+    description
     ([generated-pictures.md](generated-pictures.md), Assistant, CLI and MCP).
   - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
@@ -1700,11 +1702,34 @@ content"`) and the `--content` help
   - **More entries than slots: more pages.** When a page's stats, items or people do not
     all find a slot on the template page it took (the entries left over would go to the
     notes or a spill page), the page is split: the first keeps every other field and as
-    many entries as found slots, each continuation page repeats the eyebrow and title,
+    many entries as found slots, or fewer so that all pages hold about as many (six where
+    five fit are three and three), each continuation page repeats the eyebrow and title,
     keeps the page role and takes the next entries, as many again. The template page
     choice already prefers a page that holds every entry; splitting comes after it. A
     page none of whose entries found a slot is not split (no template page of that kind
     holds them), and the document stays within 60 pages. `split` counts the pages added.
+  - **Several layouts for one page role** (decision 2026-12-31; budget 120 source lines). A
+    template may have several pages of one role, made for three, four or five entries. They
+    are ordinary pages with the same `role`: nothing in the file says how many entries a
+    page is for, it is counted from its slots (`keep/entries.ts`: the cards or collection
+    items with a `heading` are `items`, with a `stat` `stats`, with a `name` `people`; one
+    alone is no list), so every version opens such a template and existing templates count
+    too. A page made for as many entries as the content has is better than the others,
+    however often it was taken; two such pages take turns, and a page whose texts would
+    shrink much there may still take a roomier one. Applying a template to a deck with
+    content chooses in the same way. `template_search` and `design search` give the numbers
+    for the first five hits in `pageEntries`, beside `pageRoles` (`{"items":3}`, null for a
+    page without a list; the command line prints `content(3 items)`), so an outside AI can write
+    as many entries as a page holds, or name the page (`--template-page`). New from template
+    brings all of them, so each has sample content of its own that belongs to the deck
+    (AUTHORING.md, Several layouts for one role). A `label` that is only a number (a step
+    number in its disc) stays in a card that got an entry, and goes with an unused card.
+    Tests (`packages/artboard/src/agent/content-count.test.ts`): `write_content takes the page
+made for as many entries`, `the page made for as many entries is taken again and again`,
+    `two pages made for as many entries take turns`, `a filled card keeps its step number, and
+an unused card goes with its number`, `entries over the largest page are split
+evenly over the pages made for them`, `template_search says how many entries each page is
+made for`.
   - **Collections first.** A page whose entries found no slot as loose texts is laid
     again with its entries as the items of a collection; where the template page has a
     collection (an agenda's repeated heading/body items) and fewer texts are left over,
@@ -1864,7 +1889,7 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     (`deck`, `design`, `site`, `app`, `video`; a video's categories belong to `video`
     alone, video.md, 1); at most `limit` (default 8, at most 20) hits with
     id, name, category, size, page count, description and tags, and for the first five
-    their page roles (the templates are loaded for that). In the app, more than one hit
+    their page roles and entries (the templates are loaded for that). In the app, more than one hit
     also gets `recommended`: the hit a decision picks for the query (below). The
     decision sees each hit's page count. A website search for a one-page site (the query
     says landing page, one-page or single page, in English or the other UI languages'
@@ -2192,8 +2217,8 @@ another language`, `svg assets without the library answers unavailable`). The sa
     them, the in-app search too (video trial, 2026-12-11, where a precise query of several
     words found nothing; `svg assets finds assets by words in another language`).
     `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px]
-[--y px] [--lang code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file,
-asset, id?, page?, width?, x?, y?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
+[--y px] [--motion <id>] [--lang code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file,
+asset, id?, page?, width?, x?, y?, motion?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
     place or to `--out`, as the apply commands write: an `.svg` drawing gets the asset as
     one group of editable shapes with fresh ids, centred on the artboard and at most 80 % of
     it, as the SVG editor's Assets button inserts it (`withAsset`, `@gladoffice/svg/insert-asset`;
@@ -2207,6 +2232,12 @@ asset, id?, page?, width?, x?, y?, lang?, dry_run?, out?, force?}` put an asset 
     the asset and the new group or the element (`svg insert-asset puts an asset into a
 drawing as one group`, `svg insert-asset puts an asset into a design as a picture`,
     `svg insert-asset refuses an unknown asset and another kind of file`).
+    `--motion <id>` (MCP and in-app `motion`; decision 2026-12-31), `.glad` only: the asset goes
+    in as native parts with that ready motion playing (svg-asset-library.md, 10), not as a
+    picture, so not into an image element (`--id` with it is refused). A hit's `motions` lists
+    the ids an asset has; an unknown one is refused with that list. `detail.travel` is the
+    speed in px/s of a motion that walks in place (`svg insert-asset --motion puts an asset
+into a design with its parts moving`; `svg_asset_insert with a motion inserts moving parts`).
   - **Template pictures** (`asset:<file>`; bug found 2026-11-28 by the 3D space lead). A
     template names its pictures `asset:<file>` ([libraries.md](libraries.md); the validator
     reports one in a document, [agent-editors.md](agent-editors.md)), and a design the CLI
@@ -2638,6 +2669,10 @@ file by its bytes when its extension says another kind`). The package limits are
   well-formed XML, which Excel would offer to repair: an empty part, a raw `&`, a second root
   and text outside the root too, in UTF-8 or UTF-16. Worksheets are left out: they can be
   very large.
+- **`sheet check` `broken_package`** (warning, 2026-12-31). The relationships of the package leave
+  in doubt which part is the workbook or a sheet (no `_rels/.rels`, a relationship id twice), so
+  every change of a value is refused; the message says why. The editor says it on opening
+  (docs/spec/editors/spreadsheet.md, A refused workbook).
 - **An Office file keeps its kind** (2026-12-24). `docs`, `sheet` and `slides apply`, `slides
 replace`, `merge` and `clean` refuse an `--out` whose extension is not the input's
   (`invalid_argument`, exit 1; a plain file and its `.gladdoc` or `.gladsheet` go to each other)
@@ -2667,6 +2702,7 @@ Acceptance:
 - `mixed_types names a numeric column with text in it` (`packages/cli/tests/sheet-data-checks.test.ts`)
 - `mixed_types leaves headers, blanks, layout columns and short columns alone` (same file)
 - `text_numbers lists numbers stored as text but not codes, Text-formatted or quote-prefixed cells` (same file)
+- `broken_package says that no value can be changed in a workbook without its relationships` (same file)
 - `broken_xml names a table, drawing or chart part that is not well-formed`, `broken_xml names
 an empty part, a raw &, a second root and text after the root, and reads UTF-16`, `sheet read
 and sheet check refuse --out, which they would not write` (same file)

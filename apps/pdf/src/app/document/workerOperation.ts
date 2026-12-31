@@ -14,7 +14,15 @@ import {
 
 const MINUTE = 60_000;
 /** Those whose work the size of the document does not tell. */
-const ANY_SIZE: readonly OperationName[] = ['insert', 'replace', 'redact', 'redactTexts', 'clean'];
+const ANY_SIZE: readonly OperationName[] = [
+  'insert',
+  'replace',
+  'redact',
+  'redactTexts',
+  'clean',
+  'readTexts',
+  'writeTexts',
+];
 
 /**
  * An operation of `operations.ts`: in the PDFium worker when the file is large, on the page when it

@@ -162,6 +162,11 @@ export interface SvgAsset {
   category?: string
   /** a library asset's pack (svg-asset-library.md, 13 Provenance), when the build knows it */
   pack?: string
+  /** a library asset's rig and view, which name its rig's motions (svg-asset-library.md, 10) */
+  rig?: string
+  view?: string
+  /** a `parts` asset's own ready motions */
+  motions?: string[]
   /** a library asset (not a sample) */
   library?: boolean
   /** a library asset's English name, when its name is another language's */

@@ -6,7 +6,7 @@
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { workbookTexts } from '@gladoffice/sheets-core/workbook-texts'
-import type { WorkbookSaveRequest } from '../shared/desktop-api'
+import type { SaveProblems, WorkbookSaveRequest } from '../shared/desktop-api'
 import { partCaseTask } from './part-case-task'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
@@ -133,23 +133,25 @@ export const sheetsTasks = {
     )
     return [root!, ...(wanted.length ? await client.readEntries(bytes, wanted) : [])]
   },
-  /** The sheets that cannot be duplicated: sheet id → why (glad/sheet-copy.ts in the gateway). */
-  async copyProblems(
+  /** What a save of the file will refuse, told when it opens. */
+  async saveProblems(
     context: EngineTaskContext,
     bytes: Uint8Array,
     sheetNames: [id: string, name: string][],
     generated: boolean,
-  ): Promise<Map<string, string>> {
+  ): Promise<SaveProblems> {
     const { browserEntrySource } = await import('./archive-source')
     const { sheetCopyProblems } = await import('@gladoffice/xlsx-gateway/glad/sheet-copy')
+    const { packageRefusal } = await import('@gladoffice/xlsx-gateway/glad/workbook-parts')
     const source = await browserEntrySource(archiveClient(context, generated), bytes)
     const problems = await sheetCopyProblems(source)
-    return new Map(
+    const copies = new Map(
       sheetNames.flatMap(([id, name]) => {
         const problem = problems.get(name)
         return problem === undefined ? [] : [[id, problem] as const]
       }),
     )
+    return { copies, refused: (await packageRefusal(source)) !== undefined }
   },
   /** A save request planned and written against the session's archive. */
   async planSave(

@@ -112,6 +112,25 @@ it('rows a paste adds past the end of the grid are hidden as the rows below, the
   expect(again.cell('Data', 'A1010')).toBe(1010)
 }, 60_000)
 
+it('Undo and Redo of a paste past the end of the grid leave no empty cells below it in the save', async () => {
+  const live = await liveWorkbook(book(''))
+  const past = async () => {
+    const xml = strFromU8(unzipSync(await live.save())[PART]!)
+    const rows = [...xml.matchAll(/<row [^>]*?\br="(\d+)"/g)].map(([, row]) => Number(row))
+    return rows.filter((row) => row > 1000)
+  }
+  live.sheet('Data').getRange('A1').activate()
+  const row = `<tr>${'<td>1</td>'.repeat(30)}</tr>`
+  await live.clipboard.legacyPaste!(`<table>${row.repeat(1003)}</table>`, '')
+  await live.run('univer.command.undo')
+  expect(await past()).toEqual([])
+  expect(live.state().editJournal.structuralOps.size).toBe(0)
+  const wide = [...(live.state().editJournal.cells.get(live.at('Data').subUnitId)?.values() ?? [])]
+  expect(wide.filter(({ column }) => column >= 26)).toEqual([])
+  await live.run('univer.command.redo')
+  expect(await past()).toEqual([1001, 1002, 1003])
+}, 60_000)
+
 it('a row inserted below the last row of the grid is shown, there and in the save', async () => {
   const live = await liveWorkbook(book(ZERO))
   live.sheet('Data').insertRowsAfter(999, 1)

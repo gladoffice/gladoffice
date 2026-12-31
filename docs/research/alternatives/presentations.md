@@ -4,7 +4,7 @@
 
 As of 2026-11-24; the Prezi column and the Fly-through rows were added on 2026-11-28 from the
 products' own pages read that day. The GladOffice column is as of 2026-12-31
-(1.0.0-alpha.1) (it holds the 2D canvas and 3D space kinds).
+(1.0.0-alpha.1).
 "?" = not confirmed. Method: [README.md](README.md). Slidev and reveal.js are developer tools
 (slides written as Markdown or HTML), not visual editors; Presenton is an AI deck generator;
 Prezi is a cloud presentation tool on a zoomable canvas (Prezi Present, once called Prezi Next,

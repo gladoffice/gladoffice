@@ -10,6 +10,7 @@
     Eraser,
     Highlighter,
     Image,
+    Languages,
     MessageSquare,
     MessageSquareQuote,
     Minus,
@@ -30,7 +31,7 @@
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
   import ColorButton from '../ColorButton.svelte';
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte';
-  import { documentStore } from '@/app/stores/documentStore';
+  import { documentAllows, documentStore } from '@/app/stores/documentStore';
   import { viewStore, type Tool } from '@/app/stores/viewStore';
   import { BUILTIN_STAMPS, annotationStore } from '@/app/stores/annotationStore';
   import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
@@ -97,6 +98,15 @@
     onclick={() => uiStore.getState().openDialog('compare')}
     testId="review-compare"
   />
+  <span class="translate gladoffice-ai gladoffice-ai-direct">
+    <RibbonButton
+      icon={Languages}
+      label={t('ribbon.review.translateDocument')}
+      command="ribbon.review.translateDocument"
+      disabled={d || !documentAllows('copy') || !documentAllows('modify')}
+      onclick={() => uiStore.getState().openDialog('translate')}
+    />
+  </span>
   {@render btn('note', StickyNote, t('ribbon.review.note'), 'tool-note')}
   {@render btn('textbox', TextCursorInput, t('ribbon.review.textBox'), 'tool-textbox')}
   {@render btn('callout', MessageSquareQuote, t('ribbon.review.callout'))}
@@ -208,6 +218,10 @@
 </RibbonGroup>
 
 <style>
+  .translate {
+    display: contents;
+  }
+
   .style-group {
     display: flex;
     flex-direction: column;

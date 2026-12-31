@@ -50,6 +50,7 @@
     ocr: () => import('./OcrDialog.svelte'),
     sign: () => import('./SignDialog.svelte'),
     hiddenData: () => import('./HiddenDataDialog.svelte'),
+    translate: () => import('./TranslateDialog.svelte'),
   } satisfies Partial<Record<DialogKind, () => Promise<{ default: Component<DialogProps> }>>>;
   const dialogs: Record<
     Exclude<DialogKind, OwnBranch | keyof typeof onUse>,

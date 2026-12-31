@@ -1264,8 +1264,8 @@ notice`, `names at most eight cells, then how many more`; E2E
   - Insert › Screenshot through the browser's screen capture.
   - First step (done): xlsm opens and saves as xlsm; xls, xlsb and ods open
     as new xlsx copies (the engine's own converter: values, formulas, date formats, defined names and hidden sheets, a
-    formula with a name that cannot be read (a constant, a formula or a name two sheets have, in an
-    xls) keeping its value; of
+    formula with a name that cannot be read (a name two sheets have; in an xls also one with an
+    array constant or a relative reference) keeping its value; of
     an xls also its cell formats, column widths, row heights, merged cells and pictures, of
     an ods the same without pictures, with the page's margins, header and footer), so the first save asks where and the original stays as it is. `.csv`
     opens in Sheets, not Code & Text. (Where the
@@ -1567,7 +1567,26 @@ edit`. The styled fixtures
       whole-sheet bulk fills) still require the full-part planner and retain its
       allocation limit; the existing AI size gate also remains.
 
-      **Rows and columns in a worksheet over 64 MiB (design, 2026-12-31; not built).** Inserted,
+      **Rows and columns in a worksheet over 64 MiB (2026-12-31).** _Built: the refusal at the command._
+      Inserting, deleting or moving rows, columns, cells or blocks, sorting, merging and subtotals
+      say at once that such a sheet cannot be saved with them, and change nothing. So does a paste
+      that passes the last row or column, brings or covers merged cells, or moves cut cells
+      (`largeSheetFailure`; the ribbon, menus, drag and shortcuts through the command gates, the
+      assistant through its op gates, a paste through the clipboard's `refusePaste`). Before, the save refused after the work was done. The size is
+      the part's as opened (`sourceXmlBytes`), the limit the save's own (`MAX_ENTRY_BYTES`). Cell
+      edits go on. A CSV, TSV or JSON file is not held: it is saved from the grid as text, moved
+      lines included. The CLI and MCP rewrite the part whole, up to their own limit of 256 MiB.
+      Budget: 90 source lines. Acceptance in `apps/sheets/tests/large-sheet-lines.test.ts`:
+      `rows, columns and blocks of a worksheet over the part limit are refused at the command`;
+      `the assistant is told why, and still writes cells of such a worksheet`;
+      `a worksheet at the limit takes a row, and so does a larger CSV, which is saved as text`;
+      and in `large-sheet-paste.test.ts`:
+      `a paste that adds rows, merges cells or moves cut ones is refused on a large worksheet`.
+      Still refused only by the save: row heights, column widths, hidden and grouped lines, filters
+      and new tables on such a sheet, and lines moved on another sheet that
+      a formula of the large one names.
+
+      _Designed, not built: the save of such changes._ Inserted,
       deleted or moved lines renumber every row below them, or every cell, and can change any
       formula, so the save has to write the whole part again. The way of cell edits does not serve:
       it holds the chosen rows as text on both sides, and here they are all rows. What it needs:
@@ -1590,10 +1609,17 @@ edit`. The styled fixtures
       6. _Stored results_ leave the formula cells as in any save that changes values.
 
       Sorting, moved blocks and inserted cells take cells from one band to another, and moved rows
-      change the order of bands: they stay refused. By estimate over 350 lines (the pump and its
-      worker protocol in Rust and TypeScript, the first pass, the band as a worksheet), against a
-      limit of 250 for building it now. Until then the save refuses, names the part and leaves the
-      file as it was (`archive-source.ts`).
+      change the order of bands: they stay refused.
+
+      Why not now (read through on 2026-12-31): it needs more than 500 lines and changes to the
+      planner that upstream's updates would fight with. `planCellEditsToXlsx` (upstream's
+      `xlsx-gateway.ts`) holds each touched worksheet as one text through every step after the
+      rows have moved: cell edits, which are in the coordinates after the move and are nearly always in the
+      same save as a new row, shared formulas and arrays they break up, the used extent, styles,
+      links, rules, filters, notes and table headers. Each of those steps would need a form that
+      works in bands, beside the pump, its protocol in Rust and TypeScript and the first pass (350
+      lines by the earlier estimate, which left the edits out). The save still refuses what reaches
+      it, names the part and leaves the file as it was (`archive-source.ts`).
 
       Measured with Node 24 on the shared Linux machine, using the same generated
       47,234,793-byte CSV with 1,048,576 rows and five columns. The worksheet XML is
@@ -1757,6 +1783,18 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       calamine without a formula and keep their stored values. Acceptance:
       `an imported xls keeps its array formula over its range and its repeated formulas`;
       Rust (`convert.rs`): `an_xls_array_formula_stays_one_array_formula_over_its_range`.
+    - A name of an xls comes along with its whole formula, and so do the formulas that use it
+      (2026-12-31, `xls_names.rs`): a constant, a formula, several ranges. calamine 0.39 reads
+      only the first token of a name's formula, but the whole formula of a cell, in the same
+      tokens; so it is given a workbook in memory with each name's formula in a cell. A name
+      without a certain text stays out, and the cells that use it, or a name built on it, keep
+      their values: one with an array constant, a relative reference (it counts from the cell
+      that uses the name), a span of sheets, another workbook, a macro function or a quote inside
+      a text, one that is a cell in an .xlsx (`TAX2020`), and any name of an .xls older than Excel 97. Size: at most 250 lines of source.
+      Acceptance, Rust:
+      `an_xls_keeps_the_formulas_that_use_names_for_more_than_one_range` (`convert.rs`),
+      `a_name_is_read_whole_or_not_at_all` (`xls_names.rs`),
+      `the_names_of_an_old_workbook_come_along` (`converted_names.rs`).
     - An xlsx or xlsb sheet the workbook names a chart sheet (its relationship type) converts as
       an empty sheet beside the others; any other sheet calamine cannot read, such as a
       worksheet without `sheetData`, fails the conversion rather than becoming a blank
@@ -2291,12 +2329,18 @@ user's reach the print, but not with fit to pages`.
   `spillFinder` in `save-actions.ts`). The CLI and MCP set `spills` when the text tells
   (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range, a range
   given to a LAMBDA (`=LAMBDA(a,SUM(a))(A1:A3)`) or an explicit intersection with `@` stays an
-  ordinary formula.
+  ordinary formula. When another cell written in the same batch stands in the results of such a
+  formula, the warning `formula_error` names it with `#SPILL!`, and the file is written as asked.
+  Only where the text leaves no doubt of the size (`sureExtent`: ranges, cells, numbers and texts
+  with operators between them), and not in a batch that inserts or deletes lines: a warning too
+  few is acceptable, a wrong one is not.
   An edit to a fixed array keeps its original `ref` even when the grid reports a spill.
   A dynamic array that still spills keeps its cell metadata.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
-  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`.
+  `the size of a result is told only when the text leaves no doubt`;
+  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`,
+  `sheet apply names the arrays that another write of the batch blocks, and no others`.
   Acceptance (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
@@ -2426,6 +2470,13 @@ user's reach the print, but not with fit to pages`.
     `apps/sheets/tests/save-refused.test.ts` › `a save the canonical reader refuses is marked as refused`;
     `apps/web/tests/save-cancellation.test.ts` › `a refused save crosses the frame as refused`;
     `apps/web/tests/save-state.test.ts` › `a refused save keeps the file and its notice offers Save As`.
+    **Said on opening too (2026-12-31).** A package whose relationships leave in doubt which part
+    is the workbook or a sheet (no `_rels/.rels`, a relationship id twice) opens, but no value can
+    be changed in it: a message says so once the first cells show, in place of the first save
+    (`packageRefusal`, asked in the engine worker with the sheets that cannot be duplicated), and
+    `sheet check` reports `broken_package`. A worksheet written in a way the reader refuses is still
+    named by the save only: finding it takes a pass over every sheet. Size: about 40 lines. Test:
+    `apps/sheets/tests/copy-problems.test.ts` › `says that no save can change a workbook whose package is damaged`.
     `mc:AlternateContent`, OLE objects, form controls and `legacyDrawing`
     markup the writers do not model are kept as written in every save that goes through.
   - **Relationships:** every relationship, the package's `officeDocument` one included,
@@ -3372,6 +3423,7 @@ they are small`.
   `a final height marker leaves the grid and earlier hidden rows unchanged`,
   `a sheet that hides the rows it does not name keeps them hidden`,
   `rows a paste adds past the end of the grid are hidden as the rows below, there and in the save`,
+  `Undo and Redo of a paste past the end of the grid leave no empty cells below it in the save`,
   `a row inserted below the last row of the grid is shown, there and in the save`,
   `a copied sheet hides the rows its grid grows by as its source does`,
   `hidden rows with an element, and hidden columns past the grid, stay hidden`.
@@ -4209,13 +4261,38 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     one stays, and the save then writes that array with its first cell only and the other results as
     values, once those of the last edit are there (at most 2 s). An
     array is fixed when its cell has no `cm` in the file (`arrayFixed` of the range read); with
-    `cm` it counts as dynamic and stays held, as it may grow or shrink. TRANSPOSE, MMULT, LINEST and
-    other functions that make arrays stay held. Acceptance
+    `cm` it is dynamic (next item). A function that gives an array (`MAKES_ARRAY` in
+    `formula-cache.ts`: TRANSPOSE, MMULT, LINEST with one x, …) is computed where it stands alone
+    or in another that takes an array whole. Acceptance
     (`apps/sheets/tests/fixed-arrays-live.test.ts`): `is calculated again with an edit, and so is
 what reads any of its cells`, `repeats a column, cuts off what is over, and says #N/A where
 nothing is`, `keeps its area in the saved file and is calculated when that is opened`,
     `grows with a row put into it`, `leaves a value the user writes into it, and the save has all as
-shown`.
+shown`; (`apps/sheets/tests/file-spills-live.test.ts`) `with MMULT or LINEST follows an edit`.
+  - A dynamic array of the file (2026-12-31), such as `FILTER`, `SORT`, `UNIQUE` or `SEQUENCE`, is
+    held until the first edit. With the calculation that follows, one the engine computes as Excel
+    does (the same question as for a fixed array) is handed to Univer as if Univer had spilled it
+    (`file-spills.ts`): its results stay those of the file until what it reads changes, and then
+    it takes more cells or fewer. A value written into its area gives `#SPILL!`, an Undo the
+    results again. The save leaves its results to be calculated on opening once they changed. SORT,
+    SORTBY and UNIQUE are our own (`formula-array-functions.ts`): they order and compare as Excel
+    does. A formula that reads the cells a spill has left, or one blocked, is computed with it
+    (`spill-reads.ts`); Univer cleared those cells only after the calculation.
+    Still held, and named in the status bar: an array with whole columns as arguments, `LET`,
+    `LAMBDA` or `INDIRECT`, one that reads another by `F5#`, `LINEST` with several columns of x,
+    `TREND`, and `SORT`, `CHOOSECOLS` or `INDEX` with a list of positions. Known limit: a range
+    divided by 0 gives one error for the array, not one for each cell. Size: at most 400 lines of
+    source. Acceptance (`apps/sheets/tests/file-spills-live.test.ts`; each begins
+    `a dynamic array of the file`):
+    `follows an edit, as do formulas that read it, and comes back with Undo`,
+    `takes more cells or fewer`, `keeps the results of the file while nothing it reads changes`,
+    `is blocked by a value written into it, and is whole again with Undo`,
+    `has 0 for an empty cell among its results`,
+    `the file has as blocked is whole once nothing is in its way`,
+    `is calculated before a save that follows the first edit at once`,
+    `is right in the saved file when that is opened`,
+    `moves and grows with rows put above and among what it reads`,
+    `stays held, and is named, when the engine does not compute it as Excel does`.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
     from the file. It asks the engine's own parser (`formula-parser.ts`): the tree Univer would run
     has a node for each function and name it does not know and each operator it misreads
@@ -4278,8 +4355,8 @@ shown`.
     with the calculation that follows, the held formulas that name it, themselves or through a
     defined name, are asked about again, and those the engine can compute by now are computed; no
     other held formula is asked. They stay the file's formulas, no edit of the user. When the name
-    goes, as with an Undo, they are held to the value of the file again. An array of several cells
-    stays held. Acceptance (`apps/sheets/tests/held-release-live.test.ts`): `is computed when its name
+    goes, as with an Undo, they are held to the value of the file again. A fixed array of several
+    cells stays held. Acceptance (`apps/sheets/tests/held-release-live.test.ts`): `is computed when its name
 comes, alone or through another name`, `is held again to the value
 of the file when the name goes with an Undo`, `is computed when its table comes`, `is computed when
 its function comes`.

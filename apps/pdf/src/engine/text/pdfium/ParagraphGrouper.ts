@@ -115,6 +115,7 @@ export function buildLineSlots(members: TextRun[], lineTexts: string[]): Paragra
       endChar: cursor + len,
       baselineY: m.matrix.f,
       matrixE: m.matrix.e,
+      tag: m.tag,
       containerPtr: m.containerPtr,
       fontId: m.fontId,
       fontSize: m.fontSize,
@@ -134,6 +135,7 @@ export function buildLineSlots(members: TextRun[], lineTexts: string[]): Paragra
 /** One visual line's worth of slot source. */
 export interface LineSlotDescriptor {
   text: string;
+  tag?: ParagraphLineSlot['tag'];
   baselineY: number;
   matrixE: number;
   containerPtr: number;
@@ -159,6 +161,7 @@ export function buildLineSlotsFromDescriptors(descs: LineSlotDescriptor[]): Para
       endChar: cursor + len,
       baselineY: d.baselineY,
       matrixE: d.matrixE,
+      tag: d.tag,
       containerPtr: d.containerPtr,
       fontId: d.fontId,
       fontSize: d.fontSize,

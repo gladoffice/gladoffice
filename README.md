@@ -42,7 +42,7 @@ GladOffice is based on GenOffice by Mainfunc, Inc. (Apache-2.0); see
 | Image          | Photo editing with layers, masks, brushes, retouching, text and animation (PNG, JPEG, WebP, AVIF, GIF, PSD, TIFF; opens HEIC, JPEG XL and camera RAW)        |
 | SVG Vector     | Vector drawings, icons and animations with bones (SVG; PNG, PDF, Lottie, MP4, GIF); opens Illustrator .ai files                                              |
 | Code & Text    | Plain text, Markdown, HTML, data files and source code                                                                                                       |
-| Music & Scores | Compose, arrange and auto-accompany scores; MusicXML, MIDI, ABC; opens MuseScore files; export audio or PDF                                                  |
+| Music & Scores | Compose, arrange and auto-accompany scores; guitar and bass tablature; MusicXML, MIDI, ABC; opens MuseScore files; export audio or PDF                       |
 | Audio          | Record, cut, clean up and mix sound (MP3, WAV, M4A, FLAC, Ogg, Opus)                                                                                         |
 | Subtitles      | Edit, time, check and convert subtitles beside their video (.srt, .vtt, .ass, .ssa, .sbv, .ttml, .lrc)                                                       |
 
@@ -93,7 +93,7 @@ pictures. Four ways to connect:
 
 - **Your own API key**: Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter or any
   OpenAI-compatible endpoint. Requests go straight from your browser to that provider,
-  only after you press Use these settings, Test connection or Send.
+  only after you press a button that says so, such as Test connection, Send, Translate or Generate.
 - **A coding agent on your computer (ACP)**: the AI panel runs on an agent you installed
   and logged in to, so its own subscription pays: Codex (through `codex-acp`), GitHub
   Copilot CLI, Cursor CLI, OpenCode, Kimi Code, or any other agent that speaks ACP. Local

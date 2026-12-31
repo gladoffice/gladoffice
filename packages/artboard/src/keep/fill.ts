@@ -29,7 +29,7 @@ import {
 } from './content'
 import { shrinkStep, textHeight, wordsFit, type LineMeasurer } from './fit'
 import { assign } from './assign'
-import { itemSlots, type Box, type PageRoles, type Slot } from './infer'
+import { itemSlots, numberIn, type Box, type PageRoles, type Slot } from './infer'
 import { readable } from './rest'
 
 /** an unused slot goes (sample text, data and collections) rather than staying */
@@ -638,8 +638,12 @@ function fillLevel(
     used.add(slot)
     remove(slot.list, slot.el)
   }
+  // a card's step number stands for its entry: without it the disc behind it would be empty
+  const cards = new Set(pairs.flatMap(([, s]) => s.card ?? []))
+  const numbers = (s: Slot) =>
+    s.role === 'label' && numberIn(s.el) !== undefined && !!s.card && cards.has(s.card)
   for (const slot of slots) {
-    if (used.has(slot) || ctx.samples) continue
+    if (used.has(slot) || ctx.samples || numbers(slot)) continue
     if (dropsWhenUnused(slot)) {
       // the words beside a collection's cards may hold the user's
       const { items, el } = slot

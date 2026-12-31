@@ -174,6 +174,7 @@ export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
   'overwrite-file': 'confirmOverwriteFile',
   'use-other-tab': 'confirmUseOtherTab',
   'generate-picture': 'confirmGeneratePicture',
+  'change-picture': 'confirmChangePicture',
 }
 /** The wording of a `delete-content` notice that says what it counts. */
 export const CONFIRM_UNIT_KEYS: Record<DestructiveUnit, AgentPanelKey> = {

@@ -72,7 +72,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         choices: ['folder', 'single'],
         description: 'html',
       },
-      { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
+      {
+        key: 'exact',
+        kind: 'boolean',
+        description: '.glad→html: auto layout fixed; →pptx: timelines as video',
+      },
       { key: 'pages', description: '.glad/.pptx: range 1-3,5; .ai/.pdf→svg: one page' },
       { key: 'transparent', kind: 'boolean', description: '.glad/.pptx→png' },
       { key: 'marks', kind: 'boolean', description: '.glad→pdf: bleed, crop, fold marks' },
@@ -370,6 +374,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures),accessibility or all',
       },
       { key: 'find', description: 'text to locate on the pages read' },
+      'texts',
     ],
   },
   {

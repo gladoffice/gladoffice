@@ -350,6 +350,8 @@ export const he = {
   appPictureTooLarge: 'תמונות מעל 20MB אינן נתמכות.',
   appPictureBadType: 'נתמכות רק תמונות PNG,‏ JPEG או GIF.',
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'טבלה דורשת שורת כותרות ולפחות שורת נתונים אחת.',
   appTableTotalsRow: 'לא ניתן למחוק או להזיז את שורת הסיכום של טבלה.',
   appTableMoveAcrossSheets:
@@ -486,6 +488,8 @@ export const he = {
   appSheetsConverterUnavailable: 'שמירה בפורמט .xls או .ods דורשת את ממיר המסמכים, שאינו זמין כאן.',
   appOpened: '{name} נפתח — עריכות תאים נשמרות חזרה עם ⌘S.',
   appOpenFailed: 'לא ניתן לפתוח את חוברת העבודה.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: 'רק חלק מהקובץ נפתח: גיליון יכול להכיל לכל היותר 1,048,576 שורות ו-16,384 עמודות.',
   appGladsheetInvalid: 'לא ניתן לקרוא את הגיליון האלקטרוני הזה של GladOffice: {details}',
   appGladsheetNewer:

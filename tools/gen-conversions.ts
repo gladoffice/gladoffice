@@ -147,8 +147,8 @@ const outlineDeck: Offer = {
 }
 
 /** a deck, or the deck an outline makes, as a website or a video: a .glad too (conversions.md, 14) */
-const turned = (via: 'outline-deck' | 'deck-turn'): Offer[] =>
-  ['site', 'video'].map((id) => ({
+const turned = (via: 'outline-deck' | 'deck-turn', to = ['site', 'video']): Offer[] =>
+  to.map((id) => ({
     format: { id, extensions: [id, 'glad'], mimeType: GLADOFFICE_MIME },
     via,
   }))
@@ -216,6 +216,7 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
         offers: [
           ...exported(exportFormats(docKind, true), VIDEO),
           ...(docKind === 'deck' ? turned('deck-turn') : []),
+          ...(docKind === 'video' ? turned('deck-turn', ['deck']) : []),
         ],
       })),
     code: (ext) => [
@@ -287,7 +288,7 @@ function merge(sources: string[], lists: Lists): ConversionTarget[] {
         if (!draft) {
           const { id, extensions, mimeType } = offer.format
           // a zip bundle named by its id (HyperFrames, Remotion) is written as a .zip, a website
-          // or a video made of a deck as a .glad
+          // or a video made of a deck, or a deck of a video, as a .glad
           const bundle =
             (mimeType === 'application/zip' || mimeType === GLADOFFICE_MIME) &&
             extensions[0] === id &&

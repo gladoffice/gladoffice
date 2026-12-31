@@ -75,6 +75,8 @@ export default {
     'Solo se deshizo la parte posterior de esta ejecución. Usa Deshacer del editor para el resto.',
   partlyUndone: 'Deshecho parcialmente',
   confirmUnchecked: 'El editor no pudo comprobar qué cambiaría esta acción.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Leer y cambiar otra pestaña: «{name}»',

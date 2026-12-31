@@ -38,7 +38,7 @@ type Frame = { poster: string; aspect: number; duration?: number }
  * A frame of a video (at `at` seconds) as a JPEG, with the video's aspect ratio and length;
  * null when it has no picture, `'broken'` when the browser cannot read the file.
  */
-function videoFrame(src: string, at = 0.1): Promise<Frame | 'broken' | null> {
+export function videoFrame(src: string, at = 0.1): Promise<Frame | 'broken' | null> {
   return new Promise((resolve) => {
     const video = document.createElement('video')
     video.muted = true

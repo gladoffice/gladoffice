@@ -357,6 +357,9 @@ export function lyricFieldAt(
   const staff = bar?.staves.find((s) => s.track === track)
   const event = staff?.events.find((e) => e.note === at.note && e.voice === (at.voice ?? 1))
   if (!staff?.lyrics || !event) return undefined
-  const { base, line, size, verses } = staff.lyrics
-  return { x: event.mid, y: base + verses.filter((v) => v < verse).length * line, size }
+  const { base, line, size, rows } = staff.lyrics
+  const above = rows.filter(
+    (r) => r.verse < verse || (r.verse === verse && !!r.voice && r.voice < event.voice),
+  )
+  return { x: event.mid, y: base + above.length * line, size }
 }

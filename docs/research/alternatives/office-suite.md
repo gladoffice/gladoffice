@@ -2,8 +2,8 @@
 
 # Office suite: GladOffice and the alternatives
 
-As of 2026-11-24. The GladOffice column is as of 2026-12-31 (1.0.0-alpha.1,
-`1.0.0-alpha.1`). "?" means we could not confirm the fact. Method and the shared rules
+As of 2026-11-24. The GladOffice column is as of 2026-12-31
+(`1.0.0-alpha.1`). "?" means we could not confirm the fact. Method and the shared rules
 for every table: [README.md](README.md).
 
 The ibisOffice, Ely Office, Puter, Collabora Online and CryptPad columns were added on 2026-12-03. ibisOffice,

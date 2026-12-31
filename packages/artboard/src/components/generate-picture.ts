@@ -6,6 +6,7 @@ import { importImageFile } from '../export/images'
 import { t } from '../i18n'
 import { locale } from '../i18n/locale.svelte'
 import { generatedElement, takeGenerated } from '../media/generate-picture'
+import { shownPicture } from '../media/shown-picture'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { insertElements, pictureWidth, startedHere } from './actions'
 import { errorToast } from './overlays.svelte'
@@ -17,6 +18,7 @@ export async function generatePicture(id?: string): Promise<void> {
   const made = await askPicture({
     lang: locale.current,
     ...(frame ? { aspect: frame.width / frame.height } : {}),
+    ...(frame?.type === 'image' && frame.src ? { image: () => shownPicture(frame) } : {}),
   })
   if (!made) return
   try {

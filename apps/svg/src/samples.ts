@@ -198,6 +198,8 @@ export interface SvgLibraryEntry {
   colours?: number
   /** the shipped pose ids */
   poses: string[]
+  /** a `parts` asset's own ready motions (svg-asset-library.md, 10); none in an older pack */
+  motions?: string[]
   batch: string | null
 }
 
@@ -225,6 +227,8 @@ export interface SvgAsset {
   library?: true
   style?: SvgAssetStyle
   rig?: string
+  view?: string
+  motions?: string[]
   /** a library asset's main colours, as its index entry has them (the Color filter) */
   colours?: number
   /** a library asset's pack, from its bundle (svg-asset-library.md, 13 Provenance) */
@@ -276,7 +280,7 @@ function libraryAsset(
   packs: Readonly<Record<string, string>>,
   browse: number,
 ): SvgAsset {
-  const { id, category, style, rig } = entry
+  const { id, category, style, rig, view, motions } = entry
   const name = own(translations?.names, id) ?? entry.name
   const tags = entry.tags.map((tag) => own(translations?.tags, tag) ?? tag)
   const bundle = new URL(`bundles/${category}--${style}.json`, library).href
@@ -296,6 +300,8 @@ function libraryAsset(
     category,
     style,
     rig,
+    view,
+    ...(motions ? { motions } : {}),
     ...(typeof entry.colours === 'number' ? { colours: entry.colours } : {}),
     library: true,
     ...(pack ? { pack } : {}),

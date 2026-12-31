@@ -74,6 +74,8 @@ export default {
     '이 실행의 이후 부분만 실행 취소했습니다. 나머지는 편집기의 실행 취소를 사용하세요.',
   partlyUndone: '일부 실행 취소됨',
   confirmUnchecked: '이 작업으로 무엇이 변경되는지 편집기가 확인하지 못했습니다.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: '다른 탭 읽기 및 변경: “{name}”',

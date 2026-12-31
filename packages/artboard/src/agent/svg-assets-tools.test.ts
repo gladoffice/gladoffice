@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The SVG assets tools of the artboard agent (docs/spec/svg-editor.md, SVG assets).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
 import { editor } from '../store/editorStore.svelte'
-import type { ArtboardDocument, ImageElement } from '../types'
+import type { ArtboardDocument, GroupElement, ImageElement } from '../types'
 import { createDocument, createImage, createText } from '../utils/factory'
 import { svgAssetHits } from './svg-asset-tools'
 import { createArtboardAgentSurface } from './surface'
@@ -99,6 +101,59 @@ describe('the SVG assets tools', () => {
     } finally {
       spy.mockRestore()
     }
+  })
+
+  it('svg_asset_insert with a motion inserts moving parts', async () => {
+    const { agent, value, call } = open()
+    await agent.inspect({})
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const svg = readFileSync(
+      resolve(
+        process.cwd(),
+        '../../tools/svg-assets/tests/fixtures/people-walker-jacket-flat-cut.svg',
+      ),
+      'utf8',
+    )
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(svg))
+    try {
+      const insert = (input: object) =>
+        call('svg_asset_insert', { asset: 'svg-icon-bell', ...input })
+      const done = out(await insert({ motion: 'walk', width: 400, x: 10, y: 20 }))
+      expect(done).toMatchObject({ applied: true, asset: 'svg-icon-bell' })
+      expect(done.travel).toBeGreaterThan(0)
+      const group = editor.doc.pages[0]!.elements.at(-1) as GroupElement
+      expect(group).toMatchObject({ id: done.id, type: 'group' })
+      expect(group.x).toBeGreaterThanOrEqual(10)
+      expect(group.children.some((c) => c.animations?.[0]?.effect === 'keyframes')).toBe(true)
+      const unknown = await insert({ motion: 'fly' })
+      expect(unknown.isError).toBe(true)
+      expect(unknown.output).toContain('walk')
+      expect((await insert({ motion: 'walk', id: 'photo' })).isError).toBe(true)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it("a hit lists an asset's ready motions", async () => {
+    const base = { tags: [], width: 1, height: 1, library: true }
+    const list = [
+      { ...base, id: 'fan', name: 'Fan', rig: 'parts', view: 'side', motions: ['turn'] },
+      { ...base, id: 'man', name: 'Man', rig: 'humanoid-v1', view: 'front' },
+      { ...base, id: 'cup', name: 'Cup', rig: 'none', view: 'side' },
+    ]
+    const samples = {
+      loadSvgAssets: async () => list,
+      searchSvgAssets: (assets: unknown[]) => assets,
+      prepareSvgNames: async () => {},
+    } as unknown as Parameters<typeof svgAssetHits>[0]
+    // only where svg_asset_insert takes a motion
+    expect((await svgAssetHits(samples, { query: 'x' }, 'en'))!.assets[0]).not.toHaveProperty(
+      'motions',
+    )
+    const hits = (await svgAssetHits(samples, { query: 'x' }, 'en', true))!.assets
+    expect(hits[0]!.motions).toEqual(['turn'])
+    expect(hits[1]!.motions).toEqual(['idle', 'wave', 'talk'])
+    expect(hits[2]).not.toHaveProperty('motions')
   })
 
   // second review of names first: the names index keys on the list, built once a language

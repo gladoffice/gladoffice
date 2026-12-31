@@ -22,6 +22,7 @@ import { inherited, layOutPages, paperFor, scorePdf } from './score-pdf'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { region } from '@gladoffice/platform/region'
 import type { DrawnBar } from './notation'
+import { staffBottom } from './score-hit'
 import { translate, type MusicStrings } from './strings'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
@@ -344,7 +345,11 @@ function printSpacing(
   staveY: number,
   labelScale: number,
 ): { staffTops: number[]; height: number } {
-  const lines = bars[0]!.staves.map((staff) => ({ top: staff.top, bottom: staff.bottom }))
+  const lines = bars[0]!.staves.map((staff) => ({
+    top: staff.top,
+    // the tablature under a staff keeps its distance from it
+    bottom: staffBottom(staff),
+  }))
   const reach = lines.length > 1 ? lines[1]!.top - lines[0]!.top : Infinity
   const high = lines.map((l) => l.top)
   const low = lines.map((l) => l.bottom)

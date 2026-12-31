@@ -646,7 +646,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           : recordSetRangeValues(
               state.editJournal,
               params.subUnitId,
-              params.cellValue,
+              isUndo(params) ? inGrid(runtime, params) : params.cellValue,
               sharedFormulaResolverFor(runtime, params.subUnitId),
             )
     if (recorded.length === 0) return
@@ -678,6 +678,24 @@ export function installJournalListener(deps: JournalListenerDeps) {
       subscription.unsubscribe()
     },
   }
+}
+
+/// The Undo of a paste past the grid's end takes the added lines out first, then empties their cells.
+function inGrid(
+  runtime: UniverRuntime,
+  { subUnitId, cellValue }: { subUnitId: string; cellValue?: unknown },
+): unknown {
+  const sheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(subUnitId)
+  if (!sheet || !cellValue) return cellValue
+  const before = (end: number) => (entry: [string, unknown]) => Number(entry[0]) < end
+  const rows = Object.entries(cellValue).filter(before(sheet.getMaxRows()))
+  const isInside = before(sheet.getMaxColumns())
+  return Object.fromEntries(
+    rows.map(([row, cells]) => [
+      row,
+      cells && Object.fromEntries(Object.entries(cells as object).filter(isInside)),
+    ]),
+  )
 }
 
 /// The grid's cells in a range with the format each shows once its own is gone (its row's or

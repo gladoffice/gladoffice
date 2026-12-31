@@ -72,6 +72,8 @@ export default {
   undonePartly: 'בוטל רק החלק המאוחר יותר של ההרצה הזו. את השאר יש לבטל בפקודת הביטול של העורך.',
   partlyUndone: 'בוטל חלקית',
   confirmUnchecked: 'העורך לא הצליח לבדוק מה הפעולה הזו תשנה.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'קריאה ושינוי של כרטיסייה אחרת: “{name}”',

@@ -366,6 +366,8 @@ export const ar = {
   appPictureTooLarge: 'الصور الأكبر من 20 ميغابايت غير مدعومة.',
   appPictureBadType: 'يتم دعم صور PNG أو JPEG أو GIF فقط.',
   appPictureInserted: 'تم إدراج الصورة — تُكتب في الملف عند الحفظ (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'يحتاج الجدول إلى صف رؤوس وصف بيانات واحد على الأقل.',
   appTableTotalsRow: 'لا يمكن حذف صف الإجمالي في الجدول أو نقله.',
   appTableMoveAcrossSheets:
@@ -506,6 +508,8 @@ export const ar = {
     'يتطلب الحفظ بصيغة .xls أو .ods محوّل المستندات، وهو غير متاح هنا.',
   appOpened: 'فُتح {name} — تُحفظ تعديلات الخلايا في الملف بـ ⌘S.',
   appOpenFailed: 'يتعذر فتح المصنف.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: 'تم فتح جزء من هذا الملف فقط: تتسع الورقة لما يصل إلى 1,048,576 صفًا و16,384 عمودًا.',
   appGladsheetInvalid: 'تعذّرت قراءة جدول بيانات GladOffice هذا: {details}',
   appGladsheetNewer:

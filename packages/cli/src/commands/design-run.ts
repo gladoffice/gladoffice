@@ -710,6 +710,15 @@ function checkOutcome(errors: number, detail: Record<string, unknown>) {
     : { status: 'ok' as const, note: '' }
 }
 
+/** a page of a hit by its role and what it is made for: "content(3 items)" */
+const pageText = (role: string | null, entries: object | null | undefined) =>
+  (role ?? '-') +
+  (entries
+    ? `(${Object.entries(entries)
+        .map(([kind, n]) => `${n} ${kind}`)
+        .join(', ')})`
+    : '')
+
 async function search(
   query: string | undefined,
   args: ParsedArgs,
@@ -733,7 +742,7 @@ async function search(
           `${hits.length} template(s):`,
           ...hits.map(
             (h) =>
-              `  ${h.id}  "${h.name}" ${h.category} ${h.width}x${h.height}, ${h.pages} page(s)${h.pageRoles ? `: ${h.pageRoles.map((r) => r ?? '-').join(' ')}` : ''}`,
+              `  ${h.id}  "${h.name}" ${h.category} ${h.width}x${h.height}, ${h.pages} page(s)${h.pageRoles ? `: ${h.pageRoles.map((r, i) => pageText(r, h.pageEntries?.[i])).join(' ')}` : ''}`,
           ),
         ].join('\n')
       : 'no template matched: try fewer or other words',

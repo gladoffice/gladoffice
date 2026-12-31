@@ -70,6 +70,7 @@ gladoffice convert deck.pptx --to glad                       # Slides' project f
 gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
+gladoffice convert deck.glad --to pptx --exact               # slides whose timeline clicks cannot carry become video clips
 gladoffice convert site.glad --to astro                      # a website or app as an Astro project: site-astro.zip
 gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
@@ -110,7 +111,7 @@ gladoffice sheet read data.csv --json                       # a CSV or TSV opens
 #   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty, with a formula_not_evaluated warning saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
-gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers, broken_xml (a table, drawing or chart part Excel would repair), accessibility: missing_alt_text, sheet_name…
+gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers, broken_xml (a table, drawing or chart part Excel would repair), broken_package (no value can be changed), accessibility: missing_alt_text, sheet_name…
 gladoffice sheet check book.xlsx --fail-on warning          # exit 5 on a warning or an error, for CI
 
 gladoffice create --type docx --from report.md --out report.docx   # or --from fragment.html (restricted HTML)
@@ -129,13 +130,13 @@ gladoffice design create --data '{"file":"stays.xlsx","range":"A1:F9","kind":"ra
 gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id or a template .json
 gladoffice design create --blank 1920x1080 --kind deck --design-md DESIGN.md --out deck.glad   # a project's DESIGN.md as the theme (also create --type pptx|docx)
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
-gladoffice docs read report.docx --texts --json             # every text with its id, to translate; write back with the op writeTexts (sheet, slides and design too)
+gladoffice docs read report.docx --texts --json             # every text with its id, to translate; write back with the op writeTexts (sheet, slides and design too; pdf with pdf_texts_write)
 gladoffice design read deck.glad --masters [--page 0] --json  # a deck's slide master (page 0) and layouts, placeholders and slides on each
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
-gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles
+gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles and how many entries each page holds
 gladoffice design pictures "coffee cup" [--orientation landscape] [--type painted] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice model3d search "race car" [--category vehicles] [--limit 5] --json   # 3D model library ids for addModel3d's "model:<id>" (with the model library: GLADOFFICE_MODEL_LIBRARY outside a checkout)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # an empty design (or with --sample-content, any) takes the template whole; one with content is refused
@@ -184,6 +185,7 @@ gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, l
 gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG Vector editor (`gladoffice guide svg bones`); a plain SVG is imported
 gladoffice svg assets "black cat" [--lang fr] [--limit 8] --json   # GladOffice SVG assets, any language: id, name, tags, style, aspect, path or bundle (with the SVG asset library)
 gladoffice svg insert-asset walk.svg --asset <id> [--out copy.svg]   # one group of editable shapes, centred, at most 80 % of the artboard
+gladoffice svg insert-asset film.glad --asset <id> --motion walk   # a ready motion of the asset (`svg assets` lists them): native parts that play it
 gladoffice svg insert-asset poster.glad --asset <id> [--id <image-id> | --page 0 --width 400 [--x 120 --y 80]]   # an SVG picture: into an image element, or a new picture (centred unless --x/--y place its top left)
 gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
 gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
