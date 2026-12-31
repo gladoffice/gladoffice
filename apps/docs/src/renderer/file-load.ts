@@ -26,6 +26,7 @@ import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { setContentPhased, type PhasedContentHost } from '@gladoffice/docs-core/phased-content'
 import { annotationsFromParsed } from '@gladoffice/docs-core/editor/ink'
 import { t } from '@gladoffice/docs-core/i18n/locale'
+import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
 import { resetCrossDocEditState } from './doc-dirty'
 import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
@@ -328,9 +329,9 @@ export async function loadFile(
       return 'superseded'
     // visible failure: the status-bar line alone is easy to miss under the start screen;
     // a failed tab open shows the shell's failure panel, worded for the user
-    fail(
-      prepared?.onFailed ? t('appDocsInvalidPackage') : t('appOpenFailed', { error: String(err) }),
-    )
+    if (!prepared?.onFailed) fail(t('appOpenFailed', { error: String(err) }))
+    // code that did not arrive is not the file's fault: the shell knows it by these words
+    else fail(isStaleChunkError(err) ? (err as Error).message : t('appDocsInvalidPackage'))
     return 'failed'
   }
 }

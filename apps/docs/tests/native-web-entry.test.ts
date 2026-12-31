@@ -72,7 +72,11 @@ vi.mock('../src/renderer/document-controller.svelte', async (original) => {
 })
 const host = () => hosts.last!
 // Holds the editor's parse of the initial file, as a slow worker would.
-const parseGate = vi.hoisted(() => ({ hold: undefined as Promise<void> | undefined }))
+const parseGate = vi.hoisted(() => ({
+  hold: undefined as Promise<void> | undefined,
+  /** the parse fails with it, as when its code does not arrive */
+  error: undefined as Error | undefined,
+}))
 // Keep the actual streaming implementation; only control when the next chunk arrives.
 const streaming = vi.hoisted(() => ({ callbacks: null as Array<() => void> | null }))
 vi.mock('@gladoffice/docs-core/phased-content', async (original) => {
@@ -93,6 +97,7 @@ vi.mock('../src/renderer/parse-off-thread', async (original) => {
     ...actual,
     parseDocxOffThread: async (...args: Parameters<typeof actual.parseDocxOffThread>) => {
       if (parseGate.hold) await parseGate.hold
+      if (parseGate.error) throw parseGate.error
       return actual.parseDocxOffThread(...args)
     },
   }
@@ -1674,6 +1679,47 @@ it('late body failure becomes the shell failure panel and never saves', async ()
   expect(ctx.onDirty).not.toHaveBeenCalled()
   expect(ctx.platform.files.save).not.toHaveBeenCalled()
 })
+
+it.each(['before', 'after'])(
+  "code that does not arrive while a file opens fails the open with the browser's own message, %s the mount returns",
+  async (when) => {
+    const message = 'Failed to fetch dynamically imported module: /assets/engine-1a2b.js'
+    let fail!: () => void
+    let answer!: () => void
+    parseGate.hold = new Promise<void>((resolve) => (fail = resolve))
+    parseGate.error = new TypeError(message)
+    cleanups.push(() => {
+      fail()
+      answer()
+      parseGate.hold = parseGate.error = undefined
+    })
+    const converter = {
+      convert: vi.fn(),
+      // the mount returns once the converter has answered
+      ready: new Promise<void>((resolve) => (answer = resolve)),
+    }
+    const ctx = { ...context(await docx()), onOpenFailed: vi.fn() }
+    const target = document.body.appendChild(document.createElement('div'))
+    cleanups.push(() => target.remove())
+    const mounting = mountEditor(target, ctx, { converter })
+    await settle(() => expect(target.querySelector('.tiptap')).not.toBeNull())
+    if (when === 'before') {
+      const rejected = expect(mounting).rejects.toThrow(message)
+      fail()
+      // the failure is told in the same task
+      await new Promise((resolve) => setTimeout(resolve))
+      answer()
+      await rejected
+      expect(ctx.onOpenFailed).not.toHaveBeenCalled()
+    } else {
+      answer()
+      const handle = await mounting
+      cleanups.push(() => handle.dispose())
+      fail()
+      await settle(() => expect(ctx.onOpenFailed).toHaveBeenCalledWith(message))
+    }
+  },
+)
 
 it('Docs browser entry shows an HTML altChunk', async () => {
   const zip = await JSZip.loadAsync((await docx()).bytes)
