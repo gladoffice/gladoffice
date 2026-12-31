@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import * as bigAnimals from './animals-big.mjs'
 import * as animals from './animals.mjs'
 import * as buildings from './buildings.mjs'
 import * as food from './food.mjs'
@@ -14,7 +15,7 @@ import * as vehicles from './vehicles.mjs'
 /** every subject's SVG text, by asset id */
 export const subjects = () =>
   new Map(
-    [people, animals, tools, vehicles, food, buildings]
+    [people, animals, bigAnimals, tools, vehicles, food, buildings]
       .flatMap((module) => Object.values(module))
       .map((make) => {
         const text = make()

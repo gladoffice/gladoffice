@@ -146,7 +146,11 @@ describe('the SVG assets tools', () => {
       searchSvgAssets: (assets: unknown[]) => assets,
       prepareSvgNames: async () => {},
     } as unknown as Parameters<typeof svgAssetHits>[0]
-    const hits = (await svgAssetHits(samples, { query: 'x' }, 'en'))!.assets
+    // only where svg_asset_insert takes a motion
+    expect((await svgAssetHits(samples, { query: 'x' }, 'en'))!.assets[0]).not.toHaveProperty(
+      'motions',
+    )
+    const hits = (await svgAssetHits(samples, { query: 'x' }, 'en', true))!.assets
     expect(hits[0]!.motions).toEqual(['turn'])
     expect(hits[1]!.motions).toEqual(['idle', 'wave', 'talk'])
     expect(hits[2]).not.toHaveProperty('motions')

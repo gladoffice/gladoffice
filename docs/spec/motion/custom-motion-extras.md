@@ -87,9 +87,10 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
   It is the frame's own `pz`, so every renderer that draws a turn already reads it: the
   player and the HTML export write `perspective(<pz>px)` before the turn, as for the built-in
   3-D effects (card flip, turntable, unfold); the video export draws the turn flattened, so
-  `perspective` changes nothing there; PowerPoint gets the step as a motion path, flat, as
-  every Custom motion step (`pptx: lossy`). It names nothing without `rx` or `ry` and is not
-  additive (an additive step drops it). Only the numbers change: there is no new effect,
+  `perspective` changes nothing there; PowerPoint gets no Custom motion step (`pptx: null`):
+  the element stands as it is and the export notice lists the step (decision 2026-12-31; a
+  motion path with no path of its own plays there as a slide to the right). `perspective`
+  names nothing without `rx` or `ry` and is not additive (an additive step drops it). Only the numbers change: there is no new effect,
   element or script, and the element stays an ordinary text, picture or shape.
 - A depth parallax is the page camera's (`depth-parallax`, motion.md 9.7) on the elements'
   depths; a tilted entrance, a title turning in and a card flip are Custom motion steps

@@ -1228,7 +1228,8 @@ loaded on first use). `movingAsset(svg, motion, size, name)` gives the native as
 section 13 with the motion written into it: a Custom motion step (`keyframes`) on each part that
 moves, `loop` for a loop, else `auto` once. It is the same for an asset's own motions and for its
 rig's, so every rigged figure of the library can walk or wave there, and the result is ordinary
-keyframes that every renderer and export plays and the user can edit.
+keyframes that the user can edit and every renderer and export plays, but for PowerPoint, which
+leaves them out and lists them in its notice.
 
 - The motion is sampled with `motionAt` and `boneMatrices` (`rig/pose.ts`), 48 steps a cycle; a
   part's step holds how far its pivot moved (page px), its turn (the sum down its chain, so whole

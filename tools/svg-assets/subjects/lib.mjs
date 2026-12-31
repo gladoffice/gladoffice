@@ -252,3 +252,9 @@ export function motion(duration, values, { loop = true, ease } = {}) {
   }))
   return { duration, loop, keys }
 }
+
+/** an animal's eye with its glint */
+export const eye = (x, y, r) => [
+  circle('dark', x, y, r),
+  circle('light', x + r * 0.35, y - r * 0.35, r * 0.3),
+]

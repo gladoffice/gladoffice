@@ -4,7 +4,7 @@
  * group with the motion baked into a Custom motion step on each part that moves, from the
  * asset's own `motions` or those of its standard rig. Pure, loaded on first use.
  */
-import { MAX_KEYFRAMES, keyframesParam, type Keyframe } from '../animation/effects/keyframes'
+import { keyframesParam, type Keyframe } from '../animation/effects/keyframes'
 import { MOTIONS, RIGS } from '../rig/library'
 import {
   boneMatrices,
@@ -21,6 +21,7 @@ import { pageHeight } from '../utils/pages'
 import { isLibraryAsset, svgText } from './artwork'
 import { assetElements, type AssetMeta, type NativeAsset } from './svg-asset-native'
 
+/** a cycle's samples: with the last one, under the 64 keyframes a step may have */
 const STEPS = 48
 /** channels of the bone's own drawing: written as they are, at rest at 1 */
 const SHARE = /\.(scaleX|scaleY|opacity)$/
@@ -148,10 +149,10 @@ const SLACK = { x: 0.4, y: 0.4, rotate: 0.25, sx: 0.004, sy: 0.004, opacity: 0.0
 type Sample = { offset: number } & typeof REST
 
 /** `list` without the samples a straight line between their neighbours gives (Douglas-Peucker) */
-function thinned(list: Sample[], slack = 1): Sample[] {
+function thinned(list: Sample[]): Sample[] {
   const keep = new Set([0, list.length - 1])
   const split = (a: number, b: number) => {
-    let worst = slack
+    let worst = 1
     let index = 0
     for (let i = a + 1; i < b; i++)
       for (const p of PROPS) {
@@ -165,7 +166,7 @@ function thinned(list: Sample[], slack = 1): Sample[] {
     split(index, b)
   }
   split(0, list.length - 1)
-  return keep.size > MAX_KEYFRAMES ? thinned(list, slack * 2) : list.filter((_, i) => keep.has(i))
+  return list.filter((_, i) => keep.has(i))
 }
 
 const round = (v: number, per = 100) => Math.round(v * per) / per
@@ -263,7 +264,7 @@ export function movingAssetElement(
   page: Page,
   src: string,
   name: string,
-  place: { motion?: unknown; width?: unknown; x?: unknown; y?: unknown },
+  place: { motion?: unknown; pack?: string; width?: unknown; x?: unknown; y?: unknown },
 ): { element: GroupElement; travel: number } | { error: string } {
   const svg = svgText(src)
   if (!svg || !isLibraryAsset(svg)) return { error: `${name} has no ready motion` }
@@ -272,6 +273,7 @@ export function movingAssetElement(
   const made = movingAsset(svg, String(place.motion), { width: Math.round(wide) }, name)
   if ('error' in made) return made
   const { group, frame, travel } = made
+  if (place.pack) group.assetPack = place.pack
   const start = (v: unknown, centred: number) =>
     typeof v === 'number' && Number.isFinite(v) ? v : centred
   group.x = Math.round(start(x, (doc.width - frame.width) / 2) + group.x)

@@ -78,17 +78,17 @@ export function svgAssetInsertTool(
   }
 }
 
-const motionsOf = (motions: string[]) => (motions.length ? { motions } : {})
-
 /**
  * The hits of `query` (a word of any language, through the lexicon; libraries.md, 9) of the
  * `style` and `category` given, if any, at most `limit` (1-20, default 8), or null when the
- * query is empty. `input` is svg_asset_search's.
+ * query is empty. `input` is svg_asset_search's. `withMotions`: for a caller whose
+ * svg_asset_insert takes a `motion`, each hit's ready motions.
  */
 export async function svgAssetHits(
   samples: AssetSearch,
   input: { query?: unknown; limit?: unknown; style?: unknown; category?: unknown },
   lang: string,
+  withMotions = false,
 ): Promise<{ assets: SvgAssetHit[] } | null> {
   const { query, limit, ...filter } = input
   const text = typeof query === 'string' ? query.trim() : ''
@@ -114,7 +114,11 @@ export async function svgAssetHits(
         count.set(asset, (count.get(asset) ?? 0) + 1)
     found = [...count].sort((a, b) => b[1] - a[1]).map(([asset]) => asset)
   }
-  const { rigMotionIds } = await import('../media/svg-asset-motion')
+  const moving = withMotions ? await import('../media/svg-asset-motion') : null
+  const motionsOf = ({ motions, rig = '', view = '' }: SvgAsset) => {
+    const ids = moving ? (motions ?? moving.rigMotionIds(rig, view)) : []
+    return ids.length ? { motions: ids } : {}
+  }
   const hits = found
     .filter(
       (asset) =>
@@ -122,15 +126,15 @@ export async function svgAssetHits(
         (filter.category === undefined || asset.category === filter.category),
     )
     .slice(0, n)
-    .map(({ id, name, tags, style, category, animated, width, height, rig, view, motions }) => ({
-      id,
-      name,
-      tags,
-      style,
-      category,
-      animated,
-      aspect: Math.round((width / height) * 100) / 100,
-      ...motionsOf(motions ?? rigMotionIds(rig ?? '', view ?? '')),
+    .map((asset) => ({
+      id: asset.id,
+      name: asset.name,
+      tags: asset.tags,
+      style: asset.style,
+      category: asset.category,
+      animated: asset.animated,
+      aspect: Math.round((asset.width / asset.height) * 100) / 100,
+      ...motionsOf(asset),
     }))
   return { assets: hits }
 }
@@ -148,8 +152,9 @@ export async function findSvgAsset(
 /**
  * What `svg_asset_insert` adds to a page without an image element: a picture or, with a
  * `motion`, moving parts (svg-asset-library.md, 10), whose code is loaded here, once.
+ * `pack`: the library pack the asset was read from, kept on the group (13, Provenance).
  */
-export async function svgAssetMaker(motion: unknown) {
+export async function svgAssetMaker(motion: unknown, pack?: string) {
   const moving = motion === undefined ? null : await import('../media/svg-asset-motion')
   return (
     doc: Pick<ArtboardDocument, 'width' | 'height'>,
@@ -159,7 +164,7 @@ export async function svgAssetMaker(motion: unknown) {
     place: { width?: unknown; x?: unknown; y?: unknown },
   ): { element: CanvasElement; travel?: number } | { error: string } =>
     moving
-      ? moving.movingAssetElement(doc, page, picture.src, name, { ...place, motion })
+      ? moving.movingAssetElement(doc, page, picture.src, name, { ...place, motion, pack })
       : { element: svgPictureElement(doc, page, picture, name, place) }
 }
 

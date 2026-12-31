@@ -376,6 +376,8 @@ export const keyframes: MotionEffect = {
   // its last frame stays, as a CSS animation's with fill-mode both
   holds: true,
   reduced: 'final',
-  pptx: { effect: 'motionPath', lossy: true },
+  // no preset turns, scales and moves by a list: a motion path without one is PowerPoint's
+  // default, a slide to the right
+  pptx: null,
   video: 'exact',
 }

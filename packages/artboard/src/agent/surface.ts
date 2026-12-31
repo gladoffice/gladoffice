@@ -792,7 +792,7 @@ export function createArtboardAgentSurface(
           return edited({ applied: true, id: drawn.id }, t('Generated a picture'))
         }
         case 'svg_asset_search': {
-          const found = await svgAssetHits(await svgSamples(), input, locale.current)
+          const found = await svgAssetHits(await svgSamples(), input, locale.current, true)
           if (!found) return refuse('give query')
           return {
             output: json(found),
@@ -811,7 +811,7 @@ export function createArtboardAgentSurface(
           try {
             const { svgAssetPicture } = await import('../media/svgAssets')
             picture = await svgAssetPicture(asset)
-            make = await svgAssetMaker(input.motion)
+            make = await svgAssetMaker(input.motion, asset.pack)
           } catch (error) {
             if (run.signal.aborted) return stopped()
             return rejected(

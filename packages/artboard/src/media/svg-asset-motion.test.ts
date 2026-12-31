@@ -6,7 +6,9 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Keyframe } from '../animation/effects/keyframes'
 import type { ElementAnimation, GroupElement } from '../types'
-import { movingAsset, rigMotionIds, type MovingAsset } from './svg-asset-motion'
+import { createDocument } from '../utils/factory'
+import { svgDataUrl } from './artwork'
+import { movingAsset, movingAssetElement, rigMotionIds, type MovingAsset } from './svg-asset-motion'
 
 const WALKER = readFileSync(
   resolve(process.cwd(), '../../tools/svg-assets/tests/fixtures/people-walker-jacket-flat-cut.svg'),
@@ -105,6 +107,14 @@ describe('a ready motion', () => {
     expect(stepOf(once, 'head')!.trigger).toBe('auto')
     // the jump leaves the ground
     expect(Math.min(...keysOf(once, 'hips').map((k) => k.y!))).toBeLessThan(-30)
+  })
+
+  it('a placed asset keeps the pack it was read from', () => {
+    const doc = createDocument({ width: 1000, height: 1000 })
+    const src = svgDataUrl(PARTS)
+    const place = { motion: 'roll', pack: 'pack-1' }
+    const made = movingAssetElement(doc, doc.pages[0]!, src, 'Test', place)
+    expect(made).toMatchObject({ element: { assetPack: 'pack-1' } })
   })
 
   it('an unknown motion names those the asset has', () => {
