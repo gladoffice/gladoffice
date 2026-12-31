@@ -299,6 +299,18 @@ test('a size outside the scale class fails', () => {
   )
 })
 
+test('a creature taller than 6 m has a scale class of its own', () => {
+  const sized = (size) =>
+    rules(
+      checkAsset(
+        withMeta((m) => (m.size = size)),
+        PERSON_FILE,
+      ),
+    ).includes('size')
+  assert.ok(!sized({ class: 'creature-giant', height: 12000 }))
+  assert.ok(sized({ class: 'creature-large', height: 12000 }))
+})
+
 test('a humanoid not drawn at 2 mm per unit fails', () => {
   assert.ok(
     rules(

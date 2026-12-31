@@ -670,6 +670,11 @@ shape and simplifies it. Natural Earth is in the public domain; the outlines car
 border, name or flag, are authored "GladOffice (Natural Earth data)" and are dedicated CC0 1.0
 like the rest of the library (`docs/spec/assets-sources.md`, Map data).
 
+`symbols-world-map-in-six-colours-flat-cut` (batch SVG-MORE1, 31 December 2026) is the outline
+of `symbols-map-world-mono-line`, so Natural Earth's land, thinned and coloured by continent (the
+line between Europe and Asia is a rough one along the Urals and the Caucasus). Its author field
+names the model that did it and Natural Earth's data; CC0 1.0 like the rest.
+
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
 Astra xhigh): Humaaans and Open Peeps by Pablo Stanley (https://www.humaaans.com/,

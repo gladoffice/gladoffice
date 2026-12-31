@@ -120,7 +120,7 @@ All made for GladOffice or taken from CC0 and public-domain sources (see
   [style site](https://gladoffice.com/styles)
 - about **44,900 images** in the image library: pictures, textures, decorations, graphics,
   logos and patterns
-- about **10,900 SVG assets**: symbols, objects, people, animals, nature, buildings and
+- about **11,200 SVG assets**: symbols, objects, people, animals, nature, buildings and
   vehicles, some rigged to walk or run on their own skeleton
 - **101 sound effects** and about **3,660 music pieces**: about 1,290 originals, 200 scores
   for videos and 2,170 public-domain classics

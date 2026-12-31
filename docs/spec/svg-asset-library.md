@@ -491,7 +491,8 @@ never invented in an asset. The classes:
 | trophy          | 200–500     | street-furniture | 500–6,000         |
 | sign            | 400–3,000   | tool-large       | 500–3,000         |
 | bicycle         | 950–1,150   | toy              | 20–900            |
-| cargo-bike      | 1,000–1,250 | water            | 300–30,000        |
+| cargo-bike      | 1,000–1,250 | creature-giant   | 6,000–25,000      |
+| water           | 300–30,000  |                  |                   |
 
 The height is the overall height of what is drawn (an animal standing, head up; a car
 to its roof). `size` is `null` for symbols and icon views, which have no real size; a
@@ -1927,7 +1928,9 @@ loaded again on the next search` (`packages/artboard/src/agent/svg-assets-tools.
   recolour of either gives an outlined map; one step apart, because the editor matches a
   stroke to its layer's own swatch first and one colour would recolour the coastline with
   the land), author `GladOffice (Natural Earth data)`, CC0-1.0 like the rest of
-  the library. Acceptance (`tools/svg-assets/tests/natural-earth.test.mjs`): `the shapefile
+  the library. A drawing a model makes from one of these outlines
+  (`symbols-world-map-in-six-colours-flat-cut`) names both in its author:
+  `Claude Opus 5.6 medium + Natural Earth data`. Acceptance (`tools/svg-assets/tests/natural-earth.test.mjs`): `the shapefile
 reader reads polygon rings and dBASE fields`, `the shapefile reader refuses a record that runs
 past the file`, `traced cells give one ring per area and keep diagonal neighbours apart`, `a
 continent map keeps only its own land and passes the checker without warnings`, `a framed
