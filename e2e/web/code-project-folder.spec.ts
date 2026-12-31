@@ -3,7 +3,7 @@
 // picker is stubbed with a real FileSystemDirectoryHandle of the origin private file system.
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { editor, openFile } from './helpers'
+import { editor, fallbackFileApis, openFile } from './helpers'
 
 /** showDirectoryPicker answers with the OPFS folder `project`, holding a small tree */
 async function stubProject(page: Page): Promise<void> {
@@ -38,7 +38,9 @@ test('a project folder opens, edits and saves a file in its tree', async ({
   browserName,
 }, testInfo) => {
   test.skip(browserName !== 'chromium', 'only Chromium has showDirectoryPicker')
+  await fallbackFileApis(page)
   await stubProject(page)
+  await page.goto('/')
   const path = testInfo.outputPath('scratch.txt')
   await writeFile(path, 'scratch\n')
   await openFile(page, path)
@@ -93,7 +95,9 @@ test('a project folder opens, edits and saves a file in its tree', async ({
 
 test('the project folder comes back after a reload', async ({ page, browserName }, testInfo) => {
   test.skip(browserName !== 'chromium', 'only Chromium has showDirectoryPicker')
+  await fallbackFileApis(page)
   await stubProject(page)
+  await page.goto('/')
   const path = testInfo.outputPath('scratch.txt')
   await writeFile(path, 'scratch\n')
   await openFile(page, path)
@@ -101,8 +105,8 @@ test('the project folder comes back after a reload', async ({ page, browserName 
   await code.locator('[data-command="toolbar.project"]').click()
   await code.locator('[data-code-project] .code-project-open').click()
   await expect(code.locator('[data-project-path="src"]')).toBeVisible()
+  // the reload opens the file's tab again by itself
   await page.reload()
-  await openFile(page, path)
   code = await editor(page, 'code')
   await code.locator('[data-command="toolbar.project"]').click()
   // the origin private file system needs no permission prompt: the tree is back at once

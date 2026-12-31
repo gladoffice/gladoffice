@@ -6,7 +6,7 @@ import { expect, test, type Frame, type FrameLocator, type Page } from '@playwri
 import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
-import { editor, fallbackFileApis, openFile } from './helpers'
+import { continueReplacedFonts, editor, fallbackFileApis, openFile } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
 /** A family no machine has, so no bytes exist for it. */
@@ -278,6 +278,7 @@ test('a PDF export writes GladOffice-font text as real text in that font', async
   const { frame } = await openFontWorkbook(page)
   const next = page.waitForEvent('download')
   await fileMenu(frame, /^Export PDF/)
+  await continueReplacedFonts(page, MISSING)
   const path = testInfo.outputPath('fonts.pdf')
   await (await next).saveAs(path)
   const bytes = new Uint8Array(await readFile(path))
@@ -289,6 +290,7 @@ test("an export without a font's bytes names the font in its notice", async ({ p
   const { frame } = await openFontWorkbook(page)
   const next = page.waitForEvent('download')
   await fileMenu(frame, /^Export PDF/)
+  await continueReplacedFonts(page, MISSING)
   await next
   const status = frame.locator('.status-msg')
   await expect(status).toContainText('fonts.pdf')

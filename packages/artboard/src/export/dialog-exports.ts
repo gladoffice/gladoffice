@@ -297,7 +297,7 @@ export async function motionExport(
     import('../code/trust.svelte'),
   ])
   const perPage = settings.perPage! * 1000
-  const plan = planVideo(doc, { pages, perPage })
+  const plan = planVideo(doc, { pages, perPage, holds: true })
   const defaults = motionDefaults(doc, plan, planAudio)
   // the export's size is set by the page's short side (plan.ts, outputSize)
   const short = Math.min(doc.width, doc.height)

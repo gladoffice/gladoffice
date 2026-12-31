@@ -314,6 +314,25 @@ describe('a recorded talk as a video', () => {
       ])
     })
 
+    it('a clip started by its own Play stands still at the pause points too', () => {
+      const step = (effect: 'play' | 'pause', ms: number, order: number) => ({
+        ...at(ms, order),
+        effect,
+        duration: 0,
+      })
+      const slide = timed()
+      slide.elements[3]!.animations = [step('play', 200, 2), step('pause', 2500, 3)]
+      const slides = [{ page: 'a', at: 0, clicks: [1000, 4000, 5000, 7000, 8000] }]
+      expect(commands(talkVideo(deck([slide], { duration: 9000, slides }))!)).toEqual([
+        ['play', 200],
+        ['pause', 7500],
+        ['pause', 1000],
+        ['play', 4000],
+        ['pause', 5000],
+        ['play', 7000],
+      ])
+    })
+
     it('a click that jumped to the pause point shows what came before it at once', () => {
       const video = talk([200, 4000])
       expect(opacity(video, 0, 'one', 190)).toBe(0)
@@ -537,7 +556,7 @@ describe('a presentation template as a video', () => {
     })
   })
 
-  it('keeps every slide, a timeline straight through its pause points and a loop', () => {
+  it('keeps every slide, a timeline with a hold at its pause points and a loop', () => {
     const { pages } = templateScenes(
       template([
         page('a', [], { hidden: true }),
@@ -555,11 +574,11 @@ describe('a presentation template as a video', () => {
     )
     expect(pages.map((p) => [p.id, p.advanceAfter])).toEqual([
       ['a', 5000],
-      ['b', 6000],
+      ['b', 7500],
     ])
     expect(pages[1]).not.toHaveProperty('timeline')
     expect(pages[1]!.elements.map((el) => effectsOf(el)[0])).toMatchObject([
-      { trigger: 'auto', at: 3000 },
+      { trigger: 'auto', at: 4500 },
       { trigger: 'loop' },
     ])
   })

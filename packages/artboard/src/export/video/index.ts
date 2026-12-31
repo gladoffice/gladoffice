@@ -182,7 +182,7 @@ export async function exportVideo(
   doc = drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))
   const { pages, perPage, longest } = opts
   await loadPresetPlayer(doc.pages)
-  const plan = planVideo(doc, { pages, perPage, longest })
+  const plan = planVideo(doc, { pages, perPage, longest, holds: true })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
   const env = await browserEncoders(size.width, size.height, opts.fps)

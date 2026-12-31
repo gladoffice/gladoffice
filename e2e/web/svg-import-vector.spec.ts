@@ -3,7 +3,14 @@
 // menu's import opens each page in a tab of its own; an .ai dropped on Home opens in the editor.
 import { expect, test } from '@playwright/test'
 import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib'
-import { dropFile, editor, featureSvg, featureSvgOff, fileMenuItem } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureSvg,
+  featureSvgOff,
+  fileMenuItem,
+} from './helpers'
 
 test.skip(!featureSvg, featureSvgOff)
 
@@ -22,6 +29,7 @@ async function pdf(...contents: string[]): Promise<Buffer> {
 }
 
 test('File › Import Illustrator or PDF opens each page in its own tab', async ({ page }) => {
+  await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.svg').click()
   await editor(page, 'svg')

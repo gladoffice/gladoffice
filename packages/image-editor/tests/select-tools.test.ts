@@ -326,6 +326,20 @@ describe('crop', () => {
     expect(tool.state.frame).toEqual([0, 0, 40, 30])
   })
 
+  it('undoing a crop puts the frame of the chosen aspect on the picture, ready to apply', () => {
+    const doc = new PictureDoc(40, 30)
+    const tool = crop(context(doc)) as CropHandler
+    tool.activate!()
+    tool.setAspect('1:1')
+    expect(tool.commit!()).toBe(true)
+    expect([doc.width, doc.height]).toEqual([30, 30])
+    doc.history.undo()
+    tool.sync()
+    expect(tool.state.frame).toEqual([5, 0, 35, 30])
+    expect(tool.state.changed).toBe(true)
+    expect(tool.pending!()).toBeNull()
+  })
+
   it("crop aspect presets keep the frame's ratio", () => {
     const doc = new PictureDoc(40, 30)
     const tool = crop(context(doc)) as CropHandler

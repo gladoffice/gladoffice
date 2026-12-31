@@ -187,6 +187,7 @@ function animate(
         out.params = { ...a.params, paragraph: step.paragraph }
       kept.push(out)
     }
+    if (times && el.type === 'media' && !el.music) kept.push(...standing(kept, times, start, end))
     // a clip plays by itself in a video and on a slide with a timeline, and else only when started
     if (el.type === 'media' && !kept.some((a) => MEDIA_EFFECTS.includes(a.effect))) {
       const own = times && autoplays(el) ? clipCommands(el, times, start, end) : []
@@ -194,6 +195,30 @@ function animate(
         kept.push({ effect, trigger: 'auto', order: order++, delay: 0, duration: 0, at })
     }
     setEffects(el, kept)
+  })
+}
+
+/** what holds a clip with `commands` of its own at the pause points it plays over */
+function standing(
+  commands: readonly ElementAnimation[],
+  { timeline: { segments }, of, stop }: SlideTimes,
+  start: number,
+  end: number,
+): ElementAnimation[] {
+  const own = commands.filter((a) => MEDIA_EFFECTS.includes(a.effect))
+  return segments.slice(1).flatMap((next, k) => {
+    const from = (stop(k) ?? Infinity) - start
+    const last = own.filter((a) => a.at! <= from).at(-1)
+    if (from + start >= end || last?.effect !== 'play') return []
+    const to = (of(next.start).at ?? Infinity) - start
+    const one = (effect: 'play' | 'pause', at: number): ElementAnimation => ({
+      ...last,
+      effect,
+      at: Math.round(at),
+    })
+    // its own command there wins
+    const goesOn = to + start < end && !own.some((a) => a.at === Math.round(to))
+    return [one('pause', from), ...(goesOn ? [one('play', to)] : [])]
   })
 }
 
@@ -341,17 +366,18 @@ export function deckScenes(
 ): ArtboardDocument | null {
   const { pages } = deck
   // every slide, so that a page keeps its number
-  const plan = planVideo(deck, { pages: pages.map((_, i) => i), perPage })
+  const plan = planVideo(deck, { pages: pages.map((_, i) => i), perPage, holds: true })
   const flat = slidesOf(plan.flyThrough?.flyThrough) === 'flat'
   let at = 0
-  const slides = plan.pages.map(({ index, duration, clicks, move }): TalkSlide => {
+  const slides = plan.pages.map(({ index, duration, clicks, holds, move }): TalkSlide => {
     const page = pages[index]!
     const start = at
     // the camera's way comes before the slide's own time
     const from = start + (flat ? 0 : (move?.full ?? 0))
     at = from + Math.max(duration, SCENE_MIN, least(page))
+    let held = 0
     const times = page.timeline
-      ? page.timeline.segments.slice(1).flatMap((s) => [s.start, s.start])
+      ? (holds ?? []).flatMap((h) => [h.at + held, h.at + (held += h.ms)])
       : clicks
     return { page: page.id, at: start, clicks: times.map((ms) => from + ms) }
   })

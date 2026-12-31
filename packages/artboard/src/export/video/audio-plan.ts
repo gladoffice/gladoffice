@@ -15,7 +15,7 @@ import type { Step } from '../../animation/timeline'
 import { documentSounds, isEffectSound } from '../../sound/sounds'
 import { clipSettings, clipSource, isVideo, validRate } from '../../video/model'
 import { duckEnvelope, type DuckPoints } from '../../video/duck'
-import type { VideoPlan } from './plan'
+import { heldTime, pageClock, type PlannedPage, type VideoPlan } from './plan'
 
 /** a sound on the video's clock */
 export interface PlannedSound {
@@ -132,6 +132,12 @@ export function mediaSpans(
   return spans
 }
 
+/** the parts of `from` to `to` between the pause points, where a clip stands still */
+function betweenHolds({ holds = [] }: PlannedPage, from: number, to: number) {
+  const cuts = [from, ...holds.map((h) => h.at).filter((at) => at > from && at < to), to]
+  return cuts.slice(1).map((end, k) => ({ from: cuts[k]!, to: end }))
+}
+
 /**
  * Every sound of the video `plan` of `doc`: effect sounds at their steps' starts,
  * transition sounds at their pages' starts, clips with a Play command (a page's
@@ -143,6 +149,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
   const video = isVideo(doc)
   for (const p of plan.pages) {
     const page = doc.pages[p.index]!
+    const length = pageClock(p, p.duration)
     // the page's own sound as it appears (the show plays it going forward, first page too)
     if (isEffectSound(page.transitionSound))
       out.push(sound({ role: 'transition', ...named(page.transitionSound), start: p.start }))
@@ -160,11 +167,11 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
       for (const { at, step } of starts(g.steps)) {
         const local = g.at + at
         // a scene is cut at its length: a step after it never plays
-        if (local >= p.duration) continue
+        if (local >= length) continue
         const s = step.sound ? byKey.get(step.sound) : undefined
         const w = shown.get(step.id)
         if (s !== undefined && (!w || (local >= w.start && local < w.end)))
-          out.push(sound({ role: 'effect', ...named(s), start: p.start + local }))
+          out.push(sound({ role: 'effect', ...named(s), start: p.start + heldTime(p, local) }))
         if (step.kind === 'media') {
           const list = commands.get(step.id) ?? []
           list.push({ at: local, effect: String(step.effect) })
@@ -174,32 +181,38 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
     for (const el of mediaOf(page.elements)) {
       const list = commands.get(el.id)
       if (!list) continue
-      const from = shown.get(el.id)?.start ?? 0
-      const until = Math.min(p.duration, shown.get(el.id)?.end ?? Infinity)
+      // background music plays on over the pause points: its times are on the video's clock
+      const clock = (ms: number) => (el.music ? heldTime(p, ms) : ms)
+      const from = clock(shown.get(el.id)?.start ?? 0)
+      const until = clock(Math.min(length, shown.get(el.id)?.end ?? Infinity))
       // a video's clip (docs/spec/video.md, 11): from its offset, at its rate, its fades
       const clip = timed && !el.music ? clipSettings(el) : null
       if (clip?.muted) continue
       const rate = clip?.rate ?? 1
-      for (const span of mediaSpans(list, until)) {
+      const heard = list.map((c) => ({ ...c, at: clock(c.at) }))
+      for (const span of mediaSpans(heard, until)) {
         // outside its time an element makes no sound
         const a = Math.max(span.from, from)
         if (span.to <= a) continue
-        out.push(
-          sound({
-            role: el.music ? 'music' : 'media',
-            id: el.id,
-            name: el.name ?? el.music?.name ?? el.kind,
-            src: el.src,
-            start: p.start + a,
-            duration: span.to - a,
-            offset: (clip?.offset ?? 0) + (span.offset + (a - span.from)) * rate,
-            volume: el.volume ?? 1,
-            loop: !!el.loop,
-            ...(clip ? { fadeIn: clip.fadeIn, fadeOut: clip.fadeOut } : {}),
-            ...(rate !== 1 ? { rate } : {}),
-            ...(el.kind === 'video' ? { quiet: true as const } : {}),
-          }),
-        )
+        const parts = el.music ? [{ from: a, to: span.to }] : betweenHolds(p, a, span.to)
+        for (const part of parts)
+          out.push(
+            sound({
+              role: el.music ? 'music' : 'media',
+              id: el.id,
+              name: el.name ?? el.music?.name ?? el.kind,
+              src: el.src,
+              start: p.start + (el.music ? part.from : heldTime(p, part.from)),
+              duration: part.to - part.from,
+              offset: (clip?.offset ?? 0) + (span.offset + (part.from - span.from)) * rate,
+              volume: el.volume ?? 1,
+              loop: !!el.loop,
+              fadeIn: (part === parts[0] && clip?.fadeIn) || 0,
+              fadeOut: (part === parts.at(-1) && clip?.fadeOut) || 0,
+              ...(rate !== 1 ? { rate } : {}),
+              ...(el.kind === 'video' ? { quiet: true as const } : {}),
+            }),
+          )
       }
     }
   }

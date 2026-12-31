@@ -299,8 +299,9 @@ async function savedAfterRelease(page: Page, testInfo: TestInfo, kind: string) {
     .poll(async () => (await savedSession(page)).tabs.map((tab) => tab.kind), { timeout: 60_000 })
     .toEqual([kind])
   const { bytes } = await saveDownload(page, testInfo, 'kept')
-  // a new text file is empty
-  if (kind !== 'code') expect(bytes.length).toBeGreaterThan(0)
+  // a new text file and a new SRT file, which has no cue yet, are empty
+  if (kind === 'code' || kind === 'subtitles') expect(bytes).toHaveLength(0)
+  else expect(bytes.length).toBeGreaterThan(0)
   expect(loads.count).toBe(-1)
 }
 

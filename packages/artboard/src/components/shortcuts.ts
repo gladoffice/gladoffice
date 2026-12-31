@@ -121,7 +121,13 @@ export function bindShortcuts(
       return
     }
 
-    if (isEditableTarget(e.target)) return
+    // a Select keeps the focus after a pick and has no text of its own: Undo takes the pick back
+    const history =
+      mod &&
+      !e.altKey &&
+      (key === 'z' || key === 'y') &&
+      (e.target as Element | null)?.closest?.('button[role="combobox"]')
+    if (!history && isEditableTarget(e.target)) return
     // the canvas (or the page body) has the focus: not the rail, the outline view or a panel
     const target = e.target
     const onCanvas =

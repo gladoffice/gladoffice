@@ -93,7 +93,10 @@ for (const format of ['HTML (single file)', 'EPUB (.epub)'])
       for (const part of [`id="ref-${anchor}"`, `id="note-${anchor}"`])
         expect(occurrences(text, part), part).toBe(1)
     // in the text and in the caption
-    expect(text.match(/<sup[^>]*><a href="[^"]*#note-footnote-5">\d+<\/a><\/sup>/g)).toHaveLength(2)
+    const mark = format.startsWith('HTML')
+      ? /<sup[^>]*><a href="#note-footnote-5">\d+<\/a><\/sup>/g
+      : /<sup[^>]*><a href="[^"]*#note-footnote-5" epub:type="noteref">\d+<\/a><\/sup>/g
+    expect(text.match(mark)).toHaveLength(2)
     expect(text).toContain('Boxed words')
     expect(occurrences(text, 'id="_Ref77"')).toBe(1)
     expect(text).toMatch(/href="[^"]*#_Ref77"/)

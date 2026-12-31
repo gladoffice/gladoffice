@@ -97,6 +97,8 @@ test('Slides: a deck is translated in place, and one Undo takes it back', async 
   await page.keyboard.type('Fiscal year')
   await page.keyboard.press('Escape')
   await expect(slide).toContainText('Fiscal year')
+  // the first Escape ends the typing, the next the selection: the slide's own toolbar comes back
+  await page.keyboard.press('Escape')
 
   await frame.locator('[data-slide-review]').click()
   await frame.locator('[data-translate-document]').click()

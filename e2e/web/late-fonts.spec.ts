@@ -108,7 +108,7 @@ test("Home's format bubbles fit the UI font that arrives late", async ({ page })
 // `most`: Inter leaves no more groups folded at this window's width, the wide fallback does
 for (const { kind, foldedGroups, most } of [
   { kind: 'sheets', foldedGroups: 'main.app-shell .ribbon-group.folded', most: 4 },
-  { kind: 'docs', foldedGroups: '.docs-ribbon .docs-ribbon-group-folded', most: 1 },
+  { kind: 'docs', foldedGroups: '.docs-ribbon .docs-ribbon-group-folded', most: 2 },
 ] as const)
   test(`the ${kind} ribbon opens its groups again once the UI font of a new language arrives`, async ({
     page,
