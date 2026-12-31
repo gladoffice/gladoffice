@@ -20,7 +20,7 @@ its guard; the map itself is `docs/testing/coverage/<area>.json`.
   op layer first (the `*_apply` op catalogues and the editors' headless stores), an E2E spec
   only where the effect lives in the UI.
 - E2E specs for long-tail commands are named `*.nightly.spec.ts`: the push set leaves them out
-  and the nightly full set runs them (`e2e/web/ci-specs.ts`), so the push tier stays within its
+  and the release suites' full set runs them (`e2e/web/ci-specs.ts`), so the push tier stays within its
   time budget.
 - A test that exposes a bug: fix the bug when the fix is small and clearly correct; otherwise
   mark the test `fixme` (`test.fixme` / `it.todo` with the failing body kept) with a TODO.md
