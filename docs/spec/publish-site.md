@@ -107,7 +107,8 @@ which alone talks to Cloudflare. What is protected: the token, and the user's na
    AI entry and Google's sign-in (cloud-storage.md, 7) alone. Forget token and Clear all data remove it.
 3. **One host.** The requests run in a session of their own, whose guard (`publishMayReach`,
    `policy.ts`) lets out only `api.cloudflare.com`, only the paths of part 2, and only while a
-   publish runs. With Work fully offline on, nothing leaves.
+   publish runs. The content of published websites uses the same session, with rules of its own
+   ([site-content.md](site-content.md), 7). With Work fully offline on, nothing leaves.
 
 ## 4. What the document keeps
 

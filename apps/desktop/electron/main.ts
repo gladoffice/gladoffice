@@ -22,7 +22,7 @@ import {
 } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { getAppCacheDir } from 'electron-updater/out/AppAdapter'
-import { loadAddon, nativeFiles, type Addon } from './addon'
+import { loadAddon, nativeFiles, type Addon, type Confirmation } from './addon'
 import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
@@ -31,6 +31,7 @@ import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { asksToClose, debuggingSwitch, launchArgv } from './launch'
 import { MenuPaste } from './menu-paste'
+import { ContentEditor } from './content'
 import { Publisher } from './publish'
 import { quickBarLaunch } from './quickbar'
 import { startQuickBar } from './quickbar-window'
@@ -164,6 +165,7 @@ const embeds = new EmbedPreview()
 const menuPaste = new MenuPaste()
 let agents: ReturnType<typeof guardedCommands> | undefined
 let publisher: Publisher | undefined
+let content: ContentEditor | undefined
 let quickbar: ReturnType<typeof startQuickBar> | undefined
 let share: ScreenShare<Electron.DesktopCapturerSource> | undefined
 // a recent file the quick bar opens waits until the page asks for it (quickbar_recent)
@@ -301,6 +303,7 @@ function createWindow(): void {
     window = null
     endPhone()
     publisher?.cancel()
+    content?.close()
     // a hidden quick bar would keep the app running with no window to show
     quickbar?.destroy()
   })
@@ -315,6 +318,7 @@ function createWindow(): void {
     agents?.pageLoading()
     // its progress and its answer would reach no one
     publisher?.cancel()
+    content?.close()
     compute.pageLoading()
     endPhone()
     presenter?.close()
@@ -543,20 +547,26 @@ function startUpdates(native: Addon): Updates {
   return started
 }
 
-function startPublisher(native: Addon): Publisher {
+/** Publish and the content of what was published: one session, one token for GitHub */
+function startPublisher(native: Addon): { publisher: Publisher; content: ContentEditor } {
   const network = withoutSpelling(session.fromPartition('publish-site', { cache: false }))
-  const started = new Publisher({
-    addon: native as unknown as ConstructorParameters<typeof Publisher>[0]['addon'],
+  const shared = {
     fetch: ((url: string, init?: RequestInit) => network.fetch(url, init)) as typeof fetch,
     noNetwork: () => !!offline?.noNetwork,
-    confirm: (text) => confirmAgents(dialog, window, text),
-    progress: (sent) => send('publish-progress', sent),
+    confirm: (text: Confirmation) => confirmAgents(dialog, window, text),
     language: () => app.getLocale(),
+  }
+  const publisher = new Publisher({
+    ...shared,
+    addon: native as unknown as ConstructorParameters<typeof Publisher>[0]['addon'],
+    progress: (sent) => send('publish-progress', sent),
   })
+  const content = new ContentEditor({ ...shared, tokens: publisher })
+  publisher.onForget = () => content.close()
   network.webRequest.onBeforeRequest((details, callback) => {
-    callback({ cancel: !publishMayReach(details.url, started) })
+    callback({ cancel: !publishMayReach(details, publisher, content) })
   })
-  return started
+  return { publisher, content }
 }
 
 function deliver(opened: unknown): void {
@@ -607,7 +617,7 @@ function serveCommands(
     language: () => app.getLocale(),
     lastInput: () => lastInput,
   }))
-  publisher = startPublisher(native)
+  ;({ publisher, content } = startPublisher(native))
   const electron = {
     ...dialogCommands(dialog, native, mainWindow, {
       home: optionalPath('home'),
@@ -615,6 +625,7 @@ function serveCommands(
     }),
     ...guarded.commands,
     ...publisher.commands(),
+    ...content.commands(),
     ...spelling,
     close_guard_arm: () => guard.arm(),
     // the page is asking about unsaved changes, for as long as the user takes
@@ -645,6 +656,7 @@ function serveCommands(
         guarded.stopAgents()
         endPhone()
         publisher?.cancel()
+        content?.cancel()
       }
       spellingNetwork(session.defaultSession, !on)
       await offline?.setNoNetwork(on).catch((error: unknown) => {

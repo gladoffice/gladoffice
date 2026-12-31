@@ -126,6 +126,10 @@ describe('the IPC gate', () => {
       ['publish_site', { name: 'n', published: { account: 'a' } }],
       ['publish_github', { document: 'd', site: { repository: 'r'.repeat(141) } }],
       ['publish_github', { document: 'd', site: { repository: 'a/b', astro: 'yes' } }],
+      ['content_open', { repository: 'r'.repeat(141) }],
+      ['content_texts', { id: 1, shas: Array.from({ length: 101 }, () => 'a') }],
+      ['content_blob', { id: '1', sha: 'a' }],
+      ['content_save', { id: 1, message: 'm', changes: [{ path: 'a', size: -1 }] }],
       ['updates_set_mode', { mode: 'always' }],
       ['updates_skip', { version: 'v'.repeat(129) }],
       ['updates_skip', {}],
@@ -156,7 +160,9 @@ describe('the IPC gate', () => {
       ['bridge_receive', { take: 1 }],
     ] as const
     for (const [command, args] of refused) {
-      const body = ['fetch_send', 'publish_site', 'publish_github'].includes(command)
+      const body = ['fetch_send', 'publish_site', 'publish_github', 'content_save'].includes(
+        command,
+      )
         ? new Uint8Array()
         : undefined
       await expect(

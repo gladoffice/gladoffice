@@ -166,14 +166,42 @@ const CLOUDFLARE_PATHS =
 const GITHUB_PATHS =
   /^\/(?:repos\/[\w-]+\/[\w.-]+|repositories\/\d+)(?:\/git\/(?:ref|refs|commits|trees|blobs)(?:\/[\w./%-]+)?|\/contents\/[\w./-]*\.gladoffice\.json)?$/
 
+/** a request of the publishing session, as Electron describes it */
+interface Asked {
+  url: string
+  method: string
+  uploadData?: { bytes?: Buffer }[] | undefined
+}
+
+/** GraphQL has one address for reading and changing everything the token reaches: only queries pass */
+function onlyReads({ method, uploadData = [] }: Asked): boolean {
+  if (method !== 'POST') return false
+  try {
+    const body = Buffer.concat(uploadData.map(({ bytes }) => bytes ?? Buffer.alloc(0)))
+    const { query } = JSON.parse(body.toString('utf8')) as { query?: unknown }
+    return (
+      typeof query === 'string' &&
+      /^\s*query\b/.test(query) &&
+      !/\b(?:mutation|subscription)\b/.test(query)
+    )
+  } catch {
+    return false
+  }
+}
+
 /**
- * Whether the publishing session may send a request (docs/spec/publish-site.md, 3 and 7): only while
- * a publish the person agreed to runs, and only what it asks of Cloudflare or GitHub.
+ * Whether the publishing session may send a request (docs/spec/publish-site.md, 3 and 7;
+ * docs/spec/site-content.md, 7): only while a publish the person agreed to runs or a call for a website's
+ * content is served, and only what they ask of Cloudflare or GitHub.
  */
-export function publishMayReach(url: string, publisher: { readonly requesting: boolean }): boolean {
-  const asked = URL.parse(url)
-  if (!publisher.requesting || !asked) return false
-  if (asked.origin === 'https://api.github.com') return GITHUB_PATHS.test(asked.pathname)
+export function publishMayReach(
+  request: Asked,
+  ...runs: { readonly requesting: boolean }[]
+): boolean {
+  const asked = URL.parse(request.url)
+  if (!asked || !runs.some(({ requesting }) => requesting)) return false
+  if (asked.origin === 'https://api.github.com')
+    return asked.pathname === '/graphql' ? onlyReads(request) : GITHUB_PATHS.test(asked.pathname)
   return asked.origin === 'https://api.cloudflare.com' && CLOUDFLARE_PATHS.test(asked.pathname)
 }
 

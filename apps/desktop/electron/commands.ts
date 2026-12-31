@@ -110,6 +110,7 @@ const githubSite: Check = (value, name) =>
   Object.fromEntries(
     Object.entries(githubPlace(value, name) as object).filter(([, field]) => field !== null),
   )
+const contentId = whole(Number.MAX_SAFE_INTEGER)
 const ratio: Check = (value, name) =>
   typeof value === 'number' && value > 0 && value < 1_000 ? value : refuse(name)
 const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
@@ -278,6 +279,34 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   phone_remote_show: { electron: true, args: { state: phoneState } },
   phone_remote_picture: { electron: true, args: { slide: whole(9_999) }, body: true },
   phone_remote_stop: { electron: true },
+  // the articles of a published website (electron/content.ts; docs/spec/site-content.md, 7)
+  content_open: {
+    electron: true,
+    args: {
+      repository: text(140),
+      branch: optional(text(200)),
+      token: optional(text(1_024)),
+    },
+  },
+  content_files: { electron: true, args: { id: contentId } },
+  content_texts: { electron: true, args: { id: contentId, shas: list(text(40), 100) } },
+  content_blob: { electron: true, args: { id: contentId, sha: text(40) } },
+  content_save: {
+    electron: true,
+    args: {
+      id: contentId,
+      message: text(1_000),
+      changes: list(
+        record({
+          path: text(4_096),
+          base: optional(text(40)),
+          size: optional(whole(100 << 20)),
+        }),
+        1_000,
+      ),
+    },
+    body: true,
+  },
   // a website to the user's own Cloudflare account (electron/publish.ts; docs/spec/publish-site.md)
   publish_status: { electron: true },
   publish_site: {
