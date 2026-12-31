@@ -36,6 +36,7 @@ import { copiedSlides, copySlides, dropCopiedSlides, pastedPages } from './slide
 import { copiedElements, copyElements, wordsOf } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
+import { followShapes } from '../utils/shape-text'
 import { findContainer, findElement, pageHeight, replacePage } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
@@ -203,15 +204,14 @@ class EditorStore extends Steps {
     // a website's generated pages change only through the store (website-app.md)
     const kept = this.standard.guard(this.doc, next)
     if (!kept || (next = kept) === this.doc) return
-    // auto layout: the stored geometry is the layout at the document's width, kept in the
-    // same step as the change (docs/spec/auto-layout.md, Principles 1)
-    // every page the change touched, not only the one on show (an AI edit of page 3)
+    // auto layout: every page changed keeps the layout at its width (auto-layout.md, Principles 1)
     const before = new Map(this.doc.pages.map((page) => [page.id, page]))
     next.pages.forEach((page, index) => {
       if (index === this.pageIndex || before.get(page.id) !== page) next = relaidOut(next, index)
     })
-    // music that ended with the video follows its new length (docs/spec/video.md, 3, V-N5)
+    // a video's last music follows its length (video.md, 3, V-N5), a shape's text its shape
     if (isVideo(next) && !opts.settled) next = followVideoEnd(this.doc, next)
+    if (!opts.settled) next = followShapes(this.doc, next)
     // a change the relayout undid (a measured text height below the box's minimum height)
     // is no change: a new document would redraw the canvas, which measures again, forever
     if (sameTree(next, this.doc)) return

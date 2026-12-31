@@ -54,11 +54,12 @@
   })
   $effect(() => () => session.close())
 
-  // a picture without Living Photo gets Detect and Sea once, as the panel opens on it
+  // a picture without Living Photo gets Detect and Sea once, as the panel opens on it (after
+  // what runs for another picture)
   let started = ''
   $effect(() => {
     const pic = el
-    if (!pic || pic.living || started === pic.id) return
+    if (!pic || pic.living || started === pic.id || session.busy) return
     started = pic.id
     untrack(() => void session.detect(pic, true).catch(report))
   })
@@ -66,7 +67,9 @@
   $effect(() => {
     const pic = el
     void pic?.living?.masks
-    if (pic?.living) untrack(() => void session.load(pic).catch(report))
+    // also an undo that took `living` away: a stroke after it starts from none
+    if (pic && (pic.living || session.id === pic.id))
+      untrack(() => void session.load(pic).catch(report))
   })
 
   // Preview: this one picture plays live in its crop box; off, its still shows

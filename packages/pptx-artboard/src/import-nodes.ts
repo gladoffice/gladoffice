@@ -8,6 +8,8 @@ import {
   MASKS,
   maskOutline,
   shapeForPreset,
+  shapeTextBox,
+  textInShape,
   connectionSites,
   connectorBox,
   connectorEnds,
@@ -19,6 +21,8 @@ import {
   uid,
   type CanvasElement,
   type GroupElement,
+  type ShapeElement,
+  type TextElement,
   type ImageElement,
   type ImageZoom,
   type LineElement,
@@ -78,6 +82,11 @@ import {
 } from './import-fill'
 import { runStyle, textElement } from './import-text'
 import { diagramFromData } from '@gladoffice/diagram-core/ooxml'
+
+function inTextRect(shape: ShapeElement, text: TextElement) {
+  for (const [side, px] of Object.entries(shapeTextBox(shape, text)))
+    text[side as 'x' | 'y' | 'width' | 'height'] = round(px)
+}
 
 function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | null {
   const src = ctx.byId.get(node.sourceId) as PptxText | undefined
@@ -212,6 +221,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   // a shape with text is the shape and its text, grouped (Decisions 6)
   shape.x = 0
   shape.y = 0
+  inTextRect(shape, text)
   const group: GroupElement = {
     id: uid(),
     type: 'group',
@@ -556,7 +566,11 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
         if (node.box.flipV) c.flipV = !c.flipV
       }
       if (node.box.flipH !== node.box.flipV) c.rotation = -c.rotation
-      if (c.type === 'group') c.children.forEach((child) => mirror(child, c.width, c.height))
+      if (c.type !== 'group') return
+      const inShape = textInShape(c)
+      c.children.forEach((child) => mirror(child, c.width, c.height))
+      // the words keep their alignment, and a line that does not wrap its edge
+      if (inShape) inTextRect(c.children[0] as ShapeElement, c.children[1] as TextElement)
     }
     children.forEach((c) => mirror(c, w, h))
   }

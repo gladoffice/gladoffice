@@ -14,9 +14,10 @@ import {
   type MaskChannel,
   type Masks,
 } from '@gladoffice/living-photo/brush'
-import { presetLayers } from '@gladoffice/living-photo'
+import { presetLayers, type LivingPhoto } from '@gladoffice/living-photo'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { ImageElement } from '../../../types'
+import { editor, findElement } from '../../../store/editorStore.svelte'
 import { editLiving } from './edit'
 import { photoPixels, runDetect, type PhotoPixels } from './pixels'
 
@@ -33,6 +34,10 @@ class LivingSession {
   /** the masks data URL they were loaded from (or committed as) */
   #from: string | undefined = undefined
   #loading: Promise<Masks> | null = null
+  /** the data URL each loaded masks stand for in the document */
+  readonly #urls = new WeakMap<Masks, string | undefined>()
+  /** Freeze subject under way */
+  #freezing: AbortController | null = null
   #pixels: { src: string; p: Promise<PhotoPixels> } | null = null
   masks: Masks | null = null
   /** bumps when the masks change in memory (the tint redraws) */
@@ -55,13 +60,15 @@ class LivingSession {
   load(el: ImageElement): Promise<Masks> {
     const url = el.living?.masks
     if (this.id === el.id && this.#from === url && this.#loading) return this.#loading
-    if (this.id !== el.id) this.#pixels = null
+    // another picture's masks say nothing of this one's size
+    if (this.id !== el.id) this.#pixels = this.masks = null
     this.id = el.id
     this.#from = url
     const loading: Promise<Masks> = (async () => {
       const masks = url
         ? await unpackMasks(url)
         : await this.pixels(el).then((p) => emptyMasks(p.w, p.h))
+      this.#urls.set(masks, url)
       if (this.#loading === loading!) {
         this.masks = masks
         this.dirty = null
@@ -109,11 +116,15 @@ class LivingSession {
   /**
    * The masks into the document: one undo step (empty masks are removed: the defaults apply).
    * A long action passes the masks it changed: another picture's can be loaded meanwhile.
+   * Where an undo gave the picture other masks meanwhile, nothing is written.
    */
-  async commit(id: string, masks = this.masks) {
+  async commit(id: string, masks = this.masks, more?: (living: LivingPhoto) => void) {
     if (!masks) return
     const empty = ![0, 1, 2].some((o) => anyIn(masks, o))
     const url = empty ? undefined : await packMasks(masks)
+    const now = findElement(editor.doc.pages[editor.pageOf([id])]!, id)
+    if (now?.type !== 'image' || now.living?.masks !== this.#urls.get(masks)) return
+    this.#urls.set(masks, url)
     if (masks === this.masks) {
       this.hasWater = anyIn(masks, 0)
       this.#from = url
@@ -121,6 +132,7 @@ class LivingSession {
     editLiving(id, (living) => {
       if (url) living.masks = url
       else delete living.masks
+      more?.(living)
     })
   }
 
@@ -158,15 +170,7 @@ class LivingSession {
       this.dirty = null
       this.version++
       const water = anyIn(masks, 0)
-      const empty = ![0, 1, 2].some((o) => anyIn(masks, o))
-      const url = empty ? undefined : await packMasks(masks)
-      if (masks === this.masks) {
-        this.hasWater = water
-        this.#from = url
-      }
-      editLiving(el.id, (living) => {
-        if (url) living.masks = url
-        else delete living.masks
+      await this.commit(el.id, masks, (living) => {
         if (found.horizon !== null) living.horizon = found.horizon
         if (found.sun) living.sun = found.sun
         if (fresh) {
@@ -183,11 +187,13 @@ class LivingSession {
   /**
    * Freeze subject: U²-Net's subject (`@gladoffice/cutout`, downloaded on first use with its
    * progress shown) kept where it touches water or sky, added to the freeze channel. Resolves
-   * false when no part of the subject is near water or sky (nothing changes).
+   * false when no part of the subject is near water or sky (nothing changes), and nothing when
+   * the panel closed meanwhile.
    */
   async freezeSubject(el: ImageElement): Promise<boolean | undefined> {
     if (this.busy) return
     this.busy = 'freeze'
+    const { signal } = (this.#freezing = new AbortController())
     try {
       await nextPaint()
       const masks = await this.load(el)
@@ -200,7 +206,9 @@ class LivingSession {
         { width: px.w, height: px.h, data: px.data },
         (loaded, total) =>
           (this.download = loaded < total ? Math.floor((loaded / Math.max(total, 1)) * 100) : null),
+        signal,
       )
+      if (signal.aborted) return
       this.download = null
       let water = channelOf(masks, 'water')
       let sky = channelOf(masks, 'sky')
@@ -218,14 +226,18 @@ class LivingSession {
       this.version++
       await this.commit(el.id, masks)
       return true
+    } catch (error) {
+      if (!signal.aborted) throw error
     } finally {
+      this.#freezing = null
       this.download = null
       this.busy = null
     }
   }
 
-  /** the panel closed: the tools go down, the preview stops */
+  /** the panel closed: the tools go down, the preview and Freeze subject stop */
   close() {
+    this.#freezing?.abort()
     this.tool = null
     this.preview = false
   }

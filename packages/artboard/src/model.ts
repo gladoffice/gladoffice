@@ -98,6 +98,8 @@ export { recolorFilter, validRecolor } from './utils/recolor-filter'
 export { hrefLink, linkHref, safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
 export { createEmbed, embedAsTextBox, isEmbedError, parseEmbedCode } from './embed/embed'
+export { hasTextRect, presetFor } from './data/shape-preset'
+export { shapeTextBox, textInShape } from './utils/shape-text'
 export { SHAPES, isShapeId, shapeById, shapeForPreset, shapeGeometry } from './data/shapes'
 export { MASKS, imageMask, maskOutline } from './utils/mask'
 export {

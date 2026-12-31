@@ -416,7 +416,7 @@ describe('exportPdf', () => {
       const node = document.createElement('div')
       if (page.id === 'one')
         node.innerHTML =
-          '<div data-el-id="a" data-link-page="two"></div><div data-el-id="b"><span data-link-url="https://a.example/">two lines</span></div>'
+          '<div data-el-id="a" data-link-page="two"></div><div data-el-id="b"><span data-link-url="tel:+31104653995">two lines</span></div>'
       node.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300)
       const [slide, words] = node.querySelectorAll('[data-link-page],[data-link-url]')
       if (slide) slide.getBoundingClientRect = () => box(20, 40)
