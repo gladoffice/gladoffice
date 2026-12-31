@@ -4,7 +4,7 @@ import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
 import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import type { OfficeFile } from '@gladoffice/platform'
-import { click, controls, open, setup, ui } from './harness'
+import { click, controls, open, pickNext, ramp, setup, soundFile, ui } from './harness'
 
 setup()
 
@@ -74,6 +74,18 @@ it('with more than the sound in it Save asks for another format', async () => {
   expect(ids()).not.toContain('gladsound')
   await expect(ui.handle!.save()).rejects.toThrow('another format')
   await vi.waitFor(() => expect(ctx.request).toHaveBeenCalledWith('save-as'))
+  const copy = await ui.handle!.save({ background: true })
+  expect(isGladaudioPackage(copy.bytes)).toBe(true)
+})
+
+it('a gladsound imported into a sound is kept: a WAV is a copy, the recovery copy a project', async () => {
+  await open(soundFile([ramp(1), ramp(1)]))
+  pickNext(new File([JSON.stringify(SOUND)], 'blip.gladsound'))
+  click('toolbar.importAudio')
+  await vi.waitFor(() => expect(controls('track.remove')).toHaveLength(2))
+  controls('track.remove')[0]!.click()
+  await vi.waitFor(() => expect(controls('track.remove')).toHaveLength(1))
+  expect(ids()).toContain('wav (copy)')
   const copy = await ui.handle!.save({ background: true })
   expect(isGladaudioPackage(copy.bytes)).toBe(true)
 })

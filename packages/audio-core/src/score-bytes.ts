@@ -32,9 +32,9 @@ export const isGladsound = (channels: Channels): boolean => {
   return !!media && isGladsoundBytes(media.bytes)
 }
 
-/** whether a clip plays a score, which only a project keeps */
+/** whether a clip plays a score or a `.gladsound`, of which a sound file holds only the samples */
 export const hasScore = (tracks: readonly Track[]): boolean =>
-  tracks.some((track) => track.clips.some((clip) => isScore(clip.source)))
+  tracks.some((track) => track.clips.some(({ source }) => isScore(source) || isGladsound(source)))
 
 /** the source of a document that is one whole `.gladsound` and nothing more */
 export function onlyGladsound(doc: Pick<AudioDoc, 'tracks' | 'labels'>): Channels | undefined {

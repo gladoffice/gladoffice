@@ -64,14 +64,9 @@ const holdsLabels = (encoding: EncodingId | undefined) => /^(?:wav|flac)/.test(e
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
 /** a document whose mix is all of it, for a recovery copy: every setting counts */
-const onePlainTrack = (doc: AudioDoc): boolean => {
-  const [track, ...others] = doc.tracks
-  return (
-    !others.length &&
-    (!track || (asRecorded(track) && !track.solo && !track.colour && !hasScore([track]))) &&
-    !onlyGladsound(doc)
-  )
-}
+const onePlainTrack = ([track, ...others]: AudioDoc['tracks']): boolean =>
+  !others.length &&
+  (!track || (asRecorded(track) && !track.solo && !track.colour && !hasScore([track])))
 /** a document a sound file holds only the mix of, for a save (docs/spec/shell.md, Save as type) */
 const onlyMixed = (tracks: AudioDoc['tracks']): boolean =>
   tracks.filter((track) => track.clips.length).length > 1 || hasScore(tracks)
@@ -393,10 +388,8 @@ export async function mountEditor(
   // and a .gladsound is offered only while the document is one
   let oneSound = false
   const offered = () => formats.filter((f) => f.id !== 'gladsound' || onlyGladsound(doc))
-  // of a .gladsound a sound file holds only the samples
-  const copies = () => format === 'gladsound' || onlyMixed(doc.tracks)
   const saveFormats = () => {
-    mixes = copies()
+    mixes = onlyMixed(doc.tracks)
     oneSound = !!onlyGladsound(doc)
     const whole = (f: SaveFormat) => f.project || f.id === 'gladsound'
     return mixes
@@ -404,7 +397,7 @@ export async function mountEditor(
       : offered()
   }
   const tellFormats = () => {
-    if (copies() !== mixes || !!onlyGladsound(doc) !== oneSound)
+    if (onlyMixed(doc.tracks) !== mixes || !!onlyGladsound(doc) !== oneSound)
       context.onSaveFormats?.(saveFormats())
   }
   // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
@@ -723,7 +716,7 @@ export async function mountEditor(
         !!options?.background && !isProjectFormat(own) && (own !== 'gladsound' || outgrown)
       // more than a WAV holds is a project, restored as a new one; where storage has no room for
       // that, or it cannot be made, the WAV of the mix, which a restored tab saves elsewhere
-      const layered = background && (outgrown || !onePlainTrack(doc))
+      const layered = background && (outgrown || !onePlainTrack(doc.tracks))
       let asProject = layered && !options?.small
       const mixAs: FormatId = bits === 24 ? 'wav24' : 'wav'
       let writing: FormatId = asProject ? 'gladaudio' : background ? mixAs : own

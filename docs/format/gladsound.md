@@ -76,6 +76,8 @@ The sound is mono. Its loudness is not in the file: the sum of the layers is bro
 (its loudest 400 ms), with no sample above −1 dBFS and, unless it is a loop, its ends faded (2 ms in,
 30 ms out). Where the sound is used sets how loud it plays there.
 
+Write `format` first: a program tells the file by it from its first 1,024 bytes.
+
 ## A layer
 
 | Key      | Value |
@@ -133,6 +135,8 @@ inside `length`, 0 to 2).
 - A higher `minor` opens. Whatever the reader does not know, at any level, is **kept**: it is left as it
   is, written back when the file is saved, and named as a warning. So a file of a newer minor may be
   changed and saved without losing anything; it may sound different until GladOffice is updated.
+- A minor adds only fields and recipes. It never gives a field that exists a new value (a curve, a
+  filter) or a wider range: an older reader would refuse the file as damaged.
 - A `recipe` the reader does not know (a letter or digit, then up to 99 letters, digits, `.`, `_`, `:` or
   `-`) keeps its layer, which is silent.
 - A field the format defines with a value outside its range refuses the file, and the error names its
@@ -146,5 +150,5 @@ AI agent, and is worth playing even when one field in it says nothing here.
 ## Layout
 
 GladOffice writes the keys in the order of the tables above, then the unknown ones; two spaces an
-indent; an object or a list on one line where it fits 96 characters; each layer on lines of its
+indent; an object or a list on one line where it fits 96 characters, else a field or an item a line, an item always on one; each layer on lines of its
 own; and a final newline. The same document always gives the same bytes.

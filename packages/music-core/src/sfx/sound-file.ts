@@ -7,6 +7,7 @@
  */
 import { readMetadata } from '@gladoffice/gladformat/metadata'
 import { readVersion } from '@gladoffice/gladformat/version'
+import { pretty } from '../file-layout'
 import { resolveSynth, SynthParamError } from './synth-check'
 import { synthSeconds } from './synth-seconds'
 import {
@@ -199,34 +200,6 @@ const ordered = (o: object, fields: readonly string[]): Record<string, unknown> 
   return { ...Object.fromEntries(first), ...from }
 }
 
-const WIDTH = 96
-
-/** a value on one line, as people write JSON */
-function inline(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(inline).join(', ')}]`
-  if (isObject(value))
-    return `{${Object.entries(value)
-      .map(([key, v]) => `${JSON.stringify(key)}: ${inline(v)}`)
-      .join(', ')}}`
-  return JSON.stringify(value)
-}
-
-/** one line when it fits, else a field or an item a line, so a change is a small diff */
-function pretty(value: unknown, indent: string, used: number): string {
-  const flat = inline(value)
-  if (typeof value !== 'object' || !value || indent.length + used + flat.length <= WIDTH)
-    return flat
-  const inner = `${indent}  `
-  const list = Array.isArray(value)
-  const rows = list
-    ? value.map((v) => inner + pretty(v, inner, 0))
-    : Object.entries(value).map(([key, v]) => {
-        const name = `${JSON.stringify(key)}: `
-        return inner + name + pretty(v, inner, name.length)
-      })
-  return `${list ? '[' : '{'}\n${rows.join(',\n')}\n${indent}${list ? ']' : '}'}`
-}
-
 /** the file's bytes, the same for the same document */
 export function writeSoundFile(sound: SoundFile): Uint8Array {
   const file = ordered(
@@ -246,8 +219,8 @@ export function writeSoundFile(sound: SoundFile): Uint8Array {
   const rows = Object.entries(plain).map(([key, value]) => {
     const name = `${JSON.stringify(key)}: `
     // a layer a line, however short the list
-    if (key !== 'layers') return `  ${name}${pretty(value, '  ', name.length)}`
-    return `  ${name}[\n${(value as unknown[]).map((v) => `    ${pretty(v, '    ', 0)}`).join(',\n')}\n  ]`
+    if (key !== 'layers') return `  ${name}${pretty(value, '  ', name.length, true)}`
+    return `  ${name}[\n${(value as unknown[]).map((v) => `    ${pretty(v, '    ', 0, true)}`).join(',\n')}\n  ]`
   })
   return new TextEncoder().encode(`{\n${rows.join(',\n')}\n}\n`)
 }

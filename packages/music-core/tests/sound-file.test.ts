@@ -79,6 +79,18 @@ describe('the .gladsound format', () => {
     )
   })
 
+  it('a long layer opens up, and its numbers stay as they are', () => {
+    const partials = Array.from({ length: 12 }, (_, i) => [i + 1.23456789, 0.5, 0.1])
+    const sound = {
+      format: 'gladsound',
+      schema: 1,
+      layers: [layer({ recipe: 'pluck', params: { partials } })],
+    }
+    const out = text(writeSoundFile(readSoundFile(bytes(sound)).sound))
+    expect(JSON.parse(out)).toEqual(sound)
+    expect(out).toContain('\n          [1.23456789, 0.5, 0.1],\n')
+  })
+
   it('a bad value refuses the file with its path', () => {
     const bad: [object, string][] = [
       [{ format: 'gladmusic' }, 'format: '],

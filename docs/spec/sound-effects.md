@@ -696,15 +696,15 @@ recipe added for the op is a layer too, and the other way round.
 - **Save.** While the whole document is one such sound (one clip from its start to its end, nothing
   set on it or its track, no labels) Save and Save As write `.gladsound`; the document's Info goes
   into its `meta` once it was changed. With anything more, Save asks for another format, and the
-  recovery copy is a project. From a `.gladsound` tab the sound formats (WAV, FLAC…) are copies, as
-  they are from a project with several tracks: the tab keeps its layers.
+  recovery copy is a project. While a clip plays a `.gladsound`, in any document, the sound formats
+  (WAV, FLAC…) are copies and the recovery copy keeps it, as for a score.
 
 ### In Slides and Video
 
 - **Slides:** the Sound menu's last row, From a .gladsound file…, takes one; it is rendered
   at 48 kHz and kept as a WAV, the way a sound from a PowerPoint file is (Model, above), so
   PowerPoint, the HTML export and an earlier GladOffice play it.
-- **Video:** the upload of the Sound effects lane takes one the same way. Neither keeps the
+- **Video:** the upload of the Sound effects lane takes one the same way, and so does the CLI's `addAudioClip {file}`. Neither keeps the
   document: change the `.gladsound` and choose it again.
 
 ### CLI, MCP and the assistant

@@ -7,7 +7,7 @@ import { decodeGladsound, soundFileOf, wholeGladsound } from '../src/gladsound'
 import { describeAudio } from '../src/inspect'
 import { applyAudioOps } from '../src/ops'
 import { decodeProject, readProject, writeProject } from '../src/project'
-import { isGladsound, isScore } from '../src/score-bytes'
+import { hasScore, isGladsound, isScore } from '../src/score-bytes'
 import { jsonOf } from './project-helpers'
 
 const RATE = 44100
@@ -55,6 +55,14 @@ describe('a gladsound in the audio document', () => {
     )
     expect(await error({ document: BLIP, sound: 'click' })).toContain('not both')
     expect(await error({})).toContain('sound: required')
+  })
+
+  it('a trimmed gladsound is still more than its samples', async () => {
+    const { doc } = await made()
+    doc.trim('t1', 0, 1000)
+    expect(wholeGladsound(doc)).toBeUndefined()
+    expect(hasScore(doc.tracks)).toBe(true)
+    expect(hasScore((await made({ gainDb: -6 })).doc.tracks)).toBe(false)
   })
 
   it('a changed sound says its layers are not kept', async () => {
