@@ -86,7 +86,8 @@ it('an Office file keeps its type, and what a step left is said', async () => {
     notes: [{ code: 'left', find: 'Acme', n: 2 }, { code: 'signature' }],
   })
   const steps = [completeStep('office-replace', { find: 'Acme' })]
-  const result = await convertFiles(jobs(steps, 'a.docm', 'b.xlsx', 'c.pdf'), {})
+  // one at a time: of two first imports at once, Vitest gives the second the real module
+  const result = await convertFiles(jobs(steps, 'a.docm', 'b.xlsx', 'c.pdf'), { concurrency: 1 })
   expect(result.files.map(({ name }) => name)).toEqual(['a.docm', 'b.xlsx'])
   expect(runOfficeSteps.mock.calls.map(([, kind]) => kind)).toEqual(['docx', 'xlsx'])
   expect(result.skipped).toEqual([
