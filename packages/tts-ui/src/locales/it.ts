@@ -39,8 +39,9 @@ export default {
   detectLanguage: 'Rileva automaticamente',
   standardModel: 'Standard ({size})',
   betterModel: 'Migliore, più lento ({size})',
-  bestModel: 'Best ({size})',
-  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
+  bestModel: 'Il migliore ({size})',
+  smallerModel:
+    'Non è stato possibile eseguire qui il modello più grande, quindi il lavoro è stato svolto da uno più piccolo.',
   sttMissing: 'La conversione da voce a testo non è disponibile in questa versione.',
   staysHere: 'Il parlato resta su questo dispositivo.',
   sttFailed: 'Impossibile trascrivere il parlato.',

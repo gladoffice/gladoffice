@@ -57,11 +57,13 @@ export default {
     'Coloriza uma foto em preto e branco. As cores são estimadas; reduza a intensidade para obter tons mais suaves.',
   colorizeFailed: 'A opção “Colorizar” não funciona neste dispositivo.',
   recognizeText: 'Reconhecer texto',
-  speechToText: 'Speech to text',
-  largerName: 'Larger AI model for {tool} ({size})',
-  largerOffer: 'A larger model gives better results. It downloads {size} once.',
-  largerDownload: 'Download',
-  largerLater: 'Not now',
-  largerRemove: 'Remove',
-  largerFell: 'The larger model could not run here, so the standard one did the work.',
+  speechToText: 'Fala para texto',
+  largerName: 'Modelo de IA maior para {tool} ({size})',
+  largerOffer:
+    'Um modelo maior dá resultados melhores. O download de {size} é feito uma única vez.',
+  largerDownload: 'Baixar',
+  largerLater: 'Agora não',
+  largerRemove: 'Remover',
+  largerFell:
+    'Não foi possível executar o modelo maior aqui, então o modelo padrão fez o trabalho.',
 } satisfies Record<keyof typeof en, string>

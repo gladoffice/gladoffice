@@ -39,8 +39,9 @@ export default {
   detectLanguage: 'Deteksi otomatis',
   standardModel: 'Standar ({size})',
   betterModel: 'Lebih baik, lebih lambat ({size})',
-  bestModel: 'Best ({size})',
-  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
+  bestModel: 'Terbaik ({size})',
+  smallerModel:
+    'Model yang lebih besar tidak dapat dijalankan di sini, jadi model yang lebih kecil yang mengerjakannya.',
   sttMissing: 'Ucapan ke teks tidak tersedia di versi ini.',
   staysHere: 'Ucapan tetap berada di perangkat ini.',
   sttFailed: 'Ucapan tidak dapat ditranskripsikan.',

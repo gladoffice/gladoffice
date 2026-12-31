@@ -39,8 +39,9 @@ export default {
   detectLanguage: 'Определять автоматически',
   standardModel: 'Стандартная ({size})',
   betterModel: 'Лучше, но медленнее ({size})',
-  bestModel: 'Best ({size})',
-  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
+  bestModel: 'Наилучшая ({size})',
+  smallerModel:
+    'Увеличенную модель не удалось запустить на этом устройстве, поэтому работу выполнила меньшая.',
   sttMissing: 'Распознавание речи недоступно в этой сборке.',
   staysHere: 'Речь не покидает это устройство.',
   sttFailed: 'Не удалось расшифровать речь.',

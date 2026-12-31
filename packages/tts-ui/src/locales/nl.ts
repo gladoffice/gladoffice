@@ -39,8 +39,9 @@ export default {
   detectLanguage: 'Automatisch detecteren',
   standardModel: 'Standaard ({size})',
   betterModel: 'Beter, langzamer ({size})',
-  bestModel: 'Best ({size})',
-  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
+  bestModel: 'Beste ({size})',
+  smallerModel:
+    'Het grotere model kon hier niet worden uitgevoerd, dus een kleiner model heeft het werk gedaan.',
   sttMissing: 'Spraak-naar-tekst is niet beschikbaar in deze build.',
   staysHere: 'De spraak blijft op dit apparaat.',
   sttFailed: 'De spraak kan niet worden getranscribeerd.',

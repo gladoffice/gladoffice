@@ -58,11 +58,13 @@ export default {
     'Färbt ein Schwarz-Weiß-Foto ein. Die Farben werden geschätzt und wirken bei geringerer Intensität sanfter.',
   colorizeFailed: '„Kolorieren“ funktioniert auf diesem Gerät nicht.',
   recognizeText: 'Text erkennen',
-  speechToText: 'Speech to text',
-  largerName: 'Larger AI model for {tool} ({size})',
-  largerOffer: 'A larger model gives better results. It downloads {size} once.',
-  largerDownload: 'Download',
-  largerLater: 'Not now',
-  largerRemove: 'Remove',
-  largerFell: 'The larger model could not run here, so the standard one did the work.',
+  speechToText: 'Sprache zu Text',
+  largerName: 'Größeres KI-Modell für {tool} ({size})',
+  largerOffer:
+    'Ein größeres Modell liefert bessere Ergebnisse. Es werden einmalig {size} heruntergeladen.',
+  largerDownload: 'Herunterladen',
+  largerLater: 'Nicht jetzt',
+  largerRemove: 'Entfernen',
+  largerFell:
+    'Das größere Modell ließ sich hier nicht ausführen, daher hat das Standardmodell die Arbeit übernommen.',
 } satisfies Record<keyof typeof en, string>
