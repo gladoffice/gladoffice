@@ -15,6 +15,7 @@ export default {
   silence: 'שקט',
   effects: 'אפקטים',
   insertSpeech: 'הוספת דיבור…',
+  transcribeSpeech: 'תמלול דיבור…',
   speechTrack: 'דיבור',
   record: 'הקלטה',
   stopRecording: 'עצירת הקלטה',

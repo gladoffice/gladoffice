@@ -3508,13 +3508,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Spraak transcriberen…',
   'Transcribe speech': 'Spraak transcriberen',
-  Transcribe: 'Transcriberen',
-  'Detect automatically': 'Automatisch detecteren',
-  Model: 'Model',
-  'Standard ({size})': 'Standaard ({size})',
-  'Better, slower ({size})': 'Beter, langzamer ({size})',
-  'Speech to text is not available in this build.':
-    'Spraak-naar-tekst is niet beschikbaar in deze build.',
   'All speech': 'Alle spraak',
   'Closing this tab stops the transcription.': 'Als je dit tabblad sluit, stopt de transcriptie.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3523,7 +3516,6 @@ export default {
     'De ondertitels onder deze clip vervangen door de transcriptie?',
   'The sound to transcribe is longer than an hour.':
     'Het geluid om te transcriberen duurt langer dan een uur.',
-  'The speech stays on this device.': 'De spraak blijft op dit apparaat.',
   'Downloading the speech model… {percent}%': 'Spraakmodel downloaden… {percent}%',
   'Transcribing… {percent}%': 'Transcriberen… {percent}%',
   'The speech could not be transcribed.': 'De spraak kan niet worden getranscribeerd.',

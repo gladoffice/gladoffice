@@ -198,10 +198,12 @@
     else if (key === 'arrowright' && !mod) run(() => moveBy((at) => at + step, shift))
     else if (key === 'escape' && c.hasRange)
       run(() => c.select({ ...c.selection, end: c.selection.start }))
-    else if (key === 'delete' || key === 'backspace') run(() => c.remove())
     else if (key === '?' && !mod) run(() => (shortcutsOpen = true))
+    else if (key === 'a' && mod) run(() => c.selectAll())
+    // the edits wait for a step that runs, as their buttons do
+    else if (c.busy) return
+    else if (key === 'delete' || key === 'backspace') run(() => c.remove())
     else if (!mod) return
-    else if (key === 'a') run(() => c.selectAll())
     else if (key === 'b') run(() => c.addLabel())
     else if (key === 'x') run(() => c.cut())
     else if (key === 'c') run(() => c.copy())
@@ -375,13 +377,19 @@
           },
         ]
       : []
-  /** Edit's speech row, above the labels: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
+  /** Edit's speech rows, above the labels (docs/spec/tts.md, 8; stt.md, 10), loaded on click */
   const speechEntries = (): MenuBarRow[] => [
     {
       label: t('insertSpeech'),
       disabled: c.busy,
       command: 'insert.speech',
-      run: () => void c.insertSpeech(root),
+      run: () => void import('./insert-speech').then((m) => m.insertSpeech(c, root)),
+    },
+    {
+      label: t('transcribeSpeech'),
+      disabled: c.busy || !c.doc.length,
+      command: 'edit.transcribe',
+      run: () => void import('./transcribe').then((m) => m.transcribe(c, root)),
     },
   ]
   const record = () => ({

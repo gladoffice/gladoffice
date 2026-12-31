@@ -3418,12 +3418,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'تحويل الكلام إلى نص…',
   'Transcribe speech': 'تحويل الكلام إلى نص',
-  Transcribe: 'تحويل إلى نص',
-  'Detect automatically': 'اكتشاف تلقائي',
-  Model: 'النموذج',
-  'Standard ({size})': 'قياسي ({size})',
-  'Better, slower ({size})': 'أفضل وأبطأ ({size})',
-  'Speech to text is not available in this build.': 'تحويل الكلام إلى نص غير متوفر في هذا الإصدار.',
   'All speech': 'كل الكلام',
   'Closing this tab stops the transcription.':
     'يؤدي إغلاق علامة التبويب هذه إلى إيقاف تحويل الكلام إلى نص.',
@@ -3432,7 +3426,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'هل تريد استبدال الترجمات الموجودة تحت هذا المقطع بالنص المستخرج من الكلام؟',
   'The sound to transcribe is longer than an hour.': 'الصوت المراد تحويله إلى نص أطول من ساعة.',
-  'The speech stays on this device.': 'يبقى الكلام على هذا الجهاز.',
   'Downloading the speech model… {percent}%': 'جارٍ تنزيل نموذج الكلام… {percent}%',
   'Transcribing… {percent}%': 'جارٍ تحويل الكلام إلى نص… {percent}%',
   'The speech could not be transcribed.': 'تعذّر تحويل الكلام إلى نص.',

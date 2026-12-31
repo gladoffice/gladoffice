@@ -4,7 +4,7 @@
 // Transcribe speech…, Caption style… and its controls (with what the caption then draws as), Remove all captions.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { CaptionCue } from '../../types'
 import { createDocument } from '../../utils/factory'
@@ -253,16 +253,19 @@ it('Spoken words and Words to come set readColor and unreadColor', async () => {
 it('Transcribe speech says so when its dialog cannot be loaded', async () => {
   const toasts: string[] = []
   setToastEmitter(({ text }) => void toasts.push(text))
-  vi.doMock('./TranscribeDialog.svelte', () => {
+  vi.doMock('@gladoffice/tts-ui/transcribe', () => {
     throw new Error('Failed to fetch dynamically imported module')
   })
   const view = row([])
   await menu(view, 'Transcribe speech…')
   await vi.waitFor(() => expect(toasts).toEqual(['The speech could not be transcribed.']))
-  vi.doUnmock('./TranscribeDialog.svelte')
+  vi.doUnmock('@gladoffice/tts-ui/transcribe')
   setToastEmitter(null)
   view.unmount()
 })
+
+// loaded before the clock of the first test that opens it runs: slow on a busy machine
+beforeAll(() => import('@gladoffice/tts-ui/transcribe').then(() => {}), 60_000)
 
 /** Transcribe speech… of a video with a voice clip, its dialog open and checked */
 async function transcribeDialog(cues: CaptionCue[] = CUES) {
@@ -278,7 +281,6 @@ async function transcribeDialog(cues: CaptionCue[] = CUES) {
     const button = document.querySelector<HTMLButtonElement>('[data-transcribe-run]')
     expect(button?.disabled).toBe(false)
     return button!
-    // the dialog loads on use: slow on a busy machine
   }, 5000)
   return { view, run }
 }
@@ -292,7 +294,7 @@ it('Transcribe speech replaces the captions, one undo step', async () => {
   await fireEvent.click(run)
   // the video has captions: the replacement is confirmed before the work starts
   await vi.waitFor(() => expect(overlays.dialog).toBeTruthy(), 5000)
-  expect(document.querySelector('[data-captions-transcribe]')).toBeNull()
+  expect(document.querySelector('[data-transcribe-dialog]')).toBeNull()
   expect(stt.transcribeVideo).not.toHaveBeenCalled()
   overlays.dialog!.resolve('replace')
   await vi.waitFor(() => expect(editor.doc.captions!.cues).toHaveLength(1))
@@ -330,7 +332,7 @@ it('Transcribe speech runs behind the editor, and Cancel stops it', async () => 
   await vi.waitFor(() =>
     expect(document.activeElement?.hasAttribute('data-transcribe-cancel')).toBe(true),
   )
-  expect(document.querySelector('[data-captions-transcribe]')).toBeNull()
+  expect(document.querySelector('[data-transcribe-dialog]')).toBeNull()
   await fireEvent.click(step()!.querySelector('[data-transcribe-cancel]')!)
   await vi.waitFor(() => expect(step()).toBeNull())
   expect(heard.aborted).toBe(true)
@@ -363,6 +365,6 @@ it('Transcribe speech offers Retry when the models cannot be checked', async () 
   expect(run.textContent).toContain('Retry')
   await fireEvent.click(run)
   await vi.waitFor(() => expect(run.textContent).toContain('Transcribe'))
-  expect(document.querySelector('[data-captions-transcribe] [role=alert]')).toBeNull()
+  expect(document.querySelector('[data-transcribe-dialog] [role=alert]')).toBeNull()
   view.unmount()
 })

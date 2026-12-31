@@ -3537,13 +3537,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Transcrire la parole…',
   'Transcribe speech': 'Transcrire la parole',
-  Transcribe: 'Transcrire',
-  'Detect automatically': 'Détecter automatiquement',
-  Model: 'Modèle',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Meilleur, plus lent ({size})',
-  'Speech to text is not available in this build.':
-    'La reconnaissance vocale n’est pas disponible dans cette version.',
   'All speech': 'Toute la parole',
   'Closing this tab stops the transcription.':
     'La fermeture de cet onglet arrête la transcription.',
@@ -3552,7 +3545,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'Remplacer les sous-titres sous ce clip par la transcription ?',
   'The sound to transcribe is longer than an hour.': 'Le son à transcrire dure plus d’une heure.',
-  'The speech stays on this device.': 'La parole reste sur cet appareil.',
   'Downloading the speech model… {percent}%': 'Téléchargement du modèle vocal… {percent} %',
   'Transcribing… {percent}%': 'Transcription… {percent} %',
   'The speech could not be transcribed.': 'Impossible de transcrire la parole.',

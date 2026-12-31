@@ -3474,12 +3474,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'बोली को ट्रांसक्राइब करें…',
   'Transcribe speech': 'बोली को ट्रांसक्राइब करें',
-  Transcribe: 'ट्रांसक्राइब करें',
-  'Detect automatically': 'अपने-आप पहचानें',
-  Model: 'मॉडल',
-  'Standard ({size})': 'मानक ({size})',
-  'Better, slower ({size})': 'बेहतर, धीमा ({size})',
-  'Speech to text is not available in this build.': 'इस बिल्ड में स्पीच-टू-टेक्स्ट उपलब्ध नहीं है।',
   'All speech': 'सारी बोली',
   'Closing this tab stops the transcription.': 'यह टैब बंद करने पर ट्रांसक्रिप्शन रुक जाएगा।',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3488,7 +3482,6 @@ export default {
     'इस क्लिप के नीचे के कैप्शन को ट्रांसक्रिप्ट से बदलें?',
   'The sound to transcribe is longer than an hour.':
     'ट्रांसक्राइब की जाने वाली ध्वनि एक घंटे से लंबी है।',
-  'The speech stays on this device.': 'बोली इसी डिवाइस पर रहती है।',
   'Downloading the speech model… {percent}%': 'स्पीच मॉडल डाउनलोड हो रहा है… {percent}%',
   'Transcribing… {percent}%': 'ट्रांसक्राइब हो रहा है… {percent}%',
   'The speech could not be transcribed.': 'बोली को ट्रांसक्राइब नहीं किया जा सका।',

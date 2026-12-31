@@ -79,6 +79,7 @@
         "@gladoffice/music-core": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/stt": "*",
         "@gladoffice/tts": "*",
         "@gladoffice/tts-ui": "*",
         "@gladoffice/ui": "*",
@@ -181,6 +182,7 @@
         "@gladoffice/stylepick": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
+        "@gladoffice/tts-ui": "*",
         "@gladoffice/xlsx-gateway": "*",
         "cfb": "^1.2.2",
         "jszip": "^3.10.1",
@@ -1555,6 +1557,7 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/stt": "*",
         "@gladoffice/tts": "*",
         "@gladoffice/ui": "*",
         "svelte": "^5.61.1",

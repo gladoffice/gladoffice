@@ -15,6 +15,7 @@ export default {
   silence: 'Cisza',
   effects: 'Efekty',
   insertSpeech: 'Wstaw mowę…',
+  transcribeSpeech: 'Transkrybuj mowę…',
   speechTrack: 'Mowa',
   record: 'Nagrywaj',
   stopRecording: 'Zatrzymaj nagrywanie',

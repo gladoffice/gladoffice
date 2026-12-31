@@ -421,6 +421,7 @@ const DIRECT: readonly string[] = [
   'home.define-list=bullet',
   'home.define-list=multi',
   'home.define-list=number',
+  'home.dictate',
   'home.find',
   'home.font-color',
   'home.format-painter',

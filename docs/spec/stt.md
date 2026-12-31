@@ -6,8 +6,10 @@ Speech turned into timed text on the user's device, with no request to anyone el
 batch 1 (owner decisions, 2026-12-10, "all as recommended" on
 `docs/research/beta-plans/speech-to-text.md`): the core package, the Video editor's
 **Transcribe speech…**, the agent op `transcribeCaptions`, and the CLI and MCP `transcribe`.
-The desktop app's native runtime (6) is written and turned off. Later: Audio transcript panel, the subtitle editor's Transcribe,
-Docs and Notebook dictation, the turbo model.
+The desktop app's native runtime (6) is written and turned off. Dictate in Docs (9) and the
+transcript in Audio (10) came on 2026-12-31. Later: the subtitle editor's Transcribe and the turbo
+model. Notebook dictation waits for a notebook editor: notebooks open in a viewer, which has no
+cell to write in.
 
 ## 1. Decisions (owner, 2026-12-10)
 
@@ -96,7 +98,8 @@ cache and the alignment heads' attention), then int8 dynamic quantisation.
 ## 4. Video: Transcribe speech
 
 The Captions row's menu gets **Transcribe speech…** after Import subtitles. Its dialog,
-loaded on use (`data-captions-transcribe`), only chooses:
+loaded on use (`data-transcribe-dialog`; `@gladoffice/tts-ui/transcribe`, which Docs and Audio
+open too), only chooses:
 
 - **Sound**, shown when there is a choice: All speech (the Voice lane and the video clips' own
   sound, mixed as the export mixes them, without music and effect sounds, which Whisper reads
@@ -225,3 +228,56 @@ the captions and says so`; CLI `transcribe.test.ts`
 See `tools/stt/model/README.md` (Measured). Checked 2026-12-24 for its result, not its speed:
 `gladoffice transcribe` with base on a real recording of a person (11 s, noisy, 1961) gave every
 one of its 22 words right.
+
+## 9. Docs: Dictate
+
+**Home › Voice › Dictate** (`home.dictate`), where Word has it. It opens the dialog of 4 without
+Sound, titled Dictate, with **Start**; the language chosen is kept for the next time in this browser
+(`gladoffice.docs.dictationLanguage`).
+
+- **First the model, then the microphone.** The download shows in the status bar with its percent;
+  only when the model has answered once does the browser ask for the microphone. The status bar then
+  says Listening… and the button stays pressed.
+- **A phrase at a time** (`packages/tts-ui/src/dictation.ts`). Whisper reads whole recordings, so the
+  text comes after each pause of 0.7 s, or in a phrase of 20 s at the next quiet moment, at 28 s at the latest. A stretch without a voice (level
+  under 0.01) is thrown away after 5 s and never transcribed. Sound is kept in memory until its
+  words are there, and nowhere else.
+- **Where the text goes:** after the caret or the selection, where they are by then, never in place
+  of a selection; in the body, a header or a text box. A space goes before it where the language
+  writes them. Each phrase is one undo step. There are no spoken commands.
+- **It ends** with the button, after two minutes without a voice, when the microphone goes away,
+  when its tab goes behind another, and when the document is closed or locked. The words said until
+  then still come, but into a closed or locked document they go nowhere.
+- A microphone that is refused or missing, and a model that fails, say so in a message.
+- No agent op, CLI or MCP: it is typing by voice. A recording is `gladoffice transcribe` (5).
+
+Acceptance: `packages/tts-ui/tests/dictation.test.ts` `the model is there before the microphone
+opens, and a pause ends a phrase`, `silence is never transcribed, and a forgotten dictation turns the
+microphone off`, `speech without a pause is cut within what the model reads at once`, `a failed
+transcription turns the microphone off and rejects`, `Stop during the download never opens the
+microphone`, `a long phrase is cut at a short quiet, not inside a word`, `a dictation that is dropped
+throws away what waits`, `a sound system that does not start turns the microphone off`; `apps/docs/tests/dictation.test.ts` `dictated text goes in after the caret with its
+space, each phrase one undo step`, `dictated text never replaces a selection, and has no space where
+none belongs`, `Dictate shows its state, keeps the language chosen, and ends with Stop`, `what is
+heard after the document was closed or locked goes nowhere`, `Dictate ends when its tab goes behind, and the last words still come`, `a microphone that is blocked says so`;
+browser (`e2e/web/dictation.spec.ts`, a made microphone and model) `Dictate writes what is said at
+the caret and turns the microphone off`.
+
+## 10. Audio: Transcribe speech
+
+**Edit › Transcribe speech…** (`edit.transcribe`), beside Insert speech…, with the dialog of 4
+without Sound. It transcribes the selection, or without one the whole sound, as it is mixed, up to an
+hour. The toolbar's status shows the download, then the work, with percent and Cancel. Until then the
+sound cannot be edited, by keys as by buttons; if an agent moves it, no label goes in and a message
+says the transcription failed.
+
+The transcript is **labels** (audio.md, Labels): each caption-sized piece is a range with its words,
+all in one undo step, beside the labels there are. So it needs no panel of its own: a click selects the
+words' sound, a cut moves them along, the text can be corrected, the file keeps them, and an
+agent reads them with `audio_read`. No speech: a message, and nothing changes. An outside agent does
+the same with `gladoffice transcribe` and `addLabel`.
+
+Acceptance: `apps/audio/tests/transcribe.test.ts` `Transcribe speech puts the words of the selection
+in as labels, one undo step`, `Transcribe speech that hears no speech says so and changes nothing`,
+`Transcribe speech shows its download and stops on Cancel`; browser (`e2e/web/dictation.spec.ts`)
+`Transcribe speech in Audio puts the words in as labels`.

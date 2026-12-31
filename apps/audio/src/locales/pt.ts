@@ -15,6 +15,7 @@ export default {
   silence: 'Silêncio',
   effects: 'Efeitos',
   insertSpeech: 'Inserir fala…',
+  transcribeSpeech: 'Transcrever fala…',
   speechTrack: 'Fala',
   record: 'Gravar',
   stopRecording: 'Parar gravação',
