@@ -1310,7 +1310,7 @@ Sizes table updated):
 | Addon + `gladoffice-engine`                  | ≤ 30 MB (today's Rust code without Tauri and WebKit glue) |
 | `.deb`                                       | ≤ 425 MiB (owner decision, 2026-12-11)                    |
 | NSIS (the Windows installer)                 | ≤ 401 MiB (decision 2026-12-22)                           |
-| `.rpm` (Beta)                                | set from its first CI build; it holds the `.deb`'s files  |
+| `.rpm` (Beta)                                | ≤ 425 MiB, as the `.deb`, whose files it holds            |
 | AppImage                                     | ≤ 490 MiB (owner decision, 2026-12-11)                    |
 | RAM, Home open, idle 30 s (sum of PSS)       | ≤ the web app in Chrome + 120 MB                          |
 | RAM, compute process before any native call  | 0 (not started)                                           |

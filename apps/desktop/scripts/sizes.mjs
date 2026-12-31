@@ -17,9 +17,10 @@ const OWN = ['app.asar', 'app.asar.unpacked', 'onnxruntime', 'tesseract', 'licen
 const ENGINE = /^gladoffice-engine(\.exe)?$/
 // .deb and AppImage: the step-8 build's sizes plus about 5 %, for Electron's own Chromium and
 // ONNX Runtime (owner decision, 2026-12-11). The Windows installer: 381.9 MiB measured with the
-// office converter plus about 5 % (decision 2026-12-22)
+// office converter plus about 5 % (decision 2026-12-22). The .rpm holds the .deb's files, packed
+// with xz too
 const PACKAGES = [
-  [/\.deb$/, 425 * MiB],
+  [/\.(deb|rpm)$/, 425 * MiB],
   [/-setup\.exe$/, 401 * MiB],
   [/\.AppImage$/, 490 * MiB],
 ]

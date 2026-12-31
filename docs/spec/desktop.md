@@ -936,6 +936,9 @@ suite, New packages). It holds the `.deb`'s files but our apt key, under the sam
 - **Dependencies** are library names (`libgtk-3.so.0()(64bit)`), which every rpm system's
   packages provide, whatever each system calls them.
 - **Version.** `1.0.0-alpha.1` is `1.0.0~alpha.1`, which rpm orders before 1.0.0.
+- **Installing** is `sudo dnf install ./GladOffice-linux-x86_64.rpm`. The package has no OpenPGP
+  signature: since version 6 `rpm -i` and `rpm -U` refuse it, while dnf takes a file the user
+  names.
 - **Updating.** rpm runs the old package's removal script after the new one's install step, and
   electron-builder's would take `/usr/bin/gladoffice` away; ours ends at once unless the last
   copy goes (`rpmAfterRemove`).
@@ -945,9 +948,11 @@ suite, New packages). It holds the `.deb`'s files but our apt key, under the sam
   it in a Fedora container, looks for libraries it does not ask for, starts the app
   (`launch-check.mjs`), updates it over itself and removes it.
 
-Before it is released: its name in `release-assets.json` and the Install dialog, its own steps
-under Uninstall in Updates & storage (until then it shows every package's), a size budget, and its
-job in `desktop-release.yml`.
+Before it is released: a green run of its job, its name in `release-assets.json` and the Install
+dialog, its own steps under Uninstall in Updates & storage (until then it shows every package's),
+and its job in `desktop-release.yml`. The first run (52868812900, 2026-12-31) installed and started
+the app in Fedora 45 and stopped only at the script's own `rpm -U`, which refused the unsigned
+package; without the converter it is about 250 MiB.
 
 Acceptance (`node --test apps/desktop/scripts/*.test.mjs`): `the .rpm installs what the .deb
 does, without the apt key, and removes all of it`, `rpm inspection accepts the same files`,
