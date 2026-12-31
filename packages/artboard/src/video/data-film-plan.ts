@@ -14,7 +14,7 @@ export interface FilmTable {
   /** what the values are, where the table says it */
   title?: string
   /** how much the reading left out or put together, for the notices */
-  left?: { hidden?: number; totals?: number; summed?: number }
+  left?: { hidden?: number; totals?: number; summed?: number; unnamed?: number }
 }
 
 /** the looks a film is drawn in (data-film-look.ts), by their style's id; the first by default */
@@ -41,7 +41,7 @@ export interface FilmOptions {
 export type FilmProblem = 'no-names' | 'no-periods' | 'negative' | 'empty'
 /** what a film leaves out or fills in (the spec, Notices) */
 export interface FilmNotice {
-  code: 'periods' | 'names' | 'gaps' | 'rest' | 'last' | 'hidden' | 'totals' | 'summed'
+  code: 'periods' | 'names' | 'gaps' | 'rest' | 'last' | 'hidden' | 'totals' | 'summed' | 'unnamed'
   n: number
   of?: number
   period?: string
@@ -63,6 +63,7 @@ const NOTICES: Record<FilmNotice['code'], (n: FilmNotice) => string> = {
   hidden: ({ n }) => `${n} hidden row(s) or column(s) are left out`,
   totals: ({ n }) => `${n} row(s) or column(s) of totals are left out`,
   summed: ({ n }) => `${n} value(s) were added to another of the same name and period`,
+  unnamed: ({ n }) => `${n} value(s) without a name or a period are left out`,
 }
 export const noticeText = (n: FilmNotice): string => NOTICES[n.code](n)
 
@@ -115,10 +116,12 @@ export function filmPlan(
   source: FilmTable,
   { kind, portrait, rest = 'Other' }: Pick<FilmOptions, 'kind' | 'portrait' | 'rest'>,
 ): { table: FilmTable; notices: FilmNotice[]; problem?: FilmProblem; seconds: number } {
-  const notices: FilmNotice[] = (['hidden', 'totals', 'summed'] as const).flatMap((code) => {
-    const n = source.left?.[code]
-    return n ? [{ code, n }] : []
-  })
+  const notices: FilmNotice[] = (['hidden', 'totals', 'summed', 'unnamed'] as const).flatMap(
+    (code) => {
+      const n = source.left?.[code]
+      return n ? [{ code, n }] : []
+    },
+  )
   const room = ROOM[kind][portrait ? 1 : 0]
   // values of no named period: a line goes along their labels; one row: a ring shares it out
   let table =

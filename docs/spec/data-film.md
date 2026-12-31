@@ -45,9 +45,11 @@ periods (when) and a value per name and period.
 A **long table** has one value a row, in three columns of any order (decision 2026-12-31): text
 names, periods that read as time, and numbers, the last column of numbers being the values. It is
 long only when a name comes again at another period; any other table of three columns is read as
-above. Its periods are sorted when they are dates, years or ISO dates, and else stand in the order
-they first come in; values of the same name and period are added; a row without a name or a period
-is left out. Time runs down the rows; across the columns swaps names and periods.
+above. Its periods are sorted when they are dates, years or ISO dates, or all months or
+all quarters without a year (by their place in the year), and else stand in the order they first
+come in. Values of the same name and period are added; dates whose format hides the year (`mmm`)
+are the same period only within one year, and show it when a label would come twice. A value
+without a name or a period is left out and said. Time runs down the rows; across the columns swaps names and periods.
 
 ## The film
 
@@ -121,7 +123,7 @@ parameters of other names hold 200 characters. A version without it counts the t
 `filmPlan` gives them as codes, which the dialog words in the user's language and the CLI in
 English: `periods` (every n-th shown), `names` (n of m shown), `gaps` (n bridged), `rest` (n
 names in Other), `last` (a ring shows one period), and what the reading left out (`left`):
-`hidden`, `totals` (rows and columns), `summed` (values added to another). Problems, which make no film: `no-names`
+`hidden`, `totals` (rows and columns), `summed` (values added to another), `unnamed` (a long table's values without a name or a period). Problems, which make no film: `no-names`
 (a race of one name), `no-periods` (a line of one period), `negative` (a ring), `empty`
 (a ring whose values are all 0).
 
@@ -142,8 +144,8 @@ hidden rows, styles and films made again had a budget of 450 lines without tests
 first column`, `dates read as the cell shows them`, `one value column is one period`, `more
 than 12 names are all read`, `errors and blanks are gaps`, `the unit comes from the number
 format`, `a long table: a name, a point in time and a value in each row`, `dates of a long table
-are sorted, and values of one name and date are added`, `a table of three columns that is not long
-is read as before`, `totals are left out, unless nothing else is there`, `hidden rows and columns
+are sorted, and values of one name and date are added`, `months without a year of two years stay
+apart`, `a table of three columns that is not long is read as before`, `totals are left out, unless nothing else is there`, `hidden rows and columns
 are left out`.
 
 `packages/artboard/src/video/data-film.test.ts`: `every kind survives save and reopen

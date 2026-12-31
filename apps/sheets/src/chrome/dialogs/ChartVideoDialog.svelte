@@ -58,6 +58,7 @@
     hidden: 'dlgFilmHidden',
     totals: 'dlgFilmTotals',
     summed: 'dlgFilmSummed',
+    unnamed: 'dlgFilmUnnamed',
   }
   const chrome = getChrome()
   const t = $derived(chrome.t)

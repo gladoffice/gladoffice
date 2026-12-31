@@ -127,7 +127,7 @@
   /** Escape, ✕ or the backdrop: ignored while a video is being made, which only the progress
    *  row's Cancel stops (docs/spec/video.md, 4; shell.md, Closing never cancels silently) */
   const dismiss = () => {
-    if (exporting && animated) return
+    if (exporting && (animated || frames)) return
     close()
   }
   const config = getEditorConfig()
@@ -387,6 +387,7 @@
         if (asClips && clipped.length) {
           const { withSlideClips } = await import('../../export/pptx-clips')
           videoAbort = new AbortController()
+          frames = { done: 0, total: 0, realtime: false }
           deck = await withSlideClips(deck, clipped, {
             signal: videoAbort.signal,
             onProgress: (done, total) => (frames = { done, total, realtime: false }),
@@ -569,7 +570,7 @@
     } catch (err) {
       // a cancelled video: nothing saved, the dialog stays for another try
       if (err instanceof DOMException && err.name === 'AbortError') {
-        if (animated) toast(t('Export cancelled'))
+        if (animated || frames) toast(t('Export cancelled'))
         return
       }
       console.error(err)
@@ -754,7 +755,7 @@
     </label>
     <p class="macros-note">
       {t(
-        'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
+        'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
       )}
     </p>
   {/if}

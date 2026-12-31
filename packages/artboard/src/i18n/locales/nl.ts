@@ -854,8 +854,8 @@ export default {
   'Black and white': 'Zwart-wit',
   'Print hidden slides': 'Verborgen dia’s afdrukken',
   'As video clips: {list}': 'As video clips: {list}',
-  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
   'Include hidden slides': 'Verborgen dia’s opnemen',
   'Frame slides': 'Dia’s omlijnen',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

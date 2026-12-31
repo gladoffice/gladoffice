@@ -167,19 +167,19 @@ describe('the table of a chart film (docs/spec/data-film.md)', () => {
       unit: {},
       along: 'rows',
       title: 'Stays',
-      left: { hidden: 0, totals: 0, summed: 0 },
+      left: { hidden: 0, totals: 0, summed: 0, unnamed: 1 },
     })
     expect(filmTable(grid, { periods: 'columns' })).toMatchObject({
       names: ['2021', '2022', '2023'],
       periods: ['Porto', 'Lisbon'],
       along: 'columns',
     })
-    // the date first, no heading, months in the order they come in
+    // the date first, no heading, months in the year's order
     const months = [
-      ['Jan', 'A', 1],
       ['Feb', 'A', 2],
       ['Mar', 'A', 3],
       ['Jan', 'B', 4],
+      ['Jan', 'A', 1],
     ]
     expect(filmTable(months)).toMatchObject({
       names: ['A', 'B'],
@@ -216,6 +216,27 @@ describe('the table of a chart film (docs/spec/data-film.md)', () => {
       left: { summed: 1 },
     })
     expect(table?.periods[1]).toMatch(/^Feb\.? 2024$/)
+  })
+
+  it('months without a year of two years stay apart', () => {
+    const grid = [
+      ['Month', 'Shop', 'Sold'],
+      [45292, 'A', 10], // January 2024
+      [44927, 'A', 1], // January 2023
+      [44958, 'A', 2],
+      [44928, 'A', 4],
+    ]
+    const formats = grid.map((_, r) => [r ? 'mmm' : undefined, undefined, undefined])
+    const table = filmTable(grid, { formats })
+    expect(table).toMatchObject({ values: [[5, 2, 10]], left: { summed: 1 } })
+    expect(table?.periods.map((p) => p.replace('.', ''))).toEqual([
+      'Jan 2023',
+      'Feb 2023',
+      'Jan 2024',
+    ])
+    // one year: as the cells show them
+    const one = filmTable(grid.toSpliced(1, 1), { formats: formats.slice(1) })
+    expect(one?.periods.map((p) => p.replace('.', ''))).toEqual(['Jan', 'Feb'])
   })
 
   it('a table of three columns that is not long is read as before', () => {

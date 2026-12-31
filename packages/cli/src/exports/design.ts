@@ -263,7 +263,7 @@ async function pptx({ input, args, ctx }: ExportCall): Promise<Produced> {
       code: 'slides_beyond_clicks',
       message: `clicks cannot show all of the animation of slide ${made.beyondClicks.join(', ')}`,
       suggestion:
-        '--exact writes these slides as video clips, one for each click: they play as they are, but nothing on them can be edited',
+        '--exact writes these slides as video clips, one for each click: they play as they are, but nothing on them can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds',
     })
   // the fly-through's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
   if (made.flyThroughLosses?.length)

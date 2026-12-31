@@ -31,6 +31,7 @@ export const de = {
   dlgFilmHidden: 'Hidden rows or columns left out: {n}.',
   dlgFilmTotals: 'Total rows or columns left out: {n}.',
   dlgFilmSummed: 'Values added to another of the same name and time: {n}.',
+  dlgFilmUnnamed: 'Values without a name or time left out: {n}.',
   dlgFilmAgain: 'Update an earlier chart video…',
   dlgFilmAgainNote:
     'The chart in “{name}” is drawn again from this table, as a new file. What you added to the video stays.',

@@ -8,7 +8,13 @@ import { joined, pausesOf, stopsOf } from '../animation/slide-timeline'
 import { buildTimeline } from '../animation/timeline'
 import { videoFrame } from '../media/import'
 import { createMedia } from '../media/media'
-import type { ArtboardDocument, ElementAnimation, MediaElement, Page } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ElementAnimation,
+  MediaElement,
+  Page,
+} from '../types'
 import { forEachElement, pageHeight } from '../utils/pages'
 import { frameCount } from './video/plan'
 
@@ -42,9 +48,15 @@ export function clipSlides(doc: ArtboardDocument): number[] {
 
 function textOf(page: Page): string {
   const said: string[] = []
-  forEachElement(page, (el) => {
-    if (el.type === 'text' && !el.hidden) said.push(el.text)
-  })
+  const walk = (els: readonly CanvasElement[]) => {
+    for (const el of els) {
+      if (el.hidden) continue
+      if (el.type === 'text') said.push(el.text)
+      if (el.alt) said.push(el.alt)
+      if (el.type === 'group') walk(el.children)
+    }
+  }
+  walk(page.elements)
   return said.join('\n').slice(0, 2000)
 }
 

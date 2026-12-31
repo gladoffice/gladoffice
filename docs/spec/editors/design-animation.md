@@ -436,8 +436,10 @@ are used as they are, and load when such a slide is first shown.
   for each segment (`exportVideo` with `part`: 1080 px on the short side, 30 fps, with its sound),
   over each other at the slide's size, the poster its first picture. The first plays with the
   slide; a click shows and starts the next. The slide keeps its background, transition with its
-  sound, and notes, its segments' joined; the first clip's alternative text is the slide's text.
-  Nothing on it can be edited, and the file grows by about 1 MB for every ten seconds. A sound that
+  sound, and notes, its segments' joined; the first clip's alternative text is the slide's text
+  and the `alt` of what shows on it. Nothing on it can be edited, its links and click triggers stop
+  working, and the file grows by about 1 MB for every ten seconds; the dialog and the CLI say so.
+  While the clips are made only Cancel stops the export, as for a video. A sound that
   runs over a pause point stops there and goes on after the click. A browser that writes no MP4
   makes no file. Not offered for a deck with a recorded talk or a fly-through, which time the slides
   themselves. Acceptance (`pptx-clips.test.ts`): `only a slide whose timeline clicks cannot carry is

@@ -849,8 +849,8 @@ export default {
   'Black and white': 'Černobíle',
   'Print hidden slides': 'Tisknout skryté snímky',
   'As video clips: {list}': 'As video clips: {list}',
-  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
   'Include hidden slides': 'Zahrnout skryté snímky',
   'Frame slides': 'Orámovat snímky',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

@@ -354,12 +354,13 @@ describe('data film', () => {
 
   it('what the reading left out is said', () => {
     const plan = filmPlan(
-      { ...cities, left: { hidden: 2, totals: 0, summed: 3 } },
+      { ...cities, left: { hidden: 2, totals: 0, summed: 3, unnamed: 1 } },
       { kind: 'race' },
     )
     expect(plan.notices).toEqual([
       { code: 'hidden', n: 2 },
       { code: 'summed', n: 3 },
+      { code: 'unnamed', n: 1 },
     ])
   })
 })

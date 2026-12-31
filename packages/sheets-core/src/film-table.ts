@@ -110,8 +110,8 @@ const without = <T>(
   grid.flatMap((row, r) => (rows.includes(r) ? [] : [row.filter((_, c) => !columns.includes(c))]))
 
 /// The table in a grid of raw values, or null when there is nothing to chart. `left` counts
-/// what is not in it: hidden rows and columns, totals, and values added to another of the same
-/// name and period.
+/// what is not in it: hidden rows and columns, totals, values added to another of the same
+/// name and period, and a long table's values without a name or a period.
 export function filmTable(given: Grid, options: FilmTableOptions = {}) {
   const { date1904 = false, periods, hidden = { rows: [], columns: [] } } = options
   const grid = without(given, hidden.rows, hidden.columns)
@@ -146,6 +146,16 @@ const isDate = (grid: Grid, formats: Formats | undefined, date1904: boolean) => 
   }
 }
 
+const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ')
+const CYCLES: readonly ((label: string) => number)[] = [
+  (l) => (/^[a-z]+\.?$/i.test(l) ? MONTHS.indexOf(l.slice(0, 3).toLowerCase()) : -1),
+  (l) => Number(/^(\d{1,2})月$/.exec(l)?.[1] ?? -1),
+  (l) => Number(/^q([1-4])$/i.exec(l)?.[1] ?? -1),
+]
+/// Each label's place in the year when all are months, or all quarters, with no year.
+const yearPlaces = (labels: readonly string[]): number[] | undefined =>
+  CYCLES.map((place) => labels.map(place)).find((places) => places.every((n) => n >= 0))
+
 /// A table of one value a row: of its three columns one holds the points in time, one the names
 /// (text, each at several points in time) and the last of numbers the values. Null for any other.
 function longTable(
@@ -177,32 +187,48 @@ function longTable(
   if (period === undefined || numeric.includes(name)) return null
 
   const top = isNumber(grid[0]![value]) ? 0 : 1
-  const full = at.slice(top).filter((r) => text(r, name) && text(r, period))
-  const kept = full.filter((r) => !isTotal(grid[r]![name]) && !isTotal(grid[r]![period]))
+  const body = at.slice(top)
+  const own = body.filter((r) => !isTotal(grid[r]![name]) && !isTotal(grid[r]![period]))
+  const named = (r: number) => !!text(r, name) && !!text(r, period)
+  const kept = own.filter(named)
+  const unnamed = own.filter((r) => isNumber(grid[r]![value]) && !named(r)).length
   const names = [...new Set(kept.map((r) => text(r, name)))]
-  const when = new Map<string, number | string>()
+  // a date whose format hides the year (`mmm`) is one moment only within its year
+  const moment = (r: number) => {
+    const bare = (formats?.[r]?.[period] ?? '').replace(/"[^"]*"|\\.|\[[^\]]*\]/g, '')
+    if (!dated(r, period) || /[ye]/i.test(bare)) return text(r, period)
+    return `${text(r, period)} ${displayText(grid[r]![period]!, 'yyyy', date1904)}`
+  }
+  const when = new Map<string, { sort: number | string; shown: string }>()
   for (const r of kept) {
     const v = grid[r]![period]!
-    const key = typeof v === 'number' ? v : text(r, period)
-    const known = when.get(text(r, period))
-    if (known === undefined || known > key) when.set(text(r, period), key)
+    const sort = typeof v === 'number' ? v : text(r, period)
+    const known = when.get(moment(r))
+    if (!known || known.sort > sort) when.set(moment(r), { sort, shown: text(r, period) })
   }
-  // text that sorts as time does; other labels keep the order they come in
+  // text that sorts as time does, or by its place in the year; other labels keep the order they
+  // come in
   const sorts = [...when.values()].every(
-    (v) => typeof v === 'number' || /^\d{4}(?:-\d\d){0,2}$/.test(v),
+    ({ sort }) => typeof sort === 'number' || /^\d{4}(?:-\d\d){0,2}$/.test(sort),
   )
-  const moments = [...when].sort(([, a], [, b]) => (sorts ? (a < b ? -1 : a > b ? 1 : 0) : 0))
-  const periods = moments.map(([label]) => label)
+  const places = sorts ? undefined : yearPlaces([...when.keys()])
+  const moments = [...when]
+    .map(([key, { sort, shown }], i) => ({ key, shown, sort: sorts ? sort : (places?.[i] ?? 0) }))
+    .sort((a, b) => (a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : 0))
+  const twice = new Set(moments.map((m) => m.shown)).size < moments.length
+  const periods = moments.map((m) => (twice ? m.key : m.shown))
   const values = names.map(() => periods.map((): number | null => null))
-  const [row, column] = [names, periods].map((list) => new Map(list.map((v, i) => [v, i])))
+  const [row, column] = [names, moments.map((m) => m.key)].map(
+    (list) => new Map(list.map((v, i) => [v, i])),
+  )
   let summed = 0
   for (const r of kept) {
     const v = grid[r]![value]
     if (!isNumber(v)) continue
-    const own = values[row!.get(text(r, name))!]!
-    const p = column!.get(text(r, period))!
-    if (own[p] !== null) summed++
-    own[p] = (own[p] ?? 0) + Number(v)
+    const line = values[row!.get(text(r, name))!]!
+    const p = column!.get(moment(r))!
+    if (line[p] !== null) summed++
+    line[p] = (line[p] ?? 0) + Number(v)
   }
   // a name at one point in time each: a wide table whose first column of numbers is years
   if (!values.some((own) => own.filter((v) => v !== null).length > 1)) return null
@@ -215,7 +241,7 @@ function longTable(
     unit: unitOf(pattern),
     along: flip ? ('columns' as const) : ('rows' as const),
     ...(top && text(0, value) ? { title: text(0, value) } : {}),
-    left: { totals: full.length - kept.length, summed },
+    left: { totals: body.length - own.length, summed, unnamed },
   }
 }
 
