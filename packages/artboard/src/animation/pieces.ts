@@ -191,6 +191,38 @@ export function artboardPieces(
     return out
   }
 
+  /**
+   * The browser orders a line's boxes as signs without a direction, so in text with a word
+   * that reads right to left each word stands between two marks of its own direction, a
+   * number between those of the word before it. `dir`: how the word's box reads, for its
+   * punctuation; `of`: the first word of a number in pieces (10:30), which stay together.
+   */
+  function wordTurns(segs: { s: string; w: number }[], texts: Text[]) {
+    const words: { s: string; mark: string; dir: string; of: number; num?: boolean }[] = []
+    // the letters: Arabic-Indic digits stand as numbers do
+    const RTL = /(?=\p{L})[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/u
+    let gap = '\n'
+    for (const { s, w } of segs) {
+      if (w < 0) gap += s
+      else if (words[w]) words[w]!.s += s
+      else words.push({ s: gap + s, mark: '', dir: '', of: w })
+      if (w >= 0) gap = ''
+    }
+    const base = (t: Text) => getComputedStyle(t.parentElement as HTMLElement).direction
+    if (!words.some((w) => RTL.test(w.s)) && !texts.some((t) => base(t) === 'rtl')) return []
+    words.forEach((w, i) => {
+      const before = /\n/.test(w.s) ? undefined : words[i - 1]
+      w.mark = RTL.test(w.s) ? '\u200f' : /\p{L}/u.test(w.s) ? '\u200e' : ''
+      if (before && w.mark && before.mark === w.mark && !before.num)
+        before.dir = w.mark === '\u200f' ? 'rtl' : 'ltr'
+      if (w.mark || !/\p{N}/u.test(w.s)) return
+      w.mark = (before && before.mark) || ''
+      w.num = true
+      if (before && before.num && !/^\s/.test(w.s)) w.of = before.of
+    })
+    return words
+  }
+
   /** wrap the text in segment spans; the spans of each animated segment, in order */
   function wrap(el: HTMLElement, by: string, clip: boolean, undos: (() => void)[]) {
     const texts = textNodes(el)
@@ -205,6 +237,7 @@ export function artboardPieces(
     })
     const segs = segment(joined, by)
     const units: HTMLElement[][] = []
+    const turns = wordTurns(segs, texts)
     let at = 0
     let i = 0
     const ranges = segs.map((s) => {
@@ -237,12 +270,26 @@ export function artboardPieces(
           outer.style.clipPath = 'inset(-0.3em -0.5em 0 -0.5em)'
           outer.appendChild(span)
         }
-        if (by === 'grapheme') {
-          if (!word || wordOf !== r.w) {
+        const turn = turns[r.w]
+        const own = turn && (turn.mark || turn.num)
+        if (by === 'grapheme' || own) {
+          const of = turn ? turn.of : r.w
+          if (!word || wordOf !== of) {
+            // a line breaks between words, never inside one or between one and its marks
             word = document.createElement('span')
             word.style.whiteSpace = 'nowrap'
             made.push(word)
-            wordOf = r.w
+            wordOf = of
+            if (own) {
+              const box = document.createElement('span')
+              if (turn.num) box.style.cssText = 'unicode-bidi:isolate;direction:ltr'
+              word.append(turn.mark, box, turn.mark)
+              word = box
+            }
+          }
+          if (own && by !== 'grapheme') {
+            outer.style.whiteSpace = 'pre-wrap'
+            outer.style.direction = turn.dir
           }
           word.appendChild(outer)
         } else made.push(outer)

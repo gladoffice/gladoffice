@@ -12,7 +12,7 @@ import type {
   TextElement,
   TextParagraph,
 } from '../types'
-import { elementAabb } from '../utils/geometry'
+import { elementAabb, rectsIntersect } from '../utils/geometry'
 import { remapCtaBar, remapSync } from '../utils/pages'
 import { clonePageWithNewIds, scaleInternals } from '../utils/resize'
 import { sampleId } from '../utils/sample'
@@ -487,16 +487,11 @@ function fillObject(slot: Slot, obj: CanvasElement): CanvasElement {
 
 // ───────────────────────────── collections
 
-const distinct = (vs: number[]) =>
-  vs
-    .slice()
-    .sort((a, b) => a - b)
-    .filter((v, i, all) => i === 0 || v - all[i - 1]! > 4)
-
 /**
  * Where n items go in the template's grid (group coordinates) and the scale they take:
  * the template's own places first, then the grid continued, in one row when the
  * template is a row that the page has room to continue, scaled down to stay on the page.
+ * Items less than half their height apart stand in one row, as many rows are staggered.
  */
 export function gridPlaces(
   items: Box[],
@@ -505,26 +500,48 @@ export function gridPlaces(
 ): { places: { x: number; y: number }[]; scale: number } {
   if (n <= items.length)
     return { places: items.slice(0, n).map(({ x, y }) => ({ x, y })), scale: 1 }
-  const xs = distinct(items.map((b) => b.x))
-  const ys = distinct(items.map((b) => b.y))
   const { width: w, height: h } = items[0]!
-  const px = xs.length > 1 ? xs[1]! - xs[0]! : w * 1.1
-  const py = ys.length > 1 ? ys[1]! - ys[0]! : h + (px - w)
-  const layout = (cols: number) => {
-    const rows = Math.ceil(n / cols)
-    const width = xs[0]! + (cols - 1) * px + w
-    const height = ys[0]! + (rows - 1) * py + h
-    const scale = Math.min(1, room.width / width, room.height / height)
-    return { cols, scale }
+  const tops = items
+    .map((b) => b.y)
+    .sort((p, q) => p - q)
+    .filter((y, i, all) => i === 0 || y - all[i - 1]! > h / 2)
+  const first = items.filter((b) => b.y < (tops[1] ?? Infinity)).sort((p, q) => p.x - q.x)
+  const right = Math.max(...first.map((b) => b.x + b.width))
+  const gap = first.length > 1 ? Math.max(0, first[1]!.x - first[0]!.x - first[0]!.width) : w * 0.1
+  const between =
+    tops.length > 1 ? Math.max(0, tops[1]! - Math.max(...first.map((b) => b.y + b.height))) : gap
+  // copies of the first item stand under the first row's, or in columns of their own width
+  // where a narrower item leaves no room for one
+  const fits = first.every((b, i) => !i || b.x - first[i - 1]!.x >= w)
+  const cols = fits
+    ? first.length
+    : Math.max(1, Math.floor((right - first[0]!.x + gap) / (w + gap)))
+  const step = Math.max(...first.map((b) => b.y)) - tops[0]! + h + between
+  const under = Math.max(tops.at(-1)! + step, ...items.map((b) => b.y + b.height + between))
+  const at = (k: number): Box => {
+    const row = Math.floor(k / cols)
+    const { x, y } = fits
+      ? first[k % cols]!
+      : { x: first[0]!.x + (k % cols) * (w + gap), y: tops[0]! }
+    const top = tops[row] ?? under + (row - tops.length) * step
+    return { x, y: y - tops[0]! + top, width: w, height: h }
   }
-  const grid = layout(Math.max(1, xs.length))
-  const row = ys.length === 1 ? layout(n) : grid
-  const { cols, scale } = row.scale >= grid.scale ? row : grid
-  const places = Array.from({ length: n }, (_, i) => ({
-    x: (xs[0]! + (i % cols) * px) * scale,
-    y: (ys[0]! + Math.floor(i / cols) * py) * scale,
-  }))
-  return { places, scale }
+  // the last row's free cells come first, unless one of them meets an item
+  const cells = cols * tops.length
+  const free = Array.from({ length: cells }, (_, k) => at(k)).slice(items.length)
+  const taken = free.some((c) => items.some((b) => rectsIntersect(b, c)))
+  const from = taken ? cells : Math.min(items.length, cells)
+  const layout = (place: (k: number) => Box) => {
+    const places = Array.from({ length: n }, (_, i) => items[i] ?? place(i - items.length))
+    const width = Math.max(...places.map((p) => p.x + p.width))
+    const height = Math.max(...places.map((p) => p.y + p.height))
+    return { places, scale: Math.min(1, room.width / width, room.height / height) }
+  }
+  const grid = layout((k) => at(from + k))
+  const row =
+    tops.length === 1 ? layout((k) => ({ ...at(k % cols), x: right + gap + k * (w + gap) })) : grid
+  const { places, scale } = row.scale >= grid.scale ? row : grid
+  return { places: places.map(({ x, y }) => ({ x: x * scale, y: y * scale })), scale }
 }
 
 function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {
@@ -536,10 +553,11 @@ function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {
       ? item.items
       : item.items.filter((parts) => parts.some(isOwn))
   const n = ctx.samples ? Math.max(tpl.length, items.length) : items.length
-  // the room on the page right of and below the collection's start, as wide as its margin
+  // the room on the page right of and below the collection's start, as wide as its margin,
+  // and never less than the template's own cards take
   const room = {
-    width: ctx.page.width - 2 * Math.max(0, slot.box.x),
-    height: ctx.page.height * 0.96 - slot.box.y,
+    width: Math.max(group.width, ctx.page.width - 2 * Math.max(0, slot.box.x)),
+    height: Math.max(group.height, ctx.page.height * 0.96 - slot.box.y),
   }
   const { places, scale } = gridPlaces(tpl, n, room)
   const made = places.map((at, i) => {

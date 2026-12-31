@@ -7036,7 +7036,10 @@ function applyTableStyleDisplay(
       if (styled.align && !ownSide) cell.styleAlign = styled.align
       // explicit tcMar stays on top
       if (styled.cellMarTwips) {
-        cell.cellMarTwips = { ...styled.cellMarTwips, ...(cell.cellMarTwips ?? {}) }
+        const own = cell.cellMarTwips ?? {}
+        cell.cellMarTwips = { ...styled.cellMarTwips, ...own }
+        const given = Object.entries(styled.cellMarTwips).filter(([side]) => !(side in own))
+        if (given.length) cell.styleMarTwips = Object.fromEntries(given)
       }
     })
   })

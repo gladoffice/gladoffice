@@ -5,6 +5,7 @@
   import { keepFocus } from '@gladoffice/ui/keep-focus'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { letterKey } from '@gladoffice/ui/letter-key'
+  import { isUndoOnSelect } from '@gladoffice/ui/editable-target'
   import type { SceneController } from './controller.svelte'
   import Outliner from './Outliner.svelte'
   import Properties from './Properties.svelte'
@@ -64,7 +65,8 @@
     if (
       target.closest(
         'input, select, textarea, [role="combobox"], [role="listbox"], [role="dialog"], [role="menu"]',
-      )
+      ) &&
+      !isUndoOnSelect(event)
     )
       return
     const mod = IS_MAC ? event.metaKey : event.ctrlKey

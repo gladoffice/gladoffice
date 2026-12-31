@@ -2211,7 +2211,10 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   takes the slot's style and the first sample paragraph's spacing; a list keeps its
   bullets or numbers. A collection repeats the template's item design for as many items as the
   content has (the template's own items first, then copies of the first), reflowed in
-  the template's grid and scaled down when a row would leave the page. What lies beside its
+  the template's grid and scaled down when a row would leave the page: beside the
+  template's own items or under all of them, never over one, also where the items of a row
+  stand at different heights (`more items than a staggered grid has stand beside or under
+its own, never over them`, `keep.test.ts`). What lies beside its
   cards, such as a heading, is content of its own, and its place there a slot. A table, chart or
   video takes a slot of its role, else a picture slot's box. Template decoration stays
   as it is; unused text, chart, table and collection slots are removed, an unused
