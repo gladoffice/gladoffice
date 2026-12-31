@@ -88,7 +88,8 @@ it('a zoom may begin with the scene', () => {
 
 it('the camera does not jump where a longer recording is cut, wherever the cut falls', () => {
   const cut = 10_000
-  for (let shift = 2000; shift <= 12_000; shift += 97)
+  // the cut itself among them
+  for (let shift = 2000; shift <= 12_000; shift += 50)
     for (const rest of [400, 900, 3000]) {
       const all = [
         stop(shift, shift + 1500, 30, 40),

@@ -33,10 +33,12 @@ export function stopsBetween(stops: readonly ZoomStop[], from: number, to: numbe
   return stops.flatMap((stop, i) => {
     const next = stops[i + 1]
     const gone = next && near(stop, next) ? next.at : stop.until + ZOOM_MOVE
-    const leavesAt = (cut: number) => stop.until <= cut && cut < gone
+    const leavesAt = (cut: number) => stop.until <= cut && cut <= gone
     const until = leavesAt(from) ? from + 1 : leavesAt(to) ? to : Math.min(stop.until, to)
     if (until <= from || stop.at >= to) return []
-    const at = stop.at > from ? Math.max(stop.at - from, ZOOM_PAN + 1) : 0
+    // one that begins right at a cut was not come to before it
+    const comes = stop.at > from || (from > 0 && stop.at === from)
+    const at = comes ? Math.max(stop.at - from, ZOOM_PAN + 1) : 0
     return [{ ...stop, at, until: until - from }]
   })
 }

@@ -11,18 +11,24 @@ import { createMedia } from '../../media/media'
 import { editor } from '../../store/editorStore.svelte'
 import { FakeRecorder, fakeRecorder, fakeStream } from '../../talk/fake-recorder'
 import { Takes } from '../../talk/takes'
-import { createShape } from '../../utils/factory'
+import { createPage, createShape } from '../../utils/factory'
 import type { ActionMark } from '../../video/action-zooms'
 import { closeEditor, openEditor, stubBrowser } from '../test-editor'
 import { ui } from '../uiState.svelte'
 
 vi.setConfig({ testTimeout: 60_000 })
 
-const clip = vi.hoisted(() => ({ marks: [] as ActionMark[], unreadable: false }))
+const clip = vi.hoisted(() => ({
+  marks: [] as ActionMark[],
+  unreadable: false,
+  /** what happens in the editor meanwhile */
+  reading: () => {},
+}))
 vi.mock('../../media/import', async (original) => ({
   ...(await original<object>()),
-  mediaFromFile: async (file: File) =>
-    clip.unreadable
+  mediaFromFile: async (file: File) => {
+    clip.reading()
+    return clip.unreadable
       ? null
       : createMedia({
           kind: 'video',
@@ -30,7 +36,8 @@ vi.mock('../../media/import', async (original) => ({
           mimeType: file.type,
           width: 960,
           height: 540,
-        }),
+        })
+  },
 }))
 vi.mock('../../video/watch-clip', () => ({ watchClip: async () => clip.marks }))
 
@@ -51,7 +58,7 @@ beforeEach(() => {
   opened = []
   refused = false
   now = 1000
-  Object.assign(clip, { marks: [], unreadable: false })
+  Object.assign(clip, { marks: [], unreadable: false, reading: () => {} })
   fakeRecorder()
   vi.stubGlobal('navigator', {
     ...navigator,
@@ -186,6 +193,30 @@ it('a recording past the 30 minutes of the video is offered as a file', async ()
   await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
   expect(lastToast()?.text).toBe('A video is at most 30 minutes long.')
   expect(editor.doc.pages).toHaveLength(1)
+})
+
+it('a scene filled while the recording is read leaves no room for it', async () => {
+  const exportFile = vi.fn(async (_: OfficeFile) => true)
+  await openEditor([createShape({})], {
+    kind: 'video',
+    width: 1920,
+    height: 1080,
+    context: { exportFile } as never,
+  })
+  editor.mapApart((doc) => {
+    doc.pages[0]!.advanceAfter = 9 * 60_000
+    doc.pages.push(
+      { ...createPage(), advanceAfter: 9 * 60_000, elements: [createShape({})] },
+      { ...createPage(), advanceAfter: 5000 },
+    )
+  })
+  editor.setPageIndex(2)
+  clip.reading = () => editor.mapApart((doc) => doc.pages[2]!.elements.push(createShape({})))
+  await record()
+  await stopAt(12 * 60_000)
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
+  expect(lastToast()?.text).toBe('A video is at most 30 minutes long.')
+  expect(editor.doc.pages).toHaveLength(3)
 })
 
 it('on the desktop the zooms follow the pointer', async () => {

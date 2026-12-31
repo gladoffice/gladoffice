@@ -116,10 +116,11 @@ export async function recordScene(
       takes?.clips(length).catch(() => (toast(message), [])) ?? []
     const sound = await clips(voices, t('The microphone could not be used.'))
     const picture = await clips(pictures, t('The camera could not be used.'))
+    const media = await importMedia(file, editor.doc.width)
+    // measured now: the video may have grown while the recording was read
     const fits = length <= screenRoom(editor.doc, page)
-    if (!fits) toast(t('A video is at most 30 minutes long.'))
-    const media = fits ? await importMedia(file, editor.doc.width) : null
-    if (!media) return await offerAll(saveExport, file, sound, picture)
+    if (media && !fits) toast(t('A video is at most 30 minutes long.'))
+    if (!media || !fits) return await offerAll(saveExport, file, sound, picture)
     const take = { screen: media, duration: length, voice: sound, camera: picture }
     editor.mapApart((doc) => void (landed = addScreenScenes(doc, page, take)))
     if (editor.page.id === page) {

@@ -68,6 +68,18 @@ it('a scene that holds something stays, and the recording is the next one', () =
   expect(doc).not.toHaveProperty('audio')
 })
 
+it('an empty scene that is hidden stays so, and the recording is the next one', () => {
+  const doc = video()
+  doc.pages[1]!.hidden = true
+  const [part] = addScreenScenes(doc, 'b', take)
+  expect(doc.pages.map((p) => [p.id, !!p.hidden])).toEqual([
+    ['a', false],
+    ['b', true],
+    [part!.page, false],
+  ])
+  expect(doc.audio).toMatchObject([{ start: 3100 }])
+})
+
 it('a recording longer than a scene goes on in the next ones, the camera too, under one voice', () => {
   const doc = video()
   const parts = addScreenScenes(doc, 'a', long(25 * MINUTE))

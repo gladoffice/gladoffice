@@ -320,7 +320,7 @@ export function outlineContent(
 }
 
 /** the text sizes tried on a plain slide, the largest that fits kept */
-const SCALES = [1.8, 1.5, 1.25, 1]
+const SCALES = [1.8, 1.5, 1.25, 1, 0.85, 0.7]
 
 const bottomOf = (page: Page) => Math.max(0, ...page.elements.map((el) => el.y + el.height))
 

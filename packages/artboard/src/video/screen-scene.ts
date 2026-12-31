@@ -44,7 +44,8 @@ export function addScreenScenes(
 ): ScreenPart[] {
   const found = doc.pages.findIndex(({ id }) => id === pageId)
   let at = found < 0 ? doc.pages.length - 1 : found
-  const taken = doc.pages[at]!.elements.length > 0
+  // a hidden scene would hide the recording
+  const taken = doc.pages[at]!.elements.length > 0 || !!doc.pages[at]!.hidden
   if (taken) at++
   const start = videoLength({ pages: doc.pages.slice(0, at) })
   const parts = sceneParts(0, Math.max(duration, SCENE_MIN)).map(({ from, to }, k): ScreenPart => {

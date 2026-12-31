@@ -3484,7 +3484,7 @@ lines with the desktop part, tests not counted; all of it loads on use.
   first: a clip is a data URL, and a string holds 2^29 characters. That is 13 minutes of a screen
   in motion all the time; one mostly at rest takes far less. Both limits are counted by the
   recorder's own pieces, one a second: the page is in the background then, where timers hardly run.
-- **What lands**, in one undo step: the scene the recording was started on when it is empty, else
+- **What lands**, in one undo step: the scene the recording was started on when it is empty and not hidden, else
   a new scene after it, as long as the recording, with
   - the recording as a video element, as large as the scene takes it, centred;
   - the camera's picture over it, muted, in the corner and shape a recorded talk begins with
@@ -3547,6 +3547,7 @@ a turned page is a change of view`, `the place of a change is where most of it i
 (`media/screenRecording.test.ts`) `a recording ends by itself at its limit`;
 (`video/screen-scene.test.ts`) `a recording fills an empty scene, with the camera over it and the
 voice on its lane`, `a scene that holds something stays, and the recording is the next one`,
+`an empty scene that is hidden stays so, and the recording is the next one`,
 `a recording longer than a scene goes on in the next ones, the camera too, under one voice`, `a
 rest too short for a scene takes some of the one before`, `at the cut no frame is missing or shown
 twice, and the sound goes on`, `the file holds a long recording once, and it opens as it was`,
@@ -3555,7 +3556,8 @@ twice, and the sound goes on`, `the file holds a long recording once, and it ope
 once`; (`packages/cli/tests/design-shared-clip.test.ts`) `the browser's page gets a clip that
 several scenes play once, in pieces`;
 (`components/dialogs/record-screen.test.ts`) `a recording of 25 minutes is three scenes, taken back
-by one undo after its zooms`, `a recording past the 30 minutes of the video is offered as a file`, `Record asks for the screen first, then the
+by one undo after its zooms`, `a recording past the 30 minutes of the video is offered as a file`,
+`a scene filled while the recording is read leaves no room for it`, `Record asks for the screen first, then the
 microphone, and only for what was chosen`, `a microphone refused ends the sharing and says so`,
 `the recording lands in one undo step and its zooms in another`, `a recording the video cannot take
 is offered as files`, `on the desktop the zooms follow the pointer`, `typing with a still pointer is found in the picture`, `a voice that cannot be read leaves the recording`, `closing the editor lets every device go`;

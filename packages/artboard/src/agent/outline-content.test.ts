@@ -139,6 +139,13 @@ describe('a document as a deck', () => {
     expect(two!.y).toBeGreaterThanOrEqual(one!.y + one!.height)
   })
 
+  it('six full cards still end on a slide for a phone', () => {
+    const phone = { width: 1080, height: 1920 }
+    const cards = Array.from({ length: 6 }, (_, i) => `### Part ${i}\n\n${'word '.repeat(39)}`)
+    const deck = outlineDeck(outlineContent(`# A\n\n## B\n\n${cards.join('\n\n')}`, 'f')!, phone)
+    for (const el of deck.pages[1]!.elements) expect(el.y + el.height).toBeLessThanOrEqual(1920)
+  })
+
   it('a table before short subsections keeps its slide', () => {
     const [, table, cards] = slides(
       '# A\n\n## B\n\n| Task | Owner |\n| --- | --- |\n| Deploy | Alex |\n\n### One\n\nx\n\n### Two\n\ny',
