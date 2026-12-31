@@ -375,7 +375,7 @@ export const versionHistory =
  * open carries it.
  */
 export const gitFolder =
-  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/workspace\/close-window)\.ts(?:\?|$)/
+  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits|to-folder)|lib\/workspace\/close-window)\.ts(?:\?|$)/
 
 /**
  * What an opened file's bytes decide, as ONE lazy chunk, `unknown-file`: where a file its name
@@ -655,7 +655,7 @@ export const imageSize =
  * `blur.ts` and `def.ts`, which layer styles and the filter dialog import without a filter.
  */
 export const imageFilters =
-  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
+  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|flare|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|rainbow|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
 
 /**
  * The dialogs of the image editor's adjustments as ONE chunk, `image-adjust`, loaded with the first
@@ -675,9 +675,45 @@ export const imageAdjust =
 export const imageDialogs =
   /\/packages\/image-editor\/src\/(?:size\/(?:CanvasSize|ImageSize)|rotate\/RotateAngle|text\/WarpText|layers\/LayerStyle)\.svelte(?:\?|$)/
 
+/**
+ * The image editor's small tools, panels and dialogs that only the opened editor loads, in FOUR
+ * chunks by what is used together, each on its first use: the painting, retouching, shape and pen
+ * tools (`image-tools`), the selections, Crop, Liquify and Mesh Warp (`image-select`), the Layers
+ * and History panels (`image-panels`), the filter and look dialogs (`image-looks`). 29 KB Brotli
+ * instead of 41 KB in 35 chunks, and later tools of a group open at once. A module a batch recipe or the
+ * agent takes without the editor (`select2/grow.ts`, `retouch/dabs.ts`, `looks/looks.ts`…) joins
+ * none of them, for the reason `imagePaint` gives.
+ */
+export const imageUseChunks: [name: string, modules: RegExp][] = [
+  [
+    'image-tools',
+    /\/packages\/image-editor\/src\/(?:tools\/(?:(?:bucket|focus|gradient|shapes|tone)\.svelte|heal|pen|spot-heal|stamp|paint\/dab|pen\/state\.svelte|retouch\/clone-brush\.svelte)\.ts$|tools\/(?:paint\/(?:Bucket|Dab|Gradient|Shape)Options|pen\/PenOptions|retouch\/RetouchOptions|ai-fill\/AiFillOption)\.svelte(?:\?|$)|pixel\/(?:options|pencil\.svelte)\.ts$|pixel\/(?:PencilOptions|PixelOption)\.svelte(?:\?|$))/,
+  ],
+  [
+    'image-select',
+    /\/packages\/image-editor\/src\/(?:tools\/(?:crop\.svelte|ellipse|magnetic|polygon-lasso|quick-select|select\/magnetic-options\.svelte|select2\/(?:options\.svelte|subject))\.ts$|tools\/(?:select\/(?:CropOptions|Hint|MagneticOptions)|select2\/QuickSelectOptions)\.svelte(?:\?|$)|warp\/(?:liquify\.svelte|mesh)\.ts$|warp\/(?:FingerOption|LiquifyOptions|MeshOptions)\.svelte(?:\?|$))/,
+  ],
+  [
+    'image-panels',
+    /\/packages\/image-editor\/src\/(?:(?:HistoryPanel|editor\/PopupMenus|layers\/LayersPanel)\.svelte(?:\?|$)|history-jump\.ts$|layers\/(?:adjustment|style-dialog)\.svelte\.ts$)/,
+  ],
+  [
+    'image-looks',
+    /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/blur-background-command)\.ts$)/,
+  ],
+]
+
 /** The image editor's readers and writers of animated files, ONE chunk (2.6 KB instead of 3.5 KB in 5). */
 export const imageAnimation =
   /\/packages\/image-editor\/src\/animation\/(?:apng|decode|encode|stills|webp-anim)\.ts$/
+
+/**
+ * Docs' ribbon, editor and table words in one language, always loaded together
+ * (docs-core's `loadDocsStrings`): one chunk per language, so a language other than English
+ * opens Docs with no request more than before (docs/spec/editors/document.md, First open).
+ */
+export const docsRibbonLocale =
+  /\/packages\/docs-core\/src\/i18n\/(?:editor|ribbon|table)\/(?!en\.ts$)([\w-]+)\.ts$/
 
 /**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a

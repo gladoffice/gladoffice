@@ -787,6 +787,7 @@
    opacity animation, so it shows even while a build keeps the main thread */
 .gladoffice-artboard .artboard-wait {
   animation: artboard-wait 0.15s ease-out 0.2s both;
+  --reduced-animation: artboard-wait 0s 0.2s both;
 }
 
 @keyframes artboard-wait {

@@ -139,7 +139,9 @@ async function audioJob(
     // a clip whose sound track the browser cannot decode is named in the notice
     hasSound: probeSound,
     soundStart: probeSoundStart,
+    signal,
   })
+  signal?.throwIfAborted()
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
   const job: AudioJob = {

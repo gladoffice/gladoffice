@@ -32,10 +32,12 @@ function check(field: Field, value: unknown, path: string): string | null {
       return field.maxLength && value.length > field.maxLength
         ? `${path}: at most ${field.maxLength} characters`
         : null
-    case 'enum':
-      return field.values.includes(value as string)
-        ? null
-        : `${path}: expected one of ${field.values.join(', ')}${typeof value === 'string' && didYouMean(value, field.values) ? ` (did you mean "${didYouMean(value, field.values)}"?)` : ''}`
+    case 'enum': {
+      const values = [...field.values, ...(field.own?.() ?? [])]
+      if (values.includes(value as string)) return null
+      const guess = typeof value === 'string' && didYouMean(value, values)
+      return `${path}: expected one of ${values.join(', ')}${guess ? ` (did you mean "${guess}"?)` : ''}`
+    }
     case 'color':
       return typeof value === 'string' &&
         (/^#[0-9a-f]{6}$/i.test(value) ||

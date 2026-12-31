@@ -5,7 +5,6 @@
 // design-item service and picker data come from the host (apps/web/src/style-service.ts).
 // The template library and PowerPoint come through the capabilities the host registers
 // first (apps/web/src/artboard-island.ts; docs/spec/architecture.md, Artboard capabilities).
-import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
 import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'

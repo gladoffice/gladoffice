@@ -5,6 +5,8 @@ import { flushSync } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import type { EditorContext } from '@gladoffice/platform'
 import { mountEditor } from './index'
+// the import mocked below brings its own words (i18n/en-late.ts)
+import './i18n/en-late'
 import { openVectorFile } from './utils/file-operations'
 
 vi.mock('./utils/file-operations', async (original) => ({

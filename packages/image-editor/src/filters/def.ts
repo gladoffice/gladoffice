@@ -45,6 +45,12 @@ export interface FilterDef {
   defaults(): FilterValues
   /** the dialog's fields, in order */
   fields: readonly Field[]
+  /**
+   * its light lies at a place, `placeX` and `placeY` (% of the picture): the dialog shows a handle
+   * there on the canvas, and a second one that sets `angle` and `size`, `size` % of the
+   * picture's longer side times `reach` away, at `angle` + `turn` degrees
+   */
+  place?: { turn: number; reach: number }
   /** the filter with these values (and its `data`): reads `src`, writes `dst` of the same size */
   render(values: FilterValues, data?: FilterData): Render
   /**
@@ -72,6 +78,7 @@ export function defineFilter<V extends FilterValues>(def: {
   fields: readonly Field[]
   render(values: V, data?: FilterData): Render
   patchFill?: true
+  place?: { turn: number; reach: number }
   grid?(values: V): number
   framed?(values: V): boolean
 }): FilterDef {

@@ -2,11 +2,13 @@
 // The editor's parts that load on first use stay out of its first open (docs/spec/svg-editor.md,
 // Lazy; quality.md, Budgets), and appear once they have arrived.
 import { fireEvent } from '@testing-library/svelte'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountApp, stubCanvasLayout } from './hooks/test/app-testing'
 import { SRC, staticGraph } from './hooks/test/static-graph'
+import { enLate } from './i18n/en-late'
 import { handleKit, layerMenu, timeline } from './lazy-parts'
 import { createPath } from './model/factories'
 import { enterMode } from './store/mode'
@@ -36,6 +38,11 @@ describe('lazy parts', { timeout: 30_000 }, () => {
       'model/shape-handles.ts',
       'components/CanvasStage/ShapeHandlesOverlay.svelte',
       'components/CanvasStage/NodeEditOverlay.svelte',
+      'components/CanvasStage/ArtboardOverlay.svelte',
+      'components/CanvasStage/SnapGuides.svelte',
+      'model/artboards.ts',
+      'io/export-part.ts',
+      'io/drawn-bounds.ts',
       'components/PropertiesPanel/PathSection.svelte',
       'components/PropertiesPanel/MarkerFields.svelte',
       'components/PropertiesPanel/ForeignSection.svelte',
@@ -56,6 +63,27 @@ describe('lazy parts', { timeout: 30_000 }, () => {
       'store/path-ops-actions.ts',
     ])
       expect(graph.has(part), part).toBe(false)
+  })
+
+  it('the English of late parts loads with them, and no first word is among it', () => {
+    const graph = staticGraph(join(SRC, 'mount.ts'))
+    expect(graph.has('i18n/en-late.ts')).toBe(false)
+    const late = Object.keys(enLate)
+    const wrong: string[] = []
+    for (const file of readdirSync(SRC, { recursive: true, encoding: 'utf8' })) {
+      const path = file.replaceAll('\\', '/')
+      if (!/\.(?:ts|svelte)$/.test(path) || /\.test\.ts$|\/test\/|^i18n\//.test(path)) continue
+      const source = readFileSync(join(SRC, path), 'utf8')
+      const named =
+        [...source.matchAll(/['"`]([\w-]+(?:\.[\w-]+)+)['"`]/g)].some(
+          ([, key]) => key! in enLate,
+        ) ||
+        [...source.matchAll(/`([\w-]+(?:\.[\w-]*)+)\$\{/g)].some(([, start]) =>
+          late.some((key) => key.startsWith(start!)),
+        )
+      if (named && !/^\s*import '[./]+\/i18n\/en-late'$/m.test(source)) wrong.push(path)
+    }
+    expect(wrong).toEqual([])
   })
 
   it("a rectangle's handles and Properties section load with the first selected rectangle", async () => {

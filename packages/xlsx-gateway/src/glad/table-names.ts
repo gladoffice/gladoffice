@@ -7,7 +7,11 @@ const FORMULA_TEXT =
   "|\\[(?:'.|[^\\[\\]']|\\[(?:'.|[^\\[\\]'])*\\])*\\]"
 
 const WORD = String.raw`\p{L}\p{M}\p{N}_.\\?`
-const TOKENS = new RegExp(`${FORMULA_TEXT}|(?<![${WORD}!])[${WORD}]+(?![${WORD}(!])`, 'gu')
+// the first sheet of a range of sheets, `Jan:Mar!A1`, is no table either
+const TOKENS = new RegExp(
+  `${FORMULA_TEXT}|(?<![${WORD}!])[${WORD}]+(?![${WORD}(!]|:[${WORD}]+!)`,
+  'gu',
+)
 
 export function renameTablesInFormula(
   formula: string,

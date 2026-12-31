@@ -94,7 +94,7 @@ export async function fontLayouter(dir: string): Promise<TextLayouter> {
         // (its cmap stays on the default instance)
         let instance = font
         const axes = {
-          ...(face.weight[0] !== face.weight[1] && font.variationAxes?.wght && { wght: weight }),
+          ...(face.weight[0] !== face.weight[1] && !!font.variationAxes?.wght && { wght: weight }),
           ...(face.stretch && { wdth: width }),
         }
         if (Object.keys(axes).length && font.getVariation) {

@@ -185,12 +185,18 @@ const typesMatch: [
   // `unknownFlyThrough` holds a fly-through of a kind this version does not know, written back as `flyThrough`;
   // `decor` records what the user's last whole style wrote (agent-editors.md, Design critic) and
   // `show` is a deck's own Set Up Slide Show settings, `timeline` a slide's own clock with pause
-  // points: a document's, not a template's
+  // points, `hidesGraphics` PowerPoint's Hide background graphics: a document's, not a template's
   Same<
     (typeof PAGE_KEYS)[number],
     Exclude<
       keyof Page,
-      'extensions' | 'generated' | 'unknownFlyThrough' | 'decor' | 'show' | 'timeline'
+      | 'extensions'
+      | 'generated'
+      | 'unknownFlyThrough'
+      | 'decor'
+      | 'show'
+      | 'timeline'
+      | 'hidesGraphics'
     >
   >,
   Same<(typeof ELEMENT_KEYS)[number], Exclude<keyof CanvasElement, 'extensions'>>,

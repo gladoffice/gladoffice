@@ -10,6 +10,7 @@
   import type { AdjustSession } from '../adjust/registry'
   import type { DialogProps } from '../tools/context'
   import type { FilterDef, FilterValues } from './filter'
+  import PlaceHandles from './PlaceHandles.svelte'
 
   let { ctx, close, def, session }: DialogProps & { def: FilterDef; session: AdjustSession } =
     $props()
@@ -39,6 +40,7 @@
   ok={() => (ok(), close())}
   cancel={() => (cancel(), close())}
 >
+  {#if def.place && session.preview}<PlaceHandles {ctx} {def} bind:values />{/if}
   {#each def.fields as field (field.key)}
     {#if field.kind === 'range'}
       <SliderField

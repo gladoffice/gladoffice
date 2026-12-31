@@ -22,6 +22,7 @@
     "./io/pdf-export": "./src/io/pdf-export.ts",
     "./io/batch-pdf": "./src/io/batch-pdf.ts",
     "./io/dialog-export": "./src/io/dialog-export.ts",
+    "./io/export-part": "./src/io/export-part.ts",
     "./io/headless-export": "./src/io/headless-export.ts",
     "./io/frames-export": "./src/io/frames-export.ts",
     "./io/text-outlines": "./src/io/text-outlines.ts",

@@ -287,17 +287,14 @@ export function previewAudio() {
       const fadeIn = part.clip.fadeIn ?? 0
       const fadeOut = part.clip.fadeOut ?? 0
       const end = into + part.duration
-      // a fade in as long as the stretch (or longer) ramps to where it has got at its end
-      if (fadeIn > into) {
-        const to = Math.min(fadeIn, end)
+      const { duration } = part.clip
+      const bends =
+        fadeIn + fadeOut > duration
+          ? [(duration * fadeIn) / (fadeIn + fadeOut)] // where the two fades meet
+          : [fadeIn, duration - fadeOut]
+      const stops = fadeIn > into || end > duration - fadeOut ? [end] : []
+      for (const to of [...bends.filter((t) => t > into && t < end), ...stops])
         gain.gain.linearRampToValueAtTime(clipGain(part.clip, to), at + (to - into) / 1000)
-      }
-      const outFrom = part.clip.duration - fadeOut
-      if (fadeOut > 0 && end > outFrom) {
-        if (outFrom > into)
-          gain.gain.setValueAtTime(clipGain(part.clip, outFrom), at + (outFrom - into) / 1000)
-        gain.gain.linearRampToValueAtTime(clipGain(part.clip, end), at + part.duration / 1000)
-      }
       if (rate !== 1) source.playbackRate.value = rate
       const gains = [gain]
       let out: AudioNode = source.connect(gain)

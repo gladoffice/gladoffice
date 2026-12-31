@@ -10,6 +10,7 @@
     ReparentBoneCommand,
   } from '../../store/bone-commands'
   import { msg } from '../../i18n'
+  import '../../i18n/en-late'
   import { getEditor } from '../../store/editor.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { autoRigNames, AutoRigCommand } from '../../library/auto-rig'

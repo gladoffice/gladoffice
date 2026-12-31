@@ -25,7 +25,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { isLang, platformShortcuts } from '@gladoffice/i18n'
-  import { FILE_MENU_LABELS } from './strings-file-menu'
+  import { fileMenuText } from './strings-file-menu'
   import type {} from './file-menu-host'
   import { placeDropdown, placeSubmenu } from './menu-position'
   import { installPopoverDismiss } from './popover-dismiss'
@@ -80,7 +80,6 @@
   let focusSubmenu = false
   let startAtEnd = false
   const menuId = $props.id()
-  const labels = $derived(FILE_MENU_LABELS[isLang(lang) ? lang : 'en'])
   const shellRequest = (type: string, detail?: unknown) => () =>
     window.dispatchEvent(new CustomEvent(type, { detail }))
   const items = $derived.by<FileMenuItem[]>(() => {
@@ -96,7 +95,7 @@
       ? []
       : [
           {
-            label: labels.new,
+            label: fileMenuText(lang, 'new'),
             command: 'file-menu.new',
             shortcut: offer.app ? '⌘N' : undefined,
             disabled: !canNew,
@@ -108,7 +107,10 @@
     ...(!viewer && offer.newFrom
       ? [
           {
-            label: offer.newFrom === 'asset' ? labels.newFromAsset : labels.newFromImageLibrary,
+            label:
+              offer.newFrom === 'asset'
+                ? fileMenuText(lang, 'newFromAsset')
+                : fileMenuText(lang, 'newFromImageLibrary'),
             command:
               offer.newFrom === 'asset'
                 ? 'file-menu.newFromAsset'
@@ -120,14 +122,14 @@
     ...(!viewer && offer.fromTemplate
       ? [
           {
-            label: labels.newFromTemplate,
+            label: fileMenuText(lang, 'newFromTemplate'),
             command: 'file-menu.newFromTemplate',
             onSelect: shellRequest('gladoffice-new-template-request'),
           },
         ]
       : []),
     {
-      label: labels.open,
+      label: fileMenuText(lang, 'open'),
       command: 'file-menu.open',
       shortcut: '⌘O',
       separatorBefore: !viewer,
@@ -155,7 +157,7 @@
     ...(offer.openWith.length > 1
       ? [
           {
-            label: labels.openWith,
+            label: fileMenuText(lang, 'openWith'),
             command: 'file-menu.openWith',
             children: offer.openWith.map((choice) => ({
               label: choice.label,
@@ -172,7 +174,7 @@
       ? []
       : [
           {
-            label: labels.save,
+            label: fileMenuText(lang, 'save'),
             command: 'file-menu.save',
             shortcut: '⌘S',
             disabled: !canSave,
@@ -180,7 +182,7 @@
           },
         ]),
     {
-      label: labels.saveAs,
+      label: fileMenuText(lang, 'saveAs'),
       command: 'file-menu.saveAs',
       shortcut: '⇧⌘S',
       disabled: !canSaveAs,
@@ -212,7 +214,7 @@
       ? []
       : [
           {
-            label: labels.rename,
+            label: fileMenuText(lang, 'rename'),
             command: 'file-menu.rename',
             onSelect: shellRequest('gladoffice-rename-request'),
           },
@@ -425,7 +427,7 @@
       open = !open
     }}
   >
-    {labels.file}</button
+    {fileMenuText(lang, 'file')}</button
   >
   <div
     bind:this={panel}
@@ -433,7 +435,7 @@
     class="gladoffice-file-menu-panel"
     popover="manual"
     role={open ? 'menu' : undefined}
-    aria-label={labels.file}
+    aria-label={fileMenuText(lang, 'file')}
   >
     <!-- keyed by command: the items read again as the menu opens (another offer adds rows)
          keep each row's element, so a row command search has shown stays that row -->

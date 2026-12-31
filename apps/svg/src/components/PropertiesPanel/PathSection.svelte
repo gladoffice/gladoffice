@@ -72,6 +72,7 @@
 
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
+  import '../../i18n/en-late'
   const editor = getEditor()
   const { t } = editor
   let { project, nodes }: { project: Project; nodes: SceneNode[] } = $props()

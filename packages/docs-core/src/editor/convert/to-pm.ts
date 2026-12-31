@@ -331,7 +331,7 @@ function keepOldProps(table: PmNode, before: PmNode): void {
     if (own) own.old = {}
     for (const [key, value] of Object.entries(was.attrs!)) {
       if (NOT_OLD.test(key) || JSON.stringify(value) === JSON.stringify(attrs[key])) continue
-      if (style && /^(styleFill|styleBorders|bold|color|collapsedBw)$/.test(key)) {
+      if (style && /^(styleFill|styleBorders|styleAlign|bold|color|collapsedBw)$/.test(key)) {
         const cells = (style.cells ??= {})
         Object.assign((cells[attrs.cellPlace as string] ??= {}), { [key]: value })
       } else if (own) own.old[key] = value
@@ -541,6 +541,7 @@ function tableNode(
               color: cell.styleColor ?? null,
               bold: cell.styleBold ?? false,
               align: cell.align ?? null,
+              styleAlign: cell.styleAlign ?? null,
               vAlign: cell.vAlign ?? null,
               borders: cell.borders ?? null,
               styleBorders: cell.styleBorders ?? null,

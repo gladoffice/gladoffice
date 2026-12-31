@@ -3,6 +3,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getEditor } from '../../store/editor.svelte'
   import { msg } from '../../i18n'
+  import '../../i18n/en-late'
   import { sanitizeMarkup } from '../../io/svg-preserve'
   import { linkedInMarkup } from '../../io/svg-serialization'
   import type { ForeignNode } from '../../model/types'

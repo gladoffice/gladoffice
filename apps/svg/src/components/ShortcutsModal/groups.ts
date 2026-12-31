@@ -4,6 +4,7 @@
 // dialog (ShortcutsModal.svelte), the command search (src/command-search.ts) and Help's
 // keyboard page (shortcut-list.ts) read them.
 import { platformShortcuts, type Lang } from '@gladoffice/i18n'
+import '../../i18n/en-late'
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
 import { REGION_KEYS } from '@gladoffice/ui/region-keys'
 import type { ShortcutGroup } from '@gladoffice/ui/shortcut-types'

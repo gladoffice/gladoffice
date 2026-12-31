@@ -35,28 +35,6 @@ const CURVES = [
   'cubic-bezier(0.4, 0, 0.6, 1)',
 ]
 
-/** animations of the editors that reduced motion does not stop */
-const PLAYS_REDUCED = [
-  // carets blink
-  'apps/docs/src/renderer/styles.css ProseMirror-cursor-blink',
-  'apps/docs/src/renderer/tiptap.css ProseMirror-cursor-blink',
-  // something is loading or recording
-  'apps/pdf/src/app/components/Busy.svelte spin',
-  'apps/pdf/src/app/components/stage/PageView.svelte pulse',
-  'packages/artboard/src/components/dialogs/RecordingBar.svelte ab-pulse',
-  'packages/artboard/src/components/dialogs/WebPresent.svelte ab-spin',
-  'packages/artboard/src/components/video/AudioLanes.svelte ab-pulse',
-  'packages/artboard/src/components/video/AudioLanes.svelte ab-spin',
-  'packages/artboard/src/gallery/TemplatePreview.svelte ab-spin',
-  'packages/artboard/src/stylepicker/StylePreview.svelte pulse',
-  'packages/music-library/src/LibraryList.svelte ml-spin',
-  // once
-  'apps/docs/src/renderer/password-form.css pwd-shake',
-  'apps/docs/src/renderer/styles.css comment-flash',
-  'packages/artboard/src/editor.css artboard-fade-up',
-  'packages/artboard/src/editor.css artboard-wait',
-]
-
 interface Motion {
   file: string
   selector: string
@@ -130,47 +108,20 @@ it('a motion uses the token curve, a keyword or a listed curve', () => {
   expect([...new Set(curves)].sort()).toEqual([...CURVES, token].sort())
 })
 
-it('an animation stops with reduced motion, but for the listed ones', () => {
-  // the shell's page and SVG Vector hold every motion in one rule; the other editors' frames
-  // load neither
-  const all = (file: string, selector: string) =>
-    motions
-      .filter(
-        (m) =>
-          m.file === file &&
-          m.selector === selector &&
-          /prefers-reduced-motion: reduce/.test(m.media),
-      )
-      .map((m) => `${m.property}: ${m.value}`)
-  expect(all('apps/web/src/panels.css', '*, *::before, *::after')).toEqual([
-    'transition: none !important',
-    'animation-duration: 2s !important',
+it('reduced motion holds the interface of the shell and of every editor frame in one rule', () => {
+  const still =
+    ":root:is([data-motion='reduced'], [data-motion='off']) :not(#reduced-motion, svg *)"
+  const rule = motions.filter((m) => m.file === 'packages/ui/src/reduced-motion.css')
+  expect(rule.map((m) => `${m.property}: ${m.value}`)).toEqual([
+    'transition: none',
+    'animation: var(--reduced-animation, none)',
   ])
-  expect(
-    all(
-      'apps/svg/src/styles/global.css',
-      '.gladoffice-svg *, .gladoffice-svg *::before, .gladoffice-svg *::after',
-    ),
-  ).toEqual([
-    'animation-duration: 0.01ms !important',
-    'animation-iteration-count: 1 !important',
-    'transition-duration: 0.01ms !important',
-  ])
-  const plays = motions.filter(
-    (m) =>
-      !/^apps\/(web|svg)\/src\//.test(m.file) &&
-      m.property === 'animation' &&
-      m.value !== 'none' &&
-      !/prefers-reduced-motion: no-preference/.test(m.media) &&
-      !m.selector.includes("[data-motion='full']") &&
-      !motions.some(
-        (other) =>
-          other.file === m.file &&
-          /prefers-reduced-motion: reduce/.test(other.media) &&
-          other.property === 'animation' &&
-          other.value === 'none' &&
-          m.selector.split(/,\s*/).every((part) => other.selector.split(/,\s*/).includes(part)),
-      ),
-  )
-  expect(listed(plays, (m) => animationName(m.value))).toEqual([...PLAYS_REDUCED].sort())
+  expect(rule[0]!.selector).toBe(`${still}, ${still}::before, ${still}::after`)
+  for (const page of ['apps/web/src/main.ts', 'apps/web/src/editor-runtime.ts'])
+    expect(readFileSync(new URL(page, root), 'utf8'), page).toContain(
+      "import '@gladoffice/ui/reduced-motion.css'",
+    )
+  // what would win over it
+  const wins = motions.filter((m) => m.value.includes('!important'))
+  expect(wins.filter((m) => !m.file.startsWith('apps/styles-site/'))).toEqual([])
 })

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice svg export` (docs/spec/svg-editor.md, Samples, (f)): a frame as PNG or WebP,
 // the animation as Lottie JSON or dotLottie.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { unzipSync, strFromU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
@@ -219,6 +219,90 @@ describe('svg export', () => {
       expect(r.json().detail).toMatchObject({ from: 'svg', width: 320, height: 180 })
       expect(readFileSync(join(dir, `ball.${to}`)).toString('hex', 0, 2)).toBe(magic)
     }
+  })
+
+  /** two rectangles, each in an artboard of its own */
+  async function icons(dir: string): Promise<string> {
+    const path = join(dir, 'icons.svg')
+    const board = `fill="none" data-gladoffice-artboard=""`
+    writeFileSync(
+      path,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">
+        <rect id="a" x="10" y="10" width="40" height="20" stroke="#000" stroke-width="2"/>
+        <rect id="b" x="120" y="10" width="30" height="30"/>
+        <rect id="Home" width="60" height="60" ${board}/>
+        <rect id="Bell" x="100" width="60" height="60" ${board}/>
+      </svg>`,
+    )
+    return path
+  }
+
+  it('svg export --ids writes only those layers, cropped to what they draw', async () => {
+    const dir = tempDir()
+    const path = await icons(dir)
+    const svg = await cli(
+      ['svg', 'export', path, '--format', 'optimized', '--ids', 'a', '--out', 'a.svg'],
+      dir,
+    )
+    expect(svg.code, svg.stderr).toBe(0)
+    const text = readFileSync(join(dir, 'a.svg'), 'utf8')
+    expect(text).toMatch(/viewBox="0 0 42 22"/)
+    expect(text.match(/<(rect|path)/g)).toHaveLength(1)
+    const pdf = await cli(['convert', path, '--to', 'pdf', '--ids', 'b', '--out', 'b.pdf'], dir)
+    expect(pdf.code, pdf.stderr).toBe(0)
+    expect(pdf.json().detail.pagePt).toEqual({ width: 22.5, height: 22.5 })
+    const missing = ['svg', 'export', path, '--format', 'pdf', '--ids', 'x', '--out', 'x.pdf']
+    expect((await cli(missing, dir)).json().code).toBe('target_not_found')
+    const moving = ['svg', 'export', path, '--format', 'gif', '--ids', 'a', '--out', 'x.gif']
+    expect((await cli(moving, dir)).json().code).toBe('invalid_argument')
+  })
+
+  it('svg read lists the artboards, and svg export --artboards writes each under its name', async () => {
+    const dir = tempDir()
+    const path = await icons(dir)
+    const { artboards } = (await cli(['svg', 'read', path], dir)).json().detail
+    expect(artboards).toMatchObject([
+      { name: 'Home', x: 0, y: 0, width: 60, height: 60 },
+      { name: 'Bell', x: 100, y: 0, width: 60, height: 60 },
+    ])
+    const folder = await cli(
+      ['svg', 'export', path, '--format', 'optimized', '--artboards', '--out', 'set'],
+      dir,
+    )
+    expect(folder.code, folder.stderr).toBe(0)
+    expect(readdirSync(join(dir, 'set')).sort()).toEqual(['Bell.svg', 'Home.svg'])
+    expect(readFileSync(join(dir, 'set', 'Bell.svg'), 'utf8')).toMatch(/viewBox="0 0 60 60"/)
+    const zip = await cli(['convert', path, '--to', 'pdf', '--artboards', '--out', 'set.pdf'], dir)
+    expect(zip.code, zip.stderr).toBe(0)
+    expect(Object.keys(unzipSync(readFileSync(join(dir, 'set.zip'))))).toEqual([
+      'Home.pdf',
+      'Bell.pdf',
+    ])
+    const both = ['--format', 'pdf', '--artboards', '--ids', 'a', '--out', 'y']
+    expect((await cli(['svg', 'export', path, ...both], dir)).json().code).toBe('invalid_argument')
+    // only beside the asked output, never in the system's temporary folder
+    const inside = await run(
+      ['svg', 'export', path, '--format', 'pdf', '--artboards', '--out', 'in', '--json'],
+      { cwd: dir, env: { ...env, GLADOFFICE_ALLOWED_ROOTS: dir } },
+    )
+    expect(inside.code, inside.stderr).toBe(0)
+    expect(readdirSync(join(dir, 'in')).sort()).toEqual(['Bell.pdf', 'Home.pdf'])
+    expect(readdirSync(dir).filter((name) => name.startsWith('artboard-'))).toEqual([])
+    const none = [
+      'svg',
+      'export',
+      join(dir, 'a.svg'),
+      '--format',
+      'pdf',
+      '--artboards',
+      '--out',
+      'z',
+    ]
+    writeFileSync(
+      join(dir, 'a.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0H9V9"/></svg>',
+    )
+    expect((await cli(none, dir)).json().code).toBe('target_not_found')
   })
 
   it('svg export refuses a format its output name does not have', async () => {

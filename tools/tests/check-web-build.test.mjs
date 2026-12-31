@@ -500,12 +500,14 @@ test("Docs first open holds no other language's dictionaries", () => {
     'packages/docs-core/src/i18n/app/fr.ts',
     'packages/docs-core/src/i18n/ribbon/zh-TW.ts',
     'packages/docs-core/src/i18n/ai/zh.ts',
+    'packages/docs-core/src/i18n/editor/fr.ts',
+    'packages/docs-core/src/i18n/table/zh.ts',
   ])
     assert.match(checkModuleGraph(build(module)).join(), /Another language's dictionary/)
   for (const module of [
     'packages/docs-core/src/i18n/app/en.ts',
     'packages/docs-core/src/i18n/ribbon/en.ts',
-    'packages/docs-core/src/i18n/strings-editor.ts',
+    'packages/docs-core/src/i18n/editor/en.ts',
   ])
     assert.deepEqual(checkModuleGraph(build(module)), [])
 })

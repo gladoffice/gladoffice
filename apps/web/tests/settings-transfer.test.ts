@@ -109,7 +109,7 @@ function storedKeys(): string[] {
   const keys = new Set<string>()
   for (const file of sources) {
     const text = readFileSync(resolve(repo, file), 'utf8')
-    if (!/localStorage|sessionStorage|settings\.(?:get|set)\b/.test(text)) continue
+    if (!/localStorage|sessionStorage|settings\.(?:get|set)\b|[lL]ocalPref/.test(text)) continue
     for (const match of text.matchAll(
       new RegExp(
         `(?:getItem|setItem|removeItem|settings\\.(?:get|set)(?:<[^>]*>)?)\\(\\s*${literal}`,
@@ -120,6 +120,9 @@ function storedKeys(): string[] {
     for (const match of text.matchAll(
       new RegExp(`\\b\\w*(?:KEY|Key|key)\\w*\\s*(?::\\s*[\\w<>\\[\\]| ]+)?=\\s*${literal}`, 'g'),
     ))
+      keys.add(match[2]!)
+    // a localStorage name wherever it is written: a constant of any name, a shared helper's argument
+    for (const match of text.matchAll(/(['"`])(gladoffice\.[a-z]+\.[a-z][A-Za-z]*)\1/g))
       keys.add(match[2]!)
   }
   return [...keys].filter((key) => !NOT_STORAGE.has(key)).sort()
@@ -238,6 +241,7 @@ describe('settings transfer', () => {
     // the scan finds the app's keys at all
     expect(keys).toContain('gladoffice.ui.language')
     expect(keys).toContain('gladoffice.ai.configuration')
+    expect(keys).toContain('gladoffice.image.looks')
     const unclassified = keys.filter((key) => !classified(key))
     expect(unclassified, 'add each to transfer-keys.ts, exported or excluded').toEqual([])
     // and no key is both
@@ -327,6 +331,23 @@ describe('settings transfer', () => {
     expect(to.local.getItem('gladoffice.ui.userName')).toBe('Ada')
     expect(to.local.getItem('gladoffice.ui.motion')).toBe('reduced')
     expect(to.local.getItem('gladoffice.shell.openWith:pdf')).toBe('pdf')
+  })
+
+  it('an import the storage has no room for loses none of the present settings', async () => {
+    const from = host()
+    from.local.setItem('gladoffice.image.looks', 'too long')
+    const { settings } = readBackup(
+      strToU8(JSON.stringify(await collectSettings(from.host, { version: '1' }))),
+    )!
+    const to = host()
+    to.local.setItem('gladoffice.image.looks', 'mine')
+    to.local.setItem('gladoffice.image.brushes', 'mine too')
+    to.local.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError')
+    }
+    await expect(applySettings(to.host, settings, ['editors'])).rejects.toThrow('full')
+    expect(to.local.getItem('gladoffice.image.looks')).toBe('mine')
+    expect(to.local.getItem('gladoffice.image.brushes')).toBe('mine too')
   })
 
   it('keys never exported are neither written nor read back', async () => {

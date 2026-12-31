@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
   effectiveCellBorders,
@@ -39,7 +41,7 @@ describe('table styles (tblStyle display)', () => {
       '<w:style w:type="table" w:styleId="Band"><w:name w:val="Band"/>' +
       '<w:tblStylePr w:type="firstRow"><w:tcPr><w:tcBorders>' +
       '<w:bottom w:val="single" w:sz="12" w:space="0" w:color="666666"/></w:tcBorders></w:tcPr></w:tblStylePr>' +
-      '<w:tblStylePr w:type="band1Horz"><w:tcPr><w:tcBorders>' +
+      '<w:tblStylePr w:type="band1Horz"><w:pPr><w:jc w:val="center"/></w:pPr><w:tcPr><w:tcBorders>' +
       '<w:top w:val="single" w:sz="4" w:space="0" w:color="4EA72E"/>' +
       '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="4EA72E"/>' +
       '<w:insideH w:val="nil"/></w:tcBorders></w:tcPr></w:tblStylePr>' +
@@ -59,6 +61,7 @@ describe('table styles (tblStyle display)', () => {
       }),
     )
     const line = { style: 'single', szEighths: 4, color: '4EA72E' }
+    expect(doc.styles.get('Band')!.tableDisplay?.band1Horz?.paraJc).toBe('center')
     expect(doc.styles.get('Band')!.tableDisplay?.band1Horz?.borders).toEqual({
       top: line,
       bottom: line,

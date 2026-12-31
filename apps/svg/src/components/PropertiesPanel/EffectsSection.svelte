@@ -19,6 +19,7 @@
   import Icon from '../Icon.svelte'
   import { eachNode } from './fields'
   import NumericProperty from './NumericProperty.svelte'
+  import '../../i18n/en-late'
 
   let { nodes }: { nodes: SceneNode[] } = $props()
 

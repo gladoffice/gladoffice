@@ -23,7 +23,7 @@ type FactoryPartial<T extends BaseNode> = Omit<Partial<T>, 'transform'> & {
   transform?: Partial<Transform>
 }
 
-const DEFAULT_FILL: Paint = { kind: 'solid', color: '#4f8cff' }
+export const DEFAULT_FILL: Paint = { kind: 'solid', color: '#4f8cff' }
 
 /** What Add stroke gives: a dark neutral, so it shows on the default blue fill. */
 export const DEFAULT_STROKE: Stroke = {

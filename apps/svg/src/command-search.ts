@@ -22,7 +22,6 @@ import { menusIn } from './components/MenuBar/menus'
 import { isAnimated } from './io/dialog-export'
 import { GROUPS } from './components/ShortcutsModal/groups'
 import { getLocaleMap } from './i18n'
-import { en } from './i18n/en'
 import type { Editor } from './store/editor.svelte'
 
 /**
@@ -41,7 +40,7 @@ async function exportEntries(
   return FORMATS.filter((format) => format !== 'webp' || webp).map((format) => {
     const key = FORMAT_DETAILS[format].labelKey
     const name = editor.t(key)
-    const nameEn = en[key as keyof typeof en]
+    const nameEn = getLocaleMap('en')![key]!
     return {
       id: exportCommand(format),
       name,
@@ -73,7 +72,10 @@ export function source(editor: Editor, header: HTMLElement): CommandSearchSource
     editor: 'svg',
     root,
     menus: () => [{ bar: '.menu-bar .gladoffice-menubar', menus: menusIn(editor) }],
-    dictionaries: () => [[getLocaleMap(editor.locale) ?? en, en]],
+    dictionaries: () => {
+      const english = getLocaleMap('en')!
+      return [[getLocaleMap(editor.locale) ?? english, english]]
+    },
     // Edit › Delete removes the selection without asking
     noRun: ['svg.edit.delete'],
     // Zoom is a menu button: its menu's Zoom in and Zoom out are the commands (docs/spec/

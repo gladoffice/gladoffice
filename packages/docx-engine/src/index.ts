@@ -26,6 +26,7 @@ export { reconcileGridColumns } from './table-widths'
 export {
   effectiveCellBorders,
   effectiveCellFill,
+  styleAlignOf,
   styledCell,
   type StyledCell,
   type StyledCellAt,

@@ -53,6 +53,8 @@ export interface SheetAllocation {
   readonly path: string
   readonly sheetId: number
   readonly relationshipId: string
+  /// GladOffice: of a copied sheet, its source's table names → its own
+  tableNames?: ReadonlyMap<string, string>
 }
 
 const INVALID_NAME_CHARACTERS = /[\\/?*[\]:]/

@@ -50,6 +50,7 @@ import {
   workerTracer,
   type Tracer,
 } from './trace-assets'
+import '../i18n/en-late'
 
 /** importVector's pages, read in the import worker File › Import Illustrator or PDF uses */
 const workerVectorReader =

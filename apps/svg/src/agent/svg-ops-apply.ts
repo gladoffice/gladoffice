@@ -30,21 +30,22 @@ import { clipRefusal, isMaskMode, maskRefusal } from '../model/clip'
 import { takesMarkers } from '../model/markers'
 import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
 import { findParentId } from '../model/geometry'
-import type {
-  AnimatableProperty,
-  BlendMode,
-  DropShadow,
-  Easing,
-  EasingPresetName,
-  KeyframeValue,
-  MarkerKind,
-  NodeId,
-  Paint,
-  Project,
-  SceneNode,
-  Stroke,
-  Transform,
-  Vec2,
+import {
+  ARTBOARD_ATTR,
+  type AnimatableProperty,
+  type BlendMode,
+  type DropShadow,
+  type Easing,
+  type EasingPresetName,
+  type KeyframeValue,
+  type MarkerKind,
+  type NodeId,
+  type Paint,
+  type Project,
+  type SceneNode,
+  type Stroke,
+  type Transform,
+  type Vec2,
 } from '../model/types'
 import { forAll, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { AddSnapshotCommand, cloneSnapshot, collectSubtrees } from '../store/editor-actions'
@@ -494,6 +495,8 @@ export const APPLY = {
         width: n(op, 'width')!,
         height: n(op, 'height')!,
         ...defined({ rx: n(op, 'rx'), ry: n(op, 'ry') }),
+        // an artboard with a paint would cover what it exports
+        ...(op.artboard ? { attrs: { [ARTBOARD_ATTR]: '' }, fill: { kind: 'none' } } : {}),
       } as Parameters<typeof createRect>[0]),
     ),
   addEllipse: (project, op, context) => {

@@ -2755,7 +2755,7 @@ stale cache sidecar converts with the engine's values`; (`packages/cli/tests/xls
     wherever the part is stored. The copy gets its own charts, tables (under new names),
     notes and threads, and shares pictures with its source; its printer settings are left
     out. Its charts (the full ranges of a filtered one too), sparklines and linked text boxes
-    read the copy's cells; a cell's formula keeps the sheet it names. A sheet with a PivotTable,
+    read the copy's cells, and a print area given as a table (`Prix[#All]`) names the copy's; a cell's formula keeps the sheet it names. A sheet with a PivotTable,
     slicer, form control, embedded object or a table loaded from a query is not duplicated: the
     editor refuses the copy with the reason the save would give (`sheetCopyProblem`,
     `src/glad/sheet-copy.ts` in the gateway). A copy shows its charts, pictures and shapes once
@@ -4429,7 +4429,10 @@ its function comes`.
   `a large sheet that names the column refuses the save instead of keeping the lost name`,
   `a line break is written in the column name as Excel writes it`,
   `a table with a hidden header row, and an edit below the header, keep the names`,
-  `a header typed after the table was made in the same session names its column`;
+  `a header typed after the table was made in the same session names its column`. The file has no
+  formula on such a table, so a name means the header that has it now, on the screen and in the
+  save (`a formula means the header that has the name now`); in a table of the file it means the
+  column that had it when the file was opened, in a new formula too;
   (`table-drag.test.ts`, with rows or columns inserted in the same save)
   `takes a header of a column inserted before, in formulas and names too`.
 - **Typing while the file loads (2026-12-30).** A cell whose content is on screen takes typing at

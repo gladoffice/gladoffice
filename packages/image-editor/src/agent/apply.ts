@@ -313,6 +313,8 @@ async function run(
       needPixels: (editing) => needPixels(doc, def, editing),
       whole: (filter, values) => wholeOf(doc, filter, values),
       renderOn: (label, render, whole) => renderOn(doc, label, render, whole),
+      name,
+      late: (key) => env.late?.(key) ?? late[key],
       ...(env.filter ? { filter: env.filter } : {}),
     })
   if (MODEL_OP_NAMES.has(def.op))
@@ -599,7 +601,11 @@ async function other(
     case 'deleteLayer': {
       const i = pick(doc, def, raw)
       if (doc.layers.length < 2) throw fail('the last layer stays', def)
+      needUnlocked(doc, def)
+      const { length } = doc.layers
       doc.removeLayer(i)
+      if (doc.layers.length === length)
+        throw fail('the last pixel layer stays, and so does a group with a locked layer', def)
       return `deleted layer #${i}`
     }
     case 'renameLayer': {

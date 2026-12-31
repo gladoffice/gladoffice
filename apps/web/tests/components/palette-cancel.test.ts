@@ -60,6 +60,7 @@ afterEach(async () => {
   ui.paletteOpen = false
   document.body.replaceChildren()
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
   Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
 })
 
@@ -68,6 +69,12 @@ function stubDialog(): void {
     configurable: true,
     value(this: HTMLDialogElement) {
       this.open = true
+    },
+  })
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.open = false
     },
   })
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {

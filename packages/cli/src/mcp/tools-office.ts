@@ -21,7 +21,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert files (app exports run in local Chrome; hyperframes, glad→zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
+      'Convert files (app exports run in local Chrome; hyperframes, glad→zip: a video composition). Several: `files` + an `out` folder.',
     positionals: [
       { key: 'file', description: 'source path', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
@@ -46,11 +46,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'ocr_lang',
         option: 'ocr-lang',
-        description: 'scanned pdf→docx/pptx/txt: OCR languages eng+deu (eng), none',
+        description: 'scanned pdf: eng+deu (eng), none',
       },
       'sheet',
-      { key: 'formatted', kind: 'boolean', description: 'xlsx→csv/tsv: shown text, not values' },
-      { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE, US' },
+      { key: 'formatted', kind: 'boolean', description: 'xlsx→csv/tsv: shown text' },
+      { key: 'region', description: 'xlsx→csv, csv→xlsx: e.g. DE' },
       {
         key: 'delimiter',
         choices: ['auto', 'comma', 'semicolon', 'tab'],
@@ -60,7 +60,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'markup',
         choices: ['all', 'none'],
-        description: 'docx→pdf: all shows comments and changes (default); none, the final text',
+        description: 'docx→pdf: all: comments and changes (default)',
       },
       { key: 'template', description: 'docx/md→glad: its look' },
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
@@ -84,6 +84,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       // an svg's export options (`svg export`; docs/spec/svg-editor.md, Samples, (f))
       { key: 'svgo', description: 'svg→svg: options JSON' },
       { key: 'text', choices: ['embed', 'outline', 'names'], description: 'svg→svg (names)' },
+      { key: 'ids', description: 'svg: layers a,b' },
+      { key: 'artboards', kind: 'boolean', description: 'svg: all, zipped' },
       { key: 'time', kind: 'number', description: 'svg: ms drawn' },
       { key: 'width', kind: 'number', description: 'svg: px; video→gif: 16-720 (480)' },
       { key: 'height', kind: 'number', description: 'svg: px' },
@@ -109,14 +111,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'mp4/webm',
       },
       { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4/webm' },
-      { key: 'recording', kind: 'boolean', description: 'mp4/webm: the recorded talk' },
+      { key: 'recording', kind: 'boolean', description: 'mp4/webm: the talk' },
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'video' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
       {
         key: 'run_code',
         option: 'run-code',
         kind: 'boolean',
-        description: 'video/gif: run the .glad code you trust (sandboxed); else posters',
+        description: 'video/gif: run trusted .glad code (sandboxed); else posters',
       },
     ],
   },

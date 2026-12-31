@@ -4,6 +4,7 @@
   import { t } from '../i18n/runtime.svelte'
   import { editorPageUrl } from '../editor-page-url'
   import { pageEditors } from '../page-editors'
+  import { MOTION_CHANGE } from '@gladoffice/platform/motion-level'
   import ErrorReport from './ErrorReport.svelte'
   import {
     workspace,
@@ -35,6 +36,16 @@
     if (!tab.mounted) return
     const message: ShellToEditor = { type: 'file-menu', ...fileMenuState(tab) }
     untrack(() => tab.send(message))
+  })
+  // the frame's interface holds still as this page's does (docs/spec/shell.md, Interface motion)
+  function markMotion() {
+    const root = tab.frame?.contentDocument?.documentElement
+    const level = document.documentElement.dataset.motion
+    if (root && level) root.dataset.motion = level
+  }
+  $effect(() => {
+    addEventListener(MOTION_CHANGE, markMotion)
+    return () => removeEventListener(MOTION_CHANGE, markMotion)
   })
 </script>
 
@@ -137,6 +148,7 @@
       data-editor-kind={tab.kind}
       title={t('editorFrameTitle', { kind: t(`label_${tab.kind}`), name: tab.title })}
       {src}
+      onload={markMotion}
       bind:this={tab.frame}
     ></iframe>
   {/if}

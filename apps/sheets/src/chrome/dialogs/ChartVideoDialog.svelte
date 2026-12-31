@@ -14,7 +14,7 @@
   import type { FilmPeriods } from '@gladoffice/sheets-core/film-table'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
-  import { filmFile, gridTable, type FilmGrid } from '../../renderer/chart-video'
+  import { filmFile, gridTable, type FilmGrid } from '../../renderer/chart-film-file'
   import { linkHost } from '../../renderer/link-host'
   import { getChrome } from '../context'
   import type { SheetsKey } from '../i18n'

@@ -5,6 +5,7 @@
   import HexField from '@gladoffice/ui/svelte/HexField.svelte'
   import HsvPicker from '@gladoffice/ui/svelte/HsvPicker.svelte'
   import { hexColor, parseColor } from './color'
+  import '../../i18n/en-late'
   const editor = getEditor()
   const { t } = editor
 

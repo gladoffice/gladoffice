@@ -5,7 +5,7 @@
 // near white, as the film's layers fill up one after the other. Added in linear light.
 import { within } from './blur'
 import { defineFilter } from './def'
-import { chance, encodeLinear, hash, LINEAR } from './light'
+import { addLight, chance, turnHue } from './light'
 
 /** how fast red, green and blue fill up, and the power of the light each needs */
 const FILL = [
@@ -28,10 +28,7 @@ export default defineFilter({
   render: (values) => (src, dst, progress) => {
     const amount = within(values.amount, 0, 100) / 100
     const { width, height } = src
-    const s = src.data
-    const d = dst.data
-    d.set(s)
-    if (!amount) return
+    if (!amount) return void dst.data.set(src.data)
     const size = within(values.size, 5, 100) / 100
     const angle = (within(values.angle, -180, 180) * Math.PI) / 180
     const next = chance(within(values.variation, 1, 20))
@@ -48,40 +45,25 @@ export default defineFilter({
       light: i < 3 ? 0.7 + next() * 0.6 : 0.25 + next() * 0.35,
       lean: (next() - 0.5) * 0.7,
     }))
-    // Hue turns the colours round the grey axis
-    const turn = (within(values.hue, -180, 180) * Math.PI) / 180
-    const c0 = (1 + 2 * Math.cos(turn)) / 3
-    const c1 = (1 - Math.cos(turn)) / 3 - Math.sin(turn) / Math.sqrt(3)
-    const c2 = (1 - Math.cos(turn)) / 3 + Math.sin(turn) / Math.sqrt(3)
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const px = x + 0.5 - width / 2
-        const py = y + 0.5 - height / 2
-        const inside = Math.max(0, reach - (px * ux + py * uy))
-        const side = py * ux - px * uy
-        let light = 0
-        for (const p of patches) {
-          const a = (inside + p.out) / p.deep
-          const b = (side - p.at - p.lean * inside) / p.wide
-          light += p.light * Math.exp(-a * a * 1.6 - b * b)
-        }
-        light *= amount
-        if (light < 0.004) continue
-        const [r, g, b] = FILL.map(([k, power]) => 1 - Math.exp(-k * light ** power)) as [
-          number,
-          number,
-          number,
-        ]
-        const leak = [c0 * r + c1 * g + c2 * b, c2 * r + c0 * g + c1 * b, c1 * r + c2 * g + c0 * b]
-        const i = (y * width + x) * 4
-        // half a level of noise, or the slow fall of the light shows as bands
-        const noise = hash(x, y, 7) / 2
-        for (let c = 0; c < 3; c++) {
-          const v = LINEAR[s[i + c]!]!
-          d[i + c] = encodeLinear(1 - (1 - v) * (1 - Math.max(0, Math.min(1, leak[c]!)))) + noise
-        }
+    const paint = turnHue(within(values.hue, -180, 180))
+    addLight(src, dst, progress, (x, y, out) => {
+      const px = x - width / 2
+      const py = y - height / 2
+      const inside = Math.max(0, reach - (px * ux + py * uy))
+      const side = py * ux - px * uy
+      let light = 0
+      for (const p of patches) {
+        const a = (inside + p.out) / p.deep
+        const b = (side - p.at - p.lean * inside) / p.wide
+        light += p.light * Math.exp(-a * a * 1.6 - b * b)
       }
-      if (progress && (y & 63) === 63) progress(y / height)
-    }
+      light *= amount
+      if (light < 0.004) return
+      paint(
+        FILL.map(([k, power]) => 1 - Math.exp(-k * light ** power)),
+        1,
+        out,
+      )
+    })
   },
 })

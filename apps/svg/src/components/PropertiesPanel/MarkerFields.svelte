@@ -6,6 +6,7 @@
   import type { MarkerKind, SceneNode } from '../../model/types'
   import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
+  import '../../i18n/en-late'
 
   let { nodes }: { nodes: SceneNode[] } = $props()
   const uid = $props.id()

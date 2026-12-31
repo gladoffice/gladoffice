@@ -11,7 +11,7 @@ import type {
   RecommendedKind,
 } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import type { FilmGrid } from '../renderer/chart-video'
+import type { FilmGrid } from '../renderer/chart-film-file'
 import type { ConsolidateConfig } from '../renderer/consolidate'
 import type { PdfExportRequest, WorkbookExportCsvRequest } from '../shared/desktop-api'
 import type {

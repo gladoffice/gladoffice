@@ -277,6 +277,16 @@ test('an anyOf choice appended, and an optional field added to a choice, are add
   )
 })
 
+test('a type that becomes the first of several choices is an addition; one that is lost is breaking', () => {
+  const field = (scaleContent) =>
+    contract({ ops: { design: { resizeDocument: { fields: { scaleContent } } } } })
+  const whole = { const: 'whole', type: 'string' }
+  const kinds = (choices) =>
+    classify(field({ type: 'boolean' }), field({ anyOf: choices })).map((c) => c.class)
+  assert.deepEqual(kinds([{ type: 'boolean' }, whole]), ['additive'])
+  assert.ok(kinds([{ type: 'integer' }, whole]).includes('breaking'))
+})
+
 test('any change to a oneOf is breaking: a new choice can make an input match two', () => {
   const field = (choices) =>
     contract({ ops: { design: { setX: { fields: { v: { oneOf: choices } } } } } })

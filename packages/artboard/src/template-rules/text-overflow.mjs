@@ -41,7 +41,9 @@ export function checkOverflow(el, runs, where, cat) {
       message: `${where}: a word is wider than its box (est ${Math.round(widestWord)}px vs ${el.width}px wide)`,
     })
   const wrapped = lines.reduce(
-    (sum, line) => sum + Math.max(1, Math.ceil(lineWidth(line) / el.width)),
+    // a single wide figure has nowhere to break
+    (sum, line) =>
+      sum + Math.max(1, Math.min([...line].length, Math.ceil(lineWidth(line) / el.width))),
     0,
   )
   const estHeight = wrapped * el.fontSize * (el.lineHeight || 1.2)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Export dialog's format tabs, apart from the dialog so the command search lists them
 // without loading it (docs/spec/command-search.md, Save as and export types).
+import '../../i18n/en-late'
 
 /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
 export type MediaFormat = 'mp4' | 'webm' | 'gif' | 'apng' | 'webp' | 'frames'
@@ -48,6 +49,9 @@ export const FORMAT_DETAILS: Record<
 export const FORMATS = Object.keys(FORMAT_DETAILS) as ExportFormat[]
 
 export const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'apng', 'webp', 'frames'])
+
+/** One picture: these also write a part (docs/spec/svg-editor.md, Export of a part). */
+export const STILL_FORMATS = new Set<ExportFormat>(['static-svg', 'png', 'pdf', 'optimized-svg'])
 
 /** a tab's `data-command`, and its search entry's id */
 export const exportCommand = (format: ExportFormat) => `svg.export.${format}`

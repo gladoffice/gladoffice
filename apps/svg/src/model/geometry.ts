@@ -401,6 +401,28 @@ function measureHull(path: string): Vec2[] {
   return points
 }
 
+type Cubic = readonly [Vec2, Vec2, Vec2, Vec2]
+
+/** The point of a cubic at `t`. */
+export function cubicAt([p0, p1, p2, p3]: Cubic, t: number): Vec2 {
+  const at = (k: 'x' | 'y') =>
+    (1 - t) ** 3 * p0[k] + 3 * (1 - t) * t * ((1 - t) * p1[k] + t * p2[k]) + t ** 3 * p3[k]
+  return { x: at('x'), y: at('y') }
+}
+
+/** Where a cubic turns on either axis: its extremes beside its ends. */
+export function cubicTurns([p0, p1, p2, p3]: Cubic): number[] {
+  return (['x', 'y'] as const).flatMap((k) => {
+    // a t² + 2 b t + c = 0
+    const c = p1[k] - p0[k]
+    const b = p2[k] - p1[k] - c
+    const a = p3[k] - p2[k] - c - 2 * b
+    const root = Math.sqrt(b * b - a * c)
+    const turns = Math.abs(a) < 1e-9 ? [-c / (2 * b)] : [(root - b) / a, (-root - b) / a]
+    return turns.filter((t) => t > 0 && t < 1)
+  })
+}
+
 /** A path's box with its curves at their extremes, as SVG's objectBoundingBox measures it. */
 export function pathBounds(path: string): BBox {
   const cubics = pathDataToCubicPaths(path)
@@ -413,17 +435,8 @@ export function pathBounds(path: string): BBox {
       const [p0, p3] = [vertices[before]!, vertices[i]!]
       const p1 = { x: p0.x + outTangents[before]!.x, y: p0.y + outTangents[before]!.y }
       const p2 = { x: p3.x + inTangents[i]!.x, y: p3.y + inTangents[i]!.y }
-      const at = (t: number, k: 'x' | 'y') =>
-        (1 - t) ** 3 * p0[k] + 3 * (1 - t) * t * ((1 - t) * p1[k] + t * p2[k]) + t ** 3 * p3[k]
-      for (const k of ['x', 'y'] as const) {
-        // where the curve turns on this axis: a t² + 2 b t + c = 0
-        const c = p1[k] - p0[k]
-        const b = p2[k] - p1[k] - c
-        const a = p3[k] - p2[k] - c - 2 * b
-        const root = Math.sqrt(b * b - a * c)
-        const turns = Math.abs(a) < 1e-9 ? [-c / (2 * b)] : [(root - b) / a, (-root - b) / a]
-        for (const t of turns) if (t > 0 && t < 1) points.push({ x: at(t, 'x'), y: at(t, 'y') })
-      }
+      const curve = [p0, p1, p2, p3] as const
+      for (const t of cubicTurns(curve)) points.push(cubicAt(curve, t))
     }
   }
   return boundsFromPoints(points)

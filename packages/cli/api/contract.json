@@ -151,6 +151,7 @@
     "convert": {
       "options": {
         "animated": "switch",
+        "artboards": "switch",
         "background": "value",
         "bitrate": "value",
         "bits": "value",
@@ -168,6 +169,7 @@
         "fps": "value",
         "height": "value",
         "html-format": "value",
+        "ids": "value",
         "lossless": "switch",
         "marks": "switch",
         "markup": "value",
@@ -199,7 +201,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names] [--ids a,b | --artboards] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -302,6 +304,7 @@
     "export": {
       "options": {
         "animated": "switch",
+        "artboards": "switch",
         "background": "value",
         "bitrate": "value",
         "bits": "value",
@@ -321,6 +324,7 @@
         "grid": "switch",
         "height": "value",
         "html-format": "value",
+        "ids": "value",
         "lossless": "switch",
         "marks": "switch",
         "markup": "value",
@@ -642,6 +646,7 @@
     },
     "svg": {
       "options": {
+        "artboards": "switch",
         "asset": "value",
         "background": "value",
         "category": "value",
@@ -668,7 +673,7 @@
         "x": "value",
         "y": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|apng|animated-webp|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|apng|animated-webp|mp4|webm|frames --out <file|folder> [--ids a,b | --artboards] [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]"
     },
     "text": {
       "options": {
@@ -11094,7 +11099,7 @@
               "hidden": {
                 "items": {
                   "maximum": 9007199254740991,
-                  "minimum": -9007199254740991,
+                  "minimum": 0,
                   "type": "integer"
                 },
                 "type": "array"
@@ -14174,6 +14179,9 @@
             "minimum": 0,
             "type": "number"
           },
+          "asLayer": {
+            "type": "boolean"
+          },
           "layer": {
             "minimum": 0,
             "type": "integer"
@@ -15551,6 +15559,47 @@
         "fields": {},
         "group": "size"
       },
+      "flare": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "hue": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "placeX": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "placeY": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 100,
+            "minimum": 5,
+            "type": "number"
+          }
+        },
+        "group": "filter"
+      },
       "flattenFrames": {
         "fields": {},
         "group": "frames",
@@ -16572,6 +16621,46 @@
           }
         },
         "group": "select"
+      },
+      "rainbow": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "placeX": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "placeY": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 200,
+            "minimum": 5,
+            "type": "number"
+          },
+          "width": {
+            "maximum": 50,
+            "minimum": 2,
+            "type": "number"
+          }
+        },
+        "group": "filter"
       },
       "rasterizeLayer": {
         "fields": {
@@ -31721,6 +31810,9 @@
       },
       "addRect": {
         "fields": {
+          "artboard": {
+            "type": "boolean"
+          },
           "fill": {
             "anyOf": [
               {
@@ -35010,6 +35102,9 @@
         "animated": {
           "type": "boolean"
         },
+        "artboards": {
+          "type": "boolean"
+        },
         "background": {
           "type": "string"
         },
@@ -35068,6 +35163,9 @@
             "folder",
             "single"
           ],
+          "type": "string"
+        },
+        "ids": {
           "type": "string"
         },
         "marks": {

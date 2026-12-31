@@ -841,7 +841,8 @@ pointer`.
     beats: a beat `b` ms into the piece plays at `start + (b − offset − pieceStart)`.
     `AudioClip.pieceStart` (ms, absent 0) is where the clip's `src` begins in the piece:
     the music picker renders a piece from its start trim, and writes that trim here (the
-    timeline's own start trim moves `offset` instead); an invalid one is dropped. Beats
+    timeline's own start trim moves `offset` instead); an invalid one is dropped. A clip
+    played faster or slower takes its beats along: `bpm × rate`, both trims over `rate`. Beats
     run across the whole video at `60000 / bpm` ms, a bar every `beatsPerBar` beats.
   - **Marks:** a bar mark is a full-height line in the ruler and a faint line behind the
     rows; a beat mark is a short tick in the ruler only. Marks closer than 6 px are left

@@ -944,7 +944,7 @@ another drawing with their pattern`.
   - `Edit › Paste names the keys where the clipboard may not be read, and pastes no older shapes`
   - `a picture that cannot be read shows a toast`
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
-  menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a
+  menu (Duplicate, Delete, Group, Ungroup, Make artboards, the four stacking commands, the bone entries); a
   shape is selected first unless it is already part of the selection. The menu stays inside
   the window.
 - **Align** with two or more layers aligns them to each other; with one layer it aligns it
@@ -1424,6 +1424,53 @@ just before the release still snaps the rotation`;
   `two keys at one time stay a jump in the animated SVG`). A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **Export of a part** (Beta, 2026-12-31; `io/export-part.ts`, `io/drawn-bounds.ts`): on the
+  still tabs (Static SVG, PNG, PDF, Optimized SVG) **Area** chooses the Whole drawing (what the
+  dialog opens with), the **Selection** (only when something is selected) or **All artboards**
+  (only when there are any; Artboards, below). A part is a still picture at the playhead, made
+  as a drawing of its own that the same exporters write:
+  - The picture is the box of what the layers draw, on whole pixels: a stroke by its width,
+    joins and caps, markers, blur and shadow (three deviations), a kept filter's region, cut
+    by clips and masks. A text counts by its glyphs' outlines, or by a generous estimate where
+    no carried font draws it. The file's own markers count by their full size whichever way
+    they turn, so an edge may stay empty; kept markup nobody could measure (a clone in the CLI,
+    which has no layout) gives the whole drawing's size. Hidden layers do not count; a selection that draws nothing says
+    so and cannot be saved.
+  - The selected layers come with the groups round them (their transform, opacity and effects)
+    and what clips or masks those groups; other layers stay out. A clipping shape or a mask
+    chosen alone brings its group. Kept definitions (gradients, clips, symbols, filters) and
+    the original of a clone come when a kept layer refers to them, stylesheets always; title,
+    description and keywords stay out, author and licence come.
+  - The background stays out of a selection; PNG follows its own Background choice.
+  - The file is named after the one selected layer, else the document; a typed name stays.
+  - Acceptance: `export-part.test.ts` (`the picture is the drawn box of the chosen layers, and
+the rest stays out`, `a stroke counts by half its width, its miters by their tips and its
+caps by their kind`, `what the layers refer to goes with them, and other definitions stay
+out`), `ExportDialog.area.test.ts` (`the selection is written cropped, in every still
+format`).
+- **Artboards** (Beta, 2026-12-31; `model/artboards.ts`): one file holds many icons, each
+  exported under its own name. An artboard is an ordinary rectangle layer without paint that
+  carries `data-gladoffice-artboard=""`; its layer name is the artboard's. So moving,
+  resizing, renaming, deleting, undo, copying and snapping are those of any layer, the format
+  needs no new version, and an older GladOffice, a browser or another program shows the whole
+  drawing as before. (Inkscape keeps its pages as `inkscape:page` in `sodipodi:namedview`,
+  also outside the SVG standard; reading and writing those is not built.)
+  - **Making one:** **Make artboards** in the layer menu puts one round each selected layer, of
+    its size and with its name, in one undo step; or **Artboard** in Properties › Rectangle
+    turns a drawn rectangle into one (its paint goes, or it would cover the icon) and back.
+  - **On the canvas** each shows a dashed edge and its name; the name selects and drags it. Its
+    contents stay where they are. The overlay is in `hooks/handles-kit.ts`, so it appears once
+    the idle editor has fetched that chunk, and costs the first open nothing.
+  - **Export:** All artboards writes a ZIP with a file for each in the tab's format, named
+    after it (characters a file system refuses become "-", a second same name gets "-2").
+    Each holds what meets the rectangle, cropped to it, with the drawing's background. A hidden
+    artboard is left out; one selected alone exports itself; in a wider selection artboards
+    draw nothing. A turned artboard exports its upright box.
+  - **CLI and MCP:** Samples, (f). The agent's `addRect` takes `artboard: true`.
+  - Acceptance: `hooks/artboards.test.ts` (`Make artboards puts one round each selected layer,
+named as it, in one undo step`, `an artboard's name on the canvas selects it and drags it;
+Delete removes it, undo returns it`), `all artboards go into a ZIP, each under its own name`,
+    `an artboard comes back from the saved file, and the file draws nothing for it`.
 - **APNG and animated WebP** (Beta, owner 2026-11-12):
   two tabs after GIF, **Animated PNG (APNG)** and **Animated WebP**, with the GIF's options
   (Scale, Background, Frames per second; disabled without animation, as GIF). The frames
@@ -2550,7 +2597,10 @@ tab but Properties`, tools/check-web-build).
   row scrolling sideways and with no shortcut hint. The editor never scrolls sideways, also after a drag (its root
   clips). Wider windows keep the three columns and show no button. One
   `@media (max-width: 720px)` block, before the coarse-pointer block.
-- **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; English
+- **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; the English
+  only late parts say (`en-late.ts`: Export, the timeline, the shortcuts list, the imports,
+  bones) loads with them (`the English of late parts loads with them, and no first word is
+among it`); English
   is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
   The editor's root names the language with the region tag the shell's page uses
   (`htmlLang`, `@gladoffice/i18n`: `zh-CN`, `ar-SA`), so the browser picks the same face for
@@ -2928,8 +2978,16 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
   ```text
   gladoffice svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|apng|animated-webp|mp4|webm|frames
     --out <file|folder> [--time <ms>] [--width <px> | --height <px> | --scale <n>]
+    [--ids <a,b> | --artboards]
     [--fps <n>] [--background #rrggbb|none] [--max-bytes <n>] [--force] [--json]
   ```
+
+  - `--ids` (`png`, `webp`, `pdf`, `optimized`): only these layers, or what one artboard shows
+    (Export of a part). `--artboards` (the same formats): every artboard under its own name,
+    into the `--out` folder or `.zip`; `svg read` lists them as `artboards`. `convert` and the
+    MCP tool `convert` take both (`ids`, `artboards`), the artboards always as a `.zip`.
+    Acceptance: `svg export --ids writes only those layers, cropped to what they draw`, `svg
+read lists the artboards, and svg export --artboards writes each under its name`.
 
   - `png`, `webp`: one frame at `--time` (default 0) in the animation's pose at that
     time (`frameSvg`, as the editor's PNG export; drawn as an image, so text, which no
@@ -3053,8 +3111,6 @@ and acceptance tests when it is built.
   Design and Video get no dotLottie entry of their own, and a whole Design or Video document is
   not exported as dotLottie. A placed SVG editor picture reaches that export through Edit in
   SVG editor (Artwork in Design and Video; owner decision, 2026-11-12).
-- **Later (not built now; TODO Beta):** several artboards and export of the selection, for
-  icon sets.
 
 ## Acceptance
 
