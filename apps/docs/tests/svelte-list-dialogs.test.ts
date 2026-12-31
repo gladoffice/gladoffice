@@ -97,6 +97,9 @@ function button(target: HTMLElement, key: StringKey) {
   return result
 }
 function click(element: HTMLElement) {
+  // a press leaves the field that is typed in before its click
+  const field = document.activeElement
+  if (field instanceof HTMLInputElement && field !== element) flushSync(() => field.blur())
   flushSync(() => element.click())
 }
 function type(input: HTMLInputElement, value: string) {
@@ -617,6 +620,23 @@ it('Svelte list dialog callbacks preserve document presets, recents and undo', (
   ).toBe('(%1)')
   editor.commands.undo()
   expect(editor.state.doc.toJSON()).toEqual(initial)
+})
+
+it('a refused length moves no other length of the Multilevel dialog', () => {
+  setMeasurementUnit('in')
+  const apply = vi.fn()
+  const view = render(DefineMultilevelDialog, {
+    initial: [{ ...base, indentLeft: 720, hanging: 360 }],
+    styles: [],
+    onApply: apply,
+    onClose: vi.fn(),
+    lang: 'en',
+  } as ComponentProps<typeof DefineMultilevelDialog>)
+  const text = field(view.target, 'ribbonTextIndent')
+  for (const typed of ['0', '0e', '0em']) type(text, typed)
+  click(button(view.target, 'ribbonOk'))
+  expect(text.value).toBe('0.5')
+  expect(apply.mock.calls[0]![0][0]).toMatchObject({ indentLeft: 720, hanging: 360 })
 })
 
 it('Svelte list dialogs switch all five titles live and retain an unfinished length draft', () => {

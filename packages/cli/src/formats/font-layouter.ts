@@ -13,6 +13,8 @@ import {
   estimateLayouter,
   type TextLayouter,
 } from '@gladoffice/artboard/agent/critic'
+import { fontWidth } from '@gladoffice/artboard/keep/fit'
+import { drawnWidth } from '@gladoffice/fonts/drawn-width'
 import type { HostedFace, HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
 import { hostedFontsDir } from '../resources'
 import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
@@ -28,18 +30,25 @@ interface Glyphs {
   variationAxes?: Record<string, unknown>
 }
 
-/** A face's file, and its instance at the run's weight for a variable face. */
+/** A face's file, and its instance at the run's weight and width for a variable face. */
 interface Face {
   font: Glyphs
   instance: Glyphs
 }
 
-/** `[italic] <weight> <size>px <family>, <family>…` as `cssFont` writes it. */
-function parseFont(font: string): { italic: boolean; weight: number; families: string[] } {
-  const m = /^(italic )?(\d+) [\d.]+px (.*)$/.exec(font)
-  if (!m) return { italic: false, weight: 400, families: [] }
+interface Style {
+  italic: boolean
+  weight: number
+  /** percent */
+  width: number
+}
+
+/** `[italic] <weight> [<width>] <size>px <family>, <family>…` as `cssFont` writes it. */
+function parseFont(font: string): Style & { families: string[] } {
+  const m = /^(italic )?(\d+) (?:[a-z-]+ )?[\d.]+px (.*)$/.exec(font)
+  if (!m) return { italic: false, weight: 400, width: 100, families: [] }
   const families = m[3]!.split(',').map((f) => f.trim().replace(/^['"]|['"]$/g, ''))
-  return { italic: !!m[1], weight: Number(m[2]), families }
+  return { italic: !!m[1], weight: Number(m[2]), width: fontWidth(font), families }
 }
 
 /**
@@ -71,20 +80,26 @@ export async function fontLayouter(dir: string): Promise<TextLayouter> {
     }
     return facesOf.get(family)
   }
-  const fontOf = (family: string, face: HostedFace, weight: number) => {
-    const key = `${family}|${face.file}|${weight}`
+  const fontOf = (family: string, face: HostedFace, style: Style) => {
+    const weight = Math.min(face.weight[1], Math.max(face.weight[0], style.weight))
+    const width = drawnWidth(face.stretch, style.width)
+    const key = `${family}|${face.file}|${weight}|${width}`
     if (!fonts.has(key)) {
       let loaded: Face | null
       try {
         const slug = manifest.families[family]!.slug
         const bytes = readFileSync(join(dir, slug, face.file))
         let font = fontkit.create(bytes)
-        // a variable face at the run's weight: fontkit varies a TrueType file, not a WOFF2 one
+        // a variable face at the run's weight and width: fontkit varies a TrueType file, not a WOFF2 one
         // (its cmap stays on the default instance)
         let instance = font
-        if (face.weight[0] !== face.weight[1] && font.variationAxes?.wght && font.getVariation) {
+        const axes = {
+          ...(face.weight[0] !== face.weight[1] && font.variationAxes?.wght && { wght: weight }),
+          ...(face.stretch && { wdth: width }),
+        }
+        if (Object.keys(axes).length && font.getVariation) {
           font = fontkit.create(Buffer.from(woff2ToSfntWith(fontkit, bytes)))
-          instance = font.getVariation!({ wght: weight })
+          instance = font.getVariation!(axes)
         }
         loaded = { font, instance }
       } catch {
@@ -95,7 +110,8 @@ export async function fontLayouter(dir: string): Promise<TextLayouter> {
     return fonts.get(key)
   }
   /** The advance in em of `cp` in `family`, or undefined when no file of it draws `cp`. */
-  const emAdvance = (family: string, cp: number, italic: boolean, weight: number) => {
+  const emAdvance = (family: string, cp: number, style: Style) => {
+    const { italic, weight } = style
     const list = faces(family)
     if (!list) return undefined
     const styled = list.filter((f) => !!f.italic === italic)
@@ -107,11 +123,7 @@ export async function fontLayouter(dir: string): Promise<TextLayouter> {
     for (const face of pool) {
       if (distance(face) !== best) continue
       if (face.cover && !face.cover.some(([lo, hi]) => cp >= lo && cp <= hi)) continue
-      const loaded = fontOf(
-        family,
-        face,
-        Math.min(face.weight[1], Math.max(face.weight[0], weight)),
-      )
+      const loaded = fontOf(family, face, style)
       if (!loaded || !loaded.font.hasGlyphForCodePoint(cp)) continue
       try {
         const id = loaded.font.glyphForCodePoint(cp).id
@@ -125,11 +137,11 @@ export async function fontLayouter(dir: string): Promise<TextLayouter> {
   return advanceLayouter((ch, font, size) => {
     const key = `${font.replace(/ [\d.]+px /, ' ')}|${ch}`
     if (!advances.has(key)) {
-      const { italic, weight, families } = parseFont(font)
+      const { families, ...style } = parseFont(font)
       const cp = ch.codePointAt(0)!
       let em: number | undefined
       for (const family of families) {
-        em = emAdvance(family, cp, italic, weight)
+        em = emAdvance(family, cp, style)
         if (em !== undefined) break
       }
       advances.set(key, em)

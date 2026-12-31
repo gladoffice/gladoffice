@@ -315,7 +315,7 @@ export function pptxLossWarnings(losses: PptxLosses) {
   if (leftOut?.length)
     warnings.push({
       code: 'settings_left_out',
-      message: `PowerPoint leaves out: ${leftOut.join(', ')} (it has no such lock, only regular and bold, and shows an embed as a linked box)`,
+      message: `PowerPoint leaves out: ${leftOut.join(', ')} (it has no such lock, only regular and bold, no font width or other axes, and shows an embed as a linked box)`,
       suggestion: 'keep the .glad file to go on editing with them',
     })
   if (smartArtAsShapes.length)

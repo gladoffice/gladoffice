@@ -67,7 +67,7 @@ describe('SVG Vector units', () => {
   it('a value typed with a unit converts to the field unit', async () => {
     const { editor, field } = setup(createText({ id: 'label', text: 'Hi' }) as BoneNode)
     const size = field('Size')
-    // the parser loads with the focus; the commit itself never waits
+    // the parser loads with the focus
     fireEvent.focus(size)
     await vi.dynamicImportSettled()
     size.value = '12pt'
