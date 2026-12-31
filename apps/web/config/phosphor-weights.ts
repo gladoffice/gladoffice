@@ -9,7 +9,7 @@ const core = resolve(repoRoot, 'node_modules/@phosphor-icons/core').replaceAll('
 const DATA = `${core}/LICENSE?icons=`
 
 /** Every icon of a Phosphor weight, by its file's name: the SVG text. */
-export function phosphorIcons(weight: string): Record<string, string> {
+function phosphorIcons(weight: string): Record<string, string> {
   const folder = `${core}/assets/${weight}`
   return Object.fromEntries(
     readdirSync(folder)
