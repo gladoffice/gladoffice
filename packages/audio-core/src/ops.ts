@@ -568,7 +568,9 @@ function applyOne(state: State, op: AudioOp): string {
             usage: usageOf(op.op),
           },
         )
-      const made = op.document && need(state.modules.gladsound, op).documentOf(op.document)
+      const made = op.document
+        ? need(state.modules.gladsound, op).documentOf(op.document)
+        : undefined
       const channels = made ? made.channels(rate) : fileOf(state, op)
       doc.replaceSource(clip.source, channels)
       const what = made ? `${made.name} (.gladsound)` : String(op.file)

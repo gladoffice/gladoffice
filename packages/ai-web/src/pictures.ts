@@ -205,7 +205,7 @@ function pictureOf(data: string): Blob | null {
   try {
     const bytes = fromBase64(data)
     const type = pictureType(bytes)
-    return type && new Blob([bytes], { type })
+    return type ? new Blob([bytes], { type }) : null
   } catch {
     return null
   }

@@ -646,7 +646,9 @@ export function installJournalListener(deps: JournalListenerDeps) {
           : recordSetRangeValues(
               state.editJournal,
               params.subUnitId,
-              isUndo(params) ? inGrid(runtime, params) : params.cellValue,
+              isUndo(params)
+                ? inGrid(runtime, params.subUnitId, params.cellValue)
+                : params.cellValue,
               sharedFormulaResolverFor(runtime, params.subUnitId),
             )
     if (recorded.length === 0) return
@@ -681,10 +683,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
 }
 
 /// The Undo of a paste past the grid's end takes the added lines out first, then empties their cells.
-function inGrid(
-  runtime: UniverRuntime,
-  { subUnitId, cellValue }: { subUnitId: string; cellValue?: unknown },
-): unknown {
+function inGrid(runtime: UniverRuntime, subUnitId: string, cellValue: unknown): unknown {
   const sheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(subUnitId)
   if (!sheet || !cellValue) return cellValue
   const before = (end: number) => (entry: [string, unknown]) => Number(entry[0]) < end
