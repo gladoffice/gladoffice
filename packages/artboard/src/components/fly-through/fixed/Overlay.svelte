@@ -5,7 +5,7 @@
   import type { CanvasElement } from '../../../types'
   import { fixedBox, fixedPlace } from '../../../fly-through/fixed/paint'
   import { startDrag } from '../../../utils/drag'
-  import { angleFrom, rectCenter, resizeRotatedRect } from '../../../utils/geometry'
+  import { angleFrom, normalizeDeg, rectCenter, resizeRotatedRect } from '../../../utils/geometry'
   import { handlesFor, handleStyle, keepAspectFor, settledTurn } from '../../canvas/handles'
   import type { HandleId } from '../../canvas/textResize'
   import { pageFrame } from '../page-frame.svelte'
@@ -91,9 +91,14 @@
   function turn(e: PointerEvent, el: CanvasElement) {
     const center = rectCenter(el)
     const start = angleFrom(center, pointAt(e))
-    drag(e, (_dx, _dy, ev) => ({
-      rotation: settledTurn(el.rotation + angleFrom(center, pointAt(ev)) - start, ev.shiftKey),
-    }))
+    let rotation = el.rotation
+    drag(e, (_dx, _dy, ev) => {
+      const next = settledTurn(el.rotation + angleFrom(center, pointAt(ev)) - start, ev.shiftKey)
+      // the short way from the last angle, not from 0° to 360°: the show turns from one stop's
+      // number to the next one's
+      rotation += normalizeDeg(next - rotation + 180) - 180
+      return { rotation }
+    })
   }
 
   function key(e: KeyboardEvent, id: string) {
@@ -121,6 +126,7 @@
         aria-label={label}
         aria-pressed={element.id === picked}
         style={box(element)}
+        style:pointer-events={element.opacity > 0 ? undefined : 'none'}
         onpointerdown={(e) => move(e, element)}
         onclick={() => onPick(element.id)}
         onkeydown={(e) => key(e, element.id)}
