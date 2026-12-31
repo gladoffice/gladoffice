@@ -705,6 +705,8 @@ describe('validator: text that wraps', () => {
     expect(layout({ text: paragraph, autoHeight: false, height: 40 })).toEqual([
       expect.stringMatching(/text likely overflows its box \(est \d+ lines/),
     ])
+    // one figure a little wider than its box stays on its line
+    expect(layout({ text: '4', fontSize: 800, autoHeight: false, height: 900 })).toEqual([])
     // a text that hugs its lines in auto layout grows to them, whatever its stored height
     expect(
       layout({
