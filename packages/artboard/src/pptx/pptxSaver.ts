@@ -4,7 +4,7 @@
 // worker fails, it saves on the page; where that fails too, the next save asks for a worker again.
 import { region } from '@gladoffice/platform/region'
 import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
-import { pptx, type PptxBase } from '../host/capabilities'
+import { pptx, type PptxBase, type PptxModule } from '../host/capabilities'
 import type { SlideObjects } from '../store/slideClipboard'
 import type { ArtboardDocument, Page } from '../types'
 import { copiedIds } from '../utils/resize'
@@ -31,7 +31,7 @@ export type ToSaver =
  * workbook, how many equations and embedded objects are pictures now, and the slide show
  * settings it has no place for, by their labels (the save notice)
  */
-type SavedPptx = {
+export type SavedPptx = {
   bytes: Uint8Array
   skipped: number
   effects: string[]
@@ -56,7 +56,7 @@ interface PptxSaver {
 }
 
 /**
- * A saver that writes each save onto the previous one, in a worker when there is one
+ * A saver that writes each save onto the file as it was opened, in a worker when there is one
  * (`createWorker`: pptx-artboard's `createPptxSaveWorker`, from the `pptxOpen()` capability).
  * The worker starts with the first save or copied object, so a deck only read never loads it.
  */
@@ -149,8 +149,8 @@ export function pptxSaver(
 }
 
 /**
- * Saves `doc` onto `base` once, for a copy: the open deck's own saves go on from its own last
- * one, so the copy's words never come between two of them.
+ * Saves `doc` onto `base` once, for a copy: the open deck's own saves never hear of it, so what
+ * it loses is still told of theirs.
  */
 export async function savePptxCopy(
   doc: ArtboardDocument,
@@ -168,17 +168,17 @@ export async function savePptxCopy(
 
 /** the same saves on the page */
 function pageSaver(base: PptxBase, loadImage: (src: string) => Promise<Picture>) {
+  let saveDeck: ReturnType<PptxModule['saverOnto']> | undefined
   return {
     base: () => base,
     loaded: (snapshot: ArtboardDocument) => {
       base = { ...base, snapshot }
+      saveDeck = undefined
     },
     save: async (doc: ArtboardDocument): Promise<SavedPptx> => {
-      const { savePptxOnto, exportLosses } = await pptx()
-      const saved = await savePptxOnto(doc, base, { loadImage, copied: copiedIds })
-      base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
-      const { lost, ...losses } = exportLosses(saved.notice)
-      return { bytes: saved.bytes, skipped: lost.length, ...losses }
+      const { saverOnto } = await pptx()
+      saveDeck ??= saverOnto(base)
+      return saveDeck(doc, { loadImage, copied: copiedIds })
     },
   }
 }

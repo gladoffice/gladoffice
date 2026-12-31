@@ -1276,10 +1276,10 @@ describe('saving and the unsaved state', () => {
         doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
         report: { compat: [], items: [] },
         loaded() {},
-        save: async () => ({ bytes: pptxStub('saved'), skipped: 2, pictures: pictures.shift() }),
+        save: async () => ({ bytes: pptxStub('saved'), skipped: 1, pictures: pictures.shift() }),
       }),
     })
-    // an equation written as its picture by the recovery capture is not written again
+    // each save names what no save before has: here one more object, and the equation only once
     const pictures = [1, 0]
     const handle = await mountEditor(container(), ctx)
     const shown = () => lastToast()?.text ?? null
@@ -1307,7 +1307,7 @@ describe('saving and the unsaved state', () => {
         doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
         report: { compat: [], items: [] },
         loaded() {},
-        // a write onto the last one: what a recovery capture wrote is not in the next notice
+        // the saver names a loss once: what a recovery capture lost is not in the next notice
         save: async () => ({
           bytes: pptxStub('saved'),
           skipped: 0,

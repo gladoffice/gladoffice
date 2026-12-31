@@ -114,7 +114,7 @@ async function fromPptx(
   fillDeco(doc)
   // the deck's own fonts, before anything draws (and before the missing-font list)
   await registerDeckFonts(fonts)
-  // each save writes onto the previous one, in a worker so a large deck does not freeze
+  // each save writes onto the file as it was opened, in a worker so a large deck does not freeze
   // the deck's own pictures stay as they are; one added since loses its camera data
   // (docs/spec/office-hidden-data.md)
   let original = doc

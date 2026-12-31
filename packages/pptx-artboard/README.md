@@ -14,7 +14,8 @@ editor UI is `packages/artboard`; slide ops for AI and the CLI are `@gladoffice/
 Exports `.`, `./open`, `./save-host` (the worker's side of a save), `./shape-ids`, `./chart`,
 `./embedded-fonts`, `./preset-player`, `./model3d`, `./model3d-camera`:
 
-- `importPptx` (`ImportReport`), `exportPptx` (`ExportNotice`), `savePptxOnto`.
+- `importPptx` (`ImportReport`), `exportPptx` (`ExportNotice`), `savePptxOnto`; `saverOnto`: the
+  saves of one open deck, each onto the file as it was opened.
 - `importPptxOffThread(bytes, { name, progress, signal })` (`./open`, which is small) opens a
   deck in a module worker; where none can run, it loads the package and opens it on the page. The editor keeps its original PPTX bytes for
   in-place saves and sends a copy to the worker. The worker reports progress after

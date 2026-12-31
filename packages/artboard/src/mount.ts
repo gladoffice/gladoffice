@@ -686,9 +686,9 @@ export async function mountEditor(
         const { bytes, skipped, effects, workbooks, pictures, settings, recordingLosses } =
           await savePptx!(format === 'ppt' || format === 'odp' ? silent : deck, unembedded)
         const stem = fileName!.replace(/\.\w+$/, '')
-        // a recovery capture writes onto the file too, and the next save's notice no longer
-        // has what it wrote: kept until a save the user sees
-        unsaid.skipped = Math.max(unsaid.skipped, skipped)
+        // the saver names each loss once, to a recovery capture too: kept until a save the user
+        // sees
+        unsaid.skipped += skipped
         for (const e of effects ?? []) unsaid.effects.add(e)
         for (const s of settings ?? []) unsaid.settings.add(s)
         unsaid.workbooks += workbooks ?? 0

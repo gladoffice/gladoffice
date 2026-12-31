@@ -153,11 +153,10 @@ describe('pptx saver', () => {
     expect(back.pages[0]!.elements.some((e) => e.type === 'shape')).toBe(true)
     expect(back.pages[1]!.elements.some((e) => e.type === 'image')).toBe(true)
 
-    // a second save writes onto the first
+    // the same document again is the file just made: no picture is drawn a second time
     const { bytes: again } = await saver.save(structuredClone(edited))
-    expect((await importPptx(again)).doc.pages[1]!.elements.length).toBe(
-      back.pages[1]!.elements.length,
-    )
+    expect(again).toEqual(bytes)
+    expect(loadImage).toHaveBeenCalledOnce()
 
     // a worker that fails: the save is done on the page
     const broken = new LocalWorker()
