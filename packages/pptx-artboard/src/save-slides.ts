@@ -118,6 +118,14 @@ export function seedSlide(opened: OpenedPptx): boolean {
 /** A page as it was, and where its slide has it. */
 type Origin = { from: PptxSource['pages'][string]; old: Page }
 
+/** what a page's PowerPoint 365 threads say: the part with them comes along with a copied slide */
+const threadsOf = (page: Page) =>
+  canonical(
+    (page.comments ?? [])
+      .filter((c) => c.readOnly)
+      .map(({ author, text, at }) => [author, text, at]),
+  )
+
 /**
  * The slide of the original a new page is a copy of (Duplicate, Paste), as if the page came
  * from it: the snapshot's page with the ids of the copy's elements. `copied` says what each
@@ -142,6 +150,7 @@ function copiedFrom(
   for (const was of base.snapshot.pages) {
     const source = base.source.pages[was.id]
     if (!source || (recorded ? was.id !== origin : was.layout !== page.layout)) continue
+    if (!recorded && threadsOf(page) !== threadsOf(was)) continue
     const ids = new Map<string, string>()
     const pair = (a: CanvasElement[], b: CanvasElement[]) => {
       const left = [...b]

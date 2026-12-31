@@ -727,7 +727,8 @@ list them with `readOnly: true`. Likes, tasks and formats are not shown.
 A save leaves the part as it is, and it goes only with its slide. A page that comes without the part (a
 new file, or a deleted slide brought back after a save) has them written as classic comments, as
 replies are. In a `.glad` they are ordinary comments. Acceptance: `threads of PowerPoint 365 open
-read-only, and a save keeps their part` (`packages/pptx-artboard/tests/comments.test.ts`), `a thread of
+read-only, and a save keeps their part`, `a slide brought back after a save has its own thread, not that of
+one that looks like it` (`packages/pptx-artboard/tests/comments.test.ts`), `a thread of
 PowerPoint 365 has no Delete` (`CommentsPanel.test.ts`), `slides read --full lists the threads of
 PowerPoint 365 as read-only` (`packages/cli/tests/pptx.test.ts`).
 
@@ -931,7 +932,8 @@ changed gets them in the cells of its workbook, save after save`, `a chart whose
 keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
   `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `after %s, a save and
 Undo, a chart has the workbook of the file again`, `a workbook that new data replaced is back when they
-are undone, and is said to be lost once`, `new values and
+are undone, and is said to be lost once`, `Undo brings a formula back in a copied chart, a deleted one,
+and one pasted into a new deck`, `new values and
 names leave all else of a chart as the file has it, with its workbook or without`, `cleared %s of a
 chart stay cleared, and typed again keep its look`, `whatever is moved,
 grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so
@@ -1583,7 +1585,9 @@ leaves the master’s own where the page has it`, `a placeholder comes back when
 by then`, `a new shape keeps its link, and a connector its shapes`, `a layout added to a deck whose
 second master changed shows its own master’s logo`, `a logo moved away and back between saves stays the
 master’s on its slides`, `a footer the master shows stays when its logo moves, and moves with its box`,
-`a slide that hides its background graphics hides one its master gets after it had none`; and
+`a slide that hides its background graphics hides one its master gets after it had none`, `two slides on
+one layout that show their graphics again in one save each show them once`, `a slide on no layout that
+shows its graphics again shows none the file’s layout has`; and
 `packages/artboard/src/utils/background.test.ts`.
 
 ### Slide master and layouts on export

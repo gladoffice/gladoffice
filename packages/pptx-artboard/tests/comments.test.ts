@@ -93,6 +93,40 @@ describe('comments', () => {
     expect(glad.pages[1]!.comments!.some((c) => 'readOnly' in c)).toBe(false)
   })
 
+  it('a slide brought back after a save has its own thread, not that of one that looks like it', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Alike' })
+    const box = (x: number) => createShape({ x, y: 200, width: 300, height: 100 })
+    doc.pages = [
+      { ...createPage(), elements: [box(100)] },
+      { ...createPage(), elements: [box(900)] },
+    ]
+    const zip = unzipSync((await exportPptx(doc)).bytes)
+    for (const n of [1, 2]) {
+      zip[`ppt/comments/modernComment_${n}.xml`] = strToU8(
+        `<p188:cmLst><p188:cm id="{${n}}" authorId="{A}" created="2026-12-01T09:00:00"><p188:txBody><a:p><a:r><a:t>On ${n}</a:t></a:r></a:p></p188:txBody></p188:cm></p188:cmLst>`,
+      )
+      const rels = `ppt/slides/_rels/slide${n}.xml.rels`
+      zip[rels] = strToU8(
+        strFromU8(zip[rels]!).replace(
+          '</Relationships>',
+          `<Relationship Id="rId70" Type="http://schemas.microsoft.com/office/2018/10/relationships/comments" Target="../comments/modernComment_${n}.xml"/></Relationships>`,
+        ),
+      )
+    }
+    const bytes = zipSync(zip)
+    const { doc: opened, source } = await importPptx(bytes)
+    const without = { ...opened, pages: [opened.pages[0]!] }
+    const base = { bytes, source, snapshot: structuredClone(opened) }
+    const gone = await savePptxOnto(without, base)
+    const back = await savePptxOnto(opened, {
+      bytes: gone.bytes,
+      source: gone.source,
+      snapshot: structuredClone(without),
+    })
+    const { pages } = (await importPptx(back.bytes)).doc
+    expect(pages.map((p) => p.comments!.map((c) => c.text))).toEqual([['On 1'], ['On 2']])
+  })
+
   it('comments round-trip through PowerPoint', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Comments' })
     doc.pages = [createPage(), createPage()]

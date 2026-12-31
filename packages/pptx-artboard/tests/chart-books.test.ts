@@ -19,8 +19,10 @@ import {
   savePptx,
 } from '@gladoffice/pptx-engine'
 import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
+import { clonePageWithNewIds } from '@gladoffice/artboard/utils/resize'
+import { slideObjects } from '../src/carried'
 import { chartToSvg } from '../src/chart'
-import { exportLosses, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const offset = { x: 914400, y: 914400, cx: 3657600, cy: 2743200 }
 const TITLES = ['Alpha', 'Beta', 'Gamma']
@@ -448,6 +450,52 @@ it.each<[string, (chart: Chart) => void]>([
   doc.pages[0]!.elements.push(copyOf(el()))
   expect(await save()).toBe(2)
 })
+it('Undo brings a formula back in a copied chart, a deleted one, and one pasted into a new deck', async () => {
+  const { zip, book } = await formulaDeck()
+  const kept = (bytes: Uint8Array) =>
+    Object.values(unzipSync(bytes)).filter(
+      (part) => part.length === book.length && part.every((byte, i) => byte === book[i]),
+    ).length
+  const save = async (doc: ArtboardDocument, base: PptxBase): Promise<PptxBase> => {
+    const { bytes, source } = await savePptxOnto(structuredClone(doc), base)
+    return { bytes, source, snapshot: structuredClone(doc) }
+  }
+  const chart = (page: Page) => chartsIn(page.elements)[0]!.chart
+
+  // a slide duplicated, and the copy changed before its first save
+  let { doc, base } = await open(zipSync(zip))
+  doc.pages.push(clonePageWithNewIds(doc.pages[1]!))
+  chart(doc.pages[2]!).series[0]!.values[0] = 50
+  base = await save(doc, base)
+  expect(kept(base.bytes)).toBe(1)
+  chart(doc.pages[2]!).series[0]!.values[0] = 3
+  base = await save(doc, base)
+  expect(kept(base.bytes)).toBe(2)
+
+  // changed, saved, deleted, saved, and both undone
+  ;({ doc, base } = await open(zipSync(zip)))
+  const [before, first] = [structuredClone(doc), base]
+  chart(doc.pages[1]!).series[0]!.values[0] = 50
+  base = await save(doc, base)
+  doc.pages[1]!.elements = doc.pages[1]!.elements.filter((e) => e.type !== 'chart')
+  base = await save(doc, base)
+  expect(kept(base.bytes)).toBe(0)
+  expect(kept((await save(before, base)).bytes)).toBe(1)
+
+  // pasted into a new deck and changed before its first save
+  const target = structuredClone(before)
+  delete target.masters
+  target.pages = [{ ...target.pages[1]!, layout: undefined }]
+  const brought = await slideObjects(before.pages, first, new Map())
+  for (const el of chartsIn(target.pages[0]!.elements)) el.extensions = brought[el.id]!
+  chart(target.pages[0]!).series[0]!.values[0] = 50
+  const made = await exportPptx(target)
+  expect(kept(made.bytes)).toBe(0)
+  base = { bytes: made.bytes, source: made.source, snapshot: structuredClone(target) }
+  chart(target.pages[0]!).series[0]!.values[0] = 3
+  expect(kept((await save(target, base)).bytes)).toBe(1)
+})
+
 function addRow({ categories, series }: Chart) {
   categories.push('Q3')
   series[0]!.values.push(9)

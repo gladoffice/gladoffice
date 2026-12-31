@@ -67,10 +67,15 @@ export function chartBooks(
   type Known = HeldBook & { id?: string }
   const byId = new Map<string, Known>()
   const byMark = new Map<unknown, Known[]>()
-  const first = (el: ChartElement, held: Known | undefined = byId.get(el.id)) => {
-    const book = firsts.get(el.id) ?? firsts.get(held?.id ?? '') ?? held?.book
-    if (book) firsts.set(el.id, book)
+  const first = (el: ChartElement, now: ChartBook, from?: string) => {
+    const book = firsts.get(el.id) ?? firsts.get(from ?? '') ?? now
+    firsts.set(el.id, book)
     return book
+  }
+  /** a chart that went in an earlier save, after its data had changed */
+  const gone = (el: ChartElement): Known | undefined => {
+    const book = firsts.get(el.id)
+    return book?.rel && { book, data: '' }
   }
   for (const framed of base ? framesIn(opened, base) : []) {
     const book = heldBook(opened, framed)
@@ -88,7 +93,11 @@ export function chartBooks(
     // a copy the file has not got yet starts from the one it equals: another may have been edited
     const alike = mark === undefined ? [] : (byMark.get(mark) ?? [])
     const held: Known | undefined =
-      byId.get(el.id) ?? alike.find((h) => h.data === data) ?? alike[0] ?? broughtBook(el)
+      byId.get(el.id) ??
+      gone(el) ??
+      alike.find((h) => h.data === data) ??
+      alike[0] ??
+      broughtBook(el)
     // Undo can bring back a chart after its slide and part have left the package.
     if (!held && cachedCharts?.has(el.id)) {
       const made = chartBook(opened.archive, chart)
@@ -99,8 +108,13 @@ export function chartBooks(
     }
     if (!held) return noChartBooks(el, chart)
     const sameData = held.data === data
-    const from = sameData ? held.book : first(el, held)
-    return { kept: putChartBook(opened, chart, held.book, sameData, false, from), descr: held.descr }
+    const from = sameData ? held.book : first(el, held.book, held.id)
+    return {
+      kept: putChartBook(opened, chart, held.book, sameData, false, from),
+      descr: held.descr,
+    }
   }
-  return Object.assign(put, { first })
+  return Object.assign(put, {
+    first: (el: ChartElement, part: string) => first(el, chartBook(opened.archive, part)),
+  })
 }

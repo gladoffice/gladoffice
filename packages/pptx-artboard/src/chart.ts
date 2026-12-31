@@ -632,8 +632,8 @@ export const chartMark = (el: CanvasElement): unknown =>
  * alternative text it had there, as its attribute has it. */
 export interface ChartBooks {
   (el: ChartElement, chart: string): { kept: boolean; descr?: string }
-  /** the chart before this session's saves, for new data in its part in place */
-  first?(el: ChartElement): ChartBook | undefined
+  /** the chart in `part` before this session's saves, for new data in place */
+  first?(el: ChartElement, part: string): ChartBook
 }
 /** Without the file a chart came from, its workbook is not at hand. */
 export const noChartBooks: ChartBooks = (el) => ({ kept: chartMark(el) === undefined })

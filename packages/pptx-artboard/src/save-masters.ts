@@ -2,6 +2,7 @@
 // Saving onto the original: what Slide Master view changed goes into the master and layout
 // parts, and the slides are left to them (docs/spec/pptx-mapping.md, Saving a Slide Master edit).
 import {
+  hidesGraphics,
   inheritedBackground,
   isFooterBox,
   layoutGraphics,
@@ -325,7 +326,8 @@ export function mastersFit(
     if (layoutNow.get(p.id) !== p.layout) continue
     const from = base.source.pages[p.id]
     const other = from && opened.deck.slides.find((s) => s.path === from.slide)
-    if (!other || other.masterSpHidden) continue
+    // (one shown again in this save says nothing: its copies were hidden)
+    if (!other || other.masterSpHidden || hidesGraphics(p)) continue
     if (other.layoutPath !== slide.layoutPath) continue
     // what the master draws there (a graphic a save wrote onto the slide is the slide's)
     if (key(p, (el) => from.elements[el.id] === 'decoration') === want) return true

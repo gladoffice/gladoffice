@@ -4,7 +4,7 @@
 import { sharedCopy } from '@gladoffice/platform/shared-copy'
 import { resolveKind } from '../export/html/kind'
 import { layoutsOf } from '../layouts/layouts'
-import { masterGraphicsFor } from '../masters/masters'
+import { hidesGraphics, masterGraphicsFor } from '../masters/masters'
 import { hideBackgroundGraphics } from '../utils/background'
 import { cloneElements } from '../utils/factory'
 import { forEachElement } from '../utils/pages'
@@ -110,7 +110,7 @@ export function pastedPages(
           cloneElements(here.elements.filter((e) => e.master))),
         ...copy.elements.filter((e) => !e.master),
       ]
-      if (copy.hidesGraphics) hideBackgroundGraphics(d, copy, true)
+      if (hidesGraphics(p)) hideBackgroundGraphics(d, copy, true)
     }
     return copy
   })

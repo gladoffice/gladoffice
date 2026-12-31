@@ -430,7 +430,13 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     // write the slide's own copies
     if (decorationsChanged || hidden) {
       if (!hides) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
-    } else if (hides && (graphics.length ? fits : old.hidesGraphics))
+    } else if (
+      hides &&
+      // a page without graphics on a layout that has some goes on hiding them
+      (graphics.length
+        ? fits
+        : old.hidesGraphics && mastersFit(opened, index, doc, page, base, redrawn))
+    )
       setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, false)
     // A new stacking order moves unchanged elements too; otherwise they keep their
     // place among the shapes the import skipped.

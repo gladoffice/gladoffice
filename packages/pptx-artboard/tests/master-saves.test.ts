@@ -5,16 +5,19 @@ import { describe, expect, it } from 'vitest'
 import {
   createImage,
   createLine,
+  createPage,
   createShape,
   masterGraphicsFor,
   propagateMasters,
   type ArtboardDocument,
   type CanvasElement,
   type MasterPage,
+  type Page,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { groupElements } from '@gladoffice/artboard/utils/arrange'
 import { hideBackgroundGraphics } from '@gladoffice/artboard/utils/background'
+import { clonePageWithNewIds } from '@gladoffice/artboard/utils/resize'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { twoMasters } from './helpers/two-masters'
@@ -203,6 +206,35 @@ describe('a Slide Master edit saved, then edited again', () => {
     },
     90_000,
   )
+
+  it('two slides on one layout that show their graphics again in one save each show them once', async () => {
+    const s = await Session.open(twoMasters())
+    const at = s.doc.pages.length
+    s.doc.pages.push(clonePageWithNewIds(s.doc.pages[1]!))
+    for (const i of [1, at]) hideBackgroundGraphics(s.doc, s.doc.pages[i]!, true)
+    const hidden = await s.reopened()
+    for (const i of [1, at]) {
+      expect(xs(hidden.doc.pages[i]!.elements)).toEqual([])
+      hideBackgroundGraphics(hidden.doc, hidden.doc.pages[i]!, false)
+    }
+    const shown = await hidden.reopened()
+    for (const i of [1, at]) {
+      const { elements, hidesGraphics } = shown.doc.pages[i]!
+      expect(xs(elements)).toEqual([60])
+      expect(elements.filter(isLogo).every((e) => e.master)).toBe(true)
+      expect(hidesGraphics).toBeUndefined()
+    }
+  }, 90_000)
+
+  it('a slide on no layout that shows its graphics again shows none the file’s layout has', async () => {
+    const s = await Session.open(twoMasters())
+    const page: Page = { ...createPage(), hidesGraphics: true }
+    s.doc.pages.push(page)
+    await s.save()
+    hideBackgroundGraphics(s.doc, page, false)
+    expect(xs(page.elements)).toEqual([])
+    expect(xs((await s.reopened()).doc.pages.at(-1)!.elements)).toEqual([])
+  })
 
   it('a slide number the master shows stays on its slides', async () => {
     const s = await Session.open(
