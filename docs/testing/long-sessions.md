@@ -46,7 +46,8 @@ same text for the same document: it waits for what is computed later, such as a 
 ## On GitHub
 
 `.github/workflows/campaign.yml`, started by hand, runs both: a job per editor and a job per
-group of formats, at most 8 at once and 40 minutes each. One campaign runs and one waits.
+group of formats, at most 8 at once and 40 minutes each. One campaign runs and one waits. A job
+fails on a fault; other differences after a round trip are in the summary, for a person to read.
 
 ```bash
 gh workflow run campaign.yml --ref main -f what=both -f seed=2 -f minutes=20

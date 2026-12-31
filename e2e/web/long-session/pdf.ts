@@ -60,7 +60,8 @@ export const pdf: Session = {
         await tab(at, 'tab-edit')
         const runs = at.root.locator('[data-testid^="pdf-editor-run-"]')
         await runs.first().waitFor()
-        await runs.nth(at.pick(Math.min(12, await runs.count()))).click()
+        // a typed text may lie over its neighbour: then that one is chosen
+        await runs.nth(at.pick(Math.min(12, await runs.count()))).click({ force: true })
         await at.page.keyboard.press('End')
         if (at.pick(3)) await at.page.keyboard.type([' river', ' stone', ' and 12'][at.pick(3)]!)
         else await at.page.keyboard.press('Control+Backspace')
@@ -75,6 +76,6 @@ export const pdf: Session = {
   // the page as drawn
   async shows(_page, root) {
     const drawn = await fields(first(root).locator('canvas').first())
-    return `${await root.getByTestId('page-count').textContent()} ${drawn}`
+    return `pages:${await root.getByTestId('page-count').textContent()} ${drawn}`
   },
 }

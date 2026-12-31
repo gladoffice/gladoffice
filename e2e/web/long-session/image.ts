@@ -81,6 +81,6 @@ export const image: Session = {
     await expect(canvas({ root })).not.toHaveAttribute('aria-busy', 'true')
     await nextFrame(canvas({ root }))
     const pixels = await fields(canvas({ root }))
-    return `${await root.locator('[data-pe-layer]').count()} layers ${pixels}`
+    return `${await root.locator('[data-pe-layer]').count()}-layers ${pixels}`
   },
 }

@@ -90,6 +90,13 @@ function artboard(kind: 'design' | 'slides'): Session {
       return gladBytes(doc)
     },
     edits,
+    ready: async (_page, root) => {
+      // the first key goes to the document, not to the tab
+      await root
+        .locator(PAGE)
+        .first()
+        .click({ position: { x: 3, y: 3 } })
+    },
     shows: (_page, root) =>
       root
         .locator(PAGE)

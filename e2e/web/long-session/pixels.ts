@@ -16,7 +16,7 @@ export const fields = (canvas: Locator): Promise<string> =>
     return sums.map(([sum, count]) => Math.round(sum / count)).join(' ')
   })
 
-/** The same words, and no number further than `by` from the other's. */
+/** The same words (a count that must be exact is part of one), and no number further than `by` from the other's. */
 export const near = (by: number) => (a: string, b: string) => {
   const [first, second] = [a.split(' '), b.split(' ')]
   return (

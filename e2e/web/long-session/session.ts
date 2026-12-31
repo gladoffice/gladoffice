@@ -11,6 +11,7 @@ import {
   type EditorRoot,
   type Kind,
 } from '../helpers'
+import { rng } from '../../../tools/fuzz-smoke/rng.mjs'
 import { save } from '../offline-saves'
 
 export type Pick = (below: number) => number
@@ -38,16 +39,6 @@ export interface At {
   root: EditorRoot
   pick: Pick
 }
-
-const mulberry =
-  (seed: number): Pick =>
-  (below) => {
-    seed = (seed + 0x6d2b79f5) >>> 0
-    let t = seed
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * below)
-  }
 
 const undoButton = (root: EditorRoot) => root.getByRole('button', { name: /^Undo/ }).first()
 const redoButton = (root: EditorRoot) => root.getByRole('button', { name: /^Redo/ }).first()
@@ -89,7 +80,8 @@ export async function runSession(
   session: Session,
   { seed, edits, minutes, keep }: Options,
 ): Promise<Report> {
-  const pick = mulberry(seed)
+  const random = rng(seed)
+  const pick: Pick = (below) => Math.floor(random() * below)
   const report: Report = { edits: {}, saves: 0, faults: [], memory: [] }
   const began = Date.now()
   const until = began + minutes * 60_000
@@ -199,9 +191,9 @@ export async function runSession(
     if (done % 40 === 0) {
       const before = await shown(root)
       const back = await press(undoButton(root), 1 + pick(15))
-      const forward = await press(redoButton(root), back)
-      if (forward === back) await compare(`undo and redo of ${back} steps`, root, before)
-      else fault(`${back} steps undone, ${forward} redone`)
+      // to the end: a press while the step before is still being done may do nothing
+      const forward = await press(redoButton(root))
+      await compare(`${back} presses of Undo and ${forward} of Redo`, root, before)
     }
     if (done % step === 0) {
       const before = await shown(root)
@@ -218,8 +210,13 @@ export async function runSession(
   const same = (a: Uint8Array | null, b: Uint8Array | null) =>
     !!a && !!b && Buffer.compare(a, b) === 0
   const earlier = await copyOf()
-  await edit(root)
-  const last = await shown(root)
+  const before = await shown(root)
+  let last = before
+  // a chosen edit may change nothing, such as Delete on an empty page
+  for (let i = 0; i < 10 && last === before; i++) {
+    await edit(root)
+    last = await shown(root)
+  }
   let copy = earlier
   let still = 0
   await expect

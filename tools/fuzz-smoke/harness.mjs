@@ -8,6 +8,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { strToU8, zipSync } from 'fflate'
 
+export { rng } from './rng.mjs'
+
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const SEED_SCORE = 'packages/music-library/library/pieces/game-jingles-07.gladmusic'
 
@@ -116,17 +118,6 @@ export async function makeGeneratedSeeds(harness, work) {
     })
     const [code] = await once(child, 'exit')
     if (code !== 0) throw new Error(`could not make ${kind}`)
-  }
-}
-
-export function rng(seed) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
 
