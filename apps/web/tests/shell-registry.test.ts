@@ -172,6 +172,10 @@ it("editor-preload.json lists the website parts for design and not for slides, a
         '/repo/packages/artboard/src/export/picture-metadata.ts',
       ),
     ).toBe(true)
+  // an AI on this computer translates offline: the finished copy of a deck must open
+  expect(matches(kindBuild.slides.onUseAfterOpen, '/repo/packages/artboard/src/pptx/copy.ts')).toBe(
+    true,
+  )
   // the first page-turning wheel finds its pager cached in both
   for (const kind of ['design', 'slides'] as const)
     expect(matches(kindBuild[kind].onUseAfterOpen, '/repo/packages/ui/src/wheel-zoom.ts')).toBe(

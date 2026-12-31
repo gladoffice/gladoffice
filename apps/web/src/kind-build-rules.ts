@@ -191,8 +191,8 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the fold guides of a leaflet, the veil while the AI edits, the notes of the segments of a timeline, the controls of a selected chart, line or diagram, the colour picker and the wheel pager',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/(?:glad-package|pptx-pages)\.ts$/,
-    why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
+    module: /\/packages\/artboard\/src\/(?:export\/(?:glad-package|pptx-pages)|pptx\/copy)\.ts$/,
+    why: "the .glad worker every .glad and .pptx save goes through, the one slide size of every export to PowerPoint, and what opens a translated deck's copy, which an AI on this computer can write offline",
   },
   {
     module: /\/packages\/artboard\/src\/export\/(?:living-pptx|picture-metadata)\.ts$/,
