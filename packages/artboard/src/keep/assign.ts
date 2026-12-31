@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which slot of a template page each content element takes (docs/spec/template-semantics.md,
 // Keeping content; docs/spec/ai.md, An entry stays together and Reading order).
-import { RTL_CHAR } from '@gladoffice/platform/text-direction'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import type { ElementRole, SectionKind } from '../roles'
 import { isOwn, type ContentCollection, type ContentItem, type ContentText } from './content'
 import { itemSlots, type Box, type Slot } from './infer'
@@ -94,15 +94,18 @@ const across = (a: Box, b: Box) => Math.max(0, a.x - b.x - b.width, b.x - a.x - 
 const down = (a: Box, b: Box) => Math.max(0, a.y - b.y - b.height, b.y - a.y - a.height)
 const apart = (a: Box, b: Box) => Math.hypot(across(a, b), down(a, b))
 
+/** on one line: touching rows are two */
+const level = (a: Box, b: Box) =>
+  Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) >
+  0.25 * Math.min(a.height, b.height)
+
 /**
  * `a` is read before `b`: above it and not in a later column, or on its line and nearer to
  * where a line begins (`rtl`: the right)
  */
 const before = (a: Box, b: Box, rtl: boolean) => {
   const later = across(a, b) > 0 && a.x > b.x !== rtl
-  return (
-    !later && (a.y + a.height <= b.y + b.height * 0.25 || (down(a, b) === 0 && across(a, b) > 0))
-  )
+  return !later && (a.y + a.height <= b.y + b.height * 0.25 || (level(a, b) && across(a, b) > 0))
 }
 
 interface Assignment {
@@ -146,8 +149,8 @@ export function assign(
   // while the page has a card slot of a role, an entry's text takes no other slot of it
   const inCards = (role: ElementRole, only?: SectionKind) =>
     slots.some((s) => s.card && s.role === role && (!only || s.section === only))
-  const words = slots.flatMap(({ el }) => (el.type === 'text' ? [el.text] : []))
-  const rtl = words.filter((w) => RTL_CHAR.test(w)).length > words.length / 2
+  const dirs = slots.map(({ el }) => (el.type === 'text' ? firstStrongDir(el.text) : null))
+  const rtl = dirs.filter((d) => d === 'rtl').length > dirs.filter((d) => d === 'ltr').length
   /** the first text of each entry placed: a later entry never goes above one */
   const leads: Slot[] = []
   /** another entry has the card: a second one takes only its slot of the very role */
@@ -165,7 +168,10 @@ export function assign(
     const order = card ? cardsFirst : slots
     let best: { slot: Slot; rank: number; cost: number } | null = null
     const related = chainOf(item).length
-    for (const [rank, role] of chainOf(item, keep || (!!card && item.role !== 'stat')).entries()) {
+    for (const [rank, role] of chainOf(
+      item,
+      keep || (!!card && (item.role === 'heading' || item.role === 'body')),
+    ).entries()) {
       if ((best || only) && rank >= related) break
       // a text looks for room in the first free card only: entries fill cards in order
       let first: Box | undefined
@@ -175,7 +181,7 @@ export function assign(
         if (entries && !card && slot.card) continue
         if (card && !slot.card && inCards(role, only)) continue
         if (card && !keep) {
-          if (!slot.card && leads.some((l) => before(slot.box, l.box, rtl))) continue
+          if (leads.some((l) => before(slot.card ?? slot.box, l.card ?? l.box, rtl))) continue
           if (rank && taken(slot, card)) continue
         }
         if (first && slot.card && slot.card !== first) continue
@@ -221,7 +227,7 @@ export function assign(
               o !== s &&
               o !== lead[1] &&
               !(across(s.box, lead[1].box) === 0 && before(s.box, o.box, rtl)) &&
-              apart(s.box, o.box) <= apart(s.box, lead[1].box),
+              apart(s.box, o.box) - (level(s.box, lead[1].box) ? 0 : 1) < apart(s.box, lead[1].box),
           )))
     const free = slots.filter(
       (s) =>
@@ -253,22 +259,20 @@ export function assign(
       return true
     }
     // only a description joins: a price or figure never runs into the name
-    const first =
+    const joins =
       !keep &&
       (item.role === 'body' ||
         (item.role === 'stat-label' && !slots.some((s) => s.role === 'stat')))
-        ? mates.find(([, s]) => s.el.type === 'text')
-        : undefined
-    if (!first) return false
-    const text = first[0] as ContentText
-    pairs[pairs.indexOf(first)] = [
+    if (!joins) return false
+    const text = lead[0] as ContentText
+    pairs[pairs.indexOf(lead)] = [
       {
         ...text,
         paragraphs: [...text.paragraphs, ...item.paragraphs],
         text: `${text.text}\n${item.text}`,
       },
-      first[1],
-      first[2],
+      lead[1],
+      lead[2],
     ]
     return true
   }

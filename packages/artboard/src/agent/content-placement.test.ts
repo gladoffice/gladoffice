@@ -178,6 +178,109 @@ describe('written entries on a template page', () => {
       expect(entry(pages, name).body.text).toContain(name)
   })
 
+  const say = (el: TextElement, words: string) => ({ ...el, text: words })
+  const head = (name = 'Places') => say(text('title', 110, 40, 1700, 100, 62), name)
+
+  it('write_content fills the prices of a right-to-left menu, whose figures have no direction', () => {
+    const row = (y: number) =>
+      group(
+        0,
+        y,
+        1600,
+        60,
+        [
+          say(text('heading', 900, 0, 700, 60), 'خبز الشعير'),
+          say(text('price', 0, 0, 300, 60), '12.00'),
+        ],
+        'item',
+      )
+    const menu = page(
+      head('قائمة'),
+      group(120, 300, 1600, 300, [row(0), row(100), row(200)], 'collection'),
+    )
+    const items = ['خبز', 'كعك', 'شاي'].map((heading, i) => ({ heading, price: `${i + 4}.00` }))
+    const { pages, unplaced } = write([{ role: 'content', title: 'اليوم', items }], deck(menu))
+    expect(unplaced).toEqual([])
+    expect(placed(pages[0]!).map((t) => t.text)).toEqual(expect.arrayContaining(['4.00', '6.00']))
+  })
+
+  it('write_content keeps two priced rows on one line on their page', () => {
+    const row = (x: number) => [
+      text('heading', x, 400, 550, 60, 40),
+      text('price', x + 590, 400, 190, 60),
+    ]
+    const items = [
+      { heading: 'Apple', price: '$2' },
+      { heading: 'Bread', price: '$3' },
+    ]
+    const { pages, unplaced } = write(
+      [{ role: 'content', title: 'Today', items }],
+      deck(page(head(), ...row(100), ...row(920))),
+    )
+    expect(pages).toHaveLength(1)
+    expect(unplaced).toEqual([])
+  })
+
+  it('write_content keeps the order of entries across unlike cards and touching rows', () => {
+    const two = { ...places, items: places.items!.slice(0, 2) }
+    const cards = write(
+      [two],
+      deck(
+        page(
+          head(),
+          group(100, 300, 800, 600, [text('caption', 40, 400, 700, 100)], 'item'),
+          group(
+            1000,
+            300,
+            800,
+            600,
+            [text('heading', 40, 40, 700, 80), text('body', 40, 200, 700, 200)],
+            'item',
+          ),
+        ),
+      ),
+    )
+    const at = (name: string) => {
+      const { at: on, x } = entry(cards.pages, name).head
+      return on * W + x
+    }
+    expect(at('Mill')).toBeGreaterThan(at('North'))
+    const cells = [
+      [100, 300],
+      [980, 300],
+      [100, 410],
+      [980, 410],
+    ].map(([x, y]) => text('heading', x!, y!, 700, 110, 32))
+    const four = [...places.items!, { heading: 'East', body: 'What East becomes' }]
+    expect(write([{ ...places, items: four }], deck(page(head(), ...cells))).pages).toHaveLength(1)
+  })
+
+  it('write_content never puts a navigation label in the place of an entry', () => {
+    const { pages } = write(
+      [
+        {
+          role: 'content',
+          title: 'Fruit',
+          nav: ['Home', 'News', 'About'],
+          items: [{ heading: 'Apple', body: 'Red and sweet' }],
+        },
+      ],
+      deck(
+        page(
+          text('nav', 900, 20, 200, 40, 18),
+          text('nav', 1200, 20, 200, 40, 18),
+          head(),
+          text('heading', 110, 300, 800, 80, 40),
+          text('body', 110, 400, 800, 200),
+        ),
+      ),
+      'site',
+    )
+    const words = placed(pages[0]!).map((t) => t.text)
+    expect(words).toEqual(expect.arrayContaining(['Apple', 'Red and sweet']))
+    expect(words).not.toContain('About')
+  })
+
   it("write_content keeps each figure's label with its figure", () => {
     // one large figure on the left, two stacked on the right: the labels' own order
     // (right, left, right) is not the figures'

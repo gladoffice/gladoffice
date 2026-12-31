@@ -1667,7 +1667,7 @@ leaves unused`).
     figure's label where the template has no figure slot: it joins the figure's text.
     Order holds the same way (outline trial, decision 2026-12-31): no text of an entry
     takes a slot read before its heading's, or, outside cards, one that stands as near to
-    another slot of the heading's role; no entry starts in an uncarded slot read before an
+    another slot of the heading's role; no entry starts in a card or slot read before an
     earlier entry's; two entries share a card only where the second one's first text has a
     slot of its very role there; an entry whose heading has no slot is left out whole, for the
     next page. The texts of a collection's item are one entry
