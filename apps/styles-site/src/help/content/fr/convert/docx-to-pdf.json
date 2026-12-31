@@ -35,13 +35,16 @@
       "text": "**Équations**, dessinées avec une police mathématique complète."
     },
     {
-      "text": "**Véritable texte**, sélectionnable et recherchable, dans les polices du document ou des équivalents proches, indiqués dans l’avis d’exportation."
+      "text": "Du **texte réel**, sélectionnable et recherchable, dans les polices du document ou des équivalents proches (nommés avant l’export)."
     },
     {
       "text": "**Les liens web et e-mail** restent cliquables."
     },
     {
       "text": "Des **signets** pour les titres de niveau 1 à 6, imbriqués par niveau et pointant chacun sur leur titre. Le volet des signets est visible à l’ouverture du PDF."
+    },
+    {
+      "text": "**Balises pour les lecteurs d’écran** : titres, listes, tableaux, liens et texte de remplacement des images, dans l’ordre de lecture."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**La pagination** peut différer de Word : l’application Document effectue elle-même la mise en page, donc un document long à disposition inhabituelle peut avoir des sauts de ligne ou de page différents."
     },
     {
-      "text": "Les titres placés dans un tableau, une zone de texte, un en-tête ou un pied de page ne génèrent pas de signet, pas plus qu’un paragraphe qui ne fait office de titre que par son style de liste numérotée."
+      "text": "Les titres placés dans un tableau, une zone de texte, un en-tête ou un pied de page ne génèrent pas de signet."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Mes polices auront-elles le bon aspect ?",
-      "a": "Pour les polices Microsoft courantes, GladOffice utilise des polices libres de mêmes largeurs de caractères, par exemple Carlito pour Calibri, afin de conserver les sauts de ligne et de page. Une police absente est remplacée par une police proche, précisée à l’exportation. Dans Chrome et Edge, vous pouvez autoriser GladOffice à utiliser les polices installées sur votre ordinateur."
+      "a": "Pour les polices Microsoft courantes, GladOffice utilise des polices libres aux mêmes largeurs de caractères (Carlito pour Calibri, par exemple), de sorte que les lignes et les pages se coupent aux mêmes endroits. Une police dont il n’a pas de copie est remplacée par une police proche, et l’application la nomme et vous demande votre accord avant d’écrire le PDF. Dans Chrome et Edge, vous pouvez autoriser GladOffice à utiliser les polices installées sur votre ordinateur."
     }
   ],
   "related": [

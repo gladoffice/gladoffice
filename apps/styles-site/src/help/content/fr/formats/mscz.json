@@ -1,0 +1,63 @@
+{
+  "title": "Fichier MSCZ : ouvrir sans MuseScore | GladOffice",
+  "description": "Un fichier .mscz est une partition enregistrée par MuseScore. Ouvrez-le dans votre navigateur, écoutez et modifiez les notes, et convertissez-le en MusicXML, MIDI, PDF ou MP3.",
+  "h1": "MSCZ",
+  "name": "Partition MuseScore",
+  "lead": "Le MSCZ est le format de fichier du logiciel de notation MuseScore. Il contient la partition écrite avec sa mise en page, compressée en un seul fichier.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.mscz` ; la partition non compressée à l’intérieur est un `.mscx`"
+    },
+    {
+      "label": "Créé par",
+      "value": "MuseScore"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une archive ZIP avec la partition en XML"
+    },
+    {
+      "label": "GladOffice lit",
+      "value": "Fichiers de MuseScore 3 et 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ce qu’il contient",
+      "paragraphs": [
+        "L’archive contient la partition sous forme de fichier `.mscx` en XML, avec le style de la page et souvent une petite image d’aperçu. La partition liste les parties, les portées et les mesures, et pour chaque mesure les notes de chaque voix."
+      ]
+    },
+    {
+      "h2": "Comment GladOffice le lit",
+      "list": [
+        {
+          "text": "Les notes, voix, n-olets, liaisons de prolongation et d’expression, petites notes, ornements, nuances, lignes de pédale et d’octave, indications de tempo, symboles d’accords, paroles, reprises, fins de reprise et renvois sont repris."
+        },
+        {
+          "text": "La mise en page ne l’est pas : l’application remet la partition en page. Les lignes de glissando et les textes dans des cadres, hors titre et auteurs, sont laissés de côté et nommés dans le **Rapport de conversion**."
+        },
+        {
+          "text": "Ce qui est masqué sur la page est laissé de côté, mais un tempo ou une nuance masqués s’entendent toujours."
+        },
+        {
+          "text": "Un fichier antérieur à MuseScore 3 est refusé. Ouvrez-le dans un MuseScore plus récent et réenregistrez-le."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Ouvre la partition comme un nouveau morceau que vous pouvez écouter et modifier, et exporte en MusicXML, MIDI, ABC, audio ou partition PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je enregistrer une partition au format MSCZ ?",
+      "a": "Non. GladOffice ne fait que lire les fichiers MuseScore. Exportez en MusicXML et ouvrez ce fichier dans MuseScore."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

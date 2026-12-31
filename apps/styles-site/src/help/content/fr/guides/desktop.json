@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "D’autres paquets Linux, un `.rpm` et un Flatpak, arriveront avec la version Beta. D’ici là, l’AppImage fonctionne sur Fedora et d’autres systèmes.",
+          "text": "D’autres paquets Linux, un `.rpm` et un Flatpak, arrivent. D’ici là, l’AppImage fonctionne sur Fedora et d’autres systèmes.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Tout ce qu’il faut pour ouvrir, convertir et enregistrer un document est dans l’application : le convertisseur de documents, la reconnaissance de texte dans les 21 langues et **Supprimer l’arrière-plan**. Rien de cela n’est téléchargé à la première utilisation."
         },
         {
-          "text": "Dans l’éditeur d’images, **Débruitage intelligent** télécharge en revanche son modèle depuis le site de GladOffice à la première utilisation."
+          "text": "Le **Débruitage intelligent** de l’éditeur d’images et la reconnaissance vocale (**Transcrire la parole…**, **Dicter**) téléchargent en revanche leur modèle depuis le site de GladOffice, à leur première utilisation."
         },
         {
           "text": "Les modèles de documents, les images de la bibliothèque et les polices GladOffice viennent toujours des sites de GladOffice à la première utilisation, puis restent dans le cache de l’application. Un document qui n’utilise que les polices de votre système et aucune image de la bibliothèque fonctionne entièrement sans connexion."
@@ -60,7 +60,16 @@
           "text": "Si vous lancez GladOffice alors qu’il est déjà ouvert, les fichiers sont transmis à la fenêtre ouverte."
         },
         {
-          "text": "La rangée d’onglets sert de barre de titre à la fenêtre, avec ses propres boutons pour réduire, agrandir et fermer."
+          "text": "La rangée d’onglets sert de barre de titre à la fenêtre et porte les boutons pour réduire, agrandir et fermer. Sur Windows 11, pointez le bouton d’agrandissement pour choisir une disposition d’ancrage."
+        },
+        {
+          "text": "La **barre rapide** convertit et ouvre des fichiers depuis n’importe quel programme : appuyez sur Ctrl+Alt+Espace (⌃⌥⌘Espace sur Mac) pendant que GladOffice fonctionne, puis tapez ce que vous voulez ou déposez un fichier. Le nouveau fichier est écrit à côté de l’ancien. Paramètres › **Barre rapide** change le raccourci ou le désactive."
+        },
+        {
+          "text": "**Convertir avec GladOffice…** figure dans le menu contextuel des fichiers sous Windows (sous Windows 11, dans **Afficher plus d’options**) et, avec le `.deb`, dans les gestionnaires de fichiers de KDE et de Cinnamon."
+        },
+        {
+          "text": "Dans un diaporama, **Télécommande mobile** transforme un téléphone du même réseau en télécommande avec vos notes et un pointeur laser ([Présentation](apps/slides))."
         }
       ]
     },

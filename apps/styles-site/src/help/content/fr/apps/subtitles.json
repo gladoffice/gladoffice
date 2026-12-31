@@ -1,0 +1,101 @@
+{
+  "title": "Éditeur de sous-titres SRT, VTT, ASS gratuit | GladOffice",
+  "description": "Modifiez, calez, vérifiez et convertissez des sous-titres dans votre navigateur. Ouvrez SRT, WebVTT, ASS, SBV, TTML et LRC, liez la vidéo et corrigez le minutage. Sans envoi ni compte.",
+  "h1": "Modifiez et calez des sous-titres à côté de leur vidéo",
+  "lead": "Corrigez le texte, décalez ou étirez les temps, repérez les sous-titres trop rapides ou qui se chevauchent, et enregistrez le fichier dans un autre format de sous-titres.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Nouveau fichier",
+      "text": "`Untitled.srt`, vide"
+    },
+    {
+      "label": "Forme d’onde",
+      "text": "Pour une vidéo ou un son lié de 6 heures au plus ; au-delà, la lecture se fait sans elle"
+    },
+    {
+      "label": "Vitesse de lecture",
+      "text": "Un sous-titre est signalé au-delà de 20 caractères par seconde, ou de 11 en chinois, japonais et coréen"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Tous les sous-titres dans un tableau",
+      "text": "Chaque ligne donne le début, la fin, le texte, le nombre de caractères par seconde et les éventuels problèmes. Modifiez le sous-titre sélectionné sous le tableau ; ajoutez, scindez, fusionnez ou supprimez des sous-titres et triez-les par temps. La scission se fait à la position du curseur dans le texte."
+    },
+    {
+      "glyph": "timer",
+      "title": "Décalez, étirez et synchronisez les temps",
+      "text": "Le menu **Minutage** contient **Décaler les temps…**, **Modifier la vitesse…** pour des sous-titres conçus pour une autre cadence d’images, et **Synchroniser sur deux sous-titres…**, où vous indiquez quand deux sous-titres doivent commencer, les autres suivant. Appliquez l’opération à tous les sous-titres, à ceux sélectionnés, ou à celui sélectionné et à tous les suivants."
+    },
+    {
+      "glyph": "play",
+      "title": "Calez sur la vidéo",
+      "text": "Minutage › **Lier une vidéo ou un son…** lit votre fichier à côté des sous-titres, avec le sous-titre en cours sur l’image et une forme d’onde sur laquelle vous faites glisser ses extrémités. Les touches `[` et `]` fixent le début et la fin du sous-titre à la tête de lecture. Le lien dure jusqu’à la fermeture de l’onglet, et le fichier de sous-titres ne nomme pas la vidéo."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Repérez les problèmes",
+      "text": "Sont signalés les sous-titres qui se chevauchent, n’ont pas de texte, sont dans le mauvais ordre, ne laissent entre eux qu’un éclair, défilent trop vite ou ont une ligne trop longue. **Problème suivant** passe de l’un à l’autre."
+    },
+    {
+      "glyph": "replace",
+      "title": "Rechercher et remplacer",
+      "text": "Remplacez un mot dans tous les sous-titres, en respectant la casse et avec des expressions régulières. Les balises d’italique, de couleur et de position restent intactes."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Convertissez d’un format de sous-titres à l’autre",
+      "text": "Fichier › Enregistrer sous écrit en SRT, WebVTT, ASS, SSA, SBV, TTML ou LRC. Avant que vous choisissiez un emplacement, l’application nomme ce que le nouveau format ne peut pas contenir, comme les styles, les positions ou les noms des locuteurs."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistant IA",
+      "text": "Avec votre propre fournisseur d’IA connecté, l’assistant peut corriger le texte, recaler des sous-titres et passer en revue les problèmes. Chacune de ses modifications s’annule en une fois, et avant de supprimer plus de la moitié des sous-titres, il vous demande confirmation."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouvrir des fichiers de sous-titres",
+      "paragraphs": [
+        "Les fichiers qui enfreignent un peu les règles s’ouvrent quand même : SRT sans numéros ni lignes vides, points à la place des virgules, temps abrégés. Une ligne dont le temps est illisible reste dans le fichier, et l’application indique combien il y en a.",
+        "Les anciens sous-titres ne sont souvent pas en UTF-8. La ligne d’état affiche alors l’encodage, et vous pouvez en choisir un autre tant que vous n’avez rien modifié. Les encodages cyrillique, grec, turc, arabe, hébreu, thaï et d’Europe centrale ne sont pas détectés : choisissez-les vous-même quand les lettres semblent fausses."
+      ]
+    },
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Enregistrer ne change que les sous-titres que vous avez modifiés. Styles, notes, réglages des sous-titres et polices intégrées restent dans le fichier tels quels, dans son propre encodage, et un fichier que vous n’avez pas modifié est réécrit à l’octet près.",
+        "Quand un enregistrement ferait perdre quelque chose, l’application dit quoi et passe par Enregistrer sous, pour que le fichier ouvert ne soit pas remplacé par surprise. Un fichier dans un autre format est écrit en UTF-8."
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "paragraphs": [
+        "Pour incruster les sous-titres dans l’image d’une vidéo, afin qu’ils s’affichent dans tous les lecteurs, enregistrez d’abord le fichier en SRT ou WebVTT. Ouvrez ensuite l’[éditeur Vidéo](apps/movie), importez ce fichier sur sa piste de sous-titres et exportez la vidéo. Son option **Transcrire la parole…** écrit des sous-titres à partir de ce qui est dit, que vous pouvez exporter et corriger ici. Pour voir un fichier de sous-titres en texte brut, choisissez Fichier › Ouvrir avec et sélectionnez [Code et texte](apps/text)."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "L’application n’écrit pas de sous-titres à partir de la parole et n’a pas de commande de traduction propre."
+        },
+        {
+          "text": "Les styles et positions des fichiers ASS sont conservés et affichés sous forme de codes dans le texte ; l’image à côté des sous-titres ne montre que les mots."
+        },
+        {
+          "text": "Changer la vitesse n’étire pas le minutage à l’intérieur d’une ligne, comme le karaoké en ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mes sous-titres arrivent deux secondes trop tard. Comment corriger ?",
+      "a": "Choisissez Minutage › **Décaler les temps…**, saisissez -2 secondes et appliquez à tous les sous-titres. S’ils s’écartent de plus en plus au fil du film, utilisez **Synchroniser sur deux sous-titres…** avec un sous-titre près du début et un près de la fin."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

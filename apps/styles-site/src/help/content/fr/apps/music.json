@@ -2,12 +2,12 @@
   "title": "Éditeur de partitions gratuit, sans téléversement | GladOffice",
   "description": "Écrivez et jouez des partitions. Ouvrez MusicXML, MIDI et ABC, ajoutez accords et accompagnement, puis exportez en MP3, WAV, FLAC ou partition PDF.",
   "h1": "Écrivez, jouez et convertissez des partitions dans votre navigateur",
-  "lead": "Écrivez des notes sur une portée, ajoutez des symboles d’accords et un accompagnement, puis écoutez aussitôt. Ouvrez MusicXML, MIDI et ABC et exportez du son ou une partition imprimable.",
+  "lead": "Écrivez des notes sur une portée, ajoutez des symboles d’accords et un accompagnement, puis écoutez aussitôt. Ouvrez des fichiers MusicXML, MuseScore, MIDI et ABC et exportez du son ou une partition imprimable.",
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Vos fichiers",
-      "text": "Les morceaux s’enregistrent en `.gladmusic`. Un fichier MusicXML, MIDI ou ABC ouvert devient un nouveau morceau `.gladmusic` du même nom : l’original n’est jamais écrasé."
+      "text": "Les morceaux s’enregistrent en `.gladmusic`. Un fichier MusicXML, MuseScore, MIDI ou ABC ouvert devient un nouveau morceau `.gladmusic` du même nom : l’original n’est jamais écrasé."
     },
     {
       "label": "Bibliothèque musicale",
@@ -22,12 +22,12 @@
     {
       "glyph": "pencil-line",
       "title": "Écrivez des notes sur la portée",
-      "text": "Cliquez sur la portée ou tapez de A à G pour écrire une note. Choisissez sa durée avec les touches 1 à 7. Vous pouvez utiliser des liaisons de prolongation, des triolets, des notes pointées, des accords sur une même hampe et une seconde voix. Une partition importée peut afficher jusqu’à huit voix par portée."
+      "text": "Cliquez sur la portée ou tapez de A à G pour écrire une note, et choisissez sa durée avec les touches 1 à 7. Vous pouvez utiliser des liaisons de prolongation, des triolets, des notes pointées, des accords sur une même hampe et jusqu’à quatre voix par portée (V passe à la voix suivante) ; une partition importée en affiche jusqu’à huit."
     },
     {
       "glyph": "layers",
       "title": "Accords avec accompagnement",
-      "text": "Saisissez des accords comme Am7 ou D/F# au-dessus des mesures. Ils servent de base aux pistes de nappe, d’arpège, de basse et de batterie dans le style choisi (pop, ballade, rock, disco, bossa nova ou valse). Convertissez n’importe laquelle de ces pistes en notes pour la modifier."
+      "text": "Saisissez des symboles d’accords comme Am7 ou D/F# au-dessus des mesures. Les pistes de nappe, d’arpège, de basse et de batterie jouent à partir de ces accords dans le style choisi (entre autres pop, ballade, rock, disco, bossa nova, valse, latin, funk, reggae et country), et vous pouvez convertir n’importe laquelle en notes pour la modifier. **Breaks de batterie** fait la transition d’une section à l’autre, la **Grille de batterie** règle chaque frappe, et **Ajouter une intro** et **Ajouter une fin** écrivent ces parties à partir des accords du morceau."
     },
     {
       "glyph": "lightbulb",
@@ -52,17 +52,17 @@
     {
       "glyph": "arrow-up-down",
       "title": "Transposez et changez de tonalité",
-      "text": "**Transposer** déplace tout le morceau ou la sélection d’un intervalle allant jusqu’à une octave. Les paramètres du morceau règlent tonalité, mesure et anacrouse, et ajoutent des changements de tonalité, mesure et tempo à une mesure donnée."
+      "text": "**Transposer** déplace tout le morceau ou la sélection d’un intervalle allant jusqu’à une octave. Les réglages du morceau changent la tonalité, la mesure et l’anacrouse, et ajoutent des changements de tonalité, de mesure et de tempo à une mesure donnée. **Écrit pour** affiche une partie dans la tonalité que lit un instrument transpositeur, comme une clarinette en si♭, et **Clé à partir d’ici** change de clé au milieu d’un morceau."
     },
     {
       "glyph": "metronome",
       "title": "Lecture, métronome et décompte",
-      "text": "La barre d’espace lance la lecture ou la met en pause. Les boutons Arrêter et Boucle se trouvent à côté de Lecture. Le métronome marque chaque temps pendant la lecture ; un décompte d’une ou deux mesures précède le début du morceau."
+      "text": "La barre d’espace lance la lecture ou la met en pause ; les boutons Arrêter et Boucle se trouvent à côté de Lecture. Un métronome marque chaque temps pendant la lecture, et un décompte d’une ou deux mesures précède le début. **Vitesse de travail** ralentit le morceau jusqu’à 50 % sans changer la hauteur ; le morceau et ses exports gardent leur tempo."
     },
     {
       "glyph": "keyboard",
       "title": "Clavier de piano à l’écran",
-      "text": "Affichez un clavier sous la partition et cliquez sur une touche pour écrire la note. Maj-clic ajoute la note à un accord."
+      "text": "Affichez un clavier sous la partition et cliquez sur une touche pour écrire la note. Maj-clic ajoute la note à un accord. **Clavier MIDI** reprend les notes d’un clavier branché, et **Enregistrer** écrit ce que vous jouez en même temps que le morceau, calé sur une grille ; votre navigateur doit prendre en charge les appareils MIDI."
     },
     {
       "glyph": "library",
@@ -72,19 +72,34 @@
     {
       "glyph": "printer",
       "title": "Imprimez la partition",
-      "text": "**Partition PDF…** met la musique en page sur du papier A4 ou Lettre US avec titre, compositeur et numéros de page. Vous choisissez d’imprimer ou non les pistes d’accompagnement."
+      "text": "**Partition PDF…** met la musique en page sur du papier A4 ou Lettre US avec titre, compositeur et numéros de page. Les paroles sont imprimées sous les notes. Vous choisissez d’imprimer ou non les pistes d’accompagnement."
     },
     {
       "glyph": "sparkles",
       "title": "L’IA lit et modifie la partition",
       "text": "L’assistant IA est facultatif et reste masqué tant que vous n’avez pas ajouté votre fournisseur d’IA ou connecté un agent. Il peut ensuite lire, écrire et vérifier la partition. Chacune de ses modifications s’annule séparément."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Piano roll et courbes",
+      "text": "**Piano roll** affiche les mêmes notes sur une grille temporelle : double-cliquez pour en écrire une, faites-la glisser pour la déplacer, tirez sa fin pour changer sa durée. Le bouton **Volume et panoramique dans le temps**, sous ses touches, ouvre une bande qui trace les deux pour n’importe quelle piste."
+    },
+    {
+      "glyph": "file-archive",
+      "title": "Stems pour mixer ailleurs",
+      "text": "Fichier › Exporter › **Stems** enregistre dans un ZIP un fichier son par piste, tous de même durée. Ils n’incluent pas le dernier compresseur ni le limiteur, pour que vous puissiez les mixer à nouveau dans un autre logiciel."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Tablature de guitare",
+      "text": "**Tablature**, dans les réglages d’une piste, sur l’onglet **Pistes**, la place sous la portée pour guitare, basse, ukulélé ou mandoline. L’application calcule les cases à partir des notes ; placez-y un capodastre, ou choisissez la **Corde** de la note sélectionnée sur l’onglet **Signes**. La tablature est imprimée avec la partition et conservée en MusicXML."
     }
   ],
   "sections": [
     {
       "h2": "Ouverture d’autres fichiers de notation",
       "paragraphs": [
-        "Quand vous ouvrez un fichier MusicXML, compressé ou non (`.mxl`), un fichier MIDI ou un fichier ABC, l’application le convertit dans sa propre partition et affiche si nécessaire un **Rapport de conversion**, par partie et par mesure. Aucune note n’est jamais inventée ni corrigée.",
+        "Quand vous ouvrez un fichier MusicXML, compressé ou non (`.mxl`), un fichier MuseScore (`.mscz` ou `.mscx`), un fichier MIDI ou un fichier ABC, l’application le convertit dans sa propre partition et affiche si nécessaire un **Rapport de conversion**, par partie et par mesure. Aucune note n’est jamais inventée ni corrigée.",
         "Un fichier `.xml` ordinaire s’ouvre dans Code et texte depuis l’accueil. Pour ouvrir un MusicXML enregistré en `.xml`, utilisez Fichier › Importer… dans Musique et partitions."
       ]
     },
@@ -92,7 +107,7 @@
       "h2": "Limites",
       "paragraphs": [
         "Les MP3, WAV et autres fichiers audio s’ouvrent dans l’[application Audio](apps/audio). Dans Musique et partitions, utilisez Ajouter un audio de référence… pour jouer en même temps, ou Enregistrer une mélodie ou Mélodie à partir d’un fichier audio… pour transformer un air en notes.",
-        "Les paroles sont conservées et imprimées, mais les voix ne les chantent pas. Pour un MuseScore `.mscz`, exportez en MusicXML depuis MuseScore, puis ouvrez ce fichier."
+        "Les paroles sont conservées et imprimées, mais les voix ne les chantent pas. Un fichier MuseScore doit venir de MuseScore 3 ou 4 ; ouvrez-y un fichier plus ancien et réenregistrez-le. GladOffice n’écrit pas de fichiers MuseScore : exportez donc en MusicXML pour y revenir."
       ]
     }
   ],

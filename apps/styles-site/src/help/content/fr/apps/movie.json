@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Sous-titres",
-      "text": "Saisissez les sous-titres sur leur propre piste ou importez un fichier `.srt` ou `.vtt`. Les deux formats sont aussi disponibles à l’exportation. **Style des sous-titres…** règle la police, la taille et les couleurs. **Mots prononcés** et **Mots à venir** permettent de faire ressortir les mots au fil de la narration. Les sous-titres sont incrustés dans la vidéo exportée ; **Fichier de sous-titres (.srt)** enregistre aussi un `.srt` à côté."
+      "text": "Ajoutez des sous-titres sur leur propre piste ou importez un fichier `.srt` ou `.vtt`, et exportez-les dans l’un ou l’autre format. **Transcrire la parole…**, dans le menu de la piste, les écrit à partir de ce qui est dit dans la vidéo, jusqu’à une heure, avec un modèle vocal qui s’exécute sur votre appareil et n’est téléchargé qu’une fois. **Style des sous-titres…** règle la police, la taille et les couleurs, avec **Mots prononcés** et **Mots à venir** pour des sous-titres qui s’illuminent mot après mot. Les sous-titres sont incrustés dans la vidéo exportée, et **Fichier de sous-titres (.srt)** enregistre aussi un `.srt` à côté, nommé de façon qu’un lecteur ne les affiche pas deux fois."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Modèles avec son",
-      "text": "Partez d’un modèle vidéo paysage, mobile ou story. Sa musique, ses effets sonores et ses sous-titres sont inclus."
+      "text": "Partez d’un modèle vidéo paysage, mobile ou story. Sa musique, ses effets sonores et ses sous-titres sont inclus. Un modèle de présentation convient aussi : chaque diapositive devient une scène, avec ses animations minutées."
+    },
+    {
+      "glyph": "music",
+      "title": "Des photos montées en musique",
+      "text": "**Vidéo à partir de photos et de musique…**, dans le panneau Importations, crée des scènes à partir de 200 photos au plus et les change au rythme de la musique. Choisissez un morceau dans la bibliothèque ou votre propre fichier ; une vidéo qui a déjà de la musique est montée sur celle-ci. Chaque scène reçoit un lent mouvement de caméra, et tout reste modifiable. Dans votre propre fichier, le rythme est détecté sur votre appareil, sans IA. Si aucun n’est entendu dans les 45 premières secondes, les photos changent à intervalles réguliers et un message le signale."
     },
     {
       "glyph": "file-code",
       "title": "Compositions HTML pour les développeurs",
       "text": "Exportez une composition HyperFrames (HTML) ou un projet Remotion prêt à exécuter pour poursuivre le travail sous forme de code."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Enregistrez l’écran",
+      "text": "Éléments › Vidéo et audio › **Enregistrement de l’écran** enregistre un écran, une fenêtre ou un onglet pendant 10 minutes au plus, sous forme de scène à part, avec votre micro et votre caméra si vous les choisissez. **Zoomer là où il se passe quelque chose** ajoute des zooms aux endroits animés ; vous pouvez les déplacer ou les supprimer sur la chronologie."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Vidéos de graphiques à partir d’un tableau",
+      "text": "Une course de barres, des colonnes qui grandissent, une courbe qui se trace ou un anneau viennent de l’[application Feuilles de calcul](apps/sheet) : sélectionnez-y le tableau et choisissez Insertion › Graphiques › **Graphique en vidéo**. La vidéo s’ouvre ici avec un titre d’ouverture et une image de fin, le tout modifiable."
     }
   ],
   "sections": [

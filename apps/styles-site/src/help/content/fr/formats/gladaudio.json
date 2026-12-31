@@ -1,0 +1,47 @@
+{
+  "title": "Fichier GLADAUDIO : le projet son de GladOffice | GladOffice",
+  "description": "Un fichier .gladaudio est un projet son avec ses pistes, extraits, marqueurs et enregistrements d’origine. Ouvrez-le dans votre navigateur et enregistrez le mix en WAV ou MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Projet audio GladOffice",
+  "lead": "Le GLADAUDIO conserve un projet son pour que vous puissiez le poursuivre : les pistes, les extraits qu’elles portent, les marqueurs et tous les sons que les extraits jouent.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.gladaudio`, un fichier ZIP ou un dossier avec les mêmes fichiers"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Créé par",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Un fichier JSON avec le projet et un dossier `media` avec les sons"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ce qu’il contient",
+      "paragraphs": [
+        "Un extrait est un morceau d’un son : quel fichier, à partir d’où, sur quelle durée et à quel endroit de la chronologie. Couper, déplacer et faire des fondus change ces nombres : un enregistrement n’est donc jamais réencodé et reste le fichier que vous avez importé.",
+        "Un projet peut aussi contenir des morceaux en `.gladmusic` et des sons de synthèse en `.gladsound`, rendus à son ouverture, ainsi que des courbes pour le volume et le panoramique d’une piste."
+      ]
+    },
+    {
+      "h2": "À savoir avant de le partager",
+      "paragraphs": [
+        "Le projet contient chacun de ses sons en entier, y compris les parties que vous avez coupées. Pour ne transmettre que ce qu’on entend, enregistrez le mix en WAV, FLAC, MP3, M4A ou Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Ouvre et enregistre le projet sous forme de fichier ou de dossier, et écrit le mix dans les formats audio habituels."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

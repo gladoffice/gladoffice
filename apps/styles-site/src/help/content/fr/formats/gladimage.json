@@ -1,0 +1,83 @@
+{
+  "title": "Fichier GLADIMAGE : image à calques GladOffice | GladOffice",
+  "description": "Un fichier .gladimage est une image à calques de l’application Image de GladOffice, conçue pour être suivie par git. Ouvrez-le et enregistrez-le en PSD, PNG ou JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Image à calques GladOffice",
+  "lead": "Le GLADIMAGE conserve une image avec tout ce que l’application Image de GladOffice peut modifier : calques, groupes, masques, réglages, texte, formes et styles.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.gladimage`, un fichier ZIP ou un dossier avec les mêmes fichiers"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Créé par",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une liste JSON des calques et un PNG par calque et par masque"
+    },
+    {
+      "label": "Image la plus grande",
+      "value": "8192 pixels de côté et 50 mégapixels"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "`image.json` avec la taille et les calques de haut en bas : nom, opacité, mode de fusion, masque, verrou, texte, forme, style et valeurs de réglage."
+        },
+        {
+          "text": "Le dossier `media` avec les pixels de chaque calque en PNG, y compris ceux hors de la zone de travail. Un calque inchangé garde son fichier."
+        },
+        {
+          "text": "Le profil colorimétrique, le titre et les auteurs de l’image. Les données de l’appareil photo d’une photo ouverte ne sont pas conservées."
+        }
+      ]
+    },
+    {
+      "h2": "Suivre un classeur dans git",
+      "paragraphs": [
+        "Enregistrer sous propose **Dossier d’image GladOffice avec calques (.gladimage)** là où le navigateur peut écrire des dossiers : Chrome, Edge et l’application de bureau. Un enregistrement n’écrit alors que les calques modifiés, et une comparaison dans git nomme le calque qui a été modifié."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Ouvre et enregistre les fichiers et dossiers `.gladimage`, et écrit l’image en PSD, PNG, JPEG et d’autres formats d’image."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Calques", "S’ouvre dans", "Idéal pour"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Tout ce que l’application Image propose",
+          "GladOffice",
+          "Une image que vous continuez à modifier, ou que vous gardez dans git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": [
+          "Oui",
+          "Photoshop et de nombreux éditeurs d’images",
+          "Transmettre les calques à quelqu’un d’autre"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Aucune", "Partout", "L’image finie"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

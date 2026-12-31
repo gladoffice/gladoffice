@@ -9,7 +9,7 @@
       "h2": "Créer ou ouvrir un document",
       "list": [
         {
-          "text": "Chaque carte de l’accueil crée un document dans l’application correspondante. Une adresse comme `gladoffice.com/new/doc` fait la même chose depuis un favori ou un lien. Il en va de même pour `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` et `music`."
+          "text": "Chaque carte de l’accueil crée un document dans l’application correspondante. Une adresse comme `gladoffice.com/new/doc` fait la même chose depuis un favori ou un lien : `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` et `subtitles` fonctionnent de la même façon."
         },
         {
           "text": "Vous pouvez aussi indiquer un format dans l’adresse. Avec `/new/docx`, `/new/xlsx` ou `/new/pptx`, le format correspondant est proposé au premier enregistrement du nouveau document. `/new/md` crée un fichier Markdown dans Code et texte."
@@ -21,16 +21,25 @@
           "text": "Ctrl+K (⌘K) ouvre les **Commandes** : créer un document de chaque type, effectuer une conversion par lot, ouvrir ou enregistrer un fichier, changer d’onglet, de thème ou de langue. Dans les applications Document et Feuille de calcul, Ctrl+K insère un lien. Dans Design, il ouvre les commandes propres à cette application."
         },
         {
-          "text": "**Conversion par lot**, la dernière carte de l’accueil, convertit plusieurs fichiers à la fois, vers un seul format pour tous ou vers un format par type de fichier."
+          "text": "**Conversion par lot**, la dernière carte de l’accueil, convertit plusieurs fichiers à la fois, vers un seul format pour tous ou vers un format par type de fichier. **Utiliser une recette** leur applique à la place votre propre liste d’étapes : reconnaître le texte, compresser, ajouter un filigrane ou nettoyer des PDF ; redimensionner, ajouter un filigrane, compresser ou nettoyer des images ; ou remplacer du texte, compresser les images et supprimer les données personnelles dans des fichiers Word, Excel et PowerPoint, et ajouter un filigrane aux fichiers Word. Une recette porte sur un seul de ces types de fichiers."
         },
         {
-          "text": "Sur l’accueil, **Autres visionneuses** répertorie les dix visionneuses et **Hex**, qui affiche les octets de n’importe quel fichier, quel que soit son type (**Ouvrir un fichier en hexadécimal**)."
+          "text": "Le filigrane d’une recette est un texte ou votre logo. Sur les PDF et les images, il se place à l’un de neuf emplacements ou se répète partout, avec la taille, l’angle et l’opacité que vous réglez. Dans un fichier Word, il remplace le filigrane existant. Les fichiers Excel et PowerPoint ne peuvent pas en recevoir."
+        },
+        {
+          "text": "Pour les fichiers Word, Excel et PowerPoint, l’étape **Rechercher et remplacer du texte** d’une recette ne touche ni aux formules, ni aux nombres, ni aux champs, ni aux adresses des liens, et une note indique à combien d’endroits l’ancien texte subsiste. **Compresser les images du fichier** ne change un JPEG ou un PNG que si cela le rend plus petit. **Supprimer les propriétés et données personnelles** retire les propriétés, les noms des auteurs et les métadonnées des images. Toute modification met fin à une signature numérique, ce qu’une note vous signale, et un fichier qui exige un mot de passe pour s’ouvrir est refusé."
+        },
+        {
+          "text": "**Autres visionneuses**, sur l’accueil, répertorie les dix visionneuses et **Hex**, qui affiche n’importe quel fichier sous forme d’octets, quel que soit son type, et vous permet de les remplacer en tapant (**Ouvrir un fichier en hexadécimal**)."
         },
         {
           "text": "La bibliothèque de modèles affiche d’abord ceux qui peuvent servir au plus grand nombre. Les modèles liés à une occasion remontent dans la liste à l’approche de la date : six semaines avant les grandes occasions comme Noël, le Nouvel An chinois, le Black Friday ou Diwali, deux semaines avant la plupart des autres occasions et une semaine avant les journées internationales ou de sensibilisation. Une occasion propre à certaines régions remonte moins dans les autres régions, d’après la langue de votre navigateur. Le navigateur calcule l’ordre sans rien envoyer."
         },
         {
           "text": "Sans termes de recherche, la bibliothèque d’images, la bibliothèque de ressources SVG et la bibliothèque d’effets sonores affichent tout par catégorie. Dans chaque catégorie, les éléments utilisés par le plus de modèles viennent en premier, puis les plus récents. Une recherche affiche d’abord les résultats les plus pertinents."
+        },
+        {
+          "text": "Un autre site web peut confier un fichier à GladOffice. Une page à l’adresse `gladoffice.com/open` nomme alors le site et le fichier, et rien ne s’ouvre tant que vous n’appuyez pas sur **Ouvrir**. Enregistrer renvoie le fichier modifié à ce site ; gardez ce premier onglet ouvert jusqu’à ce que vous ayez terminé. Enregistrer sous conserve plutôt le fichier sur votre appareil."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Vous pouvez masquer ou déplacer chaque carte et chaque section de l’accueil. Les éléments masqués se retrouvent dans le menu **Masqués**. Paramètres › **Rétablir la disposition par défaut de l’accueil** rétablit la disposition de la première visite."
         },
         {
-          "text": "Le bouton **Paramètres**, représenté par une roue dentée dans la barre supérieure, regroupe des options qui s’appliquent immédiatement : **Votre nom**, utilisé dans vos annotations PDF et vos commentaires dans Design et Présentation ; **Animations** (suivre le système, complètes, réduites ou aucune) ; l’affichage du titre de l’accueil et des descriptions des cartes ; et, dans le navigateur, l’ouverture ou non des liens dans un nouvel onglet avec le bouton du milieu."
+          "text": "**Paramètres**, la roue dentée de la barre supérieure, réunit des choix qui s’appliquent aussitôt : **Nom affiché dans les commentaires**, le nom unique porté sur vos annotations PDF et vos commentaires dans Design et Présentation ; **Région**, qui détermine l’écriture des dates et des nombres et si les nouvelles pages sont en A4 ou en Lettre ; **Animations** (suivre le système, complètes, réduites ou aucune) ; l’affichage sur l’accueil du titre et des descriptions des cartes ; et, dans un navigateur, l’ouverture ou non des liens dans un nouvel onglet avec le bouton du milieu."
         },
         {
           "text": "Paramètres › **Sauvegarde** contient **Exporter les paramètres**, qui enregistre vos choix, la disposition de l’accueil, le thème, la langue et les préférences de chaque éditeur dans un fichier. **Importer les paramètres…** les rétablit ici ou sur un autre appareil. Les clés des fournisseurs d’IA ne sont jamais exportées. Dans un navigateur, l’export peut aussi inclure les documents conservés dans ce navigateur."

@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Redimensionnez librement",
-      "text": "Un nouveau design s’ouvre au format A4 portrait. Tant que la page est vide, vous pouvez aussi choisir A4 paysage, Carré ou **Plus**. Fichier › Redimensionner le design change le format d’une page, par exemple pour transformer un prospectus A4 en publication carrée. Chaque format n’apparaît qu’une fois dans la liste, qui commence par les formats de papier et propose un sélecteur Portrait / Paysage. Les règles indiquent les dimensions réelles en pouces : une page A4 mesure 8,27 pouces de large."
+      "text": "Un nouveau design s’ouvre au format A4 portrait et, tant que la page est vide, propose aussi A4 paysage, Carré et **Plus**. Fichier › Redimensionner le design change le format d’une page, par exemple pour transformer un prospectus A4 en publication carrée. **Mettre le contenu à l’échelle pour l’adapter à la nouvelle taille** garde la page comme un seul dessin ; l’autre choix remet les éléments en page pour la nouvelle forme. La liste montre chaque format une seule fois, les formats de papier en premier, avec un sélecteur Portrait / Paysage. Les règles mesurent la page en pouces réels : une page A4 mesure 8,27 pouces de large."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "Dans le panneau Éléments, sous Bibliothèques, la **Bibliothèque d’images** et la **Bibliothèque de ressources vectorielles SVG** permettent d’insérer des images et des dessins modifiables. Vous pouvez aussi rechercher des icônes et créer un code QR pour un lien ou un texte. La commande **Remplacer** d’une image propose des images de la bibliothèque."
     },
     {
+      "glyph": "images",
+      "title": "Des pages à partir de vos photos",
+      "text": "**Des photos en pages…** dans le panneau Importations met en page jusqu’à 200 photos, une à trois par page, sur un fond aux couleurs tirées de celles-ci. Tout se fait sur votre appareil, sans IA, et vous pouvez ensuite déplacer ou recadrer chaque photo."
+    },
+    {
       "glyph": "chart-column",
       "title": "Graphiques et tableaux",
-      "text": "Insérez des graphiques et tableaux, et modifiez les valeurs d’un graphique avec **Modifier les données**."
+      "text": "Insérez des graphiques, des tableaux, des cartes mentales et des organigrammes, et modifiez les valeurs d’un graphique avec **Modifier les données**. **Créer une infographie**, dans la barre d’outils d’un tableau sélectionné, le transforme en graphique, en grands chiffres, en chronologie ou en cartes. Seules les formes capables de contenir tout le texte du tableau sont proposées, et aucune IA n’est nécessaire."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Cartes mentales et organigrammes",
+      "text": "Tab ajoute un nœud sous le nœud sélectionné et Entrée un nœud à côté, et le diagramme s’organise tout seul. Faites glisser un nœud sur un autre pour y déplacer toute sa branche. **Réduire la branche** masque ce qui se trouve sous un nœud et indique le nombre de nœuds masqués ; cliquez sur ce nombre pour la rouvrir. **Plan…** présente le diagramme sous forme de texte à modifier, accepte aussi le texte Mermaid `flowchart` et `mindmap`, et liste ce qu’il a dû laisser de côté. **Copier en Mermaid** copie le diagramme sous forme de texte Mermaid."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Des polices sur chaque ordinateur",
       "text": "La liste propose les polices GladOffice, servies depuis notre propre site, et celles de votre appareil. Les modèles n’utilisent que les polices GladOffice pour un rendu identique sur tous les ordinateurs."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Dépliants pliés",
+      "text": "Fichier › Redimensionner le design propose une liste **Pli** : pli simple, pli roulé (trois volets), pli en Z, pli fenêtre, pli accordéon et pli croisé. La zone de travail montre les lignes de pli, une zone de sécurité et le nom de chaque volet, et **Aperçu du pliage…**, dans le menu de la page, plie la feuille à l’écran. Pour l’imprimeur, un PDF peut avoir des **Traits de coupe et fond perdu**, avec 3 mm de fond perdu."
+    },
+    {
+      "glyph": "palette",
+      "title": "Votre logo et vos couleurs",
+      "text": "**Utiliser un logo…**, dans le panneau Design, donne à un modèle les couleurs de votre logo et place celui-ci là où le modèle affiche un nom de marque. **Importer DESIGN.md…** reprend les couleurs et les polices d’un fichier de design."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Vérifier le design",
+      "text": "**Fichier › Vérifier le design** parcourt les pages à la recherche de texte coupé, trop petit ou difficile à lire, d’éléments presque alignés, d’images étirées et de texte de remplacement oublié. La vérification s’exécute sur votre appareil, sans IA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistant IA et images générées",
+      "text": "Une fois votre propre fournisseur d’IA connecté, l’assistant peut créer et modifier un design, et **Traduire le document…** crée une copie dans une autre langue. **Générer une image…** dessine une image d’après votre description avec OpenAI, Google Gemini ou OpenRouter, ou modifie l’image du cadre sélectionné, qui est alors envoyée elle aussi. La fenêtre indique qui la reçoit et précise que le fournisseur facture ce service."
+    },
+    {
+      "glyph": "camera",
+      "title": "Photo animée",
+      "text": "Sélectionnez une photo et choisissez **Photo animée** pour l’animer en boucle : l’eau ondule, les nuages dérivent, le soleil brille et le sujet principal reste immobile. Peignez les zones d’eau et de ciel, laissez **Détecter** les chercher sur votre appareil, ou utilisez **Sélectionner dans l’éditeur d’images…** pour les marquer avec ses outils de sélection. Le mouvement se voit dans un diaporama et dans une vidéo ou un site web exportés, et PowerPoint la reçoit sous forme de vidéo en boucle ; un PDF, un PNG ou un JPG contient la photo fixe."
     }
   ],
   "sections": [

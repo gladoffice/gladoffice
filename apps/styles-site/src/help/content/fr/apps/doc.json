@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Exportez en PDF, images, pages web et livres numériques",
-      "text": "Fichier › Exporter en PDF crée un PDF avec du texte sélectionnable et un signet par titre. Exporter les pages en images… crée un PNG par page. Fichier › Exporter produit une page HTML, un dossier de site web ou un livre EPUB."
+      "text": "Fichier › Exporter en PDF crée un PDF avec du texte réel et sélectionnable, un signet pour chaque titre, ainsi que les balises, la langue et le texte de remplacement dont un lecteur d’écran a besoin. Exporter les pages en images… crée un PNG par page, et Fichier › Exporter produit une page HTML, un dossier de site web ou un livre EPUB avec ses notes. Les modifications suivies sont écrites comme si vous les aviez acceptées ; les commentaires ne figurent ni dans la page web ni dans le livre."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tableaux, images, formes et équations",
-      "text": "L’onglet **Insertion** permet d’ajouter tableaux, images, graphiques, formes, WordArt, zones de texte, lettrines, pages de garde, symboles, liens, signets et renvois, ainsi que des dessins ou icônes de la bibliothèque **Ressources SVG**. Les équations se saisissent en LaTeX et s’affichent en Cambria Math si la police est installée, sinon en STIX Two Math, une police mathématique fournie par GladOffice."
+      "text": "L’onglet **Insertion** permet d’ajouter tableaux, images, graphiques, diagrammes SmartArt, cartes mentales, organigrammes, formes, WordArt, zones de texte, lettrines, pages de garde, symboles, liens, signets et renvois, ainsi que des dessins ou icônes de la bibliothèque **Ressources SVG**. Les équations se saisissent en LaTeX et s’affichent en Cambria Math si votre appareil l’a, sinon en STIX Two Math, une police mathématique fournie par GladOffice. Le **Plan…** d’une carte mentale ou d’un organigramme accepte le texte Mermaid, et **Copier en Mermaid** vous y donne le diagramme sous cette forme."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Assistant IA",
-      "text": "Une fois la clé de votre fournisseur d’IA ajoutée, l’assistant apparaît : il peut rédiger, traduire, résoudre des commentaires et résumer les révisions. Ses modifications s’annulent comme les vôtres. Un agent que vous exécutez, comme Claude Code ou Codex, peut aussi travailler sur le document ouvert via MCP ou la ligne de commande. Supprimer l’arrière-plan n’en a pas besoin : son modèle est intégré à l’application."
+      "text": "Une fois la clé de votre propre fournisseur d’IA ajoutée, l’assistant apparaît : il rédige, traduit, résout des commentaires et résume les révisions, et ses modifications s’annulent comme les vôtres. Révision › Traduire › **Traduire le document…** traduit tout le document dans une nouvelle copie ou sur place, en conservant sa mise en page et sa mise en forme, avec votre propre liste de termes. Un agent que vous exécutez, comme Claude Code ou Codex, peut aussi travailler sur le document ouvert via MCP ou la ligne de commande. Supprimer l’arrière-plan n’a besoin ni de l’un ni de l’autre : son modèle est intégré à l’application."
+    },
+    {
+      "glyph": "contact",
+      "title": "Publipostage",
+      "text": "Écrivez dans une lettre des champs tels que `{{name}}`, ou ouvrez-en une qui contient les champs de fusion de Word, puis choisissez **Fichier › Publipostage…**. Collez des lignes d’une feuille de calcul ou ouvrez un tableau `.xlsx`, `.csv` ou `.tsv`, parcourez les enregistrements, puis créez un document unique avec tous les exemplaires ou des fichiers séparés dans un ZIP. **Étiquettes** remplit une planche d’étiquettes d’adresse à partir de la première cellule du tableau."
+    },
+    {
+      "glyph": "mic",
+      "title": "Écrivez à la voix",
+      "text": "Accueil › Voix › **Dicter** écrit ce que vous dites après le curseur, une phrase à la fois, et s’arrête après deux minutes de silence. Un modèle vocal s’exécute sur votre appareil : il est téléchargé une fois depuis le site de GladOffice, et votre voix n’est ni envoyée ni conservée."
+    },
+    {
+      "glyph": "eye",
+      "title": "Vérifier l’accessibilité",
+      "text": "Révision › **Vérifier l’accessibilité** liste ce qui gêne les personnes qui utilisent un lecteur d’écran ou voient mal : images sans texte de remplacement, niveaux de titre sautés, tableaux sans ligne d’en-tête, contraste faible, titre ou langue manquants. Sélectionnez une ligne pour aller à l’endroit concerné ; quand il n’existe qu’une bonne réponse, un bouton effectue la correction."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Limites",
       "paragraphs": [
-        "Un document très volumineux s’ouvre en Mode Lecture ; appuyez sur Échap pour le modifier. Dans les grands documents, l’orthographe n’est pas vérifiée pendant la saisie avant activation sous Révision › Orthographe."
+        "Un document très volumineux s’ouvre en Mode Lecture ; appuyez sur Échap pour le modifier. Dans les grands documents, l’orthographe n’est pas vérifiée pendant la saisie avant activation sous Révision › Orthographe.",
+        "Le publipostage n’envoie pas d’e-mails et ne gère pas de conditions. Dans une traduction, les équations, le code, les contrôles de contenu verrouillés et le texte contenu dans les images restent dans leur langue."
       ]
     }
   ],

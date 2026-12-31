@@ -1,0 +1,58 @@
+{
+  "title": "Fichier LRC : paroles synchronisées | GladOffice",
+  "description": "Un fichier .lrc contient les paroles d’une chanson avec le temps de chaque ligne. Découvrez son contenu, corrigez lignes et temps dans votre navigateur et convertissez en SRT ou VTT.",
+  "h1": "LRC",
+  "name": "Paroles synchronisées LRC",
+  "lead": "Un fichier LRC est un fichier texte avec les paroles d’une chanson et le moment où chaque ligne est chantée. Les lecteurs de musique affichent les lignes au fil de la chanson.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte brut, un temps entre crochets avant chaque ligne"
+    },
+    {
+      "label": "Précision temporelle",
+      "value": "Un centième de seconde"
+    },
+    {
+      "label": "Norme",
+      "value": "Aucun ; les lecteurs suivent la même convention"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ce qu’il contient",
+      "paragraphs": [
+        "Une ligne se présente ainsi : `[01:23.45]Words of the song`. Plusieurs temps devant une même ligne la répètent, comme pour un refrain. Des balises comme `[ti:]`, `[ar:]` et `[al:]` nomment le titre, l’artiste et l’album, et `[offset:]` décale tous les temps ensemble.",
+        "Le LRC a un début pour chaque ligne et pas de fin : une ligne reste jusqu’au début de la suivante, ou jusqu’à un temps sans paroles."
+      ]
+    },
+    {
+      "h2": "Ce que fait l’application Sous-titres avec le LRC",
+      "list": [
+        {
+          "text": "Affiche chaque ligne comme un sous-titre avec un début et une fin. La dernière ligne reçoit cinq secondes tant que vous n’avez pas fixé sa fin."
+        },
+        {
+          "text": "Conserve une ligne à plusieurs temps comme une seule ligne dans le fichier tant que vous ne modifiez aucun de ses sous-titres."
+        },
+        {
+          "text": "Lie la chanson, pour que vous puissiez fixer le début de chaque ligne avec la touche `[` pendant la lecture."
+        },
+        {
+          "text": "Avertit quand un ajout ne peut pas tenir dans le LRC, comme un saut de ligne dans un sous-titre ou deux lignes qui se chevauchent."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Modifie les lignes et leurs temps, et les enregistre en LRC ou en sous-titres pour une vidéo."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

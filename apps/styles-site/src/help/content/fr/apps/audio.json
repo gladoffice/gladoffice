@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Pistes et atténuation automatique",
-      "text": "Ajoutez des pistes, importez du son et réglez le volume, la sourdine et le solo de chacune. L’atténuation automatique baisse les autres pistes pendant la voix, avec réglage de l’intensité, de l’attaque et du relâchement."
+      "text": "Ajoutez des pistes, importez du son dans une piste et réglez le volume, la sourdine et le solo de chacune. L’atténuation automatique baisse les autres pistes pendant la voix, avec réglage de l’intensité, de l’attaque et du relâchement. **Volume et panoramique dans le temps** ouvre sous une piste une bande où vous tracez les deux sous forme de courbes."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Effets sonores intégrés",
-      "text": "Le bouton **Effets sonores** affiche 101 sons intégrés avec leur durée. Écoutez un son ou sélectionnez-le pour insérer un extrait au curseur ; cette insertion s’annule en une fois. **Bibliothèque d’effets sonores…** ouvre la bibliothèque complète, avec huit catégories et un champ de recherche."
+      "text": "Le bouton **Effets sonores** affiche 101 sons intégrés avec leur durée. Écoutez un son ou sélectionnez-le pour l’insérer comme extrait au curseur ; cette insertion s’annule en une fois. **Bibliothèque de sons…** ouvre la bibliothèque complète, classée en huit catégories, avec un champ de recherche. Un fichier `.gladsound` contient un son sous forme de recette ; son panneau **Couches sonores** modifie la tonalité, le bruit et la hauteur de chaque couche."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Conversion entre formats",
       "text": "Ouvrez un fichier et choisissez Fichier › Enregistrer sous pour l’enregistrer en WAV, FLAC, MP3, M4A ou Ogg Opus. Cette commande crée une copie : l’onglet conserve son fichier et son format. La prochaine utilisation d’Enregistrer n’écrasera donc pas votre original sans perte."
+    },
+    {
+      "glyph": "captions",
+      "title": "Transcrivez la parole en marqueurs",
+      "text": "**Édition › Transcrire la parole…** écrit ce qui est dit dans la sélection, ou dans le son entier jusqu’à une heure, sous forme de marqueurs placés à leur moment, en une seule étape d’annulation. Le modèle vocal s’exécute sur votre appareil et n’est téléchargé qu’une fois ; Standard est plus petit, Meilleur comprend mieux."
+    },
+    {
+      "glyph": "music",
+      "title": "Un morceau comme piste",
+      "text": "Importez un morceau `.gladmusic` : il se lit à côté de vos enregistrements. Double-cliquez dessus pour modifier les notes dans l’[application Musique](apps/music) ; quand vous y enregistrez, le morceau est de nouveau rendu ici. Un projet `.gladaudio` conserve le morceau, les enregistrements et toutes les pistes."
     }
   ],
   "sections": [
