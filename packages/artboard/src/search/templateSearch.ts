@@ -400,6 +400,34 @@ function searcher(
   const idsIn = (mini: MiniSearch<IndexedTemplate>, parts: Slot[]) =>
     hitsIn(mini, parts).map((r) => r.id as string)
 
+  function matching(mini: MiniSearch<IndexedTemplate>, slots: Slot[]): string[] {
+    const ids = (parts: Slot[]) => idsIn(mini, parts)
+    // every part must match; if that leaves nothing, accept results missing any one part
+    // (one typo or unknown word) — never results matching just one word of a long query,
+    // unless that word is the query's style
+    const hits = ids(slots)
+    if (hits.length || slots.length < 2) return hits
+    // the results missing each word take turns, those keeping a named category first,
+    // so neither the category nor the subject disappears from the top of the list. A
+    // style word is never the one missing: results in another style would look like matches
+    const isStyle = slots.map(namesStyle)
+    const groups = slots
+      .flatMap((part, skip) =>
+        isStyle[skip]
+          ? []
+          : [{ kept: namesCategory(part) ? 0 : 1, ids: ids(slots.filter((_, k) => k !== skip)) }],
+      )
+      .filter((g) => g.ids.length)
+      .sort((a, b) => b.kept - a.kept)
+    const out = new Set<string>()
+    for (let i = 0; groups.some((g) => i < g.ids.length); i++)
+      for (const g of groups) if (i < g.ids.length) out.add(g.ids[i]!)
+    if (out.size) return [...out]
+    // nothing keeps the style words and all but one other word: the style words alone
+    const style = slots.filter((_, k) => isStyle[k])
+    return style.length && style.length < slots.length ? ids(style) : []
+  }
+
   /**
    * The templates nearest to a topic told in a sentence (editors/design.md, Templates › A topic
    * in a sentence): each word counts by how few templates have it. A style named stays a
@@ -464,34 +492,6 @@ function searcher(
         ? [...new Set([...found, ...nearest(mini, slots)])]
         : found
     },
-  }
-
-  function matching(mini: MiniSearch<IndexedTemplate>, slots: Slot[]): string[] {
-    const ids = (parts: Slot[]) => idsIn(mini, parts)
-    // every part must match; if that leaves nothing, accept results missing any one part
-    // (one typo or unknown word) — never results matching just one word of a long query,
-    // unless that word is the query's style
-    const hits = ids(slots)
-    if (hits.length || slots.length < 2) return hits
-    // the results missing each word take turns, those keeping a named category first,
-    // so neither the category nor the subject disappears from the top of the list. A
-    // style word is never the one missing: results in another style would look like matches
-    const isStyle = slots.map(namesStyle)
-    const groups = slots
-      .flatMap((part, skip) =>
-        isStyle[skip]
-          ? []
-          : [{ kept: namesCategory(part) ? 0 : 1, ids: ids(slots.filter((_, k) => k !== skip)) }],
-      )
-      .filter((g) => g.ids.length)
-      .sort((a, b) => b.kept - a.kept)
-    const out = new Set<string>()
-    for (let i = 0; groups.some((g) => i < g.ids.length); i++)
-      for (const g of groups) if (i < g.ids.length) out.add(g.ids[i]!)
-    if (out.size) return [...out]
-    // nothing keeps the style words and all but one other word: the style words alone
-    const style = slots.filter((_, k) => isStyle[k])
-    return style.length && style.length < slots.length ? ids(style) : []
   }
 }
 
