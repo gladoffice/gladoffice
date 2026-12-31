@@ -96,7 +96,6 @@ export default {
   generativeFillTip: 'Vul de selectie op basis van een beschrijving met je AI-provider',
   contentAwareFillTip: 'Selectie vullen op basis van de omgeving',
   selectAreaFirst: 'Selecteer eerst een gebied',
-  // English until translated
   autoButton: 'Automatisch',
   setBlackPoint: 'Zwartpunt instellen',
   setGrayPoint: 'Grijspunt instellen',

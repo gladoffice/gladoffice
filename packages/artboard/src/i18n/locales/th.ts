@@ -2622,8 +2622,8 @@ export default {
   'Editable document (.docx)': 'เอกสารที่แก้ไขได้ (.docx)',
   'Edit image in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
   'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'โค้ด',
   'Insert code': 'แทรกโค้ด',
   'This code came from another file and has not run.': 'โค้ดนี้มาจากไฟล์อื่นและยังไม่ได้รัน.',
@@ -2812,7 +2812,7 @@ export default {
   'Upload video': 'อัปโหลดวิดีโอ',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'ดาวน์โหลดแบบอักษรบางรายการไม่ได้: {fonts} ส่งออกด้วยแบบอักษรทดแทนแล้ว',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'แบบโต้ตอบ',
   'Calculated result': 'ผลลัพธ์จากการคำนวณ',
   'Name|number input': 'ชื่อ',
@@ -3077,7 +3077,7 @@ export default {
   'Show the next hidden slide': 'แสดงสไลด์ถัดไปที่ซ่อนไว้',
   'B / W': 'B / W',
   'Black / white screen': 'หน้าจอดำ / ขาว',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'ใช้กล้องเคลื่อนผ่านฉากในการเปลี่ยนฉาก',
   'Drag a piece onto the scene to place it.|platformer palette': 'ลากชิ้นส่วนไปวางบนฉาก',
   'Pose on this scene|3D object': 'ท่าจัดวางบนฉากนี้',
@@ -3210,7 +3210,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'ใช้ไฟล์โมเดลที่มีขนาดเล็กลง หรือนำโมเดลออกก่อนหนึ่งรายการ',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D แคนวาส',
   'Slight depth|canvas fly-through': 'ความลึกเล็กน้อย',
   'Decorations|canvas fly-through': 'ของตกแต่ง',
@@ -3226,7 +3226,7 @@ export default {
   'Canvas map|canvas fly-through': 'แผนที่แคนวาส',
   'Scale|canvas map': 'ปรับขนาด',
   'Turn|canvas map': 'หมุน',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice':
     'PowerPoint จะไม่เก็บรายการต่อไปนี้: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'การเดินและการกระโดดของตัวละครหลัก',
@@ -3328,7 +3328,7 @@ export default {
   'Country or region|globe place type': 'ประเทศหรือภูมิภาค',
   'Continent|globe place type': 'ทวีป',
   'Ocean|globe place type': 'มหาสมุทร',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'สเก็ตช์',
   Hachure: 'แรเงาด้วยเส้นขนาน',
   'Cross-hatch': 'แรเงาด้วยเส้นไขว้',

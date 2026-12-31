@@ -829,7 +829,6 @@ export default {
   'io.lottie.markersIgnored':
     'Podporovaná část formátu Lottie neumí značky na koncích čar, proto byly vynechány.',
   'shortcuts.regions': 'Přepnout mezi horní lištou a editorem',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Režim kódu',
   'menu.view.codeMode': 'Režim kódu',
   'code.region': 'Kód',
@@ -878,7 +877,6 @@ export default {
     'Soubor je příliš velký na načtení přechodů, režimů prolnutí a měkkých masek. Prvky se vykreslí bez těchto efektů.',
   'io.vector.picture': 'Obrázek se nepodařilo načíst a byl vynechán.',
   'io.vector.rotated': 'Stránka je v souboru otočená. Byla importována bez otočení.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Část textu se nepodařilo importovat a byla vynechána.',
   'io.vector.simplified':
     'Některé efekty se nepodařilo importovat přesně; vykreslí se zjednodušeně.',

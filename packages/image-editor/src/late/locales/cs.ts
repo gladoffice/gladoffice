@@ -96,7 +96,6 @@ export default {
   generativeFillTip: 'Vyplní výběr podle popisu pomocí vašeho poskytovatele AI',
   contentAwareFillTip: 'Vyplnit výběr obsahem z jeho okolí',
   selectAreaFirst: 'Nejprve vyberte oblast',
-  // English until translated
   autoButton: 'Automaticky',
   setBlackPoint: 'Nastavit černý bod',
   setGrayPoint: 'Nastavit šedý bod',

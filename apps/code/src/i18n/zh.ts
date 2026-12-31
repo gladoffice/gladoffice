@@ -114,6 +114,6 @@ export default {
   projectErrorNotText: '“{name}”不是文本文件，无法在此编辑。',
   projectErrorMissing: '“{name}”已不在文件夹中。',
   projectErrorOther: '操作失败：{error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: '“{name}”在此打开后，已在磁盘上被其他程序更改。',
 } satisfies CodeStrings

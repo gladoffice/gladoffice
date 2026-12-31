@@ -260,7 +260,7 @@ export const ru = {
   ribbonPicture: 'Изображение',
   ribbonPictureTip: 'Вставить изображение',
   ribbonPictureLabel: 'Изображение ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'Загрузить изображение…',
   ribbonPictureImageLibrary: 'Библиотека изображений…',
   ribbonPictureSvgLibrary: 'Библиотека ресурсов SVG…',

@@ -95,7 +95,6 @@ export default {
   generativeFillTip: '入力した説明に従い、AIプロバイダーを使って選択範囲を塗りつぶします',
   contentAwareFillTip: '周囲の内容で選択範囲を塗りつぶす',
   selectAreaFirst: '先に範囲を選択してください',
-  // English until translated
   autoButton: '自動',
   setBlackPoint: 'ブラックポイントを設定',
   setGrayPoint: 'グレーポイントを設定',

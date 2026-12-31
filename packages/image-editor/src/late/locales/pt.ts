@@ -96,7 +96,6 @@ export default {
   generativeFillTip: 'Preencha a seleção com base em uma descrição usando seu provedor de IA',
   contentAwareFillTip: 'Preencher a seleção com a área ao redor',
   selectAreaFirst: 'Selecione uma área primeiro',
-  // English until translated
   autoButton: 'Automático',
   setBlackPoint: 'Definir ponto preto',
   setGrayPoint: 'Definir ponto cinza',

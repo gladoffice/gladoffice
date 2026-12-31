@@ -260,7 +260,7 @@ export const ms = {
   ribbonPicture: 'Imej',
   ribbonPictureTip: 'Sisipkan imej',
   ribbonPictureLabel: 'Imej ({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: 'Muat naik imej…',
   ribbonPictureImageLibrary: 'Pustaka imej…',
   ribbonPictureSvgLibrary: 'Pustaka aset SVG…',

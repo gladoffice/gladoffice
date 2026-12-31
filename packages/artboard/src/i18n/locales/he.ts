@@ -2595,8 +2595,8 @@ export default {
   'Editable document (.docx)': 'מסמך הניתן לעריכה (.docx)',
   'Edit image in a new tab': 'עריכת תמונה בכרטיסייה חדשה',
   'Edit in the Music editor': 'עריכה בעורך המוזיקה',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'קוד',
   'Insert code': 'הוספת קוד',
   'This code came from another file and has not run.': 'הקוד הזה הגיע מקובץ אחר ועדיין לא הורץ.',
@@ -2784,7 +2784,7 @@ export default {
   'Upload video': 'העלאת וידאו',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'לא ניתן להוריד חלק מהגופנים: {fonts}. הייצוא בוצע עם גופנים חלופיים.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'אינטראקטיבי',
   'Calculated result': 'תוצאה מחושבת',
   'Name|number input': 'שם',
@@ -3051,7 +3051,7 @@ export default {
   'Show the next hidden slide': 'הצגת השקופית המוסתרת הבאה',
   'B / W': 'B / W',
   'Black / white screen': 'מסך שחור / לבן',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'המעבר בין הסצנות נעשה בתנועת מצלמה רציפה',
   'Drag a piece onto the scene to place it.|platformer palette':
     'יש לגרור פריט אל הסצנה כדי למקם אותו.',
@@ -3185,7 +3185,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'יש להשתמש בקובץ מודל קטן יותר או להסיר תחילה מודל קיים.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D משטח ציור',
   'Slight depth|canvas fly-through': 'עומק עדין',
   'Decorations|canvas fly-through': 'עיטורים',
@@ -3200,7 +3200,7 @@ export default {
   'Canvas map|canvas fly-through': 'מפת משטח הציור',
   'Scale|canvas map': 'שינוי גודל',
   'Turn|canvas map': 'סיבוב',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice':
     'PowerPoint משמיט את הפריטים הבאים: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'ההליכה והקפיצות של הדמות הראשית',
@@ -3301,7 +3301,7 @@ export default {
   'Country or region|globe place type': 'מדינה או אזור',
   'Continent|globe place type': 'יבשת',
   'Ocean|globe place type': 'אוקיינוס',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'סקיצה',
   Hachure: 'קווקוו',
   'Cross-hatch': 'קווקוו מוצלב',

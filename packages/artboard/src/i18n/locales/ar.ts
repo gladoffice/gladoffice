@@ -2612,8 +2612,8 @@ export default {
   'Editable document (.docx)': 'مستند قابل للتحرير (.docx)',
   'Edit image in a new tab': 'تحرير الصورة في علامة تبويب جديدة',
   'Edit in the Music editor': 'التحرير في محرر الموسيقى',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'كود',
   'Insert code': 'إدراج كود',
   'This code came from another file and has not run.': 'هذا الكود من ملف آخر ولم يُشغَّل.',
@@ -2802,7 +2802,7 @@ export default {
   'Upload video': 'رفع فيديو',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'تعذّر تنزيل بعض الخطوط: {fonts}. تم التصدير بخطوط بديلة.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'تفاعلي',
   'Calculated result': 'نتيجة محسوبة',
   'Name|number input': 'الاسم',
@@ -3069,7 +3069,7 @@ export default {
   'Show the next hidden slide': 'عرض الشريحة المخفية التالية',
   'B / W': 'B / W',
   'Black / white screen': 'شاشة سوداء / بيضاء',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'تتنقل الجولة بالكاميرا بين المشاهد',
   'Drag a piece onto the scene to place it.|platformer palette': 'اسحب قطعة إلى المشهد لوضعها.',
   'Pose on this scene|3D object': 'وضعية الكائن في هذا المشهد',
@@ -3202,7 +3202,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'استخدم ملف نموذج أصغر أو أزل أحد النماذج أولًا.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D لوحة رسم',
   'Slight depth|canvas fly-through': 'عمق خفيف',
   'Decorations|canvas fly-through': 'الزخارف',
@@ -3217,7 +3217,7 @@ export default {
   'Canvas map|canvas fly-through': 'خريطة لوحة الرسم',
   'Scale|canvas map': 'تغيير الحجم',
   'Turn|canvas map': 'تدوير',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'يحذف PowerPoint ما يلي: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'مشي الشخصية الرئيسية وقفزاتها',
   'the parallax layers|fly-through pptx loss': 'طبقات اختلاف المنظر',
@@ -3318,7 +3318,7 @@ export default {
   'Country or region|globe place type': 'بلد أو منطقة',
   'Continent|globe place type': 'قارة',
   'Ocean|globe place type': 'محيط',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'رسم يدوي',
   Hachure: 'تهشير',
   'Cross-hatch': 'تهشير متقاطع',

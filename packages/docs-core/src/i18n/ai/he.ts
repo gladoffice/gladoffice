@@ -83,7 +83,7 @@ export const he = {
   aiSumApplyCommands: 'החלת פקודות עיצוב',
   aiSumCheckAccessibility: 'בדיקת נגישות',
   aiSumFindText: 'בוצע חיפוש במסמך',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'בוצע חיפוש של ״{query}״ בספריית התמונות',
   aiSumSvgAssetSearch: 'בוצע חיפוש של ״{query}״ בספריית משאבי SVG',
   aiSumReadGuide: 'נקרא מדריך העריכה',

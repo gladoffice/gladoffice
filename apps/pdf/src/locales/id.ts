@@ -550,7 +550,7 @@ export default {
   'edit.case.menu': 'Ubah huruf besar/kecil',
   'edit.case.sentence': 'Huruf kapital di awal kalimat',
   'edit.image.insert': 'Gambar',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Unggah gambar…',
   'edit.image.imageLibrary': 'Pustaka gambar…',
   'edit.image.svgLibrary': 'Pustaka aset SVG…',

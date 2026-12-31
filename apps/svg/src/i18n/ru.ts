@@ -829,7 +829,6 @@ export default {
   'io.lottie.markersIgnored':
     'Маркеры на концах линий пропущены: эта функция экспорта в Lottie их не поддерживает.',
   'shortcuts.regions': 'Переключиться между верхней панелью и редактором',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Режим кода',
   'menu.view.codeMode': 'Режим кода',
   'code.region': 'Код',
@@ -881,7 +880,6 @@ export default {
     'Файл слишком велик для чтения градиентов, режимов наложения и мягких масок. Элементы показаны без этих эффектов.',
   'io.vector.picture': 'Одно из изображений не удалось прочитать, поэтому оно пропущено.',
   'io.vector.rotated': 'Страница повёрнута в файле. Она импортирована без поворота.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Часть текста не удалось импортировать, поэтому она пропущена.',
   'io.vector.simplified':
     'Некоторые эффекты не удалось импортировать точно; они показаны упрощённо.',

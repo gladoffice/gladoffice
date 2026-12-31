@@ -95,7 +95,6 @@ export default {
   generativeFillTip: 'املأ المنطقة المحددة بناءً على وصف باستخدام مزوّد الذكاء الاصطناعي',
   contentAwareFillTip: 'ملء التحديد بمحتوى المنطقة المحيطة',
   selectAreaFirst: 'حدّد منطقة أولًا',
-  // English until translated
   autoButton: 'تلقائي',
   setBlackPoint: 'تعيين نقطة الأسود',
   setGrayPoint: 'تعيين نقطة الرمادي',

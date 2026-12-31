@@ -96,7 +96,6 @@ export default {
   generativeFillTip: 'अपने AI सेवा प्रदाता की मदद से चयनित क्षेत्र को दिए गए विवरण के अनुसार भरें',
   contentAwareFillTip: 'चुने हुए हिस्से को उसके आसपास के हिस्से से भरें',
   selectAreaFirst: 'पहले कोई क्षेत्र चुनें',
-  // English until translated
   autoButton: 'ऑटो',
   setBlackPoint: 'काला बिंदु सेट करें',
   setGrayPoint: 'स्लेटी बिंदु सेट करें',

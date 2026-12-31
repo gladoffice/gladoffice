@@ -2707,8 +2707,8 @@ export default {
   'Editable document (.docx)': 'Documento editable (.docx)',
   'Edit image in a new tab': 'Editar imagen en una pestaña nueva',
   'Edit in the Music editor': 'Editar en el editor de música',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Código',
   'Insert code': 'Insertar código',
   'This code came from another file and has not run.':
@@ -2900,7 +2900,7 @@ export default {
   'Upload video': 'Subir vídeo',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'No se pudieron descargar algunas fuentes: {fonts}. Se exportó con fuentes de sustitución.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interactivo',
   'Calculated result': 'Resultado calculado',
   'Name|number input': 'Nombre',
@@ -3174,7 +3174,7 @@ export default {
   'Show the next hidden slide': 'Mostrar la siguiente diapositiva oculta',
   'B / W': 'B / W',
   'Black / white screen': 'Pantalla negra / blanca',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'El recorrido de cámara hace la transición entre escenas',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Arrastra una pieza a la escena para colocarla.',
@@ -3309,7 +3309,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Usa un modelo que ocupe menos espacio o quita primero uno de los modelos.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': 'Lienzo 2D',
   'Slight depth|canvas fly-through': 'Profundidad sutil',
   'Decorations|canvas fly-through': 'Decoraciones',
@@ -3325,7 +3325,7 @@ export default {
   'Canvas map|canvas fly-through': 'Mapa del lienzo',
   'Scale|canvas map': 'Escalar',
   'Turn|canvas map': 'Girar',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint omite: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'la caminata y los saltos del personaje',
   'the parallax layers|fly-through pptx loss': 'las capas de paralaje',
@@ -3430,7 +3430,7 @@ export default {
   'Country or region|globe place type': 'País o región',
   'Continent|globe place type': 'Continente',
   'Ocean|globe place type': 'Océano',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'boceto',
   Hachure: 'Rayado',
   'Cross-hatch': 'Rayado cruzado',

@@ -733,7 +733,7 @@ export default {
   saveFormat_gladsheet: 'Libro de GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Carpeta de libro de GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Carpeta de diseño de GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Sonido de GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Proyecto de audio de GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Carpeta de proyecto de audio de GladOffice (.gladaudio)',
@@ -822,7 +822,7 @@ export default {
   libraryPictures: 'Biblioteca de imágenes',
   librarySvgAssets: 'Biblioteca de recursos SVG',
   librarySounds: 'Biblioteca de sonidos',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Al elegir un elemento',
   libraryModeNew: 'Nuevo archivo',
   libraryModeInsert: 'Insertar en {name}',
@@ -846,7 +846,7 @@ export default {
   versionsLoadFailed: 'No se pudo cargar el historial de versiones: {error}',
   versionKeepFailed: 'No se pudo conservar una versión de «{name}» en el historial: {error}',
   versionMissing: 'Esta versión ya no está guardada en este dispositivo.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Conservar el historial en una carpeta…',
   gitFolderPickHolder: 'Elijan la carpeta que contiene «{name}» o una carpeta superior.',
   gitFolderLarge:
@@ -939,7 +939,7 @@ export default {
   openElsewhereEditHere: 'Editar aquí',
   openElsewhereSaveBlocked:
     '«{name}» está abierto en otra ventana, por lo que no se ha guardado aquí. Selecciona primero «Editar aquí».',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} necesita una versión más reciente de GladOffice',
   newerFile:
     'Este archivo se creó con una versión más reciente de GladOffice. Actualiza GladOffice para abrirlo.',

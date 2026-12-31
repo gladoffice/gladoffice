@@ -95,7 +95,6 @@ export default {
   generativeFillTip: 'Заполнить выделенную область по описанию с помощью вашего поставщика ИИ',
   contentAwareFillTip: 'Заполнить выделение содержимым вокруг него',
   selectAreaFirst: 'Сначала выделите область',
-  // English until translated
   autoButton: 'Авто',
   setBlackPoint: 'Задать точку чёрного',
   setGrayPoint: 'Задать точку серого',

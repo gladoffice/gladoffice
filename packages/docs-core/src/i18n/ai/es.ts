@@ -84,7 +84,7 @@ export const es = {
   aiSumApplyCommands: 'Aplicar comandos de formato',
   aiSumCheckAccessibility: 'Comprobar accesibilidad',
   aiSumFindText: 'Búsqueda realizada en el documento',
-  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  // docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF
   aiSumPictureSearch: 'Se buscó «{query}» en la biblioteca de imágenes',
   aiSumSvgAssetSearch: 'Se buscó «{query}» en la biblioteca de recursos SVG',
   aiSumReadGuide: 'Guía de edición consultada',

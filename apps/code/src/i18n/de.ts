@@ -121,7 +121,7 @@ export default {
   projectErrorNotText: '„{name}“ ist keine Textdatei und kann daher hier nicht bearbeitet werden.',
   projectErrorMissing: '„{name}“ befindet sich nicht mehr im Ordner.',
   projectErrorOther: 'Vorgang fehlgeschlagen: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk:
     '„{name}“ wurde seit dem Öffnen von einem anderen Programm auf dem Datenträger geändert.',
 } satisfies CodeStrings

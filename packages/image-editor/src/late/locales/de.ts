@@ -98,7 +98,6 @@ export default {
   generativeFillTip: 'Die Auswahl anhand einer Beschreibung von Ihrem KI-Anbieter füllen lassen',
   contentAwareFillTip: 'Auswahl mit Inhalten aus der Umgebung füllen',
   selectAreaFirst: 'Zuerst einen Bereich auswählen',
-  // English until translated
   autoButton: 'Automatisch',
   setBlackPoint: 'Schwarzpunkt festlegen',
   setGrayPoint: 'Graupunkt festlegen',

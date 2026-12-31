@@ -172,7 +172,7 @@ export default {
   labelsExported: '{count, plural, other {# julat berlabel}} dieksport.',
   labelsNotKept:
     'Label seperti keadaannya sekarang tiada dalam fail ini. Untuk mengekalkannya, simpan sebagai WAV, FLAC atau projek .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {# bunyi dalam projek tidak dimainkan oleh mana-mana klip dan tidak akan disertakan apabila projek disimpan semula.}}',
   projectUnknownEntries:

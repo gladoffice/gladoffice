@@ -30,10 +30,8 @@ export default {
     'Deze browser kan het geluid voor {format} niet coderen: de opgeslagen video heeft geen geluid',
   scaledDown:
     'Deze browser kan {format} niet coderen bij deze videogrootte: opgeslagen als {width} × {height}',
-  // English until translated
   opusSound:
     'Het geluid is in Opus omdat deze browser niet in AAC kan coderen. Sommige spelers en apps kunnen het mogelijk niet afspelen',
-  // English until translated
   gifTitle: 'Opslaan als GIF',
   gifWidth: 'Breedte',
   gifFrameRate: 'Framesnelheid',

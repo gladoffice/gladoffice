@@ -94,7 +94,6 @@ export default {
   generativeFillTip: 'AI 제공업체를 통해 설명에 맞춰 선택 영역 채우기',
   contentAwareFillTip: '주변 영역의 내용으로 선택 영역 채우기',
   selectAreaFirst: '먼저 영역을 선택하세요',
-  // English until translated
   autoButton: '자동',
   setBlackPoint: '검정점 설정',
   setGrayPoint: '회색점 설정',

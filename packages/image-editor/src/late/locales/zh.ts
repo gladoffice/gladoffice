@@ -90,7 +90,6 @@ export default {
   generativeFillTip: '由你的AI服务提供商根据描述填充选区',
   contentAwareFillTip: '用周围内容填充选区',
   selectAreaFirst: '请先框选一个区域',
-  // English until translated
   autoButton: '自动',
   setBlackPoint: '设置黑点',
   setGrayPoint: '设置灰点',

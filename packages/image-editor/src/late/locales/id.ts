@@ -95,7 +95,6 @@ export default {
   generativeFillTip: 'Isi pilihan berdasarkan deskripsi dengan penyedia AI Anda',
   contentAwareFillTip: 'Isi area terpilih dengan konten dari sekitarnya',
   selectAreaFirst: 'Pilih area terlebih dahulu',
-  // English until translated
   autoButton: 'Otomatis',
   setBlackPoint: 'Atur titik hitam',
   setGrayPoint: 'Atur titik abu-abu',

@@ -96,7 +96,6 @@ export default {
   generativeFillTip: 'Dùng AI của nhà cung cấp bạn chọn để lấp đầy vùng chọn theo mô tả',
   contentAwareFillTip: 'Lấp vùng chọn bằng nội dung xung quanh',
   selectAreaFirst: 'Hãy chọn một vùng trước',
-  // English until translated
   autoButton: 'Tự động',
   setBlackPoint: 'Đặt điểm đen',
   setGrayPoint: 'Đặt điểm xám',

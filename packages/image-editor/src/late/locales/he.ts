@@ -94,7 +94,6 @@ export default {
   generativeFillTip: 'מילוי הבחירה לפי תיאור באמצעות ספק ה-AI שלך',
   contentAwareFillTip: 'מילוי האזור הנבחר מהשטח שסביבו',
   selectAreaFirst: 'יש לבחור אזור תחילה',
-  // English until translated
   autoButton: 'אוטומטי',
   setBlackPoint: 'הגדרת נקודת השחור',
   setGrayPoint: 'הגדרת נקודת האפור',

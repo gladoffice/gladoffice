@@ -93,7 +93,6 @@ export default {
   generativeFillTip: 'เติมส่วนที่เลือกตามคำอธิบายด้วย AI จากผู้ให้บริการของคุณ',
   contentAwareFillTip: 'เติมพื้นที่ที่เลือกด้วยเนื้อหาจากพื้นที่รอบข้าง',
   selectAreaFirst: 'เลือกบริเวณก่อน',
-  // English until translated
   autoButton: 'อัตโนมัติ',
   setBlackPoint: 'กำหนดจุดดำ',
   setGrayPoint: 'กำหนดจุดเทา',

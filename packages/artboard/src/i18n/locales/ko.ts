@@ -2650,8 +2650,8 @@ export default {
   'Editable document (.docx)': '편집 가능한 문서 (.docx)',
   'Edit image in a new tab': '이미지를 새 탭에서 편집',
   'Edit in the Music editor': '음악 편집기에서 편집',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: '코드',
   'Insert code': '코드 삽입',
   'This code came from another file and has not run.':
@@ -2842,7 +2842,7 @@ export default {
   'Upload video': '비디오 업로드',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     '일부 글꼴을 다운로드하지 못했습니다: {fonts}. 대체 글꼴로 내보냈습니다.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: '대화형',
   'Calculated result': '계산 결과',
   'Name|number input': '이름',
@@ -3111,7 +3111,7 @@ export default {
   'Show the next hidden slide': '다음 숨겨진 슬라이드 표시',
   'B / W': 'B / W',
   'Black / white screen': '검은 화면 / 흰 화면',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': '연속 카메라 이동으로 장면이 전환됩니다',
   'Drag a piece onto the scene to place it.|platformer palette':
     '부품을 장면으로 끌어 놓아 배치하세요.',
@@ -3244,7 +3244,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     '파일 크기가 더 작은 모델을 사용하거나 먼저 모델을 하나 제거하세요.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D 캔버스',
   'Slight depth|canvas fly-through': '은은한 깊이 효과',
   'Decorations|canvas fly-through': '장식',
@@ -3259,7 +3259,7 @@ export default {
   'Canvas map|canvas fly-through': '캔버스 지도',
   'Scale|canvas map': '크기 조절',
   'Turn|canvas map': '회전',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint에서 제외되는 항목: {list}',
   "the hero's walk and jumps|fly-through pptx loss": '캐릭터의 걷기와 점프',
   'the parallax layers|fly-through pptx loss': '시차 레이어',
@@ -3361,7 +3361,7 @@ export default {
   'Country or region|globe place type': '국가 또는 지역',
   'Continent|globe place type': '대륙',
   'Ocean|globe place type': '대양',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: '스케치',
   Hachure: '해칭',
   'Cross-hatch': '교차 해칭',

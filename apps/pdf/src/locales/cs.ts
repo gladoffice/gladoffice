@@ -547,7 +547,7 @@ export default {
   'edit.case.menu': 'Změnit velikost písmen',
   'edit.case.sentence': 'Věty začínají velkým písmenem',
   'edit.image.insert': 'Obrázek',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Nahrát obrázek…',
   'edit.image.imageLibrary': 'Knihovna obrázků…',
   'edit.image.svgLibrary': 'Knihovna grafiky SVG…',

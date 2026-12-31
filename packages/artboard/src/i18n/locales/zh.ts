@@ -2556,8 +2556,8 @@ export default {
   'Editable document (.docx)': '可编辑文档(.docx)',
   'Edit image in a new tab': '在新标签页中编辑图片',
   'Edit in the Music editor': '在音乐编辑器中编辑',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: '代码',
   'Insert code': '插入代码',
   'This code came from another file and has not run.': '这段代码来自其他文件，尚未运行。',
@@ -2742,7 +2742,7 @@ export default {
   'Upload video': '上传视频',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     '部分字体无法下载：{fonts}。已使用替代字体导出。',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: '交互',
   'Calculated result': '计算结果',
   'Name|number input': '名称',
@@ -3006,7 +3006,7 @@ export default {
   'Show the next hidden slide': '显示下一张隐藏的幻灯片',
   'B / W': 'B / W',
   'Black / white screen': '黑屏 / 白屏',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': '一镜到底通过移动镜头切换场景',
   'Drag a piece onto the scene to place it.|platformer palette': '将部件拖到场景中即可放置。',
   'Pose on this scene|3D object': '此场景中的姿态',
@@ -3138,7 +3138,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     '请使用文件更小的模型，或先移除一个模型。',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D画布',
   'Slight depth|canvas fly-through': '轻微纵深',
   'Decorations|canvas fly-through': '装饰',
@@ -3153,7 +3153,7 @@ export default {
   'Canvas map|canvas fly-through': '画布布局图',
   'Scale|canvas map': '缩放',
   'Turn|canvas map': '旋转',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint会省略：{list}',
   "the hero's walk and jumps|fly-through pptx loss": '角色的行走和跳跃',
   'the parallax layers|fly-through pptx loss': '视差图层',
@@ -3253,7 +3253,7 @@ export default {
   'Country or region|globe place type': '国家或地区',
   'Continent|globe place type': '大洲',
   'Ocean|globe place type': '海洋',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: '手绘',
   Hachure: '排线',
   'Cross-hatch': '交叉排线',

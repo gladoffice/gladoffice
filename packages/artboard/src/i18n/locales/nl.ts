@@ -2689,8 +2689,8 @@ export default {
   'Editable document (.docx)': 'Bewerkbaar document (.docx)',
   'Edit image in a new tab': 'Afbeelding in een nieuw tabblad bewerken',
   'Edit in the Music editor': 'Bewerken in de muziekeditor',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Code',
   'Insert code': 'Code invoegen',
   'This code came from another file and has not run.':
@@ -2883,7 +2883,7 @@ export default {
   'Upload video': 'Video uploaden',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Sommige lettertypen konden niet worden gedownload: {fonts}. Geëxporteerd met vervangende lettertypen.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interactief',
   'Calculated result': 'Berekend resultaat',
   'Name|number input': 'Naam',
@@ -3155,7 +3155,7 @@ export default {
   'Show the next hidden slide': 'Volgende verborgen dia weergeven',
   'B / W': 'B / W',
   'Black / white screen': 'Zwart / wit scherm',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'De cameravlucht verbindt de scènes',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Sleep een onderdeel naar de scène om het te plaatsen.',
@@ -3290,7 +3290,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Gebruik een kleiner modelbestand of verwijder eerst een model.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D-canvas',
   'Slight depth|canvas fly-through': 'Subtiel diepte-effect',
   'Decorations|canvas fly-through': 'Decoraties',
@@ -3306,7 +3306,7 @@ export default {
   'Canvas map|canvas fly-through': 'Canvasoverzicht',
   'Scale|canvas map': 'Schalen',
   'Turn|canvas map': 'Roteren',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint laat weg: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'het lopen en springen van het personage',
   'the parallax layers|fly-through pptx loss': 'de parallaxlagen',
@@ -3409,7 +3409,7 @@ export default {
   'Country or region|globe place type': 'Land of regio',
   'Continent|globe place type': 'Continent',
   'Ocean|globe place type': 'Oceaan',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'schets',
   Hachure: 'Parallelle arcering',
   'Cross-hatch': 'Kruisarcering',

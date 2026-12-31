@@ -30,10 +30,8 @@ export default {
     'Browser ini tidak dapat mengenkode audio untuk {format}: video yang disimpan tidak memiliki audio',
   scaledDown:
     'Browser ini tidak dapat mengenkode {format} pada ukuran video ini: disimpan dengan ukuran {width} × {height}',
-  // English until translated
   opusSound:
     'Audio menggunakan Opus karena peramban ini tidak dapat mengodekan AAC. Beberapa pemutar dan aplikasi mungkin tidak dapat memutarnya',
-  // English until translated
   gifTitle: 'Simpan sebagai GIF',
   gifWidth: 'Lebar',
   gifFrameRate: 'Laju bingkai',

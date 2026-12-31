@@ -95,7 +95,6 @@ export default {
   generativeFillTip: 'Wypełnij zaznaczenie według opisu za pomocą AI swojego dostawcy',
   contentAwareFillTip: 'Wypełnij zaznaczenie na podstawie otaczającego obszaru',
   selectAreaFirst: 'Najpierw zaznacz obszar',
-  // English until translated
   autoButton: 'Automatycznie',
   setBlackPoint: 'Ustaw punkt czerni',
   setGrayPoint: 'Ustaw punkt szarości',
