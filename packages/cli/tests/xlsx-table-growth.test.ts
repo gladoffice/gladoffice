@@ -65,7 +65,8 @@ it('a block moved in from another sheet before the growth is read as part of the
     { op: 'setCell', sheet: 'Other', address: 'F1', value: '=SUM(C2:C4)' },
   ])
   await apply(out, [
-    { op: 'setRowsHidden', sheet: 'sales', row: 9, hidden: true },
+    // the sheet has a row op of its own first: the move still comes before the growth
+    { op: 'insertRows', sheet: 'sales', row: 20, count: 1 },
     { op: 'moveRange', sourceSheet: 'Other', source: 'C2:C4', sheet: 'sales', target: 'B2' },
     { op: 'addTableRow', tableName: 'Sales' },
   ])
