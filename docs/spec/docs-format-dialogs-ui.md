@@ -81,9 +81,9 @@ keeps them as such on open, edit and save:
   Units inside number fields): `ch` and `line`, or Word's words for them in Chinese,
   Japanese and Korean UIs. Typing a value in the other unit (`2ch`, `1 line`, a
   CJK word, or a length in a field in characters) switches the field. A paragraph
-  of the text whose file holds a side in characters or lines shows it so (2026-12-31); one
-  in a cell, header or note, and a left indent beside a hanging one, show points until
-  they are set in characters or lines in this session (TODO.md). A length typed that is
+  of the text whose file holds a side in characters or lines shows it so (2026-12-31), the
+  left indent with a hanging one in it, as the field counts it; one in a cell, header or note
+  shows points until it is set in characters or lines in this session (TODO.md). A length typed that is
   just as long as the characters or lines keeps the file's unit. The agent ops and the CLI
   and MCP accept the same values (`"2ch"`, `"1line"`), at most 100 of either, as the
   dialog's fields do.
@@ -110,6 +110,7 @@ Acceptance criteria (test names):
 - `the Paragraph dialog sets spacing in lines and shows it in lines again`
 - `the Paragraph dialog sets indents in characters and shows them in characters again`
 - `the Paragraph dialog shows the characters and lines of the file`
+- `a left edge in characters beside a hanging indent shows with the hanging in it`
 - `a cell, a new outline level and a tracked change keep the characters and lines beside the edit`
 - `a zero that takes away the units of a style stays with an edit of another side`
 - `characters and lines show as Word writes them in Chinese, Japanese and Korean only`
