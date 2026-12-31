@@ -69,25 +69,31 @@ export async function openPresentation(path: string) {
 /** From this many pages a second browser is worth its 380 MB (native-compute.md, Page pictures). */
 const PAGES_FOR_TWO = 24
 
-/** How many browsers draw `pages` pages: at most two, as in a batch convert. */
-export const renderBrowsers = (pages: number, limit: number): number =>
-  pages < PAGES_FOR_TWO ? 1 : Math.min(2, limit)
-
-/** `draw` for every item, each browser one item at a time; the results in the items' order. */
-export function drawOn<B, T, R>(
+/**
+ * `draw` for every item, each browser one item at a time; the results in the items' order. A
+ * failure is thrown once the other browser's page is written, so no file comes after the answer.
+ */
+export async function drawOn<B, T, R>(
   browsers: readonly B[],
   items: readonly T[],
   draw: (browser: B, item: T) => Promise<R>,
 ): Promise<R[]> {
   const idle = [...browsers]
-  return mapLimited(items, browsers.length, async (item) => {
+  let failed: { error: unknown } | undefined
+  const drawn = await mapLimited(items, browsers.length, async (item) => {
+    if (failed) return undefined
     const browser = idle.pop()!
     try {
       return await draw(browser, item)
+    } catch (error) {
+      failed ??= { error }
+      return undefined
     } finally {
       idle.push(browser)
     }
   })
+  if (failed) throw (failed as { error: unknown }).error
+  return drawn as R[]
 }
 
 /**
@@ -132,7 +138,7 @@ export async function renderDesignToPngs(
       }))
   const secure = hasVideoClips(doc) || runCode
   // a video's clips and 3D models are heavy in every browser that holds them: one
-  const two = !times && !secure && !hasModel3d(doc) && renderBrowsers(shots.length, limit) > 1
+  const two = !times && !secure && !hasModel3d(doc) && shots.length >= PAGES_FOR_TWO && limit > 1
   const [first, second] = await Promise.allSettled([
     openBrowser(doc, path, ctx, find, secure),
     // without `warn`: the first says what the document lacks

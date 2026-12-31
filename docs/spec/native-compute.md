@@ -1147,16 +1147,16 @@ max, unknownMemory, jobs })` is the one rule every pool uses: the cores it may u
     memory that takes milliseconds; its pages then render in the editor's own DOM;
   - every hidden-editor export (above);
   - the Design editor's page pictures (`pagesZip`): the drawing is the page's own DOM and
-    canvas, so two or three pages at once in one page gain at most a tenth (below);
+    canvas, so two or three pages at once in one page gain an eighth at most (below);
   - the CLI's mail merge (`merge --split`): 200 records take 2 to 3 s more than one, about
     12 ms each, less than a worker's start is worth.
 - **Page pictures in the CLI** (`render` of a `.glad` or a presentation; agent-editors.md,
   Render): a document of 24 pages or more is drawn by two browsers, each taking the next page
   when it finishes one, when `poolSize()` (the batch convert's rule: half the cores, 2 GB of
-  free memory a job) allows two; never more, as in the batch convert. The files are listed in
-  page order. A second browser that does not start leaves its pages to the first. A page that
-  fails fails the command, as with one browser, and both are closed. One browser still draws
-  shorter documents, frames over time (video.md, 6), and documents with a video's clips or a
+  free memory a job) allows two; never more for one render, as in the batch convert. The files
+  are listed in page order. A second browser that does not start leaves its pages to the first.
+  A page that fails fails the command, as with one browser, once the page the other is at is
+  written, and both are closed. One browser still draws shorter documents, frames over time (video.md, 6), and documents with a video's clips or a
   3D model, which each browser would have to hold.
 - **The CLI's batch convert** (conversions.md, Batch convert in the CLI and MCP): up to
   `batchLimit(availableParallelism(), freemem() in GB)` files at once, each in a Node worker
@@ -1216,10 +1216,10 @@ result`, `two files that run at once never overwrite one output, and the written
 reported`, `a picture or a Word PDF weighs at least half the bytes budget: two browsers at
 once`, `the worker pool runs up to its size at once and a crashed worker fails only its file`
   (a worker that exits fails its file too, and its files reach the command's list); `packages/cli/tests/convert-batch.test.ts` unchanged.
-- Unit (`packages/cli/tests/render-browsers.test.ts`): `a short document, or little memory, takes
-one browser and a long one two`, `pages come back in their order, each browser drawing one at a
-time`, `a long deck is drawn by two browsers and listed in page order`, `a second browser that does
-not start leaves every page to the first`, `a page that fails ends the render and closes both
+- Unit (`packages/cli/tests/render-browsers.test.ts`): `pages come back in their order, each
+browser drawing one at a time`, `a failure is thrown after the page the other browser is at, and
+nothing starts after it`, `a short deck, or little memory, takes one browser`, `a long
+deck is drawn by two browsers and listed in page order`, `a second browser that does not start leaves every page to the first`, `a page that fails ends the render and closes both
 browsers`.
 - Built package (`packages/cli/tests/dist-convert-pool.test.ts`, runs dist/): `a worker
 converts its file and never runs the command line itself`, `an HTTP MCP client gets a download
