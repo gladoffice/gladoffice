@@ -703,7 +703,7 @@ photo-process, newsprint-xerox), liquid-chrome (vector-3d, pop-maximal, digital-
 noise-clouds (picture-book, watercolour, atmosphere, impressionist), sunset-bands
 (pixel-retro, pop-maximal, art-deco, kitsch-web), starfield (atmosphere, anime-game,
 surreal-dream, dark-gothic, picture-book), caustics (photo-editorial, gouache,
-quiet-minimal), plasma-soft (pop-maximal, toy-clay, kitsch-web). A shader changes the
+quiet-minimal), plasma-soft (pop-maximal, toy-clay, kitsch-web), grid-floor (the synthwave style, 9.38). A shader changes the
 page's still look (thumbnails show its still frame), hence a fifth of the templates whose
 first page has such a backdrop.
 

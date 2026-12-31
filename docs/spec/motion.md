@@ -190,6 +190,7 @@ heading and its acceptance test names; the anchors below keep old links to this 
   - <a id="935-professional-motion-text-parameters-and-word-swap-owner-decision-2026-11-14"></a>[9.35 Professional motion: text parameters and word swap (owner decision, 2026-11-14)](motion/build-policy-and-hovers.md#935-professional-motion-text-parameters-and-word-swap-owner-decision-2026-11-14)
   - <a id="936-nothing-shows-before-an-entrance-starts-2026-11-14"></a>[9.36 Nothing shows before an entrance starts (2026-11-14)](motion/build-policy-and-hovers.md#936-nothing-shows-before-an-entrance-starts-2026-11-14)
   - <a id="937-text-stream-2026-11-21"></a>[9.37 Text stream (2026-11-21)](motion/build-policy-and-hovers.md#937-text-stream-2026-11-21)
+  - <a id="938-the-families-last-effects-2026-12-31"></a>[9.38 The families' last effects (2026-12-31)](motion/build-policy-and-hovers.md#938-the-families-last-effects-2026-12-31)
 - [Motion: the motion-quality checker](motion/checker.md): what a video's document shows of its
   pacing, camera, cuts, type and photos; four fails gate video templates (2026-11-15)
 - [Motion: element masks and blend modes](motion/masks-blend.md)

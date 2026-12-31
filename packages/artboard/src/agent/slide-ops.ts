@@ -193,7 +193,7 @@ export const SLIDE_OP_SCHEMAS = {
         .max(0.1)
         .optional()
         .describe(
-          "share of the page width a layer at depth 1 moves (push-in, pull-out: the page's scale change), default the move's own",
+          "share of the page width a layer at depth 1 moves (push-in, pull-out: the page's scale change; rack-focus: its blur), default the move's own",
         ),
       direction: z.enum(['right', 'left', 'up', 'down']).optional(),
       duration: z

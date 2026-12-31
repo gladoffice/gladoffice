@@ -57,6 +57,15 @@
       "min": 3
     },
     {
+      "id": "motion-family-effects",
+      "files": [
+        "packages/artboard/src/animation/catalogue-family.ts"
+      ],
+      "pattern": "\\bid: '([\\w-]+)'",
+      "prefix": "effect.",
+      "min": 6
+    },
+    {
       "id": "motion-camera",
       "files": [
         "packages/artboard/src/animation/catalogue-camera.ts"
@@ -3104,10 +3113,64 @@
       "id": "effect.shader-bg",
       "label": "Shader background",
       "surface": "panel",
-      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "defined": "packages/artboard/src/animation/catalogue-family.ts",
       "tests": [
         "packages/artboard/src/animation/batch4.test.ts › every shader preset is periodic in the phase",
         "packages/artboard/src/animation/batch4.test.ts › the shader runtime draws on the step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scan",
+      "label": "Scan",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue-family.ts",
+      "tests": [
+        "packages/artboard/src/animation/family-effects.test.ts › scan uncovers the element behind a bar that keeps to the edge and leaves the box",
+        "packages/artboard/src/animation/family-effects.test.ts › scan comes from the side asked for and takes a hex colour only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.brush-write",
+      "label": "Brush writing",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue-family.ts",
+      "tests": [
+        "packages/artboard/src/animation/family-effects.test.ts › brush-write writes word after word, a longer word for longer",
+        "packages/artboard/src/animation/family-effects.test.ts › brush-write's edge is ragged on the way, hides the word before and clears it after"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.contour-rise",
+      "label": "Contour rise",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue-family.ts",
+      "tests": [
+        "packages/artboard/src/animation/family-effects.test.ts › contour-rise draws a group from its outermost contour in",
+        "packages/artboard/src/animation/family-effects.test.ts › contour-rise draws a lone line on and takes a picture level by level"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.gate-weave",
+      "label": "Gate weave",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue-family.ts",
+      "tests": [
+        "packages/artboard/src/animation/family-effects.test.ts › gate-weave holds 24 frames a second, stays within its amount and loops at rest",
+        "packages/artboard/src/animation/family-effects.test.ts › gate-weave moves a picture in its frame, enlarged past the weave"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.neon-hum",
+      "label": "Neon hum",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue-family.ts",
+      "tests": [
+        "packages/artboard/src/animation/family-effects.test.ts › neon-hum breathes and flickers twice a period, no faster than three a second"
       ],
       "status": "covered"
     },
@@ -3420,6 +3483,17 @@
       "tests": [
         "packages/artboard/src/animation/batch1.test.ts › depth-parallax moves only pictures, a cut-out apart from its ground",
         "packages/artboard/src/animation/batch1.test.ts › depth parallax moves text whose depth is written (7.14)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "camera.rack-focus",
+      "label": "Rack focus",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/family-effects.test.ts › rack-focus pulls from the far layer to the page plane and holds there",
+        "packages/artboard/src/animation/family-effects.test.ts › rack-focus keeps a far picture in its frame while it blurs"
       ],
       "status": "covered"
     },

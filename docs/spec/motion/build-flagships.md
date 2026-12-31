@@ -266,9 +266,9 @@ camera's `descend` (2.12). The first four are built now, each registered in
 | `glow-up` | emphasis | `level` 1 (1–4), 500                         | brightness steps up to `1 + 0.15 × level` with a glow in the element's colour of `4 × level` px over the first 20 %, holds to 70 % and settles back (`settle`): galaxy-brain panels each take the next level                    | none    | pulse               |
 
 `descend` stays open: it needs a page taller than its frame that the camera travels down,
-which no player has. The other catalogue ids without a module are not claimed as built
-anywhere and stay planned (auto-animate plays their fallbacks): `brush-write`, `scan`,
-`contour-rise`, `gate-weave`, `neon-hum`, `grid-scroll` and the camera's `rack-focus`.
+which no player has. The other catalogue ids that had no module
+(`brush-write`, `scan`, `contour-rise`, `gate-weave`, `neon-hum`, `grid-scroll` and the camera's
+`rack-focus`) were built on 2026-12-31 (9.38).
 `scroll-reveal` is how a website plays its entrances, not an id (9.7).
 
 **Sheen on text follows the glyphs.** On a text box the band no longer crosses the box: it
@@ -776,7 +776,7 @@ Found while making them (left for the engine):
   it leaves while it moves.
 - `ink-roll`'s first pass inks 45 % of the pixels behind the edge, so on a light picture with
   the `reveal` easing the roll reads as finished at a third of its run (`linear` helps).
-- `scan` is still unbuilt (9.20), so newsprint-xerox pictures take `row-build` (the copier's
+- `scan` was unbuilt then (now 9.38), so newsprint-xerox pictures take `row-build` (the copier's
   rows) or `halftone-develop`; `stamp` has no `shake` parameter (a second effect, `shake`
   with `page`, jolts the page).
 

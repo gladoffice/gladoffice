@@ -160,6 +160,11 @@ const BY_ID: Readonly<Record<string, SampleKind>> = {
   'axis-lens': 'axes',
   'axis-wave': 'axes',
   'mesh-drift': 'gradient',
+  'brush-write': 'text',
+  'neon-hum': 'text',
+  scan: 'picture',
+  'gate-weave': 'picture',
+  'contour-rise': 'picture',
   'shader-bg': 'shader',
   'tap-press': 'button',
   // strokes

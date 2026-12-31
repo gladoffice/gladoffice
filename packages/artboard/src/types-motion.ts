@@ -70,9 +70,10 @@ export interface FilmBloom {
 /** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
 export interface PageCamera {
   /** `push-in`, `pull-out` and `depth-parallax`: docs/spec/motion.md, 9.7 */
-  move: 'drift' | 'push-in' | 'pull-out' | 'depth-parallax'
+  move: 'drift' | 'push-in' | 'pull-out' | 'depth-parallax' | 'rack-focus'
   /** the move of a layer at depth ±1, as a share of the page width (0.01); push-in and
-   * pull-out: the page plane's scale change (0.05, 0.06) */
+   * pull-out: the page plane's scale change (0.05, 0.06); rack-focus: the blur of a layer one
+   * depth out of focus (0.005) */
   amount?: number
   /** ms; default: the automatic sequence plus 4 s, or the page's own time */
   duration?: number
@@ -320,5 +321,11 @@ export type AnimationEffect =
   | 'wiggle'
   | 'shake'
   | 'glow-up'
+  /** the families' last effects (docs/spec/motion.md, 9.38) */
+  | 'scan'
+  | 'brush-write'
+  | 'contour-rise'
+  | 'gate-weave'
+  | 'neon-hum'
   /** a video's custom motion: keyframes in `params.kf` (docs/spec/video.md, 5) */
   | 'keyframes'

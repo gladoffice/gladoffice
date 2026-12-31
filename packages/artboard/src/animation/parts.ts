@@ -5,7 +5,13 @@
 // the player moves it as a part of its step.
 import { roundedRectRadius } from '../data/adjust'
 import { shapeGeometry } from '../data/shapes'
-import type { CanvasElement, ElementAnimation, ShapeElement, TextElement, TextParagraph } from '../types'
+import type {
+  CanvasElement,
+  ElementAnimation,
+  ShapeElement,
+  TextElement,
+  TextParagraph,
+} from '../types'
 import { connectorPath } from '../utils/connectors'
 import { maskClipPath, maskOutline } from '../utils/mask'
 import { scalePath } from '../utils/pathCommands'
@@ -38,6 +44,18 @@ const DRAWN_PARTS = new Set([
 /** does the element have an effect that adds parts to it */
 export const hasParts = (el: Pick<CanvasElement, 'animation' | 'animations'>) =>
   effectsOf(el).some((a) => DRAWN_PARTS.has(a.effect))
+
+const GLOWS = new Set<string>(['neon-on', 'neon-hum', 'fire-flicker', 'glow-up'])
+/**
+ * The colour an effect's glow takes, set on the element's own box: the glow is drawn there in
+ * `currentColor`, and a text's colour is set on a node inside it
+ */
+export function glowColor(el: CanvasElement): string | undefined {
+  if (!effectsOf(el).some((a) => GLOWS.has(a.effect))) return undefined
+  if (el.type === 'text') return el.color
+  if (el.type !== 'shape') return undefined
+  return el.fill !== 'transparent' ? el.fill : el.stroke
+}
 
 /** the element's first effect of `id`, with its parameters (the effect's defaults under its own) */
 export function effectParams(
@@ -166,12 +184,7 @@ export function textMark(el: TextElement): string | null {
   const image =
     id === 'highlighter'
       ? markerSvg(String(p.color), Number(p.opacity), Number(p.skew), seed)
-      : underlineSvg(
-          String(p.style),
-          el.color,
-          underlinePx(Number(p.width), el.fontSize),
-          seed,
-        )
+      : underlineSvg(String(p.style), el.color, underlinePx(Number(p.width), el.fontSize), seed)
   return [
     `background-image:${svgUrl(image)}`,
     'background-repeat:no-repeat',
@@ -316,7 +329,8 @@ function shapeOutline(s: ShapeElement): FillOutline | null {
     if (s.shapeId === 'rect') return {}
     if (s.shapeId === 'pill') return { radius: '9999px' }
     if (s.shapeId === 'circle') return { radius: '50%' }
-    if (s.shapeId === 'rounded-rect') return { radius: `${Math.round(roundedRectRadius(s.width, s.height) * 100) / 100}px` }
+    if (s.shapeId === 'rounded-rect')
+      return { radius: `${Math.round(roundedRectRadius(s.width, s.height) * 100) / 100}px` }
   }
   // a flipped outline that is not symmetric would need the flip: the box, as before
   if (s.flipH || s.flipV) return {}
@@ -326,7 +340,10 @@ function shapeOutline(s: ShapeElement): FillOutline | null {
 }
 
 const holds = (g: CanvasElement, e: CanvasElement) =>
-  g.x <= e.x + 1 && g.y <= e.y + 1 && g.x + g.width >= e.x + e.width - 1 && g.y + g.height >= e.y + e.height - 1
+  g.x <= e.x + 1 &&
+  g.y <= e.y + 1 &&
+  g.x + g.width >= e.x + e.width - 1 &&
+  g.y + g.height >= e.y + e.height - 1
 
 /**
  * The button `el` lies on: the topmost shape before it in `siblings` that holds it whole and
@@ -340,7 +357,8 @@ function groundOf(el: CanvasElement, siblings: readonly CanvasElement[]): ShapeE
     if (s.type !== 'shape' || s.rotation || el.rotation) return null
     const centre = (e: CanvasElement) => [e.x + e.width / 2, e.y + e.height / 2] as const
     const crowded = siblings.some((o, j) => {
-      if (j === i || o.hidden || (o.type !== 'text' && o.type !== 'image' && o.type !== 'group')) return false
+      if (j === i || o.hidden || (o.type !== 'text' && o.type !== 'image' && o.type !== 'group'))
+        return false
       const [cx, cy] = centre(o)
       return cx >= s.x && cx <= s.x + s.width && cy >= s.y && cy <= s.y + s.height
     })
@@ -354,13 +372,19 @@ function groundOf(el: CanvasElement, siblings: readonly CanvasElement[]): ShapeE
  * among `siblings` (holding it whole and no other text, picture or group). A text with a box
  * colour of its own keeps its fill (it lies over that colour).
  */
-export function fillGround(el: CanvasElement, siblings: readonly CanvasElement[]): ShapeElement | null {
+export function fillGround(
+  el: CanvasElement,
+  siblings: readonly CanvasElement[],
+): ShapeElement | null {
   if (el.type !== 'text' || el.backgroundColor || !effectParams(el, 'hover-fill')) return null
   return groundOf(el, siblings)
 }
 
 /** the text whose hover fill the shape `ground` draws (its button), if any */
-export function groundFillOf(ground: CanvasElement, siblings: readonly CanvasElement[]): TextElement | null {
+export function groundFillOf(
+  ground: CanvasElement,
+  siblings: readonly CanvasElement[],
+): TextElement | null {
   if (ground.type !== 'shape') return null
   for (const t of siblings)
     if (t.type === 'text' && holds(ground, t) && fillGround(t, siblings) === ground) return t
@@ -383,8 +407,13 @@ export function hoverFillOutline(el: CanvasElement): FillOutline | null {
   if (el.type === 'group') {
     const g = el.children.find(
       (c): c is ShapeElement =>
-        c.type === 'shape' && !c.hidden && !c.rotation && near(c.x, 0) && near(c.y, 0) &&
-        near(c.width, el.width) && near(c.height, el.height),
+        c.type === 'shape' &&
+        !c.hidden &&
+        !c.rotation &&
+        near(c.x, 0) &&
+        near(c.y, 0) &&
+        near(c.width, el.width) &&
+        near(c.height, el.height),
     )
     return g ? some(shapeOutline(g)) : null
   }

@@ -194,6 +194,8 @@ export const ANIMATION_EFFECTS = new Set([
   'wiggle',
   'shake',
   'glow-up',
+  // the families' last effects (docs/spec/motion.md, 9.38)
+  ...['scan', 'brush-write', 'contour-rise', 'gate-weave', 'neon-hum'],
   // custom motion (docs/spec/video.md, 5, Keyframes effect)
   'keyframes',
 ])
@@ -214,4 +216,5 @@ export const LOOP_EFFECTS = new Set([
   'living-photo',
   'turntable-3d',
   'axis-wave',
+  ...['gate-weave', 'neon-hum'],
 ])

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The shader backgrounds' presets (docs/spec/motion.md, 9.14): ten small WebGL 1 fragment
+// The shader backgrounds' presets (docs/spec/motion.md, 9.14): eleven small WebGL 1 fragment
 // shaders we own and review, each with its colour roles, default colours and designed
 // gradient. A document names a preset, never shader code.
 //
@@ -23,6 +23,7 @@ export const SHADER_PRESETS = [
   'starfield',
   'caustics',
   'plasma-soft',
+  'grid-floor',
 ] as const
 
 export type ShaderPreset = (typeof SHADER_PRESETS)[number]
@@ -375,6 +376,32 @@ vec3 shade(vec2 uv, float asp) {
   v += sin(length(p - vec2(1.0, 0.5) - 0.4 * vec2(cos(t), sin(t))) * 2.6);
   vec3 col = ramp4(smoothstep(0.0, 1.0, v * 0.125 + 0.5));
   return mix(ramp4(0.5), col, 0.5 + 0.5 * uInt);
+}
+`,
+  },
+  // the grid-scroll of docs/spec/motion/effects.md 2.9: a line passes every two seconds
+  'grid-floor': {
+    colors: ['#150524', '#ff4fc3', '#5a2a9c', '#150524'],
+    gradient: ([ground, line, glow]) =>
+      linear(180, [
+        [ground!, 0],
+        [glow!, 0.55],
+        [mixHex(ground!, line!, 0.12), 0.62],
+        [ground!, 1],
+      ]),
+    body: `
+vec3 shade(vec2 uv, float asp) {
+  float y = 0.45 - uv.y;
+  vec3 col = mix(uC0, uC2, exp(-abs(y) * 9.0) * (0.35 + 0.65 * uInt));
+  if (y < 0.004) return col;
+  float z = 0.12 / y;
+  vec2 g = vec2((uv.x - 0.5) * asp * z * 12.0, z * 5.0 + 10.0 * cycle(S) / TAU);
+  // a line is 2 px wide at least, and fades where lines would be closer than their width
+  vec2 px = vec2(12.0 * z, 5.0 * z / y) / uRes.y;
+  vec2 w = max(vec2(0.02), px);
+  vec2 d = abs(fract(g - 0.5) - 0.5);
+  vec2 l = (1.0 - smoothstep(w * 0.5, w * 0.5 + px, d)) * clamp(0.2 / px - 1.0, 0.0, 1.0);
+  return mix(col, uC1, max(l.x, l.y) * (0.3 + 0.6 * uInt));
 }
 `,
   },

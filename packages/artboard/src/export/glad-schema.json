@@ -4667,6 +4667,11 @@
             "wiggle",
             "shake",
             "glow-up",
+            "scan",
+            "brush-write",
+            "contour-rise",
+            "gate-weave",
+            "neon-hum",
             "keyframes"
           ]
         },
@@ -5081,6 +5086,11 @@
               "wiggle",
               "shake",
               "glow-up",
+              "scan",
+              "brush-write",
+              "contour-rise",
+              "gate-weave",
+              "neon-hum",
               "keyframes"
             ]
           },
@@ -11515,7 +11525,7 @@
             "move": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
-              "examples": ["drift", "push-in", "pull-out", "depth-parallax"]
+              "examples": ["drift", "push-in", "pull-out", "depth-parallax", "rack-focus"]
             },
             "amount": {
               "type": "number",

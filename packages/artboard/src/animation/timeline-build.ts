@@ -619,7 +619,13 @@ function cameraSteps(
   if (!camera || !CAMERA_MOVES.has(camera.move)) return []
   const move = camera.move
   const size = { width: ctx.width, height: ctx.height }
-  const duration = camera.duration ?? page.timeline?.length ?? page.advanceAfter ?? autoEnd + 4000
+  const racking = move === 'rack-focus'
+  const duration =
+    camera.duration ??
+    (racking ? effectOf(move).duration : undefined) ??
+    page.timeline?.length ??
+    page.advanceAfter ??
+    autoEnd + 4000
   // push in and pull out scale about the page's focus; drift and depth parallax slide
   const pushing = move === 'push-in' || move === 'pull-out'
   const focus = pushing ? cameraFocus(page, size) : null
@@ -627,14 +633,14 @@ function cameraSteps(
   // along the reading direction or upwards, chosen from the seed
   const direction =
     camera.direction ?? (fnv1a(`${ctx.seed}:${page.id}:camera`) % 2 ? 'up' : 'right')
-  if (!pushing && !directions.includes(direction)) return []
+  if (!pushing && !racking && !directions.includes(direction)) return []
   const steps: Step[] = []
   for (const el of page.elements) {
     if (el.hidden) continue
     const depth = depthOf(el, size)
-    // the push moves the page plane too; the slides leave it still, depth parallax all
+    // the push and the focus take the page plane too; the slides leave it still, depth parallax all
     // but pictures and elements whose depth is written (docs/spec/motion.md, 9.7, 7.14)
-    if (pushing ? depth === null : !depth) continue
+    if (pushing || racking ? depth === null : !depth) continue
     if (move === 'depth-parallax' && el.type !== 'image' && el.depth === undefined) continue
     const params: Record<string, ParamValue> = focus ? { ox: focus.x, oy: focus.y } : { direction }
     if (camera.amount !== undefined) params.amount = camera.amount

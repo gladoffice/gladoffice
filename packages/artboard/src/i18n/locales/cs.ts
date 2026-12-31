@@ -3604,4 +3604,17 @@ export default {
     'This remote has ended. Scan the code on the computer to connect again.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'Another phone is the remote. Choose “New code” on the computer to use this one.',
+  Scan: 'Scan',
+  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
+  'Brush writing': 'Brush writing',
+  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
+  'Contour rise': 'Contour rise',
+  'Contours appear one above another, the lowest first.': 'Contours appear one above another, the lowest first.',
+  'Gate weave': 'Gate weave',
+  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
+  'Neon hum': 'Neon hum',
+  'Glows softly like a lit tube, with a rare flicker.': 'Glows softly like a lit tube, with a rare flicker.',
+  'Rack focus': 'Rack focus',
+  'The focus pulls from the far layer to the page.': 'The focus pulls from the far layer to the page.',
+  'Neon grid': 'Neon grid',
 } satisfies Record<keyof typeof en, string>

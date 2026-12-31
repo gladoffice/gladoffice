@@ -99,6 +99,7 @@ describe('shader-bg', () => {
         'caustics',
         'film-grain',
         'flow-field',
+        'grid-floor',
         'liquid-chrome',
         'mesh-gradient',
         'noise-clouds',

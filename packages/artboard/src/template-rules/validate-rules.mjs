@@ -81,6 +81,7 @@ const SHADER_PRESETS = new Set([
   'starfield',
   'caustics',
   'plasma-soft',
+  'grid-floor',
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
@@ -91,8 +92,7 @@ const SCROLL_EFFECTS = new Set([
   ...['scroll-scrub', 'pin-scrub', 'sticky-stack', 'h-scroll', 'fixed-backdrop'],
   ...['scroll-theme', 'scroll-fade', 'scroll-value'],
 ])
-// effects that play only on hover (the pointer's), and loops that play only as loops
-// (docs/spec/motion.md, 9.7 and 9.8)
+// effects that play only on hover (the pointer's; docs/spec/motion.md, 9.7 and 9.8)
 const HOVER_EFFECTS = new Set([
   'hover-lift',
   'hover-zoom',
@@ -104,7 +104,7 @@ const HOVER_EFFECTS = new Set([
   'hover-tilt',
 ])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
-const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
+const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax', 'rack-focus'])
 
 /** an effect's parameters: a few names with plain values (the keyframes' `kf` is checked by keyframesProblem) */
 const validParams = (v) =>

@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // The signature masks (docs/spec/motion.md, 9.17): the arrival maps of the signature
-// effects that need a mask (tile-flip, halftone-develop, dab-in, spray-in), with the same
+// effects that need a mask (tile-flip, halftone-develop, dab-in, spray-in, contour-rise), with the same
 // contract as the material engine (material.ts): a pure function of pattern, seed, mask
 // size and parameters; a frame at progress p shows the pixels that have arrived. An
 // optional module: an export carries it only when one of its pages plays one of them.
 import { materialMask } from './material'
 
 /** the patterns this module draws */
-export const SIGNATURE_PATTERNS = ['tile-flip', 'halftone-develop', 'dab-in', 'spray-in'] as const
+export const SIGNATURE_PATTERNS = [
+  'tile-flip',
+  'halftone-develop',
+  'dab-in',
+  'spray-in',
+  'contour-rise',
+] as const
 
 /**
  * The arrival map of a signature pattern (row by row, `w` × `h`, each 0–1).
@@ -148,6 +154,24 @@ export function signatureMask(
         if (A > top) top = A
       }
     for (let i = 0; i < out.length; i++) out[i] = out[i]! / (top || 1)
+  } else if (pattern === 'contour-rise') {
+    // a seeded relief in eight levels, the lowest first, each drawn round its middle
+    const k = 4 / Math.max(w, h)
+    let lo = 1
+    let hi = 0
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const v = 0.7 * noise(x * k, y * k, s) + 0.3 * noise(x * k * 2, y * k * 2, s + 1)
+        out[y * w + x] = v
+        lo = Math.min(lo, v)
+        hi = Math.max(hi, v)
+      }
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const v = ((out[y * w + x]! - lo) / (hi - lo || 1)) * 7.999
+        const turn = Math.atan2(y - h / 2, x - w / 2) / (2 * Math.PI) + 0.5
+        out[y * w + x] = (Math.max(0, Math.floor(v)) + 0.95 * turn) / 8
+      }
   }
   return out
 }
