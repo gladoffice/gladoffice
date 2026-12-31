@@ -56,4 +56,10 @@ export default {
   colorizeHelp:
     '白黒写真に色を付けます。色は推定によるもので、色の強さを下げると柔らかな色合いになります。',
   colorizeFailed: 'この端末ではカラー化を利用できません。',
+  largerName: 'Larger AI model for {tool} ({size})',
+  largerOffer: 'A larger model gives better results. It downloads {size} once.',
+  largerDownload: 'Download',
+  largerLater: 'Not now',
+  largerRemove: 'Remove',
+  largerFell: 'The larger model could not run here, so the standard one did the work.',
 } satisfies Record<keyof typeof en, string>

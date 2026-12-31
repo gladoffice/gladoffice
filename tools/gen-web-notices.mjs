@@ -625,6 +625,13 @@ export function generateWebNotices({
       'Real-ESRGAN weights by Xintao Wang (BSD-3-Clause), converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained by its authors on DF2K (DIV2K and Flickr2K) and OST; DIV2K is made available for academic research purpose only, and Flickr2K and OST state no licence.',
     )
     add(
+      'Model: Real-ESRGAN x4plus, fp16 (Smart Upscale & Enhance in the desktop app, on request)',
+      'BSD-3-Clause',
+      'https://github.com/xinntao/Real-ESRGAN',
+      licences('LICENSE-Real-ESRGAN'),
+      'Real-ESRGAN weights by Xintao Wang (BSD-3-Clause), converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained by its authors on DF2K (DIV2K and Flickr2K) and OST; DIV2K is made available for academic research purpose only, and Flickr2K and OST state no licence.',
+    )
+    add(
       'Model: MI-GAN 512 (Places2), fp16 (image editor AI fill)',
       'MIT (code and weights)',
       'https://github.com/Picsart-AI-Research/MI-GAN',

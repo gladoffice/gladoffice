@@ -57,4 +57,10 @@ export default {
   colorizeHelp:
     'Раскрашивает чёрно-белую фотографию. Цвета подбираются приблизительно, а при меньшей интенсивности они получаются мягче.',
   colorizeFailed: 'Функция «Раскрасить» не работает на этом устройстве.',
+  largerName: 'Larger AI model for {tool} ({size})',
+  largerOffer: 'A larger model gives better results. It downloads {size} once.',
+  largerDownload: 'Download',
+  largerLater: 'Not now',
+  largerRemove: 'Remove',
+  largerFell: 'The larger model could not run here, so the standard one did the work.',
 } satisfies Record<keyof typeof en, string>

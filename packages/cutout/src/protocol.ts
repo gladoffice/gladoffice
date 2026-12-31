@@ -128,25 +128,31 @@ type OpenRuntime = (
  * WebAssembly. When one cannot open the model or fails to run a tile (a tile larger than the
  * preview's can run out of GPU memory), the session is released and the next path runs it:
  * native → WebGPU (with a real adapter) → WebAssembly. `gpuFailed` hears only WebGPU's own
- * failures, so a native failure never turns WebGPU off.
+ * failures, so a native failure never turns WebGPU off. Without `wasm` the model runs on a GPU
+ * or fails (the larger models, which would take many minutes there).
  */
 export async function withFallback(
   open: (backend: Backend) => Promise<Runtime & { release(): Promise<void> }>,
   gpu: boolean,
   native = false,
   gpuFailed: () => void = () => {},
+  wasm = true,
 ): Promise<Runtime & { release(): Promise<void> }> {
   const noGpu = () => {
     gpu = false
     gpuFailed()
   }
+  const last = async () => {
+    if (!wasm) throw new Error('No GPU here runs this model')
+    return open('wasm')
+  }
   const web = () =>
     gpu
       ? open('webgpu').catch(() => {
           noGpu()
-          return open('wasm')
+          return last()
         })
-      : open('wasm')
+      : last()
   let current = await nativeFirst(native, () => open('native'), web)
   const next = async (error: unknown) => {
     const failed = current.backend

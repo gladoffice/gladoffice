@@ -57,4 +57,10 @@ export default {
   colorizeHelp:
     'Kleurt een zwart-witfoto in. De kleuren zijn een schatting en worden zachter als je de intensiteit verlaagt.',
   colorizeFailed: 'Inkleuren werkt niet op dit apparaat.',
+  largerName: 'Larger AI model for {tool} ({size})',
+  largerOffer: 'A larger model gives better results. It downloads {size} once.',
+  largerDownload: 'Download',
+  largerLater: 'Not now',
+  largerRemove: 'Remove',
+  largerFell: 'The larger model could not run here, so the standard one did the work.',
 } satisfies Record<keyof typeof en, string>

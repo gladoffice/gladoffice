@@ -51,4 +51,10 @@ export default {
   colorizeStrength: '上色强度',
   colorizeHelp: '给黑白照片上色。颜色是推测出来的，降低上色强度可让色彩更柔和。',
   colorizeFailed: '此设备无法使用上色功能。',
+  largerName: 'Larger AI model for {tool} ({size})',
+  largerOffer: 'A larger model gives better results. It downloads {size} once.',
+  largerDownload: 'Download',
+  largerLater: 'Not now',
+  largerRemove: 'Remove',
+  largerFell: 'The larger model could not run here, so the standard one did the work.',
 } satisfies Record<keyof typeof en, string>

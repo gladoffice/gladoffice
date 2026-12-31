@@ -56,4 +56,10 @@ export default {
   colorizeHelp:
     'Colorise une photo en noir et blanc. Les couleurs sont estimées ; réduisez l’intensité pour obtenir des tons plus doux.',
   colorizeFailed: 'L’option « Coloriser » ne fonctionne pas sur cet appareil.',
+  largerName: 'Larger AI model for {tool} ({size})',
+  largerOffer: 'A larger model gives better results. It downloads {size} once.',
+  largerDownload: 'Download',
+  largerLater: 'Not now',
+  largerRemove: 'Remove',
+  largerFell: 'The larger model could not run here, so the standard one did the work.',
 } satisfies Record<keyof typeof en, string>
