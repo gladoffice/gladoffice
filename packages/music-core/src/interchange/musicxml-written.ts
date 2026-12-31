@@ -1,14 +1,80 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * What the MusicXML export takes of the notes' and the tablature's code. Music copies as MusicXML, so
+ * What the MusicXML export shares with the readers. Music copies as MusicXML, so
  * its first open holds the export; the readers beside it load with the first import (quality.md,
  * First-open time).
  */
-import { durationFor, fillTicks, type NoteEvent } from '../model'
+import { durationFor, DYNAMIC_LEVELS, fillTicks, type NoteEvent } from '../model'
 import type { TrackTab } from '../tab'
 
 export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
 export const STEP_PITCH: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+
+/**
+ * The mark our export starts each part with: its voice numbers are the track's own, and a
+ * rit. or accel. written with the tempo playing is only shown (interchange.md, MusicXML).
+ */
+export const OUR_PART = 'gladoffice:export'
+
+export const MAJOR_KEYS = [
+  'Cb',
+  'Gb',
+  'Db',
+  'Ab',
+  'Eb',
+  'Bb',
+  'F',
+  'C',
+  'G',
+  'D',
+  'A',
+  'E',
+  'B',
+  'F#',
+  'C#',
+]
+export const MINOR_KEYS = [
+  'Ab',
+  'Eb',
+  'Bb',
+  'F',
+  'C',
+  'G',
+  'D',
+  'A',
+  'E',
+  'B',
+  'F#',
+  'C#',
+  'G#',
+  'D#',
+  'A#',
+]
+
+/** Nominal velocities of the levels, as score programs write `<sound dynamics>` (× 0.9). */
+export const NOMINAL: [string, number][] = [
+  ['pppp', 8],
+  ['ppp', 16],
+  ['pp', 33],
+  ['p', 49],
+  ['mp', 64],
+  ['mf', 80],
+  ['f', 96],
+  ['ff', 112],
+  ['fff', 126],
+  ['ffff', 127],
+]
+export const NOMINAL_LEVELS = NOMINAL.map(([name, v]) => [v, DYNAMIC_LEVELS[name as 'p']] as const)
+
+/** The `<sound dynamics>` that reads back as `level` (export). */
+export function soundDynamics(level: number): number {
+  let [x0, y0] = [0, 0]
+  for (const [x1, y1] of NOMINAL_LEVELS) {
+    if (level <= y1) return +((x0 + ((x1 - x0) * (level - y0)) / (y1 - y0)) / 0.9).toFixed(4)
+    ;[x0, y0] = [x1, y1]
+  }
+  return +(x0 / 0.9).toFixed(4)
+}
 
 /** Split an exact duration into written tied fragments; rests have no ties. */
 export function fragments(event: NoteEvent, ticks: number): NoteEvent[] {

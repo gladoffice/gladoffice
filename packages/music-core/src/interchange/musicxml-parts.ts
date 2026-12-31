@@ -5,6 +5,7 @@ import type { TrackTab } from '../tab'
 import { presetForProgram } from './gm'
 import { VOICE, plainName } from './import-mix'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
+import { OUR_PART } from './musicxml-written'
 
 /**
  * our presets longest first, so a name finds the most specific one; a part called "Singer" is
@@ -122,11 +123,6 @@ export interface SourcePart {
   ours: boolean
 }
 
-/**
- * The mark our export starts each part with: its voice numbers are the track's own, and a
- * rit. or accel. written with the tempo playing is only shown (interchange.md, MusicXML).
- */
-export const OUR_PART = 'gladoffice:export'
 /** Whether a part's first measure carries `OUR_PART`. */
 export const isOurPart = (measures: Xml[]) =>
   children(measures[0], 'direction').some((d) =>

@@ -12,43 +12,9 @@ import {
 } from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import type { Lost, Report } from './musicxml-notes'
-import { OUR_PART } from './musicxml-parts'
 import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, TEMPO_FACTOR } from './musicxml-tempo'
+import { MAJOR_KEYS, MINOR_KEYS, NOMINAL, NOMINAL_LEVELS, OUR_PART } from './musicxml-written'
 
-export const MAJOR_KEYS = [
-  'Cb',
-  'Gb',
-  'Db',
-  'Ab',
-  'Eb',
-  'Bb',
-  'F',
-  'C',
-  'G',
-  'D',
-  'A',
-  'E',
-  'B',
-  'F#',
-  'C#',
-]
-export const MINOR_KEYS = [
-  'Ab',
-  'Eb',
-  'Bb',
-  'F',
-  'C',
-  'G',
-  'D',
-  'A',
-  'E',
-  'B',
-  'F#',
-  'C#',
-  'G#',
-  'D#',
-  'A#',
-]
 /** The fifths a key moves when a part sounds `semitones` from where it is written. */
 function concertShift(semitones: number): number {
   const shift = (((Math.round(semitones) * 7) % 12) + 12) % 12
@@ -137,20 +103,6 @@ export function readDynamics(
   }
   return out
 }
-/** Nominal velocities of the levels, as score programs write `<sound dynamics>` (× 0.9). */
-const NOMINAL: [string, number][] = [
-  ['pppp', 8],
-  ['ppp', 16],
-  ['pp', 33],
-  ['p', 49],
-  ['mp', 64],
-  ['mf', 80],
-  ['f', 96],
-  ['ff', 112],
-  ['fff', 126],
-  ['ffff', 127],
-]
-const NOMINAL_LEVELS = NOMINAL.map(([name, v]) => [v, DYNAMIC_LEVELS[name as 'p']] as const)
 /** The level a `<sound dynamics>` plays at, through the nominal velocities (Played tempo). */
 function soundLevel(dynamics: number): number {
   const v = dynamics * 0.9
@@ -161,15 +113,6 @@ function soundLevel(dynamics: number): number {
     ;[x0, y0] = [x1, y1]
   }
   return y0
-}
-/** The `<sound dynamics>` that reads back as `level` (export). */
-export function soundDynamics(level: number): number {
-  let [x0, y0] = [0, 0]
-  for (const [x1, y1] of NOMINAL_LEVELS) {
-    if (level <= y1) return +((x0 + ((x1 - x0) * (level - y0)) / (y1 - y0)) / 0.9).toFixed(4)
-    ;[x0, y0] = [x1, y1]
-  }
-  return +(x0 / 0.9).toFixed(4)
 }
 /** Whether a `<sound dynamics>` value agrees with the written dynamic. */
 function soundAgrees(dyn: Dynamic, dynamics: number): boolean {
