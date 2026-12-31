@@ -224,6 +224,8 @@ export async function afterCells(
   edits: ReadonlyMap<string, readonly CellEdit[]>,
   fills: ReadonlyMap<string, WrittenCells['fills']>,
   touched: Set<string>,
+  /** the names of the tables this save adds */
+  made: ReadonlySet<string>,
 ): Promise<(workbookXml: string) => string> {
   const sheets = [...worksheetPaths].map(([name, path]) => ({
     path,
@@ -274,7 +276,7 @@ export async function afterCells(
       }
     }
   }
-  return syncTableHeaders(pkg, given, sheets, touched)
+  return syncTableHeaders(pkg, given, sheets, touched, made)
 }
 
 /** What Office wrote beside the content about the content; before upstream edits links, as a save

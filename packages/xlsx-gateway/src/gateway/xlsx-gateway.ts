@@ -1333,6 +1333,7 @@ export async function planCellEditsToXlsx(
     )
     if (parts.droppedPrinterSettings) cloneXml = stripPageSetupRelIds(cloneXml)
     copiedTableNames.set(addition.name, parts.tableNames)
+    addition.tableNames = parts.tableNames
     cloneXml = renameTablesInWorksheet(cloneXml, parts.tableNames)
     cloneXml = ours.sparklinesOfCopy(cloneXml, sourceSheetName, addition.name)
     if (parts.relsXml !== null) pkg.add(relsPathFor(addition.path), parts.relsXml)
@@ -1938,6 +1939,7 @@ export async function planCellEditsToXlsx(
     editsBySheet,
     fillsBySheet,
     touchedEntries,
+    new Set(tableAdditions.map(({ name }) => name.toLowerCase())),
   )
 
   // Filter snapshots run after structural replay, cell edits, and the table

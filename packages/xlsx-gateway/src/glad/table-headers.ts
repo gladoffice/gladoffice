@@ -78,6 +78,7 @@ export async function syncTableHeaders(
   source: Pick<EntrySource, 'has' | 'readText' | 'canPatch' | 'containsText'>,
   sheets: readonly WrittenCells[],
   touched: Set<string>,
+  made: ReadonlySet<string> = new Set(),
 ): Promise<(workbookXml: string) => string> {
   const renames = new Map<string, Map<string, string | null>>()
   const tableNames = new Map<string, string>()
@@ -157,8 +158,11 @@ export async function syncTableHeaders(
       pkg.write(path, sheetXml)
       pkg.write(part, tableXml)
       touched.add(path).add(part)
+      // no formula of the file names a table made since: what a header is called now goes first,
+      // as on the screen (sheets: table-references.ts, forEngine)
+      const nowFirst = dragged || made.has(tableName.toLowerCase())
       const named = columns.filter(
-        ({ old, name }) => name !== old && !(dragged && taken.has(old.toLowerCase())),
+        ({ old, name }) => name !== old && !(nowFirst && taken.has(old.toLowerCase())),
       )
       const entries = [
         ...deleted
