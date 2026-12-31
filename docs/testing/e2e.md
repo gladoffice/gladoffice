@@ -325,7 +325,10 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   silent null sink on every Linux job whose browsers include Firefox
   (`.github/actions/web-setup/action.yml`, `tools/tests/e2e-ci-specs.test.mjs`). To reproduce
   it here, run Playwright with no sound server reachable (an empty `XDG_RUNTIME_DIR`, no
-  `PULSE_SERVER`), or set `media.cubeb.force_null_context`.
+  `PULSE_SERVER`), or set `media.cubeb.force_null_context`. GitHub's Windows runners have no
+  sound device: the same specs hung there, and two whose stand-in microphone is an
+  `AudioContext` (`halfway.spec.ts`, `video-audio.spec.ts`; release suite, 2026-12-30). The
+  action installs a virtual device there (VB-CABLE, through `LABSN/sound-ci-helpers`).
 - A spec whose WASM work has a no-progress limit, such as the 40 MB CSV's 60 s save
   (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
   CI runs it alone after the shards, and locally it runs alone too
