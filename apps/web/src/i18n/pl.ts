@@ -339,6 +339,7 @@ export default {
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
   errorDiskFull:
     'Dysk jest pełny. Zwolnij miejsce i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą polecenia „Zapisz jako”.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Ta przeglądarka nie pozwala zapisać wyboru języka.',
   recoveryAvailable: 'Dostępna jest lokalna kopia odzyskiwania „{name}”.',
   recoveryAvailableMany: 'Niezapisana praca z wcześniejszej sesji. Liczba dokumentów: {n}.',

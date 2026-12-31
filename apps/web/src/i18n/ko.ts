@@ -337,6 +337,7 @@ export default {
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
   errorDiskFull:
     '디스크가 가득 찼습니다. 공간을 확보한 후 다시 시도하거나, 열려 있는 문서를 ‘다른 이름으로 저장’으로 다른 위치에 저장하세요.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: '이 브라우저에서는 언어 선택을 저장할 수 없습니다.',
   recoveryAvailable: '“{name}”의 로컬 복구 사본이 있습니다.',
   recoveryAvailableMany: '이전 세션의 저장되지 않은 작업: 문서 {n}개.',

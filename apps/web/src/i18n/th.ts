@@ -335,6 +335,7 @@ export default {
   storageUnavailable: 'ไม่สามารถใช้พื้นที่จัดเก็บของเบราว์เซอร์ได้: {error}',
   errorDiskFull:
     'ดิสก์เต็มแล้ว เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง หรือบันทึกเอกสารที่เปิดอยู่ไว้ที่อื่นด้วย “บันทึกเป็น”',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกภาษาที่เลือก',
   recoveryAvailable: 'มีสำเนากู้คืนในเครื่องของ “{name}”',
   recoveryAvailableMany: 'งานที่ยังไม่บันทึกจากเซสชันก่อนหน้า: {n} เอกสาร',

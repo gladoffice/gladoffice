@@ -149,12 +149,12 @@ describe('detectFurniture: hf re-emission (P17)', () => {
     expect(hf[0]!.coversFirstPage).toBe(true)
   })
 
-  it('does not emit a pageNo slot whose numbers do not track the physical page', () => {
-    // numbering starts at 5 → offset ≠ 0, reproducing it wrong is worse
+  it('emits a pageNo slot that does not track the physical page with its own numbering', () => {
     const pages = [0, 1, 2, 3].map((i) => pageOf(i, footer(String(i + 5)), body(`B ${i}`)))
     const { hf, droppedLines } = detectFurniture(pages)
-    expect(hf).toHaveLength(0)
-    expect(droppedLines).toBe(4) // still dropped from the body
+    expect(hf).toHaveLength(1)
+    expect(hf[0]!.numbering).toEqual({ start: 5 })
+    expect(droppedLines).toBe(4)
   })
 
   it('flags a header that skips the first page (cover) for titlePg handling', () => {

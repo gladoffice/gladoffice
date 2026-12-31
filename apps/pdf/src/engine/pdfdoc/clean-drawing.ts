@@ -18,7 +18,9 @@ export const raw = (v?: Value) => (v?.kind === 'atom' ? v.raw : '');
 export function refuse(message: string): never {
   throw new PdfError('UNSUPPORTED', message);
 }
-export type Drop = (key: string, category?: string) => void;
+export type Category =
+  'properties' | 'comments' | 'attachments' | 'form-data' | 'scripts' | 'tags' | 'other';
+export type Drop = (key: string, category?: Category) => void;
 
 export function hiddenLayer(): never {
   refuse('Removing layers could reveal hidden content. Export the visible layers first.');

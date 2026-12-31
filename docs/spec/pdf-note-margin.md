@@ -15,7 +15,14 @@ A margin thread is a comment: a Text note (even an empty one, so it can be typed
 into), or any other annotation whose root carries text or has replies. Textless
 stamps, check/cross marks (PDF-116), drawings and bare highlights stay off the
 margin and reserve no margin space, as in the legacy note margin, which showed only
-notes. The sidebar comments list still lists every annotation.
+notes. The sidebar comments list still lists every annotation. In the list, on the page and in the
+properties a selected annotation is known by its place and its name together, as other programs
+leave the name out or give it twice (`a selected note is that note alone`,
+`apps/pdf/tests/app/annotation-duplicate-names.test.ts`).
+After an edit or an undo the selection finds its note by the object number in the file, and is empty
+when that note is no longer on its page (`the selection stays on its note, named %j, when others go or
+come back, and goes with its page`); a reply stands under the note its `/IRT` names (`a reply stands
+under the note it answers, not under others of that name`).
 
 `comment-threads.ts` groups existing records and resolves named targets; malformed
 or orphaned reply chains remain readable without looping. Nameless imported

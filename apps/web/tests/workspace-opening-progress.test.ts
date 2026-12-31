@@ -172,6 +172,33 @@ it('an editor whose file fails to open after mounting shows the failure panel an
   expect(f.autosave.put).not.toHaveBeenCalled()
 })
 
+it('a file past what its editor can open is refused before the editor loads', async () => {
+  const load = vi.fn(async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({ save: vi.fn(), dispose: vi.fn() }),
+  }))
+  const open = async (kind: 'code' | 'pdf' | 'music', mib: number, start = '{ ') => {
+    const bytes = Uint8Array.from(start, (char) => char.charCodeAt(0))
+    const tab = workspace.createTab(kind, { ...file, id: `${kind}${mib}${start}`, bytes })
+    Object.defineProperty(tab.opens!.bytes, 'byteLength', { value: mib * 2 ** 20 })
+    await workspace.mountInPage(tab, document.createElement('div'), load)
+    return tab
+  }
+  for (const [kind, most] of [
+    ['code', 256],
+    ['pdf', 1024],
+    ['music', 64],
+  ] as const) {
+    const refused = await open(kind, most + 1)
+    expect(refused.failure, kind).toBe('errorFileTooLarge')
+    expect(refused.failureInput, kind).toBe(true)
+    expect(refused.mounted, kind).toBe(false)
+  }
+  expect(load).not.toHaveBeenCalled()
+  expect((await open('code', 256)).mounted).toBe(true)
+  // a music package is a zip, whose reader has its own limits
+  expect((await open('music', 200, 'PK')).mounted).toBe(true)
+})
+
 it('a late mounted report never clears an editor failure message', async () => {
   const tab = workspace.createTab('docs', file)
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({

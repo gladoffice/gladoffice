@@ -326,6 +326,7 @@ export default {
   convertReasonNoVideo: '此浏览器无法导出视频',
   storageUnavailable: '浏览器存储不可用：{error}',
   errorDiskFull: '磁盘已满。请释放空间后重试，或使用“另存为”将打开的文档保存到其他位置。',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: '此浏览器不允许保存语言选择。',
   recoveryAvailable: '“{name}”有一个本地恢复副本。',
   recoveryAvailableMany: '上次会话遗留的未保存内容：{n}个文档。',
