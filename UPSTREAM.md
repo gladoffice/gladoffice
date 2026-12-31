@@ -570,6 +570,7 @@ grows only its table`).
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
   multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
   Test: apps/docs/tests/bookmark-ranges.test.ts.
+- `src/generate.ts`: a new floating table's place by keyword. Test: `apps/docs/tests/table-ops-wave.test.ts`.
 - `src/generate.ts`, `src/patch.ts`, `src/types.ts`: a new picture's crop, and what its place aligns to. Test:
   `apps/docs/tests/copied-picture.test.ts`. `src/parse.ts`: a field without a result has the format of its
   code. Test: `apps/docs/tests/empty-fields.test.ts`.
