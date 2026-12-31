@@ -85,6 +85,7 @@ it("each provider gets its own endpoint, one picture and the frame's shape", asy
     if (name === 'openai') {
       expect(url).toBe('https://api.openai.com/v1/images/generations')
       expect(body).toMatchObject({ size: '1680x944', output_format: 'jpeg' })
+      expect(body).not.toHaveProperty('store')
     } else {
       expect(url).toBe('https://openrouter.ai/api/v1/images')
       expect(body.aspect_ratio).toBe('16:9')
@@ -119,13 +120,19 @@ it('a fill sends the picture and the mask as each provider reads it', async () =
   expect(sent().body).toMatchObject({
     images: [{ image_url: fill.image }],
     mask: { image_url: fill.transparent },
+    store: false,
     output_format: 'png',
   })
   const gemini = await maker('gemini')
   fetched.mockResolvedValueOnce(answerOf('gemini'))
   await makePictures(gemini, request({ fill }), never)
   expect(sent().body.input.slice(1)).toEqual([
-    { type: 'image', mime_type: 'image/png', data: 'PICTURE' },
+    {
+      type: 'image',
+      mime_type: 'image/png',
+      data: 'PICTURE',
+      annotations: [{ type: 'image_metadata', reference_type: 'base_image' }],
+    },
     {
       type: 'image',
       mime_type: 'image/png',
@@ -149,7 +156,11 @@ it('a change sends the picture and no mask, and Gemini keeps its shape', async (
   }
   const openai = await bodyOf('openai')
   expect(openai.url).toBe('https://api.openai.com/v1/images/edits')
-  expect(openai.body).toMatchObject({ images: [{ image_url: image }], output_format: 'webp' })
+  expect(openai.body).toMatchObject({
+    images: [{ image_url: image }],
+    output_format: 'webp',
+    store: false,
+  })
   expect(openai.body).not.toHaveProperty('mask')
   const gemini = await bodyOf('gemini')
   expect(gemini.body.input).toEqual([
@@ -187,14 +198,13 @@ it('several pictures are asked for in one request, and those that can be read ar
   expect(fetched).toHaveBeenCalledTimes(2)
 })
 
-it('the size an answer may have grows with the pictures asked for', async () => {
+it('one large picture with its edit state is not lost to the cap of a chat answer', async () => {
   const to = await maker('openai')
-  const large = btoa(`\x89PNG${'\0'.repeat(9 * 1024 * 1024)}`)
-  const two = () => json({ data: [{ b64_json: large }, { b64_json: large }] })
-  fetched.mockResolvedValueOnce(two())
-  expect(await problemOf(makePictures(to, request(), never))).toBe('invalid-response')
-  fetched.mockResolvedValueOnce(two())
-  expect(await makePictures(to, request({ count: 2 }), never)).toHaveLength(2)
+  const picture = btoa(`\x89PNG${'\0'.repeat(9 * 1024 * 1024)}`)
+  fetched.mockResolvedValueOnce(
+    json({ data: [{ b64_json: picture, encrypted_edit_state: picture }] }),
+  )
+  expect(await makePictures(to, request(), never)).toHaveLength(1)
 })
 
 it('a refusal, a missing picture and each HTTP error have their own message', async () => {

@@ -302,6 +302,14 @@ it('the assistant changes a picture that is there, and asks with its own questio
     prompt: 'make it night',
     image: 'data:image/png;base64,SHOWN',
   })
-  editor.mapDocument((doc) => drawn.put(doc))
+  // not placed, and cropped otherwise since: another part is sent, so another picture is made
+  editor.updateElements(['frame'], (el) => {
+    if (el.type === 'image') el.cropScale = 2
+  })
+  ai.make.mockResolvedValueOnce([blob])
+  const again = await drawForAgent(editor, input, run)
+  if ('error' in again) throw new Error(again.error)
+  expect(ai.make).toHaveBeenCalledTimes(2)
+  editor.mapDocument((doc) => again.put(doc))
   expect(frame()).toMatchObject({ alt: 'a kite', extensions: MARK })
 })

@@ -55,6 +55,11 @@ What the documented APIs have beside that (read on 2026-12-31):
   named in the text, and its request has no field for one. OpenRouter refuses `n` over 1 for a
   model that makes one picture; that shows as "The provider refused the request", and one
   picture then works. We always ask for `n` of what the user chose, never by repeated requests.
+- **Kept by the provider.** OpenAI saves an edit sent as JSON for 30 days where the project
+  supports stored edits, so every edit says `store: false`; a generation has no such field.
+- **A fill's picture** is tagged `base_image` for Gemini beside its `mask`, as its guide asks.
+- **Size.** An answer with pictures may have 64 MiB, a chat answer 16: OpenAI can add an edit
+  state to each picture, and an answer over the cap would be paid for and lost.
 - **Change.** OpenAI is asked for WebP, which keeps transparency and is small. Gemini without a
   ratio answers in the shape of the picture sent.
 - **CORS.** All three hosts are the ones the assistant's requests already go to from the
@@ -85,14 +90,15 @@ What the documented APIs have beside that (read on 2026-12-31):
 - **Several to choose from** (OpenAI and OpenRouter; not for a fill): one to four pictures,
   one unless the user picks more, with the line that the provider charges for each. When more
   than one comes, the dialog shows them and the one pressed goes into the document; the others
-  are dropped, as are all of them on Cancel. The provider may send fewer than asked for; a
+  are dropped. Only Cancel drops them all, which the line over them says: meanwhile there is
+  no Close button and Escape does nothing. The provider may send fewer than asked for; a
   single one goes in at once.
 - **Change the picture that is there**: a checkbox, off, in the dialog of a frame that holds a
   picture. With it on, the description says what to change and the cost line says that the
   picture is sent. Only what the frame shows is sent: the part inside the crop, 1,536 px at the
   longest side, without the page, the flips, the filters or the frame's shape, which stay on the
-  element. A picture that cannot be read (a page elsewhere that forbids it) sends nothing and
-  says so.
+  element; the cost line says that filters and shape are left out. A picture that cannot be
+  read (a page elsewhere that forbids it) sends nothing and says so.
 - **While it runs** the dialog says so with the seconds gone; Cancel, Escape or closing stops
   the request and changes nothing. The provider may still charge for a stopped request, and
   the line says so.
@@ -170,7 +176,7 @@ fills to choose from; changing a whole picture in the Image editor.
 - `a fill sends the picture and the mask as each provider reads it`
 - `a change sends the picture and no mask, and Gemini keeps its shape`
 - `several pictures are asked for in one request, and those that can be read are kept`
-- `the size an answer may have grows with the pictures asked for`
+- `one large picture with its edit state is not lost to the cap of a chat answer`
 - `a refusal, a missing picture and each HTTP error have their own message`
 - `neither the key nor the provider's text is in an error`
 - `a picture given as an address is not fetched`
@@ -195,6 +201,7 @@ fills to choose from; changing a whole picture in the Image editor.
 - `without a frame it is a new picture`
 - `another picture in its place drops the mark`
 - `the Elements panel offers a new one`
+- `a WebP scaled down on the way in keeps its transparency` (`export/images.test.ts`)
 - `a picture the user paid for is used by the next call when an edit refused the first`
 - `the control asks for the class that hides it without a picture provider`
 - `the assistant has the tool only with a picture provider, asks first, and refuses an outside run`

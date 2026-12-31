@@ -193,11 +193,10 @@ async function readBody(
   }
 }
 
-/** `parts`: how many large parts (pictures) the answer may hold; each has the whole limit. */
 export async function readProviderJson(
   response: Response,
   signal?: AbortSignal,
-  parts = 1,
+  max?: number,
 ): Promise<unknown> {
   let text = ''
   await readBody(
@@ -207,7 +206,7 @@ export async function readProviderJson(
       return false
     },
     signal,
-    MAX_STREAM_BYTES * parts,
+    max,
   )
   try {
     return JSON.parse(text)

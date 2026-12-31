@@ -60,9 +60,16 @@
   let failure = $state('')
   const ready = $derived(!!prompt.trim() && !!model.trim() && !running)
 
+  let dialog: HTMLDialogElement
   const cancel = () => {
     running?.abort()
     done(null)
+  }
+  /** Escape: never the end of pictures already paid for */
+  const escape = () => {
+    if (!choice.length) cancel()
+    // the browser can close a dialog without asking (modal.ts)
+    else if (!dialog.open) dialog.showModal()
   }
   onDestroy(() => {
     running?.abort()
@@ -111,19 +118,22 @@
   class="picture-ask gladoffice-dialog"
   aria-labelledby="{id}-title"
   data-picture-dialog
-  use:modal={{ onClose: cancel }}
+  bind:this={dialog}
+  use:modal={{ onClose: escape }}
   {@attach dialogFrameStyles}
 >
   <form class="gladoffice-form" onsubmit={generate}>
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title" id="{id}-title">{t(ask.fill ? 'fillTitle' : 'title')}</h2>
-      <button
-        type="button"
-        class="gladoffice-dialog-close"
-        data-close
-        aria-label={t('close')}
-        onclick={cancel}
-      ></button>
+      {#if !choice.length}
+        <button
+          type="button"
+          class="gladoffice-dialog-close"
+          data-close
+          aria-label={t('close')}
+          onclick={cancel}
+        ></button>
+      {/if}
     </div>
     {#if choice.length}
       <p id="{id}-choose">{t('choose')}</p>

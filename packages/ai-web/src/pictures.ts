@@ -42,6 +42,8 @@ const RATIOS = {
 /** The makers whose API takes a number of pictures; Gemini's has none. */
 const SEVERAL: readonly Maker[] = ['openai', 'openrouter']
 export const MOST_PICTURES = 4
+/** Pictures in base64, each with the edit state OpenAI adds: one over the cap is paid for and lost. */
+const MAX_ANSWER_BYTES = 64 * 1024 * 1024
 
 export interface PictureRequest {
   prompt: string
@@ -122,6 +124,13 @@ export function nearestRatio(aspect: number, of: readonly string[]): string {
 
 const base64Of = (dataUrl: string) => dataUrl.slice(dataUrl.indexOf(',') + 1)
 
+const geminiImage = (dataUrl: string, reference?: 'base_image' | 'mask') => ({
+  type: 'image',
+  mime_type: 'image/png',
+  data: base64Of(dataUrl),
+  ...(reference && { annotations: [{ type: 'image_metadata', reference_type: reference }] }),
+})
+
 function requestOf(
   configuration: AiConfiguration,
   maker: Maker,
@@ -137,17 +146,11 @@ function requestOf(
         store: false,
         input: [
           { type: 'text', text: prompt },
-          ...(image ? [{ type: 'image', mime_type: 'image/png', data: base64Of(image) }] : []),
           ...(fill
-            ? [
-                {
-                  type: 'image',
-                  mime_type: 'image/png',
-                  data: base64Of(fill.white),
-                  annotations: [{ type: 'image_metadata', reference_type: 'mask' }],
-                },
-              ]
-            : []),
+            ? [geminiImage(fill.image, 'base_image'), geminiImage(fill.white, 'mask')]
+            : image
+              ? [geminiImage(image)]
+              : []),
         ],
         // without a ratio the answer has the shape of the picture sent
         response_format: image
@@ -182,7 +185,8 @@ function requestOf(
       size: `${width}x${height}`,
       // WebP: a changed cut-out can stay transparent, and four pictures stay small
       output_format: fill ? 'png' : image ? 'webp' : 'jpeg',
-      ...(image ? { images: [{ image_url: image }] } : {}),
+      // else OpenAI keeps an edit for 30 days
+      ...(image ? { images: [{ image_url: image }], store: false } : {}),
       ...(fill ? { mask: { image_url: fill.transparent } } : {}),
     },
   }
@@ -271,7 +275,7 @@ export async function makePictures(
           refused ? 'refused' : classifyStatus(response.status, text, maker.id !== 'openrouter'),
         )
       }
-      return readPictures(maker.id, await readProviderJson(response, stop, request.count))
+      return readPictures(maker.id, await readProviderJson(response, stop, MAX_ANSWER_BYTES))
     } catch (error) {
       signal.throwIfAborted()
       if (changed.aborted) return null

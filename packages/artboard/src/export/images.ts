@@ -39,8 +39,8 @@ export async function importImageFile(
   const ctx = canvas.getContext('2d')!
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
-  const isPhoto = file.type === 'image/jpeg' || file.type === 'image/webp'
-  const src = canvas.toDataURL(isPhoto ? 'image/jpeg' : 'image/png', 0.9)
+  // a WebP can be a cut-out, which a JPEG would turn black
+  const src = canvas.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.9)
   return { src, aspect, width: canvas.width, height: canvas.height }
 }
 

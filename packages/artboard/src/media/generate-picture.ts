@@ -81,7 +81,9 @@ export async function drawForAgent(
     const aspect = frame
       ? frame.el.width / frame.el.height
       : (SHAPES[String(input.shape)] ?? SHAPES.landscape!)
-    const asked = JSON.stringify([prompt, aspect, changed && frame!.el.src])
+    const { src, cropX, cropY, cropScale, stretch } = frame?.el ?? {}
+    const sent = changed && [src, cropX, cropY, cropScale, stretch]
+    const asked = JSON.stringify([prompt, aspect, sent])
     if (unplaced?.asked !== asked) {
       const made = await pictureForAgent(
         async () => ({ prompt, aspect, ...(changed && { image: await shownPicture(frame!.el) }) }),

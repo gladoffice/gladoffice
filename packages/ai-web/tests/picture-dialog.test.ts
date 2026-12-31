@@ -157,6 +157,15 @@ it('one picture is the default, and several come to choose from', async () => {
   ])
   expect(document.activeElement).toBe(offered[0])
   expect($('generate')).toBeNull()
+  // only Cancel drops what was paid for, and the line says so
+  expect($('dialog')!.textContent).toContain('Cancel drops them all')
+  expect(document.querySelector('[data-close]')).toBeNull()
+  await fireEvent.keyDown(offered[0]!, { key: 'Escape' })
+  const dialog = $<HTMLDialogElement>('dialog')!
+  dialog.open = false
+  await fireEvent(dialog, new Event('close'))
+  expect(dialog.open).toBe(true)
+  expect($('choice')).not.toBeNull()
   await fireEvent.click(offered[1]!)
   expect(await picture).toMatchObject({ prompt: 'a red kite', changed: false })
   expect((await picture)!.blob.size).toBe(6)
@@ -189,7 +198,7 @@ it('the picture there is read and sent only when the user asks to change it', as
   const second = await opened('openai', { aspect: 1, image })
   await type('prompt', 'make it night')
   await press('change')
-  expect($('cost')!.textContent).toContain('the picture that is there to OpenAI')
+  expect($('cost')!.textContent).toContain('without its filters and shape, to OpenAI')
   expect(image).not.toHaveBeenCalled()
   // a picture that cannot be read sends nothing and keeps the description
   image.mockRejectedValueOnce(new Error('tainted'))

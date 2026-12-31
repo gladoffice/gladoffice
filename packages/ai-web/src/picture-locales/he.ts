@@ -26,10 +26,10 @@ export default {
   change: 'Change the picture that is there',
   changePrompt: 'Describe what to change',
   changeCost:
-    'Generate sends the description and the picture that is there to {provider}, your own AI provider, which charges you for the picture.',
+    'Generate sends the description and the picture that is there, as cropped but without its filters and shape, to {provider}, your own AI provider, which charges you for the picture.',
   count: 'Pictures to choose from',
   each: '{provider} charges you for each picture.',
-  choose: 'Choose the picture to use. The others are not kept.',
+  choose: 'Choose the picture to use. The others are not kept, and Cancel drops them all.',
   option: 'Picture {number}',
   unreadable: 'This picture could not be read, so nothing was sent.',
 } satisfies PictureStrings

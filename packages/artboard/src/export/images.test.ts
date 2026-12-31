@@ -14,6 +14,25 @@ import { pictureName } from '@gladoffice/platform/export-settings'
 import { importImageFile, importLottieFile, zipPictures } from './images'
 import { clearToast, lastToast } from '../../dev/src/toasts'
 
+it('a WebP scaled down on the way in keeps its transparency', async () => {
+  vi.stubGlobal('createImageBitmap', async () => ({ width: 4096, height: 2048, close() {} }))
+  const context = vi
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockReturnValue({ drawImage() {} } as never)
+  const url = vi
+    .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+    .mockImplementation((type) => `data:${type};base64,`)
+  try {
+    const srcOf = async (type: string) => (await importImageFile(new Blob(['x'], { type }))).src
+    expect(await srcOf('image/webp')).toBe('data:image/png;base64,')
+    expect(await srcOf('image/jpeg')).toBe('data:image/jpeg;base64,')
+  } finally {
+    context.mockRestore()
+    url.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})
+
 describe('PNG and JPG export of several pages', () => {
   it('several pages export as one ZIP of numbered pictures', async () => {
     const pictures = [1, 2, 3].map(
