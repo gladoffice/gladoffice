@@ -5353,8 +5353,6 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 500,
-            "minItems": 1,
             "type": "array"
           },
           "layout": {
@@ -37561,6 +37559,7 @@
     "pictures_dropped",
     "pictures_not_converted",
     "raised_text_flattened",
+    "recipe_note",
     "redacted_fields_and_notes",
     "redacted_page_became_picture",
     "redacted_text_elsewhere",
@@ -37580,6 +37579,7 @@
     "stand_in",
     "stems_lowered",
     "stored_value_kept",
+    "subtitle_file_beside",
     "subtitle_losses",
     "svg_import",
     "svg_pages_zip",
