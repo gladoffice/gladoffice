@@ -1,0 +1,79 @@
+{
+  "title": "Fail GLADIMAGE: format imej berlapis GladOffice | GladOffice",
+  "description": "Fail .gladimage ialah gambar berlapis daripada aplikasi Imej GladOffice yang boleh dijejak oleh git. Lihat kandungannya dan simpan sebagai PSD, PNG atau JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Imej berlapis GladOffice",
+  "lead": "GLADIMAGE menyimpan gambar dengan semua yang boleh disunting oleh aplikasi Imej GladOffice: lapisan, kumpulan, topeng, pelarasan, teks, bentuk dan gaya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.gladimage`, fail ZIP atau folder dengan fail yang sama"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Senarai JSON lapisan dan satu PNG bagi setiap lapisan dan topeng"
+    },
+    {
+      "label": "Gambar terbesar",
+      "value": "8192 piksel setiap sisi dan 50 megapiksel"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan di dalamnya",
+      "list": [
+        {
+          "text": "`image.json` dengan saiz dan lapisan dari atas ke bawah: nama, kelegapan, mod adunan, topeng, kunci, teks, bentuk, gaya dan nilai pelarasan."
+        },
+        {
+          "text": "Folder `media` dengan piksel setiap lapisan sebagai PNG, termasuk yang di luar kanvas. Lapisan yang tidak berubah mengekalkan failnya."
+        },
+        {
+          "text": "Profil warna serta tajuk dan pengarang gambar. Data kamera foto yang dibuka tidak disimpan."
+        }
+      ]
+    },
+    {
+      "h2": "Menyimpannya dalam git",
+      "paragraphs": [
+        "Simpan Sebagai menawarkan **Folder Imej Berlapis GladOffice (.gladimage)** di tempat pelayar boleh menulis folder: Chrome, Edge dan aplikasi desktop. Penyimpanan kemudian hanya menulis lapisan yang berubah, dan perbandingan dalam git menamakan lapisan yang disunting."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka dan menyimpan fail serta folder `.gladimage`, dan menulis gambar sebagai PSD, PNG, JPEG dan format imej lain."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Lapisan", "Dibuka dalam", "Sesuai untuk"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Semua yang ada dalam aplikasi Imej",
+          "GladOffice",
+          "Gambar yang akan terus anda sunting, atau simpan dalam git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": ["Ya", "Photoshop dan banyak editor imej", "Menyerahkan lapisan kepada orang lain"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Tiada", "Segala-galanya", "Gambar yang sudah siap"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Tukar MSCZ kepada MusicXML percuma tanpa MuseScore | GladOffice",
+  "description": "Tukar skor MuseScore .mscz kepada MusicXML untuk Sibelius, Finale dan Dorico. Percuma, dalam pelayar, tanpa muat naik. Lihat apa yang dikekalkan dan hilang.",
+  "h1": "Tukar MSCZ kepada MusicXML",
+  "lead": "Tukar skor MuseScore kepada MusicXML, format yang dibaca oleh program notasi lain, tanpa memasang MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Sebab menukar MSCZ kepada MusicXML",
+    "text": "Hanya MuseScore dan beberapa program lain membuka fail `.mscz`. MusicXML ialah cara biasa untuk memberikan skor kepada orang yang menggunakan program notasi lain."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MuseScore",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mscz`. **Laporan penukaran** menyenaraikan apa yang tidak dapat diambil alih oleh aplikasi."
+    },
+    {
+      "title": "Semak skor",
+      "text": "Mainkan skor, dan betulkan not jika perlu."
+    },
+    {
+      "title": "Eksport MusicXML",
+      "text": "Pilih Fail › Eksport › MusicXML…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, tanda rehat, suara, tuplet, ikatan, not hiasan (grace note), klef, tonaliti dan tanda masa."
+    },
+    {
+      "text": "Slur, dinamik, hairpin, ornamen, garis pedal dan oktaf, tanda tempo dan simbol kord."
+    },
+    {
+      "text": "Lirik, ulangan, penghujung dan lompatan, tajuk serta pengarang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tataletak halaman, pemisah baris dan teks dalam bingkai tidak dibawa; program yang membuka MusicXML menyusun skor itu."
+    },
+    {
+      "text": "Garis glissando dan ikatan “let ring” ditinggalkan."
+    },
+    {
+      "text": "Not dan tanda yang tersembunyi pada halaman ditinggalkan, kecuali tempo atau dinamik tersembunyi."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Fail saya daripada MuseScore 2. Mengapa ia tidak boleh dibuka?",
+      "a": "GladOffice membaca fail MuseScore 3 dan yang lebih baharu. Buka fail lama dalam MuseScore yang lebih baharu dan simpan semula."
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

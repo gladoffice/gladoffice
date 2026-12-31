@@ -12,7 +12,7 @@
           "text": "Fail milik perkhidmatan ini: aplikasi dari gladoffice.com, serta fon, templat, gambar pustaka dan muzik dari laman milik GladOffice di bawah domain gladoffice.com. Setiap fail dimuatkan apabila pertama kali digunakan."
         },
         {
-          "text": "Penukar dokumen, data pengecaman teks, model penyingkiran latar belakang dan objek, serta suara sintetik dimuatkan dari laman milik GladOffice kali pertama anda menggunakannya, kecuali jika aplikasi web penuh atau aplikasi desktop sudah mengandungi fail tersebut."
+          "text": "Penukar dokumen, data pengecaman teks, model untuk membuang latar belakang, membuang objek, membesarkan resolusi, mengurangkan hingar dan mengecam pertuturan, serta suara pertuturan, dimuatkan daripada laman GladOffice sendiri kali pertama anda menggunakannya, kecuali jika aplikasi web penuh atau aplikasi desktop sudah mengandunginya. Apa yang diproses olehnya kekal pada peranti anda."
         },
         {
           "text": "Permintaan hanya dihantar kepada penyedia AI anda seperti yang diterangkan dalam [Menyediakan AI](guides/ai)."
@@ -34,6 +34,15 @@
         },
         {
           "text": "Apabila anda menggunakan ejen setempat atau arahan yang disalin, ejen atau alat AI anda berhubung dengan penyedianya sendiri mengikut terma penyedia tersebut. GladOffice tidak melihat data yang dihantar antara alat itu dengan penyedianya."
+        },
+        {
+          "text": "Apabila laman web lain membuka fail dalam GladOffice, selepas anda bersetuju pada halaman yang menamakan laman itu, Simpan menghantar fail yang disunting kembali ke laman tersebut. Fail itu melalui dua halaman pelayar anda, dan GladOffice tidak mempunyai pelayan di tengah-tengah."
+        },
+        {
+          "text": "**Kawalan jauh telefon** bagi tayangan slaid, dalam aplikasi desktop, menghantar slaid dan nota anda ke telefon melalui rangkaian anda sendiri, tanpa penyulitan, sehingga anda menutup panelnya atau menamatkan tayangan. Gunakannya hanya pada rangkaian yang anda percayai."
+        },
+        {
+          "text": "Kamera, mikrofon dan skrin hanya dibaca semasa anda merakam atau mengimlak, selepas pelayar atau sistem anda bertanya kepada anda. Rakaman masuk ke dalam dokumen anda dan tidak ke tempat lain. Daripada apa yang anda imlakkan, hanya perkataan yang dimasukkan; bunyinya tidak disimpan."
         }
       ]
     },

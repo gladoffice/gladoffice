@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Kenal pasti teks (OCR)",
-      "text": "**Imej › Kenal pasti teks (OCR)…** membaca teks pada kawasan pilihan atau seluruh imej dalam satu daripada 21 bahasa, serta sentiasa membaca bahasa Inggeris. Salin hasilnya dengan satu klik atau pilih **Tambah sebagai lapisan teks** untuk meletakkan satu lapisan teks yang boleh disunting bagi setiap baris di atas imej asal. Bahasa pilihan anda diingati dan digunakan juga apabila OCR dibuka dalam aplikasi PDF."
+      "text": "**Imej › Cam teks (OCR)…** membaca teks dalam pilihan, atau dalam seluruh imej, dalam satu daripada 21 bahasa, dengan bahasa Inggeris sentiasa turut dibaca. Salin hasilnya dengan satu klik, atau **Tambah sebagai lapisan teks** untuk mendapat satu lapisan teks boleh disunting bagi setiap baris, diletakkan di atas yang asal. **Kenal pasti fon** menamakan fon GladOffice yang paling hampir bagi sesuatu baris, dan **Ganti dengan teks boleh disunting** memadam baris bercetak lalu menetapkannya semula sebagai teks sebenar. Bahasa yang anda pilih diingati, dan OCR aplikasi PDF turut bermula dengannya."
     },
     {
       "glyph": "move",
       "title": "Mengalih dan menjajarkan lapisan",
-      "text": "Dengan alat Alih, tekan untuk memilih lapisan paling atas yang mempunyai piksel yang kelihatan di bawah penuding. Terus seret untuk mengalihkannya. Sebaliknya, jika anda mahu mengalihkan lapisan aktif, tahan Ctrl (⌘ pada Mac). Jika ada kawasan pilihan, piksel yang dipilih akan beralih apabila anda menyeret. Garis luar yang samar menunjukkan lapisan yang akan dipilih jika anda mengklik. Kandungan lapisan aktif mempunyai garis luar dengan pemegang: seret sisi atau bucu untuk mengubah skala, atau seret betul-betul di luar bucu untuk memutar. Tahan Shift untuk menyeret secara mendatar, menegak atau pada sudut 45°. Tahan Alt sambil menyeret (Option pada Mac) untuk mengalihkan salinan. Klik dua kali pada teks untuk menyuntingnya. Enam butang **Jajarkan** menjajarkan lapisan dengan kawasan pilihan, atau dengan kanvas jika tiada kawasan dipilih."
+      "text": "Dengan alat Alih, tekanan memilih lapisan teratas yang mempunyai piksel kelihatan di bawah penuding, dan seretan yang sama mengalihkannya. Tahan Ctrl (⌘ pada Mac) untuk mengalihkan lapisan aktif pula, dan jika ada pilihan, seretan mengalihkan piksel yang dipilih. Garis luar samar menunjukkan lapisan yang akan dipilih oleh klik. Kandungan lapisan aktif mempunyai garis luar dengan pemegang: seret sisi atau bucu untuk mengubah skala, atau seret di luar sedikit daripada bucu untuk memutarnya. Shift mengekalkan seretan mendatar, menegak atau pada 45°, Alt-seret (Option pada Mac) mengalihkan salinan, dan klik dua kali pada teks membukanya untuk disunting. Enam butang **Jajarkan** menjajarkan lapisan dengan pilihan, atau dengan kanvas jika tiada apa dipilih. Ctrl-klik atau Shift-klik dalam panel Lapisan untuk memilih beberapa lapisan dan mengalih, menjajarkan atau mengagihkannya bersama. Bahagian yang dialihkan ke luar kanvas dikekalkan, dan **Imej › Dedahkan Semua** memaparkannya semula."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Pelarasan warna dan penapis",
-      "text": "Menu Imej menawarkan Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Penapis foto, Pengadun saluran, Warna terpilih, Suhu dan seri warna, HSL mengikut warna, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, semuanya dengan pratonton langsung. Kebanyakannya juga boleh digunakan sebagai lapisan pelarasan yang boleh anda ubah kemudian. Menu Penapis turut menyediakan pelbagai kesan kabur, Topeng penajaman, Penapis laluan tinggi, Hingar, Median, Pikselkan, Timbul dan Cari tepi. Pada bar pilihan dan dalam kotak dialog pelarasan, penapis dan Gaya lapisan, setiap peluncur bernombor dipaparkan sebagai medan angka yang turut memaparkan unitnya. Taipkan nilai atau gunakan peluncur yang muncul di bawah medan apabila medan itu mendapat fokus."
+      "text": "Menu Imej mempunyai Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Penapis foto, Pengadun saluran, Warna terpilih, Suhu dan seri warna, HSL mengikut warna, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, dengan pratonton langsung. Kebanyakannya juga berfungsi sebagai lapisan pelarasan yang boleh diubah kemudian. Menu Penapis menambah kesan kabur, Topeng penajaman, hingar, Pikselkan, serta kesan seperti Kebocoran cahaya, Halation, Separuh tona, Glitch, Lakaran pensel dan Komik. **Gaya foto…** mempunyai kira-kira dua puluh praset filem dan warna dengan peluncur **Jumlah**, dan **Simpan sebagai gaya saya…** menyimpan praset dengan Jumlah yang anda tetapkan, di bawah Gaya saya. Setiap peluncur bernombor, pada bar pilihan dan dalam dialog pelarasan, penapis dan Gaya Lapisan, ialah medan nombor dengan unit di dalamnya: taip nilai, atau gunakan peluncur yang muncul di bawah medan semasa medan itu mendapat fokus."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Pustaka imej",
       "text": "Melalui Fail › Baharu daripada pustaka imej…, anda boleh mencari imej dalam pustaka GladOffice mengikut subjek, gaya atau warna. Anda juga boleh menyemak imbas koleksi mengikut subjek. Imej yang dipilih akan dibuka dalam tab baharu. Butang **Pustaka imej** dan arahan Imej › Sisip daripada pustaka imej menambahkan imej sebagai lapisan baharu."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Besarkan dan bersihkan foto pada peranti anda",
+      "text": "**Pembesaran dan penambahbaikan pintar…** dalam menu Imej membesarkan imej dengan tepi yang tajam, dan **Pengurangan hingar pintar…** dalam menu Penapis membuang hingar daripada foto gelap. Kedua-duanya menggunakan model yang berjalan pada peranti anda, dimuat turun sekali daripada laman GladOffice sendiri: kira-kira 2.4 MB untuk pembesaran, kira-kira 54 MB untuk pengurangan hingar."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Isian generatif dengan penyedia AI anda sendiri",
+      "text": "Dengan OpenAI atau Google Gemini disambungkan, pilih satu kawasan dan pilih **Sunting › Isian generatif…**, kemudian perihalkan apa yang patut ada di situ. Perihalan dan bahagian gambar di sekeliling pilihan dihantar kepada penyedia itu, yang mengenakan caj kepada anda. Hasilnya ialah lapisan baharu, jadi gambar di bawah kekal seperti asal."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "AVIF dan WebP tanpa kehilangan ditulis dengan pengekod terbina dalam dalam setiap pelayar; WebP dengan kehilangan data menggunakan pengekod pelayar."
         },
         {
-          "text": "Apabila anda menyimpan dalam format [PSD](formats/psd), semua unsur ini ditulis semula: teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, berserta salinan dengan semua lapisan digabungkan untuk program lain. Bayang teks hanya disimpan dalam pikselnya. Apabila teks dibuka semula, bayang itu tidak lagi tersedia sebagai tetapan. GIF, PNG dan WebP boleh mengekalkan animasi. Format lain menggabungkan semua lapisan imej."
+          "text": "[PSD](formats/psd) menulis semua ini semula, teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, dengan salinan digabungkan untuk program lain. Bayang teks kembali sebagai tetapan apabila anda membuka fail di sini; dalam Photoshop ia sebahagian daripada piksel teks. GIF, PNG dan WebP boleh mengekalkan animasi. Format lain menggabungkan imej."
         },
         {
           "text": "[GIF](formats/gif) mengekalkan tempoh paparan bingkai dan bilangan ulangan animasi, dengan 16 hingga 256 warna setiap bingkai dan pilihan resap warna. Menyimpan GIF pegun menggabungkan lapisannya kecuali anda menetapkan tempoh bingkai. Fail › Eksport lapisan sebagai imej… menyimpan setiap lapisan imej sebagai PNG dalam satu ZIP."
@@ -179,7 +189,7 @@
       "h2": "Had",
       "list": [
         {
-          "text": "Editor menggunakan 8 bit setiap saluran warna. PNG, TIFF atau PSD 16 bit dibuka pada 8 bit."
+          "text": "Editor memaparkan dan melukis pada 8 bit bagi setiap saluran warna. PNG atau TIFF 16 bit masih disimpan pada 16 bit apabila satu-satunya perubahan anda ialah lapisan pelarasan untuk Kecerahan/Kontras, Aras, Lengkung, Songsangkan warna atau Suhu dan seri warna; suntingan lain menghasilkan 8 bit, dan notis menyatakannya apabila fail dibuka. PSD 16 bit dibuka pada 8 bit."
         },
         {
           "text": "JPEG, PNG, WebP atau PSD yang diubah mengekalkan data kamera dan lokasinya, juga apabila anda menyimpannya sebagai format lain dalam kumpulan ini. Untuk membuat salinan tanpanya, gunakan Fail › Tukar kelompok…. Warna ditukar kepada sRGB; hanya fail PSD dan TIFF mengekalkan profil warnanya. Imej yang tidak diubah disimpan seperti fail asal."
