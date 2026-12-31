@@ -121,6 +121,14 @@ export const STYLE_TAGS: Readonly<Record<string, readonly string[]>> = {
   chiptune: ['pixel'],
   'chinese-festive': ['lunar-new-year'],
   corporate: ['business'],
+  'birthday-party': ['birthday', 'party'],
+  'graduation-march': ['graduation'],
+  lullaby: ['sleep'],
+  'news-bed': ['news'],
+  'sea-shanty': ['ocean'],
+  'spooky-halloween': ['halloween'],
+  'sports-anthem': ['sports'],
+  wedding: ['wedding'],
 }
 
 /** A piece's tags: its own, then its style's, each once, unknown ones dropped. */

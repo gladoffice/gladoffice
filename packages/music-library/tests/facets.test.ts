@@ -17,7 +17,7 @@ import {
   valuesOf,
   styleMap,
 } from '../src/facets'
-import { STYLE_PLACES } from '../src/places'
+import { PLACELESS_WORLD_STYLES, STYLE_PLACES } from '../src/places'
 import { en } from '../src/strings'
 import { servedCatalog } from './served'
 
@@ -200,7 +200,9 @@ describe('facets', () => {
   })
 
   it('every world style names its places', () => {
-    for (const style of real.styles.filter((s) => s.group === 'world' && s.id !== 'tropical-house'))
+    for (const style of real.styles.filter(
+      (s) => s.group === 'world' && !PLACELESS_WORLD_STYLES.has(s.id),
+    ))
       expect(style.places.length, style.id).toBeGreaterThan(0)
     for (const style of real.styles) expect(style.places).toEqual(STYLE_PLACES[style.id] ?? [])
     expect(new Set(real.styles.map((s) => s.region)).size).toBeGreaterThan(8)

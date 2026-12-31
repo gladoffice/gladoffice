@@ -209,7 +209,7 @@ export const TOOLS: ToolSpec[] = [
     effect: 'read',
     home: true,
     description:
-      'Find ready-made instrumental music in the music library (about 1,300 pieces for videos, slides, podcasts, games, study, events…), as its search does: words of the names, descriptions, styles, countries and cultures ("Chinese", "Irish", "Brazilian"), moods, uses, tags (game scenes such as boss fight or dungeon, occasions such as wedding or Christmas, topics, feelings) and instruments, in English or the UI language. Filters are lists, a piece matching any value of each. Without a query or filters, the first pieces. Open one with music_library_open.',
+      'Find ready-made instrumental music in the music library (about 1,400 pieces for videos, slides, podcasts, games, study, events…), as its search does: words of the names, descriptions, styles, countries and cultures ("Chinese", "Irish", "Brazilian"), moods, uses, tags (game scenes such as boss fight or dungeon, occasions such as wedding or Christmas, topics, feelings) and instruments, in English or the UI language. Filters are lists, a piece matching any value of each. Without a query or filters, the first pieces. Open one with music_library_open.',
     properties: {
       query: { type: 'string', maxLength: 256, description: 'Words to look for.' },
       style: words(

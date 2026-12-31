@@ -144,6 +144,15 @@
   "バロック音楽",
   "チェンバロ"
  ],
+ "style_birthday-party": [
+  "誕生日",
+  "バースデー",
+  "お誕生日会"
+ ],
+ "style_boogie-woogie": [
+  "ブギ",
+  "boogie"
+ ],
  "style_c-pop": [
   "C-POP",
   "マンドポップ"
@@ -167,6 +176,19 @@
   "劇伴",
   "サウンドトラック"
  ],
+ "style_classroom-calm": [
+  "教室",
+  "学校",
+  "授業",
+  "自習",
+  "読書の時間"
+ ],
+ "style_contemporary-rnb": [
+  "rnb",
+  "アールアンドビー",
+  "リズムアンドブルース",
+  "r&b"
+ ],
  "style_corporate": [
   "企業紹介",
   "企業VP",
@@ -176,15 +198,30 @@
   "カントリー",
   "ブルーグラス"
  ],
+ "style_disco": [
+  "disco",
+  "70年代ダンス"
+ ],
  "style_documentary": [
   "記録映画の音楽",
   "ナレーションの伴奏",
   "自然ドキュメンタリー",
   "科学ドキュメンタリー"
  ],
+ "style_drum-and-bass": [
+  "drum and bass",
+  "dnb",
+  "ドラムン",
+  "ジャングル",
+  "ブレイクビーツ"
+ ],
  "style_east-asian": [
   "東アジア音楽",
   "東アジア風"
+ ],
+ "style_electro-swing": [
+  "エレクトロスイング",
+  "electro swing"
  ],
  "style_game-adventure": [
   "冒険曲",
@@ -241,6 +278,12 @@
   "教会オルガン",
   "賛美歌"
  ],
+ "style_graduation-march": [
+  "卒業",
+  "卒業式",
+  "入場曲",
+  "退場曲"
+ ],
  "style_hip-hop": [
   "ヒップホップ",
   "ラップ",
@@ -254,6 +297,11 @@
   "ハウスミュージック",
   "EDM",
   "ダンスミュージック"
+ ],
+ "style_indie-rock": [
+  "インディー",
+  "オルタナティブロック",
+  "オルタナ"
  ],
  "style_inspirational": [
   "表彰式の曲",
@@ -284,6 +332,24 @@
   "lofi",
   "チルホップ"
  ],
+ "style_logo-ident": [
+  "音声ロゴ",
+  "ジングル",
+  "アイキャッチ",
+  "ロゴ音"
+ ],
+ "style_lullaby": [
+  "子守歌",
+  "ララバイ",
+  "寝かしつけ",
+  "おやすみ"
+ ],
+ "style_medieval-renaissance": [
+  "中世",
+  "ルネサンス",
+  "古楽",
+  "吟遊詩人"
+ ],
  "style_meditation": [
   "ヒーリング",
   "瞑想音楽"
@@ -297,9 +363,21 @@
   "ネオ・ソウル",
   "neo soul"
  ],
+ "style_news-bed": [
+  "ニュース",
+  "報道",
+  "ヘッドライン",
+  "ニュース番組"
+ ],
  "style_pastoral": [
   "田園フォーク",
   "牧歌的なフォーク"
+ ],
+ "style_podcast-intro": [
+  "ポッドキャスト",
+  "番組開始",
+  "テーマ曲",
+  "イントロ"
  ],
  "style_polka-waltz": [
   "ポルカ",
@@ -310,17 +388,72 @@
   "講演用BGM",
   "語りの伴奏"
  ],
+ "style_punk-pop": [
+  "パンク",
+  "メロコア",
+  "pop punk",
+  "青春パンク"
+ ],
+ "style_quiz-show": [
+  "クイズ",
+  "ゲーム番組",
+  "シンキングタイム"
+ ],
+ "style_ragtime": [
+  "ラグ",
+  "ragtime"
+ ],
+ "style_ramadan-evening": [
+  "ラマダン",
+  "イフタール",
+  "断食月"
+ ],
  "style_reggaeton": [
   "レゲトン",
   "ラテンアーバン"
+ ],
+ "style_remembrance": [
+  "追悼式",
+  "葬儀",
+  "お別れ",
+  "偲ぶ会",
+  "メモリアル"
  ],
  "style_rock-indie": [
   "インディーロック",
   "ポップロック"
  ],
+ "style_sea-shanty": [
+  "シャンティ",
+  "船乗りの歌",
+  "舟歌",
+  "海賊"
+ ],
+ "style_soft-rock": [
+  "パワーバラード",
+  "aor"
+ ],
  "style_solo-keys": [
   "ピアノソロ",
   "ピアノ独奏"
+ ],
+ "style_spooky-halloween": [
+  "ハロウィン",
+  "ハロウィーン",
+  "お化け屋敷",
+  "ホラー"
+ ],
+ "style_sports-anthem": [
+  "スポーツ",
+  "スタジアム",
+  "サッカー",
+  "応援歌",
+  "試合"
+ ],
+ "style_surf-rock": [
+  "サーフ",
+  "サーフィン",
+  "サーフギター"
  ],
  "style_suspense": [
   "ミステリー",
@@ -336,6 +469,21 @@
   "80年代シンセ",
   "retrowave"
  ],
+ "style_techno": [
+  "techno",
+  "レイヴ",
+  "クラブ"
+ ],
+ "style_trance": [
+  "trance",
+  "サイケデリックトランス",
+  "サイトランス"
+ ],
+ "style_trap-beat": [
+  "トラップ",
+  "trap",
+  "808"
+ ],
  "style_tropical-house": [
   "トロピカルハウス",
   "夏のハウス"
@@ -345,9 +493,21 @@
   "元気なポップ",
   "開封動画向けポップ"
  ],
+ "style_waltz-orchestra": [
+  "ワルツ",
+  "舞踏会",
+  "ウィンナワルツ",
+  "円舞曲"
+ ],
  "style_warm-acoustic": [
   "アコースティックギター",
   "アコギ"
+ ],
+ "style_wedding": [
+  "結婚式",
+  "ブライダル",
+  "披露宴",
+  "ファーストダンス"
  ],
  "tag_arcade": [
   "アーケード",

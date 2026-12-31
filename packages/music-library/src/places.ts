@@ -12,7 +12,13 @@ export const STYLE_PLACES: Record<string, readonly string[]> = {
   reggae: ['jamaica'],
   'gospel-organ': ['usa'],
   funk: ['usa'],
+  disco: ['usa'],
+  'contemporary-rnb': ['usa'],
+  'trap-beat': ['usa'],
+  'surf-rock': ['usa'],
+  ska: ['jamaica'],
   'polka-waltz': ['austria', 'czechia', 'poland'],
+  'waltz-orchestra': ['austria'],
   // world: East Asia
   'chinese-jiangnan': ['china'],
   'chinese-festive': ['china'],
@@ -65,6 +71,8 @@ export const STYLE_PLACES: Record<string, readonly string[]> = {
   'swing-big-band': ['usa'],
   'hip-hop': ['usa'],
   'cajun-zydeco': ['louisiana', 'usa'],
+  'boogie-woogie': ['usa'],
+  ragtime: ['usa'],
   // Africa
   afrobeat: ['nigeria', 'ghana', 'west-africa'],
   highlife: ['ghana', 'nigeria', 'west-africa'],
@@ -77,8 +85,12 @@ export const STYLE_PLACES: Record<string, readonly string[]> = {
   hawaiian: ['hawaii', 'pacific'],
 }
 
-/** World styles without a place of their own: global by nature. */
-export const PLACELESS_WORLD_STYLES = new Set(['tropical-house'])
+/** World styles without a place of their own: global by nature, or shared by many countries. */
+export const PLACELESS_WORLD_STYLES = new Set([
+  'tropical-house',
+  'medieval-renaissance',
+  'sea-shanty',
+])
 
 /** "East Asia" → "east-asia" */
 export const slug = (text: string): string =>
