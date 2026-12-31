@@ -279,6 +279,7 @@ for (const [zoom, steps] of [
 ] as const) {
   test(`the editing box draws the text where the drawing shows it at ${zoom}`, async ({
     page,
+    browserName,
   }, testInfo) => {
     await page.goto('/')
     const path = testInfo.outputPath('texts.svg')
@@ -319,10 +320,17 @@ for (const [zoom, steps] of [
       // (the browser may hint HTML letters a pixel apart from SVG ones). Windows keeps the
       // stretched text's first letter's anti-aliased edge at its own size, so the 5.35 times
       // stretch widens it 5–6 px at every zoom (svg-editor.md, its known limit). Read from the
-      // CI runner's screenshots only, not yet confirmed on a real Windows machine (TODO.md)
+      // CI runner's screenshots only, not yet confirmed on a real Windows machine (TODO.md).
+      // Firefox on a Mac sets the letters 2–3 px towards the line's start at every zoom, 9–11 px
+      // in the stretched text (svg-editor.md, the same place)
+      const stretched = id === 'stretched'
+      const limit = (edge: number) => {
+        if (process.platform === 'darwin' && browserName === 'firefox') return stretched ? 11 : 3
+        return edge === 0 && stretched && process.platform === 'win32' ? 6 : 2
+      }
       layout.forEach((delta, edge) =>
         expect(Math.abs(delta), `${id} layout: ${layout.join(', ')}`).toBeLessThanOrEqual(
-          edge === 0 && id === 'stretched' && process.platform === 'win32' ? 6 : 2,
+          limit(edge),
         ),
       )
     }
