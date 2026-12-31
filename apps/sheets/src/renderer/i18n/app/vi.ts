@@ -376,6 +376,8 @@ export const vi = {
   appPictureTooLarge: 'Không hỗ trợ hình ảnh vượt quá 20MB.',
   appPictureBadType: 'Chỉ hỗ trợ hình ảnh PNG, JPEG hoặc GIF.',
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Một bảng cần một hàng tiêu đề cùng ít nhất một hàng dữ liệu.',
   appTableTotalsRow: 'Không thể xóa hoặc di chuyển hàng tổng của bảng.',
   appTableMoveAcrossSheets:

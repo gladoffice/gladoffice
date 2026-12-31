@@ -390,6 +390,8 @@ export const ru = {
   appPictureTooLarge: 'Изображения больше 20 МБ не поддерживаются.',
   appPictureBadType: 'Поддерживаются только изображения PNG, JPEG или GIF.',
   appPictureInserted: 'Изображение вставлено — записывается в файл при сохранении (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Таблице нужна строка заголовков плюс хотя бы одна строка данных.',
   appTableTotalsRow: 'Строку итогов таблицы нельзя удалить или переместить.',
   appTableMoveAcrossSheets:

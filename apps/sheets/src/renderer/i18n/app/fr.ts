@@ -415,6 +415,8 @@ export const fr = {
   appPictureTooLarge: 'Les images de plus de 20 Mo ne sont pas prises en charge.',
   appPictureBadType: 'Seules les images PNG, JPEG ou GIF sont prises en charge.',
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: "Un tableau nécessite une ligne d'en-tête plus au moins une ligne de données.",
   appTableTotalsRow: 'La ligne des totaux d’un tableau ne peut être ni supprimée ni déplacée.',
   appTableMoveAcrossSheets:

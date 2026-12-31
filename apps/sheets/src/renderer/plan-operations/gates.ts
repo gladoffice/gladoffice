@@ -22,6 +22,7 @@ import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
 import {
   type GateFailure,
+  largeSheetFailure,
   pivotSheetFailure,
   pivotSourceFailure,
   sheetPartFailure,
@@ -170,6 +171,11 @@ const FILTER_GATED_OPS = new Set([
   'reapply_filter',
   'set_filter_criteria',
 ])
+/// Ops that move or merge cells, which a large worksheet cannot be saved with.
+const LARGE_SHEET_GATED_OPS = new Set([
+  ...['insert_rows', 'delete_rows', 'insert_cols', 'delete_cols', 'insert_cells', 'delete_cells'],
+  ...['merge_cells', 'unmerge_cells', 'move_range', 'sort_range', 'subtotal'],
+])
 /// Ops that only rewrite workbook.xml, never the sheet's own part.
 const SHEET_PART_EXEMPT_OPS = new Set([
   'rename_sheet',
@@ -231,6 +237,12 @@ export function lazyGateFailure(
     !SHEET_PART_EXEMPT_OPS.has(operation.op)
   ) {
     const failure = sheetPartFailure(state, writeSheetId, operation.op)
+    if (failure) return failure
+  }
+  if (LARGE_SHEET_GATED_OPS.has(operation.op)) {
+    const from = operation.op === 'move_range' ? operation.sourceSheetId : undefined
+    const failure =
+      largeSheetFailure(state, sheetId) ?? (from ? largeSheetFailure(state, from) : null)
     if (failure) return failure
   }
   // The App's BeforeCommandExecute gate on Text to Columns and the range

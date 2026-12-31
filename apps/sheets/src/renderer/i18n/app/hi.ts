@@ -380,6 +380,8 @@ export const hi = {
   appPictureTooLarge: '20MB से बड़ी इमेज समर्थित नहीं हैं।',
   appPictureBadType: 'केवल PNG, JPEG या GIF इमेज समर्थित हैं।',
   appPictureInserted: 'इमेज सम्मिलित की गई — सहेजने पर फ़ाइल में लिखी जाती है (⌘S)।',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'तालिका के लिए एक शीर्ष पंक्ति और कम से कम एक डेटा पंक्ति चाहिए।',
   appTableTotalsRow: 'तालिका की कुल पंक्ति को हटाया या खिसकाया नहीं जा सकता।',
   appTableMoveAcrossSheets:

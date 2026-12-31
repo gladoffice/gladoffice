@@ -1567,7 +1567,26 @@ edit`. The styled fixtures
       whole-sheet bulk fills) still require the full-part planner and retain its
       allocation limit; the existing AI size gate also remains.
 
-      **Rows and columns in a worksheet over 64 MiB (design, 2026-12-31; not built).** Inserted,
+      **Rows and columns in a worksheet over 64 MiB (2026-12-31).** _Built: the refusal at the command._
+      Inserting, deleting or moving rows, columns, cells or blocks, sorting, merging and subtotals
+      say at once that such a sheet cannot be saved with them, and change nothing. So does a paste
+      that passes the last row or column, brings or covers merged cells, or moves cut cells
+      (`largeSheetFailure`; the ribbon, menus, drag and shortcuts through the command gates, the
+      assistant through its op gates, a paste through the clipboard's `refusePaste`). Before, the save refused after the work was done. The size is
+      the part's as opened (`sourceXmlBytes`), the limit the save's own (`MAX_ENTRY_BYTES`). Cell
+      edits go on. A CSV, TSV or JSON file is not held: it is saved from the grid as text, moved
+      lines included. The CLI and MCP rewrite the part whole, up to their own limit of 256 MiB.
+      Budget: 90 source lines. Acceptance in `apps/sheets/tests/large-sheet-lines.test.ts`:
+      `rows, columns and blocks of a worksheet over the part limit are refused at the command`;
+      `the assistant is told why, and still writes cells of such a worksheet`;
+      `a worksheet at the limit takes a row, and so does a larger CSV, which is saved as text`;
+      and in `large-sheet-paste.test.ts`:
+      `a paste that adds rows, merges cells or moves cut ones is refused on a large worksheet`.
+      Still refused only by the save: row heights, column widths, hidden and grouped lines, filters
+      and new tables on such a sheet, and lines moved on another sheet that
+      a formula of the large one names.
+
+      _Designed, not built: the save of such changes._ Inserted,
       deleted or moved lines renumber every row below them, or every cell, and can change any
       formula, so the save has to write the whole part again. The way of cell edits does not serve:
       it holds the chosen rows as text on both sides, and here they are all rows. What it needs:
@@ -1590,10 +1609,17 @@ edit`. The styled fixtures
       6. _Stored results_ leave the formula cells as in any save that changes values.
 
       Sorting, moved blocks and inserted cells take cells from one band to another, and moved rows
-      change the order of bands: they stay refused. By estimate over 350 lines (the pump and its
-      worker protocol in Rust and TypeScript, the first pass, the band as a worksheet), against a
-      limit of 250 for building it now. Until then the save refuses, names the part and leaves the
-      file as it was (`archive-source.ts`).
+      change the order of bands: they stay refused.
+
+      Why not now (read through on 2026-12-31): it needs more than 500 lines and changes to the
+      planner that upstream's updates would fight with. `planCellEditsToXlsx` (upstream's
+      `xlsx-gateway.ts`) holds each touched worksheet as one text through every step after the
+      rows have moved: cell edits, which are in the coordinates after the move and are nearly always in the
+      same save as a new row, shared formulas and arrays they break up, the used extent, styles,
+      links, rules, filters, notes and table headers. Each of those steps would need a form that
+      works in bands, beside the pump, its protocol in Rust and TypeScript and the first pass (350
+      lines by the earlier estimate, which left the edits out). The save still refuses what reaches
+      it, names the part and leaves the file as it was (`archive-source.ts`).
 
       Measured with Node 24 on the shared Linux machine, using the same generated
       47,234,793-byte CSV with 1,048,576 rows and five columns. The worksheet XML is

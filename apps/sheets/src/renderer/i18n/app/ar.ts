@@ -366,6 +366,8 @@ export const ar = {
   appPictureTooLarge: 'الصور الأكبر من 20 ميغابايت غير مدعومة.',
   appPictureBadType: 'يتم دعم صور PNG أو JPEG أو GIF فقط.',
   appPictureInserted: 'تم إدراج الصورة — تُكتب في الملف عند الحفظ (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'يحتاج الجدول إلى صف رؤوس وصف بيانات واحد على الأقل.',
   appTableTotalsRow: 'لا يمكن حذف صف الإجمالي في الجدول أو نقله.',
   appTableMoveAcrossSheets:

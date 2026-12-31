@@ -377,6 +377,8 @@ export const id = {
   appPictureTooLarge: 'Gambar lebih dari 20MB tidak didukung.',
   appPictureBadType: 'Hanya gambar PNG, JPEG, atau GIF yang didukung.',
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Tabel memerlukan satu baris header plus setidaknya satu baris data.',
   appTableTotalsRow: 'Baris total tabel tidak dapat dihapus atau dipindahkan.',
   appTableMoveAcrossSheets:
