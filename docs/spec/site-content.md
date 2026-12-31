@@ -91,8 +91,8 @@ address", "Open on GitHub", "Delete…" ("{count} entries use this file." when t
 - Leaving is never asked about: the draft stays (9).
 - Conflict: "“{title}” was changed on GitHub while you were editing." with both texts side by side, "Yours"
   and "On GitHub", differences marked · "Keep yours" · "Take the one on GitHub" · "Go on editing". Keep
-  yours saves over what is there now, after one more comparison; after Take the notice "The version on GitHub is
-  here now." has "Undo", which brings the own version back. Deleted there: "“{title}” was deleted on GitHub." · "Save it again" ·
+  yours saves over what is there now, after one more comparison; Take keeps the own version as a draft
+  that "Undo" brings back. Deleted there: "“{title}” was deleted on GitHub." · "Save it again" ·
   "Discard yours".
 
 **After a save**: "Saved. The website shows it after its next build." with the link "See the commit".
@@ -266,7 +266,11 @@ pause.
 repository, branch and file, or by the collection for a new entry, once nothing was typed for a second and
 when the page is hidden. It holds the text it began from, git's name of it and the pictures that were added,
 and a save removes it. Export settings leaves drafts out. A draft opens again with "You have a draft from
-{time}." · "Discard". One whose file changed since opens as a conflict. "Clear all data" removes drafts.
+{time}." · "Discard". One whose file changed since opens as a conflict.
+A version left for the one on GitHub is a draft of its own, which no typing, save or later conflict writes
+over: the notice "The version on GitHub is here now." has "Undo", and above the form it stays as "You have a
+draft from {time}." · "Undo" · "Discard" until one of them is pressed or the entry is deleted. Undo sets what
+is typed at that moment aside in its place. "Clear all data" removes drafts.
 Drafts are of this device; the `draft` field of an article is the site's own mark for not showing it.
 
 ## 10. The command line
@@ -399,6 +403,7 @@ served`.
 - `a save with a problem goes to its field and sends nothing`
 - `a new article is written with a picture and saved as one commit`
 - `a conflict shows both versions, and neither is lost`
+- `the own version stays a draft after the one on GitHub was taken, past the notice, a save and another conflict`
 - `the preview shows the entry in the design of the site`
 - `the media library lists, takes and deletes files`
 - `a draft opens again, and Discard brings the file back`

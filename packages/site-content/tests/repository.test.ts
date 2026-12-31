@@ -88,6 +88,8 @@ it('another person’s change of another entry stays, and of the same one stops 
   expect(conflict).toBeInstanceOf(ContentConflict)
   expect(conflict).toMatchObject({ path: 'posts/a.md', theirs: post('Theirs') })
   expect(github.files()['posts/a.md']).toBe(post('Theirs'))
+  // opened again, it is the version that is there
+  expect((await content.read('posts/a.md'))!.text).toBe(post('Theirs'))
   await content.save([{ ...mine, base: (conflict as ContentConflict).sha }], 'x')
   expect(github.files()['posts/a.md']).toBe(post('Again'))
 })
@@ -99,6 +101,7 @@ it('an entry deleted meanwhile, and a new one whose name was taken, are conflict
   await expect(
     content.save([{ path: 'posts/a.md', base, content: 'x' }], 'x'),
   ).rejects.toMatchObject({ theirs: undefined })
+  expect(content.paths()).not.toContain('posts/a.md')
   await expect(content.save([{ path: 'posts/new.md', content: 'x' }], 'x')).rejects.toBeInstanceOf(
     ContentConflict,
   )

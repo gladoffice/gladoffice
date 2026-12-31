@@ -53,6 +53,9 @@
     locales?.scheme === 'fields' ? form.code : (localeOf(path, content).code ?? locales?.default),
   )
 
+  const time = (at: number) =>
+    new Intl.DateTimeFormat(currentLang(), { dateStyle: 'medium', timeStyle: 'short' }).format(at)
+
   $effect(() => {
     if (!ready) return
     void [form.values, form.text, form.files, form.dirty]
@@ -175,16 +178,22 @@
     <div class="form" bind:this={element} data-content-entry>
       {#if form.draftAt !== undefined}
         <p class="draft" data-content-draft>
-          {t('draftFrom', {
-            time: new Intl.DateTimeFormat(currentLang(), {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            }).format(form.draftAt),
-          })}
+          {t('draftFrom', { time: time(form.draftAt) })}
           <button type="button" class="button" onclick={() => form.discard()}>{t('discard')}</button
           >
         </p>
       {/if}
+      {#each form.asides as draft (draft.entry)}
+        <p class="draft" data-content-aside>
+          {t('draftFrom', { time: time(draft.at) })}
+          <button type="button" class="button" onclick={() => void form.bringBack(draft)}
+            >{t('undo')}</button
+          >
+          <button type="button" class="button" onclick={() => form.dropAside(draft)}
+            >{t('discard')}</button
+          >
+        </p>
+      {/each}
       {#if form.mistake}
         <p class="failure" role="alert">{t('mistake', { reason: form.mistake })}</p>
       {/if}

@@ -88,6 +88,9 @@ export function failureText(error: unknown): string | undefined {
   }
 }
 
+/** what the drafts that were set aside in a conflict are called, before their time; no path has a line end */
+export const asideOf = (entry: string) => `aside\n${entry}\n`
+
 export class Site {
   /** counts what was read or saved: who shows it reads this */
   private seen = $state(0)
@@ -117,6 +120,11 @@ export class Site {
       (all) => all.forEach(({ entry }) => this.drafted.add(entry)),
       () => {},
     )
+  }
+
+  /** the drafts of an entry, those that were set aside too */
+  draftsFor(path: string): string[] {
+    return [...this.drafted].filter((each) => each === path || each.startsWith(asideOf(path)))
   }
 
   get place(): Place {

@@ -2,7 +2,7 @@
 // One entry while it is edited: its values, its draft and its save (docs/spec/site-content.md, 1, C, 3, 9).
 import { PublishError } from '@gladoffice/cloud-storage/site'
 import type { Collection, Field, SingleFile } from '@gladoffice/site-content/config'
-import { isOutdated } from '@gladoffice/site-content/drafts'
+import { isOutdated, type Draft } from '@gladoffice/site-content/drafts'
 import {
   DataError,
   localNow,
@@ -19,8 +19,11 @@ import { ContentConflict } from '@gladoffice/site-content/repository'
 import { problemsIn, type Problem } from '@gladoffice/site-content/validate'
 import { messageForError } from '../lib/error-message'
 import { notify, dismiss } from '../lib/notices.svelte'
-import { failureText, sayFailure, type Site } from './site.svelte'
+import { asideOf, failureText, sayFailure, type Site } from './site.svelte'
 import { t } from './strings'
+
+const notKept = (error: unknown) =>
+  notify(() => t('draftNotKept', { error: messageForError(error) }), error)
 
 export class EntryForm {
   values = $state.raw<unknown>({})
@@ -34,6 +37,8 @@ export class EntryForm {
   name = $state('')
   saving = $state(false)
   draftAt = $state<number>()
+  /** own versions a person left for the one on GitHub, the oldest first */
+  asides = $state.raw<Draft[]>([])
   conflict = $state.raw<ContentConflict>()
   /** the language that is shown of fields with several */
   code = $state('')
@@ -94,6 +99,8 @@ export class EntryForm {
       this.gone = !this.missing && content.type === 'collection'
     }
     const draft = await site.drafts.get(this.draftKey).catch(() => undefined)
+    const all = await site.drafts.all().catch(() => [])
+    this.asides = all.filter(({ entry }) => entry.startsWith(asideOf(this.draftKey)))
     if (this.gone && !draft) return
     this.begin()
     if (!draft) return
@@ -156,9 +163,7 @@ export class EntryForm {
     const values = this.text ?? this.values
     const base = file && { base: file.sha, text: file.text }
     site.drafted.add(entry)
-    site.drafts.keep({ entry, ...base, values, files: this.files, at: Date.now() }, (error) =>
-      notify(() => t('draftNotKept', { error: messageForError(error) }), error),
-    )
+    site.drafts.keep({ entry, ...base, values, files: this.files, at: Date.now() }, notKept)
   }
   private dropDraft(): void {
     this.draftAt = undefined
@@ -277,18 +282,52 @@ export class EntryForm {
     return this.save()
   }
 
-  /** a conflict: what is there now; the own version comes back with Undo */
+  /** Keeps the own version as a draft of its own, which no later one writes over. */
+  private setAside(): Draft {
+    const { site, draftKey, files } = this
+    const at = Date.now()
+    const entry = `${asideOf(draftKey)}${at}-${crypto.randomUUID()}`
+    const draft = { entry, values: this.text ?? this.values, files, at }
+    this.asides = [...this.asides, draft]
+    site.drafted.add(entry)
+    site.drafts.keep(draft, notKept)
+    void site.drafts.flush().catch(notKept)
+    return draft
+  }
+
+  /** a version that was set aside comes back; what is in the form takes its place */
+  async bringBack(draft: Draft): Promise<void> {
+    await Promise.all([...this.pending].map((flush) => flush()))
+    if (!this.asides.includes(draft)) return
+    if (this.dirty) this.setAside()
+    if (typeof draft.values === 'string') this.text = draft.values
+    else {
+      this.text = this.mistake = undefined
+      this.values = draft.values
+    }
+    this.files = draft.files
+    this.problems = []
+    // it is the entry's draft before it stops being one that was set aside
+    this.keepDraft()
+    await this.site.drafts.flush().then(() => this.dropAside(draft), notKept)
+  }
+
+  dropAside({ entry }: Draft): void {
+    this.asides = this.asides.filter((each) => each.entry !== entry)
+    this.site.drafted.delete(entry)
+    void this.site.drafts.remove(entry).catch(() => {})
+  }
+
+  /** a conflict: what is there now; the own version stays as a draft, which Undo brings back */
   takeTheirs(): void {
     const { theirs, sha } = this.conflict!
-    const { values, text, files } = this
+    const mine = this.setAside()
     this.conflict = undefined
     this.file = { sha: sha!, text: theirs ?? '' }
     this.discard()
     const run = () => {
       dismiss('content-theirs')
-      if (text === undefined) this.values = values
-      else this.text = text
-      this.files = files
+      void this.bringBack(mine)
     }
     const action = { label: () => t('undo'), run }
     notify(() => t('tookTheirs'), false, action, { key: 'content-theirs' })

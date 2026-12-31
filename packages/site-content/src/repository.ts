@@ -2,10 +2,10 @@
 // The content of an opened repository, with the texts that were read (docs/spec/site-content.md, 7).
 import { textOf, type RepositoryOptions } from '@gladoffice/cloud-storage/github-repo'
 import { CONFIG_FILE, readConfig, type SiteConfig } from './config'
-import { AT_ONCE, githubStore, type Change, type ContentStore } from './store'
+import { AT_ONCE, ContentConflict, githubStore, type Change, type ContentStore } from './store'
 import { DataError } from './yaml-edit'
 
-export { ContentConflict, type Change } from './store'
+export { ContentConflict, type Change }
 
 /** a list reads this many texts; further entries go by their files' names */
 export const MAX_TEXTS = 5000
@@ -68,7 +68,19 @@ export async function contentOf(store: ContentStore) {
 
     /** one commit, or none (`ContentConflict`): `ContentStore.save` */
     async save(changes: Change[], message: string): Promise<void> {
-      files = await store.save(changes, message)
+      try {
+        files = await store.save(changes, message)
+      } catch (error) {
+        // what is there now is known: the entry opens with it from here on
+        if (error instanceof ContentConflict) {
+          const { path, theirs, sha } = error
+          files = new Map(files)
+          if (sha) files.set(path, sha)
+          else files.delete(path)
+          if (sha && theirs !== undefined) texts.set(sha, theirs)
+        }
+        throw error
+      }
       for (const { path, content } of changes)
         if (typeof content === 'string') texts.set(files.get(path)!, content)
     },

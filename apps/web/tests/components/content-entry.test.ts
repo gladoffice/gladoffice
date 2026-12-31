@@ -144,6 +144,47 @@ it('a conflict shows both versions, and neither is lost', async () => {
   expect(state()).toBe('Saved')
 })
 
+it('the own version stays a draft after the one on GitHub was taken, past the notice, a save and another conflict', async () => {
+  const { github, go } = await open(ONE)
+  const take = async (mine: string, theirs: string) => {
+    github.push({ [ONE]: POSTS[ONE]!.replace('One', theirs) })
+    type(await input('title'), mine)
+    await press('[data-content-save]')
+    await find('[data-content-conflict]')
+    await press('[data-content-theirs]')
+    await vi.waitFor(async () => expect((await input('title')).value).toBe(theirs))
+  }
+  const reopen = async () => {
+    go('#/content?repository=ada/bakery&at=posts')
+    await find('[data-content-list]')
+    expect(document.body.textContent).toContain('Draft on this device')
+    go(at(ONE))
+    await find('[data-content-aside]')
+  }
+  const asides = () => document.querySelectorAll('[data-content-aside]').length
+  await take('Mine', 'Theirs')
+  notices.splice(0)
+  type(await input('title'), 'Another')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Saved'))
+  await take('Second', 'Again')
+  await reopen()
+  expect(asides()).toBe(2)
+
+  // what is typed now is set aside too when an older version comes back
+  type(await input('title'), 'Typed')
+  await press('[data-content-aside] button')
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Mine'))
+  expect(asides()).toBe(2)
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
+  await reopen()
+  await press('[data-content-aside] button:last-child')
+  await vi.waitFor(() => expect(asides()).toBe(1))
+  await press('[data-content-aside] button')
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Typed'))
+})
+
 it('the preview shows the entry in the design of the site', async () => {
   const styles = { 'src/styles/article.css': '.article{color:red}' }
   await open(ONE, undefined, { ...POSTS, ...styles })

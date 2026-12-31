@@ -68,7 +68,7 @@
     addressOf({ ...site.place, at: collection.name, entry, ...(from ? { from } : {}) })
   const label = (path: string) => collection.fields.find(({ name }) => name === path)?.label || path
   const isDraft = ({ path, locales }: Row) =>
-    [path, ...Object.values(locales)].some((each) => site.drafted.has(each))
+    [path, ...Object.values(locales)].some((each) => site.draftsFor(each).length)
   const languages = ({ locales }: Row) =>
     (collection.locales?.codes ?? []).filter(({ code }) => locales[code]).map((each) => each.label)
 
@@ -105,7 +105,8 @@
         all(row).map((path) => ({ path, base: site.content.shaOf(path) })),
         `Delete ${row.path}`,
       )
-      for (const path of all(row)) void site.drafts.remove(path)
+      for (const draft of all(row).flatMap((path) => site.draftsFor(path)))
+        void site.drafts.remove(draft)
       notify(() => t('removed', { title: row.title }), false)
     } catch (error) {
       sayFailure(error)
