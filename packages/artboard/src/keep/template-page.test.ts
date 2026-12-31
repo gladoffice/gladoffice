@@ -408,7 +408,11 @@ describe('one template page', () => {
       [page('a', [placeholder('title', 'Intro')]), page('b', [placeholder('title', 'Mine'), body])],
       'deck',
     )
-    expect(rankLayouts(d, template, 1)[0]).toBe(1)
+    // the cover has no place for the points
+    expect(rankLayouts(d, template, 1)).toEqual([
+      { n: 1, holds: true },
+      { n: 0, holds: false },
+    ])
     const step = templatePageStep(d, template, { page: 1, layout: true }, 0)
     expect(step).toMatchObject({ report: { layout: true, templatePage: 2, page: 1, added: 0 } })
   })

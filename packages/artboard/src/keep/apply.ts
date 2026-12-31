@@ -154,14 +154,24 @@ function rank(
     .map(({ cand }) => cand)
 }
 
-/** The template's pages (indexes) for the content of page `at`, best first. */
-export function rankLayouts(doc: Pages, template: Pages, at: number): number[] {
+/**
+ * The template's pages `n` for the content of page `at`, best first; `holds`: each part of the
+ * content has a slot there.
+ */
+export function rankLayouts(
+  doc: Pages,
+  template: Pages,
+  at: number,
+): { n: number; holds: boolean }[] {
   const size: Size = { width: doc.width, height: doc.height }
   const { content, count } = contentAt(doc, at, size)
   const same = template.width === size.width && template.height === size.height
   const candidates = candidatesOf(copyPages(template, same ? undefined : size), size)
   const place = { index: at, count, uses: new Map<number, number>(), previous: -1, keep: true }
-  return rank(content, candidates, place).map((c) => c.index)
+  return rank(content, candidates, place).map(({ index, slots, room }) => {
+    const { pairs, rest } = assign(content.items, slots, room, true)
+    return { n: index, holds: pairs.length > 0 && !rest.length }
+  })
 }
 
 /** Redesign a deck's pages with a template, keeping their content. */

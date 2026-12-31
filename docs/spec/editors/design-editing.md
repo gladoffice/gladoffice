@@ -179,8 +179,8 @@ template adds a page of the deck's template`
   "Suggested" (`components/pickers/SuggestedLayouts.svelte`, `data-suggested-layouts`): up to four
   pages of the template the deck was made from that hold everything on the slide, best first,
   drawn with the slide's own content. The order is Filling's page choice (`rankLayouts`,
-  `keep/apply.ts`: the page role, the room, as many entries), and the eight best are laid out to
-  find four with nothing left over. A click is Use this layout on the current page
+  `keep/apply.ts`: the page role, the room, as many entries); a page counts when each part of
+  the content has a slot there and nothing goes to a page after it. A click is Use this layout on the current page
   (template-semantics.md, One template page), one undo step. Hidden where the deck has no
   template, the slide no content, or no page holds it. Agent, CLI and MCP: `layout` without a
   template page (agent-editors.md, One template page). Acceptance: `the Layout menu suggests the

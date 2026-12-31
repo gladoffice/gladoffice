@@ -83,7 +83,7 @@ interface PageCall {
 function withPage(doc: ArtboardDocument, template: Pages, input: PageCall, current: number) {
   const at = Number(input.page ?? current)
   return input.templatePage === undefined && input.layout === true && doc.pages[at]
-    ? { ...input, templatePage: rankLayouts(doc, template, at)[0]! + 1 }
+    ? { ...input, templatePage: rankLayouts(doc, template, at)[0]!.n + 1 }
     : input
 }
 
