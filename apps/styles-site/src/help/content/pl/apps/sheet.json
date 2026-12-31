@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tabele i tabele przestawne",
-      "text": "Formatuj zakres jako tabelę Excel, twórz tabelę lub wykres przestawny z zaznaczenia i filtruj fragmentatorami oraz osiami czasu."
+      "text": "Formatuj zakres jako tabelę Excel, twórz tabelę lub wykres przestawny z zaznaczenia i filtruj fragmentatorami oraz osiami czasu. Odświeżanie pobiera nowe wiersze i elementy i rysuje wykresy przestawne od nowa; zanim usuniesz kolumnę używaną przez tabelę przestawną, aplikacja zapyta."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Obrazy i usuwanie tła",
-      "text": "Wstawiaj obrazy, ikony, pola wyboru, pola tekstowe, linki, równania i symbole. Kliknij obraz prawym przyciskiem i wybierz **Usuń tło**. Opcja **Usuń jednym kliknięciem** wykrywa obiekt za pomocą modelu AI U²-Net na urządzeniu, a **Według koloru** usuwa wybrany kolor. Narzędzie pobiera raz około 5 lub 7 MB z witryny GladOffice, a później działa offline. **Edytuj obraz** otwiera go w [aplikacji Obraz](apps/image)."
+      "text": "Wstawiaj obrazy, ikony, pola wyboru, pola tekstowe, linki, równania i symbole. **Umieść w komórce** wstawia obraz do samej komórki, a **Umieść nad komórkami** kładzie go na arkuszu. Kliknij obraz prawym przyciskiem i wybierz **Usuń tło**. Opcja **Usuń jednym kliknięciem** wykrywa obiekt za pomocą modelu AI U²-Net na urządzeniu, a **Według koloru** usuwa wybrany kolor. Narzędzie pobiera raz około 5 lub 7 MB z witryny GladOffice, a później działa offline. **Edytuj obraz** otwiera go w [aplikacji Obraz](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "Asystent AI",
-      "text": "Po dodaniu klucza własnego dostawcy AI przycisk AI na górnym pasku otwiera asystenta z poleceniami Sprawdź z AI i Analizuj z AI. Polecenie Tłumacz znajdziesz na karcie Recenzja. Asystent lub agent podłączony przez MCP albo wiersz poleceń może też ustawić odstęp między znacznikami osi wykresu, przenieść serię na oś pomocniczą lub dodać trend liniowy."
+      "text": "Po dodaniu klucza własnego dostawcy AI przycisk AI na górnym pasku otwiera asystenta z poleceniami Sprawdź z AI i Analizuj z AI, a na karcie Recenzja pojawia się Tłumacz, dla zaznaczenia lub, poleceniem **Przetłumacz dokument…**, dla całego skoroszytu. Teksty, z którymi porównuje formuła, filtr lub lista rozwijana, pozostają bez zmian i są wymieniane. Asystent lub agent podłączony przez MCP albo wiersz poleceń może też ustawić odstęp między znacznikami osi wykresu, przenieść serię na oś pomocniczą lub dodać trend liniowy."
     },
     {
       "glyph": "image-off",
       "title": "Obrazy z innych witryn",
       "text": "Formuła `IMAGE()` wskazująca inną witrynę pokazuje symbol zastępczy. Skoroszyt nigdy nie nakazuje aplikacji pobierać czegoś z innej witryny."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Tabela jako wideo z wykresem",
+      "text": "Zaznacz tabelę z nagłówkami i wybierz Wstawianie › Wykresy › **Wideo z wykresem**: wyścig słupków, rosnące kolumny, rysowaną linię lub pierścień. Ustaw styl, tytuł, długość oraz układ poziomy lub pionowy, a film otworzy się w [aplikacji Wideo](apps/movie), gdzie można go edytować. Nie ma on łącza ze skoroszytem: gdy liczby się zmienią, **Zaktualizuj wcześniejsze wideo z wykresem…** rysuje go od nowa i zachowuje to, co do niego dodano."
+    },
+    {
+      "glyph": "eye",
+      "title": "Sprawdzanie dostępności",
+      "text": "Recenzja › **Sprawdź dostępność** znajduje obrazy i wykresy bez tekstu alternatywnego, arkusze nadal nazwane Sheet1, tabele bez wiersza nagłówka i scalone komórki w nagłówku. Tekst alternatywny można wpisać w tym samym panelu."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Ograniczenia",
       "list": [
         {
-          "text": "`.xlsb` otwiera się jako nowa kopia `.xlsx` tylko z wartościami, formułami i formatami dat. Pozostałe formatowanie nie jest przenoszone."
+          "text": "Plik `.xlsb` otwiera się jako nowa kopia `.xlsx` z wartościami, formułami, formatami liczb, nazwami i ukrytymi arkuszami. Czcionki, wypełnienia, obramowania i wykresy nie są przenoszone."
         },
         {
-          "text": "Jeśli konwerter dokumentów nie może działać, plik `.xls` lub `.ods` otwiera się jako nowa kopia `.xlsx` z zachowaniem wartości i formatów dat. Plik `.ods` zachowuje formuły, a większość formuł `.xls` jest zastępowana ich wartościami."
+          "text": "Jeśli konwerter dokumentów nie może działać, plik `.xls` lub `.ods` otwiera się jako nowa kopia `.xlsx` z zachowaniem wartości, formatów dat, nazw i ukrytych arkuszy. Plik `.ods` zachowuje formuły, a większość formuł `.xls` jest zastępowana ich wartościami."
         },
         {
           "text": "Drukuj i Eksportuj PDF obejmują do 50,000 komórek naraz; dla większych arkuszy ustaw Obszar wydruku."
+        },
+        {
+          "text": "Plik tekstowy o ponad 250 000 komórek zapisuje wpisane wartości oraz wstawione lub usunięte wiersze i kolumny. Po dodaniu formuły, wypełnieniu zakresu lub przeniesieniu komórek zapisz go jako `.xlsx`."
+        },
+        {
+          "text": "W arkuszu, którego dane po rozpakowaniu są większe niż 64 MiB, nie można zapisać wstawiania, usuwania ani sortowania wierszy. Aplikacja informuje o tym i zostawia plik bez zmian."
         }
       ]
     }
