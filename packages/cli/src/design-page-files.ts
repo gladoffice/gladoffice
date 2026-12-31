@@ -76,7 +76,11 @@ async function exportPictures(
 async function exportPptxFile(doc: ArtboardDocument) {
   begin()
   exportProgress(0, 1)
-  const { bytes, ...losses } = await toPptx(pptxDocument(doc))
+  const deck = pptxDocument(doc)
+  const made = await toPptx(deck)
+  const { bytes, ...losses } = doc.recording
+    ? await (await import('@gladoffice/artboard/talk/narration')).withNarration(made, deck)
+    : made
   exportProgress(1, 1)
   return {
     bytes: keepExport(bytes),

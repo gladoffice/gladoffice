@@ -23,14 +23,16 @@ export const gladLossNotice = (resets: readonly string[]): string | null =>
     : null
 
 /** what PowerPoint has no place for in the whole document: its fly-through's moves (and
- * slide show settings, or a timeline's notes), its recording */
+ * slide show settings, or a timeline's notes), and what of its recording (`talk`; absent: all) */
 export const documentLosses = (
   doc: Pick<ArtboardDocument, 'recording'>,
   others: readonly string[] = [],
+  talk?: readonly string[],
 ): string[] => [
   ...others,
-  ...(doc.recording ? [t('Recording')] : []),
-  ...(doc.recording?.camera ? [t('Camera picture')] : []),
+  ...(doc.recording
+    ? (talk ?? [t('Recording'), ...(doc.recording.camera ? [t('Camera picture')] : [])])
+    : []),
 ]
 
 export function pptxLossNotice(

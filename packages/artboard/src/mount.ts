@@ -667,14 +667,14 @@ export async function mountEditor(
       if (source) {
         // with the slides, also while Slide Master view is open
         const deck = plainCopy(editor.documentNow)
-        const { bytes, skipped, effects, workbooks, pictures, settings } = await savePptx!(
-          deck,
-          unembedded,
-        )
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
         const format = options?.format ?? current
+        // neither has a narration
+        const { recording: _talk, ...silent } = deck
+        const { bytes, skipped, effects, workbooks, pictures, settings, recordingLosses } =
+          await savePptx!(format === 'ppt' || format === 'odp' ? silent : deck, unembedded)
         const stem = fileName!.replace(/\.\w+$/, '')
         // a recovery capture writes onto the file too, and the next save's notice no longer
         // has what it wrote: kept until a save the user sees
@@ -689,7 +689,7 @@ export async function mountEditor(
           unsaid = nothing()
           const [effects, books] = [[...said.effects], said.workbooks]
           const left = [...said.settings].map((s) => t(s))
-          const without = documentLosses(deck, left)
+          const without = documentLosses(deck, left, recordingLosses)
           const losses = pptxLossNotice(said.skipped, effects, books, without, false, said.pictures)
           if (losses) toast(losses)
         }
@@ -927,7 +927,8 @@ export async function mountEditor(
         const left: string[] = []
         const made = await toPptx(pptxDocument(doc), left)
         const { effects, workbooks, flyThroughLosses = [], settings = [], scaled, pictures } = made
-        const without = documentLosses(doc, [...flyThroughLosses, ...settings.map((s) => t(s))])
+        const others = [...flyThroughLosses, ...settings.map((s) => t(s))]
+        const without = documentLosses(doc, others, made.recordingLosses)
         lossNotice = exportNotice(
           left,
           pptxLossNotice(made.skipped, effects, workbooks, without, scaled, pictures),

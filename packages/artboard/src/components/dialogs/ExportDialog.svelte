@@ -369,8 +369,8 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled, pictures } =
-          await config.toPptx(pptxDocument(doc), missingFonts)
+        const made = await config.toPptx(pptxDocument(doc), missingFonts)
+        const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled, pictures } = made
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -378,7 +378,7 @@
           `${name}.pptx`,
         )
         // the closing toast, in place of "Exported"
-        const left = documentLosses(doc, flyThroughLosses)
+        const left = documentLosses(doc, flyThroughLosses, made.recordingLosses)
         losses = pptxLossNotice(skipped, effects, workbooks, left, scaled, pictures)
         losses = exportNotice(missingFonts, losses)
       } else if (format === 'docx') {

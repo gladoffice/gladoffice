@@ -469,14 +469,36 @@ the Video editor's work: no second timeline, no talk editor.
   re-timed, cut, captioned and its voice replaced; not over 30 minutes, the longest video
   there), **Record slide {n} again** and **Delete**. An export has no such limit (`planVideo`, `longest`).
 - **CLI, MCP and the assistant:** `design read` names the recording's length, its slides and how its camera picture is shown,
-  `convert talk.glad --to mp4 --recording` (`webm` too) writes its video and `removeRecording`
+  `convert talk.glad --to mp4 --recording` (`webm` too) writes its video, `convert talk.glad --to pptx` its narration, with the
+  warning `recording_not_in_pptx` for what is left out, and `removeRecording`
   deletes it (`only: "camera"`: its camera picture). `setShowSettings` takes `camera`: `corner`, `size`,
   `shape` and the slides (`hidden`, page indexes) without the picture. Starting a recording is a person's act and has no op.
 - **Privacy:** nothing leaves the device, the camera picture neither. The camera is allowed on GladOffice's own pages only:
   `Permissions-Policy: camera=(self)`, of the editor frames only the Slides one (`allow`; the others say `camera 'none'`), in the desktop app only
   the app's origin (desktop-electron.md, Permissions).
-- **PowerPoint:** an export or a save as .pptx leaves the recording out and says so, and names the camera
-  picture too when there is one. (PowerPoint keeps a narration as media with timings on each slide: TODO.md.)
+- **PowerPoint** (2026-12-31): an export or a save as .pptx writes the talk as PowerPoint's own narration
+  (`talk/narration.ts` cuts it, `packages/pptx-artboard/src/narration.ts` writes it), as recording a slide show there does.
+  Each slide shown in the talk has
+  - its **voice**, one M4A (AAC) from the slide's start to its end, under a sound icon in the bottom right corner that no show
+    draws (`p:audio isNarration="1"`, `showWhenStopped="0"`), and ended by no click;
+  - its **camera picture**, an MP4 (H.264, without sound, not in fragments) for each clip, at its place, cropped and shaped as in the video,
+    seen only while it plays. Both are marked `p15:isNarration` ([MS-PPTX]) and start with the slide or at their time by a
+    `mediacall` effect; the slide's own automatic effects keep their times beside them, and its clicks stay clicks;
+  - the time it goes on by itself (`advTm`), and the **laser**'s trails (`p14:laserTraceLst`). The show plays narrations and timings
+    (`showPr`).
+
+  PowerPoint names MP4 with H.264 and AAC, and M4A, as what it plays everywhere; a browser records WebM with Opus, so both are always
+  written anew, by the encoders the exports have. Where the browser has no H.264 encoder, or a clip cannot be read, the notice names the
+  **Camera picture** or the **Voice recording**. It also names what PowerPoint is not given: **Ink**, a **Black** or **White screen**, the
+  **Times of the clicks** (its public documentation does not say where it keeps them; a file recorded in PowerPoint would show it) and the
+  **Order of the slides** when the talk went back or jumped (a slide shown twice has both its times one after the other).
+  The file is written on every save, so what was converted is kept while the talk stays as it is. The narration is put
+  onto the finished file: the open deck keeps its `recording`, not media elements, and a slide the talk shows loses a narration the
+  file had, as when it is recorded again in PowerPoint. A save as .ppt or .odp leaves the whole recording out and says so.
+
+- **A deck recorded in PowerPoint** opens with its narrations as what they are, sounds and videos that play with their
+  slide, and each save keeps them, their marks and their times. They do not become a `recording`: that would lose something
+  each time, as an ordinary show of a recording is silent and PowerPoint's plays, and their export as a video has the sounds already.
 - **Budget:** 900 lines with tests, no new dependency; the recorder and `talkVideo` load on use. The camera
   picture and recording a slide again: 900 more with tests, nothing in the first open.
 - **Acceptance** (`talk/talk-video.test.ts`): `each time a slide was shown is a scene of its length`,
@@ -496,7 +518,14 @@ slides, clicks and black screens are recorded with their times`, `the pen and
 the laser are recorded on their slides`, `a microphone that goes away
 keeps what was recorded`, `the camera is asked for only when its box is checked, and goes off with
 the dialog`, `the camera's picture is shown while recording and kept`, `a slide is recorded again`; (E2E `record-talk.spec.ts`) `a talk is recorded, saved, reopened and
-exported as a video`, `a talk with the camera is exported with the picture in its corner`.
+exported as a video`, `a talk with the camera is exported with the picture in its corner, and to PowerPoint as its narration`;
+  PowerPoint (`talk/narration.test.ts`): `the voice is cut where the slides change, and each slide goes on when the talk
+did`, `the camera's clips are placed on their slides, and stay off a hidden one`, `a slide shown twice has both times one after
+another, and what is not kept is named`, `a second save makes nothing again, but tries again what failed`;
+  (`packages/pptx-artboard/tests/narration.test.ts`) `each slide has its voice and pictures as narration, and goes on by
+itself`, `the slide's own effects keep their times and their clicks`, `a recording replaces the narration the slide had`,
+  `its narration is a sound that plays with the slide, and stays narration on every save`; (`export/pptx-notice.test.ts`)
+  `names what of a recording a file has not got: all of it where no narration was written`.
 
 ### Custom slide shows (Slides P3)
 

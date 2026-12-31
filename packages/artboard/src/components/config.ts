@@ -90,6 +90,8 @@ export interface EditorConfig {
     settings?: string[]
     scaled?: boolean
     flyThroughLosses?: string[]
+    /** what of a recorded talk PowerPoint has not got, in words */
+    recordingLosses?: string[]
   }>
   /** open generated code next to the design (the host's Code & Text) */
   onOpenCode?: (name: string, html: string) => void

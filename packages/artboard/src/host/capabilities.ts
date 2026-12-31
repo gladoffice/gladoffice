@@ -40,6 +40,29 @@ export interface PptxBase {
 /** what an element in a PowerPoint file is there without, as the CLI names it */
 type PptxLeftOut = 'Lock' | 'Weight' | 'Width' | 'Axes' | 'Embed'
 
+/** A slide of a recorded talk, for PowerPoint: times in ms on the slide's clock, places as shares of it. */
+export interface SlideNarration {
+  slide: number
+  /** when the slide goes on by itself */
+  advance: number
+  /** an M4A, from the slide's start */
+  voice?: { bytes: Uint8Array; duration: number }
+  /** the camera's picture, MP4s without sound */
+  pictures: {
+    bytes: Uint8Array
+    /** a JPEG */
+    poster?: Uint8Array
+    at: number
+    duration: number
+    box: { x: number; y: number; width: number; height: number }
+    /** what is cut off at each side, as a share of the picture */
+    crop: { x: number; y: number }
+    round: boolean
+  }[]
+  /** the laser's trails: [ms, x, y] */
+  laser: [at: number, x: number, y: number][][]
+}
+
 /** `@gladoffice/pptx-artboard` */
 export interface PptxModule {
   exportPptx(
@@ -63,6 +86,7 @@ export interface PptxModule {
     base: PptxBase,
     options?: { loadImage?: PptxLoadImage; copied?: ReadonlyMap<string, string> },
   ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
+  writeNarration(bytes: Uint8Array, talk: readonly SlideNarration[]): Promise<Uint8Array>
 }
 
 /**
