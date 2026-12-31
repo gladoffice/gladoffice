@@ -3,11 +3,7 @@
 // root is found by its relationships, as one in xl/pivotTables is.
 import { applyTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
-import {
-  relsPathFor,
-  resolveChartPivotSource,
-  type MutablePackage,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
+import { relsPathFor, type MutablePackage } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { strToU8, zipSync } from 'fflate'
 import { afterAll, beforeAll, expect, it } from 'vitest'
@@ -25,7 +21,7 @@ afterAll(() => client.dispose())
 
 const MOVED = [
   ['xl/pivotTables/pivotTable1.xml', 'pivot.xml'],
-  ['xl/pivotCache/pivotCacheDefinition1.xml', 'cache.xml'],
+  ['xl/pivotCache/pivotCacheDefinition1.xml', 'CACHE.XML'],
   ['xl/pivotCache/pivotCacheRecords1.xml', 'records.xml'],
 ] as const
 
@@ -81,10 +77,10 @@ const pack = (parts: Record<string, string>) =>
 it('a PivotTable at the package root is refreshed and saved', async () => {
   const f = await editWorkbook(client, zipped())
   const [found] = sheetPivots(f.state, 'data')
-  expect([found!.path, found!.cachePath]).toEqual(['pivot.xml', 'cache.xml'])
+  expect([found!.path, found!.cachePath]).toEqual(['pivot.xml', 'CACHE.XML'])
   f.state.pivotDefinitions.set(
     'pivot.xml',
-    parsePivotDefinition(files['pivot.xml']!, files['cache.xml']!),
+    parsePivotDefinition(files['pivot.xml']!, files['CACHE.XML']!),
   )
   f.worksheet.getRange('A3:B3').setValues([['North', 7]])
   f.select('F2')
@@ -103,20 +99,14 @@ it('a PivotTable at the package root is refreshed and saved', async () => {
   expect(handleRefreshPivot(ctx)).toBeNull()
   const { parts } = await f.saved()
   f.dispose()
-  expect(parts['cache.xml']).toContain('refreshOnLoad="1"')
-  expect(parts['cache.xml']).toContain('North')
-})
-
-it('a chart on a PivotTable at the package root stays bound to it', async () => {
-  const chart = { pivotTablePath: 'pivot.xml' } as Parameters<typeof resolveChartPivotSource>[2]
-  const bound = await resolveChartPivotSource(pack({ ...files }), 'Data', chart)
-  expect(bound).toMatchObject({ pivotSourceName: expect.stringMatching(/^\[\]Data!./) })
+  expect(parts['CACHE.XML']).toContain('refreshOnLoad="1"')
+  expect(parts['CACHE.XML']).toContain('North')
 })
 
 it('a table that a PivotTable at the package root reads is not removed', async () => {
   const parts: Record<string, string> = {
     ...files,
-    'cache.xml': files['cache.xml']!.replace(
+    'CACHE.XML': files['CACHE.XML']!.replace(
       /<worksheetSource\b[^>]*>/,
       '<worksheetSource name="Sales"/>',
     ),

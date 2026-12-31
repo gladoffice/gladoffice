@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1373          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3161          |
+| xlsx-gateway | `6f20ab6380`    | 3159          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
 | docx-engine  | `6f20ab6380`    | 4246          |
 
@@ -490,8 +490,6 @@ grows only its table`).
   source (`src/glad/shape-content.ts`); the relationships and content types of every added part are
   written by ours (`src/glad/package-parts.ts`; XML reader). Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
   `tests/picture-replacement.test.ts`, `tests/feature-parts-ours.test.ts`.
-- `src/gateway/xlsx-drawing-add.ts` (`resolveChartPivotSource`): a new chart is bound to a PivotTable
-  stored at the package root too. Test: apps/sheets/tests/root-pivot.test.ts.
 - `src/gateway/xlsx-drawing-add.ts` (`resolveRelTarget`): a `..` above the root is dropped, as
   LibreOffice's files need. Test: apps/sheets/tests/xlsx-sheets.test.ts.
 - `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines

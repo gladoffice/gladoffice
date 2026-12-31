@@ -2699,8 +2699,7 @@ stale cache sidecar converts with the engine's values`; (`packages/cli/tests/xls
     any letter case, in text, CDATA and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
     part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
     resolve from the package root. A PivotTable and its cache are found by their relationships
-    wherever they are stored, at the package root too: Refresh saves them, a new chart is bound
-    to them, and the table or sheet they read is guarded (`apps/sheets/tests/root-pivot.test.ts`,
+    wherever they are stored, at the package root too: Refresh saves them, and the table or sheet they read is guarded (`apps/sheets/tests/root-pivot.test.ts`,
     `finds the pivot of a cache by its relationship, both at the package root`,
     `a PivotTable stored at the package root guards the sheet it reads`). A new sheet's `r:id` is written with the prefix bound
     to the Office relationships namespace on the workbook root, and one is declared when
@@ -2768,7 +2767,7 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say
     `workbook.xml` and `worksheets/sheet1.xml`. Before such a workbook opens, Sheets'
     engine worker, and the CLI and MCP where a password would be taken off
-    (`withOfficePassword`), rename entries in the ZIP headers only (same length, nothing
+    (`withOfficePassword`) and in `inspect` and `clean`, rename entries in the ZIP headers only (same length, nothing
     recompressed), so the reader and the save planner see the same names: the parts
     they open by a fixed name (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
     its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`, `xl/theme/theme1.xml`;
@@ -2832,7 +2831,8 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     (ooxml-repair), `a relationship part spelled in other capitals than its part loads the exact pass`,
     `an oversized relationship part never stops the open` (part-case),
     `reads as the well-spelled one, and the read leaves the file as it was` and
-    `an edit reaches the note, the table and the chart it has`
+    `an edit reaches the note, the table and the chart it has`,
+    `opens with its workbook part in other capitals too` and `clean finds and removes its note`
     (`packages/cli/tests/xlsx-part-case.test.ts`) and `the corpus file with mis-cased parts opens, saves an edit and
 reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway
     tests (`apps/sheets/tests/xlsx-package-parts.test.ts`)

@@ -697,7 +697,7 @@ const pivotRefreshLayoutSchema = z
   .strict()
 
 /// A pivot part's path; some producers store it at the package root.
-const pivotPartSchema = z.string().regex(/^[A-Za-z0-9._/-]+\.xml$/)
+const pivotPartSchema = z.string().regex(/^[A-Za-z0-9._/-]+\.xml$/i)
 
 /// Holds the shapes and Excel's own limits, no counts: it is the app's own data for its own
 /// worker, and a count refused here would leave the person unable to save (spreadsheet.md, Limits).

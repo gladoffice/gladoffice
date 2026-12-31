@@ -118,4 +118,28 @@ describe('a workbook whose deeper parts are stored in other capitals', () => {
     expect(notes).toContain('checked')
     expect(notes).toContain('second')
   })
+
+  it('opens with its workbook part in other capitals too', async () => {
+    const odd = await renamed(source, (entry) =>
+      capitals(entry).replace('xl/workbook.xml', 'xl/WorkBook.xml'),
+    )
+    const read = await run(['sheet', 'read', odd, '--sheet', 'data', '--json'])
+    expect(read.code, read.stdout).toBe(0)
+    expect(read.json().detail.features.notes).toBe(1)
+    const edit = await apply(odd, [{ op: 'setCell', sheet: 'data', address: 'A2', value: 'North' }])
+    expect(edit.code, edit.stdout).toBe(0)
+    expect(await entries(odd)).toEqual(await entries(source))
+  })
+
+  it('clean finds and removes its note', async () => {
+    const odd = await renamed(source, capitals)
+    const found = await run(['inspect', odd, '--json'])
+    expect(found.json().detail.categories).toContainEqual(
+      expect.objectContaining({ id: 'comments', count: 1 }),
+    )
+    const cleaned = await run(['clean', odd, '--remove', 'comments', '--json'])
+    expect(cleaned.json().detail.removed).toEqual(['comments'])
+    const zip = await JSZip.loadAsync(readFileSync(odd))
+    for (const file of zip.file(/./)) expect(await file.async('string')).not.toContain('checked')
+  })
 })

@@ -259,6 +259,16 @@ it('a relationship part spelled in other capitals than its part loads the exact 
   expect(Object.keys(unzipSync(out!))).toContain('xl/worksheets/_rels/sheet1.xml.rels')
 })
 
+it('a relationship part with its extension in capitals is renamed', async () => {
+  const bytes = await blankWith((parts) => {
+    parts['xl/worksheets/_rels/sheet1.xml.RELS'] = new TextEncoder().encode(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>',
+    )
+  })
+  const { out } = await fixed(bytes)
+  expect(Object.keys(unzipSync(out!))).toContain('xl/worksheets/_rels/sheet1.xml.rels')
+})
+
 it('an oversized relationship part never stops the open', async () => {
   const big = 'customXml/_rels/item1.xml.rels'
   const bytes = await blankWith((parts) => {

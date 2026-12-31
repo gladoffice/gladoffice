@@ -37,11 +37,11 @@ export async function misspelledParts(
     })
   const relsParts = names.filter((name) => RELS_PART.test(name))
   // a relationship part spelled otherwise than its part (`_rels/Sheet1.xml.rels` for
-  // `sheet1.xml`) or its folder (`_RELS/`)
+  // `sheet1.xml`), its folder (`_RELS/`) or its extension
   mayDiffer ||= relsParts.some((rels) => {
     const owner = rels.replace(RELS_PART, '$1$2')
     return (
-      !/(^|\/)_rels\//.test(rels) ||
+      !/(^|\/)_rels\/[^/]*\.rels$/.test(rels) ||
       (owner !== '' && !exact.has(owner) && folded.has(owner.toLowerCase()))
     )
   })
