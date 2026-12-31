@@ -22,6 +22,8 @@
 
   const t = (key: MusicKey) => translate(strings, key)
   const styles = $derived(fittingStyles(doc))
+  /** the tracks with a pattern of the section's own */
+  const own = $derived(Object.keys(doc.sections.find((s) => s.id === section)?.patterns ?? {}))
   const kit = $derived(
     doc.tracks.some(
       (track) =>
@@ -39,6 +41,7 @@
     value=""
     options={[
       { value: '', label: t('chooseStyle') },
+      ...(own.length ? [{ value: 'inherit', label: t('likeWholeSong') }] : []),
       { value: 'none', label: t('style_none') },
       ...styles.map((style) => ({
         value: style.id as string,
@@ -46,8 +49,11 @@
       })),
     ]}
     onchange={(event) => {
-      const style = event.currentTarget.value as AccompanimentStyleId | 'none'
-      if (style) apply([{ op: 'setAccompanimentStyle', style, ...(section ? { section } : {}) }])
+      const style = event.currentTarget.value as AccompanimentStyleId | 'none' | 'inherit' | ''
+      if (style === 'inherit')
+        apply(own.map((track) => ({ op: 'setTrackPattern', track, section, pattern: 'inherit' })))
+      else if (style)
+        apply([{ op: 'setAccompanimentStyle', style, ...(section ? { section } : {}) }])
     }}
   />
 </div>

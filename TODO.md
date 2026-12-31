@@ -1927,7 +1927,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] `.gladsound` declarative sound documents (2026-10-24) — spec: docs/spec/sound-effects.md#later-gladsound-documents
 - [ ] Music: co-editing, guitar tab, AI melody (2026-10-25)
 - [ ] Game-music instruments: chiptune set first, then woodwinds, whistle, lute, ambience (2026-10-25)
-- [ ] Music: accompaniment section overrides in the UI; voices 2–4 click editing (2026-10-24)
+- [x] Music: accompaniment section overrides in the UI (2026-10-24) — done 2026-12-31: with a section in Mix for, the style, the drum grid, a track's speed and its lowest note are that section's, each with a way back to the whole song's (docs/spec/music/editor.md, Tracks in the panel › Mix for)
+- [ ] Music: voices 2–4 click editing (2026-10-24)
 - [ ] Ogg Opus in the CLI once Node has an Opus encoder (2026-10-25)
 - [x] Responsive v2: height Fill on a column's main axis; "Off" at a breakpoint (2026-10-24) — spec: docs/spec/auto-layout.md — done 2026-12-30: a column's filling children share its free height in the editor and the export; a pin or crop ratio set on a wider width can be turned off (`pin: 'none'`, `ratio: 0`)
 - [x] Design critic: pictures with transparency count as opaque (2026-10-24) — done 2026-12-30: read from the picture's header (`maySeeThrough`): a text under such a picture "may be hidden", a line behind it is seen

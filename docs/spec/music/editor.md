@@ -790,10 +790,16 @@ behind Track settings`.
 - **Mix for** (owner, 2026-11-14, #28): a select above the rows, Whole song (the default)
   or a section by name. With a section chosen, each row's Level and Mute are that track's
   level and mute in that section (`setSectionMix`; the level reads from −24 to +12 dB,
-  0 = the track's own level); the instrument, pan, solo and the settings stay the song's,
+  0 = the track's own level); the instrument, pan, solo and the other settings stay the song's,
   as solo is song-wide (Score model, Section mix). A deleted section falls back to Whole
-  song. Test (`apps/music/tests/ui2.test.ts`): `Mix for a section sets that section's level
-and mute, one undoable step each`.
+  song. An accompaniment track's speed and lowest note (`TrackPattern.svelte`, 2026-12-31) are
+  that section's too: they show what plays there, a change writes the section's override
+  (`setTrackPattern` with `section`), and **↺ Same as the whole song** (`likeWholeSong`) under
+  them takes it away. A track silenced in the section says No accompaniment above that button;
+  a change lets it play again, as in the Drum grid. Tests: `Mix for a section sets that section's level
+and mute, one undoable step each` (`apps/music/tests/ui2.test.ts`); `with a section in Mix for,
+speed and lowest note are that section’s, and ↺ takes them back`
+  (`apps/music/tests/panel-controls.test.ts`).
 - **Drum grid** (2026-12-31): a disclosure under Mix for (`drumGrid`), closed at first, for a
   song with an auto drum track (`DrumGrid.svelte`, loaded after the first open). One row per
   drum track, one button per 16th of the bar, 16 to a line. A press goes loud (1), soft (0.5),
@@ -886,7 +892,9 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   section keeps the tracks and silences every auto track there: a `null` section override,
   the score's existing silence (Score model), not the section mix's mute, so Mix for keeps
   its own mute and level; the section's bar overrides of auto tracks go, as a bar's own
-  pattern would still play. A style keeps the bar overrides; a style that changes none of
+  pattern would still play. In a section with patterns of its own the select also offers
+  **Same as the whole song** (`likeWholeSong`, 2026-12-31), which takes them all away in one
+  step (`setTrackPattern` `"inherit"` per track). A style keeps the bar overrides; a style that changes none of
   the band (a pad alone) is refused, saying so, so no empty undo step is kept. Other sections and the defaults are untouched.
   A song whose Form, arranged as Play arranges it, holds no note and no accompaniment event
   is silent for Play and audio export (Transport, `isSilent`): a bar override added back
