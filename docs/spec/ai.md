@@ -1812,8 +1812,8 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
   - The MCP tools act on a file and take the same input (`file` added, `out` and
     `force`); `design_write` takes no `topic` (the outside agent picks the template) and
     without `template` uses the file's own design when it holds content, otherwise
-    asks for a template. Templates are in a repository
-    checkout only, like `design create --template`.
+    asks for a template. Templates are the checkout's, else our site's (Outside agents,
+    Libraries from our sites), like `design create --template`.
 - **Decisions** (In-app agent, Decisions) choose, rules first, the model's answer when
   it gives one: a slide without a valid page role gets one (`choice` over the deck page
   roles; rules: the first slide is the title, a quote makes a quote slide, stats a stats
@@ -2148,15 +2148,38 @@ path goes into a deck with addPicture and into a design as an image src`).
     (Han: simplified Chinese first), ten at most with the total; `design check` gives
     the same list as `detail.script_fonts`
     (`a font that cannot draw Han text names the fonts that can`).
+  - **Libraries from our sites** (2026-12-31). The npm package carries no library. A command
+    that needs a template (`design search`, a library id in `--template`) or a music library
+    piece (`music search`, `music open`, a piece in a design or a video) downloads the files it
+    needs from the web app's own template site (`tmpl0.gladoffice.com`, its `music/` folder; a
+    template's pictures from `img0` to `img2`), as OCR does with its language data
+    (`packages/cli/src/library-site.ts`). Nothing else asks for anything: not the start, not the
+    MCP tool list, not `features.libraries`, not `design check` (it knows a piece's tempo only
+    with the library on disk). The requests carry the file's address and no word of the search:
+    the search runs here. Files are kept in the cache folder (`GLADOFFICE_CACHE_DIR`): a
+    catalogue, template or piece is asked for again by its ETag, once per command or, for a
+    catalogue, per MCP server; a picture never, since it does not change under its name; without
+    a connection the kept copy answers, and with none the error is `unavailable` with
+    `detail.needs: "library:<name>"`. A redirect is refused. The catalogue is the site's, not one
+    carried in the package, so later templates are found. `GLADOFFICE_LIBRARY_SITE` names another
+    site of the same layout (pictures in its `img/`), and `off` allows no download: the two
+    libraries are missing then. A checkout's library, or `GLADOFFICE_MUSIC_LIBRARY`, always comes
+    first, and a `GLADOFFICE_MUSIC_LIBRARY` that is no library is an error, never a download.
+    Acceptance (`packages/cli/tests/library-site.test.ts`): `design search and create take a
+template and its pictures from the site`; `a downloaded file is asked for again by its ETag, a
+picture is not, and both work offline`; `a picture the site lacks is reported, and a deleted
+template does not come back offline`; `an unknown template id and an unreachable site say
+which`; `music search and open read the site's music folder`; `the libraries are offered
+without a request, and GLADOFFICE_LIBRARY_SITE=off turns them off`.
   - **Libraries.** The template library, the image library (its pictures come with
-    `bun run assets:fetch`) and the music library ship in a checkout, not in the npm
-    package. Where one is missing the MCP server lists no tool that needs it
+    `bun run assets:fetch`) and the music library ship in a checkout. The image library has no
+    download. Where a library is missing the MCP server lists no tool that needs it
     (`design_templates`; `design_pictures`; `music_library_search`, `music_library_open`) and
     its instructions say so once: the template tools take a template `.json` path,
     pictures come from the user's own files, a new song starts with `music_create`
     (`hides the library tools and says so in the instructions`); `design pictures` answers
     `unavailable` with `detail.needs: "library:pictures"` (exit 4), as the template and music
-    commands do for theirs. No downloader yet. With the image library the instructions say, in
+    commands do for theirs. With the image library the instructions say, in
     one line, to look for a real picture with `design_pictures` before leaving a picture
     frame empty.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a

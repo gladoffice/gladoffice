@@ -7,17 +7,12 @@
  */
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { findBrowser } from './browser-path'
-import {
-  musicLibraryDir,
-  pictureLibrary,
-  stylesAvailable,
-  svgAssetLibrary,
-  templatesDir,
-} from './resources'
+import { musicAvailable, templatesAvailable } from './library-site'
+import { pictureLibrary, stylesAvailable, svgAssetLibrary } from './resources'
 
 export const API_VERSION = 2
 
-/** The libraries a checkout has and a package may lack; the MCP server hides the tools of a missing one. */
+/** The libraries this installation can use; the MCP server hides the tools of a missing one. */
 export interface Libraries {
   templates: boolean
   pictures: boolean
@@ -40,9 +35,9 @@ interface Features {
 
 export function installedLibraries(env: NodeJS.ProcessEnv): Libraries {
   return {
-    templates: templatesDir() !== null,
+    templates: templatesAvailable(env),
     pictures: pictureLibrary() !== null,
-    music: musicLibraryDir(env) !== null,
+    music: musicAvailable(env),
     styles: stylesAvailable(env),
     svgAssets: svgAssetLibrary(env) !== null,
   }

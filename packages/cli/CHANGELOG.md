@@ -66,6 +66,7 @@
 
 ### Added
 
+- The npm package has the template and music libraries: `design search`, a library id in `--template`, `music search` and `music open` (MCP `design_templates`, `music_library_search`, `music_library_open`, now listed) download what they need from GladOffice's own sites and keep it for offline use. `GLADOFFICE_LIBRARY_SITE=off` allows no download.
 - `design apply` (MCP `design_apply`): `resizeDocument` takes `scaleContent: "whole"`, which scales each page as one drawing, centred; `true`, the default, still lays the content out again.
 - `convert <files> --recipe <file> --out <folder>` (MCP `recipe`): runs a recipe saved in the app's Batch convert, a list of steps such as OCR, compress, watermark and an export format, on every file. Without files it checks the recipe and prints its steps.
 - `pdf apply --region <XX>` (MCP `pdf_apply` `region`) writes the `{date}` and `{time}` of headers, footers and page numbers as that region does; without it they follow the computer’s region.

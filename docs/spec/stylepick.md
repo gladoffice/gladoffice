@@ -250,19 +250,19 @@ family, and a never list for `silent-film`, `embroidered-frieze`, `knolling` and
 Every option has an id, names in the 21 interface languages, the temperament and tags it
 suits, and its PPTX fallback. Overview (sizes are first targets):
 
-| Item              | One option holds                                                                                                                                                            | Size                                                                      |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Colour            | Values for the colour roles (ground, surface, text, muted text, primary, accent, accent 2, line), light and dark sets                                                       | 408 palettes from byeskills, plus colours taken from the style's pictures |
-| Font pairing      | Heading, body and accent family and weights; a family per script (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, CJK) from `packages/fonts`                      | about 300                                                                 |
-| Lines and borders | Pattern, width rhythm, caps; for drawn kinds the wobble, pressure and texture parameters (hand-drawn, yarn, stitch, chalk, woodcut, brush, crayon, double, dotted, dashed…) | about 40                                                                  |
-| Shapes and frames | Corner radius, shadow, outline, picture mask and border                                                                                                                     | about 30                                                                  |
-| Layout            | Density, alignment, whitespace ratio, grid tendency; descriptive values, never moves elements by itself                                                                     | about 12                                                                  |
-| Motion            | Entrance, emphasis and page transition sets, with a reduced-motion version                                                                                                  | about 15                                                                  |
-| Texture           | Page grounds such as paper, cloth, grain, halftone, with strength                                                                                                           | about 30                                                                  |
-| Ornaments         | Sets of corner pieces, dividers, stickers and borders, each piece tagged by kind                                                                                            | about 60 sets                                                             |
-| Icon style        | Rendering parameters for the existing icon set: line, solid, duotone, hand-drawn…                                                                                           | about 8                                                                   |
-| Chart style       | Colour use, line weight, grid, labels                                                                                                                                       | about 10                                                                  |
-| Photo treatment   | Filter and tint for photos (masks and borders come from shapes and frames)                                                                                                  | about 30                                                                  |
+| Item              | One option holds                                                                                                                                                            | Size                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Colour            | Values for the colour roles (ground, surface, text, muted text, primary, accent, accent 2, line), light and dark sets                                                       | 408 palettes from byeskills, 24 vivid ones and 3 greys, plus colours taken from the style's pictures |
+| Font pairing      | Heading, body and accent family and weights; a family per script (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, CJK) from `packages/fonts`                      | about 300                                                                                            |
+| Lines and borders | Pattern, width rhythm, caps; for drawn kinds the wobble, pressure and texture parameters (hand-drawn, yarn, stitch, chalk, woodcut, brush, crayon, double, dotted, dashed…) | about 40                                                                                             |
+| Shapes and frames | Corner radius, shadow, outline, picture mask and border                                                                                                                     | about 30                                                                                             |
+| Layout            | Density, alignment, whitespace ratio, grid tendency; descriptive values, never moves elements by itself                                                                     | about 12                                                                                             |
+| Motion            | Entrance, emphasis and page transition sets, with a reduced-motion version                                                                                                  | about 15                                                                                             |
+| Texture           | Page grounds such as paper, cloth, grain, halftone, with strength                                                                                                           | about 30                                                                                             |
+| Ornaments         | Sets of corner pieces, dividers, stickers and borders, each piece tagged by kind                                                                                            | about 60 sets                                                                                        |
+| Icon style        | Rendering parameters for the existing icon set: line, solid, duotone, hand-drawn…                                                                                           | about 8                                                                                              |
+| Chart style       | Colour use, line weight, grid, labels                                                                                                                                       | about 10                                                                                             |
+| Photo treatment   | Filter and tint for photos (masks and borders come from shapes and frames)                                                                                                  | about 30                                                                                             |
 
 ### 4.1 Option files
 
@@ -306,7 +306,9 @@ Field names refer to `packages/artboard/src/types.ts`.
   of `ascii`, `wireframe`, `rave-flyer`, `led-matrix`, `cassette-futurism` and `net-art` (their
   swatches lead with a saturated screen green or amber); since 2026-12-30 also the dark grounds of
   `embroidered-frieze`, `pencil-test`, `knolling` and `gyotaku` (a dark blue of their own wool, pencil,
-  steel or ink instead of the deep red the rule makes) and the sepia main colour of `silent-film`. Test: `a rerun of the generator writes
+  steel or ink instead of the deep red the rule makes), the sepia main colour of `silent-film`, and
+  the accents of `inflatable-3d`, `embroidered-frieze` and `knolling` that were too pale for a chart
+  (below, Chart style). Test: `a rerun of the generator writes
 the committed palettes, hand-tuned roles included` (`packages/stylepick/tests/items-colour.test.ts`).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
@@ -400,7 +402,11 @@ options enter in four visible steps, never a smooth fade (e-ink)`,
 - **Chart style**: `{ seriesRoles, lineWidth, barRadius, gridlines, gridRole, fontRole,
 fontSize, dataLabels, marker }`. `ChartData` today has `palette`, per-series colours,
   `fontFamily`, `color`, `gridlines` and `dataLabels`; line width, bar radius, gridline
-  colour, font size and marker need new fields (contract addendum).
+  colour, font size and marker need new fields (contract addendum). In a style added since
+  2026-12-30 every series colour reaches 3:1 on the light and on the dark page (WCAG's figure for
+  graphics), so its default chart style never uses `line` as a series role. Older styles are not
+  yet held to it. Test: `every series colour of … reaches 3:1 on its light and dark page`
+  (`packages/stylepick/tests/engine-icons-charts.test.ts`).
 - **Photo treatment**: `{ filters?: ImageFilters; recolor?: 'duotone-from-palette' |
 ImageRecolor }`, applied only with `photoColour`; `frame-only` has neither. Picture masks
   and borders are not here: they come from Shapes and frames and always apply.
@@ -488,12 +494,15 @@ radius`; pictures: `radii.image ?? radius` without a mask or under `rounded-rect
   allowed everything. 163 styles have a list (2026-12-02: a seed of 66 movement and interface
   styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles, and four of its Eight more styles);
   the styles of those families left empty have no sure hard rule. A style whose list rules out
-  every hue (`monochrome-ui`, `e-ink`) finds no palette of the colour library neutral in every
-  role, so its own palette is its only colour choice (the one exception to three to six
-  choices). No style offers another style's own palette: `design_check` reads the document's
+  every hue (`monochrome-ui`, `e-ink`) takes the three greys of the colour library as its
+  alternatives (`neutral-silver`, `neutral-graphite`, `neutral-stone`; 2026-12-31): the palettes
+  from byeskills all have a hue in some role. The greys are given role by role in
+  `build-colour.ts`, and are an alternative of these styles only, since for the others they
+  would push out palettes that fit better; the picker's full list has them for every style
+  (test: `a grey palette is grey in every role of both sets`). No style offers another style's own palette: `design_check` reads the document's
   style from its `from-style:` colour, so a borrowed palette would check it against the wrong
   never list. Test: `no style offers another style's own palette; a style that never uses a
-hue keeps its own only` (`packages/stylepick/tests/items-defaults.test.ts`). `e-ink` never
+hue offers the greys` (`packages/stylepick/tests/items-defaults.test.ts`). `e-ink` never
   moves smoothly (no fades, slides or springs); where it must move, as in a video, its
   alternatives are the stepped `stop-motion` and `stop-motion-type` (test: `e-ink changes in
 steps: its video moves in stop motion, never with smooth slides`, `tests/prompt-video.test.ts`).
