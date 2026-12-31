@@ -15,6 +15,7 @@ export default {
   silence: '静音段',
   effects: '效果',
   insertSpeech: '插入语音…',
+  transcribeSpeech: '转录语音…',
   speechTrack: '语音',
   record: '录音',
   stopRecording: '停止录音',

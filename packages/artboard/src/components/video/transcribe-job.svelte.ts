@@ -4,8 +4,13 @@
 import { mount, unmount } from 'svelte'
 import type { TranscribeRequest } from '../../agent/op-common'
 import { SpeechTooLong } from '@gladoffice/stt'
-import { sameSpeech, speechPlan, type SpeechPlan } from '../../export/video/speech-sound'
-import { t } from '../../i18n'
+import {
+  sameSpeech,
+  speechChoices,
+  speechPlan,
+  type SpeechPlan,
+} from '../../export/video/speech-sound'
+import { locale, t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../types'
 import { overlappingCues } from '../../video/narration'
@@ -28,7 +33,7 @@ export type TranscribeJob = Job
 let running: HTMLElement | null = null
 
 /** shows the job that runs, if one does: a second one joins it */
-export function joinTranscription(): boolean {
+function joinTranscription(): boolean {
   running?.querySelector<HTMLElement>('[data-transcribe-cancel]')?.focus()
   return running !== null
 }
@@ -54,8 +59,28 @@ async function mayReplace(doc: ArtboardDocument, { within }: SpeechPlan): Promis
   return answer === 'replace'
 }
 
+/** Transcribe speech…: its dialog, then the work behind the editor */
+export async function openTranscribe(config: EditorConfig, target: HTMLElement): Promise<void> {
+  const { openTranscribeDialog } = await import('@gladoffice/tts-ui/transcribe')
+  if (joinTranscription()) return
+  const { voice, clips } = speechChoices(editor.documentNow)
+  const choice = await openTranscribeDialog({
+    mode: 'transcribe',
+    lang: locale.current,
+    target,
+    sources: [
+      { value: 'all', label: t('All speech') },
+      ...(voice ? [{ value: 'voice', label: t('Voice') }] : []),
+      ...clips.map(({ id, name }) => ({ value: id, label: name })),
+    ],
+  })
+  if (!choice) return
+  const { chosen: _, ...request } = choice
+  await transcribeInBackground(request, config)
+}
+
 /** transcribes and replaces the captions, one undo step */
-export async function transcribeInBackground(
+async function transcribeInBackground(
   request: TranscribeRequest,
   { onBusy, closed }: Pick<EditorConfig, 'onBusy' | 'closed'>,
 ): Promise<void> {

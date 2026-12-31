@@ -3491,12 +3491,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Transkripsikan ucapan…',
   'Transcribe speech': 'Transkripsikan ucapan',
-  Transcribe: 'Transkripsikan',
-  'Detect automatically': 'Deteksi otomatis',
-  Model: 'Model',
-  'Standard ({size})': 'Standar ({size})',
-  'Better, slower ({size})': 'Lebih baik, lebih lambat ({size})',
-  'Speech to text is not available in this build.': 'Ucapan ke teks tidak tersedia di versi ini.',
   'All speech': 'Semua ucapan',
   'Closing this tab stops the transcription.': 'Menutup tab ini akan menghentikan transkripsi.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3505,7 +3499,6 @@ export default {
     'Ganti takarir di bawah klip ini dengan transkrip?',
   'The sound to transcribe is longer than an hour.':
     'Suara yang akan ditranskripsikan lebih panjang dari satu jam.',
-  'The speech stays on this device.': 'Ucapan tetap berada di perangkat ini.',
   'Downloading the speech model… {percent}%': 'Mengunduh model ucapan… {percent}%',
   'Transcribing… {percent}%': 'Mentranskripsikan… {percent}%',
   'The speech could not be transcribed.': 'Ucapan tidak dapat ditranskripsikan.',

@@ -3337,12 +3337,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': '转录语音…',
   'Transcribe speech': '转录语音',
-  Transcribe: '转录',
-  'Detect automatically': '自动检测',
-  Model: '模型',
-  'Standard ({size})': '标准（{size}）',
-  'Better, slower ({size})': '效果更好，速度较慢（{size}）',
-  'Speech to text is not available in this build.': '此版本不支持语音转文字。',
   'All speech': '全部语音',
   'Closing this tab stops the transcription.': '关闭此标签页将停止转录。',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3350,7 +3344,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     '要用转录文字替换此剪辑下方的字幕吗？',
   'The sound to transcribe is longer than an hour.': '要转录的声音超过一小时。',
-  'The speech stays on this device.': '语音不会离开此设备。',
   'Downloading the speech model… {percent}%': '正在下载语音模型…{percent}%',
   'Transcribing… {percent}%': '正在转录…{percent}%',
   'The speech could not be transcribed.': '无法转录语音。',

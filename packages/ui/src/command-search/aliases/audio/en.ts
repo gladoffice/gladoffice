@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'mute selection, quiet, blank, zero',
   'toolbar.addLabel': 'marker, bookmark, cue, region',
   'toolbar.exportLabels': 'markers, cue sheet, export regions',
+  'edit.transcribe': 'speech to text, transcript, subtitles',
   'insert.speech': 'tts, text to speech, voice, narrate, read aloud',
   'toolbar.record': 'microphone, mic, capture, voice recording',
   'toolbar.addTrack': 'new track, layer, channel, multitrack',

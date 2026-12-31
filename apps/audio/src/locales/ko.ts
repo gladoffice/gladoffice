@@ -15,6 +15,7 @@ export default {
   silence: '무음',
   effects: '효과',
   insertSpeech: '합성 음성 삽입…',
+  transcribeSpeech: '음성 받아쓰기…',
   speechTrack: '합성 음성',
   record: '녹음',
   stopRecording: '녹음 중지',

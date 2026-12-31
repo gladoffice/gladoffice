@@ -6,6 +6,7 @@
 // DOM-free and Node-free.
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
+import { languageRequest } from '@gladoffice/stt/language'
 import type { ArtboardDocument } from '../types'
 import { replaceCues } from '../video/captions'
 import type { OpContext, OpRecord, TranscribeRequest } from './op-common'
@@ -43,14 +44,6 @@ export type TranscribeOp = z.infer<(typeof TRANSCRIBE_SCHEMAS)['transcribeCaptio
 
 export const isTranscribeOp = (op: { op: string }): op is TranscribeOp =>
   op.op === 'transcribeCaptions'
-
-/** a language as it is chosen: Whisper's code, but for Chinese with its script */
-export const languageRequest = (
-  code: string,
-): Pick<TranscribeRequest, 'language' | 'traditional'> => {
-  const script = /^zh-Han([st])$/.exec(code)?.[1]
-  return script ? { language: 'zh', traditional: script === 't' } : { language: code }
-}
 
 const requestOf = (op: Record<string, unknown>): TranscribeRequest => ({
   ...(typeof op.language === 'string' ? languageRequest(op.language) : {}),

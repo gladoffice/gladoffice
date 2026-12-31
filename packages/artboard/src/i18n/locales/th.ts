@@ -3412,13 +3412,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'ถอดเสียงพูด…',
   'Transcribe speech': 'ถอดเสียงพูด',
-  Transcribe: 'ถอดเสียง',
-  'Detect automatically': 'ตรวจหาโดยอัตโนมัติ',
-  Model: 'โมเดล',
-  'Standard ({size})': 'มาตรฐาน ({size})',
-  'Better, slower ({size})': 'ดีกว่า แต่ช้ากว่า ({size})',
-  'Speech to text is not available in this build.':
-    'การแปลงเสียงพูดเป็นข้อความไม่พร้อมใช้งานในรุ่นนี้',
   'All speech': 'เสียงพูดทั้งหมด',
   'Closing this tab stops the transcription.': 'การปิดแท็บนี้จะหยุดการถอดเสียง',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3426,7 +3419,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'แทนที่คำบรรยายใต้คลิปนี้ด้วยบทถอดความหรือไม่',
   'The sound to transcribe is longer than an hour.': 'เสียงที่จะถอดความยาวเกินหนึ่งชั่วโมง',
-  'The speech stays on this device.': 'เสียงพูดจะอยู่ในอุปกรณ์นี้เท่านั้น',
   'Downloading the speech model… {percent}%': 'กำลังดาวน์โหลดโมเดลเสียงพูด… {percent}%',
   'Transcribing… {percent}%': 'กำลังถอดเสียง… {percent}%',
   'The speech could not be transcribed.': 'ถอดเสียงพูดไม่สำเร็จ',

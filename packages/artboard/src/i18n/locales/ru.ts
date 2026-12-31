@@ -3478,12 +3478,6 @@ export default {
   // ── speech to text (docs/spec/stt.md, 4)
   'Transcribe speech…': 'Расшифровать речь…',
   'Transcribe speech': 'Расшифровка речи',
-  Transcribe: 'Расшифровать',
-  'Detect automatically': 'Определять автоматически',
-  Model: 'Модель',
-  'Standard ({size})': 'Стандартная ({size})',
-  'Better, slower ({size})': 'Лучше, но медленнее ({size})',
-  'Speech to text is not available in this build.': 'Распознавание речи недоступно в этой сборке.',
   'All speech': 'Вся речь',
   'Closing this tab stops the transcription.': 'Если закрыть эту вкладку, расшифровка остановится.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
@@ -3491,7 +3485,6 @@ export default {
   'Replace the captions under this clip with the transcript?':
     'Заменить субтитры под этим клипом расшифровкой?',
   'The sound to transcribe is longer than an hour.': 'Звук для расшифровки длиннее часа.',
-  'The speech stays on this device.': 'Речь не покидает это устройство.',
   'Downloading the speech model… {percent}%': 'Скачивание речевой модели… {percent}%',
   'Transcribing… {percent}%': 'Расшифровка… {percent}%',
   'The speech could not be transcribed.': 'Не удалось расшифровать речь.',

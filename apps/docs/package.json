@@ -48,6 +48,7 @@
     "@gladoffice/math-latex": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/ooxml-repair": "*",
+    "@gladoffice/tts-ui": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/scene3d-core": "*",

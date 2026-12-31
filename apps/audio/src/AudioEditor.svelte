@@ -375,13 +375,19 @@
           },
         ]
       : []
-  /** Edit's speech row, above the labels: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
+  /** Edit's speech rows, above the labels (docs/spec/tts.md, 8; stt.md, 10), loaded on click */
   const speechEntries = (): MenuBarRow[] => [
     {
       label: t('insertSpeech'),
       disabled: c.busy,
       command: 'insert.speech',
       run: () => void c.insertSpeech(root),
+    },
+    {
+      label: t('transcribeSpeech'),
+      disabled: c.busy || !c.doc.length,
+      command: 'edit.transcribe',
+      run: () => void import('./transcribe').then((m) => m.transcribe(c, root)),
     },
   ]
   const record = () => ({

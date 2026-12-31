@@ -972,6 +972,11 @@ export class AudioController {
     }
   }
 
+  /** aborted once the editor is closed */
+  get closed(): AbortSignal {
+    return this.#closed.signal
+  }
+
   dispose(): void {
     this.#closed.abort()
     clearInterval(this.#clock)
