@@ -65,7 +65,7 @@ spelling dictionaries list or build, with those the rules would read otherwise, 
 files. The English words are a lazy module instead of a data file (`LEXICON` in `synth/data.ts`),
 which the robot voice reads too (docs/spec/tts.md, 12): one lexicon for both.
 
-## The voice (`packages/music-core/src/synth/instruments/singer.ts`)
+## The voice (`packages/music-core/src/synth/instruments/singer-voice.ts`)
 
 Formant synthesis after D. H. Klatt's published description (1980), written from scratch: a
 band-limited sawtooth (the glottal pulse) and noise (breath, h, the breath after p, t and k) through
@@ -80,8 +80,10 @@ The high one has the women's averages of the same table, other sounds by their m
 (1.138, 1.174, 1.167), higher upper resonances, wider bandwidths, and a first harmonic 5 dB stronger, which
 makes the glottal pulse softer.
 
-Size budget: 1,300 source lines without the data, a quarter of them the letter tables. No first open loads the words' part: it is in the
-render Worker.
+Size budget: 1,300 source lines without the data, a quarter of them the letter tables. No first open
+loads any of it but the presets' names and parameters (`singer.ts`): the phrases, the words and the voice
+are one lazy part (`src/sing/singing.ts`), which `loadDataFor` loads before a score with a singer is
+rendered, and Music keeps it in its offline copy.
 
 ## Limits, left open
 

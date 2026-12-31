@@ -8,7 +8,8 @@
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
 import type { MusicDoc, Track } from '../model'
 import { playedScore, sings, trackVoice } from '../played-track'
-import { sungPhrases, type PhraseNote } from '../sing/phrases'
+import { singing } from '../sing/on-use'
+import type { PhraseNote } from '../sing/phrases'
 import type { VoiceData } from './voice-data'
 import { renderVoiceData, voiceDataSamples } from './voice-render'
 import { applyMaster, compressorFor } from './master'
@@ -117,7 +118,12 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
         number,
         { bar: number; firstNote: number; placed: SegmentSpec['events'] }
       >()
-      for (const { start, first, bar, notes } of sungPhrases(doc, arrangement, track, events)) {
+      for (const { start, first, bar, notes } of singing().sungPhrases(
+        doc,
+        arrangement,
+        track,
+        events,
+      )) {
         const at = Math.round(start * sr)
         const event = {
           offset: 0,
