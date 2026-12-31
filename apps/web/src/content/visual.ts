@@ -142,10 +142,10 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
         return true
       },
       handlePaste(_view, event) {
-        const { files, types } = event.clipboardData ?? { files: [], types: [] }
+        const data = event.clipboardData
         // Word and Excel give a picture of the text beside the text
-        if (!files.length || !onfiles || types.includes('text/html')) return false
-        onfiles([...files])
+        if (!data?.files.length || !onfiles || data.types.includes('text/html')) return false
+        onfiles([...data.files])
         return true
       },
     },

@@ -110,6 +110,13 @@ export const isTokenFailure = (error: unknown): error is PublishError =>
 /** what the drafts that were set aside in a conflict are called, before their time; no path has a line end */
 export const asideOf = (entry: string) => `aside\n${entry}\n`
 
+/** what the name of a draft says: its file, or `new:` with a collection and what the address needs */
+export function draftPlace({ entry }: Draft) {
+  const [first = '', second = '', draft = ''] = entry.split('\n')
+  if (!first.startsWith('new:')) return { path: first === 'aside' ? second : first, more: {} }
+  return { path: '', kind: first, more: { from: second || undefined, draft } }
+}
+
 /** the drafts of new entries that this tab has until it closes */
 const held = new Set<string>()
 /** whether a draft is this tab's, or becomes it: no other tab has it */
@@ -139,7 +146,7 @@ export class Site {
   /** the entry that was open writes its draft; the next one waits for it */
   leaving: Promise<void> = Promise.resolve()
   /** the last save of each entry: one that opens waits for its own */
-  readonly saves = new Map<string, Promise<unknown>>()
+  readonly saves = new Map<string, Promise<string | undefined>>()
   /** its path, where the list goes back to */
   left: string | undefined
   /** the token reads no builds: nobody asks for them again in this visit */
@@ -171,7 +178,7 @@ export class Site {
     return [...this.drafted].filter((each) => each === path || each.startsWith(asideOf(path)))
   }
 
-  /** what the draft of a new entry is called: one that no other tab has, or a name of its own */
+  /** what the draft of a new entry is called: one that no other tab has, or a name never used before */
   async newDraft(
     collection: string,
     from: string | undefined,
@@ -183,19 +190,10 @@ export class Site {
     const name = `new:${collection}\n${from ?? ''}`
     const left = all.map(({ entry }) => entry).filter((each) => `${each}\n`.startsWith(`${name}\n`))
     const own = `${name}\n${crypto.randomUUID()}`
-    const wanted = asked === undefined ? [...left, name] : [asked ? `${name}\n${asked}` : name]
+    const wanted = asked === undefined ? left : [asked ? `${name}\n${asked}` : name]
     for (const each of [...wanted, own])
       if (await hold(`gladoffice-content\n${repository}\n${branch}\n${each}`)) return each
     return own
-  }
-
-  /** the drafts of new entries of a collection, each with what its address says */
-  async unsaved(collection: string): Promise<(Draft & Pick<View, 'from' | 'draft'>)[]> {
-    const all = await this.drafts.all().catch(() => [])
-    return all.flatMap((each) => {
-      const [kind, from, draft = ''] = each.entry.split('\n')
-      return kind === `new:${collection}` ? [{ ...each, from: from || undefined, draft }] : []
-    })
   }
 
   forget(draft: string): void {

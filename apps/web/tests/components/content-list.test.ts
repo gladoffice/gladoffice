@@ -176,6 +176,43 @@ it('new articles that no file has yet stand first, each with its own draft', asy
   await vi.waitFor(() => expect(titles()).toEqual(['Oat', 'Two', 'One']))
 })
 
+it('a draft whose file was deleted on GitHub stands in the list and opens', async () => {
+  const ONE = 'posts/2026-01-01-one.md'
+  site = harness()
+  site.go(`${LIST}&entry=${ONE}`)
+  await signIn()
+  type(await find<HTMLTextAreaElement>('textarea.title'), 'Mine')
+  site.github.push({ [ONE]: null })
+  site.go(LIST)
+  await vi.waitFor(() => expect(titles()).toEqual(['Mine', 'Two']))
+  expect(states()[0]).toBe('Only on this device')
+  site.go(rows()[0]!.getAttribute('href')!)
+  expect((await find<HTMLTextAreaElement>('textarea.title')).value).toBe('Mine')
+  site.go(LIST)
+  await vi.waitFor(() => expect(titles()).toEqual(['Mine', 'Two']))
+  await action(0, 'Discard draft')
+  await vi.waitFor(() => expect(titles()).toEqual(['Two']))
+})
+
+it('an article that could not be read says so', async () => {
+  site = harness({ ...POSTS, 'posts/x.md': '---\ntitle: [\ndraft: true\n---\n' })
+  site.go(LIST)
+  await signIn()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One', 'x.md']))
+  expect(states()).toEqual(['Draft', 'Published', 'Could not be read'])
+})
+
+it('Back from an article far down goes to its row', async () => {
+  const files: Record<string, string> = { '.pages.yml': POSTS['.pages.yml']! }
+  for (let i = 0; i < 210; i++) files[`posts/${i}.md`] = `---\ntitle: P${i}\n---\n`
+  site = harness(files)
+  site.go(`${LIST}&entry=posts/209.md`)
+  await signIn()
+  await find('textarea.title')
+  site.go(LIST)
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('P209'))
+})
+
 it('covers are read four at a time and once', async () => {
   const files: Record<string, string> = { '.pages.yml': POSTS['.pages.yml']! }
   for (let i = 0; i < 9; i++) {

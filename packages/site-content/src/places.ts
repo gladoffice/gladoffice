@@ -21,6 +21,8 @@ export interface Places {
 
 /** by the configuration alone, never by an entry's values */
 export function placesOf(content: Collection | SingleFile): Places {
+  // the fields are those of each item
+  if (content.type === 'file' && content.list) return {}
   const fields = content.fields.filter((each) => !each.list && !each.hidden && !each.readonly)
   /** the one with one of the names, in their order; else the first of the type */
   const first = (type: string, names: string[]) => {

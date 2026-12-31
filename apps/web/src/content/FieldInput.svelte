@@ -12,6 +12,7 @@
   import { entriesIn, shownValue } from '@gladoffice/site-content/files'
   import { listedFile, rowsOf } from '@gladoffice/site-content/list'
   import { choicesOf } from '@gladoffice/site-content/validate'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
   import { modal } from '@gladoffice/ui/modal'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
@@ -244,7 +245,7 @@
       {...common}
       value={text}
       onkeydown={(event) => {
-        if (event.key !== 'Enter' || event.isComposing) return
+        if (event.key !== 'Enter' || isComposing(event)) return
         event.preventDefault()
         document.querySelector<HTMLElement>('[data-content-entry] .ProseMirror')?.focus()
       }}
@@ -326,7 +327,7 @@
         bind:value={word}
         onblur={addWord}
         onkeydown={(event) => {
-          if (event.isComposing) return
+          if (isComposing(event)) return
           if (event.key === 'Enter' || event.key === ',') {
             event.preventDefault()
             addWord()

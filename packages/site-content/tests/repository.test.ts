@@ -76,6 +76,11 @@ it('the builds of a save are followed, by the workflow runs where the token read
     expect(await content.build(commit)).toEqual({ state: 'building' })
     github.state.builds = [run('completed', 'success'), run('completed', 'skipped')]
     expect(await content.build(commit)).toEqual({ state: 'live' })
+    // a build that was stopped, or none that ran, brings nothing to the website
+    for (const conclusions of [['success', 'cancelled'], ['skipped'], ['neutral', 'skipped']]) {
+      github.state.builds = conclusions.map((each) => run('completed', each))
+      expect(await content.build(commit)).toEqual({ state: 'failed', page: 'p' })
+    }
     github.state.builds = [run('completed', 'failure'), run('queued', null)]
     expect(await content.build(commit)).toEqual({ state: 'failed', page: 'p' })
   }

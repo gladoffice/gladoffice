@@ -130,8 +130,9 @@ export function withoutEmpty(values: Data, was: unknown, fields: Field[]): Data 
 export function newValues(fields: Field[], now: string): Data {
   return Object.fromEntries(
     fields.flatMap((field) => {
-      const { name, type, list, localized, fields: inside, default: own } = field
+      const { name, type, list, localized, required, fields: inside, default: own } = field
       if (own !== undefined) return [[name, structuredClone(own)]]
+      if (type === 'boolean' && required && !list && !localized) return [[name, false]]
       if (type === 'object' && !list && !localized) {
         const inner = newValues(inside, now)
         return Object.keys(inner).length ? [[name, inner]] : []

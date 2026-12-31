@@ -221,10 +221,11 @@ it('a field left or made empty is not written, one the file has empty stays', ()
 
 it('a new entry starts with the defaults and today', () => {
   const { fields } = shape(
-    "{ name: a, type: string, default: x }, { name: d, type: date }, { name: e, type: date, options: { format: 'dd.MM.yyyy' } }, { name: z, type: date, options: { format: 'MMM d' } }",
+    "{ name: a, type: string, default: x }, { name: b, type: boolean, required: true }, { name: c, type: boolean },{ name: d, type: date }, { name: e, type: date, options: { format: 'dd.MM.yyyy' } }, { name: z, type: date, options: { format: 'MMM d' } }",
   )
   expect(newValues(fields, '2026-12-31T10:00:00')).toEqual({
     a: 'x',
+    b: false,
     d: '2026-12-31',
     e: '31.12.2026',
   })

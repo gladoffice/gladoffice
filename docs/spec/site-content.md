@@ -77,8 +77,10 @@ published, drafts, changes not published), the order, and rows or a table (kept 
   into view, one request each and four at a time; it is kept while the website is open, and a row that was
   scrolled away before its turn asks nothing.
 - The table has the configuration's columns and the state; a click on a column's head sorts.
-- New articles that are only on this device come first; a click goes on with one.
-- What is not read yet is a grey shape of a row, never a file name. A file that cannot be read has its name.
+- What is only on this device comes first: new articles, and drafts whose file was deleted on GitHub. A click goes on
+  with one.
+- What is not read yet is a grey shape of a row, never a file name. A file that could not be read has its name and
+  the state "Could not be read", never "Published".
 - Empty: "Write your first article" with one sentence; with a search or a filter "Nothing found." and "Show all".
 
 **C. The article.** The writing stands in the middle, as on a page: a large title, the cover with "Change" and
@@ -104,7 +106,7 @@ What a field is follows from the configuration (`placesOf`), never from the valu
 | tags        | a list of strings: words in one field, each with its "Remove"; still moved with the arrow keys |
 
 Without a title or a text (data files, single files) the plain form below is the whole view, one column of
-680 px with the same bar. A field in two languages stands in its place with the language that is chosen.
+680 px with the same bar. A file that is a list has always the form, whatever its fields are called. A field in two languages stands in its place with the language that is chosen.
 
 **Draft and published.** One model for the `draft` field and the draft of this device:
 
@@ -116,7 +118,8 @@ Without a title or a text (data files, single files) the plain form below is the
 | "Changes not published" | a published one with a draft on this device | **"Update"**                |
 
 "Publish" and "Update" save with `draft: false`, "Save draft" with `draft: true`; "Take off the website" in the
-menu does so for a published one. Each is one commit, as before. What is typed is always kept on this device
+menu does so for a published one. A boolean nobody set is false: a file without `draft` stays without it, unless
+the field is required. Each is one commit, as before. What is typed is always kept on this device
 without a button. The state is read from the file as it was saved, never from the value in the form, so a
 publishing that failed leaves the article what it was. Without a `draft` field there is "Publish" and "Update"
 alone. Ctrl+S or ⌘S is "Save draft" for a draft and a new article, else "Update". "Update" is off while nothing
@@ -170,7 +173,8 @@ chosen for an article, the click chooses it.
   it." · "Delete" · "Cancel"
 - Leaving is never asked about: the draft stays (9).
 - Conflict: "Somebody else changed “{title}”" with both versions side by side as they look, "Your version"
-  and "The other version": the fields that differ by their labels, then the text, changed blocks marked and
+  and "The other version": what differs by its label, in every language and also what the configuration does not
+  name, then the text in the language that is chosen, changed blocks marked and
   in a changed paragraph the words. The texts are drawn by the visual editor, read only, so nothing of the
   repository runs. "Show source" has both files with their lines marked · "Use my version" · "Use the other
   version" · "Decide later". Use mine saves over what is there now, after one more comparison; Use the
@@ -182,7 +186,7 @@ what the form is compared with moves on (the file's text and git's name of it), 
 typed or added meanwhile is "Changes not published" and goes with the next save. This is the same when the entry
 was left: its draft goes, or stays with what is newer, and only an entry that is still open changes the
 address. A new entry keeps its form and the focus after its first save. An entry that is opened again while
-its save runs waits for it. A new entry whose name another person took meanwhile gets the next free one.
+its save runs waits for it; a new one is then the saved one. A new entry whose name another person took meanwhile gets the next free one.
 
 A text the visual editor cannot write as Markdown is never saved as an empty or an older one: the save is refused
 with "This text cannot be written as Markdown. Undo the last step, or switch to Markdown, which has the text from
@@ -196,8 +200,9 @@ then "View on the website". It asks GitHub for the commit's check runs, where th
 GitHub Actions both report, every ten seconds while the page is visible, for ten minutes. A fine-grained token
 has no permission for check runs, so a private repository is asked for the workflow runs of the commit
 instead, which needs Actions, read. Where GitHub refuses both, the panel says "Saved. It is on the website in a
-few minutes." and asks no more in this visit: no further right is ever asked for. A build that failed: "The
-website could not be built. What was there before stays." with the link to the run. After "Save draft" the state
+few minutes." and asks no more in this visit: no further right is ever asked for. Only a build that
+succeeded is on the website; checks that were skipped beside it do not count. One that failed or was stopped, or
+where every one was skipped: "It did not go online. The website stays as it was before." with the link to the run. After "Save draft" the state
 beside Back says "Draft saved", without a panel. The panel lies over the settings, so it closes by itself six
 seconds after its last word, unless the pointer or the focus is in it; a failed build stays. The state beside
 Back then keeps "View on the website". No build within a minute counts as not known. An entry that was left
@@ -390,14 +395,15 @@ pause.
 
 `draftsOf` (`drafts.ts`). What is typed is kept in the browser (IndexedDB `gladoffice-content-v1`) by
 repository, branch and file, or by the collection (and the entry it is a copy of) for a new entry, once nothing was typed for a second and
-when the page is hidden. It holds the text it began from, git's name of it and the pictures that were added,
-and a save removes it. Export settings leaves drafts out. A draft opens again as it was left, with the state
+when the page is hidden. It holds the text it began from, git's name of it, the pictures that were added and the file name that was typed for a new entry,
+and a save removes it. It is written only when one of these differs from what this page kept last: a tab that only
+looked at a draft leaves what another one wrote. Export settings leaves drafts out. A draft opens again as it was left, with the state
 "Changes not published" and "Discard changes" in the menu. One whose file changed since opens as a conflict. Discard shows the file as it is on GitHub
 now, not the one the draft began from.
 
 A rename takes along the drafts of the entry, those of a language that has no file yet, and those of new entries that
-are a copy of it. The list marks the first two, and has the drafts of new entries as rows of their own, which their
-address names (`draft`).
+are a copy of it. The list marks the first two, and has every other draft of the collection as a row of its own: those of new entries,
+which their address names (`draft`), and those whose file is gone.
 
 A new entry's draft belongs to the browser tab that opened it, until that tab closes (a Web Lock): a new entry in another tab gets a
 draft of its own. "New article" begins an empty one; an address without `draft` takes up one that no other tab has.
@@ -551,6 +557,14 @@ served`.
 - `in the desktop app a person signs in and chooses a website, or gives a token instead`
 - `the table sorts by its heads, stays chosen, and the search finds words`
 - `new articles that no file has yet stand first, each with its own draft`
+- `a draft whose file was deleted on GitHub stands in the list and opens`
+- `an article that could not be read says so`
+- `Back from an article far down goes to its row`
+- `a draft another tab wrote meanwhile stays when this tab only looked`
+- `a file that is a list stays one, whatever its fields are called`
+- `a new entry keeps the file name that was typed, and opens as the saved one while its save runs`
+- `a draft mark that is required is said for an article that is published at once`
+- `a conflict names what differs in every language and in fields nobody configured`
 - `covers are read four at a time and once`
 - `Save draft, Publish, Update and Take off set the draft field, and nothing changed is nothing to do`
 - `a publishing that failed leaves a draft a draft`

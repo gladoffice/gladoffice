@@ -18,10 +18,11 @@ export const t = (key: ContentKey, params?: Params): string =>
   strings.text(currentLang(), key, params)
 
 /** what an entry is to the website, and to this device */
-export type EntryState = 'new' | 'draft' | 'live' | 'changed'
+export type EntryState = 'new' | 'draft' | 'live' | 'changed' | 'unread'
 export const stateNames = {
   new: 'onlyHere',
   draft: 'draft',
   live: 'published',
   changed: 'changed',
+  unread: 'unread',
 } as const satisfies Record<EntryState, ContentKey>

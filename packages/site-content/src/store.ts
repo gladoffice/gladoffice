@@ -41,15 +41,18 @@ export type Files = Map<string, string>
 /** how far the website is with a commit; none: no build of it is known */
 export interface Build {
   state: 'none' | 'building' | 'live' | 'failed'
-  /** the page of the one that failed */
+  /** the page of the one that brought nothing to the website */
   page?: string
 }
 
 export function buildOf(runs: BuildRun[]): Build {
-  const failed = runs.find(({ conclusion }) => /failure|timed_out/.test(conclusion ?? ''))
-  if (failed) return { state: 'failed', page: failed.html_url }
   if (!runs.length) return { state: 'none' }
-  return { state: runs.every(({ status }) => status === 'completed') ? 'live' : 'building' }
+  const ended = (how: RegExp) => runs.find(({ conclusion }) => how.test(conclusion ?? ''))
+  const failed = ended(/failure|timed_out|cancelled/)
+  if (!failed && runs.some(({ status }) => status !== 'completed')) return { state: 'building' }
+  // a check that was skipped says nothing beside a build that succeeded
+  if (!failed && ended(/success/)) return { state: 'live' }
+  return { state: 'failed', page: (failed ?? runs[0]!).html_url }
 }
 
 export interface ContentStore {

@@ -7,6 +7,7 @@
   import { letterKey } from '@gladoffice/ui/letter-key'
   import { inModal } from '@gladoffice/ui/modal'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import type { MenuBarAction } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import {
     ArrowLeft,
@@ -54,6 +55,7 @@
   form.open().then(
     async () => {
       ready = true
+      if (form.path !== path) history.replaceState(history.state, '', address(form.path))
       await tick()
       const title = element?.querySelector<HTMLElement>('textarea.title')
       if (form.isNew && document.activeElement?.matches('h1, body')) title?.focus()
@@ -114,7 +116,7 @@
 
   $effect(() => {
     if (!ready) return
-    void [form.values, form.text, form.files, form.dirty]
+    void [form.values, form.text, form.files, form.name, form.dirty]
     untrack(() => form.keepDraft())
   })
   // the page may go at any moment: what still waits is written
@@ -217,7 +219,7 @@
       form.text === undefined &&
       site.content.paths().some((each) => `/${each}`.endsWith('/src/styles/article.css')),
   )
-  const more = $derived([
+  const more: MenuBarAction[] = $derived([
     ...(phone && previews
       ? [
           {

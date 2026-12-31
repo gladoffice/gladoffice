@@ -189,6 +189,7 @@ export const added = {
   published: 'Published',
   changed: 'Changes not published',
   onlyHere: 'Only on this device',
+  unread: 'Could not be read',
   draftSaved: 'Draft saved',
   // the article
   backTo: 'Back to {name}',
@@ -223,7 +224,7 @@ export const added = {
   builtStep: 'Website built',
   liveStep: 'On the website',
   laterStep: 'Saved. It is on the website in a few minutes.',
-  failedStep: 'The website could not be built. What was there before stays.',
+  failedStep: 'It did not go online. The website stays as it was before.',
   seeBuild: 'See what happened',
   goOnWriting: 'You can go on writing or close this page.',
   // two versions

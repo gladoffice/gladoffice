@@ -2,6 +2,7 @@
 <script lang="ts">
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import type { Collection } from '@gladoffice/site-content/config'
+  import type { Draft } from '@gladoffice/site-content/drafts'
   import { dateFormat, readDate } from '@gladoffice/site-content/entry'
   import {
     entriesIn,
@@ -25,11 +26,11 @@
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { Ellipsis, Plus, Rows3, Search, Table2 } from 'lucide'
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { currentLang } from '../i18n/runtime.svelte'
   import { askConfirm, askText } from '../lib/dialogs.svelte'
   import { notify } from '../lib/notices.svelte'
-  import { addressOf, sayFailure, type Site } from './site.svelte'
+  import { addressOf, draftPlace, sayFailure, type Site } from './site.svelte'
   import { stateNames, t, type EntryState } from './strings'
   import Thumbnail from './Thumbnail.svelte'
 
@@ -57,15 +58,15 @@
   const files = $derived(entries.map((entry) => listedFile(collection, entry)))
   const rows = $derived(rowsOf(collection, entries, (path) => site.content.textAt(path)))
 
-  /** new ones that no file has yet */
-  let unsaved = $state.raw<Awaited<ReturnType<Site['unsaved']>>>([])
+  let drafts = $state.raw<Draft[]>([])
   $effect(() => {
     void site.drafted.size
     let gone = false
     void site.leaving
-      .then(() => site.unsaved(collection.name))
+      .then(() => site.drafts.all())
+      .catch(() => [])
       .then((found) => {
-        if (!gone) unsaved = found.sort((a, b) => b.at - a.at)
+        if (!gone) drafts = found.sort((a, b) => b.at - a.at)
       })
     return () => (gone = true)
   })
@@ -80,34 +81,51 @@
     const value = name && shownValue(values, name, collection)
     return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
   }
-  const fresh = $derived(
-    unsaved.map(({ entry, values, from, draft }): Shown => ({
-      key: entry,
-      path: '',
-      locales: {},
-      values,
-      title: text(values, primaryField(collection)) || t('untitled'),
-      href: address('', { from, draft }),
-      state: 'new',
-      remove: () => site.forget(entry),
-    })),
-  )
+  /** every draft of the collection that no row of a file stands for */
+  const fresh = $derived.by(() => {
+    const listed = new Set(rows.flatMap(({ path }) => ownPaths(path)))
+    return drafts.flatMap((each): Shown[] => {
+      const { path, kind, more } = draftPlace(each)
+      const its = path ? entriesIn(collection, [path]).length : kind === `new:${collection.name}`
+      if (!its || listed.has(path)) return []
+      if (path) listed.add(path)
+      const name = path ? path.split('/').pop()! : t('untitled')
+      return [
+        {
+          key: each.entry,
+          path,
+          locales: {},
+          values: each.values,
+          title: text(each.values, primaryField(collection)) || name,
+          href: address(path, more),
+          state: 'new',
+          remove: () => site.draftsFor(path || each.entry).forEach((name) => site.forget(name)),
+        },
+      ]
+    })
+  })
   const saved = $derived(
     rows.map((row, i): Shown => {
       const draft = shownValue(row.values, places.draft?.name ?? '', collection) === true
       const changed = ownPaths(row.path).some((path) => site.draftsFor(path).length)
-      const state = draft ? 'draft' : changed ? 'changed' : 'live'
+      const state = draft ? 'draft' : changed ? 'changed' : row.values ? 'live' : 'unread'
       return { ...row, key: row.path, href: address(files[i]!), state }
     }),
   )
   const kept = (own: Shown) =>
     only === 'all' || own.state === only || (only === 'changed' && own.state === 'new')
   const shown = $derived([
-    ...searchRows(fresh, query, collection).filter(kept),
-    ...sortRows(searchRows(saved, query, collection), collection, by, descending, currentLang())
-      .map((row) => row as Shown)
-      .filter((row) => kept(row) && !coming(row)),
-  ] as Shown[])
+    ...(searchRows(fresh, query, collection) as Shown[]).filter(kept),
+    ...(
+      sortRows(
+        searchRows(saved, query, collection),
+        collection,
+        by,
+        descending,
+        currentLang(),
+      ) as Shown[]
+    ).filter((row) => kept(row) && !coming(row)),
+  ])
   const read = $derived(files.filter((path) => site.content.textAt(path) !== undefined).length)
   let reading = $state(true)
   const coming = (row: Row) =>
@@ -123,15 +141,17 @@
       .finally(() => {
         reading = false
         // only now the rows have their order: one that moves loses the focus
-        setTimeout(toLeft)
+        setTimeout(() => void toLeft())
       })
   })
   let element = $state<HTMLElement>()
   /** from the heading back to the row that was left, unless the person is elsewhere already */
-  function toLeft() {
+  async function toLeft() {
     const { left } = site
     site.left = undefined
     if (!left || !document.activeElement?.matches('h1, body')) return
+    drawn = Math.max(drawn, shown.findIndex(({ href }) => href === address(left)) + 1)
+    await tick()
     const links = [...(element?.querySelectorAll<HTMLElement>('[data-content-row]') ?? [])]
     links.find((each) => each.getAttribute('href') === address(left))?.focus()
   }

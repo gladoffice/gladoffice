@@ -51,24 +51,43 @@
       return value.join(', ')
     return typeof value === 'object' && value ? JSON.stringify(value) : String(value ?? '') || '–'
   }
-  const fields = $derived(
-    form.fields
-      .filter(({ name, hidden }) => !hidden && name !== places.text?.name)
-      .filter(({ name }) => values && !same(values.mine[name], values.theirs[name]))
-      .map(({ name, label }) => ({
-        label,
-        mine: said(values!.mine[name]),
-        theirs: said(values!.theirs[name]),
-      })),
-  )
+  const { code } = untrack(() => form)
+  const both = (name: string, code: string | undefined) =>
+    [values?.mine[name], values?.theirs[name]].map((value) =>
+      code && isData(value) ? value[code] : value,
+    )
+  /** all that differs, but for the text that is drawn below */
+  const fields = $derived.by(() => {
+    const configured = new Map(content.fields.map((field) => [field.name, field]))
+    const names = new Set([
+      ...configured.keys(),
+      ...Object.keys({ ...values?.mine, ...values?.theirs }),
+    ])
+    return [...names].flatMap((name) => {
+      const field = configured.get(name)
+      const label = field?.label || name
+      const { locales } = content
+      const parts =
+        field?.localized && locales?.scheme === 'fields'
+          ? locales.codes.map((each) => ({ code: each.code, label: `${label} (${each.label})` }))
+          : [{ code: undefined, label }]
+      return parts.flatMap(({ code: its, label }) => {
+        const [mine, theirs] = both(name, its)
+        const drawn = name === places.text?.name && (!its || its === code)
+        return drawn || same(mine, theirs)
+          ? []
+          : [{ label, mine: said(mine), theirs: said(theirs) }]
+      })
+    })
+  })
 
-  const textOf = (own: 'mine' | 'theirs') => {
-    const value = values?.[own][places.text?.name ?? '']
-    return String((isData(value) ? value[form.code] : value) ?? '')
-  }
   const documents = untrack(() =>
     places.text && values
-      ? Promise.all([textOf('mine'), textOf('theirs')].map(readRichText))
+      ? Promise.all(
+          both(places.text.name, places.text.localized ? code : undefined).map((value) =>
+            readRichText(String(value ?? '')),
+          ),
+        )
       : null,
   )
   /** the text as it looks: nothing of the repository runs */
@@ -76,8 +95,8 @@
     let gone = false
     let made: Awaited<ReturnType<typeof mountVisual>> | undefined
     documents
-      ?.then(async (both) => {
-        const [document, other] = (own === 'mine' ? both : both.toReversed()).map(
+      ?.then(async ([mine, theirs]) => {
+        const [document, other] = (own === 'mine' ? [mine!, theirs!] : [theirs!, mine!]).map(
           (each) => each.document,
         )
         if (gone) return

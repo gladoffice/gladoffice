@@ -37,6 +37,9 @@ content:
   'public/assets/a.png': 'PNG',
 }
 
+// what a test that ended still asks for never reaches GitHub, whose answer would sign the next one out
+globalThis.fetch = () => new Promise(() => {})
+
 // jsdom has no modal dialogs
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true

@@ -41,7 +41,7 @@ export class EntryForm {
   name = $state('')
   saving = $state(false)
   /** what the draft on this device has */
-  private kept: Pick<Draft, 'values' | 'files' | 'at'> | undefined
+  private kept: Draft | undefined
   /** own versions a person left for the one on GitHub, the oldest first */
   asides = $state.raw<Draft[]>([])
   conflict = $state.raw<ContentConflict>()
@@ -63,7 +63,7 @@ export class EntryForm {
 
   /** no `$derived`, which would be stale once the page went and the last draft is written */
   get dirty(): boolean {
-    if (this.stuck.size) return true
+    if (this.stuck.size || (!this.path && this.name.trim())) return true
     return this.text === undefined
       ? !same(this.values, this.started)
       : this.written() !== this.file?.text
@@ -118,23 +118,26 @@ export class EntryForm {
   }
 
   async open(): Promise<void> {
-    const { site, content, path } = this
+    const { site, content } = this
     await site.leaving
     const all = await site.drafts.all().catch(() => [])
-    if (!path) this.newKey = await site.newDraft(content.name, this.from, all, this.draft)
-    // it was left while its save runs
-    await site.saves.get(this.draftKey)
+    if (!this.path) this.newKey = await site.newDraft(content.name, this.from, all, this.draft)
+    // it was left while its save runs, and a new one has a file then
+    this.path = (await site.saves.get(this.draftKey)) ?? this.path
     await this.look()
     if (this.from) await site.content.read(this.from)
-    const draft = await site.drafts.get(this.draftKey).catch(() => undefined)
     this.asides = all.filter(({ entry }) => entry.startsWith(asideOf(this.draftKey)))
+    const draft =
+      (await site.drafts.get(this.draftKey).catch(() => undefined)) ??
+      (this.gone ? this.asides.at(-1) : undefined)
     if (this.gone && !draft) return
     this.begin()
     if (!draft) return
     this.missing = this.gone = false
     this.kept = draft
+    this.name = draft.name ?? ''
     if (isOutdated(draft, this.file?.sha)) {
-      this.conflict = new ContentConflict(path, this.file?.text, this.file?.sha)
+      this.conflict = new ContentConflict(this.path, this.file?.text, this.file?.sha)
       this.file = draft.base ? { sha: draft.base, text: draft.text ?? '' } : undefined
       this.begin()
     }
@@ -193,20 +196,20 @@ export class EntryForm {
     this.problems = this.problems.filter(({ at }) => at.split(/[.[]/)[0] !== name)
   }
 
-  /** what is typed goes to this device, and leaves it once it is as in the file */
+  /**
+   * What is typed goes to this device, and leaves it once it is as in the file. Only what differs from
+   * what this form kept last is written: another tab may have written since.
+   */
   keepDraft(): void {
-    const { site, draftKey: entry, file, files, dirty } = this
-    if (!dirty) {
-      if (this.kept || site.drafted.has(entry)) this.dropDraft()
+    const { site, draftKey: entry, file, files, kept } = this
+    if (!this.dirty) return kept && this.dropDraft()
+    const name = this.path ? undefined : this.name.trim() || undefined
+    const now = { entry, name, base: file?.sha, values: this.text ?? this.values, files }
+    if (kept && Object.entries(now).every(([key, value]) => kept[key as keyof Draft] === value))
       return
-    }
-    const values = this.text ?? this.values
-    // one that was only looked at keeps its time, and so its place in the list
-    if (this.kept?.values !== values || this.kept.files !== files)
-      this.kept = { values, files, at: Date.now() }
-    const base = file && { base: file.sha, text: file.text }
+    this.kept = { ...now, text: file?.text, at: Date.now() }
     site.drafted.add(entry)
-    site.drafts.keep({ entry, ...base, ...this.kept }, notKept)
+    site.drafts.keep(this.kept, notKept)
   }
   private dropDraft(): void {
     this.kept = undefined
@@ -266,9 +269,11 @@ export class EntryForm {
       if (this.stuck.size) return void notify(() => t('notMarkdown'), true)
       const { asked, places } = this
       if (asked !== undefined && places.draft && this.text === undefined) {
-        const { name } = places.draft
+        const { name, required } = places.draft
         const own = this.values as Data
-        if ((own[name] === true) !== asked) this.values = { ...own, [name]: asked }
+        // no mark is no draft, but one that is required has to be said
+        if ((own[name] ?? (required ? undefined : false)) !== asked)
+          this.values = { ...own, [name]: asked }
       }
       if (this.file && !this.dirty) return undefined
       const { site, content, file, values, text: said } = this
@@ -382,6 +387,7 @@ export class EntryForm {
     this.conflict = undefined
     this.values = this.started
     this.text = undefined
+    this.name = ''
     this.dropDraft()
   }
 }

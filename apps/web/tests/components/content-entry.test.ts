@@ -643,7 +643,10 @@ content:
   await vi.waitFor(async () => expect(await drafts()).toHaveLength(2))
   await renameToUno(github)
   await vi.waitFor(async () =>
-    expect((await drafts()).sort()).toEqual(['new:posts\nposts/uno.md', 'posts/uno.fr.md']),
+    expect((await drafts()).sort()).toEqual([
+      expect.stringMatching(/^new:posts\nposts\/uno\.md\n/),
+      'posts/uno.fr.md',
+    ]),
   )
   go(at('posts/uno.fr.md'))
   await vi.waitFor(async () => expect((await input('title')).value).toBe('Pain'))
@@ -846,6 +849,109 @@ it('the fields beside the text stand in groups called by what is in them', async
   ])
   // one with an empty field that is required is open
   expect(groups.map((each) => each.open)).toEqual([false, true, false])
+})
+
+it('a draft another tab wrote meanwhile stays when this tab only looked', async () => {
+  const memory = storage.value as MemoryStorage
+  const { go } = await open(ONE)
+  type(await input('title'), 'Mine')
+  go(LIST)
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
+  go(at(ONE))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Mine'))
+  const key = `ada/bakery\nmain\n${ONE}`
+  const [mine] = await memory.all<{ values: object }>('settings', key)
+  const value = { ...mine, values: { ...mine!.values, title: 'Of the other tab' } }
+  await memory.write([{ store: 'settings', key, value }] as never)
+  go(LIST)
+  await find('[data-content-list]')
+  await settled()
+  expect(await memory.all('settings', key)).toEqual([value])
+})
+
+it('a file that is a list stays one, whatever its fields are called', async () => {
+  const { github } = await open('team.json', '&at=team', {
+    '.pages.yml':
+      'content: [{ name: team, type: file, path: team.json, list: true, fields: [{ name: title, type: string }, { name: draft, type: boolean }, { name: body, type: rich-text }] }]\n',
+    'team.json': '[{ "title": "Ada" }]\n',
+  })
+  expect(document.querySelector('textarea.title')).toBeNull()
+  type(await input('[0].title'), 'Bea')
+  await press('[data-content-save]')
+  await vi.waitFor(() =>
+    expect(JSON.parse(github.files()['team.json'] as string)).toEqual([{ title: 'Bea' }]),
+  )
+})
+
+it('a new entry keeps the file name that was typed, and opens as the saved one while its save runs', async () => {
+  const { go, github } = await open('', undefined, {
+    ...POSTS,
+    '.pages.yml': POSTS['.pages.yml']!.replace(
+      'posts\n    view',
+      'posts\n    filename: { field: create }\n    view',
+    ),
+  })
+  type(await find<HTMLInputElement>('[data-content-file] input'), 'our-rye')
+  type(await input('title'), 'Rye')
+  const reopen = async () => {
+    go(LIST)
+    const [row] = await vi.waitFor(() => {
+      const rows = [...document.querySelectorAll<HTMLAnchorElement>('[data-content-row]')]
+      expect(rows[0]?.textContent).toBe('Rye')
+      return rows
+    })
+    go(row!.getAttribute('href')!)
+  }
+  await reopen()
+  expect((await find<HTMLInputElement>('[data-content-file] input')).value).toBe('our-rye')
+  const end = await saveSlowly()
+  await reopen()
+  end()
+  await vi.waitFor(() => expect(github.files()['posts/our-rye.md']).toContain('title: Rye'))
+  expect((await input('title')).value).toBe('Rye')
+  expect(state()).toBe('Published')
+  expect(location.hash).toContain('our-rye.md')
+})
+
+it('a draft mark that is required is said for an article that is published at once', async () => {
+  const files = {
+    '.pages.yml': POSTS['.pages.yml']!.replace(
+      'type: boolean }\n      - { name: image',
+      'type: boolean, required: true }\n      - { name: image',
+    ),
+    [ONE]: POSTS[ONE]!,
+  }
+  const { github } = await open('', `&at=posts&from=${ONE}`, files)
+  type(await input('title'), 'A copy')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+  const copy = Object.entries(github.files()).find(([path]) => path.endsWith('-a-copy.md'))
+  expect(copy![1]).toContain('draft: false')
+})
+
+it('a conflict names what differs in every language and in fields nobody configured', async () => {
+  const file = (en: string, fr: string, more = '') =>
+    `---\ntitle: Bread\ntext:\n  en: ${en}\n  fr: ${fr}\n${more}---\n`
+  const { github } = await open('posts/a.md', undefined, {
+    '.pages.yml': `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
+content:
+  - { name: posts, type: collection, path: posts, i18n: { scheme: fields }, fields: [{ name: title, label: Title, type: string }, { name: text, label: Text, type: rich-text, localized: true }] }
+`,
+    'posts/a.md': file('Bread', 'Pain'),
+  })
+  github.push({ 'posts/a.md': file('Bread', 'Brioche', 'layout: wide\n') })
+  type(await input('title'), 'Mine')
+  await press('[data-content-save]')
+  const dialog = await find('[data-content-conflict]')
+  const said = [...dialog.querySelectorAll('.value')].map((each) => each.textContent!.trim())
+  expect(said).toEqual([
+    'TitleMine',
+    'Text (French)Pain',
+    'layout–',
+    'TitleBread',
+    'Text (French)Brioche',
+    'layoutwide',
+  ])
 })
 
 it('a token that may not write is asked for anew, and what was typed is there again', async () => {
