@@ -10,7 +10,7 @@ import {
 } from '@gladoffice/platform/github-place'
 import type { GithubPublished } from '@gladoffice/platform/publish-site'
 import { isArticle, leftAlone } from './github-articles'
-import { LIST, projectFiles, WRANGLER } from './github-project'
+import { LIST, PAGES_CMS, projectFiles, WRANGLER } from './github-project'
 import {
   blobName,
   MAX_FILE_BYTES,
@@ -32,6 +32,8 @@ interface SiteList {
   articles?: Record<string, string>
   /** the wrangler.jsonc as it was written: one the user changed since is the user's */
   config?: string
+  /** the .pages.yml as it was written; it is the user's too once they changed or removed it */
+  pages?: string
 }
 
 export interface GithubOptions extends Omit<RepositoryOptions, 'repository' | 'branch'> {
@@ -138,6 +140,12 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
       wanted.set(config, { sha, bytes: project.config })
       next.config = sha
     }
+    const pages = present.get(PAGES_CMS)
+    if (project.pages && pages === list?.pages) {
+      const sha = await blobName(project.pages)
+      wanted.set(PAGES_CMS, { sha, bytes: project.pages })
+      next.pages = sha
+    } else if (project.pages && list?.pages) next.pages = list.pages
     const bytes = new TextEncoder().encode(`${JSON.stringify(next, null, 2)}\n`)
     wanted.set(base + LIST, { sha: await blobName(bytes), bytes })
 
@@ -145,6 +153,7 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const gone = [...listed].filter(
       (path) => present.has(path) && !wanted.has(path) && !left.has(path),
     )
+    if (pages && pages === list?.pages && !project.pages) gone.push(PAGES_CMS)
     const kept = [...left].filter((path) => isArticle(base, path)).length
     const result: GithubPublished = {
       site,

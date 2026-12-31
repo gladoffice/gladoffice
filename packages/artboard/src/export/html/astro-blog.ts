@@ -19,6 +19,7 @@ import { BREAKPOINTS } from '../../layout/breakpoints'
 import { isRtlDocument } from '../../layout/direction'
 import { isPlainColor } from '../../text/runs'
 import { BAND_PAGES, otherSchemeCss } from './astro-bands'
+import { PAGES_CMS, pagesCms } from './pages-cms'
 
 type Files = Map<string, string | Uint8Array>
 
@@ -48,6 +49,8 @@ export interface AstroBlog {
   text: Record<string, unknown>
   /** `src/styles/article.css` */
   css: string
+  /** `.pages.yml` */
+  cms: string
   /** the site's address (Website settings), for the feed's links */
   site?: string
   /** the folder's page files of the home page's header and footer bands (`withBands`) */
@@ -241,6 +244,7 @@ export function astroBlog(
         articleLayout(styles, doc.width),
         isPlainColor(styles.background) ? styles.background : undefined,
       ) + otherSchemeCss(doc, articleCss),
+    cms: pagesCms(strings),
     ...(doc.site?.url ? { site: doc.site.url } : {}),
     ...(bands.has(BAND_PAGES.header) ? { header: bands.get(BAND_PAGES.header)! } : {}),
     ...(bands.has(BAND_PAGES.footer) ? { footer: bands.get(BAND_PAGES.footer)! } : {}),
@@ -632,6 +636,7 @@ export function blogFiles(blog: AstroBlog): Files {
   out.set('src/lib/blog.ts', LIB)
   out.set('src/content/blog.json', `${JSON.stringify(blog.text, null, 2)}\n`)
   out.set('src/styles/article.css', blog.css)
+  out.set(PAGES_CMS, blog.cms)
   // the site's own header and footer where the home page has them, else a small header
   out.set(
     'src/layouts/Article.astro',

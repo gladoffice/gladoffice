@@ -176,6 +176,12 @@ below. It is in the `Authorization` header and nowhere else.
   is as GladOffice wrote it: one the user changed or brought is the user's.
 - `.gladoffice.json`: the document's id, the list of the files GladOffice wrote and, in `articles`,
   git's hash of each article as it wrote it last.
+- `.pages.yml`, at the root of the repository also for a site in a folder: Pages CMS reads it there
+  alone (pagescms.org/docs/configuration, read 2026-12-31). It is the Astro project's
+  (editors/website-app.md, Astro project: standard pages), its paths with the site's folder before
+  them. It is written when there is none, and again only while it is as GladOffice wrote it: one the
+  user changed, removed or brought stays so, also one of another website in the repository, whose
+  articles are then the only ones it describes. It goes when the site no longer has a blog.
 - With the Actions option `.github/workflows/gladoffice-website.yml` (with the folder's name for a
   folder): builds an Astro project and deploys with the secrets `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID`, its actions pinned by commit and Wrangler by version. GladOffice never sees those secrets.
@@ -257,6 +263,8 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `an article changed, added or removed in the repository stays so`
 - `a list without hashes takes every article that differs as the user’s`
 - `a picture an article of the repository uses stays as it is there`
+- `.pages.yml lies at the root of the repository with the paths of the site’s folder`
+- `a .pages.yml the user changed, removed or brought is kept`
 - `the GitHub Actions workflow deploys with the repository’s secrets and pinned actions`
 - `an empty repository gets its first commit`
 - `a branch that moved is read again once, and never forced`

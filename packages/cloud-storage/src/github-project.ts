@@ -6,6 +6,8 @@ import type { GithubSite } from '@gladoffice/platform/github-place'
 /** the site's list of its own files, beside the site and not on the web */
 export const LIST = '.gladoffice.json'
 export const WRANGLER = 'wrangler.jsonc'
+/** Pages CMS reads it at the repository's root and nowhere else, also for a site in a folder */
+export const PAGES_CMS = '.pages.yml'
 
 /** Cloudflare reads it as "the behaviour of this day"; a later one would change published sites */
 const COMPATIBILITY_DATE = '2026-12-31'
@@ -64,7 +66,7 @@ export function projectFiles(
   files: ReadonlyMap<string, Uint8Array>,
   site: GithubSite,
   worker: string,
-): { files: Map<string, Uint8Array>; config: Uint8Array } {
+): { files: Map<string, Uint8Array>; config: Uint8Array; pages?: Uint8Array } {
   const base = site.folder ? `${site.folder}/` : ''
   // the pages in a folder of their own: what is beside it never reaches the web
   const root = site.astro ? base : `${base}public/`
@@ -72,10 +74,17 @@ export function projectFiles(
   // the export's notes for developers, with the document's own name: not a page of the site
   if (!site.astro) out.delete(`${root}README.md`)
   const encode = (text: string) => new TextEncoder().encode(text)
+  let pages = site.astro && files.get(PAGES_CMS)
+  if (pages) {
+    out.delete(root + PAGES_CMS)
+    // its paths start at the repository's root
+    const text = new TextDecoder().decode(pages)
+    if (base) pages = encode(text.replace(/^( +(?:input|path): )/gm, `$1${base}`))
+  }
   if (site.actions) {
     const name = ['gladoffice', 'website', ...(site.folder?.split('/') ?? [])].join('-')
     const file = `.github/workflows/${name}.yml`
     out.set(file, encode(workflow(site, worker, file)))
   }
-  return { files: out, config: encode(wrangler(worker, !!site.astro)) }
+  return { files: out, config: encode(wrangler(worker, !!site.astro)), ...(pages ? { pages } : {}) }
 }

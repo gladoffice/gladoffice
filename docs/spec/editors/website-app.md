@@ -1097,6 +1097,17 @@ above.
 - `src/pages/blog/[...page].astro` (paginated), `blog/[slug].astro`,
   `category/[category].astro`, `tag/[tag].astro`, `404.astro` (when Article & text pages is
   on) and `rss.xml.ts`, written by hand, with no `@astrojs/rss`.
+- `.pages.yml` (decision 2026-12-31; `pages-cms.ts`): the description of the content that Pages CMS
+  (pagescms.org) edits. One collection, the posts: the fields of `src/content.config.ts` and the
+  Markdown `body`, new files named after the title, the list with title, date and category, newest
+  first; pictures go to `public/assets` and are written as `/assets/…`. `settings.content.merge` keeps front matter of the user's own that no field describes. Labels are in the site's
+  language where the editor has the word; Tags, Introduction and Alternative text are English.
+  Nothing in it for the designed pages' texts (`src/content/<page>.json`, `blog.json`): GladOffice
+  writes them again with each publish (publish-site.md, 7). A project without standard pages and
+  posts therefore has no such file: it has no collection, and nothing in it would outlast a publish.
+  With Article & text pages or List pages on and no post yet it has one, as the first article may
+  come from there. Acceptance: `a site with a blog describes its articles for a content manager, and
+nothing of the design`, `the labels for the content manager are in the language of the site`.
 - The article layout's prose CSS comes from `roleStyles` (`.article__body h2`, `p`, `ul`,
   `blockquote`, `figure`), since Markdown has no element ids.
 - **Taxonomy pages** are generated when List pages is on or the document has posts: the Astro

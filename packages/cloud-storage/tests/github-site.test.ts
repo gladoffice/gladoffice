@@ -300,6 +300,43 @@ it('a picture an article of the repository uses stays as it is there', async () 
   expect(shown()).toEqual(['bread', 'home', 'mine', 'new', 'rolls'])
 })
 
+const CMS =
+  'media:\n  input: public/assets\ncontent:\n  - name: posts\n    path: src/content/posts\n'
+
+it('.pages.yml lies at the root of the repository with the paths of the site’s folder', async () => {
+  const { github, publish } = setup({ 'package.json': '{}' })
+  const files = project({}, { '.pages.yml': CMS })
+  await publish({ files, site: { ...astro, folder: 'web/site' } })
+  expect(github.files()['.pages.yml']).toBe(
+    'media:\n  input: web/site/public/assets\ncontent:\n  - name: posts\n    path: web/site/src/content/posts\n',
+  )
+  expect(github.files()['web/site/.pages.yml']).toBeUndefined()
+  // it goes with what it describes
+  await publish({ site: { repository, folder: 'web/site' } })
+  expect(github.files()['.pages.yml']).toBeUndefined()
+})
+
+it('a .pages.yml the user changed, removed or brought is kept', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  const with_ = (cms: string) => ({ files: project({}, { '.pages.yml': cms }), site: astro })
+  await publish(with_(CMS))
+  await publish(with_('two'))
+  expect(github.files()['.pages.yml']).toBe('two')
+  github.push({ '.pages.yml': 'mine' })
+  await publish(with_(CMS))
+  await publish(with_('three'))
+  expect(github.files()['.pages.yml']).toBe('mine')
+  github.push({ '.pages.yml': null })
+  await publish(with_(CMS))
+  await publish(with_('three'))
+  expect(github.files()['.pages.yml']).toBeUndefined()
+
+  github.push({ '.pages.yml': 'brought' })
+  await publish({ ...with_(CMS), site: { ...astro, folder: 'web' } })
+  await publish({ site: { repository, folder: 'web' } })
+  expect(github.files()['.pages.yml']).toBe('brought')
+})
+
 it('the GitHub Actions workflow deploys with the repository’s secrets and pinned actions', async () => {
   const { github, publish, failure } = setup({ 'README.md': '' })
   const actions = { repository, actions: true as const }

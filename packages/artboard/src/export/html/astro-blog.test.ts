@@ -15,6 +15,7 @@ import { roleStyles } from '../../site/role-styles'
 import { articleLayout } from '../../site/article-layout'
 import { buildHtmlFiles, folderHtmlFiles, htmlPageFiles } from './bundle'
 import { articleCss, astroBlog } from './astro-blog'
+import { pagesCms } from './pages-cms'
 import { astroProject } from './astro'
 import { withBands } from './astro-bands'
 import type { GroupElement } from '../../types'
@@ -393,6 +394,32 @@ it('a picture keeps its name in the Astro project when others come before it', a
   const after = await written()
   expect(after.picture).toBe(before.picture)
   expect(after.home).toMatch(/src="assets\/[0-9a-f]{16}\.png"/)
+})
+
+it('a site with a blog describes its articles for a content manager, and nothing of the design', () => {
+  const { files } = project(site({ lists: true }))
+  const cms = text(files, '.pages.yml')
+  expect(cms).toContain('media:\n  input: public/assets\n  output: /assets\n')
+  expect(cms.match(/^ +path: .+$/gm)).toEqual(['    path: src/content/posts'])
+  expect(cms).toContain('fields: [title, date, category]')
+  expect(cms).toContain('default: { sort: date, order: desc }')
+  expect(cms).toContain('settings:\n  content:\n    merge: true\n')
+  // the same fields as the collection's schema, and the Markdown itself
+  const schema = text(files, 'src/content.config.ts').matchAll(/^    (\w+): z\./gm)
+  const fields = cms.matchAll(/- \{ name: (\w+)/g)
+  expect([...fields].map(([, name]) => name)).toEqual([
+    ...[...schema].map(([, name]) => name),
+    'body',
+  ])
+  // without a blog no file of the project outlasts the next publish
+  const plain = createDocument({ name: 'Plain', width: 1200, height: 800 })
+  plain.kind = 'site'
+  expect(project(plain).files.has('.pages.yml')).toBe(false)
+})
+
+it('the labels for the content manager are in the language of the site', async () => {
+  const cms = pagesCms(await standardStrings('de'))
+  expect(cms).toContain('{ name: title, type: string, label: "Titel", required: true }')
 })
 
 it('hidden posts stay out of the Astro project', async () => {
