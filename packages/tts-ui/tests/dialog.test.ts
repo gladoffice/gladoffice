@@ -221,7 +221,8 @@ async function pickRobot() {
 
 it('with Robot voice there is no download notice and Generate works at once', async () => {
   engine.availability.mockResolvedValue({ state: 'download', bytes: 100_000_000 })
-  engine.speakAll.mockResolvedValueOnce(RESULT)
+  const work = pending<typeof RESULT>()
+  engine.speakAll.mockReturnValueOnce(work.promise)
   await open()
   expect(q('[data-speech-download]').textContent).toContain('Robot voice needs no download.')
   // loaded while there is a connection, so it is there when the download fails
@@ -231,6 +232,7 @@ it('with Robot voice there is no download notice and Generate works at once', as
   await fireEvent.click(q('[data-speech-generate]'))
   await tick()
   expect(q('[data-speech-step]').getAttribute('data-speech-step')).toBe('generating')
+  work.resolve(RESULT)
   await settle()
   expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ voice: 'robot' }))
 })

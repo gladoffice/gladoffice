@@ -94,16 +94,19 @@ const tagged = (tag: string) =>
 describe('the sound effects library', () => {
   it('the sound library rail lists the categories with their counts', async () => {
     await browser()
-    // every sound, then each category in the rail's order (Ambience last)
+    // every sound, then each category in the rail's order (Ambience last), as English writes numbers
+    const number = (n: number) => n.toLocaleString('en')
     expect(rail().map(entry)).toEqual([
-      `All ${SFX.length}`,
+      `All ${number(SFX.length)}`,
       ...SFX_CATEGORIES.filter((c) => idsOf(c).length).map(
-        (c) => `${en[`category_${c}`]} ${idsOf(c).length}`,
+        (c) => `${en[`category_${c}`]} ${number(idsOf(c).length)}`,
       ),
     ])
     expect(rail().map(entry).at(-1)).toMatch(/^Ambience /)
     expect($('h1')!.textContent).toBe('Sound library')
-    expect($('[data-sound-library-status]')!.textContent!.trim()).toBe(`${SFX.length} sounds`)
+    expect($('[data-sound-library-status]')!.textContent!.trim()).toBe(
+      `${number(SFX.length)} sounds`,
+    )
     // a card: its name and its length
     allCards()
     expect($('[data-sound="arrow"]')!.textContent).toContain('Arrow')
