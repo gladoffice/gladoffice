@@ -1075,7 +1075,7 @@ describe('in-table page gap footnotes', () => {
       const notes = document.createElement('div')
       notes.className = 'page-gap-notes'
       setPageGaps(editor.view, [
-        { pos: rowPos, kind: 'table', cols: 1, metrics: m, notes: () => notes, notesKey: 'n1' },
+        { pos: rowPos, kind: 'table', cols: 1, metrics: m, notes: () => [notes], notesKey: 'n1' },
       ])
       const gap = editor.view.dom.querySelector('tr.page-gap')
       expect(gap?.querySelector('.page-gap-table-fill > .page-gap-notes')).toBeTruthy()

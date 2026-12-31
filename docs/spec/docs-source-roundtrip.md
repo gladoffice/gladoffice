@@ -934,8 +934,10 @@ merge field, the bookmark's name for a REF, nothing for any other. The label is 
 - **Its format.** A result put in takes the format of the field's code (its first run), as in Word,
   and what was since given to the whole paragraph (`fldFormat`, 2026-12-31). A `w:fldSimple`
   without a result has no run: the text beside it gives the format.
-- **Limits.** Formatting the paragraph changes the format of a result put in here, not the code in
-  the file, whose format Word gives to a result it puts in itself. A header draws no label.
+  The code in the file takes that format too, for the results Word puts in itself (2026-12-31): each
+  of its runs that looked like the first one. With Track Changes it is recorded there, and accepted
+  or rejected with the text around it.
+- **Limits.** A `w:fldSimple` without a result has no run to take a format. A header draws no label.
 
 Tests: `apps/docs/tests/empty-fields.test.ts` (each edit with and without Track Changes, and random
 series of edits), `own-copy-paste.test.ts` (`Docs copy and paste twice of a
@@ -1032,6 +1034,10 @@ Known limits (accepted, 2026-12-07):
   was copied from; the original part is compared as any other.
 - A page number's format switch (`PAGE \* ROMAN`) in a header or footer is not compared.
 - A field pasted twice, side by side, from another document is written as one.
+- A link, an equation or other text with marks of its own pasted into a field's result leaves a field on each
+  side of it, so Word's next update shows the result twice: the text between two parts of a field
+  stays outside it, as it must where a part was moved away.
+- A field whose only result is a note mark shows no mark on the page; the file keeps it.
 - An entry dragged, or cut and pasted, to another place within a bibliography parts the
   bibliography into several fields, as the entry has an id of its own from then on.
 - A tracked deletion of the whole first paragraph, or of the whole result, of a field over several

@@ -271,6 +271,7 @@ import {
   tableShdFill,
   onlyOleFields,
   onlyXeFields,
+  RICH_DRAWING_RE,
   paraBorderSidesOf,
   paraBordersOf,
   partXmlSpacePreserve,
@@ -1596,7 +1597,10 @@ async function buildBlockOf(
       detect.includes('<wp:inline') &&
       !RICH_DRAWING_RE.test(detect) &&
       plainText(stripTextboxes(detect.slice(0, drawingAt))).trim() === ''
-    const image = visible === '' || trailingCaption ? await extractImage(detect, ctx) : null
+    const image =
+      visible === '' || (trailingCaption && !onlyXeFields(detect))
+        ? await extractImage(detect, ctx)
+        : null
     if (image) {
       const caption = trailingCaption ? fieldDisplayOf(xml, ctx.styles, ctx.resolver) : undefined
       if (caption?.kind === 'text') {
@@ -10370,9 +10374,6 @@ async function attachImageVector(block: Block, xml: string, ctx: BuildContext): 
   const part = relPartPath(ctx, /<a:blip\b[^>]*?\br:embed="([^"]+)"/.exec(xml)?.[1])
   if (part && isMetafileMime(await imagePartMime(ctx.zip, part))) block.imageMetafile = true
 }
-
-/** drawing kinds that need a display path of their own rather than a run image */
-const RICH_DRAWING_RE = /<c:chart|<cx:chart|<dgm:|r:dm=|<lc:lockedCanvas|<wps:wsp|<w:txbxContent/
 
 /** true when the paragraph holds a picture whose media resolves (media is cached for extractRuns) */
 async function hasResolvablePicture(xml: string, ctx: BuildContext): Promise<boolean> {

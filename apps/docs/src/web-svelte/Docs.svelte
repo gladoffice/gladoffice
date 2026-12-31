@@ -445,17 +445,21 @@
                         }
                       : undefined}
                     {lang}
-                  />{/if}<EditorSurface editor={editorIdentity} /><PageNotes
-                  canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-                  notes={vm.notesInOrder('footnote')}
-                  skipIds={vm.gapNoteIds}
-                  area={vm.footnotesArea}
-                  numberOf={(n, i) => vm.noteNo('footnote', n.id, i)}
-                  onEdit={(id) => vm.editNote('footnote', id)}
-                  onDelete={(id) => vm.deleteNote('footnote', id)}
-                  {lang}
-                  kind="footnote"
-                />{#each Array.isArray(vm.endnotesAreaTop) ? vm.endnotesAreaTop : [vm.endnotesAreaTop] as placement}
+                  />{/if}<EditorSurface
+                  editor={editorIdentity}
+                />{#each vm.footnotesArea ?? [null] as area}
+                  <PageNotes
+                    canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
+                    notes={vm.notesInOrder('footnote')}
+                    skipIds={vm.gapNoteIds}
+                    {area}
+                    numberOf={(n, i) => vm.noteNo('footnote', n.id, i)}
+                    onEdit={(id) => vm.editNote('footnote', id)}
+                    onDelete={(id) => vm.deleteNote('footnote', id)}
+                    {lang}
+                    kind="footnote"
+                  />
+                {/each}{#each Array.isArray(vm.endnotesAreaTop) ? vm.endnotesAreaTop : [vm.endnotesAreaTop] as placement}
                   <PageNotes
                     canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
                     notes={vm.notesInOrder('endnote')}

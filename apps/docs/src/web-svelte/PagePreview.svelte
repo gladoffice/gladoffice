@@ -22,6 +22,7 @@
     sectionVertical,
     sectionPageBox,
     seamWindow,
+    verticalNoteAreas,
     verticalNotesBox,
     type PageNoteItem,
     type PageSlice,
@@ -385,6 +386,21 @@
       {@const noteArea = flow
         ? verticalNotePlacement(notesH, textEnds[i], slice, fill)
         : noteAreaPlacement(notesH, textEnds[i], slice, { pageH, mTop, mBottom, headerH, vOffset })}
+      {@const noteAreas = flow
+        ? verticalNoteAreas(notes, { left: mL, top: mTop, fill }, textEnds[i], slice)
+        : notes.length > 0
+          ? [
+              {
+                items: notes,
+                left: mL,
+                width: fill,
+                height: notesH,
+                ...(noteArea.top === null
+                  ? { bottom: twipsToPx(s.marginBottom) }
+                  : { top: noteArea.top }),
+              },
+            ]
+          : []}
       <!-- a stop may hang at the end of a vertical line: the window opens to the paper's edge there -->
       {@const lineEnd = sectionVertical(s)}
       {@const openTop = i === 0 || lineEnd === 'btLr' ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
@@ -584,7 +600,10 @@
                     >
                       {#if col.repeatHeader}<div
                           class="pv-clip pv-repeated-rows"
-                          style={previewStyle({ height: col.repeatHeader.height })}
+                          style={previewStyle({
+                            height: lineEnd ? rg.colWidthPx : col.repeatHeader.height,
+                            marginBottom: lineEnd ? -rg.colWidthPx : undefined,
+                          })}
                         >
                           <div
                             class="pv-offset"
@@ -593,7 +612,7 @@
                               width: wrapWOf(region.section),
                             })}
                           >
-                            <div class="doc-page pv-content">
+                            <div class="doc-page pv-content" class:pv-repeat={!!lineEnd}>
                               {@html trustedHtml(
                                 cloneKids
                                   ? prunedCloneHtml(
@@ -705,35 +724,16 @@
             slice.tables,
             { top: mTop + vOffset, left: mL, right: mR },
             wrapWOf(slice.section),
-          )}{#if notes.length > 0}<div
+          )}{#each noteAreas as { items, ...place }}<div
               class="pv-footnotes"
               class:doc-vert-notes={!!flow}
-              class:doc-notes-go-on={!!notes[0].fromPx}
-              style={previewStyle(
-                flow
-                  ? {
-                      ...noteFlowStyle(flow),
-                      ...verticalNotesBox(
-                        flow,
-                        { left: mL, top: mTop, fill },
-                        noteArea.top!,
-                        notesH,
-                      ),
-                    }
-                  : {
-                      left: mL,
-                      width: pageW - mL - mR,
-                      height: notesH,
-                      ...(noteArea.top === null
-                        ? { bottom: twipsToPx(s.marginBottom) }
-                        : { top: noteArea.top }),
-                    },
-              )}
+              class:doc-notes-go-on={!!items[0].fromPx}
+              style={previewStyle({ ...noteFlowStyle(flow), ...place })}
             >
-              {#each notes as n}{@render noteEntry(n, 'footnote', n.height, false)}
+              {#each items as n}{@render noteEntry(n, 'footnote', n.height, false)}
               {/each}
-            </div>{/if}{#if endnotesTop !== null}
-            {#each endnoteColumns(endnoteItems ?? [], endnotesTop, slice, secs) as { rows, top, left, width }}<div
+            </div>{/each}{#if endnotesTop !== null}
+            {#each endnoteColumns(endnoteItems ?? [], endnotesTop, slice, secs) as { rows, top, left, width, band }}<div
                 class={`pv-endnotes${rows[0].withSeparator ? ' with-separator' : ''}${rows[0].item.flow ? ' doc-vert-notes' : ''}`}
                 style={previewStyle(
                   rows[0].item.flow
@@ -744,6 +744,7 @@
                           { left: mL, top: mTop, fill },
                           top + noteArea.endnoteShift,
                           rows.reduce((sum, row) => sum + row.height, 0),
+                          band,
                         ),
                       }
                     : {

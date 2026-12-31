@@ -31,7 +31,7 @@ import { parseTextOutlineAttr } from '../text-outline'
 import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { FLAG_MARKS } from '../revision-fields'
-import { WRAPPER_MARKS } from './to-pm-inline'
+import { runMarks, WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
 import { unitsFormat } from '../para-units'
@@ -380,6 +380,34 @@ const wrappersOf = (node: PmNode): Run =>
     (node.marks ?? []).filter((m) => WRAPPER_MARKS.has(m.type)),
   )
 
+const RUN_OPENING =
+  /(<w:r(?:\s[^>]*)?>)(\s*<w:rPr\/>|\s*<w:rPr>[^]*?<\/w:rPr>(?!\s*<\/w:rPrChange>))?/g
+
+/** The code of a field without a result in the format its node has been given: its runs that looked
+ *  like its first one, whose format Word gives to the result. */
+function reformattedCode({ attrs, marks = [] }: PmNode): Pick<Run, 'fldXml'> {
+  const { fldXml, fldFormat } = keptRun(attrs)
+  if (!fldXml || !fldFormat) return {}
+  const rPrOf = (format: PmMark[]) => {
+    const run = runFromMarks(
+      '',
+      format.filter(({ type }) => !WRAPPER_MARKS.has(type)),
+    )
+    return mergeRPrModel(run.rawRPr ?? '', run, false)
+  }
+  const now = rPrOf(marks)
+  if (now === rPrOf(runMarks({ text: '', ...fldFormat }))) return {}
+  let first: string | undefined
+  return {
+    fldXml: fldXml.replace(RUN_OPENING, (all, open: string, rPr = '') => {
+      // each record of a tracked change has an id of its own
+      const look = (rPr as string).replace(/(<w:rPrChange\b)[^>]*/g, '$1')
+      first ??= look
+      return look === first ? open + now : all
+    }),
+  }
+}
+
 export function inlineToRuns(content: PmNode[]): Run[] {
   const runs: Run[] = []
   let active: string[] = []
@@ -450,6 +478,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
         xeTerm: String(term ?? ''),
         ...xeSwitches,
         ...keptRun(node.attrs),
+        ...reformattedCode(node),
       })
       continue
     }

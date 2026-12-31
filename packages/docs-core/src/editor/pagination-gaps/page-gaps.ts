@@ -94,9 +94,9 @@ export function makeGapEl(m: GapMetrics, kind: GapKind, cols?: number): HTMLElem
 /** Page gap anchor: el = top-level page-leading block (inserted before it); pos = document position at a mid-paragraph/mid-table break */
 export type PageGapSpec = {
   metrics: GapMetrics
-  /** Previous page's bottom footnote area (makes the positioned/sized element) and its content signature (change triggers rebuild).
+  /** Previous page's bottom footnote areas (makes the positioned/sized elements, more than one in columns of vertical text) and their content signature (change triggers rebuild).
    *  Made only when the gap is drawn: a pass makes no elements for the pages that stay as they are */
-  notes?: () => HTMLElement
+  notes?: () => HTMLElement[]
   notesKey?: string
   /** Previous page's footer / next page's header (make the positioned .page-gap-hf elements) and their content signature */
   hfEls?: Array<() => HTMLElement>
@@ -268,7 +268,7 @@ export function setPageGaps(
             band.style.inset = `0 0 ${headerHeight}px`
             el.append(band, repeatHeaderStrip.el)
           }
-          if (notes) band.appendChild(notes())
+          if (notes) band.append(...notes())
           if (hfEls && kind !== 'cut') band.append(...hfEls.map((make) => make()))
           return el
         },

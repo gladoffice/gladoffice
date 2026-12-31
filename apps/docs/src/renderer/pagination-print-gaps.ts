@@ -20,8 +20,7 @@ import {
   firstColumnDx,
   sectionVertical,
   sectionColGeom,
-  verticalNotesBox,
-  verticalNotePlacement,
+  verticalNoteAreas,
   pageAt,
   singleCutCell,
   sectionFirstPages,
@@ -546,38 +545,39 @@ export function buildPrintPageGaps(
         : {}
     // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the
     // gap enlarged by the reserved height; an in-table gap draws them in its fill
-    let notes: (() => HTMLElement) | undefined
+    let notes: (() => HTMLElement[]) | undefined
     let notesKey: string | undefined
     let notesTop: string | undefined
     let notesMetrics = metrics
     if (items.length > 0) {
       const contentW = twipsToPx(prevSec.pageWidth - prevSec.marginLeft - prevSec.marginRight)
       const bodyLeft = bodyLeftOf(prevSec, k)
-      const upright =
-        flow &&
-        verticalNotesBox(
-          flow,
-          { left: bodyLeft, top: 0, fill: contentW },
-          verticalNotePlacement(notesPx, input.textEnds[k], slices[k], contentW).top,
-          notesPx,
-        )
-      const notesLeft = upright?.left ?? bodyLeft
-      const bottom = `${metrics.marginBottom + GAP_BAND + metrics.marginTop}px`
-      notes = () => {
-        const el = makeGapNotesEl(
-          items,
-          notesLeft,
-          upright?.width ?? contentW,
-          upright?.height ?? fnH,
-          footnoteLineHeightPx(prevSec.docGrid),
-          (id) => editNote('footnote', id),
-        )
-        if (flow) Object.assign(el.style, { top: 'auto', bottom })
-        else if (notesTop) el.style.top = notesTop
-        return el
-      }
-      notesKey = `${getLang()}:${Math.round(notesPx)}:${notesLeft.toFixed(1)}:${items.map((n) => `${n.no}${n.text}${n.fromPx ?? ''}`).join('|')}`
-      if (flow) notesKey += `:${bottom}:${flow.mode}${flow.linePx}`
+      const page = { left: bodyLeft, top: 0, fill: contentW }
+      const areas = flow
+        ? verticalNoteAreas(items, page, input.textEnds[k], slices[k])
+        : [{ items, left: bodyLeft, top: 0, width: contentW, height: fnH }]
+      const boxes = areas.map((area) => ({
+        ...area,
+        bottom: flow
+          ? `${prevContentH - area.top - area.height + metrics.marginBottom + GAP_BAND + metrics.marginTop}px`
+          : '',
+      }))
+      notes = () =>
+        boxes.map((area) => {
+          const el = makeGapNotesEl(
+            area.items,
+            area.left,
+            area.width,
+            area.height,
+            footnoteLineHeightPx(prevSec.docGrid),
+            (id) => editNote('footnote', id),
+          )
+          if (flow) Object.assign(el.style, { top: 'auto', bottom: area.bottom })
+          else if (notesTop) el.style.top = notesTop
+          return el
+        })
+      notesKey = `${getLang()}:${Math.round(notesPx)}:${boxes.map((b) => `${b.left.toFixed(1)}${b.bottom}`)}:${items.map((n) => `${n.no}${n.text}${n.fromPx ?? ''}${n.band ?? ''}`).join('|')}`
+      if (flow) notesKey += `:${flow.mode}${flow.linePx}`
       notesMetrics = { ...metrics, marginBottom: metrics.marginBottom + fnH }
     }
     const markShown = () => items.forEach((n) => gapIds.add(n.id))
