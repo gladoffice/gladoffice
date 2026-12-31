@@ -20,6 +20,7 @@ use super::converted_names::ConvertedNames;
 use super::csv_import::escape_cell_text;
 use super::memory_files::{self as fs, File};
 use super::xls_arrays::{self, ArrayRange};
+use super::xlsb_formats::XlsbFormats;
 use crate::SidecarError;
 use crate::convert::{cell_xml, convert_to_xlsx};
 use crate::xlsx_package::{
@@ -254,11 +255,20 @@ fn convert_by_cell(source: &Path, target: &Path) -> Result<(), SidecarError> {
     check_sheet_names(&names)?;
     let elements = FormulaElements::of(&workbook, source);
     let date1904 = matches!(&workbook, Sheets::Xlsb(book) if book.has_1904_epoch());
+    let own_styles = styles_with_times();
+    let mut formats = match &workbook {
+        Sheets::Xlsb(_) => XlsbFormats::of(source, &own_styles, OWN_XFS),
+        _ => None,
+    };
     let mut sheet_xmls = Vec::with_capacity(names.len());
     for (index, name) in names.iter().enumerate() {
         let (cells, formulas) = sheet_cells(&mut workbook, name)
             .map_err(|error| SidecarError::Workbook(format!("Sheet {name}: {error}")))?;
-        sheet_xmls.push(worksheet_xml(&cells, elements.of_cells(index, formulas)));
+        let formulas = elements.of_cells(index, formulas);
+        sheet_xmls.push(match &mut formats {
+            Some(formats) => worksheet_xml(&cells, formulas, formats.of_sheet(name)),
+            None => worksheet_xml(&cells, formulas, |_| None),
+        });
     }
     write_package(
         target,
@@ -266,7 +276,7 @@ fn convert_by_cell(source: &Path, target: &Path) -> Result<(), SidecarError> {
         &elements.names.xml,
         &sheet_xmls,
         &[],
-        &styles_with_times(),
+        formats.as_ref().map_or(&own_styles, |it| &it.styles),
         date1904,
     )
 }
@@ -350,6 +360,9 @@ fn time_style(value: &Data) -> Option<u16> {
     }
 }
 
+/// The cell formats of `styles_with_times`.
+const OWN_XFS: u16 = 5;
+
 /// STYLES_XML with `h:mm:ss` as xf 4.
 fn styles_with_times() -> String {
     STYLES_XML.replacen(r#"<cellXfs count="4">"#, r#"<cellXfs count="5">"#, 1).replacen(
@@ -359,12 +372,18 @@ fn styles_with_times() -> String {
     )
 }
 
-fn worksheet_xml(cells: &[(Position, Data)], mut formulas: HashMap<Position, String>) -> String {
+/// `format_of` is asked once for each cell, in their order.
+fn worksheet_xml(
+    cells: &[(Position, Data)],
+    mut formulas: HashMap<Position, String>,
+    mut format_of: impl FnMut(Position) -> Option<u16>,
+) -> String {
     let mut written: Vec<(Position, String)> = Vec::with_capacity(cells.len());
     for (position, value) in cells {
         let formula = formulas.remove(position);
+        let style = format_of(*position).or_else(|| time_style(value));
         written.extend(
-            cell_xml(*position, value, formula.as_deref(), time_style(value))
+            cell_xml(*position, value, formula.as_deref(), style)
                 .map(|cell| (*position, cell)),
         );
     }

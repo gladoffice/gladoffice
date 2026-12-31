@@ -1708,9 +1708,15 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - XLS and XLSB keep the workbook date system, including for times and formula results.
       XLSB future functions keep their Excel names, including nested calls. An unreadable
-      call leaves the stored result. A time of day and a duration of an XLSB show as such, not as
-      dates; its other number formats are not read. Acceptance: `binary_workbooks_keep_the_1904_epoch`,
-      `xlsb_future_functions_and_stored_values`, `a_time_and_a_duration_of_an_xlsb_are_no_dates`.
+      call leaves the stored result. The cells of an XLSB keep their number formats (2026-12-31,
+      `xlsb_formats.rs`): the style index of the cell records and the format tables of
+      `xl/styles.bin`, which calamine does not give, are read beside it; fonts, fills, borders
+      and the formats of empty cells are not. Where a format cannot be read, a date shows as a
+      short date, a time of day and a duration as such, and any other number plain. Acceptance:
+      `binary_workbooks_keep_the_1904_epoch`, `xlsb_future_functions_and_stored_values`,
+      `an_xlsb_keeps_the_number_formats_of_its_cells`,
+      `an_xlsb_format_that_cannot_be_read_leaves_the_cell_plain`,
+      `a_time_and_a_duration_of_an_xlsb_are_no_dates`.
     - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
       corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
       `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel
