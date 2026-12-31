@@ -7,6 +7,7 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { PictureDoc } from '../doc'
 import type { Pixels } from '../pixels'
 import { contentBox } from '../transform'
+import type { Affine } from './affine'
 import { addTextLayer, type TextSpec } from './commit'
 import { textExtra } from './extra'
 import { drawnLines, splitLines, underline, type Measure } from './layout'
@@ -14,7 +15,7 @@ import { alongPath } from './on-path'
 import { baseStyle, runsOf, type RunStyle } from './runs'
 import { warpPixels } from './warp'
 
-export { runsOf, type Measure, type RunStyle, type TextSpec }
+export { runsOf, type Affine, type Measure, type RunStyle, type TextSpec }
 
 /** what draws the SVG: the families a run's font draws in (first its own), their measure, the rasteriser */
 export interface SvgText {
@@ -36,6 +37,7 @@ export function textSvg(
   width: number,
   height: number,
   using: Omit<SvgText, 'raster'>,
+  transform?: Affine,
 ): string {
   const extra = textExtra(spec.box.extra)
   const runs = runsOf(spec)
@@ -89,6 +91,7 @@ export function textSvg(
           )
       }
   // the canvas strokes every piece first at twice the width, then fills them all over it
+  const turned = transform ? ` transform="matrix(${transform.join(' ')})"` : ''
   const stroke =
     extra.strokeWidth > 0
       ? `<g fill="none" stroke="${escapeMarkup(extra.strokeColor)}" stroke-width="${extra.strokeWidth * 2}" stroke-linejoin="round">${shapes.map((s) => s(() => '')).join('')}</g>`
@@ -99,7 +102,7 @@ export function textSvg(
     defs += `<filter id="shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><feDropShadow dx="${extra.shadowX}" dy="${extra.shadowY}" stdDeviation="${extra.shadowBlur / 2}" flood-color="${escapeMarkup(extra.shadowColor)}" flood-opacity="${extra.shadowOpacity / 100}"/></filter>`
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
-    `<defs>${defs}</defs><g${extra.shadow ? ' filter="url(#shadow)"' : ''}>${stroke}${fill}</g></svg>`
+    `<defs>${defs}</defs><g${extra.shadow ? ' filter="url(#shadow)"' : ''}${turned}>${stroke}${fill}</g></svg>`
   )
 }
 
@@ -107,11 +110,12 @@ export async function commitSvgText(
   doc: PictureDoc,
   spec: TextSpec,
   using: SvgText,
+  transform?: Affine,
 ): Promise<void> {
   if (!spec.value.trim()) return
-  const svg = textSvg(spec, doc.width, doc.height, using)
+  const svg = textSvg(spec, doc.width, doc.height, using, transform)
   let pixels = await using.raster(svg, doc.width, doc.height)
   const box = spec.warp && !spec.path && contentBox(pixels)
   if (box) pixels = warpPixels(pixels, box, spec.warp!)
-  addTextLayer(doc, spec, { pixels })
+  addTextLayer(doc, spec, { pixels }, transform)
 }

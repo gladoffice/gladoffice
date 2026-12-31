@@ -24,6 +24,16 @@ export default {
   ocrAddLayers: 'टेक्स्ट की परतों के रूप में जोड़ें',
   ocrTooManyLayers:
     'बनने वाली टेक्स्ट लेयर की संख्या: {count}। इनके लिए {mb} MB चाहिए, जो {limit} MB की सीमा से ज़्यादा है। कम पंक्तियाँ चुनकर टेक्स्ट की पहचान फिर से करें या टेक्स्ट कॉपी करें।',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrGround: 'Repaired ground',
   smartFill: 'स्मार्ट',
   aiFillHint:
     'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ। पहली बार इस्तेमाल करने पर मॉडल डाउनलोड होगा (लगभग 14 MB)।',

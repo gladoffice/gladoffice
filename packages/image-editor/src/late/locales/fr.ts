@@ -24,6 +24,16 @@ export default {
   ocrAddLayers: 'Ajouter comme calques de texte',
   ocrTooManyLayers:
     'Nombre de calques de texte : {count}. Il faudrait {mb} MB, au-delà de la limite de {limit} MB. Sélectionnez moins de lignes et relancez la reconnaissance, ou copiez le texte.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Intelligent',
   aiFillHint:
     'Supprimez un objet ou un défaut à l’aide d’un modèle d’IA. Il se télécharge à la première utilisation (environ 14 MB).',

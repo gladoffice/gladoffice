@@ -18,6 +18,8 @@
   import type { DialogProps } from '../tools/context'
   import { ocrArea } from './area'
   import { recognize as read } from './engine'
+  import type { Reading } from './fonts'
+  import OcrFonts from './OcrFonts.svelte'
   import {
     lineSpec,
     linesOf,
@@ -41,6 +43,7 @@
   let language = $state(rememberedOcrLanguage(ctx.lang ?? 'en'))
   let phase = $state<'idle' | 'running' | 'done' | 'failed'>('idle')
   let lines = $state.raw<OcrLine[]>([])
+  let reading = $state.raw<Reading>()
   let result = $state('')
   let copied = $state(false)
   let tooMany = $state('')
@@ -52,35 +55,48 @@
   /** stops the reading: the notice's Cancel and Escape, closing the dialog */
   let stop: AbortController | null = null
 
-  async function recognize() {
-    phase = 'running'
-    copied = false
-    tooMany = ''
+  let working = $state(false)
+  /** runs `work` with the editor held, its share in the notice, and the notice's Cancel and Escape */
+  async function long(
+    key: LateKey,
+    work: (signal: AbortSignal, progress: (share: number) => void) => Promise<void>,
+  ): Promise<'done' | 'stopped' | 'failed'> {
+    working = true
     ctx.hold('ocr')
-    ctx.notice(ot('ocrRecognising', { percent: ctx.percent(0) }))
+    ctx.notice(ot(key, { percent: ctx.percent(0) }))
     const own = (stop = new AbortController())
     ctx.cancellable().addEventListener('abort', () => own.abort(), { once: true })
     try {
       // the notice paints before the area is flattened and the engine loads
       await nextPaint()
       own.signal.throwIfAborted()
-      const area = ocrArea(ctx.doc)
-      const pass = await read(area.pixels, ocrLanguagesWith(language), own.signal, (share) => {
-        if (!own.signal.aborted) ctx.notice(ot('ocrRecognising', { percent: ctx.percent(share) }))
+      await work(own.signal, (share) => {
+        if (!own.signal.aborted) ctx.notice(ot(key, { percent: ctx.percent(share) }))
       })
-      lines = linesOf(pass.words, pass.rotation, area.pixels.width, area.pixels.height, [
-        area.box[0],
-        area.box[1],
-      ])
-      result = textOf(lines)
-      phase = 'done'
+      return 'done'
     } catch (error) {
-      phase = isPlatformCancellation(error) ? 'idle' : 'failed'
+      return isPlatformCancellation(error) ? 'stopped' : 'failed'
     } finally {
       stop = null
+      working = false
       ctx.notice('')
       ctx.release('ocr')
     }
+  }
+
+  async function recognize() {
+    phase = 'running'
+    copied = false
+    tooMany = ''
+    const how = await long('ocrRecognising', async (signal, progress) => {
+      const area = ocrArea(ctx.doc)
+      const pass = await read(area.pixels, ocrLanguagesWith(language), signal, progress)
+      const offset = [area.box[0], area.box[1]] as const
+      lines = linesOf(pass.words, pass.rotation, area.pixels.width, area.pixels.height, offset)
+      reading = { pixels: area.pixels, offset, pass, language }
+      result = textOf(lines)
+    })
+    phase = how === 'done' ? 'done' : how === 'stopped' ? 'idle' : 'failed'
   }
 
   async function copy() {
@@ -163,6 +179,9 @@
       {#if tooMany}
         <p role="alert" data-pe-ocr-too-many>{tooMany}</p>
       {/if}
+      {#key reading}
+        <OcrFonts {ctx} reading={reading!} {lines} {long} disabled={working} />
+      {/key}
     {/if}
   </div>
   <div class="gladoffice-dialog-actions">

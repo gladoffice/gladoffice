@@ -44,6 +44,13 @@ function unturnBox(
   return [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)]
 }
 
+/** a reading's words line by line, in the order of `linesOf` */
+export function wordsByLine(words: readonly OcrWord[]): OcrWord[][] {
+  const byLine = new Map<number, OcrWord[]>()
+  for (const w of words) byLine.set(w.line, [...(byLine.get(w.line) ?? []), w])
+  return [...byLine.keys()].sort((a, b) => a - b).map((n) => byLine.get(n)!)
+}
+
 /**
  * The words of a reading as lines in reading order, their boxes back in the picture: the
  * reading was of an area of `width` × `height` at `offset`, turned `rotation`.
@@ -55,26 +62,21 @@ export function linesOf(
   height: number,
   offset: readonly [number, number],
 ): OcrLine[] {
-  const byLine = new Map<number, OcrWord[]>()
-  for (const w of words) byLine.set(w.line, [...(byLine.get(w.line) ?? []), w])
-  return [...byLine.keys()]
-    .sort((a, b) => a - b)
-    .map((n) => {
-      const line = byLine.get(n)!
-      const read: Box = [
-        Math.min(...line.map((w) => w.x0)),
-        Math.min(...line.map((w) => w.y0)),
-        Math.max(...line.map((w) => w.x1)),
-        Math.max(...line.map((w) => w.y1)),
-      ]
-      const [x0, y0, x1, y1] = unturnBox(read, rotation, width, height)
-      return {
-        text: joinOcrWords(line.map((w) => w.text)),
-        block: line[0]!.block,
-        box: [x0 + offset[0], y0 + offset[1], x1 + offset[0], y1 + offset[1]],
-        thickness: read[3] - read[1],
-      }
-    })
+  return wordsByLine(words).map((line) => {
+    const read: Box = [
+      Math.min(...line.map((w) => w.x0)),
+      Math.min(...line.map((w) => w.y0)),
+      Math.max(...line.map((w) => w.x1)),
+      Math.max(...line.map((w) => w.y1)),
+    ]
+    const [x0, y0, x1, y1] = unturnBox(read, rotation, width, height)
+    return {
+      text: joinOcrWords(line.map((w) => w.text)),
+      block: line[0]!.block,
+      box: [x0 + offset[0], y0 + offset[1], x1 + offset[0], y1 + offset[1]],
+      thickness: read[3] - read[1],
+    }
+  })
 }
 
 /** the lines as one text: a line each, a blank line between blocks */

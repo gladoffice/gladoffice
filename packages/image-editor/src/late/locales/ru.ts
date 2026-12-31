@@ -23,6 +23,16 @@ export default {
   ocrAddLayers: 'Добавить как текстовые слои',
   ocrTooManyLayers:
     'Число текстовых слоёв: {count}. Для них потребуется {mb} MB памяти при допустимых {limit} MB. Выберите меньше строк и запустите распознавание ещё раз или скопируйте текст.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Умная',
   aiFillHint:
     'Удалите объект или дефект с помощью модели ИИ. При первом использовании модель скачается (около 14 MB).',

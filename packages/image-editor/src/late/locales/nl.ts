@@ -23,6 +23,16 @@ export default {
   ocrAddLayers: 'Toevoegen als tekstlagen',
   ocrTooManyLayers:
     'Aantal aan te maken tekstlagen: {count}. Daarvoor is {mb} MB nodig, meer dan de limiet van {limit} MB. Selecteer minder regels en probeer de tekst opnieuw te herkennen, of kopieer de tekst.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Slim',
   aiFillHint:
     'Verwijder met een AI-model een object of oneffenheid. Het model wordt bij het eerste gebruik gedownload (ongeveer 14 MB).',

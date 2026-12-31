@@ -24,6 +24,16 @@ export default {
   ocrAddLayers: 'Přidat jako textové vrstvy',
   ocrTooManyLayers:
     'Počet textových vrstev: {count}. Potřebovaly by {mb} MB paměti, což překračuje limit {limit} MB. Vyberte méně řádků a zopakujte rozpoznání, nebo text zkopírujte.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Chytrá',
   aiFillHint:
     'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu. Při prvním použití se model stáhne (asi 14 MB).',

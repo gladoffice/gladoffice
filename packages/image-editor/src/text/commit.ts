@@ -313,17 +313,26 @@ const sourceOf = (drawn: Drawn, spec: TextSpec, transform?: Affine): TextSource 
 })
 
 /** draws the text into a new layer named after its first line (one undo step, 'text'); the layer keeps its source */
-export async function commitText(ctx: Pick<ToolContext, 'doc'>, spec: TextSpec): Promise<void> {
+export async function commitText(
+  ctx: Pick<ToolContext, 'doc'>,
+  spec: TextSpec,
+  transform?: Affine,
+): Promise<void> {
   const { doc } = ctx
   if (!spec.value.trim()) return
-  addTextLayer(doc, spec, (await render(doc, spec)).drawn)
+  addTextLayer(doc, spec, (await render(doc, spec, transform)).drawn, transform)
 }
 
 /** a drawn text as a new layer named after its first line (one undo step, 'text'), keeping its source */
-export function addTextLayer(doc: PictureDoc, spec: TextSpec, drawn: Drawn): void {
+export function addTextLayer(
+  doc: PictureDoc,
+  spec: TextSpec,
+  drawn: Drawn,
+  transform?: Affine,
+): void {
   const layer = doc.addLayer(drawn.pixels, nameOf(spec.value), 'text')
   if (drawn.outside) layer.outside = drawn.outside
-  layer.text = sourceOf(drawn, spec)
+  layer.text = sourceOf(drawn, spec, transform)
 }
 
 /** how far a text layer's lettering has moved since it was drawn (Move, nudges) */

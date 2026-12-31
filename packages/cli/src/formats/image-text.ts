@@ -12,6 +12,7 @@ import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import {
   commitSvgText,
   runsOf,
+  type Affine,
   type Measure,
   type TextSpec,
 } from '@gladoffice/image-editor/text/svg'
@@ -134,7 +135,11 @@ const appOnly = (why: string) =>
   )
 
 /** `ApplyEnv.text` on the command line: the text drawn by resvg into a new text layer */
-export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<void> {
+export async function headlessText(
+  doc: PictureDoc,
+  spec: TextSpec,
+  transform?: Affine,
+): Promise<void> {
   if (spec.box.extra.vertical === true) throw appOnly('vertical text is drawn by the app')
   // a stretch is one text in the face of its first letter: resvg drew the other script's
   // letters of "אב مرحبا" in none
@@ -235,39 +240,44 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
     return { width, ascent: primary.font.ascent * em, descent: -primary.font.descent * em }
   }
   const { Resvg } = await resvg()
-  await commitSvgText(doc, spec, {
-    families: (font) => (stacks.get(font) ?? [own(font)]).filter((f) => f !== PACKAGED_NOTO),
-    // a right-to-left stretch stays one run, which resvg orders and shapes in its script; the
-    // stretches keep their order, as in a left-to-right line
-    faces: (text, style) => {
-      const runs = (part: string) => byFace(part, style).map((r) => named(r.text, r.face))
-      const out: { text: string; family: string }[] = []
-      let at = 0
-      for (const { 0: stretch, index } of text.matchAll(RIGHT_TO_LEFT)) {
-        out.push(...runs(text.slice(at, index)), named(stretch, byFace(stretch, style)[0]!.face))
-        at = index + stretch.length
-      }
-      return [...out, ...runs(text.slice(at))]
+  await commitSvgText(
+    doc,
+    spec,
+    {
+      families: (font) => (stacks.get(font) ?? [own(font)]).filter((f) => f !== PACKAGED_NOTO),
+      // a right-to-left stretch stays one run, which resvg orders and shapes in its script; the
+      // stretches keep their order, as in a left-to-right line
+      faces: (text, style) => {
+        const runs = (part: string) => byFace(part, style).map((r) => named(r.text, r.face))
+        const out: { text: string; family: string }[] = []
+        let at = 0
+        for (const { 0: stretch, index } of text.matchAll(RIGHT_TO_LEFT)) {
+          out.push(...runs(text.slice(at, index)), named(stretch, byFace(stretch, style)[0]!.face))
+          at = index + stretch.length
+        }
+        return [...out, ...runs(text.slice(at))]
+      },
+      slanted: (font) => !HOSTED[own(font)]?.italic,
+      measure,
+      raster: async (svg, width, height) => {
+        const r = new Resvg(svg, {
+          font: {
+            fontBuffers: [...faces.values()].map((f) => f.bytes),
+            defaultFontFamily: 'Noto Sans',
+          },
+        })
+        const image = r.render()
+        const data = new Uint8ClampedArray(image.pixels)
+        image.free()
+        r.free()
+        // resvg's pixels are premultiplied; a layer's, as a canvas's getImageData, are not
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3]!
+          if (a && a < 255) for (let k = i; k < i + 3; k++) data[k] = (data[k]! * 255) / a
+        }
+        return { width, height, data }
+      },
     },
-    slanted: (font) => !HOSTED[own(font)]?.italic,
-    measure,
-    raster: async (svg, width, height) => {
-      const r = new Resvg(svg, {
-        font: {
-          fontBuffers: [...faces.values()].map((f) => f.bytes),
-          defaultFontFamily: 'Noto Sans',
-        },
-      })
-      const image = r.render()
-      const data = new Uint8ClampedArray(image.pixels)
-      image.free()
-      r.free()
-      // resvg's pixels are premultiplied; a layer's, as a canvas's getImageData, are not
-      for (let i = 0; i < data.length; i += 4) {
-        const a = data[i + 3]!
-        if (a && a < 255) for (let k = i; k < i + 3; k++) data[k] = (data[k]! * 255) / a
-      }
-      return { width, height, data }
-    },
-  })
+    transform,
+  )
 }

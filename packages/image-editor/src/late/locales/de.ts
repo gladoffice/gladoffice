@@ -24,6 +24,16 @@ export default {
   ocrAddLayers: 'Als Textebenen hinzufügen',
   ocrTooManyLayers:
     'Anzahl der Textebenen: {count}. Dafür wären {mb} MB nötig, mehr als das Limit von {limit} MB. Wählen Sie weniger Zeilen und starten Sie die Texterkennung erneut oder kopieren Sie den Text.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Intelligent',
   aiFillHint:
     'Entfernt Objekte oder Bildfehler mit einem KI-Modell. Beim ersten Einsatz wird das Modell heruntergeladen (ca. 14 MB).',
