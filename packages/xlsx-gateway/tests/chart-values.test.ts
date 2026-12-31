@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { chartDataFromValues } from '../src/domain/chart-visual'
 import { applyChartEdit } from '../src/gateway/xlsx-chart'
 import { buildChartXml } from '../src/gateway/xlsx-drawing-add'
-import { blanksOf } from '../src/glad/chart-values'
+import { blanksOf, withCategoryFormat } from '../src/glad/chart-values'
 
 const chart = (chartType: 'line' | 'scatter') =>
   buildChartXml({
@@ -63,5 +63,57 @@ describe('a blank cell of a chart', () => {
       seriesSet: [{ name: 'N', values: [0, 5], blanks: [0] }],
     })
     expect(points(replaced)).toEqual([['1', '5']])
+  })
+})
+
+describe('the categories of a new chart', () => {
+  const dates = [
+    ['Day', 'Sales'],
+    [45351, 4],
+    [null, 5],
+    [45353, 6],
+  ]
+  const series = {
+    name: 'Sales',
+    categories: ['45351', '', '45353'],
+    values: [4, 5, 6],
+    valuesRef: "'My Data'!$C$2:$C$4",
+    categoriesRef: "'My Data'!$B$2:$B$4",
+  }
+  const formatAt = (row: number, column: number) => (row === 1 && column === 1 ? 'd "&" mmm' : '')
+
+  it('have the format of their first cell when they are numbers', () => {
+    const [one] = withCategoryFormat([series], 'B1:C4', dates, formatAt)
+    expect(one!.categoryFormat).toBe('d "&" mmm')
+    const across = { ...series, categoriesRef: "'My Data'!$C$1:$D$1" }
+    const row = [['Day', 1, 2]]
+    expect(withCategoryFormat([across], 'B1:D1', row)[0]!.categoryFormat).toBe('General')
+  })
+
+  it('have none when one of them is text', () => {
+    const text = dates.map((row, at) => (at === 3 ? ['2024', 6] : row))
+    expect(withCategoryFormat([series], 'B1:C4', text, formatAt)[0]).toEqual(series)
+  })
+
+  it('are saved as numbers with that format, and as text once one is text', () => {
+    const saved = (categories: string[], categoryFormat?: string) =>
+      buildChartXml({
+        chartType: 'column',
+        title: 'T',
+        series: [{ ...series, categories, categoryFormat }],
+      })
+    const cat = (xml: string) => /<c:cat>.*<\/c:cat>/s.exec(xml)![0]
+    const xml = saved(series.categories, 'd "&" mmm')
+    expect(cat(xml)).toBe(
+      '<c:cat><c:numRef><c:f>&#39;My Data&#39;!$B$2:$B$4</c:f><c:numCache>' +
+        '<c:formatCode>d &quot;&amp;&quot; mmm</c:formatCode><c:ptCount val="3"/>' +
+        '<c:pt idx="0"><c:v>45351</c:v></c:pt><c:pt idx="2"><c:v>45353</c:v></c:pt>' +
+        '</c:numCache></c:numRef></c:cat>',
+    )
+    expect(xml).toContain('<c:numFmt formatCode="General" sourceLinked="1"/><c:crossAx')
+    // the reader asks the cells
+    expect(cat(saved(series.categories, 'General'))).not.toContain('formatCode')
+    expect(cat(saved(['45351', '', 'n/a'], 'd "&" mmm'))).toContain('<c:strRef>')
+    expect(cat(saved(series.categories))).toContain('<c:strRef>')
   })
 })

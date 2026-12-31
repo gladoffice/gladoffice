@@ -46,6 +46,25 @@ function setChart(out: string, xml: string) {
 const seriesNames = (xml: string) =>
   [...xml.matchAll(/<c:ser>[\s\S]*?<c:tx>[\s\S]*?<c:v>([^<]*)<\/c:v>/g)].map((m) => m[1])
 
+it('addChart over dates saves them as numbers, in the format of their cells', async () => {
+  const out = await book(tempDir())
+  const cells = [45351, 45352, 45353].map((value, at) => ({
+    op: 'setCell',
+    address: `A${at + 2}`,
+    value,
+  }))
+  const format = { op: 'formatRange', range: 'A2:A4', format: { numberFormat: 'd mmm' } }
+  const chart = { op: 'addChart', chartType: 'column', dataRange: 'A1:B4', columns: ['A', 'B'] }
+  for (const ops of [[{ op: 'setCell', address: 'A1', value: '' }, ...cells, format], [chart]]) {
+    const result = await apply(out, ops)
+    expect(result.code, result.stdout).toBe(0)
+  }
+  // in a later batch the format is only in the file: the chart leaves it to the cells
+  expect(chartXml(out)).toMatch(
+    /<c:cat><c:numRef><c:f>[^<]*<\/c:f><c:numCache><c:ptCount val="3"\/><c:pt idx="0"><c:v>45351</,
+  )
+})
+
 describe('editChart seriesData', () => {
   it('switches a combo using cells changed in the same batch', async () => {
     const out = await combo()

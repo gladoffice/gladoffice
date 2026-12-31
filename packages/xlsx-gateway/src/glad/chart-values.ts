@@ -4,7 +4,9 @@
 // (docs/spec/sheets-agent.md, Chart series). Text is 0 in Excel too; a formula error is a gap, as
 // the reader of a file's stored points has it.
 
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { startTagText, xmlTags } from '@gladoffice/platform/xml-tag'
+import { parseRange } from '../domain/cell-address'
 import type { ChartSeriesVisualState } from '../domain/chart-visual'
 
 // openpyxl binds the chart namespace as the default. The writers use c: and a:.
@@ -63,6 +65,57 @@ export function blanksOf(cells: readonly unknown[]): { blanks?: number[] } {
   const blanks = cells.flatMap((cell, at) => (isGap(cell) ? [at] : []))
   return blanks.length > 0 ? { blanks } : {}
 }
+
+export type NumberFormatAt = (row: number, column: number) => string | undefined
+
+/** A new chart's series, built from the cells of `dataRange`. Categories that are numbers have
+ * the format of their first cell, which Excel takes too; those that are text have none. */
+export function withCategoryFormat(
+  series: readonly ChartSeriesVisualState[],
+  dataRange: string,
+  values: readonly (readonly unknown[])[],
+  formatAt: NumberFormatAt = () => undefined,
+): ChartSeriesVisualState[] {
+  const origin = parseRange(dataRange)
+  return series.map((one) => {
+    const range = one.categoriesRef?.slice(one.categoriesRef.lastIndexOf('!') + 1)
+    if (range === undefined) return one
+    const { startRow, endRow, startColumn, endColumn } = parseRange(range.replaceAll('$', ''))
+    const cells = values
+      .slice(startRow - origin.startRow, endRow - origin.startRow + 1)
+      .flatMap((row) =>
+        row.slice(startColumn - origin.startColumn, endColumn - origin.startColumn + 1),
+      )
+      .filter((cell) => cell !== null && cell !== undefined && cell !== '')
+    if (cells.length === 0 || cells.some((cell) => typeof cell !== 'number')) return one
+    return { ...one, categoryFormat: formatAt(startRow, startColumn) || 'General' }
+  })
+}
+
+/** `c:cat` data for categories that are numbers, or undefined where one is text now. A General
+ * format is left out: a reader then takes that of the cells. */
+export function numericCategoriesXml(
+  {
+    categoryFormat,
+    categoriesRef,
+  }: Pick<ChartSeriesVisualState, 'categoryFormat' | 'categoriesRef'>,
+  categories: readonly string[],
+): string | undefined {
+  if (categoryFormat === undefined || categoriesRef === undefined) return undefined
+  if (!categories.every((value) => Number.isFinite(Number(value)))) return undefined
+  const empty = categories.flatMap((value, at) => (value.trim() === '' ? [at] : []))
+  const code = formatCodeXml(categoryFormat)
+  return (
+    `<c:numRef><c:f>${escapeMarkup(categoriesRef)}</c:f><c:numCache>${code}` +
+    `<c:ptCount val="${categories.length}"/>${numPoints(categories.map(Number), empty)}` +
+    '</c:numCache></c:numRef>'
+  )
+}
+
+export const formatCodeXml = (format: string | undefined): string =>
+  format === undefined || format === 'General'
+    ? ''
+    : `<c:formatCode>${escapeMarkup(format)}</c:formatCode>`
 
 export function numPoints(values: readonly number[], blanks: readonly number[] = []): string {
   const gaps = new Set(blanks)

@@ -33,6 +33,7 @@ import {
   shapeTextKeyAction,
 } from './install'
 import { ImageVisual, OleVisual, SlicerVisual, ShapeVisual } from './shape-image'
+import { ChartDates1904 } from './chart-numbers'
 import { ChartVisual } from './chart-visual'
 
 /// Anchor-frame pixel size at install time — the shape renderer needs the
@@ -40,6 +41,17 @@ import { ChartVisual } from './chart-visual'
 export interface ShapeFrame {
   readonly width: number
   readonly height: number
+}
+
+function WorkbookChart({
+  file,
+  ...props
+}: React.ComponentProps<typeof ChartVisual> & { readonly file: VisualHost }): React.JSX.Element {
+  return (
+    <ChartDates1904.Provider value={file.date1904 === true}>
+      <ChartVisual {...props} />
+    </ChartDates1904.Provider>
+  )
 }
 
 export function WorkbookVisual({
@@ -55,7 +67,8 @@ export function WorkbookVisual({
 }): React.JSX.Element {
   if (visual.kind === 'chart' && visual.chart) {
     return (
-      <ChartVisual
+      <WorkbookChart
+        file={file}
         chart={visual.chart}
         visualId={visual.id}
         chartPath={visual.chartPath}
@@ -693,7 +706,8 @@ export function EditableShapeVisual({
       }
     >
       {visual.kind === 'chart' && visual.chart ? (
-        <ChartVisual
+        <WorkbookChart
+          file={file}
           chart={visual.chart}
           visualId={visual.id}
           chartPath={visual.chartPath}

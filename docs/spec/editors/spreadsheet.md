@@ -1114,6 +1114,15 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   show the same; the file keeps its codes and numbers. Docs' and Slides' charts are not concerned.
   Acceptance (unit, `apps/sheets/tests/chart-region.test.ts`): `a chart's axis, labels and
 categories follow the Region`, `a chart in en-US is as before`, `text categories stay as written`.
+  Dates in a chart count from the workbook's epoch, 1904 too (`a %s of a 1904 workbook shows the
+dates of its cells`). A chart inserted from cells whose categories are all numbers has the number
+  format of the first of them at once, as Excel takes it, in the editor, by its assistant and by the
+  CLI, and is saved with numbers for them (`c:numRef`), not text. A chart keeps that format when its
+  cells get another one. Acceptance (unit): `a chart of dates has the format of its cells before it
+is saved` (`apps/sheets/tests/ribbon-home-insert.test.ts`), `have the format of their first cell
+when they are numbers`, `are saved as numbers with that format, and as text once one is text`
+  (`packages/xlsx-gateway/tests/chart-values.test.ts`), `addChart over dates saves them as numbers,
+in the format of their cells` (`packages/cli/tests/xlsx-chart-series.test.ts`).
   Acceptance (Rust) `region_csv_reads_the_word_after_the_year`,
   (unit, `packages/sheets-core/tests/region-input.test.ts`)
   `only the short date’s word may follow the year`, `a typed date accepts English and regional AM and PM`,
