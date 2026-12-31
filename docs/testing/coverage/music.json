@@ -508,6 +508,15 @@
       "status": "covered"
     },
     {
+      "id": "op.setTrackTab",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schema-staff.ts",
+      "tests": [
+        "packages/music-core/tests/tab.test.ts › the capo and the tuning move the frets, not the pitches"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.freezeTrack",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",

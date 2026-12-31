@@ -38,10 +38,10 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 **Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
-`schema` is the major version. This version reads **2.2** (`FILE_MINOR` 2: curves of a track's volume and pan, a part's `transpose`, drum fills, clef changes; 2.1: a track's kept
+`schema` is the major version. This version reads **2.2** (`FILE_MINOR` 2: curves of a track's volume and pan, a part's `transpose`, drum fills, clef changes, tablature; 2.1: a track's kept
 sound, `instrument.engine` and `instrument.voice`, below; lyric versions; the common metadata
 in `meta`, Song metadata below; a track's `part`) and writes the lowest version that holds the
-song: 2.2 (`"minor": 2`) when a bar has a curve or a clef change, a track a `transpose` or the song `fills`, 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
+song: 2.2 (`"minor": 2`) when a bar has a curve or a clef change, a track a `transpose` or `tab`, a note `strings` or the song `fills`, 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
 `lyrics`, else 2.0 with
 `minor` omitted.
 
@@ -463,6 +463,7 @@ ending) is the same syntax without fraction or exponent, so it has no leading ze
 | `rehearsal=TEXT`                                                           | `rehearsal`                                      |
 | `arp=up` `arp=down`                                                        | `arp`                                            |
 | `chordVel=0.5,0.62`                                                        | `chordVel`                                       |
+| `strings=2`, `strings=5,4,0`                                               | `strings` (Tracks › Tablature)                   |
 | `pedalAt=48:up,96:down`                                                    | `pedalAt` (ticks into the event : pedal, …)      |
 | `soundLevel=0.55`                                                          | `soundLevel` (score-model.md, Played tempo)      |
 | `lyric[en]=Twin-`, `lyric[en]2=-kle_`, one per version and verse, in order | `lyric` (below)                                  |
@@ -546,7 +547,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                                     |
 | harmony    | `setChord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                                       |
 | structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm`                |
-| tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                                 |
+| tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `setTrackTab`, `freezeTrack`                                                                                  |
 | sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setAccompanimentStyle`, `setMaster`                                                                           |
 | song       | `setGlobal` (bpm, key, time signature, drum fills), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                        |
 
@@ -956,6 +957,7 @@ halving after doubling gives the song back`.
 | `setTrackName`      | `track`, `name`                                             | rename it; its id, notes and sound stay                                                                           |
 | `setTrackClef`      | `track`, `clef` (`null`: chosen again), `section?`, `bar?`  | the clef its staff shows: treble, bass, alto or tenor; with `section`, from that bar on (`null`: no change there) |
 | `setTrackTranspose` | `track`, `semitones` (`null` or 0: as it sounds)            | the key its player reads: the staff and MusicXML move, no pitch does                                              |
+| `setTrackTab`       | `track`, `strings` (`null`: none), `capo?`                  | tablature under its staff: a tuning's name or the open strings' pitches                                           |
 | `freezeTrack`       | `track`                                                     | turn an auto track into a notes track that sounds the same                                                        |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
@@ -1026,6 +1028,34 @@ voice's clef`; (`apps/music/tests/layout.test.ts`) `alto and tenor staves draw n
 and take clicks on their own lines`; (`apps/music/tests/ui2.test.ts`) `the track's
 Clef choice sets and clears its clef`.
 
+- **Tablature** (decision 2026-12-31). A notes track may show tablature under its staff: `tab`,
+  `{strings, capo?}`. `strings` are the open strings' MIDI pitches, string 1 (the top line, the
+  thinnest) first, 3 to 10 of them; `capo` is the fret it is on (1 to 12). It is a second view of
+  the same notes (`packages/music-core/src/tab.ts`), never a second set: no op writes frets, and
+  playback, the piano roll and every pitch stay as they are.
+  - **The rule** (`tabNotes`). The notes struck together take different strings, the higher note
+    the higher string, so that the frets add up to the least; a hand that must stretch past four
+    frets costs more, taking the string of a note that still sounds costs more again, and a note
+    left out most. Frets go to 24 and count from the capo. A held (tied) note keeps its string and
+    has no number of its own. Two voices share the six strings, and one string when they strike
+    the same pitch. More notes than strings: the lowest and the highest ones are kept. A note no
+    free string reaches has no number and is a `tab-unplayable` warning of the check.
+  - **Chosen strings.** `setNote {…, strings}` chooses a string per pitch, the note's own first,
+    then its chord upwards; 0 leaves one to the rule, `null` all. A string that cannot play its
+    pitch is rejected there. The choice is the note's (`strings` in the file): it moves with it,
+    and is passed over while the note's pitch, or a new tuning, cannot use it. A note moved in time
+    on the piano roll is chosen for anew.
+  - `setTrackTab {track, strings, capo?}` takes a tuning's name (`guitar`, `guitarDropD`,
+    `guitarDadgad`, `bass`, `bass5`, `ukulele`, `mandolin`: `TAB_TUNINGS`) or the pitches; the
+    file keeps the pitches only. An auto track or a drum voice's is rejected.
+  - The file is a 2.2 file; a 2.1 reader opens it read-only and draws the staff alone. MusicXML
+    keeps it both ways (interchange.md, Tablature); MIDI and ABC leave it out and say so.
+  - Size budget: 900 lines without tests: 330 in music-core, 250 for MusicXML, 320 in the editor.
+  - Tests: `packages/music-core/tests/tab.test.ts` (`music tablature`): `an open chord, a scale and
+a chord at the nut take the frets a player expects`, `a held note keeps its string and its
+number is not repeated`, `setNote chooses a string, and the rule goes round it`, `the capo and
+the tuning move the frets, not the pitches`, `tablature makes a 2.2 file and goes through text
+and clipboard`.
 - **Clef changes** (decision 2026-12-31). `setTrackClef {track, clef, section, bar?}` changes the
   clef from the start of a bar (default 1) to the track's next change, on through the following
   sections in the order they are written: the staff is one line of music, unlike the key, which
@@ -1196,7 +1226,8 @@ key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
 (`param-range`: a warning, the value plays clamped; an error only for a value that is not a finite number), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,
 Renamed and removed instruments), a kept instrument sound this version cannot play
-(`voice-unplayable`, warning; File format, Kept instrument sounds), a form that is empty, a grace note with no note after it
+(`voice-unplayable`, warning; File format, Kept instrument sounds), a note no free string of its
+track's tablature reaches (`tab-unplayable`, warning), a form that is empty, a grace note with no note after it
 (`grace-dangling`, warning), a hairpin with no end (`hairpin-open`, warning) and a
 slur with no end (`slur-open`, warning).
 

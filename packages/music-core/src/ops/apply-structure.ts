@@ -23,6 +23,7 @@ import { isMusicTitle } from '../file-meta'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { setBarClef } from '../clefs'
 import { CURVES, setBarCurve } from '../curves'
+import { TAB_TUNINGS, stringName } from '../tab'
 import { keyName, parseKey } from '../theory'
 import { accompanimentStyleOps, fittingStyles } from '../styles'
 import { generatedSection } from './generate-section'
@@ -69,6 +70,7 @@ export function applyStructureOp(
         | 'setTrackName'
         | 'setTrackClef'
         | 'setTrackTranspose'
+        | 'setTrackTab'
         | 'freezeTrack'
     }
   >,
@@ -532,6 +534,19 @@ export function applyStructureOp(
       if (op.semitones) track.transpose = op.semitones
       else delete track.transpose
       return `track "${track.name}" (${track.id}): ${op.semitones ? `sounds ${op.semitones} semitones from where it is written` : 'written as it sounds'}`
+    }
+    case 'setTrackTab': {
+      const track = findTrack(doc, op.track)
+      if (track.kind !== 'notes' || DRUM_PRESETS.includes(track.instrument.preset))
+        throw rejected('only a notes track that is not a drum voice has tablature', op.op)
+      if (!op.strings) {
+        delete track.tab
+        return `track "${track.name}" (${track.id}): no tablature`
+      }
+      const strings = typeof op.strings === 'string' ? TAB_TUNINGS[op.strings] : op.strings
+      track.tab = { strings: [...strings], ...(op.capo ? { capo: op.capo } : {}) }
+      const names = strings.map(stringName).join(' ')
+      return `track "${track.name}" (${track.id}): tablature on ${names}${op.capo ? `, capo ${op.capo}` : ''}`
     }
     case 'freezeTrack': {
       const track = findTrack(doc, op.track)

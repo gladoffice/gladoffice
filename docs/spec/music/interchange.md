@@ -903,6 +903,18 @@ soundLevel`.
   other than CC0 or public domain, is an error.
   `--explain-harmless` applies the harmless-deviation rule to the report (and so to
   `deviations`) before it is written.
+- **Tablature** (decision 2026-12-31; format-ops.md, Tracks › Tablature;
+  `packages/music-core/src/interchange/musicxml-tab.ts`). A track with tablature is written as a
+  part of two staves: the notation, and a `TAB` staff with the tuning (`staff-tuning`, line 1 the
+  lowest line; the pitches as they sound), the capo and the same notes with their `<string>` and
+  `<fret>` and no other mark. In a file, a staff whose first clef is `TAB` and whose notes are
+  exactly those of another staff of its part (time and pitch, bar by bar) is that staff's
+  tablature and no staff of its own: one track, its strings from the tab staff, with a technical
+  mark (a hammer-on, a bend) or direction written there alone moved to the notation. Any other tab
+  staff is a track of its notes with tablature. Without a `staff-tuning` the strings are a
+  guitar's, or a bass's with four lines. Of the strings read, a note keeps those the rule would
+  not choose itself (a note struck with it may keep its own too). A `<string>` or `<fret>` of a part without a tab staff stays a kept mark, as
+  before. Tests: `packages/music-core/tests/musicxml-tab.test.ts` (`MusicXML tablature`).
 - Batch conversion (`packages/music-core/scripts/import-musicxml.ts`, which also
   takes `.abc` files) writes native files beside inputs or to `--out`; `--report`
   prints JSON lines. File/conversion errors identify the file, continue with the

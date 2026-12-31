@@ -44,6 +44,10 @@ export function lostCurves(doc: MusicDoc): InterchangeNote[] {
   )
 }
 
+/** The tablature MIDI and ABC have no place for, one note a track. */
+export const lostTabs = (doc: MusicDoc): InterchangeNote[] =>
+  doc.tracks.filter((t) => t.tab).map((t) => ({ kind: 'dropped', part: t.name, what: 'tablature' }))
+
 /** The clef changes MIDI has no place for, one note a track. */
 export function lostClefs(doc: MusicDoc): InterchangeNote[] {
   if (!hasClefs(doc)) return []

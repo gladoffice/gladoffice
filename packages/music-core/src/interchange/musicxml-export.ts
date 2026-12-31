@@ -4,6 +4,7 @@ import { arrange, playOrder } from '../arrange'
 import { rampBars } from '../arrange-tempo'
 import {
   DRUM_PRESETS,
+  VOICE_NUMBERS,
   barEvents,
   defaultMaster,
   defaultMix,
@@ -31,6 +32,8 @@ import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
 import { MAJOR_KEYS, MINOR_KEYS, soundDynamics } from './musicxml-directions'
 import { OUR_PART } from './musicxml-parts'
+import { tabStaffXml } from './musicxml-tab'
+import { tabNotes } from '../tab'
 import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, writtenTempo } from './musicxml-tempo'
 import { child, readXml } from './musicxml-xml'
 import { keyName, midiOf, parseKey, spell, type KeyInfo, type Spelled } from '../theory'
@@ -495,6 +498,15 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
   const parts = doc.tracks.map((track, ti) => {
     const transpose = trackTranspose(doc, track.id)
     const bars = partBars(scoreBars, track.id, transpose)
+    const tab = track.tab && {
+      ...tabStaffXml(track.tab),
+      notes: tabNotes(
+        bars.map((b) => b.bar),
+        track.id,
+        // the bars' pitches are the written ones here
+        { ...track.tab, strings: track.tab.strings.map((p) => p - transpose) },
+      ),
+    }
     const id = `P${ti + 1}`
     let divisions = 1
     for (const { bar, ticks, timeSig } of bars) {
@@ -543,12 +555,14 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           JSON.stringify(timeSig) !== JSON.stringify(bars[bi - 1]!.timeSig)
         )
           content += timeXml(timeSig)
+        if (bi === 0 && tab) content += tag('staves', 2)
         // the clef, set or chosen; a drum voice's staff writes none (Tracks › Clef)
         if (
           own !== 'percussion' &&
           (bi === 0 || bar.clefs?.[track.id] || clefAt(bi) !== clefAt(bi - 1))
         )
           content += CLEF_XML[clefAt(bi)]
+        if (bi === 0 && tab) content += tab.clef + tab.details
         if (bi === 0 && transpose) content += transposeXml(transpose)
         content += '</attributes>'
         if (bi === 0)
@@ -596,8 +610,12 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
         }
         const events = barEvents(doc, bar, track.id, ticks)
         const voices = voicesIn(events)
+        /** the tablature's staff: the same notes with their strings and frets, without marks */
+        let tabbed = ''
+        const back = `<backup>${tag('duration', units(ticks))}</backup>`
         for (const [vi, voice] of voices.entries()) {
-          if (vi) content += `<backup>${tag('duration', units(ticks))}</backup>`
+          if (vi) content += back
+          if (tab) tabbed += back
           const ve = voiceEvents(events, voice),
             timed = timeVoice(ve)
           const pairs = new Set<NoteEvent>()
@@ -660,33 +678,44 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             for (const [pi, pitch] of (pitches.length ? pitches : [null]).entries()) {
               const vel = (pi ? e.chordVel?.[pi - 1] : undefined) ?? e.vel
               content += `<note${vel !== undefined ? ` dynamics="${vel * 100}"` : ''}>`
-              if (e.grace)
-                content += `<grace slash="${e.grace === 'acciaccatura' ? 'yes' : 'no'}"/>`
-              content += keptOn(pi, ['cue'])
-              if (pi) content += '<chord/>'
-              content +=
+              const grace = e.grace
+                ? `<grace slash="${e.grace === 'acciaccatura' ? 'yes' : 'no'}"/>`
+                : ''
+              content += grace + keptOn(pi, ['cue'])
+              let head = pi ? '<chord/>' : ''
+              head +=
                 pitch === null
                   ? '<rest/>'
                   : pitchXml(pi ? spell(pitch, spelling, e.spelled) : main!)
-              if (!e.grace) content += tag('duration', units(duration))
+              if (!e.grace) head += tag('duration', units(duration))
               const stops = pitch !== null && stopping.includes(pitch)
               const starts = pitch !== null && starting.includes(pitch)
-              if (stops) content += '<tie type="stop"/>'
-              if (starts) content += '<tie type="start"/>'
+              if (stops) head += '<tie type="stop"/>'
+              if (starts) head += '<tie type="start"/>'
               // a two-note tremolo is written at twice its sounding value, 2:1
               const paired = pairs.has(e) && e.dur.base > 1
-              content +=
-                tag('voice', voice) +
+              let value =
                 tag('type', TYPES[Math.log2(paired ? e.dur.base / 2 : e.dur.base)]!) +
                 '<dot/>'.repeat(e.dur.dots ?? 0)
               if (paired)
-                content +=
+                value +=
                   '<time-modification><actual-notes>2</actual-notes><normal-notes>1</normal-notes></time-modification>'
               else if (group && !e.grace)
-                content += `<time-modification><actual-notes>${group.tuplet.n}</actual-notes><normal-notes>${group.tuplet.m}</normal-notes><normal-type>${TYPES[Math.log2(group.tuplet.unit)]}</normal-type></time-modification>`
-              const own = [
+                value += `<time-modification><actual-notes>${group.tuplet.n}</actual-notes><normal-notes>${group.tuplet.m}</normal-notes><normal-type>${TYPES[Math.log2(group.tuplet.unit)]}</normal-type></time-modification>`
+              content += head + tag('voice', voice) + value + (tab ? tag('staff', 1) : '')
+              const tied = [
                 ...(stops ? ['<tied type="stop"/>'] : []),
                 ...(starts ? ['<tied type="start"/>'] : []),
+              ]
+              if (tab) {
+                const on = tab.notes.get(e)?.[pi]
+                if (on?.string)
+                  tied.push(tag('technical', tag('string', on.string) + tag('fret', on.fret)))
+                tabbed += `<note>${grace}${head}${tag('voice', voice + VOICE_NUMBERS.length)}${value}${tag('staff', 2)}${tied.length ? tag('notations', tied.join('')) : ''}</note>`
+                if (on?.string) tied.pop()
+              }
+              const own = [
+                ...tied,
                 ...(pi ? [] : notations),
                 ...(e.arp ? [`<arpeggiate${e.arp === 'down' ? ' direction="down"' : ''}/>`] : []),
                 keptOn(pi, NOTATION_ROOTS),
@@ -702,7 +731,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             }
           })
         }
-        content += flush(Infinity)
+        content += tabbed + flush(Infinity)
         if (bar.repeatEnd || bar.ending)
           content += `<barline location="right">${bar.ending ? `<ending number="${bar.ending.join(', ')}" type="discontinue"/>` : ''}${bar.repeatEnd ? `<repeat direction="backward" times="${bar.repeatEnd}"/>` : ''}</barline>`
         return `<measure number="${bi + 1}"${bar.partial !== undefined ? ' implicit="yes"' : ''}>${content}</measure>`

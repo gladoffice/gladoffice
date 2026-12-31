@@ -244,6 +244,7 @@ const CODES = {
   'unknown-preset': true,
   'unused-param': true,
   'voice-unplayable': true,
+  'tab-unplayable': true,
 } satisfies Record<IssueCode, true>
 
 /** Every check `music check` runs (the checker's issue codes). */

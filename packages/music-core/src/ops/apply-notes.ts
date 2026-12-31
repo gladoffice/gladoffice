@@ -8,6 +8,7 @@ import {
   TICKS_PER_WHOLE,
   barTicks,
   durationTicks,
+  eventPitches,
   fillTicks,
   tupletGroupAt,
   tupletTicks,
@@ -26,6 +27,7 @@ import {
   parseKey,
   pitchName,
 } from '../theory'
+import { setStrings, stringsFor } from '../tab'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
 import {
@@ -117,6 +119,22 @@ export function applyNoteOp(
         } else delete event.blend
       }
       if (op.vel !== undefined) event.vel = op.vel
+      if (op.strings !== undefined) {
+        const pitches = eventPitches(event)
+        const strings = op.strings ?? []
+        if (!track.tab) throw rejected('the track has no tablature: setTrackTab adds it', op.op)
+        if (op.strings && strings.length !== pitches.length)
+          throw rejected(`strings has one number per pitch, here ${pitches.length}`, op.op)
+        strings.forEach((s, i) => {
+          const on = stringsFor(track.tab!, pitches[i]!)
+          if (s && !on.includes(s))
+            throw rejected(
+              `string ${s} cannot play ${pitchName(pitches[i]!, barKey(list.context))} (${on.length ? `strings ${on.join(', ')} can` : 'no string can'})`,
+              op.op,
+            )
+        })
+        setStrings(event, strings)
+      }
       if (op.tie !== undefined) {
         if (op.tie && event.pitch === null) throw rejected('a rest cannot be tied', op.op)
         if (op.tie && event.grace) throw rejected('a grace note cannot be tied', op.op)

@@ -39,7 +39,7 @@ import { DRUM_PARTS, TRACK_ROLES } from '../tracks'
 import { LYRIC_LANG, LYRIC_VERSION_ID, MAX_LYRIC_VERSION_NAME } from '../lyric-versions'
 import { ACCOMPANIMENT_STYLE_IDS } from '../styles'
 import { setTrackCurveSchema } from './schema-curve'
-import { respellNotesSchema, setTrackClefSchema, setTrackTransposeSchema } from './schema-staff'
+import * as staff from './schema-staff'
 
 // ── schemas ───────────────────────────────────────────────────────────
 
@@ -226,6 +226,7 @@ export const OP_SCHEMAS = {
         .boolean()
         .optional()
         .describe("sound the chord as one voice, as an auto pad's chord does"),
+      strings: staff.noteStrings,
     })
     .describe('Change an event: pitch (null = rest), duration (keeps the bar full), velocity, tie'),
   insertNote: z
@@ -758,9 +759,10 @@ export const OP_SCHEMAS = {
       name: z.string().trim().min(1).max(80).describe('trimmed; stored and exported as given'),
     })
     .describe('Rename a track; its id, notes and sound stay'),
-  setTrackClef: setTrackClefSchema,
-  setTrackTranspose: setTrackTransposeSchema,
-  respellNotes: respellNotesSchema,
+  setTrackClef: staff.setTrackClefSchema,
+  setTrackTranspose: staff.setTrackTransposeSchema,
+  setTrackTab: staff.setTrackTabSchema,
+  respellNotes: staff.respellNotesSchema,
   freezeTrack: z
     .strictObject({ op: z.literal('freezeTrack'), track: z.string().min(1) })
     .describe(
