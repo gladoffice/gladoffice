@@ -53,6 +53,58 @@ describe('straight connector rendering', () => {
   })
 })
 
+describe('arrowheads', () => {
+  it("a line's arrowhead is filled in its colour and the line ends under it", () => {
+    const svg = decodedSvg(
+      shapeBackgroundImage('lineArrow', 202, 40, undefined, '112233', { widthPx: 2 }),
+    )
+    expect(svg).toContain('d="M 0 19 L 192 19" fill="none"')
+    expect(svg).toMatch(/<path d="M 190 25 L 200 19 L 190 13 Z" fill="#112233" stroke="none"/)
+  })
+
+  it('an open arrowhead is two strokes', () => {
+    const svg = decodedSvg(
+      shapeBackgroundImage('lineArrow', 202, 40, undefined, '112233', { openArrow: true }),
+    )
+    expect(svg).toContain('M 0 19 L 200 19 M 193')
+    expect(svg).not.toContain('Z')
+  })
+})
+
+describe('flipped shapes', () => {
+  const style = (flips: object) =>
+    unescape(
+      textboxBoxStyle({
+        paras: [],
+        prst: 'rightArrow',
+        widthPx: 100,
+        heightPx: 80,
+        fill: '2E6E9E',
+        ...flips,
+      }),
+    )
+  const MIRROR = 'matrix(-1 0 0 1 98 0)'
+
+  it('left to right: the outline is mirrored, with the text rectangle, and the text is not', () => {
+    const css = style({ flipH: true })
+    expect(css).toContain(MIRROR)
+    expect(css).toContain('padding:24.8px 9.6px 24.8px 49.6px')
+    expect(css).not.toContain('transform:')
+  })
+
+  it('top to bottom: the text turns half round with the shape', () => {
+    expect(style({ flipV: true })).toContain('transform:rotate(180deg)')
+    expect(style({ flipV: true })).toContain(MIRROR)
+    // rot180-flipv: the text of a shape turned half round as well stands upright
+    expect(style({ flipV: true, rotDeg: 180 })).not.toContain('transform:')
+    expect(style({ flipV: true, flipH: true })).not.toContain(MIRROR)
+  })
+
+  it('an outline takes the width of its line', () => {
+    expect(style({ borderColor: '000000', borderWidthPx: 1 })).toContain('stroke-width="1"')
+  })
+})
+
 describe('bent and curved connectors', () => {
   const css = (prst: string, adjust = {}, flips = {}) =>
     decodeURIComponent(connectorCss({ prst, adjust, tail: true }, 200, 100, 'FF0000', flips))

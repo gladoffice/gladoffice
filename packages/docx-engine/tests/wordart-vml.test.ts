@@ -334,6 +334,20 @@ describe('VML pictures and geometry in w:pict', () => {
     expect(geom?.heightPx).toBe(100)
   })
 
+  it('a shape of a group is outlined at its own stroke weight, else 1 px', async () => {
+    const line = (attrs: string) =>
+      '<v:shape style="position:absolute;left:0;top:0;width:2000;height:1000" fillcolor="#5B9BD5" ' +
+      `coordsize="21600,21600" path="m,l21600,,21600,21600,,21600xe" ${attrs}/>`
+    const bodyXml =
+      `<w:p><w:r><w:pict><v:group ${V_NS} style="width:150pt;height:75pt" coordsize="2000,1000">` +
+      line('') +
+      line('strokeweight="3pt"') +
+      '</v:group></w:pict></w:r></w:p>'
+    const doc = await parseDocx(await buildDocx({ bodyXml }))
+    const widths = (doc.blocks[0].textboxes ?? []).filter((b) => b.fill).map((b) => b.borderWidthPx)
+    expect(widths).toEqual([1, 4])
+  })
+
   it('keeps lowercase #ffffff unstroked placeholders invisible', async () => {
     const bodyXml =
       `<w:p><w:r><w:pict><v:group ${V_NS} style="width:150pt;height:75pt" coordsize="2000,1000">` +

@@ -41,7 +41,7 @@ export function selectionHasBidi(editor: Editor): boolean {
   return found
 }
 
-/** bidi attr of the paragraph-like node at the cursor (false in textbox sub-editors, which have no bidi) */
+/** bidi attr of the paragraph-like node at the cursor */
 export function activeBidi(editor: Editor): boolean {
   for (const name of ['docHeading', 'docListItem', 'docParagraph']) {
     if (editor.isActive(name)) return effectiveBidi(editor.getAttributes(name))

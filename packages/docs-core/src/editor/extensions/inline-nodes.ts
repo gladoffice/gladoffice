@@ -259,6 +259,7 @@ export const DocEqLayout = Node.create({
         : ['span', { class: 'doc-kept-mark' }]
     const { kind, a, b, style } = layout
     if (kind === 'combine') return ['span', { class: 'doc-combine' }, ['span', a], ['span', b]]
+    if (kind === 'ruby') return ['ruby', { class: 'doc-ruby' }, b, ['rt', a]]
     const look = `${style === 'enlarge' ? ' enlarge' : ''}${[...b].length > 1 ? ' two' : ''}`
     return [
       'span',
@@ -764,6 +765,8 @@ export const TextboxParagraph = Node.create({
       shadingDisplay: { default: null as string | null },
       shadingClear: { default: null as boolean | null },
       borders: { default: null as string | null },
+      bidi: { default: null as boolean | null },
+      bidiInherited: { default: null as boolean | null },
       listMarker: { default: null as TextboxListMarker | null },
     }
   },
@@ -787,6 +790,7 @@ export const TextboxParagraph = Node.create({
     if (node.attrs.snapToGrid === false) classes.push('doc-nosnap')
     const attrs: Record<string, string> = { class: classes.join(' ') }
     if (node.attrs.styleId) attrs['data-style'] = String(node.attrs.styleId)
+    if (node.attrs.bidi ?? node.attrs.bidiInherited) attrs.dir = 'rtl'
     const fontStyles: string[] = []
     if (node.textContent && !isSpaceOnlyParagraph(node)) {
       fontStyles.push(`--doc-line-factor:${paraLineFactor(node)}`)

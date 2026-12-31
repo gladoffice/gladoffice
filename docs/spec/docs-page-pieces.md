@@ -136,7 +136,7 @@ uses the height without it (`domHeight`).
   and room for the line alone. A probe in Word would settle it: corpus 06 with modes 12, 14 and 15,
   each with and without earlier notes on the page.
 - "Keep lines together" of the style Footnote Text is not read: such a note is cut as well.
-- The mark of a page turn inside a row of several cells has no place for notes on the canvas; print,
+- The mark of a page turn inside a table within a cell has no place for notes on the canvas; print,
   preview and PDF show them.
 
 ## The property

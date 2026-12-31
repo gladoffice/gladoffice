@@ -61,6 +61,28 @@ describe('makeGapHfEl strip strut', () => {
     expect(el.style.fontSize).toBe('min(8pt, var(--hf-default-fs, 10.5pt))')
   })
 
+  // Rec2015_018's footer: bold 7 pt by its style alone
+  it("a line's runs are drawn with what its style gives and they do not say", () => {
+    const styleRun = { sizeHalfPoints: 14, bold: true, font: 'Arial', fontAscii: 'Arial' }
+    const el = makeGapHfEl({
+      kind: 'footer',
+      value: {
+        text: '',
+        paras: [
+          { styleRun, runs: [{ text: 'Mapping' }, { text: 'v', bold: false, sizeHalfPoints: 20 }] },
+          { runs: [], cells: [{ paras: [[{ text: 'cell' }]], paraProps: [{ styleRun }] }] },
+        ],
+      } as never,
+      pageNo: 1,
+      pageTotal: 1,
+    })
+    const [first, second, cell] = [...el.querySelectorAll<HTMLElement>('span')].map((s) => s.style)
+    expect([first.fontWeight, first.fontSize]).toEqual(['600', '7pt'])
+    expect(first.fontFamily).toContain('Arial')
+    expect([second.fontWeight, second.fontSize]).toEqual(['normal', '10pt'])
+    expect([cell.fontWeight, cell.fontSize]).toEqual(['600', '7pt'])
+  })
+
   // FDO78292: four 10 pt lines under a 20 pt one are 12.2 pt apart in Word's PDF
   it('a paragraph whose runs all declare a smaller size takes it', () => {
     const el = makeGapHfEl({

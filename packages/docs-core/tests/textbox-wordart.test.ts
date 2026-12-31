@@ -78,6 +78,17 @@ it('the WordArt SVG carries the outline and fill opacity', () => {
   expect(hostile.querySelector('svg text')?.getAttribute('stroke')).toBe('#000000')
 })
 
+// fdo69616's right box: the text stood at the left
+it('a right-to-left paragraph of a text box starts at the right', () => {
+  const dom = render({ paras: [{ runs: [{ text: 'right' }], bidi: true, indentLeft: 200 }] })
+  const para = dom.querySelector<HTMLElement>('.doc-textbox-para')!
+  expect(para.dir).toBe('rtl')
+  expect(para.getAttribute('style')).toContain('margin-inline-start:10pt')
+  // right-to-left through its style or the document's defaults
+  const inherited = render({ paras: [{ runs: [{ text: 'right' }], bidiInherited: true }] })
+  expect(inherited.querySelector<HTMLElement>('.doc-textbox-para')!.dir).toBe('rtl')
+})
+
 it('a line shape draws its own width and Word dash pattern', async () => {
   const { textboxBoxStyle } = await import('../src/editor/protected-render')
   const style = textboxBoxStyle({

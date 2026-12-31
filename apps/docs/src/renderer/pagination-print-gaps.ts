@@ -780,7 +780,7 @@ export function buildPrintPageGaps(
         if (pos == null) return
         let cutCell = singleCutCell(cutRow, anchor)
         let cellPeerPositions: number[] | null = null
-        if (!cutCell && cutRow && slice.repeatHeader) {
+        if (!cutCell && cutRow) {
           const cell = anchorElement(anchor)?.closest<HTMLTableCellElement>('td, th')
           if (cell?.parentElement === cutRow) {
             cellPeerPositions = continuedCellPositions(
@@ -795,7 +795,7 @@ export function buildPrintPageGaps(
           }
         }
         if (cutCell) {
-          // Bleed the gap to the paper edges from the anchor's block. The
+          // Bleed the gap to the paper edges from the anchor's block. A
           // repeated header occupies the start of the new page's body.
           const host = anchorElement(anchor)?.closest('td > *, th > *') ?? cutCell
           const r = host.getBoundingClientRect()
@@ -812,7 +812,7 @@ export function buildPrintPageGaps(
             boundaryY: slice.start,
             metrics: {
               ...notesMetrics,
-              marginBottom: notesMetrics.marginBottom + (notes ? pad : 0),
+              marginBottom: notesMetrics.marginBottom + pad,
               // rect offsets from the paper edge already include the page margins
               marginLeft:
                 (r.left - paperLeft) / factor + inset(css.paddingLeft, css.borderLeftWidth),
@@ -835,7 +835,8 @@ export function buildPrintPageGaps(
               : {}),
           })
         } else {
-          // multi-cell row: keep the zero-height dashed marker (no hfProps — it can't host header/footer strips)
+          // a continued cell has no position of its own (a table in it): keep the zero-height
+          // dashed marker (no hfProps — it can't host header/footer strips)
           gaps.push({ pos, kind: 'cut', metrics })
         }
       }
@@ -895,11 +896,13 @@ export function buildPrintPageGaps(
     }
     // fold the block's offset from the paper edge (page margin + indent) into negative margins so the gap spans exactly the paper width
     const elRect = b.el.getBoundingClientRect()
+    if (pad > 0) notesTop = `${5 + pad}px`
     gaps.push({
       pos: pos!,
       boundaryY: slice.start,
       metrics: {
         ...notesMetrics,
+        marginBottom: notesMetrics.marginBottom + pad,
         marginLeft: (elRect.left - pmRect.left) / factor - pageLeftOf(nextSec),
         marginRight: (pmRect.right - elRect.right) / factor - pageLeftOf(nextSec),
       },

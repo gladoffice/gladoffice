@@ -534,6 +534,11 @@ export function docStyleCss(parsed: ParsedDocFull): string {
         ? cssDualFontFamily(baseAscii, baseEa)
         : cssFontFamily(baseEa ?? baseAscii ?? 'Calibri')
     decls.push(`font-family:${baseFamily}`)
+    // the first header, the last footer and the notes below the last page are .doc-page siblings
+    const edge = [`font-family:${baseFamily}`]
+    if (normal?.bold ?? dd?.bold) edge.push('font-weight:600')
+    if (normal?.italic ?? dd?.italic) edge.push('font-style:italic')
+    rules.push(`.page-wrap > :is(.page-hf, .page-notes) { ${edge.join(';')} }`)
     if (baseEa) decls.push(`--doc-east-asian-font:${cssFontFamily(baseEa)}`)
     // Mixed declared/inherited-font paragraphs under a typed grid (blockAttrs
     // .doc-grid-strut): Chromium's line box unions the strut's and every inline
@@ -1057,7 +1062,9 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // a real style definition without w:i means upright
     if (info.headingLevel && info.headingLevel >= 4 && !d.italic) decls.push('font-style:normal')
     if (decls.length > 0) {
-      rules.push(`.doc-page [data-style="${CSS.escape(info.styleId)}"] { ${decls.join(';')} }`)
+      const s = `[data-style="${CSS.escape(info.styleId)}"]`
+      // the first header and the last footer, being edited, stand beside .doc-page
+      rules.push(`.page-hf-editor ${s}, .doc-page ${s} { ${decls.join(';')} }`)
     }
     darkTwin(`.doc-page [data-style="${CSS.escape(info.styleId)}"]`, darkDecls)
     // Word merges indents per property (direct ind > numbering level ind > style ind), never

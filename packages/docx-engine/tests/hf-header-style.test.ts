@@ -51,6 +51,25 @@ const body = (doc: Awaited<ReturnType<typeof parseDocx>>): SaveBlock[] => [
 ]
 
 describe('header and footer paragraph styles', () => {
+  it('a strip line carries what its style says of its characters beyond the default', async () => {
+    const rPr =
+      '<w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:b/><w:color w:val="FF6600"/><w:sz w:val="16"/></w:rPr>'
+    const own = await docWithHeader(
+      '<w:pStyle w:val="Header"/>',
+      OWN_HEADER_STYLE.replace('</w:style>', `${rPr}</w:style>`),
+    )
+    expect(own.headerParas![0].styleRun).toEqual({
+      sizeHalfPoints: 16,
+      bold: true,
+      color: 'FF6600',
+      font: 'Georgia',
+      fontAscii: 'Georgia',
+    })
+    expect(own.headerParas![0].runs[0].bold).toBeUndefined()
+    const plain = await docWithHeader('<w:pStyle w:val="Header"/>')
+    expect(plain.headerParas![0].styleRun).toBeUndefined()
+  })
+
   it('reads the paragraph style of a strip line, only when the document defines it', async () => {
     const own = await docWithHeader('<w:pStyle w:val="Header"/>')
     expect(own.headerParas![0].styleId).toBe('Header')

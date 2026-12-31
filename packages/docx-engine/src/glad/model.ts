@@ -282,6 +282,8 @@ declare module '../types' {
     wrapCentered?: true
     /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
     lineDash?: string
+    /** its arrowheads are open (a:headEnd / a:tailEnd type="arrow"), display-only */
+    openArrow?: boolean
     /** where a shape in a table cell is aligned in it (wp:align) */
     cellAlign?: 'center' | 'right'
     /** bent or curved connector: its preset, a:avLst values and arrowheads, display-only */
