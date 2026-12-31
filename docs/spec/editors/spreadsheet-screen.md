@@ -287,6 +287,27 @@ the PivotTable is read opens its fields once it is`).
   serves both (`pivotSourceAfter`, `packages/xlsx-gateway/src/glad/sheet-positions.ts`): cells that
   move by themselves do not move the area, so a source that was cut and pasted is still read where it
   was. New rows count at the next Refresh.
+- A PivotTable whose source is a table, or the whole range of one (its header row and its data, no
+  totals), reads the table, as in Excel: rows and columns the table gets at its edges are in the
+  source at once and in the PivotTable at the next Refresh, and the source goes where the table is
+  moved to. Until 2026-12-31 the source kept its area, and Refresh was refused for a file of Excel
+  that names a table. A defined name as a source stays without Refresh.
+  - On the screen (`sheet-pivots.ts`) a new or edited PivotTable has the table's name in the journal
+    (`sourceTable`, given when it is made over a table's range); one of the file is bound by the name
+    in its cache, or by its area when that is a table's in the file. The area is looked up each time,
+    so Undo needs nothing of its own. A table of the session that is deleted leaves the PivotTable
+    its area.
+  - The save (`settlePivotSources`, `packages/xlsx-gateway/src/glad/pivot-table-sources.ts`), for the
+    editor, the CLI and MCP: at its end, a cache that is new, or that is written anew and named a
+    table before, names the table its area covers (`worksheetSource name="Sales"`, as Excel writes
+    it). A cache of the file that has the area of a table keeps its bytes until that table has
+    another area than the source; then it names the table.
+  - Size: 150 lines. Acceptance: `pivot-table-source.test.ts` in `apps/sheets/tests` (`rows typed
+under the table of a new PivotTable are in it after Refresh and in the file, and Undo takes them
+back`, `a PivotTable of a file that names its table is refreshed with the new rows`, `one that has the
+area of a table follows it and names it in the file`, `a table deleted again leaves its area`) and in
+    `packages/cli/tests` (`a pivot over a table names it, and one over a part of it does not`,
+    `addTableRow lengthens the source of a file’s pivot`).
 - A field is found by the name in its header, as Excel does (`sourceByField`,
   `packages/xlsx-gateway/src/glad/pivot-fields.ts`): a column put in is no field until Edit
   PivotTable, and a field whose column is gone stays in the cache without values. Before a person

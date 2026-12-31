@@ -7,6 +7,7 @@
 
 import type { PivotFilterDef } from '../domain/pivot-filters'
 import { cacheDateSerial } from '../glad/pivot-cache-items'
+import { NAMED_SOURCE } from '../glad/pivot-fields'
 import { isDateFormat } from '../glad/pivot-members'
 import { decodeXlsxEscapes } from './xlsx-escapes'
 import { parsePivotFormula } from '../domain/pivot-formula'
@@ -241,7 +242,7 @@ export function parsePivotDefinition(
   const sourceSheet = decodeEntities(attr(worksheetSource ?? '', 'sheet') ?? '')
   const sourceRef = attr(worksheetSource ?? '', 'ref') ?? ''
   if (worksheetSource && (!sourceSheet || !sourceRef)) {
-    unsupported.push('the data source uses a defined name, recompute not supported yet')
+    unsupported.push(NAMED_SOURCE)
   }
 
   // Our own grouped-field metadata: stored in a private pivotTable extLst

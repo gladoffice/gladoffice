@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1457          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3809          |
+| xlsx-gateway | `6f20ab6380`    | 3814          |
 | xlsx-engine  | `6f20ab6380`    | 7570          |
 | docx-engine  | `6f20ab6380`    | 4593          |
 
@@ -427,7 +427,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
   writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
-  a cache; a source that is a table's name is kept (`sourceName`). The source's part, the list of caches, the number formats and the PivotTable of a cache, found by
+  a cache; a source that is a table's name is kept (`sourceName`) and may be rewritten. The source's part, the list of caches, the number formats and the PivotTable of a cache, found by
   relationship wherever it is stored, are ours
   (`src/glad/pivot-parts.ts`). Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
   apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.

@@ -16,18 +16,21 @@ import { pivotSourceAfter } from './sheet-positions'
 /// A pivot cache's sources in this workbook, read by namespace and path (any prefix; a
 /// comment or extension data names none): its worksheetSource and each consolidation
 /// rangeSet. One with an r:id lives in another workbook, so local sheets never meet it.
-function localPivotSources(cacheXml: string): XmlElementSpan[] {
-  const source = ['pivotCacheDefinition', 'cacheSource']
-  return [
-    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [...source, 'worksheetSource']),
-    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [
-      ...source,
-      'consolidation',
-      'rangeSets',
-      'rangeSet',
-    ]),
-  ].filter((element) => attributeIn(element, OFFICE_RELATIONSHIPS_NAMESPACES, 'id') === undefined)
-}
+const localPivotSources = (cacheXml: string): XmlElementSpan[] => [
+  ...localSources(cacheXml, 'worksheetSource'),
+  ...localSources(cacheXml, 'consolidation', 'rangeSets', 'rangeSet'),
+]
+
+const localSources = (cacheXml: string, ...path: string[]): XmlElementSpan[] =>
+  xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [
+    'pivotCacheDefinition',
+    'cacheSource',
+    ...path,
+  ]).filter((element) => attributeIn(element, OFFICE_RELATIONSHIPS_NAMESPACES, 'id') === undefined)
+
+/** The one source of a cache that reads cells or a table of this workbook, no consolidation. */
+export const sheetSource = (cacheXml: string): XmlElementSpan | undefined =>
+  localSources(cacheXml, 'worksheetSource')[0]
 
 /// The local sources that name the sheet (worksheetSource@sheet, rangeSet@sheet). Sheet
 /// names compare case-insensitively, matching Excel.

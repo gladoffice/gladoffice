@@ -29,7 +29,14 @@ import {
   tableRowsInsert,
 } from '@gladoffice/sheets-core/table-edits'
 import { freeName } from '@gladoffice/sheets-core/free-name'
-import { newPivotIndex, pivotCaption, pivotDefinition, sheetPivots } from './sheet-pivots'
+import {
+  newPivotIndex,
+  pivotCaption,
+  pivotDefinition,
+  releaseSources,
+  sheetPivots,
+  tableWithArea,
+} from './sheet-pivots'
 import { pivotNames, refuseTakenName, tableAndDefinedNames } from './workbook-names'
 import {
   areasOverlap,
@@ -169,6 +176,7 @@ export function applyAiTableDelete(
   const live = workbook?.getTableInfoByName?.(entry.name)
   // not awaited: the table is gone already, and the rest belongs to the same write
   if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
+  releaseSources(state, entry.name)
   removeTableAdd(journal, op.sheetId, entry.name)
   putFilter(runtime, state, op.sheetId, entry.name, undefined)
 }
@@ -474,6 +482,7 @@ export function applyAiPivotAdd(
       endRow: source.endRow,
       endColumn: source.endColumn,
     },
+    sourceTable: tableWithArea(state, op.sheetId, source),
     location,
     name,
     ...layout.definition,
