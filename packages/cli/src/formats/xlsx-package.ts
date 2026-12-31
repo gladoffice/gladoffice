@@ -144,23 +144,6 @@ export async function readableWorkbook(bytes: Uint8Array): Promise<Uint8Array> {
   return part ? withWorkbookPart(spelled, part) : spelled
 }
 
-/** `bytes` with its entries renamed, and `parts`, all of its parts already read, renamed with them. */
-export async function respelled(
-  bytes: Uint8Array,
-  parts: Record<string, Buffer>,
-): Promise<Uint8Array> {
-  const renames = await misspelledParts(
-    Object.keys(parts),
-    async (names) => new Map(names.map((name) => [name, parts[name]!.toString()])),
-  )
-  if (!renames) return bytes
-  for (const [stored, name] of renames) {
-    parts[name] = parts[stored]!
-    delete parts[stored]
-  }
-  return (await import('@gladoffice/xlsx-gateway/glad/part-case')).renameZipEntries(bytes, renames)
-}
-
 /** The package with `part` as its workbook part, every other part as it was. */
 function withWorkbookPart(bytes: Uint8Array, part: Uint8Array): Promise<Uint8Array> {
   const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)

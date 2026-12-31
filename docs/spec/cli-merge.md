@@ -35,7 +35,9 @@ one's other cells are empty.
 - **File › Mail merge…** (after Export) opens a dialog. Without a field in the document it says how
   to write one. Else: rows pasted from a spreadsheet, or a table opened (the first sheet of an
   .xlsx, a .csv or a .tsv), its first row the names of the columns, read as Bulk create reads them
-  (`@gladoffice/platform/table-records`); names match in any case. Nothing leaves the browser.
+  (`@gladoffice/platform/table-records`); names match in any case. A workbook's parts are found
+  in any letter case, as in Sheets (`partCaseFixed`;
+  `a workbook whose parts are stored in other capitals is a table too`). Nothing leaves the browser.
 - The page with one record in it is shown, with steps to the previous and the next one: the
   document's own HTML export with its fields filled, in a frame without scripts. It shows the
   document's look, not its pages, and one record also where the document has `NEXT` fields.

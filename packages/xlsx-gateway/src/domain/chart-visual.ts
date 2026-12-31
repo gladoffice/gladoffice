@@ -107,6 +107,8 @@ export interface ChartVisualState {
   seriesFixed?: boolean | undefined
   barDirection?: string | undefined
   title: string
+  /** the PivotTable of the chart's sheet that a new chart was made from, by name */
+  pivotTable?: string | undefined
   series: ChartSeriesVisualState[]
   legend?: 'none' | 'right' | 'bottom' | 'top' | 'left' | undefined
   axisTitles?:
@@ -533,6 +535,15 @@ export function applyChartStateEdit(
       ? { seriesFixed: true }
       : {}),
     ...(derivedTypes === undefined ? {} : { chartTypes: derivedTypes }),
+    // series of the user's own choice are no longer the PivotTable's
+    ...(chart.pivotTable !== undefined &&
+    (edit.seriesSet ||
+      edit.series?.some(
+        ({ index, valuesRef }) =>
+          valuesRef !== undefined && valuesRef !== chart.series[index]?.valuesRef,
+      ))
+      ? { pivotTable: undefined }
+      : {}),
     ...(edit.title === undefined ? {} : { title: edit.title }),
     ...(edit.legend === undefined ? {} : { legend: edit.legend }),
     ...(edit.dataLabels === undefined ? {} : { dataLabels: edit.dataLabels }),

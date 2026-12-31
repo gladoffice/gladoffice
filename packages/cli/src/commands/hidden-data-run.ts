@@ -70,12 +70,7 @@ async function opened(args: Args, ctx: Ctx, clean = false) {
     read(input.plain, input.plain.length)
   } else input = result
   noteInput(realizedPath(path))
-  // a note in a part spelled otherwise than its relationship is hidden data too
-  const bytes =
-    kind === 'xlsx'
-      ? await (await import('../formats/xlsx-package')).respelled(input.plain, parts)
-      : input.plain
-  return { path, kind, parts, bytes, encrypt: input.encrypt }
+  return { path, kind, parts, bytes: input.plain, encrypt: input.encrypt }
 }
 
 async function pdfData(args: Args, ctx: Ctx, write: boolean) {

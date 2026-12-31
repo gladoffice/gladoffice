@@ -33,6 +33,11 @@ loaded on use only (never in an editor's first open):
   titles and links go whenever anything is removed, since they can show what was removed. An XML part in UTF-16 is read like any other
   and written back as UTF-8 when changed. The same bytes come back when nothing was chosen or
   found.
+- Part names ignore letter case, as in Office: a relationship's target means the entry of that name
+  in any letter case (`Pkg.stored`), in the dialog, the CLI and MCP, so no comment, note or author
+  in a part spelled otherwise is passed over. Entries keep their spelling. Acceptance: `hidden data in parts stored in
+other capitals is found and removed`, `two relationships that spell one part differently both keep it`, `a comments part named in a relationships part in UTF-16 is found in any letter case`, `a workbook whose own parts and relationships are in other capitals loses what is hidden` and, in the CLI, `finds and removes what is in parts
+stored in other capitals` (Word and PowerPoint).
 - `HIDDEN_DATA_DEFAULTS`: the categories ticked by default (only those that change nothing
   the reader sees): `properties`, `personal-info`, `picture-metadata`.
 

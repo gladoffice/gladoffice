@@ -32,6 +32,7 @@ import { keepFileFormats } from './file-formats'
 import { moveSheetParts, receivedMappings } from './move-sheet'
 import { PartNames } from './xlsx-part-names'
 import { moveCells } from './move-cells'
+import { settlePivotCharts } from './pivot-charts'
 import { pivotCacheReadsFromTable } from './pivot-sources'
 import { repairLists } from './repair-lists'
 import {
@@ -304,6 +305,7 @@ export async function afterSave(
   touched: Set<string>,
 ): Promise<MutationPlan> {
   await dropUnnamedPeople(pkg, touched)
+  await settlePivotCharts(pkg, before, touched)
   await dropDeleted(pkg, before, refreshedPivots, structuralOps, touched)
   const plan = pkg.toPlan(touched)
   assertNoCaseCollisions(await pkg.paths(), new Set(plan.addedEntries))

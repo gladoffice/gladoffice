@@ -286,7 +286,8 @@ export async function handleSave(
       structuralOps,
       chartEdits,
       visualEdits,
-      visualAdditions,
+      // a PivotChart needs its PivotTable in the same save
+      visualAdditions: heldPivots.length > 0 ? [] : visualAdditions,
       tableGrowth,
       tableAdditions: splitSave && heldTables.length > 0 ? [] : tableAdditions,
       pivotAdditions: splitSave && heldPivots.length > 0 ? [] : pivotAdditions,
@@ -346,7 +347,7 @@ export async function handleSave(
         structuralOps: [],
         chartEdits: [],
         visualEdits: [],
-        visualAdditions: [],
+        visualAdditions: heldPivots.length > 0 ? visualAdditions.map(inFile) : [],
         tableAdditions: heldTables.map(inFile),
         pivotAdditions: heldPivots,
         sheetOps: [],

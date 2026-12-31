@@ -21,8 +21,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1381          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3159          |
-| xlsx-engine  | `6f20ab6380`    | 7505          |
+| xlsx-gateway | `6f20ab6380`    | 3359          |
+| xlsx-engine  | `6f20ab6380`    | 7527          |
 | docx-engine  | `6f20ab6380`    | 4282          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -404,6 +404,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   Tests: `tests/in-memory-workbook-ours.test.ts`, `packages/cli/tests/xlsx-moved-cells.test.ts`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
   `tests/chart-visual-size.test.ts`.
+- `src/gateway/xlsx-drawing-add.ts`: which new chart is a PivotChart is decided by ours at the end of
+  the save (`src/glad/pivot-charts.ts`), by the PivotTable's name, as a new one has no part yet;
+  `c:pivotFmts` stands after the title, where the schema has it. Tests:
+  apps/sheets/tests/pivot-chart-save.test.ts, packages/cli/tests/xlsx-pivot-chart.test.ts.
 - `src/domain/pivot-engine.ts`, `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot-add.ts`: members
   that differ only in case are one, when a PivotTable is made, refreshed and saved
   (`src/glad/pivot-members.ts`). Test: `tests/pivot-members.test.ts`.

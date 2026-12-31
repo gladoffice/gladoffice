@@ -43,7 +43,7 @@ import {
 import { isCellPicture, placeInCell } from './cell-picture-actions'
 import { readCellFormats } from './cell-formats'
 import { t } from './i18n/locale'
-import { findPivotAtSelection, type PivotActionContext } from './pivot-actions'
+import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pivot-actions'
 import { readPivotDefinition } from './sheet-pivots'
 import {
   pictureFileProblem,
@@ -181,6 +181,14 @@ function insertDemoChartFromSelection(
   }
 }
 
+const chartTypesOf = (kind: string): { chartTypes: string[]; barDirection?: string } =>
+  ['line', 'area', 'pie', 'scatter', 'radar', 'doughnut'].includes(kind)
+    ? { chartTypes: [`${kind}Chart`] }
+    : {
+        chartTypes: kind === 'combo' ? ['barChart', 'lineChart'] : ['barChart'],
+        barDirection: kind === 'bar' ? 'bar' : 'col',
+      }
+
 export async function handleInsertChart(
   ctx: VisualActionContext,
   chartKind: string,
@@ -204,6 +212,12 @@ export async function handleInsertChart(
   const startColumn = range.getColumn()
   const endColumn = startColumn + range.getWidth() - 1
   const endRow = startRow + range.getHeight() - 1
+  // as Excel: a chart inserted from a cell of a PivotTable is its PivotChart, which is never a
+  // scatter chart
+  const corner = { startRow, endRow: startRow, startColumn, endColumn: startColumn }
+  const pivot = chartKind === 'scatter' ? null : findPivotAt(state, sheetId, corner)
+  if (pivot && (await readPivotDefinition(state, pivot.pivot.path)))
+    return handleInsertPivotChart(ctx, chartKind)
   // Sidecar-backed read: the Univer grid returns empty for cells outside
   // the streamed window on partially loaded workbooks.
   const dataRange = `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`
@@ -251,25 +265,7 @@ export async function handleInsertChart(
       toColumnOffset: 0,
     },
     chart: {
-      chartTypes:
-        chartKind === 'line'
-          ? ['lineChart']
-          : chartKind === 'area'
-            ? ['areaChart']
-            : chartKind === 'pie'
-              ? ['pieChart']
-              : chartKind === 'scatter'
-                ? ['scatterChart']
-                : chartKind === 'radar'
-                  ? ['radarChart']
-                  : chartKind === 'doughnut'
-                    ? ['doughnutChart']
-                    : chartKind === 'combo'
-                      ? ['barChart', 'lineChart']
-                      : ['barChart'],
-      ...(chartKind === 'column' || chartKind === 'bar' || chartKind === 'combo'
-        ? { barDirection: chartKind === 'bar' ? 'bar' : 'col' }
-        : {}),
+      ...chartTypesOf(chartKind),
       title: parsed.series.length === 1 && parsed.series[0] ? parsed.series[0].name : 'Chart Title',
       series: parsed.series.map((series) => ({
         name: series.name,
@@ -312,8 +308,8 @@ export async function handleInsertChart(
 
 /// PivotChart: creates a chart from the output area of the pivot under the
 /// cursor. series/cat reference output-area cells, so the chart follows the
-/// references after refresh write-back (chartSpace pivotSource wiring: see the
-/// TODO in pivot-chart).
+/// references after refresh write-back (which file chart is a PivotChart:
+/// xlsx-gateway/src/glad/pivot-charts.ts).
 export async function handleInsertPivotChart(
   ctx: VisualActionContext,
   chartKind: string,
@@ -371,20 +367,9 @@ export async function handleInsertPivotChart(
       toColumnOffset: 0,
     },
     chart: {
-      chartTypes:
-        chartKind === 'line'
-          ? ['lineChart']
-          : chartKind === 'pie'
-            ? ['pieChart']
-            : chartKind === 'doughnut'
-              ? ['doughnutChart']
-              : chartKind === 'radar'
-                ? ['radarChart']
-                : ['barChart'],
-      ...(chartKind === 'column' || chartKind === 'bar'
-        ? { barDirection: chartKind === 'bar' ? 'bar' : 'col' }
-        : {}),
+      ...chartTypesOf(chartKind),
       title: chartData.title,
+      ...(found.pivot.name === undefined ? {} : { pivotTable: found.pivot.name }),
       series: chartData.series.map((series) => ({
         name: series.name,
         categories: [...series.categories],
