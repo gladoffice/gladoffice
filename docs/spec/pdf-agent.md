@@ -392,6 +392,9 @@ PDFium as the viewer does, annotations and form fields included, and returns the
 images. It is a read tool that needs the copy permission, like `pdf_read_pages`. See
 [agent-editors.md](agent-editors.md#render).
 
+`annotations_read` is listed while the user's annotations wait to be read, and needs the copy
+permission too ([ai.md](ai.md), Annotate for AI, PDF editor).
+
 ## Protected sources and bounds
 
 - Edits use the manual operations, so a signed source is saved incrementally and

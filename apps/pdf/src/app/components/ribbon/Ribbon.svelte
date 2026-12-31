@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
-  import { Ellipsis } from 'lucide';
+  import { Ellipsis, SquarePen } from 'lucide';
   import { isLang } from '@gladoffice/i18n';
   import { t, lang, watch } from '@/web-svelte/reactive';
+  import { annotateSlot } from '@/app/annotate/slot.svelte';
   import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
@@ -56,6 +57,11 @@
   const language = $derived(lang());
   const openDialog = uiStore.getState().openDialog;
   const folded = provideCollapsedGroups();
+  /** Annotate for AI starts here for an outside AI alone, else in the dock (docs/spec/ai.md) */
+  const marking = $derived.by(() => {
+    const parts = annotateSlot.parts;
+    return parts?.offered() && !parts.state.app ? parts : null;
+  });
 
   let root = $state<HTMLDivElement>();
   /** the tabs' ids: the panel is labelled by its tab (the command search's path) */
@@ -259,6 +265,20 @@
       {/if}
     </div>
     <div class="end-slot">
+      {#if marking}
+        <button
+          type="button"
+          class={['annotate', { active: marking.state.active }]}
+          aria-label={marking.t('Annotate for AI')}
+          title={marking.t('Mark up this page for the AI')}
+          aria-pressed={marking.state.active}
+          data-annotate-open
+          data-command="ribbon.annotate"
+          onclick={() => marking.toggle()}
+        >
+          <Icon icon={SquarePen} size={16} />
+        </button>
+      {/if}
       <RibbonToggle {collapsed} onToggle={() => setCollapsed(!collapsed)} />
     </div>
   </div>
@@ -334,6 +354,27 @@
   .end-slot {
     display: flex;
     flex-shrink: 0;
+  }
+
+  .annotate {
+    display: flex;
+    height: 1.75rem;
+    width: 2rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+  }
+
+  .annotate.active {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  @media (hover: hover) {
+    .annotate:hover {
+      color: var(--accent);
+    }
   }
 
   .ribbon-panel {

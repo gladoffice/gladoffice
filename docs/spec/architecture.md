@@ -3008,8 +3008,7 @@ rather than by folders (no file moves; the shell's chunk rules name artboard pat
   animation player. It may use Svelte and the DOM, never the editor's state;
 - **UI**: the editor. Its roots are `Editor.svelte`, `mount.ts`, `index.ts`, `island.ts`,
   `store/editorStore.svelte.ts`, `components/{uiState,overlays,host}.svelte.ts`,
-  `annotate/state.svelte.ts`, `components/responsive/preview.svelte.ts` and
-  `components/video/state.svelte.ts`; a module that reaches one of them is UI.
+  `components/responsive/preview.svelte.ts` and `components/video/state.svelte.ts`; a module that reaches one of them is UI.
 
 The renderer reads the editor through `components/canvas/host.ts` (`canvasHost`): the
 selection, `select`, the document, the zoom, `mapDocument`, the crop and text-edit state

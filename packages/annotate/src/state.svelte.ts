@@ -18,6 +18,7 @@ export type AnnotateTool = MarkKind | 'pin'
 
 /** A set handed to an AI: what `annotations_read` answers until the AI's change lands. */
 export interface SentAnnotation {
+  /** the page's number as the AI's tools count it */
   pageIndex: number
   text: string
   images: AgentImage[]

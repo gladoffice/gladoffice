@@ -89,13 +89,13 @@ import { convertPage } from '../layout/convert'
 import { storedMeasure } from '../components/responsive/measure'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
 import { svgSamples } from '../host/capabilities'
-import { annotate as annotations, type AnnotateState } from '../annotate/state.svelte'
+import { annotate as annotations, type AnnotateState } from '@gladoffice/annotate/state'
 import {
   ANNOTATIONS_READ,
   ANNOTATIONS_TOOL,
   annotationsWaiting,
   readAnnotations,
-} from '../annotate/tool'
+} from '@gladoffice/annotate/tool'
 import {
   CHOICE_HITS,
   ONE_PAGE_HINT,

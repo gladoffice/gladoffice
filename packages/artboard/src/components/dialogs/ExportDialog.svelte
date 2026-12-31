@@ -55,7 +55,7 @@
   import { canEncodeWebpFrames } from '../../export/video/webp-probe'
   import ExportFooter from './ExportFooter.svelte'
   import ExportFormats from './ExportFormats.svelte'
-  import { annotate } from '../../annotate/state.svelte'
+  import { annotate } from '@gladoffice/annotate/state'
   import ExportHtmlOptions from './ExportHtmlOptions.svelte'
   import ExportMotionOptions from './ExportMotionOptions.svelte'
   import FontScopeChoice from '@gladoffice/fonts/FontScopeChoice.svelte'

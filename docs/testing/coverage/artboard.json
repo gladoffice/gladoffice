@@ -916,7 +916,7 @@
     {
       "id": "annotate",
       "files": [
-        "packages/artboard/src/annotate/AnnotateBar.svelte"
+        "packages/annotate/src/AnnotateBar.svelte"
       ],
       "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
       "prefix": "annotate.",
@@ -925,7 +925,7 @@
     {
       "id": "annotate:buttons",
       "files": [
-        "packages/artboard/src/annotate/AnnotateBar.svelte"
+        "packages/annotate/src/AnnotateBar.svelte"
       ],
       "pattern": "\\{t\\('([^']+)'\\)\\}\\s*<\\/button",
       "prefix": "annotate.",
@@ -1256,7 +1256,7 @@
     },
     {
       "id": "annotate.pins",
-      "files": ["packages/artboard/src/annotate/AnnotateBar.svelte"],
+      "files": ["packages/annotate/src/AnnotateBar.svelte"],
       "pattern": "\\bannotate\\.(removePin)\\(",
       "prefix": "annotate."
     },
@@ -7085,7 +7085,7 @@
       "id": "annotate.Marker",
       "label": "Marker",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "e2e/web/annotate.spec.ts › annotating a slide sends the marks and pictures to the dock"
       ],
@@ -7095,7 +7095,7 @@
       "id": "annotate.Rectangle",
       "label": "Rectangle",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes"
       ],
@@ -7105,7 +7105,7 @@
       "id": "annotate.Ellipse",
       "label": "Ellipse",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "e2e/web/annotate.spec.ts › annotating a slide sends the marks and pictures to the dock"
       ],
@@ -7115,7 +7115,7 @@
       "id": "annotate.Pin",
       "label": "Pin",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes",
         "packages/artboard/src/annotate/AnnotateBar.test.ts › a keyboard pin lands at the centre",
@@ -7127,7 +7127,7 @@
       "id": "annotate.Red",
       "label": "Red",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/bar-controls.test.ts › Red, Blue and Green colour the next marks"
       ],
@@ -7137,7 +7137,7 @@
       "id": "annotate.Blue",
       "label": "Blue",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "e2e/web/annotate.spec.ts › annotating a slide sends the marks"
       ],
@@ -7147,7 +7147,7 @@
       "id": "annotate.Green",
       "label": "Green",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/bar-controls.test.ts › Red, Blue and Green colour the next marks"
       ],
@@ -7157,7 +7157,7 @@
       "id": "annotate.Annotate for AI",
       "label": "Annotate for AI",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [],
       "status": "exempt",
       "note": "the bar toolbar name; the opening button (TopBar data-annotate-open) is tested in AnnotateBar.test.ts"
@@ -7166,7 +7166,7 @@
       "id": "annotate.Markup colour",
       "label": "Markup colour",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [],
       "status": "exempt",
       "note": "radiogroup label; see annotate.Red/Blue/Green"
@@ -7175,7 +7175,7 @@
       "id": "annotate.Comment for the AI",
       "label": "Comment for the AI",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes",
         "e2e/web/annotate.spec.ts › annotating a slide sends the marks"
@@ -7186,7 +7186,7 @@
       "id": "annotate.Clear",
       "label": "Clear",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/bar-controls.test.ts › Clear removes the marks being drawn",
         "packages/artboard/src/annotate/bar-controls.test.ts › Clear after Send removes the sent marks"
@@ -7197,7 +7197,7 @@
       "id": "annotate.Done",
       "label": "Done",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › Done leaves annotate mode as Esc does",
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes"
@@ -7208,7 +7208,7 @@
       "id": "annotate.Send",
       "label": "Send to AI",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "manual": true,
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes and leaves with Esc"
@@ -9181,7 +9181,7 @@
       "id": "annotate.removePin",
       "label": "Remove pin {n}",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes and leaves with Esc"
       ],

@@ -75,6 +75,7 @@
   "dependencies": {
     "@chenglou/pretext": "1.0.0",
     "@gladoffice/ai-web": "*",
+    "@gladoffice/annotate": "*",
     "@gladoffice/audio-core": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/diagram-core": "*",

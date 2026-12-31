@@ -1105,8 +1105,8 @@ Rust: `keychain_entries_round_trip_and_forgetting_twice_is_fine`,
 
 The user marks up the page they see and hands the marks to an AI in one step (owner
 request, 2026-10-23; the idea comes from `uilianks/pxl`, MIT, "Annotate mode in the live
-viewer"). The canvas editors on the artboard have it; the PDF editor's is designed below
-(PDF editor). The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
+viewer"). The canvas editors on the artboard and the PDF editor have it (what differs there: PDF editor,
+below). The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
 
 - **When.** Only while an AI is reachable: an in-app provider is configured, or an outside
   AI is connected through the browser bridge ([browser-bridge.md](browser-bridge.md)).
@@ -1121,7 +1121,7 @@ viewer"). The canvas editors on the artboard have it; the PDF editor's is design
   the one way that user reaches it. Acceptance (`annotate/AnnotateBar.test.ts`): `the top
 bar offers Annotate for AI only to an outside AI without an in-app provider`, `the editor
 reports whether it offers annotate mode and whether it is on`.
-- **Marks are an overlay** (`packages/artboard/src/annotate/`): never part of the
+- **Marks are an overlay** (`packages/annotate`): never part of the
   document, never in its undo history, never saved, exported or copied into a recovery
   copy. They live in memory for the open page of this tab only. One set at a time: it
   belongs to the page it was drawn on; a mark on another page starts a new set.
@@ -1185,24 +1185,49 @@ Acceptance (`packages/artboard/src/annotate/annotate.test.ts` unless noted):
 - `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)
 - E2E (`e2e/web/annotate.spec.ts`): `annotating a slide sends the marks and pictures to the dock`
 
-### PDF editor (design, 2026-12-31; not built)
+### PDF editor
 
-The artboard's code cannot be called as it is: its 1,361 lines of source read the artboard's store, page
-elements and rasterizer. So the work is a move and a small host, about 1,000 lines moved and 400 new.
+Annotate works over a PDF page as above. What differs:
 
-- **One Annotate.** The set of marks and pins, their drawing, the bar and `annotations_read` move from
-  `packages/artboard/src/annotate/` to a package of their own, without a change in what they do. An
-  editor gives it a host: the page in view and its size, what lies under a point or a box, a picture
-  of the page, and whether an AI is reachable.
-- **The PDF host.** The marks lie over one page of the viewer, in the page's points as `render` and
-  the `pdf_*` tools count them, so zoom and rotation move them along. Under a mark it lists text lines,
-  pictures, form fields and annotations with the ids of `pdf_objects_list`, `pdf_fields_list` and
-  `pdf_notes_list`, so the AI can act on what is marked. The picture is that of the `render` tool.
-- **Not PDF annotations.** Marks for the AI are never saved, as in the other editors. The PDF
-  editor's own pen, shapes and notes stay what they are: part of the file.
+- **One Annotate.** The marks, the bar and `annotations_read` are `packages/annotate`, which the
+  artboard and the PDF editor share. An editor gives it a host (`src/host.ts`): the page in view,
+  what lies on it, its picture and the way to the in-app AI. The strings stay the artboard's
+  (`@gladoffice/artboard/strings-in`).
+- **The marks** are kept in the points of the page as the `pdf_*` tools give them (y up, before
+  the page's rotation), so zoom, rotation and a new crop move them along. The viewer shows several
+  pages at once: a mark goes to the page it is drawn on, and a comment typed before the first mark
+  goes with it. The bar shows the notes of the marked page, whichever page is scrolled to.
+- **The payload** has `pageNumber`, one-based as in the tools, in place of `pageId` and `pageIndex`.
+  A box's `x` and `y` are its left and bottom edge. The elements under a mark are text and
+  images (`id` is the `index` of `pdf_objects_list`), form fields (`fieldIndex` of
+  `pdf_fields_list`, with the field's name; a password field's value is never in it) and notes
+  and other review annotations (`name` of `pdf_notes_list`).
+- **The picture** is the page as the `render` tool draws it, without rulers.
+- **Not PDF annotations.** Marks for the AI are never saved. The PDF editor's own pen, shapes and
+  notes stay what they are: part of the file. Annotating puts the PDF's tools and selections down,
+  and choosing a tool ends it. Another file in the tab, or deleting the marked page,
+  drops the marks; other edits and Undo keep them.
+- **Send** reads the page again when a mark, a note or the PDF changed while it was read, and sends
+  nothing when the marks were cleared, the file was replaced or the last AI went. A page moved after
+  Send is named by its new number.
 - **A PDF that forbids copying** has no Annotate, as `render` and the reading tools need that permission.
-- **Start, Send and After Send** are those above: the dock's Annotate button, or the top bar for an
-  outside AI alone.
+- **Where it starts** with an outside AI alone: "Annotate for AI" at the end of the File row.
+- **Loading.** Nothing of it is in the PDF's first open: it loads when an AI is reachable and
+  goes with the last one; the bar loads when the mode is first turned on.
+
+Acceptance (`apps/pdf/tests/app/annotate.test.ts`):
+
+- `marks on a PDF page stay where they are through zoom, rotation and a crop`
+- `the payload names what lies under a mark with the ids of the PDF's list tools`
+- `the PDF offers Annotate only while an AI is reachable and copying is allowed`
+- `annotating puts the PDF's own tools down, and Esc or another tool ends it`
+- `a mark goes to the page it is drawn on and takes the comment with it`
+- `marks never enter the PDF, its history or its recovery copy`
+- `Send hands the marks to the dock, and annotations_read has them until the AI's edit`
+- `Send sends what is on the page when it goes out, and nothing once the marks are gone`
+- `deleting the marked page drops its marks, and a moved page is named by its new number`
+- `the PDF's File row has Annotate for AI only for an outside AI alone`
+- E2E (`e2e/web/annotate-pdf.spec.ts`): `annotating a PDF page sends the marks and pictures to the dock`
 
 ## Design rules
 

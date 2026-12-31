@@ -5560,14 +5560,14 @@ with the next passing key`, `the first request after a reload carries the rememb
   in the empty conversation), Annotate is a composer tool button, and Music's AI button is
   gone because Send already reads the live selection (music/editor.md, Agent surface).
 - **Composer tool buttons** (`agent-dock-actions.ts`, the panel's `actions`). On a Design,
-  Website & App, Slides or Video tab (the artboard editors) the composer has **Annotate**
+  Website & App, Slides or Video tab (the artboard editors) and on a PDF tab the composer has **Annotate**
   (a pen-on-page icon, tooltip "Mark up this page for the AI") while the editor offers
-  annotate mode (an AI is reachable and Slide Master view is off; the editor reports it,
+  annotate mode (an AI is reachable, Slide Master view is off, a PDF allows copying; the editor reports it,
   `EditorContext.onAnnotate`). It toggles the editor's annotate mode (`EditorHandle.annotate`,
   shell message `annotate`) and is pressed while the mode is on; the annotate bar's Send then
   hands the marks to the dock as the user's message (ai.md, Annotate for AI). Acceptance
   (`apps/web/tests/agent-dock-actions.test.ts`): `annotate is a composer tool only on an
-artboard tab that offers it`, `the annotate tool toggles the editor's mode and shows it
+artboard or PDF tab that offers it`, `the annotate tool toggles the editor's mode and shows it
 pressed`; (`apps/web/tests/components/agent-dock.test.ts`) `the dock composer shows Annotate
 on an artboard tab while the editor offers it`; (`e2e/web/annotate.spec.ts`, started from the
   dock's Annotate) `annotating a slide sends the marks and pictures to the dock`.

@@ -78,20 +78,22 @@ const box = (bounds: PageRect) => ({
   top: round(bounds.y + bounds.height),
 });
 
-/** The text runs and images of `indices`, as pdf_objects_list reports them. */
-async function listObjects(indices: number[], context: PdfOpContext): Promise<string> {
-  const bytes = await currentDocumentBytes();
-  context.guard.assertCurrent();
-  if (!bytes) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
-  const session = await openForEditing(bytes, documentStore.getState().password);
+/** The text runs and images of `indices` in `bytes`, as pdf_objects_list reports them. */
+export async function readPageObjects(
+  bytes: Uint8Array,
+  password: string | undefined,
+  indices: number[],
+  assertCurrent = () => {},
+) {
+  const session = await openForEditing(bytes, password);
   try {
-    context.guard.assertCurrent();
-    const objects = indices.flatMap((index) => {
+    assertCurrent();
+    return indices.flatMap((index) => {
       const page = readPage(session.store, index);
       return [
         ...page.runs.map((run, runIndex) => ({
           page: index + 1,
-          kind: 'text',
+          kind: 'text' as const,
           index: runIndex,
           rect: box(run.bounds),
           text: run.text.slice(0, LISTED_TEXT),
@@ -108,20 +110,32 @@ async function listObjects(indices: number[], context: PdfOpContext): Promise<st
         })),
         ...page.images.map((image, imageIndex) => ({
           page: index + 1,
-          kind: 'image',
+          kind: 'image' as const,
           index: imageIndex,
           rect: box(image.bounds),
         })),
       ];
     });
-    return JSON.stringify({
-      objects: objects.slice(0, MAX_LISTED),
-      truncated: objects.length > MAX_LISTED,
-    });
   } finally {
     session.store.clearDocument();
     session.pdf.dispose();
   }
+}
+
+async function listObjects(indices: number[], context: PdfOpContext): Promise<string> {
+  const bytes = await currentDocumentBytes();
+  context.guard.assertCurrent();
+  if (!bytes) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
+  const objects = await readPageObjects(
+    bytes,
+    documentStore.getState().password,
+    indices,
+    context.guard.assertCurrent,
+  );
+  return JSON.stringify({
+    objects: objects.slice(0, MAX_LISTED),
+    truncated: objects.length > MAX_LISTED,
+  });
 }
 
 /** Select `refs` in the session as the user would; a missing object is refused. */

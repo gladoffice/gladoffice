@@ -27,7 +27,7 @@
     roomNextFrame,
     rowRoom,
   } from './components/panels/paneSize'
-  import { annotate } from './annotate/state.svelte'
+  import { annotate } from '@gladoffice/annotate/state'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
   import PanelTabs from './components/panels/PanelTabs.svelte'
