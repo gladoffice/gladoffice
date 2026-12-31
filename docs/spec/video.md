@@ -1816,7 +1816,7 @@ batch adds`, `packages/cli/tests/design-video-media.test.ts`);
     surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
     HyperFrames composition (`convert --to hyperframes`, or its older alias `--to zip`) and the MP4 itself (`convert --to mp4`,
     below).
-  - An op with an unknown sound id or piece id is rejected with the list; times outside
+  - An op with an unknown sound id is rejected with the nearest one; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
 - **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
   section 1, or a video template, whose sound, captions and rendered library music come
@@ -2415,7 +2415,7 @@ density, cuts, type, photos, footage and a demo`, `names only ops the video cata
 `the pointer pictures are the SVG assets' drawings`, `guide design video-motion returns the
 video motion guide`, `serves the guides as plain text tools and as resources`, `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
-clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the list`, `a time
+clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the nearest one`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
 for a video document`, `the agent's export asks before it starts`, `design_create makes a
 video document from a size preset`, `the CLI writes a HyperFrames composition and a frame
