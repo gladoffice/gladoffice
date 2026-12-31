@@ -142,6 +142,9 @@ it('a failure opens the option it asks for', async () => {
   expect(part('next')!.querySelector('a')!.href).toBe(
     'https://github.com/ada/bakery/settings/secrets/actions',
   )
+  expect(part('next')!.querySelector('dl')!.textContent).toMatch(
+    /^\s*Project name\s*bakery-web\s*$/,
+  )
   expect(Object.keys(github.files())).toContain('web/src/pages/index.astro')
   expect(editor.doc.site?.publish?.github).toEqual({
     repository: 'ada/bakery',

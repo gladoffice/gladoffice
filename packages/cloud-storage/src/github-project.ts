@@ -21,8 +21,13 @@ const wrangler = (name: string, astro: boolean) => `{
 }
 `
 
-const workflow = ({ branch, folder, astro }: GithubSite, file: string) => `# Written by GladOffice.
-# Publishes the website to Cloudflare. It needs two repository secrets:
+const workflow = (
+  { branch, folder, astro }: GithubSite,
+  worker: string,
+  file: string,
+) => `# Written by GladOffice.
+# Publishes the website to the Cloudflare Worker ${worker}, or the one ${WRANGLER} names,
+# in place of what that Worker is now. It needs two repository secrets:
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 name: Publish website${folder ? ` (${folder})` : ''}
 on:
@@ -48,7 +53,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-${astro ? '      - run: npm install\n      - run: npm run build\n' : ''}      - run: npx --yes wrangler@4 deploy
+${astro ? '      - run: npm install\n      - run: npm run build\n' : ''}      - run: npx --yes wrangler@4.169.0 deploy
         env:
           CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -70,7 +75,7 @@ export function projectFiles(
   if (site.actions) {
     const name = ['gladoffice', 'website', ...(site.folder?.split('/') ?? [])].join('-')
     const file = `.github/workflows/${name}.yml`
-    out.set(file, encode(workflow(site, file)))
+    out.set(file, encode(workflow(site, worker, file)))
   }
   return { files: out, config: encode(wrangler(worker, !!site.astro)) }
 }

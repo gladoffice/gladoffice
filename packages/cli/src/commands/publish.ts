@@ -35,11 +35,15 @@ export const publishCommand: CommandDef = {
       value: 'path',
       description: 'the folder in the repository (default: its root)',
     },
-    { name: 'astro', description: 'commit the Astro project instead of the HTML files' },
+    {
+      name: 'astro',
+      description:
+        'commit the Astro project instead of the HTML files; say it each time, or the HTML files take its place',
+    },
     {
       name: 'actions',
       description:
-        'add a GitHub Actions workflow that publishes to Cloudflare with the repository’s secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID',
+        'add a GitHub Actions workflow that publishes to Cloudflare with the repository’s secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; say it each time, or the workflow is removed',
     },
     {
       name: 'replace',

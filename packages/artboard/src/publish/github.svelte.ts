@@ -40,6 +40,9 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
   readonly ready = $derived(this.hasToken && !!this.repository.trim())
   readonly form = $derived(this.astro ? 'astro' : 'folder')
 
+  /** the repository has our workflow: taking it away needs Workflows too */
+  private workflow = false
+
   /** the Worker's name for the steps at Cloudflare, once published */
   worker = $state<string>()
 
@@ -60,7 +63,7 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
     this.branch = site.branch ?? ''
     this.folder = site.folder ?? ''
     this.astro = !!site.astro
-    this.actions = !!site.actions
+    this.workflow = this.actions = !!site.actions
   }
 
   private asked(): GithubSite {
@@ -97,7 +100,7 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       case 'token':
         return t('GitHub did not accept the token.')
       case 'permission':
-        return `${t('The token lacks a permission.')} ${permissionsNote(this.actions)}`
+        return `${t('The token lacks a permission.')} ${permissionsNote(this.actions || this.workflow)}`
       case 'repository':
         return t('GitHub does not show this repository to the token. Check its name and the token.')
       case 'protected':

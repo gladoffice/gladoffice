@@ -157,8 +157,8 @@ kept, with the link to GitHub's page for a fine-grained token and the permission
 Options: branch (empty: the default one), folder, Publish as an Astro project, Publish with GitHub
 Actions. GladOffice makes no repository: a token for one repository needs the repository first.
 After publishing the dialog names what is left to do once: for Cloudflare the project name, branch,
-root directory and (Astro) build command with a link to its guide, for Actions the two secrets with a
-link to the repository's page for them.
+root directory and (Astro) build command with a link to its guide, for Actions the project name (the
+Worker the workflow writes over) and the two secrets with a link to the repository's page for them.
 
 **The token** needs Contents, Read and write, for that repository, and with the Actions option
 Workflows, Read and write. In the web app the page keeps it: in memory, or with Remember in
@@ -176,7 +176,7 @@ below. It is in the `Authorization` header and nowhere else.
 - `.gladoffice.json`: the document's id and the list of the files GladOffice wrote.
 - With the Actions option `.github/workflows/gladoffice-website.yml` (with the folder's name for a
   folder): builds an Astro project and deploys with the secrets `CLOUDFLARE_API_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID`, its actions pinned by commit. GladOffice never sees those secrets.
+  `CLOUDFLARE_ACCOUNT_ID`, its actions pinned by commit and Wrangler by version. GladOffice never sees those secrets.
 
 **Nothing of the user's is written over.**
 
@@ -184,7 +184,7 @@ below. It is in the `Authorization` header and nowhere else.
    (README, LICENSE, `.gitignore`, `.gitattributes`), which stay as they are; else `content`, naming a
    file, and the user picks a folder or another repository.
 2. With a list, only files on it are replaced, and removed once the site no longer has them. A new
-   file of the site where the user has one is `content` too.
+   file of the site where the user has one, or a file where the site needs a folder, is `content` too.
 3. A list of another document is `taken`. `site.publish.github` fills in the fields and gives no right
    to the place: a translated copy has it too. A copy of the file keeps the document's id, so it
    replaces the site.

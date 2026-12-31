@@ -132,6 +132,12 @@ it('a file of the user is never written over, also beside a published site', asy
     reason: 'content',
     detail: 'public/about.html',
   })
+  // git would drop the user's file for a folder of the same name
+  github.push({ 'public/blog': 'Mine' })
+  expect(await failure({ files: encode({ ...PAGES, 'blog/one.html': 'New' }) })).toEqual({
+    reason: 'content',
+    detail: 'public/blog',
+  })
   // a list that cannot be read claims nothing
   github.push({ '.gladoffice.json': 'broken' })
   expect(await failure()).toMatchObject({ reason: 'content' })

@@ -179,10 +179,6 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const inside = [...present.keys()].filter((path) => path.startsWith(base))
     const theirs = inside.find((path) => !STARTER.test(path.slice(base.length)))
     if (!list && theirs) throw new PublishError('content', theirs)
-    // a file where the site's folder should be
-    const above = site.folder?.split('/').map((_, at, parts) => parts.slice(0, at + 1).join('/'))
-    const blocked = above?.find((path) => present.has(path))
-    if (blocked) throw new PublishError('content', blocked)
     // the document's own `site.publish` proves nothing: a translated copy has it too
     if (list && list.document !== options.document && !options.replace)
       throw new PublishError('taken')
@@ -190,6 +186,11 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const worker = siteWorkerName(site)
     const project = projectFiles(options.files, site, worker)
     const listed = new Set(list?.files)
+    // a file of the user's where the site needs a folder
+    const blocked = [...project.files.keys()]
+      .flatMap((path) => path.split('/').map((_, at, parts) => parts.slice(0, at).join('/')))
+      .find((folder) => present.has(folder) && !listed.has(folder))
+    if (blocked) throw new PublishError('content', blocked)
     const wanted = new Map<string, { sha: string; bytes: Uint8Array }>()
     for (const [path, bytes] of project.files) {
       if (present.has(path) && !listed.has(path)) {

@@ -34,7 +34,7 @@ interface GithubCall {
 /** what is left to do once, so that each commit reaches the web */
 function next({ site, worker }: GithubPublished): string {
   if (site.actions)
-    return `once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID at https://github.com/${site.repository}/settings/secrets/actions and run the workflow again`
+    return `${worker ? `the workflow writes over the Cloudflare Worker ${worker}, if there is one\n` : ''}once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID at https://github.com/${site.repository}/settings/secrets/actions and run the workflow again`
   const settings = [
     worker && `project name ${worker}`,
     `branch ${site.branch}`,
@@ -99,16 +99,19 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
       summaryOnly: true,
     }
   } catch (error) {
-    throw error instanceof PublishError ? refusal(error, site) : error
+    throw error instanceof PublishError
+      ? refusal(error, site, doc.site?.publish?.github?.actions)
+      : error
   }
 }
 
-function refusal(error: PublishError, site: GithubSite): CliError {
+/** `workflow`: the repository has ours, and taking it away needs Workflows too */
+function refusal(error: PublishError, site: GithubSite, workflow?: true): CliError {
   const { repository } = site
   switch (error.reason) {
     case 'permission':
       return usage(`the token in ${TOKEN} lacks a permission`, {
-        suggestion: `give it Contents, Read and write${site.actions ? ', and Workflows, Read and write,' : ''} for ${repository}`,
+        suggestion: `give it Contents, Read and write${site.actions || workflow ? ', and Workflows, Read and write,' : ''} for ${repository}`,
       })
     case 'repository':
       return usage(`GitHub does not show ${repository} to the token in ${TOKEN}`, {

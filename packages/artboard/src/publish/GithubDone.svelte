@@ -30,11 +30,14 @@
         rel="noopener noreferrer">{t('How to connect the repository')}</a
       >
     </p>
-    <dl>
-      {#if target.worker}
-        <dt>{t('Project name')}</dt>
-        <dd>{target.worker}</dd>
-      {/if}
+  {/if}
+  <dl>
+    <!-- with Actions too: a Worker of this name is written over -->
+    {#if target.worker}
+      <dt>{t('Project name')}</dt>
+      <dd>{target.worker}</dd>
+    {/if}
+    {#if !target.actions}
       {#if target.branch}
         <dt>{t('Branch')}</dt>
         <dd>{target.branch}</dd>
@@ -47,8 +50,8 @@
         <dt>{t('Root directory')}</dt>
         <dd>{target.folder}</dd>
       {/if}
-    </dl>
-  {/if}
+    {/if}
+  </dl>
 </div>
 
 <style>
