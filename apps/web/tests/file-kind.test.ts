@@ -514,11 +514,12 @@ describe('Home categories', () => {
     expect(
       readFileSync(new URL('../../scene3d/src/video/VideoDialog.svelte', import.meta.url), 'utf8'),
     ).toContain("{ webm: 'WebM', mp4: 'MP4', gif: 'GIF' }")
-    // the SVG editor's File › Import Lottie… reads what it lists
+    // the SVG editor's File › Import Lottie… reads what it lists; a .zip there is DragonBones',
+    // which the app cannot claim for every .zip
     expect(editors.svg.imports).toEqual(['lottie', 'json'])
     expect(
       readFileSync(new URL('../../svg/src/utils/file-operations.ts', import.meta.url), 'utf8'),
-    ).toContain("pickFile(['.json', '.lottie'])")
+    ).toContain("pickFile(['.json', '.lottie', '.zip'])")
     // Music's File › Import reads MusicXML saved as .xml too
     expect(editors.music.imports).toEqual(['xml'])
     expect(readFileSync(new URL('../../music/src/formats.ts', import.meta.url), 'utf8')).toContain(
