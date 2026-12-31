@@ -205,9 +205,29 @@ export const SETS = [
       tail: ' satisfies Record<keyof typeof en, string>\n',
     },
   },
+  // Batch convert's recipe part, loaded with it (conversions.md, 10.9): no language has a file yet
+  {
+    en: 'apps/web/src/convert/recipe-locales/en.ts',
+    dir: 'apps/web/src/convert/recipe-locales',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
+  { en: 'packages/ai-web/src/picture-locales/en.ts', dir: 'packages/ai-web/src/picture-locales' },
+  {
+    en: 'packages/ai-web/src/translate-document-strings.ts',
+    dir: 'packages/ai-web/src/translate-document-locales',
+  },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
-  // and Document properties › Info's shared words (document-info.md, Editors)
-  ...['viewer-paged/src', 'viewer-cad/src', 'ui/src/doc-info-strings'].map((name) => ({
+  // and Document properties › Info's shared words (document-info.md, Editors) and the Check
+  // Accessibility panel's (document-accessibility.md)
+  ...[
+    'viewer-paged/src',
+    'viewer-cad/src',
+    'ui/src/doc-info-strings',
+    'ui/src/accessibility-strings',
+  ].map((name) => ({
     en: `packages/${name}/locales/en.ts`,
     dir: `packages/${name}/locales`,
     newFile: {
@@ -254,8 +274,10 @@ export const SETS = [
  * there, and `--apply` writes the file (head, every English value, tail) before the
  * translations go in.
  */
-function newFileText(set, english) {
-  const body = [...english].map(([key, { value }]) => `  ${key}: ${quote(value)},`).join('\n')
+export function newFileText(set, english) {
+  const body = [...english]
+    .map(([key, { value }]) => `  ${/^\w+$/.test(key) ? key : quote(key)}: ${quote(value)},`)
+    .join('\n')
   return `${set.newFile.head}{\n${body}\n}${set.newFile.tail}`
 }
 

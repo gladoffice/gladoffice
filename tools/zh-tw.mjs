@@ -28,6 +28,7 @@ export const SOURCES = [
   'apps/code/src/i18n/zh.ts',
   'apps/music/src/i18n/zh.ts',
   'apps/scene3d/src/locales/zh.ts',
+  'apps/subtitles/src/locales/zh.ts',
   'apps/svg/src/i18n/zh.ts',
   'apps/svg/src/i18n/optimize/zh.ts',
   'apps/svg/src/i18n/trace/zh.ts',
@@ -108,6 +109,7 @@ export const OPTIONAL_SOURCES = [
  * there, with the interface word fixes of SOURCES
  */
 export const OPTIONAL_UI_SOURCES = [
+  'apps/web/src/convert/recipe-locales/zh.ts',
   'packages/ui/src/ai-mark-locales/zh.ts',
   'packages/ui/src/accessibility-strings/locales/zh.ts',
   'packages/ui/src/doc-info-strings/locales/zh.ts',
