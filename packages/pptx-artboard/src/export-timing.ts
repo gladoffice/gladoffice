@@ -32,6 +32,7 @@ import { fileEffect, type FileEffects } from './file-effects'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
+import { partsRun } from '@gladoffice/artboard/animation/chart-parts'
 import type { ExportNotice } from './export-paint'
 
 /** a zoom's picture is named as PowerPoint names its zooms, which is how it comes back */
@@ -55,9 +56,13 @@ type Animated = {
   paragraphs?: number[]
   /** a chart: its type and number of categories (chart builds, docs/spec/motion.md, 9.7) */
   chart?: { type: string; categories: number }
+  /** how long after a chart that grows its last part starts, on the page and in the file */
+  runs?: { page: number; file: number }
   /** its box on the slide (a block slams from its nearest edge) */
   box?: { x: number; y: number; width: number; height: number }
 }
+
+const staggerOf = ({ params }: ElementAnimation) => Number(params?.stagger ?? 60) || 0
 
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
   effectsOf(el).map((animation) => {
@@ -71,6 +76,14 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
       ...(paragraphs.length ? { paragraphs } : {}),
       ...(el.type === 'chart'
         ? { chart: { type: el.chart.type, categories: el.chart.categories.length } }
+        : {}),
+      ...(el.type === 'chart' && animation.effect === 'chart-grow'
+        ? {
+            runs: {
+              page: partsRun(el, animation),
+              file: staggerOf(animation) * Math.max(0, el.chart.categories.length - 1),
+            },
+          }
         : {}),
     }
   })
@@ -175,9 +188,10 @@ function slidePath(path: string, width: number, height: number): string {
 /**
  * The steps with their delays. A step of a click may start before the one listed before it
  * (a negative delay, slide-clicks.ts), which PowerPoint's chain cannot say: such a click's
- * steps are put in the order of their starts.
+ * steps are put in the order of their starts. A delay counts from the last part of a chart, and
+ * the page and the file have not the same parts.
  */
-function byStart<T extends { animation: ElementAnimation; on?: number }>(
+function byStart<T extends Pick<Animated, 'animation' | 'runs'> & { on?: number }>(
   steps: readonly T[],
 ): (T & { delay: number })[] {
   const groups: T[][] = []
@@ -193,7 +207,7 @@ function byStart<T extends { animation: ElementAnimation; on?: number }>(
     else groups.push([s])
   }
   return groups.flatMap((group) => {
-    if (!group.some((s) => s.animation.delay < 0))
+    if (!group.some((s) => s.animation.delay < 0 || s.runs))
       return group.map((s) => ({ ...s, delay: s.animation.delay }))
     let at = 0
     let before: ElementAnimation | null = null
@@ -201,10 +215,12 @@ function byStart<T extends { animation: ElementAnimation; on?: number }>(
       // a group's one step comes again for each of its children, at the same start
       if (s.animation !== before) at += s.animation.delay
       before = s.animation
-      return { s, at }
+      const start = at
+      at += s.runs?.page ?? 0
+      return { s, at: start, last: start + (s.runs?.file ?? 0) }
     })
     placed.sort((a, b) => a.at - b.at)
-    return placed.map(({ s, at }, i) => ({ ...s, delay: at - (placed[i - 1]?.at ?? 0) }))
+    return placed.map(({ s, at }, i) => ({ ...s, delay: at - (placed[i - 1]?.last ?? 0) }))
   })
 }
 
@@ -343,7 +359,7 @@ function timing(
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
-      const build = chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0)
+      const build = chartBuild(effect, chart, staggerOf(animation))
       if (animation.sound !== undefined) sounds.set(build[0]!, animation.sound)
       out.push(...build)
       continue

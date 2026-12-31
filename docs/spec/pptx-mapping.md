@@ -746,8 +746,15 @@ centre is a Circle, and a wheel with five spokes a Wheel, both listed`.
 The play order follows the main sequence:
 
 - `onClick` starts a new click step: `trigger: 'click'` and `order = step`.
-- `withPrev` joins the current step: same `order`, and `delay` = its own delay.
-- `afterPrev` joins too: same `order`, `delay = previous delay + previous duration + own delay`.
+- `withPrev` and `afterPrev` join the current step: same `order`. An effect starts when the file
+  says: the delays of its time node and of the nodes around it, up to its click (PowerPoint puts what
+  comes after an effect in a node that starts at that one's end, so an effect's own delay is only a
+  part). `delay` is counted from the start before it, in painting order: one that starts before the
+  object painted under it has a negative delay, which the player and a save know (2026-12-31;
+  `effects of one click that play in another order than their objects are painted keep their starts`,
+  `an effect after another one keeps its own delay in PowerPoint's own timing`). A chart's growing parts
+  are counted too, on the page and in the file (`what plays after a %s chart that grows on the same
+click keeps its start`).
 - `withPrev` and `afterPrev` before the first click go to `trigger: 'auto'`. Effects of one `order` play
   as their objects are painted, so where the file plays the automatic ones in another order (a narration's
   sound lies on top and plays first) each gets an `order` of its own, 0 the last (2026-12-31; `automatic
