@@ -44,12 +44,12 @@ describe('writing content into a template', () => {
   it('a large figure in a wide font shrinks to one line where only an estimate measures', () => {
     const stat = createText({ role: 'stat', text: '3', x: 110, y: 45, width: 700, height: 690 })
     Object.assign(stat, { fontSize: 540, lineHeight: 1, fontFamily: 'Syncopate' })
-    const doc = { ...SIZE, pages: [page([createText({ role: 'stat', text: '42' })])] }
+    const doc = { ...SIZE, pages: [page([createText({ role: 'stat', text: '90' })])] }
     const opts = { measurer: estimateMeasurer }
     const out = texts(keepContent(doc, { ...SIZE, pages: [page([stat])] }, opts).pages[0]!)[0]!
-    expect(out.text).toBe('42')
-    // bold Syncopate draws "42" 1.62 em wide
-    expect(1.62 * 540 * (out.fontScale ?? 1)).toBeLessThanOrEqual(700)
+    expect(out.text).toBe('90')
+    // bold Syncopate draws "90" 1.77 em wide
+    expect(1.77 * 540 * (out.fontScale ?? 1)).toBeLessThanOrEqual(700)
     expect(wordsFit(out, estimateMeasurer)).toBe(true)
   })
 

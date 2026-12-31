@@ -7,6 +7,7 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import {
   deleteRow,
   insertRowsOrColumns,
+  setCellProps,
   splitTableAtSelection,
 } from '@gladoffice/docs-core/editor/table-ops'
 import {
@@ -178,6 +179,18 @@ it('a new row beside the header saves no margin of the style, and the cells thei
   expect(margins).toEqual([{ top: 50 }, { top: 50 }])
   // the new row takes them over from the row beside it, as Word does
   expect(xml.match(/<w:tcMar>/g)).toHaveLength(4)
+})
+
+it('margins set by hand stay when the style gives none any more, also where they equal its own', async () => {
+  const own = { top: 200, left: 60, right: 0, bottom: 0 }
+  const { doc } = await edited(TABLES.plain!, (editor) => {
+    const header = () => editor.state.doc.firstChild!.firstChild!.firstChild!.attrs
+    own.top = header().cellMar.top
+    expect(own.top).toBeGreaterThan(0)
+    at('r0c0', setCellProps({ cellMar: own }))(editor)
+    EDITS['the header row switched off']!(editor)
+  })
+  expect(doc.firstChild!.firstChild!.firstChild!.attrs.cellMar).toEqual(own)
 })
 
 it('both tables of a split table keep their own rows per band', async () => {

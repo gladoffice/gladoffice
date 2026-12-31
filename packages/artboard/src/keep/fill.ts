@@ -505,16 +505,24 @@ export function gridPlaces(
     .map((b) => b.y)
     .sort((p, q) => p - q)
     .filter((y, i, all) => i === 0 || y - all[i - 1]! > h / 2)
-  const first = items.filter((b) => b.y - tops[0]! <= h / 2).sort((p, q) => p.x - q.x)
-  const cols = first.length
+  const first = items.filter((b) => b.y < (tops[1] ?? Infinity)).sort((p, q) => p.x - q.x)
   const right = Math.max(...first.map((b) => b.x + b.width))
-  const gap = cols > 1 ? Math.max(0, first[1]!.x - first[0]!.x - first[0]!.width) : w * 0.1
+  const gap = first.length > 1 ? Math.max(0, first[1]!.x - first[0]!.x - first[0]!.width) : w * 0.1
   const tall = Math.max(...first.map((b) => b.y + b.height)) - tops[0]!
   const between = tops.length > 1 ? Math.max(0, tops[1]! - tops[0]! - tall) : gap
   const under = Math.max(...items.map((b) => b.y + b.height)) + between
+  // copies of the first item stand under the first row's, or in columns of their own width
+  // where a narrower item leaves no room for one
+  const fits = first.every((b, i) => !i || b.x - first[i - 1]!.x >= w)
+  const count = Math.max(1, Math.floor((right - first[0]!.x + gap) / (w + gap)))
+  const columns = fits
+    ? first
+    : Array.from({ length: count }, (_, i) => ({ x: first[0]!.x + i * (w + gap), y: tops[0]! }))
+  const cols = columns.length
   // the last row of a regular grid is filled first
   const cells = cols * tops.length
-  const regular = items.every((b, i) => Math.abs(b.x - first[i % cols]!.x) < w / 4)
+  const regular =
+    fits && items.every((b, i) => Math.abs(b.x - columns[i % cols]!.x) <= gap && b.width <= w + gap)
   const from = regular && items.length > cells - cols ? Math.min(items.length, cells) : cells
   const layout = (place: (k: number) => { x: number; y: number }) => {
     const places = Array.from({ length: n }, (_, i) => items[i] ?? place(i - items.length))
@@ -525,13 +533,13 @@ export function gridPlaces(
   }
   const grid = layout((k) => {
     const row = Math.floor((from + k) / cols)
-    const { x, y } = first[(from + k) % cols]!
+    const { x, y } = columns[(from + k) % cols]!
     const top = tops[row] ?? under + (row - tops.length) * (tall + between)
     return { x, y: y - tops[0]! + top }
   })
   const row =
     tops.length === 1
-      ? layout((k) => ({ x: right + gap + k * (w + gap), y: first[(cols + k) % cols]!.y }))
+      ? layout((k) => ({ x: right + gap + k * (w + gap), y: columns[k % cols]!.y }))
       : grid
   const { places, scale } = row.scale >= grid.scale ? row : grid
   return { places: places.map(({ x, y }) => ({ x: x * scale, y: y * scale })), scale }
@@ -546,10 +554,11 @@ function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {
       ? item.items
       : item.items.filter((parts) => parts.some(isOwn))
   const n = ctx.samples ? Math.max(tpl.length, items.length) : items.length
-  // the room on the page right of and below the collection's start, as wide as its margin
+  // the room on the page right of and below the collection's start, as wide as its margin,
+  // and never less than the template's own cards take
   const room = {
-    width: ctx.page.width - 2 * Math.max(0, slot.box.x),
-    height: ctx.page.height * 0.96 - slot.box.y,
+    width: Math.max(group.width, ctx.page.width - 2 * Math.max(0, slot.box.x)),
+    height: Math.max(group.height, ctx.page.height * 0.96 - slot.box.y),
   }
   const { places, scale } = gridPlaces(tpl, n, room)
   const made = places.map((at, i) => {

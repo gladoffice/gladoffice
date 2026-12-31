@@ -578,6 +578,16 @@ describe('keeping content', () => {
       expect(coll.x + item.x + item.width).toBeLessThanOrEqual(W)
       expect(coll.y + item.y + item.height).toBeLessThanOrEqual(H)
     }
+    // in the right half of the page too
+    const box = { role: 'collection' as const, x: 1050, y: 300, width: 850, height: 300 }
+    tpl.pages[0]!.elements[1] = group([tplItem(0), tplItem(1)], box)
+    const half = keepContent(source, tpl, { measurer }).pages[0]!.elements.find(
+      (e): e is GroupElement => e.type === 'group',
+    )!
+    for (const item of half.children) {
+      expect(item.width).toBeGreaterThan(100)
+      expect(half.x + item.x + item.width).toBeLessThanOrEqual(W)
+    }
   })
 
   it('a collection with fewer items uses the template’s first places', () => {
@@ -647,26 +657,55 @@ describe('keeping content', () => {
           [400, 110, 200, 80],
         ],
       ],
+      [
+        'a last row a little aside',
+        [
+          [0, 0, 100, 100],
+          [110, 0, 100, 100],
+          [20, 110, 100, 100],
+        ],
+      ],
+      [
+        'a steep stair',
+        [
+          [0, 0, 380, 300],
+          [420, 115, 380, 300],
+          [840, 230, 380, 300],
+        ],
+      ],
+      [
+        'a wide last row',
+        [
+          [0, 0, 400, 166],
+          [500, 0, 400, 166],
+          [0, 300, 900, 126],
+        ],
+      ],
+      [
+        'a row whose first is wider',
+        [
+          [0, 0, 180, 100],
+          [190, 0, 100, 100],
+          [300, 0, 100, 100],
+        ],
+      ],
     ]
     for (const [name, boxes] of grids)
       for (const n of [4, 5, 7]) {
         const items = boxes.map(([x, y, width, height]) => ({ x, y, width, height }))
         const { places, scale } = gridPlaces(items, n, { width: 1300, height: 700 })
+        // a hair smaller, so that touching sides do not count
         const made = places.map((p, i) => {
           const { width, height } = items[i] ?? items[0]!
-          return { ...p, right: p.x + width * scale, bottom: p.y + height * scale }
+          return { ...p, width: width * scale - 0.01, height: height * scale - 0.01 }
         })
         made.forEach((a, i) => {
-          expect(a.right, name).toBeLessThanOrEqual(1300.01)
-          expect(a.bottom, name).toBeLessThanOrEqual(700.01)
-          for (const b of made.slice(i + 1))
-            expect(
-              a.right <= b.x + 0.01 ||
-                b.right <= a.x + 0.01 ||
-                a.bottom <= b.y + 0.01 ||
-                b.bottom <= a.y + 0.01,
-              `${name}, ${n} items`,
-            ).toBe(true)
+          expect(a.x + a.width, name).toBeLessThanOrEqual(1300)
+          expect(a.y + a.height, name).toBeLessThanOrEqual(700)
+          expect(
+            made.slice(i + 1).some((b) => rectsIntersect(a, b)),
+            `${name}, ${n} items`,
+          ).toBe(false)
         })
       }
   })

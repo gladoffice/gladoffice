@@ -199,7 +199,8 @@ export function artboardPieces(
    */
   function wordTurns(segs: { s: string; w: number }[], texts: Text[]) {
     const words: { s: string; mark: string; dir: string; of: number; num?: boolean }[] = []
-    const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/
+    // the letters: Arabic-Indic digits stand as numbers do
+    const RTL = /(?=\p{L})[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/u
     let gap = '\n'
     for (const { s, w } of segs) {
       if (w < 0) gap += s

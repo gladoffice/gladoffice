@@ -370,6 +370,11 @@ describe('the runtime pieces', () => {
         wrapped: `${R}שלום${R} ${L}Ann${L} ${L}10:30${L} ${R}טוב${R}`,
         numbers: ['10:30'],
       })
+      // Arabic-Indic digits are a number too, not letters
+      expect(mount('الساعة ١٠:٣٠', split)).toEqual({
+        wrapped: `${R}الساعة${R} ${R}١٠:٣٠${R}`,
+        numbers: ['١٠:٣٠'],
+      })
       // left-to-right text is wrapped as ever
       expect(mount('Hello 10:30', split)).toEqual({ wrapped: 'Hello 10:30', numbers: [] })
       el.style.direction = 'rtl'

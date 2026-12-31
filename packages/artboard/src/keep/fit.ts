@@ -177,25 +177,26 @@ const PIECES = new RegExp(`[${CJK}]|[^\\s${CJK}]+\\s*|\\s+`, 'g')
 const CJK_CHAR = new RegExp(`[${CJK}]`)
 const ARABIC = /[\u0600-\u06ff]/
 
-/** the families whose figures are far wider than the estimate, em: a large figure would break */
+/** families whose figures are far wider than the estimate, em of the widest one: a large
+ *  figure would break */
 export const WIDE_FIGURES: Record<string, number> = {
   'Press Start 2P': 1,
-  Michroma: 0.96,
-  'Dela Gothic One': 0.84,
-  'Rammetto One': 0.84,
-  Chango: 0.81,
-  'Rock Salt': 0.8,
-  Syncopate: 0.79,
-  Orbitron: 0.76,
+  Michroma: 1,
+  Audiowide: 0.93,
+  'Dela Gothic One': 0.92,
+  'Rock Salt': 0.92,
+  'Rammetto One': 0.91,
+  Syncopate: 0.91,
+  Chango: 0.9,
+  Sofia: 0.86,
+  Orbitron: 0.83,
+  'Hachi Maru Pop': 0.82,
+  'Bowlby One SC': 0.77,
+  'Mochiy Pop One': 0.77,
+  'BIZ UDPGothic': 0.76,
   'Yuji Mai': 0.76,
-  'BIZ UDPGothic': 0.75,
+  'Black Ops One': 0.75,
   'Martian Mono': 0.7,
-  'Mochiy Pop One': 0.74,
-  Audiowide: 0.72,
-  'Bowlby One SC': 0.72,
-  'Hachi Maru Pop': 0.72,
-  'Black Ops One': 0.7,
-  Sofia: 0.7,
 }
 
 function estimatedAdvance(r: FontRun): (ch: string) => number {

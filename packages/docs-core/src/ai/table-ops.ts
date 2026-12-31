@@ -330,7 +330,6 @@ export function copyCellFormatting(
 ): void {
   const table = tr.doc.nodeAt(tablePos)!
   const map = TableMap.get(table)
-  const start = tablePos + 1
   const seen = new Set<number>()
   for (let i = 0; i < map.map.length; i++) {
     const pos = map.map[i]!
@@ -345,7 +344,7 @@ export function copyCellFormatting(
     // a new cell has no raw tcPr: the copied direction / margins / noWrap only reach the file when written from the attrs
     const patch: Record<string, unknown> = { tcPrEdited: true }
     for (const k of COPIED_CELL_ATTRS) patch[k] = ref.attrs[k]
-    tr.setNodeMarkup(start + pos, undefined, { ...cell.attrs, ...patch })
+    tr.setNodeMarkup(tablePos + 1 + pos, undefined, { ...cell.attrs, ...patch })
   }
 }
 

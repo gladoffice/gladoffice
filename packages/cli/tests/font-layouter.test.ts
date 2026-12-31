@@ -48,8 +48,10 @@ describe('the CLI text measure', () => {
   it('the estimate knows the figures of wide fonts', async () => {
     const layouter = await cliLayouter()
     for (const [family, em] of Object.entries(WIDE_FIGURES)) {
-      const widths = [400, 700, 900].map(
-        (weight) => layouter.layout(run('0123456789', family, 100, weight), 1e6).width / 1000,
+      const widths = [400, 700, 900].flatMap((weight) =>
+        [...'0123456789'].map(
+          (figure) => layouter.layout(run(figure, family, 100, weight), 1e6).width / 100,
+        ),
       )
       expect(Math.abs(Math.max(...widths) - em), `${family}: ${widths}`).toBeLessThan(0.03)
     }
