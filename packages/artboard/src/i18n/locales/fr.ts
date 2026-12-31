@@ -3614,7 +3614,7 @@ export default {
   'AI is editing…': 'AI is editing…',
   'Folded preview': 'Folded preview',
   'Folded preview…': 'Folded preview…',
-  'Flat|leaflet': 'Flat|leaflet',
-  'Closed|leaflet': 'Closed|leaflet',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
   'The folded preview could not be made.': 'The folded preview could not be made.',
 } satisfies Record<keyof typeof en, string>
