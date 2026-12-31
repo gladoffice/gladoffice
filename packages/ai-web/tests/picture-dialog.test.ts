@@ -112,6 +112,15 @@ it('the model id is remembered for its provider', async () => {
   fetched.mockResolvedValueOnce(answerOf('openai'))
   await press('generate')
   expect(await first.picture).toMatchObject({ model: 'gpt-image-2.6-flare' })
+  // a request that was cancelled or failed changes nothing
+  const failed = await opened('openai')
+  await type('prompt', 'x')
+  await type('model', 'no-such-model')
+  fetched.mockResolvedValueOnce(json({ error: { message: 'no' } }, 404))
+  await press('generate')
+  await vi.waitFor(() => expect($('failure')!.textContent).not.toBe(''))
+  await press('cancel')
+  await failed.picture
   for (const [name, model] of [
     ['openrouter', 'openai/gpt-image-2.6-sunburst'],
     ['openai', 'gpt-image-2.6-flare'],

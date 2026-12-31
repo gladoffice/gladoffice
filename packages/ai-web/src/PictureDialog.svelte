@@ -75,11 +75,11 @@
     seconds = 0
     const clock = setInterval(() => seconds++, 1000)
     const asked = { prompt: prompt.trim(), model: model.trim() }
-    rememberPictureModel(maker, asked.model)
     try {
       const fill = await ask.fill?.()
       const aspect = ask.aspect ?? shape
       const blob = await make(maker, { ...asked, aspect, ...(fill ? { fill } : {}) }, run.signal)
+      rememberPictureModel(maker, asked.model)
       done({ blob, ...asked, by: maker.name })
     } catch (error) {
       if (run.signal.aborted) return

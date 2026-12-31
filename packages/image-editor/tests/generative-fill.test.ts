@@ -6,7 +6,7 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { setAiMakes } from '@gladoffice/platform/ai-makes'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { fillLayer, fillMasks } from '../src/generative-fill'
+import { fillLayer, fillMasks, fillRegion } from '../src/generative-fill'
 import type { Pixels } from '../src/pixels'
 import { at, clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
@@ -118,6 +118,16 @@ it('the menu row shows only with a provider that fills', async () => {
     setAiMakes(makes)
     expect(await shown()).toBeNull()
   }
+})
+
+it('the part sent is the selection with half its longer side round it, never squared', () => {
+  const mask = new Uint8Array(1000 * 900)
+  for (let y = 400; y < 440; y++) mask.fill(255, y * 1000 + 300, y * 1000 + 700)
+  expect(fillRegion(mask, 1000, 900)).toEqual([100, 200, 900, 640])
+  mask.fill(0)
+  mask[0] = 1
+  expect(fillRegion(mask, 1000, 900)).toEqual([0, 0, 129, 129])
+  expect(fillRegion(new Uint8Array(4), 2, 2)).toBeNull()
 })
 
 it('each mask marks the selected area as its provider reads it', () => {

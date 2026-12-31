@@ -174,7 +174,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'picture_search',
-        'Find pictures in the GladOffice picture library (ready pictures, none generated): query words match subjects (business/finance, food/desserts-baking, …) and styles; id (an image element) ranks them for that frame. Each hit: name, subject, styles, aspect. Then picture_replace.',
+        'Find pictures in the GladOffice picture library (ready pictures): query words match subjects (business/finance, food/desserts-baking, …) and styles; id (an image element) ranks them for that frame. Each hit: name, subject, styles, aspect. Then picture_replace.',
         {
           type: 'object',
           properties: {

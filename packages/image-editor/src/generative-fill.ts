@@ -5,14 +5,31 @@ import './late/words'
 import { askPicture } from '@gladoffice/ai-web/picture-dialog'
 import { openAiSize } from '@gladoffice/ai-web/pictures'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
-import { aiRegion } from './ai-fill'
 import { decode } from './codec'
 import { encodeAs } from './convert'
 import type { EditorState } from './editor/state.svelte'
 import { blank, type Pixels } from './pixels'
+import { bounds } from './selection'
 import { resizePixels } from './size/resize'
 
 type Box = readonly [x0: number, y0: number, x1: number, y1: number]
+
+/**
+ * What the provider sees: the selection's box and half its longer side round it, at least 128
+ * px. Not the on-device fill's box, which is squared for its model: this one leaves the device.
+ */
+export function fillRegion(mask: Uint8Array, width: number, height: number): Box | null {
+  const box = bounds(mask, width, height)
+  if (!box) return null
+  const [x0, y0, x1, y1] = box
+  const margin = Math.max(128, Math.ceil(Math.max(x1 - x0, y1 - y0) / 2))
+  return [
+    Math.max(0, x0 - margin),
+    Math.max(0, y0 - margin),
+    Math.min(width, x1 + margin),
+    Math.min(height, y1 + margin),
+  ]
+}
 
 /** The selection inside `box` at the size sent, as each provider reads a mask. */
 export function fillMasks(
@@ -58,10 +75,10 @@ export function fillLayer(
 }
 
 /** Asks for a description and adds the fill's layer; run in the editor's turn. */
-export async function generativeFill(ed: EditorState, mask: Uint8Array): Promise<void> {
+export async function generativeFill(ed: EditorState): Promise<void> {
   const { doc } = ed
-  const { width, height } = doc
-  const box = aiRegion(mask, width, height)
+  const { width, height, selection: mask } = doc
+  const box = mask && fillRegion(mask, width, height)
   if (!box) return
   const size = openAiSize((box[2] - box[0]) / (box[3] - box[1]))
   const url = async (p: Pixels) => blobToDataUrl(await encodeAs(p, 'png'))

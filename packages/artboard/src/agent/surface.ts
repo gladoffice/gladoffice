@@ -790,7 +790,7 @@ export function createArtboardAgentSurface(
         case 'generate_picture': {
           if (run.outside || aiMakes() === 'none') return refuse('no AI provider makes pictures')
           const { drawForAgent } = await import('../media/generate-picture')
-          const drawn = await drawForAgent(store, input, run.signal)
+          const drawn = await drawForAgent(store, input, run)
           if (run.signal.aborted) return stopped()
           if ('error' in drawn) return refuse(drawn.error)
           edit(run.id, () => install(produce(store.doc, drawn.put)))

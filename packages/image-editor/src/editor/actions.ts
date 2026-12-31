@@ -50,12 +50,12 @@ export function contentAwareFill(
 export function generativeFill(ed: EditorState) {
   if (ed.busy) return
   releaseHeld(ed)
-  const mask = captureSelection(ed)
-  if (!mask) return
+  captureSelection(ed)
   return ed.enqueue(async () => {
     ed.hold('generative-fill')
     try {
-      await (await import('../generative-fill')).generativeFill(ed, mask)
+      // the selection is read here: a crop under way is applied before this turn
+      await (await import('../generative-fill')).generativeFill(ed)
     } finally {
       ed.release('generative-fill')
     }

@@ -11,7 +11,8 @@ import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { ImageElement } from '../types'
 import { createDocument, createImage } from '../utils/factory'
-import { generatePicture } from './generate-picture'
+import { fillWithSvgPicture } from '../agent/svg-asset-tools'
+import { drawForAgent, generatePicture } from './generate-picture'
 
 const SRC = 'data:image/png;base64,iVBORw0KGgo='
 const ai = vi.hoisted(() => ({ ask: vi.fn(), make: vi.fn() }))
@@ -20,6 +21,10 @@ vi.mock('@gladoffice/ai-web/pictures', async (original) => ({
   ...(await original<typeof import('@gladoffice/ai-web/pictures')>()),
   makePicture: ai.make,
   pictureMaker: async () => ({ id: 'openai', name: 'OpenAI', model: 'm-1', generation: 1 }),
+}))
+vi.mock('../components/config', async (original) => ({
+  ...(await original<typeof import('../components/config')>()),
+  getEditorConfig: () => ({}),
 }))
 vi.mock('../export/images', async (original) => ({
   ...(await original<typeof import('../export/images')>()),
@@ -105,6 +110,20 @@ it('another picture in its place drops the mark', async () => {
   await generatePicture('frame')
   editor.setImageSource(['frame'], 'data:image/png;base64,AAAA', 1)
   expect(frame().extensions).toEqual({ 'com.example.planner': 1 })
+  ai.ask.mockResolvedValueOnce(made('a kite'))
+  await generatePicture('frame')
+  editor.updateElements(['frame'], (el) => {
+    if (el.type === 'image') fillWithSvgPicture(el, { src: SRC, aspect: 1 })
+  })
+  expect(frame().extensions).toEqual({ 'com.example.planner': 1 })
+})
+
+it('the Elements panel offers a new one', async () => {
+  const { default: ElementsPanel } = await import('../components/panels/ElementsPanel.svelte')
+  const { container } = render(ElementsPanel)
+  expect(
+    container.querySelector('[data-command="panel.elements.Generate a picture"]'),
+  ).not.toBeNull()
 })
 
 it('the control asks for the class that hides it without a picture provider', async () => {
@@ -155,7 +174,44 @@ it('the assistant has the tool only with a picture provider, asks first, and ref
   expect(ai.make.mock.calls[1]![1]).toMatchObject({ aspect: 1 })
   expect(editor.page.elements).toHaveLength(2)
 
+  // an equation keeps its own source
+  editor.updateElements(['frame'], (el) => {
+    if (el.type === 'image') el.equation = 'x^2'
+  })
+  const wrong = await run('r4', { prompt: 'a kite', id: 'frame' })
+  expect(wrong.isError).toBe(true)
+  expect(ai.make).toHaveBeenCalledTimes(2)
+
   const refused = await run('r3', { prompt: 'a kite' }, true)
   expect(refused.isError).toBe(true)
   expect(ai.make).toHaveBeenCalledTimes(2)
+})
+
+it('a picture the user paid for is used by the next call when an edit refused the first', async () => {
+  const progress = vi.fn()
+  vi.useFakeTimers()
+  try {
+    ai.make.mockImplementationOnce(
+      () => new Promise((resolve) => setTimeout(() => resolve(blob), 60_000)),
+    )
+    const run = { signal: new AbortController().signal, progress }
+    const input = { prompt: 'a boat', id: 'frame' }
+    const first = drawForAgent(editor, input, run)
+    await vi.advanceTimersByTimeAsync(60_000)
+    // the call stays alive past the RPC's 30 seconds
+    expect(progress.mock.calls.length).toBeGreaterThanOrEqual(5)
+    expect(await first).toMatchObject({ id: 'frame' })
+    // the first was never placed
+    const second = await drawForAgent(editor, input, run)
+    if ('error' in second) throw new Error(second.error)
+    expect(ai.make).toHaveBeenCalledTimes(1)
+    editor.mapDocument((doc) => second.put(doc))
+    expect(frame()).toMatchObject({ src: SRC, alt: 'a boat' })
+    // placed: the same description draws a new one
+    ai.make.mockResolvedValueOnce(blob)
+    await drawForAgent(editor, input, run)
+    expect(ai.make).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.useRealTimers()
+  }
 })

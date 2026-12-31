@@ -98,7 +98,7 @@ for this work; the tests use a fake provider in the shape of each API.
 errors), `picture-dialog.ts` and `PictureDialog.svelte` (the dialog, loaded on first use), each
 request through `withUsableConfiguration` and `keyedFetch`, so the key stays in the shell and a
 settings change stops it. `packages/artboard/src/media/generate-picture.ts` and
-`packages/image-editor/src/generative-fill.ts` place the result. Budget: 900 source lines
+`packages/image-editor/src/generative-fill.ts` place the result. Budget: 1,000 source lines
 without dictionaries.
 
 ## Assistant, CLI and MCP
@@ -108,6 +108,9 @@ without dictionaries.
   (`generate-picture` of Confirming destructive actions), which names the cost and shows the
   description. An outside AI's run is refused: it never uses the user's key (ai.md, One AI at
   a time).
+- An edit of the user's while the provider draws refuses the call as every other edit tool's
+  (`stale`); the picture is kept in memory, and the next call for the same one places it
+  without a second request.
 - The CLI and MCP call no AI provider and hold no key, so they have no such command; the
   parity lists carry that reason. An outside agent makes a picture with its own tools and
   puts it in with `addElement`.
@@ -143,12 +146,15 @@ description; reference pictures; fill through OpenRouter; fill by the assistant.
 - `a generated picture fills its frame in one undo step, with alt text and the mark`
 - `without a frame it is a new picture`
 - `another picture in its place drops the mark`
+- `the Elements panel offers a new one`
+- `a picture the user paid for is used by the next call when an edit refused the first`
 - `the control asks for the class that hides it without a picture provider`
 - `the assistant has the tool only with a picture provider, asks first, and refuses an outside run`
 
 `packages/image-editor/tests/generative-fill.test.ts`:
 
 - `a fill changes no pixel outside the selection and is one layer and one undo step`
+- `the part sent is the selection with half its longer side round it, never squared`
 - `a cancelled fill leaves the picture as it was`
 - `the menu row shows only with a provider that fills`
 
