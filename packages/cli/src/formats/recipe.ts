@@ -20,6 +20,7 @@ import {
 } from '@gladoffice/platform/recipes'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import type { ConvertFile } from '../commands/convert-batch'
+import { ocrWorkers } from '../commands/convert-pool'
 import { readInput, resolveInput, resolveOutput, writeChecked, writeCopy } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
@@ -106,6 +107,7 @@ async function pdfSteps(
         const data = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length)
         return kept(browser.encode({ data, width, height }, 'image/jpeg', quality))
       },
+      ocrWorkers: ocrWorkers(),
       ocrAssets: async (langs) => kept((await import('./ocr-node')).nodeOcrAssets(langs, ctx)),
     })
     for (const message of notes)

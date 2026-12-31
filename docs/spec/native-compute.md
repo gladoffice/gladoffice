@@ -884,7 +884,7 @@ editor's Recognize text reads one picture with its own worker and is not part of
   `navigator.deviceMemory` divided by one worker's measured size for the run's largest page
   drawing (`ocrWorkerMb`: 44 MB plus 14 MB per megapixel, so about 166 MB for A4 at 300 dpi
   and 492 MB at the 32-megapixel drawing cap). Where the browser does not give
-  `deviceMemory` (Firefox, Safari, iOS; Node) at most 2 workers run: nothing says more
+  `deviceMemory` (Firefox, Safari, iOS) at most 2 workers run: nothing says more
   would fit, and mobile Safari closes a tab near 1 GB. Four is the cap: one thread draws every page (about
   0.8 s each), which keeps up with four workers (about 1.1 s per page between them) but not
   with many more, and four workers already hold about 660 MB while reading (measurements
@@ -946,8 +946,31 @@ reading the last) against drawing ahead, interleaved, same setup:
 
 6 to 15 % sooner in the quieter runs, against a floor of CPU time ÷ 4 = 13 to 15 s; the rest
 is the first page's drawing and the last pages' tail, which a second drawing worker would
-not remove. Left: the same in headless Chromium on a built preview (the PDFium worker draws
-there), on a quiet machine.
+not remove.
+
+Measured 2026-12-31, eight dense pages of the same report as a scan (grey JPEG at 200 dpi),
+`fra`, orientation detection on, medians of three runs. Chromium: headless, against the dev
+server, the PDFium worker drawing, load 4 to 6. Node: the built CLI's `pdf apply` with
+`pdf_ocr`, the whole command, load 9 to 11. The words are the same for every number of workers.
+
+| Workers | Chromium | The CLI | The CLI's peak memory |
+| ------- | -------- | ------- | --------------------- |
+| 1       | 17.5 s   | 25.6 s  | 0.7 GB                |
+| 2       | 10.1 s   | 15.4 s  | 0.9 GB                |
+| 3       | 8.7 s    | –       | –                     |
+| 4       | 6.9 s    | 10.4 s  | 1.2 GB                |
+
+The browser's pool of four is 2.5 times as fast as one worker, and so is the CLI's.
+
+**In the CLI** (`pdf apply` with `pdf_ocr`, `convert` of a scanned PDF, a recipe's OCR step) Node
+tells no `deviceMemory`, so the CLI gives the number itself (decision 2026-12-31): `poolSize()`,
+the batch convert's rule (half the cores, 2 GB of free memory a worker, at most four), when that is
+more than two. Else the rule above stays (two at most): macOS counts no cached memory as free, so
+`poolSize()` is mostly one there. Four workers
+read these pages in 10.4 s, the two it used before in 15.4 s, for 0.3 GB more. In a batch convert's own workers the rule above stays (two at most), since several files
+run at once there. Tests: `OCR takes three or four workers by the batch's limit, else
+keeps its own rule` (`packages/cli/tests/ocr-workers.test.ts`), `pdf_ocr and the Office conversion read
+on the workers the caller allows` (`apps/pdf/tests/engine/ocr-worker-cap.test.ts`).
 
 Acceptance: `the pool delivers results in page order whatever order the pages finish`,
 `the pool uses at most its size and one worker for one page`, `the other workers start once
@@ -1130,7 +1153,19 @@ max, unknownMemory, jobs })` is the one rule every pool uses: the cores it may u
     runs on the page);
   - design Bulk create (`file.bulk`, the agent op `bulkCreate`): one model operation in
     memory that takes milliseconds; its pages then render in the editor's own DOM;
-  - every hidden-editor export (above).
+  - every hidden-editor export (above);
+  - the Design editor's page pictures (`pagesZip`): the drawing is the page's own DOM and
+    canvas, so two or three pages at once in one page gain an eighth at most (below);
+  - the CLI's mail merge (`merge --split`): 200 records take 2 to 3 s more than one, about
+    12 ms each, less than a worker's start is worth.
+- **Page pictures in the CLI** (`render` of a `.glad` or a presentation; agent-editors.md,
+  Render): a document of 24 pages or more is drawn by two browsers, each taking the next page
+  when it finishes one, when `poolSize()` (the batch convert's rule: half the cores, 2 GB of
+  free memory a job) allows two; never more for one render, as in the batch convert. The files
+  are listed in page order. A second browser that does not start leaves its pages to the first.
+  A page that fails fails the command, as with one browser, once the page the other is at is
+  written, and both are closed. One browser still draws shorter documents, frames over time (video.md, 6), and documents with a video's clips or a
+  3D model, which each browser would have to hold.
 - **The CLI's batch convert** (conversions.md, Batch convert in the CLI and MCP): up to
   `batchLimit(availableParallelism(), freemem() in GB)` files at once, each in a Node worker
   thread (`packages/cli/src/commands/convert-pool.ts`). A worker loads the convert module once
@@ -1189,6 +1224,11 @@ result`, `two files that run at once never overwrite one output, and the written
 reported`, `a picture or a Word PDF weighs at least half the bytes budget: two browsers at
 once`, `the worker pool runs up to its size at once and a crashed worker fails only its file`
   (a worker that exits fails its file too, and its files reach the command's list); `packages/cli/tests/convert-batch.test.ts` unchanged.
+- Unit (`packages/cli/tests/render-browsers.test.ts`): `pages come back in their order, each
+browser drawing one at a time`, `a failure is thrown after the page the other browser is at, and
+nothing starts after it`, `a short deck, or little memory, takes one browser`, `a long
+deck is drawn by two browsers and listed in page order`, `a second browser that does not start leaves every page to the first`, `a page that fails ends the render and closes both
+browsers`.
 - Built package (`packages/cli/tests/dist-convert-pool.test.ts`, runs dist/): `a worker
 converts its file and never runs the command line itself`, `an HTTP MCP client gets a download
 link for every file the workers wrote` (fails without the written files sent back, B-P1).
@@ -1227,6 +1267,31 @@ same but for the folder name.
 The pool is kept for every route: it helped both batches, also with the browsers capped at two
 (the review's memory limit, B-P2a), at a load of 50–90 from other agents; with fewer
 browsers at once the documents gain least, as their time is the browsers'.
+
+#### Measured (Multi-core batch, 2026-12-31)
+
+Load 8 to 13 unless noted, medians of three runs.
+
+- The built CLI, 12 mixed files to PDF (2 Markdown, 2 Word, 2 Excel, 4 PNG, 2 designs): 22.9 s one
+  at a time, 14.9 s with two at once, 15.1 s with the pool of four (1.5 times): at most two
+  browsers run, so four add nothing to two.
+- The app, the same files, documents to PDF and pictures to AVIF, headless Chromium against the
+  dev server (its unbundled modules make every hidden editor slow to open), one run each: 85.5 s
+  with one picture at a time, 76.6 s as shipped. The eight documents' one lane takes nearly all of
+  it, and they share the page's thread, so more lanes would not help.
+- Design page pictures in one page, 8 slides at 2×, by the export's own code: 2.4 s one at a time,
+  2.4 s with two at once, 2.1 s with three. In browser pages of their own, which the app cannot
+  have, 1.5 s and 1.2 s.
+- `render` in the built CLI at 2×, a deck's 8 slides repeated; one browser peaks at about
+  630 MB, two at 1,010 MB; the PNG files are the same bytes:
+
+| Pages | One browser | Two browsers | Speed-up |
+| ----- | ----------- | ------------ | -------- |
+| 12    | 6.3 s       | 4.9 s        | 1.3×     |
+| 24    | 11.4 s      | 7.1 s        | 1.6×     |
+| 36    | 15.4 s      | 9.2 s        | 1.7×     |
+
+About 1.7 s of each run is the start, so 24 pages is where the second browser reaches 1.6 times.
 
 ### Image encoding
 

@@ -31,6 +31,8 @@ import { frameAt, frameTimes } from './design-video'
 import { isVideo } from '@gladoffice/artboard/video/model'
 import { flyThroughOf } from '@gladoffice/artboard/fly-through/edit'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
+import { mapLimited } from '@gladoffice/platform/map-limited'
+import { poolSize } from '../commands/convert-pool'
 import { DiagramBrowser, fileType, findBrowser, localFile, type PageFiles } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
 import { codePage } from '../code-page'
@@ -64,6 +66,36 @@ export async function openPresentation(path: string) {
   }
 }
 
+/** From this many pages a second browser is worth its 380 MB (native-compute.md, Page pictures). */
+const PAGES_FOR_TWO = 24
+
+/**
+ * `draw` for every item, each browser one item at a time; the results in the items' order. A
+ * failure is thrown once the other browser's page is written, so no file comes after the answer.
+ */
+export async function drawOn<B, T, R>(
+  browsers: readonly B[],
+  items: readonly T[],
+  draw: (browser: B, item: T) => Promise<R>,
+): Promise<R[]> {
+  const idle = [...browsers]
+  let failed: { error: unknown } | undefined
+  const drawn = await mapLimited(items, browsers.length, async (item) => {
+    if (failed) return undefined
+    const browser = idle.pop()!
+    try {
+      return await draw(browser, item)
+    } catch (error) {
+      failed ??= { error }
+      return undefined
+    } finally {
+      idle.push(browser)
+    }
+  })
+  if (failed) throw (failed as { error: unknown }).error
+  return drawn as R[]
+}
+
 /**
  * One PNG per page (`<stem>-NN.png`, NN 1-based) of a .glad or .pptx in `outDir`; `fonts`
  * says where each family the text uses was drawn from.
@@ -73,6 +105,7 @@ export async function renderDesignToPngs(
   ctx: PathContext,
   opts: RenderOptions,
   find: () => string | null = () => findBrowser(ctx.env),
+  limit = poolSize(),
 ): Promise<{ files: RenderedFile[]; fonts: FontReport }> {
   const doc = await openDesign(path)
   const count = doc.pages.length
@@ -92,29 +125,43 @@ export async function renderDesignToPngs(
   // a video's clips are decoded as the MP4 export decodes them: WebCodecs needs a secure page;
   // code runs in the code page that only a secure page frames (code-page.ts)
   const runCode = !!opts.runCode && (opts.time !== undefined || !!opts.frames)
-  const { browser, fonts } = await openBrowser(doc, path, ctx, find, hasVideoClips(doc) || runCode)
+  // a frame at a time, or frames over time (docs/spec/video.md, 6): pages at their moments
+  const times = opts.frames
+    ? frameTimes(doc, opts.frames, opts.only)
+    : opts.time === undefined
+      ? undefined
+      : [opts.time]
+  const shots: { index: number; local?: number; time?: number }[] = times
+    ? times.map((time) => ({ ...frameAt(doc, time, opts.only), time }))
+    : (opts.only === undefined ? doc.pages.map((_, i) => i) : [opts.only]).map((index) => ({
+        index,
+      }))
+  const secure = hasVideoClips(doc) || runCode
+  // a video's clips and 3D models are heavy in every browser that holds them: one
+  const two = !times && !secure && !hasModel3d(doc) && shots.length >= PAGES_FOR_TWO && limit > 1
+  const [first, second] = await Promise.allSettled([
+    openBrowser(doc, path, ctx, find, secure),
+    // without `warn`: the first says what the document lacks
+    ...(two ? [openBrowser(doc, path, { cwd: ctx.cwd, env: ctx.env }, find)] : []),
+  ])
+  // a second browser that does not start leaves its pages to the first
+  const extra = second?.status === 'fulfilled' ? second.value.browser : undefined
+  if (first!.status === 'rejected') {
+    await extra?.close()
+    throw first!.reason
+  }
+  const { browser: main, fonts } = first!.value
+  const browsers = extra ? [main, extra] : [main]
   let idle = !runCode && hasCode(doc, opts.only)
   try {
-    if (runCode) await browser.evaluate('globalThis.gladofficeRunCode = true')
+    if (runCode) await main.evaluate('globalThis.gladofficeRunCode = true')
     mkdirSync(opts.outDir, { recursive: true })
     const stem = basename(path, extname(path))
-    // a frame at a time, or frames over time (docs/spec/video.md, 6): pages at their moments
-    const times = opts.frames
-      ? frameTimes(doc, opts.frames, opts.only)
-      : opts.time === undefined
-        ? undefined
-        : [opts.time]
-    const shots: { index: number; local?: number; time?: number }[] = times
-      ? times.map((time) => ({ ...frameAt(doc, time, opts.only), time }))
-      : (opts.only === undefined ? doc.pages.map((_, i) => i) : [opts.only]).map((index) => ({
-          index,
-        }))
-    const files: RenderedFile[] = []
     // with transitions, a frame of a video's clock inside one draws it (render --transitions);
     // a deck with a fly-through plays on its video export's clock, its moves drawn (fly-through.md, 5)
     const moments =
       !!opts.transitions && opts.only === undefined && (isVideo(doc) || !!flyThroughOf(doc))
-    for (const { index, local, time } of shots) {
+    const files = await drawOn(browsers, shots, async (browser, { index, local, time }) => {
       const size = (await browser.limit(
         browser.evaluate(
           moments && time !== undefined
@@ -135,19 +182,19 @@ export async function renderDesignToPngs(
           : `${stem}-${String(index + 1).padStart(2, '0')}.png`
       const out = assertAllowed(join(opts.outDir, name), ctx.env, 'write')
       await writeChecked(out, png)
-      files.push({
+      return {
         page: index,
         path: out,
         width: Math.round(size.width * opts.scale),
         height: Math.round(size.height * opts.scale),
         ...(local !== undefined ? { time: local } : {}),
         ...(opts.frames && time !== undefined ? { at: time } : {}),
-      })
-    }
+      } satisfies RenderedFile
+    })
     if (idle) ctx.warn?.(codeNotRun(runCode))
     return { files, fonts: fonts.report }
   } finally {
-    await browser.close()
+    await Promise.all(browsers.map((browser) => browser.close()))
   }
 }
 
