@@ -47,10 +47,9 @@ export const ALLOWED = [
     reason: 'the Windows key where the binding differs by system, formatted by platformShortcuts',
   },
   {
-    file: 'packages/docs-core/src/i18n/strings-editor.ts',
+    file: /^packages\/docs-core\/src\/i18n\/editor\/[\w-]+\.ts$/,
     line: /editorJumpHint(?:Win|Mac):/,
-    reason:
-      'every language in one file: the Windows-only variant, and the Mac variants the translation queue updates',
+    reason: 'the Windows-only variant, and the Mac variants the translation queue updates',
   },
   {
     file: 'packages/artboard/src/components/dialogs/ShortcutsDialog.svelte',

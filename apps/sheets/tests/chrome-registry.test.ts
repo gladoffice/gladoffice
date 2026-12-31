@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Chrome from '../src/chrome/Chrome.svelte'
 import {
@@ -178,9 +178,13 @@ describe('Sheets chrome follows language and theme live', () => {
     flushSync()
     expect(document.querySelector('.excel-header')).toBe(header)
     expect(tabButtons()[0]!.textContent).toBe('Accueil')
-    expect(document.querySelector('.gladoffice-file-menu-trigger')!.textContent?.trim()).toBe(
-      'Fichier',
-    )
+    // the File menu's own words are a fetch of their own (docs/spec/i18n.md)
+    await vi.waitFor(() => {
+      flushSync()
+      expect(document.querySelector('.gladoffice-file-menu-trigger')!.textContent?.trim()).toBe(
+        'Fichier',
+      )
+    })
     // The open tab stays open.
     expect(tabButtons().find((button) => button.classList.contains('active'))!.textContent).toBe(
       'Données',

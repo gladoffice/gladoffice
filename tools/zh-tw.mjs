@@ -58,6 +58,7 @@ export const SOURCES = [
   'packages/image-editor/src/locales/zh.ts',
   'packages/ui/src/command-search/locales/zh.ts',
   'packages/ui/src/latex-errors/locales/zh.ts',
+  'packages/ui/src/file-menu-locales/zh.ts',
   'packages/ui/src/command-search/aliases/artboard/zh.ts',
   'packages/ui/src/command-search/aliases/audio/zh.ts',
   'packages/ui/src/command-search/aliases/code/zh.ts',

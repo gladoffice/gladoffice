@@ -29,13 +29,12 @@ Part of [editors.md](../editors.md).
   its own language directive. Find, section edits and undo use the shared document stores
   synchronously. Acceptance (docs-lazy-panels.test.ts): `Docs first open keeps assistant
 tools out of the static imports`.
-  Opening a document downloads the English dictionaries only. The `ai/`, `app/` and
-  `ribbon/` dictionaries of any other UI language (three files, shared with the shell's
-  agent dock) load on demand: before the editor mounts, and before a language switch
+  Opening a document downloads the English dictionaries only. The
+  dictionaries of any other UI language (three files, shared with the shell's agent dock:
+  `ai/`, `app/`, and `ribbon/` with the small `editor/` and `table/`) load on demand: before the editor mounts, and before a language switch
   takes effect (whether the switch comes as the shell's event or through the editor
   handle), so no label shows a second language or stays English; a failed load (offline before they
-  were cached) leaves the labels English. The small editor and table dictionaries stay
-  bundled in every language. The font subsetter (`@gladoffice/pdf-text/subset`) and its
+  were cached) leaves the labels English. The font subsetter (`@gladoffice/pdf-text/subset`) and its
   WASM load on the first embedded face of a PDF export; they are among Docs' likely parts
   (shell.md, No editor before the first open), fetched while the opened editor is idle,
   and no opening waits for them. The SHA-256 code (`@noble/hashes`) that names a saved

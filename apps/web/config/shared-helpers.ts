@@ -679,6 +679,14 @@ export const imageAnimation =
   /\/packages\/image-editor\/src\/animation\/(?:apng|decode|encode|stills|webp-anim)\.ts$/
 
 /**
+ * Docs' ribbon, editor and table words in one language, always loaded together
+ * (docs-core's `loadDocsStrings`): one chunk per language, so a language other than English
+ * opens Docs with no request more than before (docs/spec/editors/document.md, First open).
+ */
+export const docsRibbonLocale =
+  /\/packages\/docs-core\/src\/i18n\/(?:editor|ribbon|table)\/(?!en\.ts$)([\w-]+)\.ts$/
+
+/**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a
  * late part first shows a word): a chunk per language, English left with its importer. Left to
  * Rollup, the other 20 joined the 287 KB Brotli chunk above (2026-12-12), so the first late

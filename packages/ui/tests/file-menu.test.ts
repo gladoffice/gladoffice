@@ -3,9 +3,10 @@
 import { readFileSync } from 'node:fs'
 import { flushSync, mount, unmount } from 'svelte'
 import { parse } from 'svelte/compiler'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import type {} from '../src/file-menu-host'
 import FileMenu from '../src/FileMenu.svelte'
+import { loadFileMenuStrings } from '../src/strings-file-menu'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -90,6 +91,32 @@ it("every editor's File row uses the shared row geometry", () => {
     '../../../apps/sheets/src/renderer/styles.css',
   ])
     expect(read(path), path).not.toMatch(/ribbon-tabs-(mac|win)/)
+})
+
+it('the File menu follows the language, and stays English when the language cannot be fetched', async () => {
+  vi.doMock('../src/file-menu-locales/de', () => {
+    throw new Error('Failed to fetch dynamically imported module')
+  })
+  // jsdom has no popovers
+  HTMLElement.prototype.hidePopover ??= () => {}
+  const target = document.body.appendChild(document.createElement('div'))
+  const label = async (lang: string) => {
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang, onNew: () => {}, onOpen: () => {}, onSave: () => {}, onSaveAs: () => {} },
+    })
+    flushSync()
+    await loadFileMenuStrings(lang)
+    flushSync()
+    const text = target.querySelector('.gladoffice-file-menu-trigger')!.textContent!.trim()
+    await unmount(menu)
+    return text
+  }
+  expect(await label('en')).toBe('File')
+  expect(await label('fr')).toBe('Fichier')
+  expect(await label('de')).toBe('File')
+  vi.doUnmock('../src/file-menu-locales/de')
+  target.remove()
 })
 
 it('every editor shows quick access right after File', () => {
