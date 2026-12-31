@@ -32,6 +32,7 @@ export function restart(doc: PictureDoc, first: Pixels): void {
     return
   }
   start()
+  doc.starts++
   if (doc.filed) doc.history.rebase()
   doc.recordedSelection = null
   doc.changed()

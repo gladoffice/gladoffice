@@ -33,11 +33,12 @@ const only = (issues: ReturnType<typeof critique>, check: CriticCheck) =>
 const text = (partial: Parameters<typeof createText>[0]) =>
   createText({ fontSize: 40, color: '#111111', ...partial })
 
-function png(width: number, height: number): string {
+function png(width: number, height: number, colourType = 0): string {
   const b = new Uint8Array(33)
   b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
   new DataView(b.buffer).setUint32(16, width)
   new DataView(b.buffer).setUint32(20, height)
+  b[25] = colourType
   return `data:image/png;base64,${btoa(String.fromCharCode(...b))}`
 }
 
@@ -253,6 +254,32 @@ describe('design critic', () => {
     // the same title with the card below its last line, and a label on its own card
     const label = text({ id: 'label', text: 'SOLO', x: 150, y: 470 })
     expect(only(critique(doc('deck', [title('clear', 170), card('below', 420), label]), narrow), 'overlap')).toEqual([])
+  })
+
+  it('overlap calls a text under a picture that can have see-through parts maybe hidden, and offers no fix op', () => {
+    const under = (src: string) => [
+      text({ id: 'title', text: 'Quarterly results', x: 100, y: 100, width: 600 }),
+      createImage({ id: 'cutout', src, x: 0, y: 0, width: 900, height: 900 }),
+    ]
+    const found = (src: string) => only(critique(doc('deck', under(src))), 'overlap')
+    expect(found(png(900, 900, 2)).map((i) => [i.severity, i.ids])).toEqual([['error', ['title', 'cutout']]])
+    const maybe = found(png(900, 900, 6))
+    expect(maybe.map((i) => [i.severity, i.ids, i.tries])).toEqual([['warn', ['title', 'cutout'], undefined]])
+    expect(maybe[0]!.message).toMatch(/may be hidden under image cutout/)
+    // an opaque card above the cut-out still hides it for certain
+    const card = createShape({ id: 'card', x: 0, y: 0, width: 900, height: 900, fill: '#e6e4df' })
+    const both = only(critique(doc('deck', [...under(png(900, 900, 6)), card])), 'overlap')
+    expect(both.map((i) => [i.severity, i.ids])).toEqual([['error', ['title', 'card']]])
+  })
+
+  it('crossing sees a line through a picture that can have see-through parts', () => {
+    const page = (src: string) => [
+      createLine({ id: 'rule', x: 100, y: 121, width: 200, height: 8, strokeWidth: 4 }),
+      createImage({ id: 'badge', src, x: 80, y: 80, width: 900, height: 120 }),
+      text({ id: 'label', text: 'General availability', fontSize: 40, x: 150, y: 100, width: 600 }),
+    ]
+    expect(only(critique(doc('deck', page(png(900, 120, 2)))), 'crossing')).toEqual([])
+    expect(only(critique(doc('deck', page(png(900, 120, 6)))), 'crossing').map((i) => i.ids)).toEqual([['label', 'rule']])
   })
 
   it('text-on-picture flags busy pixels without a scrim and passes a scrimmed picture', () => {

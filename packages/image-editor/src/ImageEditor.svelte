@@ -245,6 +245,14 @@
   export function cancelDialog() {
     if (!ed.busy) closeDialog(ed, 'cancel')
   }
+  /** until the function returned is called, a Save waits: a dialog that holds the turn before it is cancelled */
+  export function cancelAwaited() {
+    return $effect.root(() => {
+      $effect(() => {
+        if (ed.dialog?.awaited) untrack(() => closeDialog(ed, 'cancel'))
+      })
+    })
+  }
   /** a dialog is open (its preview may be on the picture) */
   export function dialogOpen() {
     return !!ed.dialog

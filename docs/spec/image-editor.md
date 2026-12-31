@@ -79,7 +79,10 @@ hint and no way to choose its size.
   blank picture that size and background, hides the card and gives the picture the focus; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean, unless a Save has already read the
   blank picture: then the new one is a change from that file (`tests/save-races.test.ts`:
-  `a Save after Start drawing writes the new canvas, not the one saved before`). The card goes
+  `a Save after Start drawing writes the new canvas, not the one saved before`). A copy of it
+  (an agent's delivery) is no such file, until the agent marks the tab saved with it (`a copy
+of a picture no file holds leaves Start drawing no change`, `a copy taken before Start
+drawing never marks the new canvas saved`). The card goes
   for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
   at the first press on the canvas, and when Open image is chosen; Image library only asks
   the shell, so leaving the library without a choice leaves the card (a choice replaces the
@@ -128,6 +131,13 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
     `navigator.userAgentData`, whose `mobile` keeps Android phones at 4096 px for their
     memory), it is 8192 px on the longer side and at most 50 MP. A 48 MP picture took about
     1.2 GB and painted at 60 fps there.
+  - Every layer and every mask is the size of the picture, so a layered file (.psd,
+    .gladimage, an animation) opens there at the size at which they hold at most 500 MP (2 GB)
+    together, though never smaller than the 4096 × 4096 px every engine opens: ten layers of
+    48 MP open whole, twenty at 25 MP each (`layersScale`, `src/size/fit-editor.ts`; decision
+    2026-12-30; acceptance: `opens whole while its layers hold at most 500 MP together, and
+scaled down past that`, `never opens smaller than in the other engines`). Layers added in
+    the editor are not counted.
   - Everywhere else (WebKit: Safari, all iOS browsers, the macOS and Linux desktop apps;
     Firefox; the command line), it is 4096 px. Playwright's WebKit took 6.5 GB and about 1.3 s
     a brush frame on the same 48 MP picture (../tmp/image-size-limit/RESULT.md).
@@ -2900,7 +2910,8 @@ line`.
   Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns, from the right:
   its place (`x`) is the frame's right edge and the frame runs left from it (a drag's right
   side), its width handles sit on the left edge (Left widens it), sideways Latin runs break
-  between words, and columns past the frame's left edge are not drawn (the first column always is). A vertical
+  between words, and inside a word longer than the frame is high (`a sideways word longer than a
+vertical frame is high breaks inside, as in the box`), and columns past the frame's left edge are not drawn (the first column always is). A vertical
   frame is at least a column wide and a character deep (`frameMin`; a horizontal one a character
   wide and a line deep), for a drag and for the handles. Acceptance: `a vertical paragraph frame
 narrower than a column still draws its first column`, `a narrow vertical drag makes a frame at
@@ -2917,7 +2928,10 @@ least a column wide`. A vertical paragraph
   committed. The handles are in the Tab order after the box (named Width, Height, and both);
   on a focused handle the arrow keys resize the frame by 1 px (10 with Shift), the right edge
   with Left and Right, the bottom with Up and Down, the corner with all four, and the box
-  stays open while the focus is on a handle. A transformed paragraph text shows no handles (its frame changes with Free
+  stays open while the focus is on a handle. For a screen reader a handle is a slider that says
+  the frame's size; its keys never move a selection or choose a tool, and Escape drops the text
+  as in the box (`a paragraph box's handles keep their keys from the selection and the tools, and
+say the frame's size`). A transformed paragraph text shows no handles (its frame changes with Free
   transform). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
   `boxBounds` the frame) and a box text is read back with its frame, so it wraps in both
   programs. The AI's `text` op takes `width` and `height` (both or neither) for paragraph
@@ -2951,8 +2965,9 @@ vertical paragraph frame runs left from its right edge, its width handles on the
   hidden, as Photoshop does. A paragraph text, a text on a path and a vertical text warp
   the same way over their lettering (Photoshop allows warp on point and paragraph text; on
   a path the style is ignored, as Photoshop disables it). Move, Free transform and runs work
-  as before; the warp is applied to the drawn lettering after the text's transform, over its
-  box on the picture (`warpPixels`). PSD: written and read as
+  as before; the warp bends the lettering along its own axes, over its whole box (a part off
+  the canvas too), and the text's transform comes after (`warpInto`; decision 2026-12-31), as in
+  Photoshop. PSD: written and read as
   ag-psd `warp` (`style`, `value` the bend, `perspective` and `perspectiveOther` the
   distortions, `rotate` horizontal or vertical), so Photoshop shows the same text warped,
   and our envelopes are compared with Photoshop's renders by hand (to be checked). A Photoshop
@@ -2964,7 +2979,8 @@ lettering as its envelope says`, `a warped text reopens unwarped in its box and 
 again on commit`, `PSD round trip keeps a text's warp`, `PSD round trip keeps a Photoshop warp we do not draw
 while the text is not redrawn`, `the text op warps text, and editText changes or removes
 the warp`, `the Text options' Warp text dialog warps the active text layer, and None takes it off`,
-  `a warped text is drawn through its warp and keeps it when edited`, `Warp text previews live on
+  `a warped text is drawn through its warp and keeps it when edited`, `a turned text is warped
+along its own axes, as Photoshop does`, `a warped text partly off the canvas keeps its envelope`, `Warp text previews live on
 the canvas and changes the layer only on OK`, `the warp preview warps once a frame however many
 values come in`, `a warp preview that is ready after Cancel shows nothing`, `Warp text OK is its own
 step, and none when the warp is unchanged`, `Warp text is not offered on a text on a path`. The envelopes are our own
@@ -3923,9 +3939,10 @@ second layer says so too`).
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
   size. One undo step. With the proportions kept the text and shape layers keep their sources,
-  scaled (Layer model › Shape layers; Tools › Text stays editable): a text's place and sizes and
-  every length of its Text options (the stroke's width, the shadow's offset and blur), a
-  shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
+  scaled (Layer model › Shape layers; Tools › Text stays editable): a text's place and sizes, its
+  paragraph frame and its path, and every length of its Text options (the stroke's width, the
+  shadow's offset and blur; `a text scaled with its picture keeps its lines: frame and path scale
+too`), a shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
   factor scales the sources and the other side is rounded from it, so 100 × 300 with the height
   200 is 67 × 200 and still a uniform resize (the factor is the dialog's, never worked out again
   from the rounded side). The factor is a fraction (the side typed over the picture's, or the
@@ -4191,7 +4208,10 @@ one chunk on use; the worker side stays out`.
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written; one still open at the Save's turn
       (kept by an agent's batch it waited for, or opened by the command before it) is
-      cancelled there, and the Save takes the next turn. A capture of bytes for elsewhere
+      cancelled there, and the Save takes the next turn. A dialog whose answer the turn before
+      the Save waits for (a PDF page chooser, Remove Background, Smart Upscale, Denoise,
+      Colorize) is cancelled too, open already or opened while the Save waits: the Save never
+      waits for an answer, and the picture stays as it was. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
       and answers "not ready" while one is open, or once its turn comes while the preview of
       Layer Style or an adjustment layer is in the document; a recovery copy waits as before. A command requested while a dialog holds the
@@ -4299,7 +4319,7 @@ bytes are made, is kept and is in the next copy only`). The cost is the layers' 
       - `two queued Move arrows move the selection twice`
       - `a saved file the editor did not capture marks nothing saved`
       - `Save never writes the preview of an open Layer Style`
-      - in `tests/save-races.test.ts`: `a Save requested while an agent batch holds the editor never writes the Layer Style preview`, `a Save asked for while a new adjustment layer's dialog loads never writes its preview`, `a recovery copy waits while a dialog's preview is on the picture`
+      - in `tests/save-races.test.ts`: `a Save requested while an agent batch holds the editor never writes the Layer Style preview`, `a Save asked for while a new adjustment layer's dialog loads never writes its preview`, `a recovery copy waits while a dialog's preview is on the picture`, `a Save asked for over Remove Background's open dialog cancels it and saves`, `a Save waiting behind an import cancels the page chooser it opens`, `bytes for elsewhere wait for the page chooser an import opens`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
       - `cancelling a new adjustment layer after another step removes only that layer`
