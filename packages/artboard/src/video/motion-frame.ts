@@ -3,6 +3,7 @@
 // moments): once a shot has landed, its subject is large enough, its text is readable at
 // 1080p and inside the safe margin, and its labels neither cover what they label nor each
 // other. Warnings only.
+import { hostedWidth } from '@gladoffice/fonts/hosted'
 import type { Captions, TextElement } from '../types'
 import { CJK } from '../animation/choreo/timing'
 import { onScreen, type Film, type FilmLeaf, type FilmScene } from './motion-film'
@@ -57,17 +58,19 @@ function partBox(c: ArrayLike<number>, j: number, el: FilmLeaf['el'], p: Box): B
 
 /**
  * Where a text's ink lies in its own box (px at rest), estimated without a font: 0.5 em a
- * character (CJK 1 em) plus letter spacing, lines wrapped at the box's width, placed by its
+ * character at the font's width (CJK 1 em) plus letter spacing, lines wrapped at the box's width, placed by its
  * alignment and vertical alignment inside its insets.
  */
 export function inkOf(el: TextElement): Box {
   const size = el.fontSize * (el.fontScale ?? 1)
   const pad = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const inner = Math.max(1, el.width - pad.l - pad.r)
+  const half = hostedWidth(el.fontFamily, el.fontStretch) / 200
   const widths: number[] = []
   for (const line of (el.text ?? '').split('\n')) {
     let w = 0
-    for (const ch of line) w += (ONE_CJK.test(ch) ? 1 : 0.5) * size + (el.letterSpacing ?? 0) * size
+    for (const ch of line)
+      w += (ONE_CJK.test(ch) ? 1 : half) * size + (el.letterSpacing ?? 0) * size
     if (el.wrap === false || w <= inner) widths.push(w)
     else {
       const n = Math.ceil(w / inner)

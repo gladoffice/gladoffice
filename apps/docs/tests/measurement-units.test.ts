@@ -213,6 +213,27 @@ describe('LengthInput', () => {
     unmount()
   })
 
+  it('a live length left unreadable goes back to its value from before the typing', () => {
+    setMeasurementUnit('in')
+    const onCommit = vi.fn()
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      value: 1440,
+      onCommit,
+      live: true,
+    })
+    const input = container.querySelector<HTMLInputElement>('input')!
+    flushSync(() => input.focus())
+    for (const typed of ['2', '2e', '2em'])
+      flushSync(() => {
+        input.value = typed
+        input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+      })
+    flushSync(() => input.blur())
+    expect(onCommit.mock.calls).toEqual([[2880], [1440]])
+    expect(input.value).toBe('1')
+    unmount()
+  })
+
   it('commits readable keystrokes live for dialogs, formatting only on blur', () => {
     setMeasurementUnit('cm')
     const onCommit = vi.fn()

@@ -38,7 +38,7 @@ export interface PptxBase {
 }
 
 /** what an element in a PowerPoint file is there without, as the CLI names it */
-type PptxLeftOut = 'Lock' | 'Weight' | 'Embed'
+type PptxLeftOut = 'Lock' | 'Weight' | 'Width' | 'Axes' | 'Embed'
 
 /** `@gladoffice/pptx-artboard` */
 export interface PptxModule {

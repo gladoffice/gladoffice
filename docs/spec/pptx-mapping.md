@@ -1717,9 +1717,10 @@ animation effects as others or leaves them out` (each effect counted once, as
 `Saved to PowerPoint as pictures, no longer editable there: {count}` (an equation, an embedded
 object: in the file, so not among the elements left out), and
 `Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). The CLI and MCP warning
-`settings_left_out` names a locked element (`Lock`), a font weight other than 400 and 700 (`Weight`) and an embed,
+`settings_left_out` names a locked element (`Lock`), a font weight other than 400 and 700 (`Weight`), a font width
+(`Width`) or other axes (`Axes`) the file has no family for, and an embed,
 now a linked box (`Embed`), each once (`a lock and a weight PowerPoint does not have are named, once, and not as
-elements left out`). The app does not say these: nobody loses content by the first two, a notice that most
+elements left out`). The app does not say these: nobody loses content by any but the last, a notice that most
 design exports show teaches people to ignore it, and it has no word for an embed that fits a list. Export › PowerPoint outside the dialog (Save As)
 has the same text as a notice, and the CLI the warning `chart_workbooks_replaced`. A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
@@ -1757,7 +1758,10 @@ validates`.
 - **Font width and axes:** `fontStretch` becomes a hosted condensed or expanded sibling
   family where one is nearer (Archivo Narrow, Barlow Condensed, …), else it is lost, as
   `fontVariation` always is. PowerPoint has no width or axis setting; the text keeps its
-  family and weight, so this is not in the notice.
+  family and weight. A width that ends more than 8 % of the normal width away, and axes, are
+  named by the CLI and MCP only. Character spacing does not stand in for a width: set so that
+  the line is as long, it runs narrow letters into each other and pulls wide ones apart
+  (compared 2026-12-31 on Archivo, Open Sans and Instrument Sans).
 - **Line caps** `square` and `bar` are lost.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
   a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to

@@ -8,6 +8,7 @@
  * CATEGORIES, ASSETS, checkAsset? }) instead of reading files; without
  * `checkAsset`, an `asset:` image is reported as unavailable.
  */
+import { drawnWidth } from '@gladoffice/fonts/drawn-width'
 import { SCRIPTS, scriptRuns } from '@gladoffice/fonts/scripts'
 import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
@@ -884,20 +885,29 @@ function checkElement(errors, el, W, H, path, cat) {
             )
         }
       }
+      const widthOf = (run) =>
+        drawnWidth(
+          cat.FONT_AXES?.get(run.fontFamily ?? el.fontFamily)?.wdth,
+          run.fontStretch ?? el.fontStretch,
+        )
+      let width = widthOf(el)
       if (el.paragraphs !== undefined) {
         // rich text (schema 2): runs override the base style and join to `text`
-        for (const run of checkRuns(errors, el, where, cat))
-          checkScripts(run.fontFamily ?? el.fontFamily, run.text)
+        const runs = checkRuns(errors, el, where, cat)
+        for (const run of runs) checkScripts(run.fontFamily ?? el.fontFamily, run.text)
+        // the widest run's, for the whole text
+        if (runs.length) width = Math.max(...runs.map(widthOf))
       } else if (typeof el.text === 'string') checkScripts(el.fontFamily, el.text)
       // crude overflow check: per-script width estimate (CJK glyphs are full-width,
-      // Arabic is cursive-compact; latin averages ~0.62em). Text wraps inside its box, so
+      // Arabic is cursive-compact; latin averages ~0.62em at the normal width). Text wraps inside its box, so
       // what cannot fit is a word wider than the box, or more wrapped lines than its height.
+      const latin = (0.62 * width) / 100
       const lineWidth = (line) => {
         let w = 0
         for (const ch of line) {
           if (/[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/.test(ch)) w += 1.0
           else if (/[؀-ۿ]/.test(ch)) w += 0.5
-          else w += 0.62
+          else w += latin
         }
         return w * el.fontSize * (1 + (el.letterSpacing || 0))
       }
