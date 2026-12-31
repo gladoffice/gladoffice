@@ -215,7 +215,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_markup_add',
-      'Mark up exact text found on explicit pages by the normal PDF search. Marks every match (at most 200) unless occurrence picks one match counted across the listed pages in page order. Creates review annotations; page text is unchanged.',
+      'Mark up exact text found on explicit pages. The normal PDF search finds it. Marks every match (at most 200) unless occurrence picks one match counted across the listed pages in page order. Creates review annotations; page text is unchanged.',
       {
         pages: schema.pages(),
         query: schema.text(512),

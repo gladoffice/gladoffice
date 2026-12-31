@@ -68,7 +68,7 @@ const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   decoration:
     'watermarks, headers and footers, page numbers, Bates numbers, backgrounds; remove a decoration',
   document:
-    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, compress, recognize scanned pages (OCR); add, save and remove attached files; extract the images",
+    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, the Tab order and the figures' alternative text (accessibility), compress, recognize scanned pages (OCR); add, save and remove attached files; extract the images",
   redaction:
     'permanently remove exact text, areas, or the Redact marks saved in the file (refused on signed PDFs)',
 };

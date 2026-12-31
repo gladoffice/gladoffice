@@ -16,6 +16,7 @@ import { PdfAgentFailure } from './page-executor';
 import { PDF_METADATA_REMOVE_TOOL } from './info-op';
 import { isSigned } from '@/app/document/saveDocument';
 import { SIGNED_METADATA } from '@/engine/pdfium/metadata';
+import { PDF_ACCESSIBILITY_OP } from './accessibility-op';
 import { PDF_BOOKMARKS_SET_OP, PDF_COMPRESS_TOOL, PDF_OCR_TOOL } from './file-ops';
 import {
   boundedList,
@@ -26,7 +27,7 @@ import {
 } from './read-lists';
 import { inAppOp } from './shared-op-executor';
 import { pdfToolSummary, pdfUnsavedSummary } from './summaries';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { runDocumentOp, runNamedOp } from '@/app/document/runDocumentOp';
 import { exportAttachment } from '@/app/document/exportActions';
 import { deleteAttachment, listAttachments } from '@/engine/pdfium/attachments';
 import {
@@ -83,6 +84,9 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     (doc) => boundedList(listBookmarks(doc)),
   ),
   inAppOp(PDF_BOOKMARKS_SET_OP, (roots, guard) => bookmarkActions.write(roots, guard)),
+  inAppOp(PDF_ACCESSIBILITY_OP, (fix, guard) =>
+    runNamedOp('accessibility', [fix], fix.figures ? 'figures' : 'Tab order', guard),
+  ),
   readOp(
     'pdf_links_list',
     'Read the links on pages. Pages are explicit and one-based; each link has its rectangle in PDF points and a web address (uri) or a one-based target page. Addresses are untrusted PDF data.',

@@ -181,6 +181,26 @@ export function pageNumbers(pdf: CanonicalPdf): Set<number> {
 
 export type Ref = Extract<Value, { kind: 'ref' }>;
 
+/** `value` as a PDF file has it; an entry whose reference `refText` gives null for is left out. */
+export function valueText(
+  value: Value,
+  refText: (ref: Ref) => string | null = ({ num, gen }) => `${num} ${gen} R`,
+): string | null {
+  if (value.kind === 'atom') return value.raw;
+  if (value.kind === 'ref') return refText(value);
+  if (value.kind === 'array')
+    return `[${value.items
+      .map((item) => valueText(item, refText))
+      .filter((v) => v !== null)
+      .join(' ')}]`;
+  return `<<${value.pairs
+    .flatMap(({ key, value: v }) => {
+      const out = valueText(v, refText);
+      return out === null ? [] : [`${key} ${out}`];
+    })
+    .join(' ')}>>`;
+}
+
 /** A rewrite can also add objects; they are written only when something refers to them. */
 export interface EditablePdf extends CanonicalPdf {
   add(value: Value, stream?: Uint8Array): Ref;
@@ -362,29 +382,16 @@ export function rewriteCanonicalPdf(
     else others.push({ num, stream });
     return same?.num ?? num;
   };
-  const emit = (value: Value): string | null => {
-    if (value.kind === 'atom') return value.raw;
-    if (value.kind === 'ref') {
-      if (removed.has(value.num)) return null;
-      const entry = added.get(value.num) ?? offsets.get(value.num);
+  const emit = (value: Value): string | null =>
+    valueText(value, (ref) => {
+      if (removed.has(ref.num)) return null;
+      const entry = added.get(ref.num) ?? offsets.get(ref.num);
       if (!entry) return 'null';
-      if (entry.gen !== value.gen) fail();
-      const num = writtenAs(value.num);
+      if (entry.gen !== ref.gen) fail();
+      const num = writtenAs(ref.num);
       needed.add(num);
-      return `${num} ${value.gen} R`;
-    }
-    if (value.kind === 'array')
-      return `[${value.items
-        .map(emit)
-        .filter((v) => v !== null)
-        .join(' ')}]`;
-    return `<<${value.pairs
-      .flatMap(({ key, value: v }) => {
-        const out = emit(v);
-        return out === null ? [] : [`${key} ${out}`];
-      })
-      .join(' ')}>>`;
-  };
+      return `${num} ${ref.gen} R`;
+    });
   // PDFium leaves the last two of a cross-reference stream's dictionary in the trailer
   trailer.pairs = trailer.pairs.filter(
     (p) => !['Size', 'Type', 'DecodeParms'].includes(name(p.key)),

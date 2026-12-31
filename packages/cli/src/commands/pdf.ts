@@ -28,7 +28,7 @@ export const pdfCommand: CommandDef = {
       name: 'with',
       value: 'list',
       description:
-        'read: also these parts, comma-separated or all: sizes (size, rotation, label of the pages read), notes (annotations and replies), links and images (of the pages read), bookmarks, attachments, decorations, security (permissions, signatures), accessibility (whether it has tags, a title and a language, the fields without a tooltip, the pages whose Tab order is not set); at most 1,000 items each; all but sizes and security need the copy permission',
+        'read: also these parts, comma-separated or all: sizes (size, rotation, label of the pages read), notes (annotations and replies), links and images (of the pages read), bookmarks, attachments, decorations, security (permissions, signatures), accessibility (whether it has tags, a title and a language, the pages without text, the fields without a tooltip, the pages whose Tab order is not set, the figures without alternative text); at most 1,000 items each; all but sizes and security need the copy permission',
     },
     {
       name: 'find',

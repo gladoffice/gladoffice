@@ -14,6 +14,7 @@
  * wherever there is no worker, pages are drawn on the page thread as before.
  */
 import { documentStore } from '@/app/stores/documentStore';
+import { readAccessibility, type PdfAccessibility } from '@/engine/pdfium/accessibility';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { pdfiumSource } from '@/engine/pdfium/module';
 import { renderPage, type RenderedBitmap } from '@/engine/pdfium/render';
@@ -187,6 +188,19 @@ export async function searchPageHits(
     }
   }
   return searchPage(doc, page, query, options);
+}
+
+/** What the open document lacks: in the worker when it can, as every page is read. */
+export async function accessibilityOf(doc: PdfDocument): Promise<PdfAccessibility> {
+  const own = workerFor(doc);
+  if (own) {
+    try {
+      return await own.call<PdfAccessibility>({ type: 'accessibility', slot: VIEW });
+    } catch (error) {
+      if (doc.isDisposed) throw error;
+    }
+  }
+  return readAccessibility(doc);
 }
 
 /**

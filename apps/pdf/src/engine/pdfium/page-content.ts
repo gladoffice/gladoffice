@@ -23,11 +23,14 @@ export function pageHasText(doc: PdfDocument, pageIndex: number, threshold = 10)
 export function scannedPages(doc: PdfDocument): number[] {
   const pages: number[] = [];
   for (let page = 0; page < doc.pageCount; page++) {
-    if (!extractPageText(doc, page).trim() && pageHasImage(doc, page)) pages.push(page);
+    if (isScanned(doc, page)) pages.push(page);
     doc.releasePage(page);
   }
   return pages;
 }
+
+export const isScanned = (doc: PdfDocument, page: number): boolean =>
+  pageHasImage(doc, page) && !extractPageText(doc, page).trim();
 
 /**
  * A PDF that looks scanned: none of its first `pages` pages has text, and one of them

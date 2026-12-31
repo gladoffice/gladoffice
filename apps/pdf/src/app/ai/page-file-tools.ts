@@ -52,7 +52,7 @@ export const PDF_PAGES_EXTRACT_TOOL = opTool(
 
 export const PDF_PAGES_SPLIT_TOOL = opTool(
   'pdf_pages_split',
-  `Split the PDF into new unsaved tabs (at most ${MAX_OUTPUTS}): either every N pages, or explicit one-based page ranges. The source PDF is unchanged.`,
+  `Split the PDF into new unsaved tabs. At most ${MAX_OUTPUTS}: either every N pages, or explicit one-based page ranges. The source PDF is unchanged.`,
   {
     every: {
       type: 'integer',

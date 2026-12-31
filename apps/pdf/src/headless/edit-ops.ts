@@ -21,7 +21,9 @@ import { PDF_FIELD_EDIT_OPS, type FieldEdit } from '../app/ai/form-field-ops';
 import type { SharedPdfOp } from '../app/ai/ops';
 import { MAX_PAGE_ARGUMENTS, type PdfPageOperation } from '../app/ai/page-operation-catalog';
 import { PDF_PAGES_CROP_OP, applyCrop } from '../app/ai/page-file-tools';
+import { PDF_ACCESSIBILITY_OP } from '../app/ai/accessibility-op';
 import { PDF_BOOKMARKS_SET_OP } from '../app/ai/file-ops';
+import { fixAccessibility, type AccessibilityFix } from '../engine/pdfdoc/accessibility-fix';
 import { writeBookmarks, type Bookmark } from '../engine/pdfium/bookmarks';
 import { isSigned, saveDocument } from '../app/document/saveDocument';
 import { createGridSplit } from '../engine/pdfdoc/page-tools-grid';
@@ -226,6 +228,18 @@ const EDIT_OPS: readonly EditOp[] = [
     examples: [
       '{"op":"pdf_bookmarks_set","items":[{"title":"Introduction","level":1,"page":1},{"title":"Scope","level":2,"page":2},{"title":"Website","level":1,"uri":"https://example.com"}]}',
       '{"op":"pdf_bookmarks_set","items":[]}',
+    ],
+  },
+  {
+    op: PDF_ACCESSIBILITY_OP as Shared,
+    group: 'document',
+    async apply(state, fix: AccessibilityFix, env) {
+      const bytes = await fixAccessibility(state.doc, fix);
+      if (bytes) await reopenSaved(state, env, bytes);
+    },
+    examples: [
+      '{"op":"pdf_accessibility_set","tabOrder":"auto"}',
+      '{"op":"pdf_accessibility_set","figures":[{"id":42,"alt":"Sales by region, 2026: Asia leads"},{"id":57,"decorative":true}]}',
     ],
   },
   {

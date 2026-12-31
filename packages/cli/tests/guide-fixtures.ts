@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
-import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFRef, StandardFonts } from 'pdf-lib'
 import { PNG } from 'pngjs'
 import { expect } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
@@ -592,6 +592,22 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const mark = marked.context.obj({ Type: 'Annot', Subtype: 'Redact', Rect: rect })
     marked.getPage(0).node.addAnnot(marked.context.register(mark))
     writeFileSync(join(dir, 'marked.pdf'), await marked.save())
+    // two figures without alternative text, numbered as pdf_accessibility_set's example has them
+    const figures = await PDFDocument.create()
+    const { context } = figures
+    const page = figures.addPage([612, 792])
+    const drawn =
+      '/Figure <</MCID 0>> BDC 0 0 9 9 re f EMC /Figure <</MCID 1>> BDC 9 9 9 9 re f EMC'
+    page.node.set(PDFName.of('Contents'), context.register(context.flateStream(drawn)))
+    const [root, one, two] = [context.nextRef(), PDFRef.of(42), PDFRef.of(57)]
+    for (const [ref, K] of [
+      [one, 0],
+      [two, 1],
+    ] as const)
+      context.assign(ref, context.obj({ S: 'Figure', P: root, Pg: page.ref, K }))
+    context.assign(root, context.obj({ Type: 'StructTreeRoot', K: [one, two] }))
+    figures.catalog.set(PDFName.of('StructTreeRoot'), root)
+    writeFileSync(join(dir, 'figures.pdf'), await figures.save())
     // the pictures the signature and background examples name
     png(dir, 'signature.png', 200, 60)
     png(dir, 'paper.png', 64, 64)
@@ -655,6 +671,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       file: 'doc.pdf',
       opFiles: {
         pdf_redactions_apply: 'marked.pdf',
+        pdf_accessibility_set: 'figures.pdf',
         pdf_extract: 'attached.pdf',
         pdf_attachment_remove: 'attached.pdf',
         ...annotated,

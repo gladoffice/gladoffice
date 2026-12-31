@@ -8,6 +8,7 @@ import { finishSave } from '../../engine/pdfdoc/finish-save';
 import { createGridSplit, type GridCount } from '../../engine/pdfdoc/page-tools-grid';
 import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
 import { createNup } from '../../engine/pdfdoc/page-tools-nup';
+import type { AccessibilityFix } from '../../engine/pdfdoc/accessibility-fix';
 import type { CleanCopy } from '../../engine/pdfdoc/clean-copy';
 import type { RedactedTexts, RedactionTarget } from '../../engine/pdfdoc/page-tools-redaction';
 import { scalePagesToPaper } from '../../engine/pdfdoc/page-tools-size';
@@ -120,6 +121,16 @@ const redactTexts: Operation<
 const clean: Operation<[signal?: AbortSignal], CleanCopy> = async (bytes) =>
   (await import('../../engine/pdfdoc/clean-copy')).cleanPdf(bytes);
 
+const accessibility: Operation<[fix: AccessibilityFix]> = async (bytes, password, fix) => {
+  const { fixAccessibility } = await import('../../engine/pdfdoc/accessibility-fix');
+  const doc = await PdfDocument.open(bytes, password);
+  try {
+    return (await fixAccessibility(doc, fix)) ?? bytes;
+  } finally {
+    doc.dispose();
+  }
+};
+
 const operations = {
   rotate: onDocument(rotatePages),
   delete: onDocument(deletePages),
@@ -135,6 +146,7 @@ const operations = {
     createNup(bytes, options, password, signal),
   splitGrid: (bytes, password, count: GridCount, signal?: AbortSignal) =>
     createGridSplit(bytes, count, password, signal),
+  accessibility,
   redact,
   redactTexts,
   clean,

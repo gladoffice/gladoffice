@@ -3,8 +3,8 @@
 # Accessibility of the user's documents: Docs and PDF
 
 Part A (the checker in Docs) and part B (tagged PDF from Docs) are built; every PDF export of Docs is
-tagged, without an option. Of **Part C (the PDF editor)** the report is built, the fixes are those
-the editor had (2026-12-30). The interface's own accessibility is
+tagged, without an option. **Part C (the PDF editor)**: the report (2026-12-30) and its
+repairs (2026-12-31) are built. The interface's own accessibility is
 [accessibility.md](accessibility.md). Exported websites and apps, Slides and Sheets are not in
 this design.
 
@@ -13,8 +13,8 @@ this design.
 - Docs' PDF export draws each sheet as a picture under real text
   ([docs-pdf-export.md](docs-pdf-export.md)). The file has bookmarks, but no language, title or
   tags: a screen reader gets words in drawing order, no headings, no lists, no tables, no alt text.
-- The PDF editor reads no structure tree. A new form field
-  goes to the end of `/Annots`, and that order is its Tab order.
+- The PDF editor reads the structure tree only for its figures. A new form field
+  goes to the end of `/Annots`, which is its Tab order until one is set.
 
 ## Part A: Docs checker (built)
 
@@ -101,35 +101,59 @@ Left: one listening each with NVDA and VoiceOver by a person.
 
 ## Part C: PDF editor
 
-**Built (2026-12-30), the smallest version.** `readAccessibility`
-(`apps/pdf/src/engine/pdfium/accessibility.ts`) says whether the PDF is tagged, has a title and a
-language, which fields have no tooltip (each field once) and on which pages with fields no Tab order is set (`/Tabs`).
-Document Properties shows what is missing as rows, under the title and language fields, which take
-their row away as they are filled in; a tooltip is set in the field's own properties. `pdf read --with
-accessibility` (MCP `with`) gives the same. "Nothing missing" speaks of these five only, and says so.
-The in-app assistant has no tool of its own for it.
-Tests (`apps/pdf/tests/app/accessibility-report.test.ts`): `a PDF reports the title, language, tags,
-field tooltips and Tab order it lacks`, `pdf read --with accessibility gives the same report`,
-`Document Properties lists what a PDF lacks, the title until one is typed`.
+**The report.** `readAccessibility` (`apps/pdf/src/engine/pdfium/accessibility.ts`) says whether the
+PDF is tagged, has a title and a language, which pages are a picture without text, which fields have
+no tooltip (each field once), on which pages with fields no Tab order is set (`/Tabs`), and which
+figures of the structure have no alternative text. Document Properties shows what
+is missing as rows; the editor reads in its worker, on the copy that draws the pages. `pdf read --with accessibility` (MCP `with`) and
+the assistant's `pdf_metadata_read` give the same, each list up to 1,000. "Nothing missing" speaks of
+these only, and says so.
 
-**Not built**, the design for what would follow:
+- A page without text that has a described figure (a photo with `/Alt`) is not reported. The row
+  names Convert › Recognize text; the op is `pdf_ocr`.
+- A figure is an element with the role `Figure`, its own or through the RoleMap, with contents, and
+  without `/Alt` and `/ActualText`. A figure around other figures without a description only groups
+  them. Its `id` is the object number of its element, which every save keeps; `rect` is where the
+  page draws it.
 
-- **Report**: whether the title is shown (`/DisplayDocTitle`), pages with
-  a picture and no text (offer OCR), figures without `/Alt`.
-- **Fixes that are certain**: Tab order by rows
-  or by structure: `/Tabs /R` or `/S` on the page, and new fields put into `/Annots` by their place (top to bottom,
-  then in the page's reading direction). `/Alt` on an existing `Figure` element.
+**The repairs.** `fixAccessibility` (`apps/pdf/src/engine/pdfdoc/accessibility-fix.ts`), as the op
+`pdf_accessibility_set {tabOrder?, pages?, figures?}` of the assistant, the CLI and MCP, and in
+Document Properties beside the findings. Each is one undo step, made at once, as the fields' own
+properties are; a title typed but not yet saved stays in its field.
+
+- **Tab order**: `/Tabs /S` (structure) or `/R` (rows). `auto`, the button, takes the structure where
+  the PDF is tagged and every field of the page is in it (`StructParent`), else the rows. The order of
+  `/Annots` stays as it is: with both values a reader does not go by it.
+- **Alternative text**: `/Alt` of the element. Document Properties takes one figure at a time, with its
+  picture, so that thousands need no list.
+- **Decorative**: the element leaves the structure, its marked contents become `/Artifact`, and the
+  parent tree no longer names it. Only for a figure that holds nothing but marked contents of pages;
+  one with tagged parts of its own is refused (`decorative: false` in the report).
+- The repair is a revision appended to the file, so a signature stays intact and says that the file
+  was changed after it, as for other edits.
+- A protected PDF takes a Tab order. Alternative text is refused there: a new string would have to be
+  encrypted, which the writer of revisions does not do.
+- A damaged tree, or one in circles, is read as far as it goes.
+
+Tests: `apps/pdf/tests/engine/accessibility-fix.test.ts` (read back with pdf-lib and with poppler's
+`pdfinfo -struct-text`) and `apps/pdf/tests/app/accessibility-report.test.ts`.
+
+**Not built:**
+
+- **Report**: whether the title is shown (`/DisplayDocTitle`).
 - **Not offered**: tagging an untagged PDF. Structure would have to be guessed from the drawing; the guesses that
   PDF to Word makes are good enough to edit from and not good enough to be sworn to in tags. The way there is Convert to Word, check, export.
-- Every edit of a page's text keeps the tags of what it leaves (`scrub.ts` does this for deletions); text typed
-  into a tagged page is in no element today and is left out of the reading order. That gap must be closed before C calls a file tagged.
-
-Size: about 300 lines and 200 of tests; the gap named last is a job of its own (about 300).
+- **Text typed into a tagged page** is in no element and is left out of the reading order (every edit
+  keeps the tags of what it leaves; `scrub.ts` does this for deletions). PDFium reads the structure
+  and cannot write it, so closing the gap needs, at the save: a marked-content number on each new text
+  object, unused on its page; a `P` element with it; its entry in the parent tree (a new
+  `StructParents` where the page has none); and a place among its page's elements, by where the text
+  stands. Moving, undoing and deleting that text have to keep them in step. About 300 lines, a job of its own.
 
 ## Order and total
 
 A, then B, then C: A is worth something alone, B makes A's fixes reach the PDF, C mostly reports. About 1,700
 lines without tests and 1,250 of tests, for one agent three working blocks of A 2 h, B 3 h, C 2 h, each with one review.
 
-Decided 2026-12-30: A and B are built, tags without an option; of C the report. Listening with NVDA and
+Decided 2026-12-30: A and B are built, tags without an option; of C the report; its repairs 2026-12-31. Listening with NVDA and
 VoiceOver is done by a person after B.

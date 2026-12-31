@@ -66,6 +66,7 @@
 
 ### Added
 
+- `pdf apply` (MCP `pdf_apply`) takes `pdf_accessibility_set`: the Tab order of form fields (`tabOrder` `auto`, `structure` or `rows`), and for the figures of a tagged PDF alternative text (`alt`) or the mark `decorative`. `pdf read --with accessibility` also lists `pages_without_text` and `figures_without_alt`.
 - `image apply` (MCP `image_apply`): `flare` and `rainbow`, light at a place of the picture (`placeX`, `placeY` in % of its width and height). `applyLook {asLayer: true}` adds the look as a group of adjustment layers over everything below instead of changing pixels, for the 12 looks made of adjustments alone.
 - The npm package has the template and music libraries: `design search`, a library id in `--template`, `music search` and `music open` (MCP `design_templates`, `music_library_search`, `music_library_open`, now listed) download what they need from GladOffice's own sites and keep it for offline use. `GLADOFFICE_LIBRARY_SITE=off` allows no download.
 - `design apply` (MCP `design_apply`): `resizeDocument` takes `scaleContent: "whole"`, which scales each page as one drawing, centred; `true`, the default, still lays the content out again.

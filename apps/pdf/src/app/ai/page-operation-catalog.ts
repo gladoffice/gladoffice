@@ -118,7 +118,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
   ),
   tool(
     'pdf_pages_rotate',
-    'Rotate explicit one-based pages by nonzero clockwise quarter turns; negative turns rotate counterclockwise.',
+    'Rotate explicit one-based pages. turns are nonzero clockwise quarter turns; negative turns rotate counterclockwise.',
     'source-edit',
     {
       pages,

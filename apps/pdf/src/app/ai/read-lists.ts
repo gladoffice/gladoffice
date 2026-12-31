@@ -5,6 +5,7 @@
  * pdf_text_search, pdf_links_list, pdf_attachments_list, pdf_security_read) and `pdf read`
  * (src/headless) give the same items (docs/spec/pdf-agent.md, Command line and MCP).
  */
+import type { PdfAccessibility } from '../../engine/pdfium/accessibility';
 import type { PdfDocument } from '../../engine/pdfium/document';
 import { readAnnotations } from '../../engine/pdfium/annots';
 import { listAttachments } from '../../engine/pdfium/attachments';
@@ -131,5 +132,21 @@ export async function readSecurity(doc: PdfDocument, bytes: Uint8Array) {
       ...report,
       signingTime: report.signingTime?.toISOString(),
     })),
+  };
+}
+
+/** The accessibility report as an agent reads it, each list cut by `bounded`. */
+export function accessibilityLists(
+  { tagged, title, language, ...lists }: PdfAccessibility,
+  bounded: <T>(name: string, list: T[]) => T[],
+) {
+  return {
+    tagged,
+    title,
+    language,
+    pages_without_text: bounded('pages_without_text', lists.pagesWithoutText),
+    fields_without_tooltip: bounded('fields_without_tooltip', lists.fieldsWithoutTooltip),
+    pages_without_tab_order: bounded('pages_without_tab_order', lists.pagesWithoutTabOrder),
+    figures_without_alt: bounded('figures_without_alt', lists.figuresWithoutAlt),
   };
 }

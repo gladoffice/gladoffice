@@ -62,7 +62,7 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_text_insert',
-      'Add new text to the page content, as typing in edit mode does. x and y are the start of the first line\'s baseline in native PDF points (origin bottom-left). Lines are separated by "\\n". Default 12 pt black.',
+      'Add new text to the page content. Like typing in edit mode. x and y are the start of the first line\'s baseline in native PDF points (origin bottom-left). Lines are separated by "\\n". Default 12 pt black.',
       {
         page: schema.page,
         x: coordinate,
