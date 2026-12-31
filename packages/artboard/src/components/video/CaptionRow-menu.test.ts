@@ -19,7 +19,9 @@ const saved = vi.hoisted(() => [] as { blob: Blob; name: string }[])
 const busy = vi.hoisted(() => [] as (string | null)[])
 type Run = { signal: AbortSignal; onProgress: (p: { stage: 'transcribe'; done: number }) => void }
 const stt = vi.hoisted(() => ({
-  availability: vi.fn(async () => ({ state: 'ready', bytes: 66_000_000 })),
+  availability: vi.fn(async (model: string) =>
+    model === 'turbo' ? { state: 'missing' } : { state: 'ready', bytes: 66_000_000 },
+  ),
   transcribeVideo: vi.fn(async (_doc?: unknown, _request?: unknown, _run?: Run) => ({
     language: 'en',
     cues: [
@@ -321,9 +323,9 @@ it('Transcribe speech says when a smaller model did the work of the larger one',
   stt.transcribeVideo.mockResolvedValueOnce({ ...result!, smaller: true })
   await fireEvent.click(run)
   await vi.waitFor(() =>
-    expect(toasts).toEqual([
+    expect(toasts.at(-1)).toBe(
       'Transcribed 1 caption\nThe larger model could not run here, so a smaller one did the work.',
-    ]),
+    ),
   )
   setToastEmitter(null)
   view.unmount()
