@@ -21,7 +21,8 @@ choice above the fields. Parts 1 to 3 and 6 below describe Cloudflare.
 Not in it: Astro projects, other hosts, own domains, a list of the account's sites, deleting a site,
 statistics. The user does those in Cloudflare's dashboard.
 
-Size budget of the first version: about 600 lines of product code, the dictionaries aside.
+Size: about 1,300 lines of product code without dictionaries and tests, for a core, the desktop app,
+a dialog and a command; the budget was 600.
 
 ## 1. What the user does
 
