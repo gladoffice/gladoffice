@@ -17,6 +17,8 @@ describes it: read, checked and written so that what was not changed stays byte 
 - `./files`: `entriesIn`, `newEntryPath`, `pathInLocale`, `localeOf`, `mediaAddress`, `mediaPath`,
   `newMediaPath`, `slugOf`, `primaryField`.
 - `./list`: `rowsOf`, `columnsOf`, `searchRows`, `sortRows`.
+- `./places`: `placesOf(content)`, which field is the title, the text, the cover, the date; `isArticles`;
+  `websiteOf(content)`, the website's name and address, and those of an article.
 - `./drafts`: `draftsOf(storage, repository, branch)`, what is typed and not saved yet; `isOutdated`.
 - `./preview`: `openPreview(content, media, safe)`, an entry as a page in the site's own article design;
   `pictureReader`, pictures as `data:` addresses.
