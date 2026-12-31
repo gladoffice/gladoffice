@@ -64,7 +64,10 @@ export default {
   Branch: '分支',
   'Default branch': '默认分支',
   'Folder in the repository': '仓库中的文件夹',
-  'Publish as an Astro project': '发布为Astro项目',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': '使用GitHub Actions发布',
   'Everyone can see the files of a public repository.': '任何人都能看到公开仓库中的文件。',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':

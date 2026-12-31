@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/publish-site.md, 5 and 7. Cloudflare and GitHub are the core's own fakes; the export runs in the local
 // browser, as `convert --to html` does.
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ACCOUNT, fakeCloudflare, TOKEN } from '../../cloud-storage/tests/fake-cloudflare'
 import { fakeGithub, GITHUB_TOKEN } from '../../cloud-storage/tests/fake-github'
+import { fakeContent } from '../../site-content/tests/fake-content'
 import { findBrowser } from '../src/formats/diagrams'
 import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
@@ -215,6 +217,51 @@ it.skipIf(!browser)(
   240_000,
 )
 
+it.skipIf(!browser)(
+  'publish --github --hugo commits the project, whose articles gladoffice content edits',
+  async () => {
+    const github = fakeGithub('ada/bakery', { 'README.md': '' })
+    vi.stubGlobal('fetch', github.fetch)
+    const file = await design('site', (doc) => {
+      const { id: _, ...page } = structuredClone(doc.pages[0]!)
+      const post = { date: '2026-12-30', author: 'Ada', category: 'Bread', tags: ['Rye'] }
+      doc.pages.push({ ...page, id: 'post', name: 'Rye', role: 'article', post })
+    })
+    const done = await onGithub(file, '--hugo')
+    expect(done.code, done.stderr).toBe(0)
+    expect(done.stdout).toContain('build command hugo')
+
+    const texts = Object.entries(github.files()).filter(([path]) => /\.(md|yml)$/.test(path))
+    const site = fakeContent(Object.fromEntries(texts))
+    vi.stubGlobal('fetch', site.fetch)
+    const content = async (what: string, ...args: string[]) => {
+      const answer = await run(['content', what, 'ada/bakery', ...args, '--json'], { env })
+      expect(answer.code, answer.stdout + answer.stderr).toBe(0)
+      return answer.json().detail
+    }
+    const { entries } = await content('list', '--collection', 'posts')
+    expect(entries).toHaveLength(1)
+    const { path } = entries[0]
+    const { text, values } = await content('read', path)
+    expect(path).toMatch(/^content\/blog\//)
+    const given = join(tempDir(), 'values.json')
+    const all = {
+      ...values,
+      title: 'Dark rye',
+      excerpt: 'Slow',
+      lead: 'Slow bread',
+      image: '/assets/rye.webp',
+      imageAlt: 'A loaf',
+      draft: true,
+    }
+    writeFileSync(given, JSON.stringify(all))
+    await content('write', path, '--values', given)
+    expect((await content('read', path)).values).toEqual(all)
+    expect(site.github.files()[path]!.split('---')[2]).toBe(text.split('---')[2])
+  },
+  240_000,
+)
+
 it('what cannot go to GitHub is refused before the export', async () => {
   const github = fakeGithub('ada/bakery', {})
   vi.stubGlobal('fetch', github.fetch)
@@ -224,6 +271,8 @@ it('what cannot go to GitHub is refused before the export', async () => {
     [['--github', 'ada/bakery', '--cloudflare'], 'missing_argument'],
     [['--github', 'ada/bakery', '--name', 'x'], 'invalid_argument'],
     [['--cloudflare', '--name', 'x', '--astro'], 'invalid_argument'],
+    [['--cloudflare', '--name', 'x', '--hugo'], 'invalid_argument'],
+    [['--github', 'ada/bakery', '--astro', '--hugo'], 'invalid_argument'],
     [['--github', 'ada/bakery', '--folder', '../x'], 'invalid_argument'],
     [['--github', 'ada/bakery', '--branch', "a'b"], 'invalid_argument'],
   ]

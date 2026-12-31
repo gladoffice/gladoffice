@@ -72,7 +72,10 @@ export default {
   Branch: 'Cawangan',
   'Default branch': 'Cawangan lalai',
   'Folder in the repository': 'Folder dalam repositori',
-  'Publish as an Astro project': 'Terbitkan sebagai projek Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'Terbitkan dengan GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Semua orang boleh melihat fail dalam repositori awam.',

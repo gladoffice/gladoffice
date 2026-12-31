@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { t } from './strings'
   import { permissionsNote, type GithubTarget } from './github.svelte'
   import TokenField from './TokenField.svelte'
@@ -70,10 +71,20 @@
         data-publish-folder
       />
     </label>
-    <label class="check">
-      <input type="checkbox" bind:checked={target.astro} {disabled} data-publish-astro />
-      {t('Publish as an Astro project')}
-    </label>
+    <div class="field">
+      <span class="label" id="publish-form">{t('Publish as')}</span>
+      <Select
+        bind:value={target.form}
+        options={[
+          { value: 'folder', label: t('Website files') },
+          { value: 'astro', label: t('Astro project') },
+          { value: 'hugo', label: t('Hugo project') },
+        ]}
+        labelledby="publish-form"
+        {disabled}
+        data-publish-form
+      />
+    </div>
     <label class="check">
       <input type="checkbox" bind:checked={target.actions} {disabled} data-publish-actions />
       {t('Publish with GitHub Actions')}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // How a published website lies in its repository, for Cloudflare's own build or a GitHub Actions
 // workflow to deploy it (docs/spec/publish-site.md, 7).
-import type { GithubSite } from '@gladoffice/platform/github-place'
+import { frameworkOf, type GithubSite } from '@gladoffice/platform/github-place'
 
 /** the site's list of its own files, beside the site and not on the web */
 export const LIST = '.gladoffice.json'
@@ -9,22 +9,64 @@ export const WRANGLER = 'wrangler.jsonc'
 /** Pages CMS reads it at the repository's root and nowhere else, also for a site in a folder */
 export const PAGES_CMS = '.pages.yml'
 
+const HUGO = '0.174.0'
+const HUGO_FILE = `hugo_${HUGO}_linux-amd64.tar.gz`
+/** from the release's own hugo_0.174.0_checksums.txt */
+const HUGO_SHA256 = 'c3367adda12042c316a01adcb5da05ad2bc1780bc8d0edb75ee825123e66146d'
+
+interface Project {
+  /** a file every such project has */
+  mark: string
+  articles: string
+  /** the folder whose files are served as they are */
+  served: string
+  /** what the build writes */
+  output: string
+  /** the workflow's steps that build it */
+  steps: string
+}
+export const PROJECTS: Record<'astro' | 'hugo', Project> = {
+  astro: {
+    mark: 'package.json',
+    articles: 'src/content/posts/',
+    served: 'public/',
+    output: './dist',
+    steps: '      - run: npm install\n      - run: npm run build\n',
+  },
+  hugo: {
+    mark: 'hugo.toml',
+    articles: 'content/blog/',
+    served: 'static/',
+    output: './public',
+    steps: `      - name: Install Hugo
+        working-directory: \${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/gohugoio/hugo/releases/download/v${HUGO}/${HUGO_FILE}
+          echo '${HUGO_SHA256}  ${HUGO_FILE}' | sha256sum --check
+          tar -xzf ${HUGO_FILE} hugo
+          pwd >> "$GITHUB_PATH"
+      - run: hugo
+`,
+  },
+}
+
 /** Cloudflare reads it as "the behaviour of this day"; a later one would change published sites */
 const COMPATIBILITY_DATE = '2026-12-31'
 
-const wrangler = (name: string, astro: boolean) => `{
+const wrangler = (name: string, output: string) => `{
   // The website's settings at Cloudflare. GladOffice leaves this file alone once you change it.
   "name": "${name}",
   "compatibility_date": "${COMPATIBILITY_DATE}",
   "assets": {
-    "directory": "${astro ? './dist' : './public'}",
+    "directory": "${output}",
     "not_found_handling": "404-page"
   }
 }
 `
 
 const workflow = (
-  { branch, folder, astro }: GithubSite,
+  { branch, folder }: GithubSite,
+  steps: string,
   worker: string,
   file: string,
 ) => `# Written by GladOffice.
@@ -55,7 +97,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-${astro ? '      - run: npm install\n      - run: npm run build\n' : ''}      - run: npx --yes wrangler@4.169.0 deploy
+${steps}      - run: npx --yes wrangler@4.169.0 deploy
         env:
           CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -69,12 +111,14 @@ export function projectFiles(
 ): { files: Map<string, Uint8Array>; config: Uint8Array; pages?: Uint8Array } {
   const base = site.folder ? `${site.folder}/` : ''
   // the pages in a folder of their own: what is beside it never reaches the web
-  const root = site.astro ? base : `${base}public/`
+  const framework = frameworkOf(site)
+  const project = framework && PROJECTS[framework]
+  const root = project ? base : `${base}public/`
   const out = new Map([...files].map(([path, bytes]) => [root + path, bytes]))
   // the export's notes for developers, with the document's own name: not a page of the site
-  if (!site.astro) out.delete(`${root}README.md`)
+  if (!project) out.delete(`${root}README.md`)
   const encode = (text: string) => new TextEncoder().encode(text)
-  let pages = site.astro && files.get(PAGES_CMS)
+  let pages = project && files.get(PAGES_CMS)
   if (pages) {
     out.delete(root + PAGES_CMS)
     // its paths start at the repository's root
@@ -84,7 +128,8 @@ export function projectFiles(
   if (site.actions) {
     const name = ['gladoffice', 'website', ...(site.folder?.split('/') ?? [])].join('-')
     const file = `.github/workflows/${name}.yml`
-    out.set(file, encode(workflow(site, worker, file)))
+    out.set(file, encode(workflow(site, project?.steps ?? '', worker, file)))
   }
-  return { files: out, config: encode(wrangler(worker, !!site.astro)), ...(pages ? { pages } : {}) }
+  const config = encode(wrangler(worker, project?.output ?? './public'))
+  return { files: out, config, ...(pages ? { pages } : {}) }
 }

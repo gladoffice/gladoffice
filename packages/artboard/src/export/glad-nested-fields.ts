@@ -96,7 +96,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'doc.site.form': 'action method',
   'doc.site.publish': 'cloudflare github',
   'doc.site.publish.cloudflare': 'account address name',
-  'doc.site.publish.github': 'actions astro branch folder repository',
+  'doc.site.publish.github': 'actions astro branch folder hugo repository',
   'doc.site.standardPages': 'article lists',
   'doc.theme': 'colors fonts name',
   'doc.theme.colors':

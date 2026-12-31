@@ -4,6 +4,8 @@
 import { publishToGithub } from '@gladoffice/cloud-storage/github-site'
 import { PublishError, siteFiles } from '@gladoffice/cloud-storage/site'
 import {
+  buildCommand,
+  frameworkOf,
   isBranchName,
   isFolderPath,
   isRepository,
@@ -13,7 +15,7 @@ import {
 import type { GithubPublished } from '@gladoffice/platform/publish-site'
 import type { PublishedSites } from '@gladoffice/platform/site-place'
 import { flagBool, flagString } from '../args'
-import { designAstro, designHtml } from '../exports/design'
+import { designHtml, designProject } from '../exports/design'
 import type { CommandDef } from '../registry'
 import type { CliError } from '../result'
 import { exists, githubRefusal, githubToken, usage } from './publish-refusal'
@@ -33,10 +35,11 @@ interface GithubCall {
 function next({ site, worker }: GithubPublished): string {
   if (site.actions)
     return `${worker ? `the workflow writes over the Cloudflare Worker ${worker}, if there is one\n` : ''}once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID at https://github.com/${site.repository}/settings/secrets/actions and run the workflow again`
+  const build = buildCommand(site)
   const settings = [
     worker && `project name ${worker}`,
     `branch ${site.branch}`,
-    site.astro && 'build command npm run build',
+    build && `build command ${build}`,
     site.folder && `root directory ${site.folder}`,
   ]
   return `once: connect the repository in Cloudflare (${settings.filter(Boolean).join(', ')}): https://developers.cloudflare.com/workers/ci-cd/builds/#connect-a-new-worker`
@@ -57,6 +60,8 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
     throw usage(`--folder ${folder} is not a folder in the repository`, {
       suggestion: 'use letters, digits, dots, hyphens and slashes',
     })
+  if (flagBool(args, 'astro') && flagBool(args, 'hugo'))
+    throw usage('--astro and --hugo exclude each other')
   const token = githubToken(ctx.env)
   await call.writable()
 
@@ -65,10 +70,12 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
     ...(branch ? { branch } : {}),
     ...(folder ? { folder } : {}),
     ...(flagBool(args, 'astro') ? { astro: true } : {}),
+    ...(flagBool(args, 'hugo') ? { hugo: true } : {}),
     ...(flagBool(args, 'actions') ? { actions: true } : {}),
   }
-  const { bytes, fonts } = site.astro
-    ? await designAstro(path, ctx)
+  const framework = frameworkOf(site)
+  const { bytes, fonts } = framework
+    ? await designProject(path, framework, ctx)
     : await designHtml(path, doc, { format: 'folder', exact: false }, ctx)
   try {
     const done = await publishToGithub({

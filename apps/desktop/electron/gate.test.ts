@@ -126,6 +126,7 @@ describe('the IPC gate', () => {
       ['publish_site', { name: 'n', published: { account: 'a' } }],
       ['publish_github', { document: 'd', site: { repository: 'r'.repeat(141) } }],
       ['publish_github', { document: 'd', site: { repository: 'a/b', astro: 'yes' } }],
+      ['publish_github', { document: 'd', site: { repository: 'a/b', hugo: 'yes' } }],
       ['content_open', { repository: 'r'.repeat(141) }],
       ['content_texts', { id: 1, shas: Array.from({ length: 101 }, () => 'a') }],
       ['content_blob', { id: '1', sha: 'a' }],

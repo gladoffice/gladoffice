@@ -69,7 +69,10 @@ export default {
   Branch: '브랜치',
   'Default branch': '기본 브랜치',
   'Folder in the repository': '리포지토리 내 폴더',
-  'Publish as an Astro project': 'Astro 프로젝트로 게시',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'GitHub Actions로 게시',
   'Everyone can see the files of a public repository.':
     '공개 리포지토리의 파일은 누구나 볼 수 있습니다.',

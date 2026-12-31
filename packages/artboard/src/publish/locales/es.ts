@@ -71,7 +71,10 @@ export default {
   Branch: 'Rama',
   'Default branch': 'Rama predeterminada',
   'Folder in the repository': 'Carpeta del repositorio',
-  'Publish as an Astro project': 'Publicar como proyecto Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'Publicar con GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Cualquier persona puede ver los archivos de un repositorio público.',

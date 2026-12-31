@@ -68,7 +68,10 @@ export default {
   Branch: 'الفرع',
   'Default branch': 'الفرع الافتراضي',
   'Folder in the repository': 'المجلد في المستودع',
-  'Publish as an Astro project': 'النشر كمشروع Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'النشر باستخدام GitHub Actions',
   'Everyone can see the files of a public repository.': 'يمكن للجميع رؤية ملفات المستودع العام.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':

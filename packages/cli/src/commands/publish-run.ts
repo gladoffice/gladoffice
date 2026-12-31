@@ -24,7 +24,7 @@ import { exists, sharedRefusal, usage } from './publish-refusal'
 
 const TOKEN = 'CLOUDFLARE_API_TOKEN'
 
-const GITHUB_ONLY = ['branch', 'folder', 'astro', 'actions']
+const GITHUB_ONLY = ['branch', 'folder', 'astro', 'hugo', 'actions']
 const CLOUDFLARE_ONLY = ['name', 'account']
 
 export const run: CommandDef['run'] = async (args, ctx) => {

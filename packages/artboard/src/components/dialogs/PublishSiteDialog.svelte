@@ -5,7 +5,7 @@
   import { copyText } from '@gladoffice/platform/error-report'
   import type { PublishedSites } from '@gladoffice/platform/site-place'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
-  import { astroExport, htmlExport } from '../../export/dialog-exports'
+  import { htmlExport, projectExport } from '../../export/dialog-exports'
   import { slugify } from '../../export/html/assets'
   import { locale } from '../../i18n'
   import { t } from '../../publish/strings'
@@ -80,9 +80,15 @@
         onMissingFonts: (families: string[]) => void (missing = families),
       }
       const { blob } =
-        target.form === 'astro'
-          ? await astroExport(doc, slugify(exportStem(editor.doc, editor)), 'site', options)
-          : await htmlExport(doc, '', 'site', { ...options, format: 'folder' })
+        target.form === 'folder'
+          ? await htmlExport(doc, '', 'site', { ...options, format: 'folder' })
+          : await projectExport(
+              target.form,
+              doc,
+              slugify(exportStem(editor.doc, editor)),
+              'site',
+              options,
+            )
       const zip = new Uint8Array(await blob.arrayBuffer())
       if (stopped) return
       const outcome = await target.publish(zip, (now) => (sent = now))

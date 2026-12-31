@@ -28,7 +28,7 @@ content` 350.
 ## 1. The screens
 
 **Where it is opened.** One entry, in the Publish dialog of a website for GitHub: **Edit articles…**,
-shown once the document was published as an Astro project (`site.publish.github.astro`), also right after
+shown once the document was published as an Astro or a Hugo project (`site.publish.github.astro`, `hugo`), also right after
 publishing. And one address of its own, `#/content?repository=<owner/name>&branch=<name>`, which can be
 kept as a bookmark; without a repository it asks for one. No Home card, no menu entry.
 

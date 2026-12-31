@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Articles belong to the repository (docs/spec/publish-site.md, 7): which files of a site's Astro
-// project a publish leaves as they are there.
+// Articles belong to the repository (docs/spec/publish-site.md, 7): which files of a site's
+// project a publish leaves as they are there, and where they go when it becomes the other project.
+import { frameworkOf, type GithubSite } from '@gladoffice/platform/github-place'
+import { PROJECTS } from './github-project'
 import { textOf, type RepositoryFile } from './github-repo'
 
-const ARTICLES = 'src/content/posts/'
-const PUBLIC = 'public/'
-const PICTURES = `${PUBLIC}assets/`
+const FORMS = Object.values(PROJECTS)
+const PICTURES = 'assets/'
 /** GitHub takes at most 100 requests at once */
 const AT_ONCE = 20
 
@@ -23,7 +24,36 @@ interface Place {
   read: (sha: string) => Promise<Uint8Array>
 }
 
-export const isArticle = (base: string, path: string) => path.startsWith(base + ARTICLES)
+export const isArticle = (base: string, path: string) =>
+  FORMS.some(({ articles }) => path.startsWith(base + articles))
+
+/** a picture's address on the site, such as `assets/bread.webp` */
+const addressOf = (base: string, path: string): string | undefined => {
+  const form = FORMS.find(({ served }) => path.startsWith(base + served + PICTURES))
+  return form && path.slice((base + form.served).length)
+}
+
+/**
+ * Where a file of the repository belongs in `site`: an article or a picture of the other project
+ * takes its place in this one, unless a file is there; every other file stays.
+ */
+export function placeIn(site: GithubSite, base: string, there: ReadonlyMap<string, string>) {
+  const framework = frameworkOf(site)
+  const to = framework && PROJECTS[framework]
+  return (path: string): string => {
+    for (const from of FORMS) {
+      if (!to || from === to) continue
+      for (const [old, now] of [
+        [from.articles, to.articles],
+        [from.served + PICTURES, to.served + PICTURES],
+      ] as const) {
+        const moved = base + now + path.slice((base + old).length)
+        if (path.startsWith(base + old) && !there.has(moved)) return moved
+      }
+    }
+    return path
+  }
+}
 
 /**
  * The articles changed or removed in the repository since GladOffice wrote them, and the pictures
@@ -46,9 +76,9 @@ export async function leftAlone({
   }
 
   const uses = (texts: (string | undefined)[], picture: string) =>
-    texts.some((text) => text?.includes(picture.slice((base + PUBLIC).length)))
+    texts.some((text) => text?.includes(addressOf(base, picture)!))
   const ours = [...files].filter(([path]) => !articles.has(path))
-  const pictures = [...listed].filter((path) => path.startsWith(base + PICTURES))
+  const pictures = [...listed].filter((path) => addressOf(base, path) !== undefined)
   const left = new Set(articles)
 
   const changed = pictures.filter(

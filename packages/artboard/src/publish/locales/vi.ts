@@ -68,7 +68,10 @@ export default {
   Branch: 'Nhánh',
   'Default branch': 'Nhánh mặc định',
   'Folder in the repository': 'Thư mục trong kho lưu trữ',
-  'Publish as an Astro project': 'Xuất bản dưới dạng dự án Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'Xuất bản bằng GitHub Actions',
   'Everyone can see the files of a public repository.':
     'Mọi người đều xem được tệp trong kho lưu trữ công khai.',

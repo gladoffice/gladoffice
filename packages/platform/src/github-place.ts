@@ -9,11 +9,20 @@ export interface GithubSite {
   branch?: string
   /** the folder in the repository; without it its root */
   folder?: string
-  /** the Astro project instead of the HTML files */
+  /** the Astro or the Hugo project instead of the HTML files, never both */
   astro?: true
+  hugo?: true
   /** with a GitHub Actions workflow that publishes to Cloudflare */
   actions?: true
 }
+
+/** the project a site is published as; none for its HTML files */
+export const frameworkOf = ({ astro, hugo }: Pick<GithubSite, 'astro' | 'hugo'>) =>
+  astro ? 'astro' : hugo ? 'hugo' : undefined
+
+/** what Cloudflare runs before it publishes; nothing for HTML files */
+export const buildCommand = (site: GithubSite): string | undefined =>
+  site.astro ? 'npm run build' : site.hugo ? 'hugo' : undefined
 
 export const isRepository = (text: string): boolean =>
   /^[a-z0-9][a-z0-9_-]{0,38}\/(?!\.{1,2}$)[\w.-]{1,100}$/i.test(text)
@@ -45,13 +54,13 @@ export const siteWorkerName = ({ repository, folder = '' }: GithubSite): string 
 /** a document's record as it is well-formed, or none */
 export function cleanGithub(raw: unknown): GithubSite | undefined {
   if (!raw || typeof raw !== 'object') return undefined
-  const { repository, branch, folder, astro, actions } = raw as Record<string, unknown>
+  const { repository, branch, folder, astro, hugo, actions } = raw as Record<string, unknown>
   if (typeof repository !== 'string' || !isRepository(repository)) return undefined
   return {
     repository,
     ...(typeof branch === 'string' && isBranchName(branch) ? { branch } : {}),
     ...(typeof folder === 'string' && isFolderPath(folder) ? { folder } : {}),
-    ...(astro === true ? { astro } : {}),
+    ...(astro === true ? { astro } : hugo === true ? { hugo } : {}),
     ...(actions === true ? { actions } : {}),
   }
 }

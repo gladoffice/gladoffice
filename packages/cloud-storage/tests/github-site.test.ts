@@ -280,6 +280,78 @@ it('a list without hashes takes every article that differs as the user’s', asy
   expect(github.files()[`${POST}/bread.md`]).toBe('B2')
 })
 
+it('the articles go along when the website becomes a Hugo project, and back', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  const uses = '![](/assets/oven.jpg)'
+  const files = project(
+    { bread: 'Bread', cake: 'Cake', pie: 'Pie' },
+    { 'public/assets/oven.jpg': picture(7) },
+  )
+  await publish({ files, site: astro })
+  github.push({
+    [`${POST}/bread.md`]: `Mine ${uses}`,
+    [`${POST}/2026/new.md`]: 'New',
+    [`${POST}/pie.md`]: null,
+    'public/assets/mine.jpg': 'my picture',
+  })
+  const before = github.files()
+  const made = encode({
+    'hugo.toml': '',
+    'layouts/page-index.html': '<img src="assets/home.jpg">',
+    'static/assets/home.jpg': picture(1),
+    'content/_index.md': '',
+    'content/blog/bread.md': 'B2',
+    'content/blog/cake.md': 'C2',
+    'content/blog/pie.md': 'P2',
+  })
+  const hugo = { repository, hugo: true as const }
+  const done = await publish({ files: made, site: hugo })
+  expect(done).toMatchObject({ site: { ...place, hugo: true }, kept: 2 })
+  const now = github.files()
+  expect(Object.keys(now).sort()).toEqual([
+    '.gladoffice.json',
+    'README.md',
+    'content/_index.md',
+    'content/blog/2026/new.md',
+    'content/blog/bread.md',
+    'content/blog/cake.md',
+    'hugo.toml',
+    'layouts/page-index.html',
+    'static/assets/home.jpg',
+    'static/assets/mine.jpg',
+    'static/assets/oven.jpg',
+    'wrangler.jsonc',
+  ])
+  expect(now['content/blog/bread.md']).toBe(`Mine ${uses}`)
+  expect(now['content/blog/cake.md']).toBe('C2')
+  expect(now['static/assets/mine.jpg']).toBe('my picture')
+  expect(now['wrangler.jsonc']).toContain('"directory": "./public"')
+  expect((await publish({ files: made, site: hugo })).commit).toBeUndefined()
+
+  await publish({ files, site: astro })
+  expect(github.files()).toEqual({ ...before, '.gladoffice.json': expect.any(String) })
+})
+
+it('the workflow builds Hugo from its own release, whose checksum it knows', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  await publish({
+    files: encode({ 'hugo.toml': '' }),
+    site: { repository, hugo: true, actions: true },
+  })
+  const workflow = github.files()['.github/workflows/gladoffice-website.yml']!
+  expect(workflow).toMatch(
+    /https:\/\/github\.com\/gohugoio\/hugo\/releases\/download\/v[\d.]+\/hugo_[\d.]+_linux-amd64\.tar\.gz\n/,
+  )
+  expect(workflow).toMatch(/echo '[0-9a-f]{64} {2}hugo_\S+' \| sha256sum --check\n/)
+  expect(workflow).toContain('- run: hugo\n')
+  expect(workflow).not.toContain('npm install')
+  expect(
+    [...workflow.matchAll(/uses: (\S+?)\/\S+@(\S+)/g)].every(
+      ([, by, at]) => by === 'actions' && at!.length === 40,
+    ),
+  ).toBe(true)
+})
+
 it('a picture an article of the repository uses stays as it is there', async () => {
   const { github, publish } = setup({ 'README.md': '' })
   const pictures = (...names: string[]) =>

@@ -68,7 +68,10 @@ export default {
   Branch: 'บรานช์',
   'Default branch': 'บรานช์เริ่มต้น',
   'Folder in the repository': 'โฟลเดอร์ในรีโพซิทอรี',
-  'Publish as an Astro project': 'เผยแพร่เป็นโปรเจกต์ Astro',
+  'Publish as': 'Publish as',
+  'Website files': 'Website files',
+  'Astro project': 'Astro project',
+  'Hugo project': 'Hugo project',
   'Publish with GitHub Actions': 'เผยแพร่ด้วย GitHub Actions',
   'Everyone can see the files of a public repository.': 'ทุกคนสามารถดูไฟล์ในรีโพซิทอรีสาธารณะได้',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
