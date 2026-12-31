@@ -21,6 +21,7 @@ import { finishOutline } from './outline';
 import { withLabels } from './page-labels';
 import { withoutDeleted, type Scrub } from './scrub';
 import { stringEncryptor } from './stringSecurity';
+import { withTextTags, type TextTags } from './text-tags';
 
 export interface RawSave {
   /** As PDFium wrote it; can be a view of a larger buffer. */
@@ -51,6 +52,8 @@ export interface RawSave {
   /** The files that pages came from, with the copies of their pages and annotations. */
   sources?: { raw: RawSave; copies: CopiedObjects }[];
   tooltips?: ReadonlyMap<number, string>;
+  /** What edits wrote on the pages of a tagged document. */
+  textTags?: readonly TextTags[];
   passwords?: string[];
 }
 
@@ -96,6 +99,7 @@ export function finishSave(raw: RawSave): Uint8Array {
         annots: from.copies.annots,
       })),
     );
+  if (raw.textTags?.length) bytes = withTextTags(bytes, raw.textTags);
   if (!raw.copying || removed)
     bytes = withoutDeleted(
       bytes,

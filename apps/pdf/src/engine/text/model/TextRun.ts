@@ -100,6 +100,8 @@ export class TextRun {
   // Session-only lock: when true the run is skipped by all hit-tests (mouse,
   // marquee, Ctrl+A) and edit gestures are no-ops.
   locked: boolean;
+  /** The number of the marked content it was read from; edits draw it anew without one (tagText.ts). */
+  tag?: number | 'new';
 
   constructor(
     init: TextRunSnapshot & {

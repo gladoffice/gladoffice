@@ -69,6 +69,7 @@ export class DuplicateRunCommand implements Command {
       fill: { ...src.fill },
       fontSubset: false,
     });
+    clone.tag = 'new';
     page.setRuns([...page.runs, clone]);
     page.markDirty();
     page.markNeedsGenerate();

@@ -20,6 +20,7 @@ import {
   type Ref,
   type Value,
 } from './compact';
+import { numberTree } from './structure';
 
 export interface Scrub {
   /** object numbers of the pages a redaction touched */
@@ -384,21 +385,9 @@ function scrubCopies(
     if (key?.kind === 'atom') kept.add(key.raw);
   }
   // A single number-tree leaf needs no /Limits to update as pages go.
-  const entries: Value[] = [];
-  const prune = (ref: Value): void => {
-    const node = resolveValue(pdf, ref);
-    if (node?.kind !== 'dict' || seen.has(node)) return;
-    seen.add(node);
-    const kids = resolveValue(pdf, get(node, 'Kids'));
-    if (kids?.kind === 'array') kids.items.forEach(prune);
-    const nums = resolveValue(pdf, get(node, 'Nums'));
-    if (nums?.kind !== 'array') return;
-    for (let i = 0; i < nums.items.length; i += 2) {
-      const key = nums.items[i]!;
-      if (key.kind === 'atom' && kept.has(key.raw)) entries.push(key, nums.items[i + 1]!);
-    }
-  };
-  prune(parents);
+  const entries = numberTree(pdf, parents)
+    .filter(([key]) => kept.has(key))
+    .flatMap(([raw, value]): Value[] => [{ kind: 'atom', raw }, value]);
   set(structure, 'ParentTree', {
     kind: 'dict',
     pairs: [{ key: '/Nums', value: { kind: 'array', items: entries } }],

@@ -12,6 +12,38 @@ export const nameOf = (value: Value | undefined) =>
 export const itemsOf = (value: Value | undefined): Value[] =>
   value?.kind === 'array' ? value.items : value ? [value] : [];
 
+/** Whether the element's role is one of `wanted`, itself or through the document's map of roles. */
+export function hasRole(
+  pdf: CanonicalPdf,
+  roles: Value | undefined,
+  element: Value,
+  wanted: ReadonlySet<string>,
+): boolean {
+  let role = nameOf(at(pdf, element, 'S'));
+  // a role may stand for another one, and a damaged map for itself
+  for (let i = 0; i < 8 && role && !wanted.has(role); i++) role = nameOf(at(pdf, roles, role));
+  return wanted.has(role);
+}
+
+/** The keys and values of a number tree, in its order. */
+export function numberTree(pdf: CanonicalPdf, tree: Value | undefined): [string, Value][] {
+  const entries: [string, Value][] = [];
+  const seen = new Set<Value>();
+  const visit = (value: Value | undefined): void => {
+    const node = resolveValue(pdf, value);
+    if (node?.kind !== 'dict' || seen.has(node)) return;
+    seen.add(node);
+    itemsOf(at(pdf, node, 'Kids')).forEach(visit);
+    const nums = itemsOf(at(pdf, node, 'Nums'));
+    for (let i = 0; i + 1 < nums.length; i += 2) {
+      const key = nums[i]!;
+      if (key.kind === 'atom') entries.push([key.raw, nums[i + 1]!]);
+    }
+  };
+  visit(tree);
+  return entries;
+}
+
 /** A number a page's marked content carries, with the object number of the page. */
 export interface Mark {
   page: number;
@@ -58,17 +90,14 @@ function walk(
   }
 }
 
+const FIGURE = new Set(['Figure']);
+
 /** The figures in reading order. One around other figures only groups them. */
 export function readFigures(pdf: CanonicalPdf): Figure[] {
   const tree = at(pdf, at(pdf, pdf.trailer, 'Root'), 'StructTreeRoot');
   if (!tree) return [];
   const roles = at(pdf, tree, 'RoleMap');
-  const isFigure = (node: Value) => {
-    let role = nameOf(at(pdf, node, 'S'));
-    // a role may stand for another one, and a damaged map for itself
-    for (let i = 0; i < 8 && role && role !== 'Figure'; i++) role = nameOf(at(pdf, roles, role));
-    return role === 'Figure';
-  };
+  const isFigure = (node: Value) => hasRole(pdf, roles, node, FIGURE);
   const says = (node: Value) =>
     ['Alt', 'ActualText'].some((key) => {
       const text = at(pdf, node, key);

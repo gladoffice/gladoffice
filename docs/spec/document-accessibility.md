@@ -4,7 +4,7 @@
 
 Part A (the checker in Docs) and part B (tagged PDF from Docs) are built; every PDF export of Docs is
 tagged, without an option. **Part C (the PDF editor)**: the report (2026-12-30) and its
-repairs (2026-12-31) are built. The interface's own accessibility is
+repairs and the tags of typed text (2026-12-31) are built. The interface's own accessibility is
 [accessibility.md](accessibility.md). **Parts D and E (2026-12-31)** are the checker in Slides and
 Sheets. Exported websites and apps are not in this design.
 
@@ -138,17 +138,42 @@ properties are; a title typed but not yet saved stays in its field.
 Tests: `apps/pdf/tests/engine/accessibility-fix.test.ts` (read back with pdf-lib and with poppler's
 `pdfinfo -struct-text`) and `apps/pdf/tests/app/accessibility-report.test.ts`.
 
+**Text that edits write** (`engine/text/pdfium/tagText.ts` and `engine/pdfdoc/text-tags.ts`; budget
+300 lines). In a tagged PDF, new text becomes a paragraph of the structure and an edited one stays
+in its element: PDFium draws an edited line anew, word by word and without its marks, so a changed
+heading had left the structure. Nothing in the interface says so; the assistant's edits are the same commands.
+
+- All is done as the document is read for a save, from the texts as they stand then: moves, undo
+  and deletions need no bookkeeping. Each new text object gets a marked-content number that
+  neither the page nor its structure uses, since a number may name one place only.
+- **Edited text** goes into the element it was read from, in the order of the line. What follows a
+  new word in the same marked content gets a number of its own too, so that the order is that of the line.
+- **New text** (Add text, a pasted or duplicated one) is a `P`. It is read after the label just left of it
+  (within three line heights), else after what stands above it in its column; at the top of a
+  column, before what stands below. Positions are those of the page as it is seen. The element stands
+  beside the one it follows, outside a list or table: `Document`, `Part`, `Art`, `Sect`, `Div`,
+  `Aside` and `BlockQuote` can hold it, through the RoleMap too. On a page without tagged content it
+  is read between the pages around it.
+- The parent tree gets the numbers; a page without `/StructParents` gets one.
+- **Known limits**: text typed over an empty table cell is read after the table. A signed file gets no new
+  tags: it only grows by PDFium's revision. Text edited in a form (XObject), or that was an artifact,
+  gets none. Added pictures, watermarks, headers and footers are in no element.
+
+Tests: `apps/pdf/tests/engine/text-tags.test.ts` (read back with PDFium and with poppler):
+
+- `text typed into a tagged page is a paragraph, read where it stands`
+- `an edited text keeps its element, in reading order`
+- `moved, undone and deleted text leaves no tag behind, in the next save too`
+- `text typed before the texts are grouped anew keeps its tag`
+- `text on a page without tags is read between the pages around it`
+- `a turned page is read as it is seen, and a protected one gets its tags`
+- `a signed file keeps its structure, and a file without tags gets none`
+
 **Not built:**
 
 - **Report**: whether the title is shown (`/DisplayDocTitle`).
 - **Not offered**: tagging an untagged PDF. Structure would have to be guessed from the drawing; the guesses that
   PDF to Word makes are good enough to edit from and not good enough to be sworn to in tags. The way there is Convert to Word, check, export.
-- **Text typed into a tagged page** is in no element and is left out of the reading order (every edit
-  keeps the tags of what it leaves; `scrub.ts` does this for deletions). PDFium reads the structure
-  and cannot write it, so closing the gap needs, at the save: a marked-content number on each new text
-  object, unused on its page; a `P` element with it; its entry in the parent tree (a new
-  `StructParents` where the page has none); and a place among its page's elements, by where the text
-  stands. Moving, undoing and deleting that text have to keep them in step. About 300 lines, a job of its own.
 
 ## Part D: presentations
 

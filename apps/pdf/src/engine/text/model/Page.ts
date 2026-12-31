@@ -31,6 +31,8 @@ export class Page {
   needsGenerateContent: boolean;
   // Sticky: regenerated at least once. The save asks long after `dirty` was cleared.
   regenerated: boolean;
+  /** Numbers given to new marked content, each with the content of the file it was typed into, or the first of its own text (tagText.ts). */
+  textTags?: { next: number; belongsTo: Map<number, number> };
 
   constructor(opts: {
     index: number;
