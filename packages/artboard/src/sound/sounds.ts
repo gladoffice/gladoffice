@@ -10,6 +10,7 @@ import { effectsOf } from '../animation/effects'
 import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from '../types'
 import type { Step } from '../animation/timeline'
 import { forEachElement } from '../utils/pages'
+import { loopSoundOf } from './loop-sound'
 
 /** an imported sound's bytes: a base64 data URL of audio */
 const SOUND_SRC = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,[a-z0-9+/=]*$/i
@@ -80,6 +81,11 @@ export function builtInSounds(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): S
 /** the document's built-in sounds with their recipes loaded: an export awaits it, then renders */
 export async function readySounds(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): Promise<void> {
   const ids = builtInSounds(doc)
+  for (const page of doc.pages)
+    forEachElement(page, (el) => {
+      const loop = loopSoundOf(el)
+      if (loop) ids.push(loop)
+    })
   if (ids.length) await (await import('@gladoffice/music-core/sfx')).loadSfx(ids)
 }
 

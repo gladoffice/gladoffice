@@ -41,6 +41,7 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { mediaVolume, normalizedTimingXml, PLAIN_VOLUME, readMediaTiming } from './media-timing'
 import { hiddenIds } from './hidden'
+import { readLiving } from './living'
 import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
@@ -381,6 +382,7 @@ async function importDeck(
       const volume = mediaVolume(rawXml!)
       if (volume !== undefined && volume !== PLAIN_VOLUME) el.volume = volume
     }
+    readLiving(opened, slide.path, ctx.bySpid, source)
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     for (const id of Object.keys(from.elements))
       if (!elements.some((e) => e.id === id)) delete from.elements[id]
