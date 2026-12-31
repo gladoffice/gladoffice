@@ -121,7 +121,7 @@
     },
     {
       "q": "O que a narração a partir de texto baixa e quais idiomas fala?",
-      "a": "Fala chinês e inglês. Uma palavra em inglês dentro de um roteiro em chinês é pronunciada em inglês. No primeiro uso, a janela informa que serão baixados cerca de 60 MB do próprio site do GladOffice, para o modelo de fala e os dados de pronúncia. Os arquivos ficam no navegador, e cada voz extra acrescenta cerca de 0,5 MB. A **Voz robótica**, última da lista, soa como uma máquina e não exige download.Tudo funciona no dispositivo, sem assistente de IA nem chave de provedor."
+      "a": "Fala chinês e inglês. Uma palavra em inglês dentro de um roteiro em chinês é pronunciada em inglês. No primeiro uso, a janela informa que serão baixados cerca de 60 MB do próprio site do GladOffice, para o modelo de fala e os dados de pronúncia. Os arquivos ficam no navegador, e cada voz extra acrescenta cerca de 0,5 MB. A **Voz robótica**, última da lista, soa como uma máquina e não exige download. Tudo funciona no dispositivo, sem assistente de IA nem chave de provedor."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
