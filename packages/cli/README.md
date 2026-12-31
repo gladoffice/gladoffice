@@ -71,6 +71,7 @@ gladoffice convert plan.docx --to glad [--template <id>]     # a document's head
 gladoffice convert data.csv --to glad                        # a table's numbers as slides with charts (also .xlsx, --sheet Data)
 gladoffice convert deck.pptx --to site                       # a deck (or a .docx or .md) as a one-page website to edit further: deck-site.glad
 gladoffice convert deck.pptx --to video                      # the same as a video to edit further: deck-video.glad
+gladoffice convert film.glad --to deck                      # a video as a presentation, a slide a scene: film-deck.glad
 gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
@@ -254,9 +255,9 @@ exports draw the model, and `model3d search` finds one in the model library. The
 that read and edit a `.glb` file exist only in a CLI built with `GLADOFFICE_FEATURE_3D=on`
 (`gladoffice help` lists what a build has).
 
-`convert` to `site` or `video` lays a deck out again as a website or a video, without AI and
-without a browser. Hidden slides stay out, and speaker notes too unless `--notes` asks for them.
-`convert` the new `.glad` to `html` or `mp4` for the finished files.
+`convert` to `site` or `video` lays a deck or a document out again as a website or a video,
+without AI and without a browser. Hidden slides stay out, and speaker notes too unless `--notes`
+asks for them. `convert` the new `.glad` to `html` or `mp4` for the finished files.
 
 An MP4 (or WebM, GIF, APNG, WebP) export renders every frame in a local Chrome: about 15
 s per second of 1080p30 film on a loaded desktop (the 2026-12-11 trial: 873 frames, 29 s
