@@ -28,25 +28,19 @@ export const ARTICLES: Record<Framework, string> = {
   hugo: 'content/blog',
 }
 
-/** how a content manager names a new article: Hugo takes `index.md` for the whole folder */
-export const NEW_ARTICLE: Record<Framework, string> = {
-  astro: '{primary}.md',
-  hugo: 'post-{primary}.md',
-}
-
-/** stands for `index.md` in a Hugo project; no article's address has an underscore */
-const HUGO_INDEX = 'index_.md'
+/** `index.md` as `index_.md`: Hugo takes the first for the whole folder, and no address has an underscore */
+export const besideIndex = (name: string): string => name.replace(/^index(?=\.\w+$)/, 'index_')
 
 /** the file of the article `name` (`bread.md`) in a project */
 export const articlePath = (framework: Framework, name: string): string =>
-  `${ARTICLES[framework]}/${framework === 'hugo' && name === 'index.md' ? HUGO_INDEX : name}`
+  `${ARTICLES[framework]}/${framework === 'hugo' ? besideIndex(name) : name}`
 
 /** the name `articlePath` made `path` of; none for another file */
 export function articleName(framework: Framework, path: string): string | undefined {
   const root = `${ARTICLES[framework]}/`
   if (!path.startsWith(root)) return undefined
   const name = path.slice(root.length)
-  return framework === 'hugo' && name === HUGO_INDEX ? 'index.md' : name
+  return framework === 'hugo' ? name.replace(/^index_(?=\.\w+$)/, 'index') : name
 }
 
 /** what Cloudflare runs before it publishes; nothing for HTML files */

@@ -237,7 +237,7 @@ follows`); a text that spells out `assets/1.png` is still changed.
    article stays changed, a removed one removed. Those the user added are copied there and stay where
    they are too. In the same form nothing moves. Their Markdown and front matter are the same in both;
    `articlePath` (`packages/platform/src/github-place.ts`) names an article's file for the exports,
-   for this move and, with `NEW_ARTICLE`, for `.pages.yml`. As
+   and for this move. As
    HTML files the site shows no articles of the repository; those that are the user's stay where they are.
 5. The dialog and the CLI say how many articles were left alone.
 

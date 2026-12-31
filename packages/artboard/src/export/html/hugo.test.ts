@@ -69,10 +69,7 @@ describe('the Hugo project (website-app.md, Export › Hugo project)', () => {
     expect(cms).toContain('input: static/assets\n')
     const elsewhere = astro.files.get('.pages.yml')!
     expect(
-      cms
-        .replace('content/blog', 'src/content/posts')
-        .replace('static/assets', 'public/assets')
-        .replace('"post-{primary}.md"', '"{primary}.md"'),
+      cms.replace('content/blog', 'src/content/posts').replace('static/assets', 'public/assets'),
     ).toBe(elsewhere)
   })
 

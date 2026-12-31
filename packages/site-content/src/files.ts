@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which files are entries, what a new one is called, and where a language and a picture of it lie
 // (docs/spec/site-content.md, 5).
+import { besideIndex } from '@gladoffice/platform/github-place'
 import type { Collection, Field, Locales, Media } from './config'
 import { valueAt } from './data'
 
@@ -157,6 +158,8 @@ export function newEntryPath(
   )
     .filter((part) => part && !/^\.+$/.test(part))
     .map((part) => (part === extension ? `untitled${extension}` : part))
+    // a template that says `index.md` itself means it
+    .map((part) => (nameOf(template) === `index${extension}` ? part : besideIndex(part)))
   const file = (collection.subfolders ? parts : parts.slice(-1)).join('/')
   const path = [collection.path, file].filter(Boolean).join('/')
   const { locales } = collection

@@ -2,7 +2,7 @@
 // The `.pages.yml` of the Astro and the Hugo project (docs/spec/editors/website-app.md, Astro
 // project: standard pages): what a content manager such as Pages CMS edits. The fields are those of
 // `src/content.config.ts` (astro-blog.ts) and the front matter `postFiles` writes (site-blog.ts).
-import { ARTICLES, NEW_ARTICLE, type Framework } from '@gladoffice/platform/github-place'
+import { ARTICLES, type Framework } from '@gladoffice/platform/github-place'
 import type { StandardStrings } from '../../site/standard-strings'
 
 export const PAGES_CMS = '.pages.yml'
@@ -40,7 +40,7 @@ content:
     label: ${quoted(strings.Blog)}
     type: collection
     path: ${ARTICLES[framework]}
-    filename: "${NEW_ARTICLE[framework]}"
+    filename: "{primary}.md"
     subfolders: false
     view:
       fields: [title, date, category]

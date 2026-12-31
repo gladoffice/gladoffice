@@ -1182,8 +1182,9 @@ than left the Astro ones.
   `{` is `&#123;`, and a script or style is one raw value (`safeHTML`), so no text or script is
   read as a template. Goldmark's raw HTML stays off; `{{%` in a post is written `{{\%`.
 - **Posts:** `content/blog/<slug>.md`; one with the address `index` is `index_.md` with `url`, as
-  Hugo takes `index.md` for the whole folder (no address has an underscore). For the same reason a new
-  article of the content manager is `post-<title>.md`. Posts dated in the future are built. Links to other
+  Hugo takes `index.md` for the whole folder (no address has an underscore). Our content
+  manager names a new article so too. Known limit: in Pages CMS itself an article titled "Index" is `index.md`
+  and hides the others. Posts dated in the future are built. Links to other
   sites open in a new tab (`layouts/_markup/render-link.html`). A date is written in the site's
   language from month texts in `blog.json`.
 - **In a folder of a domain** (a GitHub Pages project site): the designed pages use relative

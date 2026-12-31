@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // An entry as its website shows it, built from data for a frame that runs no script of the repository
 // (docs/spec/site-content.md, 8). The markup is that of the Astro export's post page
-// (packages/artboard/src/export/html/astro-blog.ts, POST_PAGE and ARTICLE_LAYOUT).
+// (packages/artboard/src/export/html/astro-blog.ts, POST_PAGE and ARTICLE_LAYOUT) and the Hugo export's.
 import type * as Safe from '@gladoffice/viewer-email/sanitize'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { escapeMarkup } from '@gladoffice/platform/escape'
@@ -12,9 +12,17 @@ import { BODY } from './entry'
 import { mediaPath } from './files'
 import type { OpenContent } from './repository'
 
-const ARTICLE = 'src/styles/article.css'
-/** in the order the site loads them */
-const STYLES = ['src/styles/tokens.css', 'src/styles/site.css', ARTICLE]
+/** an Astro and a Hugo project of GladOffice: its stylesheets in the order the site loads them, and its texts */
+const PROJECTS = [
+  {
+    styles: ['src/styles/tokens.css', 'src/styles/site.css', 'src/styles/article.css'],
+    texts: 'src/content/blog.json',
+  },
+  {
+    styles: ['static/tokens.css', 'static/css/site.css', 'static/css/article.css'],
+    texts: 'assets/blog.json',
+  },
+]
 const PICTURE = /(<img\b[^>]*?\ssrc=")([^"]*)"/gi
 
 const marked = new Marked()
@@ -57,15 +65,19 @@ export async function openPreview(
   safe: Pick<typeof Safe, 'sanitizeHtml' | 'localCss' | 'bodyDocument'>,
   read = pictureReader(content, media),
 ) {
-  const found = content.paths().find((path) => `/${path}`.endsWith(`/${ARTICLE}`))
-  if (found === undefined) return undefined
-  const folder = found.slice(0, -ARTICLE.length)
-  const sheets = await Promise.all(STYLES.map((name) => content.read(folder + name)))
+  const [found] = PROJECTS.flatMap(({ styles, texts }) => {
+    const article = styles.at(-1)!
+    const path = content.paths().find((path) => `/${path}`.endsWith(`/${article}`))
+    return path === undefined ? [] : { folder: path.slice(0, -article.length), styles, texts }
+  })
+  if (!found) return undefined
+  const { folder, styles, texts } = found
+  const sheets = await Promise.all(styles.map((name) => content.read(folder + name)))
   // no text of a sheet ends the style element it stands in
   const css = safe
     .localCss(sheets.map((sheet) => sheet?.text ?? '').join('\n'))
     .replace(/<\//g, '<\\/')
-  const site = await content.read(`${folder}src/content/blog.json`).then((file) => {
+  const site = await content.read(folder + texts).then((file) => {
     try {
       return JSON.parse(file?.text ?? '') as unknown
     } catch {
