@@ -45,6 +45,7 @@ export const FORMAT_SOURCES: {
 /** the pages for developers beside the formats, the command line and the AI, in the contents' order */
 export const DEVELOPER_SOURCES: Record<string, string> = {
   'extension-bridge': 'docs/developers/extension-bridge.md',
+  'open-in-gladoffice': 'docs/developers/open-in-gladoffice.md',
   'exported-sites': 'docs/developers/exported-sites.md',
   'npm-packages': 'docs/developers/npm-packages.md',
   architecture: 'docs/developers/architecture.md',

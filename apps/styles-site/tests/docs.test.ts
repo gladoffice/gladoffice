@@ -112,6 +112,7 @@ describe('developer docs', () => {
       'ai-guide/design',
       'ai-guide/check',
       'extension-bridge',
+      'open-in-gladoffice',
       'exported-sites',
       'npm-packages',
       'architecture',
