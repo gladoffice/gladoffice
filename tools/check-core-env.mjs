@@ -144,6 +144,10 @@ const ALLOWED_SUBPATHS = new Set([
   // whether an error says that a chunk did not load: one pattern over its message
   '@gladoffice/platform/stale-chunk',
   '@gladoffice/platform/unzip-capped',
+  // where a published website is: a type and its checks
+  '@gladoffice/platform/site-place',
+  // an exported website file's media type: one table by extension
+  '@gladoffice/platform/web-file-type',
   '@gladoffice/platform/zip-head',
   // the format a file's first bytes name, and the encrypted-Office test: byte code only
   '@gladoffice/platform/magic',

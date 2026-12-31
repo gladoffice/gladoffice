@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Open from and save to the user's own cloud storage: the provider contract and Google Drive (DOM-free; docs/spec/cloud-storage.md)",
+  "description": "The user's own cloud accounts: the storage contract and Google Drive (docs/spec/cloud-storage.md), a website at Cloudflare (docs/spec/publish-site.md); DOM-free",
   "exports": {
     ".": "./src/provider.ts",
-    "./google-drive": "./src/google-drive.ts"
+    "./google-drive": "./src/google-drive.ts",
+    "./site": "./src/site.ts",
+    "./cloudflare-site": "./src/cloudflare-site.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
@@ -18,6 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "fflate": "^0.8.3",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }
