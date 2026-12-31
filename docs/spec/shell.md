@@ -4099,7 +4099,10 @@ open, and go back to the corner after it` (`apps/web/tests/components/notices-st
   error toast is announced at once (role `alert`), the others politely (role `status`).
   It is a manual popover, so it shows over an open modal dialog, and while one is open it sits
   inside it (everything outside a modal dialog is inert): its buttons work and a screen reader
-  hears it; when the dialog closes it moves back out and stays for its time. It waits while the
+  hears it; when the dialog closes it moves back out and stays for its time. A live region put
+  into the page is announced again, so a toast already shown loses its role before it moves, and
+  the next toast is a new element with its role (`an error toast that moves out of a closed dialog
+is not announced again, and the next one is`). It waits while the
   pointer or the keyboard focus is on it, and gives the focus back where it was when it goes.
   Notices raised together
   (the warnings of one import, the alerts of one form script) are one toast, one notice
