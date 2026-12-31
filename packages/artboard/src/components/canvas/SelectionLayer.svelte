@@ -9,10 +9,10 @@
   import { ADJUSTABLE, adjustmentsOf } from '../../data/adjust'
   import { resizeColumn, resizeRow, scaleTable, scaleTableFrom } from '../../utils/table'
   import { scaleRunSizes, scaleTextFrom } from '../../text/runs'
-  import { fitHeightToText, resizeTextBox, TEXT_HANDLES, type HandleId } from './textResize'
+  import { HANDLE, handlesFor, handleStyle, keepAspectFor, settledTurn } from './handles'
+  import { fitHeightToText, resizeTextBox, type HandleId } from './textResize'
   import {
     angleFrom,
-    normalizeDeg,
     rectCenter,
     resizeRotatedRect,
     unionRects,
@@ -25,74 +25,7 @@
   let { toPagePoint }: { toPagePoint: (x: number, y: number) => { x: number; y: number } } =
     $props()
 
-  const HANDLE = 11 // screen px
   const ROTATE_OFFSET = 28
-
-  function handlesFor(el: CanvasElement, nested: boolean): HandleId[] {
-    if (nested) return []
-    switch (el.type) {
-      case 'text':
-        return TEXT_HANDLES
-      case 'line':
-        // a connector is edited by its ends
-        return el.connector ? [] : ['e', 'w']
-      case 'group':
-        return ['nw', 'ne', 'se', 'sw']
-      default:
-        return ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
-    }
-  }
-
-  /** kinds whose corners keep their proportions unless Shift frees them (PowerPoint) */
-  const KEEPS_ASPECT = new Set<CanvasElement['type']>(['image', 'media', 'text', 'group'])
-
-  /** corners: shapes resize freely and Shift keeps proportions, pictures, videos, text
-   *  boxes and groups the other way round; edges keep them with Shift (never a text's) */
-  function keepAspectFor(el: CanvasElement, handle: HandleId, shift: boolean): boolean {
-    if (handle.length === 2) return KEEPS_ASPECT.has(el.type) !== shift
-    return el.type !== 'text' && shift
-  }
-
-  const cursorFor: Record<HandleId, string> = {
-    n: 'ns-resize',
-    s: 'ns-resize',
-    e: 'ew-resize',
-    w: 'ew-resize',
-    nw: 'nwse-resize',
-    se: 'nwse-resize',
-    ne: 'nesw-resize',
-    sw: 'nesw-resize',
-  }
-
-  /** where a handle sits on the frame: corners are dots, edges are bars */
-  function handleStyle(h: HandleId): string {
-    const s: string[] = [`cursor:${cursorFor[h]}`, 'position:absolute']
-    if (h === 'n' || h === 's') {
-      s.push(
-        'left:50%',
-        `margin-left:${-HANDLE * 1.1}px`,
-        `width:${HANDLE * 2.2}px`,
-        `height:${HANDLE * 0.7}px`,
-        `${h === 'n' ? 'top' : 'bottom'}:${-HANDLE * 0.35}px`,
-      )
-    } else if (h === 'e' || h === 'w') {
-      s.push(
-        'top:50%',
-        `margin-top:${-HANDLE * 1.1}px`,
-        `height:${HANDLE * 2.2}px`,
-        `width:${HANDLE * 0.7}px`,
-        `${h === 'w' ? 'left' : 'right'}:${-HANDLE * 0.35}px`,
-      )
-    } else {
-      s.push(
-        `${h[0] === 'n' ? 'top' : 'bottom'}:${-HANDLE / 2}px`,
-        `${h[1] === 'w' ? 'left' : 'right'}:${-HANDLE / 2}px`,
-        `width:${HANDLE}px`,
-        `height:${HANDLE}px`,
-      )
-    }
-    return s.join(';')
-  }
 
   let rotatingAngle = $state<number | null>(null)
   /** the site a dragged connector end is about to glue to (page px) */
@@ -374,10 +307,7 @@
       onStart: () => editor.beginGesture(),
       onMove: (_dx, _dy, ev) => {
         const p = toPagePoint(ev.clientX, ev.clientY)
-        let next = normalizeDeg(startRotation + angleFrom(center, p) - startAngle)
-        // Shift turns in 15° steps; without it the turn settles on a 15° stop within 3°
-        const snapped = Math.round(next / 15) * 15
-        if (ev.shiftKey || Math.abs(next - snapped) < 3) next = normalizeDeg(snapped)
+        const next = settledTurn(startRotation + angleFrom(center, p) - startAngle, ev.shiftKey)
         rotatingAngle = Math.round(next)
         editor.updateElements([el.id], { rotation: next })
       },

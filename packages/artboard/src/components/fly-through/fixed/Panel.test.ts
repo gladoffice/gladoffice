@@ -2,11 +2,13 @@
 // @vitest-environment jsdom
 // The fixed camera's side panel (docs/spec/fly-through.md, 13.8).
 import { fireEvent, render } from '@testing-library/svelte'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { flushSync } from 'svelte'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { editor } from '../../../store/editorStore.svelte'
 import type { FixedFlyThrough } from '../../../types-fly-through'
 import { createDocument, createShape } from '../../../utils/factory'
 import { pickColour } from '../../../../tests/color'
+import { stubBrowser } from '../../test-editor'
 import Panel from './Panel.svelte'
 
 function deck() {
@@ -23,6 +25,20 @@ function deck() {
 
 const scene = () => editor.documentNow.flyThrough as FixedFlyThrough
 
+/** the canvas under Fly-through mode's surface: its page at half size, 100 px in from the left */
+function canvas() {
+  const at = (x: number, width: number, height: number) => () => new DOMRect(x, 0, width, height)
+  const [viewport, shell, surface] = [0, 1, 2].map(() => document.createElement('div'))
+  viewport!.className = 'artboard-viewport'
+  shell!.className = 'artboard-page-shell'
+  surface!.setAttribute('data-fly-through-canvas', '')
+  viewport!.getBoundingClientRect = at(0, 1200, 600)
+  shell!.getBoundingClientRect = at(100, 960, 540)
+  viewport!.append(shell!)
+  document.body.append(viewport!, surface!)
+}
+
+beforeAll(stubBrowser)
 beforeEach(deck)
 afterEach(() => document.body.replaceChildren())
 
@@ -91,5 +107,49 @@ describe('the fixed camera panel', () => {
     expect(container.querySelector('[data-fixed-state]')).toBeNull()
     editor.undo()
     expect(scene().objects).toHaveLength(1)
+  })
+
+  it('dragging a scene object on the canvas moves, resizes and turns it there, one undo step each', async () => {
+    canvas()
+    editor.mapDocument((d) => {
+      ;(d.flyThrough as FixedFlyThrough).objects = [
+        { element: { ...createShape(), id: 'sun', x: 0, y: 0, width: 100, height: 100 } },
+        { element: { ...createShape(), id: 'moon', x: 600, y: 200, width: 200, height: 100 } },
+      ]
+    })
+    const { container } = render(Panel, { props: { target: {}, stop: 'a' } })
+    flushSync()
+    const box = document.querySelector<HTMLElement>('[data-fixed-box="moon"]')!
+    expect([box.style.left, box.style.top, box.style.width]).toEqual(['400px', '100px', '100px'])
+    expect(document.querySelector('[data-fixed-frame]')).toBeNull()
+
+    const drag = async (from: Element, [x, y]: number[], [toX, toY]: number[]) => {
+      const past = editor.past.length
+      await fireEvent.pointerDown(from, { button: 0, clientX: x, clientY: y })
+      await fireEvent.pointerMove(window, { clientX: (x! + toX!) / 2, clientY: (y! + toY!) / 2 })
+      await fireEvent.pointerMove(window, { clientX: toX, clientY: toY })
+      await fireEvent.pointerUp(window, { clientX: toX, clientY: toY })
+      expect(editor.past.length).toBe(past + 1)
+      return scene().objects![1]!.states!.a!
+    }
+    expect(await drag(box, [450, 125], [500, 145])).toMatchObject({ x: 700, y: 240, width: 200 })
+    expect(container.querySelector('[data-fixed-pick="moon"]')!.getAttribute('aria-selected')).toBe(
+      'true',
+    )
+    // the page's px are half the scene's: the corner goes from 900, 340 to 1000, 440
+    const corner = document.querySelector('[data-fixed-frame] [data-handle="se"]')!
+    expect(await drag(corner, [550, 170], [600, 220])).toMatchObject({
+      x: 700,
+      y: 240,
+      width: 300,
+      height: 200,
+    })
+    // about its middle, 850, 340: from below it to its left
+    const turn = document.querySelector('[data-fixed-turn]')!
+    expect(await drag(turn, [525, 250], [425, 170])).toMatchObject({ rotation: 90, width: 300 })
+    expect(scene().objects![0]!.states).toBeUndefined()
+
+    await fireEvent.keyDown(document.querySelector('[data-fixed-box="moon"]')!, { key: 'Delete' })
+    expect(scene().objects!.map((o) => o.element.id)).toEqual(['sun'])
   })
 })

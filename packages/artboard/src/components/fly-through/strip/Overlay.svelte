@@ -7,6 +7,7 @@
   import { PARALLAX, stripScene } from '../../../fly-through/strip/world'
   // stripScene reads the themes' registry, which the theme list fills
   import '../../../fly-through/strip/themes'
+  import { pageFrame, pageShell } from '../page-frame.svelte'
   import {
     deleteItem,
     moveItem,
@@ -24,27 +25,11 @@
    */
   let { target, stop }: { target: FlyThroughTarget; stop: string | undefined } = $props()
 
-  /** the canvas's page box, followed as the canvas pans, zooms and resizes */
-  let frame = $state<DOMRect | null>(null)
+  const place = pageFrame()
+  const frame = $derived(place.page)
   /** the canvas's own box: the overlay is clipped to it */
-  let view = $state<DOMRect | null>(null)
-  const shell = () => document.querySelector<HTMLElement>('.artboard-viewport .artboard-page-shell')
-  const measure = () => {
-    frame = shell()?.getBoundingClientRect() ?? null
-    view = document.querySelector('.artboard-viewport')?.getBoundingClientRect() ?? null
-  }
+  const view = $derived(place.view)
   $effect(() => {
-    void editor.zoom
-    void editor.pan.x
-    void editor.pan.y
-    void editor.pageIndex
-    measure()
-  })
-  $effect(() => {
-    const viewport = document.querySelector<HTMLElement>('.artboard-viewport')
-    const observer = new ResizeObserver(measure)
-    if (viewport) observer.observe(viewport)
-    window.addEventListener('resize', measure)
     // the palette's drops: ours only, before the canvas's own drop handling
     const over = (e: DragEvent) => {
       if (!e.dataTransfer?.types.includes(PIECE_MIME)) return
@@ -56,7 +41,7 @@
       if (!data || !stop) return
       e.preventDefault()
       e.stopPropagation()
-      const box = shell()?.getBoundingClientRect()
+      const box = pageShell()?.getBoundingClientRect()
       if (!box) return
       const s = box.width / editor.doc.width
       const piece = JSON.parse(data) as PalettePiece
@@ -69,12 +54,10 @@
       )
     }
     // the canvas area: Fly-through mode's surface lies over the viewport and takes the drop
-    const area = document.querySelector<HTMLElement>('[data-canvas-area]') ?? viewport
+    const area = document.querySelector<HTMLElement>('[data-canvas-area], .artboard-viewport')
     area?.addEventListener('dragover', over, true)
     area?.addEventListener('drop', drop, true)
     return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
       area?.removeEventListener('dragover', over, true)
       area?.removeEventListener('drop', drop, true)
     }
