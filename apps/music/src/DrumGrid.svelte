@@ -74,10 +74,8 @@
     event.stopPropagation()
     const to = within(move[0]!, move[1]!)
     at = to
-    grid
-      .querySelectorAll<HTMLElement>('.music-steps')
-      [to.row]!.querySelectorAll('button')
-      [to.step]!.focus()
+    const line = grid.querySelectorAll('.music-steps')[to.row]!
+    line.querySelectorAll('button')[to.step]!.focus()
   }
 </script>
 
