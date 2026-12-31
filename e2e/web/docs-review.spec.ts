@@ -143,6 +143,48 @@ test('an input method that types over paragraphs while tracking strikes them, an
   await expect(content.locator('.doc-ins, .doc-del')).toHaveCount(0)
 })
 
+test('an input method over a selected caption leaves a line only for text', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only the Chromium protocol drives an input method')
+  await page.goto('/')
+  const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+  const bodyXml =
+    `<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r>${mark('begin')}<w:r><w:instrText> DOCPROPERTY Table </w:instrText></w:r>` +
+    `${mark('separate')}<w:r><w:t>2</w:t></w:r>${mark('end')}</w:p><w:p><w:r><w:t>After</w:t></w:r></w:p>`
+  await dropFile(page, 'Caption.docx', Buffer.from(await buildDocx({ bodyXml })), MIME)
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap')
+  const caption = content.locator('.doc-field-text')
+  const lines = content.locator('p')
+  await expect(lines).toHaveText(['After'])
+  await caption.click()
+  await expect(caption).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(content.locator('.ProseMirror-selectednode')).toHaveCount(1)
+  await expect(content).toBeFocused()
+
+  const cdp = await page.context().newCDPSession(page)
+  const compose = (text: string) =>
+    cdp.send('Input.imeSetComposition', { text, selectionStart: 1, selectionEnd: 1 })
+  await compose('n')
+  await expect(lines).toHaveText(['n', 'After'])
+  await compose('')
+  await expect(lines).toHaveText(['After'])
+  await expect(content.locator('.ProseMirror-selectednode')).toHaveCount(1)
+  await page.keyboard.press('ControlOrMeta+Shift+z')
+  await expect(lines).toHaveText(['After'])
+
+  await compose('n')
+  await expect(lines).toHaveText(['n', 'After'])
+  await cdp.send('Input.insertText', { text: '你' })
+  await expect(lines).toHaveText(['你', 'After'])
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(lines).toHaveText(['After'])
+  await expect(caption).toHaveText('Table 2')
+})
+
 test('Reject All brings the document back after typing, a deletion and Enter, and saves it so', async ({
   page,
 }, info) => {
