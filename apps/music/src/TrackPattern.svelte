@@ -21,9 +21,9 @@
   const own = $derived(section?.patterns?.[track.id])
   const pattern = $derived(own ?? track.pattern)
 
-  function write(next: AutoPattern | 'inherit'): void {
+  function write(next: AutoPattern | 'inherit'): boolean {
     const where = section ? { section: section.id } : {}
-    apply([{ op: 'setTrackPattern', track: track.id, pattern: next, ...where }])
+    return apply([{ op: 'setTrackPattern', track: track.id, pattern: next, ...where }])
   }
 </script>
 
@@ -51,7 +51,13 @@
       min="12"
       max="100"
       value={pattern.low}
-      onchange={(event) => write({ ...pattern, low: Number(event.currentTarget.value) })}
+      onchange={(event) => {
+        const input = event.currentTarget
+        // an emptied field would read as 0, a note the op takes
+        const fits = input.value !== '' && input.validity.valid
+        if (!fits || !write({ ...pattern, low: Number(input.value) }))
+          input.value = String(pattern.low)
+      }}
     />
     <output>{noteName(pattern.low)}</output>
   </label>

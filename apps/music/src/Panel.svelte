@@ -333,7 +333,7 @@
         >
       </form>
       {#if doc.tracks.some((track) => track.kind === 'auto')}
-        <Accompaniment {doc} {strings} {apply} section={scopeSection?.id} />
+        <Accompaniment {doc} {strings} {apply} section={scopeSection} />
       {/if}
       <div class="music-mix-for">
         <span>{t('mixFor')}</span>

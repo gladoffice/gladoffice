@@ -139,6 +139,18 @@ describe('music panel: track settings', () => {
     })
   })
 
+  it('an emptied or impossible lowest note is put back and writes nothing', async () => {
+    const ui = await open()
+    const before = await ui.saved()
+    const low = ui.field(en.register, ui.row('pad', true))
+    const was = low.value
+    for (const typed of ['', '128', '5']) {
+      ui.change(low, typed)
+      expect(low.value).toBe(was)
+    }
+    expect(await ui.saved()).toEqual(before)
+  })
+
   it('with a section in Mix for, speed and lowest note are that section’s, and ↺ takes them back', async () => {
     const ui = await open()
     const before = await ui.saved()

@@ -796,9 +796,11 @@ behind Track settings`.
   that section's too: they show what plays there, a change writes the section's override
   (`setTrackPattern` with `section`), and **↺ Same as the whole song** (`likeWholeSong`) under
   them takes it away. A track silenced in the section says No accompaniment above that button;
-  a change lets it play again, as in the Drum grid. Tests: `Mix for a section sets that section's level
+  a change lets it play again, as in the Drum grid. A lowest note outside 12 to 100, or an emptied
+  field, is put back. Tests: `Mix for a section sets that section's level
 and mute, one undoable step each` (`apps/music/tests/ui2.test.ts`); `with a section in Mix for,
 speed and lowest note are that section’s, and ↺ takes them back`
+  and `an emptied or impossible lowest note is put back and writes nothing`
   (`apps/music/tests/panel-controls.test.ts`).
 - **Drum grid** (2026-12-31): a disclosure under Mix for (`drumGrid`), closed at first, for a
   song with an auto drum track (`DrumGrid.svelte`, loaded after the first open). One row per
