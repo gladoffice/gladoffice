@@ -2,13 +2,16 @@
 
 # @gladoffice/image-editor
 
-The light image editor (Svelte 5): layers, brush and pen, text, selections, transforms
+The image editor (Svelte 5): layers, brush and pen, text, selections, transforms
 and warps, adjustments and filters, smudge, patch (content-aware fill) and cut-out, history,
-the image library, and many picture formats. It opens two ways: Edit picture, a full-screen
+the image library, its own layered format `.gladimage` (docs/spec/gladimage.md), PSD and many
+picture formats. It opens two ways: Edit picture, a full-screen
 modal over any editor, and the Image tab of the shell. The pixel work is plain TypeScript
 on RGBA buffers, tested without a browser. Remove Background's dialog is `@gladoffice/cutout`.
 
 ## Public API
+
+The entries that matter; `package.json` lists them all (each format's reader and writer is one).
 
 - `.`: `openImageEditor({ src, lang, signal?, target?, openInTab? })` resolves with
   `{ blob, width, height }` on Apply, `null` on Cancel, Escape or abort.
@@ -37,7 +40,7 @@ on RGBA buffers, tested without a browser. Remove Background's dialog is `@glado
 ## Test
 
 - `bun run --filter @gladoffice/image-editor test` and `bun run --filter @gladoffice/image-editor typecheck`
-- E2E: `e2e/web/image-editor*.spec.ts` (about twenty specs, one per tool area)
+- E2E: `e2e/web/image-editor*.spec.ts` (one spec per tool area)
 
 ## Rules
 

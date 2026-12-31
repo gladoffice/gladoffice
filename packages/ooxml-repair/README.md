@@ -10,7 +10,8 @@ cannot read). A conformant part comes back untouched. It is not a validator
 
 ## API
 
-One export, `.` (`src/index.ts`):
+`.` (`src/index.ts`), and small subpaths that load without the rest (`package.json` lists them all;
+the ones that matter follow):
 
 - `repairPackage(bytes, kind, options?)`: unzip, repair, rezip; the same bytes when nothing
   needed a fix. Loaded lazily by the save paths.
@@ -27,6 +28,10 @@ and Slides and the CLI's `inspect` and `clean`
 - `removeHiddenData(bytes, kind, categories)`: the package without them (minimal changes,
   then `repairPackage`).
 - `HIDDEN_DATA_CATEGORIES`, `HIDDEN_DATA_DEFAULTS`, `HIDDEN_DATA_DELETES_CONTENT`.
+
+`./doc-info` and `./doc-info-*`: File › Document properties › Info, read and written
+([docs/spec/document-info.md](../../docs/spec/document-info.md)). `./alt-text`: a shape's alternative
+text in a presentation or workbook.
 
 `./jpeg` (`src/hidden-data/jpeg.ts`): the JPEG helpers without the rest of hidden-data:
 `jpegMetadata`, `stripJpegMetadata`; `jpegOrientation` reads a picture's EXIF orientation and `jpegUpright` gives the turn and

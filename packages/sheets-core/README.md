@@ -10,6 +10,15 @@ here rather than in the upstream engine `packages/xlsx-gateway`, which it builds
 
 ## API
 
+The entries that matter; `package.json` lists them all.
+
+`@gladoffice/sheets-core/accessibility` ([document-accessibility.md](../../docs/spec/document-accessibility.md),
+Part E) is the accessibility check of a workbook; `workbook-texts` and `workbook-compares`
+([translate-document.md](../../docs/spec/translate-document.md), Workbooks) give the texts a translation
+changes and those it must leave; `region-formats` and `region-input`
+([spreadsheet.md](../../docs/spec/editors/spreadsheet.md), Region formats) follow the Region; `chart-series`
+and `data-validation` are those two ops.
+
 `@gladoffice/sheets-core/op-catalog` defines Sheets op names and their aliases for the CLI
 and the in-app agent. `toEngineSheetOp` maps a public op to the workbook DSL for validation
 and execution.

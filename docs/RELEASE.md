@@ -143,12 +143,10 @@ a Windows release of `alpha.0` or an `alpha.0.dev.N` has the installer and no St
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). After a system's first desktop
    release (or to point the Install dialog at a newer one) set its tag in
    `apps/web/src/desktop-releases.json` and commit it: the next web deploy's Install dialog
-   offers that system ([spec/shell.md](spec/shell.md), Install). macOS only once the dialog has
-   its note on Open Anyway (TODO.md, "The macOS app's words"). With the first one, the desktop
-   guide goes live ([spec/help-site.md](spec/help-site.md), Guide pages). **Before the app packages are
+   offers that system ([spec/shell.md](spec/shell.md), Install). **Before the app packages are
    published**, with the web release deployed: `node tools/check-app-models.mjs <the app
-build's dist>` must say every model piece is on gladoffice.com (the apps download Colorize's
-   and Smart Denoise's models from `models/<sha>/`; [spec/desktop.md](spec/desktop.md), What
+build's dist>` must say every model piece is on gladoffice.com (the apps download Smart
+   Denoise's and speech to text's models from `models/<sha>/`; [spec/desktop.md](spec/desktop.md), What
    the app carries). A web deploy whose model changed drops the old `models/<sha>/`: copy the
    old folder into the deploy while an app release that names it is supported.
    **Once, before the first public release** (and again only when `tools/aac-wasm/build.mjs`
@@ -254,8 +252,8 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
    `gladoffice-web` (90 days). It deploys nothing.
 2. `provenance` attests the manifest and the tarball with GitHub artifact attestations
    (`actions/attest-build-provenance`, pinned by commit; no key to keep). The attestation
-   names the repository, the workflow file, the tag and the commit. A repository must be
-   public for it (the repository will be). It publishes nothing: the manifest goes on the
+   names the repository, the workflow file, the tag and the commit. It needs a public
+   repository. It publishes nothing: the manifest goes on the
    release only once that build is live (`publish`, below).
 
 3. `on-main` fails a tag whose commit is not in `main` (the compare API: behind or
@@ -691,8 +689,8 @@ release's notes. Trigger the suite afterwards anyway.
   # 1. the release commit, clean, with its pictures and fonts
   git status --short                                   # nothing
   bun install --frozen-lockfile && bun run assets:fetch
-  # 2. the production build with the converter, as the deploy has it (the deploy's address
-  #    variables stay unset: the sites they name are not online before the first deploy)
+  # 2. the production build with the converter, as the deploy has it, but without the deploy's
+  #    address variables
   GLADOFFICE_CONVERT_DIR=../convert-release-2026-11-13/convert flock ../tmp/build.lock bun run build:web
   node tools/check-web-build.mjs
   # 3. nothing else running: no build, test, E2E, benchmark or other agent (idle load is
@@ -718,7 +716,7 @@ release's notes. Trigger the suite afterwards anyway.
   from its mobile reports (`<page>-mobile-<n>.json`: the audits `lcp-breakdown-insight` and
   `lcp-discovery-insight` say which phase is long, the main-thread and network audits what
   fills it) and open a TODO item; the target is the owner's, so a page over it is reported,
-  not waved through. Repeat once on the real hosting after the first deploy:
+  not waved through. Repeat on the real hosting after the deploy:
   `node tools/release-lcp-check.mjs --url https://gladoffice.com` (the same machine rules).
   Without Lighthouse (no `node_modules`), do it by hand in Chrome DevTools: a new Incognito
   window, DevTools › Lighthouse, Mode "Navigation", Device "Mobile", only Performance, then

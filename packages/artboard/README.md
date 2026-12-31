@@ -2,10 +2,12 @@
 
 # @gladoffice/artboard
 
-The design editor of GladOffice (Design, Website & App and Slides), under Apache-2.0.
-Svelte 5, mounted directly in the shell page.
+The design editor of GladOffice (Design, Website & App, Video and Slides), under Apache-2.0.
+Svelte 5, mounted in the shell's editor frame (`./island`).
 
 ## Entry points
+
+The ones that matter; `package.json` lists them all.
 
 - `@gladoffice/artboard/mount`: `mountEditor(container, context)`, the editor contract of
   `docs/spec/architecture.md`. It opens `context.file` (`.glad`), or a design made from
@@ -32,15 +34,14 @@ checks it); the stylesheet is imported by the entry points. The only global addi
 
 ## Fonts
 
-Fonts are self-hosted: `fonts/` holds the families the templates use (written by
-`packages/templates/tools/fonts/fetch.mjs`, with their licenses and a manifest). The bundler
-copies them into the build with hashed names; nothing is requested from a third party, and
-exports carry their fonts (HTML as files, SVG as data URLs).
+Fonts are self-hosted and come from `@gladoffice/fonts` (docs/spec/fonts.md); nothing is requested
+from a third party, and exports carry their fonts (HTML as files, SVG as data URLs).
 
 ## Languages
 
 `src/i18n/en.ts` defines the UI strings (natural keys); `src/i18n/locales/<lang>.ts` hold the
-other 20 languages and load on demand. Template content stays in English, French and Chinese.
+other 20 languages and load on demand. Template content has its own languages
+(`@gladoffice/templates`).
 
 ## Dev harness
 

@@ -11,7 +11,8 @@ and the PDF editor's browser build swaps this package for a stand-in
 
 ## API
 
-One export, `.` (`src/index.ts`):
+`./resolve` says which face Word for Mac lays a font name out with (its data: `./word-faces.json`).
+`.` (`src/index.ts`):
 
 - `advanceWidths`: horizontal advances (cmap + hmtx) by exact family name; no kerning or shaping.
 - `findFontCovering`, `findSystemFont`, `isFamilyInstalled`, `isTruetype`: locate an installed face.

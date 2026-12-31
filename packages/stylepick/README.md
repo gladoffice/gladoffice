@@ -2,7 +2,7 @@
 
 # @gladoffice/stylepick
 
-Visual styles for every GladOffice document and template: the style catalogue (1,085
+Visual styles for every GladOffice document and template: the style catalogue (1,134
 styles with names, briefs and search keywords), its category tree and facets, the item
 libraries (colour, fonts, lines, shapes, layout, motion, texture, ornaments, icons, charts,
 photo treatment) and the pure engine that applies a style to a document. The catalogue and
