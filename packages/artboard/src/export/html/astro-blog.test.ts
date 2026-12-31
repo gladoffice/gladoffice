@@ -376,6 +376,25 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
   })
 })
 
+it('a picture keeps its name in the Astro project when others come before it', async () => {
+  const doc = site()
+  doc.pages[2]!.elements.push(createImage({ src: PNG, role: 'picture' }))
+  const written = async () => {
+    const { blob } = await astroExport(doc, 'Workbench', 'site', { uiLang: 'en' })
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    const post = strFromU8(files['src/content/posts/first-steps.md']!)
+    const picture = /^image: "(.+)"$/m.exec(post)![1]!
+    expect(files[`public${picture}`]).toBeDefined()
+    return { picture, home: strFromU8(files['src/pages/index.astro']!) }
+  }
+  const before = await written()
+  expect(before.picture).toMatch(/^\/assets\/[0-9a-f]{16}\.png$/)
+  doc.pages[0]!.elements.push(createImage({ src: PNG2 }))
+  const after = await written()
+  expect(after.picture).toBe(before.picture)
+  expect(after.home).toMatch(/src="assets\/[0-9a-f]{16}\.png"/)
+})
+
 it('hidden posts stay out of the Astro project', async () => {
   const doc = site({ lists: true })
   doc.pages[2]!.hidden = true

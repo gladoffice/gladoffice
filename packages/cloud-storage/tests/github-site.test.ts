@@ -186,6 +186,120 @@ it('an Astro project lies at the root, and changing the form leaves nothing behi
   expect(files['wrangler.jsonc']).toContain('"directory": "./dist"')
 })
 
+/** an Astro project with posts, and a page of the design with a picture of its own */
+const project = (posts: Record<string, string>, more: Record<string, string | Uint8Array> = {}) =>
+  encode({
+    'package.json': '{}',
+    'src/content/index.json': '{"title":"Bakery"}',
+    'src/pages/index.astro': '<img src="assets/home.jpg">',
+    'public/assets/home.jpg': picture(1),
+    ...Object.fromEntries(Object.entries(posts).map(([n, t]) => [`${POST}/${n}.md`, t])),
+    ...more,
+  })
+const POST = 'src/content/posts'
+const astro = { repository, astro: true as const }
+
+it('an article changed, added or removed in the repository stays so', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  const first = project({ bread: 'Bread', cake: 'Cake', rolls: 'Rolls', pie: 'Pie' })
+  expect((await publish({ files: first, site: astro })).kept).toBeUndefined()
+  github.push({
+    [`${POST}/bread.md`]: 'My bread',
+    [`${POST}/cake.md`]: null,
+    [`${POST}/mine.md`]: 'Mine',
+    [`${POST}/tart.md`]: 'My tart',
+    'src/content/index.json': '{"title":"Changed"}',
+  })
+  // the document has all of them anew, two posts more and one less
+  const next = project({ bread: 'B2', cake: 'C2', rolls: 'R2', tart: 'T2', bun: 'Bun' })
+  for (let time = 0; time < 2; time++) {
+    expect((await publish({ files: next, site: astro })).kept).toBe(3)
+    const files = github.files()
+    expect(Object.fromEntries(Object.entries(files).filter(([p]) => p.startsWith(POST)))).toEqual({
+      [`${POST}/bread.md`]: 'My bread',
+      [`${POST}/mine.md`]: 'Mine',
+      [`${POST}/tart.md`]: 'My tart',
+      [`${POST}/rolls.md`]: 'R2',
+      [`${POST}/bun.md`]: 'Bun',
+    })
+    // the design's own texts are GladOffice's
+    expect(files['src/content/index.json']).toBe('{"title":"Bakery"}')
+  }
+  expect(github.commits.size).toBe(4)
+
+  // put back as GladOffice wrote it, it follows the document again
+  github.push({ [`${POST}/bread.md`]: 'Bread' })
+  await publish({ files: next, site: astro })
+  expect(github.files()[`${POST}/bread.md`]).toBe('B2')
+  // a changed article outlives its post, and the HTML form
+  github.push({ [`${POST}/bread.md`]: 'My bread' })
+  await publish()
+  expect(
+    Object.keys(github.files())
+      .filter((path) => path.startsWith(POST))
+      .sort(),
+  ).toEqual([`${POST}/bread.md`, `${POST}/mine.md`, `${POST}/tart.md`])
+})
+
+it('a list without hashes takes every article that differs as the user’s', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  await publish({ files: project({ bread: 'Bread', cake: 'Cake', old: 'Old' }), site: astro })
+  const { articles: _, ...list } = JSON.parse(github.files()['.gladoffice.json']!)
+  github.push({ '.gladoffice.json': JSON.stringify(list) })
+  const files = project({ bread: 'Bread', cake: 'C2', bun: 'Bun' })
+  expect((await publish({ files, site: astro })).kept).toBe(2)
+  expect(github.files()).toMatchObject({
+    [`${POST}/cake.md`]: 'Cake',
+    [`${POST}/old.md`]: 'Old',
+    [`${POST}/bun.md`]: 'Bun',
+  })
+  await publish({ files: project({ bread: 'B2' }), site: astro })
+  expect(github.files()[`${POST}/bread.md`]).toBe('B2')
+})
+
+it('a picture an article of the repository uses stays as it is there', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  const pictures = (...names: string[]) =>
+    Object.fromEntries(names.map((name, at) => [`public/assets/${name}.jpg`, picture(at + 10)]))
+  const uses = (name: string) => `![](/assets/${name}.jpg)`
+  await publish({
+    files: project(
+      { bread: uses('bread'), cake: uses('cake'), rolls: uses('rolls') },
+      pictures('bread', 'cake', 'rolls', 'spare', 'hall'),
+    ),
+    site: astro,
+  })
+  github.push({
+    [`${POST}/bread.md`]: `Mine ${uses('bread')}`,
+    [`${POST}/cake.md`]: 'No picture',
+    [`${POST}/new.md`]: uses('hall'),
+    'public/assets/cake.jpg': null,
+    'public/assets/rolls.jpg': 'my rolls',
+    'public/assets/home.jpg': 'my home',
+    'public/assets/mine.jpg': 'mine',
+  })
+  // the document no longer has the pictures of bread, spare and hall
+  const files = project(
+    { bread: 'B2', cake: uses('cake'), rolls: uses('rolls') },
+    pictures('new', 'cake', 'rolls'),
+  )
+  const shown = () =>
+    Object.keys(github.files())
+      .flatMap((path) => /^public\/assets\/(\w+)/.exec(path)?.[1] ?? [])
+      .sort()
+  for (let time = 0; time < 2; time++) {
+    expect((await publish({ files, site: astro })).kept).toBe(2)
+    expect(shown()).toEqual(['bread', 'hall', 'home', 'mine', 'new', 'rolls'])
+    expect(github.files()['public/assets/rolls.jpg']).toBe('my rolls')
+    // the design's own picture is GladOffice's
+    expect(github.files()['public/assets/home.jpg']).not.toBe('my home')
+  }
+  // no article uses it any more
+  github.push({ [`${POST}/new.md`]: null })
+  await publish({ files, site: astro })
+  expect(shown()).toEqual(['bread', 'home', 'mine', 'new', 'rolls'])
+})
+
 it('the GitHub Actions workflow deploys with the repository’s secrets and pinned actions', async () => {
   const { github, publish, failure } = setup({ 'README.md': '' })
   const actions = { repository, actions: true as const }

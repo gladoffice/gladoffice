@@ -174,7 +174,8 @@ below. It is in the `Authorization` header and nowhere else.
 - `wrangler.jsonc`: the Worker's name (from the repository and folder) and which folder is the site.
   Cloudflare's build needs it. It is written when there is no Wrangler file, and again only while it
   is as GladOffice wrote it: one the user changed or brought is the user's.
-- `.gladoffice.json`: the document's id and the list of the files GladOffice wrote.
+- `.gladoffice.json`: the document's id, the list of the files GladOffice wrote and, in `articles`,
+  git's hash of each article as it wrote it last.
 - With the Actions option `.github/workflows/gladoffice-website.yml` (with the folder's name for a
   folder): builds an Astro project and deploys with the secrets `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID`, its actions pinned by commit and Wrangler by version. GladOffice never sees those secrets.
@@ -190,6 +191,23 @@ below. It is in the `Authorization` header and nowhere else.
    to the place: a translated copy has it too. A copy of the file keeps the document's id, so it
    replaces the site.
 4. The branch is never forced. If it moved meanwhile, everything is read again, once.
+
+**Articles belong to the repository, the design to GladOffice** (decision 2026-12-31;
+`github-articles.ts`). An article is a file below `src/content/posts/`; the design's own texts beside
+it (`src/content/<page>.json`, `blog.json`) and its pages are written over as before.
+
+1. An article whose hash is neither the new one nor the one in the list was changed there, and one on
+   the list that is gone was removed there: both stay so. An article of the user's own is never touched,
+   also where the document has a post of that name; a new post is added, and one that left the document
+   is removed only while it is as GladOffice wrote it. An article put back as it was follows the
+   document again.
+2. A list without hashes claims no article: each that differs from the new one is the user's.
+3. A picture below `public/assets/` that was changed there stays while an article uses it, and one the
+   site no longer has stays while an article of the repository uses it. One removed there stays away
+   when only articles left alone used it. To know this the articles that are not GladOffice's are read,
+   only when such a picture exists. The Astro project names its `assets/` after their content
+   (`stableAssets`): numbered names would put another picture into an article left alone.
+4. The dialog and the CLI say how many articles were left alone.
 
 **Requests** (`github-repo.ts`, which knows nothing of a site), all below `https://api.github.com/repos/<owner>/<name>`: the repository, `git/ref`,
 `git/commits`, `git/trees` and the list's `git/blobs` to read; then `git/blobs` for each changed file
@@ -236,6 +254,9 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `another document’s site is replaced only when asked`
 - `a wrangler.jsonc the user changed or brought is kept`
 - `an Astro project lies at the root, and changing the form leaves nothing behind`
+- `an article changed, added or removed in the repository stays so`
+- `a list without hashes takes every article that differs as the user’s`
+- `a picture an article of the repository uses stays as it is there`
 - `the GitHub Actions workflow deploys with the repository’s secrets and pinned actions`
 - `an empty repository gets its first commit`
 - `a branch that moved is read again once, and never forced`
@@ -251,6 +272,7 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `the web app commits a website, and the document keeps its place`
 - `the token is remembered only when asked, and forgotten`
 - `a failure opens the option it asks for`
+- `the dialog says how many articles stayed as they are in the repository`
 - `a translated copy does not take the place of the first website`
 - `Cancel while the files are prepared sends nothing`
 - `the desktop app sends through its main process`

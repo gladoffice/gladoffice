@@ -93,8 +93,11 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
     const said = done.commit
       ? `${done.uploaded} files changed in commit ${done.commit.slice(0, 7)}`
       : 'nothing had changed'
+    const kept = done.kept
+      ? `articles changed in the repository, left as they are: ${done.kept}\n`
+      : ''
     return {
-      summary: `${done.address}\n${said}\n${next(done)}`,
+      summary: `${done.address}\n${said}\n${kept}${next(done)}`,
       detail: { ...place, ...rest, fonts },
       summaryOnly: true,
     }

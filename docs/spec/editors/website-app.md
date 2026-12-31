@@ -111,7 +111,9 @@ tab and leaves relative links`); `.gitignore`.
       `public/favicon.svg`, the site title's first letter on the most colourful of the design's
       five most used colours (`siteIcon`, `astro.ts`); a page's own icon link gives way to it.
     - `public/`: everything else of the folder at its own path: `assets/` (pictures, media,
-      GLB models, fly-through stills), `fonts/` (the embedded WOFF2 fonts, their licences and
+      GLB models, fly-through stills; named after their content, `stableAssets`, so that an article
+      edited in a repository keeps its pictures: `a picture keeps its name in the Astro project when
+others come before it`), `fonts/` (the embedded WOFF2 fonts, their licences and
       `fonts.css`), `sounds/`, the share picture and favicon, and the scripts in `js/` (the
       pages' runtime `site.js`, the fly-through runtimes, the 3D viewer) unchanged, each loaded by
       `<script is:inline src>` as the folder loads it; every script and style of a page is

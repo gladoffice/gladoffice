@@ -6,6 +6,7 @@
  * file the page reads, its CSS to `src/styles/`, everything else to `public/` unchanged.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { contentDigest } from '@gladoffice/platform/content-digest'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { chroma, contrastRatio } from '../../utils/color'
 import { blogFiles, type AstroBlog } from './astro-blog'
@@ -345,6 +346,29 @@ commands run; \`npx astro telemetry disable\` turns that off.
 The texts, pictures and design are yours; GladOffice adds no licence to them. The fonts in
 \`public/fonts/\` keep their own licences (the files beside them). Astro is MIT-licensed.
 `
+
+/**
+ * The folder with its `assets/` named after their content and not numbered: an article edited in
+ * a repository keeps its pictures when the design has other ones (docs/spec/publish-site.md, 7)
+ */
+export async function stableAssets(folder: Files): Promise<Files> {
+  const names = new Map<string, string>()
+  for (const [path, data] of folder) {
+    if (!path.startsWith('assets/')) continue
+    const digest = await contentDigest(
+      typeof data === 'string' ? new TextEncoder().encode(data) : data,
+    )
+    names.set(path, `assets/${digest.slice(0, 16)}${path.slice(path.lastIndexOf('.'))}`)
+  }
+  const renamed = (text: string) =>
+    text.replace(/\bassets\/[\w-]+\.\w+/g, (path) => names.get(path) ?? path)
+  return new Map(
+    [...folder].map(([path, data]) => [
+      names.get(path) ?? path,
+      typeof data === 'string' ? renamed(data) : data,
+    ]),
+  )
+}
 
 /**
  * The website folder (`htmlFolder`: path → text or bytes) as an Astro project's files, named

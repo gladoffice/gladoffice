@@ -82,4 +82,6 @@ export default {
   'Project name': '프로젝트 이름',
   'Build command': '빌드 명령',
   'Root directory': '루트 디렉터리',
+  'Articles changed in the repository, left as they are: {count}':
+    'Articles changed in the repository, left as they are: {count}',
 } satisfies Record<keyof typeof en, string>

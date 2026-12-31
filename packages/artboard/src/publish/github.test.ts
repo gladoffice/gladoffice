@@ -171,6 +171,44 @@ it('the dialog follows the interface language, its strings loaded with it', asyn
   }
 }, 60_000)
 
+it('the dialog says how many articles stayed as they are in the repository', async () => {
+  await openPublish()
+  await shown('token')
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  const { withPost } = await import('../site/standard-make')
+  const post = (text: string) => {
+    const title = createText({ id: 'title', role: 'title', text })
+    const page = {
+      ...editor.doc.pages[0]!,
+      id: 'post',
+      name: 'Bread',
+      role: 'article' as const,
+      elements: [title],
+    }
+    editor.outside(
+      (doc) => void (doc.pages = [doc.pages[0]!, withPost(page, { date: '2026-12-31' })]),
+    )
+  }
+  post('Bread')
+  part<HTMLDetailsElement>('options')!.open = true
+  press('astro')
+  press('go')
+  await shown('address')
+  expect(part('kept')).toBeNull()
+
+  const path = 'src/content/posts/bread.md'
+  expect(github.files()).toHaveProperty([path])
+  github.push({ [path]: 'Mine' })
+  post('Rye bread')
+  await reopen()
+  await shown('forget')
+  press('go')
+  await shown('address')
+  expect(part('kept')!.textContent).toContain('left as they are: 1')
+  expect(github.files()[path]).toBe('Mine')
+}, 60_000)
+
 it('a translated copy does not take the place of the first website', async () => {
   await openPublish()
   await shown('token')
