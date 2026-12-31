@@ -94,6 +94,14 @@ describe('batch recipes', () => {
   it('an option its mode does not use is dropped', () => {
     const made = completeStep('image-resize', { mode: 'percent', percent: 20, width: 9 })
     expect(made.options).toEqual({ mode: 'percent', percent: 20 })
+    const word = [completeStep('office-clean'), completeStep('word-watermark', { text: 'DRAFT' })]
+    expect(recipeTarget(word, 'A.DOCM')).toEqual({ ext: 'docm' })
+    expect(recipeTarget(word, 'a.xlsx')).toEqual({ problem: 'kind' })
+    const office = [word[0]!, completeStep('export', { to: 'pdf' })]
+    expect(recipeTarget(office, 'a.ppsx')).toEqual({ ext: 'ppsx', convertTo: 'pdf' })
+    expect(recipeTarget(office, 'a.doc')).toEqual({ problem: 'kind' })
+    expect(incompleteStep([completeStep('office-replace')])).toBe(0)
+    expect(incompleteStep([completeStep('office-replace', { find: ' ' })])).toBe(-1)
     expect(completeStep('pdf-watermark', { text: 'DRAFT' }).options).toEqual({
       mark: 'text',
       text: 'DRAFT',
