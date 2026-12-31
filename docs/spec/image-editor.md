@@ -3158,15 +3158,31 @@ menu`
 
 #### Light and style effects (Beta, 2026-12-30)
 
-Six more filters, all procedural (no pictures, no models), at the end of the Filter menu's
+Eight more filters, all procedural (no pictures, no models), at the end of the Filter menu's
 filters, each with the shared dialog, an `image_apply` op of the filter group and the filter
 worker. Each gives the same picture on every run: chance comes from a hash of the place, and
 Variation (1–20) picks another set. All but Glitch keep the alpha; light is added in linear
-light (gamma 2.2, `src/filters/light.ts`).
+light (gamma 2.2, `src/filters/light.ts`). Flare and Rainbow are of 2026-12-31.
 
 - **Light leak** `{amount, size, angle, hue, variation}`: three soft patches and two narrow
   streaks of light on the side Angle names (0 right, 90 top), Size deep. Red fills up first,
   then green, then blue, so the colour goes from red over orange to near white; Hue turns it.
+- **Flare** `{amount, placeX, placeY, size, angle, hue}`: a bright light at a place, with a warm
+  glow, six fine rays, a long cold streak along Angle, a faint ring, and six discs on the line
+  from the place through the picture's middle. Size is the glow's reach, Hue turns all but the
+  white.
+- **Rainbow** `{amount, placeX, placeY, size, angle, width}`: a bow whose top is at the place, red
+  outside, violet inside, its ends faded out at the height of its middle, the sky inside a
+  little lighter. Size is its radius, Width the band in % of the radius, Angle leans it (0
+  upright).
+- **Their place and handles.** `placeX` and `placeY` (−50 to 150 %, one decimal) are shares of the
+  picture's width and height, so the light may lie outside it; Size is a share of its longer side.
+  Nothing is in pixels, so the preview on a reduced copy and OK at full size are one picture.
+  While the dialog is open and Preview is on, the canvas shows two handles joined by a line
+  (`FilterDef.place`, `src/filters/PlaceHandles.svelte`, loaded with the filter dialog): the first
+  lies at the place, the second is half of Size away and sets Size and Angle (for Rainbow it
+  hangs from the bow's top towards its middle). They are for the pointer alone, hidden from a
+  screen reader and the Tab key: each value they set is a field of the dialog.
 - **Halation** `{amount, radius, threshold}`: what is lighter than Threshold (in linear light)
   glows round itself, a near and a far blur, in red with 0.3 green and 0.06 blue.
 - **Halftone** `{cellSize, angle, inks}`: dots on turned screens, black at Angle, cyan −30°,
@@ -3188,6 +3204,12 @@ Acceptance (`packages/image-editor/tests/style-filters.test.ts`):
 
 - `each gives the same picture on every run`, `all but Glitch keep the alpha`
 - `light leak lights the side its angle names, red furthest in, and only ever adds light`
+- `a flare is brightest at its place, with a streak along its angle, and only adds light`
+- `a rainbow has its top at its place, red outside and violet inside, and fades at its ends`
+- `flare and rainbow on a reduced copy look like the reduced picture`
+- `the handles on the canvas and the fields set the same place, angle and size`
+- (`e2e/web/image-editor-filters.spec.ts`) `rainbow: a drag of its handles on the canvas sets the
+place, the size and the angle`
 - `halation glows red round a light and leaves a picture without lights as it is`
 - `halftone prints dots whose cover is the tone, white stays plain`
 - `glitch moves whole rows and parts the colours; an even picture stays even`
@@ -3859,6 +3881,8 @@ Acceptance (`packages/image-editor/tests/looks-ui.test.ts`, `looks.test.ts`):
 - `a look saved under a name comes first, brings its Amount and paints the same`
 - `a look of mine is renamed and deleted, and Undo brings it back`
 - `My looks holds at most 50, and a damaged store or an unknown look reads as none`
+- (`e2e/web/image-editor-looks.spec.ts`) `looks: a look saved under a name is there after a reload,
+and is deleted`
 - `applyLook takes one of My looks by its name, with the Amount it was saved with`
 - (`apps/web/tests/settings-transfer.test.ts`) `every stored settings key is exported or excluded`
   finds a `localStorage` name wherever it is written, not only beside a storage call

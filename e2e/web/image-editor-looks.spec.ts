@@ -93,6 +93,33 @@ test('looks: thumbnails come, a look previews, Amount 0 is the original, OK is o
   await expect.poll(() => signature(canvas)).toBe(before)
 })
 
+test('looks: a look saved under a name is there after a reload, and is deleted', async ({ page }) => {
+  let root = await openPicture(page)
+  let list = await openLooks(root)
+  await list.getByRole('option', { name: 'Sepia' }).click()
+  const amount = root.locator('[data-pe-dialog] [data-pe-look-amount]')
+  await amount.fill('60')
+  await amount.press('Tab')
+  await root.locator('[data-pe-look-save]').click()
+  const name = root.locator('[data-pe-look-name]')
+  await expect(name).toBeFocused()
+  await name.fill('Old postcard')
+  await name.press('Enter')
+  await expect(list.getByRole('option').first()).toHaveText('Old postcard')
+  await expect(list.getByRole('option').first()).toHaveAttribute('aria-selected', 'true')
+
+  await page.reload()
+  root = await openPicture(page)
+  list = await openLooks(root)
+  const mine = list.getByRole('option', { name: 'Old postcard' })
+  await mine.click()
+  await expect(root.locator('[data-pe-dialog] [data-pe-look-amount]')).toHaveValue('60')
+  await root.locator('[data-pe-look-delete]').click()
+  await expect(mine).toHaveCount(0)
+  await root.locator('[data-pe-look-undo-delete]').click()
+  await expect(mine).toHaveAttribute('aria-selected', 'true')
+})
+
 test('looks: Cancel restores the picture, the arrows move through the looks, Enter applies', async ({
   page,
 }) => {
