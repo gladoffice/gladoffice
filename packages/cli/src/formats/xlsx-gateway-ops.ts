@@ -26,8 +26,7 @@ import type {
 import { applyChartStateEdit, splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
-import { copyTargetBounds } from '@gladoffice/xlsx-gateway/glad/copy-range'
-import { holds, outside } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { outside } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import {
   areasOverlap,
@@ -65,10 +64,10 @@ import { addVisualEdit, findFileVisual } from './xlsx-file-objects'
 import { ERROR_VALUE } from './xlsx-read'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
-import { cellAfter, cellBefore, type BatchOp } from './xlsx-batch-order'
+import type { BatchOp } from './xlsx-batch-order'
 import {
   carryAnnotations,
-  moveRules,
+  carryRules,
   chartAddFromVisual,
   copyName,
   cfWireRule,
@@ -238,31 +237,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       case 'moveRange':
       case 'copyRange':
-        if (op.op === 'moveRange' || (!op.filterColumn && (op.paste ?? 'all') === 'all')) {
-          // the save moves and copies the rules of the file, before it writes the batch's
-          const source = name(op.sourceSheetId ?? op.sheetId)
-          const from = parseRange(op.source)
-          const kind = op.op === 'copyRange' ? 'copy_range' : 'move_range'
-          const to = copyTargetBounds({ ...op, op: kind } as never)
-          const dest = name(op.sheetId)
-          const given = (sheet: string, area: RangeBounds) =>
-            [...(cf.get(sheet)?.rules ?? []), ...(dv.get(sheet)?.rules ?? [])].filter(
-              ({ ranges }) => ranges.some((range) => areasOverlap(range, area)),
-            )
-          const [taken, covered] = [given(source, from), given(dest, to)]
-          // a fill down inside the rule's own range needs nothing
-          const fills = (rule: (typeof taken)[number]) =>
-            source === dest &&
-            taken.includes(rule) &&
-            rule.ranges.some((range) => holds(range, from) && holds(range, to))
-          if (![...taken, ...covered].every(fills))
-            reject(
-              i,
-              op.op,
-              'its cells have a validation or conditional format given earlier in this batch; send this op in a later batch',
-            )
-          if (op.op === 'moveRange') moveRules([cf, dv], source, { from, to, toSheet: dest })
-        }
+        carryRules(op, name, [cf, dv], (message) => reject(i, op.op, message))
         carryAnnotations(
           op,
           name,
@@ -270,9 +245,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           notes,
           hyperlinks,
           (message) => reject(i, op.op, message),
-          cellAfter(ops as unknown as BatchOp[], ops.indexOf(op), op.sheetId),
-          (sheet) => cellBefore(ops as unknown as BatchOp[], ops.indexOf(op), sheet),
-          (sheet) => cellAfter(ops.slice(0, ops.indexOf(op)) as unknown as BatchOp[], -1, sheet),
+          ops as unknown as BatchOp[],
         )
         break
       case 'setHyperlink': {

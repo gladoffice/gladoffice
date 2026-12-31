@@ -13,6 +13,7 @@ import {
   ownCell,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import {
@@ -48,7 +49,7 @@ import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
-import type { cellAfter, cellBefore } from './xlsx-batch-order'
+import { cellAfter, cellBefore, type BatchOp } from './xlsx-batch-order'
 import type { FileFilter, SheetFileState } from './xlsx-gateway-payloads'
 import { officePicture } from './picture-convert'
 
@@ -358,10 +359,40 @@ export function ruleFrom(
   return cut
 }
 
-type RuleDrafts = ReadonlyMap<string, { rules: { rule: object }[] }>
+type RuleDrafts = ReadonlyMap<string, { rules: { rule: object; ranges: RangeBounds[] }[] }>
+
+/**
+ * The save moves and copies the rules of the file, before it writes the batch's: refused where
+ * that would leave one of the batch's behind.
+ */
+export function carryRules(
+  op: Extract<SheetOperation, { op: 'moveRange' | 'copyRange' }>,
+  name: (id: string) => string,
+  drafts: readonly RuleDrafts[],
+  reject: (message: string) => never,
+): void {
+  const copy = op.op === 'copyRange'
+  if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
+  const source = name(op.sourceSheetId ?? op.sheetId)
+  const dest = name(op.sheetId)
+  const from = parseRange(op.source)
+  const to = copyTargetBounds({ ...op, op: copy ? 'copy_range' : 'move_range' })
+  const given = (sheet: string, area: RangeBounds) =>
+    drafts
+      .flatMap((draft) => draft.get(sheet)?.rules ?? [])
+      .filter(({ ranges }) => ranges.some((range) => areasOverlap(range, area)))
+  // a fill down inside the rule's own range needs nothing
+  const fills = ({ ranges }: { ranges: RangeBounds[] }) =>
+    source === dest && ranges.some((range) => holds(range, from) && holds(range, to))
+  if (![...given(source, from), ...given(dest, to)].every(fills))
+    reject(
+      'its cells have a validation or conditional format given earlier in this batch; send this op in a later batch',
+    )
+  if (!copy) moveRules(drafts, source, { from, to, toSheet: dest })
+}
 
 /** The rules the batch gave read the cells where a cut puts them. */
-export function moveRules(
+function moveRules(
   drafts: readonly RuleDrafts[],
   source: string,
   cut: { from: RangeBounds; to: RangeBounds; toSheet: string },
@@ -401,11 +432,10 @@ export function carryAnnotations(
   notes: Map<string, SheetNote[]>,
   edits: Map<string, Link[]>,
   reject: (message: string) => never,
-  after: ReturnType<typeof cellAfter>,
-  back: (sheetId: string) => ReturnType<typeof cellBefore>,
-  /** from a cell of the file to its place at the op */
-  until: (sheetId: string) => ReturnType<typeof cellAfter>,
+  ops: readonly BatchOp[],
 ) {
+  const index = ops.indexOf(op as unknown as BatchOp)
+  const after = cellAfter(ops, index, op.sheetId)
   const copy = op.op === 'copyRange'
   if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
   const source = name(op.sourceSheetId ?? op.sheetId)
@@ -420,7 +450,7 @@ export function carryAnnotations(
   for (const sheet of sheets) {
     const state = file(sheet)
     const sheetId = sheet === dest ? op.sheetId : (op.sourceSheetId ?? op.sheetId)
-    const before = back(sheetId)
+    const before = cellBefore(ops, index, sheetId)
     const mover = cellMover(sheet, move)
     const go = (row: number, column: number) => {
       const was = before(row, column)
@@ -484,8 +514,9 @@ export function carryAnnotations(
 
     // what stands in rows or columns deleted later is in neither list, and leaves with its cell
     if (sheet !== source) continue
+    const until = cellAfter(ops.slice(0, index), -1, sheetId)
     state.cut = state.cut?.filter((one) => {
-      const was = until(sheetId)(one.row, one.column)
+      const was = until(one.row, one.column)
       if (!was || !holds(from, parseRange(formatAddress(was.row, was.column)))) return true
       const at = copy ? null : mover(was.row, was.column)
       const put = copy ? copied(was) : at && after(at.row, at.column)
