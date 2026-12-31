@@ -96,7 +96,7 @@
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
       opacity={node.opacity}
-      {@attach (element) => element.replaceChildren(...drawnMarkup(markup))}
+      {@attach (element: Element) => element.replaceChildren(...drawnMarkup(markup))}
     ></g>
   {:else}
     <g

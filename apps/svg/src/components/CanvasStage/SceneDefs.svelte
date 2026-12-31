@@ -72,7 +72,7 @@
 
 {#each [made, kept] as markup, index (index)}
   {#if markup}
-    <defs {@attach (element) => element.replaceChildren(...drawnMarkup(markup))}></defs>
+    <defs {@attach (element: Element) => element.replaceChildren(...drawnMarkup(markup))}></defs>
   {/if}
 {/each}
 <defs>
