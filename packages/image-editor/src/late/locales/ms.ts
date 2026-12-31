@@ -24,6 +24,17 @@ export default {
   ocrAddLayers: 'Tambah sebagai lapisan teks',
   ocrTooManyLayers:
     '{count} lapisan teks memerlukan {mb} MB, melebihi had {limit} MB. Pilih lebih sedikit baris dan jalankan pengecaman semula, atau salin teks.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrChanged: 'The picture has changed. Recognize the text again.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Pintar',
   aiFillHint:
     'Buang objek atau cela pada imej menggunakan model AI. Model akan dimuat turun ketika digunakan buat kali pertama (kira-kira 14 MB).',

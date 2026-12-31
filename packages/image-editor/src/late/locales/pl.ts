@@ -23,6 +23,17 @@ export default {
   ocrAddLayers: 'Dodaj jako warstwy tekstowe',
   ocrTooManyLayers:
     'Liczba warstw tekstowych: {count}. Potrzeba na nie {mb} MB, a limit to {limit} MB. Zaznacz mniej wierszy i ponownie rozpoznaj tekst albo go skopiuj.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrChanged: 'The picture has changed. Recognize the text again.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Inteligentne',
   aiFillHint:
     'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI. Przy pierwszym użyciu model zostanie pobrany (około 14 MB).',

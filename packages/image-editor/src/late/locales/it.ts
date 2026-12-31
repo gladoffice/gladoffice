@@ -23,6 +23,17 @@ export default {
   ocrAddLayers: 'Aggiungi come livelli di testo',
   ocrTooManyLayers:
     'Livelli di testo da creare: {count}. Servirebbero {mb} MB, oltre il limite di {limit} MB. Seleziona meno righe e ripeti il riconoscimento oppure copia il testo.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrChanged: 'The picture has changed. Recognize the text again.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Intelligente',
   aiFillHint:
     'Rimuove oggetti o imperfezioni con un modello di IA. Il modello viene scaricato al primo utilizzo (circa 14 MB).',

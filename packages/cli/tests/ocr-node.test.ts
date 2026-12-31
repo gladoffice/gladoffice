@@ -123,6 +123,34 @@ describe('OCR without the app', () => {
     expect(added.json().detail.layers).toBe(1 + lines.length)
   }, 300_000)
 
+  it('recognizeText replace puts text layers in the fonts found over the repaired ground', async () => {
+    const dir = tempDir()
+    const out = join(dir, 'real.gladimage')
+    const path = join(dir, 'scan.png')
+    copyFileSync(resolve(__dirname, '../../pdf2docx/ocr-helper/fixtures/smoke-en.png'), path)
+    writeFileSync(
+      join(dir, 'ops.json'),
+      JSON.stringify([{ op: 'recognizeText', language: 'eng', replace: true }]),
+    )
+    const r = await run([
+      'image',
+      'apply',
+      path,
+      '--ops',
+      join(dir, 'ops.json'),
+      '--out',
+      out,
+      '--json',
+    ])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const { detail } = r.json()
+    const [, replaced, lines] = /; replaced (\d+) of (\d+) line/.exec(detail.records[0])!
+    expect(replaced).toBe(lines)
+    expect(detail.records[0]).toMatch(/"fonts":\["[^"]+ \d00/)
+    // the picture, the repaired ground and a layer a line
+    expect(detail.layers).toBe(2 + Number(lines))
+  }, 300_000)
+
   it('recognizeText without its language data is refused alone, with what to do', async () => {
     const dir = tempDir()
     const path = join(dir, 'scan.png')

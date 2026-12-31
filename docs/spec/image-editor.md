@@ -2096,9 +2096,25 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   the AI op's `addLayers` (512 MB of layers, `textLayersSize` in `src/ocr/lines.ts`) it adds
   none and stays open, saying why: "{count} text layers would take {mb} MB, more than
   {limit} MB. Select fewer lines and recognize again, or copy the text." (review 2026-12-16).
+- **Identify font** (decision 2026-11-27, built 2026-12-31; fonts.md, Identify a font). Under
+  the text, for one line: the tallest, or another chosen in **Line** when there are several.
+  **Closest fonts** then lists up to five GladOffice fonts, the best first and chosen, each name
+  beside the line's longest word drawn in it. "Comparing fonts…" shows the percentage and can
+  be cancelled. No font near says "No similar font was found."; fonts that cannot be had say so
+  and to check the connection. Nothing is loaded before the button is pressed.
+- **Replace with editable text** makes that line real text in the chosen font (it identifies
+  first when that was not done): the line's ink is filled from around it, as content-aware fill
+  does, on a layer **Repaired ground** above all others, and over it goes a text layer of the
+  measured size, place, turn and colour. One undo step, and the picture's own layers are not
+  touched. The Text tool draws regular and bold, so a weight from 600 up is bold and any other
+  is regular. The dialog stays open for the next line; a line whose text
+  layer is there is not replaced twice; undo, and another font can be tried.
+  A picture changed since it was read says "The picture has changed. Recognize the text again."
+  Text on a transparent ground is not replaced: no layer above could hide it. Cancel, also while
+  the text is drawn, leaves the picture as it was.
 - **Close** (or Escape) closes the dialog; it changes nothing by itself.
 - **AI** (owner correction, 2026-12-07: OCR is offered to AI). The op `recognizeText
-{language?, addLayers?}` (picture group, `src/agent/ocr.ts`) is the dialog's own reading:
+{language?, addLayers?, identifyFonts?, replace?}` (picture group, `src/agent/ocr.ts`) is the dialog's own reading:
   the same area, engine, orientation and lines. `language` is one of the 21 Tesseract codes
   (English is read beside it, as `ocrLanguagesWith` gives); without it, the language last
   chosen in either OCR dialog, else the interface language's. The text comes back in the
@@ -2111,13 +2127,22 @@ right, bottom], "block" }` in picture pixels, and the picture is unchanged. `add
   300 dpi letter page holds about 15), naming the size and the way out: select fewer lines,
   or read without `addLayers` (review 2026-12-16: 60 lines at 600 dpi took about 7.5 GB and
   crashed the tab). The Image tab's summary of a run that changed neither the picture nor the
-  selection is "Read the picture".
+  selection is "Read the picture". `identifyFonts: true` adds to each line `"fonts"`, up to five
+  as `"Lato 700"` or `"Lora 400 italic"`, and `"color"`; `replace: true` does that and what
+  Replace with editable text does, with the best font, for every line, over one repaired ground.
+  It is for clean graphics (posters, screenshots,
+  exports), not for photographs, whose text is often misread. A line read unsurely (its words'
+  confidence, by their length, under 74 of 100) or taller than 80 % of the picture is left as it is,
+  and the summary says how many and which: "left 4 of 15 line(s) that were read unsurely: […]". The
+  dialog has no such rule: there a person picks the line. A line without a font, or on a
+  transparent ground, keeps its ink, and the summary says how many
+  were replaced; none, or no text at all, is a refusal, so the file is not written. At most 30 lines at once, the same memory bound, and not together with `addLayers`.
 - **One core.** Reading a picture (`readPicture`, `src/ocr/read.ts`: the best orientation, each
   turn encoded as PNG) is shared: the Image tab encodes with the browser's codec and takes its
   own origin's language files; the command line (`gladoffice image apply`, MCP `image_apply`)
   runs the same `@gladoffice/ocr` in Node with the language data of `image read --ocr`
   (pdf-agent.md, OCR without the app). There the default language is English; a batch of
-  recognizeText without `addLayers` and other reads writes nothing; and language data that
+  recognizeText without `addLayers` or `replace` and other reads writes nothing; and language data that
   cannot be had refuses the op as `unavailable` with what to do, so best-effort keeps the
   ops before it.
 
@@ -2129,7 +2154,21 @@ none`, `says when there is no text, and is refused where no recognizer runs`,
 language's`, `the summary gives each line with its box`; CLI
 (`packages/cli/tests/ocr-node.test.ts`): `image apply recognizeText reads a picture here and
 leaves its file as it is` (the real recognizer), `recognizeText without its language data is
-refused alone, with what to do`.
+refused alone, with what to do`, `recognizeText replace puts text layers in the fonts found over
+the repaired ground`.
+
+Acceptance (`tests/ocr-fonts.test.ts`, the recognizer and the font finder faked):
+`identifyFonts gives each line's fonts and colour and changes nothing`, `replace repairs the
+ground and lays each line over it in its font, as one step`, `a turned line keeps its turn,
+through a reading turned a quarter too`, `a line that cannot be placed keeps its ink, and
+nothing placed is refused`, `refuses replace with addLayers, and more lines than fonts are found
+for at once`, `replace in a picture without text, or on a transparent ground, is refused and
+writes nothing`, `a line read in the default language is compared in it`, `replace leaves the lines read
+unsurely, and one as tall as the picture, and says which`, `Replace in a picture
+changed since it was read asks to recognize again`, `Cancel while a text is drawn leaves the
+picture as it was`, `Identify font lists the closest fonts of the tallest line with a sample of its
+word`, `Replace with editable text puts the chosen font over the repaired ground, one undo
+step`, `says when no font is near or the fonts cannot be had, changing nothing`.
 
 Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
 `the Image menu has Recognize text after Remove background`,

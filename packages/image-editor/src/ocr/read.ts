@@ -10,7 +10,7 @@ import {
 import type { Pixels } from '../pixels'
 import { turnPixels, type Turn } from '../size/turn'
 
-const TURNS: Record<Exclude<OcrRotation, 0>, Turn> = { 1: 'right', 2: 'half', 3: 'left' }
+export const TURNS: Record<Exclude<OcrRotation, 0>, Turn> = { 1: 'right', 2: 'half', 3: 'left' }
 
 /** reads `pixels` on `worker`, each turn as the PNG `encode` gives; `beforePass` may throw to stop */
 export function readPicture(

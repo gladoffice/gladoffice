@@ -42,7 +42,12 @@ import {
 import { outputForm } from '../package-folder'
 import { pictureBrowser } from '../formats/image-browser'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
-import { cutoutModelDir, denoiseModelDir, pictureLibrary } from '../resources'
+import {
+  configureLocalFontFiles,
+  cutoutModelDir,
+  denoiseModelDir,
+  pictureLibrary,
+} from '../resources'
 
 const VERBS = ['read', 'apply']
 /** image read's sections: the editor's own, and the preview alone */
@@ -307,8 +312,12 @@ async function apply(
             // no WebP decoder here: the brush's tips and papers are drawn, as their files were
             brushMedia: async (id) =>
               (await import('@gladoffice/image-editor/brush/draw-media')).drawnBrushMedia(id),
-            text: async (doc, spec) =>
-              (await import('../formats/image-text')).headlessText(doc, spec),
+            text: async (doc, spec, transform) =>
+              (await import('../formats/image-text')).headlessText(doc, spec, transform),
+            fonts: async () => {
+              configureLocalFontFiles()
+              return import('@gladoffice/fonts/identify')
+            },
             ...(find ? { subject: (p: Pixels) => subject(p, find) } : {}),
             ...(denoise ? { denoise } : {}),
             ocr: async (pixels, language) =>
@@ -342,10 +351,15 @@ async function apply(
   // a file keeps
   const selecting = new Set(imageOps().flatMap((d) => (d.group === 'select' ? [d.op] : [])))
   const reads = (op: unknown) => {
-    const o = op as { op?: unknown; analyse?: unknown; addLayers?: unknown } | null
+    const o = op as {
+      op?: unknown
+      analyse?: unknown
+      addLayers?: unknown
+      replace?: unknown
+    } | null
     return (
       o?.op === 'pickColor' ||
-      (o?.op === RECOGNIZE_TEXT_OP && !o.addLayers) ||
+      (o?.op === RECOGNIZE_TEXT_OP && !o.addLayers && !o.replace) ||
       (o?.op === 'autoEnhance' && o.analyse === true) ||
       selecting.has(String(o?.op))
     )

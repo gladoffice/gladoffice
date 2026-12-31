@@ -24,6 +24,17 @@ export default {
   ocrAddLayers: 'Adicionar como camadas de texto',
   ocrTooManyLayers:
     'Camadas de texto: {count}. Seriam necessários {mb} MB, acima do limite de {limit} MB. Selecione menos linhas e repita o reconhecimento ou copie o texto.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrChanged: 'The picture has changed. Recognize the text again.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Inteligente',
   aiFillHint:
     'Remove objetos ou imperfeições com um modelo de IA. O modelo é baixado no primeiro uso (cerca de 14 MB).',

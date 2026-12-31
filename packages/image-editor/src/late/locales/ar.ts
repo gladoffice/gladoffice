@@ -23,6 +23,17 @@ export default {
   ocrAddLayers: 'إضافة كطبقات نصية',
   ocrTooManyLayers:
     'سيبلغ عدد طبقات النص {count}، وستتطلب {mb} MB، وهو أكثر من الحد المسموح به ({limit} MB). حدّد أسطرًا أقل وأعد التعرّف على النص، أو انسخ النص.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrChanged: 'The picture has changed. Recognize the text again.',
+  ocrGround: 'Repaired ground',
   smartFill: 'ذكي',
   aiFillHint:
     'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي. يُنزّل النموذج عند أول استخدام (حوالي 14 MB).',

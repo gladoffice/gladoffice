@@ -46,6 +46,7 @@ import { en as late } from '../late/locales/en'
 import type { LateKey } from '../late/strings.svelte'
 import { normal, rotateByAngle } from '../rotate/angle'
 import type { TextSpec } from '../text/commit'
+import type { Affine } from '../text/affine'
 import { textBoxOf } from '../text/extra'
 import {
   normalizeOps,
@@ -77,6 +78,7 @@ import { layerStyleOp } from './layer-style'
 import { warpOf } from './fields'
 import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
+import type { LoadFinder } from '../ocr/fonts'
 import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
 import type { Fill } from '../patch'
 import type { GrayMap } from '../brush/grain'
@@ -102,9 +104,13 @@ export interface ApplyEnv {
   /** Smart Denoise's model: `picture` at its size with its own alpha */
   denoise?(picture: Pixels): Promise<Pixels>
   /** draws a text into a new layer named after it (one step) */
-  text?(doc: PictureDoc, spec: TextSpec): Promise<void>
+  text?(doc: PictureDoc, spec: TextSpec, transform?: Affine): Promise<void>
+  /** the font finder (recognizeText's identifyFonts and replace), where the page's own import will not do */
+  fonts?: LoadFinder
   /** the text recognizer (recognizeText) */
   ocr?: OcrRead
+  /** the language it reads in when the op names none: Chinese and Japanese fonts are told by it */
+  ocrLanguage?: string
   /**
    * a library picture by its name from picture_search, or in the app a picture the user
    * attached ("attachment:<index>"), on the command line a picture file; null when there

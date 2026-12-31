@@ -24,6 +24,17 @@ export default {
   ocrAddLayers: 'Thêm dưới dạng lớp văn bản',
   ocrTooManyLayers:
     '{count} lớp văn bản sẽ cần {mb} MB, vượt giới hạn {limit} MB. Hãy chọn ít dòng hơn rồi nhận dạng lại hoặc sao chép văn bản.',
+  ocrLine: 'Line',
+  ocrIdentifyFont: 'Identify font',
+  ocrComparing: 'Comparing fonts… {percent}',
+  ocrFonts: 'Closest fonts',
+  ocrNoFont: 'No similar font was found.',
+  ocrFontFailed: 'The fonts could not be compared. Check the connection and try again.',
+  ocrReplace: 'Replace with editable text',
+  ocrReplacing: 'Replacing the text… {percent}',
+  ocrReplaceFailed: 'The text could not be replaced.',
+  ocrChanged: 'The picture has changed. Recognize the text again.',
+  ocrGround: 'Repaired ground',
   smartFill: 'Thông minh',
   aiFillHint:
     'Xóa vật thể hoặc khuyết điểm bằng mô hình AI. Mô hình được tải xuống ở lần dùng đầu tiên (khoảng 14 MB).',

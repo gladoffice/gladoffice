@@ -227,6 +227,8 @@ export function assets(hosted = hostedFonts, release = process.argv.includes('--
         `skills/${skill}/${name}`,
       ]),
     ),
+    // the font finder's descriptors, for image apply's recognizeText (docs/spec/fonts.md)
+    [join(repo, 'packages/fonts/src/identify/font-shapes.bin'), 'font-shapes.bin'],
     // music: the editor's MP3 encoder and the synthesizer's data files (docs/spec/music.md)
     [join(repo, 'packages/audio-core/src/encoders/rusty_mp3.wasm'), 'rusty_mp3.wasm'],
     // the bundled AAC-LC encoder an MP4's sound needs where Chrome has none (fdk-aac-free,

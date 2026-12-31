@@ -176,11 +176,12 @@ export function createPictureAgentSurface(
         if (done !== step) run.progress({ done: (step = done), total: 100 })
       })
     },
-    text: async (doc: PictureDoc, spec: TextSpec) => {
+    text: async (doc: PictureDoc, spec: TextSpec, transform) => {
       // a Stop between recognizeText's lines: the batch fails and rolls back
       if (run.signal.aborted) throw new Error('the run was stopped: nothing changed')
-      return (await import('../text/commit')).commitText({ doc }, spec)
+      return (await import('../text/commit')).commitText({ doc }, spec, transform)
     },
+    ocrLanguage: rememberedOcrLanguage(host.lang?.() ?? 'en'),
     // Recognize text's reading and language files, from our own origin, loaded on use
     ocr: async (pixels, language) => {
       const { recognize } = await import('../ocr/engine')
@@ -191,6 +192,23 @@ export function createPictureAgentSurface(
         const done = Math.floor(share * 10)
         if (done !== tenth) run.progress({ done: (tenth = done), total: 10 })
       })
+    },
+    // some seconds a line: each tenth keeps the call alive, and a Stop ends it
+    fonts: async () => {
+      const finder = await (await import('../ocr/fonts')).loadFinder()
+      let tenth = -1
+      return {
+        ...finder,
+        identifyFont: (picture, words, options) =>
+          finder.identifyFont(picture, words, {
+            ...options,
+            signal: run.signal,
+            progress: (share) => {
+              const done = Math.floor(share * 10)
+              if (done !== tenth) run.progress({ done: (tenth = done), total: 10 })
+            },
+          }),
+      }
     },
     library: async (wanted) => {
       // a picture the user attached (image-editor.md, AI: picture), checked by its bytes

@@ -18,6 +18,8 @@
     "./woff2": "./src/woff2.ts",
     "./embed": "./src/embed/index.ts",
     "./sfnt": "./src/sfnt.ts",
+    "./identify": "./src/identify/index.ts",
+    "./shaping": "./src/shaping.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
     "./FontEmbedList.svelte": "./src/FontEmbedList.svelte",
     "./FontScopeChoice.svelte": "./src/FontScopeChoice.svelte",
