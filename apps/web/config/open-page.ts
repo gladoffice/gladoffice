@@ -87,7 +87,8 @@ export function writeOpenPage(dist: string, downloads: boolean): void {
 export const openPage = (dist: string, site: boolean, downloads: boolean): Plugin => ({
   name: 'gladoffice-open-page',
   apply: 'build',
-  closeBundle() {
-    if (site) writeOpenPage(dist, downloads)
+  // after a failed build too, where a missing dist would hide what went wrong
+  closeBundle(error) {
+    if (site && !error) writeOpenPage(dist, downloads)
   },
 })
