@@ -40,6 +40,61 @@ const styleIssues = (d: ReturnType<typeof doc>, style: StyleRules | null = RULES
     (i) => i.check === 'style',
   )
 
+describe('design critic: a page’s fonts and colors', () => {
+  const found = (d: ReturnType<typeof doc>, check: 'fonts' | 'colors') =>
+    critiqueDesign(d, { layouter: estimateLayouter }).filter((i) => i.check === check)
+
+  it('fonts and colors flag a page with too many of each', () => {
+    const fonts = ['Inter', 'Lora', 'Oswald', 'Roboto'].map((f, i) =>
+      createText({ fontSize: 40, id: `f${i}`, text: f, fontFamily: f, y: 100 + i * 120 }),
+    )
+    expect(found(doc(fonts), 'fonts')).toHaveLength(1)
+    expect(found(doc(fonts.slice(0, 2)), 'fonts')).toEqual([])
+    const hues = [
+      '#e11d48',
+      '#f97316',
+      '#eab308',
+      '#22c55e',
+      '#06b6d4',
+      '#3b82f6',
+      '#8b5cf6',
+      '#d946ef',
+      '#78350f',
+    ]
+    const shapes = hues.map((fill, i) =>
+      createShape({ id: `h${i}`, fill, x: 40 + i * 200, y: 700, width: 150, height: 150 }),
+    )
+    expect(found(doc(shapes), 'colors')[0]!.severity).toBe('warn')
+    // three hues and the white page are four families
+    expect(found(doc(shapes.slice(0, 3)), 'colors')).toEqual([])
+  })
+
+  it('colors passes a page whose notes declare a spectrum or data palette', () => {
+    const hues = [
+      '#e11d48',
+      '#f97316',
+      '#eab308',
+      '#22c55e',
+      '#06b6d4',
+      '#3b82f6',
+      '#8b5cf6',
+      '#d946ef',
+    ]
+    const bands = hues.map((fill, i) =>
+      createShape({ id: `b${i}`, fill, x: 40 + i * 200, y: 700, width: 150, height: 150 }),
+    )
+    const film = () => ({ ...doc(bands), kind: 'video' as const })
+    const flagged = found(film(), 'colors')
+    expect(flagged).toHaveLength(1)
+    expect(flagged[0]!.fix).toContain('palette spectrum')
+    for (const notes of ['palette spectrum', 'key 1200\npalette: data']) {
+      const d = film()
+      d.pages[0]!.notes = notes
+      expect(found(d, 'colors')).toEqual([])
+    }
+  })
+})
+
 describe('design critic: style', () => {
   it("style flags a never item, a gradient, a shadow, a round corner and a never hue, with the style's alternative", () => {
     const card = createShape({
