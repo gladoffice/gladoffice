@@ -524,6 +524,7 @@ export async function mountEditor(
             lastModified: Date.now(),
           })
       : undefined,
+    confirm: context.platform?.dialogs?.confirm,
     storage: context.platform?.settings,
     desktop: context.platform?.app === 'desktop',
     onTitle: (title) => {

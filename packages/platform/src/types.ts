@@ -749,6 +749,8 @@ export type ExportMethod = SaveResult['method'] | 'picker-failed'
 export interface ConfirmLabels {
   title?: string
   confirm?: string
+  /** the replaced fonts it asks about: agreed to once per open document (font-embedding.md, 10) */
+  fonts?: string[]
 }
 
 export interface Platform {

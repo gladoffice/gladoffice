@@ -285,6 +285,8 @@ export type EditorToShell =
       alone?: boolean
       title?: string
       button?: string
+      /** the replaced fonts it asks about (`ConfirmLabels.fonts`) */
+      fonts?: string[]
     }
   /**
    * a blank document of a kind, or an unsaved one the editor derived (`file`); `untitled`: it
