@@ -168,6 +168,11 @@
           "notice": "converter"
         },
         {
+          "id": "glad",
+          "ext": "glad",
+          "via": "outline-deck"
+        },
+        {
           "id": "xlsm",
           "ext": "xlsm",
           "via": "save",

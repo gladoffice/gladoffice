@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: Apache-2.0
+// A table as chart slides (docs/spec/conversions.md, 13).
+import { parseCsv } from '@gladoffice/platform/table-records'
+import { describe, expect, it } from 'vitest'
+import { tableDeck } from './table-deck'
+
+const charts = (csv: string) =>
+  tableDeck(parseCsv(csv), 'Sales')!.pages.flatMap((page) =>
+    page.elements.flatMap((el) => (el.type === 'chart' ? [el.chart] : [])),
+  )
+const titles = (csv: string) =>
+  tableDeck(parseCsv(csv), 'Sales')!.pages.map((page) =>
+    page.elements.flatMap((el) => (el.type === 'text' ? [el.text] : [])),
+  )
+
+describe('a table as chart slides', () => {
+  it('columns of a like size share a chart, others have their own', () => {
+    const csv = 'Region,Plan,Actual,Staff\nNorth,"1,200",1300,4\nSouth,900,850,3'
+    expect(titles(csv)).toEqual([['Sales'], ['Plan, Actual'], ['Staff']])
+    const [money, staff] = charts(csv)
+    expect(money).toMatchObject({
+      type: 'column',
+      categories: ['North', 'South'],
+      series: [
+        { name: 'Plan', values: [1200, 900] },
+        { name: 'Actual', values: [1300, 850] },
+      ],
+      legend: 'bottom',
+    })
+    expect(staff).toMatchObject({ legend: 'none', series: [{ name: 'Staff', values: [4, 3] }] })
+  })
+
+  it('years, dates and quarters are a line', () => {
+    expect(charts('Year,Visitors\n2024,10\n2025,12\n2026,19')[0]).toMatchObject({
+      type: 'line',
+      categories: ['2024', '2025', '2026'],
+    })
+    expect(charts('When,Rain\n2026-01-02,1\n2026-01-03,2')[0]!.type).toBe('line')
+    expect(charts('Quarter,Rain\nQ1 2026,1\nQ2 2026,2')[0]!.type).toBe('line')
+  })
+
+  it('shares of one whole are a doughnut', () => {
+    expect(charts('Source,Share\nSun,45%\nWind,35%\nGas,20%')[0]!.type).toBe('doughnut')
+    expect(charts('Source,Growth\nSun,45%\nWind,3%\nGas,20%')[0]!.type).toBe('column')
+  })
+
+  it('a long table shows its largest rows and says how many of all', () => {
+    const rows = Array.from({ length: 30 }, (_, i) => `Town ${i},${i * 10}`).join('\n')
+    const [chart] = charts(`Town,People\n${rows}`)
+    expect(chart).toMatchObject({ type: 'bar' })
+    expect(chart!.categories).toHaveLength(10)
+    // the first category is drawn at the bottom
+    expect(chart!.categories.at(-1)).toBe('Town 29')
+    expect(titles(`Town,People\n${rows}`)[1]).toEqual(['People', '10 / 30'])
+  })
+
+  it('reads decimal commas, currency and negative numbers, and leaves row numbers out', () => {
+    const csv = 'Id;Item;Price;Change\n1;Tea;€ 1.234,50;-3,5\n2;Ink;€ 12,00;(2)'
+    expect(titles(csv).slice(1)).toEqual([['Price'], ['Change']])
+    expect(charts(csv).map((c) => c.series[0]!.values)).toEqual([
+      [1234.5, 12],
+      [-3.5, -2],
+    ])
+  })
+
+  it('a row of totals is not a category', () => {
+    expect(charts('Town,People\nLyon,5\nNice,3\nAll,8')[0]!.categories).toEqual(['Lyon', 'Nice'])
+  })
+
+  it('a table without numbers has no slides', () => {
+    expect(tableDeck(parseCsv('Name,Town\nAna,Lyon'), 'x')).toBeNull()
+    expect(tableDeck([], 'x')).toBeNull()
+  })
+})

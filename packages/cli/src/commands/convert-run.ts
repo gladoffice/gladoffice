@@ -503,6 +503,10 @@ async function produce(
       throw err
     }
   }
+  if (to === 'glad' && ['csv', 'xlsx', 'xlsm'].includes(from)) {
+    const { tableDesign } = await import('../formats/table-deck')
+    return tableDesign(input, from === 'csv', args, ctx)
+  }
   if (to === 'glad') {
     const { outlineDesign } = await import('../formats/outline')
     const markdown =

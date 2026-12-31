@@ -140,7 +140,7 @@ const combineFiles: ConversionTarget = {
   from: PDF_ADD_FILES.filter((ext) => ext !== 'pdf'),
 }
 
-/** headings and lists as slides (conversions.md, 12); plain text has none */
+/** headings and lists as slides (conversions.md, 12; plain text has none), a sheet's numbers as charts (13) */
 const outlineDeck: Offer = {
   format: { id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME },
   via: 'outline-deck',
@@ -181,6 +181,7 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
       // an .xlsm with macros also lists .xlsx (conversions.md, 11)
       ...save(sheetsSaveFormats(`a.${ext}`, ['xls', 'ods'], ext === 'xlsm'), CONVERTER),
       ...exported(SHEETS_EXPORT_FORMATS),
+      outlineDeck,
     ],
     slides: (ext) =>
       (['deck', 'design'] as const).map((docKind) => ({

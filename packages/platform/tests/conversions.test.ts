@@ -58,6 +58,14 @@ describe('the conversion table', () => {
     expect(exts('plan.txt')).not.toContain('docs:glad')
   })
 
+  it('a table reaches a presentation by its columns of numbers', () => {
+    for (const name of ['sales.csv', 'sales.xlsx', 'sales.ods'])
+      expect(targetsFor(name)).toContainEqual({
+        kind: 'sheets',
+        target: expect.objectContaining({ ext: 'glad', via: 'outline-deck' }),
+      })
+  })
+
   it('a format only a dialog writes comes last and only where nothing else writes it', () => {
     const md = targetsFor('notes.md')
     // no dialog-only target is left for Markdown; each extension is offered once

@@ -35,7 +35,8 @@ export const ROUTES: Record<string, readonly string[]> = {
   // and PDF); `.ai` is Illustrator's, saved with its PDF part
   pdf: ['docx', 'pptx', 'xlsx', 'svg'],
   ai: ['svg'],
-  csv: ['xlsx'],
+  // glad: its columns of numbers as chart slides (conversions.md, 13)
+  csv: ['xlsx', 'glad'],
   xls: ['xlsx'],
   xlsb: ['xlsx'],
   ods: ['xlsx'],
@@ -46,8 +47,8 @@ export const ROUTES: Record<string, readonly string[]> = {
   docm: ['dotm'],
   potm: ['pptm'],
   ppsm: ['pptm'],
-  xlsx: ['csv', 'tsv', 'json', 'html', 'gladsheet'],
-  xlsm: ['csv', 'gladsheet'],
+  xlsx: ['csv', 'tsv', 'json', 'html', 'gladsheet', 'glad'],
+  xlsm: ['csv', 'gladsheet', 'glad'],
   // music (docs/spec/music.md, Command line and MCP)
   gladmusic: ['musicxml', 'mid', 'midi', 'abc'],
   abc: ['gladmusic'],
@@ -174,7 +175,7 @@ export const convertCommand: CommandDef = {
       name: 'sheet',
       value: 'name',
       description:
-        'xlsx→csv/tsv/json: the sheet (default: active); xlsx→pdf: that sheet alone (default: every visible sheet)',
+        'xlsx→csv/tsv/json/glad: the sheet (default: active); xlsx→pdf: that sheet alone (default: every visible sheet)',
     },
     {
       name: 'formatted',

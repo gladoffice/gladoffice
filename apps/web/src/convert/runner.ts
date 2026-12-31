@@ -300,18 +300,19 @@ async function convertOne(
     return { bytes: pdf, mimeType: 'application/pdf' }
   }
   if (target.via === 'outline-deck') {
-    const { markdownToDeck } = await import('./outline')
-    // a Markdown file as it is, any other as Docs saves it
-    const source = /\.(md|markdown)$/i.test(file.name)
+    const { csvToDeck, markdownToDeck } = await import('./outline')
+    const id = kind === 'sheets' ? 'csv' : 'md'
+    // a Markdown or CSV file as it is, any other as its editor saves it
+    const source = /\.(md|markdown|csv)$/i.test(file.name)
       ? { bytes, notes: [] }
       : await convertOne(
           file,
-          { kind, target: { id: 'md', ext: 'md', via: 'save' } },
+          { kind, target: { id, ext: id, via: 'save' } },
           settings,
           options,
           batch,
         )
-    const deck = await markdownToDeck(source.bytes, stemOf(file.name))
+    const deck = await (id === 'csv' ? csvToDeck : markdownToDeck)(source.bytes, stemOf(file.name))
     return { ...deck, notes: [...(source.notes ?? []), ...(deck.notes ?? [])] }
   }
   const pageEditor = pageEditors[kind]

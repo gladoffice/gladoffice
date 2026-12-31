@@ -1655,6 +1655,30 @@ document becomes a presentation through its Markdown` (`apps/web/tests/convert-r
 `a document reaches a presentation by its headings, plain text does not`
 (`packages/platform/tests/conversions.test.ts`); the matrix rows `md→glad`, `docx→glad`.
 
+## 13. A table as chart slides (decision 2026-12-31)
+
+A table's numbers become a `.glad` presentation of charts, without AI, in Batch convert, the CLI
+and MCP. One core, `tableDeck(rows, name)` (`packages/artboard/src/agent/table-deck.ts`): the
+file's name on a title slide, then a chart a slide, titled with its columns' names. The first
+row names the columns; a workbook gives its active sheet (`--sheet` on the command line).
+
+- **Labels**: the first column when it holds years, dates or quarters, else the first column
+  that is not numbers; without one, the row numbers. A column counts as numbers when four of
+  five filled cells are: with thousands and decimal marks of either kind, a currency sign, a
+  percent sign or accounting brackets. Columns named as row keys (Id, No., #, Code…) are left out.
+- **Which columns share a chart**: neighbours in the same unit whose largest values are at most
+  5 times apart, up to four.
+- **The type**: rows in time are a line; one column of two to six shares that add up to 100 % (or
+  1. a doughnut; other tables columns, and with more than 12 rows the 10 largest as bars, with
+     "10 / 48" under the title. A last row that adds up the others is left out.
+- A table without a column of numbers is refused with that reason. There is no `--template`:
+  templates have no place for a chart of any size yet.
+
+Acceptance: `packages/artboard/src/agent/table-deck.test.ts` (each rule above); `a sheet becomes
+chart slides, a CSV as it is, a workbook through its CSV` (`apps/web/tests/convert-runner.test.ts`);
+`a table reaches a presentation by its columns of numbers`
+(`packages/platform/tests/conversions.test.ts`); the matrix rows `csv→glad`, `xlsx→glad`.
+
 ## CLI matrix
 
 `packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`

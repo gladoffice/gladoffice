@@ -338,6 +338,17 @@ it('pictures to PDF go to the PDF editor with the page size and margin', async (
   expect(result.files[0]).toMatchObject({ name: 'scan.pdf', mimeType: 'application/pdf' })
 })
 
+it('a sheet becomes chart slides, a CSV as it is, a workbook through its CSV', async () => {
+  const { readGlad } = await import('@gladoffice/artboard/export/glad-package')
+  const choice = { kind: 'sheets' as const, target: target({ id: 'glad', via: 'outline-deck' }) }
+  const csv = 'Town,People\nLyon,5\nNice,3'
+  behaviour.save = async () => ({ bytes: new TextEncoder().encode(csv), mimeType: 'text/csv' })
+  const result = await convertFiles([job('towns.xlsx', choice)])
+  expect(hosts[0]!.save.mock.calls[0]![0]).toBe('csv')
+  const deck = await readGlad(result.files[0]!.bytes)
+  expect(deck.pages[1]!.elements.map((el) => el.type)).toEqual(['text', 'chart'])
+})
+
 it('a document becomes a presentation through its Markdown', async () => {
   const { readGlad } = await import('@gladoffice/artboard/export/glad-package')
   const choice = { kind: 'docs' as const, target: target({ id: 'glad', via: 'outline-deck' }) }
