@@ -56,7 +56,9 @@ The cell margins of a style's part go by the place too: they are the style's (`s
 saved as a cell's own; margins set by hand are the cell's own on every side, as in Word (`margins set
 by hand stay when the style gives none any more, also where they equal its own`; `a new row beside the header saves no margin of the style, and the cells their
 own`). A new table made from one with its own number of rows per band saves that number (`both tables of
-a split table keep their own rows per band`).
+a split table keep their own rows per band`), and so does a copy pasted into the same document
+(`apps/docs/tests/own-copy-paste.test.ts`: `a copied table keeps its own rows per band after saving`).
+Pasted into another document a table comes without its table style, and so without that number.
 Two things of a style stay as they were until the file is opened again: the paragraph spacing of one
 of its parts, and the height of a row with a height of its own whose
 lines change.
