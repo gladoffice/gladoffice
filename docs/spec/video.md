@@ -1073,7 +1073,13 @@ named, as HyperFrames cannot carry it`, `export/hyperframes/write.test.ts`).
   soft limiter then only catches what is left (`a hot noise
 burst keeps the mix's true peak at most -1 dBTP`). The envelope and the -1.5 dBFS ceiling
   hold every export's mix, with or without a loudness (`a mix without a loudness target is
-held under -1 dBTP and keeps its volumes`); without one (absent) the gain is unchanged.
+held under -1 dBTP and keeps its volumes`); without one (absent) the gain is unchanged,
+  and a mix that never passes -1 dBTP is not touched at all, by the envelope or the soft limiter (`a mix that never passes -1 dBTP is
+exported sample for sample`; decision 2026-12-31): the blocks' peaks are the whole mix's own,
+  with none invented where a block is cut out. Such a mix has no room set aside for the
+  encoder: AAC can lift a noisy one by about 1 dB, still under full scale; a `film.loudness`
+  keeps that room. A mix too short to have a loudness is held the same way (`a hot sound too
+short for a loudness is held under -1 dBTP`).
   The preview plays without it (it is an export setting). A silent mix is left
   as it is. The passes give the page back every few seconds of sound, so progress paints
   and Cancel stops them (`measuring gives the page back between seconds of sound, and stops
