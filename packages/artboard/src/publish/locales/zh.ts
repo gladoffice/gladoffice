@@ -78,4 +78,5 @@ export default {
   'Root directory': '根目录',
   'Articles changed in the repository, left as they are: {count}':
     '仓库中已更改、保持原样的文章：{count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>

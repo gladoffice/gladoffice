@@ -13,7 +13,8 @@
     "./markdown-escape": "./src/markdown-escape.ts",
     "./line-starts": "./src/line-starts.ts",
     "./math-syntax": "./src/math-syntax.ts",
-    "./math-tokens": "./src/math-tokens.ts"
+    "./math-tokens": "./src/math-tokens.ts",
+    "./editor": "./src/editor.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

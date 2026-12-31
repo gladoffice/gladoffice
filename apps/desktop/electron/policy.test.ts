@@ -42,8 +42,8 @@ it("a publish reaches only Cloudflare's paths for it, while it runs", () => {
     `${workers}/assets/upload?base64=true`,
   ]
   for (const url of own) {
-    expect(publishMayReach(url, { requesting: true }), url).toBe(true)
-    expect(publishMayReach(url, { requesting: false }), url).toBe(false)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(true)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: false }), url).toBe(false)
   }
   for (const url of [
     'https://api.cloudflare.com/client/v4/user/tokens',
@@ -56,7 +56,7 @@ it("a publish reaches only Cloudflare's paths for it, while it runs", () => {
     'https://api.cloudflare.com.example.com/client/v4/accounts',
     'not an address',
   ])
-    expect(publishMayReach(url, { requesting: true }), url).toBe(false)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(false)
 })
 
 it("a publish reaches only the repository's own paths at GitHub, while it runs", () => {
@@ -71,8 +71,8 @@ it("a publish reaches only the repository's own paths at GitHub, while it runs",
     `${repository}/git/blobs`,
     `${repository}/contents/web/.gladoffice.json`,
   ]) {
-    expect(publishMayReach(url, { requesting: true }), url).toBe(true)
-    expect(publishMayReach(url, { requesting: false }), url).toBe(false)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(true)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: false }), url).toBe(false)
   }
   for (const url of [
     'https://api.github.com/user',
@@ -84,7 +84,43 @@ it("a publish reaches only the repository's own paths at GitHub, while it runs",
     'https://github.com/repos/ada/bakery',
     'http://api.github.com/repos/ada/bakery',
   ])
-    expect(publishMayReach(url, { requesting: true }), url).toBe(false)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(false)
+})
+
+it('GraphQL is reached for queries alone, while a call for content is served', () => {
+  const ask = (query: unknown, method = 'POST', requesting = true) =>
+    publishMayReach(
+      {
+        url: 'https://api.github.com/graphql',
+        method,
+        uploadData: [{ bytes: Buffer.from(JSON.stringify({ query })) }],
+      },
+      { requesting: false },
+      { requesting },
+    )
+  const query = 'query ($owner: String!) { repository(owner: $owner, name: "a") { id } }'
+  expect(ask(query)).toBe(true)
+  expect(ask(query, 'POST', false)).toBe(false)
+  expect(ask(query, 'GET')).toBe(false)
+  for (const refused of [
+    'mutation { deleteRef(input: {}) { clientMutationId } }',
+    `${query} mutation M { a }`,
+    '{ viewer { login } }',
+    'subscription { a }',
+    '# query\nmutation { a }',
+    ['query { a }'],
+    undefined,
+  ])
+    expect(ask(refused), String(refused)).toBe(false)
+  const url = 'https://api.github.com/graphql'
+  const running = { requesting: true }
+  expect(publishMayReach({ url, method: 'POST' }, running)).toBe(false)
+  const cut = [{ bytes: Buffer.from('{"query":"query') }]
+  expect(publishMayReach({ url, method: 'POST', uploadData: cut }, running)).toBe(false)
+  const halves = ['{"query":"query { a }', ' mutation { b }"}'].map((half) => ({
+    bytes: Buffer.from(half),
+  }))
+  expect(publishMayReach({ url, method: 'POST', uploadData: halves }, running)).toBe(false)
 })
 
 describe('links that leave the app', () => {

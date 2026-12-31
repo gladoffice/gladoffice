@@ -1,0 +1,352 @@
+// SPDX-License-Identifier: Apache-2.0
+// One entry while it is edited: its values, its draft and its save (docs/spec/site-content.md, 1, C, 3, 9).
+import { PublishError } from '@gladoffice/cloud-storage/site'
+import type { Collection, Field, SingleFile } from '@gladoffice/site-content/config'
+import { isOutdated, type Draft } from '@gladoffice/site-content/drafts'
+import {
+  DataError,
+  localNow,
+  newValues,
+  readEntry,
+  same,
+  withLineEnds,
+  withoutEmpty,
+  writeEntry,
+  type Data,
+} from '@gladoffice/site-content/entry'
+import { localeOf, mediaAddress, newEntryPath, pathInLocale } from '@gladoffice/site-content/files'
+import type { Added } from '@gladoffice/site-content/preview'
+import { ContentConflict } from '@gladoffice/site-content/repository'
+import { problemsIn, type Problem } from '@gladoffice/site-content/validate'
+import { SvelteSet } from 'svelte/reactivity'
+import { messageForError } from '../lib/error-message'
+import { notify, dismiss } from '../lib/notices.svelte'
+import { asideOf, failureText, sayFailure, type Site } from './site.svelte'
+import { t } from './strings'
+
+const notKept = (error: unknown) =>
+  notify(() => t('draftNotKept', { error: messageForError(error) }), error)
+
+export class EntryForm {
+  values = $state.raw<unknown>({})
+  /** pictures that go with the next save */
+  files = $state.raw<Added[]>([])
+  problems = $state.raw<Problem[]>([])
+  /** the text of a file that cannot be read, or of a format that is only text here */
+  text = $state<string>()
+  mistake = $state<string>()
+  /** a name the person writes for a new entry */
+  name = $state('')
+  saving = $state(false)
+  draftAt = $state<number>()
+  /** own versions a person left for the one on GitHub, the oldest first */
+  asides = $state.raw<Draft[]>([])
+  conflict = $state.raw<ContentConflict>()
+  /** the language that is shown of fields with several */
+  code = $state('')
+  /** a language of an entry whose file is not there yet */
+  missing = $state(false)
+  gone = $state(false)
+  /** the file as it was read; none for a new one */
+  private file = $state.raw<{ text: string; sha: string }>()
+  private started = $state.raw<unknown>({})
+  /** fields that hand their value over a moment later */
+  readonly pending = new Set<() => Promise<void>>()
+  /** those of them whose text has no Markdown: `values` has what they had before */
+  readonly stuck = new SvelteSet<unknown>()
+  /** '' for a new one */
+  path = $state('')
+
+  /** no `$derived`, which would be stale once the page went and the last draft is written */
+  get dirty(): boolean {
+    if (this.stuck.size) return true
+    return this.text === undefined
+      ? !same(this.values, this.started)
+      : this.written() !== this.file?.text
+  }
+
+  constructor(
+    readonly site: Site,
+    readonly content: Collection | SingleFile,
+    path: string,
+    private readonly from?: string,
+  ) {
+    this.path = path
+    this.code = content.locales?.default ?? ''
+  }
+
+  get isNew(): boolean {
+    return !this.file
+  }
+  private get draftKey(): string {
+    return this.path || `new:${this.content.name}${this.from ? `?from=${this.from}` : ''}`
+  }
+  /** waits until every field has handed over what it shows */
+  settle(): Promise<unknown> {
+    return Promise.all([...this.pending].map((flush) => flush()))
+  }
+  /** the fields; a file that is a list is one field for all of it */
+  get fields(): Field[] {
+    const { content } = this
+    if (content.type !== 'file' || !content.list) return content.fields
+    const whole = { type: 'object', list: {}, fields: content.fields, options: {} } as const
+    const flags = { required: false, readonly: false, hidden: false, localized: false }
+    return [{ ...whole, ...flags, name: '', label: content.label }]
+  }
+  /** the path of this entry in another language, where each has its own file */
+  pathIn(code: string): string {
+    return pathInLocale(localeOf(this.path, this.content).path, code, this.content)
+  }
+
+  async open(): Promise<void> {
+    const { site, content, path } = this
+    await site.leaving
+    // it was left while its save runs
+    await site.saves.get(this.draftKey)
+    this.file = path ? await site.content.read(path) : undefined
+    if (this.from) await site.content.read(this.from)
+    if (path && !this.file) {
+      const { locales } = content
+      this.missing =
+        !!locales?.place &&
+        locales.codes.some(({ code }) => site.content.shaOf(this.pathIn(code)) !== undefined)
+      this.gone = !this.missing && content.type === 'collection'
+    }
+    const draft = await site.drafts.get(this.draftKey).catch(() => undefined)
+    const all = await site.drafts.all().catch(() => [])
+    this.asides = all.filter(({ entry }) => entry.startsWith(asideOf(this.draftKey)))
+    if (this.gone && !draft) return
+    this.begin()
+    if (!draft) return
+    this.missing = this.gone = false
+    this.draftAt = draft.at
+    if (isOutdated(draft, this.file?.sha)) {
+      this.conflict = new ContentConflict(path, this.file?.text, this.file?.sha)
+      this.file = draft.base ? { sha: draft.base, text: draft.text ?? '' } : undefined
+      this.begin()
+    }
+    if (typeof draft.values === 'string' && this.text !== undefined) this.text = draft.values
+    else this.values = draft.values
+    this.files = draft.files
+  }
+
+  /** the values of the file, or those a new one starts with */
+  private begin(): void {
+    const { file, content, from, site } = this
+    this.text = this.mistake = undefined
+    if (file && (content.format === 'other' || content.format === 'text')) this.text = file.text
+    try {
+      const copied = from ? site.content.textAt(from) : undefined
+      this.values = this.started = file
+        ? readEntry(file.text, content)
+        : copied
+          ? readEntry(copied, content)
+          : content.type === 'file' && content.list
+            ? []
+            : newValues(content.fields, localNow())
+    } catch (error) {
+      if (!(error instanceof DataError)) throw error
+      this.mistake = error.message
+      this.text = file!.text
+    }
+  }
+
+  /** a language's file from that of the default one */
+  async create(): Promise<void> {
+    const { content, site } = this
+    const paths = content.locales!.codes.map(({ code }) => this.pathIn(code))
+    const from = [this.pathIn(content.locales!.default), ...paths].find((path) =>
+      site.content.shaOf(path),
+    )
+    this.values = readEntry((await site.content.read(from!))!.text, content)
+    this.missing = false
+  }
+
+  change(name: string, value: unknown): void {
+    this.values = name ? { ...(this.values as Data), [name]: value } : value
+    this.problems = this.problems.filter(({ at }) => at.split(/[.[]/)[0] !== name)
+  }
+
+  /** what is typed goes to this device, and leaves it once it is as in the file */
+  keepDraft(): void {
+    const { site, draftKey: entry, file, dirty } = this
+    if (!dirty) {
+      if (this.draftAt !== undefined || site.drafted.has(entry)) this.dropDraft()
+      return
+    }
+    const values = this.text ?? this.values
+    const base = file && { base: file.sha, text: file.text }
+    site.drafted.add(entry)
+    site.drafts.keep({ entry, ...base, values, files: this.files, at: Date.now() }, notKept)
+  }
+  private dropDraft(): void {
+    this.draftAt = undefined
+    this.site.forget(this.draftKey)
+  }
+  discard(): void {
+    this.files = []
+    this.problems = []
+    this.begin()
+  }
+
+  /** the file's text with what is in the form */
+  written(): string {
+    const { content, values, file } = this
+    const old = file?.text ?? ''
+    if (this.text !== undefined) return withLineEnds(this.text, old)
+    const was = file && readEntry(old, content)
+    const kept = Array.isArray(values) ? values : withoutEmpty(values as Data, was, content.fields)
+    return writeEntry(old, kept, content)
+  }
+
+  private check(): Problem[] {
+    const { content, values, file } = this
+    const was = file && readEntry(file.text, content)
+    if (!Array.isArray(values)) return problemsIn(content.fields, values, was, content.locales)
+    return values.flatMap((item, i) =>
+      problemsIn(content.fields, item, Array.isArray(was) ? was[i] : undefined).map((each) => ({
+        ...each,
+        at: `[${i}].${each.at}`,
+      })),
+    )
+  }
+
+  /** The path of the saved entry; none when it was not saved, which was said. */
+  async save(): Promise<string | undefined> {
+    if (this.saving) return undefined
+    this.saving = true
+    const run = this.commit().finally(() => (this.saving = false))
+    this.site.saves.set(this.draftKey, run)
+    return run
+  }
+
+  // Afterwards only what the form is compared with moves on, never the form: what was typed meanwhile is
+  // still to be saved, whether the entry is on the screen or not.
+  private async commit(): Promise<string | undefined> {
+    try {
+      await this.settle()
+      if (this.stuck.size) return void notify(() => t('notMarkdown'), true)
+      const { site, content, file, values, text: said } = this
+      this.mistake = undefined
+      if (said === undefined) this.problems = this.check()
+      // a file that was mended has to be one again
+      else if (content.format !== 'other') readEntry(said, content)
+      if (this.problems.length) return undefined
+      const text = this.written()
+      const path =
+        this.path ||
+        newEntryPath(
+          content as Collection,
+          values,
+          localNow(),
+          site.content.paths(),
+          this.name.trim() || undefined,
+        )
+      const used = this.files.filter((each) =>
+        site.config.media.some((media) => {
+          const address = mediaAddress(each.path, media)
+          return address && [address, encodeURI(address)].some((form) => text.includes(form))
+        }),
+      )
+      await site.save(
+        [...used, { path, base: file?.sha, content: text }],
+        `${file ? 'Update' : 'Add'} ${path}`,
+      )
+      this.file = await site.content.read(path)
+      this.started = values
+      this.files = this.files.filter((each) => !used.includes(each))
+      // mended: it has fields again
+      if (said !== undefined && said === this.text && content.format !== 'text') this.begin()
+      if (!this.path) this.dropDraft()
+      this.path = path
+      this.keepDraft()
+      this.draftAt = undefined
+      const { repository, branch } = site.place
+      const href = `https://github.com/${repository}/commits/${encodeURI(`${branch}/${path}`)}`
+      dismiss('content-saved')
+      notify(
+        () => t('saved'),
+        false,
+        { label: () => t('seeCommit'), href },
+        { key: 'content-saved' },
+      )
+      return path
+    } catch (error) {
+      const its = error instanceof ContentConflict && this.files.every((f) => f.path !== error.path)
+      // another person's new entry has the name: this one takes the next
+      if (its && !this.path) return this.commit()
+      if (its) this.conflict = error
+      else if (error instanceof DataError) this.mistake = error.message
+      else if (error instanceof PublishError && error.reason === 'offline')
+        notify(`${failureText(error)} ${t('keptDraft')}`, true)
+      else sayFailure(error)
+      return undefined
+    }
+  }
+
+  /** a conflict: the own version over what is there now */
+  async keepMine(): Promise<string | undefined> {
+    const { theirs, sha } = this.conflict!
+    this.conflict = undefined
+    this.file = sha ? { sha, text: theirs ?? '' } : undefined
+    return this.save()
+  }
+
+  /** Keeps the own version as a draft of its own, which no later one writes over. */
+  private setAside(): Draft {
+    const { site, draftKey, files } = this
+    const at = Date.now()
+    const entry = `${asideOf(draftKey)}${at}-${crypto.randomUUID()}`
+    const draft = { entry, values: this.text ?? this.values, files, at }
+    this.asides = [...this.asides, draft]
+    site.drafted.add(entry)
+    site.drafts.keep(draft, notKept)
+    void site.drafts.flush().catch(notKept)
+    return draft
+  }
+
+  /** a version that was set aside comes back; what is in the form takes its place */
+  async bringBack(draft: Draft): Promise<void> {
+    await this.settle()
+    if (!this.asides.includes(draft)) return
+    if (this.dirty) this.setAside()
+    if (typeof draft.values === 'string') this.text = draft.values
+    else {
+      this.text = this.mistake = undefined
+      this.values = draft.values
+    }
+    this.files = draft.files
+    this.problems = []
+    // it is the entry's draft before it stops being one that was set aside
+    this.keepDraft()
+    await this.site.drafts.flush().then(() => this.dropAside(draft), notKept)
+  }
+
+  dropAside({ entry }: Draft): void {
+    this.asides = this.asides.filter((each) => each.entry !== entry)
+    this.site.forget(entry)
+  }
+
+  /** a conflict: what is there now; the own version stays as a draft, which Undo brings back */
+  takeTheirs(): void {
+    const { theirs, sha } = this.conflict!
+    const mine = this.setAside()
+    this.conflict = undefined
+    this.file = { sha: sha!, text: theirs ?? '' }
+    this.discard()
+    const run = () => {
+      dismiss('content-theirs')
+      void this.bringBack(mine)
+    }
+    const action = { label: () => t('undo'), run }
+    notify(() => t('tookTheirs'), false, action, { key: 'content-theirs' })
+  }
+
+  /** a conflict: the entry is gone on GitHub, and so is the own version */
+  drop(): void {
+    this.conflict = undefined
+    this.values = this.started
+    this.text = undefined
+    this.dropDraft()
+  }
+}

@@ -84,4 +84,5 @@ export default {
   'Root directory': 'Kořenový adresář',
   'Articles changed in the repository, left as they are: {count}':
     'Články změněné v repozitáři, ponechané beze změny: {count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>

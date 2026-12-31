@@ -293,6 +293,17 @@
       "status": "covered"
     },
     {
+      "id": "cli.content",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/content.ts",
+      "tests": [
+        "packages/cli/tests/content.test.ts › gladoffice content lists, reads and writes entries",
+        "packages/cli/tests/content.test.ts › a new entry gets its name from the collection, or the path it is given",
+        "packages/cli/tests/content.test.ts › what cannot be written is refused, and nothing is committed"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.tts",
       "surface": "command",
       "defined": "packages/cli/src/commands/tts-run.ts",

@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: Apache-2.0
+// One entry's file as values, and back with only what changed written anew
+// (docs/spec/site-content.md, 4).
+import type { Collection, Field, SingleFile } from './config'
+import { isData, same, type Data } from './data'
+import { dateFormat, writeDate } from './dates'
+import { DataError, editData, readData } from './yaml-edit'
+
+export { DataError } from './yaml-edit'
+export { same, valueAt, type Data } from './data'
+export { dateFormat, localNow, readDate, writeDate } from './dates'
+
+/** what is below the front matter goes by this name */
+export const BODY = 'body'
+
+type Shape = Pick<Collection | SingleFile, 'format' | 'fields'>
+
+/** `open`, front matter, `close` (with the blank lines after it), body */
+function parts(text: string) {
+  const [all, open, front = '', close] =
+    /^(\ufeff?---[ \t]*\r?\n)(?:([^]*?\n))??(---[ \t]*(?:\r?\n(?:[ \t]*\r?\n)*|$))/.exec(text) ?? []
+  return all === undefined || open === undefined || close === undefined
+    ? undefined
+    : { open, front, close, body: text.slice(all.length) }
+}
+
+/** The values of a file; one that cannot be read is a `DataError`. */
+export function readEntry(text: string, { format }: Shape): unknown {
+  if (format === 'json' || format === 'yaml') return readData(text, format === 'json') ?? {}
+  if (format !== 'front-matter') return { [BODY]: text }
+  const cut = parts(text)
+  const values = cut ? (readData(cut.front) ?? {}) : {}
+  if (!isData(values)) throw new DataError('The front matter holds no keys.')
+  return { ...values, [BODY]: cut ? cut.body : text }
+}
+
+const lines = (text: string) => text.replace(/\r\n?/g, '\n')
+
+/** `now` with the line ends of `was`: in what did not change each line has its own */
+export function withLineEnds(now: string, was: string): string {
+  if (!was.includes('\r')) return now
+  const [old, made] = [was.split('\n'), lines(now).split('\n')]
+  const bare = old.map((line) => line.replace(/\r$/, ''))
+  const least = Math.min(old.length, made.length)
+  let head = 0
+  while (head < least && bare[head] === made[head]) head++
+  let tail = 0
+  while (tail < least - head && bare.at(-1 - tail) === made.at(-1 - tail)) tail++
+  const middle = made.slice(head, made.length - tail)
+  const end = old[0]!.endsWith('\r') ? '\r' : ''
+  return [
+    ...old.slice(0, head),
+    ...middle.map((line, i) => (i + head === made.length - 1 ? line : line + end)),
+    ...old.slice(old.length - tail),
+  ].join('\n')
+}
+
+/** whether the value at `path` is a date's */
+function isDateIn(fields: Field[], path: (string | number)[]): boolean {
+  const [name, ...rest] = path.filter((step) => typeof step === 'string')
+  const field = fields.find((each) => each.name === name)
+  if (!field) return false
+  if (field.type === 'object') return isDateIn(field.fields, field.localized ? rest.slice(1) : rest)
+  return field.type === 'date'
+}
+
+/** a new file has its keys as the configuration names them, however they were filled in */
+const inOrder = (values: Data, fields: Field[]): Data => ({
+  ...Object.fromEntries(
+    fields.flatMap(({ name }) => (Object.hasOwn(values, name) ? [[name, values[name]]] : [])),
+  ),
+  ...values,
+})
+
+/** The file's text with other values; '' is a new file. Values that did not change keep their text. */
+export function writeEntry(text: string, values: unknown, { format, fields }: Shape): string {
+  if (format === 'other') throw new DataError('This format is not written.')
+  if (!text && isData(values)) values = inOrder(values, fields)
+  if (same(readEntry(text, { format, fields }), values)) return text
+  const isDate = (path: (string | number)[]) => isDateIn(fields, path)
+  if (format === 'json' || format === 'yaml')
+    return editData(text, values, { json: format === 'json', isDate })
+  const { [BODY]: said, ...front } = values as Data
+  const body = String(said ?? '')
+  if (format === 'text') return withLineEnds(body, text)
+  const cut = parts(text)
+  if (!cut) {
+    const kept = withLineEnds(body, text)
+    // a text that begins as front matter does needs one above it, though an empty one
+    if (!Object.keys(front).length && !parts(kept)) return kept
+    const eol = /\r?\n/.exec(text)?.[0] ?? '\n'
+    const made = `---\n${editData('', front, { isDate })}---\n${kept && '\n'}`
+    return made.replace(/\n/g, eol) + kept
+  }
+  const { open, close } = cut
+  // the text below hides such a key of the front matter
+  const hidden = readData(cut.front)
+  if (isData(hidden) && Object.hasOwn(hidden, BODY)) front[BODY] = hidden[BODY]
+  const written = editData(cut.front, front, { isDate })
+  const own = withLineEnds(body, cut.body)
+  // the first text of a file that had none, after one blank line
+  const eol = open.endsWith('\r\n') ? '\r\n' : '\n'
+  const gap = own && !cut.body ? close.trimEnd() + eol + eol : close
+  return open + (written && !written.endsWith('\n') ? written + eol : written) + gap + own
+}
+
+const isEmpty = (value: unknown): boolean =>
+  value == null ||
+  value === '' ||
+  (Array.isArray(value) && !value.length) ||
+  (isData(value) && Object.values(value).every(isEmpty))
+
+/** `values` without the known fields that a person left or made empty; `was` is what the file has */
+export function withoutEmpty(values: Data, was: unknown, fields: Field[]): Data {
+  const old = isData(was) ? was : {}
+  const known = new Map(fields.map((field) => [field.name, field]))
+  return Object.fromEntries(
+    Object.entries(values).flatMap(([name, value]) => {
+      const field = known.get(name)
+      if (!field || same(value, old[name])) return value === undefined ? [] : [[name, value]]
+      if (isEmpty(value) && name !== BODY) return []
+      return field.type === 'object' && !field.list && !field.localized && isData(value)
+        ? [[name, withoutEmpty(value, old[name], field.fields)]]
+        : [[name, value]]
+    }),
+  )
+}
+
+/** the values a new entry starts with; `now` is `yyyy-MM-ddTHH:mm:ss` */
+export function newValues(fields: Field[], now: string): Data {
+  return Object.fromEntries(
+    fields.flatMap((field) => {
+      const { name, type, list, localized, fields: inside, default: own } = field
+      if (own !== undefined) return [[name, structuredClone(own)]]
+      if (type === 'object' && !list && !localized) {
+        const inner = newValues(inside, now)
+        return Object.keys(inner).length ? [[name, inner]] : []
+      }
+      const format = type === 'date' && !list && !localized ? dateFormat(field) : undefined
+      return format ? [[name, writeDate(now, format)]] : []
+    }),
+  )
+}

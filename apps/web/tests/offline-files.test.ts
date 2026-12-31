@@ -187,7 +187,11 @@ describe('offline files', () => {
         },
       } as unknown as IDBFactory,
     })
-    expect(fallback).toEqual(['gladoffice-browser-v1', 'gladoffice-versions-v1'])
+    expect(fallback).toEqual([
+      'gladoffice-browser-v1',
+      'gladoffice-versions-v1',
+      'gladoffice-content-v1',
+    ])
   })
 
   it('clearing all data reports a database it could not delete, after clearing the rest', async () => {
@@ -224,6 +228,10 @@ describe('offline files', () => {
         } as unknown as IDBFactory,
       }),
     ).rejects.toThrow('unavailable')
-    expect(deleted).toEqual(['gladoffice-browser-v1', 'gladoffice-versions-v1'])
+    expect(deleted).toEqual([
+      'gladoffice-browser-v1',
+      'gladoffice-versions-v1',
+      'gladoffice-content-v1',
+    ])
   })
 })

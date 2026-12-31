@@ -26,7 +26,7 @@
   import { agentDock as dockState, closeAgentDock } from './lib/agent-dock.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
   import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
-  import type { HomePageId } from './shell-registry'
+  import type { ShellPageId } from './shell-registry'
   import { addressWithoutConvertQuery, convertQuery } from './convert-route'
   import {
     followMusicLibraryRoute,
@@ -115,13 +115,14 @@
     },
   )
 
-  // A page card's page, Other viewers/editors or Batch convert, loads the first time it opens
-  // (docs/spec/viewers.md, Shell; shell.md, Batch convert page).
-  const pageLoaders: Record<HomePageId, () => Promise<{ default: unknown }>> = {
+  // A page in Home's place loads the first time it opens (docs/spec/viewers.md, Shell; shell.md,
+  // Batch convert page; site-content.md, 1).
+  const pageLoaders: Record<ShellPageId, () => Promise<{ default: unknown }>> = {
     viewers: () => import('./components/ViewersPage.svelte'),
     convert: () => import('./components/ConvertPage.svelte'),
+    content: () => import('./content/ContentPage.svelte'),
   }
-  let pages = $state<Partial<Record<HomePageId, Component<{ query?: string }>>>>({})
+  let pages = $state<Partial<Record<ShellPageId, Component<{ query?: string }>>>>({})
   $effect(() => {
     const id = ui.page
     if (!id || pages[id]) return

@@ -133,6 +133,7 @@
     "./menu-bar.css": "./src/menu-bar.css",
     "./svelte/MenuBar.svelte": "./src/svelte/MenuBar.svelte",
     "./svelte/MenuBarSubmenu.svelte": "./src/svelte/MenuBarSubmenu.svelte",
+    "./svelte/TokenField.svelte": "./src/svelte/TokenField.svelte",
     "./svelte/ToolbarOverflow.svelte": "./src/svelte/ToolbarOverflow.svelte",
     "./svelte/LibraryButton.svelte": "./src/svelte/LibraryButton.svelte",
     "./menu-bar-styles": "./src/menu-bar-styles.ts",

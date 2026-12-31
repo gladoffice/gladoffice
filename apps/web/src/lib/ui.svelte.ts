@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readLocalPref } from '@gladoffice/platform/local-pref'
-import { homePageCards, type HomePageId } from '../shell-registry'
+import { homePageCards, type HomePageId, type ShellPageId } from '../shell-registry'
 import { hashOverlay } from './hash-overlay'
 import { historyStep } from './history-queue'
 import { openAgentDock } from './agent-dock.svelte'
@@ -25,10 +25,10 @@ export const ui = $state<{
   /** the tab whose name is a field now (docs/spec/shell.md, Header › Tabs › Names) */
   renaming: string | undefined
   /**
-   * the page card's page shown in Home's place, Other viewers/editors or Batch convert
-   * (docs/spec/shell.md, Batch convert page), and the query of the address that opened it
+   * the page shown in Home's place, a page card's (docs/spec/shell.md, Batch convert page) or
+   * the content of a website (docs/spec/site-content.md, 1), and the query of the address that opened it
    */
-  page: HomePageId | undefined
+  page: ShellPageId | undefined
   pageQuery: string
   /** the tab whose Version history is open (docs/spec/version-history.md) */
   versionHistory: string | undefined
@@ -48,9 +48,10 @@ export const ui = $state<{
   inspectDocument: undefined,
 })
 
-/** the page card a hash route names (`viewers`, `convert?to=pdf`), if any */
-export function homePageRoute(route: string): HomePageId | undefined {
+/** the page a hash route names (`viewers`, `convert?to=pdf`, `content?…`), if any */
+export function homePageRoute(route: string): ShellPageId | undefined {
   const name = route.split('?')[0]
+  if (name === 'content') return name
   return homePageCards.find((card) => card.id === name)?.id
 }
 

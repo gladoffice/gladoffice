@@ -80,4 +80,5 @@ export default {
   'Root directory': 'ספריית השורש (Root directory)',
   'Articles changed in the repository, left as they are: {count}':
     'מאמרים שהשתנו במאגר והושארו כמות שהם: {count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>

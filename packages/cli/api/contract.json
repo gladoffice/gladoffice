@@ -148,6 +148,18 @@
       },
       "usage": "clean <file.docx|xlsx|pptx|pdf> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]"
     },
+    "content": {
+      "options": {
+        "base": "value",
+        "branch": "value",
+        "collection": "value",
+        "dry-run": "switch",
+        "message": "value",
+        "search": "value",
+        "values": "value"
+      },
+      "usage": "content list <owner/repository> [--collection <name>] [--search <words>] | read <owner/repository> <path> | write <owner/repository> [<path>] --values <file|-> [--collection <name>] [--base <sha>] [--message <text>] [--dry-run]   (all: [--branch <name>]; token: GITHUB_TOKEN)"
+    },
     "convert": {
       "options": {
         "animated": "switch",
@@ -37852,6 +37864,7 @@
     "info_dropped",
     "info_not_kept",
     "invalid_bytes",
+    "invalid_config",
     "legacy_sheet_loss",
     "lengthened",
     "link_dropped",
@@ -37913,6 +37926,7 @@
     "text_overflow",
     "theme_colors_flattened",
     "track_changes_on",
+    "truncated",
     "unknown_entry",
     "unknown_field",
     "unresolved_placeholder",

@@ -16,9 +16,7 @@ import { flagBool, flagString } from '../args'
 import { designAstro, designHtml } from '../exports/design'
 import type { CommandDef } from '../registry'
 import type { CliError } from '../result'
-import { exists, failed, sharedRefusal, usage } from './publish-refusal'
-
-const TOKEN = 'GITHUB_TOKEN'
+import { exists, githubRefusal, githubToken, usage } from './publish-refusal'
 
 interface GithubCall {
   path: string
@@ -59,13 +57,7 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
     throw usage(`--folder ${folder} is not a folder in the repository`, {
       suggestion: 'use letters, digits, dots, hyphens and slashes',
     })
-  const token = ctx.env[TOKEN]?.trim()
-  if (!token)
-    throw usage(`the environment variable ${TOKEN} is not set`, {
-      reason: 'missing_argument',
-      suggestion:
-        'create a fine-grained token for this repository with Contents, Read and write, at https://github.com/settings/personal-access-tokens/new and set the variable; it is never an argument',
-    })
+  const token = githubToken(ctx.env)
   await call.writable()
 
   const site: GithubSite = {
@@ -112,20 +104,6 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
 function refusal(error: PublishError, site: GithubSite, workflow?: true): CliError {
   const { repository } = site
   switch (error.reason) {
-    case 'permission':
-      return usage(`the token in ${TOKEN} lacks a permission`, {
-        suggestion: `give it Contents, Read and write${site.actions || workflow ? ', and Workflows, Read and write,' : ''} for ${repository}`,
-      })
-    case 'repository':
-      return usage(`GitHub does not show ${repository} to the token in ${TOKEN}`, {
-        suggestion: 'check the name, and that the token is for this repository',
-      })
-    case 'branch':
-      return usage(`${repository} has no branch ${site.branch}`, {
-        suggestion: 'leave --branch out for the default branch',
-      })
-    case 'protected':
-      return failed('the branch is protected', 'choose another --branch')
     case 'content':
       return exists(
         `${repository} has files that are not from this website (${error.detail}); nothing was changed`,
@@ -137,11 +115,10 @@ function refusal(error: PublishError, site: GithubSite, workflow?: true): CliErr
         'choose another --folder, or write over it with --replace',
       )
     default:
-      return sharedRefusal(error, {
-        name: 'GitHub',
-        token: TOKEN,
-        largest: '100 MB',
-        tooMany: `${repository} has too many files`,
+      return githubRefusal(error, {
+        repository,
+        branch: site.branch,
+        permission: `Contents, Read and write${site.actions || workflow ? ', and Workflows, Read and write,' : ''}`,
       })
   }
 }

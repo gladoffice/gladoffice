@@ -84,4 +84,5 @@ export default {
   'Root directory': 'Корневой каталог',
   'Articles changed in the repository, left as they are: {count}':
     'Статьи, изменённые в репозитории и оставленные как есть: {count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>

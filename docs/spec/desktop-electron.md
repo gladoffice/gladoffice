@@ -592,7 +592,9 @@ asked for while the window waits for a pending version asks nothing more`.
   permission depends on it. Turning Work fully offline on stops the agents it started.
 - **Publishing a website** (`publish_*`; `electron/publish.ts`, publish-site.md, 3): the main
   process asks in the app's native dialog before each publish and alone talks to Cloudflare or GitHub, in a
-  session whose guard lets out nothing else (`publishMayReach`). The page's `keychain_*` commands
+  session whose guard lets out nothing else (`publishMayReach`). The articles of a published website
+  (`content_*`; `electron/content.ts`, site-content.md, 7) go through the same session: the page reads without
+  a question, and a person agrees to the first save to each repository. The page's `keychain_*` commands
   take the AI entry alone, so they never read a token of Publish.
 - **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,
   `downloadFile`); any other download, from an embed or a content frame, is cancelled

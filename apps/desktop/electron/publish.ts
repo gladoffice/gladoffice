@@ -56,13 +56,15 @@ export class Publisher {
 
   /** the session's guard lets requests out only while a publish the person agreed to runs */
   requesting = false
+  /** hears that GitHub's token is forgotten: who still holds it lets it go */
+  onForget = () => {}
 
-  private async kept(entry: Entry): Promise<string | undefined> {
+  async kept(entry: Entry): Promise<string | undefined> {
     const token = this.tokens.get(entry)
     return token ?? (await this.options.addon.keychain_get(entry).catch(() => null)) ?? undefined
   }
 
-  private async keep(entry: Entry, token: string): Promise<void> {
+  async keep(entry: Entry, token: string): Promise<void> {
     this.tokens.delete(entry)
     await this.options.addon
       .keychain_set(entry, token)
@@ -170,6 +172,7 @@ export class Publisher {
 
   async forget(entry: Entry = 'cloudflare-token'): Promise<void> {
     this.tokens.delete(entry)
+    if (entry === 'github-token') this.onForget()
     await this.options.addon.keychain_delete(entry)
   }
 

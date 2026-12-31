@@ -86,4 +86,5 @@ export default {
   'Root directory': 'Hoofdmap',
   'Articles changed in the repository, left as they are: {count}':
     'Artikelen die in de repository zijn gewijzigd en zo zijn gelaten: {count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>

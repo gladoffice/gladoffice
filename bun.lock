@@ -151,6 +151,7 @@
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/cloud-storage": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/site-content": "*",
         "@gladoffice/web": "*",
         "electron-updater": "6.8.11",
       },
@@ -535,6 +536,7 @@
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
+        "@gladoffice/markdown-docx": "*",
         "@gladoffice/model-library": "*",
         "@gladoffice/music": "*",
         "@gladoffice/music-core": "*",
@@ -546,6 +548,7 @@
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/scene3d": "*",
+        "@gladoffice/site-content": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/subtitles": "*",
         "@gladoffice/svg": "*",
@@ -564,11 +567,13 @@
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
         "html2canvas": "1.4.1",
+        "lucide": "^1.48.0",
         "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/dom": "^10.4.2",
+        "@tiptap/core": "3.31.0",
         "@types/jsdom": "^30.0.0",
         "ajv": "8.20.0",
         "buffer": "^6.0.3",
@@ -776,6 +781,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/sheets-core": "*",
+        "@gladoffice/site-content": "*",
         "@gladoffice/stt": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/subtitles": "*",
@@ -1487,6 +1493,25 @@
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/site-content": {
+      "name": "@gladoffice/site-content",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/cloud-storage": "*",
+        "@gladoffice/markdown-docx": "*",
+        "@gladoffice/platform": "*",
+        "@tiptap/core": "3.31.0",
+        "marked": "^17.0.6",
+        "yaml": "^2.9.1",
+      },
+      "devDependencies": {
+        "@gladoffice/viewer-email": "*",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },
@@ -2396,6 +2421,8 @@
     "@gladoffice/sheets": ["@gladoffice/sheets@workspace:apps/sheets"],
 
     "@gladoffice/sheets-core": ["@gladoffice/sheets-core@workspace:packages/sheets-core"],
+
+    "@gladoffice/site-content": ["@gladoffice/site-content@workspace:packages/site-content"],
 
     "@gladoffice/stt": ["@gladoffice/stt@workspace:packages/stt"],
 
