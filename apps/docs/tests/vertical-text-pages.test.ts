@@ -349,7 +349,9 @@ describe('vertical-text pages', () => {
 
   it('on a Mac the arrows in vertical text go along the line and to the next line', () => {
     const extensions = editorExtensions.map((extension) =>
-      extension === PageGapNavExtension ? PageGapNavExtension.configure({ mac: true }) : extension,
+      extension.name === PageGapNavExtension.name
+        ? PageGapNavExtension.configure({ mac: true })
+        : extension,
     )
     const element = document.body.appendChild(document.createElement('div'))
     const editor = new Editor({ element, extensions, content: '<p>abcdef</p>' })
@@ -369,6 +371,7 @@ describe('vertical-text pages', () => {
     editor.registerPlugin(
       new Plugin({
         props: {
+          handleScrollToSelection: () => true,
           decorations: ({ doc }) =>
             DecorationSet.create(doc, [Decoration.node(0, doc.content.size, { class: vertical })]),
         },
