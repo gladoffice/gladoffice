@@ -33,18 +33,22 @@ vi.mock('@gladoffice/platform/features', () => ({
 }))
 // the photo and the analysis as a browser would give them: a 4 × 4 photo whose lower half
 // the detector calls water
+const detecting = vi.hoisted(() => ({ wait: null as Promise<void> | null }))
 vi.mock('./pixels', () => ({
   photoPixels: async () => ({ w: 4, h: 4, data: new Uint8ClampedArray(64) }),
-  runDetect: async () => ({
-    horizon: 0.5,
-    sun: [0.5, 0.25],
-    masks: {
-      water: new Uint8ClampedArray(16).fill(255, 8),
-      sky: new Uint8ClampedArray(16).fill(255, 0, 8),
-    },
-    confidence: { horizon: 0.9, sun: 0.8, sky: 0.8, water: 0.8 },
-    notes: [],
-  }),
+  runDetect: async () => (
+    await detecting.wait,
+    {
+      horizon: 0.5,
+      sun: [0.5, 0.25],
+      masks: {
+        water: new Uint8ClampedArray(16).fill(255, 8),
+        sky: new Uint8ClampedArray(16).fill(255, 0, 8),
+      },
+      confidence: { horizon: 0.9, sun: 0.8, sky: 0.8, water: 0.8 },
+      notes: [],
+    }
+  ),
 }))
 // packing draws on a canvas: each packing gives a new data URL here
 let packed = 0
@@ -59,9 +63,12 @@ const subject = vi.hoisted(() => ({
 /** the data of the masks packed last */
 let packedData: Uint8ClampedArray | undefined
 vi.mock('@gladoffice/cutout/subject', () => ({
-  findSubject: async () => {
+  findSubject: async (_: unknown, _progress: unknown, signal?: AbortSignal) => {
     subject.asked++
-    await subject.wait
+    await Promise.race([
+      subject.wait,
+      new Promise((_, stop) => signal?.addEventListener('abort', () => stop(signal.reason))),
+    ])
     if (subject.fail) throw new Error('model missing')
     return subject.mask ?? new Uint8ClampedArray(16)
   },
@@ -289,6 +296,68 @@ describe('the Living Photo panel', () => {
       expect(session.masks!.data.some((v, i) => i % 4 === 2 && v > 0)).toBe(false)
     } finally {
       subject.wait = subject.mask = null
+    }
+  })
+
+  it('Freeze subject writes nothing when an undo changed the masks during the download', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    session.channel = 'water'
+    await session.fillAt(picture(), 1, 1, false)
+    expect(living()!.masks).toBeDefined()
+    let arrive = () => {}
+    subject.wait = new Promise((resolve) => (arrive = resolve))
+    subject.mask = new Uint8ClampedArray(16).fill(255)
+    const asked = subject.asked
+    try {
+      const frozen = session.freezeSubject(picture())
+      await vi.waitFor(() => expect(subject.asked).toBe(asked + 1))
+      editor.undo()
+      await settled()
+      const before = editor.past.length
+      arrive()
+      await frozen
+      expect(living()!.masks).toBeUndefined()
+      expect(editor.past.length).toBe(before)
+    } finally {
+      subject.wait = subject.mask = null
+    }
+  })
+
+  it('closing the panel stops Freeze subject without a message', async () => {
+    openDoc({ living: sea() })
+    const view = await openPanel()
+    clearToast()
+    subject.wait = new Promise(() => {})
+    const asked = subject.asked
+    try {
+      await fireEvent.click(document.querySelector('[data-living-freeze]')!)
+      await vi.waitFor(() => expect(subject.asked).toBe(asked + 1))
+      view.unmount()
+      await vi.waitFor(() => expect(session.busy).toBeNull())
+      expect(lastToast()).toBeNull()
+      expect(living()!.masks).toBeUndefined()
+    } finally {
+      subject.wait = null
+    }
+  })
+
+  it('a second fresh picture selected during Detect gets its own Detect', async () => {
+    openDoc()
+    editor.addElements([createImage({ id: 'q', src: PHOTO })])
+    editor.select(['p'])
+    let arrive = () => {}
+    detecting.wait = new Promise((resolve) => (arrive = resolve))
+    try {
+      await openPanel()
+      editor.select(['q'])
+      await settled()
+      arrive()
+      const other = () => editor.page.elements.find((e) => e.id === 'q') as ImageElement
+      await vi.waitFor(() => expect(other().living?.masks).toBeDefined())
+      expect(living()?.masks).toBeDefined()
+    } finally {
+      detecting.wait = null
     }
   })
 

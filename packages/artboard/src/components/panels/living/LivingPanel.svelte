@@ -54,11 +54,12 @@
   })
   $effect(() => () => session.close())
 
-  // a picture without Living Photo gets Detect and Sea once, as the panel opens on it
+  // a picture without Living Photo gets Detect and Sea once, as the panel opens on it (after
+  // what runs for another picture)
   let started = ''
   $effect(() => {
     const pic = el
-    if (!pic || pic.living || started === pic.id) return
+    if (!pic || pic.living || started === pic.id || session.busy) return
     started = pic.id
     untrack(() => void session.detect(pic, true).catch(report))
   })
