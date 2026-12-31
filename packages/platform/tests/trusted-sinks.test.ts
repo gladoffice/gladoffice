@@ -94,6 +94,89 @@ it('every HTML sink in our code goes through the svelte-html policy', SCAN, () =
   expect(bare).toEqual([])
 })
 
+/**
+ * Our own pictures and styles, constants of the build, as the whole value: nothing of a document
+ * is in them, and nothing is added to them.
+ */
+const OWN_MARKUP =
+  /^(?:(?:icon|movingIcon|lucideIcon|fileTile|githubMark|swatchIcon)\((?:[^()]|\([^()]*\))*\)|(?:\w+_SVG|LIBRARY_ICON|ICONS\.\w+|gladofficeLogo|starIcon|chevron)|GLYPHS\[\w+\]|`<style>\$\{ANIMATION_CSS\}<\/style>`)$/
+
+const MATHML = 'KaTeX and ommlToMathML write the MathML, trust off; the text is escaped'
+const ARTBOARD = 'packages/artboard/src/utils/html-makers.test.ts'
+const OWN_ICON = 'an icon the caller names from our own set'
+
+/**
+ * Every other {@html} value, and where its markup is made safe: `file value`, the value by its
+ * first name. The policy cleans nothing (docs/spec/architecture.md, Trusted Types, step 4), so
+ * a new value is read first, then written down here.
+ */
+const MADE_SAFE: Record<string, string> = {
+  'apps/docs/src/web-svelte/Docs.svelte vm.splitHtml': "a copy of the editor's own page",
+  'apps/docs/src/web-svelte/InsertEquation.svelte preview.mathml': MATHML,
+  'apps/docs/src/web-svelte/InsertEquationGallery.svelte preview.mathml': MATHML,
+  'apps/docs/src/web-svelte/PagePreview.svelte cloneKids': "a copy of the editor's own page",
+  'apps/docs/src/web-svelte/PreviewFloatImage.svelte wordArtSvgMarkup': 'escapes its text',
+  'apps/sheets/src/chrome/RibbonItem.svelte item.markup': OWN_ICON,
+  'apps/sheets/src/chrome/dialogs/EquationDialog.svelte preset.rendered.mathml': MATHML,
+  'apps/sheets/src/chrome/dialogs/EquationDialog.svelte preview.mathml': MATHML,
+  'apps/sheets/src/chrome/dialogs/IconsDialog.svelte svgOf': OWN_ICON,
+  'apps/sheets/src/chrome/dialogs/RecommendedChartsDialog.svelte chartPreviewSvg':
+    'numbers only, no text of the sheet',
+  'packages/ai-web/src/AgentComposer.svelte action.icon': OWN_ICON,
+  'packages/artboard/src/components/canvas/ChartBody.svelte svg': 'the chart maker escapes',
+  'packages/artboard/src/components/canvas/EmbedBody.svelte embedPlaceholderSvg': ARTBOARD,
+  'packages/artboard/src/components/canvas/GrainLayer.svelte grainSvg': ARTBOARD,
+  'packages/artboard/src/components/canvas/ImageBody.svelte recolor': ARTBOARD,
+  'packages/artboard/src/components/canvas/LineBody.svelte connectorSvg': ARTBOARD,
+  'packages/artboard/src/components/canvas/LineBody.svelte drawn': ARTBOARD,
+  'packages/artboard/src/components/canvas/LineBody.svelte lineCapSvg': ARTBOARD,
+  'packages/artboard/src/components/canvas/ShapeBody.svelte sketch': ARTBOARD,
+  'packages/artboard/src/components/canvas/ShapeBody.svelte fadeMask': ARTBOARD,
+  'packages/artboard/src/components/canvas/ShapeBody.svelte drawn': ARTBOARD,
+  'packages/artboard/src/components/dialogs/EquationDialog.svelte p.rendered.mathml': MATHML,
+  'packages/artboard/src/components/dialogs/EquationDialog.svelte preview.mathml': MATHML,
+  'packages/artboard/src/components/panels/IconsSection.svelte preview': OWN_ICON,
+  'packages/artboard/src/components/pickers/SketchFillPicker.svelte preview': ARTBOARD,
+  'packages/artboard/src/components/toolbar/ChartControls.svelte chartSvgNow':
+    'the chart maker escapes',
+  'packages/artboard/src/components/video/PreviewStage.svelte bloomSvg': 'numbers only',
+  'packages/ui/src/svelte/GalleryFrame.svelte icon': OWN_ICON,
+  'packages/ui/src/svelte/MenuSelect.svelte option.icon': OWN_ICON,
+  'packages/viewer-cad/src/CadView.svelte layers': 'svgLayers escapes the drawing',
+  'packages/viewer-notebook/src/NotebookView.svelte html':
+    'escaped, and rich outputs shown in frames of the content origin',
+}
+
+/** The whole argument of a call, from just after its opening bracket. */
+function argument(source: string): string {
+  let depth = 1
+  let end = 0
+  for (; end < source.length; end++) {
+    if (source[end] === '(') depth++
+    else if (source[end] === ')' && --depth === 0) break
+  }
+  return source.slice(0, end).trim().replace(/,$/, '')
+}
+
+it('a value is our own only when nothing is added to it', () => {
+  const own = ["icon('close'))}", 'fileTile(tileKind(tab.kind, tab.docKind)))}', 'CARET_SVG)}']
+  const added = ["icon('close') + name)}", 'CARET_SVG + name)}', "icon('a') || name)}"]
+  expect(own.filter((value) => OWN_MARKUP.test(argument(value)))).toEqual(own)
+  expect(added.filter((value) => OWN_MARKUP.test(argument(value)))).toEqual([])
+})
+
+it('every {@html} value is our own constant or is made safe where it is written', SCAN, () => {
+  const values = new Set<string>()
+  for (const file of ownFiles(/@html/)) {
+    const source = code(readFileSync(resolve(root, file), 'utf8'))
+    for (const match of source.matchAll(/\{@html\s+trustedHtml\(\s*/g)) {
+      const value = argument(source.slice(match.index! + match[0].length))
+      if (!OWN_MARKUP.test(value)) values.add(`${file} ${/^[\w.]*/.exec(value)![0]}`)
+    }
+  }
+  expect([...values].sort()).toEqual(Object.keys(MADE_SAFE).sort())
+})
+
 /** A script element's text setter, by the variable's name (`script`, `runtimeScript`, …). */
 const SCRIPT_TEXT_SINK = /\b(?:script|\w*Script)\w*\.(?:text|textContent|innerText)\s*\+?=(?!=)/g
 

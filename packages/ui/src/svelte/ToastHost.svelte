@@ -47,6 +47,11 @@
    * does not hear it.
    */
   let home: Element | null = null
+  /** counts the elements toasts are shown in: one that moved after it was heard is not used again */
+  let element = $state(0)
+  let heard = false
+  /** this toast was painted once, so a screen reader has it, also while it fades out */
+  let shown = false
   const place = (node: HTMLElement): void => {
     const document = node.ownerDocument
     const parent =
@@ -54,6 +59,12 @@
       [...document.querySelectorAll('dialog[open]')].at(-1) ??
       home
     if (!parent || parent === node.parentElement) return
+    // a live region put into the page is announced again: once it was shown, it moves as plain
+    // text, and the next toast gets an element of its own
+    if (shown) {
+      node.removeAttribute('role')
+      heard = true
+    }
     parent.append(node)
     node.showPopover()
   }
@@ -63,7 +74,11 @@
     place(node)
     const watch = new MutationObserver(() => place(node))
     watch.observe(document.body, { subtree: true, childList: true, attributeFilter: ['open'] })
-    return () => watch.disconnect()
+    return () => {
+      watch.disconnect()
+      // Svelte takes away what stands between its own marks, which a moved toast left
+      node.remove()
+    }
   }
 
   // registered as the component starts, not on mount: a toast sent right after `mount()`
@@ -78,11 +93,16 @@
       pill.hidePopover()
       pill.showPopover()
     }
+    if (heard) {
+      heard = false
+      element++
+    }
     // Mount hidden first: transitions do not run on insertion, so the show class
     // lands a frame later for the fade and slide to play.
     visible = false
+    shown = false
     frame = window.requestAnimationFrame(() => {
-      frame = window.requestAnimationFrame(() => (visible = true))
+      frame = window.requestAnimationFrame(() => (visible = shown = true))
     })
     // an error with Copy error details or a toast with an action stays long enough to
     // reach the button
@@ -108,53 +128,55 @@
 
 {#if toast}
   {@const { action } = toast}
-  <div
-    bind:this={pill}
-    class={['app-toast', toast.kind, action && 'has-action']}
-    class:show={visible}
-    role={toast.kind === 'error' ? 'alert' : 'status'}
-    popover="manual"
-    onfocusin={(event) => {
-      const from = event.relatedTarget
-      if (!pill?.contains(from as Node | null)) before = from as HTMLElement | null
-    }}
-    {@attach overDialogs}
-  >
-    <svg
-      class="app-toast-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
+  {#key element}
+    <div
+      bind:this={pill}
+      class={['app-toast', toast.kind, action && 'has-action']}
+      class:show={visible}
+      role={toast.kind === 'error' ? 'alert' : 'status'}
+      popover="manual"
+      onfocusin={(event) => {
+        const from = event.relatedTarget
+        if (!pill?.contains(from as Node | null)) before = from as HTMLElement | null
+      }}
+      {@attach overDialogs}
     >
-      <circle cx="12" cy="12" r="9" />
-      {#if toast.kind === 'success'}<path d="m8.2 12.3 2.6 2.6 5-5" />{:else}<path
-          d="M12 7.5v5.3M12 16.4v.1"
-        />{/if}
-    </svg>
-    <span class="app-toast-text">{toast.text}</span>
-    {#if action}
-      <button
-        type="button"
-        class="app-toast-action"
-        onclick={() => {
-          hide()
-          // still under the pointer while it fades out
-          if (!toast?.stale?.()) action.onClick()
-        }}>{action.label}</button
+      <svg
+        class="app-toast-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
       >
-    {/if}
-    {#if reportable}
-      <button
-        type="button"
-        class="app-toast-action"
-        onclick={() => copyError?.copy(toast?.error ?? toast?.text)}>{copyError?.label}</button
-      >
-    {/if}
-  </div>
+        <circle cx="12" cy="12" r="9" />
+        {#if toast.kind === 'success'}<path d="m8.2 12.3 2.6 2.6 5-5" />{:else}<path
+            d="M12 7.5v5.3M12 16.4v.1"
+          />{/if}
+      </svg>
+      <span class="app-toast-text">{toast.text}</span>
+      {#if action}
+        <button
+          type="button"
+          class="app-toast-action"
+          onclick={() => {
+            hide()
+            // still under the pointer while it fades out
+            if (!toast?.stale?.()) action.onClick()
+          }}>{action.label}</button
+        >
+      {/if}
+      {#if reportable}
+        <button
+          type="button"
+          class="app-toast-action"
+          onclick={() => copyError?.copy(toast?.error ?? toast?.text)}>{copyError?.label}</button
+        >
+      {/if}
+    </div>
+  {/key}
 {/if}
 
 <style>

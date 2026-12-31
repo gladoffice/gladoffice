@@ -209,20 +209,24 @@
     transform: rotate(360deg);
   }
 }
+/* A strip between the header and the editor, never over it: an editor's dialogs live
+   inside its frame and cannot move out of a notice's way (docs/spec/shell.md, Notices).
+   No z-index: as a flex item (of #app) the strip would then cover the header's menus. */
 .notices {
-  position: fixed;
-  bottom: 20px;
-  inset-inline-end: 22px;
-  z-index: 50;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: min(520px, calc(100vw - 32px));
+  gap: 6px;
+  max-height: 25dvh;
+  padding-inline: 12px;
+  overflow-y: auto;
 }
 .notice {
   display: flex;
+  /* the buttons (Copy error details, Dismiss) wrap below a message they would squeeze */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
   padding: 10px 12px 10px 17px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -243,6 +247,33 @@
   overflow-wrap: anywhere;
   /* an editor's notes arrive one per line (the video export notice) */
   white-space: pre-line;
+  flex: 1 1 14em;
+}
+.notice:first-child {
+  margin-top: 8px;
+}
+.notice:last-child {
+  margin-bottom: 8px;
+}
+/* a wide window without a dialog open in the editor: a stack in the corner, over the page */
+@media not all and (max-width: 650px) {
+  .notices:not(.notices-strip) {
+    position: fixed;
+    bottom: 12px;
+    inset-inline-end: 22px;
+    z-index: 50;
+    gap: 8px;
+    max-width: min(520px, calc(100vw - 32px));
+    max-height: none;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .notices:not(.notices-strip) > .notice {
+    flex-wrap: nowrap;
+  }
+  .notices:not(.notices-strip) > .notice > span {
+    flex: initial;
+  }
 }
 .connection {
   font-size: 12px;
@@ -397,34 +428,6 @@
   }
   .recent-file-meta {
     display: none;
-  }
-  /* A strip between the header and the editor, never over it: an editor's dialogs live
-     inside its frame and cannot move out of a notice's way (docs/spec/shell.md). */
-  .notices {
-    position: static;
-    /* A flex item (of #app) with a z-index stacks even when static; the strip would
-       then cover the header's menus. */
-    z-index: auto;
-    flex-shrink: 0;
-    max-width: none;
-    max-height: 25dvh;
-    overflow-y: auto;
-    gap: 6px;
-    padding-inline: 12px;
-  }
-  /* the buttons (Copy error details, Dismiss) wrap below a message they would squeeze */
-  .notice {
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
-  .notice > span {
-    flex: 1 1 14em;
-  }
-  .notice:first-child {
-    margin-top: 8px;
-  }
-  .notice:last-child {
-    margin-bottom: 8px;
   }
 }
 

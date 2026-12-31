@@ -4061,7 +4061,14 @@ comes first stays). Tests: `a notice that stays follows a language switch; an ed
 note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`,
 `a notice with a key is not shown again while one with that key is`.
 
-- **Wide windows:** a stack at the bottom inline-end corner, over the page.
+- **Wide windows:** a stack at the bottom inline-end corner, over the page. While the editor
+  in front has a dialog open in its frame, the notices are the strip of the phones instead, so
+  a notice never lies over the dialog's buttons (2026-12-31: Export could not be pressed until
+  the notice was closed). An editor in the shell's own page needs none of it: its dialog is in
+  the top layer, over the notices. Tests: `the notices are a strip while the editor's dialog is
+open, and go back to the corner after it` (`apps/web/tests/components/notices-strip.test.ts`);
+  E2E `a notice never covers the buttons of an open dialog in a wide window`
+  (`e2e/web/notice-dialog.spec.ts`).
 - **Phones (650px and narrower):** a strip between the header and the editor, in the
   page flow, so it never covers an editor. An editor's dialogs live inside its frame and
   cannot move out of the way of something the shell draws over the frame; the strip
@@ -4092,7 +4099,10 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   error toast is announced at once (role `alert`), the others politely (role `status`).
   It is a manual popover, so it shows over an open modal dialog, and while one is open it sits
   inside it (everything outside a modal dialog is inert): its buttons work and a screen reader
-  hears it; when the dialog closes it moves back out and stays for its time. It waits while the
+  hears it; when the dialog closes it moves back out and stays for its time. A live region put
+  into the page is announced again, so a toast already shown loses its role before it moves, and
+  the next toast is a new element with its role (`an error toast that moves out of a closed dialog
+is not announced again, and the next one is`). It waits while the
   pointer or the keyboard focus is on it, and gives the focus back where it was when it goes.
   Notices raised together
   (the warnings of one import, the alerts of one form script) are one toast, one notice

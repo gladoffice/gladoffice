@@ -26,7 +26,10 @@ Audio editor is an editor with its own Home card ([audio.md](audio.md)).
 - **No third-party requests.** A viewer never fetches anything a file names (remote
   pictures in an email or a book, links in a notebook, external textures of a 3D model):
   such content is left out, and links open only on a click, in a new tab
-  (`target="_blank" rel="noopener noreferrer"`).
+  (`target="_blank" rel="noopener noreferrer"`), without the `ping` a link may name; an
+  address other than `http(s)` and `mailto` is not a link (E2E `a link in an e-book opens its
+address in a new tab and asks for nothing else`, and the same for an email, a notebook and a
+  contact, `e2e/web/viewer-links.spec.ts`).
 - **Untrusted content.** HTML from a file (email bodies, book chapters, notebook outputs)
   is sanitized with the DOMPurify the repository already has and shown in a sandboxed
   frame that runs no script of the content; never as live markup in the shell page. E-mail
