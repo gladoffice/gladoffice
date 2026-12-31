@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "데이터와 자막 변환",
-      "text": "파일 › 다른 이름으로 저장…은 JSON, YAML, TOML과 XML을 서로 변환하고(XML은 JSON 또는 YAML로만), JSON이나 YAML을 CSV로 기록하며, CSV와 TSV를 JSON, YAML 또는 XML로 읽고, SRT 자막과 WebVTT를 양방향으로 변환합니다. 파싱할 수 없는 파일은 저장하지 않으며 상태 줄에 이유가 표시됩니다. [CSV를 JSON으로 변환](convert/csv-to-json) 및 [XML을 YAML로 변환](convert/xml-to-yaml)을 참조하세요."
+      "text": "파일 › 다른 이름으로 저장…은 JSON, YAML, TOML과 XML을 서로 변환하고(XML은 JSON 또는 YAML로만), JSON이나 YAML을 CSV로 기록하며, CSV와 TSV를 JSON, YAML 또는 XML로 읽고, SRT 자막과 WebVTT를 양방향으로 변환합니다. 자막 파일은 더 많은 형식을 쓰는 [자막 앱](apps/subtitles)에서 먼저 열립니다. 파싱할 수 없는 파일은 저장하지 않으며 상태 줄에 이유가 표시됩니다. [CSV를 JSON으로 변환](convert/csv-to-json) 및 [XML을 YAML로 변환](convert/xml-to-yaml)을 참조하세요."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "AI로 파일 읽기와 편집",
       "text": "AI 제공업체 키를 직접 추가하면 도우미가 현재 파일을 읽고 편집할 수 있습니다. MCP 또는 명령줄로 연결한 에이전트도 같은 작업을 할 수 있습니다. 변경 내용은 일반 편집처럼 실행 취소할 수 있습니다."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "폴더를 프로젝트로 열기",
+      "text": "도구 모음의 **프로젝트** 버튼은 컴퓨터의 폴더를 파일 트리로 보여 줍니다. 텍스트 파일을 탭에서 열어 편집하고, 파일을 추가, 이름 변경, 삭제하고, 폴더에 다시 저장하세요. Chrome, Edge 또는 데스크톱 앱이 필요하며 `.git`과 `node_modules`는 숨겨집니다."
     }
   ],
   "sections": [

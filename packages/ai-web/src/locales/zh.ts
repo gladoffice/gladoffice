@@ -5,7 +5,7 @@ export default {
   helpAbout: '关于：{topic}',
   notReady: '设置已保存，但连接测试通过后才会启用AI助手。',
   byokNote:
-    'GladOffice不提供AI服务器、账号或点数。只有点击“使用这些设置”、“测试连接”或“发送”时，应用才会联系你选择的服务商；服务商可能会收费。',
+    'GladOffice不提供AI服务器、账号或点数。只有点击“使用这些设置”、“测试连接”、“发送”或启动AI命令时，应用才会联系你选择的服务商；服务商可能会收费。',
   provider: '服务商',
   customProvider: '自定义（兼容OpenAI）',
   customBaseUrl: '自定义API基础URL',
@@ -22,9 +22,10 @@ export default {
   forgetKey: '忘记密钥',
   askTitle: '询问AI',
   storageUnavailable: '浏览器存储不可用。在允许的情况下，密钥仍可仅在内存中使用。',
-  savedRemembered: '已保存在此浏览器中。在你点击“发送”或“测试连接”之前，不会发送任何内容。',
+  savedRemembered:
+    '已保存在此浏览器中。在你点击“发送”或“测试连接”，或启动AI命令之前，不会发送任何内容。',
   savedSession:
-    '已就绪。密钥会保留到此页面关闭或刷新为止。在你点击“发送”或“测试连接”之前，不会发送任何内容。',
+    '已就绪。密钥会保留到此页面关闭或刷新为止。在你点击“发送”或“测试连接”，或启动AI命令之前，不会发送任何内容。',
   sessionNotStored:
     '本次会话可用。新密钥未被保存，但之前保存的密钥可能仍留在浏览器存储中，并在重新加载后恢复。要删除它，请在浏览器设置中清除此网站的数据。',
   saveFailed: '无法保存设置。',
@@ -71,7 +72,7 @@ export default {
     '不勾选：仅保存在内存中，关闭GladOffice或刷新此窗口即清除。勾选：保存在系统钥匙串（macOS为Keychain，Windows为凭据管理器，Linux为Secret Service）中，直到你点击“忘记密钥”。切勿使用共享的密钥。',
   storageUnavailableDesktop: '系统钥匙串不可用。密钥仍可仅在内存中使用。',
   savedRememberedDesktop:
-    '已保存在系统钥匙串中。在你点击“发送”或“测试连接”之前，不会发送任何内容。',
+    '已保存在系统钥匙串中。在你点击“发送”或“测试连接”，或启动AI命令之前，不会发送任何内容。',
   sessionNotStoredDesktop:
     '本次会话可用。新密钥未被保存，但之前保存的密钥可能仍留在系统钥匙串中，并在重启后恢复。要删除它，请在钥匙串应用中移除GladOffice的条目。',
   forgetPartialDesktop:
@@ -87,7 +88,7 @@ export default {
     '不勾选：仅保存在内存中，关闭GladOffice即清除。勾选：保存在此设备的安全存储（Android Keystore或iOS Keychain）中，直到你点击“忘记密钥”。切勿使用共享的密钥。',
   storageUnavailableMobile: '此设备的安全存储不可用。密钥仍可仅在内存中使用。',
   savedRememberedMobile:
-    '已保存在此设备的安全存储中。在你点击“发送”或“测试连接”之前，不会发送任何内容。',
+    '已保存在此设备的安全存储中。在你点击“发送”或“测试连接”，或启动AI命令之前，不会发送任何内容。',
   sessionNotStoredMobile:
     '本次会话可用。新密钥未被保存，但之前保存的密钥可能仍留在此设备上，并在重启后恢复。要删除它，请在设备设置中清除GladOffice的存储空间。',
   forgetPartialMobile:
@@ -203,6 +204,5 @@ export default {
   unlockWrong: '口令不正确。',
   unlockButton: '解锁',
   unlockCancel: '取消',
-  problem_quota:
-    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
+  problem_quota: '此服务商账户的余额或配额已用完。请向服务商查看你的套餐和余额。',
 } satisfies AiPanelStrings

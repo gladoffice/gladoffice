@@ -42,13 +42,13 @@ export default {
   sttFailed: 'ถอดเสียงพูดไม่สำเร็จ',
   sttDownloading: 'กำลังดาวน์โหลดโมเดลเสียงพูด… {percent}%',
   noMicrophone: 'ไม่สามารถใช้ไมโครโฟนได้',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'เขียนตามคำบอก',
+  start: 'เริ่ม',
+  listening: 'กำลังฟัง…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'เบราว์เซอร์บล็อกไมโครโฟน ให้อนุญาตให้เว็บไซต์นี้ใช้ไมโครโฟนจากแถบที่อยู่ แล้วกด “เขียนตามคำบอก” อีกครั้ง.',
   sttDownload: 'กำลังดาวน์โหลดโมเดลเสียงพูด…',
   transcribing: 'กำลังถอดเสียง…',
   sttTooLong: 'เสียงที่จะถอดความยาวเกินหนึ่งชั่วโมง',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'ไม่พบเสียงพูด.',
 } satisfies Record<keyof typeof en, string>

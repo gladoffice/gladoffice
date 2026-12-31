@@ -47,7 +47,7 @@
       "text": "Obiekty OLE osadzone w RTF mogą pojawić się jako obraz albo wcale."
     },
     {
-      "text": "Czcionki nieobecne na urządzeniu są rysowane podobnym krojem, a aplikacja wymienia je po eksporcie."
+      "text": "Czcionki nieobecne na urządzeniu są rysowane podobnym krojem, a pytanie przed eksportem je wymienia."
     }
   ],
   "sections": [

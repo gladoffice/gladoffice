@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Aksesibilitas',
+  none: 'Tidak ada temuan.',
+  missing_alt_text: 'Tanpa teks alternatif',
+  empty_heading: 'Judul tanpa teks',
+  heading_skip: 'Tingkat judul terlewati',
+  fake_heading: 'Teks yang hanya tampak seperti judul',
+  no_slide_title: 'Slide tanpa judul',
+  duplicate_title: 'Judul sama dengan slide sebelumnya',
+  table_header: 'Tabel tanpa baris header',
+  sheet_name: 'Lembar tanpa nama sendiri',
+  merged_header: 'Sel gabungan di baris header',
+  low_contrast: 'Teks sulit dibaca pada latar belakangnya',
+  red_negatives: 'Angka negatif hanya ditandai warna merah',
+  link_text: 'Tautan yang tidak menjelaskan tujuannya',
+  reading_order: 'Urutan baca berbeda dari urutan tampil',
+  no_language: 'Bahasa dokumen belum diatur',
+  no_title: 'Judul dokumen belum diatur',
+  picture: 'Gambar',
+  altText: 'Isi gambar',
+  save: 'Simpan',
+  decorative: 'Dekoratif',
+  makeParagraph: 'Jadikan paragraf',
+  makeHeading: 'Jadikan Judul {level}',
+  repeatRow: 'Ulangi baris pertama di setiap halaman',
+  setLanguage: 'Atur ke {language}',
+  setTitle: 'Pakai “{title}”',
+} satisfies Record<keyof typeof en, string>

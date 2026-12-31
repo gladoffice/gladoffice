@@ -37,6 +37,7 @@ export default {
   'home.shading': '문단 배경색, 단락 음영, 문단 채우기',
   'home.borders': '문단 테두리, 단락 테두리, 문단에 선 넣기',
   'home.styles-pane': '스타일 창, 스타일 목록, 제목 스타일',
+  'home.dictate': '음성 입력, 음성 인식, 마이크로 입력',
   'home.find': '찾기, 검색, 검색어 찾기',
   'home.replace': '찾아 바꾸기, 찾기 및 바꾸기, 일괄 치환',
   'home.select-all': '모두 선택, 전체 선택, 전부 선택',

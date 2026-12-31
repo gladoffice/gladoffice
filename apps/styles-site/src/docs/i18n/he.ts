@@ -14,7 +14,7 @@ export default {
   homeLead:
     'איך בנויים קובצי GladOffice ואיך תוכניות וסוכני בינה מלאכותית קוראים, כותבים ועורכים אותם.',
   fileFormats: 'פורמטים של קבצים',
-  fileFormatsText: 'פירוט השדות בפורמטים .glad, .gladdoc, .gladsheet ו־.gladmusic.',
+  fileFormatsText: 'פירוט השדות בפורמטים ‎.glad, .gladdoc, .gladsheet, .gladmusic ו־‎.gladsound.',
   versioning: 'גרסאות ותאימות',
   versioningText:
     'איך פועל מנגנון הגרסאות, איך יישום ישן יותר מטפל בקובץ חדש יותר ואיזו גרסה משמשת בכתיבת קובץ.',
@@ -70,7 +70,7 @@ export default {
   opsSheets: 'גיליון אלקטרוני',
   opsSlides: 'מצגת',
   opsSvg: 'SVG',
-  opsSubtitles: 'Subtitles',
+  opsSubtitles: 'כתוביות',
   opsCodeText: 'קוד וטקסט',
   notFoundTitle: 'הדף לא נמצא',
   notFoundText: 'אין דף בכתובת הזאת. ייתכן שהקישור מיושן או שנפלה טעות בהקלדה.',

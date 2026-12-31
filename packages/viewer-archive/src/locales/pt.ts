@@ -13,7 +13,7 @@ export default {
   empty: 'Este arquivo está vazio.',
   noMatch: 'Nenhum item correspondente.',
   tooLarge: 'Grande demais para extrair',
-  unpacking: 'Unpacking {name}…',
+  unpacking: 'Descompactando {name}…',
   extracting: 'Extraindo {done} de {total}…',
   extracted:
     '{count, plural, one {# arquivo extraído.} many {# de arquivos extraídos.} other {# arquivos extraídos.}}',

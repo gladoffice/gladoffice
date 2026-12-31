@@ -150,6 +150,7 @@ export default {
   'ribbon.protect.removeSecurity': 'buang kata laluan, buka kunci PDF, nyahsulit',
   'ribbon.protect.removeMetadata':
     'buang metadata, bersihkan maklumat fail, privasi, buang sifat dokumen',
+  'ribbon.protect.hiddenData': 'periksa dokumen, sanitasi, privasi, salinan bersih',
   'ribbon.protect.certify':
     'perakui dokumen, tandatangan digital, sijil digital, tandatangan dengan sijil',
   'ribbon.protect.validate': 'sahkan tandatangan, semak tandatangan digital, semak sijil',

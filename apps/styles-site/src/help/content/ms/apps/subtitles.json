@@ -1,0 +1,101 @@
+{
+  "title": "Editor sari kata percuma untuk SRT, VTT, ASS dan lagi | GladOffice",
+  "description": "Sunting, tetapkan masa, semak dan tukar sari kata dalam pelayar. Buka fail SRT, WebVTT, ASS, SBV, TTML dan LRC, pautkan video. Tanpa muat naik, tanpa akaun.",
+  "h1": "Sunting dan tetapkan masa sari kata di sebelah videonya",
+  "lead": "Betulkan teks, anjak atau regangkan masa, cari sari kata yang terlalu laju atau bertindih, dan simpan fail dalam format sari kata lain.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Fail baharu",
+      "text": "`Untitled.srt`, kosong"
+    },
+    {
+      "label": "Bentuk gelombang",
+      "text": "Untuk video atau bunyi dipautkan sehingga 6 jam; yang lebih panjang dimainkan tanpanya"
+    },
+    {
+      "label": "Kelajuan bacaan",
+      "text": "Sari kata ditandakan apabila melebihi 20 aksara sesaat, atau 11 dalam bahasa Cina, Jepun dan Korea"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Semua sari kata dalam satu jadual",
+      "text": "Setiap baris mempunyai masa mula, masa tamat, teks, aksara sesaat dan sebarang masalah. Sunting sari kata yang dipilih di bawah jadual; tambah, pisahkan, gabungkan atau padam sari kata, dan isih mengikut masa. Pemisahan berlaku pada kursor dalam teks."
+    },
+    {
+      "glyph": "timer",
+      "title": "Anjak, regangkan dan segerakkan masa",
+      "text": "Menu **Pemasaan** mempunyai **Anjak masa…**, **Tukar kelajuan…** untuk sari kata yang dibuat bagi kadar bingkai lain, dan **Segerakkan pada dua sari kata…**, di mana anda menyatakan bila dua sari kata harus bermula dan yang lain mengikut. Gunakannya pada semua sari kata, yang dipilih, atau yang dipilih dan semua selepasnya."
+    },
+    {
+      "glyph": "play",
+      "title": "Tetapkan masa mengikut video",
+      "text": "Pemasaan › **Pautkan video atau bunyi…** memainkan fail anda di sebelah sari kata, dengan sari kata semasa pada gambar dan bentuk gelombang tempat anda menyeret hujungnya. Kekunci `[` dan `]` memulakan dan menamatkan sari kata pada kepala main. Pautan kekal sehingga anda menutup tab, dan fail sari kata tidak menamakan video itu."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Cari masalah",
+      "text": "Sari kata yang bertindih, tiada teks, berada dalam susunan salah, hanya meninggalkan sekelip di antaranya, terlalu laju atau mempunyai baris terlalu panjang ditandakan. **Masalah seterusnya** bergerak dari satu ke satu."
+    },
+    {
+      "glyph": "replace",
+      "title": "Cari dan ganti",
+      "text": "Gantikan perkataan dalam setiap sari kata, dengan padanan huruf besar kecil dan ungkapan nalar. Tag untuk huruf condong, warna dan kedudukan tidak diusik."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Tukar antara format sari kata",
+      "text": "Fail › Simpan Sebagai menulis SRT, WebVTT, ASS, SSA, SBV, TTML atau LRC. Sebelum anda memilih tempat untuk fail, aplikasi menamakan apa yang tidak dapat ditampung oleh format baharu, seperti gaya, kedudukan atau nama penutur."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Pembantu AI",
+      "text": "Dengan penyedia AI anda sendiri disambungkan, pembantu boleh membetulkan teks, menetapkan semula masa sari kata dan menyemak masalah. Setiap suntingannya ialah satu langkah buat asal, dan memadam lebih daripada separuh sari kata akan bertanya kepada anda dahulu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka fail sari kata",
+      "paragraphs": [
+        "Fail yang melanggar peraturan sedikit masih boleh dibuka: SRT tanpa nombor atau baris kosong, titik di tempat koma sepatutnya, masa pendek. Baris yang masanya tidak dapat dibaca kekal dalam fail, dan aplikasi menyatakan bilangannya.",
+        "Sari kata lama selalunya bukan dalam UTF-8. Baris status kemudian memaparkan pengekodan, dan anda boleh memilih yang lain selagi anda belum menyunting apa-apa. Pengekodan Cyril, Greek, Turki, Arab, Ibrani, Thai dan Eropah Tengah tidak dikesan, jadi pilihlah sendiri apabila huruf kelihatan salah."
+      ]
+    },
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "Simpan hanya mengubah sari kata yang anda sunting. Gaya, nota, tetapan sari kata dan fon terbenam kekal dalam fail seperti asal, dalam pengekodannya sendiri, dan fail yang tidak anda sunting ditulis semula bait demi bait.",
+        "Apabila Simpan akan kehilangan sesuatu, ia menyatakannya dan meneruskan melalui Simpan Sebagai, supaya fail yang anda buka tidak diganti secara mengejut. Fail dalam format lain ditulis dalam UTF-8."
+      ]
+    },
+    {
+      "h2": "Bersama aplikasi lain",
+      "paragraphs": [
+        "Untuk melukis sari kata ke dalam gambar video, supaya ia kelihatan dalam setiap pemain, simpan fail sebagai SRT atau WebVTT dahulu. Kemudian buka [editor Video](apps/movie), import fail itu pada baris Sari kata dan eksport video. **Transkripsikan pertuturan…** di situ menulis sari kata daripada apa yang diperkatakan, yang boleh anda eksport dan betulkan di sini. Untuk melihat fail sari kata sebagai teks biasa, pilih Fail › Buka dengan dan pilih [Kod & Teks](apps/text)."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Aplikasi ini tidak menulis sari kata daripada pertuturan dan tiada arahan terjemahan sendiri."
+        },
+        {
+          "text": "Gaya dan kedudukan fail ASS dikekalkan dan dipaparkan sebagai kod dalam teks; gambar di sebelah sari kata hanya memaparkan perkataan."
+        },
+        {
+          "text": "Menukar kelajuan tidak meregangkan pemasaan di dalam baris, seperti karaoke dalam ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Sari kata saya muncul dua saat terlalu lewat. Bagaimana membetulkannya?",
+      "a": "Pilih Pemasaan › **Anjak masa…**, masukkan -2 saat dan gunakannya pada semua sari kata. Jika jaraknya makin jauh apabila filem berjalan, gunakan **Segerakkan pada dua sari kata…** dengan satu sari kata berhampiran permulaan dan satu berhampiran penghujung."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

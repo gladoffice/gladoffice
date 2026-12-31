@@ -57,7 +57,7 @@
           "text": "**AZW3** là định dạng Kindle. Kindle đọc được AZW3 chép qua cáp và liệt kê trong mục Sách, nhưng không đọc EPUB chép bằng cách này."
         },
         {
-          "text": "**PDF** dàn sách thành trang A5 để in. Chữ Trung, Nhật, Hàn, Ả Rập, Thái và các hệ chữ khác vẫn là văn bản có thể tìm kiếm."
+          "text": "**PDF** dàn sách thành trang A5 để in. Mục lục thành dấu trang, và liên kết giữa các chương cũng như đến web đều bấm được. Chữ Trung, Nhật, Hàn, Ả Rập, Thái và các hệ chữ khác vẫn là văn bản thật có thể tìm kiếm."
         },
         {
           "text": "**DOCX** bắt đầu mỗi chương bằng Tiêu đề 1 và giữ các tiêu đề, đoạn văn và ảnh trong chương."

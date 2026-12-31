@@ -83,7 +83,7 @@ export default {
   noWaveform: 'Không có dạng sóng cho tệp này',
   mediaFailed: 'Trình duyệt không thể phát {name}.',
   cannotOpen: 'Không thể đọc {name} dưới dạng phụ đề.',
-  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
+  cannotOpenLine: 'Không thể đọc {name} dưới dạng phụ đề: dòng {line} không phải là XML hợp lệ.',
   badTimes:
     '{count, plural, other {# dòng có thời gian không đọc được. Các dòng này vẫn nằm trong tệp.}}',
   encoding: 'Mở lại bằng bảng mã',
@@ -103,7 +103,7 @@ export default {
   loss_metadata: 'thông tin chi tiết của tệp',
   loss_markup: 'chữ nghiêng, đậm và gạch chân',
   loss_characters: 'dấu ngoặc nhọn và dấu gạch chéo ngược trong văn bản',
-  loss_emptyCues: 'cues without text',
+  loss_emptyCues: 'đoạn phụ đề không có chữ',
   loss_lineBreaks: 'ngắt dòng bên trong một câu',
   loss_overlaps: 'thời điểm kết thúc của các câu chồng nhau',
   loss_precision: 'mili giây',

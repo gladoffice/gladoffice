@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Exporta PDF, imágenes, páginas web y libros electrónicos",
-      "text": "Archivo › Exportar PDF crea un PDF con texto real que puedes seleccionar y un marcador por título. Exportar páginas como imágenes… crea un PNG por página. Archivo › Exportar genera una página HTML, una carpeta de sitio web o un libro EPUB."
+      "text": "Archivo › Exportar PDF crea un PDF con texto real que puedes seleccionar, un marcador por cada título y las etiquetas, el idioma y el texto alternativo que necesita un lector de pantalla. Exportar páginas como imágenes… crea un PNG por página, y Archivo › Exportar genera una página HTML, una carpeta de sitio web o un libro EPUB con sus notas. Los cambios con control de cambios se escriben como si los hubieras aceptado; los comentarios no se incluyen en la página web ni en el libro."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tablas, imágenes, formas y ecuaciones",
-      "text": "La pestaña **Insertar** permite añadir tablas, imágenes, gráficos, formas, WordArt, cuadros de texto, letras capitales, portadas, símbolos, enlaces, marcadores y referencias cruzadas, además de dibujos o iconos de la biblioteca de **Recursos SVG**. Las ecuaciones se escriben en LaTeX y se muestran con Cambria Math si está instalada en tu dispositivo; en caso contrario, con STIX Two Math, una fuente matemática que proporciona GladOffice."
+      "text": "La pestaña **Insertar** permite añadir tablas, imágenes, gráficos, diagramas SmartArt, mapas mentales, diagramas de flujo, formas, WordArt, cuadros de texto, letras capitales, portadas, símbolos, enlaces, marcadores y referencias cruzadas, además de dibujos o iconos de la biblioteca de **Recursos SVG**. Las ecuaciones se escriben en LaTeX y se muestran con Cambria Math si está instalada en tu dispositivo; en caso contrario, con STIX Two Math, una fuente matemática que proporciona GladOffice. El **Esquema…** de un mapa mental o un diagrama de flujo admite texto de Mermaid, y **Copiar como Mermaid**, allí mismo, te da el diagrama en ese formato."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Asistente de IA",
-      "text": "Al añadir la clave de tu proveedor de IA aparece el asistente. Puede redactar, traducir, resolver comentarios y resumir revisiones. Sus cambios se deshacen igual que los tuyos. También puedes usar un agente que ejecutes tú, como Claude Code o Codex, para trabajar en el documento abierto mediante MCP o la línea de comandos. Quitar fondo no necesita ninguno de los dos: su modelo forma parte de la aplicación."
+      "text": "Al añadir la clave de tu proveedor de IA aparece el asistente. Puede redactar, traducir, resolver comentarios y resumir revisiones. Sus cambios se deshacen igual que los tuyos. Revisar › Traducir › **Traducir documento…** traduce todo el documento en una copia nueva o sobre el original, conservando el diseño y el formato y usando tu propia lista de términos. También puedes usar un agente que ejecutes tú, como Claude Code o Codex, para trabajar en el documento abierto mediante MCP o la línea de comandos. Quitar fondo no necesita ninguno de los dos: su modelo forma parte de la aplicación."
+    },
+    {
+      "glyph": "contact",
+      "title": "Combinar correspondencia",
+      "text": "Escribe campos como `{{name}}` en una carta, o abre una con los campos de combinación propios de Word, y elige **Archivo › Combinar correspondencia…**. Pega filas de una hoja de cálculo o abre una tabla `.xlsx`, `.csv` o `.tsv`, recorre los registros y crea un solo documento con todas las copias o archivos separados en un ZIP. **Etiquetas** rellena una hoja de etiquetas de dirección a partir de la primera celda de la tabla."
+    },
+    {
+      "glyph": "mic",
+      "title": "Escribe hablando",
+      "text": "Inicio › Voz › **Dictar** escribe lo que dices detrás del cursor, frase a frase, y se detiene tras dos minutos de silencio. Un modelo de voz se ejecuta en tu dispositivo: se descarga una sola vez desde el propio sitio de GladOffice, y tu voz no se envía ni se guarda."
+    },
+    {
+      "glyph": "eye",
+      "title": "Comprobar accesibilidad",
+      "text": "Revisar › **Comprobar accesibilidad** enumera lo que dificulta la lectura a quienes usan un lector de pantalla o tienen poca visión: imágenes sin texto alternativo, niveles de título omitidos, tablas sin fila de encabezado, poco contraste o la falta de título o de idioma. Selecciona una línea para ir al lugar; cuando solo hay una respuesta correcta, un botón hace el cambio."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Límites",
       "paragraphs": [
-        "Los documentos muy grandes se abren en Modo de lectura; pulsa Esc para editarlos. En documentos grandes no se revisa la ortografía al escribir hasta activarla en Revisar › Ortografía."
+        "Los documentos muy grandes se abren en Modo de lectura; pulsa Esc para editarlos. En documentos grandes no se revisa la ortografía al escribir hasta activarla en Revisar › Ortografía.",
+        "Combinar correspondencia no envía correo electrónico ni admite condiciones. En una traducción, las ecuaciones, el código, los controles de contenido bloqueados y el texto dentro de las imágenes conservan su idioma."
       ]
     }
   ],

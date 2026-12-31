@@ -35,13 +35,16 @@
       "text": "**Ecuaciones**, dibujadas con una fuente matemática completa."
     },
     {
-      "text": "**Texto real**, seleccionable y que permite búsquedas, con las fuentes del documento o equivalentes parecidas (identificadas en el aviso de exportación)."
+      "text": "**Texto real**, seleccionable y que permite búsquedas, con las fuentes del documento o equivalentes parecidas (identificadas antes de exportar)."
     },
     {
       "text": "Los **enlaces web y de correo** siguen admitiendo clics."
     },
     {
       "text": "**Marcadores** de Título 1 a Título 6, anidados por nivel y vinculados al título correspondiente. El PDF se abre con el panel de marcadores visible."
+    },
+    {
+      "text": "**Etiquetas para lectores de pantalla**: títulos, listas, tablas, enlaces y el texto alternativo de las imágenes, en el orden de lectura."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "La **paginación** puede diferir de Word: la aplicación Documento compone el documento por sí misma, por lo que uno largo con un diseño poco habitual puede tener saltos de línea o de página en otros puntos."
     },
     {
-      "text": "No se crean marcadores para títulos dentro de tablas, cuadros de texto, encabezados o pies de página, ni para un párrafo que solo figure como título por el estilo de una lista numerada."
+      "text": "No se crean marcadores para títulos dentro de tablas, cuadros de texto, encabezados o pies de página."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "¿Mis fuentes se verán bien?",
-      "a": "Para las fuentes habituales de Microsoft, GladOffice usa fuentes libres con los mismos anchos de letra (Carlito para Calibri, por ejemplo), para que líneas y páginas salten en los mismos puntos. Si no tiene una copia de una fuente, la sustituye por una similar y la exportación indica cuál. En Chrome y Edge puedes permitir a GladOffice usar las fuentes instaladas en tu ordenador."
+      "a": "Para las fuentes habituales de Microsoft, GladOffice usa fuentes libres con los mismos anchos de letra (Carlito para Calibri, por ejemplo), para que líneas y páginas salten en los mismos puntos. Si no tiene una copia de una fuente, la sustituye por una similar, y la aplicación indica cuál y pregunta antes de escribir el PDF. En Chrome y Edge puedes permitir a GladOffice usar las fuentes instaladas en tu ordenador."
     }
   ],
   "related": [

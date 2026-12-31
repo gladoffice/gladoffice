@@ -9,7 +9,7 @@
       "h2": "Crie ou abra um documento",
       "list": [
         {
-          "text": "Cada cartão do Início cria um documento no aplicativo correspondente. Um endereço como `gladoffice.com/new/doc` também faz isso a partir de um favorito ou link. O mesmo vale para `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` e `music`."
+          "text": "Cada cartão do Início cria um documento no aplicativo correspondente. Um endereço como `gladoffice.com/new/doc` também faz isso a partir de um favorito ou link. O mesmo vale para `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` e `subtitles`."
         },
         {
           "text": "Os nomes de formato também funcionam no endereço. `/new/docx`, `/new/xlsx` e `/new/pptx` criam um documento e sugerem o formato correspondente no primeiro salvamento. `/new/md` cria um arquivo Markdown no aplicativo Código e texto."
@@ -21,16 +21,25 @@
           "text": "Ctrl+K (⌘K) abre **Comandos**: você pode criar um documento de qualquer tipo, Converter em lote, abrir, salvar, mudar de guia, trocar o tema ou trocar o idioma. Nos aplicativos Documento e Planilha, Ctrl+K insere um link. Em Design, abre os comandos do próprio aplicativo."
         },
         {
-          "text": "**Converter em lote**, o último cartão do Início, converte vários arquivos de uma vez. Você pode usar um formato para todos ou escolher um formato para cada tipo."
+          "text": "**Conversão em lote**, o último cartão do Início, converte vários arquivos de uma vez, para um formato único ou um formato por tipo. **Usar uma receita** executa neles a sua própria lista de etapas: reconhecer texto, compactar, aplicar marca-d'água ou limpar PDFs; redimensionar, aplicar marca-d'água, compactar ou limpar imagens; ou substituir texto, compactar imagens e remover dados pessoais em arquivos do Word, Excel e PowerPoint, além de aplicar marca-d'água em arquivos do Word. Uma receita aceita um desses tipos de arquivo."
         },
         {
-          "text": "**Outros visualizadores**, no Início, lista os dez visualizadores e o **Hex**, que exibe os bytes de qualquer arquivo, seja qual for o tipo (**Abrir arquivo em hexadecimal**)."
+          "text": "A marca-d'água de uma receita é um texto ou o seu logo. Em PDFs e imagens, ela fica em uma de nove posições ou se repete por toda a área, com o tamanho, o ângulo e a opacidade que você definir. Em um arquivo do Word, substitui a marca-d'água existente. Arquivos do Excel e do PowerPoint não podem receber uma."
+        },
+        {
+          "text": "Em arquivos do Word, Excel e PowerPoint, a etapa **Localizar e substituir texto** de uma receita não altera fórmulas, números, campos nem endereços de links, e uma nota informa em quantos lugares o texto antigo ainda aparece. **Compactar imagens no arquivo** altera um JPEG ou PNG apenas quando isso o deixa menor. **Remover propriedades e dados pessoais** retira as propriedades, os nomes dos autores e os metadados das imagens. Qualquer alteração invalida uma assinatura digital, o que uma nota informa, e um arquivo que exige senha para abrir é recusado."
+        },
+        {
+          "text": "**Outros visualizadores**, no Início, lista os dez visualizadores e o **Hex**, que exibe os bytes de qualquer arquivo, seja qual for o tipo, e permite digitar sobre eles (**Abrir um arquivo em hexadecimal**)."
         },
         {
           "text": "A biblioteca de modelos mostra primeiro os modelos que provavelmente interessam à maioria das pessoas. Os modelos de uma ocasião sobem na lista conforme a data se aproxima: seis semanas antes para as datas de maior destaque, como Natal, Ano-Novo Chinês, Black Friday ou Diwali; duas semanas antes para a maioria das outras datas; e uma semana antes para dias internacionais e de conscientização. As datas comemoradas só em algumas regiões ganham menos destaque nas outras, conforme o idioma do navegador. A ordem é calculada no navegador. Nada é enviado."
         },
         {
           "text": "Sem termos de busca, a biblioteca de imagens, a biblioteca de recursos SVG e a biblioteca de efeitos sonoros mostram tudo, categoria por categoria. Dentro de cada categoria, aparecem primeiro os itens usados pelo maior número de modelos, depois os mais novos. Em uma busca, os resultados mais relevantes aparecem primeiro."
+        },
+        {
+          "text": "Outro site pode entregar um arquivo ao GladOffice. Uma página em `gladoffice.com/open` então informa o site e o arquivo, e nada é aberto até você pressionar **Abrir**. Salvar envia o arquivo editado de volta a esse site; mantenha aquela primeira guia aberta até terminar. Salvar como, em vez disso, guarda o arquivo no seu dispositivo."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Você pode ocultar ou mover qualquer cartão e seção do Início. Os itens ocultos ficam no menu **Ocultos**. Configurações › **Restaurar layout padrão do Início** recupera o layout da primeira visita."
         },
         {
-          "text": "**Configurações**, o ícone de engrenagem na barra superior, tem opções que entram em vigor na hora: **Seu nome**, usado nas suas anotações em PDF e nos seus comentários em Design e Apresentação; **Movimento** (seguir o sistema, completo, reduzido ou nenhum); a exibição do título e das descrições dos cartões do Início; e, no navegador, se o botão do meio do mouse abre links em uma nova guia."
+          "text": "**Configurações**, o ícone de engrenagem na barra superior, tem opções que entram em vigor na hora: **Nome exibido nos comentários**, o nome único usado nas suas anotações em PDF e nos seus comentários em Design e Apresentação; **Região**, que define como datas e números são escritos e se as novas páginas são A4 ou Carta; **Animações** (seguir o sistema, completas, reduzidas ou nenhuma); a exibição do título e das descrições dos cartões do Início; e, no navegador, se o botão do meio do mouse abre links em uma nova guia."
         },
         {
           "text": "Em Configurações › **Backup**, **Exportar configurações** salva suas escolhas, o layout do Início, o tema, o idioma e as preferências de cada editor em um arquivo. **Importar configurações…** recupera essas configurações aqui ou em outro dispositivo. As chaves do provedor de IA nunca são exportadas. No navegador, a exportação também pode incluir os documentos guardados nele."

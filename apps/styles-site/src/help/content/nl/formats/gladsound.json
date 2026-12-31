@@ -1,0 +1,42 @@
+{
+  "title": "GLADSOUND-bestand: geluidseffect als recept | GladOffice",
+  "description": "Een .gladsound-bestand beschrijft een geluidseffect als lagen van tonen en ruis, niet als opname. Bekijk de inhoud, wijzig het in je browser en bewaar als WAV of MP3.",
+  "h1": "GLADSOUND",
+  "name": "GladOffice-geluid",
+  "lead": "GLADSOUND beschrijft hoe een klik, een zoef of een bel wordt gemaakt. Het is een kort tekstbestand, en GladOffice speelt het geluid daaruit af.",
+  "facts": [
+    { "label": "Extensie", "value": "`.gladsound`" },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    { "label": "Gemaakt door", "value": "GladOffice" },
+    {
+      "label": "Bestandstype",
+      "value": "JSON-tekst, een lijst van lagen"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat erin zit",
+      "paragraphs": [
+        "Elke laag noemt een recept, zoals een toon, ruis, een getokkelde snaar, een bel of een klap, met de toonhoogte, het niveau en hoe snel het uitsterft. Een laag kan later beginnen of zich herhalen, elke keer zachter. Het bestand kan zijn titel, auteurs en licentie noemen.",
+        "Het bevat geen opname, geen script en geen adres, dus bij het openen wordt niets uitgevoerd en niets geladen."
+      ]
+    },
+    {
+      "h2": "Wijzigen en gebruiken",
+      "paragraphs": [
+        "De app Audio toont de lagen in het paneel **Geluidslagen**, waar je een waarde wijzigt en het resultaat hoort. Zodra je nog een clip, een label of een vervaging toevoegt, kan het bestand dat niet meer bevatten en biedt Opslaan als in plaats daarvan een project of een geluidsbestand aan.",
+        "In een presentatie geeft **Uit een .gladsound-bestand…** onder aan het menu Geluid een dia of een animatie dat geluid."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opent het geluid met zijn lagen, bewaart het als `.gladsound` en schrijft het als WAV, FLAC, MP3, M4A of Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

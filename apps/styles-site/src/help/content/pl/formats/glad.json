@@ -35,7 +35,7 @@
       "h2": "Czym jest plik GLAD?",
       "paragraphs": [
         "Plik `.glad` to bezstratny format aplikacji GladOffice z obszarem roboczym. Zachowuje wszystko, co możesz utworzyć w edytorze: każdą stronę, element, styl tekstu, animację, przejście, notatkę prelegenta i ustawienie. PowerPoint, PNG i HTML to formaty eksportu. Do dalszej pracy służy plik `.glad`.",
-        "Pole `kind` określa typ dokumentu i decyduje, gdzie się on otworzy: `deck` w [aplikacji Prezentacja](apps/slides), a `design`, `site` i `app` w [aplikacji Projekt](apps/design). W tej drugiej witryny i ekrany aplikacji znajdziesz w kategorii [Witryna i aplikacja](apps/site)."
+        "Pole `kind` określa typ dokumentu i decyduje, gdzie się on otworzy: `deck` w [aplikacji Prezentacja](apps/slides), `design` w [aplikacji Projekt](apps/design), `site` i `app` w aplikacji [Witryna i aplikacja](apps/site), a `video` w [aplikacji Wideo](apps/movie)."
       ]
     },
     {

@@ -138,6 +138,7 @@ export default {
   'ribbon.protect.password': 'PDF पर पासवर्ड, PDF एन्क्रिप्ट, PDF लॉक, फ़ाइल सुरक्षित करें',
   'ribbon.protect.removeSecurity': 'PDF का पासवर्ड हटाएँ, PDF अनलॉक, PDF डिक्रिप्ट',
   'ribbon.protect.removeMetadata': 'मेटाडेटा हटाएँ, फ़ाइल की जानकारी साफ़, निजी जानकारी मिटाएँ',
+  'ribbon.protect.hiddenData': 'दस्तावेज़ की जाँच, फ़ाइल साफ़ करें, गोपनीयता, साफ़ कॉपी',
   'ribbon.protect.certify': 'PDF प्रमाणित करें, डिजिटल हस्ताक्षर, सर्टिफ़िकेट से साइन',
   'ribbon.protect.validate': 'हस्ताक्षर जाँचें, डिजिटल सिग्नेचर सत्यापित करें',
   'ribbon.signatures.trustStore': 'भरोसेमंद सर्टिफ़िकेट, रूट सर्टिफ़िकेट, सर्टिफ़िकेट स्टोर',

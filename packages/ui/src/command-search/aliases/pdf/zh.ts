@@ -136,6 +136,7 @@ export default {
   'ribbon.protect.password': '加密PDF，PDF加密码，密码保护',
   'ribbon.protect.removeSecurity': '解密PDF，移除密码，解除PDF保护',
   'ribbon.protect.removeMetadata': '清理文档属性，删除元数据，清除隐私信息',
+  'ribbon.protect.hiddenData': '检查文档，清理敏感信息，隐私保护，生成干净副本',
   'ribbon.protect.certify': '认证签名，数字证书签名，证书签署',
   'ribbon.protect.validate': '验证数字签名，检查签名是否有效',
   'ribbon.signatures.trustStore': '受信任证书库，可信身份，根证书',

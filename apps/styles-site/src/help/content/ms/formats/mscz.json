@@ -1,0 +1,63 @@
+{
+  "title": "Fail MSCZ: buka skor MuseScore tanpa MuseScore | GladOffice",
+  "description": "Fail .mscz ialah skor yang disimpan oleh MuseScore. Lihat kandungannya, buka dalam pelayar, mainkan dan sunting not, lalu tukar kepada MusicXML, MIDI, PDF atau MP3.",
+  "h1": "MSCZ",
+  "name": "Skor MuseScore",
+  "lead": "MSCZ ialah format fail program notasi MuseScore. Ia menyimpan skor bertulis dengan tataletaknya, dimampatkan menjadi satu fail.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.mscz`; skor tidak dimampatkan di dalamnya ialah `.mscx`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "MuseScore"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arkib ZIP dengan skor sebagai XML"
+    },
+    {
+      "label": "GladOffice membaca",
+      "value": "Fail MuseScore 3 dan 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan di dalamnya",
+      "paragraphs": [
+        "Arkib menyimpan skor sebagai fail `.mscx` dalam XML, dengan gaya halaman, dan selalunya gambar pratonton kecil. Skor menyenaraikan bahagian, staf dan bar, serta not setiap suara bagi setiap bar."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membacanya",
+      "list": [
+        {
+          "text": "Not, suara, tuplet, ikatan, slur, not hiasan, ornamen, dinamik, garis pedal dan oktaf, tanda tempo, simbol kord, lirik, ulangan, penghujung dan lompatan dibawa masuk."
+        },
+        {
+          "text": "Tataletak halaman tidak: aplikasi menyusun semula skor. Garis glissando dan teks dalam bingkai, selain tajuk dan pengarang, ditinggalkan dan dinamakan dalam **Laporan penukaran**."
+        },
+        {
+          "text": "Apa yang tersembunyi pada halaman ditinggalkan, tetapi tempo atau dinamik tersembunyi masih berbunyi."
+        },
+        {
+          "text": "Fail yang lebih lama daripada MuseScore 3 ditolak. Buka dalam MuseScore yang lebih baharu dan simpan semula."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Membuka skor sebagai lagu baharu yang boleh anda mainkan dan sunting, serta mengeksport MusicXML, MIDI, ABC, audio atau skor PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menyimpan skor sebagai MSCZ?",
+      "a": "Tidak. GladOffice hanya membaca fail MuseScore. Eksport MusicXML dan buka fail itu dalam MuseScore."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

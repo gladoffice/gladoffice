@@ -1,0 +1,58 @@
+{
+  "title": "Arquivo LRC: letra sincronizada e como editar | GladOffice",
+  "description": "Um .lrc guarda a letra de uma música com o tempo de cada linha. Veja o que há dentro, corrija linhas e tempos no navegador e converta LRC em SRT ou VTT.",
+  "h1": "LRC",
+  "name": "Letra sincronizada LRC",
+  "lead": "Um arquivo LRC é um arquivo de texto com a letra de uma música e o momento em que cada linha é cantada. Os players de música mostram as linhas enquanto a música toca.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples, com um tempo entre colchetes antes de cada linha"
+    },
+    {
+      "label": "Precisão do tempo",
+      "value": "Um centésimo de segundo"
+    },
+    {
+      "label": "Padrão",
+      "value": "Nenhum; os players seguem a mesma convenção"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que há dentro",
+      "paragraphs": [
+        "Uma linha é escrita como `[01:23.45]Words of the song`. Vários tempos antes de uma linha a repetem, como em um refrão. Tags como `[ti:]`, `[ar:]` e `[al:]` indicam o título, o artista e o álbum, e `[offset:]` desloca todos os tempos juntos.",
+        "O LRC tem um início para cada linha, mas não um fim: a linha fica até a próxima começar ou até um tempo sem palavras."
+      ]
+    },
+    {
+      "h2": "O que o app Legendas faz com LRC",
+      "list": [
+        {
+          "text": "Mostra cada linha como uma legenda com início e fim. A última linha recebe cinco segundos até você definir o fim dela."
+        },
+        {
+          "text": "Mantém uma linha com vários tempos como uma única linha no arquivo enquanto você não editar nenhuma das legendas dela."
+        },
+        {
+          "text": "Vincula a música, para você marcar o início de cada linha com a tecla `[` enquanto ela toca."
+        },
+        {
+          "text": "Avisa quando algo que você adicionou não cabe no LRC, como uma quebra de linha dentro de uma legenda ou duas linhas sobrepostas."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Edita as linhas e seus tempos e as salva como LRC ou como legendas para um vídeo."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

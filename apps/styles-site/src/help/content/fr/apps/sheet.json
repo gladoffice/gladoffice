@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tableaux et tableaux croisés dynamiques",
-      "text": "Mettez une plage en forme comme tableau Excel, créez un tableau ou graphique croisé dynamique depuis la sélection et filtrez-le avec des segments et chronologies."
+      "text": "Mettez une plage en forme comme tableau Excel, créez un tableau ou un graphique croisé dynamique depuis la sélection et filtrez-le avec des segments et des chronologies. L’actualisation ajoute les nouvelles lignes et les nouveaux éléments et redessine les graphiques croisés dynamiques\u00a0; avant de supprimer une colonne qu’un tableau croisé dynamique utilise, l’application vous le demande."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Images et suppression de l’arrière-plan",
-      "text": "Insérez images, icônes, cases à cocher, zones de texte, liens, équations et symboles. Faites un clic droit sur une image et choisissez **Supprimer l’arrière-plan** : **Supprimer en un clic** repère le sujet avec U²-Net, un modèle d’IA exécuté sur votre appareil, ou **Par couleur** efface la couleur choisie. L’outil télécharge une fois environ 5 ou 7 Mo depuis le site de GladOffice, puis fonctionne hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image)."
+      "text": "Insérez images, icônes, cases à cocher, zones de texte, liens, équations et symboles. **Placer dans la cellule** met une image dans la cellule même, **Placer sur les cellules** la pose sur la feuille. Faites un clic droit sur une image et choisissez **Supprimer l’arrière-plan**\u00a0: **Supprimer en un clic** repère le sujet avec U²-Net, un modèle d’IA exécuté sur votre appareil, ou **Par couleur** efface la couleur choisie. L’outil télécharge une fois environ 5 ou 7 Mo depuis le site de GladOffice, puis fonctionne hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "Assistant IA",
-      "text": "Une fois la clé de votre fournisseur d’IA ajoutée, le bouton IA de la barre supérieure ouvre l’assistant, qui propose Vérification par IA et Analyse par IA. Traduire se trouve dans l’onglet Révision. L’assistant, ou un agent que vous connectez via MCP ou la ligne de commande, peut aussi régler le pas d’un axe de graphique, déplacer une série sur un axe secondaire ou ajouter une courbe de tendance linéaire."
+      "text": "Une fois la clé de votre propre fournisseur d’IA ajoutée, le bouton IA de la barre supérieure ouvre l’assistant, qui propose Vérification par IA et Analyse par IA, et Traduire apparaît dans l’onglet Révision, pour la sélection ou, avec **Traduire le document…**, pour le classeur entier. Les textes auxquels une formule, un filtre ou une liste déroulante se comparent restent tels quels et sont nommés. L’assistant, ou un agent que vous connectez via MCP ou la ligne de commande, peut aussi régler le pas d’un axe de graphique, déplacer une série sur un axe secondaire ou ajouter une courbe de tendance linéaire."
     },
     {
       "glyph": "image-off",
       "title": "Images provenant d’autres sites",
       "text": "Une formule `IMAGE()` pointant vers un autre site affiche un espace réservé. Un classeur ne fait jamais charger de ressources d’un autre site à l’application."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Transformez un tableau en vidéo de graphique",
+      "text": "Sélectionnez un tableau avec ses titres et choisissez Insertion › Graphiques › **Graphique en vidéo**\u00a0: course de barres, colonnes qui grandissent, courbe qui se trace ou anneau. Réglez le style, le titre, la durée et le format paysage ou portrait, et la vidéo s’ouvre dans l’[application Vidéo](apps/movie), où vous pouvez la modifier. Elle ne garde aucun lien avec le classeur\u00a0: quand les chiffres changent, **Mettre à jour une ancienne vidéo de graphique…** la redessine et conserve ce que vous y avez ajouté."
+    },
+    {
+      "glyph": "eye",
+      "title": "Vérifier l’accessibilité",
+      "text": "Révision › **Vérifier l’accessibilité** trouve les images et les graphiques sans texte de remplacement, les feuilles encore nommées Sheet1, les tableaux sans ligne d’en-tête et les cellules fusionnées dans un en-tête. Vous pouvez écrire le texte de remplacement dans le même volet."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Un `.xlsb` s’ouvre comme nouvelle copie `.xlsx` avec uniquement valeurs, formules et formats de date. Les autres mises en forme ne sont pas reprises."
+          "text": "Un fichier `.xlsb` s’ouvre comme nouvelle copie `.xlsx` avec ses valeurs, formules, formats de nombre, noms et feuilles masquées. Les polices, remplissages, bordures et graphiques ne sont pas repris."
         },
         {
-          "text": "Si le convertisseur de documents ne peut pas fonctionner, un fichier `.xls` ou `.ods` s’ouvre sous forme de nouvelle copie `.xlsx` avec ses valeurs et ses formats de date. Le `.ods` conserve ses formules ; pour le `.xls`, la plupart sont remplacées par leurs valeurs."
+          "text": "Si le convertisseur de documents ne peut pas fonctionner, un fichier `.xls` ou `.ods` s’ouvre comme nouvelle copie `.xlsx` avec ses valeurs, formats de date, noms et feuilles masquées. Un `.ods` conserve ses formules\u00a0; la plupart des formules d’un `.xls` arrivent sous forme de valeurs."
         },
         {
           "text": "Imprimer et Exporter en PDF traitent jusqu’à 50,000 cellules à la fois ; définissez une Zone d’impression pour les feuilles plus grandes."
+        },
+        {
+          "text": "Un fichier texte de plus de 250 000 cellules enregistre les valeurs que vous avez saisies et les lignes et colonnes insérées ou supprimées. Après une formule, une plage remplie ou des cellules déplacées, enregistrez-le au format `.xlsx`."
+        },
+        {
+          "text": "L’insertion, la suppression ou le tri de lignes ne peut pas être enregistré dans une feuille dont les données dépassent 64 Mio une fois décompressées. L’application le signale et laisse le fichier tel quel."
         }
       ]
     }

@@ -42,13 +42,13 @@ export default {
   sttFailed: 'Ucapan tidak dapat ditranskripsikan.',
   sttDownloading: 'Mengunduh model ucapan… {percent}%',
   noMicrophone: 'Mikrofon tidak tersedia.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'Dikte',
+  start: 'Mulai',
+  listening: 'Mendengarkan…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'Browser memblokir mikrofon. Izinkan akses mikrofon untuk situs ini melalui bilah alamat, lalu tekan Dikte lagi.',
   sttDownload: 'Mengunduh model ucapan…',
   transcribing: 'Mentranskripsikan…',
   sttTooLong: 'Suara yang akan ditranskripsikan lebih panjang dari satu jam.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'Tidak ada ucapan yang terdengar.',
 } satisfies Record<keyof typeof en, string>

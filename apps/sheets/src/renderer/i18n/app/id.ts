@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const id = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Video bagan',
+  appChartVideoNeedsTable: 'Pilih dulu tabel yang berisi judul kolom dan angka.',
   appRemoveBackground: 'Hapus latar belakang',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Letakkan di sel',
+  appPlaceOverCells: 'Letakkan di atas sel',
   appEditPicture: 'Edit gambar',
   appDelimitedSaveTitle: 'Simpan sebagai {format}?',
   appDelimitedSaveBody:
@@ -301,10 +301,10 @@ export const id = {
   appPivotSheetNoStructural:
     'PivotTable di lembar ini tidak akan ikut berpindah bersama selnya — baris dan kolom tidak dapat disisipkan atau dihapus di sini, dan sel tidak dapat digabungkan. Lakukan perubahan di lembar tanpa PivotTable, misalnya pada salinan data.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Lembar ini adalah sumber data PivotTable. Baris judul serta minimal satu baris dan satu kolom data harus tetap ada. Sel atau subtotal tidak dapat disisipkan. Sisipkan atau hapus baris dan kolom secara utuh, atau edit salinan di lembar lain.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} menggunakan {fields}. Setelah kolom dihapus, nilai PivotTable tetap ada. Untuk memuat ulang datanya, edit PivotTable agar tidak lagi menggunakan bidang tersebut.',
+  appPivotFieldGoes: 'Hapus kolom',
   appSaveErrPivotSourceShift:
     'PivotTable membaca datanya dari lembar yang baris atau kolomnya telah disisipkan atau dihapus — hal ini tidak dapat disimpan. Urungkan perubahan tersebut, lalu simpan.',
   appSaveSerializeFailed:
@@ -378,7 +378,7 @@ export const id = {
   appPictureBadType: 'Hanya gambar PNG, JPEG, atau GIF yang didukung.',
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Lembar ini terlalu besar untuk disimpan setelah baris, kolom, atau sel disisipkan, dihapus, dipindahkan, diurutkan, atau digabungkan. Editan sel dapat disimpan. Lakukan perubahan ini di Excel atau dalam file yang lebih kecil.',
   appTableNeedsRows: 'Tabel memerlukan satu baris header plus setidaknya satu baris data.',
   appTableTotalsRow: 'Baris total tabel tidak dapat dihapus atau dipindahkan.',
   appTableMoveAcrossSheets:
@@ -531,7 +531,7 @@ export const id = {
   appOpened: '{name} dibuka — pengeditan sel disimpan kembali dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice tidak dapat menyimpan sel yang diubah dalam buku kerja ini karena filenya rusak atau disusun secara tidak lazim. Buka di Excel, simpan sebagai salinan baru, lalu kerjakan salinan tersebut.',
   appCsvCut:
     'Hanya sebagian file ini yang dibuka: satu sheet dapat memuat maksimal 1.048.576 baris dan 16.384 kolom.',
   appGladsheetInvalid: 'Spreadsheet GladOffice ini tidak dapat dibaca: {details}',
@@ -1167,13 +1167,13 @@ export const id = {
   appGroupProofing: 'Pemeriksaan',
   appWorkbookStatsLabel: 'Statistik Buku Kerja',
   appSheetsCellsFormulas: 'Lembar, sel, rumus',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Periksa Aksesibilitas',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Temukan hal yang menghambat pembaca yang mendengarkan buku kerja atau kurang dapat melihatnya',
   appTranslate: 'Terjemahkan',
   appGroupLanguage: 'Bahasa',
   appTranslateTitle: 'Terjemahkan pilihan dengan AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Terjemahkan dokumen…',
   appNewCommentDetail: 'Tambah atau edit',
   appDeleteLabel: 'Hapus',
   appNoteAtSelection: 'Catatan pada pilihan',

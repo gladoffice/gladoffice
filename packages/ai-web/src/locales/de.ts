@@ -6,7 +6,7 @@ export default {
   notReady:
     'Gespeichert, aber der KI-Assistent bleibt ausgeschaltet, bis die Verbindung erfolgreich getestet wurde.',
   byokNote:
-    'GladOffice hat weder einen eigenen KI-Server noch ein KI-Konto oder Guthaben. Nur über „Diese Einstellungen verwenden“, „Verbindung testen“ und „Senden“ wird eine Verbindung zum gewählten Anbieter hergestellt, der die Nutzung in Rechnung stellen kann.',
+    'GladOffice hat weder einen eigenen KI-Server noch ein KI-Konto oder Guthaben. Nur über „Diese Einstellungen verwenden“, „Verbindung testen“, „Senden“ und die von Ihnen gestarteten KI-Befehle wird eine Verbindung zum gewählten Anbieter hergestellt, der die Nutzung in Rechnung stellen kann.',
   provider: 'Anbieter',
   customProvider: 'Benutzerdefiniert, OpenAI-kompatibel',
   customBaseUrl: 'Basis-URL der benutzerdefinierten API',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'Der Browserspeicher ist nicht verfügbar. Schlüssel können, sofern erlaubt, weiterhin im Arbeitsspeicher verwendet werden.',
   savedRemembered:
-    'In diesem Browser gespeichert. Es wird nichts gesendet, bis Sie auf Senden oder Verbindung testen klicken.',
+    'In diesem Browser gespeichert. Es wird nichts gesendet, bis Sie auf Senden oder Verbindung testen klicken oder einen KI-Befehl starten.',
   savedSession:
-    'Bereit. Der Schlüssel bleibt erhalten, bis diese Seite geschlossen oder neu geladen wird. Es wird nichts gesendet, bis Sie auf Senden oder Verbindung testen klicken.',
+    'Bereit. Der Schlüssel bleibt erhalten, bis diese Seite geschlossen oder neu geladen wird. Es wird nichts gesendet, bis Sie auf Senden oder Verbindung testen klicken oder einen KI-Befehl starten.',
   sessionNotStored:
     'Für diese Sitzung bereit. Der neue Schlüssel wurde nicht gespeichert, aber ein früher gespeicherter Schlüssel kann im Browserspeicher verbleiben und nach dem Neuladen zurückkehren. Löschen Sie die Daten dieser Website in den Browsereinstellungen, um ihn zu entfernen.',
   saveFailed: 'Einstellungen konnten nicht gespeichert werden.',
@@ -80,7 +80,7 @@ export default {
   storageUnavailableDesktop:
     'Der System-Schlüsselbund ist nicht verfügbar. Schlüssel können weiterhin im Arbeitsspeicher verwendet werden.',
   savedRememberedDesktop:
-    'Im System-Schlüsselbund gespeichert. Es wird nichts gesendet, bis Sie auf Senden oder Verbindung testen klicken.',
+    'Im System-Schlüsselbund gespeichert. Es wird nichts gesendet, bis Sie auf Senden oder Verbindung testen klicken oder einen KI-Befehl starten.',
   sessionNotStoredDesktop:
     'Für diese Sitzung bereit. Der neue Schlüssel wurde nicht gespeichert, aber ein früher gespeicherter Schlüssel kann im System-Schlüsselbund verbleiben und nach einem Neustart zurückkehren. Löschen Sie den GladOffice-Eintrag in Ihrer Schlüsselbund-App, um ihn zu entfernen.',
   forgetPartialDesktop:
@@ -98,7 +98,7 @@ export default {
   storageUnavailableMobile:
     'Der sichere Speicher dieses Geräts ist nicht verfügbar. Schlüssel können weiterhin im Arbeitsspeicher verwendet werden.',
   savedRememberedMobile:
-    'Im sicheren Speicher dieses Geräts gespeichert. Es wird nichts gesendet, bis Sie auf Senden oder Verbindung testen klicken.',
+    'Im sicheren Speicher dieses Geräts gespeichert. Es wird nichts gesendet, bis Sie auf Senden oder Verbindung testen klicken oder einen KI-Befehl starten.',
   sessionNotStoredMobile:
     'Für diese Sitzung bereit. Der neue Schlüssel wurde nicht gespeichert, aber ein früher gespeicherter Schlüssel kann auf diesem Gerät verbleiben und nach einem Neustart zurückkehren. Löschen Sie den Speicher von GladOffice in den Geräteeinstellungen, um ihn zu entfernen.',
   forgetPartialMobile:
@@ -231,5 +231,5 @@ export default {
   unlockButton: 'Entsperren',
   unlockCancel: 'Abbrechen',
   problem_quota:
-    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
+    'Das Konto bei diesem Anbieter hat kein Guthaben oder Kontingent mehr. Prüfen Sie beim Anbieter Ihren Tarif und Ihr Guthaben.',
 } satisfies AiPanelStrings

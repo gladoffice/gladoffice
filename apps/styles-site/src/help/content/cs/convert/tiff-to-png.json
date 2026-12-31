@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Každý pixel největší stránky TIFF bezztrátově, s 8 bity na kanál."
+      "text": "Každý pixel největší stránky TIFF bezztrátově."
     },
     {
       "text": "Průhlednost, pokud má TIFF alfa kanál."
@@ -31,7 +31,7 @@
       "text": "Převede se jen největší stránka vícestránkového TIFF."
     },
     {
-      "text": "16bitový TIFF se změní na 8bitové PNG, takže se ztratí dodatečná tonální hloubka pro úpravy fotografií."
+      "text": "Ze 16bitového TIFF vznikne 16bitové PNG, pokud jen přidáte vrstvy úprav, například Úrovně nebo Křivky. Malování, oříznutí či jakákoli jiná úprava, Hromadný převod a některé soubory, například otočený TIFF nebo TIFF otevřený ve zmenšení, dávají 8 bitů na kanál."
     },
     {
       "text": "Velké obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."

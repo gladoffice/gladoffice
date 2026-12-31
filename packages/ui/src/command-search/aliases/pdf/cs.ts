@@ -148,6 +148,7 @@ export default {
   'ribbon.protect.removeSecurity': 'dešifrovat pdf, odemknout pdf, odstranit heslo',
   'ribbon.protect.removeMetadata':
     'vymazat metadata, vyčistit vlastnosti dokumentu, odebrat osobní údaje',
+  'ribbon.protect.hiddenData': 'kontrola dokumentu, vyčistit soubor, soukromí, čistá kopie',
   'ribbon.protect.certify': 'digitální podpis, certifikát, podepsat certifikátem, certifikovat pdf',
   'ribbon.protect.validate': 'ověřit podpisy, kontrola podpisu, zkontrolovat platnost podpisu',
   'ribbon.signatures.trustStore':

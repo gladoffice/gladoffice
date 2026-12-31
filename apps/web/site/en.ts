@@ -195,7 +195,7 @@ export const en = {
     'GladOffice Bridge’s use of information complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.',
   desktopHeading: 'Desktop and mobile apps, command line',
   desktopText:
-    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The desktop app looks for a new version on GitHub, where its releases are published, about once a day, sending no identifier beyond its version number; in Updates & storage you can choose to be told first or not to check at all. The command-line tool makes no network requests of its own.',
+    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The desktop app looks for a new version on GitHub, where its releases are published, about once a day, sending no identifier beyond its version number; in Updates & storage you can choose to be told first or not to check at all. The command-line tool downloads only pictures whose address you give it, and templates, music, pictures and text recognition files from our own sites when a command needs them; its verify-site command also reads the site you name and the list of releases on GitHub.',
   changesHeading: 'Changes',
   changesText: 'When this page changes, we update the date at its end.',
   questionsHeading: 'Suggestions and questions',

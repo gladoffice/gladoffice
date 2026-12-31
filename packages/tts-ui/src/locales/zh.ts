@@ -42,13 +42,13 @@ export default {
   sttFailed: '无法转录语音。',
   sttDownloading: '正在下载语音模型…{percent}%',
   noMicrophone: '麦克风不可用。',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: '听写',
+  start: '开始',
+  listening: '正在聆听…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    '浏览器已阻止使用麦克风。请在地址栏中允许此网站使用麦克风，然后再次点击“听写”。',
   sttDownload: '正在下载语音模型…',
   transcribing: '正在转录…',
   sttTooLong: '要转录的声音超过一小时。',
-  noSpeech: 'No speech was heard.',
+  noSpeech: '未检测到语音。',
 } satisfies Record<keyof typeof en, string>

@@ -9,7 +9,7 @@ import { videoDeck } from '@gladoffice/artboard/video/video-deck'
 import { parseCsv } from '@gladoffice/platform/table-records'
 import { decodeText } from '@gladoffice/platform/text-legacy'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
-import { recipeWord } from './recipe-strings'
+import { recipeWord, recipeWordsLoaded } from './recipe-strings'
 
 interface Deck {
   bytes: Uint8Array
@@ -23,6 +23,7 @@ const turnOf = (target: string): DeckTurn | undefined =>
 
 /** a deck as a website or a video, or (`deck`) a video as a deck */
 export async function deckTurned(source: Uint8Array, target: string): Promise<Deck> {
+  await recipeWordsLoaded()
   const doc = await readGlad(source)
   if (target !== 'deck')
     return { bytes: await writeGlad(deckTurn(doc, turnOf(target))), mimeType: GLAD_MIMETYPE }
@@ -39,6 +40,7 @@ export async function markdownToDeck(
   name: string,
   target: string,
 ): Promise<Deck> {
+  await recipeWordsLoaded()
   const to = turnOf(target)
   const outline = outlineContent(decodeText(markdown)?.text ?? '', name, to === 'site')
   if (!outline) throw new Error(recipeWord('noOutline'))
@@ -50,6 +52,7 @@ export async function markdownToDeck(
 }
 
 export async function csvToDeck(csv: Uint8Array, name: string): Promise<Deck> {
+  await recipeWordsLoaded()
   const deck = tableDeck(parseCsv(decodeText(csv)?.text ?? ''), name)
   if (!deck) throw new Error(recipeWord('noNumbers'))
   return { bytes: await writeGlad(deck), mimeType: GLAD_MIMETYPE }

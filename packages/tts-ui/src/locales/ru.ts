@@ -42,13 +42,13 @@ export default {
   sttFailed: 'Не удалось расшифровать речь.',
   sttDownloading: 'Скачивание речевой модели… {percent}%',
   noMicrophone: 'Микрофон недоступен.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'Диктовка',
+  start: 'Начать',
+  listening: 'Слушаю…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'Браузер заблокировал микрофон. Разрешите этому сайту доступ к микрофону в адресной строке и снова нажмите «Диктовка».',
   sttDownload: 'Скачивание речевой модели…',
   transcribing: 'Расшифровка…',
   sttTooLong: 'Звук для расшифровки длиннее часа.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'Речь не обнаружена.',
 } satisfies Record<keyof typeof en, string>

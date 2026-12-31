@@ -42,13 +42,13 @@ export default {
   sttFailed: 'Nie udało się wykonać transkrypcji mowy.',
   sttDownloading: 'Pobieranie modelu mowy… {percent}%',
   noMicrophone: 'Mikrofon jest niedostępny.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'Dyktuj',
+  start: 'Rozpocznij',
+  listening: 'Nasłuchiwanie…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'Przeglądarka zablokowała mikrofon. Zezwól tej witrynie na dostęp do mikrofonu w pasku adresu, a potem ponownie wybierz „Dyktuj”.',
   sttDownload: 'Pobieranie modelu mowy…',
   transcribing: 'Transkrybowanie…',
   sttTooLong: 'Dźwięk do transkrypcji trwa dłużej niż godzinę.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'Nie wykryto mowy.',
 } satisfies Record<keyof typeof en, string>

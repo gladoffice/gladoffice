@@ -84,7 +84,8 @@ export default {
   noWaveform: 'Keine Wellenform für diese Datei',
   mediaFailed: 'Der Browser kann {name} nicht wiedergeben.',
   cannotOpen: '{name} kann nicht als Untertitel gelesen werden.',
-  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
+  cannotOpenLine:
+    '{name} kann nicht als Untertiteldatei gelesen werden: Zeile {line} enthält ungültiges XML.',
   badTimes:
     '{count, plural, one {# Zeile enthält nicht lesbare Zeitangaben. Sie bleibt in der Datei.} other {# Zeilen enthalten nicht lesbare Zeitangaben. Sie bleiben in der Datei.}}',
   encoding: 'Mit anderer Codierung erneut öffnen',
@@ -105,7 +106,7 @@ export default {
   loss_metadata: 'Dateiinformationen',
   loss_markup: 'Kursiv, Fett und Unterstreichung',
   loss_characters: 'geschweifte Klammern und umgekehrte Schrägstriche im Text',
-  loss_emptyCues: 'cues without text',
+  loss_emptyCues: 'Untertitel ohne Text',
   loss_lineBreaks: 'Zeilenumbrüche innerhalb eines Untertitels',
   loss_overlaps: 'die Enden sich überlappender Untertitel',
   loss_precision: 'Millisekunden',

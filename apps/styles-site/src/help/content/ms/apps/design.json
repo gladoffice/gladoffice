@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Ubah saiz kepada sebarang saiz",
-      "text": "Reka bentuk baharu dibuka dalam saiz A4 potret. Selagi halaman masih kosong, anda juga boleh memilih A4 landskap, Segi empat sama atau **Lagi**. Pilih Fail › Ubah saiz reka bentuk untuk menukar saiz halaman, misalnya daripada risalah A4 kepada siaran berbentuk segi empat sama. Setiap saiz disenaraikan sekali sahaja, bermula dengan saiz kertas, dan anda boleh beralih antara Potret dengan Landskap. Pembaris menunjukkan ukuran sebenar halaman dalam inci: lebar halaman A4 ialah 8.27 inci."
+      "text": "Reka bentuk baharu dibuka dalam saiz A4 potret, dan selagi halamannya kosong ia turut menawarkan A4 landskap, Segi empat sama dan **Lagi**. Fail › Ubah saiz reka bentuk menukar halaman kepada saiz lain, misalnya risalah A4 kepada siaran segi empat sama. **Skalakan kandungan agar muat** mengekalkan halaman sebagai satu lukisan; pilihan lain menyusun semula elemen untuk bentuk baharu. Senarainya memaparkan setiap saiz sekali, saiz kertas dahulu, dengan suis Potret / Landskap. Pembaris mengukur halaman dalam inci sebenar: halaman A4 selebar 8.27 inci."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "Di bahagian Pustaka dalam panel Elemen, **Pustaka imej** dan **Pustaka aset vektor SVG** menyisipkan imej dan lukisan yang boleh disunting. Panel itu juga menyediakan set ikon yang boleh dicari dan kod QR untuk pautan atau teks. Pilihan **Ganti** pada imej mencadangkan imej daripada pustaka."
     },
     {
+      "glyph": "images",
+      "title": "Halaman daripada foto anda",
+      "text": "**Foto kepada halaman…** dalam panel Muat naik menyusun sehingga 200 foto, satu hingga tiga setiap halaman, di atas latar belakang dengan warna yang diambil daripadanya. Ia berfungsi pada peranti anda tanpa AI, dan anda boleh mengalih atau memangkas setiap foto selepas itu."
+    },
+    {
       "glyph": "chart-column",
       "title": "Carta dan jadual",
-      "text": "Sisipkan carta dan jadual, dan ubah nombor carta dengan **Edit data**."
+      "text": "Sisipkan carta, jadual, peta minda dan carta alir, serta ubah nombor carta dengan **Edit data**. **Buat infografik** pada bar alat jadual yang dipilih menukarnya kepada carta, angka besar, garis masa atau kad. Ia hanya menawarkan apa yang dapat memuatkan semua teks jadual, dan tidak memerlukan AI."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Peta minda dan carta alir",
+      "text": "Tab menambah nod di bawah nod yang dipilih dan Enter menambah satu di sebelahnya, dan rajah menyusun dirinya sendiri. Seret satu nod ke atas nod lain untuk mengalihkan seluruh cabangnya ke situ. **Runtuhkan cabang** menyembunyikan apa yang ada di bawah nod dan memaparkan bilangan nod itu; klik nombor tersebut untuk membukanya. **Rangka…** memaparkan rajah sebagai teks untuk disunting, turut menerima teks Mermaid `flowchart` dan `mindmap`, serta menyenaraikan apa yang terpaksa ditinggalkan. **Salin sebagai Mermaid** menyalin rajah sebagai teks Mermaid."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Fon pada setiap komputer",
       "text": "Senarai fon mengandungi fon GladOffice yang disediakan dari laman kami sendiri dan fon pada peranti anda. Templat hanya menggunakan fon GladOffice, jadi reka bentuk kelihatan sama pada setiap komputer."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Risalah berlipat",
+      "text": "Fail › Ubah saiz reka bentuk mempunyai senarai **Lipatan**: lipatan separuh, lipatan gulung (tiga lipat), lipatan Z, lipatan pintu, lipatan akordion dan lipatan silang. Kanvas memaparkan garis lipatan, kawasan selamat dan nama setiap panel, dan **Pratonton lipatan…** dalam menu halaman melipat helaian pada skrin. Untuk kedai cetak, PDF boleh mempunyai **Lebihan cetak dan tanda pangkas**, dengan lebihan 3 mm."
+    },
+    {
+      "glyph": "palette",
+      "title": "Logo dan warna anda",
+      "text": "**Guna logo…** dalam panel Reka bentuk memberikan templat warna logo anda dan meletakkan logo di tempat templat memaparkan nama jenama. **Import DESIGN.md…** mengambil warna dan fon daripada fail reka bentuk."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Semak reka bentuk",
+      "text": "**Fail › Semak reka bentuk** menyemak halaman untuk teks yang terpotong, terlalu kecil atau sukar dibaca, elemen yang hampir sejajar, gambar yang diregangkan dan teks pemegang tempat yang tertinggal. Ia berjalan pada peranti anda dan tidak memerlukan AI."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Pembantu AI dan gambar yang dijana",
+      "text": "Setelah anda menyambungkan penyedia AI sendiri, pembantu boleh membina dan mengubah reka bentuk, dan **Terjemah dokumen…** membuat salinan dalam bahasa lain. **Jana gambar…** melukis gambar daripada perihalan anda dengan OpenAI, Google Gemini atau OpenRouter, atau mengubah gambar dalam bingkai yang dipilih, yang kemudiannya turut dihantar. Kotak dialog menamakan penerimanya dan menyatakan bahawa penyedia mengenakan caj."
+    },
+    {
+      "glyph": "camera",
+      "title": "Foto Hidup",
+      "text": "Pilih foto dan pilih **Foto Hidup** untuk menjadikannya bergerak dalam gelung: air beralun, awan berarak, matahari bercahaya dan subjek utama kekal pegun. Lukis di tempat air dan langit berada, biarkan **Kesan** mencarinya pada peranti anda, atau gunakan **Pilih dalam editor imej…** untuk menandakannya dengan alat pilihannya. Gerakan dimainkan dalam tayangan dan dalam video atau laman web yang dieksport, dan PowerPoint menerimanya sebagai video bergelung; PNG, JPG atau PDF mengandungi foto pegun."
     }
   ],
   "sections": [

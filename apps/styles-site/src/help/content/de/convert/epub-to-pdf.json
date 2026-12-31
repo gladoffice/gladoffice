@@ -37,6 +37,12 @@
     },
     {
       "text": "Titel, Autoren und Sprache in den PDF-Dokumenteigenschaften."
+    },
+    {
+      "text": "Das Inhaltsverzeichnis als verschachtelte Lesezeichen in der Seitenleiste des PDFs."
+    },
+    {
+      "text": "Anklickbare Links zwischen Kapiteln, zu Webseiten und zu E-Mail-Adressen."
     }
   ],
   "changes": [

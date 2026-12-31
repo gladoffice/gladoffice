@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Kesan, penanda dan pemangkasan bentuk",
-      "text": "Dalam **Kesan**, anda boleh menambah mod adunan, kabur atau bayang jatuh pada bentuk. Mula atau akhir garis atau laluan boleh menggunakan anak panah, segi tiga, bulatan, segi empat sama atau sengkang melalui **Penanda mula** dan **Penanda akhir**. Isian boleh menggunakan kecerunan linear atau jejari. Sunting › Cipta Topeng Klip memaparkan satu bentuk hanya di dalam bentuk yang lain."
+      "text": "Di bawah **Kesan**, bentuk mendapat mod adunan, kabur atau bayang jatuh. Garis atau laluan boleh berakhir dengan anak panah, segi tiga, bulatan, segi empat sama atau sengkang, ditetapkan sebagai **Penanda awal** dan **Penanda akhir**. Isian boleh berupa kecerunan linear atau jejari, yang anda putar dan regangkan dengan pemegang pada bentuk. Sunting › Cipta topeng pemotong memaparkan satu bentuk hanya di dalam bentuk lain, dan **Cipta topeng kelegapan** memudarkannya mengikut terang gelap bentuk di atasnya."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Tulang untuk watak",
-      "text": "Bina rangka dengan alat **Tulang**, sambungkan bahagian watak pada tulangnya dan posisikan lengan atau kaki dengan menyeret sasaran IKnya."
+      "text": "Bina rangka dengan alat **Tulang**, sambungkan bahagian watak pada tulangnya, dan posisikan lengan atau kaki dengan menyeret sasaran IKnya. **Melentur dengan** menjadikan satu laluan melentur pada beberapa tulang. Apabila lapisan dinamakan head, chest, upper-arm-l dan sebagainya, **Bina rig ikut nama lapisan** membina seluruh rangka. Fail DragonBones dimasukkan melalui Fail › Import Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Letakkan gambar",
       "text": "Fail › Letakkan imej…, gambar yang dilepaskan atau ditampal menambah gambar PNG, JPEG, WebP, GIF atau SVG. Ia disimpan dalam lukisan supaya kekal satu fail."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Banyak ikon dalam satu fail",
+      "text": "Pilih ikon dan pilih **Cipta papan seni** dalam menu lapisan: setiap satu mendapat papan seni dengan namanya sendiri. Dalam Eksport, **Kawasan** menawarkan seluruh lukisan, pilihan, atau semua papan seni sebagai ZIP dengan satu fail setiap satu."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Fail Illustrator dan PDF",
+      "text": "Fail › **Import fail Illustrator atau PDF…** menukar halaman kepada laluan, teks, gambar dan kecerunan yang boleh anda sunting, dan fail `.ai` dibuka terus daripada Laman Utama. Eksport menulis lukisan sebagai satu halaman PDF vektor."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Had",
       "list": [
         {
-          "text": "Satu papan seni setiap fail; beberapa papan seni dan eksport pilihan sahaja dirancang."
+          "text": "Pilihan atau papan seni dieksport sebagai gambar pegun: SVG, PNG atau PDF. Lottie, video dan GIF sentiasa memaparkan seluruh lukisan."
         },
         {
-          "text": "Kecerunan ditetapkan dengan medan sudut; pemegang kecerunan pada kanvas dirancang."
+          "text": "Fail `.ai` hanya dibuka apabila Illustrator menyimpannya dengan **Create PDF Compatible File**. Lapisannya yang dimatikan dalam Illustrator, kecerunan jaring dan sesetengah kesan ditinggalkan, dan notis menyenaraikannya."
         }
       ]
     }

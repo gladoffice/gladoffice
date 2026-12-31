@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'पहुँच क्षमता',
+  none: 'कुछ नहीं मिला।',
+  missing_alt_text: 'वैकल्पिक पाठ नहीं',
+  empty_heading: 'खाली शीर्षक',
+  heading_skip: 'शीर्षक का स्तर छूटा',
+  fake_heading: 'शीर्षक जैसा दिखने वाला पाठ',
+  no_slide_title: 'बिना शीर्षक की स्लाइड',
+  duplicate_title: 'पहले की किसी स्लाइड वाला शीर्षक',
+  table_header: 'बिना हेडर पंक्ति की तालिका',
+  sheet_name: 'अपने नाम के बिना शीट',
+  merged_header: 'हेडर पंक्ति में मर्ज किए गए सेल',
+  low_contrast: 'पृष्ठभूमि पर पाठ पढ़ना मुश्किल है',
+  red_negatives: 'केवल लाल रंग से दिखाई गई ऋणात्मक संख्याएँ',
+  link_text: 'लिंक से पता नहीं चलता कि वह कहाँ ले जाता है',
+  reading_order: 'पढ़ने का क्रम दिखने के क्रम से अलग',
+  no_language: 'दस्तावेज़ की भाषा सेट नहीं है',
+  no_title: 'दस्तावेज़ का कोई शीर्षक नहीं है',
+  picture: 'तस्वीर',
+  altText: 'तस्वीर में क्या है',
+  save: 'सहेजें',
+  decorative: 'सजावटी',
+  makeParagraph: 'अनुच्छेद बनाएँ',
+  makeHeading: 'शीर्षक {level} बनाएँ',
+  repeatRow: 'हर पृष्ठ पर पहली पंक्ति दोहराएँ',
+  setLanguage: '{language} सेट करें',
+  setTitle: '“{title}” रखें',
+} satisfies Record<keyof typeof en, string>

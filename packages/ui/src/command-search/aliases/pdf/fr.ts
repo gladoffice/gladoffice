@@ -163,6 +163,7 @@ export default {
     'déchiffrer le pdf, déverrouiller le pdf, supprimer le mot de passe',
   'ribbon.protect.removeMetadata':
     'nettoyer les propriétés, effacer les métadonnées, propriétés confidentielles',
+  'ribbon.protect.hiddenData': 'inspecter le document, assainir, confidentialité, copie propre',
   'ribbon.protect.certify':
     'signature numérique, certificat, signer avec un certificat, certifier le pdf',
   'ribbon.protect.validate':

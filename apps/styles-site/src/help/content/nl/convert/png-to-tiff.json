@@ -31,7 +31,7 @@
       "text": "Als **Compressie** op Geen staat, gebruikt TIFF 4 bytes per pixel. Een afbeelding van 3000 × 2000 neemt dan ongeveer 24 MB in beslag. LZW en Deflate maken het bestand kleiner zonder kwaliteitsverlies."
     },
     {
-      "text": "Het bestand wordt geschreven met 8 bits per kanaal; een 16-bits PNG wordt teruggebracht tot 8."
+      "text": "Een 16-bits PNG wordt een 16-bits TIFF als je niets wijzigt of alleen aanpassingslagen zoals Niveaus of Curven toevoegt. Na elke andere bewerking, in Bulkconversie en bij sommige bestanden, zoals een geïnterlinieerde PNG of een PNG met een ander kleurprofiel dan sRGB, heeft de TIFF 8 bits per kanaal."
     },
     {
       "text": "Lagen worden samengevoegd tot één afbeelding. Gebruik PSD om ze te behouden."

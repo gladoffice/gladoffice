@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Effetti, marcatori e ritaglio",
-      "text": "Da **Effetti** puoi applicare a una forma un metodo di fusione, una sfocatura o un’ombra esterna. Come **Marcatore iniziale** e **Marcatore finale** di una linea o di un tracciato puoi scegliere una freccia, un triangolo, un cerchio, un quadrato o una barra. I riempimenti possono avere una sfumatura lineare o radiale. Modifica › Crea maschera di ritaglio mostra una forma solo all’interno di un’altra."
+      "text": "Da **Effetti** puoi applicare a una forma un metodo di fusione, una sfocatura o un’ombra esterna. Come **Marcatore iniziale** e **Marcatore finale** di una linea o di un tracciato puoi scegliere una freccia, un triangolo, un cerchio, un quadrato o una barra. I riempimenti possono avere una sfumatura lineare o radiale, che ruoti e allunghi con le maniglie sulla forma. Modifica › Crea maschera di ritaglio mostra una forma solo all’interno di un’altra, e **Crea maschera di opacità** la sfuma secondo il chiaro e scuro della forma sovrastante."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Ossa per i personaggi",
-      "text": "Costruisci uno scheletro con lo strumento **Osso**, collega le parti di un personaggio alle ossa e metti in posa un braccio o una gamba trascinando il bersaglio IK."
+      "text": "Costruisci uno scheletro con lo strumento **Osso**, collega le parti di un personaggio alle ossa e metti in posa un braccio o una gamba trascinando il bersaglio IK. **Si piega con** fa piegare un tracciato su più ossa. Quando i livelli si chiamano head, chest, upper-arm-l e così via, **Crea rig dai nomi dei livelli** costruisce l’intero scheletro. Un file DragonBones si importa con File › Importa Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Inserisci immagini",
       "text": "File › Inserisci immagine…, un'immagine trascinata o incollata aggiunge una PNG, JPEG, WebP, GIF o SVG. Viene conservata dentro il disegno, così il file resta unico."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Molte icone in un solo file",
+      "text": "Seleziona le icone e scegli **Crea tavole** nel menu dei livelli: ognuna riceve una tavola con il suo nome. In Esporta, **Area** offre l’intero disegno, la selezione o tutte le tavole in uno ZIP con un file ciascuna."
+    },
+    {
+      "glyph": "file-output",
+      "title": "File Illustrator e PDF",
+      "text": "File › **Importa da Illustrator o PDF…** trasforma una pagina in tracciati, testo, immagini e sfumature modificabili, e un file `.ai` si apre direttamente dalla Home. Esporta scrive il disegno come una pagina PDF vettoriale."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Limiti",
       "list": [
         {
-          "text": "Una tavola per file; più tavole ed esportazione della sola selezione sono previste."
+          "text": "Una selezione o una tavola si esporta come immagine fissa: SVG, PNG o PDF. Lottie, video e GIF mostrano sempre l’intero disegno."
         },
         {
-          "text": "Le sfumature si impostano con un campo angolo; le maniglie sulla tela sono previste."
+          "text": "Un file `.ai` si apre solo se Illustrator l’ha salvato con **Crea file compatibile PDF**. I livelli disattivati in Illustrator, le sfumature mesh e alcuni effetti vengono omessi, e un avviso li elenca."
         }
       ]
     }

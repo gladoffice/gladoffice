@@ -52,7 +52,7 @@
       "h2": "Jak GladOffice go odczytuje",
       "paragraphs": [
         "Aplikacja Muzyka i nuty odczytuje MusicXML 3.x i 4.0 bez żądań sieciowych i konwertuje na własny zapis. Przenosi nuty, głosy, łuki przedłużające, grupy niemiarowe, przednutki, repetycje i wolty, dynamikę, łuki artykulacyjne, ozdobniki, oznaczenia pedału i słowa.",
-        "Układ strony, podziały systemów, kierunki lasek, wiązania, czcionki i kolory są pomijane: aplikacja ponownie układa nuty dla ekranu i PDF. Palcowanie i glissando są zachowywane do eksportu MusicXML."
+        "Układ strony, podziały systemów, kierunki lasek, wiązania, czcionki i kolory są pomijane: aplikacja ponownie układa nuty dla ekranu i PDF. Palcowanie i glissando są zachowywane do eksportu MusicXML. Tabulatura gitarowa staje się tabulaturą pod swoją pięciolinią."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Czy mogę otworzyć plik MuseScore?",
-      "a": "Jeszcze nie: otwieranie `.mscz` jest planowane. Na razie wyeksportuj MusicXML z MuseScore i otwórz go."
+      "a": "Tak, pliki MuseScore 3 lub 4: zobacz [MSCZ](formats/mscz). GladOffice nie zapisuje plików MuseScore; drogą powrotną jest MusicXML."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Auf jede Größe anpassen",
-      "text": "Ein neues Design öffnet sich im A4-Hochformat. Solange die Seite leer ist, stehen auch A4 Querformat, Quadrat und **Weitere** zur Wahl. Mit Datei › Designgröße ändern wechseln Sie das Seitenformat, etwa von einem A4-Flyer zu einem quadratischen Beitrag. Die Liste führt jedes Format nur einmal auf. Papierformate stehen am Anfang, und Sie können zwischen Hochformat und Querformat wechseln. Die Lineale zeigen die tatsächlichen Seitenmaße in Zoll an: Eine A4-Seite ist 8,27 Zoll breit."
+      "text": "Ein neues Design öffnet sich im A4-Hochformat. Solange die Seite leer ist, stehen auch A4 Querformat, Quadrat und **Weitere** zur Wahl. Mit Datei › Designgröße ändern wechseln Sie das Seitenformat, etwa von einem A4-Flyer zu einem quadratischen Beitrag. **Inhalt passend skalieren** behält die Seite als eine Zeichnung; die andere Option ordnet die Elemente für die neue Form neu an. Die Liste führt jedes Format nur einmal auf. Papierformate stehen am Anfang, und Sie können zwischen Hochformat und Querformat wechseln. Die Lineale zeigen die tatsächlichen Seitenmaße in Zoll an: Eine A4-Seite ist 8,27 Zoll breit."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "Unter „Bibliotheken“ im Bereich „Elemente“ fügen Sie über die **Bildbibliothek** Bilder und über die **Bibliothek für SVG-Vektorgrafiken** bearbeitbare Zeichnungen ein. Dort können Sie auch Symbolsätze durchsuchen oder einen QR-Code für einen Link oder Text erstellen. **Ersetzen** schlägt für ein Bild Alternativen aus der Bibliothek vor."
     },
     {
+      "glyph": "images",
+      "title": "Seiten aus Ihren Fotos",
+      "text": "**Fotos zu Seiten…** im Bereich „Uploads“ verteilt bis zu 200 Fotos, eins bis drei je Seite, auf einem Hintergrund in Farben aus den Fotos. Das geschieht auf Ihrem Gerät ohne KI, und Sie können jedes Foto danach verschieben oder zuschneiden."
+    },
+    {
       "glyph": "chart-column",
       "title": "Diagramme und Tabellen",
-      "text": "Fügen Sie Diagramme und Tabellen ein und ändern Sie die Zahlen eines Diagramms mit **Daten bearbeiten**."
+      "text": "Fügen Sie Diagramme, Tabellen, Mindmaps und Flussdiagramme ein und ändern Sie die Zahlen eines Diagramms mit **Daten bearbeiten**. **Infografik erstellen** in der Symbolleiste einer ausgewählten Tabelle macht daraus ein Diagramm, große Zahlen, eine Zeitleiste oder Karten. Angeboten wird nur, was den gesamten Text der Tabelle fasst, und es braucht keine KI."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Mindmaps und Flussdiagramme",
+      "text": "Tab fügt einen Knoten unter dem ausgewählten ein und Enter einen daneben, und das Diagramm ordnet sich selbst an. Ziehen Sie einen Knoten auf einen anderen, um seinen ganzen Zweig dorthin zu verschieben. **Zweig reduzieren** blendet aus, was unter einem Knoten liegt, und zeigt, wie viele Knoten das sind; ein Klick auf die Zahl öffnet ihn. **Gliederung…** bietet das Diagramm als Text zum Bearbeiten, nimmt auch Mermaid-Text mit `flowchart` und `mindmap` an und listet auf, was weggelassen werden musste. **Als Mermaid kopieren** kopiert das Diagramm als Mermaid-Text."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Schriften auf jedem Computer",
       "text": "Die Schriftliste enthält GladOffice-Schriften, die von unserer eigenen Website geladen werden, und die Schriften auf Ihrem Gerät. Vorlagen verwenden nur GladOffice-Schriften, damit ein Design auf jedem Computer gleich aussieht."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Gefaltete Flyer",
+      "text": "Datei › Designgröße ändern hat eine Liste **Falz**: Einbruchfalz, Wickelfalz (3-teilig), Z-Falz, Altarfalz, Zickzackfalz und Kreuzfalz. Die Arbeitsfläche zeigt die Falzlinien, einen Sicherheitsbereich und den Namen jedes Felds, und **Faltvorschau…** im Seitenmenü faltet den Bogen auf dem Bildschirm. Für die Druckerei kann ein PDF **Anschnitt und Schnittmarken** haben, mit 3 mm Anschnitt."
+    },
+    {
+      "glyph": "palette",
+      "title": "Ihr Logo und Ihre Farben",
+      "text": "**Logo verwenden…** im Bereich „Design“ gibt einer Vorlage die Farben Ihres Logos und setzt das Logo dorthin, wo die Vorlage einen Markennamen zeigt. **DESIGN.md importieren…** übernimmt Farben und Schriften aus einer Designdatei."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Design prüfen",
+      "text": "**Datei › Design prüfen** durchsucht die Seiten nach abgeschnittenem, zu kleinem oder schwer lesbarem Text, leicht versetzten Elementen, verzerrten Bildern und stehen gebliebenem Platzhaltertext. Die Prüfung läuft auf Ihrem Gerät und braucht keine KI."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI-Assistent und generierte Bilder",
+      "text": "Sobald Sie Ihren eigenen KI-Anbieter verbinden, kann der Assistent ein Design erstellen und ändern, und **Dokument übersetzen…** legt eine Kopie in einer anderen Sprache an. **Bild generieren…** erzeugt mit OpenAI, Google Gemini oder OpenRouter ein Bild nach Ihrer Beschreibung oder ändert das Bild im ausgewählten Rahmen, das dann mitgesendet wird. Der Dialog nennt den Empfänger und weist darauf hin, dass der Anbieter dafür Kosten berechnet."
+    },
+    {
+      "glyph": "camera",
+      "title": "Bewegtes Foto",
+      "text": "Wählen Sie ein Foto und dann **Bewegtes Foto**, damit es sich in einer Schleife bewegt: Wasser schlägt Wellen, Wolken ziehen, die Sonne leuchtet, und das Hauptmotiv steht still. Malen Sie, wo Wasser und Himmel sind, lassen Sie **Erkennen** auf Ihrem Gerät danach suchen, oder markieren Sie sie über **Im Bildeditor auswählen…** mit dessen Auswahlwerkzeugen. Die Bewegung läuft in der Vorführung und in einem exportierten Video oder einer Website, und PowerPoint erhält sie als Endlosvideo; ein PNG, JPG oder PDF zeigt das stehende Foto."
     }
   ],
   "sections": [

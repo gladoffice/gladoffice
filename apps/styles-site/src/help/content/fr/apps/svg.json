@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Effets, marqueurs et découpage",
-      "text": "Sous **Effets**, appliquez un mode de fusion, un flou ou une ombre portée à une forme. Choisissez une flèche, un triangle, un cercle, un carré ou une barre comme **Marqueur de début** et **Marqueur de fin** d’une ligne ou d’un tracé. Un remplissage peut utiliser un dégradé linéaire ou radial. Édition › Créer un masque d’écrêtage n’affiche une forme qu’à l’intérieur d’une autre."
+      "text": "Sous **Effets**, une forme reçoit un mode de fusion, un flou ou une ombre portée. Une ligne ou un tracé peut se terminer par une flèche, un triangle, un cercle, un carré ou une barre, définis comme **Marqueur de début** et **Marqueur de fin**. Un remplissage peut utiliser un dégradé linéaire ou radial, que vous faites pivoter et étirez avec des poignées sur la forme. Édition › Créer un masque d’écrêtage n’affiche une forme qu’à l’intérieur d’une autre, et **Créer un masque d’opacité** l’estompe selon les zones claires et sombres de la forme au-dessus."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Os pour les personnages",
-      "text": "Créez un squelette avec **Os**, attachez les parties d’un personnage aux os et posez un bras ou une jambe en déplaçant sa cible de cinématique inverse."
+      "text": "Créez un squelette avec l’outil **Os**, attachez les parties d’un personnage aux os et posez un bras ou une jambe en déplaçant sa cible de cinématique inverse. **Se courbe avec** fait plier un tracé sur plusieurs os. Quand les calques sont nommés head, chest, upper-arm-l, etc., **Squelette par nom de calque** construit tout le squelette. Un fichier DragonBones s’importe par Fichier › Importer un Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Placez des images",
       "text": "Fichier › Placer une image…, une image déposée ou collée ajoute une image PNG, JPEG, WebP, GIF ou SVG. Elle est intégrée au dessin : le fichier reste unique."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Plusieurs icônes dans un fichier",
+      "text": "Sélectionnez les icônes et choisissez **Créer des plans de travail** dans le menu des calques\u00a0: chacune obtient un plan de travail à son nom. Dans Exporter, **Zone** propose le dessin entier, la sélection ou tous les plans de travail dans un ZIP, un fichier chacun."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Fichiers Illustrator et PDF",
+      "text": "Fichier › **Importer un fichier Illustrator ou PDF…** transforme une page en tracés, textes, images et dégradés modifiables, et un fichier `.ai` s’ouvre directement depuis l’accueil. L’export écrit le dessin sous forme d’une page PDF vectorielle."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Un plan de travail par fichier ; plusieurs plans et l’exportation de la seule sélection sont prévus."
+          "text": "Une sélection ou un plan de travail s’exporte comme image fixe\u00a0: SVG, PNG ou PDF. Lottie, la vidéo et le GIF montrent toujours le dessin entier."
         },
         {
-          "text": "Les dégradés se règlent avec un champ d’angle ; des poignées sur le canevas sont prévues."
+          "text": "Un fichier `.ai` ne s’ouvre que si Illustrator l’a enregistré avec **Créer un fichier compatible PDF**. Les calques désactivés dans Illustrator, les filets de dégradé et certains effets sont laissés de côté, et un avis les liste."
         }
       ]
     }

@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Xuất PDF, ảnh, trang web và sách điện tử",
-      "text": "Tệp › Xuất PDF tạo PDF có văn bản chọn được và dấu trang cho từng tiêu đề. Xuất trang thành ảnh… tạo một PNG cho mỗi trang. Tệp › Xuất tạo trang HTML, thư mục trang web hoặc sách EPUB."
+      "text": "Tệp › Xuất PDF ghi một PDF có văn bản thật chọn được, dấu trang cho mọi tiêu đề, cùng thẻ, ngôn ngữ và văn bản thay thế mà trình đọc màn hình cần. Xuất các trang thành hình ảnh… ghi mỗi trang một PNG, còn Tệp › Xuất tạo trang HTML, thư mục trang web hoặc sách EPUB kèm các chú thích. Thay đổi được theo dõi được ghi như thể bạn đã chấp nhận; nhận xét không được đưa vào trang web và sách."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Bảng, ảnh, hình và phương trình",
-      "text": "Thẻ **Chèn** thêm bảng, ảnh, biểu đồ, hình, WordArt, hộp văn bản, chữ cái lớn đầu đoạn, trang bìa, ký hiệu, liên kết, dấu trang và tham chiếu chéo. Thư viện **Tài nguyên SVG** cung cấp bản vẽ và biểu tượng. Phương trình được nhập bằng LaTeX và hiển thị bằng Cambria Math nếu thiết bị có phông đó; nếu không, GladOffice dùng phông toán học STIX Two Math do chính GladOffice cung cấp."
+      "text": "Thẻ **Chèn** thêm bảng, ảnh, biểu đồ, sơ đồ SmartArt, sơ đồ tư duy, lưu đồ, hình, WordArt, hộp văn bản, chữ cái lớn đầu đoạn, trang bìa, ký hiệu, liên kết, dấu trang và tham chiếu chéo, cùng bản vẽ hoặc biểu tượng từ thư viện **Tài nguyên SVG**. Phương trình được nhập bằng LaTeX và hiển thị bằng Cambria Math nếu thiết bị có phông đó, nếu không thì bằng STIX Two Math, một phông toán học do chính GladOffice cung cấp. **Dàn ý…** của sơ đồ tư duy hoặc lưu đồ nhận văn bản Mermaid, còn **Sao chép dạng Mermaid** ở đó cho bạn sơ đồ ở dạng này."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Trợ lý AI",
-      "text": "Sau khi thêm khóa của nhà cung cấp AI, trợ lý xuất hiện và có thể viết, dịch, xử lý nhận xét và tóm tắt bản sửa đổi. Bạn có thể hoàn tác các chỉnh sửa đó như của mình. Tác nhân do bạn chạy, như Claude Code hoặc Codex, cũng có thể làm việc với tài liệu đang mở qua MCP hoặc dòng lệnh. Xóa nền không cần trợ lý hay tác nhân: mô hình được tích hợp sẵn."
+      "text": "Sau khi bạn thêm khóa của nhà cung cấp AI của riêng mình, trợ lý xuất hiện và viết, dịch, xử lý nhận xét, tóm tắt bản sửa đổi; các chỉnh sửa của trợ lý hoàn tác được như của bạn. Xem lại › Dịch › **Dịch tài liệu…** dịch toàn bộ tài liệu thành bản sao mới hoặc ngay tại chỗ, giữ bố cục, định dạng và danh sách thuật ngữ của riêng bạn. Tác nhân do bạn chạy, như Claude Code hoặc Codex, cũng có thể làm việc với tài liệu đang mở qua MCP hoặc dòng lệnh. Xóa nền không cần đến cả hai: mô hình của nó nằm sẵn trong ứng dụng."
+    },
+    {
+      "glyph": "contact",
+      "title": "Trộn thư",
+      "text": "Viết các trường như `{{name}}` trong thư, hoặc mở thư có sẵn trường trộn thư của Word, rồi chọn **Tệp › Trộn thư…**. Dán các hàng từ bảng tính hoặc mở bảng `.xlsx`, `.csv` hay `.tsv`, xem lần lượt từng bản ghi, rồi tạo một tài liệu gồm mọi bản hoặc các tệp riêng trong một ZIP. **Nhãn** điền một tờ nhãn địa chỉ từ ô đầu tiên của bảng."
+    },
+    {
+      "glyph": "mic",
+      "title": "Gõ bằng giọng nói",
+      "text": "Trang chủ › Giọng nói › **Đọc chính tả** viết những gì bạn nói vào sau con trỏ, từng cụm một, và dừng sau hai phút im lặng. Mô hình giọng nói chạy trên thiết bị của bạn: nó được tải một lần từ trang riêng của GladOffice, và giọng nói của bạn không được gửi đi hay lưu lại."
+    },
+    {
+      "glyph": "eye",
+      "title": "Kiểm tra trợ năng",
+      "text": "Xem lại › **Kiểm tra trợ năng** liệt kê những gì cản trở người đọc dùng trình đọc màn hình hoặc có thị lực kém: ảnh thiếu văn bản thay thế, cấp tiêu đề bị nhảy, bảng không có hàng tiêu đề, độ tương phản yếu, thiếu tiêu đề hoặc ngôn ngữ. Chọn một dòng để đến chỗ đó; khi chỉ có một cách sửa đúng, một nút sẽ thực hiện thay đổi."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Giới hạn",
       "paragraphs": [
-        "Tài liệu rất lớn mở trong Chế độ đọc; nhấn Esc để chỉnh sửa. Với tài liệu lớn, ứng dụng không kiểm tra chính tả khi gõ cho đến khi bạn bật trong Xem lại › Chính tả."
+        "Tài liệu rất lớn mở trong Chế độ đọc; nhấn Esc để chỉnh sửa. Với tài liệu lớn, ứng dụng không kiểm tra chính tả khi gõ cho đến khi bạn bật trong Xem lại › Chính tả.",
+        "Trộn thư không gửi e-mail và không có điều kiện. Khi dịch, phương trình, mã, điều khiển nội dung bị khóa và chữ trong ảnh giữ nguyên ngôn ngữ."
       ]
     }
   ],

@@ -138,6 +138,7 @@ export default {
   'ribbon.protect.password': 'パスワードで保護, 暗号化, PDFをロック',
   'ribbon.protect.removeSecurity': 'セキュリティを解除, パスワードを削除, 暗号化を解除',
   'ribbon.protect.removeMetadata': 'メタデータを削除, 個人情報を消す, 文書情報を消す, サニタイズ',
+  'ribbon.protect.hiddenData': 'ドキュメント検査, 個人情報の除去, プライバシー保護, サニタイズ',
   'ribbon.protect.certify': '電子証明書で署名, デジタル署名, PDFを証明',
   'ribbon.protect.validate': '署名を検証, デジタル署名を確認, 署名の有効性',
   'ribbon.signatures.trustStore': '信頼済み証明書, 証明書ストア, ルート証明書, 信頼済みID',

@@ -82,7 +82,8 @@ export default {
   noWaveform: 'इस फ़ाइल के लिए कोई वेवफ़ॉर्म नहीं है',
   mediaFailed: 'ब्राउज़र {name} को नहीं चला सकता।',
   cannotOpen: '{name} को उपशीर्षक के रूप में नहीं पढ़ा जा सकता।',
-  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
+  cannotOpenLine:
+    '{name} को सबटाइटल के रूप में पढ़ा नहीं जा सकता. पंक्ति {line} में अमान्य XML है.',
   badTimes:
     '{count, plural, one {# पंक्ति के समय पढ़े नहीं जा सकते। वह फ़ाइल में बनी रहती है।} other {# पंक्तियों के समय पढ़े नहीं जा सकते। वे फ़ाइल में बनी रहती हैं।}}',
   encoding: 'एन्कोडिंग के साथ फिर से खोलें',
@@ -103,7 +104,7 @@ export default {
   loss_metadata: 'फ़ाइल के विवरण',
   loss_markup: 'इटैलिक, बोल्ड और रेखांकन',
   loss_characters: 'टेक्स्ट में मौजूद धनु कोष्ठक और बैकस्लैश',
-  loss_emptyCues: 'cues without text',
+  loss_emptyCues: 'बिना पाठ वाले सबटाइटल',
   loss_lineBreaks: 'उपशीर्षक के अंदर के पंक्ति विराम',
   loss_overlaps: 'एक-दूसरे पर चढ़े उपशीर्षकों के समाप्ति समय',
   loss_precision: 'मिलीसेकंड',

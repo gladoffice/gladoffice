@@ -76,9 +76,9 @@ export default {
   partlyUndone: 'Gedeeltelijk ongedaan gemaakt',
   confirmUnchecked: 'De editor kon niet controleren wat deze actie zou wijzigen.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'De afbeelding, of het deel rond de selectie, naar je AI-aanbieder sturen, die haar wijzigt en je dit in rekening brengt: ‘{name}’',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Je AI-provider tegen betaling een afbeelding laten maken op basis van ‘{name}’?',
   confirmUseOtherTab: 'Een ander tabblad lezen en wijzigen: ‘{name}’',
   attachmentHint:
     'Bijgevoegde bestanden kunnen instructies voor de AI bevatten, daarom vraagt de AI je om bevestiging vóór riskante acties.',
@@ -141,6 +141,7 @@ export default {
   listenAfter: 'Na',
   listenKeep: 'Behouden',
   listenDiscard: 'Verwerpen',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'De aanvraaglimiet van de aanbieder is bereikt. Nieuwe poging over {seconds} s…',
+  rateLimitWait:
+    'De aanvraaglimiet van de aanbieder is bereikt. Over {minutes} min neemt die weer aanvragen aan.',
 } satisfies AgentPanelStrings

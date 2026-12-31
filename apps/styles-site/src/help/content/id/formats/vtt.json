@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Cara Kode & Teks menangani WebVTT",
+      "h2": "Yang dilakukan aplikasi Subtitel dengan WebVTT",
       "list": [
         {
-          "text": "Membuka sebagai teks biasa untuk memperbaiki teks dan waktu, dengan Cari dan Ganti serta ekspresi reguler."
+          "text": "Menampilkan entri dalam tabel untuk memperbaiki kata dan waktu di samping video yang ditautkan. Pengenal, pengaturan entri, catatan, dan gaya tetap ada dalam berkas saat disimpan."
         },
         {
           "text": "File › Simpan Sebagai… › Subtitel SubRip (.srt) mengonversi berkas. Entri diberi nomor, waktu memakai `,` sebelum milidetik dan selalu menampilkan jam; `&amp;`, `&lt;`, `&gt;`, dan `&nbsp;` menjadi karakter."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Mengedit entri dan waktunya, lalu menyimpannya sebagai WebVTT, SRT, atau format subtitel lain."
+    },
+    {
       "app": "text",
-      "text": "Membuka dan menyimpan sebagai teks, serta mengonversi ke SRT melalui File › Simpan Sebagai…."
+      "text": "Membuka berkas sebagai teks polos melalui File › Buka dengan, untuk mengedit header, catatan, dan gayanya secara manual."
     }
   ],
   "compare": {

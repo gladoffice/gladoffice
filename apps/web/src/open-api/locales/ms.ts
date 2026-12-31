@@ -4,32 +4,34 @@ import type { en } from './en'
 
 export default {
   openIdle:
-    'This page opens files that other websites send to GladOffice. No website is sending one now.',
-  openHome: 'Go to GladOffice',
-  openWaiting: 'Waiting for the file from {site}…',
-  openAsk: '{site} wants to open {name} in GladOffice',
+    'Halaman ini membuka fail yang dihantar oleh laman web lain kepada GladOffice. Tiada laman web yang sedang menghantar fail sekarang.',
+  openHome: 'Pergi ke GladOffice',
+  openWaiting: 'Menunggu fail daripada {site}…',
+  openAsk: '{site} mahu membuka {name} dalam GladOffice',
   openAskMore:
-    'The file opens on this device. When you save it in GladOffice, the edited file goes back to {site}.',
-  openOpen: 'Open',
-  openCancel: 'Cancel',
-  openDone: 'Done. You can close this tab.',
-  openKeep: 'Keep this tab open while you edit',
+    'Fail dibuka pada peranti ini. Apabila anda menyimpannya dalam GladOffice, fail yang disunting dihantar kembali ke {site}.',
+  openOpen: 'Buka',
+  openCancel: 'Batal',
+  openDone: 'Selesai. Anda boleh menutup tab ini.',
+  openKeep: 'Biarkan tab ini terbuka semasa anda menyunting',
   openKeepMore:
-    '{name} opened in a new tab. When you save it there, it goes back to {site} through this tab.',
-  openAgain: 'Open again',
-  openDownloadAsk: 'Download {name} from {site} and open it in GladOffice?',
-  openDownloadMore: '{site} sees that you download the file. Your edits do not go back to it.',
-  openDownload: 'Download',
-  openLoading: 'Downloading {name} from {site}…',
-  openReady: '{name} is downloaded',
-  openKeepHere: '{name} opened in a new tab. You can close this one.',
+    '{name} dibuka dalam tab baharu. Apabila anda menyimpannya di sana, fail dihantar kembali ke {site} melalui tab ini.',
+  openAgain: 'Buka lagi',
+  openDownloadAsk: 'Muat turun {name} daripada {site} dan bukanya dalam GladOffice?',
+  openDownloadMore:
+    '{site} tahu bahawa anda memuat turun fail ini. Suntingan anda tidak dihantar kembali kepadanya.',
+  openDownload: 'Muat turun',
+  openLoading: 'Memuat turun {name} daripada {site}…',
+  openReady: '{name} telah dimuat turun',
+  openKeepHere: '{name} dibuka dalam tab baharu. Anda boleh menutup tab ini.',
   openFailed:
-    '{name} could not be downloaded. It may be gone, or {site} does not let other websites read it.',
-  openTryAgain: 'Try again',
-  sentGone: 'The file is no longer there. Open it from the website again.',
-  sentSavesBack: 'Saving {name} sends it back to {site}.',
+    '{name} tidak dapat dimuat turun. Fail mungkin sudah tiada, atau {site} tidak membenarkan laman web lain membacanya.',
+  openTryAgain: 'Cuba lagi',
+  sentGone: 'Fail itu sudah tiada di sana. Bukanya daripada laman web itu sekali lagi.',
+  sentSavesBack: 'Menyimpan {name} akan menghantarnya kembali ke {site}.',
   send_closed:
-    'The tab that links this file to {site} is closed, so it cannot be sent back. Your changes are kept on this device.',
-  send_refused: '{site} did not take the file. Your changes are kept on this device.',
-  send_silent: '{site} did not confirm that it has the file. Your changes are kept on this device.',
+    'Tab yang menghubungkan fail ini dengan {site} telah ditutup, jadi fail tidak dapat dihantar kembali. Perubahan anda disimpan pada peranti ini.',
+  send_refused: '{site} tidak menerima fail itu. Perubahan anda disimpan pada peranti ini.',
+  send_silent:
+    '{site} tidak mengesahkan bahawa fail telah diterima. Perubahan anda disimpan pada peranti ini.',
 } satisfies Record<keyof typeof en, string>

@@ -160,6 +160,8 @@ export default {
   'ribbon.protect.removeSecurity': 'Снять защиту, удалить пароль PDF, расшифровать PDF',
   'ribbon.protect.removeMetadata':
     'Удалить метаданные, очистить свойства, очистить сведения о файле',
+  'ribbon.protect.hiddenData':
+    'инспектор документов, очистить файл, конфиденциальность, чистая копия',
   'ribbon.protect.certify':
     'Сертифицировать PDF, заверить сертификатом, подписать цифровой подписью',
   'ribbon.protect.validate':

@@ -33,6 +33,9 @@
     },
     {
       "text": "Diagrammi Mermaid e WaveDrom come immagini, disegnati come nell'anteprima."
+    },
+    {
+      "text": "Le note a piè di pagina scritte come `[^1]`, come vere note di Word."
     }
   ],
   "changes": [

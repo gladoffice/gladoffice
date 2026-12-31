@@ -78,14 +78,36 @@
       ]
     },
     {
+      "glyph": "images",
+      "title": "Pages from your photos",
+      "text": "**Photos to pages…** in the Uploads panel lays out up to 200 photos, one to three on a page, on a background in colours taken from them. It works on your device without AI, and you can move or crop every photo afterwards.",
+      "src": [
+        "docs/spec/photo-film.md › What the user does",
+        "docs/spec/photo-film.md › The pages",
+        "packages/artboard/src/components/panels/UploadsPanel.svelte Photos to pages…"
+      ]
+    },
+    {
       "glyph": "chart-column",
       "title": "Charts and tables",
-      "text": "Insert charts, tables, mind maps and flowcharts, and change a chart's numbers with **Edit data**.",
+      "text": "Insert charts, tables, mind maps and flowcharts, and change a chart's numbers with **Edit data**. **Make an infographic** on a selected table's toolbar turns it into a chart, large figures, a timeline or cards. It offers only what holds all the table's text, and needs no AI.",
       "src": [
         "docs/spec/editors.md › Charts",
         "docs/spec/editors.md › Tables",
         "packages/artboard/src/chart/data.ts",
-        "docs/spec/diagrams.md"
+        "docs/spec/diagrams.md",
+        "docs/spec/editors/design-objects.md › A table as an infographic",
+        "packages/artboard/src/components/toolbar/TableControls.svelte Make an infographic"
+      ]
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Mind maps and flowcharts",
+      "text": "Tab adds a node below the selected one and Enter one beside it, and the diagram arranges itself. Drag a node onto another to move its whole branch there. **Collapse branch** hides what is below a node and shows how many nodes that is; click the number to open it. **Outline…** has the diagram as text to edit, takes Mermaid `flowchart` and `mindmap` text too, and lists what it had to leave out. **Copy as Mermaid** copies the diagram as Mermaid text.",
+      "src": [
+        "docs/spec/diagrams.md › Editing",
+        "docs/spec/diagrams.md › Mermaid text",
+        "packages/artboard/src/i18n/en.ts Collapse branch, Outline…, Copy as Mermaid"
       ]
     },
     {
@@ -168,8 +190,12 @@
     {
       "glyph": "camera",
       "title": "Living Photo",
-      "text": "Select a photo and choose **Living Photo** to make it move in a loop: water waves, clouds drift, the sun glows and the main subject stays still. Paint where the water and the sky are, or let **Detect** look for them on your device. The motion plays in a show and in an exported video; a PNG, JPG or PDF has the still photo.",
-      "src": ["docs/spec/living-photo.md › 4. (entry points, panel)"]
+      "text": "Select a photo and choose **Living Photo** to make it move in a loop: water waves, clouds drift, the sun glows and the main subject stays still. Paint where the water and the sky are, let **Detect** look for them on your device, or use **Select in the image editor…** to mark them with its selection tools. The motion plays in a show and in an exported video or website, and PowerPoint gets it as a looping video; a PNG, JPG or PDF has the still photo.",
+      "src": [
+        "docs/spec/living-photo.md › 4. (entry points, panel)",
+        "docs/spec/living-photo.md › 4.2 The Living Photo panel",
+        "docs/spec/living-photo.md › 5. Export"
+      ]
     }
   ],
   "sections": [

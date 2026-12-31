@@ -95,7 +95,7 @@ export default {
   'ribbon.review.pencil': 'Pióro',
   'ribbon.review.eraser': 'Gumka',
   'ribbon.review.stamp': 'Pieczątka',
-  'ribbon.review.translateDocument': 'Translate document…',
+  'ribbon.review.translateDocument': 'Przetłumacz dokument…',
   'ribbon.review.comments': 'Wszystkie komentarze',
   'ribbon.review.stamps.approved': 'Zatwierdzono',
   'ribbon.review.stamps.notApproved': 'Nie zatwierdzono',
@@ -128,7 +128,7 @@ export default {
   'ribbon.protect.redactText': 'Zaznacz tekst',
   'ribbon.protect.redactArea': 'Zaznacz obszar',
   'ribbon.protect.applyRedactions': 'Zastosuj',
-  'ribbon.protect.hiddenData': 'Remove hidden data',
+  'ribbon.protect.hiddenData': 'Usuń ukryte dane',
   'ribbon.protect.removeMetadata': 'Usuń metadane',
   'ribbon.layout.insert': 'Wstaw',
   'ribbon.layout.delete': 'Usuń',
@@ -235,7 +235,7 @@ export default {
   'dialogs.error.outOfMemory':
     'Plik „{name}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie.',
   'dialogs.error.tooLarge':
-    'Wynik byłby zbyt duży, aby go zapisać, więc nic nie zostało zmienione. Podziel plik PDF i spróbuj ponownie z jego częściami.',
+    'Wynik byłby zbyt duży, aby go zapisać, więc nic nie zostało zmienione. Podziel plik PDF i spróbuj ponownie z każdą częścią osobno.',
   'dialogs.error.unexpected': 'Nie udało się tego ukończyć. Spróbuj ponownie.',
   'dialogs.error.copyNotAllowed':
     'Uprawnienia tego pliku PDF nie pozwalają kopiować jego stron bez hasła właściciela.',
@@ -355,20 +355,21 @@ export default {
   'dialogs.properties.encrypted': 'Zaszyfrowany',
   'dialogs.properties.notEncrypted': 'Niezaszyfrowany',
   'dialogs.properties.signatures': 'Podpisy cyfrowe',
-  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.accessibility': 'Dostępność',
   'dialogs.properties.nothingMissing':
-    'Title, language, tags, text, figures and form fields: nothing missing',
-  'dialogs.properties.noTitle': 'No title',
-  'dialogs.properties.noLanguage': 'No language',
-  'dialogs.properties.notTagged': 'No tags for screen readers',
-  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
-  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
+    'Bez braków: tytuł, język, tagi, tekst, ilustracje i pola formularza',
+  'dialogs.properties.noTitle': 'Brak tytułu',
+  'dialogs.properties.noLanguage': 'Nie określono języka',
+  'dialogs.properties.notTagged': 'Brak tagów dla czytników ekranu',
+  'dialogs.properties.noTooltips':
+    'Pola formularza bez etykiety narzędzia: {count} (strony: {pages})',
+  'dialogs.properties.noTabOrder': 'Nie ustawiono kolejności tabulacji (strony: {pages})',
   'dialogs.properties.noText':
-    'Pages that are pictures without text: {pages}. {command} makes them readable.',
-  'dialogs.properties.noAlt': 'Figures without alternative text: {count} (pages: {pages})',
-  'dialogs.properties.setTabOrder': 'Set Tab order',
-  'dialogs.properties.figureAlt': 'Alternative text of the figure on page {page}',
-  'dialogs.properties.decorative': 'Decorative',
+    'Strony zawierające tylko obraz: {pages}. Użyj polecenia „{command}”, aby rozpoznać na nich tekst.',
+  'dialogs.properties.noAlt': 'Ilustracje bez tekstu alternatywnego: {count} (strony: {pages})',
+  'dialogs.properties.setTabOrder': 'Kolejność tabulacji',
+  'dialogs.properties.figureAlt': 'Tekst alternatywny ilustracji na stronie {page}',
+  'dialogs.properties.decorative': 'Dekoracyjna',
   'dialogs.protect.title': 'Ochrona hasłem',
   'dialogs.protect.body': 'Zaszyfruj dokument algorytmem AES-256.',
   'dialogs.protect.userPassword': 'Hasło do otwarcia',
@@ -413,23 +414,23 @@ export default {
   'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
   'dialogs.applyRedactions.unsearched': 'Nie przeszukano: {places}',
   'dialogs.hiddenData.found':
-    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+    'Ponowny zapis PDF zachowa tylko zawartość stron, linki i zakładki. Usunięte zostaną:',
   'dialogs.hiddenData.none':
-    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+    'Nie znaleziono ukrytych danych. Przycisk „Usuń” zapisze plik od nowa i usunie ewentualne pozostałości po wcześniejszych zapisach.',
   'dialogs.hiddenData.stays':
-    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
-  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
-  'dialogs.hiddenData.scripts': 'Scripts and actions',
-  'dialogs.hiddenData.tags': 'Tags for screen readers',
-  'dialogs.hiddenData.other': 'Other data',
+    'Zawartość stron zostanie zachowana, w tym niewidoczny tekst (np. rozpoznany automatycznie) i fragmenty obrazów ukryte przez przycięcie.',
+  'dialogs.hiddenData.forms': 'Pola formularza (ich wartości pozostaną na stronach)',
+  'dialogs.hiddenData.scripts': 'Skrypty i akcje',
+  'dialogs.hiddenData.tags': 'Tagi dla czytników ekranu',
+  'dialogs.hiddenData.other': 'Inne dane',
   'dialogs.hiddenData.signed':
-    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+    'Ponowny zapis tego pliku PDF unieważni jego podpisy cyfrowe. Użyj kopii bez podpisów.',
   'dialogs.hiddenData.redactions':
-    'Apply the redactions first: the text under the marks would stay in the file.',
+    'Najpierw użyj polecenia „Usuń zaznaczoną treść”, bo inaczej tekst pod oznaczeniami pozostanie w pliku.',
   'dialogs.hiddenData.refused':
-    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+    'Nie można bezpiecznie zapisać tego pliku PDF od nowa. Zawiera ukryte warstwy, formularz XFA lub elementy, których nie można odczytać. Nie wprowadzono zmian.',
   'dialogs.hiddenData.changed':
-    'The document changed in the meantime. Open Remove hidden data again.',
+    'W międzyczasie dokument się zmienił. Ponownie wybierz polecenie „Usuń ukryte dane”.',
   'dialogs.removeMetadata.signed':
     'Ten plik PDF jest podpisany cyfrowo. Usunięcie metadanych spowoduje zapisanie całego pliku od nowa, więc jego podpisy stracą ważność.',
   'dialogs.createId.title': 'Nowy identyfikator cyfrowy',
@@ -713,7 +714,7 @@ export default {
   'forms.xfa.saveMessage':
     'Zapisanie tego pliku PDF może spowodować utratę danych formularza XFA. Przed kontynuowaniem zachowaj kopię oryginalnego pliku.',
   'forms.xfa.continueSave': 'Zapisz mimo to',
-  'protect.hiddenDataRemoved': 'Hidden data removed.',
+  'protect.hiddenDataRemoved': 'Usunięto ukryte dane.',
   'protect.metadataRemoved': 'Usunięto metadane dokumentu.',
   'protect.alreadyEncrypted':
     'Dokument jest już chroniony. Aby go zmienić, najpierw usuń zabezpieczenia.',
@@ -1045,8 +1046,8 @@ export default {
   'aiSteps.annotationRemove': 'Usunięto adnotację',
   'aiSteps.signature': 'Umieszczono podpis',
   'aiSteps.bookmarksSet': 'Zamieniono zakładki',
-  'aiSteps.accessibilitySet': 'Changed the accessibility of the document',
-  'aiSteps.textsWrite': 'Wrote the translated texts',
+  'aiSteps.accessibilitySet': 'Zmieniono ustawienia dostępności dokumentu',
+  'aiSteps.textsWrite': 'Wpisano przetłumaczone teksty',
   'aiSteps.compress': 'Skompresowano PDF',
   'aiSteps.ocr': 'Rozpoznano tekst',
   'aiSteps.render': 'Wyrenderowano: {pages}',

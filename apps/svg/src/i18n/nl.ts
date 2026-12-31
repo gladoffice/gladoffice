@@ -350,7 +350,7 @@ export default {
   'export.saved': 'Opgeslagen als {name}.',
   'export.saveFailed': 'Het bestand kan niet worden opgeslagen.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'De animatie heeft te veel frames om ze één voor één weg te schrijven. Maak de animatie korter of verlaag de framesnelheid.',
   'export.untitledSvg': 'Naamloze SVG',
   'export.animationNeeded': 'Voeg animatie toe om video of GIF te exporteren.',
   'export.preparing': 'Voorbereiden…',
@@ -581,15 +581,15 @@ export default {
   'io.svg.scriptPreserved':
     'Een <script>-element op rootniveau is behouden in de documentkop; het wordt niet uitgevoerd in de editor.',
   'io.svg.scriptSaved': 'Het eigen script van het bestand wordt mee opgeslagen.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'DragonBones-skelet geïmporteerd.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'Ontbrekende afbeeldingen zijn overgeslagen. Kies een .zip met het skelet, het textuurbestand en de afbeeldingen.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Schaling dwars op het bot, schaling die wordt doorgegeven aan andere botten en scheeftrekking zijn overgeslagen.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    'Meshes, geneste skeletten, kleurwijzigingen, wijzigingen in de tekenvolgorde en vervormingen zijn overgeslagen.',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'Animatie ‘{name}’ geïmporteerd. Aantal overgeslagen animaties: {count}.',
   'io.lottie.imported': 'Lottie-animatie geïmporteerd.',
   'io.lottie.previewOriginal': 'Voorbeeld van originele animatie',
 
@@ -684,10 +684,10 @@ export default {
   'bones.treeLabel': 'Botboom',
   'bones.empty':
     'Nog geen botten. Kies in de ontwerpmodus het botgereedschap (B) en sleep van een gewricht naar een uiteinde.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Rig op basis van laagnamen',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Maakt botten en IK voor een personage met de laagnamen head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l en dezelfde namen met -r',
+  'bones.autoRigMissing': 'Lagen ontbreken voor deze rig: {names}',
   'bones.kind': 'Bot',
   'bones.section': 'Bot',
   'bones.name': 'Botnaam',
@@ -715,9 +715,9 @@ export default {
   'timeline.property.ikBend': 'IK-buiging',
   'bones.attachField': 'Bot',
   'bones.none': 'Geen',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Buigt mee met',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Het pad buigt ook mee met deze botten. Elk punt volgt de dichtstbijzijnde botten. Kies een bot om het toe te voegen of te verwijderen (ontwerpmodus)',
   'bones.attachTo': 'Aan bot koppelen',
   'bones.detach': 'Van bot loskoppelen',
   'bones.attachedTo': 'Gekoppeld aan {name}',
@@ -895,14 +895,16 @@ export default {
   'io.vector.text': 'Sommige tekst kon niet worden geïmporteerd en is weggelaten.',
   'io.vector.simplified':
     'Sommige effecten konden niet exact worden geïmporteerd en worden vereenvoudigd weergegeven.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'Gebied',
+  'export.area.drawing': 'Hele tekening',
+  'export.area.selection': 'Selectie',
+  'export.area.selectionHint':
+    'Alleen de geselecteerde lagen, bijgesneden tot de grenzen van hun inhoud.',
+  'export.area.artboards': 'Alle tekengebieden',
+  'export.area.artboardsHint':
+    'Voor elk tekengebied een bestand met dezelfde naam, samen in één ZIP ({count}).',
+  'export.area.empty': 'Er is niets zichtbaar op de geselecteerde lagen.',
+  'artboards.make': 'Tekengebieden maken',
+  'artboards.artboard': 'Tekengebied',
+  'artboards.hint': 'Een deel van de tekening dat je als apart bestand exporteert.',
 } satisfies Record<EnglishKey, string>

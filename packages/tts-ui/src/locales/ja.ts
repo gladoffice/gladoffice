@@ -42,13 +42,13 @@ export default {
   sttFailed: '音声を文字起こしできませんでした。',
   sttDownloading: '音声モデルをダウンロードしています… {percent}%',
   noMicrophone: 'マイクを利用できません。',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'ディクテーション',
+  start: '開始',
+  listening: '聞き取り中…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'ブラウザーがマイクへのアクセスをブロックしました。アドレスバーでこのサイトのマイクの使用を許可し、もう一度「ディクテーション」を押してください。',
   sttDownload: '音声モデルをダウンロードしています…',
   transcribing: '文字起こししています…',
   sttTooLong: '文字起こしする音声が1時間を超えています。',
-  noSpeech: 'No speech was heard.',
+  noSpeech: '話し声を検出できませんでした。',
 } satisfies Record<keyof typeof en, string>

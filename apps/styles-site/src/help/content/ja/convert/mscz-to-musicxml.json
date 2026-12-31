@@ -1,0 +1,54 @@
+{
+  "title": "MuseScoreなしでMSCZを無料でMusicXMLに変換 | GladOffice",
+  "description": "MuseScoreの.mscz楽譜を、Sibelius、Finale、Doricoで開けるMusicXMLにします。無料、ブラウザーで動作、アップロード不要。残るものとページから失われるものを確認できます。",
+  "h1": "MSCZをMusicXMLに変換",
+  "lead": "MuseScoreをインストールせずに、MuseScoreの楽譜を他の楽譜作成ソフトが読めるMusicXMLにします。",
+  "app": "music",
+  "why": {
+    "h2": "MSCZをMusicXMLに変換する理由",
+    "text": "`.mscz`ファイルを開けるのはMuseScoreなど一部のプログラムだけです。別の楽譜作成ソフトを使う人に楽譜を渡すには、MusicXMLが一般的です。"
+  },
+  "steps": [
+    {
+      "title": "MuseScoreファイルを開く",
+      "text": "このページの**音楽と楽譜を開く**を押し、ファイル › 開く…から`.mscz`ファイルを選びます。**変換レポート**に、取り込めなかったものが表示されます。"
+    },
+    {
+      "title": "楽譜を確認する",
+      "text": "再生して、必要な音符を直します。"
+    },
+    {
+      "title": "MusicXMLを書き出す",
+      "text": "ファイル › 書き出し › MusicXML…を選びます。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "音符、休符、声部、連符、タイ、装飾音符、音部記号、調号、拍子記号。"
+    },
+    {
+      "text": "スラー、強弱記号、ヘアピン、装飾記号、ペダル線とオクターブ線、テンポ記号、コード記号。"
+    },
+    {
+      "text": "歌詞、反復記号、括弧、ジャンプ記号、タイトル、作者。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "ページレイアウト、改行、フレーム内のテキストは引き継がれません。MusicXMLを開くプログラムが楽譜を配置します。"
+    },
+    {
+      "text": "グリッサンド線と「let ring」のタイは省かれます。"
+    },
+    {
+      "text": "ページ上で非表示の音符や記号は省かれます。非表示のテンポや強弱は除きます。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "ファイルはMuseScore 2のものです。なぜ開けないのですか？",
+      "a": "GladOfficeが読み込むのはMuseScore 3以降のファイルです。古いファイルは新しいMuseScoreで開いて保存し直してください。"
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

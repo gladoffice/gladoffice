@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Reconocer texto (OCR)",
-      "text": "**Imagen › Reconocer texto (OCR)…** lee el texto de la selección o de toda la imagen en uno de los 21 idiomas, con el inglés siempre incluido. Copia el resultado con un clic o usa **Añadir como capas de texto** para tener una capa de texto editable por línea, sobre el original. Se recuerda el idioma elegido y la herramienta OCR de PDF también lo usa de inicio."
+      "text": "**Imagen › Reconocer texto (OCR)…** lee el texto de la selección o de toda la imagen en uno de los 21 idiomas, con el inglés siempre incluido. Copia el resultado con un clic o usa **Añadir como capas de texto** para tener una capa de texto editable por línea, sobre el original. **Identificar fuente** indica las fuentes de GladOffice más parecidas a la de una línea, y **Reemplazar por texto editable** borra la línea impresa y la vuelve a componer como texto real. Se recuerda el idioma elegido y la herramienta OCR de PDF también lo usa de inicio."
     },
     {
       "glyph": "move",
       "title": "Mover y alinear capas",
-      "text": "Con la herramienta Mover, al presionar seleccionas la capa más alta que tenga un píxel visible bajo el puntero. Arrastra sin soltar para moverla. Mantén pulsada Ctrl (⌘ en Mac) para mover la capa activa en su lugar. Si hay una selección, al arrastrar mueves los píxeles seleccionados. Un contorno tenue señala la capa que seleccionarías con un clic. El contenido de la capa activa tiene un marco con tiradores: arrastra un lado o una esquina para cambiar su escala, o arrastra justo por fuera de una esquina para girarlo. Con Shift, el movimiento es horizontal, vertical o en un ángulo de 45°. Con Alt (Option en Mac), arrastras una copia. Haz doble clic en un texto para editarlo. Los seis botones de **Alinear** alinean la capa con la selección o, si no hay ninguna, con el lienzo."
+      "text": "Con la herramienta Mover, al presionar seleccionas la capa más alta que tenga un píxel visible bajo el puntero. Arrastra sin soltar para moverla. Mantén pulsada Ctrl (⌘ en Mac) para mover la capa activa en su lugar. Si hay una selección, al arrastrar mueves los píxeles seleccionados. Un contorno tenue señala la capa que seleccionarías con un clic. El contenido de la capa activa tiene un marco con tiradores: arrastra un lado o una esquina para cambiar su escala, o arrastra justo por fuera de una esquina para girarlo. Con Mayús, el movimiento es horizontal, vertical o en un ángulo de 45°. Con Alt (Option en Mac), arrastras una copia. Haz doble clic en un texto para editarlo. Los seis botones de **Alinear** alinean la capa con la selección o, si no hay ninguna, con el lienzo. Haz Ctrl+clic o Mayús+clic en el panel Capas para elegir varias capas y moverlas, alinearlas o distribuirlas juntas. Las partes que quedan fuera del lienzo se conservan, e **Imagen › Mostrar todo** vuelve a enseñarlas."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Ajustes de color y filtros",
-      "text": "El menú Imagen ofrece brillo/contraste, tono/saturación, curvas, niveles, equilibrio de color, blanco y negro, filtro de fotografía, mezclador de canales, corrección selectiva, temperatura y matiz, HSL por color, umbral, mapa de degradado, invertir colores y desaturar, con vista previa en tiempo real. La mayoría también funcionan como capas de ajuste que puedes modificar después. El menú Filtro incluye desenfoques, máscara de enfoque, paso alto, ruido, mediana, pixelado, relieve y detección de bordes. En la barra de opciones y en los cuadros de diálogo de ajustes, filtros y estilo de capa, cada control deslizante con un número es un campo numérico que incluye la unidad. Escribe un valor o usa el control que aparece debajo mientras el campo está activo."
+      "text": "El menú Imagen ofrece brillo/contraste, tono/saturación, curvas, niveles, equilibrio de color, blanco y negro, filtro de fotografía, mezclador de canales, corrección selectiva, temperatura y matiz, HSL por color, umbral, mapa de degradado, invertir colores y desaturar, con vista previa en tiempo real. La mayoría también funcionan como capas de ajuste que puedes modificar después. El menú Filtro añade desenfoques, máscara de enfoque, ruido, pixelado y efectos como fuga de luz, halación, semitono, glitch, boceto a lápiz y cómic. **Estilos de foto…** reúne unos veinte ajustes de película y color con un control deslizante de **Cantidad**, y **Guardar en mis estilos…** conserva un ajuste con la cantidad que hayas fijado, en Mis estilos. En la barra de opciones y en los cuadros de diálogo de ajustes, filtros y estilo de capa, cada control deslizante con un número es un campo numérico que incluye la unidad: escribe un valor o usa el control que aparece debajo mientras el campo está activo."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Biblioteca de imágenes",
       "text": "Con Archivo › Nuevo a partir de la biblioteca de imágenes… puedes buscar en la biblioteca de imágenes de GladOffice por tema, estilo o color, o explorar los grupos temáticos y abrir la imagen que elijas en una pestaña nueva. Tanto el botón **Biblioteca de imágenes** como Imagen › Insertar desde la biblioteca de imágenes permiten añadir una imagen como capa nueva."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Amplía y limpia fotos en tu dispositivo",
+      "text": "**Ampliación y mejora inteligentes…**, en el menú Imagen, amplía una imagen con bordes nítidos, y **Reducción de ruido inteligente…**, en el menú Filtro, quita el ruido de una foto oscura. Ambas usan modelos que se ejecutan en tu dispositivo y se descargan una sola vez desde el propio sitio de GladOffice: unos 2,4 MB para ampliar y unos 54 MB para reducir el ruido."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Relleno generativo con tu propio proveedor de IA",
+      "text": "Con OpenAI o Google Gemini conectado, selecciona una zona, elige **Editar › Relleno generativo…** y describe qué debe haber en ella. La descripción y la parte de la imagen que rodea la selección se envían a ese proveedor, que te cobra por ello. El resultado es una capa nueva, así que la imagen de debajo queda como estaba."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "AVIF y WebP sin pérdida se guardan con codificadores integrados en todos los navegadores. WebP con pérdida usa el codificador del navegador."
         },
         {
-          "text": "El formato [PSD](formats/psd) vuelve a guardar todos estos elementos: el texto como capas de texto de Photoshop y las formas como capas de forma vectoriales. Incluye una copia acoplada para otros programas. La sombra de un texto se guarda solo en sus píxeles, por lo que al volver a abrirlo ya no puedes ajustarla. GIF, PNG y WebP pueden conservar una animación. Los demás formatos acoplan la imagen."
+          "text": "El formato [PSD](formats/psd) vuelve a guardar todos estos elementos: el texto como capas de texto de Photoshop y las formas como capas de forma vectoriales, con una copia acoplada para otros programas. La sombra de un texto vuelve como ajuste cuando abres el archivo aquí; en Photoshop forma parte de los píxeles del texto. GIF, PNG y WebP pueden conservar una animación. Los demás formatos acoplan la imagen."
         },
         {
           "text": "[GIF](formats/gif) conserva la duración de los fotogramas y el número de repeticiones de una animación, con entre 16 y 256 colores por fotograma y tramado opcional. Al guardar un GIF fijo se acoplan sus capas, salvo que definas una duración de fotograma. Archivo › Exportar capas como imágenes… guarda cada capa de imagen como PNG dentro de un ZIP."
@@ -179,7 +189,7 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "El editor trabaja con 8 bits por canal de color. Un PNG, TIFF o PSD de 16 bits se abre con 8 bits."
+          "text": "El editor muestra y pinta con 8 bits por canal de color. Un PNG o TIFF de 16 bits se sigue guardando con 16 bits cuando tus únicos cambios son capas de ajuste de brillo/contraste, niveles, curvas, invertir colores o temperatura y matiz; cualquier otra edición da 8 bits, y un aviso lo indica al abrir el archivo. Un PSD de 16 bits se abre con 8 bits."
         },
         {
           "text": "Un JPEG, PNG, WebP o PSD modificado conserva los datos de cámara y la ubicación, también si lo guardas en otro de estos formatos. Para hacer copias sin ellos, usa Archivo › Conversión por lotes…. Los colores se convierten a sRGB; solo los archivos PSD y TIFF conservan su perfil de color. Una imagen sin modificar se guarda como estaba el archivo original."

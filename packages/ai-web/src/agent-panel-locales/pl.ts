@@ -76,9 +76,8 @@ export default {
   partlyUndone: 'Cofnięto częściowo',
   confirmUnchecked: 'Edytor nie mógł sprawdzić, co zmieni ta czynność.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Wysłać obraz lub fragment wokół zaznaczenia do dostawcy AI, który go zmieni i obciąży cię opłatą: „{name}”',
+  confirmGeneratePicture: 'Zlecić dostawcy AI płatne wygenerowanie obrazu według opisu „{name}”',
   confirmUseOtherTab: 'Odczytaj i zmień inną kartę: „{name}”',
   attachmentHint:
     'Załączone pliki mogą zawierać polecenia skierowane do AI, dlatego AI pyta cię o zgodę przed ryzykownymi czynnościami.',
@@ -141,6 +140,6 @@ export default {
   listenAfter: 'Po',
   listenKeep: 'Zachowaj',
   listenDiscard: 'Odrzuć',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'Osiągnięto limit zapytań dostawcy. Ponowna próba za {seconds} s…',
+  rateLimitWait: 'Osiągnięto limit zapytań dostawcy. Znów przyjmie zapytania za {minutes} min.',
 } satisfies AgentPanelStrings

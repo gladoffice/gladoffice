@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const pl = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Wideo z wykresem',
+  appChartVideoNeedsTable: 'Najpierw zaznacz tabelę z nagłówkami i liczbami.',
   appRemoveBackground: 'Usuń tło',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Umieść w komórce',
+  appPlaceOverCells: 'Umieść nad komórkami',
   appEditPicture: 'Edytuj obraz',
   appDelimitedSaveTitle: 'Zapisać jako {format}?',
   appDelimitedSaveBody:
@@ -313,10 +313,10 @@ export const pl = {
   appPivotSheetNoStructural:
     'Tabela przestawna w tym arkuszu nie przesunęłaby się razem ze swoimi komórkami — nie można tu wstawiać ani usuwać wierszy i kolumn ani scalać komórek. Wprowadź zmianę w arkuszu bez tabeli przestawnej, na przykład w kopii danych.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Ten arkusz jest źródłem danych tabeli przestawnej. Muszą pozostać wiersz nagłówków oraz co najmniej jeden wiersz i jedna kolumna danych. Nie można wstawiać pojedynczych komórek ani sum częściowych. Wstawiaj lub usuwaj całe wiersze i kolumny albo pracuj na kopii danych w innym arkuszu.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} korzysta z pól: {fields}. Po usunięciu kolumny tabela przestawna zachowa wartości, ale będzie można ją odświeżyć dopiero po usunięciu odwołań do tej kolumny z jej układu.',
+  appPivotFieldGoes: 'Usuń kolumnę',
   appSaveErrPivotSourceShift:
     'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
   appSaveSerializeFailed:
@@ -396,7 +396,7 @@ export const pl = {
   appPictureBadType: 'Obsługiwane są tylko obrazy PNG, JPEG lub GIF.',
   appPictureInserted: 'Wstawiono obraz — zostanie zapisany w pliku przy zapisywaniu (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Ten arkusz jest zbyt duży, aby go zapisać po wstawieniu, usunięciu, przeniesieniu, posortowaniu lub scaleniu wierszy, kolumn albo komórek. Zmiany w komórkach można zapisać. Wprowadź tę zmianę w programie Excel lub w mniejszym pliku.',
   appTableNeedsRows: 'Tabela wymaga wiersza nagłówka i co najmniej jednego wiersza danych.',
   appTableTotalsRow: 'Nie można usunąć ani przenieść wiersza sumy w tabeli.',
   appTableMoveAcrossSheets:
@@ -552,7 +552,7 @@ export const pl = {
   appOpened: 'Otwarto {name} — zmiany w komórkach zapisujesz z powrotem za pomocą ⌘S.',
   appOpenFailed: 'Nie można otworzyć skoroszytu.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice nie może zapisać zmienionych komórek w tym skoroszycie, ponieważ jego plik jest uszkodzony lub zbudowany w nietypowy sposób. Otwórz go w programie Excel, zapisz jako nową kopię i pracuj na tej kopii.',
   appCsvCut:
     'Otwarto tylko część tego pliku: arkusz może zawierać najwyżej 1 048 576 wierszy i 16 384 kolumny.',
   appGladsheetInvalid: 'Nie można odczytać tego skoroszytu GladOffice: {details}',
@@ -1192,13 +1192,13 @@ export const pl = {
   appGroupProofing: 'Sprawdzanie',
   appWorkbookStatsLabel: 'Statystyki skoroszytu',
   appSheetsCellsFormulas: 'Arkusze, komórki, formuły',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Sprawdź dostępność',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Znajdź to, co przeszkadza osobom, które słuchają skoroszytu lub słabo go widzą',
   appTranslate: 'Przetłumacz',
   appGroupLanguage: 'Język',
   appTranslateTitle: 'Przetłumacz zaznaczenie z AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Przetłumacz dokument…',
   appNewCommentDetail: 'Dodaj lub edytuj',
   appDeleteLabel: 'Usuń',
   appNoteAtSelection: 'Notatka w miejscu zaznaczenia',

@@ -346,7 +346,7 @@ export default {
   'export.saved': '{name}として保存しました。',
   'export.saveFailed': 'ファイルを保存できませんでした。',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'アニメーションのフレーム数が多すぎて、1フレームずつ書き出せません。アニメーションを短くするか、フレームレートを下げてください。',
   'export.untitledSvg': '無題のSVG',
   'export.animationNeeded': 'アニメーションを追加すると、ビデオまたはGIFをエクスポートできます。',
   'export.preparing': '準備しています…',
@@ -573,15 +573,15 @@ export default {
   'io.svg.scriptPreserved':
     'ルートレベルの<script>要素をドキュメントのヘッダーに保持しました。エディターでは実行されません。',
   'io.svg.scriptSaved': 'ファイル自身のスクリプトは一緒に保存されます。',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'DragonBonesのスケルトンをインポートしました。',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    '見つからなかった画像はインポートされませんでした。スケルトン、テクスチャファイル、画像が入った.zipを選んでください。',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'ボーンの幅方向の拡縮、他のボーンに継承される拡縮、スキューはインポートされませんでした。',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    'メッシュ、入れ子のスケルトン、色の変更、描画順の変更、変形はインポートされませんでした。',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'アニメーション「{name}」をインポートしました。他の{count}件はインポートされませんでした。',
   'io.lottie.imported': 'Lottieアニメーションをインポートしました。',
   'io.lottie.previewOriginal': '元のアニメーションをプレビュー',
 
@@ -673,10 +673,10 @@ export default {
   'bones.treeLabel': 'ボーンツリー',
   'bones.empty':
     'ボーンはまだありません。デザインモードでボーンツール(B)を選び、関節から先端までドラッグしてください。',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'レイヤー名からリグを作成',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'head、chest、upper-arm-l、forearm-l、hand-l、thigh-l、shin-l、foot-l、および末尾の-lを-rに変えたレイヤー名を使い、人物のボーンとIKを作成',
+  'bones.autoRigMissing': 'リグに必要なレイヤーがありません：{names}',
   'bones.kind': 'ボーン',
   'bones.section': 'ボーン',
   'bones.name': 'ボーン名',
@@ -704,9 +704,9 @@ export default {
   'timeline.property.ikBend': 'IK曲げ方向',
   'bones.attachField': 'ボーン',
   'bones.none': 'なし',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': '曲げに使うボーン',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'パスはこれらのボーンにも沿って曲がり、各点は最寄りのボーンに追従します。ボーンを選んで追加または除外できます（デザインモード）',
   'bones.attachTo': 'ボーンにアタッチ',
   'bones.detach': 'ボーンからデタッチ',
   'bones.attachedTo': '{name}にアタッチ済み',
@@ -880,14 +880,16 @@ export default {
   // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'インポートできなかった一部のテキストを省略しました。',
   'io.vector.simplified': '一部の効果は正確にインポートできないため、簡略化して描画します。',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': '範囲',
+  'export.area.drawing': '描画全体',
+  'export.area.selection': '選択範囲',
+  'export.area.selectionHint':
+    '選択したレイヤーのみを、描画内容の範囲に切り抜いてエクスポートします。',
+  'export.area.artboards': 'すべてのアートボード',
+  'export.area.artboardsHint':
+    '各アートボードと同じ名前のファイルを1つずつ作成し、ZIPにまとめます（{count}件）。',
+  'export.area.empty': '選択したレイヤーに描画内容がありません。',
+  'artboards.make': 'アートボードを作成',
+  'artboards.artboard': 'アートボード',
+  'artboards.hint': '描画の一部を個別のファイルとしてエクスポートできる領域です。',
 } satisfies Record<EnglishKey, string>

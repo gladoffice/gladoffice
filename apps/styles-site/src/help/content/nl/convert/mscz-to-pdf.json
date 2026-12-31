@@ -1,0 +1,42 @@
+{
+  "title": "MSCZ gratis naar PDF-bladmuziek, zonder upload | GladOffice",
+  "description": "Druk een MuseScore-.mscz-partituur af of bewaar haar als PDF zonder MuseScore. Gratis, zonder upload. A4 of Letter, scherpe noten en paginanummers.",
+  "h1": "MSCZ naar PDF omzetten",
+  "lead": "Zet een MuseScore-partituur om in pagina's die je kunt afdrukken of op een tablet lezen, op een computer zonder MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MSCZ naar PDF omzetten",
+    "text": "Een muzikant die alleen van de partituur wil spelen, heeft geen notatieprogramma nodig: een PDF opent overal en wordt afgedrukt zoals hij eruitziet."
+  },
+  "steps": [
+    {
+      "title": "Het MuseScore-bestand openen",
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.mscz`-bestand. Het **Conversierapport** somt op wat de app niet kon overnemen."
+    },
+    {
+      "title": "De titel controleren",
+      "text": "Controleer de titel en de componist in **Nummerinstellingen**. Vink in Bestand › Exporteren **Partituurexport bevat begeleiding** aan of uit."
+    },
+    {
+      "title": "De PDF exporteren",
+      "text": "Kies Bestand › Exporteren › PDF-partituur…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De noten, tekens, akkoordsymbolen en liedteksten, getekend als lijnen en letters die scherp blijven als je inzoomt."
+    },
+    {
+      "text": "De titel en de componist boven aan de eerste pagina."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De partituur wordt opnieuw opgemaakt, dus systemen en pagina's breken op andere plaatsen dan in MuseScore."
+    },
+    {
+      "text": "Afbeeldingen, teksten in kaders en de in MuseScore gekozen lettertypen gaan niet mee."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

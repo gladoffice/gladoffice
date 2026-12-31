@@ -37,6 +37,12 @@
     },
     {
       "text": "Tiêu đề, tác giả và ngôn ngữ trong thuộc tính tài liệu PDF."
+    },
+    {
+      "text": "Mục lục, thành các dấu trang lồng nhau trong bảng bên của PDF."
+    },
+    {
+      "text": "Liên kết giữa các chương, đến trang web và địa chỉ email, đều bấm được."
     }
   ],
   "changes": [

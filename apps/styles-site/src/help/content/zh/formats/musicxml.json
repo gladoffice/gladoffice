@@ -52,7 +52,7 @@
       "h2": "GladOffice如何读取",
       "paragraphs": [
         "音乐与乐谱应用无需任何网络请求即可读取MusicXML 3.x和4.0，并转换为自身乐谱。保留音符、声部、连音线、连音组、倚音、反复和房子记号、力度、圆滑线、装饰音、踏板记号及歌词。",
-        "省略页面版式、谱表组换行、符干方向、符杠、字体和颜色，应用会为屏幕及PDF重新排版。指法和滑音会保留到MusicXML导出。"
+        "省略页面版式、谱表组换行、符干方向、符杠、字体和颜色，应用会为屏幕及PDF重新排版。指法和滑音会保留到MusicXML导出。吉他六线谱会变为其五线谱下方的TAB谱。"
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "可以打开MuseScore文件吗？",
-      "a": "暂时不可以，打开`.mscz`的支持即将推出。目前请先从MuseScore导出MusicXML，再打开。"
+      "a": "可以，支持MuseScore 3或4的文件：参见[MSCZ](formats/mscz)。GladOffice不写出MuseScore文件；如需转回，请用MusicXML。"
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

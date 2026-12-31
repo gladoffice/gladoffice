@@ -37,6 +37,9 @@
     },
     {
       "text": "Bahasa teks dalam `<html lang>` dan arah kanan ke kiri untuk bahasa Arab atau Ibrani."
+    },
+    {
+      "text": "Nota kaki dan nota hujung sebagai senarai selepas teks, dipautkan dua hala."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "Halaman menjadi satu lajur panjang tanpa pemisah halaman; pengepala dan pengaki ditinggalkan."
     },
     {
-      "text": "Pemadaman yang dijejaki ditinggalkan dan komen tidak dipaparkan."
+      "text": "Perubahan yang dijejak ditulis seolah-olah anda telah menerimanya. Komen dan teks tersembunyi ditinggalkan."
     },
     {
       "text": "Fon terbenam menjadikan fail lebih besar daripada teks sahaja."

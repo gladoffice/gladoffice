@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Weitere Linux-Pakete, ein `.rpm` und ein Flatpak, kommen mit der Beta-Version. Bis dahin läuft das AppImage auf Fedora und anderen Systemen.",
+          "text": "Weitere Linux-Pakete, ein `.rpm` und ein Flatpak, sind geplant. Bis dahin läuft das AppImage auf Fedora und anderen Systemen.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Alles, was zum Öffnen, Konvertieren und Speichern eines Dokuments nötig ist, steckt in der App: der Dokumentkonverter, die Texterkennung in allen 21 Sprachen und **Hintergrund entfernen**. Nichts davon wird erst beim ersten Gebrauch heruntergeladen."
         },
         {
-          "text": "**Intelligent entrauschen** im Bildeditor lädt sein Modell dagegen bei der ersten Verwendung von der GladOffice-Website herunter."
+          "text": "**Intelligent entrauschen** im Bildeditor und die Spracherkennung (**Sprache transkribieren…**, **Diktieren**) laden ihr Modell dagegen bei der ersten Verwendung von der GladOffice-Website herunter."
         },
         {
           "text": "Vorlagen, Bilder aus der Bibliothek und GladOffice-Schriften kommen weiterhin bei der ersten Verwendung von den GladOffice-Websites und bleiben im Zwischenspeicher der App. Ein Dokument, das nur die Schriften Ihres Systems und keine Bibliotheksbilder verwendet, funktioniert vollständig ohne Verbindung."
@@ -60,7 +60,16 @@
           "text": "Wird GladOffice gestartet, während es schon läuft, gehen die Dateien an das geöffnete Fenster."
         },
         {
-          "text": "Die Tab-Zeile ist die Titelleiste des Fensters, mit eigenen Schaltflächen zum Minimieren, Maximieren und Schließen."
+          "text": "Die Tab-Zeile ist die Titelleiste des Fensters und enthält die Schaltflächen zum Minimieren, Maximieren und Schließen. Unter Windows 11 zeigen Sie auf die Maximieren-Schaltfläche, um ein Andocklayout zu wählen."
+        },
+        {
+          "text": "Die **Schnellleiste** konvertiert und öffnet Dateien aus jedem Programm: Drücken Sie Ctrl+Alt+Space (⌃⌥⌘Space auf dem Mac), während GladOffice läuft, und tippen Sie dann, was Sie möchten, oder legen Sie eine Datei ab. Die neue Datei wird neben die alte geschrieben. Einstellungen › **Schnellleiste** ändert das Tastenkürzel oder schaltet die Leiste aus."
+        },
+        {
+          "text": "**Mit GladOffice konvertieren…** steht unter Windows im Kontextmenü von Dateien (unter Windows 11 unter **Weitere Optionen anzeigen**) und mit dem `.deb` in den Dateimanagern von KDE und Cinnamon."
+        },
+        {
+          "text": "In einer Bildschirmpräsentation macht **Handy-Fernbedienung** ein Handy im selben Netzwerk zur Fernbedienung mit Ihren Notizen und einem Laserpointer ([Präsentation](apps/slides))."
         }
       ]
     },

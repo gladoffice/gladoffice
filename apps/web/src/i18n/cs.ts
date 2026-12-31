@@ -106,7 +106,7 @@ export default {
   convertTo: 'Převést do',
   convertOneForAll: 'Jeden formát pro všechny',
   convertPerType: 'Formát podle typu',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Použít recept',
   convertPictures: 'Obrázky',
   convertQuality: 'Kvalita',
   convertResize: 'Změnit velikost',
@@ -281,7 +281,7 @@ export default {
   downloadingEditor: 'Stahování editoru ({name})…',
   editorFrameTitle: 'Editor ({kind}): {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Soubor se otevírá déle než 3 minuty. Může být poškozený nebo velmi velký. Pokud se podaří otevřít, zobrazí se zde.',
   editorLoadFailed:
     'Editor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu. Editor musí být jednou načten online, než ho lze otevřít offline.',
   couldNotOpenTitle: 'Nelze otevřít {name}',
@@ -339,12 +339,12 @@ export default {
   convertReasonNotOffered: 'Formát {format} není pro tento soubor k dispozici',
   convertReasonTooLong: 'Převod trval příliš dlouho',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'Kresba je v PDF uložená jako rastrový obrázek, protože její efekt, maska nebo písmo by ve vektorové podobě vypadaly jinak.',
   convertReasonNoVideo: 'Tento prohlížeč nedokáže exportovat video',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   errorDiskFull:
     'Disk je plný. Uvolněte místo a zkuste to znovu, nebo uložte otevřený dokument jinam pomocí příkazu Uložit jako.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Soubor přesahuje limit {limit} MB pro otevření v této aplikaci.',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',
   recoveryAvailableMany: 'Neuložená práce z dřívější relace. Počet dokumentů: {n}.',
@@ -434,7 +434,7 @@ export default {
   fontNoticeSimilarFont: 'podobné písmo',
   fontsReplacedAsk: 'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
   fontsReplacedContinue: 'Pokračovat',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'Nedostupná písma se při zobrazení nahrazují podobnými: {fonts}',
   editorChoiceLabel: 'Editor pro tento soubor',
   openWithEditor: 'Otevřít v: {editor}',
   markdownAsSource: 'Úprava zdroje Markdownu.',
@@ -713,16 +713,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notace ABC (.abc)',
   saveFormat_glad: 'Design GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
-  saveFormat_deck: 'Presentation Design (.glad)',
+  saveFormat_site: 'Design webu (.glad)',
+  saveFormat_video: 'Design videa (.glad)',
+  saveFormat_deck: 'Design prezentace (.glad)',
   saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Složka dokumentu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Sešit GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Složka sešitu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Složka designu GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
-  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
+  saveFormat_gladsound: 'Zvuk GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Zvukový projekt GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Složka zvukového projektu GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Vrstvený obrázek GladOffice (.gladimage)',
@@ -822,8 +822,8 @@ export default {
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
   openFolderMenu: 'Otevřít složku…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Otevřít z Google Drive…',
+  saveToCloudMenu: 'Uložit na Google Drive…',
   versionsNone:
     'Zatím žádné verze. Při každém uložení tohoto dokumentu se na tomto zařízení uchová jedna verze.',
   versionPreview: 'Náhled',
@@ -841,9 +841,10 @@ export default {
     '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
   gitIgnoresDocument:
     'Git ignoruje „{path}“, takže verze dokumentu „{name}“ se uchovávají na tomto zařízení, ne v historii složky.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    'Z položky {name} se stala složka. Její historie teď zobrazuje změny uvnitř složky.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Tato verze souboru {name} je uložená jen v tomto zařízení. Zápis do historie složky se nezdařil: {error}',
   saveWithNoteMenu: 'Uložit s poznámkou…',
   saveWithNote: 'Uložit s poznámkou',
   saveNote: 'Poznámka',
@@ -885,7 +886,7 @@ export default {
   hiddenDataRemoved:
     'Skrytá data byla odebrána. Dokument se znovu otevřel. Příkazem „Zpět“ teď můžete vrátit jen nové úpravy.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Tyto kontingenční tabulky mohou stále obsahovat hodnoty z odstraněných řádků a sloupců: {names}. Před sdílením souboru je zkontrolujte.',
   hiddenDataFailed: 'Dokument se nepodařilo zkontrolovat: {error}',
   hiddenDataChanged:
     'Během odebírání skrytých dat se dokument změnil, takže se nic neodebralo. Zkuste to znovu.',

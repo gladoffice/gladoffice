@@ -1,0 +1,42 @@
+{
+  "title": "Convertir MSCZ en PDF, partition gratuite | GladOffice",
+  "description": "Imprimez une partition MuseScore .mscz ou enregistrez-la en PDF sans MuseScore. Gratuit, sans envoi. Pages A4 ou Lettre aux notes nettes, avec numéros de page.",
+  "h1": "Convertir MSCZ en PDF",
+  "lead": "Transformez une partition MuseScore en pages à imprimer ou à lire sur une tablette, sur un ordinateur sans MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MSCZ en PDF",
+    "text": "Un musicien qui veut seulement jouer la partition n’a besoin d’aucun logiciel de notation\u00a0: un PDF s’ouvre partout et s’imprime tel qu’il apparaît."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier MuseScore",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.mscz`. Le **Rapport de conversion** liste ce que l’application n’a pas pu reprendre."
+    },
+    {
+      "title": "Vérifiez le titre",
+      "text": "Vérifiez le titre et le compositeur dans **Réglages du morceau**. Dans Fichier › Exporter, cochez ou décochez **L’export de la partition inclut l’accompagnement**."
+    },
+    {
+      "title": "Exportez le PDF",
+      "text": "Choisissez Fichier › Exporter › Partition PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les notes, signes, symboles d’accords et paroles, dessinés sous forme de lignes et de lettres qui restent nettes quand vous zoomez."
+    },
+    {
+      "text": "Le titre et le compositeur en haut de la première page."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La partition est remise en page\u00a0: les systèmes et les pages se coupent à d’autres endroits que dans MuseScore."
+    },
+    {
+      "text": "Les images, les textes dans des cadres et les polices choisies dans MuseScore ne sont pas repris."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

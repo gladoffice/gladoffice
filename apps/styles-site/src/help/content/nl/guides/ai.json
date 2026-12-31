@@ -53,7 +53,7 @@
     {
       "h2": "Wat er wordt verzonden en wanneer",
       "paragraphs": [
-        "**Verzenden** in het AI-paneel, **Verbinding testen** en **Deze instellingen gebruiken** maken rechtstreeks vanaf je apparaat contact met je aanbieder. Bij het openen van het paneel, het wisselen van tabblad of het veranderen van de taal wordt niets verstuurd. De aanbieder kan voor elk verzoek kosten in rekening brengen."
+        "**Verzenden** in het AI-paneel, **Verbinding testen**, **Deze instellingen gebruiken** en de AI-opdrachten die je zelf start, zoals **Vertalen**, **Spelling controleren** of **Genereren**, maken rechtstreeks vanaf je apparaat contact met je aanbieder. Bij het openen van het paneel, het wisselen van tabblad of het veranderen van de taal wordt niets verstuurd. De aanbieder kan voor elk verzoek kosten in rekening brengen."
       ],
       "list": [
         {
@@ -67,6 +67,12 @@
         },
         {
           "text": "Elke wijziging van de AI is een gewone bewerking die je met Ongedaan maken terugdraait. Met **Uitvoering ongedaan maken** draai je een hele uitvoering terug, zolang dit de laatste wijziging is. Vóór het verwijderen of overschrijven van veel inhoud vraagt het paneel om toestemming met **Eenmalig toestaan** en **Weigeren**."
+        },
+        {
+          "text": "**Document vertalen…** in Document, Spreadsheet, Presentatie, Ontwerp en PDF verstuurt de teksten van het hele bestand."
+        },
+        {
+          "text": "**Afbeelding genereren…** en **Generatief opvullen…** werken met OpenAI en Google Gemini, en het eerste ook met OpenRouter. De aanbieder krijgt je beschrijving, bij opvullen ook het deel van de afbeelding rond de selectie, en de afbeelding zelf als je vraagt die te wijzigen. Hij rekent per afbeelding, en er vertrekt niets voordat je op **Genereren** drukt. Wil de assistent een afbeelding, dan vraagt hij je eerst."
         }
       ]
     },
@@ -103,7 +109,7 @@
           "text": "Op het web heeft een lokale agent de browserextensie van GladOffice en de connector nodig. De desktopapp heeft alleen de connector nodig. In de AI-instellingen staat de opdracht om deze in te stellen, `npx gladoffice setup`. De mobiele app ondersteunt geen lokale agents."
         },
         {
-          "text": "Spelling controleren en Dia vertalen op de diawerkbalk benaderen rechtstreeks een aanbieder. Ze zijn daarom verborgen als een lokale agent de aanbieder is."
+          "text": "Spelling controleren, Dia vertalen, Document vertalen en Afbeelding genereren benaderen rechtstreeks een aanbieder. Ze zijn daarom verborgen als een lokale agent de aanbieder is."
         }
       ]
     },
@@ -120,14 +126,14 @@
           "text": "In een venster zie je de prompt. Je kunt hem wijzigen en opnieuw kopiëren met **Opnieuw kopiëren**. Het venster sluit na 5 seconden, tenzij je er met de aanwijzer boven staat of erin typt. Mislukt het kopiëren, dan meldt het venster dat en blijft het open."
         },
         {
-          "text": "Je AI-hulpmiddel heeft de connector van GladOffice nodig, ingesteld met `npx gladoffice setup`. Het tabblad van GladOffice moet openblijven. Kan het hulpmiddel het tabblad niet bereiken, dan vraagt de prompt het hulpmiddel om je uit te leggen hoe je verbinding maakt. Spelling controleren, Dia vertalen en Semantische code genereren zijn bij deze aanbieder verborgen, net als bij een lokale agent. De mobiele app biedt deze aanbieder niet aan."
+          "text": "Je AI-hulpmiddel heeft de connector van GladOffice nodig, ingesteld met `npx gladoffice setup`. Het tabblad van GladOffice moet openblijven. Kan het hulpmiddel het tabblad niet bereiken, dan vraagt de prompt het hulpmiddel om je uit te leggen hoe je verbinding maakt. De opdrachten die rechtstreeks een aanbieder benaderen, zoals Spelling controleren en Semantische code genereren, zijn bij deze aanbieder verborgen, net als bij een lokale agent. De mobiele app biedt deze aanbieder niet aan."
         }
       ]
     },
     {
       "h2": "Ingebouwde AI-modellen",
       "paragraphs": [
-        "Een paar hulpmiddelen gebruiken een AI-model op je apparaat. In een browser wordt elk model één keer van de eigen site van GladOffice gedownload, als je het bijbehorende hulpmiddel voor het eerst gebruikt. Daarna werkt het offline. De desktopapp heeft de modellen ingebouwd. Ze hebben geen AI-aanbieder nodig en staan los van de AI-assistent."
+        "Een paar hulpmiddelen gebruiken een AI-model op je apparaat. In een browser wordt elk model één keer van de eigen site van GladOffice gedownload, als je het bijbehorende hulpmiddel voor het eerst gebruikt. Daarna werkt het offline. De desktopapp heeft de modellen ingebouwd, behalve die voor Slimme ruisonderdrukking en spraakherkenning, die ze op dezelfde manier downloadt. Ze hebben geen AI-aanbieder nodig en staan los van de AI-assistent."
       ],
       "list": [
         {
@@ -141,6 +147,12 @@
         },
         {
           "text": "Tekst-naar-spraak zet Chinese en Engelse tekst om in een stem: **Spraak invoegen…** in de [app Audio](apps/audio) en **Vertelling genereren uit tekst…** op het spoor Stem in [Video](apps/movie)."
+        },
+        {
+          "text": "Spraakherkenning schrijft uit wat er wordt gezegd: **Spraak transcriberen…** in [Video](apps/movie) en de [app Audio](apps/audio), en Start › Spraak › **Dicteren** in de [app Document](apps/doc). De opname verlaat je apparaat niet."
+        },
+        {
+          "text": "**Slim vergroten en verbeteren…** en **Slimme ruisonderdrukking** in de [app Afbeelding](apps/image) vergroten een afbeelding of halen de ruis eruit."
         }
       ]
     }

@@ -140,6 +140,7 @@ export default {
   'ribbon.protect.removeSecurity': 'giải mã PDF, mở khóa PDF, gỡ mật khẩu',
   'ribbon.protect.removeMetadata':
     'xóa siêu dữ liệu, xóa thuộc tính tệp, xóa thông tin trong siêu dữ liệu',
+  'ribbon.protect.hiddenData': 'kiểm tra tài liệu, làm sạch tệp, quyền riêng tư, bản sao sạch',
   'ribbon.protect.certify': 'chứng thực PDF, chữ ký số, chứng chỉ, ký bằng chứng chỉ',
   'ribbon.protect.validate': 'xác minh chữ ký, kiểm tra chữ ký, xác thực chữ ký',
   'ribbon.signatures.trustStore': 'kho chứng chỉ, chứng chỉ gốc, danh tính tin cậy',

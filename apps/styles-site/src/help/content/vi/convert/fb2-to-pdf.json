@@ -37,6 +37,9 @@
     },
     {
       "text": "Tiêu đề, tác giả và ngôn ngữ trong thuộc tính PDF."
+    },
+    {
+      "text": "Tham chiếu dẫn đến chú thích tương ứng, và một dấu trang cho mỗi phần trong mục lục."
     }
   ],
   "changes": [

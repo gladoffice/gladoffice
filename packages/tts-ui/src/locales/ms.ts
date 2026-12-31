@@ -42,13 +42,13 @@ export default {
   sttFailed: 'Pertuturan tidak dapat ditranskripsikan.',
   sttDownloading: 'Memuat turun model pertuturan… {percent}%',
   noMicrophone: 'Mikrofon tidak tersedia.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'Imlak',
+  start: 'Mula',
+  listening: 'Mendengar…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'Pelayar menyekat mikrofon. Benarkan laman ini menggunakan mikrofon melalui bar alamat, kemudian tekan “Imlak” sekali lagi.',
   sttDownload: 'Memuat turun model pertuturan…',
   transcribing: 'Mentranskripsikan…',
   sttTooLong: 'Bunyi yang hendak ditranskripsikan lebih panjang daripada satu jam.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'Tiada pertuturan dikesan.',
 } satisfies Record<keyof typeof en, string>

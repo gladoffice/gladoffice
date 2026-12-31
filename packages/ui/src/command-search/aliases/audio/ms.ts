@@ -13,6 +13,7 @@ export default {
   'toolbar.addLabel': 'tambah penanda, label, tanda masa, tanda isyarat, rantau audio',
   'toolbar.exportLabels':
     'eksport penanda, simpan label masa, eksport rantau, helaian isyarat, cue sheet',
+  'edit.transcribe': 'suara ke teks, transkrip, sari kata',
   'insert.speech': 'teks ke pertuturan, TTS, jana suara, suara daripada teks, bacakan teks',
   'toolbar.record': 'rakam suara, mikrofon, rakam audio, tangkap bunyi',
   'toolbar.addTrack': 'tambah trek, trek baharu, lapisan audio, berbilang trek',

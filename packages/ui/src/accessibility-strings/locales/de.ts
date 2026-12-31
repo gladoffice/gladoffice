@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Barrierefreiheit',
+  none: 'Nichts gefunden.',
+  missing_alt_text: 'Kein Alternativtext',
+  empty_heading: 'Überschrift ohne Text',
+  heading_skip: 'Übersprungene Überschriftenebene',
+  fake_heading: 'Text sieht nur wie eine Überschrift aus',
+  no_slide_title: 'Folie ohne Titel',
+  duplicate_title: 'Titel einer früheren Folie',
+  table_header: 'Tabelle ohne Kopfzeile',
+  sheet_name: 'Blatt ohne eigenen Namen',
+  merged_header: 'Verbundene Zellen in einer Überschriftenzeile',
+  low_contrast: 'Text hebt sich kaum vom Hintergrund ab',
+  red_negatives: 'Negative Zahlen nur durch Rot gekennzeichnet',
+  link_text: 'Linktext gibt das Ziel nicht an',
+  reading_order: 'Andere Lesereihenfolge als die Anordnung',
+  no_language: 'Dokumentsprache fehlt',
+  no_title: 'Dokumenttitel fehlt',
+  picture: 'Bild',
+  altText: 'Was das Bild zeigt',
+  save: 'Speichern',
+  decorative: 'Dekorativ',
+  makeParagraph: 'In Absatz umwandeln',
+  makeHeading: 'Als Überschrift {level} formatieren',
+  repeatRow: 'Erste Zeile auf jeder Seite wiederholen',
+  setLanguage: 'Auf {language} festlegen',
+  setTitle: '„{title}“ verwenden',
+} satisfies Record<keyof typeof en, string>

@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Efeitos, marcadores e recorte",
-      "text": "Em **Efeitos**, aplique a uma forma um modo de mesclagem, desfoque ou sombra projetada. Uma linha ou caminho pode começar ou terminar com seta, triângulo, círculo, quadrado ou barra: defina o **Marcador inicial** e o **Marcador final**. O preenchimento aceita gradiente linear ou radial. Editar › Criar máscara de recorte mostra uma forma apenas dentro de outra."
+      "text": "Em **Efeitos**, aplique a uma forma um modo de mesclagem, desfoque ou sombra projetada. Uma linha ou caminho pode terminar com seta, triângulo, círculo, quadrado ou barra: defina o **Marcador inicial** e o **Marcador final**. O preenchimento aceita gradiente linear ou radial, que você gira e estica com alças na própria forma. Editar › Criar máscara de corte mostra uma forma apenas dentro de outra, e **Criar máscara de opacidade** a esmaece conforme o claro e o escuro da forma acima."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Ossos para personagens",
-      "text": "Monte um esqueleto com a ferramenta **Osso**, vincule as partes do personagem aos ossos e posicione um braço ou uma perna arrastando seu alvo de cinemática inversa."
+      "text": "Monte um esqueleto com a ferramenta **Osso**, vincule as partes do personagem aos ossos e posicione um braço ou uma perna arrastando seu alvo de cinemática inversa. **Dobra com** faz um caminho se curvar sobre vários ossos. Quando as camadas se chamam head, chest, upper-arm-l e assim por diante, **Criar rig por nome de camada** monta o esqueleto inteiro. Um arquivo DragonBones entra por Arquivo › Importar Lottie…."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Insira imagens",
       "text": "Arquivo › Inserir imagem…, uma imagem arrastada ou uma imagem colada adiciona uma imagem PNG, JPEG, WebP, GIF ou SVG. Ela fica dentro do desenho, para que tudo continue em um único arquivo."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Vários ícones em um arquivo",
+      "text": "Selecione os ícones e escolha **Criar pranchetas** no menu da camada: cada um ganha uma prancheta com o próprio nome. Na exportação, **Área** oferece o desenho inteiro, a seleção ou todas as pranchetas em um ZIP, com um arquivo para cada uma."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Arquivos do Illustrator e PDF",
+      "text": "Arquivo › **Importar Illustrator ou PDF…** transforma uma página em caminhos, textos, imagens e gradientes editáveis, e um arquivo `.ai` abre direto do Início. A exportação grava o desenho como uma página PDF vetorial."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Uma prancheta por arquivo; várias pranchetas e exportação apenas da seleção estão planejadas."
+          "text": "Uma seleção ou uma prancheta é exportada como imagem estática: SVG, PNG ou PDF. Lottie, vídeo e GIF sempre mostram o desenho inteiro."
         },
         {
-          "text": "Gradientes são definidos por um campo de ângulo; alças de gradiente na tela estão planejadas."
+          "text": "Um arquivo `.ai` só abre quando o Illustrator o salvou com **Criar arquivo compatível com PDF**. As camadas desativadas no Illustrator, as malhas de gradiente e alguns efeitos ficam de fora, e um aviso os lista."
         }
       ]
     }

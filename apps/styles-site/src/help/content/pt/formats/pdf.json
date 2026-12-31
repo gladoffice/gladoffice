@@ -58,7 +58,10 @@
           "text": "**Criptografia.** Um PDF protegido pede senha ao abrir e a mantém ao salvar. Proteger › Senha adiciona criptografia AES-256 com permissões, e Remover segurança a retira."
         },
         {
-          "text": "**Metadados.** Título, autor e outras propriedades. Proteger › Remover metadados limpa esses dados antes de compartilhar."
+          "text": "**Metadados.** Título, autor e outras propriedades do documento. Proteger › Remover metadados limpa esses dados antes de compartilhar um arquivo, e Proteger › Remover dados ocultos lista comentários, anexos, dados de formulários e scripts e regrava o arquivo sem eles."
+        },
+        {
+          "text": "**Tags para leitores de tela.** Um PDF com tags indica o que é título, lista ou tabela e em que ordem ler. O app PDF mostra o que falta em Propriedades do documento, onde você pode escrever o texto alternativo das imagens e definir a ordem de tabulação. Ele não adiciona tags a um arquivo que não as tem."
         }
       ]
     },

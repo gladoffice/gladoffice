@@ -346,7 +346,7 @@ export default {
   'export.saved': 'Disimpan sebagai {name}.',
   'export.saveFailed': 'Tidak dapat menyimpan file.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'Jumlah frame animasi terlalu banyak untuk ditulis satu per satu. Persingkat animasi atau turunkan laju frame.',
   'export.untitledSvg': 'SVG tanpa judul',
   'export.animationNeeded': 'Tambahkan animasi untuk mengekspor video atau GIF.',
   'export.preparing': 'Menyiapkan…',
@@ -577,15 +577,14 @@ export default {
   'io.svg.scriptPreserved':
     'Elemen <script> tingkat root dipertahankan di header dokumen; elemen ini tidak dijalankan di editor.',
   'io.svg.scriptSaved': 'Skrip milik file ikut disimpan di dalamnya.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'Kerangka DragonBones diimpor.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'Gambar yang tidak ditemukan dilewati. Pilih .zip yang berisi kerangka, file tekstur, dan gambar.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Penskalaan melintang tulang, penskalaan yang diteruskan ke tulang lain, dan transformasi miring tidak diimpor.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
-  'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'Mesh, kerangka bertingkat, perubahan warna, perubahan urutan gambar, dan deformasi tidak diimpor.',
+  'io.dragonbones.animations': 'Animasi “{name}” diimpor. Sebanyak {count} animasi lain dilewati.',
   'io.lottie.imported': 'Animasi Lottie diimpor.',
   'io.lottie.previewOriginal': 'Pratinjau animasi asli',
 
@@ -678,10 +677,10 @@ export default {
   'bones.treeLabel': 'Pohon tulang',
   'bones.empty':
     'Belum ada tulang. Di mode Desain, pilih alat Tulang (B) lalu seret dari sendi ke ujung.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Buat rig dari nama lapisan',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Buat tulang dan IK untuk karakter dengan lapisan bernama head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l dan nama yang sama dengan akhiran -r',
+  'bones.autoRigMissing': 'Lapisan yang kurang untuk rig ini: {names}',
   'bones.kind': 'Tulang',
   'bones.section': 'Tulang',
   'bones.name': 'Nama tulang',
@@ -709,9 +708,9 @@ export default {
   'timeline.property.ikBend': 'Tekukan IK',
   'bones.attachField': 'Tulang',
   'bones.none': 'Tidak ada',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Ikuti tulang',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Jalur ikut melengkung bersama tulang ini. Setiap titik mengikuti tulang terdekat. Pilih tulang untuk menambahkan atau menghapusnya (mode Desain)',
   'bones.attachTo': 'Pasang ke tulang',
   'bones.detach': 'Lepas dari tulang',
   'bones.attachedTo': 'Terpasang ke {name}',
@@ -885,13 +884,15 @@ export default {
   'io.vector.simplified':
     'Beberapa efek tidak dapat diimpor secara persis sehingga digambar lebih sederhana.',
   'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
+  'export.area.drawing': 'Seluruh gambar',
+  'export.area.selection': 'Pilihan',
+  'export.area.selectionHint':
+    'Hanya lapisan terpilih, dipotong sesuai batas gambar pada lapisan tersebut.',
+  'export.area.artboards': 'Semua artboard',
+  'export.area.artboardsHint':
+    'Satu file per artboard dalam satu ZIP ({count}). Nama file mengikuti nama artboard.',
+  'export.area.empty': 'Lapisan terpilih tidak memuat gambar.',
+  'artboards.make': 'Buat artboard',
   'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'artboards.hint': 'Bagian gambar yang diekspor sebagai file tersendiri.',
 } satisfies Record<EnglishKey, string>

@@ -4,32 +4,35 @@ import type { en } from './en'
 
 export default {
   openIdle:
-    'This page opens files that other websites send to GladOffice. No website is sending one now.',
-  openHome: 'Go to GladOffice',
-  openWaiting: 'Waiting for the file from {site}…',
-  openAsk: '{site} wants to open {name} in GladOffice',
+    'Diese Seite öffnet Dateien, die andere Websites an GladOffice senden. Zurzeit sendet keine Website eine Datei.',
+  openHome: 'Zu GladOffice',
+  openWaiting: 'Warten auf die Datei von {site}…',
+  openAsk: '{site} möchte {name} in GladOffice öffnen',
   openAskMore:
-    'The file opens on this device. When you save it in GladOffice, the edited file goes back to {site}.',
-  openOpen: 'Open',
-  openCancel: 'Cancel',
-  openDone: 'Done. You can close this tab.',
-  openKeep: 'Keep this tab open while you edit',
+    'Die Datei wird auf diesem Gerät geöffnet. Wenn Sie sie in GladOffice speichern, geht die bearbeitete Datei zurück an {site}.',
+  openOpen: 'Öffnen',
+  openCancel: 'Abbrechen',
+  openDone: 'Fertig. Sie können diesen Tab schließen.',
+  openKeep: 'Lassen Sie diesen Tab während der Bearbeitung geöffnet',
   openKeepMore:
-    '{name} opened in a new tab. When you save it there, it goes back to {site} through this tab.',
-  openAgain: 'Open again',
-  openDownloadAsk: 'Download {name} from {site} and open it in GladOffice?',
-  openDownloadMore: '{site} sees that you download the file. Your edits do not go back to it.',
-  openDownload: 'Download',
-  openLoading: 'Downloading {name} from {site}…',
-  openReady: '{name} is downloaded',
-  openKeepHere: '{name} opened in a new tab. You can close this one.',
+    '{name} wurde in einem neuen Tab geöffnet. Wenn Sie die Datei dort speichern, geht sie über diesen Tab zurück an {site}.',
+  openAgain: 'Erneut öffnen',
+  openDownloadAsk: '{name} von {site} herunterladen und in GladOffice öffnen?',
+  openDownloadMore:
+    '{site} sieht, dass Sie die Datei herunterladen. Ihre Änderungen werden nicht dorthin zurückgesendet.',
+  openDownload: 'Herunterladen',
+  openLoading: '{name} wird von {site} heruntergeladen…',
+  openReady: '{name} wurde heruntergeladen',
+  openKeepHere: '{name} wurde in einem neuen Tab geöffnet. Diesen Tab können Sie schließen.',
   openFailed:
-    '{name} could not be downloaded. It may be gone, or {site} does not let other websites read it.',
-  openTryAgain: 'Try again',
-  sentGone: 'The file is no longer there. Open it from the website again.',
-  sentSavesBack: 'Saving {name} sends it back to {site}.',
+    '{name} konnte nicht heruntergeladen werden. Vielleicht gibt es die Datei nicht mehr, oder {site} erlaubt anderen Websites nicht, sie zu lesen.',
+  openTryAgain: 'Erneut versuchen',
+  sentGone: 'Die Datei ist nicht mehr vorhanden. Öffnen Sie sie erneut von der Website aus.',
+  sentSavesBack: 'Beim Speichern wird {name} an {site} zurückgesendet.',
   send_closed:
-    'The tab that links this file to {site} is closed, so it cannot be sent back. Your changes are kept on this device.',
-  send_refused: '{site} did not take the file. Your changes are kept on this device.',
-  send_silent: '{site} did not confirm that it has the file. Your changes are kept on this device.',
+    'Der Tab, der diese Datei mit {site} verbindet, ist geschlossen; sie kann daher nicht zurückgesendet werden. Ihre Änderungen bleiben auf diesem Gerät erhalten.',
+  send_refused:
+    '{site} hat die Datei nicht angenommen. Ihre Änderungen bleiben auf diesem Gerät erhalten.',
+  send_silent:
+    '{site} hat den Erhalt der Datei nicht bestätigt. Ihre Änderungen bleiben auf diesem Gerät erhalten.',
 } satisfies Record<keyof typeof en, string>

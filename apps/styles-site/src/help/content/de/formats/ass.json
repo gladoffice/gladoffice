@@ -1,0 +1,75 @@
+{
+  "title": "ASS-Untertiteldatei: was sie ist und wie man sie bearbeitet | GladOffice",
+  "description": ".ass enthält Untertitel mit Schriften, Farben, Positionen und Karaoke. Sehen Sie, was darin steckt, bearbeiten Sie Text und Zeiten und wandeln Sie sie in SRT oder VTT um.",
+  "h1": "ASS",
+  "name": "Advanced-SubStation-Alpha-Untertitel",
+  "lead": "ASS ist ein Untertitelformat mit Gestaltung: Jede Zeile kann eigene Schrift, Farbe, Position im Bild und eigenen Effekt haben. Es ist bei Anime und Karaoke verbreitet.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.ass`; die ältere Version ist `.ssa`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "SubStation Alpha und später Aegisub, Untertitel-Editoren für Windows"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Reiner Text in Abschnitten"
+    },
+    {
+      "label": "Zeitschritt",
+      "value": "Eine Hundertstelsekunde"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was darin steckt",
+      "paragraphs": [
+        "`[Script Info]` enthält den Titel und die Bildgröße, für die die Positionen gedacht sind. `[V4+ Styles]` benennt die Stile mit ihren Schriften, Farben und Rändern. `[Events]` hat je Untertitel eine Zeile `Dialogue:` mit seinen Zeiten, seinem Stil und seinem Text; Zeilen mit `Comment:` werden nicht angezeigt.",
+        "Codes in geschweiften Klammern ändern einen Teil einer Zeile: `{\\i1}` beginnt Kursivschrift, `{\\an8}` setzt die Zeile nach oben, `{\\k50}` taktet eine Silbe für Karaoke. `\\N` bricht die Zeile um. Schriften können in die Datei eingebettet sein."
+      ]
+    },
+    {
+      "h2": "Was die App Untertitel mit ASS macht",
+      "list": [
+        {
+          "text": "Bearbeitet den Text und die Zeiten. Die Codes bleiben im Text sichtbar."
+        },
+        {
+          "text": "Behält Stile, Kommentare und eingebettete Schriften so in der Datei, wie sie sind. Ein neuer Untertitel übernimmt den Stil des vorhergehenden."
+        },
+        {
+          "text": "Prüft Überlappungen nur innerhalb eines Stils, weil Schilder und Dialog oft gleichzeitig zu sehen sind."
+        },
+        {
+          "text": "Speichert als SRT, WebVTT und in den anderen Formaten mit Kursiv, Fett und Unterstreichung. Dass Stile, Positionen und Effekte verloren gehen, sagt die App vor dem Speichern."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Bearbeitet die Zeilen und Zeiten und wandelt sie in SRT, WebVTT, SBV, TTML oder LRC um."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Gestaltung", "Position", "Gelesen von"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": ["Schriften, Farben, Effekte", "Beliebig", "Desktop-Playern wie VLC und mpv"]
+      },
+      { "label": "SRT", "cells": ["Grundlegende Tags in vielen Playern", "Keine", "Fast allem"] },
+      { "label": "WebVTT", "cells": ["Klassen und CSS", "Cue-Einstellungen", "Webbrowsern"] }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kann GladOffice die Schriften und Farben einer ASS-Datei anzeigen?",
+      "a": "Nein. Die App Untertitel zeigt die Codes im Text und auf dem Bild die reinen Wörter. Ein Player wie VLC oder mpv stellt die Stile dar, und GladOffice behält sie beim Speichern dafür bei."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

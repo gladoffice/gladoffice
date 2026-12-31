@@ -1,0 +1,45 @@
+{
+  "title": "Tukar lirik LRC kepada sari kata SRT percuma | GladOffice",
+  "description": "Tukar lirik .lrc berpenyegerakan kepada sari kata .srt untuk video muzik atau klip karaoke. Percuma, dalam pelayar, tanpa muat naik. Lihat cara hujung baris dikira.",
+  "h1": "Tukar LRC kepada SRT",
+  "lead": "Tukar lirik berpenyegerakan sesebuah lagu kepada sari kata, supaya pemain video atau editor video boleh memaparkannya.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Sebab menukar LRC kepada SRT",
+    "text": "LRC dibuat untuk pemain muzik. Pemain video dan editor video membaca sari kata, kebanyakannya SRT."
+  },
+  "steps": [
+    {
+      "title": "Buka lirik",
+      "text": "Tekan **Buka Sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.lrc`."
+    },
+    {
+      "title": "Semak masa tamat",
+      "text": "LRC tiada masa tamat, jadi satu baris kekal sehingga baris seterusnya bermula. Pendekkan baris sebelum bahagian instrumental, dan tetapkan masa tamat baris terakhir, yang diberi lima saat."
+    },
+    {
+      "title": "Simpan sebagai SRT",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Sari Kata SubRip (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris pada masanya. `[offset:]` dalam fail turut diambil kira."
+    },
+    {
+      "text": "Baris dengan beberapa masa, seperti korus, menjadi satu sari kata bagi setiap masa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap baris mendapat masa tamat."
+    },
+    {
+      "text": "Tag untuk tajuk, artis dan album ditinggalkan."
+    },
+    {
+      "text": "Masa bagi setiap perkataan, yang ada dalam sesetengah fail LRC, ditinggalkan."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

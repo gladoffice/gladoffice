@@ -42,13 +42,13 @@ export default {
   sttFailed: 'Impossibile trascrivere il parlato.',
   sttDownloading: 'Download del modello vocale… {percent}%',
   noMicrophone: 'Il microfono non è disponibile.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'Dettatura',
+  start: 'Avvia',
+  listening: 'In ascolto…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'Il browser ha bloccato il microfono. Consenti l’accesso per questo sito dalla barra degli indirizzi, quindi premi di nuovo «Dettatura».',
   sttDownload: 'Download del modello vocale…',
   transcribing: 'Trascrizione…',
   sttTooLong: 'L’audio da trascrivere dura più di un’ora.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'Non è stato rilevato alcun parlato.',
 } satisfies Record<keyof typeof en, string>

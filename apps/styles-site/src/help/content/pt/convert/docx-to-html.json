@@ -37,6 +37,9 @@
     },
     {
       "text": "O idioma do texto em `<html lang>` e a direção da direita para a esquerda para árabe ou hebraico."
+    },
+    {
+      "text": "Notas de rodapé e notas de fim como uma lista depois do texto, com links nos dois sentidos."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "A página é uma coluna longa sem quebras de página, e os cabeçalhos e rodapés são omitidos."
     },
     {
-      "text": "Exclusões controladas são omitidas, e comentários não são exibidos."
+      "text": "As alterações controladas são gravadas como se você as tivesse aceitado. Comentários e texto oculto ficam de fora."
     },
     {
       "text": "Fontes incorporadas deixam o arquivo maior que o texto sozinho."

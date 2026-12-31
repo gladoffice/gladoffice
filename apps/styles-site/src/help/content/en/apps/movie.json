@@ -117,6 +117,17 @@
       ]
     },
     {
+      "glyph": "music",
+      "title": "Photos cut to music",
+      "text": "**Photos and music to video…** in the Uploads panel makes scenes from up to 200 photos and changes them on the beat of the music. Pick a piece from the library or your own file; a video that already has music is cut to that. Every scene gets a slow camera move, and all of it can be edited. In your own file the beat is found on your device, without AI. If none is heard in the first 45 seconds, the photos change at even times and a message says so.",
+      "src": [
+        "docs/spec/photo-film.md › What the user does",
+        "docs/spec/photo-film.md › The film",
+        "docs/spec/photo-film.md › Budget and limits",
+        "packages/artboard/src/i18n/en.ts Photos and music to video…"
+      ]
+    },
+    {
       "glyph": "file-code",
       "title": "HTML compositions for developers",
       "text": "Export a HyperFrames composition (HTML) or a ready-to-run Remotion project to keep working on the video as code.",

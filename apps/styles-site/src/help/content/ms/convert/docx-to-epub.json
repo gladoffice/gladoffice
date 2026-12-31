@@ -34,18 +34,24 @@
       "text": "Isi kandungan yang menyenaraikan Tajuk 1 dan Tajuk 2."
     },
     {
-      "text": "Imej pertama sebagai kulit apabila berada sebelum sebarang teks."
+      "text": "Imej pertama sebagai kulit, apabila ia berada sebelum sebarang teks. Halaman kulit daripada Sisipkan › Halaman Kulit menjadi halaman tersendiri."
     },
     {
       "text": "Perenggan, senarai, jadual, penegasan, imej dan pautan web."
     },
     {
-      "text": "Bahasa buku, dikesan daripada teks; tajuk ialah nama fail."
+      "text": "Tajuk, pengarang dan bahasa daripada sifat dokumen. Tanpa tajuk, buku mengambil nama fail, dan tanpa bahasa, aplikasi mengesannya daripada teks."
+    },
+    {
+      "text": "Nota kaki dan nota hujung, dipautkan kepada tandanya. Banyak e-pembaca memaparkannya di tempat itu juga."
+    },
+    {
+      "text": "Perubahan yang dijejak seolah-olah anda telah menerimanya."
     }
   ],
   "changes": [
     {
-      "text": "Halaman, pengepala, pengaki dan nombor halaman tidak wujud dalam buku yang mengalir semula; pembaca menyusun halaman."
+      "text": "Halaman, pengepala, pengaki dan nombor halaman tidak wujud dalam buku mengalir semula; e-pembaca yang menyusun halamannya. Komen dan teks tersembunyi juga ditinggalkan, dan notis selepas eksport menamakan apa yang ditinggalkan."
     },
     {
       "text": "Pautan ke fail lain pada komputer dibuang; hanya pautan web, e-mel dan dalam buku dikekalkan."
@@ -65,14 +71,14 @@
     {
       "h2": "EPUB dalam Tukar kelompok",
       "paragraphs": [
-        "Tukar kelompok menghasilkan buku yang sama daripada banyak fail Word, dengan satu perbezaan: tajuk pertama menjadi judul buku. Nama fail hanya digunakan jika tiada tajuk. Dalam Tetapan › EPUB, kosongkan **Jadual kandungan** supaya senarai kandungan buku hanya menyenaraikan bab."
+        "Tukar kelompok menulis buku yang sama daripada banyak fail Word, dengan satu perbezaan: dokumen tanpa tajuk dalam sifatnya dinamakan mengikut tajuk (heading) pertamanya, dan mengikut nama fail hanya apabila tiada heading. Di bawah Tetapan › EPUB, kosongkan **Isi kandungan** untuk buku yang senarai kandungannya hanya menyenaraikan bab."
       ]
     }
   ],
   "faq": [
     {
       "q": "Adakah EPUB akan lulus semakan kedai?",
-      "a": "Penulis fail mengikut peraturan struktur EPUB: entri `mimetype`, bekas, metadata pakej, manifes dan spine yang sepadan, serta navigasi. Kedai mungkin meminta maklumat tambahan seperti pengarang."
+      "a": "Penulis fail mengikut peraturan struktur EPUB: entri `mimetype`, bekas, metadata pakej, manifes dan spine yang sepadan, serta navigasi. Kedai mungkin meminta maklumat tambahan, seperti pengarang: isikannya di bawah Fail › Sifat dokumen sebelum anda mengeksport."
     }
   ],
   "related": [

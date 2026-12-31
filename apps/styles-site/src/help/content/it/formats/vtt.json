@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Cosa fa Codice e testo con WebVTT",
+      "h2": "Cosa fa l’app Sottotitoli con WebVTT",
       "list": [
         {
-          "text": "Apre il file come testo semplice per correggere testo e tempi, con Trova e sostituisci ed espressioni regolari."
+          "text": "Mostra i sottotitoli in una tabella per correggere parole e tempi accanto al video collegato. Identificatori, impostazioni delle voci, note e stili restano nel file quando salvi."
         },
         {
           "text": "File › Salva con nome… › Sottotitoli SubRip (.srt) converte il file. Le voci vengono numerate, i tempi ricevono una `,` prima dei millisecondi e mostrano sempre le ore e `&amp;`, `&lt;`, `&gt;` e `&nbsp;` diventano caratteri."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Modifica i sottotitoli e i loro tempi e li salva in WebVTT, SRT o un altro formato di sottotitoli."
+    },
+    {
       "app": "text",
-      "text": "Lo apre e salva come testo e lo converte in SRT tramite File › Salva con nome…."
+      "text": "Apre il file come testo semplice con File › Apri con, per modificarne a mano intestazione, note e stili."
     }
   ],
   "compare": {
