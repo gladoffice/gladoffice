@@ -180,6 +180,12 @@ focus back to the opener` (`apps/svg/src/components/ExportDialog/ExportDialog.te
   search and the formula: the arrows, Home and End move through them (`ListboxGrid`,
   `@gladoffice/ui/svelte/listbox-grid`), Enter or Space picks (`the function list of Insert Function is one
 Tab stop that takes the arrow keys`, `apps/sheets/tests/keyboard-focus.test.ts`).
+  Docs' Styles pane and the results list of Find do the same (`{@attach optionList}`,
+  `@gladoffice/ui/tab-keys`; the stop is the option with the focus, else the selected one):
+  `optionList gives a list the arrow keys and one Tab stop, the option with the focus`
+  (`packages/ui/tests/tab-keys.test.ts`), `the Styles pane list is one Tab stop that takes the arrow
+keys` (`apps/docs/tests/svelte-styles.test.ts`), `the results of Find are one Tab stop that takes the
+arrow keys` (`apps/docs/tests/svelte-find.test.ts`).
 - **Folded lines of the diff view** (Code & Text, Compare) are buttons in the Tab order: Enter or
   Space shows the lines and puts the caret at the first of them (`Enter on a fold of unchanged
 lines shows them and moves the caret there`, `a click on a fold leaves the focus in the pane, so
@@ -191,7 +197,10 @@ Escape still closes it`, `apps/code/tests/diff.test.ts`).
 footer while a video is made and after Cancel`
   (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`).
 - **Composite widgets** follow their ARIA pattern: menus and menu bars move with the arrow keys
-  (shell.md, Menus); a tab list moves with Right and Left (mirrored right to left, wrapping),
+  (shell.md, Menus), Docs' two paste menus with the shared `menuRowsKey` (`the Paste menu opens with
+an arrow key, moves with the arrows and gives the focus back`,
+  `apps/docs/tests/svelte-clipboard.test.ts`; `the Paste Options menu opens with an arrow key and the
+arrows reach its check box`, `svelte-paste-options.test.ts` beside it); a tab list moves with Right and Left (mirrored right to left, wrapping),
   Home and End, and Enter or Space picks the tab; only the picked tab is in the Tab order
   (`{@attach tabList}` does it all, `tabListKeydown` the keys alone, `@gladoffice/ui/tab-keys`):
   every ribbon, panel and dialog with tabs (`every tab list has a name and moves with the arrow keys`,

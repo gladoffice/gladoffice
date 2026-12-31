@@ -19,6 +19,7 @@
   import { applyGalleryStyle } from '../renderer/style-actions'
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
+  import { optionList } from '@gladoffice/ui/tab-keys'
   import StyleMenu from './StyleMenu.svelte'
   import StylePreview from './StylePreview.svelte'
 
@@ -103,7 +104,12 @@
     aria-label={t('ribbonStylesSearch')}
     bind:value={query}
   />
-  <div class="styles-pane-list" role="listbox" aria-label={t('appStylesTitle')}>
+  <div
+    class="styles-pane-list"
+    role="listbox"
+    aria-label={t('appStylesTitle')}
+    {@attach optionList}
+  >
     {#each shown as info (styleKeyOf(info))}
       {@const key = styleKeyOf(info)}
       <button
