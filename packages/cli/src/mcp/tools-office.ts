@@ -356,7 +356,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
+      'Text layer of a PDF page by page (1-based page, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer. Pages 1-20 by default, the result says how to get the rest. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [
       { key: 'page', min: 1 },
@@ -370,6 +370,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures),accessibility or all',
       },
       { key: 'find', description: 'text to locate on the pages read' },
+      'texts',
     ],
   },
   {

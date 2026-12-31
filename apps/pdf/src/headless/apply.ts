@@ -56,6 +56,7 @@ import { FIRST_PAGE_OPS, reopenSaved, runEditOp, runPageTool } from './edit-ops'
 import { findTextPlaces, placesNote } from '../engine/pdfium/text-places';
 import { applyMarks, MARKING_OPS, REDACTION_EXECUTORS, type RedactionMark } from './redact';
 import { openPdfForExport } from './convert';
+import { overflowNote } from '../app/ai/translate-op';
 import { Rejected, plural } from './rejected';
 import { readAttachment } from '../engine/pdfium/attachments';
 import { extractImages } from '../engine/convert/extractImages';
@@ -261,6 +262,20 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     writePdfInfo(state.doc, info);
     state.edited = true;
     return `set the Info (${Object.keys(info).join(', ')})`;
+  },
+  async pdf_texts_write(input, state, env, out) {
+    if (state.edited)
+      throw new Rejected('pdf_texts_write comes first in its batch: the ids are those of the file');
+    const { writePdfTexts } = await import('../engine/translate');
+    const { texts, lang } = input as { texts: Record<string, string>; lang: string };
+    const { bytes, count, overflow } = await writePdfTexts(state.doc, texts, lang);
+    await reopenSaved(state, env, bytes);
+    if (overflow.length)
+      out.warnings.push({
+        code: 'text_overflow',
+        message: `op ${out.index}: ${overflowNote(overflow)}`,
+      });
+    return `wrote ${plural(count, 'text')} in ${lang}`;
   },
   async pdf_compress(input, state, env, out) {
     // as the app, measured against the file as stored: a full rewrite alone may shrink it

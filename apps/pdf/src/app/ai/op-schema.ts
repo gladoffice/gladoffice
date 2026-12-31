@@ -88,16 +88,19 @@ export function schemaProblem(value: unknown, rule: Schema, path = ''): string |
       if (!value || typeof value !== 'object' || Array.isArray(value))
         return `${at} must be an object`;
       const properties = (rule.properties ?? {}) as Record<string, Schema>;
+      // the values of a map, such as text by id
+      const values = rule.additionalProperties as Schema | false | undefined;
       const record = value as Record<string, unknown>;
       for (const key of Object.keys(record))
-        if (!Object.hasOwn(properties, key))
+        if (!values && !Object.hasOwn(properties, key))
           return unknownFieldMessage(key, Object.keys(properties), path);
       for (const key of (rule.required ?? []) as string[])
         if (!Object.hasOwn(record, key)) return `${at} needs ${key}`;
       if (typeof rule.minProperties === 'number' && Object.keys(record).length < rule.minProperties)
         return `${at} needs at least ${rule.minProperties} properties`;
       for (const [key, item] of Object.entries(record)) {
-        const problem = schemaProblem(item, properties[key]!, path ? `${path}.${key}` : key);
+        const own = Object.hasOwn(properties, key) ? properties[key]! : (values as Schema);
+        const problem = schemaProblem(item, own, path ? `${path}.${key}` : key);
         if (problem) return problem;
       }
       return null;

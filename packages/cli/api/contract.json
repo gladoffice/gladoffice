@@ -545,9 +545,10 @@
         "password": "value",
         "range": "value",
         "region": "value",
+        "texts": "switch",
         "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] [--texts] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
     },
     "render": {
       "options": {
@@ -24551,6 +24552,19 @@
         },
         "group": "markup"
       },
+      "pdf_texts_write": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "document"
+      },
       "pdf_watermark_add": {
         "aliases": [
           "pdf_pages_add_watermark"
@@ -36989,6 +37003,9 @@
         },
         "range": {
           "type": "string"
+        },
+        "texts": {
+          "type": "boolean"
         },
         "with": {
           "type": "string"
