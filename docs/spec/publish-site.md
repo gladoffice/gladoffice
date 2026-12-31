@@ -203,7 +203,7 @@ below. It is in the `Authorization` header and nowhere else.
 it (`src/content/<page>.json`, `blog.json`) and its pages are written over as before.
 
 1. An article whose hash is neither the new one nor the one in the list was changed there, and one on
-   the list that is gone was removed there: both stay so. An article of the user's own is never touched,
+   the list that is gone was removed there: both stay so, also when a publish in between had no articles. An article of the user's own is never touched,
    also where the document has a post of that name; a new post is added under its own name
    (`post.slug`, editors/website-app.md, Posts), and one that left the document
    is removed only while it is as GladOffice wrote it. An article put back as it was follows the
@@ -213,7 +213,9 @@ it (`src/content/<page>.json`, `blog.json`) and its pages are written over as be
    site no longer has stays while an article of the repository uses it. One removed there stays away
    when only articles left alone used it. To know this the articles that are not GladOffice's are read,
    only when such a picture exists. The Astro project names its `assets/` after their content
-   (`stableAssets`): numbered names would put another picture into an article left alone.
+   (`stableAssets`): numbered names would put another picture into an article left alone. An address on
+   another website stays as it is (`an address on another website keeps its picture name, the site’s own
+follows`); a text that spells out `assets/1.png` is still changed.
 4. The dialog and the CLI say how many articles were left alone.
 
 **Requests** (`github-repo.ts`, which knows nothing of a site), all below `https://api.github.com/repos/<owner>/<name>`: the repository, `git/ref`,
@@ -262,6 +264,8 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `a wrangler.jsonc the user changed or brought is kept`
 - `an Astro project lies at the root, and changing the form leaves nothing behind`
 - `an article changed, added or removed in the repository stays so`
+- `an article removed in the repository stays away, also after a publish without the blog`
+- `an article there that is the document’s own word for word is no obstacle`
 - `a list without hashes takes every article that differs as the user’s`
 - `a picture an article of the repository uses stays as it is there`
 - `.pages.yml lies at the root of the repository with the paths of the site’s folder`

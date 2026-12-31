@@ -84,7 +84,7 @@ Part of [editors.md](../editors.md).
       tested with (`^ASTRO_VERSION`: `npm install` takes that major's later minor and patch
       releases), and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
       written as `<slug>.html` and the generated ones as folders (`build.format: 'preserve'`:
-      `about.astro` → `about.html`, `blog/[slug]/index.astro` → `blog/<slug>/`), so the
+      `about.astro` → `about.html`, `blog/[...slug]/index.astro` → `blog/<slug>/`), so the
       designed pages' relative paths and links work unchanged in `astro dev`, the build and on
       any static host; `site` is the Website settings address when there is one; HTML and CSS not
       minified (`compressHTML: false`, `cssMinify: false`: the pages stay as exported), no dev
@@ -1126,12 +1126,13 @@ above.
   excerpt, image, draft) and `src/content/posts/*.md`, one per post page: its title and meta
   go to front matter, its body to Markdown by role (heading → `##` / `###`, body → paragraphs,
   list → list, quote → `>`, figure → image with caption, run links → links).
-- `src/pages/blog/[...page].astro` (paginated), `blog/[slug].astro`,
+- `src/pages/blog/[...page].astro` (paginated), `blog/[...slug]/index.astro` (an article put into a folder in the repository is built too:
+  `an article put into a folder in the repository is built too`),
   `category/[category].astro`, `tag/[tag].astro`, `404.astro` (when Article & text pages is
   on) and `rss.xml.ts`, written by hand, with no `@astrojs/rss`.
 - `.pages.yml` (decision 2026-12-31; `pages-cms.ts`): the description of the content that Pages CMS
   (pagescms.org) edits. One collection, the posts: the fields of `src/content.config.ts` and the
-  Markdown `body`, new files named after the title, the list with title, date and category, newest
+  Markdown `body`, new files named after the title and in no folder (`subfolders: false`), the list with title, date and category, newest
   first; pictures go to `public/assets` and are written as `/assets/…`. `settings.content.merge` keeps front matter of the user's own that no field describes. Labels are in the site's
   language where the editor has the word; Tags, Introduction and Alternative text are English.
   Nothing in it for the designed pages' texts (`src/content/<page>.json`, `blog.json`): GladOffice

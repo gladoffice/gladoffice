@@ -117,7 +117,8 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const wanted = new Map<string, RepositoryFile>()
     for (const [path, file] of files) {
       if (left.has(path)) continue
-      if (present.has(path) && !listed.has(path)) {
+      // an article that differs is left alone above: this one is the same, word for word
+      if (present.has(path) && !listed.has(path) && !isArticle(base, path)) {
         if (STARTER.test(path.slice(base.length))) continue
         throw new PublishError('content', path)
       }
@@ -154,7 +155,9 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
       (path) => present.has(path) && !wanted.has(path) && !left.has(path),
     )
     if (pages && pages === list?.pages && !project.pages) gone.push(PAGES_CMS)
-    const kept = [...left].filter((path) => isArticle(base, path)).length
+    const kept = [...left].filter(
+      (path) => isArticle(base, path) && (files.has(path) || present.has(path)),
+    ).length
     const result: GithubPublished = {
       site,
       address: `https://github.com/${repository}`,

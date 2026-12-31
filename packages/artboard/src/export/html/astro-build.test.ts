@@ -66,6 +66,9 @@ beforeAll(async () => {
         .map((href) => `[link](${href})\n`)
         .join('\n'),
   )
+  files['src/content/posts/2026/deep.md'] = strToU8(
+    '---\ntitle: Deep\ndate: 2026-11-22\n---\n\nDeep\n',
+  )
   for (const [path, bytes] of Object.entries(files)) {
     if (path.endsWith('/')) continue
     mkdirSync(dirname(join(dir, path)), { recursive: true })
@@ -97,13 +100,18 @@ describe('the exported Astro project, built', () => {
     const feed = [
       ...built('rss.xml').matchAll(/<link>https:\/\/bakery\.example(\/blog\/.+?)<\/link>/g),
     ]
-    expect(feed).toHaveLength(TITLES.length + 2)
+    expect(feed).toHaveLength(TITLES.length + 3)
     expect(new Set(links).size).toBeGreaterThanOrEqual(TITLES.length)
     // a server looks a file up by the decoded address (Cloudflare too)
     for (const href of [...links, ...feed.map(([, href]) => href!)])
       expect(existsSync(join(dir, 'dist', decodeURIComponent(href), 'index.html')), href).toBe(true)
     for (const [, href] of feed) expect(href).toMatch(/^[\x21-\x7e]+$/)
     expect(links.map(decodeURIComponent)).toContain('/blog/面包与蛋糕/')
+  })
+
+  it('an article put into a folder in the repository is built too', () => {
+    expect(built('blog/2026/deep/index.html')).toContain('Deep')
+    expect(built('blog/index.html')).toContain('href="/blog/2026/deep/"')
   })
 
   it("the Astro config opens the posts' outside links in a new tab and leaves relative links", () => {

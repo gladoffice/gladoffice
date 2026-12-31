@@ -653,7 +653,8 @@ export function blogFiles(blog: AstroBlog): Files {
       )
       .replace('__FOOTER__', blog.footer ? '<SiteFooter />' : ''),
   )
-  out.set('src/pages/blog/[slug]/index.astro', POST_PAGE)
+  // a rest parameter: someone may put an article into a folder in the repository
+  out.set('src/pages/blog/[...slug]/index.astro', POST_PAGE)
   for (const p of blog.posts) {
     const { date, author, category, tags, excerpt } = p.post
     const front = [

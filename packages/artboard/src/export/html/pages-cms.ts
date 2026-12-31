@@ -35,6 +35,7 @@ content:
     type: collection
     path: src/content/posts
     filename: "{primary}.md"
+    subfolders: false
     view:
       fields: [title, date, category]
       primary: title

@@ -42,8 +42,7 @@ export async function leftAlone({
     if (!isArticle(base, path)) continue
     const now = present.get(path)
     const file = files.get(path)
-    if (now ? now !== file?.sha && now !== written[path] : file && listed.has(path))
-      articles.add(path)
+    if (now ? now !== file?.sha && now !== written[path] : listed.has(path)) articles.add(path)
   }
 
   const uses = (texts: (string | undefined)[], picture: string) =>

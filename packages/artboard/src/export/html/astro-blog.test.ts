@@ -124,7 +124,7 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(files.has('src/pages/first-steps.astro')).toBe(false)
     expect(files.has('src/content/first-steps.json')).toBe(false)
     expect(files.has('src/styles/first-steps.css')).toBe(false)
-    expect(text(files, 'src/pages/blog/[slug]/index.astro')).toContain('render(post)')
+    expect(text(files, 'src/pages/blog/[...slug]/index.astro')).toContain('render(post)')
   })
 
   it('the list, category and tag pages and the feed come with List pages or posts, the 404 with Article & text pages', () => {
@@ -396,11 +396,29 @@ it('a picture keeps its name in the Astro project when others come before it', a
   expect(after.home).toMatch(/src="assets\/[0-9a-f]{16}\.png"/)
 })
 
+it('an address on another website keeps its picture name, the site’s own follows', async () => {
+  const doc = site()
+  const other = 'https://other.example/assets/1.png'
+  doc.site = { url: 'https://bench.example/shop/' }
+  doc.pages[0]!.elements.push(
+    createImage({ src: PNG }),
+    createText({ text: 'Theirs', link: { url: other } }),
+    createText({ text: 'Ours', link: { url: 'https://bench.example/shop/assets/1.png' } }),
+  )
+  const { blob } = await astroExport(doc, 'Workbench', 'site', { uiLang: 'en' })
+  const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+  const home = strFromU8(files['src/pages/index.astro']!)
+  const name = /src="(assets\/[0-9a-f]{16}\.png)"/.exec(home)![1]!
+  expect(home).toContain(`href="${other}"`)
+  expect(home).toContain(`href="https://bench.example/shop/${name}"`)
+})
+
 it('a site with a blog describes its articles for a content manager, and nothing of the design', () => {
   const { files } = project(site({ lists: true }))
   const cms = text(files, '.pages.yml')
   expect(cms).toContain('media:\n  input: public/assets\n  output: /assets\n')
   expect(cms.match(/^ +path: .+$/gm)).toEqual(['    path: src/content/posts'])
+  expect(cms).toContain('\n    subfolders: false\n')
   expect(cms).toContain('fields: [title, date, category]')
   expect(cms).toContain('default: { sort: date, order: desc }')
   expect(cms).toContain('settings:\n  content:\n    merge: true\n')

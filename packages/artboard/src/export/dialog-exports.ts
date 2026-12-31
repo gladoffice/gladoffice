@@ -224,6 +224,7 @@ export async function astroExport(
       },
       false,
     ),
+    doc.site?.url,
   )
   let blog
   if (kind === 'site') {

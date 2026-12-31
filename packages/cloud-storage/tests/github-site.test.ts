@@ -241,6 +241,29 @@ it('an article changed, added or removed in the repository stays so', async () =
   ).toEqual([`${POST}/bread.md`, `${POST}/mine.md`, `${POST}/tart.md`])
 })
 
+it('an article removed in the repository stays away, also after a publish without the blog', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  const all = project({ bread: 'Bread', cake: 'Cake' })
+  await publish({ files: all, site: astro })
+  github.push({ [`${POST}/bread.md`]: null })
+  expect((await publish({ files: project({}), site: astro })).kept).toBeUndefined()
+  await publish()
+  expect((await publish({ files: all, site: astro })).kept).toBe(1)
+  expect(Object.keys(github.files()).filter((path) => path.startsWith(POST))).toEqual([
+    `${POST}/cake.md`,
+  ])
+})
+
+it('an article there that is the document’s own word for word is no obstacle', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  await publish({ files: project({}), site: astro })
+  github.push({ [`${POST}/bread.md`]: 'Bread' })
+  await publish({ files: project({ bread: 'Bread' }), site: astro })
+  // and is GladOffice's from then on
+  await publish({ files: project({ bread: 'B2' }), site: astro })
+  expect(github.files()[`${POST}/bread.md`]).toBe('B2')
+})
+
 it('a list without hashes takes every article that differs as the user’s', async () => {
   const { github, publish } = setup({ 'README.md': '' })
   await publish({ files: project({ bread: 'Bread', cake: 'Cake', old: 'Old' }), site: astro })

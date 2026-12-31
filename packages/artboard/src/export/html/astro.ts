@@ -363,9 +363,10 @@ The texts, pictures and design are yours; GladOffice adds no licence to them. Th
 
 /**
  * The folder with its `assets/` named after their content and not numbered: an article edited in
- * a repository keeps its pictures when the design has other ones (docs/spec/publish-site.md, 7)
+ * a repository keeps its pictures when the design has other ones (docs/spec/publish-site.md, 7).
+ * `site` is the website's own address, below which the pages name them too.
  */
-export async function stableAssets(folder: Files): Promise<Files> {
+export async function stableAssets(folder: Files, site?: string): Promise<Files> {
   const names = new Map<string, string>()
   for (const [path, data] of folder) {
     if (!path.startsWith('assets/')) continue
@@ -375,7 +376,10 @@ export async function stableAssets(folder: Files): Promise<Files> {
     names.set(path, `assets/${digest.slice(0, 16)}${path.slice(path.lastIndexOf('.'))}`)
   }
   const renamed = (text: string) =>
-    text.replace(/\bassets\/[\w-]+\.\w+/g, (path) => names.get(path) ?? path)
+    text.replace(/https?:\/\/[^\s"'<>()]*|\bassets\/[\w-]+\.\w+/gi, (found) => {
+      const base = site && found.startsWith(site) ? site : ''
+      return base + (names.get(found.slice(base.length)) ?? found.slice(base.length))
+    })
   return new Map(
     [...folder].map(([path, data]) => [
       names.get(path) ?? path,
