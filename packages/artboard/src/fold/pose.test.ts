@@ -45,7 +45,7 @@ function sheet(fold: PageFold, rtl: boolean, closed: number) {
   })
 }
 
-const folds: PageFold[] = FOLD_TYPES.flatMap((type) =>
+const folds: PageFold[] = FOLD_TYPES.flatMap((type): PageFold[] =>
   type === 'accordion' ? [3, 4, 5].map((n) => ({ type, panels: Array(n).fill(1) })) : [{ type }],
 )
 const cases = [...folds, { type: 'cross' as const, panels: [1, 1, 1, 1] }].flatMap((fold) =>
