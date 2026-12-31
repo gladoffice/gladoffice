@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
  * TOC-entry detection (P6). Dot-leader lines ("Heading ......... 42") read
