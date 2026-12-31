@@ -3445,17 +3445,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .gladoffice-svg *,
-  .gladoffice-svg *::before,
-  .gladoffice-svg *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 @media (max-width: 960px) {
   .gladoffice-svg {
     grid-template-columns: var(--svg-tool-rail-width) minmax(0, 1fr) var(--svg-inspector-width);

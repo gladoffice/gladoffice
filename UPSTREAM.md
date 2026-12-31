@@ -685,10 +685,12 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/parse-fields.ts`, `src/parse-props.ts`, `src/eq-field.ts`: SET and SYMBOL results, the fields of
   every reference manager, positional tabs and controls as runs of their own, `zh-Hant-TW`. Tests:
   `tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`, `tests/inline-sdt.test.ts`.
-- `src/table-style-cells.ts`: the first condition that says so switches bold or a colour on or off.
-  Test: `tests/table-style-cond-off.test.ts`.
-- `src/parse-styles.ts`: Word's own defaults without `w:docDefaults`; bold and colour switched off.
-  Tests: `tests/built-in-doc-defaults.test.ts`, `tests/table-style-cond-off.test.ts`.
+- `src/table-style-cells.ts`: the first condition that says so switches bold or a colour on or off,
+  and gives the cell's paragraphs their side (`styleAlign`). Tests:
+  `tests/table-style-cond-off.test.ts`, `tests/table-style-cells.test.ts`.
+- `src/parse-styles.ts`: Word's own defaults without `w:docDefaults`; bold and colour switched off;
+  the paragraph side and spacing of a row band. Tests: `tests/table-style.test.ts`,
+  `tests/built-in-doc-defaults.test.ts`, `tests/table-style-cond-off.test.ts`.
 - `src/resolve-props.ts`: `w:numId` 0 takes the list's indent away too.
 - `src/sources.ts`: a corporate author ends with a stop in an APA bibliography, and its caller gives
   the order of the authors (`check:locale-calls`).

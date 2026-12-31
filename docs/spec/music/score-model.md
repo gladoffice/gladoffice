@@ -475,7 +475,7 @@ interface NoteEvent {
   bars played after it in a row. Where playback jumps (a repeat, a volta, D.C. or D.S., a
   section of the form), it goes on at the tempo the section's marks give before that bar in
   written order, leaving out the bars of other endings: a rit. in a first ending never
-  slows the second.
+  slows the second, and after endings left behind the one played last counts.
 - **Default amount.** The model stores a ramp's target, so it plays the same everywhere.
   Where a source writes rit., rall. or accel. without a tempo to reach, the importer
   stores the default amount: rit. and rall. reach 0.75 × the tempo last written before

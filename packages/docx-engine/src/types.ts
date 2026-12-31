@@ -2051,6 +2051,8 @@ export interface TableCell {
    *  the cell paints only these (the aggregates above are already carried by the runs) */
   styleColor?: string
   styleBold?: true
+  /** the side it gives paragraphs that name none, themselves or by their style; never saved */
+  styleAlign?: StyleAlign
   align?: ParaAlign
   /** vertical alignment (w:vAlign): top (default)/center/bottom */
   vAlign?: 'top' | 'center' | 'bottom'
@@ -2986,6 +2988,9 @@ export interface StyleDisplay {
   /** style rPr w:snapToGrid: false takes the style's runs off the character grid */
   snapToGrid?: boolean
 }
+
+/** a table style's w:jc as CSS says it: start and end follow the paragraph's direction */
+export type StyleAlign = 'start' | 'center' | 'end' | 'justify'
 
 /** display-only formatting a table style contributes (fills applied per tblLook flags) */
 /** run/cell formatting one w:tblStylePr condition contributes on screen */

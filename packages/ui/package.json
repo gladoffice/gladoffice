@@ -121,6 +121,7 @@
     "./symbol-fonts": "./src/symbol-fonts.ts",
     "./toast-bus": "./src/toast-bus.ts",
     "./tooltip-timing": "./src/tooltip-timing.ts",
+    "./reduced-motion.css": "./src/reduced-motion.css",
     "./tokens.css": "./src/tokens.css",
     "./wheel-zoom": "./src/wheel-zoom.ts",
     "./zoom-keys": "./src/zoom-keys.ts",

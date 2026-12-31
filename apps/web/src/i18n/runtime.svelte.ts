@@ -20,9 +20,9 @@ export function currentLang(): Lang {
 /**
  * Switch the interface language without reloading. The strings arrive before the
  * switch, so the page never mixes languages; on failure the old language stays and
- * the answer is the language actually shown.
+ * the answer is the language actually shown. `wanted` is asked once they have arrived.
  */
-export async function setLanguage(lang: Lang): Promise<Lang> {
+export async function setLanguage(lang: Lang, wanted = () => true): Promise<Lang> {
   if (lang === state.lang) return lang
   let strings: ShellStrings = en
   if (lang !== 'en') {
@@ -34,6 +34,7 @@ export async function setLanguage(lang: Lang): Promise<Lang> {
       // Offline before this language was ever fetched.
       return state.lang
     }
+    if (!wanted()) return state.lang
   }
   state = { lang, strings }
   applyDocumentLanguage(lang)

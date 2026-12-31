@@ -123,7 +123,7 @@ export function paragraphDraft(
     (styles && [...styles.values()].find((item) => item.type === 'paragraph' && item.isDefault)) ||
     undefined
   return {
-    align: shownAlign(styles, attrs) as AlignValue,
+    align: shownAlign(styles, attrs, editor.state.selection.$from) as AlignValue,
     outline: outlineLevelOf(editor).level,
     line: lineSpacingFromAttrs(attrs),
     indentLeft: Number(attrs.indentLeft) || 0,

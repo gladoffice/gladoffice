@@ -69,10 +69,4 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .music-loading,
-    .spin {
-      animation: none;
-    }
-  }
 </style>

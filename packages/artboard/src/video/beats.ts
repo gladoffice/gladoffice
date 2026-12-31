@@ -3,7 +3,7 @@
 // on the video's clock, from the earliest-starting Music clip with a tempo. Pure: used by
 // the timeline (ruler marks, snap targets), the AI ops and the template tools.
 import type { ArtboardDocument, AudioClip } from '../types'
-import { validBeatsPerBar, validBpm } from './model'
+import { clampRate, validBeatsPerBar, validBpm } from './model'
 
 /** a music clip's tempo: beats a minute and, when known, beats in a bar */
 export type Tempo = Pick<AudioClip, 'bpm' | 'beatsPerBar'> & { bpm: number }
@@ -28,8 +28,8 @@ interface BeatMark {
 const DEFAULT_BEATS_PER_BAR = 4
 /** marks closer than this are left out */
 const MARK_MIN_PX = 6
-/** the most marks one call gives (a 30-minute video at 300 bpm has 9 000 beats) */
-const MAX_MARKS = 20_000
+/** the most marks one call gives (30 minutes at 300 bpm, played 4 times as fast: 36 000 beats) */
+const MAX_MARKS = 40_000
 
 /**
  * A music library catalogue entry's tempo as a clip keeps it: its `bpm` and the numerator
@@ -55,7 +55,7 @@ export function tempoLookup(
 /**
  * The video's beat grid: the earliest-starting Music clip with a tempo (its own, else what
  * `lookup` gives for its piece), beat 0 where its piece starts (`start − offset −
- * pieceStart`); null
+ * pieceStart`, that time and the beats shorter by the clip's rate); null
  * when no Music clip has a tempo (an uploaded or recorded clip has none).
  */
 export function beatGrid(
@@ -73,11 +73,14 @@ export function beatGrid(
     if (tempo && validBpm(tempo.bpm)) best = { clip, tempo }
   }
   if (!best) return null
-  const { bpm, beatsPerBar } = best.tempo
+  const { beatsPerBar } = best.tempo
+  const rate = clampRate(best.clip.rate)
+  // rounded, as 122 × 1.1 is no whole number of tenths
+  const bpm = Number((best.tempo.bpm * rate).toFixed(6))
   return {
     bpm,
     beatsPerBar: validBeatsPerBar(beatsPerBar) ? beatsPerBar : DEFAULT_BEATS_PER_BAR,
-    origin: best.clip.start - (best.clip.offset ?? 0) - (best.clip.pieceStart ?? 0),
+    origin: best.clip.start - ((best.clip.offset ?? 0) + (best.clip.pieceStart ?? 0)) / rate,
     beat: 60_000 / bpm,
   }
 }

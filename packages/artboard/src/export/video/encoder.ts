@@ -442,6 +442,8 @@ export function recorderSink(
 
 /** centiseconds from the start to frame `n` at `fps` (GIF delays are whole cs) */
 const cs = (n: number, fps: number) => Math.round((n * 100) / fps)
+/** a GIF delay holds at most this; a longer still is the same frame again */
+const MAX_DELAY_CS = 0xffff
 
 /**
  * An animated GIF from RGBA frames at `fps`: each frame quantised to its own palette of
@@ -462,12 +464,13 @@ export function gifWriter(width: number, height: number, fps: number, loop = tru
     if (!held) return
     const palette = quantize(held.rgba, 256, { format: 'rgb565' })
     const index = applyPalette(held.rgba, palette, 'rgb565')
-    gif.writeFrame(index, width, height, {
-      palette,
-      delay: (cs(to, fps) - cs(held.from, fps)) * 10,
-      // gifenc: 0 repeats forever, -1 writes no loop block (plays once)
-      repeat: loop ? 0 : -1,
-    })
+    for (let left = cs(to, fps) - cs(held.from, fps); left > 0; left -= MAX_DELAY_CS)
+      gif.writeFrame(index, width, height, {
+        palette,
+        delay: Math.min(left, MAX_DELAY_CS) * 10,
+        // gifenc: 0 repeats forever, -1 writes no loop block (plays once)
+        repeat: loop ? 0 : -1,
+      })
   }
   return {
     /** the next frame's pixels (kept until a different frame arrives) */

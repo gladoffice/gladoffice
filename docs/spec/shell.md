@@ -3271,6 +3271,12 @@ file changed on disk answers Replace, Save As or nothing`
       document in no file stays unsaved. Reload must also forget the discarded edits
       (`reverting to the saved file clears the discarded recovery copy`). Acceptance: `an editor's revert to the tab's file
 marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.test.ts`).
+      A save asks what the tab knows as it starts. A rename in the middle of it can leave the tab
+      a file whose next save asks where (`saveAsFirst`): if its type also loses something, the
+      running save gives up its capture and starts over, so the question says so; it waits for a
+      rename still being stored (`a rename while a save runs that makes it ask where still says
+what an .odt loses`, `a save waits for a rename still being stored, which may make it ask where`,
+      `save-model.test.ts`).
     - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
       committed document and its `rev` in one synchronous step before any await (never a live
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
@@ -5288,19 +5294,21 @@ is not part of it, and Icon hover motion (Header) has its own rules.
   spinner turns once in about a second and a pulse takes 2 s, for as long as the wait lasts.
 - **Curves.** The token's, a CSS keyword, or one of the seven the test lists; a caret blinks in
   steps.
-- **Reduced motion** (`prefers-reduced-motion: reduce`). In the shell's page one rule stops every
-  transition and slows every animation to 2 s (`apps/web/src/panels.css`), and Home's decorations
-  are off. SVG Vector stops all of its own in one rule (`apps/svg/src/styles/global.css`). The other
-  editors' frames load neither: menus and the spotlight stop by rules of
-  their own, while Docs' caret, loading and recording marks, four one-time animations and
-  small transitions still play. The test lists those animations, so no new one joins unseen. The
-  app's own Motion setting governs the icons' hover motion and documents, not the rest of the
-  interface.
+- **Reduced motion** (the Motion setting at Reduced or No motion, else
+  `prefers-reduced-motion: reduce`; the same level as Icon hover motion). One rule,
+  `packages/ui/src/reduced-motion.css`, stops every transition and animation of the interface in the
+  shell's page and in every editor's frame, which the shell marks with its `data-motion` as the
+  frame loads and whenever the level changes. A spinner stands still, a caret stays shown, and a
+  wait that shows only after 200 ms still does (`--reduced-animation`). A document's own motion
+  goes on: the rule loses to an inline style and to the Web Animations API, which slides, videos
+  and previews use, and leaves out what is inside a drawing (`svg *`). So the interface writes its
+  motion in stylesheets, without `!important`, and not inline.
 - Acceptance (`packages/ui/tests/interface-motion.test.ts`, over every stylesheet and component of
   `apps/` and `packages/`): `a change of state takes at most 300 ms, but for the listed ones`,
-  `a motion uses the token curve, a keyword or a listed curve`, `an animation stops with reduced
-motion, but for the listed ones`. Motion started from script (the theme's reveal, Home's card moves,
-  smooth scrolling) is not read.
+  `a motion uses the token curve, a keyword or a listed curve`, `reduced motion holds the interface
+of the shell and of every editor frame in one rule`; (`editor-panel-file-menu.test.ts`) `an editor's
+frame carries the page's motion level and follows its changes`. Motion started from script (the
+  theme's reveal, Home's card moves, smooth scrolling) is not read.
 
 ## Stored settings keys
 

@@ -87,6 +87,8 @@ const leftIds = new WeakMap<Tab, Set<string>>()
 
 /** The revision a capture this shell took holds. */
 export const captureRev = (file: OfficeFile): number | undefined => captures.get(file.bytes)?.rev
+const dropCapture = (tab: Tab, { bytes }: OfficeFile) =>
+  captures.has(bytes) && tab.send({ type: 'capture-dropped', requestId: captures.get(bytes)!.id })
 
 /**
  * The `saved` message for `written`, the file made from the capture `captured`: it names that
@@ -714,6 +716,11 @@ export async function saveTab(
       decided,
       !!own,
     )) as EditorCapture
+    await tab.renaming // may make it ask where: over again, with what its type loses (Save state)
+    if (tab.asks?.saveAsFirst && loses && !format && !warns && !options.agent) {
+      dropCapture(tab, file)
+      return Promise.resolve().then(() => saveTab(tab, saveAs, options))
+    }
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
     tab.infoDropped = infoDropped
     // A loss warning inside the editor can choose another advertised format, as a type choice.
@@ -863,9 +870,7 @@ export async function saveTab(
       // format's, such as an icon too small to hold the picture: docs/spec/image-editor.md, ICO
       // out; another format's while the tab has a file)
       tab.savedCopy = { name: saved.name, ...(result?.method ? { method: result.method } : {}) }
-      // no `saved` will name this capture, so its host lets the bytes go now
-      const kept = captures.get(file.bytes)
-      if (kept) tab.send({ type: 'capture-dropped', requestId: kept.id })
+      dropCapture(tab, file)
       // it records no version, so this save's read of the tab's file is not kept
       tab.firstVersion = firstVersion
       void refreshRecent()

@@ -2,10 +2,15 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
-import { runSides, type StyleInfo, type TableCondFormat } from '@gladoffice/docx-engine'
+import {
+  runSides,
+  styleAlignOf,
+  type StyleInfo,
+  type TableCondFormat,
+} from '@gladoffice/docx-engine'
 import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { Extension } from '@tiptap/core'
-import { Fragment, type Mark, type Node as PmNode } from '@tiptap/pm/model'
+import { Fragment, type Mark, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
 import { Transform } from '@tiptap/pm/transform'
 import { createCarriedRanges, type Range } from './carried-ranges'
@@ -55,10 +60,28 @@ export function styleAlign(styles: Styles, attrs: Record<string, unknown>): stri
   )
 }
 
-/** the alignment a paragraph shows: its own, its style's, else its start side */
-export function shownAlign(styles: Styles, attrs: Record<string, unknown>): string {
-  const own = attrs.align as string | null | undefined
-  return own ?? styleAlign(styles, attrs) ?? (effectiveBidi(attrs) ? 'right' : 'left')
+/** the side the table style around `$pos` gives: its part for the cell, else the whole table's */
+function tableAlign(styles: Styles, $pos: ResolvedPos | undefined): string | null {
+  for (let depth = $pos?.depth ?? 0; depth > 0; depth--) {
+    const { styleAlign, tblStyleId } = $pos!.node(depth).attrs
+    if (styleAlign) return styleAlign as string
+    if (tblStyleId) return styleAlignOf(styles?.get(String(tblStyleId))?.tableDisplay?.paraJc)
+  }
+  return null
+}
+
+/** the alignment the paragraph at `$pos` shows: its own, its style's, that of the style of its
+ *  table, else its start side */
+export function shownAlign(
+  styles: Styles,
+  attrs: Record<string, unknown>,
+  $pos?: ResolvedPos,
+): string {
+  const named = (attrs.align as string | null | undefined) ?? styleAlign(styles, attrs)
+  if (named) return named
+  const side = tableAlign(styles, $pos) ?? 'start'
+  if (side !== 'start' && side !== 'end') return side
+  return (side === 'end') === effectiveBidi(attrs) ? 'left' : 'right'
 }
 
 /**

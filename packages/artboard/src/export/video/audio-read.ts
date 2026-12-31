@@ -6,6 +6,7 @@
 // `@gladoffice/audio-core`). Kept apart from the mix (`audio-mix.ts`), which the encoder
 // loads, so the encoder carries neither the sound list nor the resampler.
 import { remap, resample } from '@gladoffice/audio-core'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isSfxId, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { RATE, sourceKey, type Source } from './audio-mix'
 import type { AudioSynth } from '../../types'
@@ -30,6 +31,7 @@ interface ReadOptions {
   hasSound?(src: string): Promise<boolean>
   /** s a file's sound starts after its picture: `decode` leaves that time out */
   soundStart?(src: string): Promise<number>
+  signal?: AbortSignal | undefined
 }
 
 /**
@@ -56,6 +58,7 @@ export async function readSources(
     return h
   }
   for (const s of sounds) {
+    options.signal?.throwIfAborted()
     const key = sourceKey(s)
     if (!sources.has(key) && !failed.has(key)) {
       try {
@@ -69,7 +72,7 @@ export async function readSources(
           const mono = [await options.sfx(s.src, to)]
           sources.set(key, rate === 1 ? mono : resample(mono, to * rate, to))
         } else {
-          const d = await options.decode(s.src)
+          const d = await untilAborted(options.decode(s.src), options.signal)
           // surround is mixed down as the preview's player does it: the centre has the speech
           let channels = d.channels.length > 2 ? remap(d.channels, 2) : d.channels
           if (!channels.length) throw new Error('no audio')
@@ -84,6 +87,7 @@ export async function readSources(
           sources.set(key, from === to ? channels : resample(channels, from, to))
         }
       } catch {
+        options.signal?.throwIfAborted()
         failed.add(key)
       }
     }
