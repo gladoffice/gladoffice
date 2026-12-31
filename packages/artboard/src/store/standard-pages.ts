@@ -23,6 +23,7 @@ interface Host {
   pageIndex: number
   readonly masterView: unknown
   mapDocument(fn: (doc: ArtboardDocument) => void, opts?: { noHistory?: boolean }): void
+  outside(fn: (doc: ArtboardDocument) => void): void
   amendFrom(base: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean
   setPageIndex(i: number): void
 }
@@ -136,7 +137,7 @@ export class StandardPagesStore {
       page.id = id
       delete page.generated
       page.role = kind === 'blog' ? 'archive' : kind === 'article' ? 'article' : 'not-found'
-      if (kind === 'article') page.post ??= { date: day }
+      if (kind === 'article') page.post ??= { date: day, slug: '' }
       else delete page.post
     })
     const at = this.host.doc.pages.findIndex((p) => p.id === id)
@@ -152,6 +153,15 @@ export class StandardPagesStore {
       d.pages.splice(at, 0, page)
     })
     this.host.setPageIndex(at)
+  }
+
+  /** before the website goes out: each article gets its address for good. No edit: undoing one
+   * does not move an article on the web */
+  async namePosts() {
+    if (this.host.masterView || !this.host.doc.pages.some((page) => page.post)) return
+    const { postNames, setPostNames } = await import('../site/post-names')
+    const names = postNames(this.host.doc)
+    if (names.size) this.host.outside((d) => setPostNames(d, names))
   }
 
   /** Post details: the page's post and its category, date, author and tags, one undo step */

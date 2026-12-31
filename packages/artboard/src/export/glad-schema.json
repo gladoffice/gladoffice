@@ -14831,6 +14831,9 @@
             },
             "draft": {
               "type": "boolean"
+            },
+            "slug": {
+              "type": "string"
             }
           },
           "additionalProperties": false

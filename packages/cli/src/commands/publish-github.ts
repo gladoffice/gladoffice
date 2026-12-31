@@ -27,7 +27,7 @@ interface GithubCall {
   args: Parameters<CommandDef['run']>[0]
   ctx: Parameters<CommandDef['run']>[1]
   keep: (sites: PublishedSites) => Promise<void>
-  /** rejects when the file could not keep where its site is */
+  /** the articles' addresses into the file; rejects when it could not keep where its site is */
   writable: () => Promise<void>
 }
 

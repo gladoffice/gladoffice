@@ -38,6 +38,9 @@ export interface PagePost {
   excerpt?: string
   /** a draft is left out of exports */
   draft?: boolean
+  /** its address `blog/<slug>/`, set once at the first export (post-names.ts); '': from its title
+   * then; absent: a document from before the field, which keeps the address it had */
+  slug?: string
 }
 
 /** the two switches: Article & text pages, List pages (blog, categories, tags) */

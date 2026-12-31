@@ -444,6 +444,7 @@ export const PAGE_VALUES: Record<string, Schema> = {
       tags: list(str),
       excerpt: str,
       draft: bool,
+      slug: str,
     },
     ['date'],
     true,

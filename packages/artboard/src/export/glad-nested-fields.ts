@@ -228,7 +228,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'page.flyThrough.objects[].pose': 'at scale turn',
   'page.fold': 'direction panels side type',
   'page.grain': 'amount kind size',
-  'page.post': 'author category date draft excerpt tags',
+  'page.post': 'author category date draft excerpt slug tags',
   'page.responsive': 'phone tablet',
   'page.responsive.phone':
     'accordion align autoLayout collapse ctaBar fontSize height hidden layout lineHeight order width x y',

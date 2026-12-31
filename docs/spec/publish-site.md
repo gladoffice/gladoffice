@@ -204,7 +204,8 @@ it (`src/content/<page>.json`, `blog.json`) and its pages are written over as be
 
 1. An article whose hash is neither the new one nor the one in the list was changed there, and one on
    the list that is gone was removed there: both stay so. An article of the user's own is never touched,
-   also where the document has a post of that name; a new post is added, and one that left the document
+   also where the document has a post of that name; a new post is added under its own name
+   (`post.slug`, editors/website-app.md, Posts), and one that left the document
    is removed only while it is as GladOffice wrote it. An article put back as it was follows the
    document again.
 2. A list without hashes claims no article: each that differs from the new one is the user's.

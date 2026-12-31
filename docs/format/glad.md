@@ -419,6 +419,13 @@ A page file holds one page:
 | `app`          | no | GladOffice's own fields (App fields, below) |
 | `extensions`   | no | data of other programs, kept verbatim and never interpreted |
 
+`post` also has `slug` (decision 2026-12-31): the article's address, `blog/<slug>/`, and the name of its file
+in an Astro project. Small letters of any script (NFC), digits and hyphens, at most 80 characters, not digits
+alone, and unique in the document. It is set once, when the website is first exported or published, and
+stays when the title, the page's name or the order changes. `""`: not set yet, the title will give it.
+Absent: the document is older than the field, and the article keeps the address made from the page's name.
+A program that copies a page writes `""` in the copy.
+
 ### Folded pages
 
 A design's page may be one side of a folded sheet (minor 1; [docs/spec/leaflets.md](../spec/leaflets.md)).

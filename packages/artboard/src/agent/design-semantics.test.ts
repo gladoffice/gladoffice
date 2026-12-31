@@ -78,7 +78,7 @@ describe('design semantics', () => {
     if ('failure' in result) throw new Error(result.failure.error)
     expect(describeDesign(result.doc).pages[0]).toMatchObject({
       role: 'article',
-      post: { date: '2026-11-27', author: 'Ana Silva', tags: ['water'] },
+      post: { date: '2026-11-27', author: 'Ana Silva', tags: ['water'], slug: '' },
     })
     expect(
       applyDesignOps(result.doc, [{ op: 'setPage', page: 0, post: { date: 'Friday' } }]),
@@ -86,6 +86,20 @@ describe('design semantics', () => {
     expect(
       applyDesignOps({ ...site(), kind: 'app' }, [{ op: 'setPage', page: 0, post: null }]),
     ).toMatchObject({ failure: { error: /post.*website/ } })
+    const slugAfter = (...posts: object[]) => {
+      const applied = applyDesignOps(
+        result.doc,
+        posts.map((post) => ({ op: 'setPage', page: 0, post: { date: '2026-11-28', ...post } })),
+      )
+      if ('failure' in applied) throw new Error(applied.failure.error)
+      return applied.doc.pages[0]!.post!.slug
+    }
+    expect(slugAfter({ slug: '面包' }, { author: 'Ana' })).toBe('面包')
+    expect(
+      applyDesignOps(result.doc, [
+        { op: 'setPage', page: 0, post: { date: '2026-11-28', slug: 'a/b' } },
+      ]),
+    ).toMatchObject({ failure: { error: /post\.slug/ } })
     const cleared = applyDesignOps(result.doc, [{ op: 'setPage', page: 0, post: null }])
     if ('failure' in cleared) throw new Error(cleared.failure.error)
     expect(describeDesign(cleared.doc).pages[0]).not.toHaveProperty('post')

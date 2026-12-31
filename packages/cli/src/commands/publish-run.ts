@@ -3,6 +3,7 @@
 // the core the desktop app uses.
 import { basename } from 'node:path'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
+import { postNames, setPostNames } from '@gladoffice/artboard/site/post-names'
 import { publishToCloudflare } from '@gladoffice/cloud-storage/cloudflare-site'
 import { PublishError, siteFiles } from '@gladoffice/cloud-storage/site'
 import {
@@ -49,20 +50,27 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       reason: 'unsupported',
       suggestion: 'publish a design of kind site; `convert --to html` exports the others',
     })
+  const change = (write: (now: typeof doc) => void) =>
+    withReads(async () => {
+      const now = await readDesignFile(path)
+      write(now)
+      await saveDesign(path, now, isGladFolder(path))
+    })
   const keep = async (sites: PublishedSites) => {
     const publish = { ...doc.site?.publish, ...sites }
     if (JSON.stringify(publish) === JSON.stringify(doc.site?.publish)) return
     // read again: the export and the upload take minutes, and the file may be saved meanwhile
-    await withReads(async () => {
-      const now = await readDesignFile(path)
+    await change((now) => {
       now.site = { ...now.site, publish: { ...now.site?.publish, ...sites } }
-      await saveDesign(path, now, isGladFolder(path))
     })
   }
-  // the file keeps where its site is: one that cannot be written is not published
+  // the file keeps where its site is and each article's address, which the export below reads from
+  // it: one that cannot be written is not published
   const writable = async () => {
     assertNotOverNewer(notes, path, path)
     await preflightWrite(path)
+    const names = postNames(doc)
+    if (names.size) await change((now) => setPostNames(now, names))
   }
   if (github !== undefined)
     return publishOnGithub({ path, doc, repository: github, args, ctx, keep, writable })

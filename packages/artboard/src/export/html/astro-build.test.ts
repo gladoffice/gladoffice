@@ -18,15 +18,27 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { articlePage } from '../../site/generate'
-import { withPost } from '../../site/standard-make'
+import { makeArticle, withPost } from '../../site/standard-make'
 import { standardStrings } from '../../site/standard-strings'
 import { createDocument, createText } from '../../utils/factory'
+import { forEachElement } from '../../utils/pages'
 import { astroExport } from '../dialog-exports'
 
 // (this form, as knip reads it: the dependency counts as used)
 const require = createRequire(import.meta.url)
 const astro = dirname(require.resolve('astro/package.json'))
 const dir = mkdtempSync(join(tmpdir(), 'gladoffice-astro-'))
+/** one of each way letters are put together: marks, joined syllables, capitals, a ligature */
+const TITLES = [
+  '面包与蛋糕',
+  'नमस्ते दुनिया',
+  'สวัสดี',
+  'Straße',
+  'İstanbul ışık',
+  'Đường',
+  '한국어',
+  'שָׁלוֹם',
+]
 const built = (path: string) => readFileSync(join(dir, 'dist', path), 'utf8')
 
 beforeAll(async () => {
@@ -37,6 +49,14 @@ beforeAll(async () => {
   const post = { date: '2026-11-20', category: 'Café', tags: ['Bread'] }
   const page = articlePage(doc, { id: 'p1', name: 'First steps', strings, variant: 'post', post })
   doc.pages.push(withPost(page, post))
+  for (const title of TITLES) {
+    const page = await makeArticle(doc, `page-${title}`)
+    forEachElement(page, (el) => {
+      if (el.type === 'text' && el.role === 'title') el.text = title
+    })
+    doc.pages.push(page)
+  }
+  doc.site = { url: 'https://bakery.example' }
   const { blob } = await astroExport(doc, 'Bakery', 'site', { uiLang: 'en' })
   const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
   // a post written in the repository, as the project's README describes
@@ -69,6 +89,21 @@ describe('the exported Astro project, built', () => {
     for (const path of ['index.html', 'blog/index.html', 'blog/first-steps/index.html'])
       expect(existsSync(join(dir, 'dist', path)), path).toBe(true)
     expect(built('blog/index.html')).toContain('Written there')
+  })
+
+  it('an article is found at the address of its title in any script', () => {
+    const list = built('blog/index.html')
+    const links = [...list.matchAll(/href="(\/blog\/[^"]+\/)"/g)].map(([, href]) => href!)
+    const feed = [
+      ...built('rss.xml').matchAll(/<link>https:\/\/bakery\.example(\/blog\/.+?)<\/link>/g),
+    ]
+    expect(feed).toHaveLength(TITLES.length + 2)
+    expect(new Set(links).size).toBeGreaterThanOrEqual(TITLES.length)
+    // a server looks a file up by the decoded address (Cloudflare too)
+    for (const href of [...links, ...feed.map(([, href]) => href!)])
+      expect(existsSync(join(dir, 'dist', decodeURIComponent(href), 'index.html')), href).toBe(true)
+    for (const [, href] of feed) expect(href).toMatch(/^[\x21-\x7e]+$/)
+    expect(links.map(decodeURIComponent)).toContain('/blog/面包与蛋糕/')
   })
 
   it("the Astro config opens the posts' outside links in a new tab and leaves relative links", () => {

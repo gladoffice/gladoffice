@@ -952,6 +952,37 @@ its sample content to replace, dated today. The post collection is
 `postsOf(doc)` (`packages/artboard/src/site/posts.ts`): every page with `post`, drafts left
 out, newest first; categories and tags are those its posts name (`taxonomiesOf`).
 
+**An article's address is its own** (decision 2026-12-31; `site/post-names.ts`). `post.slug` is the address
+`blog/<slug>/` and the name of its Markdown file in an Astro project, by which a repository knows the
+article (publish-site.md, 7).
+
+- It is set once, at the first export as HTML or Astro or the first publish, and kept in the document:
+  no undo step, and undoing an edit does not take it back. A draft or hidden article gets it when it
+  first goes out. Renaming the page, a new title, another order and a translation leave it as it is.
+- It comes from the article's title (`postName`), in the title's own script: `面包` gives `blog/面包/`, as a
+  reader and the person who edits the repository can read it. Latin accents are dropped (`Café` gives
+  `cafe`). Two articles of one title, or one without a usable title: a part of the page's id follows
+  (`bread-k3x9ab`, `article-k3x9ab`), never a number counted along the pages.
+- `slug: ''` marks an article that has none yet: New article, a page the assistant makes a post, and every
+  copy (duplicate, paste, another document). An article cut and pasted in its website keeps its own.
+- A document from before the field has no `slug`: at its next export each article takes the address it had
+  until then, from the page's name and order, so a website on the web keeps its addresses.
+- Other scripts on the web: git and GitHub keep such names as they are; Astro builds them (tested in the
+  real build), a feed's links are percent-encoded, and Cloudflare looks a file up by the decoded address
+  under the plain name both Wrangler and `publishToCloudflare` send.
+- The assistant, the CLI and MCP read `post.slug` and set it with `setPage` like the other fields; without it
+  the article keeps the one it has. `publish` writes it into the file first; `convert` changes no input
+  file, so its names are only kept once the design was exported in the app or published.
+- Acceptance (`site/post-names.test.ts`): `a new article before one edited in the repository is published
+beside it`, `an article deleted in the repository does not come back under a new one`, `deleting an
+article in the document leaves the ones after it`, `an address is made of the letters of its title`,
+  `the address stays when the title, the name or the order changes`, `a document from before the field
+keeps the addresses its site has`, `a copy of an article gets an address of its own, a cut and pasted
+one keeps its`, `an address from outside is a plain name, and two of one name become two`;
+  `publishing gives an article its address, and undoing an edit leaves it` (`publish/github.test.ts`),
+  `an article is found at the address of its title in any script` (`export/html/astro-build.test.ts`),
+  `an article gets its address in the file and keeps it` (`packages/cli/tests/publish.test.ts`).
+
 ### Acceptance
 
 `standard pages are off by default and on per switch`, `a template's own article page wins
@@ -1006,7 +1037,7 @@ leaves the one opened since, with what is typed` (`PostDetailsDialog.test.ts`).
   first and the last `nav` text of the article band) link the older and newer posts, hidden at
   the ends. When List pages is on, the footer of every generated page gets a link to the list
   page (the designed header is not changed).
-  Posts use `blog/<slug>/index.html`; a slug of digits only gets `post-` (`blog/post-2/`), since
+  Posts use `blog/<slug>/index.html` (Posts, above); a slug of digits only gets `post-` (`blog/post-2/`), since
   `blog/2/` is the list's second page (`postSlug`, the same rule in the Astro project). Home uses `index.html` and other designed pages use
   `<slug>.html`, the slug made from the page's name, else from the text of the first link to
   it (in page and paint order, at most 32 characters: its nav label), else from its role,

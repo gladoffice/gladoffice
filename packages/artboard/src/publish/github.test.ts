@@ -12,6 +12,7 @@ import { ui } from '../components/uiState.svelte'
 import { setLang } from '../i18n'
 import { editor } from '../store/editorStore.svelte'
 import { createText } from '../utils/factory'
+import { forEachElement } from '../utils/pages'
 import { githubOnTheWeb } from './github-web'
 
 const KEY = 'gladoffice.publish.githubToken'
@@ -225,6 +226,28 @@ it('a translated copy does not take the place of the first website', async () =>
   press('go')
   await vi.waitFor(() => expect(part('failure')?.textContent).toContain('another document'), LONG)
   expect(github.commits.size).toBe(commits)
+}, 60_000)
+
+it('publishing gives an article its address, and undoing an edit leaves it', async () => {
+  await openPublish()
+  await editor.standard.addArticle()
+  expect(editor.doc.pages[1]!.post!.slug).toBe('')
+  editor.mapDocument((doc) =>
+    forEachElement(doc.pages[1]!, (el) => {
+      if (el.type === 'text' && el.role === 'title') el.text = '面包'
+    }),
+  )
+  await shown('token')
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  const steps = editor.past.length
+  press('go')
+  await shown('address')
+  expect(github.files()['public/blog/面包/index.html']).toContain('面包')
+  expect(editor.doc.pages[1]!.post!.slug).toBe('面包')
+  expect(editor.past.length).toBe(steps)
+  flushSync(() => editor.undo())
+  expect(editor.doc.pages[1]!.post!.slug).toBe('面包')
 }, 60_000)
 
 it('Cancel while the files are prepared sends nothing', async () => {

@@ -204,7 +204,7 @@ export async function astroExport(
   // folder has the designed pages, the editor's generated previews and drafts left out
   if (kind === 'site') {
     const { publishedSite } = await import('../site/standard')
-    doc = publishedSite(doc)
+    doc = publishedSite((await import('../site/post-names')).namedPosts(doc))
     // the generated pages show the home page's header and footer, exported as pages of
     // their own (astro-bands.ts)
     const on = doc.site?.standardPages

@@ -423,7 +423,7 @@ function identity(source: Page, spill = false): Partial<Page> {
   if (!source.post?.draft && !source.hidden) return {}
   return {
     role: 'article',
-    post: { ...(source.post ?? { date: today() }), draft: true },
+    post: { ...(source.post ?? { date: today() }), draft: true, slug: '' },
     ...hidden,
   }
 }

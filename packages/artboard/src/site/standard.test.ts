@@ -195,7 +195,7 @@ describe('standard pages', () => {
     const page = editor.doc.pages[2]!
     expect(editor.pageIndex).toBe(2)
     expect(page.role).toBe('article')
-    expect(page.post).toEqual({ date: today() })
+    expect(page.post).toEqual({ date: today(), slug: '' })
     expect(isGenerated(page)).toBe(false)
     editor.undo()
     expect(editor.doc.pages).toHaveLength(2)
