@@ -174,7 +174,13 @@ describe('SmartArt data', () => {
   it('a right-to-left file without a stored drawing opens from the right', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'No drawing' })
     const layouts = ['basic-process', 'chevron-process', 'basic-list'] as const
-    const nodes = ['بحث', 'تصميم', 'إطلاق'].map((text, i) => ({ id: `n${i}`, text, level: 0 }))
+    const nodes = ['بحث؟', 'Write?', 'إطلاق'].map((text, i) => ({
+      id: `n${i}`,
+      text,
+      level: 0,
+      // a logo: it moves to the other side and still reads
+      ...(i ? {} : { picture: PNG }),
+    }))
     doc.pages = layouts.map((layout) => {
       const page = createPage()
       page.elements.push(smartArt(layout, 1200, 400, '', { layout, nodes }))
@@ -198,6 +204,20 @@ describe('SmartArt data', () => {
       )
       expect(xs[0], layouts[i]).toBeGreaterThan(xs[1]!)
       expect(xs[1], layouts[i]).toBeGreaterThan(xs[2]!)
+      const rtl = nodes.map(({ text }) =>
+        drawn.some(
+          (el) => el.type === 'text' && el.text.includes(text) && !!el.paragraphs?.[0]?.rtl,
+        ),
+      )
+      expect(rtl, layouts[i]).toEqual([true, false, true])
+      const logo = drawn.filter(
+        (el) => el.type === 'image' || (el.type === 'shape' && el.fillImage),
+      )
+      expect(logo.length, layouts[i]).toBeGreaterThan(0)
+      expect(
+        logo.some((el) => el.flipH),
+        layouts[i],
+      ).toBe(false)
     })
   })
 

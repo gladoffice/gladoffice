@@ -12,7 +12,7 @@ import {
   type GraphLink,
 } from '@gladoffice/diagram-core'
 import type { ArtboardDocument, CanvasElement, LineElement } from '../types'
-import { firstStrongDir } from '@gladoffice/platform/text-direction'
+import { rtlParagraphs } from '@gladoffice/platform/text-direction'
 import { safeImageSrc } from '../export/safe-image-src'
 import { mapFont } from '../map/layout'
 import { colorKey, contrastRatio, firstColour, parseColor } from '../utils/color'
@@ -88,12 +88,16 @@ function connector(link: GraphLink, shapes: ReadonlyMap<string, CanvasElement>, 
 }
 
 /** a text and, right to left, its paragraphs' direction: the question mark goes to its left */
-export const written = (text: string) => ({
-  text,
-  ...(firstStrongDir(text) === 'rtl'
-    ? { paragraphs: text.split('\n').map((line) => ({ runs: [{ text: line }], rtl: true })) }
-    : {}),
-})
+export const written = (text: string) => {
+  const lines = text.split('\n')
+  const rtl = rtlParagraphs(lines)
+  if (!rtl.includes(true)) return { text }
+  const paragraphs = lines.map((line, i) => ({
+    runs: [{ text: line }],
+    ...(rtl[i] ? { rtl: true } : {}),
+  }))
+  return { text, paragraphs }
+}
 
 /**
  * The children in drawing order, each with what it draws (`diagramParts`): links lie under the

@@ -190,8 +190,8 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
   })
 
   $effect(() => {
-    const colors = panes.themeColors
-    untrack(() => void setSmartArtTheme(late.editor, colors))
+    const { themeColors, themeColorsDirty } = panes
+    untrack(() => void setSmartArtTheme(late.editor, themeColors, themeColorsDirty))
   })
 
   let stats = $state.raw<DocStats | null>(null)

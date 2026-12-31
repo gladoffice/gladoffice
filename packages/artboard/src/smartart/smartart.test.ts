@@ -136,6 +136,15 @@ describe('SmartArt', () => {
     expect(texts(g).map((t) => !!t.paragraphs?.[0]?.rtl)).toEqual([false, false, true])
   })
 
+  it('each paragraph of a node has the direction of its own letters', () => {
+    const g = smartArt('basic-list', 900, 300, '', createDiagram('basic-list', ['خطة\nReady?']))
+    if (!isDiagram(g)) throw new Error('not a diagram')
+    const rtl = () => texts(g)[0]!.paragraphs?.map((p) => !!p.rtl)
+    expect(rtl()).toEqual([true, false])
+    editDiagram(g, { op: 'setText', id: 'n1', text: 'Ready?\nخطة' })
+    expect(rtl()).toEqual([false, true])
+  })
+
   it('a kept text box changes sides with its diagram, centred text stays', () => {
     const diagram = createDiagram('vertical-bullet-list', ['Plan', 'Scope'], [0, 1])
     const g = smartArt('vertical-bullet-list', 900, 400, '', diagram)

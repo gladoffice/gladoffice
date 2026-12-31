@@ -5,7 +5,7 @@ import { renderChartSpec, renderTextboxSpec } from '../protected-render'
 import { quarterTurnInsetPx } from '../image-rotation'
 import type { DomSpec } from './block-attrs'
 import { EMU_PER_PX } from './pictures'
-import { shapeOutline, type DrawnShape } from '@gladoffice/diagram-core'
+import { curveAsBand, shapeOutline, type DrawnShape } from '@gladoffice/diagram-core'
 
 const clipOf = (s: Partial<DrawnShape>): string | undefined => {
   const outline = shapeOutline(s)
@@ -28,7 +28,8 @@ const fillOf = (hex: string, alpha?: number): string =>
  */
 export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
   const shapeSpecs: DomSpec[] = diagram.shapes.map(
-    (s: DiagramDisplay['shapes'][number] & Partial<DrawnShape>) => {
+    (shape: DiagramDisplay['shapes'][number] & Partial<DrawnShape>) => {
+      const s = curveAsBand(shape)
       // connectors (prst=line, zero cx or cy) render as solid rules along the axis
       if (s.lnHex && (s.wPx <= 0 || s.hPx <= 0)) {
         const w = Math.max(1, s.lnWPx ?? 1)
@@ -68,8 +69,7 @@ export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
             : s.prst === 'flowChartTerminator'
               ? `${Math.min(s.wPx, s.hPx) / 2}px`
               : '0'
-      const para = s.paras?.[0]
-      const align = s.align ?? para?.align
+      const align = s.align ?? s.paras?.[0]?.align
       const style = [
         `left:${s.xPx}px`,
         `top:${s.yPx}px`,
@@ -79,7 +79,6 @@ export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
         s.fillHex ? `background:${fillOf(s.fillHex, s.fillAlpha)}` : '',
         clipOf(s) ? `clip-path:${clipOf(s)}` : '',
         align === 'left' || align === 'right' ? `text-align:${align};justify-content:${align}` : '',
-        s.rtl || para?.rtl ? 'direction:rtl' : '',
         s.lnHex && !clipOf(s)
           ? `border:${Math.max(1, s.lnWPx ?? 1)}px solid #${s.lnHex};box-sizing:border-box`
           : '',
@@ -107,7 +106,15 @@ export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
         const turn = s.textBox ? (s.textBox.rotDeg ?? 0) - (s.rotDeg ?? 0) : 0
         const text: Record<string, string> = { class: 'doc-diagram-text' }
         if (turn) text.style = `transform:rotate(${turn}deg)`
-        kids.push(['span', text, s.texts.join('\n')])
+        const lines: DomSpec[] | undefined = s.paras?.some((p) => p.rtl)
+          ? s.paras.map((p) => [
+              'span',
+              { style: `display:block${p.rtl ? ';direction:rtl' : ''}` },
+              // an empty block would have no height
+              p.text || '\u00a0',
+            ])
+          : undefined
+        kids.push(['span', text, ...(lines ?? [s.texts.join('\n')])])
       }
       // our own diagrams name their nodes: a click picks one for the node panel
       const node: Record<string, string> = s.nodeId ? { 'data-node-id': s.nodeId } : {}

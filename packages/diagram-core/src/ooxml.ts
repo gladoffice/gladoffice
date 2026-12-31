@@ -5,7 +5,7 @@
 // keeps the drawing passthrough), and the data, layout, quick style and colours parts
 // written from it.
 import { XMLParser } from 'fast-xml-parser'
-import { firstStrongDir } from '@gladoffice/platform/text-direction'
+import { rtlParagraphs } from '@gladoffice/platform/text-direction'
 import {
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
@@ -294,14 +294,14 @@ export const smartArtGuid = (n: number, i: number) =>
   `{${n.toString(16).padStart(8, '0')}-0000-4000-8000-${i.toString(16).padStart(12, '0')}}`.toUpperCase()
 
 function textBody(text: string): string {
-  const pPr = firstStrongDir(text) === 'rtl' ? '<a:pPr rtl="1"/>' : ''
-  const paras = text
-    .split('\n')
-    .map((line) =>
-      line
-        ? `<a:p>${pPr}<a:r><a:rPr lang="en-US"/><a:t>${escapeText(line)}</a:t></a:r></a:p>`
-        : `<a:p>${pPr}<a:endParaRPr lang="en-US"/></a:p>`,
-    )
+  const lines = text.split('\n')
+  const rtl = rtlParagraphs(lines)
+  const paras = lines.map((line, i) => {
+    const pPr = rtl[i] ? '<a:pPr rtl="1"/>' : ''
+    return line
+      ? `<a:p>${pPr}<a:r><a:rPr lang="en-US"/><a:t>${escapeText(line)}</a:t></a:r></a:p>`
+      : `<a:p>${pPr}<a:endParaRPr lang="en-US"/></a:p>`
+  })
   return `<dgm:t><a:bodyPr/><a:lstStyle/>${paras.join('')}</dgm:t>`
 }
 
@@ -425,8 +425,8 @@ export function drawingShapesXml(
     const body = s.texts
       ? `<dsp:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${algn === 'ctr' ? 'ctr' : 't'}"/><a:lstStyle/>${s.texts
           .map(
-            (line) =>
-              `<a:p><a:pPr algn="${algn}"${s.rtl ? ' rtl="1"' : ''}/>${
+            (line, i) =>
+              `<a:p><a:pPr algn="${algn}"${s.paras?.[i]?.rtl ? ' rtl="1"' : ''}/>${
                 line
                   ? `<a:r><a:rPr lang="en-US" sz="${size}"><a:solidFill><a:srgbClr val="${s.textColorHex ?? '000000'}"/></a:solidFill></a:rPr><a:t>${escapeText(line)}</a:t></a:r>`
                   : `<a:endParaRPr lang="en-US" sz="${size}"/>`

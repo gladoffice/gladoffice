@@ -37,11 +37,18 @@ declare module '@tiptap/core' {
   }
 }
 
-/** tells the editor the document's theme colours; the diagrams already drawn take them */
-export async function setSmartArtTheme(editor: Editor, colors: ThemeColors | null): Promise<void> {
+/** tells the editor the document's theme colours; the diagrams already drawn take them, those of
+ * the opened file only when the theme was `changed` since */
+export async function setSmartArtTheme(
+  editor: Editor,
+  colors: ThemeColors | null,
+  changed: boolean,
+): Promise<void> {
   editor.storage.smartArtPick.themeColors = colors
-  if (editor.state.doc.children.some((node) => node.attrs.genDiagram))
-    (await import('./smartart')).redrawSmartArt(editor)
+  const drawn = (attrs: Record<string, unknown>) =>
+    changed ? diagramOfAttrs(attrs) : attrs.genDiagram
+  if (editor.state.doc.children.some((node) => drawn(node.attrs)))
+    (await import('./smartart')).redrawSmartArt(editor, changed)
 }
 
 export const SmartArtPickExtension = Extension.create<object, SmartArtStorage>({

@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 404           |
-| pptx-engine  | `6f20ab6380`    | 1461          |
+| pptx-engine  | `6f20ab6380`    | 1462          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3809          |
@@ -271,7 +271,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `tests/glad/animation-chart-build.test.ts`. Deleting the last animated shape keeps a sound that
   plays on its own. Test: `tests/animation-prune-bounded.test.ts`.
 - `src/parse.ts`: a SmartArt's own parts for our tree (`src/glad/diagram-data.ts`), and one laid out
-  for want of a drawing in the direction its data says (`src/glad/mirror-shapes.ts`). Test:
+  for want of a drawing in the direction its data and its letters say (`src/glad/mirror-shapes.ts`;
+  `package.json` has `platform` for the direction of letters). Test:
   `packages/pptx-artboard/tests/smartart-diagram.test.ts`, also for `src/resource-cleanup.ts`: its
   stored drawing goes with the last data part that names it.
 - `src/embedded-fonts.ts`: the letters of a SmartArt's drawing. Test: `tests/embedded-fonts.test.ts`.

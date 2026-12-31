@@ -2,7 +2,7 @@
 // A laid-out diagram as flat shapes in PowerPoint's default look, for the editors that draw
 // it as a picture of shapes (Docs) and for the Word drawing part (docs/spec/smartart.md,
 // PowerPoint and Word). The artboard element builds its own children from the same colours.
-import { firstStrongDir } from '@gladoffice/platform/text-direction'
+import { rtlParagraphs } from '@gladoffice/platform/text-direction'
 import type { GraphLink, Point } from './graph'
 import { layoutDiagram, layoutGraph, type Rect } from './layout'
 import { isGraphLayout, type Diagram } from './model'
@@ -28,7 +28,7 @@ export interface DrawnShape {
   hPx: number
   /** a DrawingML preset; absent with `points` (a custom outline) */
   prst?: string
-  /** a line from the top right to the bottom left */
+  /** a line or a curve from the top right to the bottom left */
   flipH?: boolean
   /** a custom outline, fractions of the box */
   points?: [number, number][]
@@ -38,8 +38,8 @@ export interface DrawnShape {
   lnHex?: string
   lnWPx?: number
   texts?: string[]
-  /** its paragraphs run from right to left */
-  rtl?: boolean
+  /** `texts` with their directions, when one runs from right to left */
+  paras?: { text: string; rtl?: boolean }[]
   fontSizePt?: number
   textColorHex?: string
   align?: 'center' | 'left' | 'right'
@@ -63,9 +63,32 @@ const r2 = (v: number) => Math.round(v * 100) / 100
 
 const place = (r: Rect) => ({ xPx: r2(r.x), yPx: r2(r.y), wPx: r2(r.width), hPx: r2(r.height) })
 const halfPoints = (px: number) => Math.round(px * 0.75 * 2) / 2
-const written = (text: string) => ({
-  texts: text.split('\n'),
-  ...(firstStrongDir(text) === 'rtl' ? { rtl: true } : {}),
+const written = (text: string): Pick<DrawnShape, 'texts' | 'paras'> => {
+  const texts = text.split('\n')
+  const rtl = rtlParagraphs(texts)
+  if (!rtl.includes(true)) return { texts }
+  return {
+    texts,
+    paras: texts.map((line, i) => ({ text: line, ...(rtl[i] ? { rtl: true } : {}) })),
+  }
+}
+
+/** a line, or a mind map's curve, between two points */
+const lineShape = (
+  [x1, y1]: Point,
+  [x2, y2]: Point,
+  lnHex: string,
+  lnWPx: number,
+  prst = 'line',
+): DrawnShape => ({
+  xPx: r2(Math.min(x1, x2)),
+  yPx: r2(Math.min(y1, y2)),
+  wPx: r2(Math.abs(x2 - x1)),
+  hPx: r2(Math.abs(y2 - y1)),
+  prst,
+  lnHex,
+  lnWPx,
+  ...((x2 - x1) * (y2 - y1) < 0 ? { flipH: true } : {}),
 })
 
 const GRAPH_PRESET = {
@@ -75,55 +98,43 @@ const GRAPH_PRESET = {
   diamond: 'flowChartDecision',
 } as const
 
-/** a link as one outline, its arrow with it: what draws a flat shape draws no thick path */
-function linkShape(link: GraphLink, palette: DiagramPalette): DrawnShape {
-  const along = link.kind === 'curved' ? curvePoints(link) : link.points.slice()
-  const half = link.width / 2
-  const head = link.arrow ? link.width * 4.5 : 0
-  const tip = along.at(-1)!
-  const [px, py] = along.at(-2)!
-  const last = Math.hypot(tip[0] - px, tip[1] - py) || 1
-  const [ux, uy] = [(tip[0] - px) / last, (tip[1] - py) / last]
-  const neck: Point = [tip[0] - ux * Math.min(head, last), tip[1] - uy * Math.min(head, last)]
-  if (head) along[along.length - 1] = neck
-  const sides: [Point[], Point[]] = [[], []]
-  along.forEach(([x, y], i) => {
-    const [a, b] = [along[Math.max(0, i - 1)]!, along[Math.min(along.length - 1, i + 1)]!]
-    const unit = (p: Point, q: Point): Point => {
-      const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
-      return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]
-    }
-    const before = unit(i ? a : [x, y], i ? [x, y] : b)
-    const after = unit(i < along.length - 1 ? [x, y] : a, i < along.length - 1 ? b : [x, y])
-    // the corner of the two segments' edges
-    const turn = 1 + before[0] * after[0] + before[1] * after[1]
-    const [nx, ny] = [-(before[1] + after[1]) / turn, (before[0] + after[0]) / turn]
-    sides[0].push([x + nx * half, y + ny * half])
-    sides[1].push([x - nx * half, y - ny * half])
+/** a link as presets that a reopened Word file still says: its segments, and a triangle as head */
+function linkShapes(link: GraphLink, palette: DiagramPalette): DrawnShape[] {
+  const { points, width } = link
+  const color = hex(linkColor(link, palette))
+  const segment = (from: Point, to: Point, prst?: string) =>
+    lineShape(from, to, color, r2(width), prst)
+  const tip = points.at(-1)!
+  if (link.kind === 'curved') return [segment(points[0]!, tip, 'curvedConnector3')]
+  const last = points.length - 1
+  const head = link.arrow ? width * 4.5 : 0
+  const shapes = points.slice(1).map((to, i) => {
+    const from = points[i]!
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1
+    const [ux, uy] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length]
+    // half the width further at a corner, which two flat ends would leave open
+    const start = i ? -width / 2 : 0
+    const end = i + 1 < last ? length + width / 2 : Math.max(start, length - head)
+    return segment(
+      [from[0] + ux * start, from[1] + uy * start],
+      [from[0] + ux * end, from[1] + uy * end],
+    )
   })
-  const wing = head * 0.45
-  const barbs: Point[] = head
-    ? [[neck[0] - uy * wing, neck[1] + ux * wing], tip, [neck[0] + uy * wing, neck[1] - ux * wing]]
-    : []
-  const outline = [...sides[0], ...barbs, ...sides[1].reverse()]
-  const [xs, ys] = [outline.map((p) => p[0]), outline.map((p) => p[1])]
-  const [x, y] = [Math.min(...xs), Math.min(...ys)]
-  const [w, h] = [Math.max(...xs) - x || 1, Math.max(...ys) - y || 1]
-  return {
-    ...place({ x, y, width: w, height: h }),
-    points: outline.map(([a, b]) => [(a - x) / w, (b - y) / h]),
-    fillHex: hex(linkColor(link, palette)),
+  if (head) {
+    const [px, py] = points[last - 1]!
+    const length = Math.hypot(tip[0] - px, tip[1] - py) || 1
+    const [ux, uy] = [(tip[0] - px) / length, (tip[1] - py) / length]
+    const [w, h] = [head * 0.9, Math.min(head, length)]
+    const middle = [tip[0] - (ux * h) / 2, tip[1] - (uy * h) / 2] as const
+    shapes.push({
+      ...place({ x: middle[0] - w / 2, y: middle[1] - h / 2, width: w, height: h }),
+      prst: 'triangle',
+      fillHex: color,
+      // the preset points up
+      rotDeg: r2(((Math.atan2(uy, ux) * 180) / Math.PI + 450) % 360),
+    })
   }
-}
-
-/** a mind map's curve, level at both ends, as the artboard's curved connector */
-function curvePoints({ points }: GraphLink): Point[] {
-  const [[x0, y0], [x1, y1]] = [points[0]!, points.at(-1)!]
-  return Array.from({ length: 17 }, (_, i) => {
-    const t = i / 16
-    const ease = t * t * (3 - 2 * t)
-    return [x0 + (x1 - x0) * (1.5 * t * (1 - t) + t * t * t), y0 + (y1 - y0) * ease]
-  })
+  return shapes
 }
 
 function graphDrawing(
@@ -133,7 +144,7 @@ function graphDrawing(
   palette: DiagramPalette,
 ): DrawnShape[] {
   const graph = layoutGraph(diagram, width, height)
-  const shapes = graph.links.map((link) => linkShape(link, palette))
+  const shapes = graph.links.flatMap((link) => linkShapes(link, palette))
   for (const box of graph.boxes) {
     const colors = boxColors(box, palette)
     const inBox = (r: Rect) => place({ ...r, x: box.x + r.x, y: box.y + r.y })
@@ -194,17 +205,7 @@ export function diagramDrawing(
         fillHex: hex(DIAGRAM_COLORS.arrow),
         ...(c.rotation ? { rotDeg: r2(c.rotation) } : {}),
       })
-    else
-      shapes.push({
-        xPx: r2(Math.min(c.x1, c.x2)),
-        yPx: r2(Math.min(c.y1, c.y2)),
-        wPx: r2(Math.abs(c.x2 - c.x1)),
-        hPx: r2(Math.abs(c.y2 - c.y1)),
-        prst: 'line',
-        lnHex: hex(DIAGRAM_COLORS.accents[0]!),
-        lnWPx: 2,
-        ...((c.x2 - c.x1) * (c.y2 - c.y1) < 0 ? { flipH: true } : {}),
-      })
+    else shapes.push(lineShape([c.x1, c.y1], [c.x2, c.y2], hex(DIAGRAM_COLORS.accents[0]!), 2))
   for (const item of out.nodes) {
     const s = item.shape
     if (s)

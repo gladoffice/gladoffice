@@ -93,8 +93,9 @@ in the core.
 - **Right to left** (`rtl`, Model) every layout is its own mirror image, as PowerPoint's Right to
   Left button makes it: the first node on the right, lists hanging from the right, a cycle
   counterclockwise, chevrons and arrows turned half round so that they point the reading way.
-  Text is never mirrored: its boxes stay upright, and each text has the direction of its own
-  letters.
+  Text is never mirrored: its boxes stay upright, and each paragraph has the direction of its own
+  letters, one without letters that of its text (`rtlParagraphs`, `@gladoffice/platform/text-direction`,
+  for the page, Word and PowerPoint alike).
 - PowerPoint layout ids (`LAYOUT_IDS`, `@gladoffice/diagram-core/ooxml`; the uniqueId
   is `urn:microsoft.com/office/officeart/2005/8/layout/<id>`): `default`, `vList2`,
   `process1`, `chevron1`, `cycle2`, `orgChart1` (`hierarchy1` also imports as
@@ -239,7 +240,8 @@ assistants go. It is one undo step, and nothing changes before it.
   to it; its paragraphs with right-to-left text have `rtl="1"`. One that runs from the left is
   written without that point. Read, the same variable says the direction, in Word files too: an
   Arabic diagram without it runs from the left, as Office shows it. A `.pptx` diagram laid out from
-  its data for want of a drawing is mirrored by it (pptx-engine `glad/mirror-shapes.ts`). The root names and
+  its data for want of a drawing is mirrored by it (pptx-engine `glad/mirror-shapes.ts`); a picture
+  in it only changes its place. The root names and
   variables of `default`, `process1`, `process2` and `orgChart1` are those of real files; the
   others are from Office's definitions as known and need a check by hand in PowerPoint.
 - **One rule on a save:** a diagram the save does not keep byte for byte is written from its
@@ -349,7 +351,8 @@ afterBlockIndex? }` and `edit_smart_art { blockIndex, ops }` (ops are diagram-co
   `a picked SVG becomes a PNG node picture and an undrawable one is refused`,
   `the node panel actions are diagram-core’s and refuse what cannot apply`,
   `right-to-left diagrams in Docs run from the right, with right-to-left paragraphs in the file`,
-  `text on an arrow that Word turned half round stands upright, and a flipped arrow points left`;
+  `text on an arrow that Word turned half round stands upright, and a flipped arrow points left`,
+  `each paragraph of a node has the direction of its own letters`;
   apps/docs/tests/section-layout-edited-block-save.test.ts: `reaches a section break kept in
 an edited SmartArt’s paragraph`; packages/cli/tests/docx-smartart.test.ts: `docs apply
 insertSmartArt then editSmartArt saves Word SmartArt with the edited outline`;
@@ -383,6 +386,7 @@ Unit (packages/diagram-core/tests):
 - `a right-to-left outline lays out as the mirror image, its arrows pointing left`
 - `a right-to-left diagram says so on its root presentation point, as PowerPoint writes it`
 - `right-to-left texts are right-to-left paragraphs, and a list hangs from the right`
+- `each paragraph of a node has the direction of its own letters in the file`
 
 Artboard (packages/artboard/src/smartart):
 
@@ -399,6 +403,7 @@ Artboard (packages/artboard/src/smartart):
 - `the node panel sets and removes a node picture, from the document only`
 - `a diagram survives a .glad save and open`
 - `a right-to-left diagram runs from the right, and a text of the other direction turns it`
+- `each paragraph of a node has the direction of its own letters`
 - `a kept text box changes sides with its diagram, centred text stays`
 - `Arabic typed into the first node turns the diagram round in the step of the typing`
 - `SmartArt runs from the right in Arabic, and from the left again in English` (src/translate)

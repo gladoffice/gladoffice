@@ -114,12 +114,12 @@ export function smartArtActionAttrs(
 }
 
 /** draws the diagrams that the save will draw in the theme's colours again; no undo step, as the
- * theme change is none */
-export function redrawSmartArt(editor: Editor): void {
+ * theme change is none. `opened`: also those the file has, which the save then draws too */
+export function redrawSmartArt(editor: Editor, opened: boolean): void {
   if (editor.isDestroyed) return
   const { tr } = editor.state
   tr.doc.forEach((node, pos) => {
-    const diagram = node.attrs.genDiagram as Diagram | null
+    const diagram = opened ? diagramOfAttrs(node.attrs) : (node.attrs.genDiagram as Diagram | null)
     const was = node.attrs.diagramDisplay as DiagramDisplay | null
     if (!diagram || !was || !isGraphLayout(diagram.layout)) return
     const now = {
@@ -127,7 +127,7 @@ export function redrawSmartArt(editor: Editor): void {
       ...diagramDisplayOf(diagram, was.widthPx, was.heightPx, colorsOf(editor)),
     }
     if (JSON.stringify(now.shapes) !== JSON.stringify(was.shapes))
-      tr.setNodeAttribute(pos, 'diagramDisplay', now)
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, genDiagram: diagram, diagramDisplay: now })
   })
   if (tr.docChanged) editor.view.dispatch(tr.setMeta('addToHistory', false))
 }

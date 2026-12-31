@@ -16,7 +16,7 @@ import {
   type DiagramOp,
   type NodeGeometry,
 } from '@gladoffice/diagram-core'
-import { firstStrongDir } from '@gladoffice/platform/text-direction'
+import { firstStrongDir, rtlParagraphs } from '@gladoffice/platform/text-direction'
 import type {
   CanvasElement,
   GroupElement,
@@ -107,10 +107,12 @@ const SWAPPED = { left: 'right', right: 'left' } as const
 /** gives a kept box its new text's direction; `turned`: the diagram runs the other way now */
 function redirect(el: TextElement, turned: boolean): void {
   if (turned && el.align in SWAPPED) el.align = SWAPPED[el.align as keyof typeof SWAPPED]
-  const dir = firstStrongDir(el.text)
+  // a text without letters says nothing: it stays as it was
+  if (!firstStrongDir(el.text)) return
   const now = textParagraphs(el)
+  const rtl = rtlParagraphs(now.map((p) => p.runs.map((r) => r.text).join('')))
   // the box's own side is the layout's, so only a paragraph aligned on its own moves
-  const next = dir ? now.map((p) => directed(p, dir === 'rtl', { align: 'center' })) : now
+  const next = now.map((p, i) => directed(p, rtl[i]!, { align: 'center' }))
   if (next.some((p, i) => p !== now[i])) setParagraphs(el, next)
 }
 

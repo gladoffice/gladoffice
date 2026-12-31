@@ -27,7 +27,7 @@ describe('diagram drawing', () => {
   it('right-to-left texts are right-to-left paragraphs, and a list hangs from the right', () => {
     const d = createDiagram('vertical-bullet-list', ['عنوان', 'سطر?', 'Latin'], [0, 1, 1])
     const shapes = diagramDrawing(d, 600, 400).filter((s) => s.texts)
-    expect(shapes.map((s) => [s.align, s.rtl])).toEqual([
+    expect(shapes.map((s) => [s.align, s.paras?.[0]?.rtl])).toEqual([
       ['center', true],
       ['right', true],
       ['right', undefined],
@@ -35,6 +35,18 @@ describe('diagram drawing', () => {
     const xml = drawingShapesXml(shapes, 1)
     expect(xml[1]).toContain('<a:pPr algn="r" rtl="1"/>')
     expect(xml[2]).toContain('<a:pPr algn="r"/>')
+  })
+
+  it('each paragraph of a node has the direction of its own letters in the file', () => {
+    // a number has none of its own: the text's
+    const d = createDiagram('basic-list', ['خطة\nReady?\n2026'])
+    const said = (xml: string, text: string) =>
+      new RegExp(`<a:pPr([^>]*)/>(?:(?!</a:p>).)*<a:t>${text}`).exec(xml)?.[1]?.includes('rtl="1"')
+    for (const xml of [
+      dataModelXml(d, 1, 'rId1'),
+      drawingShapesXml(diagramDrawing(d, 600, 400), 1).join(''),
+    ])
+      expect(['خطة', 'Ready', '2026'].map((text) => !!said(xml, text))).toEqual([true, false, true])
   })
 
   it('a mind map and a flowchart take the theme’s colours, the other layouts Office’s', () => {

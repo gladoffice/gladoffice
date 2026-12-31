@@ -111,10 +111,11 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
   fewest boxes and links and is shortest. A label lies beside its link where it covers least.
 - **Right to left** (smartart.md, Model, `rtl`): when the first letter with a direction in the
   outline is Hebrew or Arabic, the drawing is mirrored: the first branches go left, a flowchart to
-  the right goes left. Each text has the direction of its own letters, in Docs and its files too.
+  the right goes left. Each paragraph has the direction of its own letters, in Docs and its files too.
 - **Look:** the document's theme: accents, the page's own light or dark ground, the minor font. In
-  Docs the theme's accents and its first dark and light colour (`themePalette`): a diagram that
-  Docs made or edited takes a new theme at once and is saved in it. A
+  Docs the theme's accents and its first dark and light colour (`themePalette`): a diagram takes a
+  new theme at once and is saved in it, also through the CLI; one of an opened file stays as the
+  file has it until then. A
   main shape is filled with its accent and has white or black text, whichever reads better; the
   others have a tint of it. The other ten layouts keep Office's colours. A node's or a link's look
   that the user changed stays; a look the layout gave follows the node's new place or kind. A link
@@ -187,7 +188,9 @@ list show kinds, labels and links.
 - **PowerPoint:** a group of shapes, each with its text box over it as in a SmartArt's drawing,
   and PowerPoint connectors joined to the shapes (`stCxn`, `endCxn`; `bend` is `adj1`). PowerPoint has no such SmartArt, so the outline is not
   in the file, the export says so (`smartart-shapes`), and the file opens here as a group of shapes.
-- **Word:** as every diagram: SmartArt parts with our drawing. The data part names the nearest
+- **Word:** as every diagram: SmartArt parts with our drawing. A link is written in presets, which
+  Docs reads again: `line` segments with a `triangle` as head, a mind map's curve as
+  `curvedConnector3`. The data part names the nearest
   layout Office has (`hierarchy2`, `process2`, `process1`), which Word uses when it lays the diagram
   out again, and an extension of ours with the layout, kinds, labels, links and collapsed nodes by point id, so it
   comes back here as it was. A diagram without that extension is Word's own.
@@ -236,7 +239,9 @@ packages/pptx-artboard/tests/graph-diagram.test.ts: `a flowchart is shapes with 
 connectors in PowerPoint`, `a bent connector keeps its bend through PowerPoint`.
 packages/docs-core/tests/smartart-docs.test.ts: `a flowchart in Docs is drawn, edited and saved as
 Word SmartArt`, `a flowchart in Docs takes the document’s theme colours, on the page and in the saved
-file`; packages/diagram-core/tests/drawing.test.ts: `a mind map and a flowchart take the theme’s
+file`, `the links of a flowchart and a mind map keep their shape through a Word file`;
+packages/cli/tests/docx-smartart.test.ts: `docs apply setDesign gives a flowchart of the file the new
+theme’s colours`; packages/diagram-core/tests/drawing.test.ts: `a mind map and a flowchart take the theme’s
 colours, the other layouts Office’s`. E2E (e2e/web/mind-map.spec.ts, Chromium): `a mind map grows by Tab and Enter and
 undoes step by step`, `a flowchart is edited as an outline`, `a branch is dragged onto another node`;
 e2e/web/docs-design-layout.spec.ts: `a flowchart takes a new theme at once and goes back with its undo`.
