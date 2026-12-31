@@ -322,8 +322,17 @@ it('with Track Changes on, words typed over a paragraph break leave each bookmar
       { First: 'Alpha' },
     ]),
   ]
+  // a third paragraph the selection ends in
+  cases.push([
+    (e) => {
+      e.commands.setTextSelection(after(e, 'Alpha'))
+      press(e, 'Enter')
+      typeOver(e, e.state.selection.from, after(e, 'Tail', 2), 'Q')
+    },
+    { First: 'Alpha' },
+  ])
   for (const tail of ['', p('Tail')])
-    for (const [i, [act, accepted]] of cases.entries())
+    for (const [i, [act, accepted]] of cases.slice(0, tail ? undefined : -1).entries())
       for (const settle of [acceptAllRevisions, rejectAllRevisions]) {
         const expected = settle === rejectAllRevisions ? whole : accepted
         const { bytes } = saved(
