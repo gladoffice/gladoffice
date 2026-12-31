@@ -2051,6 +2051,7 @@
   "packages/artboard/src/i18n/locales|Brochure": ["fr", "it", "nl"],
   "packages/artboard/src/i18n/locales|Camera": ["nl"],
   "packages/artboard/src/i18n/locales|Camera|3D space": ["it", "nl"],
+  "packages/artboard/src/i18n/locales|Camera|webcam": ["nl", "vi"],
   "packages/artboard/src/i18n/locales|Canvas": ["nl"],
   "packages/artboard/src/i18n/locales|Caustics": ["nl"],
   "packages/artboard/src/i18n/locales|Chevron": ["fr", "id"],
