@@ -14,7 +14,15 @@ import appImageTarget from 'app-builder-lib/out/targets/appimage/AppImageTarget.
 import { LinuxTargetHelper } from 'app-builder-lib/out/targets/LinuxTargetHelper.js'
 import { validateConfiguration } from 'app-builder-lib/out/util/config/config.js'
 import { en as siteEn } from '@gladoffice/web/site/en.ts'
-import { LINUX_APP_ID, appManifest, builderConfig, loadMenuWords, refreshFeed } from './package.mjs'
+import {
+  LINUX_APP_ID,
+  appManifest,
+  builderConfig,
+  librariesFor,
+  loadMenuWords,
+  refreshFeed,
+  rpmAfterRemove,
+} from './package.mjs'
 import { RELEASE_ASSETS } from './release-assets.mjs'
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
@@ -57,9 +65,11 @@ test('the AppImage launcher action runs the AppImage, which puts nothing on the 
   // reference to a nested object it copies: a desktop under linux took the AppImage's Exec into
   // the .deb as well, so each target has its own
   assert.equal(config.linux.desktop, undefined)
-  const options = { deb: config.deb, appImage: config.appImage }
-  assert.equal(options.deb.desktop.entry.Actions, 'quickbar;')
-  assert.equal(options.deb.desktop.desktopActions.quickbar.Exec, 'gladoffice --quickbar')
+  const options = { deb: config.deb, rpm: config.rpm, appImage: config.appImage }
+  for (const { desktop } of [options.deb, options.rpm]) {
+    assert.equal(desktop.entry.Actions, 'quickbar;')
+    assert.equal(desktop.desktopActions.quickbar.Exec, 'gladoffice --quickbar')
+  }
   // AppRun is what the AppImage's main Exec runs, which the integration tools rewrite
   assert.equal(options.appImage.desktop.entry.Actions, 'quickbar;')
   assert.equal(options.appImage.desktop.desktopActions.quickbar.Exec, 'AppRun --quickbar')
@@ -96,17 +106,19 @@ async function desktopEntries() {
   const helper = new LinuxTargetHelper(packager)
   return {
     deb: await helper.computeDesktopEntry({ ...config.linux, ...config.deb }),
+    rpm: await helper.computeDesktopEntry({ ...config.linux, ...config.rpm }),
     appImage: await new appImageTarget.default(null, packager, helper, '/o').desktopEntry.value,
   }
 }
 
-test('each Linux desktop file has one field code: the .deb takes paths, the AppImage URIs', async () => {
+test('each Linux desktop file has one field code: the .deb and the .rpm take paths, the AppImage URIs', async () => {
   // the .deb's entry below spreads linux under deb, which only matches the build's merge while
   // linux holds no executableArgs of its own
   assert.equal(config.linux.executableArgs, undefined)
-  const { deb, appImage } = await desktopEntries()
+  const { deb, rpm, appImage } = await desktopEntries()
   const exec = (text) => text.match(/^Exec=(.*)$/m)[1]
   assert.equal(exec(deb), '/opt/GladOffice/gladoffice %F')
+  assert.equal(rpm, deb)
   // electron-builder's AppImage target always appends %U, so its executableArgs are empty
   // (unset would add --no-sandbox) and per target: deepAssign unites a target's array with
   // linux's; launchArgv reads the file: URIs
@@ -185,9 +197,9 @@ test('the packages are named as the release assets, with no version', () => {
   assert.equal(base.deb.artifactName, RELEASE_ASSETS['linux-deb'])
   assert.equal(base.nsis.artifactName, RELEASE_ASSETS['windows-setup'])
   assert.doesNotMatch(base.dmg.artifactName, /\d+\.\d+|\$\{version\}/)
-  // the .rpm is Beta (owner decision, 2026-12-11)
+  // a release has no .rpm yet: it is built only when package.mjs is asked for it
   assert.deepEqual(base.linux.target, ['deb', 'AppImage'])
-  assert.equal(base.rpm, undefined)
+  assert.ok(!Object.values(RELEASE_ASSETS).includes(base.rpm.artifactName))
   // electron-updater reads latest*.yml from the GitHub release (Updates)
   assert.deepEqual(base.publish, {
     provider: 'github',
@@ -256,6 +268,32 @@ test('the Linux packages install the MIME definitions, the apt key and the notic
       target,
     )
   assert.equal(config.nsis.perMachine, false)
+})
+
+test('the .rpm installs what the .deb does, without the apt key, and removes all of it', () => {
+  const files = (target) => target.fpm.filter((arg) => arg.includes('='))
+  assert.deepEqual(
+    files(config.rpm),
+    files(config.deb).filter((arg) => !arg.endsWith('/gladoffice.gpg')),
+  )
+  // libraries by name, which Fedora's and openSUSE's differently named packages both provide
+  for (const need of base.rpm.depends) assert.match(need, /^(lib.+\.so.*\(\)\(64bit\)|xdg-utils)$/)
+  for (const own of ['/opt/GladOffice', '/usr/share/doc/gladoffice'])
+    assert.equal(config.rpm.fpm[config.rpm.fpm.indexOf(own) - 1], '--directories')
+  // an update runs the old package's removal script last, with the number of copies left
+  const script = rpmAfterRemove('#!/bin/sh\necho removed\n')
+  const run = (left) => spawnSync('sh', ['-c', script, 'postun', left], { encoding: 'utf8' }).stdout
+  if (process.platform !== 'win32') assert.deepEqual([run('1'), run('0')], ['', 'removed\n'])
+})
+
+test('only the Intel macOS app goes without ONNX Runtime', () => {
+  assert.deepEqual(librariesFor('darwin', 'x64'), ['tesseract'])
+  for (const [platform, arch] of [
+    ['darwin', 'arm64'],
+    ['linux', 'x64'],
+    ['win32', 'x64'],
+  ])
+    assert.deepEqual(librariesFor(platform, arch), ['onnxruntime', 'tesseract'])
 })
 
 test('the project’s own files are named absolutely, as electron-builder runs in the staged app', () => {
