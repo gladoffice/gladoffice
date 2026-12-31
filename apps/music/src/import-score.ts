@@ -13,9 +13,11 @@ import {
   importAbc,
   importMidi,
   importMusicXml,
+  MusicFileError,
   type ImportResult,
   type InterchangeNote,
   type MusicDoc,
+  type openMusicFile,
 } from '@gladoffice/music-core'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from './formats'
@@ -30,9 +32,16 @@ export function checkAgentScore(name: string, size: number): void {
     throw new Error('Choose a non-empty score file of at most 16 MiB.')
 }
 
-/** the Worker's answer: the result, or the converter's refusal with its name and limit */
-export type ImportAnswer =
-  ImportResult | { failed: { name: string; message: string; limit?: number } }
+/** What the Worker reads: `own` is a .gladmusic file, checked and not converted. */
+export interface WorkerFile {
+  name: string
+  bytes: Uint8Array
+  own?: boolean
+}
+export type OpenedScore = Awaited<ReturnType<typeof openMusicFile>>
+/** the Worker's answer: the result, or the refusal with its name, limit and path */
+export type WorkerAnswer<T> =
+  T | { failed: { name: string; message: string; limit?: number; path?: string } }
 
 export async function importScore(file: {
   name: string
@@ -55,6 +64,24 @@ export function exportNotation(
   return { bytes: new TextEncoder().encode(text), report }
 }
 
+async function inWorker<T extends object>(file: WorkerFile, signal?: AbortSignal): Promise<T> {
+  const worker = new Worker(new URL('./import-worker.ts', import.meta.url), { type: 'module' })
+  const answer = await runWorkerTask<WorkerAnswer<T>>(worker, file, {
+    signal,
+    failure: 'The importer failed.',
+  })
+  if (!('failed' in answer)) return answer
+  const { name, message, limit, path } = answer.failed
+  // the message has its path in front already
+  const error = path === undefined ? new Error(message) : new MusicFileError(message, '')
+  throw Object.assign(
+    error,
+    { name },
+    limit === undefined ? {} : { limit },
+    path === undefined ? {} : { path },
+  )
+}
+
 /**
  * The conversion in a Worker; aborting `signal` terminates it and rejects as a cancellation.
  * The answer is the converters' validated document as it is, not parsed again here.
@@ -65,13 +92,9 @@ export async function importInWorker(
 ): Promise<ImportResult> {
   // no Worker (tests, very old browsers): on this thread, its answer dropped on Cancel
   if (typeof Worker === 'undefined') return untilAborted(importScore(file), signal)
-  const worker = new Worker(new URL('./import-worker.ts', import.meta.url), { type: 'module' })
-  const answer = await runWorkerTask<ImportAnswer>(
-    worker,
-    { name: file.name, bytes: file.bytes },
-    { signal, failure: 'The importer failed.' },
-  )
-  if (!('failed' in answer)) return answer
-  const { name, message, limit } = answer.failed
-  throw Object.assign(new Error(message), { name }, limit === undefined ? {} : { limit })
+  return inWorker({ name: file.name, bytes: file.bytes }, signal)
 }
+
+/** `openMusicFile` in the Worker, for a file whose check would hold the page. */
+export const openInWorker = (file: { name: string; bytes: Uint8Array }): Promise<OpenedScore> =>
+  inWorker({ name: file.name, bytes: file.bytes, own: true })

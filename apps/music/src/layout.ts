@@ -32,6 +32,7 @@ import {
   fromNote,
   isDrumPreset,
   isRest,
+  lyricRows,
   OTTAVA_SHIFT,
   ottavaBar,
   overlaps,
@@ -532,7 +533,6 @@ function staffRoom(spec: SystemSpec, s: number) {
   let ottava = spec.staves[s]!.ottavaIn
   let words = 0
   let lyricBase = STAFF + 26
-  let verses = 0
   /** the highest note or stem, without its marks */
   let notes = 0
   for (const bar of spec.bars) {
@@ -581,7 +581,6 @@ function staffRoom(spec: SystemSpec, s: number) {
         if (line === '8vb' || line === '15mb') bottom = Math.max(bottom, STAFF + 60)
         else top = Math.min(top, -36)
       }
-      if (e.lyric?.length) verses = Math.max(verses, ...e.lyric.map((l) => l.verse ?? 1))
       if (e.dyn || e.hairpin || e.hairpinText) lyricBase = Math.max(lyricBase, STAFF + 50)
       if (e.pedal || e.pedalAt?.length) lyricBase = Math.max(lyricBase, STAFF + 80)
       if (isRest(e)) continue
@@ -630,7 +629,8 @@ function staffRoom(spec: SystemSpec, s: number) {
     if (barWords > 1) words = Math.max(words, 16)
   }
   top -= words
-  if (verses) bottom = Math.max(bottom, lyricBase + (verses - 1) * 20 + 5)
+  const rows = lyricRows(spec.bars.map((bar) => bar.events[s] ?? [])).length
+  if (rows) bottom = Math.max(bottom, lyricBase + (rows - 1) * 20 + 5)
   return { above: -top, below: bottom - STAFF, notes: -notes }
 }
 

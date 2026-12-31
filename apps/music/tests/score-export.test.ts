@@ -389,6 +389,28 @@ it('music score PDF keeps Arabic titles and words with ff, fi and fl whole', asy
   for (const text of ['أغنية', 'بلا', 'عنوان']) expect(pdf).toContain(text)
 })
 
+it('music score PDF reads Arabic-Indic digits inside a syllable back in their order', async () => {
+  const pdf = await pdfToText(
+    await exportScore(sung(['سلام١٢٣']), 'pdf', options(undefined, false)),
+  )
+  expect(pdf).toContain('١٢٣')
+  expect(pdf).toContain('سلام')
+})
+
+it('music score PDF reads a verse of both directions back in score order', async () => {
+  const words = ['one', 'שלום', 'two', 'עולם', 'three']
+  // the CLI's way: Times for the words it can draw, the others shaped
+  const pdf = await pdfToText(
+    await exportScore(sung(words), 'pdf', {
+      ...options(undefined, false),
+      standardText: true,
+    }),
+  )
+  const at = words.map((word) => pdf.indexOf(word))
+  expect(at).not.toContain(-1)
+  expect(at).toEqual([...at].sort((a, b) => a - b))
+})
+
 it('music score PDF names the characters no font can draw instead of dropping them silently', async () => {
   let missing = ''
   // Syriac: no GladOffice face; U+0591: in Heebo's range, not in its font

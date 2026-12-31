@@ -201,7 +201,7 @@ function fakeImportWorker() {
       this.importer = /import-worker/.test(String(url))
       if (this.importer) urls.push(String(url))
     }
-    postMessage(data: { name: string; bytes: Uint8Array }) {
+    postMessage(data: { name: string; bytes: Uint8Array; own?: boolean }) {
       if (!this.importer) return
       void import('../src/import-worker').then(async ({ convert }) => {
         const answer = await convert(data)
@@ -244,6 +244,36 @@ it('a notation file opened through the Worker names the XML part limit', async (
     await expect(editor(file('Big.mxl'))).rejects.toThrow(
       '“Big.mxl” could not be opened as a music score: one of its parts is larger than 64 MB',
     )
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('a long .gladmusic file is checked in the Worker, a short one on the page', async () => {
+  const worker = fakeImportWorker()
+  try {
+    const own = (bytes: Uint8Array): OfficeFile => ({ ...file('Own.gladmusic'), bytes })
+    const song = score()
+    const short = await editor(own(serialize(song)))
+    expect(worker.urls).toEqual([])
+    expect((await short.handle.save()).name).toBe('Own.gladmusic')
+
+    song.extensions = { test: { note: 'long '.repeat(25_000) } }
+    const text = new TextDecoder().decode(serialize(song))
+    const long = await editor(own(new TextEncoder().encode(text)))
+    expect(worker.urls).toHaveLength(1)
+    const saved = await long.handle.save()
+    expect(saved.name).toBe('Own.gladmusic')
+    expect(parseMusicFile(saved.bytes)).toEqual(parseMusicFile(text))
+
+    // a refusal says the same as on the page: another file's JSON, and where a field is wrong
+    const other = new TextEncoder().encode(JSON.stringify({ hello: 'x'.repeat(120_000) }))
+    const refusal = await editor(own(other)).catch((error: Error) => error)
+    expect(refusal).toBeInstanceOf(Error)
+    vi.stubGlobal('Worker', undefined)
+    const onPage = await editor(own(other)).catch((error: Error) => error)
+    expect((refusal as Error).message).toBe((onPage as Error).message)
+    expect((refusal as Error).message).not.toMatch(/format:/)
   } finally {
     vi.unstubAllGlobals()
   }
@@ -534,6 +564,22 @@ it('replaces the score when the host cannot open a new tab and displays export r
   expect(app.context.platform.dialogs.alert).toHaveBeenCalledWith(
     expect.stringContaining('velocity'),
     'Conversion report',
+  )
+})
+
+it('a score PDF whose fonts lack characters names them in the conversion report', async () => {
+  const app = await editor()
+  const alert = app.context.platform.dialogs.alert
+  await app.handle.exportAs!('pdf')
+  expect(alert).not.toHaveBeenCalled()
+  scoreExport.exportScore.mockImplementationOnce(async (...args: unknown[]) => {
+    ;(args[2] as { missing(chars: string): void }).missing('ܫܠ')
+    return new Uint8Array([1])
+  })
+  // the file goes out all the same
+  expect([...(await app.handle.exportAs!('pdf')).bytes]).toEqual([1])
+  await settle(() =>
+    expect(alert).toHaveBeenCalledExactlyOnceWith('Dropped: ܫ ܠ', 'Conversion report'),
   )
 })
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The score drawing's specs and drawn positions (notation.ts): bars, staves, systems, events.
 import type { KeyInfo, TimeSig, VoiceNo } from '@gladoffice/music-core'
-import type { Clef, OttavaLine, StaffEvent } from './staff-events'
+import type { Clef, LyricRow, OttavaLine, StaffEvent } from './staff-events'
 import type { BarMarks, RampSpan } from './layout'
 import type { SlurSpan } from './slur-spans'
 
@@ -116,8 +116,8 @@ export interface DrawnStaff {
   /** y of the tablature's top and bottom lines */
   tab?: { top: number; bottom: number }
   events: DrawnEvent[]
-  /** where `drawLyrics` puts this staff's words: verse lines from `base`, the verses drawn */
-  lyrics?: { base: number; line: number; size: number; verses: number[] }
+  /** where `drawLyrics` puts this staff's words: its lines (`rows`) from `base` down */
+  lyrics?: { base: number; line: number; size: number; rows: LyricRow[] }
 }
 export interface DrawnBar {
   section: string
