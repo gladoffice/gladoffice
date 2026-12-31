@@ -7,6 +7,7 @@ import { effectsOf, setEffects, setPlaysWithSlide } from '../animation/effects'
 import { elementLivingPlan, livingStep } from '../animation/living'
 import { fnv1a } from '../animation/random'
 import { createMedia } from '../media/media'
+import { LIVING_SOURCE_KEY } from './living-mark'
 import { picturePixels, within } from '../utils/picture-pixels'
 import type { ArtboardDocument, CanvasElement, GroupElement, ImageElement, Page } from '../types'
 
@@ -111,7 +112,7 @@ async function asClip(doc: ArtboardDocument, el: ImageElement): Promise<CanvasEl
     poster: made.poster,
     ...(el.name ? { name: el.name } : {}),
   })
-  Object.assign(out, { id: el.id, loop: true })
+  Object.assign(out, { id: el.id, loop: true, extensions: { [LIVING_SOURCE_KEY]: el } })
   // '' too: it marks the picture as decorative
   if (el.alt !== undefined) Object.assign(out, { alt: el.alt })
   if (el.link) out.link = el.link

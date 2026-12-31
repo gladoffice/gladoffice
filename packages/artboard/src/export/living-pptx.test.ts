@@ -48,6 +48,14 @@ vi.mock(import('./rasterize'), async (original) => ({
   },
 }))
 
+// jsdom's Uint8Array is not the one Node's TextEncoder makes, and JSZip refuses the latter
+class OwnTextEncoder extends TextEncoder {
+  override encode(text?: string) {
+    return Uint8Array.from(super.encode(text))
+  }
+}
+vi.stubGlobal('TextEncoder', OwnTextEncoder)
+
 const { withLivingVideos } = await import('./living-pptx')
 const { toPptx } = await import('./pptx-file')
 
@@ -139,6 +147,7 @@ describe('living pictures in PowerPoint', () => {
     expect(slide).toContain('repeatCount="indefinite"')
     expect(slide).toContain('playFrom(0.0)')
     expect(slide).toContain('descr="Waves at dusk"')
+    expect(slide).toContain('<glad:living ')
     expect(effects).not.toContain('living-photo')
   })
 

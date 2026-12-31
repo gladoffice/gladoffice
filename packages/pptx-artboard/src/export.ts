@@ -106,6 +106,8 @@ import {
   withOpacity,
 } from './export-paint'
 import { withAlt } from './alt-text'
+import { livingSource } from '@gladoffice/artboard/export/living-mark'
+import { markLiving } from './living'
 import { type PlaceholderSlot, engineRunLink, paragraphs, text } from './export-text'
 import {
   addEffects,
@@ -194,6 +196,7 @@ async function picture(
   if (el.opacity < 1) setPictureOpacity(slide, added.id, el.opacity)
   // an SVG's PNG is the fallback; PowerPoint 2016 and later draw the SVG itself
   addSvgBlip(opened, slide, added, el.src)
+  await markLiving(opened, slide, added, el, load)
   return true
 }
 
@@ -325,8 +328,11 @@ export async function writeElements(
           })
         if (!added) notice.push({ page: index, kind: 'media', element: name })
         else {
-          const { anchor } = opened.deck.slides[index]!.elements.at(-1)!
-          anchor.originalXml = withAlt(anchor.originalXml, el)
+          const slide = opened.deck.slides[index]!
+          const clip = slide.elements.at(-1)!
+          clip.anchor.originalXml = withAlt(clip.anchor.originalXml, el)
+          const living = livingSource(el)
+          if (living) await markLiving(opened, slide, clip, living, load, bytes)
         }
       } else if (el.type === 'model3d') {
         // PowerPoint 365's 3D model with the poster as its picture (scene3d-embed.md)

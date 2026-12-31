@@ -23,6 +23,7 @@ import type { CommentRef } from './comments'
 import type { EmbeddedFont } from './embedded-fonts'
 import type { FileEffects } from './file-effects'
 import type { ImportPicture } from './import-pictures'
+import type { LivingClip } from './living'
 import { frameMarkers } from './frame'
 
 export { note } from './import-pictures'
@@ -84,6 +85,8 @@ export interface PptxSource {
   >
   /** the effects a save writes as the file had them */
   effects?: FileEffects
+  /** the living pictures that are clips in the file, by element id */
+  living?: Record<string, LivingClip>
   /** the layouts saves took out of the file, by page id, as they were: an undo puts them back */
   removed?: Record<string, RemovedLayout>
 }
