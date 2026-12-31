@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Muat naik imej',
   'Edit text': 'Edit teks',
   'Crop image': 'Pangkas imej',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Gantikan imej',
   Copy: 'Salin',
   Cut: 'Potong',

@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Importer une image',
   'Edit text': 'Modifier le texte',
   'Crop image': 'Recadrer l’image',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Remplacer l’image',
   Copy: 'Copier',
   Cut: 'Couper',

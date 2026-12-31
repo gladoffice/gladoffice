@@ -78,6 +78,8 @@ export const en = {
   'Horizontal guide': 'Horizontal guide',
   'New shapes will look like this one': 'New shapes will look like this one',
   'Crop image': 'Crop image',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Replace image',
   Copy: 'Copy',
   Cut: 'Cut',

@@ -66,6 +66,8 @@ const IN_APP_ONLY = {
     'picture_replace',
     // the app's Export dialog; the CLI converts and renders instead (docs/spec/video.md, 6)
     'export_video',
+    // the user's own AI provider draws it; the CLI and MCP have no provider and no key
+    'generate_picture',
   ],
   // the open project's files; the CLI reads and edits any file with text_read and text_apply
   // (docs/spec/editors/code-text.md, Project folder)

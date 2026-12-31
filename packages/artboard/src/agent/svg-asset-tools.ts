@@ -9,6 +9,7 @@ import type { AgentToolCapability } from '@gladoffice/platform'
 import { queryPositions } from '@gladoffice/platform/search-lexicon'
 import type { SvgAsset, SvgSamplesModule } from '../host/capabilities'
 import type { ArtboardDocument, ImageElement, Page } from '../types'
+import { takePicture } from '../utils/crop'
 import { createImage } from '../utils/factory'
 import { pageHeight } from '../utils/pages'
 
@@ -149,16 +150,8 @@ interface SvgPicture {
  * frame as `picture_replace` crops (docs/spec/svg-editor.md, SVG assets). Changes `el`.
  */
 export function fillWithSvgPicture(el: ImageElement, { src, aspect }: SvgPicture): void {
-  el.generated = undefined
-  el.src = src
-  delete el.picture
-  delete el.pictureOrigin
+  takePicture(el, src, aspect)
   if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
-  el.naturalAspect = aspect
-  el.cropX = 0.5
-  el.cropY = 0.5
-  el.cropScale = 1
-  delete el.stretch
 }
 
 /**

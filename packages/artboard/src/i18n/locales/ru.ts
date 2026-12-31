@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Загрузить изображение',
   'Edit text': 'Изменить текст',
   'Crop image': 'Обрезать изображение',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Заменить изображение',
   Copy: 'Копировать',
   Cut: 'Вырезать',

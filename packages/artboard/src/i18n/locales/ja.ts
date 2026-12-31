@@ -35,6 +35,8 @@ export default {
   'Upload image': '画像をアップロード',
   'Edit text': 'テキストを編集',
   'Crop image': '画像をトリミング',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': '画像を置き換え',
   Copy: 'コピー',
   Cut: '切り取り',

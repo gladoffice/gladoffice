@@ -82,6 +82,7 @@ export default {
   resampleSmooth: 'Glatt',
   resampleNearest: 'Nächster Nachbar',
   contentFillToolHint: 'Zum Entfernen die Kontur des Objekts nachzeichnen',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Auswahl mit Inhalten aus der Umgebung füllen',
   selectAreaFirst: 'Zuerst einen Bereich auswählen',
   // English until translated

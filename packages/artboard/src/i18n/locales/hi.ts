@@ -36,6 +36,8 @@ export default {
   'Upload image': 'इमेज अपलोड करें',
   'Edit text': 'टेक्स्ट संपादित करें',
   'Crop image': 'इमेज क्रॉप करें',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'इमेज बदलें',
   Copy: 'कॉपी करें',
   Cut: 'कट करें',

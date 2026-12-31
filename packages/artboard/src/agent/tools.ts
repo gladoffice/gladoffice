@@ -33,6 +33,8 @@ interface ArtboardTools {
   common: AgentToolCapability[]
   /** with an image library */
   pictures: AgentToolCapability[]
+  /** while the user's AI provider makes pictures (docs/spec/generated-pictures.md) */
+  generated: AgentToolCapability[]
   /** the SVG assets (docs/spec/svg-editor.md, SVG assets): in every build */
   svgAssets: AgentToolCapability[]
   /** with the same picker data as the gallery Style filter */
@@ -172,7 +174,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'picture_search',
-        'Find pictures in the GladOffice picture library (pictures are never generated): query words match subjects (business/finance, food/desserts-baking, …) and styles; id (an image element) ranks them for that frame. Each hit: name, subject, styles, aspect. Then picture_replace.',
+        'Find pictures in the GladOffice picture library (ready pictures): query words match subjects (business/finance, food/desserts-baking, …) and styles; id (an image element) ranks them for that frame. Each hit: name, subject, styles, aspect. Then picture_replace.',
         {
           type: 'object',
           properties: {
@@ -193,6 +195,24 @@ export function artboardTools(): ArtboardTools {
           type: 'object',
           properties: { id: { type: 'string' }, name: { type: 'string' } },
           required: ['id', 'name'],
+        },
+      ),
+      effect: 'edit',
+    },
+  ]
+  const generated: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'generate_picture',
+        "Have the user's own AI provider draw one picture from prompt, which costs the user money and asks them first: only when they ask for a generated picture, or no library picture fits. Into the image element id in its frame's shape, else a new picture on the current page. One undo step.",
+        {
+          type: 'object',
+          properties: {
+            prompt: { type: 'string', maxLength: 4000, description: 'subject, setting, style' },
+            id: { type: 'string' },
+            shape: { enum: ['landscape', 'square', 'portrait'], description: 'without id' },
+          },
+          required: ['prompt'],
         },
       ),
       effect: 'edit',
@@ -314,6 +334,6 @@ export function artboardTools(): ArtboardTools {
       effect: 'edit',
     },
   ]
-  cache = { common, pictures, svgAssets, slides, templates, styles, video }
+  cache = { common, pictures, generated, svgAssets, slides, templates, styles, video }
   return cache
 }

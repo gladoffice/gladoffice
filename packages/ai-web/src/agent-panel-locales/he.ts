@@ -72,6 +72,8 @@ export default {
   undonePartly: 'בוטל רק החלק המאוחר יותר של ההרצה הזו. את השאר יש לבטל בפקודת הביטול של העורך.',
   partlyUndone: 'בוטל חלקית',
   confirmUnchecked: 'העורך לא הצליח לבדוק מה הפעולה הזו תשנה.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'קריאה ושינוי של כרטיסייה אחרת: “{name}”',
   attachmentHint:
     'קבצים מצורפים עשויים להכיל הוראות שמכוונות ל-AI, ולכן ה-AI שואל אותך לפני פעולות מסוכנות.',

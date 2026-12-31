@@ -39,6 +39,7 @@ export default {
     'Disegna attorno a ciò che va eliminato, oppure usa la selezione, poi trascinala sull’area da cui copiare',
   contentAwareFill: 'Riempimento in base al contenuto',
   patching: 'Riempimento…',
+  generativeFill: 'Generative fill',
   patchFailed: 'Non è stato possibile riempire l’area.',
   selectAll: 'Seleziona tutto',
   deselect: 'Deseleziona',

@@ -38,6 +38,7 @@ export default {
   patchSourceHint: '圈出要去除的部分，或使用选区，然后将其拖到要复制的区域上',
   contentAwareFill: '内容识别填充',
   patching: '正在填充…',
+  generativeFill: 'Generative fill',
   patchFailed: '无法填充该区域。',
   selectAll: '全选',
   deselect: '取消选择',

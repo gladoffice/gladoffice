@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { platform } from '@gladoffice/platform'
 import type { AgentDomain } from '@gladoffice/platform'
+import type { AiMakes } from '@gladoffice/platform/ai-makes'
 import type { AiConfiguration, Provider } from './types'
 import { PROVIDERS } from './types'
 import { en } from './locales/en'
@@ -451,6 +452,21 @@ export function isDeepSeekEndpoint(baseUrl: string | undefined): boolean {
   } catch {
     return false
   }
+}
+
+export function isOpenRouter(baseUrl: string | undefined): boolean {
+  try {
+    return new URL(baseUrl ?? '').origin === 'https://openrouter.ai'
+  } catch {
+    return false
+  }
+}
+/** What the provider can make on request (docs/spec/generated-pictures.md, Providers). */
+export function providerMakes(configuration: AiConfiguration | null | undefined): AiMakes {
+  if (!configuration || !usableConfiguration(configuration)) return 'none'
+  const { provider, baseUrl } = configuration
+  if (provider === 'openai' || provider === 'gemini') return 'fill'
+  return provider === 'custom' && isOpenRouter(baseUrl) ? 'pictures' : 'none'
 }
 
 /** Custom-endpoint model ids the app knows, with whether they read pictures. */

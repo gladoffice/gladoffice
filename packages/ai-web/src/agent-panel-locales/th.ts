@@ -72,6 +72,8 @@ export default {
   undonePartly: 'เลิกทำเฉพาะส่วนหลังของการทำงานครั้งนี้ ส่วนที่เหลือให้ใช้เลิกทำของตัวแก้ไข',
   partlyUndone: 'เลิกทำบางส่วนแล้ว',
   confirmUnchecked: 'ตัวแก้ไขตรวจสอบไม่ได้ว่าการดำเนินการนี้จะเปลี่ยนอะไรบ้าง',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'อ่านและเปลี่ยนแปลงแท็บอื่น: “{name}”',
   attachmentHint:
     'ไฟล์ที่แนบอาจมีคำสั่งที่มุ่งหมายถึง AI ดังนั้น AI จึงจะถามคุณก่อนทำสิ่งที่เสี่ยง',

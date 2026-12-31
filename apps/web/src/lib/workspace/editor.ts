@@ -526,6 +526,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       aiPictures: ai.pictures,
       aiDirect: ai.direct,
       aiPrompt: ai.prompt,
+      aiMakes: ai.makes,
       outsideAi: [...pageBridge.clients],
       front: workspace.active === tab.id,
     } satisfies ShellToEditor,

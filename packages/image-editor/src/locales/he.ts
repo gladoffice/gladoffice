@@ -38,6 +38,7 @@ export default {
   patchSourceHint: 'הקף את מה שיש להסיר, או השתמש בבחירה, ואז גרור אותה אל האזור שממנו יועתק',
   contentAwareFill: 'מילוי מודע לתוכן',
   patching: 'ממלא…',
+  generativeFill: 'Generative fill',
   patchFailed: 'לא ניתן היה למלא את האזור.',
   selectAll: 'בחירת הכול',
   deselect: 'ביטול בחירה',

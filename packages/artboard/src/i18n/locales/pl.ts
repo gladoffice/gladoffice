@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Prześlij obraz',
   'Edit text': 'Edytuj tekst',
   'Crop image': 'Przytnij obraz',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Zamień obraz',
   Copy: 'Kopiuj',
   Cut: 'Wytnij',

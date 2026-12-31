@@ -36,3 +36,10 @@
 :root[data-gladoffice-ai-direct='off'] .gladoffice-ai-direct {
   display: none !important;
 }
+
+/* A provider that makes no pictures hides the controls that ask for one (they carry
+   .gladoffice-ai-pictures besides .gladoffice-ai; docs/spec/generated-pictures.md). */
+:root:not([data-gladoffice-ai-makes='pictures'], [data-gladoffice-ai-makes='fill'])
+  .gladoffice-ai-pictures {
+  display: none !important;
+}

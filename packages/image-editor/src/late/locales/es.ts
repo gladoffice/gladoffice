@@ -82,6 +82,7 @@ export default {
   resampleSmooth: 'Suave',
   resampleNearest: 'Vecino más cercano',
   contentFillToolHint: 'Rodea el objeto para eliminarlo',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Rellenar la selección con su entorno',
   selectAreaFirst: 'Primero selecciona una zona',
   // English until translated

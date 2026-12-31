@@ -37,6 +37,8 @@ export default {
   'Upload image': 'رفع صورة',
   'Edit text': 'تحرير النص',
   'Crop image': 'اقتصاص الصورة',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'استبدال الصورة',
   Copy: 'نسخ',
   Cut: 'قص',

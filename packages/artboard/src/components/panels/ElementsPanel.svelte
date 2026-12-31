@@ -21,6 +21,8 @@
   import { toast } from '../overlays.svelte'
   import { offerRecording } from '../offer-recording'
   import IconsSection from './IconsSection.svelte'
+  import GeneratePictureButton from '../toolbar/GeneratePictureButton.svelte'
+  import { GHOST_BTN } from '../toolbar/shared'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
@@ -278,6 +280,9 @@
       {/if}
     </div>
   {/if}
+  <div class="inset generate-picture">
+    <GeneratePictureButton command="panel.elements.Generate a picture" look={GHOST_BTN} />
+  </div>
   <IconsSection />
   {#if resolveKind(editor.doc) === 'site' || resolveKind(editor.doc) === 'app'}
     {@render sectionLabel(t('Form controls'))}
@@ -716,6 +721,11 @@
 
   .inset {
     padding-inline: 0.75rem;
+  }
+
+  .generate-picture :global(.ghost-btn) {
+    width: 100%;
+    justify-content: center;
   }
 
   .insert-equation {

@@ -35,6 +35,8 @@ export default {
   'Upload image': 'Tải ảnh lên',
   'Edit text': 'Chỉnh sửa văn bản',
   'Crop image': 'Cắt ảnh',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Thay ảnh',
   Copy: 'Sao chép',
   Cut: 'Cắt',

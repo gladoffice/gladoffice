@@ -35,6 +35,8 @@ export default {
   'Upload image': '이미지 업로드',
   'Edit text': '텍스트 편집',
   'Crop image': '이미지 자르기',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': '이미지 바꾸기',
   Copy: '복사',
   Cut: '잘라내기',

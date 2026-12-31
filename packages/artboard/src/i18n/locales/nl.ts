@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Afbeelding uploaden',
   'Edit text': 'Tekst bewerken',
   'Crop image': 'Afbeelding bijsnijden',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Afbeelding vervangen',
   Copy: 'Kopiëren',
   Cut: 'Knippen',
