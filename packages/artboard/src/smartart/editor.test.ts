@@ -70,4 +70,16 @@ describe('SmartArt in the editor', () => {
     expect(g.diagram).toEqual(group().diagram)
     expect(g.children.map((c) => c.id)).toEqual(group().children.map((c) => c.id))
   })
+
+  it('Arabic typed into the first node turns the diagram round in the step of the typing', () => {
+    const [first] = texts()
+    const { x } = first!
+    editor.startTextEdit(first!.id)
+    editor.updateElements([first!.id], { text: 'خطة' })
+    editor.stopTextEdit()
+    expect(texts()[0]!.x).toBeGreaterThan(x)
+    expect(texts()[0]!.paragraphs?.[0]?.rtl).toBe(true)
+    editor.undo()
+    expect(texts()[0]).toMatchObject({ x, text: 'Text' })
+  })
 })

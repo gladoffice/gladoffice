@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 404           |
-| pptx-engine  | `6f20ab6380`    | 1457          |
+| pptx-engine  | `6f20ab6380`    | 1462          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3809          |
 | xlsx-engine  | `6f20ab6380`    | 7570          |
-| docx-engine  | `6f20ab6380`    | 4593          |
+| docx-engine  | `6f20ab6380`    | 4598          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -270,7 +270,9 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
   `tests/glad/animation-chart-build.test.ts`. Deleting the last animated shape keeps a sound that
   plays on its own. Test: `tests/animation-prune-bounded.test.ts`.
-- `src/parse.ts`: a SmartArt's own parts for our tree (`src/glad/diagram-data.ts`). Test:
+- `src/parse.ts`: a SmartArt's own parts for our tree (`src/glad/diagram-data.ts`), and one laid out
+  for want of a drawing in the direction its data and its letters say (`src/glad/mirror-shapes.ts`;
+  `package.json` has `platform` for the direction of letters). Test:
   `packages/pptx-artboard/tests/smartart-diagram.test.ts`, also for `src/resource-cleanup.ts`: its
   stored drawing goes with the last data part that names it.
 - `src/embedded-fonts.ts`: the letters of a SmartArt's drawing. Test: `tests/embedded-fonts.test.ts`.
@@ -671,8 +673,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/parse.ts`, `src/parse-styles.ts`, `src/resolve-props.ts`, `src/generate.ts`: indents in characters and spacing in lines
   (`src/glad/line-units.ts`). Tests: `tests/char-line-units.test.ts`, `tests/char-unit-indents.test.ts`,
   where an unchanged first line stays in characters.
-- `src/parse.ts`, `src/patch.ts`: SmartArt read as a tree, and written (`src/glad/diagram-parts.ts`).
-  Test: `tests/smartart-outline.test.ts`.
+- `src/parse.ts`, `src/patch.ts`: SmartArt read as a tree, and written, with the document's theme
+  colours (`src/glad/diagram-parts.ts`). Tests: `tests/smartart-outline.test.ts`,
+  `packages/docs-core/tests/smartart-docs.test.ts`.
 - `src/parse.ts`, `src/equation-number-fields.ts`: the MathType reader loads on use
   (`src/glad/ole-equations.ts`). Test: `tests/glad/ole-equations.test.ts`.
 - `src/section.ts`: a section's tracked older copy is neither read nor changed; A4 is the page of a

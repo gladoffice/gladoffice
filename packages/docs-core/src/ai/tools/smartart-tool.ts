@@ -67,6 +67,7 @@ export function runSmartArtTool(
                 items.map((i) => Math.max(0, Math.floor(Number(i?.level) || 0))),
               )
             : sampleDiagram(layout, 'Text'),
+        editor,
       )
       const { to } = blockRangePositions(editor, after, after)
       editor.chain().insertContentAt(to, { type: 'docProtected', attrs }).run()
@@ -91,7 +92,7 @@ export function runSmartArtTool(
       const ops: unknown[] = Array.isArray(call.input.ops) ? call.input.ops : []
       for (const op of ops) {
         try {
-          attrs = editSmartArtAttrs(attrs, checkDiagramOp(op))!
+          attrs = editSmartArtAttrs(attrs, checkDiagramOp(op), editor)!
         } catch (e) {
           if (!(e instanceof DiagramOpError)) throw e
           return fail(t('aiSumSmartArt'), `${JSON.stringify(op)}: ${e.message}`)

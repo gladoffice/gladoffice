@@ -2,7 +2,7 @@
 // A diagram group as a real SmartArt graphic frame (docs/spec/smartart.md, PowerPoint
 // files): the shared parts (diagram-core `ooxml`), and the shapes already written for the
 // group moved into its drawing part, their pictures with them.
-import { isGraphLayout } from '@gladoffice/diagram-core'
+import { isGraphLayout, isRightToLeft } from '@gladoffice/diagram-core'
 import {
   dataModelXml,
   definitionParts,
@@ -147,7 +147,8 @@ export function writeSmartArt(
   if (group.rotation) return null
   if (group.children.some((c) => c.link || effectsOf(c).length)) return null
   // PowerPoint draws from the outline: what was typed into the boxes goes into it
-  const diagram = syncDiagramText(group)
+  // and which way its shapes run now, whatever that text says
+  const diagram = { ...syncDiagramText(group), rtl: isRightToLeft(group.diagram) }
   const { archive } = opened
   const relsPath = slide.path.replace(/([^/]+)$/, '_rels/$1.rels')
   let rels = archive.readText(relsPath) ?? EMPTY_RELS

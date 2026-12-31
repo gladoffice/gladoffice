@@ -9,12 +9,14 @@ import {
   DIAGRAM_LAYOUT_NAMES,
   DIAGRAM_LAYOUTS,
   isGraphLayout,
+  isRightToLeft,
   layoutDiagram,
   type Diagram,
   type DiagramLayout,
   type DiagramOp,
   type NodeGeometry,
 } from '@gladoffice/diagram-core'
+import { firstStrongDir, rtlParagraphs } from '@gladoffice/platform/text-direction'
 import type {
   CanvasElement,
   GroupElement,
@@ -25,10 +27,10 @@ import type {
 } from '../types'
 import { uid } from '../utils/id'
 import { createImage, createLine, createShape, createText } from '../utils/factory'
-import { replaceRange } from '../text/runs'
+import { directed, replaceRange, setParagraphs, textParagraphs } from '../text/runs'
 import { safeImageSrc } from '../export/safe-image-src'
 import type { DiagramGroup } from './find'
-import { graphChildren, OFFICE_LOOK, type GraphLook } from './graph'
+import { graphChildren, OFFICE_LOOK, written, type GraphLook } from './graph'
 
 /** PowerPoint's names for the layouts (UI strings), in the Insert › SmartArt order */
 export const SMARTART_LAYOUTS: { id: DiagramLayout; label: string }[] = DIAGRAM_LAYOUTS.map(
@@ -98,6 +100,20 @@ function retext(el: TextElement, text: string): void {
   let end = 0
   while (end < shorter - start && was.at(-1 - end) === text.at(-1 - end)) end++
   replaceRange(el, start, was.length - end, text.slice(start, text.length - end))
+}
+
+const SWAPPED = { left: 'right', right: 'left' } as const
+
+/** gives a kept box its new text's direction; `turned`: the diagram runs the other way now */
+function redirect(el: TextElement, turned: boolean): void {
+  if (turned && el.align in SWAPPED) el.align = SWAPPED[el.align as keyof typeof SWAPPED]
+  // a text without letters says nothing: it stays as it was
+  if (!firstStrongDir(el.text)) return
+  const now = textParagraphs(el)
+  const rtl = rtlParagraphs(now.map((p) => p.runs.map((r) => r.text).join('')))
+  // the box's own side is the layout's, so only a paragraph aligned on its own moves
+  const next = now.map((p, i) => directed(p, rtl[i]!, { align: 'center' }))
+  if (next.some((p, i) => p !== now[i])) setParagraphs(el, next)
 }
 
 /** what a node's place and kind say of its children; the rest of an element is its look */
@@ -223,7 +239,8 @@ function drawGraph(
 /**
  * The diagram's children laid out in a `width` × `height` box and the node each draws.
  * A node's children from `previous` keep their ids and their own look (text runs, colours,
- * outline); a new layout (`restyle`) gives them its colours again.
+ * outline); a new layout (`restyle`) gives them its colours again. `turned`: they were drawn the
+ * other way round.
  */
 function draw(
   diagram: Diagram,
@@ -231,6 +248,7 @@ function draw(
   height: number,
   previous = new Map<string, Parts>(),
   restyle = false,
+  turned = false,
 ): { children: CanvasElement[]; parts: Record<string, string> } {
   const out = layoutDiagram(diagram, width, height)
   const nodes = new Map(diagram.nodes.map((n) => [n.id, n]))
@@ -263,7 +281,7 @@ function draw(
         y: s.y,
         width: s.width,
         height: s.height,
-        rotation: 0,
+        rotation: s.rotation ?? 0,
         opacity: s.opacity,
         shapeId: SHAPE_IDS[s.geometry],
       }
@@ -279,7 +297,7 @@ function draw(
       autoHeight: false,
     }
     const text: TextElement = {
-      ...createText({ ...defaults, text: node.text }),
+      ...createText({ ...defaults, ...(old?.text ? {} : written(node.text)) }),
       ...(old?.text ?? {}),
       ...(restyle || !old?.text ? defaults : {}),
       x: t.x,
@@ -289,7 +307,11 @@ function draw(
       rotation: 0,
       fontSize: Math.round(t.fontSize),
     }
-    retext(text, node.text)
+    if (old?.text && (turned || text.text !== node.text)) {
+      retext(text, node.text)
+      // a new layout has given the box its side
+      redirect(text, turned && !restyle)
+    }
     add(text, item.nodeId)
     if (item.picture && safeImageSrc(node.picture))
       add(
@@ -405,16 +427,29 @@ export function syncDiagramText(group: DiagramGroup): Diagram {
  * id of that node's text box. Throws DiagramOpError when the op cannot apply.
  */
 export function editDiagram(group: DiagramGroup, op: DiagramOp, look: GraphLook = OFFICE_LOOK) {
-  const previous = partsOf(group)
   const was = syncDiagramText(group)
   const { diagram, nodeId } = applyDiagramOp(was, op)
   // an outline in Mermaid's text brings its layout
-  const restyle = op.op === 'setLayout' || diagram.layout !== was.layout
+  redrawDiagram(group, diagram, look, op.op === 'setLayout' || diagram.layout !== was.layout)
+  return { nodeId, textId: nodeId ? nodeTextIds(group)[nodeId] : undefined }
+}
+
+/** draws `diagram` in the group's place; `restyle`: its layout is new */
+export function redrawDiagram(
+  group: DiagramGroup,
+  diagram: Diagram,
+  look: GraphLook,
+  restyle = false,
+): void {
+  const previous = partsOf(group)
+  const was = syncDiagramText(group)
   if (restyle) group.name = nameOf(diagram.layout)
   const { width, height } = group
+  // typed text may have another direction than what was drawn
+  const turned = isRightToLeft(group.diagram) !== isRightToLeft(diagram)
   const { children, parts } = isGraphLayout(diagram.layout)
     ? drawGraph(diagram, width, height, look, previous, restyle ? undefined : was)
-    : draw(diagram, width, height, previous, restyle)
+    : draw(diagram, width, height, previous, restyle, turned)
   // without parts the children are a file's drawing, which ours takes the place of
   const drawn = group.diagramParts
   const first = group.children.findIndex((c) => drawn && Object.hasOwn(drawn, c.id))
@@ -426,7 +461,6 @@ export function editDiagram(group: DiagramGroup, op: DiagramOp, look: GraphLook 
   ]
   group.diagram = diagram
   group.diagramParts = parts
-  return { nodeId, textId: nodeId ? nodeTextIds(group)[nodeId] : undefined }
 }
 
 /** each drawn node's text box id */

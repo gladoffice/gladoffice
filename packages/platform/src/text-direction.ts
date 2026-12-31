@@ -22,3 +22,10 @@ export function firstStrongDir(text: string): 'ltr' | 'rtl' | null {
   }
   return null
 }
+
+/** Which paragraphs of a text run from right to left: by their own first letter, one without
+ * letters (a number) by the text's. */
+export function rtlParagraphs(paragraphs: readonly string[]): boolean[] {
+  const whole = firstStrongDir(paragraphs.join('\n'))
+  return paragraphs.map((text) => (firstStrongDir(text) ?? whole) === 'rtl')
+}
