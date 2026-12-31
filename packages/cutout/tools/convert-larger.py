@@ -197,4 +197,5 @@ def main():
     print(half, os.path.getsize(half), hashlib.sha256(open(half, 'rb').read()).hexdigest())
 
 
-main()
+if __name__ == '__main__':
+    main()
