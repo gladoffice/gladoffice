@@ -137,7 +137,10 @@ it('a failure opens the option it asks for', async () => {
 
   await type('folder', '/web/')
   press('astro')
+  expect(part('project')).toBeNull()
   press('actions')
+  // where the secrets are there already, the push itself writes over that Worker
+  expect(part('project')!.textContent).toBe('Project name: bakery-web')
   press('go')
   await shown('address')
   expect(part('next')!.querySelector('a')!.href).toBe(

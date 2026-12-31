@@ -6,6 +6,7 @@ import {
   isFolderPath,
   isRepository,
   repositoryIn,
+  siteWorkerName,
   type GithubSite,
 } from '@gladoffice/platform/github-place'
 import type { GithubHost, PublishFailure } from '@gladoffice/platform/publish-site'
@@ -77,6 +78,12 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       ...(this.actions ? { actions: true } : {}),
     }
   }
+
+  /** the Worker a workflow of ours writes over, said before Publish */
+  readonly project = $derived.by(() => {
+    const site = this.asked()
+    return this.actions && isRepository(site.repository) ? siteWorkerName(site) : undefined
+  })
 
   problem() {
     const { repository, branch, folder } = this.asked()

@@ -43,7 +43,7 @@ export const publishCommand: CommandDef = {
     {
       name: 'actions',
       description:
-        'add a GitHub Actions workflow that publishes to Cloudflare with the repository’s secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; say it each time, or the workflow is removed',
+        'add a GitHub Actions workflow that publishes to Cloudflare with the repository’s secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, in place of a Worker named as the repository, with -<folder> for a folder; say it each time, or the workflow is removed',
     },
     {
       name: 'replace',

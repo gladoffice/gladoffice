@@ -155,7 +155,8 @@ app and the CLI.
 **The dialog.** The repository (`owner/name`, or its address pasted); the token, only while none is
 kept, with the link to GitHub's page for a fine-grained token and the permissions; and, folded,
 Options: branch (empty: the default one), folder, Publish as an Astro project, Publish with GitHub
-Actions. GladOffice makes no repository: a token for one repository needs the repository first.
+Actions, below which the project name stands while it is on: where the secrets are there already, the
+commit itself writes over the Worker of that name. GladOffice makes no repository: a token for one repository needs the repository first.
 After publishing the dialog names what is left to do once: for Cloudflare the project name, branch,
 root directory and (Astro) build command with a link to its guide, for Actions the project name (the
 Worker the workflow writes over) and the two secrets with a link to the repository's page for them.
