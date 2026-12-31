@@ -105,8 +105,7 @@ export default {
     'Real-ESRGAN（用于放大图片；模型作者使用DF2K和OST图像数据集进行训练，其中DF2K所含的DIV2K“仅供学术研究使用”）；',
   builtOnSpeech:
     'Kokoro、CMUdict、jieba和pypinyin（离线文字转语音；Kokoro中文语音的训练数据已获LongMaoData授权）；',
-  builtOnSpeechToText:
-    'Whisper、Silero VAD和OpenCC（离线语音转文字；OpenAI使用从互联网收集的680,000小时音频和文字记录训练Whisper，这些数据并未公开）；',
+  builtOnSpeechToText: 'Whisper、Silero VAD和OpenCC（离线语音转文字）；',
   enginesText: '其许可证和署名见{notices}，其他致谢见{notice}。',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
   trademarksHeading: '声明',
@@ -163,6 +162,13 @@ export default {
   externalHeading: '文档中的外部内容',
   externalText:
     'GladOffice不会加载文档中来自其他网站的外链图片，而是显示占位符或链接，因此打开文档不会连接其他网站。你在Design、Website & App和Slides中自行嵌入的视频、地图等内容，只有在按下“预览”后才会从来源网站加载；导出的网站则会照常加载这些内容。为文档签名并添加时间戳时，只有签名的指纹会发送到你指定的时间戳服务器。',
+  publishHeading: '发布网站',
+  publishText:
+    '当你按下“发布”时，GladOffice会将网站的文件和你的访问令牌从你的设备直接发送到你选择的服务（Cloudflare或GitHub），不发送给其他任何人。在此之前不会发送任何内容。任何人都能打开已发布的网站，公开仓库中的文件所有人都能看到。',
+  publishToken:
+    '令牌绝不会包含在文档或设置备份中。在桌面应用中，令牌保存在系统钥匙串中；如果没有钥匙串，则只保留到你关闭应用为止。网页版应用只能发布到GitHub：令牌保留在内存中，直到你关闭或重新加载页面；如果你选择记住令牌，它会以不加密的形式保存在此浏览器中，直到你清除本站数据。“忘记令牌”可随时将其删除。',
+  publishKept:
+    '文档会记住网站的位置：对于Cloudflare，是账户、名称和网址；对于GitHub，是仓库、分支和文件夹。仓库中还会保存文档的内部ID和网站文件清单。',
   logsHeading: '服务器日志',
   logsText:
     '本网站由托管在Cloudflare上的静态页面组成；我们不运行自己的服务器，也不保留访问日志。为提供页面和阻止攻击，Cloudflare会依据{cloudflarePolicy}处理每次访问的技术信息（例如IP地址、浏览器信息，以及必要时使用的安全Cookie），这一处理不受我们控制。我们已关闭Cloudflare所有可选的统计功能（例如Web Analytics和浏览器性能洞察），页面中也没有任何分析脚本；控制面板只显示平台内置的汇总数据，绝不显示单个访客的信息。',

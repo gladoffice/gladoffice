@@ -1,0 +1,64 @@
+{
+  "title": "Xuất bản trang web lên Cloudflare hoặc GitHub | GladOffice",
+  "description": "Đưa trang web bạn thiết kế trong GladOffice lên mạng: thẳng vào tài khoản Cloudflare của bạn, hoặc qua một kho lưu trữ của riêng bạn trên GitHub.",
+  "h1": "Xuất bản trang web",
+  "lead": "Trang web bạn thiết kế trong ứng dụng [Trang web và ứng dụng](apps/site) được đưa vào tài khoản Cloudflare hoặc kho lưu trữ GitHub của riêng bạn. Bất kỳ ai trên internet cũng mở được.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Xuất bản trang web lên Cloudflare (ứng dụng máy tính)",
+      "steps": [
+        {
+          "title": "Mở phần Xuất bản",
+          "text": "Chọn Tệp › Xuất thiết kế › **Xuất bản…**, rồi **Cloudflare**."
+        },
+        {
+          "title": "Thêm token",
+          "text": "Lần đầu, chọn **Tạo token**, tạo token trên trang của Cloudflare rồi dán vào. Token cần các quyền Workers Scripts, Edit và Account Settings, Read."
+        },
+        {
+          "title": "Chọn tên trang",
+          "text": "Tên này là phần đầu của địa chỉ."
+        },
+        {
+          "title": "Xuất bản",
+          "text": "Nhấn **Xuất bản** và đồng ý trong cửa sổ tiếp theo. Trang mở tại `https://name.account.workers.dev`; địa chỉ mới có thể mất một phút."
+        }
+      ],
+      "paragraphs": [
+        "Xuất bản lại sau khi thay đổi thì chỉ các tệp đã đổi được gửi đi.",
+        "Để gỡ trang xuống, hãy xóa Worker của trang trong bảng điều khiển của Cloudflare."
+      ]
+    },
+    {
+      "h2": "Xuất bản trang web qua GitHub",
+      "steps": [
+        {
+          "title": "Tạo kho lưu trữ",
+          "text": "Tạo một kho lưu trữ trên GitHub, hoặc chọn một thư mục mới trong kho bạn đã có."
+        },
+        {
+          "title": "Mở phần Xuất bản",
+          "text": "Chọn Tệp › Xuất thiết kế › **Xuất bản…** và, trong ứng dụng máy tính, chọn **GitHub**."
+        },
+        {
+          "title": "Nhập kho lưu trữ và thêm token",
+          "text": "Ghi kho lưu trữ theo dạng `owner/name`. Lần đầu, chọn **Tạo token**, chỉ chọn kho này và quyền Contents, Read and write, rồi dán token."
+        },
+        {
+          "title": "Xuất bản",
+          "text": "Nhấn **Xuất bản**. Ứng dụng máy tính yêu cầu bạn đồng ý trong cửa sổ tiếp theo."
+        },
+        {
+          "title": "Kết nối Cloudflare, chỉ một lần",
+          "text": "Trong Cloudflare, mở Workers & Pages, chọn Create application, rồi GitHub, và chọn kho lưu trữ. Dùng tên dự án, nhánh, thư mục gốc và lệnh build mà hộp thoại hiển thị."
+        }
+      ],
+      "paragraphs": [
+        "Từ đó, mỗi lần xuất bản sẽ cập nhật trang web.",
+        "Thay cho bước 5, bạn có thể bật Tùy chọn › **Xuất bản bằng GitHub Actions** và thêm các secret `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` vào kho lưu trữ. Khi đó token còn cần quyền Workflows, Read and write."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

@@ -527,6 +527,7 @@
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/cloud-storage": "*",
         "@gladoffice/code": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/fonts": "*",
@@ -696,6 +697,7 @@
         "@testing-library/svelte": "^5.4.2",
         "@types/three": "0.187.0",
         "ajv": "8.20.0",
+        "astro": "7.4.7",
         "jsdom": "^28.1.0",
         "postcss": "^8.5.6",
         "svelte-check": "^4.7.6",
@@ -838,6 +840,7 @@
       "dependencies": {
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "svelte": "^5.61.1",
       },
@@ -1258,6 +1261,9 @@
       "name": "@gladoffice/ocr",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/cutout": "*",
+        "@gladoffice/heavy-files": "*",
+        "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "tesseract.js": "^7.0.0",
         "tesseract.js-core": "^7.0.0",
@@ -1621,6 +1627,7 @@
       "name": "@gladoffice/tts-ui",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/cutout": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/stt": "*",

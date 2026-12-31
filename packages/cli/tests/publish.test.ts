@@ -85,6 +85,45 @@ it.skipIf(!browser)(
 )
 
 it.skipIf(!browser)(
+  'an article gets its address in the file and keeps it',
+  async () => {
+    const file = await design('site', (doc) => {
+      const page = (id: string, text: string) => ({
+        ...doc.pages[0],
+        id,
+        elements: [
+          {
+            id: `${id}t`,
+            type: 'text',
+            text,
+            x: 0,
+            y: 0,
+            width: 400,
+            height: 80,
+            role: 'title',
+          },
+        ],
+        role: 'article',
+        post: { date: '2026-12-31', slug: '' },
+      })
+      doc.pages.push(page('p1', '面包'), page('p2', 'Cake'))
+    })
+    const slugs = async () => (await readGladFile(file)).pages.map((page: any) => page.post?.slug)
+    expect((await publish(file, '--name', 'bakery')).code).toBe(0)
+    expect(await slugs()).toEqual([undefined, '面包', 'cake'])
+    expect(cloud.visit('bakery', '/blog/面包/index.html')).toBeTruthy()
+    const doc = await readGladFile(file)
+    doc.pages.splice(1, 1)
+    doc.pages[1].elements[0].text = 'Tart'
+    await writeGladFile(file, doc)
+    expect((await publish(file)).code).toBe(0)
+    expect(await slugs()).toEqual([undefined, 'cake'])
+    expect(cloud.visit('bakery', '/blog/cake/index.html')!.text).toContain('Tart')
+  },
+  120_000,
+)
+
+it.skipIf(!browser)(
   'an edit saved while the site is sent stays in the file',
   async () => {
     const file = await design()

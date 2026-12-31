@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (zum Hochskalieren von Bildern; von den Entwicklern mit den Bilddatensätzen DF2K und OST trainiert. DIV2K ist Teil von DF2K und wird „ausschließlich für die akademische Forschung zur Verfügung gestellt“);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba und pypinyin (Offline-Sprachsynthese; die Trainingsdaten der chinesischen Kokoro-Stimmen wurden von LongMaoData lizenziert);',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD und OpenCC (Offline-Spracherkennung; OpenAI hat Whisper mit 680.000 Stunden Audio und Transkripten aus dem Internet trainiert und diese nicht veröffentlicht);',
+  builtOnSpeechToText: 'Whisper, Silero VAD und OpenCC (Offline-Spracherkennung);',
   enginesText:
     'Ihre Lizenzen und Urhebernennungen finden Sie in {notices}; weitere Danksagungen stehen in {notice}.',
   mtxText:
@@ -178,6 +177,13 @@ export default {
   externalHeading: 'Externe Inhalte in Dokumenten',
   externalText:
     'Bilder, die in einem Dokument von anderen Websites verlinkt sind, werden nicht geladen. Stattdessen zeigt GladOffice einen Platzhalter oder Link an, sodass beim Öffnen eines Dokuments nie eine andere Website kontaktiert wird. Inhalte wie Videos oder Karten, die Sie selbst in Design, Website & App und Slides einbetten, werden erst dann von der jeweiligen Website geladen, wenn Sie auf „Vorschau“ klicken. Eine von Ihnen exportierte Website lädt sie wie üblich. Wenn Sie ein Dokument mit Zeitstempel signieren, wird nur ein Fingerabdruck der Signatur an den von Ihnen angegebenen Zeitstempelserver gesendet.',
+  publishHeading: 'Eine Website veröffentlichen',
+  publishText:
+    'Wenn Sie auf „Veröffentlichen“ klicken, sendet GladOffice die Dateien der Website und Ihr Zugriffstoken direkt von Ihrem Gerät an den Dienst, den Sie gewählt haben, Cloudflare oder GitHub, und an niemanden sonst. Vorher wird nichts gesendet. Die veröffentlichte Website kann jeder öffnen, und die Dateien eines öffentlichen Repositorys kann jeder sehen.',
+  publishToken:
+    'Das Token ist nie Teil eines Dokuments oder einer Sicherung der Einstellungen. In der Desktop-App wird es im Schlüsselbund Ihres Systems gespeichert oder, wenn es keinen gibt, nur bis zum Schließen der App behalten. In der Web-App, die nur auf GitHub veröffentlicht, bleibt es im Arbeitsspeicher, bis Sie die Seite schließen oder neu laden, oder es wird, wenn Sie es speichern lassen, unverschlüsselt in diesem Browser gespeichert, bis Sie die Websitedaten löschen. „Token vergessen“ entfernt es jederzeit.',
+  publishKept:
+    'Das Dokument merkt sich, wo die Website liegt: bei Cloudflare Konto, Name und Adresse, bei GitHub Repository, Branch und Ordner. Im Repository liegen außerdem die interne ID des Dokuments und eine Liste der Dateien der Website.',
   logsHeading: 'Serverprotokolle',
   logsText:
     'Die Website besteht aus statischen Seiten, die bei Cloudflare gehostet werden; wir betreiben keinen eigenen Server und führen keine Zugriffsprotokolle. Um Seiten bereitzustellen und Angriffe abzuwehren, verarbeitet Cloudflare technische Angaben zu jedem Besuch (etwa IP-Adresse und Browserinformationen sowie bei Bedarf ein Sicherheitscookie) gemäß {cloudflarePolicy}, außerhalb unserer Kontrolle. Wir haben sämtliche optionalen Statistikfunktionen von Cloudflare deaktiviert (etwa Web Analytics und Browser-Performance-Auswertungen), und unsere Seiten enthalten keinerlei Analyseskripte; das Dashboard zeigt nur die in der Plattform integrierten Gesamtsummen, niemals einzelne Besucher.',

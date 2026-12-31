@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Was die App Untertitel mit ASS macht",
+      "h2": "Was der Untertitel-Editor mit ASS macht",
       "list": [
         {
           "text": "Bearbeitet den Text und die Zeiten. Die Codes bleiben im Text sichtbar."
@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Kann GladOffice die Schriften und Farben einer ASS-Datei anzeigen?",
-      "a": "Nein. Die App Untertitel zeigt die Codes im Text und auf dem Bild die reinen Wörter. Ein Player wie VLC oder mpv stellt die Stile dar, und GladOffice behält sie beim Speichern dafür bei."
+      "a": "Nein. Der Untertitel-Editor zeigt die Codes im Text und auf dem Bild die reinen Wörter. Ein Player wie VLC oder mpv stellt die Stile dar, und GladOffice behält sie beim Speichern dafür bei."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

@@ -396,6 +396,8 @@ export function clonePageMappingIds(
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = idOf(copy)
   copiedIds.set(copy.id, page.id)
+  // a copy is an article of its own (website-app.md, Posts)
+  if (copy.post) copy.post.slug = ''
   const visit = (els: CanvasElement[]) => {
     for (const e of els) {
       const id = idOf(e)

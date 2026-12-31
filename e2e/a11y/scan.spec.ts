@@ -30,6 +30,7 @@ import {
   pickMenu,
   repoRoot,
   type Kind,
+  newFromHome,
 } from '../web/helpers'
 import { configureProvider } from '../web/agent-helpers'
 import { closeAiDock, openAiSettings } from '../web/bar-menu-helpers'
@@ -218,8 +219,7 @@ const cards = (homeCardRegistry as readonly HomeCardEntry[]).filter(
 
 for (const card of cards) {
   test(`${card.id} has no axe violations, its File menu open too`, async ({ page }) => {
-    await page.goto('./')
-    await page.locator(`.create-card.${card.id}`).click()
+    await newFromHome(page, card)
     const root = await editor(page, card.kind)
     await page.waitForTimeout(500)
     const found = await scan(page, card.id)
@@ -483,8 +483,7 @@ test('Home: Tab walk', async ({ page }) => {
 
 for (const card of cards) {
   test(`${card.id}: Tab walk`, async ({ page }) => {
-    await page.goto('./')
-    await page.locator(`.create-card.${card.id}`).click()
+    await newFromHome(page, card)
     await editor(page, card.kind)
     await page.waitForTimeout(500)
     report('-tab', { where: card.id, stops: await tabWalk(page, 80) })

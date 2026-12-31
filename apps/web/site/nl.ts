@@ -112,8 +112,7 @@ export default {
     'Real-ESRGAN (voor het vergroten van afbeeldingen; de makers hebben het model getraind met de beeldverzamelingen DF2K en OST. DIV2K, onderdeel van DF2K, is ‘uitsluitend beschikbaar gesteld voor academisch onderzoek’);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba en pypinyin (offline tekst-naar-spraak; de trainingsdata van de Chinese stemmen van Kokoro is in licentie verkregen van LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD en OpenCC (offline spraak-naar-tekst; OpenAI heeft Whisper getraind op 680.000 uur audio en transcripties die van internet zijn verzameld en die niet zijn gepubliceerd);',
+  builtOnSpeechToText: 'Whisper, Silero VAD en OpenCC (offline spraak-naar-tekst);',
   enginesText:
     'Hun licenties en naamsvermeldingen staan in {notices}; verdere dankbetuigingen staan in {notice}.',
   mtxText:
@@ -175,6 +174,13 @@ export default {
   externalHeading: 'Externe inhoud in documenten',
   externalText:
     'Afbeeldingen waarnaar een document verwijst en die op andere sites staan, worden niet geladen. GladOffice toont in plaats daarvan een tijdelijke aanduiding of een link. Als je een document opent, wordt dus nooit verbinding gemaakt met een andere site. Ingesloten inhoud die je zelf toevoegt in Design, Website & App en Slides, zoals een video of kaart, wordt pas van de bronsite geladen nadat je op Voorbeeld drukt. Een geëxporteerde site laadt die inhoud zoals gebruikelijk. Als je een document met een tijdstempel ondertekent, gaat alleen een vingerafdruk van de handtekening naar de tijdstempelserver die je opgeeft.',
+  publishHeading: 'Een website publiceren',
+  publishText:
+    'Als je op ‘Publiceren’ drukt, stuurt GladOffice de bestanden van de website en je toegangstoken rechtstreeks van je apparaat naar de dienst die je hebt gekozen, Cloudflare of GitHub, en naar niemand anders. Daarvóór wordt niets verzonden. Iedereen kan de gepubliceerde site openen, en iedereen kan de bestanden van een openbare repository zien.',
+  publishToken:
+    'Het token maakt nooit deel uit van een document of een back-up van je instellingen. In de desktopapp wordt het bewaard in de sleutelhanger van je systeem of, als die er niet is, alleen tot je de app sluit. In de webapp, die alleen op GitHub publiceert, blijft het in het geheugen tot je de pagina sluit of opnieuw laadt of, als je ervoor kiest het te onthouden, onversleuteld in deze browser tot je de sitegegevens wist. Met ‘Token vergeten’ verwijder je het op elk moment.',
+  publishKept:
+    'Het document onthoudt waar de website staat: bij Cloudflare het account, de naam en het adres, bij GitHub de repository, de branch en de map. In de repository staan ook de interne id van het document en een lijst met de bestanden van de website.',
   logsHeading: 'Serverlogboeken',
   logsText:
     'De site bestaat uit statische pagina’s die bij Cloudflare worden gehost; we beheren geen eigen server en houden geen toegangslogboeken bij. Om pagina’s te leveren en aanvallen te blokkeren, verwerkt Cloudflare technische gegevens van elk bezoek (zoals het IP-adres en browsergegevens, en zo nodig een beveiligingscookie) volgens {cloudflarePolicy}, buiten onze controle. We hebben elke optionele statistiekfunctie van Cloudflare uitgeschakeld (zoals Web Analytics en inzichten in browserprestaties), en onze pagina’s bevatten geen enkel analysescript; het dashboard toont alleen de ingebouwde totaalcijfers van het platform, nooit individuele bezoekers.',

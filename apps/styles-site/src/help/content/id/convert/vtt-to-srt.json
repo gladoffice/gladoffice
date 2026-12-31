@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas VTT Anda",
-      "text": "Tekan **Buka Subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.vtt`, atau jatuhkan ke jendela."
+      "text": "Tekan **Buka Editor subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.vtt`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai SRT",

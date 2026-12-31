@@ -70,7 +70,7 @@
     {
       "h2": "Apertura dei notebook",
       "paragraphs": [
-        "Trascina il `.ipynb` sulla finestra GladOffice o scegli File › Apri. Il file va direttamente all'app Notebook. Puoi anche scegliere **Altri visualizzatori** nella Home e poi **Notebook**."
+        "Trascina il `.ipynb` sulla finestra GladOffice o scegli File › Apri. Il file va direttamente all'app Notebook. Puoi anche scegliere **Altri visualizzatori/editor** nella Home e poi **Notebook**."
       ]
     },
     {

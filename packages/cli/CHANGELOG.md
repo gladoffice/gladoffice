@@ -67,6 +67,7 @@
 
 ### Added
 
+- `design apply` (MCP `design_apply`): `setPage`'s `post` takes `slug`, an article's address `blog/<slug>/`. Without it the article keeps the one it has; a new one gets it from its title when the website is first published, and `publish` writes it into the file.
 - `tts` and the `tts` ops take the voice `robot`: Chinese and English in a machine's voice made by code alone, without the speech files. Where those are missing, the refusal names it.
 - `convert film.glad --to deck` (MCP `convert`) makes a presentation of a video, `film-deck.glad`: each scene is a slide on its own clock, for pause points to be added. The warning `video_parts_dropped` names the audio tracks, captions and film look it leaves out.
 - `.gladsound`, a sound effect as synthesizer layers (docs/format/gladsound.md): `audio read`, `apply`, `check`, `render` and `info` take one; `insertSound` and `replaceSound` take `document`, the layers as an object, in place of `sound` or `file`; `audio apply new.gladsound` with `insertSound` first makes the file; `audio read` gives it as `clips[].gladsound`; a video's `addAudioClip {file}` takes one, rendered to WAV. A `.gladaudio` that holds one is minor 4.

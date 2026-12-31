@@ -12,6 +12,7 @@ import { ui } from '../components/uiState.svelte'
 import { setLang } from '../i18n'
 import { editor } from '../store/editorStore.svelte'
 import { createText } from '../utils/factory'
+import { forEachElement } from '../utils/pages'
 import { githubOnTheWeb } from './github-web'
 
 const KEY = 'gladoffice.publish.githubToken'
@@ -171,6 +172,44 @@ it('the dialog follows the interface language, its strings loaded with it', asyn
   }
 }, 60_000)
 
+it('the dialog says how many articles stayed as they are in the repository', async () => {
+  await openPublish()
+  await shown('token')
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  const { withPost } = await import('../site/standard-make')
+  const post = (text: string) => {
+    const title = createText({ id: 'title', role: 'title', text })
+    const page = {
+      ...editor.doc.pages[0]!,
+      id: 'post',
+      name: 'Bread',
+      role: 'article' as const,
+      elements: [title],
+    }
+    editor.outside(
+      (doc) => void (doc.pages = [doc.pages[0]!, withPost(page, { date: '2026-12-31' })]),
+    )
+  }
+  post('Bread')
+  part<HTMLDetailsElement>('options')!.open = true
+  press('astro')
+  press('go')
+  await shown('address')
+  expect(part('kept')).toBeNull()
+
+  const path = 'src/content/posts/bread.md'
+  expect(github.files()).toHaveProperty([path])
+  github.push({ [path]: 'Mine' })
+  post('Rye bread')
+  await reopen()
+  await shown('forget')
+  press('go')
+  await shown('address')
+  expect(part('kept')!.textContent).toContain('left as they are: 1')
+  expect(github.files()[path]).toBe('Mine')
+}, 60_000)
+
 it('a translated copy does not take the place of the first website', async () => {
   await openPublish()
   await shown('token')
@@ -187,6 +226,28 @@ it('a translated copy does not take the place of the first website', async () =>
   press('go')
   await vi.waitFor(() => expect(part('failure')?.textContent).toContain('another document'), LONG)
   expect(github.commits.size).toBe(commits)
+}, 60_000)
+
+it('publishing gives an article its address, and undoing an edit leaves it', async () => {
+  await openPublish()
+  await editor.standard.addArticle()
+  expect(editor.doc.pages[1]!.post!.slug).toBe('')
+  editor.mapDocument((doc) =>
+    forEachElement(doc.pages[1]!, (el) => {
+      if (el.type === 'text' && el.role === 'title') el.text = '面包'
+    }),
+  )
+  await shown('token')
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  const steps = editor.past.length
+  press('go')
+  await shown('address')
+  expect(github.files()['public/blog/面包/index.html']).toContain('面包')
+  expect(editor.doc.pages[1]!.post!.slug).toBe('面包')
+  expect(editor.past.length).toBe(steps)
+  flushSync(() => editor.undo())
+  expect(editor.doc.pages[1]!.post!.slug).toBe('面包')
 }, 60_000)
 
 it('Cancel while the files are prepared sends nothing', async () => {

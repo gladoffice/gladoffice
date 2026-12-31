@@ -113,8 +113,7 @@ export default {
     'Real-ESRGAN (powiększanie obrazów; autorzy wytrenowali model na zbiorach obrazów DF2K i OST, a zestaw DIV2K, wchodzący w skład DF2K, „udostępniono wyłącznie na potrzeby badań naukowych”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba i pypinyin (synteza mowy offline; dane treningowe chińskich głosów Kokoro uzyskano na licencji od LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD i OpenCC (zamiana mowy na tekst w trybie offline; firma OpenAI wytrenowała model Whisper na 680 000 godzin nagrań i transkrypcji zebranych z internetu, których nie opublikowała);',
+  builtOnSpeechToText: 'Whisper, Silero VAD i OpenCC (zamiana mowy na tekst w trybie offline);',
   enginesText:
     'Ich licencje i informacje o autorach znajdują się w dokumencie „{notices}”; dalsze podziękowania zawiera dokument „{notice}”.',
   mtxText:
@@ -176,6 +175,13 @@ export default {
   externalHeading: 'Zewnętrzne treści w dokumentach',
   externalText:
     'Obrazy, do których dokument odsyła w innych witrynach, nie są wczytywane. GladOffice pokazuje zamiast nich symbol zastępczy lub link, więc samo otwarcie dokumentu nigdy nie powoduje połączenia z inną witryną. Treści osadzone przez ciebie w Design, Website & App i Slides, takie jak wideo lub mapa, wczytują się ze źródłowej witryny dopiero po kliknięciu Podgląd. Wyeksportowana witryna wczytuje je jak zwykle. Gdy opatrujesz podpis dokumentu znacznikiem czasu, do wskazanego serwera znakowania czasem trafia wyłącznie odcisk cyfrowy podpisu.',
+  publishHeading: 'Publikowanie witryny',
+  publishText:
+    'Gdy klikniesz „Opublikuj”, GladOffice wysyła pliki witryny i Twój token dostępu prosto z Twojego urządzenia do wybranej usługi, Cloudflare lub GitHub, i do nikogo więcej. Wcześniej nic nie jest wysyłane. Opublikowaną witrynę może otworzyć każdy, a pliki publicznego repozytorium widzą wszyscy.',
+  publishToken:
+    'Token nigdy nie jest częścią dokumentu ani kopii zapasowej ustawień. W aplikacji komputerowej jest przechowywany w pęku kluczy systemu, a jeśli go nie ma, tylko do zamknięcia aplikacji. W aplikacji internetowej, która publikuje tylko w GitHub, pozostaje w pamięci do zamknięcia lub ponownego wczytania strony albo, jeśli zdecydujesz się go zapamiętać, jest przechowywany bez szyfrowania w tej przeglądarce do czasu wyczyszczenia danych witryny. „Zapomnij token” usuwa go w dowolnej chwili.',
+  publishKept:
+    'Dokument pamięta, gdzie jest witryna: w przypadku Cloudflare konto, nazwę i adres, w przypadku GitHub repozytorium, gałąź i folder. W repozytorium znajdują się też wewnętrzny identyfikator dokumentu i lista plików witryny.',
   logsHeading: 'Dzienniki serwera',
   logsText:
     'Witryna składa się ze statycznych stron hostowanych w Cloudflare; nie prowadzimy własnego serwera ani nie przechowujemy dzienników dostępu. Aby dostarczać strony i blokować ataki, Cloudflare przetwarza szczegóły techniczne każdej wizyty (takie jak adres IP i dane przeglądarki, a w razie potrzeby także plik cookie związany z bezpieczeństwem) zgodnie z {cloudflarePolicy}, bez naszej kontroli. Wyłączyliśmy wszystkie opcjonalne funkcje statystyczne Cloudflare (takie jak Web Analytics i dane o wydajności przeglądarki), a nasze strony nie zawierają żadnego skryptu analitycznego; panel pokazuje wyłącznie zbiorcze liczniki wbudowane w platformę, nigdy poszczególnych odwiedzających.',

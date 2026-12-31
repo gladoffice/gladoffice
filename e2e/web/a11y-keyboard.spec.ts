@@ -15,6 +15,7 @@ import {
   fileMenuItem,
   openFile,
   repoRoot,
+  newFromHome,
 } from './helpers'
 import { caretKey, tabKey } from './helpers/keyboard'
 
@@ -498,8 +499,7 @@ for (const card of cards) {
   test(`${card.id}: Escape closes the File menu and the focus returns to File`, async ({
     page,
   }) => {
-    await page.goto('./')
-    await page.locator(`.create-card.${card.id}`).click()
+    await newFromHome(page, card)
     const root = await editor(page, card.kind)
     const file = root.locator('.gladoffice-file-menu-trigger')
     await file.focus()
@@ -513,8 +513,7 @@ for (const card of cards) {
   test(`${card.id}: Shift+Tab leaves the editor, and F6 goes to the top bar and back`, async ({
     page,
   }) => {
-    await page.goto('./')
-    await page.locator(`.create-card.${card.id}`).click()
+    await newFromHome(page, card)
     const root = await editor(page, card.kind)
     const file = root.locator('.gladoffice-file-menu-trigger')
     // Shift+Tab from File goes back to the shell's top bar (Audio's editor, which takes the

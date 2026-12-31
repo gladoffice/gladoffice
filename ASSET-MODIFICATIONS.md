@@ -1369,6 +1369,37 @@ in that preset's `source` field and its family spec (`docs/spec/music-*.md`):
 | `winds-harmonica.bin`                                    | harmonica                                               |
 | `winds-saxophone.bin`, `winds-saxophone-novib.bin`       | saxophone                                               |
 
+## The desktop app's larger models (packages/cutout/larger, the `larger` pack)
+
+**Speech to text** (`turbo/`): Whisper large-v3-turbo by OpenAI (code and weights MIT,
+`LICENSE-whisper.txt`), from OpenAI's own URL, checked, exported and quantised by the same scripts as
+base and small (Speech to text files); copies of that pack's vocabulary and VAD model with their
+licences. Each file gzipped (`<name>.gzip`, level 9). Training data: about 5 million hours of audio
+collected from the internet, partly with transcripts made by an earlier Whisper, not published.
+
+| File                        |       Bytes | SHA-256                                                            |
+| --------------------------- | ----------: | ------------------------------------------------------------------ |
+| `turbo/encoder.onnx.gzip`   | 382,148,763 | `c4783bbea181d86546bdbfc1fa12471b246a26c9966ac0b7976754921f45d97d` |
+| `turbo/decoder.onnx.gzip`   | 153,574,082 | `59ab7c579facd3faeae607dab810c5d591a4b11624e4469904fe2faa22d2a842` |
+| `turbo/config.json.gzip`    |         125 | `0867ad0ac3e2ce6d31c54670a42990a98884f4ae0305d36441dd37b2583c6831` |
+| `turbo/vocab.tiktoken.gzip` |     370,469 | `2951626a3f103d7cb4db96505c837edfbcd7bc0b5bf72922fa0feec1f1e57c62` |
+| `turbo/vad.onnx.gzip`       |   1,936,520 | `4be9f94f4c6eee1d9995ce35ab73c43bd1959ec1d2e28c2fd2826e7689100252` |
+
+**Recognize text**: PaddlePaddle's official ONNX files (Apache-2.0; https://huggingface.co/PaddlePaddle, the repositories,
+revisions and source hashes are in `packages/ocr/tools/convert-ppocr.py`). Modified by GladOffice: that
+script moves the first and last steps into each graph; the weights are unchanged.
+`ppocr-characters.json` holds the recognisers' characters from their `inference.yml`.
+
+| File                           | Source                         |      Bytes | SHA-256                                                            |
+| ------------------------------ | ------------------------------ | ---------: | ------------------------------------------------------------------ |
+| `ppocr-characters.json`        | the four recognisers           |     94,494 | `43d5c2e5c6941592ca86d0f09d67446ef30fa3b3ee16da17b3fc8a287dd02d6e` |
+| `ppocr-turn.onnx`              | PP-LCNet_x1_0_doc_ori          |  6,788,433 | `bbc8cc8a6fb069eca973fbb15ef3c92cc97706430dc41b088b7e2aa00fed1180` |
+| `ppocr-v6-det.onnx`            | PP-OCRv6_small_det             |  9,880,841 | `9c2bbd94638c5997f071201cd29835f6f36b622c6610ce145d7cc0505e739dde` |
+| `ppocr-v6-rec.onnx`            | PP-OCRv6_small_rec             | 21,159,862 | `c7c23237f770a629c00a1fa239010d16b5c302dbbbd2726adea90231e4aac9e7` |
+| `ppocr-v5-korean-rec.onnx`     | korean_PP-OCRv5_mobile_rec     | 13,419,282 | `70aa1619ad1bcfab77d55f1588a26471cac43bdda9202f408e8b19b96364d0ac` |
+| `ppocr-v5-devanagari-rec.onnx` | devanagari_PP-OCRv5_mobile_rec |  7,912,810 | `8a72b588571363aeae6cbb52e74e69a4d421a8e08b1b114e1f3d6f5490db5413` |
+| `ppocr-v5-thai-rec.onnx`       | th_PP-OCRv5_mobile_rec         |  7,891,506 | `ea8f94d16cd172353fd2b36dc0016d0ffe6c6bc255f9778137aa98c7e2da310e` |
+
 ## Sound effects analysed from recordings
 
 The slide sound effects (`packages/music-core/src/sfx/`) ship no recorded audio. Five

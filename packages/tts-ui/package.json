@@ -17,6 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/cutout": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/stt": "*",

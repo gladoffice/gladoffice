@@ -30,7 +30,7 @@
           "text": "Per i file Word, Excel e PowerPoint, il passaggio **Trova e sostituisci testo** di una ricetta lascia invariati formule, numeri, campi e indirizzi dei collegamenti, e una nota dice in quanti punti il vecchio testo è rimasto. **Comprimi le immagini nel file** cambia un JPEG o PNG solo se così diventa più piccolo. **Rimuovi proprietà e dati personali** toglie le proprietà, i nomi degli autori e i metadati delle immagini. Qualsiasi modifica invalida una firma digitale, cosa che una nota ti segnala, e un file che richiede una password per aprirsi viene rifiutato."
         },
         {
-          "text": "**Altri visualizzatori** sulla Home elenca i dieci visualizzatori e **Hex**, che mostra i byte di qualsiasi file, a prescindere dal tipo, e permette di sovrascriverli (**Apri un file in esadecimale**)."
+          "text": "**Altri visualizzatori/editor** sulla Home elenca l’**Editor di sottotitoli**, i dieci visualizzatori e l’**Editor esadecimale**, che mostra i byte di qualsiasi file, a prescindere dal tipo, e permette di sovrascriverli (**Apri un file in esadecimale**)."
         },
         {
           "text": "La raccolta dei modelli mostra per primi quelli che probabilmente interessano a più persone. I modelli legati a una ricorrenza risalgono nell’elenco man mano che la data si avvicina: da sei settimane prima per le ricorrenze principali, come Natale, Capodanno cinese, Black Friday o Diwali; da due settimane prima per la maggior parte delle altre date; da una settimana prima per le giornate internazionali e di sensibilizzazione. Le ricorrenze celebrate solo in alcune regioni acquistano meno visibilità altrove, in base alla lingua del browser. L’ordine viene calcolato nel browser. Non viene inviato nulla."

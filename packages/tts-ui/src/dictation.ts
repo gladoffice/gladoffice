@@ -5,7 +5,12 @@
  */
 import { openMicrophone, releaseMicrophone } from '@gladoffice/platform/microphone'
 import { untilAborted } from '@gladoffice/platform/worker-task'
-import { SAMPLE_RATE, UNSPACED, type TranscribeRequest } from '@gladoffice/stt'
+import {
+  SAMPLE_RATE,
+  UNSPACED,
+  type TranscribeOptions,
+  type TranscribeRequest,
+} from '@gladoffice/stt'
 import { transcriber } from '@gladoffice/stt/client'
 
 /** above it the microphone hears a voice, not a quiet room; Whisper's own detection decides later */
@@ -21,8 +26,11 @@ const FORGOTTEN = 120_000
 
 export interface DictateOptions {
   request: Omit<TranscribeRequest, 'audio'>
-  /** the share of the model's download done, 0 to 1; then null once the microphone listens */
-  onProgress: (download: number | null) => void
+  /**
+   * the share of the model's download done, 0 to 1; then null once the microphone listens, and
+   * again if a `smaller` model has to go on for the one chosen
+   */
+  onProgress: (download: number | null, smaller: boolean) => void
   /** `spaced`: the language writes spaces between words */
   onText: (text: string, spaced: boolean) => void
   /** ends it; what was said until then still comes */
@@ -33,20 +41,28 @@ export interface DictateOptions {
 
 /** resolves once the microphone is off and the last text is there */
 export async function dictate(options: DictateOptions) {
-  const { request, onProgress, onText, dropped } = options
+  const { onText, dropped } = options
+  let { request } = options
+  let smaller = false
+  const onProgress = (download: number | null) => options.onProgress(download, smaller)
+  const transcribe = async (audio: Float32Array, how: TranscribeOptions) => {
+    const transcript = await transcriber.transcribe({ ...request, audio }, how)
+    if (transcript.instead) {
+      request = { ...request, model: transcript.instead }
+      smaller = true
+    }
+    return transcript
+  }
   const signal = AbortSignal.any([options.signal, dropped])
   // a second of silence downloads and opens the model before the microphone opens
   const silence = new Float32Array(SAMPLE_RATE)
   try {
-    await transcriber.transcribe(
-      { ...request, audio: silence },
-      {
-        signal,
-        onProgress: (p) => {
-          if (p.stage === 'download') onProgress(p.loaded / Math.max(p.total, 1))
-        },
+    await transcribe(silence, {
+      signal,
+      onProgress: (p) => {
+        if (p.stage === 'download') onProgress(p.loaded / Math.max(p.total, 1))
       },
-    )
+    })
   } catch (error) {
     if (signal.aborted) return
     throw error
@@ -56,10 +72,8 @@ export async function dictate(options: DictateOptions) {
   const heard = (take: Promise<Blob>) => {
     queue = queue.then(async () => {
       const audio = await decode(await take)
-      const { language, segments } = await transcriber.transcribe(
-        { ...request, audio },
-        { signal: dropped },
-      )
+      const { language, segments, instead } = await transcribe(audio, { signal: dropped })
+      if (instead) onProgress(null)
       const spaced = !UNSPACED.has(language)
       const text = segments.map((s) => s.text.trim()).join(spaced ? ' ' : '')
       if (text) onText(text, spaced)

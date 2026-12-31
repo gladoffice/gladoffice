@@ -6,7 +6,9 @@ import { homeCardRegistry, homePageCards, type HomePageId } from './shell-regist
 
 export type HomeSection = 'templates' | 'music' | 'recent'
 /** a create card: an editor's, or a page card, which opens its page (shell.md, Batch convert page) */
-export type HomeCard = HomeCategory['id'] | HomePageId
+export type HomeCard = Exclude<HomeCategory['id'], OnPage> | HomePageId
+/** the editors a page card's page has instead of Home (docs/spec/viewers.md, Shell) */
+type OnPage = Extract<(typeof homeCardRegistry)[number], { page: string }>['id']
 export type HomeItem = HomeCard | HomeSection | 'install'
 interface HomeLayout {
   version: 1
@@ -15,6 +17,7 @@ interface HomeLayout {
   cards: HomeCard[]
 }
 export const homeLayoutKey = 'gladoffice.home.layout'
+const onPage: unknown[] = homeCardRegistry.flatMap((card) => ('page' in card ? [card.id] : []))
 const sectionIds: HomeSection[] = ['templates', 'music', 'recent']
 /** the page cards' ids, in their order (shell-registry.ts) */
 const pageCardIds: HomePageId[] = homePageCards.map(({ id }) => id)
@@ -27,14 +30,16 @@ export const listHomeCards = (
   withSvg?: boolean,
   withVideo?: boolean,
 ): HomeCard[] => [
-  ...listHomeCategories(with3d, withSvg, withVideo).map(({ id }) => id),
+  ...listHomeCategories(with3d, withSvg, withVideo)
+    .map(({ id }) => id)
+    .filter((id): id is Exclude<typeof id, OnPage> => !onPage.includes(id)),
   ...pageCardIds,
 ]
 export const homeCards = listHomeCards()
 const itemIds = [...homeCards, ...sectionIds, 'install']
 const cardIds = homeCards
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
-const laterCards: HomeCard[] = ['audio', 'subtitles', 'svg', 'scene3d', 'movie', ...pageCardIds]
+const laterCards: HomeCard[] = ['audio', 'svg', 'scene3d', 'movie', ...pageCardIds]
 const defaults = (): HomeLayout => ({
   version: 1,
   hidden: [],
@@ -43,7 +48,7 @@ const defaults = (): HomeLayout => ({
 })
 
 /**
- * every card once; a layout saved before Audio, Subtitles, SVG, Video and the page cards existed lacks
+ * every card once; a layout saved before Audio, SVG, Video and the page cards existed lacks
  * only those (`withLaterCards` puts them in)
  */
 const validCards = (cards: unknown[]) =>
@@ -75,11 +80,14 @@ const withMusic = (sections: HomeSection[]): HomeSection[] =>
     ? sections
     : sections.flatMap((id) => (id === 'templates' ? ['templates', 'music'] : [id]))
 
-/** the cards a switch can take out of a build (architecture.md, Feature switches) */
+/**
+ * the cards a saved layout can name that this build may lack: a switch took them out
+ * (architecture.md, Feature switches), or they went to a page
+ */
 const switchedCards: unknown[] = homeCardRegistry.flatMap((card) =>
-  'feature' in card ? [card.id] : [],
+  'feature' in card || 'page' in card ? [card.id] : [],
 )
-/** a layout saved by a build with a part loses its card in one without it */
+/** a layout loses the cards this build lacks */
 const withoutHidden = (ids: unknown) =>
   Array.isArray(ids)
     ? ids

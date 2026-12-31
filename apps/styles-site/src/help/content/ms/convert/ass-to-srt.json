@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka fail ASS anda",
-      "text": "Tekan **Buka Sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.ass`."
+      "text": "Tekan **Buka Editor sari kata** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.ass`."
     },
     {
       "title": "Buang yang bukan pertuturan",

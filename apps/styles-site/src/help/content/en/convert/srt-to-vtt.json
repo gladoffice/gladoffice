@@ -12,7 +12,7 @@
   "steps": [
     {
       "title": "Open your SRT file",
-      "text": "Press **Open Subtitles** on this page, then choose File › Open… and pick the `.srt` file, or drop it on the window.",
+      "text": "Press **Open Subtitle editor** on this page, then choose File › Open… and pick the `.srt` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/shell-registry.ts kindRegistry subtitles srt"
@@ -114,7 +114,7 @@
     {
       "h2": "Old SRT files in other encodings",
       "paragraphs": [
-        "Many SRT files were saved in an older encoding such as Windows-1252, GB18030 or Big5. The Subtitles app shows the encoding it used in the status line. If the letters look wrong, pick the right one there before you edit or convert. The VTT file is always UTF-8, which browsers expect."
+        "Many SRT files were saved in an older encoding such as Windows-1252, GB18030 or Big5. The Subtitle editor shows the encoding it used in the status line. If the letters look wrong, pick the right one there before you edit or convert. The VTT file is always UTF-8, which browsers expect."
       ],
       "src": [
         "docs/spec/conversions.md › 1 Text encodings and line endings",

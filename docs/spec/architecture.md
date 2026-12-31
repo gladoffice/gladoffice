@@ -138,8 +138,9 @@ given switches has): no `import()`, no imports but types, so the shell's initial
   kind it opens, the blank it opens on (Website & App and Video are the design editor on a
   site or video), its exports and, for a card on a blank, the fewer formats it opens (its
   Opens, Saves and Exports lists are built from these and `kindRegistry`; shell.md, Format
-  bubbles), its new-link types with their formats, and its switch
-  (`3d`, `svg`, `video`). A card's label, action and description are the dictionary keys
+  bubbles), its new-link types with their formats, its switch
+  (`3d`, `svg`, `video`) and, for an editor without a card or a description, the `page` that has
+  it (the Subtitle editor; [viewers.md](viewers.md), Shell). A card's label, action and description are the dictionary keys
   `label_<id>`, `action_<id>` and `description_<id>`; its tile is `fileTile(<id>)` in
   `icons.ts`.
 - **`kindBuild`**, what the build, its check and the E2E helpers need of each kind: the
@@ -156,7 +157,7 @@ given switches has): no `import()`, no imports but types, so the shell's initial
 
 Readers: `file-kind.ts` (`editors`, `listEditorKinds`, `viewerKinds`, `listHomeCategories`,
 the MIME table of `fileKind`), `new-links.ts` (the new-link table and its switches),
-`home-layout.ts` (the cards a switch takes out), the build (`editorSources` in
+`home-layout.ts` (the cards a switch or a `page` takes out), the build (`editorSources` in
 `apps/web/config/build-env.ts`, the preload lists in `apps/web/config/editor-preload.ts`),
 `tools/check-web-build.mjs` (the budgets, each viewer's own code, the kinds whose bundle and
 first-open list must be recorded) and `e2e/web/helpers.ts` (which kinds mount in the page).

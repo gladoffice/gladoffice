@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (untuk memperbesar gambar; pembuatnya melatih model ini dengan kumpulan gambar DF2K dan OST. DIV2K, bagian dari DF2K, “disediakan hanya untuk keperluan penelitian akademis”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD, dan OpenCC (ucapan ke teks secara offline; OpenAI melatih Whisper dengan 680.000 jam audio dan transkrip yang dikumpulkan dari internet, yang tidak dipublikasikannya);',
+  builtOnSpeechToText: 'Whisper, Silero VAD, dan OpenCC (ucapan ke teks secara offline);',
   enginesText:
     'Lisensi dan atribusinya ada di {notices}; ucapan terima kasih lebih lanjut ada di {notice}.',
   mtxText:
@@ -177,6 +176,13 @@ export default {
   externalHeading: 'Konten eksternal dalam dokumen',
   externalText:
     'Aplikasi tidak memuat gambar dari situs lain yang ditautkan di dalam dokumen. GladOffice menampilkan penanda tempat atau tautan sebagai gantinya. Jadi, membuka dokumen tidak mengirim permintaan ke situs lain. Konten sematan yang Anda tambahkan sendiri di Design, Website & App, dan Slides, seperti video atau peta, hanya dimuat dari situs asalnya setelah Anda menekan Pratinjau. Situs yang Anda ekspor memuatnya seperti biasa. Saat Anda menandatangani dokumen dengan stempel waktu, hanya sidik jari tanda tangan yang dikirim ke server stempel waktu yang Anda tentukan.',
+  publishHeading: 'Memublikasikan situs web',
+  publishText:
+    'Saat Anda menekan Publikasikan, GladOffice mengirim file situs web dan token akses Anda langsung dari perangkat Anda ke layanan yang Anda pilih, Cloudflare atau GitHub, dan tidak ke pihak lain. Sebelum itu tidak ada yang dikirim. Siapa pun dapat membuka situs yang sudah dipublikasikan, dan semua orang dapat melihat file di repositori publik.',
+  publishToken:
+    'Token tidak pernah menjadi bagian dari dokumen atau cadangan pengaturan. Di aplikasi desktop, token disimpan di keychain sistem Anda atau, jika tidak ada, hanya sampai Anda menutup aplikasi. Di aplikasi web, yang hanya memublikasikan ke GitHub, token disimpan di memori sampai Anda menutup atau memuat ulang halaman atau, jika Anda memilih untuk mengingatnya, disimpan tanpa enkripsi di browser ini sampai Anda menghapus data situs. Lupakan token menghapusnya kapan saja.',
+  publishKept:
+    'Dokumen mengingat letak situs web: untuk Cloudflare berupa akun, nama, dan alamat, untuk GitHub berupa repositori, cabang, dan folder. Repositori juga menyimpan ID internal dokumen dan daftar file situs web.',
   logsHeading: 'Log server',
   logsText:
     'Situs ini berupa halaman statis yang dihosting di Cloudflare; kami tidak menjalankan server sendiri dan tidak menyimpan log akses. Untuk mengirimkan halaman dan memblokir serangan, Cloudflare memproses detail teknis setiap kunjungan (seperti alamat IP dan detail browser, serta cookie keamanan jika diperlukan) berdasarkan {cloudflarePolicy}, bukan di bawah kendali kami. Kami telah menonaktifkan setiap fitur statistik opsional Cloudflare (seperti Web Analytics dan informasi performa browser), dan halaman kami tidak memuat skrip analitik dalam bentuk apa pun; dasbor hanya menampilkan jumlah total bawaan platform, tidak pernah menampilkan pengunjung individual.',

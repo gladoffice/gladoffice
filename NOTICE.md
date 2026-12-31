@@ -60,6 +60,7 @@ licences.
 GladOffice
 Copyright 2026 Tom Chen and GladOffice contributors
 https://gladoffice.com
+https://github.com/gladoffice/gladoffice
 
 This product includes software developed for GladOffice.
 ```
@@ -598,14 +599,6 @@ object or blemish) runs MI-GAN 512 (Places2 weights) by Picsart AI Research
 in `packages/cutout/assets/inpaint`. The model was trained on Places2, offered by its authors
 for academic research and education purposes; GladOffice's owner accepted those terms.
 
-### Image editor Colorize model
-
-The image editor's Colorize runs DDColor tiny by Xiaoyang Kang et al.
-(https://github.com/piddnad/DDColor, Apache-2.0, code and weights), converted by GladOffice to
-ONNX with fp16 weights. Its licence is in `packages/cutout/assets/colorize`. The model was
-trained on ImageNet, whose terms allow non-commercial research and educational use;
-GladOffice's owner accepted those terms.
-
 ### Image editor Smart Denoise model
 
 The image editor's Smart Denoise runs NAFNet-SIDD-width32 by Megvii Research
@@ -613,6 +606,16 @@ The image editor's Smart Denoise runs NAFNet-SIDD-width32 by Megvii Research
 BasicSR's Apache-2.0 notice), converted by GladOffice to ONNX with fp16 weights. Its licence
 is in `packages/cutout/assets/denoise`. The model was trained on SIDD (Smartphone Image
 Denoising Dataset), which its authors publish under the MIT License.
+
+### Text recognition's larger models (desktop app)
+
+The desktop app's Recognize text can read with PP-OCRv6 small (detection and recognition), the
+PP-OCRv5 mobile recognisers for Korean, Devanagari and Thai, and PP-LCNet's page
+orientation model, all by the PaddlePaddle authors (https://github.com/PaddlePaddle/PaddleOCR,
+Apache-2.0, code and weights; the ONNX files of https://huggingface.co/PaddlePaddle). Modified by
+GladOffice: the first and last steps are in the graphs, the weights unchanged. The licence is in
+`packages/cutout/assets/ppocr`. Their authors trained them on collected, partly unnamed pictures and
+synthetic text. The reading of the detector's map follows PaddleOCR's.
 
 ### Offline speech model and data
 
@@ -632,12 +635,12 @@ pypinyin's readings (`packages/music-core/src/sing/lexicon-en.json`, `models/sin
 
 ### Offline speech to text models
 
-Speech to text (`packages/stt`) runs Whisper base and small by OpenAI
-(https://github.com/openai/whisper, MIT, Copyright (c) 2022 OpenAI) in the browser and the
-CLI, exported to ONNX and quantised to 8 bits by GladOffice (`ASSET-MODIFICATIONS.md`), with
+Speech to text (`packages/stt`) runs Whisper base and small, and in the desktop app large-v3-turbo, by OpenAI
+(https://github.com/openai/whisper, MIT, Copyright (c) 2022 OpenAI) on the device, exported to ONNX and quantised to 8 bits by GladOffice (`ASSET-MODIFICATIONS.md`), with
 Silero VAD v6 (https://github.com/snakers4/silero-vad, MIT, Copyright (c) 2020-present Silero
 Team) to find the speech. OpenAI trained Whisper on 680,000 hours of audio and transcripts
-collected from the internet; the data is not published. Chinese results are put into one script
+collected from the internet, and large-v3 and its turbo version on about 5 million hours, partly with
+transcripts made by an earlier Whisper; the data is not published. Chinese results are put into one script
 with character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache License 2.0). The
 models are downloaded from our own site on first use.
 

@@ -1,0 +1,64 @@
+{
+  "title": "Een website publiceren op Cloudflare of GitHub | GladOffice",
+  "description": "Zet een website die je in GladOffice hebt ontworpen online: rechtstreeks in je eigen Cloudflare-account of via een eigen repository op GitHub.",
+  "h1": "Een website publiceren",
+  "lead": "Een website die je in de app [Website en app](apps/site) hebt ontworpen, gaat naar je eigen Cloudflare-account of je eigen GitHub-repository. Iedereen op internet kan hem openen.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Een website publiceren op Cloudflare (desktopapp)",
+      "steps": [
+        {
+          "title": "Publiceren openen",
+          "text": "Kies Bestand › Ontwerp exporteren › **Publiceren…** en daarna **Cloudflare**."
+        },
+        {
+          "title": "Een token toevoegen",
+          "text": "Kies de eerste keer **Een token maken**, maak het op de pagina van Cloudflare en plak het. Het heeft de machtigingen Workers Scripts, Edit, en Account Settings, Read nodig."
+        },
+        {
+          "title": "Een sitenaam kiezen",
+          "text": "Die wordt het eerste deel van het adres."
+        },
+        {
+          "title": "Publiceren",
+          "text": "Druk op **Publiceren** en ga in het volgende venster akkoord. De site is te openen op `https://name.account.workers.dev`; bij een nieuw adres kan dat een minuut duren."
+        }
+      ],
+      "paragraphs": [
+        "Publiceer opnieuw na een wijziging en alleen de gewijzigde bestanden worden verzonden.",
+        "Wil je een site offline halen, verwijder dan de bijbehorende Worker in het dashboard van Cloudflare."
+      ]
+    },
+    {
+      "h2": "Een website via GitHub publiceren",
+      "steps": [
+        {
+          "title": "Een repository maken",
+          "text": "Maak een repository op GitHub of kies een nieuwe map in een repository die je al hebt."
+        },
+        {
+          "title": "Publiceren openen",
+          "text": "Kies Bestand › Ontwerp exporteren › **Publiceren…** en in de desktopapp **GitHub**."
+        },
+        {
+          "title": "De repository opgeven en een token toevoegen",
+          "text": "Schrijf de repository als `owner/name`. Kies de eerste keer **Een token maken**, selecteer alleen deze repository en de machtiging Contents, Read and write, en plak het token."
+        },
+        {
+          "title": "Publiceren",
+          "text": "Druk op **Publiceren**. De desktopapp vraagt je in het volgende venster om akkoord te gaan."
+        },
+        {
+          "title": "Cloudflare koppelen, eenmalig",
+          "text": "Open in Cloudflare Workers & Pages, kies Create application, dan GitHub, en selecteer de repository. Gebruik de projectnaam, branch, hoofdmap en build-opdracht die het dialoogvenster toont."
+        }
+      ],
+      "paragraphs": [
+        "Vanaf dan werkt elke publicatie de website bij.",
+        "In plaats van stap 5 kun je Opties › **Publiceren met GitHub Actions** inschakelen en de secrets `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID` aan de repository toevoegen. Het token heeft dan ook de machtiging Workflows, Read and write nodig."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

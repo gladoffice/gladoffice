@@ -39,6 +39,8 @@ export default {
   detectLanguage: '자동 감지',
   standardModel: '표준({size})',
   betterModel: '더 정확하지만 느림({size})',
+  bestModel: '최고 정확도({size})',
+  smallerModel: '여기서는 더 큰 모델을 실행할 수 없어 더 작은 모델로 처리했습니다.',
   sttMissing: '이 빌드에서는 음성 텍스트 변환을 사용할 수 없습니다.',
   staysHere: '음성은 이 장치를 벗어나지 않습니다.',
   sttFailed: '음성을 받아쓰지 못했습니다.',

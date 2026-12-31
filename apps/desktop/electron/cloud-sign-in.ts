@@ -9,7 +9,7 @@ import type { AddressInfo } from 'node:net'
 /** the arguments of `cloud_sign_in` (commands.ts); `done` is what the browser says at the end */
 export type SignInAsked = [client: string, challenge: string, wish: string, done: string]
 
-export interface SignInAnswer {
+interface SignInAnswer {
   code: string
   /** the address the code was given to, which the exchange names again */
   redirect: string

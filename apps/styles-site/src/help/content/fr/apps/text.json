@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Conversion de données et sous-titres",
-      "text": "Fichier › Enregistrer sous… convertit JSON, YAML, TOML et XML entre eux (XML vers JSON ou YAML uniquement), écrit du CSV depuis JSON ou YAML, lit CSV et TSV en JSON, YAML ou XML, et convertit des sous-titres SRT en WebVTT ou inversement. Les fichiers de sous-titres s’ouvrent d’abord dans l’[application Sous-titres](apps/subtitles), qui écrit davantage de formats. Un fichier non analysable n’est pas écrit, et la ligne d’état explique pourquoi. Voir [CSV vers JSON](convert/csv-to-json) et [XML vers YAML](convert/xml-to-yaml)."
+      "text": "Fichier › Enregistrer sous… convertit JSON, YAML, TOML et XML entre eux (XML vers JSON ou YAML uniquement), écrit du CSV depuis JSON ou YAML, lit CSV et TSV en JSON, YAML ou XML, et convertit des sous-titres SRT en WebVTT ou inversement. Les fichiers de sous-titres s’ouvrent d’abord dans l’[Éditeur de sous-titres](apps/subtitles), qui écrit davantage de formats. Un fichier non analysable n’est pas écrit, et la ligne d’état explique pourquoi. Voir [CSV vers JSON](convert/csv-to-json) et [XML vers YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",

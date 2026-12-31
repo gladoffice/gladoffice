@@ -39,6 +39,8 @@ export default {
   detectLanguage: 'اكتشاف تلقائي',
   standardModel: 'قياسي ({size})',
   betterModel: 'أفضل وأبطأ ({size})',
+  bestModel: 'الأفضل ({size})',
+  smallerModel: 'تعذر تشغيل النموذج الأكبر هنا، لذا تولى نموذج أصغر المهمة.',
   sttMissing: 'تحويل الكلام إلى نص غير متوفر في هذا الإصدار.',
   staysHere: 'يبقى الكلام على هذا الجهاز.',
   sttFailed: 'تعذّر تحويل الكلام إلى نص.',

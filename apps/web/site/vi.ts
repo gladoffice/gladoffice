@@ -116,7 +116,7 @@ export default {
   builtOnSpeech:
     'Kokoro, CMUdict, jieba và pypinyin (chuyển văn bản thành giọng nói ngoại tuyến; dữ liệu huấn luyện cho các giọng tiếng Trung của Kokoro được cấp phép từ LongMaoData).',
   builtOnSpeechToText:
-    'Whisper, Silero VAD và OpenCC (chuyển giọng nói thành văn bản ngoại tuyến; OpenAI đã huấn luyện Whisper trên 680.000 giờ âm thanh và bản chép lời thu thập từ internet, dữ liệu mà họ chưa công bố);',
+    'Whisper, Silero VAD và OpenCC (chuyển giọng nói thành văn bản ngoại tuyến);',
   enginesText:
     'Giấy phép và thông tin ghi công của các thành phần này có trong {notices}; các lời cảm ơn bổ sung có trong {notice}.',
   mtxText:
@@ -179,6 +179,13 @@ export default {
   externalHeading: 'Nội dung bên ngoài trong tài liệu',
   externalText:
     'GladOffice không tải ảnh mà tài liệu liên kết từ các trang khác. Ứng dụng hiển thị một khung giữ chỗ hoặc liên kết, nên khi mở tài liệu, ứng dụng không kết nối tới trang nào khác. Nội dung bạn tự nhúng trong Design, Website & App và Slides, ví dụ video hoặc bản đồ, chỉ được tải từ trang nguồn khi bạn bấm Xem trước. Trang web đã xuất sẽ tải nội dung này như thường lệ. Khi bạn ký tài liệu có dấu thời gian, chỉ dấu vân tay của chữ ký được gửi đến máy chủ cấp dấu thời gian do bạn chỉ định.',
+  publishHeading: 'Xuất bản trang web',
+  publishText:
+    'Khi bạn nhấn Xuất bản, GladOffice gửi các tệp của trang web và token truy cập của bạn thẳng từ thiết bị của bạn tới dịch vụ bạn đã chọn, Cloudflare hoặc GitHub, và không gửi cho ai khác. Trước đó không có gì được gửi đi. Ai cũng mở được trang đã xuất bản, và mọi người đều xem được các tệp của một kho lưu trữ công khai.',
+  publishToken:
+    'Token không bao giờ nằm trong tài liệu hay bản sao lưu cài đặt. Trong ứng dụng máy tính, token được giữ trong chuỗi khóa của hệ thống hoặc, khi không có chuỗi khóa, chỉ đến khi bạn đóng ứng dụng. Trong ứng dụng web, vốn chỉ xuất bản lên GitHub, token được giữ trong bộ nhớ đến khi bạn đóng hoặc tải lại trang hoặc, nếu bạn chọn ghi nhớ, được lưu không mã hóa trong trình duyệt này đến khi bạn xóa dữ liệu của trang. “Quên token” xóa token bất cứ lúc nào.',
+  publishKept:
+    'Tài liệu ghi nhớ trang web nằm ở đâu: với Cloudflare là tài khoản, tên và địa chỉ, với GitHub là kho lưu trữ, nhánh và thư mục. Kho lưu trữ cũng chứa ID nội bộ của tài liệu và danh sách các tệp của trang web.',
   logsHeading: 'Nhật ký máy chủ',
   logsText:
     'Trang web gồm các trang tĩnh được lưu trữ trên Cloudflare; chúng tôi không vận hành máy chủ riêng nào và không lưu nhật ký truy cập. Để cung cấp các trang và ngăn chặn tấn công, Cloudflare xử lý thông tin kỹ thuật của mỗi lượt truy cập (như địa chỉ IP và thông tin trình duyệt, cùng cookie bảo mật khi cần) theo {cloudflarePolicy}, không nằm dưới sự kiểm soát của chúng tôi. Chúng tôi đã tắt mọi tính năng thống kê tùy chọn của Cloudflare (như Web Analytics và thông tin chuyên sâu về hiệu suất trình duyệt), và các trang của chúng tôi không chứa bất kỳ tập lệnh phân tích nào; bảng điều khiển chỉ hiển thị các số liệu tổng cộng tích hợp sẵn của nền tảng, không bao giờ hiển thị từng khách truy cập.',

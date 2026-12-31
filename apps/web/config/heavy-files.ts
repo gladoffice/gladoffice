@@ -54,9 +54,9 @@ if (!denoiseShipped)
     `${DENOISE_MODEL_FILE} is missing (the denoise pack: bun run assets:fetch); building without the image editor's Smart Denoise.`,
   )
 
-/** every file under packages/<name>/files/ but notes and licences (they go to the notices) */
-function packageFiles(name: string): Record<string, string> {
-  const root = resolve(repoRoot, 'packages', name, 'files')
+/** every file under packages/<name>/<folder>/ but notes and licences (they go to the notices) */
+function packageFiles(name: string, folder = 'files'): Record<string, string> {
+  const root = resolve(repoRoot, 'packages', name, folder)
   const out: Record<string, string> = {}
   const walk = (dir: string) => {
     if (!existsSync(dir)) return
@@ -85,6 +85,18 @@ const sttModels = () =>
   )
 
 /**
+ * The desktop app's larger models (docs/spec/desktop.md, Larger AI models), the `larger` pack:
+ * every build lists those it has, and the app offers only what its build lists
+ */
+const largerModels = () =>
+  Object.fromEntries(
+    Object.entries(packageFiles('cutout', 'larger')).map(([name, path]) => [
+      `larger/${name}`,
+      path,
+    ]),
+  )
+
+/**
  * Colorize's, Smart Denoise's (APP_DOWNLOADS) and speech to text's models, each at `models/<its SHA-256>/`, which
  * every deploy serves while the model is unchanged and the desktop and mobile apps, which do not
  * carry them, download from our site (docs/spec/desktop.md, What the app carries); their pieces'
@@ -94,6 +106,7 @@ export const modelDownloads = modelFiles(() => ({
   ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
   ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
   ...sttModels(),
+  ...largerModels(),
 }))
 
 export const cutoutFiles = heavyFolder(

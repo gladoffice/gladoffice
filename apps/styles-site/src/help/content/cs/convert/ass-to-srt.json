@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete soubor ASS",
-      "text": "Na této stránce stiskněte **Otevřít Titulky**, zvolte Soubor › Otevřít… a vyberte soubor `.ass`."
+      "text": "Na této stránce stiskněte **Otevřít Editor titulků**, zvolte Soubor › Otevřít… a vyberte soubor `.ass`."
     },
     {
       "title": "Odstraňte, co není řeč",

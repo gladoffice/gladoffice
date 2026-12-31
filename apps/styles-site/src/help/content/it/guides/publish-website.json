@@ -1,0 +1,64 @@
+{
+  "title": "Pubblica un sito web su Cloudflare o GitHub | GladOffice",
+  "description": "Metti sul web un sito progettato in GladOffice: direttamente sul tuo account Cloudflare o tramite un tuo repository su GitHub.",
+  "h1": "Pubblicare un sito web",
+  "lead": "Un sito web progettato nell’app [Sito web e app](apps/site) va sul tuo account Cloudflare o nel tuo repository GitHub. Chiunque su internet può aprirlo.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Pubblicare un sito web su Cloudflare (app desktop)",
+      "steps": [
+        {
+          "title": "Apri la pubblicazione",
+          "text": "Scegli File › Esporta design › **Pubblica…**, poi **Cloudflare**."
+        },
+        {
+          "title": "Aggiungi un token",
+          "text": "La prima volta, scegli **Crea un token**, crealo nella pagina di Cloudflare e incollalo. Richiede le autorizzazioni Workers Scripts, Edit, e Account Settings, Read."
+        },
+        {
+          "title": "Scegli un nome per il sito",
+          "text": "Diventa la prima parte dell’indirizzo."
+        },
+        {
+          "title": "Pubblica",
+          "text": "Premi **Pubblica** e accetta nella finestra successiva. Il sito si apre all’indirizzo `https://name.account.workers.dev`; per un indirizzo nuovo può volerci un minuto."
+        }
+      ],
+      "paragraphs": [
+        "Pubblica di nuovo dopo una modifica: vengono inviati solo i file cambiati.",
+        "Per togliere un sito dal web, elimina il suo Worker nella dashboard di Cloudflare."
+      ]
+    },
+    {
+      "h2": "Pubblicare un sito web tramite GitHub",
+      "steps": [
+        {
+          "title": "Crea un repository",
+          "text": "Crea un repository su GitHub o scegli una cartella nuova in uno che hai già."
+        },
+        {
+          "title": "Apri la pubblicazione",
+          "text": "Scegli File › Esporta design › **Pubblica…** e, nell’app desktop, **GitHub**."
+        },
+        {
+          "title": "Indica il repository e aggiungi un token",
+          "text": "Scrivi il repository nella forma `owner/name`. La prima volta, scegli **Crea un token**, seleziona solo questo repository e l’autorizzazione Contents, Read and write, e incolla il token."
+        },
+        {
+          "title": "Pubblica",
+          "text": "Premi **Pubblica**. L’app desktop ti chiede di accettare nella finestra successiva."
+        },
+        {
+          "title": "Collega Cloudflare, una sola volta",
+          "text": "In Cloudflare, apri Workers & Pages, scegli Create application, poi GitHub, e seleziona il repository. Usa il nome del progetto, il branch, la directory radice e il comando di build mostrati nella finestra di dialogo."
+        }
+      ],
+      "paragraphs": [
+        "Da quel momento ogni pubblicazione aggiorna il sito web.",
+        "Invece del passaggio 5, puoi attivare Opzioni › **Pubblica con GitHub Actions** e aggiungere al repository i secret `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. In questo caso il token richiede anche l’autorizzazione Workflows, Read and write."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

@@ -41,7 +41,7 @@
       "src": ["general: WebVTT specification, W3C; WHATWG HTML track element"]
     },
     {
-      "h2": "What the Subtitles app does with WebVTT",
+      "h2": "What the Subtitle editor does with WebVTT",
       "list": [
         {
           "text": "Shows the cues in a table to correct words and times beside the linked video. Identifiers, cue settings, notes and styles stay in the file when you save.",

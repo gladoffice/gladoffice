@@ -69,6 +69,8 @@ export const FOLDERS = {
   colorize: 'packages/cutout/colorize/',
   // the image editor's Smart Denoise model (docs/spec/image-editor.md, Smart Denoise)
   denoise: 'packages/cutout/denoise/',
+  // the desktop app's larger models (docs/spec/desktop.md, Larger AI models)
+  larger: 'packages/cutout/larger/',
   // the video templates' posters and hover clips (docs/spec/architecture.md, Templates,
   // Motion previews)
   motion: 'packages/templates/assets/motion/',

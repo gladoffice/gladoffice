@@ -112,8 +112,7 @@ export default {
     'Real-ESRGAN (untuk membesarkan gambar; pembangunnya melatih model ini menggunakan set gambar DF2K dan OST. DIV2K, sebahagian daripada DF2K, “disediakan untuk tujuan penyelidikan akademik sahaja”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba dan pypinyin (teks ke pertuturan luar talian; data latihan suara Cina Kokoro dilesenkan daripada LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD dan OpenCC (pertuturan kepada teks di luar talian; OpenAI melatih Whisper dengan 680,000 jam audio dan transkrip yang dikumpulkan daripada Internet, yang tidak diterbitkannya);',
+  builtOnSpeechToText: 'Whisper, Silero VAD dan OpenCC (pertuturan kepada teks di luar talian);',
   enginesText:
     'Lesen dan penghargaan bagi enjin dan pustaka tersebut terdapat dalam {notices}; penghargaan lanjut terdapat dalam {notice}.',
   mtxText:
@@ -175,6 +174,13 @@ export default {
   externalHeading: 'Kandungan luaran dalam dokumen',
   externalText:
     'Imej pada laman lain yang dipautkan oleh dokumen tidak dimuatkan. GladOffice memaparkan pemegang tempat atau pautan sebagai ganti, jadi tiada sambungan ke laman lain apabila dokumen dibuka. Kandungan yang anda sendiri benamkan dalam Design, Website & App dan Slides, seperti video atau peta, hanya dimuatkan daripada laman sumber selepas anda menekan Pratonton. Laman yang dieksport memuatkannya seperti biasa. Apabila anda menandatangani dokumen dengan cap masa, hanya cap jari digital tandatangan dihantar ke pelayan cap masa yang anda tetapkan.',
+  publishHeading: 'Menerbitkan laman web',
+  publishText:
+    'Apabila anda menekan Terbitkan, GladOffice menghantar fail laman web dan token akses anda terus dari peranti anda kepada perkhidmatan yang anda pilih, Cloudflare atau GitHub, dan tidak kepada sesiapa lagi. Tiada apa-apa dihantar sebelum itu. Sesiapa sahaja boleh membuka laman yang diterbitkan, dan semua orang boleh melihat fail dalam repositori awam.',
+  publishToken:
+    'Token tidak pernah menjadi sebahagian daripada dokumen atau sandaran tetapan. Dalam aplikasi desktop, token disimpan dalam keychain sistem anda atau, jika tiada, hanya sehingga anda menutup aplikasi. Dalam aplikasi web, yang hanya menerbitkan ke GitHub, token disimpan dalam memori sehingga anda menutup atau memuat semula halaman atau, jika anda memilih untuk mengingatnya, disimpan tanpa penyulitan dalam pelayar ini sehingga anda mengosongkan data laman. Lupakan token membuangnya pada bila-bila masa.',
+  publishKept:
+    'Dokumen mengingati tempat laman web itu: untuk Cloudflare, akaun, nama dan alamat; untuk GitHub, repositori, cawangan dan folder. Repositori itu juga menyimpan ID dalaman dokumen dan senarai fail laman web.',
   logsHeading: 'Log pelayan',
   logsText:
     'Laman ini terdiri daripada halaman statik yang dihoskan pada Cloudflare; kami tidak mengendalikan pelayan sendiri dan tidak menyimpan log akses. Untuk menghantar halaman dan menyekat serangan, Cloudflare memproses butiran teknikal setiap lawatan (seperti alamat IP dan butiran pelayar, serta kuki keselamatan apabila diperlukan) di bawah {cloudflarePolicy}, bukan di bawah kawalan kami. Kami telah mematikan setiap ciri statistik pilihan Cloudflare (seperti Web Analytics dan cerapan prestasi pelayar), dan halaman kami tidak mengandungi sebarang skrip analitik; papan pemuka hanya menunjukkan jumlah keseluruhan yang disediakan secara terbina dalam oleh platform, dan tidak pernah menunjukkan pelawat individu.',

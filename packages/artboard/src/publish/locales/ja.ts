@@ -85,4 +85,6 @@ export default {
   'Project name': 'プロジェクト名',
   'Build command': 'ビルドコマンド',
   'Root directory': 'ルートディレクトリ',
+  'Articles changed in the repository, left as they are: {count}':
+    'リポジトリで変更されたため、そのままにした記事：{count}',
 } satisfies Record<keyof typeof en, string>

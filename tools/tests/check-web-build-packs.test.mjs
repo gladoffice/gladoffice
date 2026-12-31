@@ -130,6 +130,7 @@ test('a deploy refuses a build without any one optional pack', (t) => {
   // pack (tools/packs/optional.mjs)
   const built = {
     denoise: ['packages/cutout/denoise/nafnet.onnx', 'dist/cutout/0a1b/downloads.json'],
+    larger: ['packages/cutout/larger/big.onnx', 'dist/cutout/0a1b/downloads.json'],
     tts: ['packages/tts/files/model.onnx', 'dist/tts/0a1b/files.json'],
     stt: ['packages/stt/files/base/encoder.onnx.gz', 'dist/cutout/0a1b/downloads.json'],
     motion: ['packages/templates/assets/motion/film.webp', 'dist/templates/motion/film.webp'],
@@ -152,10 +153,10 @@ test('a deploy refuses a build without any one optional pack', (t) => {
       deploy,
     }).errors
   const whole = Object.fromEntries(Object.values(built).map(([, copy]) => [copy, 'bytes']))
-  whole[built.denoise[1]] = '{"nafnet.onnx":[],"stt/base/encoder.onnx":[]}'
+  whole[built.denoise[1]] = '{"nafnet.onnx":[],"larger/big.onnx":[],"stt/base/encoder.onnx":[]}'
   assert.deepEqual(check(whole, true), [])
-  // a build without the denoise or stt pack still writes the list, without its models
-  for (const group of ['denoise', 'stt'])
+  // a build without the denoise, larger or stt pack still writes the list, without its models
+  for (const group of ['denoise', 'larger', 'stt'])
     assert.match(
       check({ ...whole, [built[group][1]]: '{}' }, true).join('\n'),
       new RegExp(`--group ${group}\\b`),

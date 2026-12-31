@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "تحويل البيانات والترجمات",
-      "text": "يحوّل ملف › حفظ باسم… JSON وYAML وTOML وXML فيما بينها (XML إلى JSON أو YAML فقط)، ويكتب CSV من JSON أو YAML، ويقرأ CSV وTSV إلى JSON أو YAML أو XML، ويحوّل ترجمات SRT إلى WebVTT وبالعكس. تُفتح ملفات الترجمة أولًا في [تطبيق الترجمات](apps/subtitles) الذي يكتب صيغًا أكثر. لا يُكتب الملف الذي يتعذر تحليله، ويوضح سطر الحالة السبب. راجع [CSV إلى JSON](convert/csv-to-json) و[XML إلى YAML](convert/xml-to-yaml)."
+      "text": "يحوّل ملف › حفظ باسم… JSON وYAML وTOML وXML فيما بينها (XML إلى JSON أو YAML فقط)، ويكتب CSV من JSON أو YAML، ويقرأ CSV وTSV إلى JSON أو YAML أو XML، ويحوّل ترجمات SRT إلى WebVTT وبالعكس. تُفتح ملفات الترجمة أولًا في [محرر الترجمات](apps/subtitles) الذي يكتب صيغًا أكثر. لا يُكتب الملف الذي يتعذر تحليله، ويوضح سطر الحالة السبب. راجع [CSV إلى JSON](convert/csv-to-json) و[XML إلى YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",

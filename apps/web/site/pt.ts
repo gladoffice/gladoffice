@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (ampliação de imagens; os autores treinaram o modelo com os conjuntos de imagens DF2K e OST. O DIV2K, que faz parte do DF2K, é “disponibilizado apenas para fins de pesquisa acadêmica”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba e pypinyin (conversão de texto em fala offline; os dados de treinamento das vozes em chinês do Kokoro foram licenciados pela LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD e OpenCC (conversão de fala em texto offline; a OpenAI treinou o Whisper com 680.000 horas de áudio e transcrições coletados da internet, que ela não publicou);',
+  builtOnSpeechToText: 'Whisper, Silero VAD e OpenCC (conversão de fala em texto offline);',
   enginesText:
     'Suas licenças e créditos estão nos {notices}; outros agradecimentos estão no {notice}.',
   mtxText:
@@ -177,6 +176,13 @@ export default {
   externalHeading: 'Conteúdo externo em documentos',
   externalText:
     'Imagens vinculadas a outros sites pelo documento não são carregadas. O GladOffice mostra um espaço reservado ou um link; assim, abrir um documento nunca faz contato com outro site. Conteúdo incorporado por você no Design, no Website & App ou no Slides, como um vídeo ou mapa, só é carregado do site de origem depois que você clica em Visualizar. Um site exportado carrega esse conteúdo normalmente. Ao assinar um documento com carimbo do tempo, apenas a impressão digital da assinatura é enviada ao servidor de carimbo do tempo que você indicar.',
+  publishHeading: 'Publicação de um site',
+  publishText:
+    'Quando você clica em Publicar, o GladOffice envia os arquivos do site e seu token de acesso diretamente do seu dispositivo para o serviço que você escolheu, Cloudflare ou GitHub, e para mais ninguém. Nada é enviado antes disso. Qualquer pessoa pode abrir o site publicado, e todos podem ver os arquivos de um repositório público.',
+  publishToken:
+    'O token nunca faz parte de um documento nem de um backup das configurações. No app para computador, ele fica no chaveiro do sistema ou, quando não há um, só até você fechar o app. No app web, que publica apenas no GitHub, ele fica na memória até você fechar ou recarregar a página ou, se você escolher lembrá-lo, sem criptografia neste navegador até você limpar os dados do site. “Esquecer token” o remove a qualquer momento.',
+  publishKept:
+    'O documento lembra onde o site está: no Cloudflare, a conta, o nome e o endereço; no GitHub, o repositório, o branch e a pasta. O repositório também guarda o ID interno do documento e uma lista dos arquivos do site.',
   logsHeading: 'Registros do servidor',
   logsText:
     'O site consiste em páginas estáticas hospedadas na Cloudflare; não operamos nenhum servidor próprio nem mantemos registros de acesso. Para entregar páginas e bloquear ataques, a Cloudflare processa detalhes técnicos de cada visita (como endereço IP e detalhes do navegador, além de um cookie de segurança quando necessário) de acordo com {cloudflarePolicy}, sem estar sob nosso controle. Desativamos todos os recursos opcionais de estatísticas da Cloudflare (como Web Analytics e análises de desempenho do navegador), e nossas páginas não contêm nenhum script de análise de dados de qualquer tipo; o painel mostra apenas os totais integrados da plataforma, nunca visitantes individuais.',

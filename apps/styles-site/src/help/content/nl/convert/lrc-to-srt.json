@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "De songtekst openen",
-      "text": "Druk op **Ondertitels openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.lrc`-bestand."
+      "text": "Druk op **Ondertiteleditor openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.lrc`-bestand."
     },
     {
       "title": "De eindtijden controleren",

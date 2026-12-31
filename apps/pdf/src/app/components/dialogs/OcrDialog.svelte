@@ -13,6 +13,8 @@
     rememberOcrLanguage,
   } from '@gladoffice/i18n/ocr-languages';
   import { convertActions, ocrDoneToast } from '@/app/convert/convertActions';
+  import { recogniserFor } from '@gladoffice/ocr/large-models';
+  import { platform } from '@gladoffice/platform';
   import { filesInApp } from '@gladoffice/heavy-files/in-app';
   let { onClose }: { onClose: () => void } = $props();
   const id = $props.id();
@@ -55,6 +57,11 @@
         </span>
       {/if}
     </div>
+    {#if platform.app === 'desktop' && recogniserFor([lang])}
+      {#await import('@gladoffice/cutout/LargerModel.svelte') then { default: LargerModel }}
+        <LargerModel id="ocr" lang={() => uiLanguage() || 'en'} />
+      {/await}
+    {/if}
     <PageScopeField bind:value={scope} />
     <label class="choice">
       <input type="checkbox" bind:checked={skip} data-testid="ocr-skip" class="check" />

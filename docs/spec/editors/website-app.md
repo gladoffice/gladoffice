@@ -84,11 +84,12 @@ Part of [editors.md](../editors.md).
       tested with (`^ASTRO_VERSION`: `npm install` takes that major's later minor and patch
       releases), and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
       written as `<slug>.html` and the generated ones as folders (`build.format: 'preserve'`:
-      `about.astro` → `about.html`, `blog/[slug]/index.astro` → `blog/<slug>/`), so the
+      `about.astro` → `about.html`, `blog/[...slug]/index.astro` → `blog/<slug>/`), so the
       designed pages' relative paths and links work unchanged in `astro dev`, the build and on
       any static host; `site` is the Website settings address when there is one; HTML and CSS not
       minified (`compressHTML: false`, `cssMinify: false`: the pages stay as exported), no dev
-      toolbar; a small rehype step of its own (no dependency) that gives every `http:` or
+      toolbar; a small integration of its own (no dependency: it adds a step to Astro's own Markdown processor, as
+      `markdown.rehypePlugins` needs `@astrojs/markdown-remark` since Astro 7) that gives every `http:` or
       `https:` link in the posts' Markdown `target="_blank" rel="noopener noreferrer"`, as the
       designed pages' outside links have, while relative links and `#` anchors stay as written
       (owner decision, 2026-12-16; `the Astro config opens the posts' outside links in a new
@@ -111,7 +112,9 @@ tab and leaves relative links`); `.gitignore`.
       `public/favicon.svg`, the site title's first letter on the most colourful of the design's
       five most used colours (`siteIcon`, `astro.ts`); a page's own icon link gives way to it.
     - `public/`: everything else of the folder at its own path: `assets/` (pictures, media,
-      GLB models, fly-through stills), `fonts/` (the embedded WOFF2 fonts, their licences and
+      GLB models, fly-through stills; named after their content, `stableAssets`, so that an article
+      edited in a repository keeps its pictures: `a picture keeps its name in the Astro project when
+others come before it`), `fonts/` (the embedded WOFF2 fonts, their licences and
       `fonts.css`), `sounds/`, the share picture and favicon, and the scripts in `js/` (the
       pages' runtime `site.js`, the fly-through runtimes, the 3D viewer) unchanged, each loaded by
       `<script is:inline src>` as the folder loads it; every script and style of a page is
@@ -949,6 +952,37 @@ its sample content to replace, dated today. The post collection is
 `postsOf(doc)` (`packages/artboard/src/site/posts.ts`): every page with `post`, drafts left
 out, newest first; categories and tags are those its posts name (`taxonomiesOf`).
 
+**An article's address is its own** (decision 2026-12-31; `site/post-names.ts`). `post.slug` is the address
+`blog/<slug>/` and the name of its Markdown file in an Astro project, by which a repository knows the
+article (publish-site.md, 7).
+
+- It is set once, at the first export as HTML or Astro or the first publish, and kept in the document:
+  no undo step, and undoing an edit does not take it back. A draft or hidden article gets it when it
+  first goes out. Renaming the page, a new title, another order and a translation leave it as it is.
+- It comes from the article's title (`postName`), in the title's own script: `面包` gives `blog/面包/`, as a
+  reader and the person who edits the repository can read it. Latin accents are dropped (`Café` gives
+  `cafe`). Two articles of one title, or one without a usable title: a part of the page's id follows
+  (`bread-k3x9ab`, `article-k3x9ab`), never a number counted along the pages.
+- `slug: ''` marks an article that has none yet: New article, a page the assistant makes a post, and every
+  copy (duplicate, paste, another document). An article cut and pasted in its website keeps its own.
+- A document from before the field has no `slug`: at its next export each article takes the address it had
+  until then, from the page's name and order, so a website on the web keeps its addresses.
+- Other scripts on the web: git and GitHub keep such names as they are; Astro builds them (tested in the
+  real build), a feed's links are percent-encoded, and Cloudflare looks a file up by the decoded address
+  under the plain name both Wrangler and `publishToCloudflare` send.
+- The assistant, the CLI and MCP read `post.slug` and set it with `setPage` like the other fields; without it
+  the article keeps the one it has. `publish` writes it into the file first; `convert` changes no input
+  file, so its names are only kept once the design was exported in the app or published.
+- Acceptance (`site/post-names.test.ts`): `a new article before one edited in the repository is published
+beside it`, `an article deleted in the repository does not come back under a new one`, `deleting an
+article in the document leaves the ones after it`, `an address is made of the letters of its title`,
+  `the address stays when the title, the name or the order changes`, `a document from before the field
+keeps the addresses its site has`, `a copy of an article gets an address of its own, a cut and pasted
+one keeps its`, `an address from outside is a plain name, and two of one name become two`;
+  `publishing gives an article its address, and undoing an edit leaves it` (`publish/github.test.ts`),
+  `an article is found at the address of its title in any script` (`export/html/astro-build.test.ts`),
+  `an article gets its address in the file and keeps it` (`packages/cli/tests/publish.test.ts`).
+
 ### Acceptance
 
 `standard pages are off by default and on per switch`, `a template's own article page wins
@@ -1003,7 +1037,7 @@ leaves the one opened since, with what is typed` (`PostDetailsDialog.test.ts`).
   first and the last `nav` text of the article band) link the older and newer posts, hidden at
   the ends. When List pages is on, the footer of every generated page gets a link to the list
   page (the designed header is not changed).
-  Posts use `blog/<slug>/index.html`; a slug of digits only gets `post-` (`blog/post-2/`), since
+  Posts use `blog/<slug>/index.html` (Posts, above); a slug of digits only gets `post-` (`blog/post-2/`), since
   `blog/2/` is the list's second page (`postSlug`, the same rule in the Astro project). Home uses `index.html` and other designed pages use
   `<slug>.html`, the slug made from the page's name, else from the text of the first link to
   it (in page and paint order, at most 32 characters: its nav label), else from its role,
@@ -1092,14 +1126,28 @@ above.
   excerpt, image, draft) and `src/content/posts/*.md`, one per post page: its title and meta
   go to front matter, its body to Markdown by role (heading → `##` / `###`, body → paragraphs,
   list → list, quote → `>`, figure → image with caption, run links → links).
-- `src/pages/blog/[...page].astro` (paginated), `blog/[slug].astro`,
+- `src/pages/blog/[...page].astro` (paginated), `blog/[...slug]/index.astro` (an article put into a folder in the repository is built too:
+  `an article put into a folder in the repository is built too`),
   `category/[category].astro`, `tag/[tag].astro`, `404.astro` (when Article & text pages is
   on) and `rss.xml.ts`, written by hand, with no `@astrojs/rss`.
+- `.pages.yml` (decision 2026-12-31; `pages-cms.ts`): the description of the content that Pages CMS
+  (pagescms.org) edits. One collection, the posts: the fields of `src/content.config.ts` and the
+  Markdown `body`, new files named after the title and in no folder (`subfolders: false`), the list with title, date and category, newest
+  first; pictures go to `public/assets` and are written as `/assets/…`. `settings.content.merge` keeps front matter of the user's own that no field describes. Labels are in the site's
+  language where the editor has the word; Tags, Introduction and Alternative text are English.
+  Nothing in it for the designed pages' texts (`src/content/<page>.json`, `blog.json`): GladOffice
+  writes them again with each publish (publish-site.md, 7). A project without standard pages and
+  posts therefore has no such file: it has no collection, and nothing in it would outlast a publish.
+  With Article & text pages or List pages on and no post yet it has one, as the first article may
+  come from there. Acceptance: `a site with a blog describes its articles for a content manager, and
+nothing of the design`, `the labels for the content manager are in the language of the site`.
 - The article layout's prose CSS comes from `roleStyles` (`.article__body h2`, `p`, `ul`,
   `blockquote`, `figure`), since Markdown has no element ids.
 - **Taxonomy pages** are generated when List pages is on or the document has posts: the Astro
   project may generate real list, category and tag pages from posts in either case. With
   neither, the project has the designed pages, the 404 and the layout ready for posts, but no
   list pages.
-- Acceptance: `the Astro project builds and its post page matches the article layout` (the
-  build runs in CI with `astro` as a dev dependency of the test only).
+- Acceptance (`packages/artboard/src/export/html/astro-build.test.ts`, a real `astro build` of an
+  exported website with a blog, in every unit-test run; `astro` is a dev dependency of the test
+  only): `the Astro project builds, with its pages, its blog and its posts`, `the Astro config opens
+the posts' outside links in a new tab and leaves relative links`.

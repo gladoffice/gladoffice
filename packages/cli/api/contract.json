@@ -10561,6 +10561,9 @@
                   "excerpt": {
                     "type": "string"
                   },
+                  "slug": {
+                    "type": "string"
+                  },
                   "tags": {
                     "items": {
                       "type": "string"

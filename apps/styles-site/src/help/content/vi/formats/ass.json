@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Ứng dụng Phụ đề xử lý ASS như thế nào",
+      "h2": "Trình chỉnh sửa phụ đề xử lý ASS như thế nào",
       "list": [
         {
           "text": "Sửa nội dung và thời gian. Các mã vẫn hiện trong văn bản."
@@ -74,7 +74,7 @@
   "faq": [
     {
       "q": "GladOffice có hiển thị được phông và màu của tệp ASS không?",
-      "a": "Không. Ứng dụng Phụ đề hiển thị mã trong văn bản và chữ thuần trên hình. Trình phát như VLC hoặc mpv vẽ được các kiểu, và GladOffice giữ chúng cho trình phát khi bạn lưu."
+      "a": "Không. Trình chỉnh sửa phụ đề hiển thị mã trong văn bản và chữ thuần trên hình. Trình phát như VLC hoặc mpv vẽ được các kiểu, và GladOffice giữ chúng cho trình phát khi bạn lưu."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

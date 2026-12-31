@@ -57,4 +57,13 @@ export default {
   colorizeHelp:
     'Colorea una foto en blanco y negro. Los colores son aproximados; si reduces la intensidad, serán más suaves.',
   colorizeFailed: 'La opción «Colorear» no funciona en este dispositivo.',
+  recognizeText: 'Reconocer texto',
+  speechToText: 'Voz a texto',
+  largerName: 'Modelo de IA más grande para {tool} ({size})',
+  largerOffer: 'Un modelo más grande da mejores resultados. Se descargan {size} una sola vez.',
+  largerDownload: 'Descargar',
+  largerLater: 'Ahora no',
+  largerRemove: 'Quitar',
+  largerFell:
+    'El modelo más grande no se pudo ejecutar aquí, así que el trabajo lo hizo el estándar.',
 } satisfies Record<keyof typeof en, string>

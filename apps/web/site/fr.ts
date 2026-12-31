@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (agrandissement d’images ; ses auteurs l’ont entraîné sur les jeux d’images DF2K et OST. DIV2K, qui fait partie de DF2K, est « mis à disposition uniquement à des fins de recherche universitaire ») ;',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba et pypinyin (synthèse vocale hors ligne ; les données d’entraînement des voix chinoises de Kokoro ont été concédées sous licence par LongMaoData) ;',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD et OpenCC (reconnaissance vocale hors ligne ; OpenAI a entraîné Whisper sur 680 000 heures d’audio et de transcriptions collectées sur Internet, qu’elle n’a pas publiées) ;',
+  builtOnSpeechToText: 'Whisper, Silero VAD et OpenCC (reconnaissance vocale hors ligne) ;',
   enginesText:
     'Leurs licences et crédits figurent dans {notices} ; d’autres remerciements figurent dans {notice}.',
   mtxText:
@@ -177,6 +176,13 @@ export default {
   externalHeading: 'Contenu externe dans les documents',
   externalText:
     'Les images qu’un document référence sur d’autres sites ne sont pas chargées : GladOffice affiche à la place un emplacement réservé ou un lien. L’ouverture d’un document ne déclenche donc aucune requête vers un autre site. Si vous intégrez vous-même une vidéo, une carte ou un autre contenu dans Design, Website & App ou Slides, ce contenu n’est chargé depuis son site qu’après un clic sur Aperçu. Un site que vous exportez le charge normalement. Si vous signez un document avec horodatage, seule une empreinte de la signature est envoyée au serveur d’horodatage que vous indiquez.',
+  publishHeading: 'Publication d’un site web',
+  publishText:
+    'Lorsque vous appuyez sur Publier, GladOffice envoie les fichiers du site web et votre jeton d’accès directement de votre appareil au service que vous avez choisi, Cloudflare ou GitHub, et à personne d’autre. Rien n’est envoyé avant cela. N’importe qui peut ouvrir le site publié, et tout le monde peut voir les fichiers d’un dépôt public.',
+  publishToken:
+    'Le jeton ne fait jamais partie d’un document ni d’une sauvegarde des paramètres. Dans l’application de bureau, il est conservé dans le trousseau de votre système ou, à défaut, seulement jusqu’à la fermeture de l’application. Dans l’application web, qui ne publie que sur GitHub, il est conservé en mémoire jusqu’à ce que vous fermiez ou rechargiez la page ou, si vous choisissez de le mémoriser, sans chiffrement dans ce navigateur jusqu’à ce que vous effaciez les données du site. « Oublier le jeton » le supprime à tout moment.',
+  publishKept:
+    'Le document retient où se trouve le site web : pour Cloudflare, le compte, le nom et l’adresse ; pour GitHub, le dépôt, la branche et le dossier. Le dépôt contient aussi l’identifiant interne du document et la liste des fichiers du site web.',
   logsHeading: 'Journaux du serveur',
   logsText:
     'Le site se compose de pages statiques hébergées sur Cloudflare ; nous n’exploitons aucun serveur et ne conservons aucun journal d’accès. Pour fournir les pages et bloquer les attaques, Cloudflare traite les données techniques de chaque visite (comme l’adresse IP, les informations du navigateur et, si nécessaire, un cookie de sécurité) conformément à {cloudflarePolicy}, sans que nous contrôlions ce traitement. Nous avons désactivé toutes les fonctions statistiques facultatives de Cloudflare (comme Web Analytics et les mesures de performances du navigateur) et nos pages ne contiennent aucun script d’analyse ; le tableau de bord affiche uniquement les totaux intégrés à la plateforme, jamais les visiteurs individuels.',

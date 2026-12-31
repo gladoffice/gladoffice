@@ -19,6 +19,7 @@ import {
   featureVideo,
   repoRoot,
   type Kind,
+  newFromHome,
 } from './helpers'
 import { tabKey } from './helpers/keyboard'
 
@@ -120,8 +121,7 @@ const cards = (homeCardRegistry as readonly HomeCardEntry[]).filter(
 )
 for (const card of cards) {
   test(`${card.id} opens without a focus ring and Tab shows one`, async ({ page }) => {
-    await page.goto('./')
-    await page.locator(`.create-card.${card.id}`).click()
+    await newFromHome(page, card)
     await editor(page, card.kind)
     await expectNoRingOnOpen(page)
     await expectFocusShownAfterTab(page, card.kind)

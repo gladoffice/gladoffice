@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "O que o app Legendas faz com SRT",
+      "h2": "O que o Editor de legendas faz com SRT",
       "list": [
         {
           "text": "Mostra as legendas em uma tabela para corrigir o texto, dividir e unir linhas e deslocar, esticar ou sincronizar os tempos ao lado do vídeo vinculado."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Posso deslocar todos os tempos das legendas de uma vez?",
-      "a": "Sim. No app Legendas, Temporização › **Deslocar tempos…** move todas as legendas, ou a selecionada e todas as seguintes. **Alterar velocidade…** as estica para outra taxa de quadros."
+      "a": "Sim. No Editor de legendas, Temporização › **Deslocar tempos…** move todas as legendas, ou a selecionada e todas as seguintes. **Alterar velocidade…** as estica para outra taxa de quadros."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

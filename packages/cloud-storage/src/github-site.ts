@@ -9,7 +9,8 @@ import {
   type GithubSite,
 } from '@gladoffice/platform/github-place'
 import type { GithubPublished } from '@gladoffice/platform/publish-site'
-import { LIST, projectFiles, WRANGLER } from './github-project'
+import { isArticle, leftAlone } from './github-articles'
+import { LIST, PAGES_CMS, projectFiles, WRANGLER } from './github-project'
 import {
   blobName,
   MAX_FILE_BYTES,
@@ -27,8 +28,12 @@ const STARTER = /^(?:readme|license|\.gitignore|\.gitattributes)(?:\.\w+)?$/i
 interface SiteList {
   document: string
   files: string[]
+  /** git's name of each article as GladOffice wrote it last; a list without them claims none */
+  articles?: Record<string, string>
   /** the wrangler.jsonc as it was written: one the user changed since is the user's */
   config?: string
+  /** the .pages.yml as it was written; it is the user's too once they changed or removed it */
+  pages?: string
 }
 
 export interface GithubOptions extends Omit<RepositoryOptions, 'repository' | 'branch'> {
@@ -87,8 +92,8 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     })
     const present = state.files
 
-    const kept = present.get(base + LIST)
-    const list = kept ? readList(textOf(await repo.blob(kept))) : undefined
+    const listing = present.get(base + LIST)
+    const list = listing ? readList(textOf(await repo.blob(listing))) : undefined
     const inside = [...present.keys()].filter((path) => path.startsWith(base))
     const theirs = inside.find((path) => !STARTER.test(path.slice(base.length)))
     if (!list && theirs) throw new PublishError('content', theirs)
@@ -104,15 +109,28 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
       .flatMap((path) => path.split('/').map((_, at, parts) => parts.slice(0, at).join('/')))
       .find((folder) => present.has(folder) && !listed.has(folder))
     if (blocked) throw new PublishError('content', blocked)
+    const files = new Map<string, RepositoryFile>()
+    for (const [path, bytes] of project.files)
+      files.set(path, { sha: await blobName(bytes), bytes })
+    const written = list?.articles ?? {}
+    const left = await leftAlone({ base, present, files, listed, written, read: repo.blob })
     const wanted = new Map<string, RepositoryFile>()
-    for (const [path, bytes] of project.files) {
-      if (present.has(path) && !listed.has(path)) {
+    for (const [path, file] of files) {
+      if (left.has(path)) continue
+      // an article that differs is left alone above: this one is the same, word for word
+      if (present.has(path) && !listed.has(path) && !isArticle(base, path)) {
         if (STARTER.test(path.slice(base.length))) continue
         throw new PublishError('content', path)
       }
-      wanted.set(path, { sha: await blobName(bytes), bytes })
+      wanted.set(path, file)
     }
-    const next: SiteList = { document: options.document, files: [...wanted.keys()].sort() }
+    const own = [...wanted.keys(), ...[...left].filter((path) => listed.has(path))].sort()
+    const next: SiteList = { document: options.document, files: own }
+    const articles = own.flatMap((path) => {
+      const sha = wanted.get(path)?.sha ?? written[path]
+      return isArticle(base, path) && sha ? [[path, sha]] : []
+    })
+    if (articles.length) next.articles = Object.fromEntries(articles)
 
     const config = base + WRANGLER
     const other = ['wrangler.toml', 'wrangler.json'].some((name) => present.has(base + name))
@@ -123,17 +141,30 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
       wanted.set(config, { sha, bytes: project.config })
       next.config = sha
     }
+    const pages = present.get(PAGES_CMS)
+    if (project.pages && pages === list?.pages) {
+      const sha = await blobName(project.pages)
+      wanted.set(PAGES_CMS, { sha, bytes: project.pages })
+      next.pages = sha
+    } else if (project.pages && list?.pages) next.pages = list.pages
     const bytes = new TextEncoder().encode(`${JSON.stringify(next, null, 2)}\n`)
     wanted.set(base + LIST, { sha: await blobName(bytes), bytes })
 
     const changed = [...wanted].filter(([path, { sha }]) => present.get(path) !== sha)
-    const gone = [...listed].filter((path) => present.has(path) && !wanted.has(path))
+    const gone = [...listed].filter(
+      (path) => present.has(path) && !wanted.has(path) && !left.has(path),
+    )
+    if (pages && pages === list?.pages && !project.pages) gone.push(PAGES_CMS)
+    const kept = [...left].filter(
+      (path) => isArticle(base, path) && (files.has(path) || present.has(path)),
+    ).length
     const result: GithubPublished = {
       site,
       address: `https://github.com/${repository}`,
       ...(ours ? { worker } : {}),
       files: project.files.size,
       uploaded: changed.length,
+      ...(kept ? { kept } : {}),
     }
     onProgress?.(0, changed.length)
     if (!changed.length && !gone.length) return result

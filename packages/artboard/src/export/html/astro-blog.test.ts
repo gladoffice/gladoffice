@@ -15,6 +15,7 @@ import { roleStyles } from '../../site/role-styles'
 import { articleLayout } from '../../site/article-layout'
 import { buildHtmlFiles, folderHtmlFiles, htmlPageFiles } from './bundle'
 import { articleCss, astroBlog } from './astro-blog'
+import { pagesCms } from './pages-cms'
 import { astroProject } from './astro'
 import { withBands } from './astro-bands'
 import type { GroupElement } from '../../types'
@@ -123,7 +124,7 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(files.has('src/pages/first-steps.astro')).toBe(false)
     expect(files.has('src/content/first-steps.json')).toBe(false)
     expect(files.has('src/styles/first-steps.css')).toBe(false)
-    expect(text(files, 'src/pages/blog/[slug]/index.astro')).toContain('render(post)')
+    expect(text(files, 'src/pages/blog/[...slug]/index.astro')).toContain('render(post)')
   })
 
   it('the list, category and tag pages and the feed come with List pages or posts, the 404 with Article & text pages', () => {
@@ -374,6 +375,70 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(all).not.toContain('Secret plans')
     expect(all).not.toContain('Generated preview only')
   })
+})
+
+it('a picture keeps its name in the Astro project when others come before it', async () => {
+  const doc = site()
+  doc.pages[2]!.elements.push(createImage({ src: PNG, role: 'picture' }))
+  const written = async () => {
+    const { blob } = await astroExport(doc, 'Workbench', 'site', { uiLang: 'en' })
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    const post = strFromU8(files['src/content/posts/first-steps.md']!)
+    const picture = /^image: "(.+)"$/m.exec(post)![1]!
+    expect(files[`public${picture}`]).toBeDefined()
+    return { picture, home: strFromU8(files['src/pages/index.astro']!) }
+  }
+  const before = await written()
+  expect(before.picture).toMatch(/^\/assets\/[0-9a-f]{16}\.png$/)
+  doc.pages[0]!.elements.push(createImage({ src: PNG2 }))
+  const after = await written()
+  expect(after.picture).toBe(before.picture)
+  expect(after.home).toMatch(/src="assets\/[0-9a-f]{16}\.png"/)
+})
+
+it('an address on another website keeps its picture name, the site’s own follows', async () => {
+  const doc = site()
+  const other = 'https://other.example/assets/1.png'
+  doc.site = { url: 'https://bench.example/shop/' }
+  doc.pages[0]!.elements.push(
+    createImage({ src: PNG }),
+    createText({ text: 'Theirs', link: { url: other } }),
+    createText({ text: 'Ours', link: { url: 'https://bench.example/shop/assets/1.png' } }),
+  )
+  const { blob } = await astroExport(doc, 'Workbench', 'site', { uiLang: 'en' })
+  const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+  const home = strFromU8(files['src/pages/index.astro']!)
+  const name = /src="(assets\/[0-9a-f]{16}\.png)"/.exec(home)![1]!
+  expect(home).toContain(`href="${other}"`)
+  expect(home).toContain(`href="https://bench.example/shop/${name}"`)
+})
+
+it('a site with a blog describes its articles for a content manager, and nothing of the design', () => {
+  const { files } = project(site({ lists: true }))
+  const cms = text(files, '.pages.yml')
+  expect(cms).toContain('media:\n  input: public/assets\n  output: /assets\n')
+  expect(cms.match(/^ +path: .+$/gm)).toEqual(['    path: src/content/posts'])
+  expect(cms).toContain('\n    subfolders: false\n')
+  expect(cms).toContain('fields: [title, date, category]')
+  expect(cms).toContain('default: { sort: date, order: desc }')
+  expect(cms).toContain('settings:\n  content:\n    merge: true\n')
+  // the same fields as the collection's schema, and the Markdown itself
+  const schema = text(files, 'src/content.config.ts').matchAll(/^ {4}(\w+): z\./gm)
+  const fields = cms.matchAll(/- \{ name: (\w+)/g)
+  expect([...fields].map(([, name]) => name)).toEqual([
+    ...[...schema].map(([, name]) => name),
+    'body',
+  ])
+  expect(text(files, 'README.md')).toContain('[Pages CMS](https://pagescms.org)')
+  // without a blog no file of the project outlasts the next publish
+  const plain = createDocument({ name: 'Plain', width: 1200, height: 800 })
+  plain.kind = 'site'
+  expect(project(plain).files.has('.pages.yml')).toBe(false)
+})
+
+it('the labels for the content manager are in the language of the site', async () => {
+  const cms = pagesCms(await standardStrings('de'))
+  expect(cms).toContain('{ name: title, type: string, label: "Titel", required: true }')
 })
 
 it('hidden posts stay out of the Astro project', async () => {

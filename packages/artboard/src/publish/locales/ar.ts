@@ -80,4 +80,6 @@ export default {
   'Project name': 'اسم المشروع (Project name)',
   'Build command': 'أمر البناء (Build command)',
   'Root directory': 'الدليل الجذر (Root directory)',
+  'Articles changed in the repository, left as they are: {count}':
+    'مقالات تغيّرت في المستودع وتُركت كما هي: {count}',
 } satisfies Record<keyof typeof en, string>

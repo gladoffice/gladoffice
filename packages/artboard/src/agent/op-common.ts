@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import type { SttModel } from '@gladoffice/stt'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import { firstFamily, isFontFamilyName, isRunHref } from '../text/runs'
 import {
@@ -258,7 +259,7 @@ export interface ResolvedSpeech {
 /** what a video's `transcribeCaptions` op asks the host for (video-transcribe.ts) */
 export interface TranscribeRequest {
   language?: string
-  model?: 'base' | 'small'
+  model?: SttModel
   /** Chinese in traditional characters; absent: the host's choice */
   traditional?: boolean
   /** `speechPlan`'s (export/video/speech-sound.ts); absent: all speech */
@@ -271,6 +272,8 @@ export interface ResolvedTranscript {
   cues: CueInput[]
   /** the captions it replaces: those that show between these times (one clip); absent: all */
   within?: { start: number; end: number }
+  /** a smaller model did the work of the larger one asked for (docs/spec/stt.md, 11) */
+  smaller?: true
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */

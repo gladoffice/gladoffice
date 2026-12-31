@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Yang dilakukan aplikasi Subtitel dengan SRT",
+      "h2": "Yang dilakukan Editor subtitel dengan SRT",
       "list": [
         {
           "text": "Menampilkan entri dalam tabel untuk memperbaiki teks, memisah dan menggabungkan baris, serta menggeser, meregangkan, atau menyinkronkan waktu di samping video yang ditautkan."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Bisakah saya menggeser semua waktu subtitel sekaligus?",
-      "a": "Ya. Di aplikasi Subtitel, Pengaturan waktu › **Geser waktu…** memindahkan semua entri, atau entri terpilih dan semua setelahnya. **Ubah kecepatan…** meregangkannya untuk laju bingkai lain."
+      "a": "Ya. Di Editor subtitel, Pengaturan waktu › **Geser waktu…** memindahkan semua entri, atau entri terpilih dan semua setelahnya. **Ubah kecepatan…** meregangkannya untuk laju bingkai lain."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

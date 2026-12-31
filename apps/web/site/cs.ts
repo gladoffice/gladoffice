@@ -113,8 +113,7 @@ export default {
     'Real-ESRGAN (zvětšování obrázků; autoři model natrénovali na sadách obrázků DF2K a OST, přičemž sada DIV2K, která je součástí DF2K, je „zpřístupněna pouze pro účely akademického výzkumu“);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba a pypinyin (offline převod textu na řeč; trénovací data čínských hlasů Kokoro byla licencována od LongMaoData).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD a OpenCC (offline převod řeči na text; OpenAI trénovala Whisper na 680 000 hodinách zvuku a přepisů shromážděných z internetu, které nezveřejnila);',
+  builtOnSpeechToText: 'Whisper, Silero VAD a OpenCC (offline převod řeči na text);',
   enginesText:
     'Jejich licence a autorské údaje jsou v dokumentu {notices}; další poděkování jsou v dokumentu {notice}.',
   mtxText:
@@ -176,6 +175,13 @@ export default {
   externalHeading: 'Externí obsah v dokumentech',
   externalText:
     'Obrázky z jiných webů, na které dokument odkazuje, se nenačítají. GladOffice místo nich zobrazí zástupný prvek nebo odkaz, takže otevření dokumentu nikdy nevyvolá požadavek na jiný web. Vložený obsah, který sami přidáte v aplikacích Design, Website & App a Slides, například video nebo mapu, se načte ze zdrojového webu až po stisknutí tlačítka Náhled. Exportovaný web jej načítá obvyklým způsobem. Když podepíšete dokument s časovým razítkem, na vámi zadaný server časových razítek se odešle pouze otisk podpisu.',
+  publishHeading: 'Publikování webu',
+  publishText:
+    'Když stisknete „Publikovat“, GladOffice odešle soubory webu a váš přístupový token přímo z vašeho zařízení do služby, kterou jste zvolili, Cloudflare nebo GitHub, a nikomu jinému. Do té doby se nic neodesílá. Publikovaný web může otevřít kdokoli a soubory veřejného repozitáře vidí všichni.',
+  publishToken:
+    'Token nikdy není součástí dokumentu ani zálohy nastavení. V desktopové aplikaci je uložen v klíčence vašeho systému, a pokud žádná není, jen do zavření aplikace. Ve webové aplikaci, která publikuje pouze na GitHub, zůstává v paměti, dokud stránku nezavřete nebo znovu nenačtete, nebo, pokud se rozhodnete si ho zapamatovat, je nešifrovaně uložen v tomto prohlížeči, dokud nevymažete data webu. Tlačítko „Zapomenout token“ ho kdykoli odstraní.',
+  publishKept:
+    'Dokument si pamatuje, kde web je: u služby Cloudflare účet, název a adresu, u služby GitHub repozitář, větev a složku. V repozitáři je také interní ID dokumentu a seznam souborů webu.',
   logsHeading: 'Protokoly serveru',
   logsText:
     'Web tvoří statické stránky hostované u Cloudflare; neprovozujeme vlastní server a neuchováváme protokoly přístupu. Za účelem doručování stránek a blokování útoků zpracovává Cloudflare technické údaje o každé návštěvě (například IP adresu a údaje o prohlížeči a v případě potřeby také bezpečnostní soubor cookie) podle {cloudflarePolicy}, nikoli pod naší kontrolou. Vypnuli jsme všechny volitelné statistické funkce Cloudflare (například Web Analytics a přehledy výkonu prohlížeče) a naše stránky neobsahují žádný analytický skript jakéhokoli druhu; ovládací panel zobrazuje pouze souhrnné počty, které platforma standardně poskytuje, nikdy jednotlivé návštěvníky.',

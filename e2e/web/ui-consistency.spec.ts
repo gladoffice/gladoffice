@@ -21,6 +21,7 @@ import {
   withoutMissingPictures,
   type EditorRoot,
   type Kind,
+  newFromHome,
 } from './helpers'
 import { tabKey } from './helpers/keyboard'
 import { installProbe, type Probe } from './ui-consistency-helpers'
@@ -28,6 +29,8 @@ import { installProbe, type Probe } from './ui-consistency-helpers'
 interface Target {
   /** the tab's tile, which names its kind colour (`--kind-<tile>-accent`) */
   tile: string
+  /** the page that has the editor instead of a Home card */
+  page?: HomeCardEntry['page']
   kind: Kind
   /** a viewer opens a sample file; an editor opens from its Home card */
   file?: string | { name: string; mimeType: string; buffer: Buffer }
@@ -36,7 +39,7 @@ interface Target {
 const on = { svg: featureSvg, video: featureVideo, '3d': feature3d }
 const cards: Target[] = (homeCardRegistry as readonly HomeCardEntry[])
   .filter((card) => !card.feature || on[card.feature])
-  .map((card) => ({ tile: card.id, kind: card.kind }))
+  .map((card) => ({ tile: card.id, page: card.page, kind: card.kind }))
 
 // one sample per viewer; a new viewer without one fails here, so none is left out
 const samples = resolve(repoRoot, 'e2e/fixtures/conversion-matrix')
@@ -107,12 +110,12 @@ const measure = <K extends keyof Probe>(page: Page, name: K, ...args: Method<K>[
   ) as Promise<Method<K>['result']>
 
 async function open(page: Page, target: Target): Promise<EditorRoot> {
-  await page.goto('./')
   if (target.file) {
+    await page.goto('./')
     const chooser = page.waitForEvent('filechooser')
     await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
     await (await chooser).setFiles(target.file)
-  } else await page.locator(`.create-card.${target.tile}`).click()
+  } else await newFromHome(page, { id: target.tile as HomeCardEntry['id'], page: target.page })
   return editor(page, target.kind)
 }
 

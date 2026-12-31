@@ -1,0 +1,64 @@
+{
+  "title": "Cloudflare 또는 GitHub에 웹사이트 게시하기 | GladOffice",
+  "description": "GladOffice에서 디자인한 웹사이트를 웹에 올리세요. 내 Cloudflare 계정에 바로 게시하거나 내 GitHub 리포지토리를 통해 게시할 수 있습니다.",
+  "h1": "웹사이트 게시",
+  "lead": "[웹사이트 및 앱](apps/site)에서 디자인한 웹사이트는 내 Cloudflare 계정이나 내 GitHub 리포지토리에 게시됩니다. 인터넷의 누구나 열 수 있습니다.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Cloudflare에 웹사이트 게시하기(데스크톱 앱)",
+      "steps": [
+        {
+          "title": "게시 창 열기",
+          "text": "파일 › 디자인 내보내기 › **게시…**를 선택한 다음 **Cloudflare**를 선택합니다."
+        },
+        {
+          "title": "토큰 추가",
+          "text": "처음에는 **토큰 만들기**를 선택하고 Cloudflare 페이지에서 토큰을 만들어 붙여 넣습니다. Workers Scripts, Edit 및 Account Settings, Read 권한이 필요합니다."
+        },
+        {
+          "title": "사이트 이름 정하기",
+          "text": "사이트 이름은 주소의 첫 부분이 됩니다."
+        },
+        {
+          "title": "게시",
+          "text": "**게시**를 누르고 다음 창에서 동의합니다. 사이트는 `https://name.account.workers.dev`에서 열립니다. 새 주소는 1분 정도 걸릴 수 있습니다."
+        }
+      ],
+      "paragraphs": [
+        "변경한 뒤 다시 게시하면 바뀐 파일만 전송됩니다.",
+        "사이트를 내리려면 Cloudflare 대시보드에서 해당 Worker를 삭제하세요."
+      ]
+    },
+    {
+      "h2": "GitHub를 통해 웹사이트 게시하기",
+      "steps": [
+        {
+          "title": "리포지토리 만들기",
+          "text": "GitHub에서 리포지토리를 만들거나, 이미 있는 리포지토리에서 새 폴더를 선택합니다."
+        },
+        {
+          "title": "게시 창 열기",
+          "text": "파일 › 디자인 내보내기 › **게시…**를 선택하고, 데스크톱 앱에서는 **GitHub**를 선택합니다."
+        },
+        {
+          "title": "리포지토리 입력 및 토큰 추가",
+          "text": "리포지토리를 `owner/name` 형식으로 입력합니다. 처음에는 **토큰 만들기**를 선택하고, 이 리포지토리만 선택한 뒤 Contents, Read and write 권한을 지정하고 토큰을 붙여 넣습니다."
+        },
+        {
+          "title": "게시",
+          "text": "**게시**를 누릅니다. 데스크톱 앱에서는 다음 창에서 동의를 요청합니다."
+        },
+        {
+          "title": "Cloudflare 연결(한 번만)",
+          "text": "Cloudflare에서 Workers & Pages를 열고 Create application, GitHub를 차례로 선택한 다음 리포지토리를 선택합니다. 프로젝트 이름, 브랜치, 루트 디렉터리, 빌드 명령은 대화상자에 표시된 값을 사용하세요."
+        }
+      ],
+      "paragraphs": [
+        "그 뒤로는 게시할 때마다 웹사이트가 업데이트됩니다.",
+        "5단계 대신 옵션 › **GitHub Actions로 게시**를 켜고 리포지토리에 시크릿 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID`를 추가할 수도 있습니다. 이 경우 토큰에는 Workflows, Read and write 권한도 필요합니다."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

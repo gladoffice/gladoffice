@@ -84,4 +84,6 @@ export default {
   'Project name': 'Projektname',
   'Build command': 'Build-Befehl',
   'Root directory': 'Stammverzeichnis',
+  'Articles changed in the repository, left as they are: {count}':
+    'Im Repository geänderte und unverändert belassene Artikel: {count}',
 } satisfies Record<keyof typeof en, string>

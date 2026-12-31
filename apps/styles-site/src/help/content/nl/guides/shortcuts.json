@@ -32,7 +32,7 @@
       "h2": "Sneltoetsen die in elke app werken",
       "list": [
         {
-          "text": "In de editors met een sneltoetsenlijst (Document, Spreadsheet, Presentatie, PDF, Ontwerp, Website en app, Video, Afbeelding, SVG-vector, Code en tekst, Muziek en partituren, Audio en Ondertitels) staat de knop **Sneltoetsen** in de onderbalk, vlak voor de zoomknoppen. In Audio en Ondertitels staat de knop op de werkbalk; in Code en tekst staat hij aan het einde van de statusbalk. Als er een sneltoets is om de lijst te openen, staat die in de knopinfo: `?`, of Ctrl+/ (⌘/) in de app Document."
+          "text": "In de editors met een sneltoetsenlijst (Document, Spreadsheet, Presentatie, PDF, Ontwerp, Website en app, Video, Afbeelding, SVG-vector, Code en tekst, Muziek en partituren, Audio en de Ondertiteleditor) staat de knop **Sneltoetsen** in de onderbalk, vlak voor de zoomknoppen. In Audio en de Ondertiteleditor staat de knop op de werkbalk; in Code en tekst staat hij aan het einde van de statusbalk. Als er een sneltoets is om de lijst te openen, staat die in de knopinfo: `?`, of Ctrl+/ (⌘/) in de app Document."
         },
         {
           "text": "De zoomtoetsen zijn hetzelfde in de PDF-app en de canvaseditors (Presentatie, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en partituren): Ctrl+= zoomt in, Ctrl+− zoomt uit, Ctrl+0 past de volledige pagina of het volledige canvas in (in Muziek en partituren past het de breedte in tot maximaal 100 %), Ctrl+Alt+0 past aan de breedte aan en Ctrl+Alt+1 toont 100 %. Ctrl met het muiswiel, of knijpen op een trackpad, zoomt ook. Gebruik op een Mac ⌘ in plaats van Ctrl."

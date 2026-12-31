@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Whisper on the desktop app's native ONNX Runtime (docs/spec/stt.md, 6). Each token's run
-// reads the window's cross-attention (37 MB in base, 110 MB in small) and the growing
+// reads the window's cross-attention (61 MB in turbo) and the growing
 // self-attention cache: they stay with the native sessions, and only tokens, logits and the
 // alignment cross to the app.
 import type { nativeOrt } from '@gladoffice/heavy-files/ort'

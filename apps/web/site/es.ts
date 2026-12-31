@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (ampliación de imágenes; sus autores lo entrenaron con los conjuntos de imágenes DF2K y OST. DIV2K forma parte de DF2K y «se ofrece exclusivamente para la investigación académica»);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba y pypinyin (síntesis de voz sin conexión; los datos de entrenamiento de las voces en chino de Kokoro se obtuvieron bajo licencia de LongMaoData);',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD y OpenCC (voz a texto sin conexión; OpenAI entrenó Whisper con 680 000 horas de audio y transcripciones recopiladas de Internet, que no ha publicado);',
+  builtOnSpeechToText: 'Whisper, Silero VAD y OpenCC (voz a texto sin conexión);',
   enginesText:
     'Sus licencias y créditos se encuentran en {notices}; hay más agradecimientos en {notice}.',
   mtxText:
@@ -177,6 +176,13 @@ export default {
   externalHeading: 'Contenido externo en los documentos',
   externalText:
     'Las imágenes que un documento enlaza desde otros sitios no se cargan: GladOffice muestra un marcador de posición o un enlace. Así, al abrir un documento no se establece contacto con ningún otro sitio. El contenido que tú insertes en Design, Website & App y Slides, como un vídeo o un mapa, solo se carga desde su sitio al pulsar Vista previa; si exportas un sitio, este carga el contenido de la forma habitual. Cuando firmas un documento con un sello de tiempo, solo se envía una huella digital de la firma al servidor de sellado de tiempo que indiques.',
+  publishHeading: 'Publicación de un sitio web',
+  publishText:
+    'Cuando pulsas Publicar, GladOffice envía los archivos del sitio web y tu token de acceso directamente desde tu dispositivo al servicio que has elegido, Cloudflare o GitHub, y a nadie más. Antes de eso no se envía nada. Cualquiera puede abrir el sitio publicado, y todo el mundo puede ver los archivos de un repositorio público.',
+  publishToken:
+    'El token nunca forma parte de un documento ni de una copia de seguridad de los ajustes. En la aplicación de escritorio se guarda en el llavero del sistema o, si no hay ninguno, solo hasta que cierras la aplicación. En la aplicación web, que solo publica en GitHub, se guarda en memoria hasta que cierras o recargas la página o, si decides recordarlo, sin cifrar en este navegador hasta que borres los datos del sitio. «Olvidar token» lo elimina en cualquier momento.',
+  publishKept:
+    'El documento recuerda dónde está el sitio web: en Cloudflare, la cuenta, el nombre y la dirección; en GitHub, el repositorio, la rama y la carpeta. El repositorio contiene además el identificador interno del documento y una lista de los archivos del sitio web.',
   logsHeading: 'Registros del servidor',
   logsText:
     'El sitio consta de páginas estáticas alojadas en Cloudflare; no operamos ningún servidor propio ni conservamos registros de acceso. Para servir las páginas y bloquear ataques, Cloudflare procesa datos técnicos de cada visita (como la dirección IP y datos del navegador, y una cookie de seguridad cuando es necesaria) de acuerdo con {cloudflarePolicy}, fuera de nuestro control. Hemos desactivado todas las funciones opcionales de estadísticas de Cloudflare (como Web Analytics y las métricas de rendimiento del navegador), y nuestras páginas no contienen ningún script de analítica; el panel solo muestra los totales integrados en la plataforma, nunca visitantes individuales.',

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez les paroles",
-      "text": "Appuyez sur **Ouvrir Sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.lrc`."
+      "text": "Appuyez sur **Ouvrir Éditeur de sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.lrc`."
     },
     {
       "title": "Vérifiez les fins",

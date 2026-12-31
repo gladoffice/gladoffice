@@ -81,4 +81,6 @@ export default {
   'Project name': 'Nama proyek (Project name)',
   'Build command': 'Perintah build (Build command)',
   'Root directory': 'Direktori root (Root directory)',
+  'Articles changed in the repository, left as they are: {count}':
+    'Artikel yang diubah di repositori dan dibiarkan apa adanya: {count}',
 } satisfies Record<keyof typeof en, string>

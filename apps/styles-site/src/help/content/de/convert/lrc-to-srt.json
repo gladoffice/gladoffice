@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Den Liedtext öffnen",
-      "text": "Drücken Sie auf dieser Seite **Untertitel öffnen**, wählen Sie Datei › Öffnen… und die `.lrc`-Datei."
+      "text": "Drücken Sie auf dieser Seite **Untertitel-Editor öffnen**, wählen Sie Datei › Öffnen… und die `.lrc`-Datei."
     },
     {
       "title": "Die Endzeiten prüfen",

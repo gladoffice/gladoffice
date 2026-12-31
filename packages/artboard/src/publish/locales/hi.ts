@@ -82,4 +82,6 @@ export default {
   'Project name': 'प्रोजेक्ट का नाम (Project name)',
   'Build command': 'बिल्ड कमांड (Build command)',
   'Root directory': 'रूट डायरेक्टरी (Root directory)',
+  'Articles changed in the repository, left as they are: {count}':
+    'रिपॉज़िटरी में बदले गए लेख, जिन्हें वैसा ही रहने दिया गया: {count}',
 } satisfies Record<keyof typeof en, string>
