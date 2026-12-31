@@ -297,6 +297,7 @@ export function App({
         chrome.openDialog({ kind: 'pivot-field-picker', filter, picker }),
       setMessage,
       setPendingEdits,
+      refreshLazyVisuals,
     }
   }
 

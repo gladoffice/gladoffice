@@ -56,6 +56,7 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { panelsAfterPivotEdit, refreshPivotTables } from '../pivot-actions'
+import { replotPivotCharts } from '../pivot-chart-replot'
 import { bringFilter, filtersOn, tableAround } from '../univer-sync/grid-filters'
 import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
@@ -356,6 +357,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       },
     )
     panelsAfterPivotEdit(ctx.pivotContext(), context.pivotPath)
+    replotPivotCharts(ctx.pivotContext(), context.targetSheetId, context.pivotPath)
   } else if (op.op === 'set_hyperlink') {
     // The cell's link style undoes natively; the target lives in the journal and the
     // loaded-link index, so the op takes an undo step for them (sheets-agent.md, Undo).

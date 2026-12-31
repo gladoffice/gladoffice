@@ -278,6 +278,7 @@ async function walk(op: Op, streaming: boolean, loading = false) {
     openFieldPicker() {},
     setMessage() {},
     setPendingEdits: f.setPendingEdits,
+    refreshLazyVisuals: () => {},
   })
   const start = look(f)
   let seen = start

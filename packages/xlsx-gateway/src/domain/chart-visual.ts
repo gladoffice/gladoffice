@@ -109,6 +109,8 @@ export interface ChartVisualState {
   title: string
   /** the PivotTable of the chart's sheet that a new chart was made from, by name */
   pivotTable?: string | undefined
+  /** of a chart in the file: its PivotTable, `Sheet!Name` */
+  pivotSource?: string | undefined
   series: ChartSeriesVisualState[]
   legend?: 'none' | 'right' | 'bottom' | 'top' | 'left' | undefined
   axisTitles?:

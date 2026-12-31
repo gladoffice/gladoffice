@@ -2839,14 +2839,23 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     PivotTable that is saved after a structural change takes the new charts and pictures into its own
     second phase. A PivotChart of the file keeps its part byte for byte through an unrelated edit, and
     renaming its PivotTable's sheet renames it in `c:pivotSource`. A sheet with a PivotTable cannot be
-    deleted, so none of them loses its source. A PivotTable that grows or shrinks after its chart was made
-    leaves the chart its cells (TODO.md). The screen draws a PivotChart as an ordinary chart,
+    deleted, so none of them loses its source. A PivotTable that is built again (a refresh, a slicer or
+    timeline, Edit PivotTable) builds its charts again in the same undo step, as Insert PivotChart
+    would (`pivot-chart-replot.ts`): those made from it in this session, and those of the file that
+    name it in `c:pivotSource`, on any sheet. When it still has as many series they keep their look;
+    otherwise a series keeps the colour of the one that had its name. A chart of the file whose
+    series cannot be replaced (Select Data refuses it too) keeps its cells then, and so does a chart
+    the assistant made in this session, which is bound by the save. The screen draws a PivotChart as an ordinary chart,
     whose values follow the cells it names. Acceptance (`apps/sheets/tests/pivot-chart-save.test.ts`):
     `a chart inserted from a cell of a new PivotTable is saved as its PivotChart`, `a chart from a
 PivotTable of the file is bound too, and an unrelated edit keeps the binding`, `a PivotChart over
 subtotals, which has no cell references, is bound by name`, `part of a PivotTable, and a scatter
 chart, stay ordinary charts`, `a PivotTable moved or refreshed after the chart was made is still its
-source`, `a chart whose PivotTable is not in the saved file is an ordinary chart`, `a series pointed at other cells is no longer the PivotTable’s, new values of the same cells are`, `renaming a sheet leaves the PivotCharts of a sheet whose name begins with its name and a "!"`; CLI
+source`, `a chart whose PivotTable is not in the saved file is an ordinary chart`, `a series pointed at other cells is no longer the PivotTable’s, new values of the same cells are`, `renaming a sheet leaves the PivotCharts of a sheet whose name begins with its name and a "!"`;
+    (`apps/sheets/tests/pivot-chart-replot.test.ts`) `a new category of a refresh is in the chart, and
+Undo takes it out`, `a slicer leaves the grand total out, and a series that goes leaves the others
+their colour`, `a PivotChart of the file is built again too, one with other cells is not`,
+    `Edit PivotTable gives the chart the new rows`; CLI
     (`packages/cli/tests/xlsx-pivot-chart.test.ts`): `a chart of a whole PivotTable is its PivotChart,
 and follows its sheet’s name`.
   - **Part names in any letter case:** package part names are case-insensitive (Open
