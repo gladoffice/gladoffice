@@ -22,6 +22,8 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - A deck's `recording`: a talk that was recorded while presenting, with the speaker's voice and
   camera picture ([glad.md](glad.md), A recorded
   talk).
+- A page's `hidesGraphics`: the slide hides its master's and layout's graphics, also when these have
+  none now ([glad.md](glad.md), Pages).
 - Four optional fields ([glad.md](glad.md)): a group's `diagram` and `diagramParts` (a SmartArt
   diagram that can still be edited as one), an animation's `pptxPreset` (the PowerPoint preset it
   came from) and a copied layout's `copyOf`.

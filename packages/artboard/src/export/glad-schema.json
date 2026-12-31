@@ -14834,6 +14834,9 @@
         "hidden": {
           "type": "boolean"
         },
+        "hidesGraphics": {
+          "type": "boolean"
+        },
         "id": {
           "type": "string"
         },

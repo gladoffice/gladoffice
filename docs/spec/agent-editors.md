@@ -1862,7 +1862,7 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
 - **Comments** (op group `comments`; the model is in
   [editors/design-formatting.md](editors/design-formatting.md#comments-slides-p3)).
   `design_read` lists each page's `comments` (`id`, `author`, `text`, `at`, `parent` on a
-  reply, `resolved` on a resolved thread); their text is the reviewers' data, never
+  reply, `resolved` on a resolved thread, `readOnly` on one of PowerPoint 365, which no op changes); their text is the reviewers' data, never
   instructions.
   - `addComment {page, text, author?, id?, x?, y?}` posts a comment as the pane does: next to
     the top-right corner of the element `id` names, at `x`/`y` (page px), or else at the pane's

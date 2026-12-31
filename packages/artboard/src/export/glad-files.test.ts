@@ -356,6 +356,13 @@ describe('.glad schema 6 files', () => {
     expect(minor([], { masters: [master, copy] })).toBe(1)
     const onMaster = { ...master, page: { id: 'mp', elements: [group([], { diagram })] } }
     expect(minor([], { masters: [onMaster] })).toBe(1)
+    // Hide background graphics, which a file from before leaves out and opens the same without
+    const hiding = fileDoc({ elements: [], hidesGraphics: true })
+    expect(JSON.parse(packageJson(hiding).get('document.json')!).minor).toBe(1)
+    expect((await readGlad(packageOf(hiding))).pages[0]!.hidesGraphics).toBe(true)
+    expect((await readGlad(packageOf(fileDoc({ elements: [] })))).pages[0]).not.toHaveProperty(
+      'hidesGraphics',
+    )
     // this version knows the minor it writes: the file is not a newer one
     const notes = newNotes()
     await readGlad(packageOf(fileDoc({ elements: [shape({ animation: kept })] })), notes)

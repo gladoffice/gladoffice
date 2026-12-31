@@ -692,13 +692,13 @@ export function applySlideOp(
         throw new OpError('give reset, fill, picture, texture, hideGraphics or all')
       if (op.picture !== undefined && op.texture !== undefined)
         throw new OpError('give picture or texture, not both')
-      if (op.reset) resetBackground(page)
+      if (op.reset) resetBackground(doc, page)
       if (op.fill !== undefined) setBackgroundFill(page, op.fill)
       if (op.picture === null) setBackgroundPicture(page, undefined)
       else if (op.picture) setBackgroundPicture(page, pictureOf(doc, op.picture))
       else if (op.texture) setBackgroundPicture(page, textureOf(doc, op.texture, page.background))
-      if (op.hideGraphics !== undefined) hideBackgroundGraphics(page, op.hideGraphics)
-      if (op.all) for (const other of doc.pages) copyBackground(page, other)
+      if (op.hideGraphics !== undefined) hideBackgroundGraphics(doc, page, op.hideGraphics)
+      if (op.all) for (const other of doc.pages) copyBackground(doc, page, other)
       return { op: op.op, page: page.id }
     }
     case 'applyTheme': {

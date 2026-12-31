@@ -457,7 +457,6 @@ export default {
   importAnimations: 'アニメーション',
   importSlides: '画面切り替えとスライドの設定',
   importObjects: 'グラフ（現在は画像）とサポートされていないオブジェクト',
-  importComments: 'スレッド形式のコメント（ファイルには残りますが、表示されません）',
   agentDock: 'AIアシスタント',
   agentDockOpen: 'AIアシスタントを開く',
   agentDockClose: 'AIアシスタントを閉じる',

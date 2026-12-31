@@ -152,6 +152,7 @@ export interface PageSummary {
   transition?: Page['transition']
   transitionSound?: ReturnType<typeof soundSummary>
   advanceAfter?: number
+  hidesGraphics?: boolean
   /** the play order: step n of reorderAnimation is entry n (id and index of its effect) */
   animationSteps?: {
     id: string
@@ -218,6 +219,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       ...foldSummary(doc, p),
       background: p.background,
       ...(p.backgroundImage ? { backgroundPicture: pictureSummary(p.backgroundImage) } : {}),
+      ...(p.hidesGraphics ? { hidesGraphics: true } : {}),
       ...(p.transition ? { transition: p.transition } : {}),
       ...(p.transitionSound ? { transitionSound: soundSummary(p.transitionSound) } : {}),
       ...(p.advanceAfter !== undefined ? { advanceAfter: p.advanceAfter } : {}),

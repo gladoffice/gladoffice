@@ -371,6 +371,7 @@ export const PAGE_VALUES: Record<string, Schema> = {
   name: str,
   notes: str,
   hidden: bool,
+  hidesGraphics: bool,
   layout: str,
   advanceAfter: range(0, 86_400_000),
   transition: { ...transition(finite), required: ['effect', 'duration'] },

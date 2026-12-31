@@ -341,6 +341,28 @@ describe('renderPageMarkup', () => {
     expect(a.style.display).toBe('inline')
   })
 
+  it.each(['textArchUp', 'textInflate'])(
+    'a run link in curved text (%s) is one SVG anchor around its words',
+    (preset) => {
+      const d = doc()
+      const el = createText({ id: 'c', text: 'See our site and slide two', warp: { preset } })
+      styleRange(el, 4, 12, { href: 'https://example.com/' })
+      styleRange(el, 17, 26, { href: 'page:p2' })
+      d.pages[0].elements = [el]
+      const box = document.createElement('div')
+      box.innerHTML = renderPageMarkup(d, 0, (id) => `#${id}`)
+      const anchors = [...box.querySelectorAll('[data-el-id="c"] a')]
+      expect(
+        anchors.map((a) => [a.getAttribute('href'), a.textContent!.replace(/\s/g, '')]),
+      ).toEqual([
+        ['https://example.com/', 'oursite'],
+        ['#p2', 'slidetwo'],
+      ])
+      for (const a of anchors) expect(a.namespaceURI).toBe('http://www.w3.org/2000/svg')
+      expect(anchors[0]!.getAttribute('target')).toBe('_blank')
+    },
+  )
+
   it('never writes a script link', () => {
     const d = doc()
     d.pages[0].elements = [createText({ id: 'js', link: { url: 'javascript:alert(1)' } })]

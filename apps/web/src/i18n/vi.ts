@@ -453,7 +453,6 @@ export default {
   importAnimations: 'Hoạt ảnh',
   importSlides: 'Chuyển tiếp và cài đặt trang chiếu',
   importObjects: 'Biểu đồ (nay là hình ảnh) và các đối tượng không được hỗ trợ',
-  importComments: 'Chuỗi nhận xét (được giữ trong tệp, không hiển thị)',
   agentDock: 'Trợ lý AI',
   agentDockOpen: 'Mở trợ lý AI',
   agentDockClose: 'Đóng trợ lý AI',

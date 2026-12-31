@@ -456,7 +456,6 @@ export default {
   importAnimations: 'Animacje',
   importSlides: 'Przejścia i ustawienia slajdów',
   importObjects: 'Wykresy (teraz obrazy) i nieobsługiwane obiekty',
-  importComments: 'Komentarze w wątkach (pozostają w pliku, nie są wyświetlane)',
   agentDock: 'Asystent AI',
   agentDockOpen: 'Otwórz asystenta AI',
   agentDockClose: 'Zamknij asystenta AI',

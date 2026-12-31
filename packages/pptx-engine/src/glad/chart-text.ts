@@ -6,7 +6,7 @@ import * as engine from '../index'
 import type { ChartElement, Slide, SlideElement } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
 import { resolveTarget } from '../zip'
-import { chartBook, chartPartOf, putChartBook } from './chart-book'
+import { chartBook, chartPartOf, putChartBook, type ChartBook } from './chart-book'
 import { isExtended, seriesXml } from './chart-ranges'
 
 /** Chart text (chart space c:txPr); what is unset is PowerPoint's 10 pt or the theme's */
@@ -96,12 +96,14 @@ export function addChart(
 /**
  * New names, values and category names in the chart part `chart`, all else of which stays, as does
  * its workbook where the data can go into it (`false`: it has a new one). Undefined, with nothing
- * written, when they have no sure place: as with another number of series or categories.
+ * written, when they have no sure place: as with another number of series or categories. `first`:
+ * the chart as it was before earlier saves (`putChartBook`).
  */
 export function setChartData(
   opened: engine.OpenedPptx,
   chart: string,
   { categories, series }: Pick<engine.NewChartOptions, 'categories' | 'series'>,
+  first?: ChartBook,
 ): boolean | undefined {
   const { archive, deck } = opened
   const uses = deck.slides.flatMap((slide) =>
@@ -136,7 +138,7 @@ export function setChartData(
   }
   const xml = engine.buildChartSpaceXml(marked, rel).replace(BLANK_POINT, '')
   archive.entries.set(chart, Buffer.from(xml, 'utf8'))
-  return putChartBook(opened, chart, book, false, true)
+  return putChartBook(opened, chart, book, false, true, first)
 }
 const BLANK = '\uE000'
 const BLANK_POINT = new RegExp(`<c:pt idx="\\d+"><c:v>${BLANK}</c:v></c:pt>`, 'g')
