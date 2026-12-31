@@ -2657,6 +2657,18 @@ a line through a picture that can have see-through parts`). A turned shape cover
     call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
     radius in px, a colour of the style's palette). The in-app agent fixes them in its usual
     check rounds; exported prompts never mention the check.
+  - `tic` (2026-12-31; TODO, huashu-design ideas): a habit that makes a page look
+    machine-made, as the design guide's section 7 names it (warn, never an error, and no part of
+    the review's badness): `(a)` a small label over the heading (role `eyebrow`, or a line of
+    capitals of 40 characters or fewer right above a text at least 1.6 times its size), only
+    where it is the document's habit: three or more, on half its pages or more; `(b)` a part of
+    a title or heading in a second colour, up to two fifths of the line's letters (a link and a
+    line of three colours or more are not counted); `(c)` two or more middle dots between words
+    in one line (small print passes: roles `footer`, `legal`, `contact`); `(d)` an arrow at the end of a button (role `cta`). The critic does not know what
+    the user wrote, so each fix says to keep it where the user wrote or asked for it. Budget: 130
+    lines (`critic-tics.ts`). The Home page of the app was read for the same four on
+    2026-12-31 and has none. On every 60th template (206 documents, the same day) 29 had a
+    finding; those looked at were real.
 - **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
   their group's wipe, were reported running behind labels beyond the cut). `off-page`,
   `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
@@ -2735,6 +2747,10 @@ fixture per check):
 - `style flags a never item, a gradient, a shadow, a round corner and a never hue, with the style's alternative`
   and `style passes a document without a style or without a never list`
   (`packages/artboard/src/agent/critic-style.test.ts`)
+- `tic flags labels over most headings and passes a single one`, `tic flags a recoloured word of
+a heading and passes a link and a heading in one colour`, `tic flags a chain of middle dots and
+a button's arrow, and passes one dot and an arrow in a sentence`
+  (`packages/artboard/src/agent/critic-tics.test.ts`)
 - `design_check reports the style rules the design service gives` (`render.test.ts`)
 - `findings are numbered by severity with page boxes and fixes`
 - `design_check returns findings and an overlay picture`
