@@ -67,6 +67,8 @@ const answer = (dir) =>
   existsSync(join(dir, 'answer.txt')) ? readFileSync(join(dir, 'answer.txt'), 'utf8') : ''
 /** a formula written without its result, which the program that opens the file works out */
 const unknown = (cell) => cell?.formula !== undefined && cell.value === ''
+/** a cell's formula, its marks for a fixed row or column left out */
+const formula = (cell) => (cell?.formula ?? '').replace(/[$\s]/g, '').toUpperCase()
 const near = (cell, wanted) => Math.abs(Number(cell?.value || Number.NaN) - wanted) < 0.005
 const headed = (list, style, text) =>
   list.some(
@@ -164,7 +166,9 @@ export const TASKS = [
         data: sheet.A2?.value === 'Lamp' && near(sheet.D4, 75.25),
         header: sheet.E1?.value === 'Revenue',
         'revenue formulas': [2, 3, 4, 5].every((row) =>
-          /C\d+\*D|D\d+\*C|\[/.test(sheet['E' + row]?.formula ?? ''),
+          new RegExp(`\\bC${row}\\*D${row}\\b|\\bD${row}\\*C${row}\\b|\\[`).test(
+            formula(sheet['E' + row]),
+          ),
         ),
         'no wrong revenue':
           !!sheet.E2 &&
@@ -172,7 +176,9 @@ export const TASKS = [
             ['E2', 234],
             ['E5', 300],
           ].every(([at, n]) => unknown(sheet[at]) || near(sheet[at], n)),
-        'total formula': !!total && (unknown(total) || near(total, 1856)),
+        'total formula':
+          /\bE[12]:E5\b|\[|C2:C5.D2:D5|D2:D5.C2:C5/.test(formula(total)) &&
+          (unknown(total) || near(total, 1856)),
       }
     },
   },

@@ -63,9 +63,10 @@ const EDITS: Record<string, Edit> = {
     if (!at) return false
     const paragraphs = structuredClone(paragraphsOf(at.el))
     const run = r.pick(r.pick(paragraphs).runs as Any[])
-    const place = r.int(run.text.length + 1)
-    run.text =
-      run.text.slice(0, place) + r.pick([' new ', '漢字', 'a & <b>', 'é']) + run.text.slice(place)
+    // whole characters: a caret never stands inside an emoji
+    const chars = [...run.text]
+    chars.splice(r.int(chars.length + 1), 0, r.pick([' new ', '漢字', 'a & <b>', 'é']))
+    run.text = chars.join('')
     text.setParagraphs(at.el, paragraphs)
     return true
   },
