@@ -283,6 +283,7 @@ export async function runEditOp(
     style: DEFAULT_ANNOT_STYLE,
     ...(image ? { image } : {}),
     ...(env.fileName ? { fileName: env.fileName } : {}),
+    ...(env.region ? { region: env.region } : {}),
   });
   // one batch decorates at most MAX_PAGE_ARGUMENTS pages, counting each operation
   const decorated = (edit as { spec?: { pages?: number[] } }).spec?.pages?.length ?? 0;

@@ -96,4 +96,20 @@ describe('group child scaling of quarter-turned children', () => {
     expect(flat.w).toBeCloseTo(200, 4)
     expect(flat.h).toBeCloseTo(150, 4)
   })
+
+  it.each([
+    [44, 200, 150],
+    [45, 600, 50],
+    [60, 600, 50],
+    [134, 600, 50],
+    [135, 200, 150],
+    [-60, 600, 50],
+    [240, 600, 50],
+  ])('a child turned %d degrees takes the scales of the side it lies nearer', (deg, w, h) => {
+    const vp = makeViewport({ cx: 9525 * 1000, cy: 9525 * 1000 }, 1000)
+    const offset = { x: 0, y: 0, cx: 9525 * 200, cy: 9525 * 50 }
+    const t: Transform = { offset, rot: deg * 60000, flipH: false, flipV: false }
+    const box = placeTransform(t, vp, { x: 0, y: 0, scaleX: 1, scaleY: 3 })
+    expect([box.w, box.h].map(Math.round)).toEqual([w, h])
+  })
 })

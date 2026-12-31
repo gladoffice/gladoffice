@@ -5,7 +5,8 @@ import { tabStops } from './keep-focus'
  * Tab at the first or last control of a modal `<dialog>` wraps to the other end. The
  * browser keeps Tab inside a modal dialog only within its own document: in an editor's
  * frame, Tab past the last control would leave the frame for the page around it
- * (docs/spec/quality.md, Web platform).
+ * (docs/spec/quality.md, Web platform). A layer over the page that is no `<dialog>`, such as a
+ * slide show, asks it for every Tab in the page: one from outside the layer comes into it.
  */
 export function wrapTab(dialog: HTMLElement, event: KeyboardEvent): void {
   if (event.key !== 'Tab' || event.defaultPrevented) return
@@ -14,7 +15,10 @@ export function wrapTab(dialog: HTMLElement, event: KeyboardEvent): void {
   const last = items.at(-1)
   const active = dialog.ownerDocument.activeElement
   if (!first || !last) event.preventDefault()
-  else if (event.shiftKey ? active === first || active === dialog : active === last) {
+  else if (
+    !dialog.contains(active) ||
+    (event.shiftKey ? active === first || active === dialog : active === last)
+  ) {
     event.preventDefault()
     ;(event.shiftKey ? last : first).focus()
   } else catchLeavingTab(dialog, event.shiftKey ? last : first)

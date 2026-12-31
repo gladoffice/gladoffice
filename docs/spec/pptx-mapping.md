@@ -547,7 +547,9 @@ edited diagram saved as its shapes writes it. Acceptance: `a SmartArt node fille
 picture keeps its picture when the edited diagram saves as its shapes`, `a point picture
 the data part has no relationship for is not taken from the slide`: that point has the colour of its
 layout. The picture is its point's alone, not its child's or a connector's
-(`pptx-engine/tests/glad/diagram-pictures.test.ts`). A crop on it (`a:srcRect`) is not read. A picture written into a package that already
+(`pptx-engine/tests/glad/diagram-pictures.test.ts`). One with a crop (`a:srcRect`) fills its
+shape without being stretched: the crop is for the box PowerPoint gave the point, not the one
+it has here (`a cropped picture of a SmartArt node fills its shape without being stretched`). A picture written into a package that already
 holds the same bytes shares that part, whichever of `.jpg` and `.jpeg` each spells (the part
 keeps its name and the content types stay as they were), so the picture keeps its part name
 too (`a JPEG written as .jpg reuses the same picture stored as .jpeg, content types
@@ -1140,7 +1142,8 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      effects on each of its shapes, as in Export, whenever the timing is written again (`a group
 written in one save keeps its own animation on every shape in the next`). A group written
      again as a whole, as in Export (Groups), is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed, or one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
+     properties changed, or one with a nested group that holds a video or sound and cannot be saved in place itself (`a video in a
+nested group stays where it is through a change of it or beside it`). Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child changes`, `a child moved in its group keeps
 its object, only its frame changes`, `a group changed again after a save keeps its
@@ -1330,8 +1333,8 @@ picture, given %s, leaves none that is not shown`).
   turned box keeps its slope (`a turned line made longer keeps its direction`). An upright or level
   line does not show that the file flips it across itself: the flip it had is taken from the way it runs (`%s line with%s,
 turned or longer, opens where it was left`). In a group stretched unevenly the change is worked out on the
-  slide and taken back to the group's space; a child turned a quarter has its own width along the
-  group's height there, as when it is opened (`a line or shape with "%s" in a group stretched unevenly
+  slide and taken back to the group's space; a child nearer a quarter turn than upright (45 up to 135 degrees) has
+  its own width along the group's height there, as when it is opened and ungrouped (`liesOnItsSide`) (`a line or shape with "%s" in a group stretched unevenly
 opens where it was left`). A text box that fits its text and
   was only moved keeps its height. Acceptance: `moving %s changes only its place`, `a wider text
 box, and a taller shape, get only a new size`, `a connector follows the shape moved, and keeps its

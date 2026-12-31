@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { Recipe } from '@gladoffice/platform/recipes'
 import { CliError, EXIT } from './result'
 
 export interface ParsedArgs {
@@ -7,6 +8,8 @@ export interface ParsedArgs {
   flags: Record<string, string | true>
   /** every value a repeated flag got, in order (`--to a --to b`); `flags` keeps the last */
   lists?: Record<string, string[]>
+  /** set by a batch: every file it reads, and its recipe, read once */
+  batch?: { sources: string[]; recipe?: Recipe | undefined }
 }
 
 /**

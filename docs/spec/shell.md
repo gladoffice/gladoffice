@@ -50,7 +50,7 @@ gives the focus back`, `the "+" menu closes as the other menus do: the "+", a pr
 Escape, Tab`, `a cancelled press on the "+" leaves its menu open and still closable`, `the "+" menu
 closes when the focus moves to another control, and stays on the "+"`, `the "+"
 menu takes only its own keys`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
-in forced colours and makes a new document`; (`e2e/web/shell-phone-topbar.spec.ts`) `on a
+in forced colours and makes a new document` (and Open file opens the file picker); (`e2e/web/shell-phone-topbar.spec.ts`) `on a
 phone with four documents open the tabs scroll and the "+" and Menu stay in the window`;
 
 - the connection state, shown only when offline;
@@ -621,7 +621,11 @@ moves the focused tab and the order survives a reload`. Test:
     change of the strip's width, such as a narrowed window, also while the tab is renamed; the
     name field is never narrower than a tab (100 px), so the other tabs scroll instead. A tab
     wider than the strip shows its inline start: its left edge, its right edge in
-    right-to-left text. Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
+    right-to-left text. The strip shows no scrollbar, since one that takes room would lift the
+    tabs off the bar's bottom line; a vertical mouse wheel over it scrolls the tabs, down
+    towards the last one (`apps/web/src/bar-extras.ts`, loaded after the first paint; `the wheel
+over the tabs scrolls a full strip, down towards the last tab`,
+    `apps/web/tests/components/bar-extras.test.ts`). Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
 scrolls into view in a full strip without moving the page`;
     (`apps/web/tests/components/header-open.test.ts`) `the active tab comes into view from
 its inline start, in either direction`; (`apps/web/tests/components/tab-keys.test.ts`)
@@ -828,7 +832,13 @@ named as the file, and a later rename in the editor reaches it`
     (`packages/artboard/src/mount.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
-    - a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
+    - in the desktop app a file on disk takes the new name in its folder, after a save still
+      running, and nothing is said (decision 2026-12-17). The main process does it
+      (`rename_file`, [desktop-file-access.md](desktop-file-access.md)) for a path the user
+      granted, and never over a file that has the name. Where it cannot (the name is taken or
+      not allowed there, a read-only folder, a file system that cannot promise not to replace,
+      a link, a document folder), the file is left and it goes as in a browser, next;
+    - in a browser a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
       file that already has the name (Chromium 151 with its web platform experiments on, and
       in the private file system of Chromium and Firefox), a handle cannot tell whether there
       is one, and Chrome 158 refuses every move of a file on disk (tried 2026-12-23). So the
@@ -836,9 +846,8 @@ named as the file, and a later rename in the editor reaches it`
       after the file is reopened from Recent, writes a new file under the new name, with
       the save picker suggesting it (as Save As); the old file stays as it was, and the
       notice says so: "This browser cannot rename the file on disk…" on the web, "The file
-      on disk keeps its old name…" in the desktop app, which has no browser to blame and
-      does not rename on disk yet (`renameSavesAnewDesktop`; renaming there is a Beta line
-      in TODO.md; owner decision, 2026-12-17). A file kept on disk only (`away`) keeps its
+      on disk keeps its old name…" in the desktop app, which has no browser to blame
+      (`renameSavesAnewDesktop`; owner decision, 2026-12-17). A file kept on disk only (`away`) keeps its
       stored handle, or Recent files would lose it: this session's next Save asks where, and
       opened again in a later session it is the old file under its old name (`a renamed file
 whose copy went stays listed, and this session asks where to save it`,
@@ -857,7 +866,8 @@ beside the tab`, `Close tabs to the right closes only those and stops at a Cance
     `Close all tabs closes every tab, stops at a Cancel and then shows Home`
     (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is saved anew, never
 moved over a file that has the name`, `a file without a handle only changes its recent
-name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
+name` (`packages/platform/tests/platform.test.ts`); `a rename moves the file on disk after a
+save still running, and one that has the name stays` (`packages/platform/tests/desktop.test.ts`). Acceptance (Chromium,
     `e2e/web/tab-names.spec.ts`): `a double click renames the tab and the page title`,
     `Escape and an empty name keep the old name`, `the tab menu renames, duplicates and
 closes`, `File › Rename renames the tab`, `Close tabs to the right closes only those`,
@@ -3272,6 +3282,10 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       (the tab stays unsaved for an edit the file already holds); later never is. The viewers
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
+      Sheets starts a capture only after the renderer's run before it has ended, also one whose
+      capture timed out, so that run's older workbook never answers with the newer revision (`a
+      save after one that timed out waits for the old run and never takes its bytes`, `a converted
+      workbook still losing its values after its save timed out never answers the next save`).
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only. Open with goes on with the
@@ -4192,8 +4206,8 @@ keep their own controls in the top bar.
     Word section without a page size (docs-word-fidelity.md, 4), a sheet without a paper size
     (editors/spreadsheet.md, Paper of a sheet that names none) and a score PDF
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
-    picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
-    and a score PDF takes its locale's paper.
+    picture pages keep their own paper choices. The CLI has no Region setting: Word files stay
+    A4, a score PDF takes its locale's paper, and `convert` and `pdf apply` take `--region`.
   - **Default paper (Docs)** (owner decision, 2026-12-07), under the Region Select: the
     shared Select of **Region default** (the default, nothing stored), then the Docs Size
     gallery's papers (`PAPER_SIZES`: Letter, Legal, Executive, A3, A4, A5, B4 and B5 (JIS),

@@ -3,7 +3,7 @@
 // exports): where the files go and the Export dialog's Quality and JPEG quality options.
 import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { resolveOutput, writeChecked } from '../fs'
+import { landsOnInput, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 
@@ -23,9 +23,15 @@ function picturePaths(input: string, output: string, ext: string, count: number)
   const [dir, stem] = own
     ? [dirname(output), basename(output, extname(output))]
     : [output, basename(input, extname(input))]
-  return Array.from({ length: count }, (_, i) =>
-    join(dir, `${stem}-${String(i + 1).padStart(Math.max(2, String(count).length), '0')}.${ext}`),
-  )
+  const digits = Math.max(2, String(count).length)
+  const numbered = (name: string) =>
+    Array.from({ length: count }, (_, i) =>
+      join(dir, `${name}-${String(i + 1).padStart(digits, '0')}.${ext}`),
+    )
+  // an input of the command keeps its name: the pages become `a-2-01.png`
+  let paths = numbered(stem)
+  for (let n = 2; paths.some(landsOnInput); n++) paths = numbered(`${stem}-${n}`)
+  return paths
 }
 
 /** Writes one picture per page (`picturePaths`), every path checked first; where they went. */

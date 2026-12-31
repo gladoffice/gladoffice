@@ -613,7 +613,7 @@ changed`, `undo with the Node tool makes no step, so Redo brings every layer bac
     height; equal radii (Ctrl) within the smaller half. The model has `ry` beside `rx`; an
     absent `ry` equals `rx`, as in SVG (a `<rect>` with only `ry` rounds with it on both
     axes; a percentage is of the viewport's width for `rx`, its height for `ry`; a physical unit
-    is converted to user units, em and ex at the initial 16 px font size), and only
+    is converted to user units, em and ex at the element's own font size), and only
     a differing `ry` is kept and written. The top-left handle moves the rectangle's origin, so it is not shown while
     auto-key records (Animate mode with auto-key on) or when the shape has position,
     rotation or scale keys or is attached to a bone: there it would key a move
@@ -1106,9 +1106,16 @@ opening`).
   canvas drew it, at any zoom, so nothing moves when editing starts or ends. Over a drawn
   text the canvas itself draws what is typed, live (the layer drawn with the box's value,
   the model unchanged until the edit is kept), and the box is clear: it gives the caret,
-  the selection and its frame. Those follow the box's own letters, laid out to fall on the
-  drawn ones within 2 CSS px (the browser may hint HTML letters a pixel apart from SVG
-  ones). The box takes the drawn text's font as the canvas resolved it
+  the selection and its frame. The box's own letters, which a press and a drag inside it are
+  read from, are laid out to fall on the drawn ones within 2 CSS px (the browser may hint
+  HTML letters a pixel apart from SVG ones). The caret and the selection are drawn by the box
+  itself, where the drawing says each letter is (`getStartPositionOfChar`), so they are right
+  too where the input lays its letters out otherwise: spaces the drawing makes one, letters
+  spaced out to a `textLength`, a line squeezed to one, a letter under a pixel wide at a small
+  zoom. After spaces the drawing leaves out, the caret waits at the last drawn letter. A press
+  in such a text can land a letter off, the caret then shows where. A text with right-to-left
+  letters keeps the input's own caret (WebKit gives their places mirrored), as an emptied one
+  does. A font that arrives while the box is open has the run measured again. The box takes the drawn text's font as the canvas resolved it
   (family, weight, style, stretch, kerning, features, letter and word spacing, an imported
   file's attributes and its groups' included; each property set on its own, never as style
   text) at its size on the screen, its direction (a right-to-left text's box is
@@ -1152,11 +1159,37 @@ opening`).
   elements are joined into the editable line. A span with attributes or child elements,
   a link or a text path keeps the whole text as imported markup, outside in-place editing
   (`io/svg-save-keeps.test.ts` › `adding a rectangle keeps imported text in the saved drawing`).
+- **A new gradient** (Gradient chosen in the picker) runs across the shape's own box from its
+  left side to its right one, at any width and under any transform (from top to bottom where
+  the box has no width, an upright line). Tests: `a new gradient runs across the shape's own
+box`, `Gradient on a turned and scaled shape starts at one side of it and ends at the other`.
 - **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
   to right, 90 top to bottom) and presets every 45°, in place of From and To numbers. An
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
   centre of the shape's own box, as long as the box's extent in that direction; without
   a box (the artboard background) it turns the current line about its middle.
+- **Gradient handles:** while the Fill picker of one selected layer is open and its fill is a
+  gradient, the gradient's own points show on the canvas, over the layer's other handles: a
+  linear gradient's start (`from`) and end (`to`) with the line between them, a radial one's
+  centre and a point of its circle, which sets the radius, with the circle. They are shown
+  only then, because the centre handle sits where a press moves the shape. They are points of
+  the shape's own coordinates, so they turn and scale with it. A drag moves the point by the
+  pointer's move (a press alone changes nothing), is one undo step and leaves the picker
+  open; its Angle, Center and Radius fields follow. Escape, the focus then on the canvas,
+  closes the picker and keeps the selection. The radius handle stays where it was let
+  go, and a drag leaves at least 0.1 px of radius; the centre takes the highlight
+  (`focal`) along. Hit targets are those of the other handles (24 px, 44 px with a coarse
+  pointer), and a second finger starts nothing (Look). They are the picker's fields in another
+  form, so the keyboard uses the fields, and the AI, CLI and MCP `setStyle`'s paint. Not in
+  this version: the stops and the highlight on the canvas, the stroke's gradient, a snap of
+  the angle. Tests (`components/CanvasStage/GradientHandles.test.ts`): `a linear gradient's
+start and end are dragged on the canvas as one undo step`, `a radial gradient's centre and
+radius are dragged on the canvas`, `the gradient handles follow a turned and scaled shape`,
+  `the gradient handles show only while the Fill picker is open`, `Escape after a gradient handle's
+drag closes the picker and keeps the selection`, `a colour undone while a gradient handle is held
+stays undone`, `the gradient handles lie above the points of the Node tool`; E2E
+  (`svg-handles.spec.ts`): `a gradient's end is dragged on the canvas and the picker stays
+open`.
 - **Gradient stops:** **+ Stop** adds a stop at 50 % in the current colour and selects it,
   so the Stop field and the colour controls then edit the new stop; **Remove** takes the
   selected stop away while more than two are left.
@@ -1373,7 +1406,9 @@ just before the release still snaps the rotation`;
   and say why ("Add animation to export video or GIF."). Options that do not apply to a
   tab are hidden, not disabled (Loop only for Animated SVG, starting as the document's
   Loop; Copy not for PNG, PDF, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
-  the animated SVG adds "-animated", so it never replaces the static one. A frame export
+  the animated SVG adds "-animated", so it never replaces the static one, and it writes two
+  keys at one time, a jump, 0.1 ms apart (CSS merges two keyframes at one percentage;
+  `two keys at one time stay a jump in the animated SVG`). A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
 - **APNG and animated WebP** (Beta, owner 2026-11-12):
@@ -2025,9 +2060,13 @@ gets the note `io.vector.simplified`.
     is put at a place of its own, as PDFium's text page leaves out one that repeats another in
     nearly the same place. Glyph places are read in the text object's own space, and the file's
     matrix places them.
+  - _The codes D800 to EAFF_ of a composite font (rarer Han characters in a GBK-coded one, high
+    glyph numbers in Identity-H) are more than PDFium has characters it leaves alone: the copy
+    gives them characters past U+FFFF, which PDFium tells but does not take, so each composite
+    font is in the copy a second time, on a page of its own, where these codes have plain
+    characters (`the codes D800 to EAFF of a composite font are outlined`).
   - _Not outlined, so noted:_ a Type 3 font's text, a composite font that is not embedded,
-    the codes D800 to EAFF of a composite font (PDFium has too few characters it leaves alone;
-    in a Unicode-coded font these are surrogates and private use, in a GBK one rarer Han characters), and all text where the copy cannot be made: a file over
+    and all text where the copy cannot be made: a file over
     `paintMegabytes`, a page past `paintCharacters`.
   - _Known limit:_ a font that has only the small capital of a letter, and says it is the plain
     letter, cannot be told from the plain font by what PDFium gives.
@@ -2561,6 +2600,16 @@ artboard's first chunk; no new dependency.
   PowerPoint an animated SVG picture is its still PNG only, with no `asvg:svgBlip` (whether
   PowerPoint honours the file's `<style>` rules is unknown); a still SVG keeps both. Live
   thumbnails stay `<img>` as now.
+- **Patterns in placed artwork:** the canvas zooms by a CSS scale on a layer of its own
+  (`will-change`), and WebKit draws the tile of an SVG's `<pattern>` without that scale and the screen's, so
+  its pixels showed when zoomed in. There a picture on the editing canvas with a `<pattern>`
+  is laid out at its size in screen pixels and scaled back about its centre (`ImageBody.svelte`); one
+  with a Blur adjustment is not. Chromium and Firefox draw the tile at the size shown and
+  keep the layout. Exports draw a picture once, at its final size, and need nothing. Not
+  covered: a page's background picture and a shape's own pattern fill. Tests
+  (`ImageBody.test.ts`): `in WebKit a picture with a pattern is laid out at the zoomed size`,
+  `in Chromium a picture with a pattern keeps its layout at every zoom`; E2E
+  (`svg-artwork.spec.ts`): `a pattern in a placed SVG stays sharp when the canvas zooms in`.
 - **Text in placed artwork:** an SVG picture drawn as an image sees none of the page's
   fonts, so where Design, Slides and Video draw one into a picture (`mountRenderedPage`:
   PNG, JPG, PDF and Word page pictures, thumbnails, the video's still layers; the video's
@@ -2984,8 +3033,8 @@ and acceptance tests when it is built.
   Design and Video get no dotLottie entry of their own, and a whole Design or Video document is
   not exported as dotLottie. A placed SVG editor picture reaches that export through Edit in
   SVG editor (Artwork in Design and Video; owner decision, 2026-11-12).
-- **Later (not built now; TODO Beta):** gradient handles on the canvas (the gradient gets
-  an angle field now); several artboards and export of the selection, for icon sets.
+- **Later (not built now; TODO Beta):** several artboards and export of the selection, for
+  icon sets.
 
 ## Acceptance
 
@@ -3142,14 +3191,22 @@ zoom`, `a turned and scaled text keeps its turn in the transform and its scale i
 size`, `a new centred or end-anchored text is shifted by its share of the box, caret room
 aside`, `over a drawn text the box spans the drawn run, whatever its anchor, direction or
 textLength`, `a new text's baseline is where CSS puts it: half the leading plus the
-ascent`, `a drawn text's box is measured from its drawn run and its resolved font`; E2E
+ascent`, `a drawn text's box is measured from its drawn run and its resolved font`,
+  `repeated spaces typed in the box keep the caret on the drawn letters`, `a text set to a length
+by spacing puts the caret between the drawn letters`, `a squeezed text's caret reaches the end
+of its drawn run`, `right-to-left letters, and a browser without the letters' places, keep the
+input's caret`; (`CanvasStage.test.ts`) `the caret and the selection are drawn at the letters of
+the drawing`, `the box is measured again when the text's font finishes loading`, `a keystroke
+looks up only the edited layer`; E2E
   (`e2e/web/svg-text-edit-position.spec.ts`, the selection's handles shown, the ink of each
   text before and while it is edited, within 1 px, and of the box's own letters, within
   2 px, in an imported file with sans, serif and monospace, bold and italic, sizes 13 to
   30, start, middle and end anchors, `dominant-baseline`, `letter-spacing`, a turned and
   scaled text, one in an unevenly scaled group, a right-to-left text and one stretched by
   `textLength`): `the editing box draws the text where the drawing
-shows it at 100 %`, `… at 195 %`, `… at 51 %` (100 % and three zoom steps in and out)
+shows it at 100 %`, `… at 195 %`, `… at 51 %` (100 % and three zoom steps in and out),
+  `the caret stands at the drawn letters where the box lays its own out otherwise` (within
+  1 px, a one-letter text at 10 % included)
 - `the font button opens the shared font picker and picks a family`
 - `the font picker opens above its button when there is more room there`
 - `weight is Regular or Bold and alignment is Left, Center or Right`

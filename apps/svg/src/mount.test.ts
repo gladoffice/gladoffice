@@ -2,6 +2,7 @@
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { SVG_VERSION } from './io/project-file'
 import { serializeSvgFile, readSvgFile } from './io/svg-file'
 import { createDefaultProject, createRect } from './model/factories'
 import { MAX_LEVELS } from './model/levels'
@@ -167,14 +168,17 @@ describe('SVG editor', () => {
 
   it('a newer minor opens and asks the shell for Save As', async () => {
     const project = createDefaultProject()
-    const text = serializeSvgFile(project).replace('"schema": 1,', '"schema": 1,\n  "minor": 3,')
+    const text = serializeSvgFile(project).replace(
+      '"schema": 1,',
+      `"schema": 1,\n  "minor": ${SVG_VERSION.minor + 1},`,
+    )
     const tab = await open(svgFile(text))
     expect(tab.context.onTitle).toHaveBeenCalledWith('drawing.svg')
     expect(tab.context.onSaveAsFirst).toHaveBeenCalledOnce()
     expect(tab.context.onImportReport).toHaveBeenCalledWith({
       compat: [],
       items: [],
-      newer: { schema: 1, minor: 3 },
+      newer: { schema: 1, minor: SVG_VERSION.minor + 1 },
     })
     tab.handle.dispose()
   })
@@ -347,6 +351,43 @@ describe('SVG editor', () => {
       visible: false,
     })
     again.handle.dispose()
+  })
+
+  it('a save with too many frames to sample says so', async () => {
+    const base = createDefaultProject()
+    const key = (id: string, time: number, value: number, kind: 'hold' | 'linear') => ({
+      id,
+      time,
+      value,
+      easing: { kind },
+    })
+    // a held move beside a linear turn is written frame by frame
+    const project: Project = {
+      ...base,
+      fps: 60,
+      tracks: [
+        {
+          id: 'move',
+          nodeId: base.rootIds[0]!,
+          property: 'x',
+          keyframes: [key('a', 0, 0, 'hold'), key('b', 2345, 9, 'hold')],
+        },
+        {
+          id: 'turn',
+          nodeId: base.rootIds[0]!,
+          property: 'rotation',
+          keyframes: [key('c', 0, 0, 'linear'), key('d', 2345, 90, 'linear')],
+        },
+      ],
+    }
+    // over an hour at 60 fps: the editor itself would not write such a file
+    const text = serializeSvgFile({ ...project, duration: 2345 }).replaceAll('2345', '4000000')
+    const tab = await open(svgFile(text, 'long.svg'))
+    await deleteTopLayer(tab)
+    await expect(tab.handle.save()).rejects.toThrow(
+      'The animation has too many frames to write out one by one.',
+    )
+    tab.handle.dispose()
   })
 
   it('a background recovery capture does not replace the pending save receipt', async () => {

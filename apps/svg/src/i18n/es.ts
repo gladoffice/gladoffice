@@ -350,6 +350,8 @@ export default {
   'export.copyFailed': 'No se pudo copiar.',
   'export.saved': 'Guardado como {name}.',
   'export.saveFailed': 'No se pudo guardar el archivo.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG sin título',
   'export.animationNeeded': 'Añade animación para exportar vídeo o GIF.',
   'export.preparing': 'Preparando…',

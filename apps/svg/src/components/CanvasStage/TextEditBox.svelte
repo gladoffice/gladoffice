@@ -36,14 +36,26 @@
   } = $props()
 
   let measured = $state.raw(untrack(() => draft.box))
+  // a font that arrives while the box is open gives the letters other widths
+  let fontsLoaded = $state(0)
+  $effect(() => {
+    const fonts = document.fonts
+    const arrived = () => fontsLoaded++
+    fonts?.addEventListener('loadingdone', arrived)
+    return () => fonts?.removeEventListener('loadingdone', arrived)
+  })
+  let layer: SVGElement | undefined
   // the drawing changed (typed, restyled, moved): measure its run again, after it is drawn
   $effect(() => {
     void draft.value
+    void fontsLoaded
     const shown = node
     const id = draft.nodeId
-    const element = Array.from(svg?.querySelectorAll<SVGElement>('[data-node-id]') ?? [])
-      .find((layer) => layer.dataset.nodeId === id)
-      ?.querySelector<SVGTextElement>(':scope > text')
+    if (!layer?.isConnected || layer.dataset.nodeId !== id)
+      layer = Array.from(svg?.querySelectorAll<SVGElement>('[data-node-id]') ?? []).find(
+        (item) => item.dataset.nodeId === id,
+      )
+    const element = layer?.querySelector<SVGTextElement>(':scope > text')
     if (!shown || !element) return
     untrack(() => {
       measured = measureTextEditBox(element, shown, matrix, measured)
@@ -59,8 +71,25 @@
   let fit = $state(1)
   $effect(() => {
     void draft.value
+    void fontsLoaded
     const natural = sizer ? parseFloat(getComputedStyle(sizer).width) : 0
     fit = measured.drawn?.setLength && box.width && natural > 0 ? box.width / natural : 1
+  })
+
+  let input = $state<HTMLInputElement>()
+  let range = $state.raw<[number, number]>([0, 0])
+  const readRange = () => {
+    if (input) range = [input.selectionStart ?? 0, input.selectionEnd ?? 0]
+  }
+  const mark = $derived.by(() => {
+    const stops = box.stops
+    if (!stops) return null
+    const [from, to] = range.map((at) => stops[Math.min(at, stops.length - 1)]!)
+    return {
+      left: Math.min(from!, to!),
+      width: Math.abs(to! - from!),
+      caret: range[0] === range[1],
+    }
   })
 
   /** each font property set on its own (a family's text never becomes other declarations) */
@@ -74,10 +103,13 @@
   }
 </script>
 
+<svelte:document onselectionchange={readRange} />
+
 <div
   class={[
     'canvas-text-box',
     draft.nodeId && 'is-over-drawing',
+    mark && 'has-mark',
     measured.direction === 'rtl' && 'is-rtl',
   ]}
   style:left="calc(50% + {box.left}px)"
@@ -99,15 +131,33 @@
     aria-hidden="true"
     style:white-space={measured.keepsSpaces ? 'pre' : 'nowrap'}>{draft.value}</span
   >
+  {#if mark}
+    <!-- a new element at each move, so the caret shows at once and then blinks -->
+    {#key mark}
+      <span
+        class={['canvas-text-mark', mark.caret && 'is-caret']}
+        aria-hidden="true"
+        style:left="{mark.left}px"
+        style:width={mark.caret ? undefined : `${mark.width}px`}
+      ></span>
+    {/key}
+  {/if}
   <input
+    bind:this={input}
     class="canvas-text-editor"
     style:transform={fit === 1 ? undefined : `scaleX(${fit})`}
     aria-label={label}
     value={draft.value}
     size="1"
-    onfocus={(event) => event.currentTarget.select()}
+    onfocus={(event) => {
+      event.currentTarget.select()
+      readRange()
+    }}
     onpointerdown={(event) => event.stopPropagation()}
-    oninput={(event) => interaction.setTextValue(event.currentTarget.value)}
+    oninput={(event) => {
+      interaction.setTextValue(event.currentTarget.value)
+      readRange()
+    }}
     onkeydown={(event) => {
       if (isComposing(event)) return
       if (event.key === 'Enter') {
@@ -124,7 +174,7 @@
       if (event.currentTarget.dataset.cancelled !== 'true')
         interaction.commitText(event.currentTarget.value)
     }}
-    {@attach (input) => input.focus()}
+    {@attach (element) => element.focus()}
   />
 </div>
 
@@ -201,5 +251,33 @@
   .is-over-drawing .canvas-text-editor::selection {
     color: transparent;
     background: color-mix(in srgb, var(--svg-accent) 30%, transparent);
+  }
+
+  /* the caret and the selection where the drawing has the letters, in place of the input's */
+  .canvas-text-mark {
+    position: absolute;
+    inset-block: 0;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--svg-accent) 30%, transparent);
+  }
+
+  .canvas-text-mark.is-caret {
+    width: 1px;
+    background: var(--svg-text-edit-ink);
+    animation: canvas-text-caret 1.06s steps(1) infinite;
+  }
+
+  @keyframes canvas-text-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .has-mark .canvas-text-editor {
+    caret-color: transparent;
+  }
+
+  .has-mark .canvas-text-editor::selection {
+    background: transparent;
   }
 </style>

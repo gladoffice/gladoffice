@@ -8,6 +8,7 @@ import { editor } from '../../store/editorStore.svelte'
 import type { ElementAnimation } from '../../types'
 import { createPage, createShape } from '../../utils/factory'
 import { closeEditor, openEditor, stubBrowser } from '../test-editor'
+import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import { PresenterSession } from './presenter-session.svelte'
 
@@ -146,6 +147,9 @@ it('the pen and the laser are recorded on their slides', async () => {
   point('pointermove', 1200, 30, 20)
   point('pointerup', 1400, 30, 20)
   key('e', 1800)
+  key('i', 1810, { ctrlKey: true })
+  point('pointerdown', 1820, 10, 20)
+  point('pointerup', 1900, 10, 20)
   key('l', 2000, { ctrlKey: true })
   point('pointermove', 2100, 100, 100)
   point('pointermove', 2110, 101, 100)
@@ -156,7 +160,12 @@ it('the pen and the laser are recorded on their slides', async () => {
   key('Escape', 4000)
   key('Escape', 4000)
   const { ink, laser } = await recorded()
-  expect(ink).toEqual([{ page: 'a', at: 1000, end: 1400, gone: 1800, d: 'M20 40 L20 40 L60 40' }])
+  expect(ink).toEqual([
+    { page: 'a', at: 1000, end: 1400, gone: 1800, d: 'M20 40 L20 40 L60 40' },
+    { page: 'a', at: 1820, end: 1900, d: 'M20 40 L20 40', highlighter: true },
+  ])
+  // the recording keeps the ink: the slides are not asked about
+  expect(overlays.dialog?.title).not.toBe('Keep your ink annotations?')
   expect(laser).toEqual([
     [
       [2100, 200, 200],
@@ -215,4 +224,19 @@ it('without the microphone nothing starts and the dialog says why', async () => 
   const alert = await find('[data-record-talk] [role="alert"]')
   expect(alert.textContent).toContain('Microphone access was denied')
   expect([ui.presenting, ui.talk]).toEqual([false, null])
+})
+
+it('ink drawn after the microphone went away is asked about when the show ends', async () => {
+  await start()
+  mic.lose()
+  await vi.waitFor(() => expect(ui.talk!.lost).toBe(true))
+  key('p', 500, { ctrlKey: true })
+  const svg = document.querySelector<SVGSVGElement>('.present-mode [data-show-ink]')!
+  svg.getBoundingClientRect = () => new DOMRect(0, 0, 960, 540)
+  svg.setPointerCapture = () => {}
+  for (const type of ['pointerdown', 'pointerup'])
+    svg.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 10, clientY: 20 }))
+  key('Escape', 1000)
+  key('Escape', 1000)
+  expect(overlays.dialog?.title).toBe('Keep your ink annotations?')
 })

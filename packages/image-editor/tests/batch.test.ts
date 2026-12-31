@@ -2,10 +2,22 @@
 // Batch images (docs/spec/conversions.md, 4): plan the size, convert several files at once
 // through injected codecs, name the outputs, skip what cannot be read, honour Cancel and
 // pack one ZIP (stored, the pictures are compressed already).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
-import { batchOutput, convertPictures, plannedSize, type BatchCodec } from '../src/batch/batch'
+import {
+  batchOutput,
+  convertPictures,
+  pictureCodec,
+  plannedSize,
+  type BatchCodec,
+} from '../src/batch/batch'
 import type { PictureFormat } from '../src/convert'
+
+vi.mock('../src/formats/run', async () => ({
+  runFormat: (await import('../src/formats/formats.worker')).answer,
+}))
 
 /** a fake picture file: its text is "W×H" (or anything else, which cannot be read) */
 const file = (name: string, text: string, type = '') => new File([text], name, { type })
@@ -250,4 +262,17 @@ describe('batch pictures', () => {
     expect(codec.decode).toHaveBeenCalledTimes(2)
     expect(progress).toEqual([1, 2])
   })
+})
+
+it('one picture of an animated GIF is told as such', async () => {
+  const gif = resolve(__dirname, '../../../e2e/fixtures/conversion-matrix/viewers/anim.gif')
+  const codec = { ...pictureCodec, encode: async () => new Blob(['png']) }
+  const options = { target: 'png', resize: { mode: 'none' } } as const
+  const { files, skipped } = await convertPictures(
+    [new File([readFileSync(gif)], 'a.gif', { type: 'image/gif' })],
+    options,
+    codec,
+  )
+  expect(skipped).toEqual([])
+  expect(files).toMatchObject([{ name: 'a.png', animated: true }])
 })

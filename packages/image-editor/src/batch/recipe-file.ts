@@ -4,14 +4,13 @@
  * and saved by the editor's own codecs, so its layers and metadata stay where the format has them.
  */
 import { stepOption, type RecipeStep } from '@gladoffice/platform/recipes'
-import { isAnimation } from '../animation/frames'
 import { decode, QUALITY_START, saveBytes, typeFor } from '../codec'
 import { docFrom } from '../doc'
 import { lossText } from '../formats/loss-text'
 import { losslessWebp } from '../formats/losses'
 import { install } from '../layers/model'
 import { commitText } from '../text/commit'
-import { pictureReasons, type BatchFile } from './batch'
+import { isAnimated, pictureReasons, type BatchFile } from './batch'
 import { applyPictureSteps, keptBytes } from './recipe'
 
 /** `file` after the recipe's picture steps, written as `ext` */
@@ -29,8 +28,7 @@ export async function runPictureSteps(
     throw new Error((await pictureReasons(lang))(error))
   })
   const { loses = [], undrawn = [] } = opened
-  // an animated AVIF opens as its first picture
-  if (isAnimation(opened.layers ?? []) || loses.includes('frames')) throw new Error(animated)
+  if (isAnimated(opened)) throw new Error(animated)
   const doc = docFrom(opened, 'Background')
   if (doc.advanced) install(doc)
   const changed = await applyPictureSteps(doc, steps, {

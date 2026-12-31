@@ -13,7 +13,7 @@ type AiInUse = 'app' | 'outside' | 'none'
 const KEY = 'gladoffice.ai.inUse'
 
 /** `unreadable`: at startup none (site data blocked: no AI, and the app still opens). */
-function saved(unreadable: AiInUse | undefined = 'none'): AiInUse | undefined {
+function saved(unreadable: AiInUse | undefined): AiInUse | undefined {
   try {
     const value = localStorage.getItem(KEY)
     return value === 'app' || value === 'outside' ? value : undefined
@@ -25,7 +25,7 @@ function saved(unreadable: AiInUse | undefined = 'none'): AiInUse | undefined {
 let unsaved = false
 
 const state = $state<{ chosen: AiInUse | undefined; usable: boolean }>({
-  chosen: saved(),
+  chosen: saved('none'),
   usable: false,
 })
 

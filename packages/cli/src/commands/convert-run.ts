@@ -36,8 +36,17 @@ import {
   serializeReadable,
   type InterchangeNote,
 } from '@gladoffice/music-core'
-import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeCopy } from '../fs'
+import {
+  extension,
+  guardInputs,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  writeChecked,
+  writeCopy,
+} from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
+import { regionFlag } from '../region-flag'
 import { CliError, EXIT } from '../result'
 import { allRoutes, OFFICE_FAMILY } from './convert'
 import { dedicatedFor } from '../exports/dedicated'
@@ -46,7 +55,6 @@ import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { hasLegacyMacros } from '@gladoffice/platform/compound-file'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { isRegion } from '@gladoffice/platform/region'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import {
   formatsForRegion,
@@ -133,7 +141,8 @@ async function convertFile(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
-  if (args.flags.recipe !== undefined)
+  guardInputs([input, ...(args.batch?.sources ?? [])])
+  if (args.batch?.recipe)
     return (await import('../formats/recipe')).convertByRecipe(
       convertFile,
       input,
@@ -243,16 +252,9 @@ const KEEPS_MACROS: Readonly<Record<string, string>> = {
 const conversionRegion = new AsyncLocalStorage<RegionFormats>()
 setRegionScope(() => conversionRegion.getStore())
 
+/** Without a region: en-US, with a CSV's dates left text (spreadsheet.md, Region formats). */
 function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
   return conversionRegion.run(formatsForRegion(region, true), work)
-}
-
-/** `--region XX` (spreadsheet.md, Region formats); none is en-US with a CSV's dates left text */
-function regionFlag(args: ParsedArgs): string | undefined {
-  const code = flagString(args, 'region')?.toUpperCase()
-  if (code !== undefined && !isRegion(code))
-    throw new CliError(EXIT.usage, `--region ${code}: not a two-letter region such as DE`)
-  return code
 }
 
 /** the sources `convert` writes PDF from: `.docx and .xlsx` */

@@ -14,7 +14,7 @@ import type { Recipe } from '@gladoffice/platform/recipes'
 import { recipeFormat } from '../formats/recipe'
 import { jobWeight } from './convert-pool'
 import { flagString, flagStrings, type ParsedArgs } from '../args'
-import { assertAllowed, resolveInput, sameFile } from '../fs'
+import { assertAllowed, guardInputs, landsOnInput, resolveInput, sameFile } from '../fs'
 import { isPackagePath } from '../package-folder'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, newerFormatError, type CommandResult, type ErrorReason } from '../result'
@@ -207,10 +207,10 @@ async function batch(
   )
   // nor over one through a link in the out folder, nor over the recipe
   const sources = [...inputs, ...(recipe ? [resolve(ctx.cwd, flagString(args, 'recipe')!)] : [])]
+  guardInputs(sources)
+  const given = { ...args, batch: { sources, recipe } }
   const isTaken = (name: string) =>
-    taken.has(name.toLowerCase()) ||
-    (existsSync(join(outDir, name)) &&
-      sources.some((source) => sameFile(source, join(outDir, name))))
+    taken.has(name.toLowerCase()) || landsOnInput(join(outDir, name))
   const planned = inputs.map((input) => {
     const made = recipe && recipeFormat(recipe.steps, input)
     if (made && 'skip' in made) return { input, skip: made.skip }
@@ -238,7 +238,7 @@ async function batch(
       ctx.log(`${++started} of ${jobs.length}: ${basename(input)}`)
       try {
         const file = resolveInput(input, ctx, 'any')
-        return { done: await runner.convert(file, to!, out!, args, ctx) }
+        return { done: await runner.convert(file, to!, out!, given, ctx) }
       } catch (error) {
         return {
           failure:

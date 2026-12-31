@@ -386,6 +386,20 @@ endpoint again; a silent one is dropped for five minutes`,
   have answered or after 500 ms; the desktop endpoint passes it to its page like other
   client messages. `bridge-host` and the desktop endpoint accept `open_check` from
   socket clients.
+- **Planned, not built: a busy tab is not taken for a closed file.** (decision 2026-12-16: until
+  then a tab that misses the 500 ms counts as not having the file open.)
+  1. After 500 ms with a tab still silent, the extension answers `open_status` with
+     `incomplete: true` and the tabs known so far. It keeps the check, and once the last tab has
+     answered or gone it sends `open_status` with the same `id` again, without the mark; after
+     three more seconds it drops the check. Version 1 ignores unknown properties, so an older
+     connector or extension behaves as today.
+  2. The connector takes an open tab in either answer as today (a write is refused, a read of
+     unsaved changes warned about). An incomplete answer without one makes it wait for the second,
+     at most three seconds, before it writes. Complete answers cost nothing more, and an endpoint
+     that sends nothing at all is treated as now.
+  3. When the second never comes, the write goes on with the warning `open_check_unanswered`,
+     which names the endpoint. Refusing would let one frozen background tab stop every write.
+  4. The desktop endpoint has one page and passes the question on; it needs no change.
 - **The desktop's own file grants are unchanged:** a path from `open_check` or from the
   bridge never becomes a grant ([desktop-file-access.md](desktop-file-access.md)).
 
@@ -505,6 +519,12 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   gets `output_exists` and the first file stays. Test in
   `packages/cli/tests/write-scope.test.ts`:
   - `of two concurrent creators of one file, one writes it and the other is refused`
+
+  On a file system without hard links (FAT, some network shares) an empty file takes the name
+  and the whole one replaces it, so a command cut short never leaves part of a document there
+  (`a new output on a volume without hard links appears whole, or not at all`,
+  `packages/cli/tests/fs-atomic.test.ts`).
+
 - **A folder that refuses the write.** An output, or a folder made for it, that the system
   refuses (read-only folder or drive, no permission) fails with `not_writable` (exit 2), naming
   the file asked for (`an output in a read-only folder is refused by its own name, not a temporary

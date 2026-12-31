@@ -45,6 +45,7 @@ import type {
   LibraryResult,
 } from '@gladoffice/music-library'
 import type { IssueDraft } from '../check'
+import { sameFile } from '../fs'
 import {
   groupExamples,
   FIELD_NOTATION,
@@ -105,7 +106,7 @@ export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
  * version did not know would be lost. `--out` to another file writes this version's file.
  */
 export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string): void {
-  if (newer.has(doc) && resolve(input) === resolve(output))
+  if (newer.has(doc) && sameFile(input, output))
     throw new CliError(
       EXIT.usage,
       packaged.has(doc)

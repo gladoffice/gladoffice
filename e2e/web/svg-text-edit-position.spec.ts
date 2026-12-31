@@ -193,6 +193,79 @@ async function offsets(
   return { shown: edges(shown, drawn), layout: edges(layout, drawn) }
 }
 
+test('the caret stands at the drawn letters where the box lays its own out otherwise', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const path = testInfo.outputPath('carets.svg')
+  await writeFile(
+    path,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" font-family="sans-serif" font-size="20">
+  <text id="spaces" x="10" y="30">one</text>
+  <text id="spacing" x="10" y="80" textLength="250">abcd</text>
+  <text id="squeezed" x="10" y="130" textLength="60" lengthAdjust="spacingAndGlyphs">A long line squeezed</text>
+  <text id="letter" x="10" y="190" textLength="80" lengthAdjust="spacingAndGlyphs">i</text>
+</svg>
+`,
+  )
+  await openFile(page, path)
+  const svg = await editor(page, 'svg')
+  const box = svg.locator('input.canvas-text-editor')
+  const caret = svg.locator('.canvas-text-mark.is-caret')
+  const text = (id: string) => svg.locator(`.artboard [data-node-id="${id}"] text`)
+  /** how far the caret is from the drawn place before character `index` (-1: after the last) */
+  const off = (id: string, index: number) =>
+    text(id).evaluate((element: SVGTextElement, at) => {
+      const last = element.getNumberOfChars() - 1
+      const place = at < 0 ? element.getEndPositionOfChar(last) : element.getStartPositionOfChar(at)
+      // the drawn run's right edge: WebKit gives a squeezed text's places unsqueezed
+      const run = element.getBBox()
+      const x = at < 0 ? run.x + run.width : place.x
+      const drawn = new DOMPoint(x, place.y).matrixTransform(element.getScreenCTM()!).x
+      const mark = document.querySelector('.canvas-text-mark.is-caret')
+      return mark ? Math.abs(mark.getBoundingClientRect().left - drawn) : Infinity
+    }, index)
+  const edit = async (id: string) => {
+    // on its first letter: a spaced-out text has nothing between its letters
+    const on = await text(id).evaluate((element: SVGTextElement) => {
+      const cell = element.getExtentOfChar(0)
+      const point = new DOMPoint(cell.x + cell.width / 2, cell.y + cell.height / 2)
+      return point.matrixTransform(element.getScreenCTM()!)
+    })
+    await page.mouse.dblclick(on.x, on.y)
+    await expect(box).toBeFocused()
+  }
+  await expect(text('spaces')).toBeVisible()
+  await setZoom(page, svg, 0)
+
+  await edit('spaces')
+  await box.fill('a    b    c')
+  await box.press(caretKey('End'))
+  await expect(text('spaces')).toHaveText('a    b    c')
+  await expect.poll(() => off('spaces', -1)).toBeLessThanOrEqual(1)
+  await box.press('Escape')
+
+  await edit('spacing')
+  await box.press(caretKey('Home'))
+  await box.press('ArrowRight')
+  await box.press('ArrowRight')
+  await expect.poll(() => off('spacing', 2)).toBeLessThanOrEqual(1)
+  await box.press('Escape')
+
+  for (const id of ['squeezed', 'letter']) {
+    await edit(id)
+    await box.press(caretKey('End'))
+    await expect.poll(() => off(id, -1)).toBeLessThanOrEqual(1)
+    await box.press('Escape')
+  }
+  // at 10 % the box's own letter can be laid out 0 px wide
+  await setZoom(page, svg, -11)
+  await edit('letter')
+  await box.press(caretKey('End'))
+  await expect(caret).toBeVisible()
+  await expect.poll(() => off('letter', -1)).toBeLessThanOrEqual(1)
+})
+
 const missing: Edges = [NaN, NaN, NaN, NaN]
 
 test.beforeEach(async ({ page }) => {

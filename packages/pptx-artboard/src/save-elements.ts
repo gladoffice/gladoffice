@@ -12,6 +12,7 @@ import {
   deleteElement,
   elementSpid,
   groupChildSlices,
+  liesOnItsSide,
   patchedElementXml,
   patchElementXfrm,
   patchGroupChildXml,
@@ -260,6 +261,20 @@ const FADES = new Set(['shape', 'text', 'line', 'image'])
 const picturesIn = (xml: string) =>
   new Set([...xml.matchAll(/<p:nvPicPr>\s*<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map((m) => Number(m[1])))
 
+/** whether a changed group in a group holds a clip and cannot be saved in place: written as a new
+ * group, the clip would lose its playback options */
+const rewritesMedia = (c: CanvasElement, was: CanvasElement | undefined): boolean =>
+  c.type === 'group' &&
+  hasMedia(c) &&
+  (was?.type !== 'group' ||
+    !same(ownChanges(c), ownChanges(was)) ||
+    c.children.some((x) =>
+      rewritesMedia(
+        x,
+        was.children.find((y) => y.id === x.id),
+      ),
+    ))
+
 /** A group's own properties that are written on it in place. */
 const ownChanges = (g: GroupElement) =>
   content({
@@ -375,7 +390,7 @@ export async function patchGroup(
       return !w || !same(content(c), content(w)) || turnedDiagram(c, w)
     }),
   )
-  if ([...changed].some((c) => c.type === 'group' && hasMedia(c))) return null
+  if ([...changed].some((c) => rewritesMedia(c, before.get(c.id)))) return null
 
   const pages = doc.pages.map((p) => p.id)
   const on = { opened, index, load, pages, notice }
@@ -397,9 +412,8 @@ export async function patchGroup(
   const sx = scale(has.cx, ch.cx) * to[0]!
   const sy = scale(has.cy, ch.cy) * to[1]!
   /** how the own width and height of a child turned by `rot` grow with the group: those of one
-   * turned a quarter change places, as when it is opened (placeTransform, pptx-render) */
-  const sides = (rot: number, x: number, y: number) =>
-    Math.abs(((((rot / 60000) % 180) + 180) % 180) - 90) < 0.5 ? [y, x] : [x, y]
+   * lying on its side change places, as when it is opened (placeTransform, pptx-render) */
+  const sides = (rot: number, x: number, y: number) => (liesOnItsSide(rot) ? [y, x] : [x, y])
   /** a child's frame as opened, from child space to the slide */
   const onSlide = (o: Frame, rot = 0): Frame => {
     const [w, h] = sides(rot, sx0, sy0)

@@ -78,7 +78,9 @@ the file.
 **Unknown fields** are ignored, never an error, and a save keeps them: those of the picture,
 of its `info` and of each layer still there (by its `id`), as they were, with the media files
 they name (`withKept`, by `src/formats/carry.ts` from the opened file). One inside another field
-(a mask, an outside) is ignored only. This differs from the other formats, which refuse an
+(a mask, an outside) is ignored only; an author of the Info keeps its own by name, and an Info
+whose known fields an op removes keeps the unknown ones (`an Info op keeps what a .gladimage says
+beside the known Info fields`, `packages/cli/tests/gladimage.test.ts`). This differs from the other formats, which refuse an
 unknown field and keep `extensions` (docs/format/README.md, Versions and extensions).
 
 **Versions.** A minor version adds fields only: it never drops one, and a layer of a new kind

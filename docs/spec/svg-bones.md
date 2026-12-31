@@ -225,7 +225,8 @@ drawn, at least 0.01); the setup pose has none, since there the drawing itself i
     tracks), exactly as shapes do; with auto-key off, a property that already has keys
     still gets a key (as shapes do), and one without a track is a preview that the next
     seek discards; the first such preview after auto-key was turned off shows the toast
-    "Auto-key is off: this pose is not saved." (once until auto-key is switched again).
+    "Auto-key is off: this pose is not saved." (once until auto-key is switched again);
+    giving the property its keyed value again shows that value.
     Auto-key creating a bone track after time 0 also writes a key at 0 with the value
     before the edit, as for shapes;
   - dragging an **IK target** moves it; the chain follows live. Dragging a bone inside an
@@ -460,7 +461,9 @@ transform-origin: 0 0`). Bones in an IK chain (at any mix) have their solved rot
   turn, audit 2026-12-16), one at a time, never as a list of every
   time; an export that would sample more than `MAX_SAMPLED_FRAMES` = 216,000 frames (an
   hour at 60 fps) is refused with `TooManyFramesError`, which names the count and asks for a
-  shorter animation or a lower frame rate. Opening a file whose model would need more still
+  shorter animation or a lower frame rate. The editor says the same in its language
+  (`export.tooManyFrames`), in the shell's notice for a save and in the Export dialog, whose
+  other tabs keep working. Opening a file whose model would need more still
   works: its markup counts as not the model's own (review 2026-12-06).
   Sizes of the library samples with each motion (animated SVG / Lottie, bytes, a fixed
   0.05° per bone → verified 0.2 px): walker idle 31,352 → 31,697 / 82,598 → 83,358, walk
@@ -721,6 +724,7 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `Alt-dragging a bone in Design mode leaves parts and children in place`
 - `rotating a bone in Animate mode with auto-key writes a rotation keyframe`
 - `a bone pose previewed with auto-key off shows a toast once`
+- `typing a previewed bone's old value again shows the old pose`
 - `auto-key keys a bone's start value at 0 when it creates the track later`
 - `deleting a bone reparents its children, detaches its parts and removes its tracks and IK`
 - `reparenting a bone keeps its world place and refuses its own descendant`
@@ -739,6 +743,7 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `animated SVG plays an animated group and its parts from one sampled pose, at exact frame times (review 2026-12-05)`
 - `animated SVG ends on the pose at the duration and keeps tiny matrix entries exact (review 2026-12-06)`
 - `animated SVG samples nothing per frame without groups to draw, and refuses too many frames (review 2026-12-06)`
+- `a save with too many frames to sample says so` (`mount.test.ts`); `an animation with too many frames to sample says so instead of closing the dialog` (`ExportDialog.test.ts`)
 - `a group of 150,000 children on an IK bone bakes (no argument spread) (review 2026-12-06)`
 - `redundant_keys compares the exact frame times, never rounded ones (review 2026-12-06)`
 - `detaching a part inside an attached group, a pose previewed, keeps it where it shows after the edit (review 2026-12-05)`

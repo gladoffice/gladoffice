@@ -2,7 +2,7 @@
 // The canvas stage: text in place, focus and the artboard background (docs/spec/svg-editor.md).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { loadLazyParts } from '../../lazy-parts'
 import { NO_BACKGROUND } from '../../model/background'
 import { createBlankProject, createRect, createText } from '../../model/factories'
@@ -121,6 +121,86 @@ describe('text in place', () => {
     flushSync()
     expect(box()).not.toBeNull()
     expect(box()!.style.left).not.toBe(before)
+  })
+
+  describe('with letters the browser can place', () => {
+    let letter = 10
+    const reads: string[] = []
+    const fonts = new EventTarget()
+    const text = SVGElement.prototype as unknown as Record<string, unknown>
+    const length = (element: Element) => element.textContent.replace(/\s+/g, ' ').trim().length
+    beforeAll(() => {
+      Object.assign(text, {
+        getBBox(this: Element) {
+          return { x: 0, y: -10, width: length(this) * letter, height: 12 }
+        },
+        getNumberOfChars(this: Element) {
+          return length(this)
+        },
+        getStartPositionOfChar: (index: number) => ({ x: index * letter }),
+        getEndPositionOfChar: (index: number) => ({ x: (index + 1) * letter }),
+      })
+      Object.defineProperty(document, 'fonts', { configurable: true, value: fonts })
+      const query = SVGElement.prototype.querySelectorAll
+      SVGElement.prototype.querySelectorAll = function (this: SVGElement, selector: string) {
+        reads.push(selector)
+        return query.call(this, selector)
+      } as typeof query
+    })
+    afterAll(() => {
+      for (const name of [
+        'getBBox',
+        'getNumberOfChars',
+        'getStartPositionOfChar',
+        'getEndPositionOfChar',
+        'querySelectorAll',
+      ])
+        delete text[name]
+      delete (document as { fonts?: unknown }).fonts
+    })
+
+    const open = () => {
+      const { view, editInPlace } = withText()
+      const input = editInPlace()!
+      const type = (value: string) => {
+        input.value = value
+        input.setSelectionRange(value.length, value.length)
+        fireEvent.input(input)
+        flushSync()
+      }
+      const mark = () => view.container.querySelector<HTMLElement>('.canvas-text-mark')!
+      return { input, type, mark }
+    }
+
+    it('the caret and the selection are drawn at the letters of the drawing', () => {
+      const { input, type, mark } = open()
+      // opened with everything selected
+      expect([mark().style.left, mark().style.width]).toEqual(['0px', '50px'])
+      type('a   b')
+      expect(mark().classList).toContain('is-caret')
+      expect(mark().style.left).toBe('30px')
+      input.setSelectionRange(1, 1)
+      document.dispatchEvent(new Event('selectionchange'))
+      flushSync()
+      expect(mark().style.left).toBe('10px')
+    })
+
+    it("the box is measured again when the text's font finishes loading", () => {
+      const { type, mark } = open()
+      type('ab')
+      letter = 20
+      fonts.dispatchEvent(new Event('loadingdone'))
+      flushSync()
+      letter = 10
+      expect(mark().style.left).toBe('40px')
+    })
+
+    it('a keystroke looks up only the edited layer', () => {
+      const { type } = open()
+      reads.length = 0
+      type('abc')
+      expect(reads.filter((selector) => selector.includes('data-node-id'))).toEqual([])
+    })
   })
 
   it('the drawing shows what is typed while the box is open, and the old text after Escape', () => {

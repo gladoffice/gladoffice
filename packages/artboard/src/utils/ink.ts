@@ -21,6 +21,8 @@ export interface Pen {
   width: number
 }
 
+export const penOpacity = (pen: Pen): number => (pen.kind === 'highlighter' ? 0.45 : 1)
+
 /** Ramer–Douglas–Peucker: the points that keep the stroke within `tolerance` px. */
 export function simplify(points: Point[], tolerance: number): Point[] {
   if (points.length < 3) return points.slice()
@@ -91,8 +93,17 @@ export function inkShape(points: Point[], pen: Pen): Partial<ShapeElement> {
     stroke: pen.color,
     strokeWidth: pen.width,
     strokeCap: 'round',
-    opacity: pen.kind === 'highlighter' ? 0.45 : 1,
+    opacity: penOpacity(pen),
   }
+}
+
+/** A slide show's stroke (`M` and `L` in page px) as a shape. */
+export function strokeShape(d: string, pen: Pen): Partial<ShapeElement> {
+  const xy = d.match(/-?\d+/g)!.map(Number)
+  return inkShape(
+    xy.flatMap((x, i) => (i % 2 ? [] : [{ x, y: xy[i + 1]! }])),
+    pen,
+  )
 }
 
 /** The stroke's points back in page px (paths `inkShape` wrote: M and L only). */

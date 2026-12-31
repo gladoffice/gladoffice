@@ -109,6 +109,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   // the whole file is held in the main process on its way to the page
   read_file: { args: { path, max: atMost(READ_CEILING) } },
   write_file: { args: { path }, body: true },
+  rename_file: { args: { path, name: text(1024) } },
   file_size: { args: { path } },
   read_file_range: {
     args: { path, offset: whole(Number.MAX_SAFE_INTEGER), length: whole(2 ** 31 - 1) },

@@ -182,12 +182,15 @@ task) asks for no frame and draws on return` (`apps/sheets/tests/draw-on-change.
   animates. And the score cursor was placed every frame; with about 7,000 SVG nodes in the
   score every placement re-layered it, even as a transform on its own layer (hiding the
   cursor alone brought the share from 98 % to 19 %). Its frame loop now places it where
-  the music is only every 0.1 s (`GLIDE` in `apps/music/src/ScoreView.svelte`), and it
-  glides to each place on the compositor, at most 0.1 s behind the sound; a loop's wrap, a
-  seek back or a new system jumps instead of gliding. Tests: `music rests behind: the score
+  the music is only every 0.1 s (`apps/music/src/cursor-follow.ts`), and it
+  glides to each place on the compositor, at most 0.1 s behind the sound (a frame more at a
+  low frame rate, where the glide lasts as long as the time between two places); a loop's
+  wrap, a seek, a new system or the return to the tab jumps instead of gliding. Tests: `music rests behind: the score
 cursor stops while the song keeps sounding` (`apps/music/tests/mount.test.ts`), `the
 playing cursor moves on its own layer: a transform, never left`
   (`apps/music/tests/theme.test.ts`), `a playing cursor glides forward on its system and
-jumps on a loop wrap, a seek back or a new system` (`apps/music/tests/cursor-glide.test.ts`),
+jumps on a loop wrap, a seek back or a new system`, `a seek or the return to a rested tab jumps
+even further right on the same system`, `at 24 frames a second each glide lasts until the next
+place` (`apps/music/tests/cursor-glide.test.ts`),
   `the tab's progress line follows the position`
   (`apps/web/tests/components/tab-playback.test.ts`).

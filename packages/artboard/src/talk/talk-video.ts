@@ -21,9 +21,9 @@ import { uid } from '../utils/id'
 import { forEachElement, pageHeight } from '../utils/pages'
 import { clonePageWithNewIds } from '../utils/resize'
 import { autoplays, SCENE_MAX, SCENE_MIN } from '../video/model'
-import { inkShape } from '../utils/ink'
+import { strokeShape } from '../utils/ink'
 import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
-import { INK, LASER, LASER_OPACITY, inkWidth, laserRadius } from '../components/show/ink-look'
+import { LASER, LASER_OPACITY, laserRadius, showPen } from '../components/show/ink-look'
 import { firedSteps, ZOOM_MS } from '../components/show/stage'
 import { flyThroughMove, stopOf, videoFlyThrough } from '../export/video/fly-through-frames'
 import { slidesOf } from '../fly-through/slides'
@@ -262,7 +262,7 @@ function screens(
     )
 }
 
-/** the pen's strokes on `page` from `start` to `end`: each draws on as it was drawn */
+/** the pen's and highlighter's strokes on `page` from `start` to `end`: each draws on as it was drawn */
 function strokes(
   { width }: ArtboardDocument,
   id: string,
@@ -272,9 +272,7 @@ function strokes(
 ) {
   return (talk.ink ?? [])
     .filter((s) => s.page === id && s.at < end && (s.gone ?? Infinity) > start)
-    .map(({ at, end: up, gone, d }) => {
-      const xy = d.match(/-?\d+/g)!.map(Number)
-      const points = xy.flatMap((x, i) => (i % 2 ? [] : [{ x, y: xy[i + 1]! }]))
+    .map(({ at, end: up, gone, d, highlighter }) => {
       const draws: ElementAnimation = {
         effect: 'draw-on',
         trigger: 'auto',
@@ -286,7 +284,7 @@ function strokes(
         params: { fill: 0 },
       }
       return createShape({
-        ...inkShape(points, { kind: 'pen', color: INK, width: inkWidth(width) }),
+        ...strokeShape(d, showPen(highlighter, width)),
         ...(at < start ? {} : { animation: draws }),
         ...(gone !== undefined && gone < end ? { time: { end: Math.round(gone - start) } } : {}),
       })

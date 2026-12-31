@@ -24,6 +24,8 @@ export interface PdfOpTarget {
   image?: ImageSource;
   /** the PDF's file name, for header and footer macros */
   fileName?: string;
+  /** the region of their dates; the Region setting when absent */
+  region?: string;
 }
 
 /**

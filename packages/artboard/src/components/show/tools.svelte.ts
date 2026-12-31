@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// Slide show tools (docs/spec/editors.md, Slide show tools): the pen, the laser pointer
+// Slide show tools (docs/spec/editors.md, Slide show tools): the pen, the highlighter,
+// the laser pointer
 // and a black or white screen, shared by Present, presenter view and the audience window.
 import { letterKey } from '@gladoffice/ui/letter-key'
 
-type ShowTool = 'arrow' | 'pen' | 'laser'
+type ShowTool = 'arrow' | 'pen' | 'highlighter' | 'laser'
+/** SVG path data in page px, M and L only */
+export interface ShowStroke {
+  d: string
+  highlighter?: true
+}
 
 export type ShowMove = 'next' | 'previous' | 'first' | 'last' | 'end' | 'pause' | 'hidden'
 /** the letter keys, only without Ctrl, ⌘ or Alt: N and P move, S and + pause, H a hidden slide */
@@ -14,6 +20,9 @@ const LETTERS: Record<string, ShowMove> = {
   '+': 'pause',
   h: 'hidden',
 }
+
+/** with Ctrl or ⌘ */
+const TOOLS: Record<string, ShowTool> = { a: 'arrow', p: 'pen', i: 'highlighter', l: 'laser' }
 
 /**
  * PowerPoint's keys that move through a show, also in presenter view; null for others.
@@ -31,8 +40,8 @@ export class ShowTools {
   tool = $state<ShowTool>('arrow')
   /** a black or white screen hides the slide (PowerPoint's B and W) */
   screen = $state<'none' | 'black' | 'white'>('none')
-  /** pen strokes per page id: SVG path data in page px (kept for the show only) */
-  ink = $state<Record<string, string[]>>({})
+  /** strokes per page id; the end of the show asks whether to keep them (keep-ink.ts) */
+  ink = $state<Record<string, ShowStroke[]>>({})
   /** the laser dot in page px, on the page it points at */
   laser = $state<{ page: string; x: number; y: number } | null>(null)
 
@@ -47,21 +56,21 @@ export class ShowTools {
     const { [page]: _gone, ...rest } = this.ink
     this.ink = rest
   }
-  addStroke(page: string, d: string) {
-    this.ink = { ...this.ink, [page]: [...(this.ink[page] ?? []), d] }
+  addStroke(page: string, stroke: ShowStroke) {
+    this.ink = { ...this.ink, [page]: [...(this.ink[page] ?? []), stroke] }
   }
 
   /**
    * PowerPoint's slide show keys: B or . black screen, W or , white screen, Ctrl/⌘+P
-   * pen, Ctrl/⌘+L laser, Ctrl/⌘+A arrow, E erase the slide's ink, Esc puts the pen
+   * pen, Ctrl/⌘+I highlighter, Ctrl/⌘+L laser, Ctrl/⌘+A arrow, E erase the slide's ink, Esc puts the pen
    * down. True when the key was one of these (the caller stops it).
    */
   key(e: KeyboardEvent, page: string): boolean {
     const mod = e.ctrlKey || e.metaKey
     const k = letterKey(e)
-    if (mod && !e.altKey && !e.shiftKey && (k === 'p' || k === 'l' || k === 'a')) {
-      if (k === 'a') this.use('arrow')
-      else this.use(k === 'p' ? 'pen' : 'laser')
+    const tool = mod && !e.altKey && !e.shiftKey && TOOLS[k]
+    if (tool) {
+      this.use(tool)
       return true
     }
     if (mod || e.altKey) return false

@@ -533,9 +533,10 @@
         "page": "value",
         "password": "value",
         "range": "value",
+        "region": "value",
         "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
     },
     "render": {
       "options": {
@@ -20651,7 +20652,8 @@
           "semitones": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
-            "type": "integer"
+            "type": "integer",
+            "unit": "semitones"
           },
           "track": {
             "type": "string"
@@ -22422,7 +22424,8 @@
                 "type": "null"
               }
             ],
-            "required": true
+            "required": true,
+            "unit": "semitones"
           },
           "track": {
             "required": true,
@@ -36517,6 +36520,9 @@
           "type": "string"
         },
         "password": {
+          "type": "string"
+        },
+        "region": {
           "type": "string"
         }
       }
