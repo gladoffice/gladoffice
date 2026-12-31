@@ -86,19 +86,14 @@ const sttModels = () =>
 
 /**
  * The desktop app's larger models (docs/spec/desktop.md, Larger AI models), the `larger` pack:
- * every build lists those it has, and the app offers only what its build lists. BiRefNet lite
- * was trained on DIS5K, whose terms are for research: until that is decided it stays in a folder
- * that no pack holds, and a build lists it only with the switch
+ * every build lists those it has, and the app offers only what its build lists
  */
 const largerModels = () =>
   Object.fromEntries(
-    ['larger', ...(process.env.GLADOFFICE_LARGER_CUTOUT === 'on' ? ['larger-off'] : [])].flatMap(
-      (folder) =>
-        Object.entries(packageFiles('cutout', folder)).map(([name, path]) => [
-          `larger/${name}`,
-          path,
-        ]),
-    ),
+    Object.entries(packageFiles('cutout', 'larger')).map(([name, path]) => [
+      `larger/${name}`,
+      path,
+    ]),
   )
 
 /**

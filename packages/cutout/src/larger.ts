@@ -17,13 +17,7 @@ import { hasGpu } from '@gladoffice/heavy-files/ort'
 import { platform } from '@gladoffice/platform'
 import { freeMemoryGb } from '@gladoffice/platform/native-compute'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import {
-  LARGER_CUTOUT_FILE,
-  LARGER_UPSCALE_FILE,
-  modelFolder,
-  modelsSite,
-  MODELS_KEPT_MS,
-} from './folder'
+import { LARGER_UPSCALE_FILE, modelFolder, modelsSite, MODELS_KEPT_MS } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 
 interface LargerModel {
@@ -43,12 +37,6 @@ export const LARGER_MODELS = {
     name: 'upscaleTitle',
     gpu: true,
     memoryGb: 3,
-  },
-  cutout: {
-    files: [LARGER_CUTOUT_FILE],
-    name: 'title',
-    gpu: true,
-    memoryGb: 8,
   },
 } as const satisfies Record<string, LargerModel>
 

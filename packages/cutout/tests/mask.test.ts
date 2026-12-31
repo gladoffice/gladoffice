@@ -12,14 +12,6 @@ function picture(width: number, height: number, rgba: (x: number, y: number) => 
 }
 
 describe('One-click remove processing', () => {
-  it("the larger model's input is not brightened and its probabilities are not stretched", () => {
-    const grey = picture(4, 4, () => [51, 51, 51, 255])
-    expect(modelInput(grey, 2, 255)[0]).toBeCloseTo((0.2 - 0.485) / 0.229, 4)
-    // a picture without a subject stays without one
-    expect(Math.max(...subjectMask([0.1, 0.05, 0.1, 0.05], 2, 2, 2, false))).toBeLessThan(30)
-    expect(Math.max(...subjectMask([0.1, 0.05, 0.1, 0.05], 2, 2, 2))).toBe(255)
-  })
-
   it('resamples by area when shrinking and bilinearly when growing', () => {
     // 4 × 1 → 2 × 1: each target pixel averages the two it covers
     expect([...resample([0, 10, 20, 40], 4, 1, 1, 2, 1)]).toEqual([5, 30])
@@ -58,19 +50,6 @@ describe('One-click remove processing', () => {
     const dot = new Float32Array(9)
     dot[4] = 9
     expect(feather(dot, 3, 3, 1)[0]).toBeCloseTo(9 / 4)
-  })
-
-  it('a finer map is feathered less', () => {
-    // the subject is the right half; how many pixels of a row are neither clear nor solid
-    const soft = (size: number) => {
-      const map = Array.from({ length: size * size }, (_, i) => (i % size >= size / 2 ? 1 : 0))
-      return subjectMask(map, 1920, 2, size)
-        .slice(0, 1920)
-        .filter((a) => a > 0 && a < 255).length
-    }
-    // 6 px between two cells of the map and 3 px of blur on each side; then 2 and 1
-    expect(soft(320)).toBeGreaterThan(8)
-    expect(soft(1024)).toBeLessThan(5)
   })
 
   it('applies the mask to the picture alpha, keeping colours', () => {

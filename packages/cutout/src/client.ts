@@ -12,7 +12,6 @@ import { ask, isDownloadError } from './channel'
 import type { Pixels } from './colour'
 import { modelFolder as folder, MODEL_FILE } from './folder'
 import { stringsFor, text, uiLang } from './i18n'
-import { withLarger } from './larger'
 
 /** in UI language `code`, Smart Upscale's words for a failed download, or null for any other error */
 export async function downloadFailedText(error: unknown, code: string): Promise<string | null> {
@@ -27,33 +26,19 @@ export async function downloadFailedText(error: unknown, code: string): Promise<
  * request waits, and the next request starts a new one.
  */
 export async function findSubject(
-  { width, height, data }: Pixels,
+  pixels: Pixels,
   progress?: (loaded: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<Uint8ClampedArray> {
-  const cut = async (larger: boolean) => {
-    const reply = await ask(
-      { type: 'cut', width, height, data, larger },
-      (reply) => {
-        if (reply.type === 'progress') progress?.(reply.loaded, reply.total)
-      },
-      signal,
-    )
-    if (reply.type !== 'mask') throw new Error('cutout worker answered out of turn')
-    return reply.mask
-  }
-  const mask = await withLarger(
-    'cutout',
-    async () => {
-      const found = await cut(true)
-      // no clear subject: its mask would clear the whole picture
-      return found.some((alpha) => alpha > 127) ? found : null
+  const reply = await ask(
+    { type: 'cut', width: pixels.width, height: pixels.height, data: pixels.data },
+    (reply) => {
+      if (reply.type === 'progress') progress?.(reply.loaded, reply.total)
     },
-    () => cut(false),
-    undefined,
     signal,
   )
-  return mask ?? cut(false)
+  if (reply.type !== 'mask') throw new Error('cutout worker answered out of turn')
+  return reply.mask
 }
 
 /**

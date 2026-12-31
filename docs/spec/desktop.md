@@ -266,39 +266,27 @@ without tests and strings; it took about 320, a third of them the line's compone
   user is told once a visit, and a failed one is not tried again in that visit. A cancelled job is
   no failure.
 
-### The larger models
+### The larger upscaler
 
-Size budget of both: 200 source lines without tests, strings and the converter.
+Size budget: 200 source lines without tests, strings and the converter. On hold (2026-12-31): the model is
+in no pack, and so not offered, until it is decided whether DIV2K's terms (academic research) allow it.
 
 - **Smart Upscale & Enhance: Real-ESRGAN x4plus** (`realesrgan-x4plus_fp16.onnx`, BSD-3-Clause),
   for 2×, 4× and Enhance alike. It runs through the same tiles (`TILE_MODELS.upscaleLarger`: 256 px,
   34 px margin); its receptive field is larger than the margin, so a tiled picture is close to one
   made whole, not equal. The dialog's preview and time estimate come from the model the job will use.
-- **Remove background: BiRefNet lite** (`birefnet-lite_fp16.onnx`, MIT), wherever `findSubject` finds
-  a subject. Its deformable convolutions are GridSample, a kernel row at a time. The
-  input is 1024 × 1024, divided by 255 (not by the brightest value); the output is a probability and
-  is not stretched. **Off:** it was trained on DIS5K, whose terms are for research, so its
-  file lies in `packages/cutout/larger-off/`, which no pack holds, and a build lists it only with
-  `GLADOFFICE_LARGER_CUTOUT=on`. To switch it on for good: move the file into `larger/`, pack it, and
-  name it in NOTICE.md, ASSET-MODIFICATIONS.md and `tools/gen-web-notices.mjs`. A picture in which it
-  is nowhere at least half sure of a subject is cut by the standard model, without a notice: its own
-  mask would clear the whole picture.
-- **A GPU only.** Neither runs on WebAssembly: a GPU that cannot open or run one leaves the work to
+- **A GPU only.** It never runs on WebAssembly: a GPU that cannot open or run it leaves the work to
   the standard model, and does not turn WebGPU off for the others.
-- **Where the line is:** in both dialogs, above the status; a finished download runs the preview or
-  the cut again. The notice that the standard model did the work is a toast.
+- **Where the line is:** in the dialog, above the status; a finished download runs the preview
+  again. The notice that the standard model did the work is a toast.
 
 Acceptance: (`packages/cutout/tests/larger.test.ts`) `a larger model is offered in the desktop app
 only, with a GPU and enough free memory`, `a download checks and keeps each piece, goes on where it
 stopped and drops an earlier version`, `a download the disk has no room for fails`, `a removed model is
 offered again, and other models stay`, `the standard model does the work when the larger one is
-absent, unfit or fails, and says so once`; (`mask.test.ts`) `the larger model's input is not brightened
-and its probabilities are not stretched`; (`protocol.test.ts`) `a cut-out by the larger model opens its
-file and runs at its size`; (`client.test.ts`) `a picture in which the larger model finds no clear
-subject is cut by the standard one`; (`mask.test.ts`) `a finer map is feathered less`;
-(`upscale-tiles.test.ts`) `a model for a GPU only fails where none runs it, and WebAssembly never
-opens it`; (`apps/desktop/electron/compute.test.ts`) `says how much
-memory is free, without the addon`; the offline list's test (Offline mode) leaves a larger model out.
+absent, unfit or fails, and says so once`; (`upscale-tiles.test.ts`) `a model for a
+GPU only fails where none runs it, and WebAssembly never opens it`;
+(`apps/desktop/electron/compute.test.ts`) `says how much memory is free, without the addon`; the offline list's test (Offline mode) leaves a larger model out.
 
 ## Video and sound
 

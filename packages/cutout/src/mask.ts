@@ -10,8 +10,6 @@ import type { Pixels } from './colour'
 
 /** the model's input side (U²-Net small takes 320 × 320) */
 export const MODEL_SIZE = 320
-/** the desktop app's larger model's (BiRefNet lite, docs/spec/desktop.md, Larger AI models) */
-export const LARGER_SIZE = 1024
 const MEAN = [0.485, 0.456, 0.406] as const
 const STD = [0.229, 0.224, 0.225] as const
 
@@ -92,14 +90,10 @@ export function resample(
 
 /**
  * The model's input: the picture's colours (alpha ignored) at `size × size`, divided by
- * their largest value (`white` when given), then ImageNet's mean and deviation per channel, planar
+ * their largest value, then ImageNet's mean and deviation per channel, planar
  * (1 × 3 × size × size).
  */
-export function modelInput(
-  { width, height, data }: Pixels,
-  size = MODEL_SIZE,
-  white?: number,
-): Float32Array {
+export function modelInput({ width, height, data }: Pixels, size = MODEL_SIZE): Float32Array {
   const rgb = new Float32Array(width * height * 3)
   for (let p = 0; p < width * height; p++) {
     rgb[p * 3] = data[p * 4]!
@@ -107,8 +101,8 @@ export function modelInput(
     rgb[p * 3 + 2] = data[p * 4 + 2]!
   }
   const small = resample(rgb, width, height, 3, size, size)
-  let max = white ?? 1e-6
-  if (!white) for (const v of small) if (v > max) max = v
+  let max = 1e-6
+  for (const v of small) if (v > max) max = v
   const plane = size * size
   const input = new Float32Array(plane * 3)
   for (let p = 0; p < plane; p++)
@@ -150,21 +144,18 @@ export function feather(mask: Float32Array, width: number, height: number, radiu
 
 /**
  * The picture's alpha from the model's first output (`size × size` saliency): stretched to
- * 0–1 (unless the model gives probabilities, which a stretch would turn into a subject where
- * there is none), scaled to `width × height` (bilinear), feathered by a pixel per 640 of the
- * longer side (for a map of 320; a finer one needs less), near-0 and near-1 snapped so the
- * background is fully clear. 0–255 per pixel.
+ * 0–1, scaled to `width × height` (bilinear), feathered by a pixel per 640 of the
+ * longer side, near-0 and near-1 snapped so the background is fully clear. 0–255 per pixel.
  */
 export function subjectMask(
   output: ArrayLike<number>,
   width: number,
   height: number,
   size = MODEL_SIZE,
-  stretch = true,
 ): Uint8ClampedArray {
-  let min = stretch ? Infinity : 0
-  let max = stretch ? -Infinity : 1
-  for (let i = 0; stretch && i < size * size; i++) {
+  let min = Infinity
+  let max = -Infinity
+  for (let i = 0; i < size * size; i++) {
     const v = output[i]!
     if (v < min) min = v
     if (v > max) max = v
@@ -172,7 +163,7 @@ export function subjectMask(
   const range = Math.max(max - min, 1e-6)
   const small = new Float32Array(size * size)
   for (let i = 0; i < small.length; i++) small[i] = (output[i]! - min) / range
-  const radius = Math.round((Math.max(width, height) / 640) * (MODEL_SIZE / size))
+  const radius = Math.round(Math.max(width, height) / 640)
   const mask = feather(resample(small, size, size, 1, width, height), width, height, radius)
   const alpha = new Uint8ClampedArray(width * height)
   for (let i = 0; i < alpha.length; i++) {

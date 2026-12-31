@@ -12,8 +12,8 @@
 import { nativeFirst, type Backend } from '@gladoffice/heavy-files/ort'
 import { COLORIZE_SIZE, mergeChroma } from './colorize'
 import type { Pixels } from './colour'
-import { COLORIZE_MODEL_FILE, LARGER_CUTOUT_FILE, MODEL_FILE } from './folder'
-import { LARGER_SIZE, MODEL_SIZE, modelInput, subjectMask } from './mask'
+import { COLORIZE_MODEL_FILE, MODEL_FILE } from './folder'
+import { MODEL_SIZE, modelInput, subjectMask } from './mask'
 import {
   tilePlan,
   TILE_MODELS,
@@ -38,8 +38,6 @@ export interface CutRequest {
   width: number
   height: number
   data: Uint8ClampedArray
-  /** by the desktop app's larger model (docs/spec/desktop.md, Larger AI models) */
-  larger?: boolean
 }
 
 /**
@@ -47,7 +45,7 @@ export interface CutRequest {
  * model (the upscaler when left out) and the result's scale (1 is Keep size; the denoiser's
  * only one)
  */
-export interface UpscaleRequest extends Omit<CutRequest, 'type' | 'larger'> {
+export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
   type: 'upscale'
   model?: TileModelName
   scale: Scale
@@ -63,7 +61,7 @@ export interface ColorizeRequest extends Pick<CutRequest, 'id' | 'folder' | 'ort
 }
 
 /** Colorize's Apply: the picture's fields and the model's a*b* at `strength`; answers the RGBA */
-export interface MergeRequest extends Omit<CutRequest, 'type' | 'larger'> {
+export interface MergeRequest extends Omit<CutRequest, 'type'> {
   type: 'merge'
   ab: Float32Array
   strength: number
@@ -78,14 +76,9 @@ export interface CancelRequest {
 export type WorkerRequest = CutRequest | UpscaleRequest | ColorizeRequest | MergeRequest
 
 /** the model file a request runs (a merge runs none: the cut-out's folder serves) */
-function requestFile(request: {
-  type: WorkerRequest['type']
-  model?: TileModelName
-  larger?: boolean
-}) {
+function requestFile(request: { type: WorkerRequest['type']; model?: TileModelName }) {
   if (request.type === 'upscale') return TILE_MODELS[request.model ?? 'upscale'].file
-  if (request.type === 'colorize') return COLORIZE_MODEL_FILE
-  return request.larger ? LARGER_CUTOUT_FILE : MODEL_FILE
+  return request.type === 'colorize' ? COLORIZE_MODEL_FILE : MODEL_FILE
 }
 
 /** every reply of the worker */
@@ -296,11 +289,9 @@ export function cutoutHandler(
         post({ type: 'upscaled', id, ...result, backend: model.backend }, [result.data.buffer])
         return
       }
-      const size = request.larger ? LARGER_SIZE : MODEL_SIZE
-      const input = modelInput(pixels, size, request.larger ? 255 : undefined)
-      const output = await model.run(input, size, size)
+      const output = await model.run(modelInput(pixels), MODEL_SIZE, MODEL_SIZE)
       warm.add(model)
-      const mask = subjectMask(output, width, height, size, !request.larger)
+      const mask = subjectMask(output, width, height)
       post({ type: 'mask', id, mask, backend: model.backend }, [mask.buffer])
     } catch (error) {
       // a cancelled request's page no longer listens; a failed model is opened again

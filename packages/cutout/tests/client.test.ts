@@ -48,29 +48,6 @@ it('an aborted request terminates the worker and rejects as a cancellation', asy
   expect(workers[1]!.postMessage).toHaveBeenCalledOnce()
 })
 
-it('a picture in which the larger model finds no clear subject is cut by the standard one', async () => {
-  const asked: boolean[] = []
-  let sure = 127
-  vi.doMock('../src/channel', () => ({
-    ask: async ({ larger }: { larger: boolean }) => {
-      asked.push(larger)
-      return { type: 'mask', mask: Uint8ClampedArray.of(0, larger ? sure : 255) }
-    },
-  }))
-  vi.doMock('../src/larger', () => ({
-    withLarger: (_id: string, larger: () => Promise<unknown>) => larger(),
-  }))
-  const { findSubject } = await import('../src/client')
-  const pixels = { width: 2, height: 1, data: new Uint8ClampedArray(8) }
-  expect([...(await findSubject(pixels))]).toEqual([0, 255])
-  expect(asked).toEqual([true, false])
-  sure = 128
-  expect([...(await findSubject(pixels))]).toEqual([0, 128])
-  expect(asked).toEqual([true, false, true])
-  vi.doUnmock('../src/channel')
-  vi.doUnmock('../src/larger')
-})
-
 it('the model counts as stored in the desktop app, which carries it, and in a browser only once cached', async () => {
   const match = vi.fn(async () => undefined)
   vi.stubGlobal('caches', { match })
