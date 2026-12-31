@@ -93,5 +93,5 @@ const handle = speechHandler(
   (folder) => forgetStored(SPEECH_CACHE, folder),
 )
 self.onmessage = (event: MessageEvent<TtsRequest>) => {
-  if (event.data?.type === 'speak' || event.data?.type === 'cancel') void handle(event.data)
+  if (['speak', 'cancel', 'prepare'].includes(event.data?.type)) void handle(event.data)
 }

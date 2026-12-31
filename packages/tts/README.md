@@ -23,6 +23,8 @@ times. Streamed chunks use the loudness of their sound. The joined line is norma
 - `src/g2p/`: text to Kokoro phonemes; `src/g2p/load.ts` binds both G2Ps to their data.
 - `src/tokenize.ts`, `src/chunk.ts`, `src/timing.ts`, `src/synth.ts`, `src/model.ts`
   (the ONNX graph's names), `src/engine.ts` (a request on an opened model).
+- `src/robot/`: the robot voice, made by code alone, with its own small pronunciation data
+  (`data/`, from `tools/tts/robot/build.mjs`); it needs nothing of `files/`.
 - `src/worker.ts`, `src/protocol.ts`, `src/client.ts`: the browser's worker.
 - `files/` (git-ignored, pack group `tts`): `model.onnx` (the chosen variant),
   `voices/<id>.bin`, `zh/` (`tools/tts/zh/build.mjs`), `en/` (`tools/tts/en/build.mjs`) and
