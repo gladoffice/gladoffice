@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-export const zh = {
+export const en = {
   title: 'Accessibility',
   none: 'Nothing found.',
   missing_alt_text: 'No alternative text',
   empty_heading: 'Heading without text',
   heading_skip: 'Skipped heading level',
   fake_heading: 'Text that only looks like a heading',
+  no_slide_title: 'Slide without a title',
+  duplicate_title: 'Title of an earlier slide',
   table_header: 'Table without a header row',
   low_contrast: 'Text hard to read on its background',
   link_text: 'Link that does not say where it leads',
+  reading_order: 'Read in another order than it stands',
   no_language: 'The document has no language',
   no_title: 'The document has no title',
   picture: 'Picture',
