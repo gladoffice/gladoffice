@@ -436,6 +436,10 @@ export const svgOnUse: AfterOpenRule[] = [
     why: "the canvas's right-click layer menu, in the Layers panel's chunk (svg-editor.md, Lazy)",
   },
   {
+    module: /\/apps\/svg\/src\/store\/insert-asset\.ts$/,
+    why: "the insertion of an asset the shell's library sends the drawing (libraries.md, 3 and 5)",
+  },
+  {
     module: /\/apps\/svg\/src\/anim-overlay\//,
     why: 'the onion skin and motion paths (View menu; svg-bones.md)',
   },

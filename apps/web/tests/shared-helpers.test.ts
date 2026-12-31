@@ -472,11 +472,9 @@ describe('the version history chunk', () => {
 })
 
 describe('Smart Upscale & Enhance', () => {
-  it('its command, dialog, client and tile maths are one chunk on use; the worker side stays out', () => {
+  it('its dialog, client and tile maths are one chunk on use; the commands and the worker side stay out', () => {
     for (const file of [
-      'image-editor/src/size/upscale-command.ts',
       'image-editor/src/size/upscale-picture.ts',
-      'image-editor/src/size/colorize-command.ts',
       'cutout/src/upscale-dialog.ts',
       'cutout/src/upscale-client.ts',
       'cutout/src/upscale-tiles.ts',
@@ -486,6 +484,11 @@ describe('Smart Upscale & Enhance', () => {
       'cutout/src/UpscaleDialog.svelte?svelte&type=style&lang.css',
     ])
       expect(sharedLibraryChunk(`/repo/packages/${file}`), file).toBe('upscale')
+    // the commands import the editor, which Design and Slides do not load with the dialog
+    for (const file of ['upscale-command.ts', 'colorize-command.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/size/${file}`), file).toBe(
+        'upscale-command',
+      )
     // the page side Remove Background shares with it is one small chunk of its own
     for (const file of ['client.ts', 'channel.ts'])
       expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBe('cutout-client')
