@@ -472,12 +472,15 @@ function lineStroke(added: ReturnType<typeof addElement>, el: LineElement): void
  * page box turned back about the center.
  */
 function connector(slide: Slide, el: LineElement, color: string): void {
-  const { kind } = el.connector!
+  const { kind, bend } = el.connector!
   const box = connectorFrame(el)
   const added = addElement(slide, {
     kind: kind === 'elbow' ? 'lineBent' : kind === 'curved' ? 'lineCurved' : 'line',
     offset: { ...offset({ ...el, ...box }), cy: emu(box.height) },
     stroke: { color, widthEmu: emu(el.strokeWidth) },
+    ...(kind === 'elbow' && bend !== undefined
+      ? { adjustments: { adj1: Math.round(bend * 100000) } }
+      : {}),
     ...(box.flipH ? { flipH: true } : {}),
     ...(box.flipV ? { flipV: true } : {}),
   })

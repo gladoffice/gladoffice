@@ -48,6 +48,7 @@ import {
   removeSection as removeSectionFrom,
 } from '../sections/sections'
 import { connectorsToRoute, routeConnectors } from '../utils/connectors'
+import { diagramNode } from '../smartart/find'
 import {
   redesignDocument,
   resetDesignDocument,
@@ -1307,8 +1308,7 @@ class EditorStore extends Steps {
 
   // ───────────────────────── modes
 
-  /** text edit session = one undo step; empty text deletes the element, except a
-   *  placeholder, which shows its prompt again */
+  /** text edit session = one undo step; empty text deletes the element, never a placeholder */
   startTextEdit(id: string) {
     // a calculated result's text is its formula's value, never typed
     if (id === this.editingTextId || isResult(findElement(this.page, id))) return
@@ -1324,14 +1324,14 @@ class EditorStore extends Steps {
   stopTextEdit() {
     const id = this.editingTextId
     if (!id) return
-    this.editingTextId = null
-    this.textSelection = null
+    this.editingTextId = this.textSelection = null
     this.clearTextHistory()
     const el = findElement(this.page, id)
     const start = this.gestureStart?.pages[this.pageIndex]
     // a text made for this edit (a shape's) and left empty: the page as it was, no undo step
     if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id)) this.takeBack()
-    if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
+    else if (!diagramNode.leftText?.(id) && el?.type === 'text' && !el.placeholder)
+      if (!el.text.trim()) this.deleteElements([id])
     this.endGesture()
   }
 

@@ -1168,6 +1168,16 @@ export default {
   'Basic Chevron Process': 'กระบวนการแบบบั้งพื้นฐาน',
   'Basic Radial': 'แผนภาพรัศมีพื้นฐาน',
   'Add below': 'เพิ่มด้านล่าง',
+  'Mind map': 'Mind map',
+  'Flowchart, left to right': 'Flowchart, left to right',
+  Diagram: 'Diagram',
+  'Kind of step': 'Kind of step',
+  Decision: 'Decision',
+  'Outline…': 'Outline…',
+  'One text a line. Two spaces before a line put it below the line above.':
+    'One text a line. Two spaces before a line put it below the line above.',
+  'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
+    'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.',
   'Remove node': 'ลบโหนด',
   Promote: 'เลื่อนระดับขึ้น',
   Demote: 'เลื่อนระดับลง',

@@ -1,0 +1,271 @@
+// SPDX-License-Identifier: Apache-2.0
+import { beforeEach, describe, expect, it } from 'vitest'
+import { diagramFromText, outlineText, type DiagramAction } from '@gladoffice/diagram-core'
+import { editor } from '../store/editorStore.svelte'
+import { applyDesignOps } from '../agent/design-ops'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import type {
+  ArtboardDocument,
+  GroupElement,
+  LineElement,
+  ShapeElement,
+  TextElement,
+} from '../types'
+import { connectionSites, connectorEnds, connectorPath, routeConnectors } from '../utils/connectors'
+import { firstChild, moveTargets } from '../utils/deep-select'
+import { createDocument } from '../utils/factory'
+import { OFFICE_THEME } from '../utils/theme'
+import { diagramNode, diagramOf } from './find'
+import { graphLook } from './graph'
+import { editSmartArt } from './panel'
+import { smartArt } from './smartart'
+
+const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value))
+const run = (doc: ArtboardDocument, ops: unknown[]) => {
+  const out = applyDesignOps(doc, ops)
+  if ('failure' in out) throw new Error(JSON.stringify(out.failure))
+  return out.doc
+}
+const FLOW = '(Start)\nWrite\nGood? -> [No] Write\n(End)'
+const group = () => editor.doc.pages[0]!.elements[0] as GroupElement
+const of = <T>(type: string) => group().children.filter((c) => c.type === type) as T[]
+const shape = (node: string) =>
+  of<ShapeElement>('shape').find((s) => group().diagramParts![s.id] === node)!
+const text = (node: string) =>
+  of<TextElement>('text').find((s) => group().diagramParts![s.id] === node)!
+const act = (action: DiagramAction, node: string) => editSmartArt(text(node).id, action)
+const add = (layout: 'mind-map' | 'flowchart-down', outline: string) =>
+  editor.addElements([
+    smartArt(layout, 600, 500, '', diagramFromText(layout, outline), graphLook(editor.doc, 0)),
+  ])
+
+beforeEach(() => {
+  editor.loadDoc(createDocument({ width: 1000, height: 800 }))
+})
+
+describe('mind maps and flowcharts on a page', () => {
+  it('links are connectors glued to their nodes', () => {
+    add('flowchart-down', FLOW)
+    const byId = new Map(group().children.map((c) => [c.id, c]))
+    const lines = of<LineElement>('line')
+    expect(lines).toHaveLength(4)
+    for (const l of lines) {
+      const { start, end } = connectorEnds(l)
+      const c = l.connector!
+      const [from, to] = [c.start!, c.end!].map((e) => connectionSites(byId.get(e.id)!)[e.site]!)
+      expect(Math.hypot(start.x - from!.x, start.y - from!.y)).toBeLessThanOrEqual(1)
+      expect(Math.hypot(end.x - to!.x, end.y - to!.y)).toBeLessThanOrEqual(1)
+      expect(l.endCap).toBe('triangle')
+    }
+    // the link back runs round the outside: its middle segment lies beyond both ends
+    const back = lines.find((l) => l.connector!.end!.id === shape('n2').id && l.connector!.bend)!
+    expect(back.connector!.bend! < 0 || back.connector!.bend! > 1).toBe(true)
+    const xs = [...connectorPath(back).matchAll(/H(-?[\d.]+)/g)].map((m) => back.x + Number(m[1]))
+    const boxes = of<ShapeElement>('shape')
+    expect(
+      xs[0]! < Math.min(...boxes.map((b) => b.x)) ||
+        xs[0]! > Math.max(...boxes.map((b) => b.x + b.width)),
+    ).toBe(true)
+  })
+
+  it('an ungrouped link keeps its way round when its nodes move', () => {
+    add('flowchart-down', FLOW)
+    const page = plain(editor.doc.pages[0]!)
+    page.elements = plain(group().children)
+    const back = page.elements.find(
+      (e): e is LineElement =>
+        e.type === 'line' && Math.abs((e.connector!.bend ?? 0.5) - 0.5) > 0.5,
+    )!
+    const lane = () => back.x + Number(/H(-?[\d.]+)/.exec(connectorPath(back))![1])
+    const from = page.elements.find((e) => e.id === back.connector!.start!.id)!
+    const to = page.elements.find((e) => e.id === back.connector!.end!.id)!
+    const beyond = Math.abs(lane() - connectorEnds(back).start.x)
+    // both sides level: a share of nothing would be nothing
+    to.x = from.x + from.width - to.width
+    from.width = to.width
+    from.x = to.x
+    routeConnectors(page)
+    expect(Math.abs(lane() - connectorEnds(back).start.x)).toBeCloseTo(beyond, 0)
+  })
+
+  it("the look is the theme's and the user's own look stays", () => {
+    const colors = { ...OFFICE_THEME.colors, accent1: '#7a1f3d', accent2: '#0b6e4f' }
+    editor.mapDocument((d) => {
+      d.theme = { ...OFFICE_THEME, colors, fonts: { major: 'Lora', minor: 'Lora' } }
+      d.pages[0]!.background = '#101418'
+    })
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    expect(shape('n1').fill).toMatch(/#7a1f3d/i)
+    expect(shape('n2').fill).toMatch(/#0b6e4f/i)
+    expect(text('n1').fontFamily).toBe('Lora')
+    // a tint of the dark page, not of white
+    expect(parseInt(shape('n3').fill.slice(1, 3), 16)).toBeLessThan(80)
+    editor.updateElements([shape('n2').id], { fill: '#ffee00' })
+    editor.updateElements([text('n2').id], { fontWeight: 700 })
+    act('add', 'n4')
+    expect(shape('n2').fill).toBe('#ffee00')
+    expect(text('n2').fontWeight).toBe(700)
+    // a node that goes one level down takes the look of its new place
+    const solid = shape('n4').fill
+    act('demote', 'n4')
+    expect(shape('n4').fill).not.toBe(solid)
+  })
+
+  it('a changed kind takes its shape and colour', () => {
+    add('flowchart-down', 'One\nTwo\nThree')
+    const { id, fill } = shape('n2')
+    act({ kind: 'decision' }, 'n2')
+    expect(shape('n2')).toMatchObject({ id, shapeId: 'prst:flowChartDecision' })
+    expect(shape('n2').fill).not.toBe(fill)
+    act({ kind: 'step' }, 'n2')
+    expect(shape('n2')).toMatchObject({ id, shapeId: 'rect', fill })
+  })
+
+  it('a label typed on the page is kept', () => {
+    add('flowchart-down', 'Good?\n  [Yes] A\n  [No] B')
+    const label = text('label:n2')
+    expect(diagramOf(editor.page.elements, label.id)!.nodeId).toBe('n2')
+    editor.updateElements([label.id], { text: 'Sure' })
+    act('add', 'n3')
+    expect(text('label:n2')).toMatchObject({ id: label.id, text: 'Sure' })
+    expect(group().diagram!.nodes[1]!.label).toBe('Sure')
+    // a deleted label is no label
+    editor.deleteElements([text('label:n3').id])
+    act('add', 'n3')
+    expect(group().diagram!.nodes[2]!.label).toBeUndefined()
+  })
+
+  it('Tab, Enter and Delete add and remove nodes in one step each', () => {
+    add('mind-map', 'Root\n  A\n  B')
+    const steps = editor.past.length
+    const key = (k: string, typing = false, init: KeyboardEventInit = {}) =>
+      diagramNode.key!(
+        editor.editingTextId ?? editor.selection[0]!,
+        { key: k, ...init } as KeyboardEvent,
+        typing,
+      )
+    const type = (value: string) =>
+      editor.setEditedText(editor.editingTextId!, [{ runs: [{ text: value }] }])
+    const outline = () => outlineText(group().diagram!)
+    editor.select([text('n2').id])
+    expect(key('Tab')).toBe(true)
+    type('a1')
+    expect(key('Enter', true)).toBe(true)
+    type('a2')
+    // a new node left empty goes again
+    expect(key('Tab', true)).toBe(true)
+    editor.stopTextEdit()
+    expect(outline()).toBe('Root\n  A\n    a1\n    a2\n  B')
+    expect(editor.past.length).toBe(steps + 2)
+    editor.select([text('n1').id])
+    expect(key('Enter')).toBe(true)
+    type('C')
+    editor.stopTextEdit()
+    expect(outline()).toBe('Root\n  A\n    a1\n    a2\n  B\n  C')
+    editor.select([text('n2').id])
+    expect(key('ArrowDown', false, { altKey: true })).toBe(true)
+    expect(outline()).toBe('Root\n  B\n  A\n    a1\n    a2\n  C')
+    expect(key('Delete')).toBe(true)
+    expect(outline()).toBe('Root\n  B\n  C')
+    for (let i = 0; i < 5; i++) editor.undo()
+    expect(outline()).toBe('Root\n  A\n  B')
+    expect(editor.past.length).toBe(steps)
+    // the root goes with the whole diagram
+    editor.select([text('n1').id])
+    expect(key('Delete')).toBe(true)
+    expect(editor.page.elements).toHaveLength(0)
+  })
+
+  it('typed text makes room, and an emptied node stays', () => {
+    add('mind-map', 'Root\n  A')
+    const width = shape('n2').width
+    editor.startTextEdit(text('n2').id)
+    editor.setEditedText(text('n2').id, [{ runs: [{ text: 'A much longer branch' }] }])
+    const steps = editor.past.length
+    editor.stopTextEdit()
+    expect(shape('n2').width).toBeGreaterThan(width * 1.5)
+    expect(editor.past.length).toBe(steps + 1)
+    editor.startTextEdit(text('n2').id)
+    editor.setEditedText(text('n2').id, [{ runs: [{ text: '' }] }])
+    editor.stopTextEdit()
+    expect(text('n2').text).toBe('')
+    expect(group().diagram!.nodes[1]!.text).toBe('')
+  })
+
+  it('a drag on a node moves the diagram', () => {
+    add('mind-map', 'Root\n  A')
+    const { id } = text('n2')
+    expect(moveTargets(editor.page, [id], id)).toEqual([group().id])
+    expect(moveTargets(editor.page, ['x', id], 'x')).toEqual(['x', group().id])
+    // Enter on the diagram goes to a node, never a line
+    expect(firstChild(editor.page, [group().id])).toBe(text('n1').id)
+  })
+
+  it("the outline dialog's text is one step", () => {
+    add('flowchart-down', FLOW)
+    const [before, id] = [editor.past.length, text('n2').id]
+    act({ outline: '(Start)\nWrite well\nGood? -> [No] Write well\n  Print\n(End)' }, 'n1')
+    expect(editor.past.length).toBe(before + 1)
+    expect(text('n2')).toMatchObject({ id, text: 'Write well' })
+    expect(outlineText(group().diagram!)).toBe(
+      '(Start)\nWrite well\nGood? -> [No] Write well\n  Print\n(End)',
+    )
+  })
+
+  it('a flowchart survives a .glad save and open', () => {
+    add('flowchart-down', FLOW)
+    const file = serializeDoc(editor.doc)
+    const g = parseGladOfficeFile(file).pages[0]!.elements[0] as GroupElement
+    expect(g.diagram).toEqual(plain(group().diagram))
+    expect(g.diagramParts).toEqual(plain(group().diagramParts))
+    expect(g.children.map((c) => (c as LineElement).connector)).toEqual(
+      plain(group().children).map((c) => (c as LineElement).connector),
+    )
+  })
+
+  it('the design ops make and edit a flowchart', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const made = run(doc, [
+      { op: 'addSmartArt', page: 0, layout: 'flowchart-right', outline: 'A\nB?\n  [Yes] C\nD' },
+    ])
+    const g = made.pages[0]!.elements[0] as GroupElement
+    const id = g.id
+    const edited = run(made, [
+      { op: 'editSmartArt', id, action: 'link', node: 'n2', to: 'n1', text: 'No' },
+      { op: 'editSmartArt', id, action: 'setKind', node: 'n4', kind: 'end' },
+      { op: 'editSmartArt', id, action: 'setLabel', node: 'n3', text: 'OK' },
+    ])
+    const after = edited.pages[0]!.elements[0] as GroupElement
+    expect(outlineText(after.diagram!)).toBe('A\nB? -> [No] A\n  [OK] C\n(D)')
+  })
+
+  it('right-to-left texts have the direction of their letters', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const made = run(doc, [
+      { op: 'addSmartArt', page: 0, layout: 'flowchart-down', outline: 'A\nבמלאי?\n  [כן] B' },
+    ])
+    const g = made.pages[0]!.elements[0] as GroupElement
+    const rtl = (of: GroupElement) =>
+      of.children.flatMap((c) => (c.type === 'text' && c.paragraphs?.[0]?.rtl ? [c.text] : []))
+    expect(rtl(g).sort()).toEqual(['במלאי?', 'כן'].sort())
+    const edited = run(made, [
+      { op: 'editSmartArt', id: g.id, action: 'setText', node: 'n2', text: 'Good?' },
+    ])
+    expect(rtl(edited.pages[0]!.elements[0] as GroupElement)).toEqual(['כן'])
+  })
+
+  it('an agent’s diagram takes a font that draws its script', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const made = run(doc, [{ op: 'addSmartArt', page: 0, layout: 'mind-map', outline: '计划' }])
+    const id = made.pages[0]!.elements[0]!.id
+    const edited = run(made, [
+      { op: 'editSmartArt', id, action: 'add', node: 'n1', child: true, text: '执行' },
+    ])
+    const fonts = (edited.pages[0]!.elements[0] as GroupElement).children.flatMap((c) =>
+      c.type === 'text' ? [c.fontFamily] : [],
+    )
+    expect(fonts).toHaveLength(2)
+    expect(fonts[0]).toMatch(/SC$/)
+    expect(fonts[1]).toBe(fonts[0])
+  })
+})

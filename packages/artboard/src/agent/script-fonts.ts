@@ -31,7 +31,7 @@ export function scriptFamily(family: string, text: string): string | null {
 }
 
 /** Give every text of `pages` a family that draws its script; the changes, counted. */
-export function fitScriptFonts(pages: Page[]): { from: string; to: string; count: number }[] {
+export function fitScriptFonts(pages: Pick<Page, 'elements'>[]): { from: string; to: string; count: number }[] {
   const changes = new Map<string, { from: string; to: string; count: number }>()
   const note = (from: string, to: string) => {
     const key = `${from}\u0000${to}`

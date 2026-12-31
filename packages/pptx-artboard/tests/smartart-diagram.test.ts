@@ -9,10 +9,10 @@ import {
   editDiagram,
   isDiagram,
   smartArt,
-  SMARTART_LAYOUTS,
   type GroupElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { OFFICE_LAYOUTS } from '@gladoffice/diagram-core'
 import { openPptx, savePptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportLosses, exportPptx, importPptx, savePptxOnto } from '../src/index'
@@ -97,7 +97,7 @@ describe('SmartArt data', () => {
 
   it('every layout exports as SmartArt and imports with the same outline', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Diagrams' })
-    doc.pages = SMARTART_LAYOUTS.map(({ id }) => {
+    doc.pages = OFFICE_LAYOUTS.map((id) => {
       const page = createPage()
       const nodes = [
         { id: 'a', text: 'Plan', level: 0 },
@@ -118,7 +118,7 @@ describe('SmartArt data', () => {
     const back = await importPptx(bytes)
     back.doc.pages.forEach((page, i) => {
       const group = page.elements.find((el) => el.type === 'group') as GroupElement
-      expect(group.diagram?.layout).toBe(SMARTART_LAYOUTS[i]!.id)
+      expect(group.diagram?.layout).toBe(OFFICE_LAYOUTS[i])
       expect(group.diagram?.nodes.map((n) => [n.text, n.level])).toEqual([
         ['Plan', 0],
         ['Scope\nBudget', 1],

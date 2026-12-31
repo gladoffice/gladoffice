@@ -24,6 +24,9 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - Four optional fields ([glad.md](glad.md)): a group's `diagram` and `diagramParts` (a SmartArt
   diagram that can still be edited as one), an animation's `pptxPreset` (the PowerPoint preset it
   came from) and a copied layout's `copyOf`.
+- The diagram layouts `mind-map`, `flowchart-down` and `flowchart-right` with a node's `kind`,
+  `label` and `links`, and a connector's `bend`: where an elbow's middle segment crosses, as a
+  share of the way ([glad.md](glad.md), A diagram).
 
 - An `ink` stroke of a `recording` may be the `highlighter`'s (2026-12-30, compatible).
 

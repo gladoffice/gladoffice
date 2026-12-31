@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { createDiagram, MAX_DIAGRAM_NODES } from '../src'
+import { createDiagram, diagramFromText, MAX_DIAGRAM_NODES } from '../src'
 import { dataModelXml, diagramFromData } from '../src/ooxml'
 
 const read = (xml: string) => diagramFromData(xml, 'default')
@@ -22,5 +22,21 @@ describe('SmartArt data part (docs/spec/smartart.md, SmartArt in opened files)',
     const deep = createDiagram('basic-list', ['x'])
     deep.nodes = Array.from({ length: 40 }, (_, i) => ({ id: `d${i}`, text: 'x', level: i }))
     expect(read(dataModelXml(deep, 1, 'rId1'))).toBeNull()
+  })
+
+  it('a flowchart comes back from its Word data part', () => {
+    const d = diagramFromText(
+      'flowchart-down',
+      '(Start)\nGood? -> [No & <never>] Start\n  [Yes] Ship\n(End)',
+    )
+    const xml = dataModelXml(d, 1, 'rId9')
+    expect(diagramFromData(xml, 'process2')).toEqual(d)
+    // laid out again in Word as something else, it is Word's
+    expect(diagramFromData(xml, 'default')).toMatchObject({ layout: 'basic-list' })
+    expect(
+      diagramFromData(xml.replace(/<a:ext uri="https:[\s\S]*?<\/a:ext>/, ''), 'process2'),
+    ).toBe(null)
+    const map = diagramFromText('mind-map', 'Root\n  A\n  B')
+    expect(diagramFromData(dataModelXml(map, 2, 'rId9'), 'hierarchy2')).toEqual(map)
   })
 })

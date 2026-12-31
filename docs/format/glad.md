@@ -480,10 +480,15 @@ Each type adds its own fields. The required ones decide whether the file opens:
 A diagram: a group with `diagram` (minor 1) is a SmartArt diagram. `diagram` is
 `{layout, nodes}`: `layout` is one of `basic-list`, `vertical-bullet-list`,
 `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`,
-`basic-matrix`, `basic-venn` and `radial`, and `nodes` is the outline in order, 1 to 500 of
-`{id, text, level, picture?}`. `level` is 0 for a top-level node, at most 32; a node's parent
-is the nearest earlier node one level up. `diagramParts` maps a child's id to the id of the
-node it draws, or to `""` for a connector; a child it does not name is the user's own. The
+`basic-matrix`, `basic-venn`, `radial`, `mind-map`, `flowchart-down` and `flowchart-right`, and
+`nodes` is the outline in order, 1 to 500 of `{id, text, level, picture?, kind?, label?, links?}`.
+`level` is 0 for a top-level node, at most 32; a node's parent is the nearest earlier node one
+level up. The last three fields are a flowchart's: `kind` is `start`, `decision` or `end`
+(absent: a step), `label` the text on the link into the node, `links` at most 20 of
+`{to, label?}`, links to other nodes by id ([docs/spec/diagrams.md](../spec/diagrams.md)).
+`diagramParts` maps a child's id to the id of the node it draws, to `label:<node>` or
+`link:<node>><target>` for the text on a link, or to `""` for a connector; a child it does not
+name is the user's own. The
 children are ordinary elements, so a reader that only draws may ignore both fields
 ([docs/spec/smartart.md](../spec/smartart.md)).
 

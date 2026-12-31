@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <script lang="ts">
+  import { graphNodeOf } from '../../smartart/find'
   import { model3dUi } from '../../model3d/ui.svelte'
   import { preview } from '../responsive/preview.svelte'
   import { editor } from '../../store/editorStore.svelte'
@@ -442,7 +443,7 @@
       style={frame(single.p, single.p.rotation)}
     >
       <!-- at a preview width the layout places it: an outline, no handles -->
-      {#if !locked && !preview.active}
+      {#if !locked && !preview.active && !graphNodeOf(editor.page.elements, singleEl.id)}
         {#if singleEl.type === 'table' && !single.p.nested}{@render tableBorders(singleEl)}{/if}
         {@render handles(handlesFor(singleEl, single.p.nested), beginResize)}
         {#each adjustHandles as h (h.name)}

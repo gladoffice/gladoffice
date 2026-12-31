@@ -87,7 +87,7 @@ const docsOnUse = new RegExp(
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
     /packages\/ui\/src\/shape-(?:clip|library)\.ts$/,
-    /packages\/diagram-core\/src\/(?:layout|ops|ooxml)\.ts$|packages\/docs-core\/src\/editor\/smartart\.ts$/,
+    /packages\/diagram-core\/src\/(?:layout|flowchart|graph|mind-map|route|palette|text-size|outline-text|ops|ooxml)\.ts$|packages\/docs-core\/src\/editor\/smartart\.ts$/,
     /node_modules\/(?:react|marked)\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/,
   ]
     .map((pattern) => pattern.source)

@@ -4,7 +4,7 @@ import {
   applyDiagramOp,
   checkDiagramOp,
   createDiagram,
-  DIAGRAM_LAYOUTS,
+  OFFICE_LAYOUTS,
   DiagramOpError,
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
@@ -185,7 +185,7 @@ describe('diagram ops', () => {
       { op: 'remove', id: 'n2' },
       { op: 'add', text: 'z' },
     ]
-    for (const layout of DIAGRAM_LAYOUTS) {
+    for (const layout of OFFICE_LAYOUTS) {
       let d = { ...sample(), layout }
       for (const op of ops) {
         d = run(d, op).diagram
@@ -221,5 +221,44 @@ describe('checkDiagramOp', () => {
       text: 'A',
     })
     expect(bad({ op: 'add', after: 'n1', text: 'A' })).toBeNull()
+  })
+})
+
+describe('mind map and flowchart ops', () => {
+  it('kinds, labels and links are ops, and remove drops links to what is gone', () => {
+    let d = createDiagram('flowchart-down', ['A', 'B', 'C'])
+    const run = (op: unknown) => (d = applyDiagramOp(d, checkDiagramOp(op)).diagram)
+    run({ op: 'setKind', id: 'n2', kind: 'decision' })
+    run({ op: 'setLabel', id: 'n3', text: 'Yes' })
+    run({ op: 'link', id: 'n2', to: 'n1' })
+    run({ op: 'link', id: 'n2', to: 'n1', text: 'No' })
+    run({ op: 'link', id: 'n3', to: 'n1' })
+    expect(d.nodes).toEqual([
+      { id: 'n1', text: 'A', level: 0 },
+      { id: 'n2', text: 'B', level: 0, kind: 'decision', links: [{ to: 'n1', label: 'No' }] },
+      { id: 'n3', text: 'C', level: 0, label: 'Yes', links: [{ to: 'n1' }] },
+    ])
+    run({ op: 'unlink', id: 'n3', to: 'n1' })
+    run({ op: 'setLabel', id: 'n3', text: '' })
+    run({ op: 'setKind', id: 'n2', kind: 'step' })
+    expect(d.nodes[2]).toEqual({ id: 'n3', text: 'C', level: 0 })
+    run({ op: 'remove', id: 'n1' })
+    expect(d.nodes).toEqual([
+      { id: 'n2', text: 'B', level: 0 },
+      { id: 'n3', text: 'C', level: 0 },
+    ])
+    run({ op: 'setOutline', text: 'B\n  C\nD' })
+    expect(d.nodes.map((n) => [n.id, n.text, n.level])).toEqual([
+      ['n2', 'B', 0],
+      ['n3', 'C', 1],
+      ['n4', 'D', 0],
+    ])
+    for (const bad of [
+      { op: 'link', id: 'n2', to: 'n2' },
+      { op: 'link', id: 'n2', to: 'n9' },
+      { op: 'unlink', id: 'n2', to: 'n3' },
+      { op: 'setKind', id: 'n2', kind: 'box' },
+    ])
+      expect(() => run(bad)).toThrow(DiagramOpError)
   })
 })

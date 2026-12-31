@@ -13,6 +13,7 @@
     placeholder,
     initial = '',
     multiline = false,
+    rows = 4,
     allowEmpty = false,
     onSubmit,
     onClose,
@@ -28,6 +29,7 @@
   }: PromptModalProps & {
     lang: Lang
     inputLabel?: string
+    rows?: number
     spellcheck?: boolean
     selectOnOpen?: boolean
     okKey?: StringKey
@@ -84,7 +86,7 @@
       <textarea
         bind:this={control}
         class="prompt-textarea"
-        rows={4}
+        {rows}
         bind:value
         {placeholder}
         {spellcheck}

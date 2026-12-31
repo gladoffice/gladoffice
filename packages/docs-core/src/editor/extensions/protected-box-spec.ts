@@ -65,7 +65,9 @@ export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
           ? '50%'
           : s.prst === 'roundRect'
             ? `${Math.round(Math.min(s.wPx, s.hPx) * 0.12)}px`
-            : '0'
+            : s.prst === 'flowChartTerminator'
+              ? `${Math.min(s.wPx, s.hPx) / 2}px`
+              : '0'
       const style = [
         `left:${s.xPx}px`,
         `top:${s.yPx}px`,
@@ -74,7 +76,7 @@ export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
         `border-radius:${radius}`,
         s.fillHex ? `background:${fillOf(s.fillHex, s.fillAlpha)}` : '',
         clipOf(s) ? `clip-path:${clipOf(s)}` : '',
-        s.align === 'left' ? 'text-align:left' : '',
+        s.align === 'left' || s.align === 'right' ? `text-align:${s.align}` : '',
         s.lnHex && !clipOf(s)
           ? `border:${Math.max(1, s.lnWPx ?? 1)}px solid #${s.lnHex};box-sizing:border-box`
           : '',

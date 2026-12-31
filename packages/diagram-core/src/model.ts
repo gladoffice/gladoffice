@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The SmartArt outline (docs/spec/smartart.md, Model).
 
-export const DIAGRAM_LAYOUTS = [
+/** mind maps and flowcharts: nodes joined by links (docs/spec/diagrams.md) */
+export const GRAPH_LAYOUTS = ['mind-map', 'flowchart-down', 'flowchart-right'] as const
+export const isGraphLayout = (layout: DiagramLayout) =>
+  GRAPH_LAYOUTS.includes(layout as (typeof GRAPH_LAYOUTS)[number])
+export const isFlowchart = (layout: DiagramLayout) =>
+  layout === 'flowchart-down' || layout === 'flowchart-right'
+
+/** PowerPoint's own layouts */
+export const OFFICE_LAYOUTS = [
   'basic-list',
   'vertical-bullet-list',
   'basic-process',
@@ -13,6 +21,8 @@ export const DIAGRAM_LAYOUTS = [
   'basic-venn',
   'radial',
 ] as const
+export type OfficeLayout = (typeof OFFICE_LAYOUTS)[number]
+export const DIAGRAM_LAYOUTS = [...OFFICE_LAYOUTS, ...GRAPH_LAYOUTS] as const
 
 export type DiagramLayout = (typeof DIAGRAM_LAYOUTS)[number]
 
@@ -28,6 +38,9 @@ export const DIAGRAM_LAYOUT_NAMES: Record<DiagramLayout, string> = {
   'basic-matrix': 'Basic Matrix',
   'basic-venn': 'Basic Venn',
   radial: 'Basic Radial',
+  'mind-map': 'Mind map',
+  'flowchart-down': 'Flowchart',
+  'flowchart-right': 'Flowchart, left to right',
 }
 
 const WORD_PICTURE = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/]+={0,2})$/
@@ -43,6 +56,15 @@ export function pictureBytes(
 /** limits a diagram keeps (normalizeDiagram, the ops): a crafted file only needs to fail safely */
 export const MAX_DIAGRAM_NODES = 500
 export const MAX_DIAGRAM_LEVEL = 32
+export const MAX_NODE_LINKS = 20
+
+export const NODE_KINDS = ['step', 'start', 'decision', 'end'] as const
+export type NodeKind = (typeof NODE_KINDS)[number]
+
+export interface NodeLink {
+  to: string
+  label?: string
+}
 
 export interface DiagramNode {
   id: string
@@ -50,6 +72,11 @@ export interface DiagramNode {
   /** 0 is a top-level node; the parent is the nearest earlier node one level up */
   level: number
   picture?: string
+  /** a flowchart's node (docs/spec/diagrams.md, Model); absent: a step */
+  kind?: Exclude<NodeKind, 'step'>
+  /** the text on the link that reaches it from the node before it */
+  label?: string
+  links?: NodeLink[]
 }
 
 export interface Diagram {
@@ -72,6 +99,26 @@ export function childIndexes(nodes: readonly DiagramNode[], i: number): number[]
   const out: number[] = []
   for (let j = i + 1; j < end; j++) if (nodes[j]!.level === level) out.push(j)
   return out
+}
+
+/** drops each link to no node, to its own node or named twice; in place on `nodes` */
+export function tidyLinks(nodes: DiagramNode[]): void {
+  const ids = new Set(nodes.map((n) => n.id))
+  nodes.forEach((n, i) => {
+    if (!n.links) return
+    const to = new Set([n.id])
+    const links: NodeLink[] = []
+    for (const l of n.links) {
+      if (!l || !ids.has(l.to) || to.has(l.to) || links.length >= MAX_NODE_LINKS) continue
+      to.add(l.to)
+      links.push({
+        to: l.to,
+        ...(typeof l.label === 'string' && l.label ? { label: l.label } : {}),
+      })
+    }
+    const { links: _had, ...rest } = n
+    nodes[i] = links.length ? { ...rest, links } : rest
+  })
 }
 
 /** a fresh id: `n` and one more than the largest number among the ids */
@@ -98,8 +145,21 @@ export function createDiagram(
 
 /** the outline each layout is inserted with (docs/spec/smartart.md, Element and editor) */
 export function sampleDiagram(layout: DiagramLayout, text: string): Diagram {
+  if (isFlowchart(layout)) {
+    const d = createDiagram(layout, [text, text, text, text, text, text], [0, 0, 0, 1, 1, 0])
+    d.nodes[0]!.kind = 'start'
+    d.nodes[2]!.kind = 'decision'
+    d.nodes[5]!.kind = 'end'
+    return d
+  }
   const levels =
-    layout === 'org-chart' ? [0, 1, 1, 1] : layout === 'radial' ? [0, 1, 1, 1, 1] : [0, 0, 0]
+    layout === 'org-chart'
+      ? [0, 1, 1, 1]
+      : layout === 'radial'
+        ? [0, 1, 1, 1, 1]
+        : layout === 'mind-map'
+          ? [0, 1, 2, 2, 1, 1, 1]
+          : [0, 0, 0]
   return createDiagram(
     layout,
     levels.map(() => text),
@@ -132,6 +192,9 @@ export function normalizeDiagram(value: unknown): Diagram {
       level,
     }
     if (typeof r.picture === 'string' && r.picture) node.picture = r.picture
+    if (r.kind && NODE_KINDS.includes(r.kind) && (r.kind as NodeKind) !== 'step') node.kind = r.kind
+    if (typeof r.label === 'string' && r.label) node.label = r.label
+    if (Array.isArray(r.links)) node.links = r.links
     if (node.id) seen.add(node.id)
     nodes.push(node)
   }
@@ -141,5 +204,6 @@ export function normalizeDiagram(value: unknown): Diagram {
       seen.add(n.id)
     }
   if (!nodes.length) nodes.push({ id: 'n1', text: '', level: 0 })
+  tidyLinks(nodes)
   return { layout, nodes }
 }

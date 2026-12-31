@@ -276,6 +276,8 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
     // three-segment elbows and curves are drawn exactly; the others approximately
     if (kind !== 'straight' && !preset.endsWith('3')) note(ctx, 'line.connector-shape', 'approx')
     const box = connectorBox({ x: x1!, y: y1! }, { x: x2!, y: y2! })
+    const adj = preset === 'bentConnector3' ? src?.adjust?.adj1 : undefined
+    const bend = adj === undefined || adj === 50000 ? undefined : adj / 100000
     const quarter = Math.round((((rotationDeg % 360) + 360) % 360) / 90) % 2 === 1
     const line = createLine({
       x: round(box.x),
@@ -297,6 +299,7 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
       connector: {
         kind,
         ...(quarter && kind !== 'straight' ? { vertical: true } : {}),
+        ...(bend !== undefined ? { bend } : {}),
         ...(box.flipH ? { flipH: true } : {}),
         ...(box.flipV ? { flipV: true } : {}),
       },

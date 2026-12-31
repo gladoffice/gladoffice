@@ -810,6 +810,7 @@
       "name": "@gladoffice/diagram-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "fast-xml-parser": "^5.3.4",
       },
       "devDependencies": {

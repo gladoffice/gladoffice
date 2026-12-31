@@ -4,12 +4,17 @@ import {
   DIAGRAM_LAYOUTS,
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
+  MAX_NODE_LINKS,
   nextNodeId,
+  NODE_KINDS,
   subtreeEnd,
+  tidyLinks,
   type Diagram,
   type DiagramLayout,
   type DiagramNode,
+  type NodeKind,
 } from './model'
+import { diagramFromText } from './outline-text'
 
 const DEEPEST = `a diagram goes at most ${MAX_DIAGRAM_LEVEL} levels deep`
 
@@ -23,6 +28,12 @@ export type DiagramOp =
   | { op: 'setLayout'; layout: DiagramLayout }
   | { op: 'setText'; id: string; text: string }
   | { op: 'setPicture'; id: string; picture: string | null }
+  // docs/spec/diagrams.md, Operations
+  | { op: 'setKind'; id: string; kind: NodeKind }
+  | { op: 'setLabel'; id: string; text: string }
+  | { op: 'link'; id: string; to: string; text?: string }
+  | { op: 'unlink'; id: string; to: string }
+  | { op: 'setOutline'; text: string }
 
 export class DiagramOpError extends Error {}
 
@@ -77,6 +88,7 @@ export function applyDiagramOp(
       if (nodes[i]!.level === 0 && nodes.filter((n) => n.level === 0).length === 1)
         throw new DiagramOpError('the only top-level node cannot be removed')
       nodes.splice(i, subtreeEnd(nodes, i) - i)
+      tidyLinks(nodes)
       return done()
     }
     case 'promote': {
@@ -123,6 +135,41 @@ export function applyDiagramOp(
       nodes[i] = op.picture ? { ...rest, picture: op.picture } : rest
       return done(op.id)
     }
+    case 'setKind': {
+      const i = indexOf(nodes, op.id)
+      const { kind: _drop, ...rest } = nodes[i]!
+      nodes[i] = op.kind === 'step' ? rest : { ...rest, kind: op.kind }
+      return done(op.id)
+    }
+    case 'setLabel': {
+      const i = indexOf(nodes, op.id)
+      const { label: _drop, ...rest } = nodes[i]!
+      nodes[i] = op.text ? { ...rest, label: op.text } : rest
+      return done(op.id)
+    }
+    case 'link': {
+      const i = indexOf(nodes, op.id)
+      indexOf(nodes, op.to)
+      if (op.id === op.to) throw new DiagramOpError('a node cannot link to itself')
+      const links = nodes[i]!.links ?? []
+      const link = { to: op.to, ...(op.text ? { label: op.text } : {}) }
+      const at = links.findIndex((l) => l.to === op.to)
+      if (at < 0 && links.length >= MAX_NODE_LINKS)
+        throw new DiagramOpError(`a node holds at most ${MAX_NODE_LINKS} links`)
+      nodes[i] = { ...nodes[i]!, links: at < 0 ? [...links, link] : links.with(at, link) }
+      return done(op.id)
+    }
+    case 'unlink': {
+      const i = indexOf(nodes, op.id)
+      const links = nodes[i]!.links ?? []
+      if (!links.some((l) => l.to === op.to))
+        throw new DiagramOpError(`node "${op.id}" has no link to "${op.to}"`)
+      nodes[i] = { ...nodes[i]!, links: links.filter((l) => l.to !== op.to) }
+      tidyLinks(nodes)
+      return done(op.id)
+    }
+    case 'setOutline':
+      return { diagram: diagramFromText(diagram.layout, op.text, diagram) }
   }
 }
 
@@ -136,6 +183,7 @@ const FIELD_KINDS = {
     `one of ${DIAGRAM_LAYOUTS.join('/')}`,
   ],
   picture: [(x: unknown) => x === null || isText(x), 'a data:image URL or null'],
+  kind: [(x: unknown) => NODE_KINDS.includes(x as NodeKind), `one of ${NODE_KINDS.join('/')}`],
 } as const
 type FieldKind = keyof typeof FIELD_KINDS
 
@@ -150,6 +198,11 @@ const OP_FIELDS: Record<DiagramOp['op'], Record<string, [FieldKind, boolean?]>> 
   setLayout: { layout: ['layout'] },
   setText: { id: ['id'], text: ['text'] },
   setPicture: { id: ['id'], picture: ['picture'] },
+  setKind: { id: ['id'], kind: ['kind'] },
+  setLabel: { id: ['id'], text: ['text'] },
+  link: { id: ['id'], to: ['id'], text: ['text', true] },
+  unlink: { id: ['id'], to: ['id'] },
+  setOutline: { text: ['text'] },
 }
 
 /** an op from an agent or a script, checked field by field (applyDiagramOp trusts its input) */
@@ -178,16 +231,20 @@ export type DiagramAction =
   | 'moveDown'
   | { layout: DiagramLayout }
   | { picture: string | null }
+  | { kind: NodeKind }
+  | { outline: string }
 
 /** the op a node panel action is on node `id` */
-export const actionOp = (action: DiagramAction, id: string): DiagramOp =>
-  typeof action === 'object'
-    ? 'layout' in action
-      ? { op: 'setLayout', layout: action.layout }
-      : { op: 'setPicture', id, picture: action.picture }
-    : action === 'add' || action === 'addChild'
+export function actionOp(action: DiagramAction, id: string): DiagramOp {
+  if (typeof action === 'string')
+    return action === 'add' || action === 'addChild'
       ? { op: 'add', after: id, child: action === 'addChild' }
       : { op: action, id }
+  if ('layout' in action) return { op: 'setLayout', layout: action.layout }
+  if ('kind' in action) return { op: 'setKind', id, kind: action.kind }
+  if ('outline' in action) return { op: 'setOutline', text: action.outline }
+  return { op: 'setPicture', id, picture: action.picture }
+}
 
 /** whether the action applies to the node */
 export function canApplyAction(diagram: Diagram, nodeId: string, action: DiagramAction): boolean {

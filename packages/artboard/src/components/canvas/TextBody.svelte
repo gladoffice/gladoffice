@@ -26,6 +26,7 @@
   import { navRunCss } from '../../text/nav-state'
   import { nextFrame } from './frameBatch'
   import { boxHeight } from './boxHeight'
+  import { diagramNode } from '../../smartart/find'
   import { isComposing } from '@gladoffice/ui/composing'
   import { letterKey } from '@gladoffice/ui/letter-key'
 
@@ -366,6 +367,11 @@
       e.preventDefault()
       syncSelection()
       bridge?.onTextToggle(el.id, toggle)
+    }
+    if (bridge && !composing && diagramNode.key?.(el.id, e, true)) {
+      e.preventDefault()
+      e.stopPropagation()
+      return
     }
     if (
       e.key === 'Enter' &&

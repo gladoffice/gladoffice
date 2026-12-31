@@ -7056,7 +7056,10 @@
                 "basic-pyramid",
                 "basic-matrix",
                 "basic-venn",
-                "radial"
+                "radial",
+                "mind-map",
+                "flowchart-down",
+                "flowchart-right"
               ]
             },
             "nodes": {
@@ -7078,6 +7081,29 @@
                   },
                   "picture": {
                     "type": "string"
+                  },
+                  "kind": {
+                    "enum": ["start", "decision", "end"]
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "links": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["to"],
+                      "properties": {
+                        "to": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "maxItems": 20
                   }
                 },
                 "additionalProperties": false
@@ -8491,6 +8517,11 @@
             },
             "vertical": {
               "type": "boolean"
+            },
+            "bend": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
             },
             "flipH": {
               "type": "boolean"

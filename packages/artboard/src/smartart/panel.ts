@@ -1,13 +1,95 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { DiagramAction } from '@gladoffice/diagram-core'
-import { editor } from '../store/editorStore.svelte'
+import { canApplyAction, type DiagramAction } from '@gladoffice/diagram-core'
+import { deleteWithUndo } from '../components/actions'
+import { editor, findElement } from '../store/editorStore.svelte'
+import { graphLook } from './graph'
 import { smartArtAction } from './edit'
+import { editDiagram, nodeTextIds } from './element'
+import { diagramNode, graphNodeOf } from './find'
 
-/** the SmartArt node panel: one action, one undo step, on the diagram element `id` is or is in */
-export function editSmartArt(id: string, action: DiagramAction): void {
+/** one action on the diagram element `id` is or is in; returns what to select next */
+function act(id: string, action: DiagramAction): string | undefined {
   let next: string | undefined
   editor.mapDocument((d) => {
-    next = smartArtAction(d.pages[editor.pageIndex]!, id, action)
+    next = smartArtAction(d, editor.pageIndex, id, action)
   })
+  return next
+}
+
+/** the SmartArt node panel: one action, one undo step */
+export function editSmartArt(id: string, action: DiagramAction): void {
+  const next = act(id, action)
   if (next) editor.select([next])
+}
+
+const MOVES = {
+  ArrowUp: 'moveUp',
+  ArrowDown: 'moveDown',
+  ArrowLeft: 'promote',
+  ArrowRight: 'demote',
+} as const
+
+/** a mind map's and a flowchart's keys (docs/spec/diagrams.md, Editing) */
+diagramNode.key = (id, e, typing = false) => {
+  const hit = graphNodeOf(editor.page.elements, id)
+  if (!hit || hit.group.locked || e.ctrlKey || e.metaKey || e.shiftKey) return false
+  const { group, nodeId } = hit
+  const label = group.diagramParts?.[id] !== nodeId
+  const textId = label ? id : nodeTextIds(group)[nodeId]
+  if (e.altKey) {
+    const move = Object.hasOwn(MOVES, e.key) ? MOVES[e.key as keyof typeof MOVES] : undefined
+    if (!move || typing || label) return false
+    editSmartArt(id, move)
+    return true
+  }
+  switch (e.key) {
+    case 'F2':
+      if (typing || !textId) return false
+      editor.startTextEdit(textId)
+      return true
+    case 'Delete':
+    case 'Backspace':
+      // a label is an element of its own; the only top node goes with its diagram
+      if (typing || label) return false
+      if (canApplyAction(group.diagram, nodeId, 'remove')) editSmartArt(id, 'remove')
+      else deleteWithUndo([group.id])
+      return true
+    case 'Tab':
+    case 'Enter': {
+      if (label) {
+        if (typing) editor.stopTextEdit()
+        else if (e.key === 'Enter') editor.startTextEdit(id)
+        else return false
+        return true
+      }
+      if (typing) {
+        editor.stopTextEdit()
+        // a new node left empty is gone again: its key added nothing
+        if (!findElement(editor.page, id)) return true
+      }
+      const root = group.diagram.layout === 'mind-map' && group.diagram.nodes[0]!.id === nodeId
+      // one step with the typing, as a shape's text (components/actions.ts, typeInShape)
+      editor.beginGesture()
+      const next = act(id, e.key === 'Tab' || root ? 'addChild' : 'add')
+      if (next) editor.startTextEdit(next)
+      return true
+    }
+  }
+  return false
+}
+
+/** the boxes take the size of the text typed, in the edit's own step */
+diagramNode.leftText = (id) => {
+  if (!graphNodeOf(editor.page.elements, id)) return false
+  editor.mapDocument((d) => {
+    const { group, nodeId } = graphNodeOf(d.pages[editor.pageIndex]!.elements, id)!
+    const text = findElement(editor.page, nodeTextIds(group)[nodeId] ?? '')
+    if (text?.type === 'text')
+      editDiagram(
+        group,
+        { op: 'setText', id: nodeId, text: text.text },
+        graphLook(d, editor.pageIndex),
+      )
+  })
+  return true
 }

@@ -7,13 +7,19 @@ import { resolveKind } from '../export/html/kind'
 import { WARP_GALLERY } from '../text/warp'
 import { WORDART, applyWordArt, setWarp, wordArtLook } from '../text/wordArt'
 import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../smartart/smartart'
-import { editDiagram, isDiagram, nodeTextIds } from '../smartart/element'
+import { editDiagram, nodeTextIds } from '../smartart/element'
+import { isDiagram } from '../smartart/find'
+import { graphLook } from '../smartart/graph'
 import { safeImageSrc } from '../export/safe-image-src'
 import {
+  checkDiagramOp,
   createDiagram,
+  diagramFromText,
   DiagramOpError,
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
+  NODE_KINDS,
+  OUTLINE_SYNTAX,
   type DiagramOp,
 } from '@gladoffice/diagram-core'
 import type { ArtboardDocument, GroupElement } from '../types'
@@ -33,6 +39,7 @@ import {
   type OpRecord,
 } from './op-common'
 import { restyle } from './generate'
+import { fitScriptFonts } from './script-fonts'
 import { fontFamilies } from './validate'
 import { placed } from './table-ops'
 
@@ -109,11 +116,15 @@ export const ACTION_OP_SCHEMAS = {
         .describe(
           'each label’s outline level, 0 top-level (default 0 each); a level is at most one deeper than the one before',
         ),
+      outline: z
+        .string()
+        .optional()
+        .describe(`instead of labels, for mind-map and flowchart-*: ${OUTLINE_SYNTAX}`),
       ...boxFields,
       index: stackIndex,
     })
     .describe(
-      'Insert › SmartArt: a diagram (an outline of nodes laid out by the layout) as a group of shapes and text boxes (default: centred, 60 % of the page wide). Returns the group id, the node ids and their text box ids',
+      'Insert › SmartArt or Diagram: a diagram (an outline of nodes laid out by the layout) as a group of shapes and text boxes (default: centred, 60 % of the page wide). Returns the group id, the node ids and their text box ids',
     ),
   editSmartArt: z
     .object({
@@ -129,14 +140,26 @@ export const ACTION_OP_SCHEMAS = {
         'setLayout',
         'setText',
         'setPicture',
+        'setKind',
+        'setLabel',
+        'link',
+        'unlink',
+        'setOutline',
       ]),
       node: z
         .string()
         .optional()
         .describe(
-          'a node id (design read › diagram); add: the node to add after (default: after the last); every other action but setLayout needs it',
+          'a node id (design read › diagram); add: the node to add after (default: after the last); every other action but setLayout and setOutline needs it',
         ),
-      text: z.string().optional().describe('add, setText: the text'),
+      text: z
+        .string()
+        .optional()
+        .describe(
+          'add, setText: the text; setLabel, link: the link’s label; setOutline: the outline',
+        ),
+      kind: z.enum(NODE_KINDS).optional().describe('setKind: what a flowchart node is'),
+      to: z.string().optional().describe('link, unlink: the node the link goes to'),
       child: z.boolean().optional().describe('add: as the node’s last child'),
       layout: layout.optional().describe('setLayout'),
       picture: z
@@ -147,7 +170,7 @@ export const ACTION_OP_SCHEMAS = {
         .describe('setPicture: the node’s picture as a data:image URL; null removes it'),
     })
     .describe(
-      'One SmartArt node op: add, remove (with its subtree), promote, demote, moveUp, moveDown, setLayout, setText, setPicture; the diagram is laid out again in its box. Returns the node ids after the op',
+      'One SmartArt node op: add, remove (with its subtree), promote, demote, moveUp, moveDown, setLayout, setText, setPicture, setKind, setLabel (the link into the node), link, unlink, setOutline; the diagram is laid out again in its box. Returns the node ids after the op',
     ),
   recolorDesign: z
     .object({
@@ -183,7 +206,10 @@ function smartArtOp(op: Extract<ActionOp, { op: 'editSmartArt' }>): DiagramOp {
     if (!op.layout) throw new OpError('setLayout needs layout')
     return { op: 'setLayout', layout: op.layout }
   }
+  if (action === 'setOutline') return checkDiagramOp({ op: action, text: op.text })
   if (node === undefined) throw new OpError(`${action} needs node`)
+  if (action === 'setKind' || action === 'setLabel' || action === 'link' || action === 'unlink')
+    return checkDiagramOp({ op: action, id: node, kind: op.kind, to: op.to, text: op.text })
   if (action === 'setPicture') {
     if (op.picture === undefined) throw new OpError('setPicture needs picture (null removes it)')
     if (op.picture !== null && !safeImageSrc(op.picture))
@@ -255,18 +281,24 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
         height: Math.round(doc.height * 0.55),
       })
       const kind = op.layout === 'vertical-list' ? 'vertical-bullet-list' : op.layout
-      const diagram = op.labels && createDiagram(kind, op.labels, op.levels)
-      const group = smartArt(kind, box.width, box.height, 'Text', diagram)
+      const diagram = op.labels
+        ? createDiagram(kind, op.labels, op.levels)
+        : op.outline !== undefined
+          ? diagramFromText(kind, op.outline)
+          : undefined
+      const group = smartArt(kind, box.width, box.height, 'Text', diagram, graphLook(doc, at))
       Object.assign(group, { x: box.x, y: box.y })
+      fitScriptFonts([{ elements: [group] }])
       const list = doc.pages[at]!.elements
       list.splice(op.index ?? list.length, 0, group)
       return { op: op.op, page: doc.pages[at]!.id, created: group.id, ...diagramIds(group) }
     }
     case 'editSmartArt': {
-      const { el } = element(doc, op.id)
+      const { el, page } = element(doc, op.id)
       if (!isDiagram(el)) throw new OpError(`element "${op.id}" is not a SmartArt diagram`)
       try {
-        const r = editDiagram(el, smartArtOp(op))
+        const r = editDiagram(el, smartArtOp(op), graphLook(doc, doc.pages.indexOf(page)))
+        fitScriptFonts([{ elements: [el] }])
         return { op: op.op, id: el.id, ...(r.nodeId ? { node: r.nodeId } : {}), ...diagramIds(el) }
       } catch (e) {
         if (e instanceof DiagramOpError) throw new OpError(e.message)

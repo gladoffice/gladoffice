@@ -2,6 +2,7 @@
 // A diagram group as a real SmartArt graphic frame (docs/spec/smartart.md, PowerPoint
 // files): the shared parts (diagram-core `ooxml`), and the shapes already written for the
 // group moved into its drawing part, their pictures with them.
+import { isGraphLayout } from '@gladoffice/diagram-core'
 import {
   dataModelXml,
   definitionParts,
@@ -139,6 +140,8 @@ export function writeSmartArt(
 ): number | null {
   const slide = opened.deck.slides[index]!
   const { diagramParts } = group
+  // PowerPoint has no such SmartArt; its connectors are what it can edit (docs/spec/diagrams.md)
+  if (isGraphLayout(group.diagram.layout)) return null
   // a frame cannot be turned, and has no place for the links and animations of its shapes
   if (group.rotation) return null
   if (group.children.some((c) => c.link || effectsOf(c).length)) return null

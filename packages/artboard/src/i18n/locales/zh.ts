@@ -1162,6 +1162,16 @@ export default {
   'Basic Chevron Process': '基本V形箭头流程',
   'Basic Radial': '基本放射图',
   'Add below': '在下方添加',
+  'Mind map': 'Mind map',
+  'Flowchart, left to right': 'Flowchart, left to right',
+  Diagram: 'Diagram',
+  'Kind of step': 'Kind of step',
+  Decision: 'Decision',
+  'Outline…': 'Outline…',
+  'One text a line. Two spaces before a line put it below the line above.':
+    'One text a line. Two spaces before a line put it below the line above.',
+  'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
+    'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.',
   'Remove node': '删除节点',
   Promote: '提升层级',
   Demote: '降低层级',
