@@ -3,6 +3,8 @@
 import type { zh } from './zh'
 
 export const vi = {
+  appChartVideo: 'Chart video',
+  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'Xóa nền',
   appEditPicture: 'Chỉnh sửa hình ảnh',
   appDelimitedSaveTitle: 'Lưu dưới dạng {format}?',

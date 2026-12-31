@@ -11,6 +11,7 @@ import type {
   RecommendedKind,
 } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import type { FilmGrid } from '../renderer/chart-video'
 import type { ConsolidateConfig } from '../renderer/consolidate'
 import type { PdfExportRequest, WorkbookExportCsvRequest } from '../shared/desktop-api'
 import type {
@@ -312,6 +313,8 @@ export type ChromeDialog =
   | { kind: 'icons' }
   | { kind: 'equation' }
   | { kind: 'recommended-charts'; recommendations: ChartRecommendations }
+  /// Insert › Chart video: the selection as a film (docs/spec/data-film.md).
+  | { kind: 'chart-video'; grid: FilmGrid }
   /// A filter needs the whole workbook loaded; `tooLarge` when it cannot be.
   | { kind: 'full-load'; tooLarge: boolean }
   /// Insert Slicer / Insert Timeline: pick the pivot field the panel filters.

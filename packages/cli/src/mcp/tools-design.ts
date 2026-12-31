@@ -63,10 +63,11 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it.',
+      'Create a .glad design from a template (its images inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
+      { key: 'data', kind: 'inline-json' },
       'name',
       { key: 'kind', choices: [...KINDS, 'website'] },
       {

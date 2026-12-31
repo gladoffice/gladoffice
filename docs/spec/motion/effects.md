@@ -70,6 +70,10 @@ effects of their own too`.
   video export read the same frames (`countUpFrames`, `countFrame` in
   `animation/countup.ts`). Acceptance: `count-up follows its step's easing in the player, the
 HTML export and the video sampler alike`.
+- `count-up` with a list (decision 2026-12-31, [data-film.md](../data-film.md)): `params.kf`, a
+  JSON list of at most 1,800 texts of 60 characters, is shown in equal parts of the run, then
+  the element's own text; its fade takes at most 250 ms. Acceptance: `count-up shows its list of
+texts in equal parts, then its own text`.
 - `count-up` in the video export (2026-11-16) is drawn from pictures of its glyphs, as
   tracking in is (editors/design-animation.md, Video and animated GIF export): each
   grapheme it shows is captured once, at most once for each of the ten digits of its

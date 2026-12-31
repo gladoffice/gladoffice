@@ -55,12 +55,7 @@ import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { hasLegacyMacros } from '@gladoffice/platform/compound-file'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { AsyncLocalStorage } from 'node:async_hooks'
-import {
-  formatsForRegion,
-  setRegionScope,
-  type RegionFormats,
-} from '@gladoffice/sheets-core/region-formats'
+import { inRegion } from '../region-scope'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch, serialRunner, type BatchRunner } from './convert-batch'
 import { poolSize, serveConversions, workerRunner, type PoolData } from './convert-pool'
@@ -247,14 +242,6 @@ const KEEPS_MACROS: Readonly<Record<string, string>> = {
   ppsm: 'pptm',
   gladdoc: 'docm',
   gladsheet: 'xlsm',
-}
-
-const conversionRegion = new AsyncLocalStorage<RegionFormats>()
-setRegionScope(() => conversionRegion.getStore())
-
-/** Without a region: en-US, with a CSV's dates left text (spreadsheet.md, Region formats). */
-function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
-  return conversionRegion.run(formatsForRegion(region, true), work)
 }
 
 /** the sources `convert` writes PDF from: `.docx and .xlsx` */

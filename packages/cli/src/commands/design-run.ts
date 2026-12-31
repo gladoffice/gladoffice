@@ -522,9 +522,14 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     kind === 'video' && template === undefined
       ? videoSize(flagString(args, 'blank') ?? '16:9')
       : flagString(args, 'blank')
-  if ((template === undefined) === (blank === undefined)) {
-    throw new CliError(EXIT.usage, 'give exactly one of --template or --blank', undefined, {
-      reason: template === undefined ? 'missing_argument' : 'invalid_argument',
+  const data = flagString(args, 'data')
+  const sources = [template, data === undefined ? blank : flagString(args, 'blank'), data]
+  const given = sources.filter((s) => s !== undefined).length
+  if (given !== 1 || (data !== undefined && kind !== undefined && kind !== 'video')) {
+    const message =
+      given === 1 ? '--data makes a video' : 'give exactly one of --template, --blank or --data'
+    throw new CliError(EXIT.usage, message, undefined, {
+      reason: given ? 'invalid_argument' : 'missing_argument',
     })
   }
   if (kind !== undefined && !KINDS.includes(kind)) {
@@ -561,6 +566,12 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     if (doc.kind === 'video') await withTemplateMusic(doc, templateMusic(t), detail, ctx)
     if (made.missingAssets.length) detail.missingAssets = made.missingAssets
     warnMissingImages(detail, ctx)
+  } else if (data !== undefined) {
+    const { filmFromData } = await import('../formats/data-film')
+    const film = await filmFromData(data, ctx)
+    doc = film.doc
+    if (name) doc.name = name
+    Object.assign(detail, film.detail)
   } else {
     doc = blankDesign(blank!, name, kind as ArtboardDocument['kind'] | undefined)
   }

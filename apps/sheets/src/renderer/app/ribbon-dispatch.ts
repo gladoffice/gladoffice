@@ -127,6 +127,14 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
           if (recommendations) chrome.openDialog({ kind: 'recommended-charts', recommendations })
         })
       },
+      openChartVideo: () => {
+        void import('../chart-video')
+          .then(({ selectedFilmGrid }) => selectedFilmGrid(visualContext()))
+          .then(
+            (grid) => grid && chrome.openDialog({ kind: 'chart-video', grid }),
+            (error: unknown) => setMessage(error instanceof Error ? error.message : String(error)),
+          )
+      },
       setPendingEdits,
       visualContext,
       dataToolsContext,

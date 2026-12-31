@@ -5,6 +5,7 @@
  * script), with the step's easing (docs/spec/motion/effects.md, 2.1). The value at a time
  * is a function of that time alone, so any frame can be drawn.
  */
+import type { ElementAnimation } from '../types'
 import { easing, STEPPED_FPS, type Ease } from './easing'
 import { countUp } from './effects/count-up'
 
@@ -239,6 +240,30 @@ export function countUpFrames(
     i === n - 1 ? number : numberAt(token, i / (n - 1), ease),
   )
   return { number, frames }
+}
+
+/** the most texts a count up's list holds: ten a second for three minutes */
+export const COUNT_TEXTS_MAX = 1800
+const COUNT_TEXT_LENGTH = 60
+
+/** The frames of a count up: its list of texts (`params.kf`, count-up.ts), else its number's. */
+export function countStepFrames(
+  text: string,
+  a: Pick<ElementAnimation, 'duration' | 'easing' | 'params'>,
+): { number: string; frames: string[] } | null {
+  if (a.params?.kf === undefined) return countUpFrames(text, a.duration, a.easing)
+  let list: unknown
+  try {
+    list = JSON.parse(String(a.params.kf))
+  } catch {
+    return null
+  }
+  if (!text || !Array.isArray(list)) return null
+  const frames = list
+    .slice(0, COUNT_TEXTS_MAX)
+    .filter((t) => typeof t === 'string')
+    .map((t: string) => t.slice(0, COUNT_TEXT_LENGTH))
+  return frames.length ? { number: text, frames: [...frames, text] } : null
 }
 
 /**

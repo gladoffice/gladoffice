@@ -87,6 +87,11 @@
         <LazyDialog load={() => import('./IconsDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'equation'}
         <LazyDialog load={() => import('./EquationDialog.svelte')} props={{}} />
+      {:else if dialog.kind === 'chart-video'}
+        <LazyDialog
+          load={() => import('./ChartVideoDialog.svelte')}
+          props={{ grid: dialog.grid }}
+        />
       {:else if dialog.kind === 'recommended-charts'}
         <LazyDialog
           load={() => import('./RecommendedChartsDialog.svelte')}
