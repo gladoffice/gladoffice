@@ -352,12 +352,12 @@ export const CAR: Engine = {
 /** a row and its recipe; a loop is cut at `from` seconds, where its level is even */
 export function sound(
   id: string,
+  category: Sfx1Category,
   label: string,
   file: string,
   seconds: number,
   tags: string,
   make: (c: Take) => Signal,
-  category: Sfx1Category = 'objects',
   from = 0.5,
 ): Sfx1Module {
   const loop = id.endsWith('-loop')

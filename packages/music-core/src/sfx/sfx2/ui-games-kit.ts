@@ -7,7 +7,7 @@
 import { mulberry32, type Random } from '../../synth/prng'
 import { reverbPlan, reverberate } from '../../synth/reverb'
 import { hit, lowpass, mix, noise, partials, shape, svf, tone, type Signal } from '../dsp'
-import type { Sfx1Info, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
+import type { Sfx1Category, Sfx1Info, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
 
 export type Curve = (t: number) => number
 
@@ -159,6 +159,7 @@ export function wrap(x: Signal, sr: number, seconds: number): Signal {
 
 export function sound(
   id: string,
+  category: Sfx1Category,
   label: string,
   seconds: number,
   tags: string[],
@@ -167,7 +168,7 @@ export function sound(
 ): Sfx1Module {
   const info: Sfx1Info = {
     id,
-    category: 'interface',
+    category,
     label,
     file: `${file}.wav`,
     seconds,

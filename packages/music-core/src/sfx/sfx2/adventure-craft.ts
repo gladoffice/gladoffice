@@ -64,7 +64,7 @@ export const craft: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'machines',
     'printing-press',
     'Old printing press',
     3.2,
@@ -126,7 +126,7 @@ export const craft: Sfx1Module[] = [
   ),
 
   scene(
-    'ambience',
+    'machines',
     'windmill-loop',
     'Windmill',
     8,
@@ -166,7 +166,7 @@ export const craft: Sfx1Module[] = [
   ),
 
   scene(
-    'ambience',
+    'machines',
     'watermill-loop',
     'Water mill',
     8,
@@ -201,7 +201,7 @@ export const craft: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'machines',
     'loom-loop',
     'Weaving loom',
     4.8,
@@ -243,7 +243,7 @@ export const craft: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'machines',
     'spinning-wheel-loop',
     'Spinning wheel',
     6,

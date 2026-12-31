@@ -90,7 +90,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'ambience',
+    'nature',
     'lava-loop',
     'Bubbling lava',
     8,
@@ -135,7 +135,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'cartoon',
+    'science-fiction',
     'blaster-shots',
     'Blaster shots',
     1.3,
@@ -169,7 +169,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'science-fiction',
     'robot-walk-loop',
     'Robot walking',
     4.8,
@@ -196,7 +196,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'cartoon',
+    'science-fiction',
     'robot-chatter',
     'Robot chatter',
     2,
@@ -225,7 +225,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'science-fiction',
     'robot-shutdown',
     'Robot shuts down',
     3,
@@ -271,7 +271,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'science-fiction',
     'future-door',
     'Sliding future door',
     1.5,
@@ -291,7 +291,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'transitions',
+    'science-fiction',
     'warp-start',
     'Warp start',
     3.5,
@@ -313,7 +313,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'transitions',
+    'science-fiction',
     'warp-end',
     'Warp end',
     3,
@@ -341,7 +341,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'science-fiction',
     'landing-thrusters',
     'Spaceship lands',
     3.5,
@@ -373,7 +373,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'interface',
+    'science-fiction',
     'scanner-beam',
     'Scanner beam',
     2.7,
@@ -400,7 +400,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'science-fiction',
     'cryo-chamber',
     'Cryo chamber opens',
     3.5,
@@ -447,7 +447,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'interface',
+    'science-fiction',
     'alien-signal',
     'Alien signal',
     3.4,
@@ -488,7 +488,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'ambience',
+    'vehicles',
     'drone-swarm-loop',
     'Drone swarm',
     6,
@@ -517,7 +517,7 @@ export const future: Sfx1Module[] = [
   ),
 
   scene(
-    'transitions',
+    'science-fiction',
     'time-machine',
     'Time machine',
     3.5,

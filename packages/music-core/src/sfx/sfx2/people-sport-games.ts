@@ -40,7 +40,7 @@ const wood = (sr: number, f: number, tau: number): Signal =>
 
 export const sport: Sfx1Module[] = [
   sound(
-    'objects',
+    'sport',
     'referee-whistle',
     'Referee whistle',
     1.2,
@@ -65,7 +65,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'basketball-loop',
     'Basketball dribble',
     4,
@@ -92,7 +92,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'basketball-net',
     'Basketball net',
     0.8,
@@ -117,7 +117,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'buzzer',
     'Game buzzer',
     1.7,
@@ -145,7 +145,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'football-kick',
     'Football kick',
     0.6,
@@ -167,7 +167,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'people',
+    'sport',
     'goal-roar',
     'Stadium goal roar',
     3.5,
@@ -215,7 +215,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'tennis-hit',
     'Tennis hit',
     0.5,
@@ -245,7 +245,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'table-tennis-loop',
     'Table tennis rally',
     4.8,
@@ -284,7 +284,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'golf-swing',
     'Golf swing',
     0.95,
@@ -330,7 +330,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'golf-hole',
     'Golf ball in the hole',
     0.8,
@@ -365,7 +365,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'bowling-strike',
     'Bowling strike',
     2.4,
@@ -401,7 +401,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'boxing-bell',
     'Boxing bell',
     3.2,
@@ -429,7 +429,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'punch-bag',
     'Punch bag',
     0.9,
@@ -465,7 +465,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'skateboard-loop',
     'Skateboard rolling',
     5,
@@ -524,7 +524,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'ice-skates',
     'Ice skates',
     2.6,
@@ -568,7 +568,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'swimming-loop',
     'Swimming',
     6,
@@ -607,7 +607,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'jump-rope-loop',
     'Jump rope',
     4,
@@ -637,7 +637,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'starting-pistol',
     'Starting pistol',
     1.2,
@@ -661,7 +661,7 @@ export const sport: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'sport',
     'stopwatch',
     'Stopwatch',
     2.6,

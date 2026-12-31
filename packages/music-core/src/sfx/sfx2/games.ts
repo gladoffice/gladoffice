@@ -30,6 +30,7 @@ import {
 
 const retroJump = sound(
   'retro-jump',
+  'games',
   'Retro jump',
   0.32,
   ['jump', 'retro', 'arcade', 'game', 'chiptune', 'hop'],
@@ -45,6 +46,7 @@ const retroJump = sound(
 
 const retroHurt = sound(
   'retro-hurt',
+  'games',
   'Retro hurt',
   0.38,
   ['hurt', 'damage', 'retro', 'arcade', 'game', 'hit'],
@@ -71,6 +73,7 @@ const retroHurt = sound(
 
 const powerUp = sound(
   'power-up',
+  'games',
   'Power-up',
   1,
   ['power up', 'boost', 'upgrade', 'retro', 'game', 'grow'],
@@ -98,6 +101,7 @@ const powerUp = sound(
 
 const powerDown = sound(
   'power-down',
+  'games',
   'Power-down',
   1.2,
   ['power down', 'lose', 'shutdown', 'shrink', 'retro', 'game'],
@@ -142,6 +146,7 @@ function chipTune(
 
 const gameOver = sound(
   'game-over',
+  'games',
   'Game over',
   2.9,
   ['game over', 'lose', 'defeat', 'retro', 'arcade', 'end'],
@@ -185,6 +190,7 @@ const gameOver = sound(
 
 const extraLife = sound(
   'extra-life',
+  'games',
   'Extra life',
   0.95,
   ['extra life', 'bonus', 'retro', 'arcade', 'game', 'reward'],
@@ -211,6 +217,7 @@ const extraLife = sound(
 
 const teleport = sound(
   'teleport',
+  'science-fiction',
   'Teleport',
   1.6,
   ['teleport', 'warp', 'beam', 'portal', 'magic', 'space'],
@@ -251,6 +258,7 @@ const teleport = sound(
 
 const shield = sound(
   'shield',
+  'games',
   'Shield',
   1.4,
   ['shield', 'protect', 'force field', 'defense', 'energy', 'game'],
@@ -290,6 +298,7 @@ const shield = sound(
 
 const chestOpens = sound(
   'treasure-chest',
+  'games',
   'Treasure chest',
   2.7,
   ['treasure', 'chest', 'open', 'loot', 'gold', 'game'],
@@ -363,6 +372,7 @@ const chestOpens = sound(
 
 const heal = sound(
   'heal',
+  'games',
   'Heal',
   1.9,
   ['heal', 'health', 'restore', 'recover', 'potion', 'magic'],
@@ -386,6 +396,7 @@ const heal = sound(
 
 const menuMove = sound(
   'menu-move',
+  'games',
   'Menu move',
   0.09,
   ['menu', 'cursor', 'select', 'retro', 'game', 'blip'],
@@ -405,6 +416,7 @@ const menuMove = sound(
 
 const bossWarning = sound(
   'boss-warning',
+  'games',
   'Boss warning',
   3.2,
   ['boss', 'warning', 'danger', 'siren', 'alarm', 'game'],
@@ -434,6 +446,7 @@ const bossWarning = sound(
 
 const retroSteps = sound(
   'retro-steps-loop',
+  'games',
   'Retro footsteps',
   4,
   ['footsteps', 'walking', 'retro', 'arcade', 'game', 'loop'],

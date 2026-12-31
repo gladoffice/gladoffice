@@ -694,8 +694,8 @@ const outdoors: Sfx1Module[] = [
 
   sound(
     'church-bells',
-    'ambience',
-    'Church bells',
+    'music',
+    'Church bells ringing',
     'bells',
     3.5,
     ['church', 'bell', 'wedding', 'tower', 'ringing'],

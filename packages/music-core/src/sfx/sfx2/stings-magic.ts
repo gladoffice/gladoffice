@@ -11,7 +11,7 @@ export const magic: Sfx1Module[] = [
     'ghost-moan',
     'Ghost moan',
     'ghost',
-    'cartoon',
+    'horror-and-magic',
     3.4,
     'ghost, spooky, halloween, haunted, moan',
     (k) => {
@@ -49,7 +49,7 @@ export const magic: Sfx1Module[] = [
     'cave-wind-loop',
     'Cave wind',
     'cavewind',
-    'ambience',
+    'horror-and-magic',
     9,
     'cave, wind, dark, spooky, dungeon',
     (k) => {
@@ -87,7 +87,7 @@ export const magic: Sfx1Module[] = [
     'broken-music-box',
     'Broken music box',
     'musicbox',
-    'objects',
+    'horror-and-magic',
     3.5,
     'music box, creepy, broken, childhood, toy',
     (k) => {
@@ -124,7 +124,7 @@ export const magic: Sfx1Module[] = [
     'spell-cast',
     'Spell cast',
     'spell',
-    'cartoon',
+    'horror-and-magic',
     2.5,
     'spell, magic, wizard, cast, game',
     (k) => {
@@ -164,7 +164,7 @@ export const magic: Sfx1Module[] = [
     'magic-wand',
     'Magic wand',
     'wand',
-    'cartoon',
+    'horror-and-magic',
     1.7,
     'wand, fairy, magic, transform, sparkle',
     (k) => {
@@ -199,7 +199,7 @@ export const magic: Sfx1Module[] = [
     'potion-bubbling-loop',
     'Potion bubbling',
     'potion',
-    'objects',
+    'horror-and-magic',
     6,
     'potion, cauldron, bubbling, witch, brew',
     (k) => {
@@ -238,7 +238,7 @@ export const magic: Sfx1Module[] = [
     'portal-loop',
     'Portal',
     'portal',
-    'ambience',
+    'horror-and-magic',
     8,
     'portal, gateway, magic, energy, teleport',
     (k) => {
@@ -284,7 +284,7 @@ export const magic: Sfx1Module[] = [
     'fairy-dust',
     'Fairy dust',
     'fairydst',
-    'cartoon',
+    'horror-and-magic',
     2.8,
     'fairy, dust, glitter, twinkle, pixie',
     (k) => {
@@ -314,7 +314,7 @@ export const magic: Sfx1Module[] = [
     'dragon-breath',
     'Dragon breath',
     'dragon',
-    'cartoon',
+    'horror-and-magic',
     3.4,
     'dragon, fire, flame, roar, fantasy',
     (k) => {

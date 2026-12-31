@@ -62,7 +62,7 @@ const gong = (f: number, k: number): Mode[] => [
 // one line per layer of a sound; the formatter would give every number triple its own
 // prettier-ignore
 export const phones: Sfx1Module[] = [
-  device('rotary-dial', 'Rotary dial', 'rotary', 3.2, 'telephone, dial, old, vintage, number', (d) => {
+  device('rotary-dial', 'machines', 'Rotary dial', 'rotary', 3.2, 'telephone, dial, old, vintage, number', (d) => {
     // each number: the finger turns the disc against its spring to the stop, then a governor
     // lets it run back at an even speed, the contact opening ten times a second
     const number = (at: number, pulses: number) => {
@@ -84,7 +84,7 @@ export const phones: Sfx1Module[] = [
     number(number(0.01, 8) + 0.26, 5)
     return d.done(3.4, 0.18, 0.25)
   }),
-  device('old-phone-bell', 'Old telephone bell', 'oldphone', 3.3, 'telephone, ring, bell, vintage, call', (d) => {
+  device('old-phone-bell', 'machines', 'Old telephone bell', 'oldphone', 3.3, 'telephone, ring, bell, vintage, call', (d) => {
     // one clapper between two brass bells, struck in turn, on a hollow case
     const count = 86
     for (let k = 0; k < count; k++) {
@@ -99,7 +99,7 @@ export const phones: Sfx1Module[] = [
     }
     return d.done(1.7, 0.22, 0.5, 0.5)
   }),
-  device('desk-phone-ring', 'Office phone ringing', 'deskphon', 2.7, 'telephone, ring, office, call, electronic', (d) => {
+  device('desk-phone-ring', 'machines', 'Office phone ringing', 'deskphon', 2.7, 'telephone, ring, office, call, electronic', (d) => {
     // two tones changed fourteen times a second by a small loudspeaker in a plastic case
     const on: Curve = (t) => between(0.005, 0.955, 0.006)(t) + between(1.355, 2.305, 0.006)(t)
     const f: Curve = (t) => (Math.floor(t * 28) % 2 ? 1180 : 940)
@@ -107,24 +107,24 @@ export const phones: Sfx1Module[] = [
     d.under(d.peaks(x, [[1050, 1.4, 1], [2900, 1.8, 0.9]], 0.25), 1)
     return d.done(1.1, 0.24, 0.35, 0.2)
   }),
-  device('dial-tone-loop', 'Dial tone', 'dialtone', 4, 'telephone, line, hum, call, waiting', (d) => {
+  device('dial-tone-loop', 'machines', 'Dial tone', 'dialtone', 4, 'telephone, line, hum, call, waiting', (d) => {
     d.under(pair(d, 350, 440, () => 1), 1)
     lineNoise(d, 0.02)
     return d.out
   }),
-  device('busy-tone', 'Busy tone', 'busytone', 3.3, 'telephone, engaged, line, call, beep', (d) => {
+  device('busy-tone', 'machines', 'Busy tone', 'busytone', 3.3, 'telephone, engaged, line, call, beep', (d) => {
     d.under(pair(d, 480, 620, (t) => between(0, 0.38, 0.006)(t % 0.72)), 1)
     lineNoise(d, 0.025)
     return d.out
   }),
-  device('ringing-tone', 'Ringing at the other end', 'ringtone', 3.3, 'telephone, line, call, waiting, answer', (d) => {
+  device('ringing-tone', 'machines', 'Ringing at the other end', 'ringtone', 3.3, 'telephone, line, call, waiting, answer', (d) => {
     const on: Curve = (t) =>
       between(0.01, 0.43, 0.012)(t % 1.95) + between(0.64, 1.06, 0.012)(t % 1.95)
     d.under(pair(d, 440, 480, on), 1)
     lineNoise(d, 0.03)
     return d.out
   }),
-  device('phone-put-down', 'Receiver put down', 'hangup', 0.9, 'telephone, hang up, receiver, end call', (d) => {
+  device('phone-put-down', 'machines', 'Receiver put down', 'hangup', 0.9, 'telephone, hang up, receiver, end call', (d) => {
     // one end of the receiver, then the other; the hook goes down and the bell inside shivers
     d.knock(0.01, 0.8, plastic(610, 0.017), 2300, 0.7, 0.003)
     d.knock(0.085, 1.3, plastic(395, 0.026), 1700, 0.8, 0.004)
@@ -135,7 +135,7 @@ export const phones: Sfx1Module[] = [
     d.ring(0.12, 0.05, gong(1322, 0.5))
     return d.done(5.5, 0.22, 0.3, 0.3)
   }),
-  device('phone-picked-up', 'Receiver picked up', 'pickup', 2.2, 'telephone, answer, receiver, dial tone', (d) => {
+  device('phone-picked-up', 'machines', 'Receiver picked up', 'pickup', 2.2, 'telephone, answer, receiver, dial tone', (d) => {
     d.knock(0.01, 0.6, plastic(520, 0.018), 2100, 0.7, 0.003)
     d.rub(0.02, 0.2, 0.12, [[1500, 1, 1], [3600, 1, 0.5]], arc(0.2, 0.03, 0.12))
     d.knock(0.075, 0.9, steel(1120, 0.011), 2800, 0.7)
@@ -147,7 +147,7 @@ export const phones: Sfx1Module[] = [
     d.under(d.peaks(pair(d, 350, 440, near), [[900, 0.8, 1]], 0.4), 0.8)
     return d.done(2.4, 0.15, 0.25)
   }),
-  device('phone-keypad', 'Dialling on a keypad', 'keypad', 2.3, 'telephone, number, buttons, call, tones', (d) => {
+  device('phone-keypad', 'machines', 'Dialling on a keypad', 'keypad', 2.3, 'telephone, number, buttons, call, tones', (d) => {
     let at = 0.01
     for (const key of '2580479') {
       const on = d.rand(0.105, 0.15)
@@ -158,7 +158,7 @@ export const phones: Sfx1Module[] = [
     }
     return d.done(1.4, 0.14, 0.2, 0.1)
   }),
-  device('walkie-talkie', 'Walkie-talkie', 'walkie', 1.7, 'radio, two way, click, static, over', (d) => {
+  device('walkie-talkie', 'machines', 'Walkie-talkie', 'walkie', 1.7, 'radio, two way, click, static, over', (d) => {
     // key down, the open channel, the tone that ends a message, then the burst of static before
     // the receiver mutes itself
     d.knock(0.01, 0.9, plastic(820, 0.012), 2600, 0.8)
@@ -172,7 +172,7 @@ export const phones: Sfx1Module[] = [
     d.knock(1.33, 0.7, plastic(980, 0.01), 3000, 0.7)
     return d.done(1.6, 0.12, 0.2, 0.2)
   }),
-  device('intercom-buzz', 'Door intercom buzzer', 'intercom', 1.9, 'door, entry, buzzer, flat, open', (d) => {
+  device('intercom-buzz', 'home', 'Door intercom buzzer', 'intercom', 1.9, 'door, entry, buzzer, flat, open', (d) => {
     // the strike plate's coil on alternating current: its iron hits a stop a hundred times a second
     const buzz = d.shape(d.train(100, [1, 0.72], 0.12, 0.02), between(0.02, 1.42, 0.012))
     d.under(unit(d.peaks(buzz, [[210, 3, 0.7], [640, 4, 0.8], [1330, 5, 1], [2750, 4, 0.8], [4600, 3, 0.4]])), 0.7)
@@ -181,7 +181,7 @@ export const phones: Sfx1Module[] = [
     d.ring(1.43, 1, board(190, 0.03))
     return d.done(4, 0.3, 0.6, 0.3)
   }),
-  device('modem', 'Dial-up modem', 'modem', 3.5, 'internet, dial up, retro, handshake, connect', (d) => {
+  device('modem', 'machines', 'Dial-up modem', 'modem', 3.5, 'internet, dial up, retro, handshake, connect', (d) => {
     // the answer tone, turned over in phase half way
     d.add(chord(d, 0.3, [2100]), 0.01, 0.9)
     d.add(chord(d, 0.28, [2100]), 0.314, -0.9)
@@ -201,7 +201,7 @@ export const phones: Sfx1Module[] = [
     lineNoise(d, 0.02)
     return phoneLine(d.out, d.sr)
   }),
-  device('fax', 'Fax machine', 'fax', 3.4, 'office, document, telephone, send, paper', (d) => {
+  device('fax', 'machines', 'Fax machine', 'fax', 3.4, 'office, document, telephone, send, paper', (d) => {
     const speaker = d.silence()
     mix(speaker, chord(d, 0.5, [2100]), d.sr, 0.01, 0.75)
     mix(speaker, keyed(d, 0.62, 300, 1850, 1650), d.sr, 0.56, 0.8)
@@ -218,7 +218,7 @@ export const phones: Sfx1Module[] = [
     d.snap(3.075, 0.8, 3800, 0.8, 0.012)
     return d.done(1.5, 0.16, 0.25, 0.15)
   }),
-  device('telegraph', 'Telegraph', 'telegrph', 2.6, 'morse, code, signal, old, message', (d) => {
+  device('telegraph', 'machines', 'Telegraph', 'telegrph', 2.6, 'morse, code, signal, old, message', (d) => {
     // the sounder's brass arm falls on its anvil and springs back to the upper stop
     let at = 0.02
     for (const sign of '-. .-- -.- ..') {
@@ -235,7 +235,7 @@ export const phones: Sfx1Module[] = [
     }
     return d.done(3.4, 0.2, 0.25, 0.2)
   }),
-  device('radio-tuning', 'Tuning a radio', 'radiotun', 3.5, 'radio, static, search, station, old', (d) => {
+  device('radio-tuning', 'machines', 'Tuning a radio', 'radiotun', 3.5, 'radio, static, search, station, old', (d) => {
     // a carrier whistles down to nothing and up again as the dial passes each station
     const seconds = 3.5
     const dial = line([0, 0], [1.05, 0.9], [1.3, 1], [2.2, 2.05], [2.5, 2.1], [3.5, 3.1])

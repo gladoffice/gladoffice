@@ -268,7 +268,7 @@ export const tuned: Sfx1Module[] = [
 
   sound(
     'church-bell',
-    'Church bell',
+    'Church bell, one stroke',
     'churchbl',
     3.5,
     'tower, toll, wedding, cathedral, hour',

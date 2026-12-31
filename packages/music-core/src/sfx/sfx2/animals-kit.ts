@@ -258,7 +258,7 @@ export const animal = (
 ): Sfx2Sound => ({
   info: {
     id,
-    category: 'nature',
+    category: 'animals',
     label,
     file: `${file}.wav`,
     seconds,

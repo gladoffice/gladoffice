@@ -359,7 +359,7 @@ const water: Sfx1Module[] = [
 
   sound(
     'lake-shore-loop',
-    'nature',
+    'ambience',
     'Lake shore',
     'lakeshor',
     9,
@@ -390,7 +390,7 @@ const water: Sfx1Module[] = [
 
   sound(
     'underwater-loop',
-    'nature',
+    'ambience',
     'Underwater',
     'undrwatr',
     8,
@@ -475,7 +475,7 @@ const water: Sfx1Module[] = [
 const ground: Sfx1Module[] = [
   sound(
     'snow-steps',
-    'nature',
+    'people',
     'Steps in snow',
     'snowstep',
     3.2,
@@ -499,7 +499,7 @@ const ground: Sfx1Module[] = [
 
   sound(
     'leaves-steps',
-    'nature',
+    'people',
     'Steps in leaves',
     'leafwalk',
     3.2,
@@ -532,7 +532,7 @@ const ground: Sfx1Module[] = [
 
   sound(
     'gravel-steps',
-    'nature',
+    'people',
     'Steps on gravel',
     'gravel',
     3.2,
@@ -839,7 +839,7 @@ const air: Sfx1Module[] = [
 
   sound(
     'jungle-loop',
-    'nature',
+    'ambience',
     'Jungle',
     'jungle',
     10,
@@ -891,7 +891,7 @@ const air: Sfx1Module[] = [
 
   sound(
     'forest-loop',
-    'nature',
+    'ambience',
     'Forest morning',
     'forest',
     10,
@@ -952,7 +952,7 @@ const air: Sfx1Module[] = [
 
   sound(
     'night-garden-loop',
-    'nature',
+    'ambience',
     'Night garden',
     'nightgdn',
     10,

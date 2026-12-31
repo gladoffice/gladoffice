@@ -936,7 +936,7 @@ const risers = (id: string, label: string, file: string, tags: string, recipe: S
       `${label} riser, ${k + 1} s`,
       `${file}${length[0]}`,
       k + 1,
-      tags,
+      `${tags}, ${length}`,
       recipe,
     ),
   )
@@ -981,8 +981,8 @@ export const editKit: Sfx1Module[] = [
   sound('counter-tick-loop', 'interface', 'Counter ticking', 'counter', 4, 'numbers, count up, statistics, score, loop', counterTickLoop),
   sound('number-roll-loop', 'interface', 'Number roll', 'numroll', 4, 'wheels, odometer, mechanical, jackpot, loop', numberRollLoop),
   sound('camera-flash', 'objects', 'Camera flash', 'camflash', 1.6, 'photo, paparazzi, strobe, light, recharge', cameraFlash),
-  sound('light-flicker', 'objects', 'Light flicker', 'flicker', 2, 'fluorescent, neon, tube, lamp, horror', lightFlicker),
+  sound('light-flicker', 'home', 'Light flicker', 'flicker', 2, 'fluorescent, neon, tube, lamp, horror', lightFlicker),
   sound('focus-pull', 'objects', 'Focus pull', 'focuspul', 0.86, 'autofocus, lens, camera, motor, blur', focusPull),
-  sound('projector-loop', 'objects', 'Film projector', 'projectr', 5, 'cinema, reel, vintage, movie, loop', projectorLoop),
+  sound('projector-loop', 'machines', 'Film projector', 'projectr', 5, 'cinema, reel, vintage, movie, loop', projectorLoop),
   sound('shutter-burst', 'objects', 'Shutter burst', 'shutburs', 1.1, 'camera, photos, paparazzi, continuous, sport', shutterBurst),
 ]

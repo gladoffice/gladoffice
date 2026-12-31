@@ -329,7 +329,7 @@ export const body: Sfx1Module[] = [
   ),
 
   sound(
-    'people',
+    'home',
     'window-knock',
     'Knock on glass',
     0.9,

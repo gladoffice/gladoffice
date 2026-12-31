@@ -41,7 +41,7 @@ const blast = (s: Stage, at: number, gain: number) => {
 
 export const quest: Sfx1Module[] = [
   scene(
-    'objects',
+    'vehicles',
     'anchor-chain',
     'Anchor chain',
     3.5,
@@ -64,7 +64,7 @@ export const quest: Sfx1Module[] = [
   ),
 
   scene(
-    'objects',
+    'vehicles',
     'sail-fill',
     'Sail fills with wind',
     2.8,
@@ -103,7 +103,7 @@ export const quest: Sfx1Module[] = [
   ),
 
   scene(
-    'ambience',
+    'vehicles',
     'ship-timbers-loop',
     "Old ship's timbers",
     8,
@@ -394,7 +394,7 @@ export const quest: Sfx1Module[] = [
   ),
 
   scene(
-    'ambience',
+    'vehicles',
     'carriage-loop',
     'Horse and carriage',
     6,

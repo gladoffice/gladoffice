@@ -190,7 +190,7 @@ const paper: Sfx1Module[] = [
 
 // prettier-ignore
 const things: Sfx1Module[] = [
-  scene('objects', 'gears-loop', 'Gears turning', 6, 'cogs, machine, mechanism, clockwork, process', (s) => {
+  scene('machines', 'gears-loop', 'Gears turning', 6, 'cogs, machine, mechanism, clockwork, process', (s) => {
     // 15 teeth on the small wheel and 45 on the large one, neither quite round
     const teeth = 45
     const small = body(1150, DISC, [45, 0.004], 0.6)

@@ -134,7 +134,7 @@ export const cartoon: Sfx1Module[] = [
     'squeaky-toy',
     'Squeaky toy',
     'squeaker',
-    'cartoon',
+    'objects',
     0.75,
     'squeak, toy, dog, squeeze, funny',
     (k) => {
@@ -159,7 +159,7 @@ export const cartoon: Sfx1Module[] = [
     'rubber-duck',
     'Rubber duck',
     'rubduck',
-    'cartoon',
+    'objects',
     1,
     'duck, bath, toy, quack, squeak',
     (k) => {
@@ -339,7 +339,7 @@ export const cartoon: Sfx1Module[] = [
     },
   ),
   // a hummed tune with a paper membrane buzzing on it: the voice's pitch, the membrane's edge
-  sound('kazoo-tune', 'Kazoo', 'kazoo', 'cartoon', 2, 'kazoo, silly, hum, party, tune', (k) => {
+  sound('kazoo-tune', 'Kazoo', 'kazoo', 'music', 2, 'kazoo, silly, hum, party, tune', (k) => {
     const notes = [67, 71, 69, 66, 74, 71]
     const step = 0.2
     const wobble = k.wander(6, 14)
@@ -368,7 +368,7 @@ export const cartoon: Sfx1Module[] = [
     'balloon-inflate',
     'Balloon inflate',
     'inflate',
-    'cartoon',
+    'objects',
     2.9,
     'balloon, blow, inflate, air, grow',
     (k) => {
@@ -404,7 +404,7 @@ export const cartoon: Sfx1Module[] = [
     'balloon-burst',
     'Balloon burst',
     'ballburs',
-    'cartoon',
+    'objects',
     0.7,
     'balloon, pop, bang, burst, party',
     (k) => {
@@ -424,7 +424,7 @@ export const cartoon: Sfx1Module[] = [
     'balloon-deflate',
     'Balloon deflate',
     'deflate',
-    'cartoon',
+    'objects',
     2.4,
     'balloon, deflate, raspberry, fly, whoopee',
     (k) => {
@@ -508,7 +508,7 @@ export const festive: Sfx1Module[] = [
     'champagne',
     'Champagne',
     'champagn',
-    'objects',
+    'kitchen',
     2.8,
     'champagne, toast, fizz, new year, party',
     (k) => {

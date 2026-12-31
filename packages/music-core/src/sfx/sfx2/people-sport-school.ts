@@ -195,7 +195,7 @@ export const school: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'games',
     'dice',
     'Dice roll',
     0.9,
@@ -247,7 +247,7 @@ export const school: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'games',
     'card-shuffle',
     'Card shuffle',
     2.1,
@@ -297,7 +297,7 @@ export const school: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'games',
     'chess-piece',
     'Chess move',
     0.4,
@@ -324,7 +324,7 @@ export const school: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'games',
     'game-counter',
     'Board game counter',
     1.4,
@@ -359,7 +359,7 @@ export const school: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'games',
     'prize-wheel',
     'Prize wheel',
     3.5,

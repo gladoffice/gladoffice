@@ -120,7 +120,7 @@ export class Stage {
   grit(s: number, rate: Curve, amp: Curve = () => 1) {
     const rng = fork(this.rng)
     const x = new Float64Array(Math.round(s * this.sr))
-    for (let t = 0; ; ) {
+    for (let t = 0; ;) {
       t -= Math.log(1 - rng.next()) / Math.max(1, rate(t))
       if (t >= s) return x
       this.impulse(x, t, amp(t) * between(rng, 0.15, 1) ** 2 * (rng.next() < 0.5 ? -1 : 1))

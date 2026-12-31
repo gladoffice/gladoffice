@@ -40,6 +40,7 @@ const rotor = (c: Take, pitch: Curve): Signal =>
 const emergencies: Sfx2Sound[] = [
   sound(
     'car-alarm-loop',
+    'vehicles',
     'Car alarm',
     'caralarm',
     8,
@@ -56,11 +57,11 @@ const emergencies: Sfx2Sound[] = [
       const out = c.peaks(c.tone(heard(c, pitch), DRIVEN), SPEAKER, 0.4)
       return c.room(out, 1.3, 0.4, 3500)
     },
-    'objects',
     CUT,
   ),
   sound(
     'air-raid-siren-loop',
+    'machines',
     'Civil defence siren',
     'airraid',
     10,
@@ -87,11 +88,11 @@ const emergencies: Sfx2Sound[] = [
       c.shape(out, (t) => pitch(t) / 440)
       return c.room(lowpass(lowpass(out, c.sr, 1900), c.sr, 1900), 3.2, 0.7, 1600)
     },
-    'objects',
     CUT,
   ),
   sound(
     'fire-engine-loop',
+    'vehicles',
     'Fire engine',
     'fireengn',
     6,
@@ -116,24 +117,40 @@ const emergencies: Sfx2Sound[] = [
       mix(out, engine(c, 62, CAR), c.sr, 0, 0.28)
       return c.room(out, 1.1, 0.35, 2600)
     },
-    'objects',
     CUT,
   ),
-  sound('foghorn', 'Foghorn', 'foghorn', 3.5, 'lighthouse, sea, coast, mist, ship warning', (c) => {
-    // a diaphone: a rough blast, and the grunt as the air runs out
-    const pitch = line([0, 168], [0.12, 180], [1.75, 180], [1.83, 98], [2.3, 88])
-    const body: Peak[] = [
-      [190, 1.6, 1],
-      [380, 2, 0.8],
-      [760, 2, 0.4],
-    ]
-    const out = blare(c, pitch, 900, body)
-    mix(out, c.hiss('band', 520, 0.6), c.sr, 0, 0.1)
-    const level = line([0, 0], [0.1, 1], [1.74, 1], [1.8, 0.55], [1.88, 1.1], [2.2, 0.9], [2.32, 0])
-    return c.shape(c.room(c.shape(out, level), 3, 0.55, 1100), between(0, 3.5, 0.3))
-  }),
+  sound(
+    'foghorn',
+    'vehicles',
+    'Foghorn',
+    'foghorn',
+    3.5,
+    'lighthouse, sea, coast, mist, ship warning',
+    (c) => {
+      // a diaphone: a rough blast, and the grunt as the air runs out
+      const pitch = line([0, 168], [0.12, 180], [1.75, 180], [1.83, 98], [2.3, 88])
+      const body: Peak[] = [
+        [190, 1.6, 1],
+        [380, 2, 0.8],
+        [760, 2, 0.4],
+      ]
+      const out = blare(c, pitch, 900, body)
+      mix(out, c.hiss('band', 520, 0.6), c.sr, 0, 0.1)
+      const level = line(
+        [0, 0],
+        [0.1, 1],
+        [1.74, 1],
+        [1.8, 0.55],
+        [1.88, 1.1],
+        [2.2, 0.9],
+        [2.32, 0],
+      )
+      return c.shape(c.room(c.shape(out, level), 3, 0.55, 1100), between(0, 3.5, 0.3))
+    },
+  ),
   sound(
     'evacuation-tone-loop',
+    'machines',
     'Evacuation tone',
     'evacuate',
     8,
@@ -145,7 +162,6 @@ const emergencies: Sfx2Sound[] = [
       const level = heard(c, (t) => between(0, 3.5, 0.02)(inside(t)))
       return c.room(c.peaks(c.tone(pitch, DRIVEN, level), SPEAKER, 0.4), 1.8, 0.4)
     },
-    'objects',
     CUT,
   ),
 ]
@@ -168,6 +184,7 @@ function tube(c: Take, note: number, tau: number): Signal {
 const chimes: Sfx2Sound[] = [
   sound(
     'station-chime-rising',
+    'music',
     'Rising station chime',
     'statrise',
     3.4,
@@ -180,10 +197,10 @@ const chimes: Sfx2Sound[] = [
       )
       return c.shape(c.room(out, 2.2, 0.45), dying(3.4, 0.3))
     },
-    'music',
   ),
   sound(
     'station-chime-bells',
+    'music',
     'Station chime with bells',
     'statbell',
     3.5,
@@ -194,10 +211,10 @@ const chimes: Sfx2Sound[] = [
       notes.forEach((note, k) => play(c, out, tube(c, note, 0.7), 0.005 + k * 0.47, 0.8))
       return c.shape(c.room(out, 2.4, 0.4), dying(3.5, 0.4))
     },
-    'music',
   ),
   sound(
     'station-chime-chords',
+    'music',
     'Two-chord station chime',
     'statchrd',
     3.1,
@@ -210,10 +227,10 @@ const chimes: Sfx2Sound[] = [
       for (const note of [67, 71, 74, 81]) play(c, out, ding(c, hz(note), 2, 0.8, amps), 0.62, 0.35)
       return c.shape(c.room(out, 2, 0.4), dying(3.1, 0.3))
     },
-    'music',
   ),
   sound(
     'airport-chime',
+    'music',
     'Airport chime',
     'airchime',
     3.5,
@@ -234,10 +251,10 @@ const chimes: Sfx2Sound[] = [
         })
       return c.shape(c.room(c.filter(out, 'high', 250), 3, 0.7, 2400), dying(3.5, 0.4))
     },
-    'music',
   ),
   sound(
     'cabin-chime',
+    'vehicles',
     'Cabin sign chime',
     'cabchime',
     2.6,
@@ -252,6 +269,7 @@ const chimes: Sfx2Sound[] = [
   ),
   sound(
     'theatre-chime',
+    'music',
     'Theatre interval chime',
     'theachim',
     3.5,
@@ -279,10 +297,10 @@ const chimes: Sfx2Sound[] = [
       }
       return c.shape(c.room(out, 0.8, 0.25, 1500), dying(3.5, 0.4))
     },
-    'music',
   ),
   sound(
     'queue-number',
+    'machines',
     'Queue number called',
     'queuenum',
     2,
@@ -318,6 +336,7 @@ function street(c: Take, out: Signal, quiet: number): Signal {
 const streets: Sfx2Sound[] = [
   sound(
     'parking-sensor-slow',
+    'vehicles',
     'Parking sensor',
     'parkslow',
     2.9,
@@ -330,6 +349,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'parking-sensor-near',
+    'vehicles',
     'Parking sensor, close',
     'parknear',
     3.1,
@@ -348,6 +368,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'crossing-wait',
+    'vehicles',
     'Crossing signal, wait',
     'crosswai',
     3.3,
@@ -366,6 +387,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'crossing-go',
+    'vehicles',
     'Crossing signal, go',
     'crossgo',
     3,
@@ -387,6 +409,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'metal-detector',
+    'machines',
     'Metal detector',
     'metaldet',
     3.4,
@@ -411,6 +434,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'geiger-counter',
+    'machines',
     'Geiger counter',
     'geiger',
     3.4,
@@ -436,6 +460,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'sonar-closing-in',
+    'machines',
     'Sonar closing in',
     'sonar',
     3.5,
@@ -462,6 +487,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'lottery-drum-loop',
+    'games',
     'Lottery drum',
     'lottery',
     5,
@@ -488,11 +514,11 @@ const streets: Sfx2Sound[] = [
       mix(out, c.shape(c.hiss('band', 260, 0.7), turn), c.sr, 0, 0.05)
       return punch(c.room(out, 0.25, 0.3), 2.2)
     },
-    'objects',
     CUT,
   ),
   sound(
     'last-lap-bell',
+    'sport',
     'Last lap bell',
     'lastlap',
     3.3,
@@ -528,6 +554,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'time-is-up',
+    'games',
     'Time is up',
     'timeisup',
     2.9,
@@ -542,10 +569,11 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'buzzer-team-one',
+    'games',
     "First team's buzzer",
     'teamone',
     1.1,
-    'quiz, game show, answer, button, contestant',
+    'quiz, game show, answer, button, contestant, first',
     (c) => {
       const out = play(c, c.silence(), clack(c, 420, 0.014, 0.7), 0.004, 1.2)
       const reed = Array.from({ length: 16 }, (_, k) => 1 / (k + 1) ** 0.7)
@@ -556,10 +584,11 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'buzzer-team-two',
+    'games',
     "Second team's buzzer",
     'teamtwo',
     1.2,
-    'quiz, game show, answer, button, contestant',
+    'quiz, game show, answer, button, contestant, second',
     (c) => {
       const out = play(c, c.silence(), clack(c, 420, 0.014, 0.7), 0.004, 1.2)
       const body: Peak[] = [
@@ -580,6 +609,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'lift-doors-closing',
+    'machines',
     'Lift doors closing',
     'liftdoor',
     2.8,
@@ -603,6 +633,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'ferry-leaving',
+    'vehicles',
     'Ferry leaving',
     'ferry',
     3.5,

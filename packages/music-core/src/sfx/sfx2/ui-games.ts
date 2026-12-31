@@ -34,6 +34,7 @@ const BOLT: [number, number, number][] = [
 
 const unlock = sound(
   'unlock',
+  'interface',
   'Unlock',
   0.5,
   ['unlock', 'open', 'access', 'security', 'phone'],
@@ -57,6 +58,7 @@ const unlock = sound(
 
 const lock = sound(
   'lock',
+  'interface',
   'Lock',
   0.36,
   ['lock', 'secure', 'close', 'security', 'phone'],
@@ -124,6 +126,7 @@ const SOFT = [1, 0.28, 0.1, 0.03]
 
 const connect = sound(
   'connect',
+  'interface',
   'Connect',
   0.75,
   ['connect', 'plug in', 'device', 'join', 'online'],
@@ -140,6 +143,7 @@ const connect = sound(
 
 const disconnect = sound(
   'disconnect',
+  'interface',
   'Disconnect',
   0.65,
   ['disconnect', 'unplug', 'device', 'leave', 'offline'],
@@ -154,6 +158,7 @@ const disconnect = sound(
 
 const refresh = sound(
   'refresh',
+  'interface',
   'Refresh',
   0.6,
   ['refresh', 'reload', 'update', 'sync', 'spin'],
@@ -178,6 +183,7 @@ const refresh = sound(
 
 const scanBeep = sound(
   'scan-beep',
+  'interface',
   'Scan beep',
   0.13,
   ['scan', 'barcode', 'beep', 'checkout', 'shop'],
@@ -186,6 +192,7 @@ const scanBeep = sound(
 
 const countdownBeep = sound(
   'countdown-beep',
+  'interface',
   'Countdown',
   2.4,
   ['countdown', 'start', 'race', 'beep', 'ready', 'timer'],
@@ -203,6 +210,7 @@ const countdownBeep = sound(
 
 const timerDone = sound(
   'timer-done',
+  'interface',
   'Timer done',
   1.5,
   ['timer', 'kitchen', 'alarm', 'beep', 'finished', 'time up'],
@@ -218,6 +226,7 @@ const timerDone = sound(
 
 const incomingCall = sound(
   'incoming-call-loop',
+  'interface',
   'Incoming call',
   4,
   ['phone', 'ringtone', 'call', 'ring', 'loop'],
@@ -264,6 +273,7 @@ const blip = (out: Signal, sr: number, at: number, from: number, to: number, tau
 
 const micOn = sound(
   'mic-on',
+  'interface',
   'Microphone on',
   0.3,
   ['microphone', 'unmute', 'voice', 'record', 'call'],
@@ -278,6 +288,7 @@ const micOn = sound(
 
 const micOff = sound(
   'mic-off',
+  'interface',
   'Microphone off',
   0.3,
   ['microphone', 'mute', 'silence', 'voice', 'call'],
@@ -291,6 +302,7 @@ const micOff = sound(
 
 const screenshot = sound(
   'screenshot',
+  'interface',
   'Screenshot',
   0.42,
   ['screenshot', 'capture', 'snapshot', 'screen', 'shutter'],
@@ -319,6 +331,7 @@ const screenshot = sound(
 
 const drag = sound(
   'drag',
+  'interface',
   'Drag',
   0.6,
   ['drag', 'slide', 'move', 'pull', 'scrape'],
@@ -347,6 +360,7 @@ const drag = sound(
 
 const dropIn = sound(
   'drop-in-place',
+  'interface',
   'Drop in place',
   0.34,
   ['drop', 'snap', 'place', 'release', 'fit'],
@@ -385,6 +399,7 @@ const dropIn = sound(
 
 const undo = sound(
   'undo',
+  'interface',
   'Undo',
   0.4,
   ['undo', 'back', 'reverse', 'rewind', 'revert'],
@@ -403,6 +418,7 @@ const undo = sound(
 
 const mailArrives = sound(
   'mail-arrives',
+  'interface',
   'Mail arrives',
   1.3,
   ['mail', 'email', 'inbox', 'letter', 'received'],
@@ -426,6 +442,7 @@ const mailArrives = sound(
 
 const lowBattery = sound(
   'low-battery',
+  'interface',
   'Low battery',
   1.15,
   ['battery', 'low', 'power', 'empty', 'warning'],
@@ -442,6 +459,7 @@ const lowBattery = sound(
 
 const focusBeep = sound(
   'focus-beep',
+  'interface',
   'Camera focus',
   0.24,
   ['camera', 'focus', 'beep', 'photo', 'ready'],
@@ -456,6 +474,7 @@ const focusBeep = sound(
 
 const loading = sound(
   'loading-loop',
+  'interface',
   'Loading',
   4,
   ['loading', 'wait', 'progress', 'processing', 'loop'],
@@ -484,6 +503,7 @@ const loading = sound(
 
 const achievement = sound(
   'achievement',
+  'games',
   'Achievement',
   2.4,
   ['achievement', 'trophy', 'award', 'unlocked', 'badge', 'reward'],

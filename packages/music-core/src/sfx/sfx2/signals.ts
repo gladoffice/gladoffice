@@ -74,6 +74,7 @@ function bowl(c: Take, f: number, tau: number, felt: number): Signal {
 const phones: Sfx2Sound[] = [
   sound(
     'ringtone-marimba-loop',
+    'interface',
     'Wooden ringtone',
     'ringmari',
     4.8,
@@ -100,11 +101,11 @@ const phones: Sfx2Sound[] = [
       for (const [k, note] of bass) play(c, out, marimba(c, note, 0.34), EARLY + k * 0.2, 0.75)
       return punch(c.room(out, 0.5, 0.25), 1.5)
     },
-    'interface',
     CUT,
   ),
   sound(
     'ringtone-bells-loop',
+    'interface',
     'Soft bells ringtone',
     'ringbell',
     6,
@@ -119,11 +120,11 @@ const phones: Sfx2Sound[] = [
       low.forEach((note, k) => play(c, out, softBell(c, note, 1), EARLY + k * 1.5, 0.4))
       return c.room(out, 1.6, 0.35)
     },
-    'interface',
     CUT,
   ),
   sound(
     'ringtone-plucked-loop',
+    'interface',
     'Plucked ringtone',
     'ringpluk',
     4.48,
@@ -142,11 +143,11 @@ const phones: Sfx2Sound[] = [
       })
       return punch(c.room(out, 0.6, 0.2), 1.5)
     },
-    'interface',
     CUT,
   ),
   sound(
     'ringtone-synth-loop',
+    'interface',
     'Bright synth ringtone',
     'ringsyn',
     4,
@@ -167,11 +168,11 @@ const phones: Sfx2Sound[] = [
       }
       return punch(c.room(out, 0.7, 0.18, 5000), 1.6)
     },
-    'interface',
     CUT,
   ),
   sound(
     'ringtone-digital-loop',
+    'interface',
     'Digital ringtone',
     'ringdigi',
     4.16,
@@ -194,11 +195,11 @@ const phones: Sfx2Sound[] = [
       ]
       return c.room(c.peaks(out, shell, 0.3), 0.45, 0.25)
     },
-    'interface',
     CUT,
   ),
   sound(
     'call-waiting',
+    'interface',
     'Call waiting',
     'callwait',
     2,
@@ -209,13 +210,13 @@ const phones: Sfx2Sound[] = [
       for (const t of [0.05, 0.28, 1.4, 1.63]) play(c, out, tone, t, 0.6)
       return line(c, bed(c, out, 1100, 0.012))
     },
-    'interface',
   ),
 ]
 
 const alarms: Sfx2Sound[] = [
   sound(
     'gentle-wake-up',
+    'interface',
     'Gentle wake-up',
     'wakeup',
     3.5,
@@ -237,10 +238,10 @@ const alarms: Sfx2Sound[] = [
       for (const [t, note, g] of tune) play(c, out, softBell(c, note, 0.6), t, g * 0.8)
       return c.shape(c.room(out, 1.6, 0.35), dying(3.5, 0.3))
     },
-    'interface',
   ),
   sound(
     'morning-alarm-loop',
+    'interface',
     'Morning alarm',
     'mornalrm',
     4,
@@ -263,11 +264,11 @@ const alarms: Sfx2Sound[] = [
       )
       return punch(c.room(out, 0.5, 0.22), 1.6)
     },
-    'interface',
     CUT,
   ),
   sound(
     'meditation-begins',
+    'music',
     'Meditation begins',
     'medbegin',
     3.5,
@@ -279,10 +280,10 @@ const alarms: Sfx2Sound[] = [
       mix(out, breath, c.sr, 0, 0.035)
       return c.shape(c.room(out, 2.4, 0.35), dying(3.5, 0.5))
     },
-    'music',
   ),
   sound(
     'meditation-ends',
+    'music',
     'Meditation ends',
     'medends',
     3.5,
@@ -294,10 +295,10 @@ const alarms: Sfx2Sound[] = [
       strokes.forEach((t, k) => play(c, out, bowl(c, 523, 0.75, 0.002), t, 1 - 0.16 * k))
       return c.shape(c.room(out, 2, 0.35), dying(3.5, 0.3))
     },
-    'music',
   ),
   sound(
     'interval-work',
+    'interface',
     'Workout timer, start',
     'intwork',
     1.6,
@@ -311,10 +312,10 @@ const alarms: Sfx2Sound[] = [
       c.part(0.7).shape(go, (t) => 0.8 + 0.2 * Math.cos(2 * Math.PI * 14 * t))
       return c.room(play(c, out, go, 0.335), 1, 0.3)
     },
-    'interface',
   ),
   sound(
     'interval-rest',
+    'interface',
     'Workout timer, rest',
     'intrest',
     2.1,
@@ -327,13 +328,13 @@ const alarms: Sfx2Sound[] = [
       play(c, out, ding(c, hz(69), 1.1, 0.4, amps), 0.645)
       return c.room(out, 1, 0.3)
     },
-    'interface',
   ),
 ]
 
 const homes: Sfx2Sound[] = [
   sound(
     'smoke-alarm',
+    'home',
     'Smoke alarm',
     'smokealm',
     2.9,
@@ -351,6 +352,7 @@ const homes: Sfx2Sound[] = [
   ),
   sound(
     'burglar-alarm-loop',
+    'home',
     'Burglar alarm',
     'burglar',
     4,
@@ -366,11 +368,11 @@ const homes: Sfx2Sound[] = [
       const out = mix(sweep(6.5, 1750), c.filter(sweep(5.75, 1560), 'low', 2600), c.sr, 0, 0.35)
       return c.room(out, 1, 0.35, 5000)
     },
-    'objects',
     CUT,
   ),
   sound(
     'shop-door-bell',
+    'objects',
     'Shop door bell',
     'shopdoor',
     2.6,
@@ -402,6 +404,7 @@ const homes: Sfx2Sound[] = [
   ),
   sound(
     'intercom',
+    'home',
     'Intercom call',
     'doortalk',
     2.4,
@@ -428,6 +431,7 @@ const homes: Sfx2Sound[] = [
   ),
   sound(
     'washing-finished',
+    'home',
     'Washing finished',
     'washdone',
     2.8,
@@ -458,6 +462,7 @@ const homes: Sfx2Sound[] = [
   ),
   sound(
     'fridge-open',
+    'kitchen',
     'Fridge left open',
     'fridge',
     3.2,

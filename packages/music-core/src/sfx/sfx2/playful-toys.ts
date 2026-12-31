@@ -3,7 +3,19 @@
 import { hit, swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
 import { glide, hold, type Mode } from './people-sport-kit'
-import { BAR, BLOCK, BOARD, SHELL, TAU, body, harmonics, line, midi, sound, type Stage } from './playful-kit'
+import {
+  BAR,
+  BLOCK,
+  BOARD,
+  SHELL,
+  TAU,
+  body,
+  harmonics,
+  line,
+  midi,
+  sound,
+  type Stage,
+} from './playful-kit'
 
 /** a hard plastic toy brick or shell */
 const plastic = (f: number, tau = 0.009) => body(f, SHELL, tau, 0.5, 0.15)
@@ -79,7 +91,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.3, 0.14, 1.7)
   }),
   // a child's uneven little phrase and the two-note end
-  sound('objects', 'toy-piano', 'Toy piano', 'toypiano', 2.9, 'toy piano, child, plink, tune, cute', (b) => {
+  sound('music', 'toy-piano', 'Toy piano', 'toypiano', 2.9, 'toy piano, child, plink, tune, cute', (b) => {
     for (const [at, note] of [[0, 76], [0.24, 79], [0.5, 74], [0.73, 81], [0.99, 77], [1.35, 83], [1.58, 72], [1.62, 84]] as const) {
       b.strike(at + 0.004, b.between(0.55, 0.8), rod(note), 0.0004)
       b.strike(at + 0.004, 0.5, plastic(880, 0.007), 0.0004)
@@ -185,7 +197,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.35, 0.08, 1.7)
   }),
   // chains on their hooks: one squeal as the swing goes out, a lower one as it returns
-  sound('ambience', 'swing-loop', 'Playground swing', 'swing', 5, 'swing, playground, squeak, chain, child', (b) => {
+  sound('objects', 'swing-loop', 'Playground swing', 'swing', 5, 'swing, playground, squeak, chain, child', (b) => {
     for (const start of [0, 2.5])
       for (const [late, from, to, v] of [[0.35, 390, 560, 1], [1.6, 480, 330, 0.8]] as const) {
         const at = start + late
@@ -250,7 +262,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.3, 0.12, 1.5)
   }),
   // a taut sail in gusts: the cloth cracks in uneven runs, the line hums a little
-  sound('ambience', 'kite-loop', 'Kite in the wind', 'kite', 6, 'kite, wind, flutter, beach, flapping', (b) => {
+  sound('objects', 'kite-loop', 'Kite in the wind', 'kite', 6, 'kite, wind, flutter, beach, flapping', (b) => {
     const gust = (t: number) => 0.62 + 0.25 * Math.sin((TAU * t) / 6) + 0.13 * Math.sin((TAU * t) / 2 + 1)
     b.bed(0.14, 420, 0.7, gust)
     for (let t = 0.1; t < 5.88; t += b.between(0.08, 0.19) / (0.6 + 0.6 * gust(t))) {
@@ -283,7 +295,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.25, 0.1, 2)
   }),
   // a tin drum with a snare of two wires, played by a small and serious person
-  sound('objects', 'toy-drum', 'Toy drum', 'toydrum', 1.95, 'toy drum, tin drum, child, march, parade', (b) => {
+  sound('music', 'toy-drum', 'Toy drum', 'toydrum', 1.95, 'toy drum, tin drum, child, march, parade', (b) => {
     for (const [at, v] of [[0, 1], [0.24, 0.6], [0.36, 0.7], [0.48, 1], [0.72, 0.9], [0.96, 0.6], [1.08, 0.7], [1.2, 0.75], [1.32, 0.8], [1.46, 1]] as const) {
       const t = at + 0.005 + b.between(0, 0.014)
       b.sing(t, 0.8 * v, 0.2, (s) => 285 * (1 + 0.2 * Math.exp(-s / 0.012)), hit(0.001, 0.035), [1, 0.2])
@@ -295,7 +307,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.4, 0.14, 1.9)
   }),
   // the reed speaks, the paper tongue races out, then it curls up again
-  sound('cartoon', 'party-blower', 'Party blower', 'blower', 1.5, 'party blower, birthday, noisemaker, unroll, fun', (b) => {
+  sound('objects', 'party-blower', 'Party blower', 'blower', 1.5, 'party blower, birthday, noisemaker, unroll, fun', (b) => {
     const blow = line([0, 0], [0.05, 1], [0.72, 0.9], [0.8, 0])
     const f = (t: number) => (372 + 70 * Math.min(1, t / 0.12) - 60 * Math.max(0, t - 0.6)) * (1 + 0.018 * Math.sin(TAU * 27 * t))
     b.sing(0, 0.34, 0.82, f, blow, harmonics(22, 0.15))

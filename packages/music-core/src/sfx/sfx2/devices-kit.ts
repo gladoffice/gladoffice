@@ -166,10 +166,10 @@ export class Desk extends Take {
 
 export const device = (
   id: string,
+  category: Sfx1Category,
   label: string,
   file: string,
   seconds: number,
   tags: string,
   make: (d: Desk) => Signal,
-  category: Sfx1Category = 'objects',
-): Sfx1Module => sound(id, label, file, seconds, tags, (c) => make(new Desk(c)), category)
+): Sfx1Module => sound(id, category, label, file, seconds, tags, (c) => make(new Desk(c)))

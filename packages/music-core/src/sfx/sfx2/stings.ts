@@ -192,7 +192,7 @@ const musical: Sfx1Module[] = [
     'question-sting',
     'Question sting',
     'question',
-    'music',
+    'games',
     1.7,
     'question, curious, puzzle, wonder, quiz',
     (k) => {
@@ -220,7 +220,7 @@ const musical: Sfx1Module[] = [
     'correct-answer',
     'Correct answer',
     'correct',
-    'music',
+    'games',
     1.3,
     'correct, right, quiz, bell, yes',
     (k) => {
@@ -242,7 +242,7 @@ const musical: Sfx1Module[] = [
     'wrong-buzzer',
     'Wrong answer buzzer',
     'wrongbuz',
-    'music',
+    'games',
     0.9,
     'wrong, buzzer, quiz, incorrect, no',
     (k) => {
@@ -262,7 +262,7 @@ const musical: Sfx1Module[] = [
     'quiz-clock-loop',
     'Quiz clock',
     'quizclk',
-    'music',
+    'games',
     8,
     'quiz, countdown, thinking, timer, suspense',
     (k) => {
@@ -526,7 +526,7 @@ const musical: Sfx1Module[] = [
     'vinyl-crackle-loop',
     'Vinyl crackle',
     'vinyl',
-    'music',
+    'machines',
     5.4,
     'vinyl, record, crackle, retro, lo-fi',
     (k) => {
