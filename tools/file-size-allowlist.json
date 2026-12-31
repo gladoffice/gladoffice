@@ -1,5 +1,5 @@
 {
-  "apps/docs/src/renderer/doc-style-css.ts": 1129,
+  "apps/docs/src/renderer/doc-style-css.ts": 1074,
   "apps/docs/src/renderer/fonts/fonts.css": 1742,
   "apps/docs/src/renderer/styles.css": 10004,
   "apps/docs/tests/pagination.test.ts": 5660,
@@ -14,7 +14,7 @@
   "apps/styles-site/src/styles/site.css": 3319,
   "apps/svg/src/styles/global.css": 3821,
   "packages/agent-core/tests/loop.test.ts": 2246,
-  "packages/artboard/src/agent/surface.ts": 1403,
+  "packages/artboard/src/agent/surface.ts": 1399,
   "packages/artboard/src/animation/catalogue.ts": 1259,
   "packages/artboard/src/animation/choreograph.ts": 1985,
   "packages/artboard/src/animation/showcase/index.ts": 1426,

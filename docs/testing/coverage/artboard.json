@@ -1858,6 +1858,17 @@
       "status": "covered"
     },
     {
+      "id": "context.Convert to outlines",
+      "label": "Convert to outlines",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "e2e/web/text-outlines.spec.ts › outlined text covers what the text covered",
+        "packages/artboard/src/text/text-shapes.test.ts › a text becomes one shape where its letters were"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.Cut",
       "label": "Cut",
       "surface": "context-menu",

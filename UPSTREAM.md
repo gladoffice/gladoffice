@@ -21,9 +21,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1457          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3376          |
+| xlsx-gateway | `6f20ab6380`    | 3384          |
 | xlsx-engine  | `6f20ab6380`    | 7570          |
-| docx-engine  | `6f20ab6380`    | 4582          |
+| docx-engine  | `6f20ab6380`    | 4593          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -407,6 +407,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   A quoted sheet name before whole columns or rows is skipped as one: `'Q1 Sales'!B:B` holds no Q1.
   `src/glad/move-references.ts` uses the same shift for transposed conditional formats and validation.
   Tests: `tests/in-memory-workbook-ours.test.ts`, `packages/cli/tests/xlsx-moved-cells.test.ts`.
+- `src/gateway/xlsx-gateway.ts`: references that grow with their table (`src/glad/grow-references.ts`). Test:
+  `tests/grow-references.test.ts`.
+- `src/domain/chart-visual.ts`, `src/shared/edit-schemas.ts`: a chart names its PivotTable, and the cells a
+  chart may read are counted once. Test: `apps/sheets/tests/pivot-chart-replot.test.ts`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
   `tests/chart-visual-size.test.ts`.
 - `src/gateway/xlsx-drawing-add.ts`: which new chart is a PivotChart is decided by ours at the end of
@@ -699,6 +703,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/wordart-vml.test.ts`.
 - `src/eq-field.ts`, `src/parse-fields.ts`, `src/types.ts`: the older formats' Phonetic Guide (an EQ field), and an
   unfilled form field as an empty line. Tests: `tests/eq-layout.test.ts`, `tests/field-display.test.ts`.
+- `src/parse.ts`, `src/types.ts`, `src/generate.ts`: the cell margins a table style gives are told from the
+  cell's own, and a new table is saved with its rows per band. Test: `apps/docs/tests/table-style-place.test.ts`.
 - `src/parse.ts`, `src/types.ts`: what a header or footer line's style says of its characters
   (`src/glad/hf-style-runs.ts`). Test: `tests/hf-header-style.test.ts`.
 - `src/generate.ts`: a restyled paragraph keeps its other properties, a rewritten row its cells' own shading,
