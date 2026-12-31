@@ -1529,7 +1529,9 @@ page, the CLI and MCP only call it.
 - **The page.** "Use a recipe" is the third choice under Convert to. Its part loads when chosen: the saved recipes, the name, the steps (add, remove, Move up,
   Move down, their options), Save, Delete, Save as file, Open file, Copy link. Saved recipes are in this browser's
   storage (`gladoffice.convert.recipes`; the desktop app's own), and go with a settings
-  export. A storage that refuses says so.
+  export. A storage that refuses says so. Its words are a dictionary of their own
+  (`apps/web/src/convert/recipe-locales/`), fetched with it and switched live; a language has a file
+  once it is translated.
 - **Links** are `#/convert?recipe=<base64url>`: the recipe is in the fragment, which no
   browser sends to a server (a `recipe` in the address's search is not read). A logo is left
   out, which the page says; the reader chooses one. A recipe from a file or link only fills the

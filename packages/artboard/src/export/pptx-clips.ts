@@ -37,7 +37,9 @@ function beyondClicks(page: Page): boolean {
   forEachElement(page, (el) => {
     unknown ||= effectsOf(el).some(
       (a) =>
-        a.trigger === 'loop' || (a.trigger === 'auto' && !a.pptxPreset && !effectOf(a.effect).pptx),
+        // a Living Photo loops in PowerPoint too, as a clip of its own (living-pptx.ts)
+        (a.trigger === 'loop' && a.effect !== 'living-photo') ||
+        (a.trigger === 'auto' && !a.pptxPreset && !effectOf(a.effect).pptx),
     )
   })
   return unknown
