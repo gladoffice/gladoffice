@@ -96,7 +96,8 @@ const CLAIMS: readonly (readonly [RegExp, RegExp?])[] = [
   [/\bin[- ]stores?\b|店内|店內|门店|門店|到店/i, /\b(?:shops?|stores?)\b|商店|店铺|店鋪/i],
   [/\bonline\b|线上|線上|在线|在線/i, /https?:|\bweb(?:site| app)?\b|网站|網站|网店|網店/i],
   [/\b(?:shipping|delivery|we deliver)\b|配送|送货|送貨|包邮|包郵/i, /\b(?:ships?|delivers?)\b/i],
-  [/\b(?:worldwide|globally|nationwide|around the world)\b|全球|全国|全國/i],
+  [/\b(?:worldwide|globally|around the world)\b|全球/i],
+  [/\bnationwide\b|全国|全國/i, /\bworldwide\b|全球/i],
   [/\baward[- ]winning\b|获奖|獲獎/i, /\bawards?\b|奖|獎/i],
   [/\bbest[- ]?sell(?:ers?|ing)\b|热销|熱銷|畅销|暢銷/i],
   [

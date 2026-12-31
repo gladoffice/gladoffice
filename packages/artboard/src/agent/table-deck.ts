@@ -4,6 +4,7 @@
 import { createChart } from '../chart/data'
 import type { ArtboardDocument, ChartType, Page } from '../types'
 import { createDocument, createPage, createText } from '../utils/factory'
+import { LIMITS } from '../export/glad-limits'
 import { fitScriptFonts } from './script-fonts'
 
 const SIZE = { width: 1920, height: 1080 }
@@ -43,7 +44,7 @@ function column(name: string, cells: string[]): Column {
   const filled = cells.filter(Boolean)
   // 12,5 and 1.234,56 have a decimal comma; 1,234 alone does not
   const comma =
-    filled.some((c) => /\d,\d{1,2}\D*$|\.\d{3},\d|^\D*0,\d/.test(c)) &&
+    filled.some((c) => /\d,(\d{1,2}|\d{4,})\D*$|\.\d{3},\d|^\D*0,\d/.test(c)) &&
     !filled.some((c) => /,\d{3}\.|^[^,]*\.\d{1,2}\D*$/.test(c))
   const values = cells.map((c) => numberIn(c, comma))
   const count = values.filter((v) => v !== null).length
@@ -65,15 +66,20 @@ const TIME = [
 ]
 const isTime = (cells: string[]) => TIME.some((re) => cells.every((c) => re.test(c)))
 
-const peak = (c: Column) => Math.max(...c.values.map((v) => Math.abs(v ?? 0)))
+const peak = (c: Column) =>
+  c.values.reduce<number>((most, v) => Math.max(most, Math.abs(v ?? 0)), 0)
+/** a chart has no empty cells: columns filled in other rows have a chart of their own */
+const sameRows = (a: Column, b: Column) =>
+  a.values.every((v, i) => (v === null) === (b.values[i] === null))
 
-const addsUp = ({ numeric, values }: Column) => {
+const addsUp = ({ unit, values }: Column) => {
   const total = values.at(-1)
   const sum = values.slice(0, -1).reduce<number>((a, b) => a + (b ?? 0), 0)
-  return numeric && !!total && Math.abs(sum / total - 1) < 1e-6
+  // 10 %, 20 %, 20 %, 50 % are four shares; their total would say 100 %
+  return !!total && Math.abs(sum / total - 1) < 1e-6 && (unit !== '%' || Math.abs(total - 100) < 1)
 }
 
-/** the columns that share a chart: next to each other, in one unit, of a like size */
+/** the columns that share a chart: next to each other, in one unit and the same rows, of a like size */
 function groups(columns: Column[]): Column[][] {
   const out: Column[][] = []
   for (const c of columns) {
@@ -83,6 +89,7 @@ function groups(columns: Column[]): Column[][] {
       last &&
       last.length < MAX_SERIES &&
       last[0]!.unit === c.unit &&
+      sameRows(last[0]!, c) &&
       Math.max(...peaks) <= Math.min(...peaks) * SAME_SCALE
     )
       last.push(c)
@@ -114,6 +121,8 @@ function chartOf(columns: Column[], labels: string[], time: boolean) {
     // a bar chart draws its first category at the bottom
     rows.reverse()
   }
+  // the newest of a long record
+  rows = rows.slice(-LIMITS.chartCategories)
   return {
     type,
     shown: rows.length,
@@ -150,7 +159,8 @@ export function tableDeck(rows: string[][], name: string): ArtboardDocument | nu
     )
   let all = columns(body)
   // a last row that adds up the others is no category of its own
-  if (body.length > 2 && all.some(addsUp)) {
+  const counted = all.filter((c) => c.numeric)
+  if (body.length > 3 && counted.length && counted.every(addsUp)) {
     body.pop()
     all = columns(body)
   }
@@ -186,8 +196,11 @@ export function tableDeck(rows: string[][], name: string): ArtboardDocument | nu
       dataLabels: data.categories.length * group.length <= MAX_COLUMNS,
     })
     const title = group.map((c) => c.name).join(', ')
-    // the largest of a long table say so
-    const of = type === 'bar' ? [text('subtitle', `${shown} / ${body.length}`, 175, 36)] : []
+    // a slide with some of the rows says so
+    const of =
+      shown < group[0]!.values.filter((v) => v !== null).length
+        ? [text('subtitle', `${shown} / ${body.length}`, 175, 36)]
+        : []
     pages.push(page('content', text('title', title, 80, 72), ...of, chart))
   }
   fitScriptFonts(pages)

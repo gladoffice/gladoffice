@@ -14,6 +14,8 @@ const MAX_CARDS = 6
 /** a text shown as written; a longer one shows its first sentences and is kept in the notes */
 const SHORT_BODY = 320
 const SHORT_CARD = 200
+/** the characters of bullets one slide holds */
+const SLIDE_TEXT = 1000
 const DECK_SIZE = { width: 1920, height: 1080 }
 
 interface Section {
@@ -71,6 +73,19 @@ const firstSentence = (text: string): string => {
   return first?.segment.trim() ?? text
 }
 
+/** a text as it fits an entry of a slide: whole, else its start (the notes keep the whole) */
+const brief = (text: string, most: number): string => {
+  if (text.length <= most) return text
+  const first = firstSentence(text)
+  return first.length <= most ? first : `${first.slice(0, most - 1).trimEnd()}…`
+}
+
+/** the texts shortened by `brief`, for the notes; undefined for none */
+const wholeOf = (texts: readonly string[], most: number) => {
+  const long = texts.filter((t) => t.length > most)
+  return long.length ? { notes: long.join('\n\n') } : undefined
+}
+
 /** Entries over as many pages as they need, about as many on each. */
 function chunks<T>(all: readonly T[], most: number): T[][] {
   const size = Math.ceil(all.length / Math.ceil(all.length / most))
@@ -101,7 +116,14 @@ function tableSlides(table: Tokens.Table, left: Left): ContentSlide[] {
       .filter(Boolean)
       .join('\n'),
   }))
-  return chunks(items, MAX_CARDS).map((part) => ({ role: 'content', items: part }))
+  return chunks(items, MAX_CARDS).map((part) => ({
+    role: 'content',
+    items: part.map((item) => ({ ...item, body: brief(item.body, SHORT_CARD) })),
+    ...wholeOf(
+      part.map(({ body }) => body),
+      SHORT_CARD,
+    ),
+  }))
 }
 
 /** What stands under one heading, as the slides it fills (none when it is empty). */
@@ -116,20 +138,29 @@ function blockSlides(blocks: readonly Token[], left: Left): ContentSlide[] {
     else if (block.type === 'code') notes.push((block as Tokens.Code).text)
     else if (block.type === 'blockquote') {
       const quote = blockText(block, left)
-      if (quote) more.push({ role: 'quote', quote })
+      if (quote)
+        more.push({
+          role: 'quote',
+          quote: brief(quote, SHORT_BODY),
+          ...wholeOf([quote], SHORT_BODY),
+        })
     } else {
       const text = blockText(block, left)
       if (text) paragraphs.push(text)
     }
   }
+  const long = wholeOf(bullets, SHORT_BODY)
+  if (long) notes.push(long.notes)
   let body = paragraphs.join('\n')
   if (body.length > SHORT_BODY) {
     notes.unshift(body)
     bullets.unshift(...paragraphs.map(firstSentence))
     body = ''
   }
+  const shown = bullets.map((text) => brief(text, SHORT_BODY))
+  const fit = Math.floor(SLIDE_TEXT / Math.max(1, ...shown.map((text) => text.length)))
   const own: ContentSlide[] = bullets.length
-    ? chunks(bullets, MAX_BULLETS).map((part) => ({ role: 'content', bullets: part }))
+    ? chunks(shown, Math.min(MAX_BULLETS, fit)).map((part) => ({ role: 'content', bullets: part }))
     : body || notes.length
       ? [{ role: 'content' }]
       : []
@@ -179,6 +210,7 @@ function cardsOf({ children }: Section): ContentSlide['items'] {
     ? undefined
     : items
 }
+const TEXT_ONLY = new Set(['role', 'body', 'notes'])
 const CARD_BLOCKS = new Set(['paragraph', 'space'])
 
 /** A section's slides; headings below `deepest` are bullets, their text in the notes. */
@@ -192,7 +224,9 @@ function sectionSlides(
   const folded = section.children.some((child) => child.depth > deepest)
   const cards = folded ? undefined : cardsOf(section)
   if (cards) {
-    const intro = slides.length === 1 && !slides[0]!.bullets ? slides.pop() : undefined
+    // only a text goes above the cards; a list, a table or a quote keeps its slide
+    const plain = Object.keys(slides[0] ?? {}).every((k) => TEXT_ONLY.has(k))
+    const intro = slides.length === 1 && plain ? slides.pop() : undefined
     slides.push({ role: 'content', ...intro, items: cards })
   }
   if (folded) {

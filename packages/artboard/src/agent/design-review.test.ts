@@ -34,6 +34,8 @@ describe('claims the user never made', () => {
   it('a claim the brief makes in other words or the other language stays', () => {
     expect(claims('In store and online', '海报：店内和线上都有')).toEqual([])
     expect(claims('Order online', 'Orders go through our website')).toEqual([])
+    expect(claims('Nationwide delivery', 'We deliver worldwide')).toEqual([])
+    expect(claims('Worldwide delivery', 'Nationwide delivery')).toEqual(['worldwide'])
     expect(claims('Handmade bowls', 'I make every bowl by hand')).toEqual([])
   })
 })

@@ -97,9 +97,27 @@ describe('a document as a deck', () => {
     ])
   })
 
+  it('long entries go on over slides, shortened with the whole in the notes', () => {
+    const long = `- ${'word '.repeat(80)}`
+    const outline = outlineContent(`# A\n\n## B\n\n${Array(7).fill(long).join('\n')}`, 'f')!
+    const [, first, ...rest] = outline.slides
+    expect(first!.notes!.length).toBeGreaterThan(7 * 390)
+    expect([first!, ...rest].map((s) => s.bullets!.length)).toEqual([3, 3, 1])
+    for (const page of outlineDeck(outline).pages)
+      for (const el of page.elements) expect(el.y + el.height).toBeLessThanOrEqual(1080)
+  })
+
+  it('a table before short subsections keeps its slide', () => {
+    const [, table, cards] = slides(
+      '# A\n\n## B\n\n| Task | Owner |\n| --- | --- |\n| Deploy | Alex |\n\n### One\n\nx\n\n### Two\n\ny',
+    )
+    expect(table!.items).toEqual([{ heading: 'Deploy', body: 'Owner: Alex' }])
+    expect(cards!.items!.map((i) => i.heading)).toEqual(['One', 'Two'])
+  })
+
   it('a plain slide has the largest text that fits it', () => {
     const list = (n: number) =>
-      Array.from({ length: n }, () => `- ${'word '.repeat(40)}`).join('\n')
+      Array.from({ length: n }, () => `- ${'word '.repeat(25)}`).join('\n')
     const deck = outlineDeck(outlineContent(`# A\n\n## B\n\n- one\n\n## C\n\n${list(7)}`, 'f')!)
     const size = (page: number) =>
       deck.pages[page]!.elements.flatMap((el) =>

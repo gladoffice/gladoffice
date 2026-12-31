@@ -3,6 +3,7 @@ import { setPlainText } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, ImageElement, Page, TextElement } from '../types'
 import { contrastRatio, firstColour, formatColor } from '../utils/color'
 import { createImage } from '../utils/factory'
+import { findContainer } from '../utils/pages'
 import { hexToOklch, oklchToHex } from '../utils/ramp'
 import { backdropOf, placedElements, type Placed } from '../utils/scheme'
 
@@ -121,11 +122,6 @@ export interface BrandPlaced {
   unreadable: number
 }
 
-const elementLists = (list: CanvasElement[]): CanvasElement[][] => [
-  list,
-  ...list.flatMap((el) => (el.type === 'group' ? elementLists(el.children) : [])),
-]
-
 const isBrand = (el: CanvasElement): el is TextElement => el.type === 'text' && el.role === 'brand'
 
 /** the text most brand elements show: the brand's name, not a running title beside it */
@@ -160,8 +156,10 @@ function logoFor(el: CanvasElement, box: Box, kit: BrandKit, aspect: number): Im
   const width = height * aspect
   const side =
     box !== el ? 0 : !text || text.align === 'center' ? 0.5 : text.align === 'right' ? 1 : 0
-  const { id, rotation, opacity, link, layout, responsive, locked, hidden, master, time } = el
-  const kept = { link, layout, responsive, locked, hidden, master, time }
+  // a width that fills or hugs would crop it
+  const { width: _w, height: _h, grow: _g, ...layout } = el.layout ?? {}
+  const { id, rotation, opacity, link, responsive, locked, hidden, master, time } = el
+  const kept = { link, layout: el.layout && layout, responsive, locked, hidden, master, time }
   return createImage({
     ...(Object.fromEntries(
       Object.entries(kept).filter(([, v]) => v !== undefined),
@@ -229,10 +227,9 @@ export function placeBrand(doc: ArtboardDocument, kit: BrandKit, logo: Logo): Br
       if (!under) return page.backgroundImage ? '' : firstColour(page.background)
       return under.type === 'shape' && !under.fillImage ? firstColour(under.fill) : ''
     }
-    const lists = elementLists(page.elements)
     const remove = (el: CanvasElement) => {
-      const list = lists.find((l) => l.includes(el))!
-      list.splice(list.indexOf(el), 1)
+      const at = findContainer(page, el.id)
+      if (at) at.list.splice(at.index, 1)
     }
     for (const place of own.length ? own : names) {
       const { el } = place
@@ -241,7 +238,7 @@ export function placeBrand(doc: ArtboardDocument, kit: BrandKit, logo: Logo): Br
         done.unreadable++
         continue
       }
-      const list = lists.find((l) => l.includes(el))!
+      const { list } = findContainer(page, el.id)!
       const name =
         own.length && logo.aspect > WORDMARK
           ? names.find(
@@ -253,8 +250,10 @@ export function placeBrand(doc: ArtboardDocument, kit: BrandKit, logo: Logo): Br
         remove(name.el)
         names.splice(names.indexOf(name), 1)
       }
-      for (const part of marks) if (part !== place && overlap(part, place)) remove(part.el)
-      list[list.indexOf(el)] = logoFor(el, lockup(el, name?.el), kit, logo.aspect)
+      for (const part of marks) if (!own.includes(part) && overlap(part, place)) remove(part.el)
+      const made = logoFor(el, lockup(el, name?.el), kit, logo.aspect)
+      if (!made.link && name?.el.link) made.link = name.el.link
+      list[list.indexOf(el)] = made
       done.logos++
     }
     if (own.length) for (const { el } of names) rename(el as TextElement)

@@ -92,6 +92,21 @@ describe('A brand kit', () => {
     expect(wide.pages[0]!.elements).toMatchObject([
       { id: 'big', type: 'image', x: 10, y: 10, width: 80, height: 40 },
     ])
+    // two marks joined by a third piece, and a name with a link
+    const joined = mark()
+    const [part] = joined.pages[0]!.elements
+    joined.pages[0]!.elements = [
+      { ...part!, id: 'l', x: 0, width: 40, height: 40, layout: { width: 'fill' } },
+      { ...part!, id: 'r', x: 50, width: 40, height: 40 },
+      { ...part!, id: 'm', x: 30, width: 30, height: 30 },
+    ]
+    placeBrand(joined, { src: SRC }, RED_BLUE)
+    expect(joined.pages[0]!.elements.map((el) => el.id)).toEqual(['l', 'r'])
+    expect(joined.pages[0]!.elements[0]!.layout).toEqual({})
+    const linked = mark()
+    linked.pages[0]!.elements[2]!.link = { page: 'home' }
+    placeBrand(linked, { src: SRC }, RED_BLUE)
+    expect(linked.pages[0]!.elements[0]!.link).toEqual({ page: 'home' })
     // a square one stands beside it
     const square = mark()
     placeBrand(square, { src: SRC, name: 'Acme' }, { ...RED_BLUE, aspect: 1 })

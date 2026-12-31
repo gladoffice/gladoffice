@@ -1637,8 +1637,9 @@ source comes as its Markdown: a Markdown file as it is, any other as Docs saves 
   heading with nothing under it is a section slide.
 - **Lists are bullets**, nested entries after their own, seven a slide; more go on over slides of
   the same title. **Text** up to 320 characters stands as written; a longer one shows the first
-  sentence of each paragraph as bullets, and the whole text is in the speaker notes. Code goes
-  to the notes. A **quotation** is a quote slide. A **table** of up to four labelled figures is a
+  sentence of each paragraph as bullets, and the whole text is in the speaker notes. A
+  bullet of more than 320 characters, or a card of more than 200, shows its start and has the whole
+  in the notes, and long bullets go on over more slides. Code goes to the notes. A **quotation** is a quote slide. A **table** of up to four labelled figures is a
   stats slide, any other a card a row, six a slide.
 - **At most 60 slides**: with more, the deepest headings fold into bullets on their parent's
   slide, their text in the notes, one level after another. A document whose main headings alone
@@ -1666,11 +1667,13 @@ row names the columns; a workbook gives its active sheet (`--sheet` on the comma
   that is not numbers; without one, the row numbers. A column counts as numbers when four of
   five filled cells are: with thousands and decimal marks of either kind, a currency sign, a
   percent sign or accounting brackets. Columns named as row keys (Id, No., #, Code…) are left out.
-- **Which columns share a chart**: neighbours in the same unit whose largest values are at most
+- **Which columns share a chart**: neighbours in the same unit, filled in the same rows, whose largest values are at most
   5 times apart, up to four.
 - **The type**: rows in time are a line; one column of two to six shares that add up to 100 % (or
   1. a doughnut; other tables columns, and with more than 12 rows the 10 largest as bars, with
-     "10 / 48" under the title. A last row that adds up the others is left out.
+     "10 / 48" under the title. A last row that adds up the others in every
+     column of numbers is left out. A record of more than 1,000 rows shows the newest 1,000, and
+     says so in the same way.
 - A table without a column of numbers is refused with that reason. There is no `--template`:
   templates have no place for a chart of any size yet.
 

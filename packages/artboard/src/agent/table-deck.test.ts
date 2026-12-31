@@ -64,7 +64,28 @@ describe('a table as chart slides', () => {
   })
 
   it('a row of totals is not a category', () => {
-    expect(charts('Town,People\nLyon,5\nNice,3\nAll,8')[0]!.categories).toEqual(['Lyon', 'Nice'])
+    const towns = 'Town,People,Area\nLyon,5,2\nNice,3,1\nPau,2,1'
+    expect(charts(`${towns}\nAll,10,4`)[0]!.categories).toEqual(['Lyon', 'Nice', 'Pau'])
+    // one column alone may add up by chance
+    expect(charts(`${towns}\nMetz,10,7`)[0]!.categories).toHaveLength(4)
+    const shares = charts('Source,Share\nSun,10%\nSea,20%\nGas,20%\nWind,50%')[0]!
+    expect([shares.type, shares.categories.length]).toEqual(['doughnut', 4])
+  })
+
+  it('a record longer than a chart holds shows its newest rows and says so', () => {
+    const csv = Array.from({ length: 1095 }, (_, i) => `${2000 + (i % 100)}-01-01,${i}`).join('\n')
+    const [chart] = charts(`Day,Sales\n${csv}`)
+    expect([chart!.type, chart!.categories.length]).toEqual(['line', 1000])
+    expect(chart!.series[0]!.values.at(-1)).toBe(1094)
+    expect(titles(`Day,Sales\n${csv}`)[1]).toEqual(['Sales', '1000 / 1095'])
+  })
+
+  it('columns filled in other rows have their own charts, without made-up zeros', () => {
+    expect(charts('Town,A,B\nLyon,,5\nNice,3,4').map((c) => c.categories)).toEqual([
+      ['Nice'],
+      ['Lyon', 'Nice'],
+    ])
+    expect(charts('T;Rate\na;1,2345\nb;2,3456')[0]!.series[0]!.values).toEqual([1.2345, 2.3456])
   })
 
   it('a table without numbers has no slides', () => {
