@@ -496,7 +496,7 @@ describe('the exported deck', () => {
 
 describe('the exported deck at the pause points of a slide', () => {
   /** three shapes, one for each segment, then a slide without a timeline */
-  const files = () => {
+  const files = (commands: [effect: 'play' | 'pause', at: number][] = []) => {
     const doc = createDocument({ name: 'Clock', width: 800, height: 600 })
     doc.kind = 'deck'
     doc.motion = { policy: 'always' }
@@ -518,17 +518,28 @@ describe('the exported deck at the pause points of a slide', () => {
           shape('one', 0),
           shape('two', 1000),
           shape('three', 2000),
-          { ...film, id: 'film' },
+          {
+            ...film,
+            id: 'film',
+            animations: commands.map(([effect, at], order) => ({
+              effect,
+              at,
+              order,
+              trigger: 'auto' as const,
+              delay: 0,
+              duration: 0,
+            })),
+          },
         ],
       },
       { ...createPage(), elements: [createShape({ id: 'last' })] },
     ]
     return exportHtmlFiles(doc)
   }
-  const open = async () => {
+  const open = async (commands?: [effect: 'play' | 'pause', at: number][]) => {
     let now = 0
     const html = new TextDecoder().decode(
-      new TextEncoder().encode((await files()).get('index.html') as string),
+      new TextEncoder().encode((await files(commands)).get('index.html') as string),
     )
     const plays: string[] = []
     const { window } = run(html, undefined, (w) => {
@@ -606,6 +617,39 @@ describe('the exported deck at the pause points of a slide', () => {
     key(window, 'ArrowLeft')
     expect(window.document.querySelector('audio')!.paused).toBe(false)
     window.close()
+  })
+
+  it('Back keeps the place of a clip that a later segment ends', async () => {
+    const { window, plays, wait } = await open([
+      ['play', 0],
+      ['pause', 2000],
+    ])
+    await vi.waitFor(() => expect(plays).toHaveLength(1))
+    const audio = window.document.querySelector('audio')!
+    audio.currentTime = 1.5
+    wait(5000)
+    key(window, 'ArrowRight')
+    wait(5000)
+    key(window, 'ArrowLeft')
+    expect([audio.paused, audio.currentTime]).toEqual([false, 1.5])
+    window.close()
+  })
+
+  it('a key while it plays still carries out the commands of a clip in that segment', async () => {
+    const stopped = await open([
+      ['play', 0],
+      ['pause', 200],
+    ])
+    await vi.waitFor(() => expect(stopped.plays).toHaveLength(1))
+    stopped.wait(50)
+    key(stopped.window, 'ArrowRight')
+    expect(stopped.window.document.querySelector('audio')!.paused).toBe(true)
+    stopped.window.close()
+    const started = await open([['play', 200]])
+    started.wait(50)
+    key(started.window, 'ArrowRight')
+    expect(started.window.document.querySelector('audio')!.paused).toBe(false)
+    started.window.close()
   })
 })
 

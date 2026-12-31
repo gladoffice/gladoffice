@@ -418,7 +418,8 @@ are used as they are, and load when such a slide is first shown.
   point before: 1.5 seconds, a second for every four words or seven CJK characters and two for a
   chart, at most 12 seconds. A deck made a video document (docs/spec/video.md, Presentations as
   videos) has the same holds; there an effect still running at a pause point runs to its end and
-  loops go on. The preview under the canvas, HyperFrames and Remotion play straight through.
+  loops go on. Known limit: a clip's fade longer than the time to its next pause point ends there.
+  The preview under the canvas, HyperFrames and Remotion play straight through.
 - **Not built: the rest of step 3** (notes, 2026-12-31).
   - _A video opened as a presentation:_ one command on a video document that makes a deck of a
     copy, never the open file. Each scene becomes a slide whose `timeline` has the scene's length

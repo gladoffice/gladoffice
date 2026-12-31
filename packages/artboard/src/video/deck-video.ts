@@ -25,7 +25,7 @@ function timeOf(all: CanvasElement[]): number {
     }
   }
   visit(all)
-  return time
+  return Math.round(time)
 }
 
 /** how long a slide takes to read, ms */

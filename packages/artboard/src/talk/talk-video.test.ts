@@ -314,6 +314,25 @@ describe('a recorded talk as a video', () => {
       ])
     })
 
+    it('a clip started by its own Play stands still at the pause points too', () => {
+      const step = (effect: 'play' | 'pause', ms: number, order: number) => ({
+        ...at(ms, order),
+        effect,
+        duration: 0,
+      })
+      const slide = timed()
+      slide.elements[3]!.animations = [step('play', 200, 2), step('pause', 2500, 3)]
+      const slides = [{ page: 'a', at: 0, clicks: [1000, 4000, 5000, 7000, 8000] }]
+      expect(commands(talkVideo(deck([slide], { duration: 9000, slides }))!)).toEqual([
+        ['play', 200],
+        ['pause', 7500],
+        ['pause', 1000],
+        ['play', 4000],
+        ['pause', 5000],
+        ['play', 7000],
+      ])
+    })
+
     it('a click that jumped to the pause point shows what came before it at once', () => {
       const video = talk([200, 4000])
       expect(opacity(video, 0, 'one', 190)).toBe(0)

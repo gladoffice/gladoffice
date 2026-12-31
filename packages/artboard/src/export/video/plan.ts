@@ -130,7 +130,7 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     const page = doc.pages[index]
     if (!page) continue
     const timeline = buildTimeline(page, pageContext(doc, page))
-    const holds = settings.holds && !isVideo(doc) ? pauseHolds(doc, page) : []
+    const holds = settings.holds && !isVideo(doc) ? pauseHolds(doc, page, timeline) : []
     // a video's scene (and a slide's timeline, with its holds) lasts its length exactly, its
     // clicks played as automatic steps, and the video stops at 30 minutes
     // (docs/spec/video.md, 1)
@@ -161,6 +161,12 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
         duration: Math.min(tr.duration, duration),
         ...(tr.params ? { params: tr.params } : {}),
       }
+      // the layers of the push are on the page's clock: they would stand half travelled
+      if (holds[0] && holds[0].at < tr.duration)
+        planned.timeline = {
+          ...timeline,
+          camera: timeline.camera?.filter((s) => s.effect !== 'parallax-push'),
+        }
     }
     if (flyThrough) {
       const stop = stopOf(flyThrough, page.id)

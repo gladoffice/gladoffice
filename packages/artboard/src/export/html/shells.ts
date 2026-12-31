@@ -8,7 +8,7 @@ import { policyTimeline, REDUCE_SOURCE, reduceTimeline, stillPolicy } from '../.
 import { HOOKS_SOURCE } from '../../animation/hooks'
 import { TRAIL_SOURCE, trailNeeded } from '../../animation/trail'
 import { HIT_SOURCE, hitNeeded } from '../../animation/hit'
-import type { Timeline } from '../../animation/timeline'
+import { groupEnd, type Timeline } from '../../animation/timeline'
 import { endlessMotion } from '../../animation/bounded'
 import type { MotionPolicy } from '../../types'
 import type { RevealItem } from '../../animation/reveal'
@@ -118,7 +118,7 @@ const DECK_RUNTIME = `
   var stage = document.querySelector('.artboard-stage');
   var bar = document.querySelector('.artboard-progress i');
   var W = +stage.getAttribute('data-width');
-  var index = -1, viewed = -1, player = null, shown = null, clickAt = 0, ends = 0, soundTimers = [];
+  var index = -1, viewed = -1, player = null, shown = null, clickAt = 0, began = 0, ends = 0, soundTimers = [];
   // each sounding step of a group as it starts (docs/spec/sound-effects.md); none without motion
   function sounds(steps) {
     if (!steps || MOTION === 'off' || typeof artboardSound !== 'function') return;
@@ -129,11 +129,7 @@ const DECK_RUNTIME = `
     });
   }
   // ms until the last of a group's steps ends
-  function lasts(steps) {
-    var at = 0, end = 0;
-    (steps || []).forEach(function (st) { at += st.delay; end = Math.max(end, at + st.duration); });
-    return end;
-  }
+  var lasts = ${groupEnd.toString()};
   function quiet() { soundTimers.forEach(clearTimeout); soundTimers = []; }
   function fit() {
     var s = slides[index], h = +s.getAttribute('data-height');
@@ -164,7 +160,7 @@ const DECK_RUNTIME = `
     // the slide left stops: its timers, loops and pieces end with it
     if (player) player.finish();
     shown = reduceTimeline(TIMELINES[i], MOTION);
-    clickAt = ends = 0;
+    clickAt = began = ends = 0;
     quiet();
     player = artboardPlayer(s, shown);
     if (how === 'back') {
@@ -194,23 +190,42 @@ const DECK_RUNTIME = `
   function pauses() { return slides[index].hasAttribute('data-pauses'); }
   // forward while it plays: at once to the pause point, waiting there
   function arrive() {
-    if (!pauses() || player.time() >= ends) return false;
+    var now = player.time();
+    if (!pauses() || now >= ends) return false;
     quiet();
     player.seek(ends);
     player.resume();
+    // the player leaves out a clip's commands the jump passed
+    var steps = clickAt ? shown.clicks[clickAt - 1] : shown.auto, at = began;
+    steps.forEach(function (st) {
+      at += st.delay;
+      if (st.kind !== 'media' || at <= now) return;
+      clipsOf(function (id) { return id === st.id; }).forEach(function (m) {
+        if (st.effect === 'play') playClip(m); else m.pause();
+        if (st.effect === 'stop') m.currentTime = 0;
+      });
+    });
     return true;
+  }
+  // the slide's clips whose element's id passes
+  function clipsOf(passes) {
+    return [].filter.call(slides[index].querySelectorAll('[data-el-id] video,[data-el-id] audio'), function (m) {
+      return passes(m.closest('[data-el-id]').getAttribute('data-el-id'));
+    });
+  }
+  function playClip(m) {
+    var p = m.play();
+    if (p && p.catch) p.catch(function () {});
   }
   // back to pause point n: what its clicks and those before brought in stands there
   function rewind(n) {
     var undone = {};
     shown.clicks.slice(n).forEach(function (g) {
-      g.forEach(function (st) { if (st.kind === 'media') undone[st.id] = 1; });
+      g.forEach(function (st) { if (st.effect === 'play') undone[st.id] = 1; });
     });
-    // a clip or music that was playing by then plays on; the player's reset stops them all
-    var on = [].filter.call(slides[index].querySelectorAll('video,audio'), function (m) {
-      var el = m.closest('[data-el-id]');
-      return !m.paused && !(el && undone[el.getAttribute('data-el-id')]);
-    }).map(function (m) { return [m, m.currentTime]; });
+    // a clip that had started by then keeps its place and plays on; the player's reset stops all
+    var clips = clipsOf(function (id) { return !undone[id]; }).map(function (m) { return [m, m.currentTime, m.paused]; });
+    var was = player.time();
     quiet();
     player.reset();
     player.playAuto();
@@ -219,20 +234,20 @@ const DECK_RUNTIME = `
       player.next();
       ends = Math.max(ends, lasts(shown.clicks[clickAt]));
     }
-    // each group began just now: past the longest of them all have ended
-    ends += 50;
+    // each group began just now: past the longest of them all have ended; loops keep their time
+    ends = Math.max(ends + 50, was);
     player.seek(ends);
     player.resume();
-    on.forEach(function (o) {
-      o[0].currentTime = o[1];
-      var p = o[0].play();
-      if (p && p.catch) p.catch(function () {});
+    clips.forEach(function (c) {
+      c[0].currentTime = c[1];
+      if (!c[2]) playClip(c[0]);
     });
   }
   function next() {
     if (arrive()) return;
     if (player && player.next()) {
-      ends = player.time() + lasts(shown.clicks[clickAt]);
+      began = player.time();
+      ends = began + lasts(shown.clicks[clickAt]);
       return sounds(shown.clicks[clickAt++]);
     }
     show(index + 1, 'forward');

@@ -6,7 +6,6 @@ import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '..
 import { createMedia } from '../../media/media'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { planAudio } from './audio-plan'
-import { pauseHolds } from './pause-holds'
 import { pageFrames, planVideo, videoAt } from './plan'
 
 const at = (ms: number, extra: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -39,7 +38,7 @@ const deck = (pages: Page[], extra: Partial<ArtboardDocument> = {}): ArtboardDoc
 })
 const planned = (doc: ArtboardDocument) => planVideo(doc, { perPage: 5000, holds: true })
 const holdsOf = (page: Page, extra?: Partial<ArtboardDocument>) =>
-  pauseHolds(deck([page], extra), page).map((h) => h.ms)
+  planned(deck([page], extra)).pages[0]!.holds!.map((h) => h.ms)
 
 describe('how long a pause point holds', () => {
   it('it holds for the time to read what came since the pause point before', () => {
@@ -48,7 +47,7 @@ describe('how long a pause point holds', () => {
       say(8, { animation: at(1200) }),
       say(400, { time: { start: 2000 } }),
     ])
-    expect(pauseHolds(deck([page]), page)).toEqual([
+    expect(planned(deck([page])).pages[0]!.holds).toEqual([
       { at: 1000, ms: 2500 },
       { at: 2000, ms: 3500 },
     ])
@@ -70,6 +69,13 @@ describe('how long a pause point holds', () => {
       animations: [at(1500, { params: { paragraph: 1 } })],
     } as Partial<CanvasElement>)
     expect(holdsOf(slide([lines]))).toEqual([2000, 2500])
+  })
+
+  it('an entrance synced to another element counts where it plays', () => {
+    const first = createShape({ id: 'first', animation: at(0) })
+    const later = createShape({ id: 'later', animation: at(1300, { order: 1 }) })
+    const { at: _, ...synced } = at(0, { order: 2, sync: 'first' } as never)
+    expect(holdsOf(slide([first, later, say(4, { animation: synced })]))).toEqual([2500, 1500])
   })
 
   it('the recorded talk says how long it stood there, and a slide with Advance after its time', () => {
@@ -117,6 +123,17 @@ describe('a video of a slide with pause points', () => {
     const moment = videoAt(planned(doc), 5300)
     expect(moment.local).toBe(100 - 1e-3)
     expect(moment.transition?.local).toBe(300)
+  })
+
+  it('a pause point within a parallax push leaves nothing standing half travelled', () => {
+    const push = (start: number) => {
+      const page = slide([createShape({ id: 'near', depth: 1 })], {
+        timeline: { length: 3000, segments: [{ start: 0 }, { start }] },
+        transition: { effect: 'parallax-push', duration: 1000 },
+      })
+      return planned(deck([createPage(), page])).pages[1]!.timeline.camera?.length ?? 0
+    }
+    expect([push(500), push(1000)]).toEqual([0, 1])
   })
 
   it('without holds it plays straight through', () => {
