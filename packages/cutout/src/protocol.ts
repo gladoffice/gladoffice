@@ -12,8 +12,8 @@
 import { nativeFirst, type Backend } from '@gladoffice/heavy-files/ort'
 import { COLORIZE_SIZE, mergeChroma } from './colorize'
 import type { Pixels } from './colour'
-import { COLORIZE_MODEL_FILE, MODEL_FILE } from './folder'
-import { MODEL_SIZE, modelInput, subjectMask } from './mask'
+import { COLORIZE_MODEL_FILE, LARGER_CUTOUT_FILE, MODEL_FILE } from './folder'
+import { LARGER_SIZE, MODEL_SIZE, modelInput, subjectMask } from './mask'
 import {
   tilePlan,
   TILE_MODELS,
@@ -38,6 +38,8 @@ export interface CutRequest {
   width: number
   height: number
   data: Uint8ClampedArray
+  /** by the desktop app's larger model (docs/spec/desktop.md, Larger AI models) */
+  larger?: boolean
 }
 
 /**
@@ -45,7 +47,7 @@ export interface CutRequest {
  * model (the upscaler when left out) and the result's scale (1 is Keep size; the denoiser's
  * only one)
  */
-export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
+export interface UpscaleRequest extends Omit<CutRequest, 'type' | 'larger'> {
   type: 'upscale'
   model?: TileModelName
   scale: Scale
@@ -61,7 +63,7 @@ export interface ColorizeRequest extends Pick<CutRequest, 'id' | 'folder' | 'ort
 }
 
 /** Colorize's Apply: the picture's fields and the model's a*b* at `strength`; answers the RGBA */
-export interface MergeRequest extends Omit<CutRequest, 'type'> {
+export interface MergeRequest extends Omit<CutRequest, 'type' | 'larger'> {
   type: 'merge'
   ab: Float32Array
   strength: number
@@ -76,9 +78,14 @@ export interface CancelRequest {
 export type WorkerRequest = CutRequest | UpscaleRequest | ColorizeRequest | MergeRequest
 
 /** the model file a request runs (a merge runs none: the cut-out's folder serves) */
-function requestFile(request: { type: WorkerRequest['type']; model?: TileModelName }) {
+function requestFile(request: {
+  type: WorkerRequest['type']
+  model?: TileModelName
+  larger?: boolean
+}) {
   if (request.type === 'upscale') return TILE_MODELS[request.model ?? 'upscale'].file
-  return request.type === 'colorize' ? COLORIZE_MODEL_FILE : MODEL_FILE
+  if (request.type === 'colorize') return COLORIZE_MODEL_FILE
+  return request.larger ? LARGER_CUTOUT_FILE : MODEL_FILE
 }
 
 /** every reply of the worker */
@@ -128,25 +135,31 @@ type OpenRuntime = (
  * WebAssembly. When one cannot open the model or fails to run a tile (a tile larger than the
  * preview's can run out of GPU memory), the session is released and the next path runs it:
  * native → WebGPU (with a real adapter) → WebAssembly. `gpuFailed` hears only WebGPU's own
- * failures, so a native failure never turns WebGPU off.
+ * failures, so a native failure never turns WebGPU off. Without `wasm` the model runs on a GPU
+ * or fails (the larger models, which would take many minutes there).
  */
 export async function withFallback(
   open: (backend: Backend) => Promise<Runtime & { release(): Promise<void> }>,
   gpu: boolean,
   native = false,
   gpuFailed: () => void = () => {},
+  wasm = true,
 ): Promise<Runtime & { release(): Promise<void> }> {
   const noGpu = () => {
     gpu = false
     gpuFailed()
   }
+  const last = async () => {
+    if (!wasm) throw new Error('No GPU here runs this model')
+    return open('wasm')
+  }
   const web = () =>
     gpu
       ? open('webgpu').catch(() => {
           noGpu()
-          return open('wasm')
+          return last()
         })
-      : open('wasm')
+      : last()
   let current = await nativeFirst(native, () => open('native'), web)
   const next = async (error: unknown) => {
     const failed = current.backend
@@ -283,9 +296,11 @@ export function cutoutHandler(
         post({ type: 'upscaled', id, ...result, backend: model.backend }, [result.data.buffer])
         return
       }
-      const output = await model.run(modelInput(pixels), MODEL_SIZE, MODEL_SIZE)
+      const size = request.larger ? LARGER_SIZE : MODEL_SIZE
+      const input = modelInput(pixels, size, request.larger ? 255 : undefined)
+      const output = await model.run(input, size, size)
       warm.add(model)
-      const mask = subjectMask(output, width, height)
+      const mask = subjectMask(output, width, height, size, !request.larger)
       post({ type: 'mask', id, mask, backend: model.backend }, [mask.buffer])
     } catch (error) {
       // a cancelled request's page no longer listens; a failed model is opened again

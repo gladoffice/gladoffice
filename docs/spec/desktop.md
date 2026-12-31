@@ -265,11 +265,32 @@ without tests and strings; it took about 320, a third of them the line's compone
   user is told once a visit, and a failed one is not tried again in that visit. A cancelled job is
   no failure.
 
+### The larger models
+
+Size budget of both: 200 source lines without tests, strings and the converter.
+
+- **Smart Upscale & Enhance: Real-ESRGAN x4plus** (`realesrgan-x4plus_fp16.onnx`, BSD-3-Clause),
+  for 2×, 4× and Enhance alike. It runs through the same tiles (`TILE_MODELS.upscaleLarger`: 256 px,
+  34 px margin); its receptive field is larger than the margin, so a tiled picture is close to one
+  made whole, not equal. The dialog's preview and time estimate come from the model the job will use.
+- **Remove background: BiRefNet lite** (`birefnet-lite_fp16.onnx`, MIT), wherever `findSubject` finds
+  a subject. Its deformable convolutions are GridSample, a kernel row at a time. The
+  input is 1024 × 1024, divided by 255 (not by the brightest value); the output is a probability and
+  is not stretched. **Off:** it was trained on DIS5K, whose terms are for research, so a build
+  lists it only with `GLADOFFICE_LARGER_CUTOUT=on`. Nothing else has to change to switch it on.
+- **A GPU only.** Neither runs on WebAssembly: a GPU that cannot open or run one leaves the work to
+  the standard model, and does not turn WebGPU off for the others.
+- **Where the line is:** in both dialogs, above the status; a finished download runs the preview or
+  the cut again. The notice that the standard model did the work is a toast.
+
 Acceptance: (`packages/cutout/tests/larger.test.ts`) `a larger model is offered in the desktop app
 only, with a GPU and enough free memory`, `a download checks and keeps each piece, goes on where it
 stopped and drops an earlier version`, `a download the disk has no room for fails`, `a removed model is
 offered again, and other models stay`, `the standard model does the work when the larger one is
-absent, unfit or fails, and says so once`; (`apps/desktop/electron/compute.test.ts`) `says how much
+absent, unfit or fails, and says so once`; (`mask.test.ts`) `the larger model's input is not brightened
+and its probabilities are not stretched`; (`protocol.test.ts`) `a cut-out by the larger model opens its
+file and runs at its size`; (`upscale-tiles.test.ts`) `a model for a GPU only fails where none runs it,
+and WebAssembly never opens it`; (`apps/desktop/electron/compute.test.ts`) `says how much
 memory is free, without the addon`; the offline list's test (Offline mode) leaves a larger model out.
 
 ## Video and sound

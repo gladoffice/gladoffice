@@ -131,11 +131,14 @@ async function open(
   model: string,
 ) {
   const [source, runtime] = await Promise.all([sourceOf(folder, site, model), readOrt(ort)])
+  const larger = model.startsWith('larger/')
   return withFallback(
     (backend) => openWith(backend, source, runtime, progress),
     await (gpu ??= hasGpu()),
     await hasNative(),
-    () => (gpu = Promise.resolve(false)),
+    // a GPU too small for a larger model still runs the others
+    larger ? undefined : () => (gpu = Promise.resolve(false)),
+    !larger,
   )
 }
 

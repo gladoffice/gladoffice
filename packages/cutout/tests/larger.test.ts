@@ -14,7 +14,8 @@ vi.mock('@gladoffice/platform', () => ({
 vi.mock('@gladoffice/platform/native-compute', () => ({ freeMemoryGb: async () => machine.gb }))
 vi.mock('@gladoffice/heavy-files/native-page', () => ({ nativeGpu: async () => machine.gpu }))
 vi.mock('@gladoffice/heavy-files/ort', () => ({ hasGpu: async () => false }))
-vi.mock('../src/folder', () => ({
+vi.mock('../src/folder', async (original) => ({
+  ...(await original<object>()),
   modelFolder: () => 'app://gladoffice/cutout/1/',
   modelsSite: () => 'https://site.test/',
 }))
