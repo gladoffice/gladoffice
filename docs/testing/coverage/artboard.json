@@ -6006,6 +6006,17 @@
       "status": "covered"
     },
     {
+      "id": "panel.uploads.photos",
+      "label": "Photos to pages",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/UploadsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/UploadsPanel-photos.test.ts › the chosen photos become pages in one undo step",
+        "packages/artboard/src/components/panels/UploadsPanel-photos.test.ts › a video asks for music and is cut to it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "panel.uploads.Import HyperFrames composition",
       "label": "Import HyperFrames composition",
       "surface": "panel",

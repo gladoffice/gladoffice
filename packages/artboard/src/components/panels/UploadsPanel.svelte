@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <script lang="ts">
-  import { Clapperboard, Film, ImageUp, Music, Trash2 } from 'lucide'
+  import { Clapperboard, Film, GalleryHorizontal, ImageUp, Music, Trash2 } from 'lucide'
   import type { MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
   import { mediaTypeOf } from '../../media/import'
   import { importMedia } from '../import-media'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
+  import { resolveKind } from '../../export/html/kind'
   import { importImageFile, importLottieFile } from '../../export/images'
   import { isJsonFile, isSvgFile, libraryAssetText } from '../../media/artwork'
   import { fromBase64 } from '@gladoffice/platform/base64'
@@ -170,6 +171,21 @@
     }
   }
 
+  // photos as pages of their own, a video's cut to its music (docs/spec/photo-film.md)
+  let photosInput = $state<HTMLInputElement>()
+  let laying = $state(false)
+  const laysPhotos = $derived(!['site', 'app'].includes(resolveKind(editor.doc)))
+  const layPhotos = async (files: File[]) => {
+    laying = true
+    try {
+      await (await import('../photos-to-pages')).photosToPages(files)
+    } catch (error) {
+      errorToast(error instanceof Error ? error.message : String(error), error)
+    } finally {
+      laying = false
+    }
+  }
+
   const placeImage = (item: UploadItem) => {
     // a video fills the selected empty frame in place (docs/spec/video.md, 11, Slots)
     const frame = item.media?.kind === 'video' && selectedPlaceholderId()
@@ -230,6 +246,37 @@
         e.currentTarget.value = ''
       }}
     />
+    {#if laysPhotos}
+      <button
+        type="button"
+        title={isVideo(editor.doc)
+          ? t('Scenes cut on the beat of the music, in colors from the photos')
+          : t('Pages with the photos as large as they fit, in colors from the photos')}
+        disabled={laying}
+        onclick={() => photosInput?.click()}
+        class="wide-button photos-button"
+        data-photos-to-pages
+        data-command="panel.uploads.photos"
+      >
+        <Icon icon={GalleryHorizontal} size={14} />
+        {isVideo(editor.doc) ? t('Photos and music to video…') : t('Photos to pages…')}
+      </button>
+      <input
+        bind:this={photosInput}
+        type="file"
+        accept="image/*"
+        multiple
+        data-photos-input
+        data-command="panel.uploads.photos"
+        class="uploads-input"
+        onchange={(e) => {
+          // a copy: the input's own list empties when it is reset
+          const files = [...(e.currentTarget.files ?? [])]
+          e.currentTarget.value = ''
+          if (files.length) void layPhotos(files)
+        }}
+      />
+    {/if}
   </div>
 
   {#if items.length === 0}
@@ -313,7 +360,7 @@
         type="button"
         title={t('Import HyperFrames composition')}
         onclick={() => compositionInput?.click()}
-        class="import-hyperframes"
+        class="wide-button"
         data-import-hyperframes
         data-command="panel.uploads.Import HyperFrames composition"
       >
@@ -501,7 +548,7 @@
     color: var(--color-ink-500);
   }
 
-  .import-hyperframes {
+  .wide-button {
     display: flex;
     width: 100%;
     cursor: pointer;
@@ -523,8 +570,17 @@
     transition-duration: 150ms;
   }
 
+  .photos-button {
+    margin-top: 0.5rem;
+  }
+
+  .wide-button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
   @media (hover: hover) {
-    .import-hyperframes:hover {
+    .wide-button:not(:disabled):hover {
       background-color: var(--color-ink-50);
     }
   }
