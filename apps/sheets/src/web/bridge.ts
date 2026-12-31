@@ -24,6 +24,7 @@ import { markRefused, readSaveRequest, saveFailure } from './save-refused'
 import { csvBytes } from './csv-bytes'
 import { workbookMetadata } from './workbook-metadata'
 import { captureDisplayFrame } from './screen-capture'
+import { withBeat } from '@gladoffice/platform/with-beat'
 import { showConversionProgress } from './convert-progress'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../renderer/i18n/locale'
@@ -827,7 +828,12 @@ export async function createSheetsBridge(
             )
           const loss = await delimited.prepare()
           // an AI's or a batch's save asks nothing: the text keeps what it can (agent-rpc.md)
-          const choice = loss && !options?.agent ? await delimited.choose(target) : 'keep'
+          const { choose } = delimited
+          const kind = target
+          const choice =
+            loss && !options?.agent
+              ? await withBeat(options?.onProgress, () => choose(kind))
+              : 'keep'
           if (choice === 'cancel') throw new DOMException('', 'AbortError')
           if (choice === 'xlsx') {
             target = 'xlsx'

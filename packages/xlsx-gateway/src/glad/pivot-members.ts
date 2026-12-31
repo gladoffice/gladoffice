@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which member of a PivotTable field a cell belongs to, the same when it is made, refreshed and
 // saved (docs/spec/editors/spreadsheet-screen.md, A new PivotTable).
+import { compareText } from './text-order'
+
 type Cell = string | number | boolean | null | undefined
 
 /** What a value goes by, the closest first. The last finds the member of a cell that has another
@@ -39,6 +41,22 @@ export class PivotMembers {
 
 export const memberNamed = (items: readonly string[], name: string): number =>
   items.findIndex((item) => item.toLowerCase() === name.toLowerCase())
+
+/** The members of a field of a new PivotTable in Excel's order: numbers, texts, TRUE and FALSE, blank. */
+export function memberOrder(values: readonly Cell[]): string[] {
+  const rank = (value: Cell) =>
+    value === null || value === undefined || value === ''
+      ? 3
+      : ['number', 'string', 'boolean'].indexOf(typeof value)
+  const members = new Map(values.map((value) => [String(value ?? ''), value]))
+  return [...members]
+    .sort(
+      ([a, value], [b, other]) =>
+        rank(value) - rank(other) ||
+        (typeof value === 'number' ? value - Number(other) : compareText(a, b)),
+    )
+    .map(([label]) => label)
+}
 
 /** The rows with one spelling, the first, for what differs only in case in one of the `fields`,
  *  which Excel too takes for one member. */

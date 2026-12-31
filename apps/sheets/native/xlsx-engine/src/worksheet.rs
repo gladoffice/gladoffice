@@ -722,6 +722,14 @@ fn index_worksheet_xml<R: std::io::BufRead>(
             {
                 page_print.over_then_down = attribute_value(&reader, &element, "pageOrder")?
                     .is_some_and(|value| value == "overThenDown");
+                page_print.first_page_number =
+                    if is_true(&attribute_value(&reader, &element, "useFirstPageNumber")?) {
+                        attribute_value(&reader, &element, "firstPageNumber")?
+                            .and_then(|value| value.parse::<i32>().ok())
+                            .filter(|value| value.abs() <= 32_767)
+                    } else {
+                        None
+                    };
                 page_print.orientation = attribute_value(&reader, &element, "orientation")?
                     .filter(|value| value == "portrait" || value == "landscape");
                 page_print.paper_size = attribute_value(&reader, &element, "paperSize")?

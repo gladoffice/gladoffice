@@ -2048,7 +2048,7 @@ fn reads_saved_print_settings_and_print_names() {
 <sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>
 <printOptions gridLines="1" headings="true" horizontalCentered="1" verticalCentered="true"/>
 <pageMargins left="0.25" right="0.3" top="0.75" bottom="0.8" header="0.3" footer="0.4"/>
-<pageSetup pageOrder="overThenDown" paperSize="9" scale="65" fitToWidth="2" fitToHeight="0" orientation="landscape"/>
+<pageSetup pageOrder="overThenDown" paperSize="9" scale="65" fitToWidth="2" fitToHeight="0" orientation="landscape" firstPageNumber="3" useFirstPageNumber="1"/>
 <headerFooter><oddHeader>&amp;CBudget &amp;A</oddHeader><oddFooter>&amp;CSeite &amp;P von &amp;N</oddFooter></headerFooter>
 </worksheet>"#,
         ),
@@ -2090,6 +2090,7 @@ fn reads_saved_print_settings_and_print_names() {
     assert_eq!(setup.scale, Some(65));
     assert_eq!(setup.fit_to_width, Some(2));
     assert_eq!(setup.fit_to_height, Some(0));
+    assert_eq!(setup.first_page_number, Some(3));
     assert!(setup.fit_to_page);
     assert!(setup.print_gridlines);
     assert!(setup.print_headings);

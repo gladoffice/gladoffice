@@ -222,6 +222,19 @@ describe('buildPrintPages', () => {
     expect(printed[0]!.querySelector('.sheet-page-header')).toBeNull()
   })
 
+  it('page numbers start where the file says, and tell the even pages', () => {
+    const { pages: printed } = render(100, {
+      firstPageNumber: 4,
+      footer: { center: '&P/&N' },
+      evenPages: { header: null, footer: { center: 'even &P' } },
+    })
+    expect(printed.map((page) => page.querySelector('.sheet-page-footer')?.textContent)).toEqual([
+      'even 4',
+      '5/3',
+      'even 6',
+    ])
+  })
+
   it('first-page and even-page headers replace the default one', () => {
     const { pages: printed } = render(100, {
       header: { center: 'Odd' },

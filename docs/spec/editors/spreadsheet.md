@@ -188,6 +188,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     out-of-sheet ADDRESS coordinates give #VALUE! and PERMUTATIONA(0,2) gives #NUM!.
     The headless engine holds unions in AREAS, binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
+  - In live recalculation ROWS and COLUMNS count every line of a whole column or row, SUMPRODUCT of
+    areas of different shapes is #VALUE!, and VALUE reads `(5)` as -5 (`whole columns, unequal areas
+and numbers in brackets count as in Excel`). The headless engine has not been compared on these.
   - `bonds_excel` checks DISC, INTRATE, RECEIVED, PRICEDISC, PRICEMAT, YIELDDISC,
     YIELDMAT, ACCRINTM, ACCRINT, COUPDAYBS, COUPDAYS, COUPDAYSNC, COUPNCD, COUPNUM,
     COUPPCD, PRICE, YIELD, DURATION, MDURATION and VDB against
@@ -1369,6 +1372,8 @@ says so and is never saved over unasked`.
       become results, and formatting and other sheets are lost. **Save as CSV/TSV**
       keeps the format; **Save as .xlsx** uses the shell's Save As picker and writes an
       XLSX copy, the tab keeping its own file (shell.md, Save as type). Cancel, backdrop or Escape write nothing.
+      The save waits for the answer without a limit (`web-bridge.test.ts`, `the question of a CSV
+save may stay open for as long as the person likes`).
     - **Don't ask again** is stored as `1` at
       `localStorage['gladoffice.sheets.delimitedSaveNoWarning']` only when the
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
@@ -1905,6 +1910,14 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       `window.print()`, with `@page` set to the paper size and no browser margins. The
       browser does not report a cancelled print dialog, so the status says the job was
       sent.
+    - **Fonts and numbers of headers.** The font codes of a header or footer print: font and style,
+      size, colour, bold, italic, underline, double underline, strikethrough, superscript and
+      subscript. A theme colour prints black. A section whose text the person changed prints without
+      them, as it is saved. A first page number of the file (`firstPageNumber` with
+      `useFirstPageNumber`) starts `&P` and decides which pages are even; `&N` stays the number of
+      pages. Acceptance (unit): `the font codes style the text after them`, `prints the formats of
+the file in every section whose text is still its own` (`print-settings.test.ts`), `page numbers
+start where the file says, and tell the even pages` (`print-pages.test.ts`).
     - **Title rows inside the printed rows.** Title rows below the first printed row stay in their
       place there and repeat only on the pages after them, as in Excel: with row 3 as the title,
       page 1 has rows 1, 2, 3, 4 and page 2 starts with row 3. Pages before them have none, and

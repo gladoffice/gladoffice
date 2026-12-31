@@ -295,6 +295,10 @@ the PivotTable is read opens its fields once it is`).
 - A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
   another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
   sheet was missing, or read the other one.
+- The members of a new or edited PivotTable's rows, columns and report filters stand in Excel's order:
+  numbers, texts in the Region's language, TRUE and FALSE, blank (`memberOrder`); a member that a
+  Refresh finds comes last, as in Excel. Acceptance (`pivot-members.test.ts`): `the members of a new
+PivotTable are in order`.
 - Texts of a field that differ only in case are one member, named as the first of them is written, as
   in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
   and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).

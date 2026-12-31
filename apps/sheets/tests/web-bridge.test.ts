@@ -1354,6 +1354,26 @@ describe('delimited saves', () => {
     bridge.dispose()
   })
 
+  it('the question of a CSV save may stay open for as long as the person likes', async () => {
+    let answer = (_: 'keep') => {}
+    const choose = vi.fn(() => new Promise<'keep'>((resolve) => (answer = resolve)))
+    const { bridge } = await mount({
+      file: book('Data.xlsx'),
+      delimited: { ...delimited(true), choose },
+    })
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    onTestFinished(() => void vi.useRealTimers())
+    const onProgress = vi.fn()
+    const saving = bridge.save({ format: 'csv', onProgress })
+    await vi.waitFor(() => expect(choose).toHaveBeenCalled())
+    vi.advanceTimersByTime(300_000)
+    // the shell gives up after two minutes without a word (save.ts, armCaptureTimeout)
+    expect(onProgress.mock.calls.length).toBeGreaterThan(5)
+    answer('keep')
+    expect((await saving).name).toBe('Data.csv')
+    bridge.dispose()
+  })
+
   it('Save As CSV with agent asks nothing', async () => {
     const order: string[] = []
     const hooks = {

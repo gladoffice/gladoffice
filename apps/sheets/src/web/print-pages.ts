@@ -90,21 +90,23 @@ function geometry(request: PrintRequest) {
   }
 }
 
-/** The header and footer templates of a page (1-based), with its number filled in. */
+/** The header and footer templates of a page (`page` counts from 1), with the number it prints:
+ *  the file may start at another one, which also says whether the page is an even one. */
 export function headerFooterFor(
   request: PrintRequest,
   page: number,
   total: number,
 ): { header?: string; footer?: string } {
+  const number = page - 1 + (request.firstPageNumber ?? 1)
   const variant =
     page === 1 && request.firstPage
       ? request.firstPage
-      : page % 2 === 0 && request.evenPages
+      : number % 2 === 0 && request.evenPages
         ? request.evenPages
         : request
   const fill = (template: string) =>
     template
-      .replaceAll('<span class="pageNumber"></span>', String(page))
+      .replaceAll('<span class="pageNumber"></span>', String(number))
       .replaceAll('<span class="totalPages"></span>', String(total))
   return {
     ...(variant.headerTemplate ? { header: fill(variant.headerTemplate) } : {}),
@@ -486,7 +488,11 @@ async function layOut(request: PrintRequest, className: string): Promise<HTMLIFr
   document.body.append(frame)
   try {
     const { HOSTED } = await import('@gladoffice/fonts')
-    const families = gladofficeFamilies(request.html, HOSTED)
+    const templates = [request, request.firstPage, request.evenPages].flatMap((pages) => [
+      pages?.headerTemplate ?? '',
+      pages?.footerTemplate ?? '',
+    ])
+    const families = gladofficeFamilies([request.html, ...templates].join('\n'), HOSTED)
     const rules = [
       officeAliasRules(document.baseURI),
       ...scriptFallbackRules(document.styleSheets, document.baseURI),

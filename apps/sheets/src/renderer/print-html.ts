@@ -528,11 +528,12 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
     horizontalCentered: setup.horizontalCentered,
     verticalCentered: setup.verticalCentered,
     overThenDown: setup.overThenDown,
+    firstPageNumber: setup.firstPageNumber,
     landscape,
     pageSize,
     margins: { top: margins.top, bottom: margins.bottom, left: margins.left, right: margins.right },
     scale,
-    ...templates({ header: setup.header, footer: setup.footer }, 'odd'),
+    ...templates(setup.printed ?? setup, 'odd'),
     ...(setup.firstPage === null ? {} : { firstPage: templates(setup.firstPage, 'first') }),
     ...(setup.evenPages === null ? {} : { evenPages: templates(setup.evenPages, 'even') }),
   }
