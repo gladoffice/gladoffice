@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// PowerPoint's own frames of its presets that only move, scale, turn and fade
+// PowerPoint's own frames of its presets that move, scale, turn, fade and uncover their shape
 // (docs/spec/pptx-mapping.md, Animation presets), from the engine's reading of their time
 // nodes. They depend on where the shape stands on the slide, so they are computed when the
 // page's timeline is compiled. A chunk of its own (Artboard capabilities, `pptxPlayer`): it
@@ -12,22 +12,31 @@ import {
   animFrameAt,
   presetProgram,
   type AnimEffectProgram,
+  type AnimFrame,
 } from '@gladoffice/pptx-engine/anim-behaviors'
-import { presetOf, stillSays } from './anim-presets'
+import { keptPreset } from './anim-presets'
+import { maskPolygon } from './preset-masks'
 
-/** opacity, x and y (page px), width and height (factors), turn (degrees) */
-type Values = [number, number, number, number, number, number]
-type Sample = { o: number; v: Values }
+/**
+ * opacity, x and y (page px), width and height (factors), turn (degrees), then the points of
+ * the clip polygon (%)
+ */
+type Sample = { o: number; v: number[] }
 
-const REST: Values = [1, 0, 0, 1, 1, 0]
+const REST = [1, 0, 0, 1, 1, 0]
+const MASK = REST.length
 /** how far a value may be from PowerPoint's */
-const TOLERANCE: Values = [0.004, 0.1, 0.1, 0.001, 0.001, 0.05]
+const TOLERANCE = [0.004, 0.1, 0.1, 0.001, 0.001, 0.05]
+const MASK_TOLERANCE = 0.15
 /** twice a screen's frames: between two samples of Spiral In a shape has turned a corner */
 const FPS = 120
 const MAX_SAMPLES = 3600
 
-const far = (a: Values, b: Values) =>
-  Math.max(...a.map((n, i) => Math.abs(n - b[i]!) / TOLERANCE[i]!))
+const far = (a: number[], b: number[]) =>
+  a.reduce(
+    (most, n, i) => Math.max(most, Math.abs(n - b[i]!) / (TOLERANCE[i] ?? MASK_TOLERANCE)),
+    0,
+  )
 
 /** when a behaviour starts, ends or passes one of its own keyframes: a value may jump there */
 function turns({ behaviors, durMs }: AnimEffectProgram): number[] {
@@ -46,7 +55,10 @@ function thinned(all: Sample[], from = 0, to = all.length - 1): Sample[] {
   for (let i = from + 1; i < to; i++) {
     const s = all[i]!
     const k = (s.o - a.o) / (b.o - a.o || 1)
-    const off = far(s.v, a.v.map((n, j) => n + (b.v[j]! - n) * k) as Values)
+    const off = far(
+      s.v,
+      a.v.map((n, j) => n + (b.v[j]! - n) * k),
+    )
     if (off > worst) [worst, split] = [off, i]
   }
   return split ? [...thinned(all, from, split), ...thinned(all, split, to)] : [a]
@@ -61,10 +73,25 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
     h: box.height / page.height,
   }
   const length = program.durMs || 1
+  const reveal = program.behaviors.find((b) => b.type === 'filter' && b.filter !== 'fade')
+  const clip = (f: AnimFrame) => {
+    if (reveal?.type !== 'filter') return []
+    // not started, or done with
+    const mask = f.masks[0] ?? { ...reveal, t: reveal.out ? 0 : 1 }
+    // under content that slides (Peek) it stands still
+    return maskPolygon(mask, box.width / box.height, ctx.seed).map(
+      (v, i) =>
+        Math.round(100 * (v - 100 * (i % 2 ? f.innerDy / own.h : f.innerDx / own.w))) / 100,
+    )
+  }
   const at = ([ms, o]: [number, number]): Sample => {
     const f = animFrameAt(program, ms, own)
     // the player moves an element along its group's sides
-    const by = rotatePoint({ x: f.dx * page.width, y: f.dy * page.height }, { x: 0, y: 0 }, -turned)
+    const by = rotatePoint(
+      { x: (f.dx + f.innerDx) * page.width, y: (f.dy + f.innerDy) * page.height },
+      { x: 0, y: 0 },
+      -turned,
+    )
     return {
       o,
       v: [
@@ -75,6 +102,7 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
         f.scaleX,
         f.scaleY,
         f.rotationDeg,
+        ...clip(f),
       ],
     }
   }
@@ -88,7 +116,12 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
     ]),
   ]
   const all = times.sort((a, b) => a[0] - b[0]).map(at)
-  return [...thinned(all), all.at(-1)!]
+  // a polygon with other corners (Dissolve's next squares) is another picture, not a move
+  const cuts = all.flatMap((s, i) => (i && s.v.length !== all[i - 1]!.v.length ? [i] : []))
+  return [0, ...cuts].flatMap((from, k) => {
+    const run = all.slice(from, cuts[k])
+    return [...(run.length > 1 ? thinned(run) : []), run.at(-1)!]
+  })
 }
 
 /** the samples as keyframes, with the fields that ever leave their rest */
@@ -96,21 +129,22 @@ function keyframesOf(list: Sample[]): MotionKeyframe[] {
   const moves = (...fields: number[]) =>
     list.some(({ v }) => fields.some((i) => Math.abs(v[i]! - REST[i]!) > TOLERANCE[i]!))
   const [fades, travels, sizes, turned] = [moves(0), moves(1, 2), moves(3, 4), moves(5)]
-  if (!fades && !travels && !sizes && !turned) return []
-  const even = list.every(({ v }) => Math.abs(v[3] - v[4]) < TOLERANCE[3])
-  return list.map(({ o, v: [opacity, x, y, w, h, rotate] }) => ({
+  const clips = list[0]!.v.length > MASK
+  if (!fades && !travels && !sizes && !turned && !clips) return []
+  const even = list.every(({ v }) => Math.abs(v[3]! - v[4]!) < TOLERANCE[3]!)
+  return list.map(({ o, v: [opacity, x, y, w, h, rotate, ...polygon] }) => ({
     o,
     ...(fades && { opacity }),
     ...(travels && { x, y }),
     ...(sizes && (even ? { scale: w } : { wh: [w, h] as [number, number] })),
     ...(turned && { rotate }),
+    ...(clips && { polygon }),
   }))
 }
 
 export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
-  const preset = presetOf((a.pptxPreset ?? '').split('#')[0]!)
-  if (!preset || !stillSays(preset, a)) return undefined
-  const program = presetProgram(preset.kind, preset.variant)
+  const preset = keptPreset(a)
+  const program = preset && presetProgram(preset.effect, preset.variant)
   if (!program) return undefined
   const [cls] = a.pptxPreset!.split(':')
   let made: { ctx: EffectContext; list: Sample[] } | undefined
@@ -121,6 +155,6 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
   return {
     keyframes: (ctx) => keyframesOf(of(ctx)),
     // PowerPoint leaves a shape where its effect ends: Credits above the slide
-    holds: (ctx) => cls !== 'exit' && far(of(ctx).at(-1)!.v, REST) > 1,
+    holds: (ctx) => cls !== 'exit' && far(of(ctx).at(-1)!.v.slice(0, MASK), REST) > 1,
   }
 }

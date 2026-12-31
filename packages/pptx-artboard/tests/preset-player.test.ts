@@ -5,7 +5,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadPresetPlayer } from '@gladoffice/artboard/animation/preset-player'
 import { reduceTimeline } from '@gladoffice/artboard/animation/reduce'
-import { previewTimeline } from '@gladoffice/artboard/animation/timeline'
+import { previewTimeline, type Timeline } from '@gladoffice/artboard/animation/timeline'
 import { sampleTimeline } from '@gladoffice/artboard/animation/sample'
 import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
 import {
@@ -104,7 +104,7 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
     const doc = await one({ effect: 'ascend' })
     const before = timelineOf(doc).clicks[0]![0]!
     expect(before.kf![0]!.y).not.toBeCloseTo(54)
-    expect(loadPresetPlayer((await one({ effect: 'blinds' })).pages)).toBeUndefined()
+    expect(loadPresetPlayer((await one({ effect: 'fade' })).pages)).toBeUndefined()
     registerArtboardCapabilities({ pptxPlayer: () => Promise.reject(new TypeError('offline')) })
     await loadPresetPlayer(doc.pages)
     expect(timelineOf(doc).clicks[0]![0]!.kf).toEqual(before.kf)
@@ -124,10 +124,7 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
         const all: Effect[] = [...moving.map((effect) => ({ effect })), ...zooms]
         const bytes = await deck(all.map((a) => ({ ...a, ...(durationMs && { durationMs }) })))
         const { doc, report } = await importPptx(bytes)
-        // Transparency's amount is not read: it plays as 50 %
-        expect(report.items.filter((i) => i.code === 'animation.effect')).toEqual([
-          { code: 'animation.effect', severity: 'approx', slide: 0, count: 1 },
-        ])
+        expect(report.items.filter((i) => i.code === 'animation.effect')).toEqual([])
         const timeline = timelineOf(doc)
         pars(bytes).forEach((par, i) => {
           const program = parProgram(par)!
@@ -223,6 +220,166 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
       expect(shown(doc, 250).opacity).toBeCloseTo(0.25, 2)
       expect(shown(doc, 1200).opacity).toBe(0)
       expect(shown(doc, 1700).opacity).toBe(1)
+    })
+
+    /** whether a point of the shape's own box (%) is seen, by winding as the renderers fill */
+    const seen = (polygon: number[], x: number, y: number) => {
+      let winding = 0
+      for (let i = 0; i < polygon.length; i += 2) {
+        const [x0, y0] = [polygon[i]!, polygon[i + 1]!]
+        const j = (i + 2) % polygon.length
+        const [x1, y1] = [polygon[j]!, polygon[j + 1]!]
+        const side = (x1 - x0) * (y - y0) - (x - x0) * (y1 - y0)
+        if (y0 <= y && y1 > y && side > 0) winding++
+        if (y0 > y && y1 <= y && side < 0) winding--
+      }
+      return winding !== 0
+    }
+    const GRID = Array.from({ length: 41 * 41 }, (_, i) => [
+      ((i % 41) + 0.37) * 2.43,
+      (Math.floor(i / 41) + 0.41) * 2.43,
+    ])
+    const stateOf = (doc: ArtboardDocument, i: number, share: number, timeline: Timeline) => {
+      const { duration } = timeline.clicks[i]![0]!
+      const clicks = timeline.clicks.map((_, k) => (k < i ? -1e6 : k === i ? 0 : 1e9))
+      const at = sampleTimeline(timeline, share * duration, { clicks })
+      return at.get(doc.pages[0]!.elements[i]!.id)!
+    }
+    const shownState = (doc: ArtboardDocument, ms: number) =>
+      stateOf(doc, 0, ms / 500, timelineOf(doc))
+    const shares = async (effects: Effect[]) => {
+      const { doc, report } = await importPptx(await deck(effects))
+      const timeline = timelineOf(doc)
+      return {
+        report,
+        at: (i: number, share: number) => {
+          const st = stateOf(doc, i, share, timeline)
+          return GRID.map(([x, y]) => st.visible && (!st.polygon || seen(st.polygon, x!, y!)))
+        },
+        state: (i: number, share: number) => stateOf(doc, i, share, timeline),
+      }
+    }
+    const part = (list: boolean[]) => list.filter(Boolean).length / list.length
+
+    /** the presets that uncover their shape, each with its options */
+    const reveals: Effect[] = ANIM_PRESET_KINDS.flatMap((effect) => {
+      const def = animPresetOf(effect)!
+      if (!/ filter="(?!fade|image)/.test(def.body) || /^(?:splitIn|wheel)$/.test(effect)) return []
+      const ids = def.id === 6 ? [4, 6, 8, 13] : [def.id]
+      const variants = ids.flatMap((id) => animVariantsById(def.cls, id))
+      // opening out, a Shape entrance is an effect of its own here
+      if (effect === 'shapeIn')
+        return [undefined, ...variants.map((v) => v.variant)]
+          .filter((variant) => !variant?.startsWith('out'))
+          .map((variant) => ({ effect, ...(variant && { variant }) }))
+      return [
+        { effect },
+        ...variants.flatMap((v) => (v.kind === effect ? [{ effect, variant: v.variant }] : [])),
+      ]
+    })
+
+    it('every preset with a reveal filter uncovers its shape from nothing to all, or back', async () => {
+      const { at, report } = await shares(reveals)
+      expect(new Set(reveals.map((r) => r.effect)).size).toBe(19)
+      expect(report.items.filter((i) => i.code === 'animation.effect')).toEqual([])
+      reveals.forEach(({ effect, variant }, i) => {
+        const name = [effect, variant].join(' ')
+        const out = animPresetOf(effect)!.cls === 'exit'
+        const parts = [0.001, 0.25, 0.5, 0.75, 0.999].map((s) => part(at(i, s)))
+        if (out) parts.reverse()
+        expect(parts[0], name).toBeLessThan(0.1)
+        expect(parts.at(-1), name).toBeGreaterThan(0.9)
+        if (effect !== 'bounceOut' && !effect.startsWith('peek'))
+          for (let k = 1; k < parts.length; k++)
+            expect(parts[k], `${name} ${k}`).toBeGreaterThan(parts[k - 1]!)
+        expect(part(at(i, 1.1)), name).toBe(out ? 0 : 1)
+      })
+    })
+
+    it('what an exit hides is what the entrance of the same filter has shown', async () => {
+      const pairs: [Effect, Effect][] = [
+        [{ effect: 'blinds' }, { effect: 'blindsOut' }],
+        [{ effect: 'checkerboard' }, { effect: 'checkerboardOut' }],
+        [{ effect: 'strips' }, { effect: 'stripsOut' }],
+        [{ effect: 'wedge' }, { effect: 'wedgeOut' }],
+        [{ effect: 'shapeIn' }, { effect: 'shapeOut', variant: 'in' }],
+        [
+          { effect: 'shapeIn', variant: 'in+plus' },
+          { effect: 'shapeOut', variant: 'in+plus' },
+        ],
+      ]
+      const { at } = await shares(pairs.flat())
+      pairs.forEach(([{ effect }], i) => {
+        for (const share of [0.2, 0.5, 0.8]) {
+          const [came, left] = [at(2 * i, share), at(2 * i + 1, share)]
+          const same = came.filter((v, k) => v === left[k]).length
+          expect(same / came.length, `${effect} ${share}`).toBeLessThan(0.02)
+        }
+      })
+    })
+
+    it('Blinds, Checkerboard, Strips, Shape and Wedge show what their filters name', async () => {
+      const { state } = await shares([
+        { effect: 'blinds' },
+        { effect: 'blinds', variant: 'vertical' },
+        { effect: 'checkerboard' },
+        { effect: 'strips' },
+        { effect: 'shapeIn' },
+        { effect: 'shapeIn', variant: 'in+box' },
+        { effect: 'wedge' },
+      ])
+      const at = (i: number, x: number, y: number, share = 0.5) =>
+        seen(state(i, share).polygon!, x, y)
+      // each of six bands from its top, or its left, down to half
+      expect([at(0, 50, 4), at(0, 50, 12), at(0, 50, 20)]).toEqual([true, false, true])
+      expect([at(1, 4, 50), at(1, 12, 50), at(1, 20, 50)]).toEqual([true, false, true])
+      // every other square, and in the next row the ones between
+      expect([at(2, 6, 8), at(2, 19, 8), at(2, 6, 25), at(2, 19, 25)]).toEqual([
+        ...[true, false],
+        ...[false, true],
+      ])
+      // down to the left: the top right corner first, the bottom left last
+      expect([at(3, 95, 3), at(3, 5, 97)]).toEqual([true, false])
+      expect([at(3, 95, 3, 0.1), at(3, 5, 3, 0.1), at(3, 95, 97, 0.4)]).toEqual([
+        true,
+        false,
+        false,
+      ])
+      // inwards: the edges before the middle
+      expect([at(4, 2, 50), at(4, 50, 50)]).toEqual([true, false])
+      expect([at(5, 20, 50), at(5, 30, 50), at(5, 50, 80)]).toEqual([true, false, true])
+      // both ways from twelve o'clock
+      expect([at(6, 60, 10), at(6, 40, 10), at(6, 60, 90), at(6, 40, 90)]).toEqual([
+        ...[true, true],
+        ...[false, false],
+      ])
+    })
+
+    it('a direction changed here plays, and is saved, as the option that names it', async () => {
+      const { doc } = await importPptx(await deck([{ effect: 'blinds' }]))
+      const [el] = doc.pages[0]!.elements
+      el!.animation = { ...el!.animation!, params: { axis: 'vertical' } }
+      const { polygon } = shownState(doc, 250)
+      expect([seen(polygon!, 4, 50), seen(polygon!, 12, 50)]).toEqual([true, false])
+    })
+
+    it('Peek In slides its shape up behind the edge of where it stands', async () => {
+      const { state } = await shares([{ effect: 'peekIn' }])
+      const { y, polygon } = state(0, 0.5)
+      // #ppt_y+#ppt_h*1.125, half way
+      expect(y).toBeCloseTo(0.5625 * 108, 1)
+      // the shape's top is there, what is below the edge is not
+      expect(seen(polygon!, 50, 2)).toBe(true)
+      expect(seen(polygon!, 50, 42)).toBe(true)
+      expect(seen(polygon!, 50, 46)).toBe(false)
+    })
+
+    it('Transparency plays and saves the amount of the file', async () => {
+      const bytes = await deck([{ effect: 'transparency', variant: '75' }])
+      const { doc, report } = await importPptx(bytes)
+      expect(report.items.filter((i) => i.code === 'animation.effect')).toEqual([])
+      expect(shown(doc, 5000).opacity).toBeCloseTo(0.25)
+      expect(pars((await exportPptx(doc)).bytes)[0]).toContain('<p:strVal val="0.25"/>')
     })
 
     it('a turned shape stretches along its own sides', async () => {
