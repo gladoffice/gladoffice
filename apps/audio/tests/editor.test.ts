@@ -880,7 +880,8 @@ describe('audio editor usability', () => {
     await openEffect('Gain')
     const before = sources.length
     button('Preview').click()
-    await vi.waitFor(() => expect(sources.length).toBe(before + 1))
+    // the effect's runner loads on first use
+    await vi.waitFor(() => expect(sources.length).toBe(before + 1), { timeout: 10_000 })
     expect(host.querySelector('[role="alert"]')).toBeNull()
     // the excerpt from its start
     expect((sources.at(-1)!.started as number[])[1]).toBe(0)

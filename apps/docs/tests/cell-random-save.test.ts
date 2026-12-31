@@ -193,7 +193,11 @@ it.each(Array.from({ length: 120 }, (_, seed) => seed))('random table %i', async
   const places = new Set<unknown>()
   editor.state.doc.descendants(({ type, text, attrs }) => {
     page += `${text ?? ''} `
-    if (type.name === 'docCellBoxes') page += JSON.stringify(attrs.boxes)
+    // without a box's own markup (cellDrawings), which holds its text a second time
+    if (type.name === 'docCellBoxes')
+      page += JSON.stringify(attrs.boxes, (key, value) =>
+        key === 'cellDrawings' ? undefined : value,
+      )
     if (type.name === 'docInlineImage') page += attrs.xml
     if ('cellPlace' in attrs) placesOf(attrs).forEach((place) => places.add(place))
   })
