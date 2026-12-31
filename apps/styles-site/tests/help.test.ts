@@ -490,7 +490,7 @@ describe('help site', () => {
     if (!existsSync(out)) return
     const root = readdirSync(out).filter(
       (name) =>
-        !/^(?:help|help\.html|404\.html|_headers|_redirects|sitemap-help-[A-Za-z-]+\.xml)$/.test(
+        !/^(?:help|help\.html|404\.html|_headers|_redirects|gladoffice-build\.json|sitemap-help-[A-Za-z-]+\.xml)$/.test(
           name,
         ) && !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(name),
     )
