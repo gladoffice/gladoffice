@@ -24,12 +24,14 @@ import { sharedLibraryChunk } from './config/shared-library-chunk'
 import { workspaceAliases } from './config/workspace-aliases'
 import { ownLucideIcons } from './config/own-lucide-icons'
 import { fluentIconsWithoutSizes } from './config/fluent-icons-without-sizes'
+import { phosphorWeights } from './config/phosphor-weights'
 import { mediabunnyWithoutNode } from './config/mediabunny-without-node'
 import { svelteInWorkers } from './config/svelte-in-workers'
 import { dracoGltfOnly } from './config/draco-gltf-only'
 import { webBoundary } from './config/web-boundary'
 import { captureWorkerGraph } from './config/capture-worker-graph'
 import { selfContainedWorkers, FLY_THROUGH_RUNTIMES } from './config/self-contained-workers'
+import { workerBuildsInTurn } from './config/worker-builds-in-turn'
 import { workerEntryAlone } from './config/worker-entry-alone'
 import { retireServiceWorkerInDev } from './config/retire-service-worker-in-dev'
 import { productionPreviewHeaders } from './config/production-preview-headers'
@@ -107,6 +109,7 @@ export default defineConfig(({ command }) => ({
     dracoGltfOnly(),
     ownLucideIcons(),
     fluentIconsWithoutSizes(),
+    phosphorWeights(),
     webBoundary(),
     precomputedCjkRegex(),
     noLanguageDetection(),
@@ -235,6 +238,7 @@ export default defineConfig(({ command }) => ({
   worker: {
     format: 'es',
     plugins: () => [
+      workerBuildsInTurn(),
       pdfResolve(),
       mediabunnyWithoutNode(),
       webBoundary(),
