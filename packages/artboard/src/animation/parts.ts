@@ -20,7 +20,7 @@ import { effectsOf } from './effects'
 import { effectOf } from './effects/index'
 import { sheenShare } from './effects/sheen'
 import { fnv1a, mulberry32 } from './random'
-import { formatColor, parseColor } from '../utils/color'
+import { firstColour, formatColor, parseColor } from '../utils/color'
 
 type Params = Record<string, number | string | boolean>
 
@@ -54,7 +54,7 @@ export function glowColor(el: CanvasElement): string | undefined {
   if (!effectsOf(el).some((a) => GLOWS.has(a.effect))) return undefined
   if (el.type === 'text') return el.color
   if (el.type !== 'shape') return undefined
-  return el.fill !== 'transparent' ? el.fill : el.stroke
+  return firstColour(el.fill !== 'transparent' ? el.fill : el.stroke) || undefined
 }
 
 /** the element's first effect of `id`, with its parameters (the effect's defaults under its own) */

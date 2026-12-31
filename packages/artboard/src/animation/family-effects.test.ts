@@ -100,7 +100,7 @@ describe('contour-rise', () => {
   })
 
   it('contour-rise draws a lone line on and takes a picture level by level', () => {
-    const line = step(createLine({ x1: 0, y1: 0, x2: 300, y2: 0 }), { effect: 'contour-rise' })
+    const line = step(createLine(), { effect: 'contour-rise' })
     expect(part(line, 'stroke')[0]).toMatchObject({ draw: 0 })
     expect(line.mask).toBeUndefined()
     const pic = step(createImage(box), { effect: 'contour-rise' })
@@ -175,6 +175,15 @@ describe('gate-weave and neon-hum', () => {
     expect(glowColor({ ...createShape({ ...box, fill: '#ffaa00' }), ...hum })).toBe('#ffaa00')
     const ring = createShape({ ...box, fill: 'transparent', stroke: '#00ffee' })
     expect(glowColor({ ...ring, ...hum })).toBe('#00ffee')
+    const fill = {
+      type: 'linear' as const,
+      angle: 0,
+      stops: [
+        { offset: 0, color: '#12ab34' },
+        { offset: 1, color: '#000000' },
+      ],
+    }
+    expect(glowColor({ ...createShape({ ...box, fill }), ...hum })).toBe('#12ab34')
     expect(glowColor(text('OPEN'))).toBeUndefined()
   })
 
