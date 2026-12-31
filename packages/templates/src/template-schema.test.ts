@@ -23,6 +23,9 @@ import type {
   Template,
 } from '../../artboard/src/types'
 
+import { PANEL_COUNTS } from '../../artboard/src/fold/check'
+import { FOLD_TYPES } from '../../artboard/src/types-fold'
+
 const here = dirname(fileURLToPath(import.meta.url))
 const schema = JSON.parse(readFileSync(join(here, '..', 'schema', 'template.json'), 'utf8'))
 const defs = schema.$defs
@@ -242,6 +245,16 @@ describe('template JSON Schema', () => {
     expect(failing).toEqual([])
     // about 13 s for 11,700 templates on an idle machine
   }, 300_000)
+
+  it('a fold takes as many panels as its type has', () => {
+    const validate = new Ajv2020({ strict: true }).compile(defs.page.properties.fold)
+    for (const type of FOLD_TYPES) {
+      const [min, max] = PANEL_COUNTS[type]
+      const takes = (count: number) => validate({ type, panels: Array(count).fill(1) })
+      expect([min - 1, min, max, max + 1].map(takes), type).toEqual([false, true, true, false])
+      expect(validate({ type }), type).toBe(true)
+    }
+  })
 
   it('the schema rejects what a template never carries', () => {
     const validate = new Ajv2020({ strict: true, allowUnionTypes: true }).compile(schema)
