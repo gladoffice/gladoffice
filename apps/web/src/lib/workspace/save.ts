@@ -82,6 +82,8 @@ const leftIds = new WeakMap<Tab, Set<string>>()
 
 /** The revision a capture this shell took holds. */
 export const captureRev = (file: OfficeFile): number | undefined => captures.get(file.bytes)?.rev
+const dropCapture = (tab: Tab, { bytes }: OfficeFile) =>
+  captures.has(bytes) && tab.send({ type: 'capture-dropped', requestId: captures.get(bytes)!.id })
 
 /**
  * The `saved` message for `written`, the file made from the capture `captured`: it names that
@@ -112,12 +114,6 @@ export function saveEnded(tab: Tab): void {
   const copy = tab.copy?.file
   const copied = !unsavedEdit(tab) && copy?.id === tab.docId && copy?.base === tab.base?.digest
   if (tab.dirty && !tab.closed && !copied) void autosave(tab)
-}
-
-/** No `saved` will name this capture: its host lets the bytes go now. */
-function dropCapture(tab: Tab, file: OfficeFile): void {
-  const kept = captures.get(file.bytes)
-  if (kept) tab.send({ type: 'capture-dropped', requestId: kept.id })
 }
 
 /**
@@ -709,11 +705,9 @@ export async function saveTab(
       decided,
       !!own,
     )) as EditorCapture
-    // a rename since the start can leave the tab a file whose next save asks where: it asks as
-    // one that knew so does, with what its type loses (shell.md, Save state)
+    // a rename since the start made it ask where: over again, with what its type loses (Save state)
     if (tab.asks?.saveAsFirst && loses && !format && !warns && !options.agent) {
       dropCapture(tab, file)
-      // once this save has ended (`finally`)
       return Promise.resolve().then(() => saveTab(tab, saveAs, options))
     }
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
