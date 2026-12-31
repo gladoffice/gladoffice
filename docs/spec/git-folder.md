@@ -301,12 +301,13 @@ own save (owner answer 5; decision 2026-12-31): git then shows and merges what c
 - **Where there is no such step** the document stays a ZIP and every save works as before: on
   Windows, whose moves would leave a moment with neither under the name, and on file systems
   that refuse it (some network drives). The same when anything fails (a full disk): the next save
-  tries again.
+  that changes something tries again.
 - **Left as files**: an audio project (its sounds are too large to copy at a save, and git keeps
   them whole in either form), a package over 256 MiB, a document reached through a link, and an
   outside agent's own save.
 - **Permissions**: who may read or write the file may do so in the folder; its group only when the
-  folder has the same group and the file no ACL. ACLs and extended attributes are not carried over.
+  folder has the same group and the file no ACL. ACLs and extended attributes are not carried over, and on Linux the folder takes none from
+  the one around it.
 
 ### Messages
 

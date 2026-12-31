@@ -27,7 +27,9 @@ const f = vi.hoisted(() => {
       forget: vi.fn(async () => {}),
       rename: vi.fn(async (): Promise<string> => 'none'),
       path: vi.fn((id: string): string | undefined => `/work/${id}`),
-      toFolder: vi.fn(async (_id: string, _files: ReadonlyMap<string, Uint8Array>) => true),
+      toFolder: vi.fn(
+        async (_id: string, _path: string, _files: ReadonlyMap<string, Uint8Array>) => true,
+      ),
     },
     git: {
       folders: vi.fn(async () => [...folders]),
@@ -314,7 +316,7 @@ describe('a package saved as one file', () => {
     return tab
   }
   const single = ['/work/deck', 'Save: Deck.glad', new Map([['', bytes]])]
-  const names = () => [...f.files.toFolder.mock.calls[0]![1].keys()]
+  const names = () => [...f.files.toFolder.mock.calls[0]![2].keys()]
 
   it('is kept as that file first, then becomes its folder, the next version', async () => {
     f.files.toFolder.mockImplementationOnce(async () => {

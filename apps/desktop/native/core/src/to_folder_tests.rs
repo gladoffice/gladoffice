@@ -197,6 +197,38 @@ fn a_private_file_becomes_a_private_folder() {
     }
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn a_folder_gets_no_acl_from_the_folder_around_it() {
+    use std::os::fd::AsRawFd;
+    let scratch = Scratch::new();
+    std::fs::set_permissions(scratch.document(), std::fs::Permissions::from_mode(0o640)).unwrap();
+    // the kernel's form: version 2, then tag, permission and id; user 12345 may read and look in
+    let mut acl = 2u32.to_le_bytes().to_vec();
+    for (tag, permission, id) in [(1u16, 7u16, u32::MAX), (2, 5, 12345), (4, 5, u32::MAX), (0x10, 5, u32::MAX), (0x20, 0, u32::MAX)] {
+        acl.extend(tag.to_le_bytes());
+        acl.extend(permission.to_le_bytes());
+        acl.extend(id.to_le_bytes());
+    }
+    let around = std::fs::File::open(&scratch.0).unwrap();
+    // SAFETY: a NUL-terminated name and a value of the length given
+    let set = unsafe {
+        libc::fsetxattr(around.as_raw_fd(), c"system.posix_acl_default".as_ptr(), acl.as_ptr().cast(), acl.len(), 0)
+    };
+    if set != 0 {
+        return; // a file system without ACLs
+    }
+    assert!(scratch.convert(&mut |_| Ok(())).unwrap());
+    for name in ["", "mimetype", "text", "text/document.gdt"] {
+        let entry = std::fs::File::open(scratch.document().join(name)).unwrap();
+        // SAFETY: an open descriptor and a NUL-terminated name; a size of 0 writes nothing
+        let size = unsafe {
+            libc::fgetxattr(entry.as_raw_fd(), c"system.posix_acl_access".as_ptr(), std::ptr::null_mut(), 0)
+        };
+        assert!(size < 0, "{name} has an ACL");
+    }
+}
+
 #[test]
 fn a_granted_file_is_a_granted_folder_afterwards() {
     let scratch = Scratch::new();

@@ -268,6 +268,22 @@ mod unix {
             folder.set_permissions(std::fs::Permissions::from_mode(mode))
         }
 
+        /// The ACLs it was given by the folder above, so that what is made in it gets none either.
+        #[cfg(target_os = "linux")]
+        pub fn remove_acls(&self) -> io::Result<()> {
+            let folder = open_at(self.fd.as_raw_fd(), OsStr::new("."), libc::O_RDONLY | libc::O_DIRECTORY, 0)?;
+            for name in [c"system.posix_acl_default", c"system.posix_acl_access"] {
+                // SAFETY: an open descriptor and a NUL-terminated name
+                let removed = done(unsafe { libc::fremovexattr(folder.as_raw_fd(), name.as_ptr()) });
+                if let Err(error) = removed {
+                    if !matches!(error.raw_os_error(), Some(libc::ENODATA | libc::EOPNOTSUPP)) {
+                        return Err(error);
+                    }
+                }
+            }
+            Ok(())
+        }
+
         /// A file, a link itself or an empty folder, never what a link leads to.
         pub fn remove(&self, name: &OsStr, folder: bool) -> io::Result<()> {
             let name = c_name(name)?;

@@ -82,6 +82,9 @@ fn convert(dir: &Folder, name: &OsStr, expected: &[u8], files: &Files, step: Ste
 /// Every file and folder of it is on the disk before this returns.
 fn fill(dir: &Folder, staged: &OsStr, name: &OsStr, replaced: &Stat, files: &Files, step: Step) -> io::Result<()> {
     let root = dir.folder(staged)?;
+    // its mask would be the group bits set below
+    #[cfg(target_os = "linux")]
+    root.remove_acls()?;
     let mode = shared_mode(dir, name, replaced, dir.stat(staged, false)?.gid);
     let mut folders = vec![staged.to_owned()];
     for (path, bytes) in files {

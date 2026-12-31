@@ -223,7 +223,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
         inline(
           contentReceiver(
             appOrigins,
-            showGuarded([GUARD], "String(data.html).replace(/srcdoc/gi, '_srcdoc')"),
+            showGuarded([GUARD], "String(data.html).replace(/srcdoc(?=\\s*=)/gi, '_srcdoc')"),
           ),
         ),
       ],

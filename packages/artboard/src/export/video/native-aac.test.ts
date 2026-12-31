@@ -57,7 +57,8 @@ class Media {
 }
 type Init = { output(chunk: Chunk, meta?: unknown): void }
 
-/** WebCodecs whose AAC packets hold the first left and right sample of their 1,024 frames */
+/** WebCodecs whose AAC packets hold the first left and right, the last left and the count of
+ * the samples they were made of */
 function standIns() {
   const asked: Record<string, unknown>[] = []
   class Encoder {
@@ -105,12 +106,16 @@ function standIns() {
     class extends Encoder {
       #held: [number, number][] = []
       #written = 0
+      #taken = 0
       override configure(config: Record<string, unknown>) {
         asked.push(config)
       }
       encode(audio: Media) {
         const samples = audio.data as Float32Array
         const n = audio.init.numberOfFrames!
+        // each piece follows the one before it, without a gap
+        expect(audio.timestamp).toBeCloseTo((this.#taken * 1e6) / RATE, -1)
+        this.#taken += n
         for (let i = 0; i < n; i++) this.#held.push([samples[i]!, samples[n + i]!])
         while (this.#held.length >= AAC_FRAME) this.#write()
       }
@@ -119,8 +124,10 @@ function standIns() {
         if (this.#held.length) this.#write()
       }
       #write() {
-        const data = new Uint8Array(Float32Array.from(this.#held[0]!).buffer)
-        this.#held.splice(0, AAC_FRAME)
+        const part = this.#held.splice(0, AAC_FRAME)
+        const data = new Uint8Array(
+          Float32Array.of(...part[0]!, part.at(-1)![0], part.length).buffer,
+        )
         const us = (frames: number) => Math.round((frames * 1e6) / RATE)
         this.init.output(
           new AudioChunk('key', us(this.#written), us(AAC_FRAME), data),
@@ -207,7 +214,10 @@ it("an MP4's sound is written by the browser's own AAC encoder, whole and in ord
   let count = 0
   for await (const packet of new EncodedPacketSink(track).packets()) {
     expect(packet.timestamp).toBeCloseTo((count * AAC_FRAME) / RATE, 5)
-    const [l, r] = new Float32Array(packet.data.slice().buffer)
+    const [l, r, last, samples] = new Float32Array(packet.data.slice().buffer)
+    const held = Math.min(AAC_FRAME, frames - count * AAC_FRAME)
+    expect(samples).toBe(held)
+    expect(last).toBeCloseTo((count * AAC_FRAME + held - 1) / RATE, 5)
     expect(l).toBeCloseTo((count * AAC_FRAME) / RATE, 5)
     expect(r).toBeCloseTo(-l!, 5)
     count++

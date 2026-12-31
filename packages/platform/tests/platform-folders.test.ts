@@ -288,8 +288,9 @@ describe('the project folder kept across visits', () => {
   it('a file that becomes its folder is saved into the folder from then on, after a restart too', async () => {
     const entries = { mimetype: DOC, ...MANIFEST, 'body.gdt': 'one\n' }
     const folder = fsaHandle('Report.gladdoc')
-    const file: BrowserFileHandle = {
+    const file: BrowserFileHandle & { path: string } = {
       name: 'Report.gladdoc',
+      path: '/work/Report.gladdoc',
       getFile: async () => new File([zip(entries) as Uint8Array<ArrayBuffer>], 'Report.gladdoc'),
       createWritable: async () => {
         throw new Error('the file is gone')
@@ -306,11 +307,13 @@ describe('the project folder kept across visits', () => {
     const [opened] = await platform.files.openHandles([file])
     const files = unpackPackage(opened!.bytes)
     // where the system cannot, the document stays its file
-    expect(await platform.files.toFolder!(opened!.id, files)).toBe(false)
-    expect(await platform.files.toFolder!('unknown', files)).toBe(false)
-    expect(
-      await platform.files.toFolder!(opened!.id, new Map([['', opened!.bytes], ...files])),
-    ).toBe(true)
+    expect(await platform.files.toFolder!(opened!.id, file.path, files)).toBe(false)
+    expect(await platform.files.toFolder!('unknown', file.path, files)).toBe(false)
+    const whole = new Map([['', opened!.bytes], ...files])
+    // the document was saved as another file meanwhile
+    expect(await platform.files.toFolder!(opened!.id, '/work/Old.gladdoc', whole)).toBe(false)
+    expect(await platform.files.toFolder!(opened!.id, file.path, whole)).toBe(true)
+    expect((await platform.files.recent())[0]!.form).toBe('folder')
     for (const [text, later] of [
       ['two\n', platform],
       ['three\n', createPlatform({ storage })],

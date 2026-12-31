@@ -150,6 +150,8 @@ describe('viewer', () => {
     const saved = await handle.save()
     expect(saved).toMatchObject({ name: 'data.bin', rev: 3 })
     expect([...saved.bytes]).toEqual([0x10, 0xab, 0xc0])
+    // not the opened file's date: the later of two windows' recovery copies stays
+    expect(saved.lastModified).toBeGreaterThan(1)
     await press({ key: 'z', ctrlKey: true }, { key: 'z', ctrlKey: true })
     expect(dump()).toBe('10 20 30')
     expect(container.querySelector('[data-hex-at]')!.textContent).toBe('1: 20')

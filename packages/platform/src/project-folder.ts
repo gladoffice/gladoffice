@@ -37,9 +37,9 @@ export const projectFolder = ({
   inTurn,
 }: Host) =>
   ({
-    toFolder: (id, files) =>
+    toFolder: (id, path, files) =>
       inTurn(id, async () =>
-        (await import('./desktop-git')).fileToFolder({ storage, handles }, id, files),
+        (await import('./desktop-git')).fileToFolder({ storage, handles }, id, path, files),
       ),
     rememberProjectFolder: (handle) =>
       visible('Open files', () =>

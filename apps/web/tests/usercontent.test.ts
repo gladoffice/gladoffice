@@ -115,11 +115,12 @@ describe('the content site', () => {
       expect(policyOf(page).get('trusted-types')).toBe('default')
     }
     const svg = shown('svg-run', {
-      html: '<!doctype html><body><iframe SRCDOC="x"></iframe><script>own()</script></body>',
+      html: '<!doctype html><body><iframe SRCDOC\n="x"></iframe><p>srcdoc</p><script>own()</script></body>',
     })
     expect(svg.scripts[0]!.text).toContain('delete window.RTCPeerConnection')
     expect(svg.scripts[1]!.text).toBe('own()')
     expect(svg.querySelector('[srcdoc]')).toBeNull()
+    expect(svg.querySelector('p')!.textContent).toBe('srcdoc')
     expect(svg.compatMode).toBe('CSS1Compat')
     // lottie-web, then the guard and the player, each by hash; the animation is data
     const animation = { nm: '</script><b>&"\\' }

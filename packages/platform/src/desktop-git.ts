@@ -4,6 +4,7 @@
  * commands, which keep every path inside a folder the user turned on.
  */
 import { type DirectoryHandleLike, isDirectoryHandle } from './directory-handle'
+import { keepMutations } from './recent-files'
 import type { StoredFile } from './storage-types'
 import type {
   BrowserFileHandle,
@@ -99,29 +100,27 @@ export async function fileToFolder(
     handles: Map<string, BrowserFileHandle | DirectoryHandleLike | null>
   },
   id: string,
+  path: string,
   files: ReadonlyMap<string, Uint8Array>,
 ): Promise<boolean> {
   const handle = handles.get(id)
-  if (!handle || isDirectoryHandle(handle)) return false
+  // a Save As before this turn may have given the document another file
+  if (!handle || isDirectoryHandle(handle) || !('path' in handle) || handle.path !== path)
+    return false
   const folder = await handle.toFolder?.(files)
   if (!folder) return false
   handles.set(id, folder)
   try {
-    const stored = await storage.get<StoredFile>('files', id)
+    // alone first: it fits where a full storage has no room for the document's copy
     await storage.write([
       { store: 'handles', key: id, value: { id, handle: folder } satisfies StoredHandle },
-      ...(stored
-        ? [
-            {
-              store: 'files' as const,
-              key: id,
-              value: { ...stored, file: { ...stored.file, form: 'folder' as const } },
-            },
-          ]
-        : []),
     ])
+    const stored = await storage.get<StoredFile>('files', id)
+    if (stored)
+      await storage.write(
+        keepMutations({ ...stored, file: { ...stored.file, form: 'folder' as const } }),
+      )
   } catch (error) {
-    // on disk it is a folder all the same: after a restart Recent files asks for it again
     console.warn('GladOffice could not record that a document is a folder now', error)
   }
   return true

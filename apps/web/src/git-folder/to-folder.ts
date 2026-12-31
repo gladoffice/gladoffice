@@ -37,7 +37,7 @@ export async function keepAsFolder(
     return
   const entries = unpackPackage(saved.bytes)
   try {
-    if (!(await files.toFolder(saved.id, new Map([['', saved.bytes], ...entries])))) {
+    if (!(await files.toFolder(saved.id, path, new Map([['', saved.bytes], ...entries])))) {
       cannot.add(path)
       return
     }

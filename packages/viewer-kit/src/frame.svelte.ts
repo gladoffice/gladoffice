@@ -158,7 +158,11 @@ export async function mountViewer(
     ...(ai ? { agent: ai.agent } : {}),
     async save(options) {
       const converter = viewer.converters.find((c) => c.id === options?.format)
-      if (!converter) return { ...original, ...viewer.edits?.capture() }
+      // dated now, by which a window tells whose recovery copy is the later
+      if (!converter)
+        return viewer.edits
+          ? { ...original, ...viewer.edits.capture(), lastModified: Date.now() }
+          : original
       const progress = options?.onProgress
       // not `copy`: the shell writes every viewer Save As as a copy (save.ts, isCopy)
       const ask = !options?.background && !options?.agent
