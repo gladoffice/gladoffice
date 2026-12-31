@@ -279,6 +279,8 @@ export default {
   openingWorkspace: 'ワークスペースを開いています…',
   downloadingEditor: '{name}エディターをダウンロード中…',
   editorFrameTitle: '{kind}エディター: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'エディターを読み込めませんでした。接続を確認してもう一度お試しください。オフラインで開くには、一度オンラインでエディターを読み込む必要があります。',
   couldNotOpenTitle: '{name}を開けませんでした',

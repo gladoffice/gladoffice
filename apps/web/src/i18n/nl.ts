@@ -283,6 +283,8 @@ export default {
   openingWorkspace: 'Je werkruimte wordt geopend…',
   downloadingEditor: 'Editor ({name}) wordt gedownload…',
   editorFrameTitle: '{kind}-editor: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'De editor kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. Een editor moet één keer online zijn geladen voordat hij offline kan openen.',
   couldNotOpenTitle: '{name} kan niet worden geopend',

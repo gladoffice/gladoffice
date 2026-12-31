@@ -136,7 +136,12 @@ from another origin`, `an opened workbook requests nothing from another origin`,
 
 What protects the app when it opens a broken or hostile file (inventory of 2026-10-25).
 The shell (`apps/web/src/file-kind.ts`, `editor-runtime.ts`) has no size cap of its own;
-an editor's mount error or `onOpenFailed` becomes the tab's failure screen. Docs, Sheets,
+an editor's mount error or `onOpenFailed` becomes the tab's failure screen, and so does an
+opening still under the loading screen after three minutes, whatever it waits for
+(`watchOpening`, 2026-12-31). Nothing is stopped or refused by that: a file that opens after all
+removes the panel, and a prompt or the editor's own progress, which lift the loading screen, are
+not timed (`an opening that never ends gets the failure panel, and one that ends after all removes
+it`, `apps/web/tests/workspace-opening-progress.test.ts`). Docs, Sheets,
 PDF, Design and Slides run in same-origin `editor.html` iframes, Code & Text and Music in
 the shell page, so a parse on any of their page threads freezes the whole window.
 

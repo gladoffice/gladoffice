@@ -49,6 +49,7 @@ import {
   openVersionHistory,
   openWith,
   stopLoading,
+  watchOpening,
 } from './tabs'
 import { captureEditor, createCaptureKeeper } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
@@ -82,6 +83,7 @@ function receive(tab: Tab, data: EditorToShell): void {
   if (tab.agentMount?.receive(data)) return
   if (data.type === 'opening-progress') {
     tab.openingProgress = data.shown
+    if (!data.shown && !tab.mounted) watchOpening(tab)
   } else if (data.type === 'stale-build') {
     window.dispatchEvent(new Event(STALE_BUILD_EVENT))
   } else if (data.type === 'mounted') {
@@ -489,6 +491,7 @@ const opensUnsaved = (tab: Tab): boolean =>
 
 function initialize(tab: Tab, port: MessagePort): void {
   stopLoading(tab)
+  watchOpening(tab)
   if (tab.failure === true) tab.failure = undefined
   tab.newerFormat = undefined
   tab.frame!.contentWindow!.postMessage(
@@ -539,6 +542,7 @@ export async function mountInPage(
   }
   if (tab.closed || tab.closing) return
   stopLoading(tab)
+  watchOpening(tab)
   // a new mount of this tab replaces an earlier editor's open failure and newer-file notice
   if (typeof tab.failure === 'string') tab.failure = undefined
   tab.newerFormat = undefined

@@ -131,6 +131,39 @@ it('an editor that loads after the 15 s limit clears its failure panel', async (
   expect(tab.failure).toBeUndefined()
 })
 
+it('an opening that never ends gets the failure panel, and one that ends after all removes it', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    const tab = workspace.createTab('docs', file)
+    let context!: EditorContext
+    let finish!: () => void
+    const mounting = workspace.mountInPage(tab, document.createElement('div'), async () => ({
+      mountEditor: async (_container: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
+        context = ctx
+        await new Promise<void>((resolve) => (finish = resolve))
+        return { save: vi.fn(), dispose: vi.fn() }
+      },
+    }))
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+    // a password prompt waits for the user as long as the user likes
+    context.onOpeningProgress?.(true)
+    vi.advanceTimersByTime(600_000)
+    expect(tab.failure).toBeUndefined()
+    context.onOpeningProgress?.(false)
+    vi.advanceTimersByTime(179_000)
+    expect(tab.failure).toBeUndefined()
+    vi.advanceTimersByTime(1000)
+    expect(tab.failure).toBe(true)
+    expect(tab.failureSlow).toBe(true)
+    finish()
+    await mounting
+    expect(tab.mounted).toBe(true)
+    expect(tab.failure).toBeUndefined()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('an editor whose file fails to open after mounting shows the failure panel and never saves', async () => {
   const tab = workspace.createTab('docs', file)
   let context!: EditorContext

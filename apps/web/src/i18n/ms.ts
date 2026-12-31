@@ -280,6 +280,8 @@ export default {
   openingWorkspace: 'Membuka ruang kerja anda…',
   downloadingEditor: 'Memuat turun editor {name}…',
   editorFrameTitle: 'Editor {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',

@@ -279,6 +279,8 @@ export default {
   openingWorkspace: 'आपका वर्कस्पेस खुल रहा है…',
   downloadingEditor: '{name} एडिटर डाउनलोड हो रहा है…',
   editorFrameTitle: '{kind} एडिटर: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'एडिटर लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें। ऑफ़लाइन खोलने से पहले एडिटर को एक बार ऑनलाइन लोड करना ज़रूरी है।',
   couldNotOpenTitle: '{name} नहीं खुल सका',

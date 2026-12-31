@@ -168,6 +168,7 @@ function finalizeRemovedTab(tab: Tab): void {
   safely(() => tab.recovery.close())
   clearTimeout(tab.autosaveTimer)
   clearTimeout(tab.loadingTimer)
+  clearTimeout(tab.openingTimer)
   safely(() => tab.send({ type: 'dispose' }))
   safely(() => tab.channel?.close())
   // the frame is gone before its `dispose` runs: its native spreadsheet engines end here
@@ -668,12 +669,28 @@ function armLoading(tab: Tab): void {
   tab.loadingTimer = window.setTimeout(() => {
     if (tab.closed) return
     tab.failure = true
+    tab.failureSlow = false
     tab.saveOnMount = undefined
     tab.failureLimit = false
     tab.failureInput = false
     tab.failureStack = undefined
     tab.failureMessage = undefined
   }, 15_000)
+}
+/**
+ * An editor that has its file and is under the loading screen for three minutes gets the
+ * failure panel, whatever it waits for (docs/spec/quality.md, Malformed files). Nothing is
+ * stopped: one that opens after all removes the panel. While the editor shows a prompt or its
+ * own progress the loading screen is lifted, and the watch starts anew when it returns.
+ */
+export function watchOpening(tab: Tab): void {
+  clearTimeout(tab.openingTimer)
+  tab.openingTimer = window.setTimeout(() => {
+    if (tab.closed || tab.mounted || tab.openingProgress || tab.failure !== undefined) return
+    tab.failure = tab.failureSlow = true
+    tab.failureLimit = tab.failureInput = false
+    tab.failureStack = tab.failureMessage = undefined
+  }, 180_000)
 }
 let pageDownloads: PerformanceObserver | undefined
 function watchPageDownloads(): void {

@@ -274,6 +274,8 @@ export default {
   openingWorkspace: '正在打开工作区…',
   downloadingEditor: '正在下载{name}编辑器…',
   editorFrameTitle: '{kind}编辑器：{name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     '编辑器无法加载。请检查网络连接后重试。编辑器需要先在联网时加载过一次，才能离线打开。',
   couldNotOpenTitle: '无法打开{name}',

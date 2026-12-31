@@ -275,6 +275,8 @@ export default {
   openingWorkspace: 'סביבת העבודה נפתחת…',
   downloadingEditor: 'הורדת העורך ({name})…',
   editorFrameTitle: 'עורך {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'לא ניתן לטעון את העורך. יש לבדוק את החיבור ולנסות שוב. צריך לטעון עורך פעם אחת במצב מקוון לפני שאפשר לפתוח אותו במצב לא מקוון.',
   couldNotOpenTitle: 'לא ניתן לפתוח את {name}',
