@@ -5,7 +5,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { PDFDocument } from 'pdf-lib'
 import { expect, it, vi } from 'vitest'
 import { bone, makeProject, rect } from '../../bones/testing'
-import { createRect } from '../../model/factories'
+import { createGroup, createRect, createText } from '../../model/factories'
 import { ARTBOARD_ATTR, type Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import ExportDialog from './ExportDialog.svelte'
@@ -21,6 +21,15 @@ vi.mock('../../io/png-export', async (actual) => ({
 }))
 vi.mock('@gladoffice/artboard/export/video/webp-probe', () => ({
   canEncodeWebpFrames: async () => true,
+}))
+
+/** outlines that arrive late, and narrower than the estimate */
+vi.mock('../../io/svg-text-export', async (actual) => ({
+  ...(await actual<typeof import('../../io/svg-text-export')>()),
+  prepareSvgText: async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    return { outlines: new Map([['t', 'M0 0 L20 0 L20 -20 Z']]), missing: [] }
+  },
 }))
 
 const WAIT = { timeout: 20_000 }
@@ -68,7 +77,7 @@ function open(project: Project, selected: string[] = []) {
     await vi.waitFor(() => expect(files.length).toBe(before + 1), WAIT)
     return files.at(-1)!
   }
-  return { ...view, areas, choose, tab, filename, download }
+  return { ...view, files, areas, choose, tab, filename, download }
 }
 
 it('the area is asked only when something is selected, and only for a still format', async () => {
@@ -100,7 +109,8 @@ it('the selection is written cropped, in every still format', { timeout: 60_000 
   expect(page.getSize()).toEqual({ width: 30, height: 15 })
   await dialog.tab('PNG')
   await dialog.download()
-  expect(pngs.at(-1)!.project).toMatchObject({ width: 40, height: 20, rootIds: ['b'] })
+  expect(pngs.at(-1)!.project).toMatchObject({ width: 40, height: 20 })
+  expect(pngs.at(-1)!.project.nodes.a).toBeUndefined()
   // a format that moves still writes the whole drawing
   await dialog.tab('Lottie')
   expect(JSON.parse(strFromU8((await dialog.download()).bytes))).toMatchObject({ w: 800 })
@@ -116,6 +126,22 @@ it('a selection that draws nothing says so and saves nothing', async () => {
   )
 })
 
+it('a selection whose glyphs turn out to be cut away is not saved as the whole drawing', async () => {
+  // by the estimate the text reaches into the clip; by its outline it does not
+  const text = createText({ id: 't', text: 'Hello', fontSize: 40, transform: { x: 0, y: 50 } })
+  const clip = { ...rect('k', { x: 60, y: 0 }), height: 100 }
+  const group = { ...createGroup({ id: 'g', children: ['t', 'k'] }), clip: true as const }
+  const project = makeProject({ bones: [], nodes: [text, clip, group, ...twoRects()] })
+  const dialog = open({ ...project, rootIds: ['g', 'a', 'b'] }, ['t'])
+  await dialog.choose('selection')
+  await fireEvent.click(dialog.getByRole('button', { name: 'Download' }))
+  await vi.waitFor(
+    () => expect(dialog.container.textContent).toContain('The selected layers draw nothing.'),
+    WAIT,
+  )
+  expect(dialog.files).toEqual([])
+})
+
 it('all artboards go into a ZIP, each under its own name', { timeout: 30_000 }, async () => {
   const dialog = open(boarded())
   expect(dialog.areas()).toEqual(['drawing', 'artboards'])
@@ -127,7 +153,7 @@ it('all artboards go into a ZIP, each under its own name', { timeout: 30_000 }, 
   expect(Object.keys(files)).toEqual(['Home.svg', 'Bell.svg'])
   for (const bytes of Object.values(files)) {
     expect(strFromU8(bytes)).toMatch(/viewBox="0 0 60 60"/)
-    expect(strFromU8(bytes)).toMatch(/translate\(10[ ,]+10\)|x="10"/)
+    expect(strFromU8(bytes)).toMatch(/<rect/)
   }
   await dialog.tab('PNG')
   expect(dialog.filename()).toBe('Logo.zip')

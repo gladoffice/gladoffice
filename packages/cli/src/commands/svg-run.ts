@@ -337,6 +337,8 @@ export async function exportFile(
   ctx: CommandContext,
   rasterizer: () => FrameRasterizer | null = () =>
     browserFrameRasterizer(() => findBrowser(ctx.env)),
+  /** where a still picture's bytes go (an artboard's, into the ZIP) */
+  write: (path: string, bytes: Uint8Array) => Promise<unknown> = writeChecked,
 ): Promise<CommandResult> {
   const format = flagString(args, 'format') as SvgExportFormat | undefined
   if (!format || !SVG_EXPORT_FORMATS.includes(format))
@@ -388,6 +390,11 @@ export async function exportFile(
       reason: 'invalid_argument',
     })
   const { path, drawing } = await load(file, ctx)
+  const ids = idList(args)
+  if (artboards && ids)
+    throw new CliError(EXIT.usage, 'give one of --ids and --artboards', undefined, {
+      reason: 'invalid_argument',
+    })
   if (artboards) {
     const { exportArtboards } = await import('./svg-part')
     return exportArtboards(
@@ -396,13 +403,12 @@ export async function exportFile(
       out,
       format,
       { args, ctx, force: flagBool(args, 'force') },
-      (one) => exportFile(file, one, { ...ctx }, rasterizer),
+      (one, write) => exportFile(file, one, ctx, rasterizer, write),
     )
   }
   const folder = format === 'frames' && extension(out) !== 'zip'
   const force = flagBool(args, 'force')
   const output = resolveOutput(out, ctx, { force: force || folder, fresh: true })
-  const ids = idList(args)
   const project = ids
     ? await (await import('./svg-part')).drawingPart(drawing.project, ids, format, time, ctx.env)
     : drawing.project
@@ -422,7 +428,7 @@ export async function exportFile(
         message:
           'the drawing has something the export reads differently (CSS geometry, letters placed one by one, a stylesheet on a gradient, an unknown colour), so the page may not look the same',
       })
-    await writeChecked(output, bytes)
+    await write(output, bytes)
     return {
       summary: `exported ${basename(path)} at ${time} ms as a ${project.width}×${project.height} px vector PDF to ${basename(output)} (${bytes.length} bytes)`,
       outputPath: output,
@@ -497,7 +503,7 @@ export async function exportFile(
         message: `kept as font names, so other devices may show another font: ${missing.join(', ')}`,
       })
     const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd, text)
-    await writeChecked(output, bytes)
+    await write(output, bytes)
     return {
       summary: `exported ${basename(path)} as an optimized SVG to ${basename(output)} (${bytes.length} bytes)`,
       outputPath: output,
@@ -558,7 +564,7 @@ export async function exportFile(
       },
     )
   }
-  await writeChecked(output, fit.bytes)
+  await write(output, fit.bytes)
   const quality = format === 'webp' ? { quality: qualityName(qualities[fit.index]!) } : {}
   return {
     summary: `exported ${basename(path)} at ${time} ms as a ${size.width}×${size.height} ${format.toUpperCase()} to ${basename(output)} (${fit.bytes.length} bytes)`,

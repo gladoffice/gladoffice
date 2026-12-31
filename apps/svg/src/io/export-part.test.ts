@@ -5,7 +5,13 @@ import { makeProject } from '../bones/testing'
 import { artboardsOf } from '../model/artboards'
 import { NO_BACKGROUND } from '../model/background'
 import { createGroup, createLine, createPath, createRect, createText } from '../model/factories'
-import { ARTBOARD_ATTR, type Project, type SceneNode, type Stroke } from '../model/types'
+import {
+  ARTBOARD_ATTR,
+  type GroupNode,
+  type Project,
+  type SceneNode,
+  type Stroke,
+} from '../model/types'
 import { artboardStems, partOf, stillAt } from './export-part'
 import { importSvg } from './svg-import'
 import { exportStaticSvg } from './svg-export'
@@ -35,12 +41,22 @@ const part = (project: Project, ...ids: string[]) => partOf(stillAt(project, 0),
 const size = ({ width, height }: Project) => ({ width, height })
 const svgOf = (project: Project) => exportStaticSvg(project, 0)
 
+/** the part's layers and the shift of the group that crops them */
+const shown = ({ nodes, rootIds }: Project) => {
+  const crop = nodes[rootIds[0]!] as GroupNode
+  return { children: crop.children, x: crop.transform.x, y: crop.transform.y }
+}
+const imported = (body: string) =>
+  importSvg(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">${body}</svg>`,
+  ).project
+
 describe('export of the selection', () => {
   it('the picture is the drawn box of the chosen layers, and the rest stays out', () => {
     const out = part(drawing([box('a', 10, 10), box('b', 100, 100)]), 'b')
     expect(size(out)).toEqual({ width: 40, height: 20 })
-    expect(out).toMatchObject({ name: 'b', background: NO_BACKGROUND, rootIds: ['b'] })
-    expect(out.nodes.b!.transform).toMatchObject({ x: 0, y: 0 })
+    expect(out).toMatchObject({ name: 'b', background: NO_BACKGROUND })
+    expect(shown(out)).toEqual({ children: ['b'], x: -100, y: -100 })
     expect(out.nodes.a).toBeUndefined()
   })
 
@@ -165,6 +181,49 @@ describe('export of the selection', () => {
     expect(svg).not.toContain('>All<')
   })
 
+  it('a hidden mask still hides what it masks', () => {
+    const project = drawing(
+      [
+        { ...createGroup({ id: 'g', children: ['a', 'm'] }), mask: 'alpha' as const },
+        box('a', 0, 0),
+        box('m', 0, 0, { visible: false }),
+      ],
+      ['g'],
+    )
+    expect(partOf(stillAt(project, 0), ['a'])).toBeNull()
+  })
+
+  it('a clone keeps its distance from the layer it shows', () => {
+    const project = imported(
+      '<rect id="a" x="30" y="10" width="20" height="20"/><use id="b" href="#a" x="80"/>',
+    )
+    const ids = [...project.rootIds]
+    const out = part(project, ...ids)
+    expect(shown(out).children).toEqual(ids)
+    expect(svgOf(out)).toMatch(/<use[^>]*x="80"/)
+    // the clone's own layer is not shifted: only the group round both is
+    expect(out.nodes[ids[1]!]!.transform).toEqual(project.nodes[ids[1]!]!.transform)
+  })
+
+  it('kept markup nobody measured is never left out', () => {
+    const project = imported('<rect id="a" width="20" height="20"/><use id="b" href="#a" x="80"/>')
+    expect(size(part(project, project.rootIds[1]!))).toEqual({ width: 300, height: 200 })
+  })
+
+  it("a kept filter's region turns with its layer, and the file's own markers count", () => {
+    const turned = imported(`<defs><filter id="f" width="200%"><feOffset dx="30"/></filter></defs>
+      <rect id="a" x="100" y="100" width="30" height="10" transform="rotate(90 100 100)" filter="url(#f)"/>`)
+    const { width, height } = part(turned, turned.rootIds[0]!)
+    expect(height).toBeGreaterThanOrEqual(60)
+    expect(width).toBeLessThanOrEqual(14)
+    const arrow =
+      imported(`<defs><marker id="m" markerWidth="10" markerHeight="10" refX="0" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker></defs>
+      <path id="p" d="M50 50H140" stroke="#000" stroke-width="2" marker-end="url(#m)"/>`)
+    const line = part(arrow, arrow.rootIds[0]!)
+    expect(line.height).toBeGreaterThanOrEqual(20)
+    expect(line.width).toBeGreaterThanOrEqual(110)
+  })
+
   it('an animated drawing gives the still picture of the moment', () => {
     const project = drawing([box('a', 0, 0)])
     project.duration = 1000
@@ -215,8 +274,23 @@ describe('artboards', () => {
     ])
     const out = part(project, 'one')
     expect(out).toMatchObject({ name: 'Home', width: 48, height: 48, background: '#ffffff' })
-    expect(out.rootIds).toEqual(['a'])
-    expect(out.nodes.a!.transform).toMatchObject({ x: 4, y: 14 })
+    expect(shown(out)).toEqual({ children: ['a'], x: -100, y: -100 })
+  })
+
+  it('a clip over two icons does not bring the other icon into an artboard', () => {
+    const project = drawing(
+      [
+        { ...createGroup({ id: 'g', children: ['a', 'b', 'k'] }), clip: true as const },
+        box('a', 5, 5),
+        box('b', 200, 5),
+        box('k', 0, 0, { width: 250, height: 50 }),
+        board('one', 'Home', 0, 0),
+      ],
+      ['g', 'one'],
+    )
+    const out = part(project, 'one')
+    expect(out.nodes.g).toMatchObject({ children: ['a', 'k'] })
+    expect(out.nodes.b).toBeUndefined()
   })
 
   it('the artboards are listed with their names, a hidden one left out', () => {

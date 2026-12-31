@@ -3,15 +3,14 @@
  * `svg export --ids` and `--artboards` (docs/spec/svg-editor.md, Export of a part): the SVG
  * editor's own cropping, as the Export dialog's Area. Loaded on first use.
  */
-import { basename, join } from 'node:path'
+import { basename, dirname, extname, join } from 'node:path'
 import { artboardsOf, artboardStems, partOf, stillAt } from '@gladoffice/svg/io/export-part'
 import type { Project } from '@gladoffice/svg/model/types'
 import type { ParsedArgs } from '../args'
-import { withTempDir } from '../formats/gladsheet'
 import { SVG_EXPORT_EXTENSIONS, type SvgExportFormat } from '../formats/svg-export'
 import { svgTextOutlines } from '../formats/svg-fonts'
 import { writeFrames } from '../formats/svg-media'
-import { extension, readInput, resolveOutput, writeChecked } from '../fs'
+import { extension, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
@@ -61,7 +60,10 @@ export async function exportArtboards(
   out: string,
   format: SvgExportFormat,
   { args, ctx, force }: { args: ParsedArgs; ctx: CommandContext; force: boolean },
-  one: (args: ParsedArgs) => Promise<CommandResult>,
+  one: (
+    args: ParsedArgs,
+    write: (path: string, bytes: Uint8Array) => Promise<unknown>,
+  ) => Promise<CommandResult>,
 ): Promise<CommandResult> {
   checkStill(format, '--artboards')
   const boards = artboardsOf(project)
@@ -74,16 +76,15 @@ export async function exportArtboards(
   const output = resolveOutput(out, ctx, { force: force || !zipped, fresh: true })
   const { zipSync } = await import('fflate')
   const names = artboardStems(boards).map((stem) => `${stem}.${SVG_EXPORT_EXTENSIONS[format]}`)
-  const zip = await withTempDir(async (dir) => {
-    const files: Record<string, Uint8Array> = {}
-    for (const [index, name] of names.entries()) {
-      const file = join(dir, name)
-      const { artboards: _all, ...flags } = args.flags
-      await one({ ...args, flags: { ...flags, format, ids: boards[index]!.id, out: file } })
-      files[name] = readInput(file)
-    }
-    return zipSync(files)
-  })
+  const files: Record<string, Uint8Array> = {}
+  for (const [index, name] of names.entries()) {
+    const { artboards: _all, ...flags } = args.flags
+    // named beside the output only for the path rules; the bytes go into the ZIP
+    const beside = join(dirname(output), `artboard-${index + 1}${extname(name)}`)
+    const asked = { ...flags, format, ids: boards[index]!.id, out: beside, force: true }
+    await one({ ...args, flags: asked }, async (_path, bytes) => (files[name] = bytes))
+  }
+  const zip = zipSync(files)
   if (zipped) await writeChecked(output, zip)
   else await writeFrames(output, zip, force, /./)
   return {

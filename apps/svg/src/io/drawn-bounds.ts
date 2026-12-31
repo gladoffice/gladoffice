@@ -26,6 +26,8 @@ import { keepsPreservedPaint } from './svg-serialization'
 /** The glyph outlines of text layers by id; a text without one gets a generous estimate. */
 export type TextShapes = ReadonlyMap<NodeId, string>
 
+export const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
+
 const along = (from: Vec2, to: Vec2): Vec2 | null => {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
   return length < 1e-9 ? null : { x: (to.x - from.x) / length, y: (to.y - from.y) / length }
@@ -211,28 +213,46 @@ function shapeBox(
 export const hasFilter = (node: SceneNode): boolean =>
   !!node.blur || !!node.shadow || !!node.attrs?.filter?.includes('url(')
 
-/** The region a kept filter draws in: its own, else SVG's default, a tenth round the box. */
-function keptFilterBox(node: SceneNode, box: BBox, matrix: Matrix, defs: string): BBox {
-  const id = /url\(\s*["']?#([^)"']+)/.exec(node.attrs?.filter ?? '')?.[1]
-  if (!id) return box
-  const tag =
-    (defs.match(/<filter\b[^>]*>/g) ?? []).find((one) => one.includes(` id="${id}"`)) ?? ''
-  const own = /filterUnits="userSpaceOnUse"/.test(tag)
+/** The start tag of the kept definition that `value`, a `url(#…)`, names; undefined for none. */
+function definitionTag(defs: string, tag: string, value: string | undefined): string | undefined {
+  const id = /url\(\s*["']?#([^)"']+)/.exec(value ?? '')?.[1]
+  if (!id) return undefined
+  const tags = defs.match(new RegExp(`<${tag}\\b[^>]*>`, 'g')) ?? []
+  return tags.find((one) => one.includes(` id="${id}"`))
+}
+const attributeIn = (tag: string, name: string): string | undefined =>
+  new RegExp(`\\s${name}="([^"]+)"`).exec(tag)?.[1]
+
+/** The region a kept filter draws in, in the layer: its own, else a tenth round `box`. */
+function filterRegion(tag: string, box: BBox): BBox | null {
+  const own = attributeIn(tag, 'filterUnits') === 'userSpaceOnUse'
   const [x, y, width, height] = (['x', 'y', 'width', 'height'] as const).map((name) => {
-    const value = new RegExp(`\\s${name}="([^"]+)"`).exec(tag)?.[1]
+    const value = attributeIn(tag, name)
     const number = Number.parseFloat(value ?? '')
-    if (!Number.isFinite(number)) return own ? NaN : name === 'x' || name === 'y' ? -0.1 : 1.2
-    return value!.trim().endsWith('%') ? (own ? NaN : number / 100) : number
+    if (own) return value?.trim().endsWith('%') ? NaN : number
+    if (!Number.isFinite(number)) return name === 'x' || name === 'y' ? -0.1 : 1.2
+    return value!.trim().endsWith('%') ? number / 100 : number
   }) as [number, number, number, number]
-  if (own && ![x, y, width, height].every(Number.isFinite)) return box
-  return own
-    ? placed(matrix, corners({ x, y, width, height }))
-    : {
-        x: box.x + x * box.width,
-        y: box.y + y * box.height,
-        width: width * box.width,
-        height: height * box.height,
-      }
+  if (own) return [x, y, width, height].every(Number.isFinite) ? { x, y, width, height } : null
+  return {
+    x: box.x + x * box.width,
+    y: box.y + y * box.height,
+    width: width * box.width,
+    height: height * box.height,
+  }
+}
+
+/** How far a marker of the file's own reaches from its point, whichever way it turns. */
+function keptMarkerReach(node: SceneNode, defs: string): number {
+  const reaches = ['marker-start', 'marker-mid', 'marker-end'].map((name) => {
+    const tag = definitionTag(defs, 'marker', node.attrs?.[name])
+    if (!tag) return 0
+    const side = (one: string) => Number.parseFloat(attributeIn(tag, one) ?? '3') || 3
+    const unit =
+      attributeIn(tag, 'markerUnits') === 'userSpaceOnUse' ? 1 : (node.stroke?.width ?? 1)
+    return unit * Math.hypot(side('markerWidth'), side('markerHeight'))
+  })
+  return Math.max(...reaches)
 }
 
 /** What `id` and the layers in it draw, in the drawing; null where nothing shows. */
@@ -245,6 +265,7 @@ export function drawnBox(
   const node = project.nodes[id]
   if (!node?.visible || node.opacity === 0) return null
   const matrix = multiplyMatrices(parent, matrixForTransform(node.transform))
+  const defs = project.preserved?.defs ?? ''
   let box: BBox | null
   if (node.type === 'group') {
     const inside = (child: NodeId) => drawnBox(project, child, matrix, texts)
@@ -257,9 +278,33 @@ export function drawnBox(
         : inside(mask!.id)
       box = box && cut && intersection(box, cut)
     }
-  } else box = shapeBox(node, matrix, texts)
+  } else if (node.type === 'foreign' && !node.bbox) {
+    // kept markup nobody could measure (the CLI has no layout): the whole drawing, so that
+    // it is never cut off or left out
+    return { x: 0, y: 0, width: project.width, height: project.height }
+  } else {
+    box = shapeBox(node, matrix, texts)
+    const reach = keptMarkerReach(node, defs)
+    const d = reach ? outlineOf(node, texts) : undefined
+    const points = (d && pathDataToCubicPaths(d)?.flatMap(({ vertices }) => vertices)) || []
+    if (points.length)
+      box = unionBBoxes([...(box ? [box] : []), grown(placed(matrix, points), matrix, reach)])
+  }
   if (!box) return null
-  box = keptFilterBox(node, box, matrix, project.preserved?.defs ?? '')
+  const filter = definitionTag(defs, 'filter', node.attrs?.filter)
+  if (filter) {
+    // measured in the layer's own axes, which may be turned in the drawing
+    const inner =
+      node.type === 'group'
+        ? unionBBoxes(
+            drawnChildren(project, node).flatMap(
+              (child) => drawnBox(project, child, IDENTITY, texts) ?? [],
+            ),
+          )
+        : (shapeBox(node, IDENTITY, texts) ?? null)
+    const region = inner && filterRegion(filter, inner)
+    if (region) box = placed(matrix, corners(region))
+  }
   // three deviations of a blur are all of it that shows
   if (node.blur) box = grown(box, matrix, 3 * node.blur)
   if (node.shadow) {

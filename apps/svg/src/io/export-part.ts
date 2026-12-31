@@ -18,13 +18,12 @@ import { NO_BACKGROUND } from '../model/background'
 import { clipShapeOf, maskLayerOf } from '../model/clip'
 import { createGroup } from '../model/factories'
 import type { NodeId, Project, SceneNode } from '../model/types'
-import { drawnBox, hasFilter, intersection, type TextShapes } from './drawn-bounds'
+import { drawnBox, hasFilter, IDENTITY, intersection, type TextShapes } from './drawn-bounds'
 import { filenameStem } from './dialog-export'
+import { UNSET } from './svg-serialization'
 import { idsIn, renameMarkupIds, renameNodeIds } from './render-ids'
 
 export { artboardsOf } from '../model/artboards'
-
-const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 
 /** A file name stem for each artboard: its name, numbered where two are the same. */
 export function artboardStems(boards: readonly { name: string }[]): string[] {
@@ -50,9 +49,21 @@ export function stillAt(project: Project, timeMs: number, setupPose = false): Pr
   return { ...still, tracks: [] }
 }
 
-/** Only the layers `keep` says, with the groups round them and what cuts those groups. */
-function pruned(project: Project, keep: (node: SceneNode, parent: Matrix) => boolean | 'inside') {
+/**
+ * Only the layers `keep` says, with the groups round them and what cuts those groups. A clipping
+ * shape or mask that is itself `chosen` draws nothing alone: all it cuts comes.
+ */
+function pruned(
+  project: Project,
+  keep: (node: SceneNode, parent: Matrix) => boolean | 'inside',
+  chosen: ReadonlySet<NodeId> = new Set(),
+) {
   const nodes: Record<NodeId, SceneNode> = Object.create(null)
+  // as it is, a hidden one too: a hidden mask hides all it masks
+  const addCut = (id: NodeId): void => {
+    const node = (nodes[id] = project.nodes[id]!)
+    if (node.type === 'group') node.children.forEach(addCut)
+  }
   const visit = (id: NodeId, parent: Matrix, whole: boolean): boolean => {
     const node = project.nodes[id]
     if (!node?.visible || nodes[id]) return false
@@ -66,11 +77,13 @@ function pruned(project: Project, keep: (node: SceneNode, parent: Matrix) => boo
     }
     const matrix = multiplyMatrices(parent, matrixForTransform(node.transform))
     const cut = (clipShapeOf(project, node) ?? maskLayerOf(project, node))?.id
-    // a chosen clipping shape or mask draws nothing alone: its whole group comes
-    const all = kept === true || (cut !== undefined && keep(project.nodes[cut]!, matrix) === true)
+    const all = kept === true || (cut !== undefined && chosen.has(cut))
     const children = node.children.filter((child) => child !== cut && visit(child, matrix, all))
     if (!children.length) return false
-    if (cut !== undefined && visit(cut, matrix, true)) children.push(cut)
+    if (cut !== undefined) {
+      addCut(cut)
+      children.push(cut)
+    }
     nodes[id] = { ...node, children }
     return true
   }
@@ -168,13 +181,16 @@ function cropped(
   part: ReturnType<typeof pruned>,
 ): Project {
   const { nodes, rootIds, preserved } = withReferences(project, part)
-  for (const id of part.rootIds) {
-    const { transform, ...node } = nodes[id]!
-    nodes[id] = {
-      ...node,
-      transform: { ...transform, x: transform.x - x, y: transform.y - y },
-    } as SceneNode
-  }
+  // one group moves the picture: a clone would move once more than the layer it shows. It sets
+  // no paint, which would stand between the kept markup and the root's.
+  const crop = createGroup({
+    name: 'Group',
+    children: rootIds,
+    transform: { x: -x, y: -y },
+    fill: { kind: 'none' },
+    attrs: { fill: UNSET, stroke: UNSET },
+  })
+  nodes[crop.id] = crop
   const { preserved: _whole, info, ...rest } = project
   // the title and the description are the whole drawing's; whose work it is stays said
   const { title: _t, description: _d, keywords: _k, ...rights } = info ?? {}
@@ -184,7 +200,7 @@ function cropped(
     width,
     height,
     nodes,
-    rootIds,
+    rootIds: [crop.id],
     ...(preserved ? { preserved } : {}),
     ...(Object.keys(rights).length ? { info: rights } : {}),
     whole: { width: project.width, height: project.height },
@@ -225,7 +241,11 @@ export function partOf(
     return cropped(project, name, box, part)
   }
   const chosen = new Set(ids)
-  const part = pruned(project, (node) => chosen.has(node.id) || (node.type === 'group' && 'inside'))
+  const part = pruned(
+    project,
+    (node) => chosen.has(node.id) || (node.type === 'group' && 'inside'),
+    chosen,
+  )
   const boxes = part.rootIds.map((id) =>
     drawnBox({ ...project, nodes: part.nodes }, id, IDENTITY, texts),
   )

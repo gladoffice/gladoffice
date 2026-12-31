@@ -1420,7 +1420,9 @@ just before the release still snaps the rotation`;
   - The picture is the box of what the layers draw, on whole pixels: a stroke by its width,
     joins and caps, markers, blur and shadow (three deviations), a kept filter's region, cut
     by clips and masks. A text counts by its glyphs' outlines, or by a generous estimate where
-    no carried font draws it. Hidden layers do not count; a selection that draws nothing says
+    no carried font draws it. The file's own markers count by their full size whichever way
+    they turn, so an edge may stay empty; kept markup nobody could measure (a clone in the CLI,
+    which has no layout) gives the whole drawing's size. Hidden layers do not count; a selection that draws nothing says
     so and cannot be saved.
   - The selected layers come with the groups round them (their transform, opacity and effects)
     and what clips or masks those groups; other layers stay out. A clipping shape or a mask

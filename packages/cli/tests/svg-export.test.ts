@@ -278,6 +278,16 @@ describe('svg export', () => {
       'Home.pdf',
       'Bell.pdf',
     ])
+    const both = ['--format', 'pdf', '--artboards', '--ids', 'a', '--out', 'y']
+    expect((await cli(['svg', 'export', path, ...both], dir)).json().code).toBe('invalid_argument')
+    // only beside the asked output, never in the system's temporary folder
+    const inside = await run(
+      ['svg', 'export', path, '--format', 'pdf', '--artboards', '--out', 'in', '--json'],
+      { cwd: dir, env: { ...env, GLADOFFICE_ALLOWED_ROOTS: dir } },
+    )
+    expect(inside.code, inside.stderr).toBe(0)
+    expect(readdirSync(join(dir, 'in')).sort()).toEqual(['Bell.pdf', 'Home.pdf'])
+    expect(readdirSync(dir).filter((name) => name.startsWith('artboard-'))).toEqual([])
     const none = [
       'svg',
       'export',

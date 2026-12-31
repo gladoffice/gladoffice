@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { drawnBox } from '../io/drawn-bounds'
+import { drawnBox, IDENTITY } from '../io/drawn-bounds'
 import { stillAt, wholePixels } from '../io/export-part'
 import { isArtboard } from '../model/artboards'
 import { createRect } from '../model/factories'
@@ -7,8 +7,6 @@ import { getNodeWorldMatrix, parentIndex, topLevelIds } from '../model/geometry'
 import { ARTBOARD_ATTR } from '../model/types'
 import { AgentBatchCommand } from './agent-commands'
 import type { Editor } from './editor.svelte'
-
-const IDENTITY = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 
 /**
  * An artboard round each selected layer, of its size and with its name, above every layer

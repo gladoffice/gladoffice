@@ -645,6 +645,29 @@
     return zipSync(files)
   }
 
+  /**
+   * Waits for the glyphs a part is cropped by; false when the selection turns out to draw
+   * nothing, where `project` is the whole drawing and must not be written in its place.
+   */
+  async function partReady(): Promise<boolean> {
+    if (area !== 'drawing') await outlinesReady()
+    return area === 'artboards' || !nothing
+  }
+
+  /** Busy while it waits: the area and the format must not change under it. */
+  async function copy() {
+    busy = true
+    try {
+      if (!(await partReady())) return
+      await copyText(await finalContents())
+      status = t('export.copied')
+    } catch (error) {
+      status = failure(error, 'export.copyFailed')
+    } finally {
+      busy = false
+    }
+  }
+
   /** Through the shell: its save picker, a download, or the desktop dialog. */
   async function save() {
     if (busy) return
@@ -652,7 +675,7 @@
     busy = true
     const name = filenameWithExtension(filename, extension, t('export.untitledSvg'))
     try {
-      if (area !== 'drawing') await outlinesReady()
+      if (!(await partReady())) return
       const zipped = area === 'artboards'
       const bytes = await (zipped ? artboardsZip() : fileBytes(name))
       const mimeType = zipped ? 'application/zip' : details.mimeType
@@ -926,20 +949,8 @@
         <span class="export-dialog-status" role="status">{status}</span>
         <div>
           {#if area !== 'artboards' && format !== 'png' && format !== 'pdf' && format !== 'dotlottie' && !media}
-            <button
-              type="button"
-              disabled={nothing}
-              onclick={() => {
-                void (area === 'drawing' ? Promise.resolve() : outlinesReady())
-                  .then(finalContents)
-                  .then(copyText)
-                  .then(() => {
-                    status = t('export.copied')
-                  })
-                  .catch((error) => {
-                    status = failure(error, 'export.copyFailed')
-                  })
-              }}>{t('export.copy')}</button
+            <button type="button" disabled={busy || nothing} onclick={() => void copy()}
+              >{t('export.copy')}</button
             >
           {/if}
           <button
