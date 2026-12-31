@@ -434,15 +434,19 @@ function saver(base: PptxBase) {
   return { asked, save }
 }
 
-/** the parts in which two files differ, but for the presentation's properties */
-function differing(a: Uint8Array, b: Uint8Array): string[] {
+/** the parts in which two files differ, but for the presentation's properties; `text`: what of a
+ * part counts */
+function differing(a: Uint8Array, b: Uint8Array, text = (part: string) => part): string[] {
   const [one, two] = [unzipSync(a), unzipSync(b)]
+  const of = (part: Uint8Array) => text(strFromU8(part, true))
   return [...new Set([...Object.keys(one), ...Object.keys(two)])].filter(
     (path) =>
-      path !== 'ppt/presProps.xml' &&
-      (!one[path] || !two[path] || strFromU8(one[path], true) !== strFromU8(two[path], true)),
+      path !== 'ppt/presProps.xml' && (!one[path] || !two[path] || of(one[path]) !== of(two[path])),
   )
 }
+/** a shape or section written anew has a random id in each save */
+const withoutIds = (part: string) =>
+  part.replace(/\{[\dA-F]{8}(?:-[\dA-F]{4}){3}-[\dA-F]{12}\}/gi, '')
 
 // each deck also gets a change that stays, in the presentation's properties, or the last save
 // would only hand out the opened file
@@ -456,6 +460,17 @@ it.each(ROWS)('%s, saved and undone, is in the file as it was opened', async (_,
   expect(differing(edited.bytes, never.bytes), 'the edit is in the file').not.toEqual([])
   expect(differing(undone.bytes, never.bytes)).toEqual([])
   expect(undone).toMatchObject({ skipped: 0, effects: [], workbooks: 0, pictures: 0 })
+})
+
+it.each(ROWS)('%s, saved, undone and redone, is as in a first save', async (_, deck, edit) => {
+  const { doc, save, fresh } = await open(await deck())
+  const before: ArtboardDocument = { ...structuredClone(doc), show: { loop: true } }
+  edit(doc)
+  await save(doc)
+  await save(before)
+  const redone = await save(doc)
+  const first = await fresh().save(doc)
+  expect(differing(redone.bytes, first.bytes, withoutIds)).toEqual([])
 })
 
 it('the same document again is the file of the last save, and asks for no picture', async () => {

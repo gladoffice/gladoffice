@@ -10,7 +10,7 @@ import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'
 import type { SemanticAsk } from './export/semantic'
 import { pptxOpen, templates } from './host/capabilities'
-import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
+import { deckPictures, officeRepaired, toPptx, withStills } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 import type { ArtboardDocument } from './types'
 
@@ -119,10 +119,7 @@ async function fromPptx(
   // (docs/spec/office-hidden-data.md)
   let original = doc
   let own: Set<string> | undefined
-  const picture = async (src: string) => {
-    const loaded = await loadPicture(src)
-    return own?.has(src) ? loaded : (await import('./export/picture-metadata')).upright(loaded)
-  }
+  const picture = deckPictures((src) => !!own?.has(src))
   const saver = pptxSaver({ bytes, source, snapshot: doc }, picture, createPptxSaveWorker)
   const written = async (current: ArtboardDocument, save: typeof saver.save) => {
     const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
