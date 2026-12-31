@@ -248,7 +248,19 @@ or a thrown non-Error is a finding, a stack overflow or a case over 5 s a warnin
 (byte-flip cases per seed, default 6), `--seed`, `--jobs`, `--timeout` (seconds),
 `--rss` (MiB), `--report out.json`, `--keep` (keeps the cases under
 `node_modules/.cache/gladoffice-fuzz-smoke/`). It is a smoke run for a release, not a CI
-gate; the structure-aware campaign is a Beta item.
+gate. A fixture that does not open undamaged is an error of the run: the PDF opener once
+called a function that was gone, and every PDF case passed as refused.
+
+**Fuzz campaign.** `node tools/fuzz-campaign.mjs` damages ordinary fixtures a little (one to
+three changes a file: an attribute, an element, a number, a PDF object, a package's part, now
+and then raw bytes), so that most of them still open, and works until its minutes are up.
+What opens is saved and opened again, and must hold the same. Kinds: docx, xlsx, pptx, pdf,
+glad, svg, music, midi, musicxml, epub, archive and csv. Case n of a seed is always the same
+file (acceptance `case n of … is the same file every time`). A fault is a crash, a hang over
+the limit, memory over the limit, an exception outside the open call, an entry of an archive
+outside its folder, or a copy that differs; an error message is none. Each fault is confirmed
+in a fresh process, and its file is kept. The Office files that opened go on to
+`tools/roundtrip`, which edits, saves and opens them again.
 
 Fixed after the first run (2026-10-25): docx tables nested 10,000 levels deep took 25 s
 (fast-xml-parser built a path string per tag; `jPath: false`), acceptance

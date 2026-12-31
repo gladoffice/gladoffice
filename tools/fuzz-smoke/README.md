@@ -31,3 +31,13 @@ Options: `--kinds a,b`, `--random N` (byte-flip cases per seed, default 6), `--s
 Run it only under the shared machine's load gate (1-minute load under 30, at least 12 GB
 free): bombs are generated in memory and four cases run at once. It is not part of
 `test:all`; every finding it makes becomes a unit test of its own.
+
+## The campaign
+
+`node tools/fuzz-campaign.mjs --kinds docx,pdf --minutes 5 --seed 1 --out /path/out` uses the
+same openers in processes that stay, on slightly damaged ordinary files (`mutate.mjs`), and
+compares each with its saved copy (docs/spec/quality.md, Fuzz campaign). Run one at a time in
+a checkout. A line such as `FAULT svg 287` is repeated with `--kinds svg --seed 1 --case 287`,
+which writes the file into `<out>/faults`. `<out>/opened` holds Office files that opened:
+`node tools/roundtrip/run.mjs --files <out>/opened --random 4` edits and saves them.
+`harness.mjs` is what both programs share.
