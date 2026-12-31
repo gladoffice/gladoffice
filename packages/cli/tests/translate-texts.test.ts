@@ -3,6 +3,7 @@
 // Outside agents): `read --texts` and the op writeTexts of docs, slides and design.
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { PDFDocument } from 'pdf-lib'
 import { expect, it } from 'vitest'
 import { createDocument, createText } from '@gladoffice/artboard/utils/factory'
 import { run, tempDir, writeGladFile } from './helpers'
@@ -181,6 +182,25 @@ it('a wrong id, wrong marks, other ops beside it and --track are refused, and th
     await refused(/alone in its batch/, [op, op])
     if (command === 'docs') await refused(/tracked changes/, [op], '--track')
   }
+}, 180_000)
+
+it('a PDF is translated in place, and a page of its texts is counted from 1', async () => {
+  const pdf = await PDFDocument.create()
+  for (const words of ['First page', 'Second page'])
+    pdf.addPage([400, 400]).drawText(words, { x: 50, y: 300, size: 12 })
+  const file = join(tempDir(), 'two.pdf')
+  writeFileSync(file, await pdf.save())
+  const before = await texts('pdf', file)
+  expect(before).toEqual([
+    { id: 'p1.1', page: 1, text: 'First page' },
+    { id: 'p2.1', page: 2, text: 'Second page' },
+  ])
+  expect(await texts('pdf', file, '--page', '2')).toEqual(before.slice(1))
+  const done = await apply('pdf', file, [
+    { op: 'pdf_texts_write', texts: { 'p1.1': 'Première page', 'p2.1': '第二页' }, lang: 'fr' },
+  ])
+  expect(done.code, done.stdout).toBe(0)
+  expect((await texts('pdf', file)).map(({ text }) => text)).toEqual(['Première page', '第二页'])
 }, 180_000)
 
 it('setDocumentInfo joins a translation, for the translated title', async () => {

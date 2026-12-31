@@ -51,6 +51,7 @@
     "pdf:pdf_links_list": "pdf_read",
     "pdf:pdf_attachments_list": "pdf_read",
     "pdf:pdf_security_read": "pdf_read",
+    "pdf:pdf_texts_read": "pdf_read",
     "pdf:render": "render",
     "pdf:picture_search": "design_pictures",
     "pdf:svg_asset_search": "svg_asset_search",

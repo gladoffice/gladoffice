@@ -382,7 +382,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_notes_reply',
-      'Reply to an existing named, unlocked annotation on a one-based page. Refuses ambiguous or unnamed targets.',
+      'Reply to an annotation. An existing named, unlocked one on a one-based page. Refuses ambiguous or unnamed targets.',
       { page: schema.page, name: noteName, contents },
     ),
     needs: ['annotate'],
@@ -405,7 +405,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_annotation_remove',
-      'Delete one named, unlocked annotation (a note, mark, shape, text box or stamp) on a page. Names come from pdf_notes_list.',
+      'Delete an annotation. One named, unlocked note, mark, shape, text box or stamp on a page. Names come from pdf_notes_list.',
       { page: schema.page, name: schema.text(512) },
     ),
     needs: ['annotate'],

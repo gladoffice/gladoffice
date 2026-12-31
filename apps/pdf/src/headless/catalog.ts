@@ -16,6 +16,7 @@ import type { PdfAgentPermissions } from '../app/ai/agent-failure';
 import { PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
 import { PDF_INFO_TOOL, PDF_METADATA_REMOVE_TOOL } from '../app/ai/info-op';
 import { PDF_COMPRESS_TOOL, PDF_OCR_TOOL } from '../app/ai/file-ops';
+import { PDF_TEXTS_WRITE_TOOL } from '../app/ai/translate-op';
 import {
   PDF_REDACT_AREA_TOOL,
   PDF_REDACTION_TOOLS,
@@ -68,7 +69,7 @@ const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   decoration:
     'watermarks, headers and footers, page numbers, Bates numbers, backgrounds; remove a decoration',
   document:
-    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, the Tab order and the figures' alternative text (accessibility), compress, recognize scanned pages (OCR); add, save and remove attached files; extract the images",
+    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, the Tab order and the figures' alternative text (accessibility), a translation of the whole text, compress, recognize scanned pages (OCR); add, save and remove attached files; extract the images",
   redaction:
     'permanently remove exact text, areas, or the Redact marks saved in the file (refused on signed PDFs)',
 };
@@ -270,6 +271,17 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       needs: ['modify'],
       group: 'document',
       examples: ['{"op":"pdf_metadata_remove"}'],
+    },
+    {
+      tool: written(
+        PDF_TEXTS_WRITE_TOOL,
+        "Write a translation of the document's texts in their places. Read them with pdf read --texts (MCP: texts): texts maps their ids to the translations, with every <n>…</n> mark exactly once, moved with its words; lang is their language, such as fr. Comes first in its batch, as the ids are those of the file as it is. Texts left out stay. The letters get smaller where a translation is longer, and a warning names the texts that do not fit even so, another those that stayed because they cannot be drawn anew. Refuses a protected PDF.",
+      ),
+      needs: ['modify', 'copy'],
+      group: 'document',
+      examples: [
+        '{"op":"pdf_texts_write","texts":{"p1.1":"Rapport annuel","p1.2":"<1>Voir </1><2>le tableau</2>"},"lang":"fr"}',
+      ],
     },
     {
       tool: written(

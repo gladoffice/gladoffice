@@ -370,6 +370,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures),accessibility or all',
       },
       { key: 'find', description: 'text to locate on the pages read' },
+      'texts',
     ],
   },
   {

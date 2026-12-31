@@ -56,15 +56,10 @@ export function fixProblem(doc: PdfDocument, { tabOrder, figures = [] }: Accessi
   return null;
 }
 
-/** The PDF with the fix, or null when it has nothing to mend. */
-export async function fixAccessibility(
-  doc: PdfDocument,
-  { tabOrder, pages, figures = [] }: AccessibilityFix,
-): Promise<Uint8Array | null> {
-  const raw = await RawPdf.parse(doc.save({ incremental: countSignatures(doc) > 0 }));
-  if (!raw) return cannot('Cannot parse the document structure');
+/** The objects of a file to change and append again, each read once. */
+export function valuesOf(raw: RawPdf): CanonicalPdf {
   const objects = new Map<number, { value: Value; gen: number }>();
-  const pdf: CanonicalPdf = {
+  return {
     trailer: parseValue(`<</Root ${raw.rootNum} ${raw.generationOf(raw.rootNum)} R>>`),
     numbers: [],
     object(num) {
@@ -76,6 +71,16 @@ export async function fixAccessibility(
       return object;
     },
   };
+}
+
+/** The PDF with the fix, or null when it has nothing to mend. */
+export async function fixAccessibility(
+  doc: PdfDocument,
+  { tabOrder, pages, figures = [] }: AccessibilityFix,
+): Promise<Uint8Array | null> {
+  const raw = await RawPdf.parse(doc.save({ incremental: countSignatures(doc) > 0 }));
+  if (!raw) return cannot('Cannot parse the document structure');
+  const pdf = valuesOf(raw);
   const changed = new Set<number>();
   const streams: RevisionObject[] = [];
   const pageOf = (num: number) => pdf.object(num).value;

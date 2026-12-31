@@ -268,7 +268,7 @@ export const PDF_FIELD_EDIT_OPS: readonly SharedPdfOp<FieldEdit>[] = [
   {
     tool: opTool(
       'pdf_field_delete',
-      'Delete one form field widget found by page, fieldIndex and name.',
+      'Delete a form field. One widget, found by page, fieldIndex and name.',
       { page: schema.page, fieldIndex, name },
     ),
     needs: ['modify', 'annotate'],
