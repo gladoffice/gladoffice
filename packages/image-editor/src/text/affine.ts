@@ -22,6 +22,12 @@ export function compose(p: Affine, q: Affine): Affine {
   ]
 }
 
+/** where `m` takes the point (x, y) */
+export const applied = (m: Affine, x: number, y: number): [number, number] => [
+  m[0] * x + m[2] * y + m[4],
+  m[1] * x + m[3] * y + m[5],
+]
+
 export const translate = (dx: number, dy: number): Affine => [1, 0, 0, 1, dx, dy]
 
 /** a `from`-sized picture turned by `degrees` (clockwise) about its centre, which lands on `to`'s centre */

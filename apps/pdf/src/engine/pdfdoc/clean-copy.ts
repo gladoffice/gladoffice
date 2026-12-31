@@ -30,12 +30,19 @@ import {
   pairs,
   raw,
   refuse,
+  type Category,
   type Drop,
 } from './clean-drawing';
 import { isText, readText } from './stringSecurity';
 
+/** The copy, and what the original has besides, by kind. */
+export interface CleanCopy {
+  bytes: Uint8Array;
+  found: { id: Category; count: number; items: string[]; default: false }[];
+}
+
 const categories = new Map(
-  Object.entries({
+  Object.entries<Category>({
     Metadata: 'properties',
     AF: 'attachments',
     EmbeddedFiles: 'attachments',
@@ -302,7 +309,7 @@ function sameLook(a: PdfDocument, b: PdfDocument) {
 }
 
 const password = 'Remove the password from the protected PDF first.';
-export async function cleanPdf(input: Uint8Array) {
+export async function cleanPdf(input: Uint8Array): Promise<CleanCopy> {
   const doc = await PdfDocument.open(input).catch((error) => {
     if (isPdfError(error, 'NEEDS_PASSWORD') || isPdfError(error, 'UNSUPPORTED_SECURITY'))
       refuse(password);
@@ -311,7 +318,7 @@ export async function cleanPdf(input: Uint8Array) {
   try {
     if (isEncrypted(doc)) refuse(password);
     if (isSigned(doc)) refuse('Use an unsigned copy of this signed PDF.');
-    const inventory = new Map<string, { count: number; items: Set<string> }>();
+    const inventory = new Map<Category, { count: number; items: Set<string> }>();
     const drop: Drop = (key, id = categories.get(key) ?? 'other') => {
       const entries = inventory.get(id) ?? { count: 0, items: new Set<string>() };
       entries.count++;
@@ -344,7 +351,7 @@ export async function cleanPdf(input: Uint8Array) {
       id,
       count: entries.count,
       items: [...entries.items],
-      default: false,
+      default: false as const,
     }));
     return { bytes, found };
   } finally {

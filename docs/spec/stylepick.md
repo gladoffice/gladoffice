@@ -216,6 +216,35 @@ keywords, descriptions and prompt data in the other languages come from a transl
 their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
 family, a category and its swatch (owner, 2026-12-02)` (`packages/stylepick/tests/vocabulary.test.ts`).
 
+**Eight more styles** (decision 2026-12-30). Looks people ask for by name that no style covered by
+meaning. The catalogue grows to 1,134 styles:
+
+| id                   | English name             | Category                                      | Family      | Not to be confused with                                                                                                                                                    |
+| -------------------- | ------------------------ | --------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `silent-film`        | Silent film              | photography/film-analog                       | `photo`     | `film-noir` (hard shadows, blinds), `photo-daguerreotype` and `photo-tintype` (still plates), `photo-hand-tinted` (several colours), `rubberhose`                          |
+| `inflatable-3d`      | Puffy inflatable         | digital-internet/vector-3d                    | `digital`   | `balloon` (long modelling balloons twisted into segments), `soft-3d` (seamless matte volumes), `clay`, `plush` (fur, thread seams), `liquid-chrome` (flowing mirror metal) |
+| `embroidered-frieze` | Embroidered story frieze | crafts-folk/embroidery-lace                   | `craft`     | `embroidery` (a motif in a hoop, satin stitch), `lit-chivalric-romance` and `coptic-textile` (woven tapestry), `cross-stitch`                                              |
+| `pencil-test`        | Pencil animation test    | animation-comics-games/experimental-animation | `animation` | `storyboard-sketch` (ruled frames, grey marker), `graphite` (tonal shading), `colored-pencil`                                                                              |
+| `knolling`           | Knolling flat lay        | photography/light-and-genre                   | `photo`     | `photo-aerial` (long low-sun shadows, places from the air), `photo-typology` (a grid of frontal photographs), `photo-studio`                                               |
+| `gyotaku`            | Gyotaku fish print       | printmaking/relief-print                      | `print`     | `nature-print` (leaves and ferns), `ink-wash` (brush strokes), `ukiyo-e` and `woodcut` (carved outlines)                                                                   |
+| `microscopy`         | Light microscopy         | photography/scientific-unusual                | `photo`     | `photo-sem` (grey electron relief), `voronoi-cells` and `reaction-diffusion` (generated patterns), `prof-research-lab` (a profession convention)                           |
+| `ink-in-water`       | Ink in water             | photography/camera-technique                  | `photo`     | `alcohol-ink` (flat blooms on paper), `ink-blot` (mirrored), `ink-wash`, `watercolor`, `photo-highspeed` (splashes in the air)                                             |
+
+`balloon` is only the craft of twisting modelling balloons, and its Avoid excludes matte
+surfaces and foil letters, so it is a different look from `inflatable-3d`, whose marks are
+welded seams, pinched folds and a valve. Not added: a double-exposure style, since
+`photo-double` (Double exposure) is that look, a silhouette filled with a second photograph on a
+pale ground. Their stimulus batch is 8: still and scene in `stimuli/plan.json`, and a person
+picture for `silent-film`, `embroidered-frieze` and `pencil-test` (the other five do not draw
+people), whose prompts go only into the picture package (the plan has the two themes every style
+has). The 19 pictures are Dot's STYLES8P, imported on `img2` on 2026-12-30 (8 still, 8 scene,
+3 person). The pictures hold no lettering: title cards, stitched
+captions, frame numbers, seals and scale bars belong to the page, not to the picture. They have
+the same data as the thirteen: everyday aliases, reviewed defaults for all eleven items, a motion
+family, and a never list for `silent-film`, `embroidered-frieze`, `knolling` and `gyotaku` (4.5). Test:
+`eight more styles, each with a family, a category and its swatch (2026-12-30)`
+(`packages/stylepick/tests/vocabulary.test.ts`).
+
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it
@@ -275,7 +304,9 @@ Field names refer to `packages/artboard/src/types.ts`.
   text, the main colour a mid grey that carries white labels at 4.5:1), `soft-utility-ui`'s
   white cards (light surface), and the pale tinted light grounds, surfaces, muted text and lines
   of `ascii`, `wireframe`, `rave-flyer`, `led-matrix`, `cassette-futurism` and `net-art` (their
-  swatches lead with a saturated screen green or amber). Test: `a rerun of the generator writes
+  swatches lead with a saturated screen green or amber); since 2026-12-30 also the dark grounds of
+  `embroidered-frieze`, `pencil-test`, `knolling` and `gyotaku` (a dark blue of their own wool, pencil,
+  steel or ink instead of the deep red the rule makes) and the sepia main colour of `silent-film`. Test: `a rerun of the generator writes
 the committed palettes, hand-tuned roles included` (`packages/stylepick/tests/items-colour.test.ts`).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
@@ -454,8 +485,8 @@ radius`; pictures: `radii.image ?? radius` without a mask or under `rounded-rect
   clockpunk), `printmaking/*` and single styles with a strict technique elsewhere (marker sketch in
   `drawing/line-drawing`). Loose styles (most folk, photo,
   literature, profession and painting styles) keep no list; a style without a record is
-  allowed everything. 159 styles have a list (2026-12-02: a seed of 66 movement and interface
-  styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles);
+  allowed everything. 163 styles have a list (2026-12-02: a seed of 66 movement and interface
+  styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles, and four of its Eight more styles);
   the styles of those families left empty have no sure hard rule. A style whose list rules out
   every hue (`monochrome-ui`, `e-ink`) finds no palette of the colour library neutral in every
   role, so its own palette is its only colour choice (the one exception to three to six
@@ -1258,7 +1289,8 @@ follow.
   landscape for every style, a person for 379), imported into `packages/templates/assets/img/`
   with 600×400 thumbnails in `img/thumb/` and records in `assets/manifest.json` (IMAGES.md ›
   Style pictures). The thirteen styles of 2026-12-02 added 30 (Dot's STYLES14-P on `img2`: 13
-  still, 13 scene, 4 person); the stimuli manifest holds 2,640 rows.
+  still, 13 scene, 4 person) and the eight styles of 2026-12-30 added 19 (Dot's STYLES8P on
+  `img2`: 8 still, 8 scene, 3 person); the stimuli manifest holds 2,659 rows.
 - **Person pictures** (byeskills B43, Tom 2026-10-19; restored 2026-10-21): a third
   stimulus picture for the 379 styles that draw people (the former families photography,
   painting, drawing, printmaking, art movements, animation and comics, genre, and the East
@@ -1628,7 +1660,7 @@ render pitfalls and sound palettes were dropped in that review).
   same in every language, every field optional. A style without an entry has none and its
   prompts stay as they were. `tools/prompts/data.ts` copies them into `StylePromptData`
   (`area`, `type`). The static data ships them once, not per language: the prompt buckets
-  leave them out (an English bucket stays under its 200 KB) and `<hash>/fields/<NN>.json`
+  leave them out (an English bucket stays under its 210 KB: 200 KB until the catalogue grew to 1,134 styles) and `<hash>/fields/<NN>.json`
   (`fieldsPath(id)`, `{ [styleId]: { area?, type? } }`, the same 32 buckets) holds them;
   `createPrompts` reads both and merges them, a missing fields file only dropping the numbers.
   The styles site builds its own buckets from `promptData` and so carries them in each. The

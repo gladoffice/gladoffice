@@ -91,7 +91,7 @@ export default {
   cannotHold: '.{format} không thể chứa mọi nội dung',
   saveChanges: 'Lưu sẽ thay đổi nhiều hơn những gì bạn đã sửa',
   losesIntro: 'Tệp đã lưu sẽ không có:',
-  saveAs: 'Lưu thành…',
+  saveAs: 'Lưu dưới dạng…',
   save: 'Lưu',
   loss_styles: 'kiểu',
   loss_positions: 'vị trí',

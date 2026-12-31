@@ -17230,6 +17230,159 @@
         "tkanie koralików w gęstej siatce"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "zdobiona plansza napisowa",
+        "kadr barwiony na sepię",
+        "błękitne barwienie scen nocnych",
+        "ujęcie z maską irysową",
+        "czarna okrągła winieta",
+        "pionowe rysy na taśmie filmowej",
+        "kurz i migotanie obrazu",
+        "szarości taśmy ortochromatycznej",
+        "kino lat 1910–1919",
+        "kino lat 1920–1929",
+        "białe litery na czarnej planszy",
+        "zaokrąglone rogi kadru",
+        "nieruchoma kamera na wprost sceny",
+        "film kręcony kamerą na korbkę",
+        "pałac kinowy"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "winyl wypełniony powietrzem",
+        "zgrzewane szwy",
+        "fałdki ściągnięte przy szwie",
+        "zawór do pompowania",
+        "nadmuchiwane litery",
+        "wygląd zabawek basenowych",
+        "litery jak foliowe poduszki",
+        "refleksy na błyszczącym plastiku",
+        "wybrzuszone kształty",
+        "nadmuchane przedmioty",
+        "słowo z pękatych liter",
+        "napięta powłoka z plastiku",
+        "miękki cień kontaktowy",
+        "napompowane formy 3D"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "długi pas lnu",
+        "kontur haftowany wełną",
+        "ścieg kładziony z przytrzymaniem",
+        "płaskie postacie z profilu",
+        "bordiura z parami zwierząt",
+        "bordiura z ukośnymi kreskami",
+        "wyszywane podpisy wielkimi literami",
+        "wełna barwiona roślinami",
+        "haft z XI wieku",
+        "opowieść od lewej do prawej",
+        "tło z niehaftowanego lnu",
+        "średniowieczny pas ilustracji",
+        "stylizowane splecione drzewa",
+        "kronika wyszywana wełną"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "perforowany papier do animacji",
+        "otwory na bolce ustalające",
+        "numery klatek w kółkach",
+        "niebieskie linie konstrukcyjne",
+        "poprawki czerwonym ołówkiem",
+        "prześwity sąsiednich klatek",
+        "swobodna kreska ołówka",
+        "animacja rysowana ręcznie",
+        "rysunki pośrednie",
+        "kartki na podświetlanym stole",
+        "kreski oznaczające tempo ruchu",
+        "chwiejny kontur",
+        "niedokończony rysunek konturowy",
+        "biurko animatora"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "przedmioty pod kątem prostym",
+        "układ równoległy",
+        "równe odstępy",
+        "widok pionowo z góry",
+        "rozłożone części",
+        "narzędzia w rzędach i kolumnach",
+        "zawartość zestawu",
+        "lista rzeczy do spakowania na zdjęciu",
+        "równe światło bez cieni",
+        "uporządkowane przedmioty",
+        "rozłożone składniki",
+        "części po demontażu",
+        "zdjęcie produktowe z góry",
+        "matowe jednobarwne podłoże"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "odcisk ryby wykonany tuszem",
+        "faktura łusek",
+        "promienie płetw",
+        "oko domalowane pędzlem",
+        "cienki papier washi",
+        "odbitka dociskana dłonią",
+        "mała czerwona pieczęć",
+        "napisy pędzlem",
+        "szary i czarny tusz",
+        "prześwity w warstwie tuszu",
+        "wędkarski zapis połowu",
+        "w większości pusty arkusz",
+        "japońska odbitka z natury",
+        "grafika do restauracji rybnej"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "okrągłe pole widzenia",
+        "barwniki fluorescencyjne",
+        "świecące komórki na czarnym tle",
+        "barwiony skrawek tkanki",
+        "barwienie różowe i fioletowe",
+        "ściany i jądra komórkowe",
+        "okrzemki",
+        "kryształy w świetle spolaryzowanym",
+        "podziałka skali",
+        "cienkie linie odsyłaczowe",
+        "cienki przekrój optyczny",
+        "miękka nieostrość poza ogniskiem",
+        "biologia komórki",
+        "zdjęcie preparatu na szkiełku"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "rozwijająca się chmura tuszu",
+        "jedwabiste smugi",
+        "półprzezroczyste pofałdowane woale",
+        "cienkie ciągnące się nitki",
+        "kolorowy tusz w zbiorniku",
+        "zatrzymany powolny ruch",
+        "czysto białe tło",
+        "głęboka czerń tła",
+        "indygo i magenta",
+        "barwa zawieszona w przestrzeni",
+        "zawinięte końce smug",
+        "fotografia ruchu cieczy",
+        "abstrakcyjne kształty cieczy",
+        "gęsty aksamitny środek smugi"
+      ],
+      "extra": []
     }
   }
 }

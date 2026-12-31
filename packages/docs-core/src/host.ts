@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core'
 /** Capabilities supplied by an editor host; the core never chooses a transport. */
 export interface DocsHost {
   /** copy an embedded picture to the OS clipboard as a real bitmap + <img> html */
-  copyImageToClipboard?(dataUrl: string, metaJson?: string): Promise<boolean>
+  copyImageToClipboard?(dataUrl: string, html: string): Promise<boolean>
   /** download an image for insert_image and picture tools; null when unreachable */
   fetchImage?(url: string): Promise<{ base64: string; mime: string } | null>
 }

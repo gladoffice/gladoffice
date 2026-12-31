@@ -343,6 +343,7 @@ export default {
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   errorDiskFull:
     'De schijf is vol. Maak ruimte vrij en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',
   recoveryAvailableMany: 'Niet-opgeslagen werk uit een eerdere sessie: {n} documenten.',
@@ -889,6 +890,8 @@ export default {
   hiddenDataRemove: 'Verwijderen',
   hiddenDataRemoved:
     'Verborgen gegevens verwijderd. Het document is opnieuw geopend. Met ‘Ongedaan maken’ kun je nu alleen nieuwe wijzigingen terugdraaien.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Het document kon niet worden gecontroleerd: {error}',
   hiddenDataChanged:
     'Het document is gewijzigd tijdens het verwijderen van verborgen gegevens. Daarom is er niets verwijderd. Probeer het opnieuw.',

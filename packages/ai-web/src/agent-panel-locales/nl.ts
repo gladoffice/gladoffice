@@ -135,7 +135,7 @@ export default {
   copyPromptAgain: 'Opnieuw kopiëren',
   copyPromptClose: 'Sluiten',
   listenGroup: 'De AI-bewerking beluisteren',
-  listenBefore: 'Voor',
+  listenBefore: 'Vóór',
   listenAfter: 'Na',
   listenKeep: 'Behouden',
   listenDiscard: 'Verwerpen',

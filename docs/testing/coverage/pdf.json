@@ -1001,6 +1001,15 @@
       "note": "protectActions.removeMetadata() is asserted through the agent op (metadata cleared, undo restores); the ribbon button and its success toast are not driven."
     },
     {
+      "id": "ribbon.protect.hiddenData",
+      "label": "Remove hidden data",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.hiddenData; its result is tracked there"
+    },
+    {
       "id": "ribbon.protect.certify",
       "label": "Certify",
       "surface": "ribbon",
@@ -1792,6 +1801,17 @@
       "note": "The dialog's warning, Cancel and confirm are driven; the Protect tab's choice to open it for a signed PDF is not."
     },
     {
+      "id": "dialog.hiddenData",
+      "label": "Remove hidden data",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/hidden-data.test.ts › Remove hidden data lists what the file holds, removes it in one step and undo brings it back",
+        "apps/pdf/tests/app/hidden-data.test.ts › Remove hidden data says why it refuses"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.imageTools",
       "surface": "dialog",
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
@@ -1977,7 +1997,8 @@
       "surface": "dialog",
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
-        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF properties dialog writes edited metadata and supports undo"
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF properties dialog writes edited metadata and supports undo",
+        "apps/pdf/tests/app/accessibility-report.test.ts › Document Properties lists what a PDF lacks, the title until one is typed"
       ],
       "status": "covered"
     },

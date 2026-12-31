@@ -24789,6 +24789,442 @@
         "to": "none",
         "why": "A plain soft backdrop."
       }
+    },
+    "silent-film": {
+      "charts": {
+        "to": "minimal",
+        "why": "Plain cream bars on the dark card."
+      },
+      "fonts": {
+        "to": "old-standard-tt-source-sans-3",
+        "alts": [
+          "limelight-lato",
+          "libre-caslon-display-lato",
+          "playfair-display-sc-lato"
+        ],
+        "why": "An early twentieth-century text face, as set on title cards."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin lines like the hairline frame of a card."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "picture-led",
+          "balanced",
+          "gallery"
+        ],
+        "why": "Centred lettering on title cards."
+      },
+      "lines": {
+        "to": "double",
+        "why": "The double hairline frame of a title card."
+      },
+      "motion": {
+        "to": "cinematic",
+        "why": "Slow openings of picture and card."
+      },
+      "ornaments": {
+        "to": "flourish",
+        "why": "Scrolls in the corners of the card."
+      },
+      "photos": {
+        "to": "sepia",
+        "alts": [
+          "film",
+          "mono-soft",
+          "vintage"
+        ],
+        "why": "One tint over the whole picture."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Plain 4:3 frames."
+      },
+      "texture": {
+        "to": "grain-heavy",
+        "why": "Grain and wear of an old print."
+      }
+    },
+    "inflatable-3d": {
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Fat bars with round ends."
+      },
+      "fonts": {
+        "to": "titan-one-nunito-sans",
+        "alts": [
+          "lilita-one-nunito-sans",
+          "fredoka-nunito",
+          "baloo-2-open-sans"
+        ],
+        "why": "A very fat rounded heading beside a plain sans."
+      },
+      "icons": {
+        "to": "ph-fill",
+        "why": "Solid, rounded icons."
+      },
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "picture-led",
+          "asymmetric"
+        ],
+        "why": "One huge short word leads."
+      },
+      "lines": {
+        "to": "none",
+        "why": "Volume lives in the pictures; the page has no rules."
+      },
+      "motion": {
+        "to": "spring-pop",
+        "why": "Forms swell, overshoot once and settle."
+      },
+      "ornaments": {
+        "to": "templates-digital-internet-vector-3d",
+        "why": "Small rounded 3D pieces."
+      },
+      "photos": {
+        "to": "vivid",
+        "why": "Saturated colours."
+      },
+      "shapes": {
+        "to": "soft-large",
+        "why": "Generous radii on flat panels."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Flat calm page around the volume."
+      }
+    },
+    "embroidered-frieze": {
+      "charts": {
+        "to": "bold",
+        "why": "Flat filled bars in dyed colours."
+      },
+      "fonts": {
+        "to": "cinzel-lato",
+        "alts": [
+          "vollkorn-fira-sans",
+          "alegreya-lato",
+          "forum-lato"
+        ],
+        "why": "Capitals for the stitched captions."
+      },
+      "icons": {
+        "to": "ph-duotone",
+        "why": "An outline with a paler fill, like laid work."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "balanced",
+          "airy-centred",
+          "gallery"
+        ],
+        "why": "A wide picture band leads the page."
+      },
+      "lines": {
+        "to": "real-stem-stitch",
+        "why": "The stem stitch of the outlines."
+      },
+      "motion": {
+        "to": "smooth-glide",
+        "why": "The strip moves slowly along."
+      },
+      "ornaments": {
+        "to": "set-crafts-folk-embroidery-lace",
+        "why": "Stitched border pieces."
+      },
+      "photos": {
+        "to": "faded",
+        "why": "Dull plant-dyed colour."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Plain cloth panels."
+      },
+      "texture": {
+        "to": "linen",
+        "why": "The bare linen ground."
+      }
+    },
+    "pencil-test": {
+      "charts": {
+        "to": "minimal",
+        "why": "Thin drawn bars."
+      },
+      "fonts": {
+        "to": "patrick-hand-source-sans-3",
+        "alts": [
+          "architects-daughter-open-sans",
+          "courier-prime-source-sans-3",
+          "shadows-into-light-open-sans"
+        ],
+        "why": "Neat handwriting like notes on a drawing."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Pencil-thin outlines."
+      },
+      "layout": {
+        "to": "asymmetric",
+        "alts": [
+          "airy-left",
+          "gallery",
+          "picture-led"
+        ],
+        "why": "Loose drawings and much empty paper."
+      },
+      "lines": {
+        "to": "pencil",
+        "why": "The drawn line itself."
+      },
+      "motion": {
+        "to": "stop-motion",
+        "why": "Steps from drawing to drawing."
+      },
+      "ornaments": {
+        "to": "line-dot",
+        "why": "Dots and slots like the peg holes."
+      },
+      "photos": {
+        "to": "faded",
+        "why": "Pale tones that leave the line in front."
+      },
+      "shapes": {
+        "to": "paper",
+        "why": "Sheets of paper."
+      },
+      "texture": {
+        "to": "paper",
+        "why": "Thin animation paper."
+      }
+    },
+    "knolling": {
+      "charts": {
+        "to": "clean",
+        "why": "Plain bars on the same grid."
+      },
+      "fonts": {
+        "to": "space-grotesk-inter",
+        "alts": [
+          "schibsted-grotesk-hanken-grotesk",
+          "ibm-plex-mono-ibm-plex-sans",
+          "inter-source-serif-4"
+        ],
+        "why": "A plain technical grotesque."
+      },
+      "icons": {
+        "to": "line",
+        "why": "Simple even outlines."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "gallery",
+          "editorial-grid",
+          "balanced"
+        ],
+        "why": "Everything on one grid with equal gaps."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Leader lines to the numbered parts."
+      },
+      "motion": {
+        "to": "editorial",
+        "why": "Objects arrive in order and stop."
+      },
+      "ornaments": {
+        "to": "grid-corner",
+        "why": "Small corner marks of the grid."
+      },
+      "photos": {
+        "to": "natural",
+        "alts": [
+          "crisp",
+          "matte",
+          "bright"
+        ],
+        "why": "Even, true colours."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Square cells."
+      },
+      "texture": {
+        "to": "none",
+        "why": "One plain matte surface."
+      }
+    },
+    "gyotaku": {
+      "charts": {
+        "to": "minimal",
+        "why": "A little ink on empty paper."
+      },
+      "fonts": {
+        "to": "eb-garamond-public-sans",
+        "alts": [
+          "cormorant-garamond-source-sans-3",
+          "spectral-source-sans-3",
+          "gilda-display-open-sans"
+        ],
+        "why": "A quiet old-style serif beside the print."
+      },
+      "icons": {
+        "to": "ph-light",
+        "why": "Light lines that leave the print in front."
+      },
+      "layout": {
+        "to": "asymmetric",
+        "alts": [
+          "airy-left",
+          "picture-led",
+          "airy-centred"
+        ],
+        "why": "One fish and a narrow column of text."
+      },
+      "lines": {
+        "to": "brush-thin",
+        "why": "A thin brushed line."
+      },
+      "motion": {
+        "to": "calm-fade",
+        "why": "The impression appears slowly."
+      },
+      "ornaments": {
+        "to": "set-printmaking-relief-print",
+        "why": "Hand-printed pieces."
+      },
+      "photos": {
+        "to": "mono-soft",
+        "why": "Soft ink greys."
+      },
+      "shapes": {
+        "to": "paper",
+        "why": "A sheet of washi."
+      },
+      "texture": {
+        "to": "paper-fibre",
+        "why": "The fibres of washi."
+      }
+    },
+    "microscopy": {
+      "charts": {
+        "to": "technical",
+        "why": "Fine axes and measured marks."
+      },
+      "fonts": {
+        "to": "ibm-plex-mono-ibm-plex-sans",
+        "alts": [
+          "space-grotesk-inter",
+          "fira-sans-source-sans-3",
+          "barlow-condensed-inter"
+        ],
+        "why": "Monospaced figures for measurements beside a precise sans."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin lines like the labels."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "asymmetric",
+          "gallery",
+          "editorial-grid"
+        ],
+        "why": "One large field leads."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Fine leader lines and scale bars."
+      },
+      "motion": {
+        "to": "smooth-zoom",
+        "why": "A slow move into the field."
+      },
+      "ornaments": {
+        "to": "line-dot",
+        "why": "Small measured marks."
+      },
+      "photos": {
+        "to": "natural",
+        "alts": [
+          "crisp",
+          "vivid",
+          "low-key"
+        ],
+        "why": "The dyes keep their own colours."
+      },
+      "shapes": {
+        "to": "circle-frame",
+        "why": "The round field of the eyepiece."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Clear black or white around the field."
+      }
+    },
+    "ink-in-water": {
+      "charts": {
+        "to": "thin-lines",
+        "why": "Fine lines that leave the ink in front."
+      },
+      "fonts": {
+        "to": "instrument-serif-inter",
+        "alts": [
+          "bodoni-moda-inter",
+          "outfit-source-serif-4",
+          "cormorant-garamond-figtree"
+        ],
+        "why": "A fine modern serif, set large and still."
+      },
+      "icons": {
+        "to": "ph-thin",
+        "why": "Very light icons."
+      },
+      "layout": {
+        "to": "airy-left",
+        "alts": [
+          "picture-led",
+          "asymmetric",
+          "airy-centred"
+        ],
+        "why": "Half of the page stays empty."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Hairlines only."
+      },
+      "motion": {
+        "to": "calm-fade",
+        "why": "Slow, still fades beside the moving ink."
+      },
+      "ornaments": {
+        "to": "wave",
+        "why": "A single flowing line."
+      },
+      "photos": {
+        "to": "natural",
+        "alts": [
+          "crisp",
+          "vivid",
+          "bright"
+        ],
+        "why": "The ink keeps its own colours."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Flat, plain panels."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Clear white or black."
+      }
     }
   }
 }

@@ -337,6 +337,7 @@ export default {
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
   errorDiskFull:
     '디스크가 가득 찼습니다. 공간을 확보한 후 다시 시도하거나, 열려 있는 문서를 ‘다른 이름으로 저장’으로 다른 위치에 저장하세요.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: '이 브라우저에서는 언어 선택을 저장할 수 없습니다.',
   recoveryAvailable: '“{name}”의 로컬 복구 사본이 있습니다.',
   recoveryAvailableMany: '이전 세션의 저장되지 않은 작업: 문서 {n}개.',
@@ -857,6 +858,8 @@ export default {
   hiddenDataRemove: '제거',
   hiddenDataRemoved:
     '숨겨진 데이터를 제거했습니다. 문서를 다시 열었으므로 실행 취소 기록이 초기화되었습니다.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: '문서를 검사할 수 없습니다: {error}',
   hiddenDataChanged:
     '숨겨진 데이터를 제거하는 중에 문서가 변경되어 아무것도 제거하지 않았습니다. 다시 시도하세요.',

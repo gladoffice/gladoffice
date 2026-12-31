@@ -102,7 +102,8 @@ it.each(stops)(
     const editor = setup()
     const before = editor.getJSON()
     const paste = insertImageFromDataUrl(editor, dataUrl)
-    expect(images).toHaveLength(1)
+    // its camera data goes first, then it is decoded
+    await vi.waitFor(() => expect(images).toHaveLength(1))
     stop(editor, state)
     images[0]!.onload!()
     await expect(paste).resolves.toBe(false)
@@ -129,6 +130,7 @@ it('Docs image insertion still inserts decoded pixels and undoes while editing i
   const editor = setup()
   const before = editor.getJSON()
   const paste = insertImageFromDataUrl(editor, dataUrl)
+  await vi.waitFor(() => expect(images).toHaveLength(1))
   images[0]!.onload!()
   await expect(paste).resolves.toBe(true)
   const pictures: unknown[] = []

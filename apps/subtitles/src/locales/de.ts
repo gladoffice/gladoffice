@@ -91,7 +91,7 @@ export default {
   unsureEncoding:
     'Der Text lässt sich mit {encoding} nicht richtig lesen. Wählen Sie die Codierung der Datei.',
   cannotHold: '.{format} kann nicht alles aufnehmen',
-  saveChanges: 'Beim Speichern ändert sich mehr als Ihre Bearbeitungen',
+  saveChanges: 'Beim Speichern ändert sich mehr, als Sie bearbeitet haben',
   losesIntro: 'Der gespeicherten Datei werden fehlen:',
   saveAs: 'Speichern unter…',
   save: 'Speichern',

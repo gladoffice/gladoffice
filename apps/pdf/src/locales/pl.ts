@@ -127,6 +127,7 @@ export default {
   'ribbon.protect.redactText': 'Zaznacz tekst',
   'ribbon.protect.redactArea': 'Zaznacz obszar',
   'ribbon.protect.applyRedactions': 'Zastosuj',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Usuń metadane',
   'ribbon.layout.insert': 'Wstaw',
   'ribbon.layout.delete': 'Usuń',
@@ -353,6 +354,13 @@ export default {
   'dialogs.properties.encrypted': 'Zaszyfrowany',
   'dialogs.properties.notEncrypted': 'Niezaszyfrowany',
   'dialogs.properties.signatures': 'Podpisy cyfrowe',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': 'Ochrona hasłem',
   'dialogs.protect.body': 'Zaszyfruj dokument algorytmem AES-256.',
   'dialogs.protect.userPassword': 'Hasło do otwarcia',
@@ -396,6 +404,24 @@ export default {
   'dialogs.applyRedactions.removed': 'Usunięto także pola formularza i komentarze: {items}',
   'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
   'dialogs.applyRedactions.unsearched': 'Nie przeszukano: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'Ten plik PDF jest podpisany cyfrowo. Usunięcie metadanych spowoduje zapisanie całego pliku od nowa, więc jego podpisy stracą ważność.',
   'dialogs.createId.title': 'Nowy identyfikator cyfrowy',
@@ -679,6 +705,7 @@ export default {
   'forms.xfa.saveMessage':
     'Zapisanie tego pliku PDF może spowodować utratę danych formularza XFA. Przed kontynuowaniem zachowaj kopię oryginalnego pliku.',
   'forms.xfa.continueSave': 'Zapisz mimo to',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Usunięto metadane dokumentu.',
   'protect.alreadyEncrypted':
     'Dokument jest już chroniony. Aby go zmienić, najpierw usuń zabezpieczenia.',

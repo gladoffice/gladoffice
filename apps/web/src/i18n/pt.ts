@@ -341,6 +341,7 @@ export default {
   storageUnavailable: 'O armazenamento do navegador não está disponível: {error}',
   errorDiskFull:
     'O disco está cheio. Libere espaço e tente novamente, ou salve um documento aberto em outro local com “Salvar Como”.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Este navegador não permite salvar a escolha de idioma.',
   recoveryAvailable: 'Há uma cópia de recuperação local de “{name}”.',
   recoveryAvailableMany: 'Trabalho não salvo de uma sessão anterior: {n} documentos.',
@@ -881,6 +882,8 @@ export default {
   hiddenDataRemove: 'Remover',
   hiddenDataRemoved:
     'Dados ocultos removidos. O documento foi reaberto e o histórico do comando Desfazer foi reiniciado.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Não foi possível inspecionar o documento: {error}',
   hiddenDataChanged:
     'O documento mudou durante a remoção dos dados ocultos, por isso nada foi removido. Tente novamente.',

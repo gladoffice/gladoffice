@@ -340,6 +340,7 @@ export default {
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
   errorDiskFull:
     'Disk penuh. Kosongkan ruang lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Browser ini tidak mengizinkan penyimpanan pilihan bahasa.',
   recoveryAvailable: 'Ada salinan pemulihan lokal untuk “{name}”.',
   recoveryAvailableMany: 'Pekerjaan yang belum disimpan dari sesi sebelumnya: {n} dokumen.',
@@ -871,6 +872,8 @@ export default {
   hiddenDataRemove: 'Hapus',
   hiddenDataRemoved:
     'Data tersembunyi telah dihapus dan dokumen dibuka kembali. Urungkan hanya berlaku untuk perubahan baru.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
   hiddenDataChanged:
     'Dokumen berubah saat data tersembunyi sedang dihapus, jadi tidak ada data yang dihapus. Coba lagi.',

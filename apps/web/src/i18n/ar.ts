@@ -333,6 +333,7 @@ export default {
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   errorDiskFull:
     'القرص ممتلئ. حرّر مساحة وأعد المحاولة، أو احفظ مستندًا مفتوحًا في مكان آخر باستخدام «حفظ باسم».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
   recoveryAvailableMany: 'أعمال غير محفوظة من جلسة سابقة. عدد المستندات: {n}.',
@@ -851,6 +852,8 @@ export default {
   hiddenDataRemove: 'إزالة',
   hiddenDataRemoved:
     'أُزيلت البيانات المخفية. أُعيد فتح المستند، ويمكن التراجع عن التغييرات الجديدة فقط.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'تعذّر فحص المستند: {error}',
   hiddenDataChanged: 'تغيّر المستند أثناء إزالة البيانات المخفية، فلم يُزَل أي شيء. حاول مرة أخرى.',
   hiddenDataProperties: 'خصائص المستند',

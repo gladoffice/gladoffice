@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Browser-only adapters shared by the document, Markdown and HTML renderers. */
 import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
-import { readImageBytes } from './image-bytes'
+import { clipboardPng, readImageBytes } from './image-bytes'
 type BrowserTheme = 'light' | 'dark' | 'system'
 import { DEFAULT_AI_PANEL_PREFS } from '@gladoffice/ui/ai-panel-prefs'
 import { onShellLanguageChanged } from '@gladoffice/ui/shell-language'
@@ -182,4 +182,19 @@ export async function applyBrowserPreferences(api: ReturnType<typeof commonApi>)
   applyTheme(theme)
   if (docTheme === 'follow') delete document.documentElement.dataset.docTheme
   else document.documentElement.dataset.docTheme = docTheme
+}
+
+/** The picture as a bitmap for other programs, and as HTML for a paste in Docs; false: refused. */
+export async function copyImageToClipboard(src: string, html: string): Promise<boolean> {
+  try {
+    if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
+      throw new Error('Image clipboard unavailable')
+    const { bytes, mime } = await readImageBytes(src)
+    const blob = await clipboardPng(new Blob([exactBuffer(bytes)], { type: mime }))
+    const markup = new Blob([html], { type: 'text/html' })
+    await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob, 'text/html': markup })])
+    return true
+  } catch {
+    return false
+  }
 }

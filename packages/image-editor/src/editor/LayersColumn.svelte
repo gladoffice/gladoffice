@@ -28,7 +28,7 @@
   import { pickOf, rowKeys, rowTouch, type Pick } from '../layer-rows'
   import { enqueueLayer, enqueueLayers } from './command-queue.svelte'
   import { layersModel, selectLayer, setOpacity } from './commands'
-  import { alphaMask } from '../selection'
+  import { alphaMask } from '../selection-shapes'
   import { setSelection } from './select'
   import type { EditorState } from './state.svelte'
 

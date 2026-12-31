@@ -4837,7 +4837,11 @@ the Inter Latin slice, once, before their CSS`.
   pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).
   Docs' length fields follow its measurement-unit preference. A typed number may be in ASCII,
   full-width, Arabic-Indic, Persian, Devanagari or Thai digits, with a point, a comma, their
-  full-width forms or the Arabic decimal mark (U+066B) before the decimals; one reader
+  full-width forms or the Arabic decimal mark (U+066B) before the decimals. A comma before exactly
+  three digits at the number's end (`1,920`; `1,920.5`) groups thousands instead where the Region
+  groups with a comma, and `0,500` stays a half everywhere (decision 2026-12-30; `a comma before three
+digits groups thousands in a field where the Region groups with a comma`,
+  `packages/platform/tests/region.test.ts`); one reader
   (`typedNumber`, `@gladoffice/platform/digits`) serves the unit parser, the status bar's zoom and
   the page and preview-size fields, and typed dates share its digits. Acceptance:
   `full-width, Arabic-Indic and Persian digits and decimal marks read as numbers`
@@ -5592,7 +5596,9 @@ programmatically refocuses its own input. In Sheets, a selection the grid sets o
 (Univer's start-up sync, which can land after the menu opened or closed) leaves the focus on
 the File menu or its trigger while the user's last press was there, on a ribbon button whose
 menu that press opened (the Number format list flashed and was gone, 2026-12-23; `Sheets cell
-focus leaves an open ribbon menu the focus until a row is picked`), and on any control of the
+focus leaves an open ribbon menu the focus until a row is picked`), on a row of that list while keys
+go through it (`Sheets cell focus leaves an open ribbon list the focus while keys go through its
+rows`), and on any control of the
 ribbon or status bar that Tab, F6, an arrow key or the shell's hand-over gave it; a press anywhere else, a
 cell or a menu's row included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).

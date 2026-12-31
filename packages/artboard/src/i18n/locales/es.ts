@@ -3017,7 +3017,7 @@ export default {
     'Arrastra la línea del horizonte sobre la imagen. Haz clic para colocar el sol y arrástralo para moverlo.',
   'Loop length': 'Duración del bucle',
   Seed: 'Semilla',
-  'Export as video or animation…': 'Exportar como video o animación…',
+  'Export as video or animation…': 'Exportar como vídeo o animación…',
   'Remove Living Photo': 'Quitar el efecto Foto animada',
   Horizon: 'Horizonte',
   'Sun|Living Photo': 'Sol',
@@ -3527,7 +3527,7 @@ export default {
   'Closing this tab stops the transcription.':
     'Si cierras esta pestaña, se detendrá la transcripción.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'El video cambió mientras se transcribía su voz. ¿Reemplazar los subtítulos de todos modos?',
+    'El vídeo cambió mientras se transcribía su voz. ¿Reemplazar los subtítulos de todos modos?',
   'Replace the captions under this clip with the transcript?':
     '¿Reemplazar los subtítulos bajo este clip por la transcripción?',
   'The sound to transcribe is longer than an hour.':
@@ -3538,7 +3538,7 @@ export default {
   'The speech could not be transcribed.': 'No se pudo transcribir la voz.',
   'No speech was heard in this video.': 'No se detectó voz en este video.',
   'Replace the captions of this video with the transcript?':
-    '¿Reemplazar los subtítulos de este video por la transcripción?',
+    '¿Reemplazar los subtítulos de este vídeo por la transcripción?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
     '{count, plural, one {# subtítulo transcrito} many {# de subtítulos transcritos} other {# subtítulos transcritos}}',
   'These fonts aren’t available here and will be replaced: {fonts}':

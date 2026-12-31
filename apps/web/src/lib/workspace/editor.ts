@@ -6,6 +6,7 @@ import { BackgroundCaptureDeferred } from '../../capture-state'
 import {
   type EditorContext,
   type EditorHandle,
+  type EditorKind,
   type PlaybackCommand,
   isBrowserLimit,
   platform,
@@ -403,6 +404,21 @@ function partsFailed(tab: Tab, error: unknown): void {
   receive(tab, { type: 'failed', message: messageForError(error) })
 }
 
+/** Past this many MiB no computer opens the file here (docs/spec/quality.md, Malformed files) */
+const MOST_MIB: Partial<Record<EditorKind, number>> = { code: 256, pdf: 1024, music: 64 }
+
+/** Says that the tab's file is too large to open, before its editor reads a byte of it. */
+function refusedForSize(tab: Tab): boolean {
+  const limit = MOST_MIB[tab.kind]
+  const bytes = tab.opens?.bytes
+  if (!limit || !bytes || bytes.byteLength <= limit * 2 ** 20) return false
+  // a music package or an .mxl is a zip: its reader has limits for each part
+  if (tab.kind === 'music' && bytes[0] === 0x50 && bytes[1] === 0x4b) return false
+  stopLoading(tab)
+  receive(tab, { type: 'failed', message: t('errorFileTooLarge', { limit }), input: true })
+  return true
+}
+
 function attachAgent(tab: Tab, { createWorkspaceAgentMount }: AgentParts): WorkspaceAgentMount {
   const sessionId = tab.agentSessionId
   tab.agentMount = createWorkspaceAgentMount({
@@ -474,6 +490,7 @@ export function connect(tab: Tab): void {
         tab.channel = undefined
         return
       }
+      if (refusedForSize(tab)) return
       attachAgent(tab, parts)
       initialize(tab, channel.port2)
     },
@@ -538,7 +555,7 @@ export async function mountInPage(
   } catch (error) {
     return partsFailed(tab, error)
   }
-  if (tab.closed || tab.closing) return
+  if (tab.closed || tab.closing || refusedForSize(tab)) return
   stopLoading(tab)
   // a new mount of this tab replaces an earlier editor's open failure and newer-file notice
   if (typeof tab.failure === 'string') tab.failure = undefined

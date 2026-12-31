@@ -3632,6 +3632,9 @@ function serializeStyledCell(
     // A cleared cell keeps its formatting only if it keeps a style index.
     return styleIndex === undefined ? '' : `<c r="${address}"${style}/>`
   }
+  if (cell.error) {
+    return `<c r="${address}"${style} t="e"><v>${escapeCellText(String(cell.value))}</v></c>`
+  }
   if (typeof cell.value === 'string') {
     if (rich && rich.length > 0) {
       const runs = rich
@@ -3809,6 +3812,8 @@ function parseWorksheetCells(
       cells[address] = { value: isTrueBooleanCell(rawValue) }
     } else if (type === 'str') {
       cells[address] = { value: decodeCellText(rawValue) }
+    } else if (type === 'e') {
+      cells[address] = { value: decodeXmlText(rawValue), error: true }
     } else {
       const numericValue = Number(rawValue)
       cells[address] = {

@@ -35,6 +35,7 @@
     editor,
     onClose,
     styles,
+    blocks,
     docDefaults,
     pageWidth = 12240,
     docGrid,
@@ -46,7 +47,9 @@
     () => editor,
     () => canEdit,
   )
-  const initial = untrack(() => paragraphDraft(session.target, styles))
+  const initial = untrack(() =>
+    paragraphDraft(session.target, styles, session.target === editor ? blocks : undefined),
+  )
   const outlineEditable = outlineLevelOf(session.target).editable
   let draft = $state(structuredClone(initial))
   const touched = new Set<ParagraphField>()

@@ -491,7 +491,8 @@ describe('Smart Upscale & Enhance', () => {
       expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBe('cutout-client')
     for (const file of ['worker.ts', 'protocol.ts', 'RemoveBackgroundDialog.svelte', 'folder.ts'])
       expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBeUndefined()
-    expect(sharedLibraryChunk('/repo/packages/image-editor/src/size/resize.ts')).toBeUndefined()
+    // the step takes the resize from the chunk of sizes
+    expect(sharedLibraryChunk('/repo/packages/image-editor/src/size/resize.ts')).toBe('image-size')
   })
 })
 
@@ -514,19 +515,23 @@ describe('the image editor on use', () => {
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBe(
         'long-actions',
       )
-    for (const file of [
-      'selection.ts',
-      'keys.ts',
-      'editor/pointer.ts',
-      'editor/context.ts',
-      'shortcut-list.ts',
-    ])
+    for (const file of ['keys.ts', 'editor/pointer.ts', 'editor/context.ts', 'shortcut-list.ts'])
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBeUndefined()
   })
 
   it('pixels outside the canvas are a chunk of their own, as parts without the editor load them', () => {
-    for (const name of ['outside', 'doc-steps'])
+    for (const name of ['outside', 'doc-steps', 'whole'])
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${name}.ts`)).toBe('image-outside')
+  })
+
+  it('what a batch recipe shares with the editor is code without its screen: the document, texts and sizes, a chunk each', () => {
+    for (const [chunk, names] of Object.entries({
+      'image-document': ['doc', 'pixels', 'selection', 'paint', 'brush/start'],
+      'image-text': ['text/commit', 'text/layout'],
+      'image-size': ['size/resize', 'rotate/angle', 'text/affine'],
+    }))
+      for (const name of names)
+        expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${name}.ts`), name).toBe(chunk)
   })
 
   it('the pixel filters are one chunk, without what layer styles, looks or the dialog load alone', () => {

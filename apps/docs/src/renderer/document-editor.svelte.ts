@@ -108,7 +108,7 @@ export function createDocumentEditor(
         },
         // Word/web HTML cleanup: strip mso comments and <o:p>, unwrap <li><p>x</p></li>
         // (docListItem is an inline container; block-level p would shatter the list)
-        transformPastedHTML: (html) => pasting.now()?.transformPastedHTML(html) ?? html,
+        transformPastedHTML: (html, view) => pasting.now()?.transformPastedHTML(html, view) ?? html,
         // plain-text paste takes the insertion point's formatting like typing
         // (Word Keep Text Only) — the default parser misses storedMarks (r172)
         clipboardTextParser: (text, context, plain, view) =>

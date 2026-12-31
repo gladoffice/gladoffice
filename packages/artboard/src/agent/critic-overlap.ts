@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { sameJson } from '../export/glad-defaults'
+import { maySeeThrough } from '../utils/picture-header-size'
 import { clipPoly, polyArea, polyBox, polyHas, polyHolds, sampled, type Pt } from '../utils/polygon'
 import {
   area,
@@ -45,6 +46,7 @@ function glyphBox(t: TextInfo): Box {
 /** an opaque element painted over most of a text hides it, over part of its lines cuts it */
 export function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefined {
   const glyphs = glyphBox(t)
+  let unsure: Parameters<typeof push>[1] | undefined
   for (const it of c.items) {
     if (it.order <= t.item.order || it.opacity < 0.9) continue
     const el = it.el
@@ -66,7 +68,19 @@ export function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefin
     )
     if (!cut || cut[2] <= 0 || cut[3] <= 0) continue
     const uncover = coverFix(c, t.item, it)
+    const seeThrough = maySeeThrough(pictureOf(el))
     if ((deg ? Math.min(polyArea(part), area(cut)) : area(cut)) >= 0.5 * area(glyphs)) {
+      if (seeThrough) {
+        unsure ??= {
+          check: 'overlap',
+          severity: 'warn',
+          ids: [t.el.id, el.id],
+          box: glyphs,
+          message: `text "${t.text.slice(0, 24)}" may be hidden under ${el.type} ${el.id}, drawn above it: the picture can have see-through parts`,
+          fix: `look at the page; where the picture covers the text, ${uncover.fix}`,
+        }
+        continue
+      }
       push(c, {
         check: 'overlap',
         severity: 'error',
@@ -81,7 +95,12 @@ export function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefin
     // glyphs by a twentieth of the size (a card over a title's last line, live check
     // 2026-11-07; a sliver of the area of a long text, so the share of the whole never caught
     // it). A picture may be a cut-out over a title's edge by design, so only shapes count.
-    if (el.type !== 'shape' || cut[2] < 0.25 * glyphs[2] || cut[3] < Math.max(2, 0.05 * t.maxSize))
+    if (
+      el.type !== 'shape' ||
+      seeThrough ||
+      cut[2] < 0.25 * glyphs[2] ||
+      cut[3] < Math.max(2, 0.05 * t.maxSize)
+    )
       continue
     push(c, {
       check: 'overlap',
@@ -93,8 +112,13 @@ export function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefin
     })
     return 'partly'
   }
+  if (unsure) push(c, unsure)
   return undefined
 }
+
+/** the picture an element is filled with */
+const pictureOf = (el: Item['el']) =>
+  el.type === 'image' ? el.src : el.type === 'shape' ? (el.fillImage?.src ?? '') : ''
 
 /** a finding's fix in words, and as the ops to try */
 type Fix = { fix: string; tries?: FixOp[][] }
@@ -188,7 +212,8 @@ export function checkCrossing(c: Ctx, t: TextInfo): void {
       el.type === 'shape'
         ? !!el.fillImage?.src || (fillColor(el.fill)?.a ?? 0) >= 0.9
         : el.type === 'image' && !!el.src
-    if (opaque && holdsText(it, glyphs, t)) ground = Math.max(ground, it.order)
+    if (opaque && holdsText(it, glyphs, t) && !maySeeThrough(pictureOf(el)))
+      ground = Math.max(ground, it.order)
   }
   for (const it of c.items) {
     const el = it.el

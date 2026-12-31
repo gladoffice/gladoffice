@@ -427,6 +427,12 @@ weaker than the same note at velocity 1`). Up to velocity 1 nothing changes.
   slurred notes like the other winds (up to 18 dB too soft before); a separate `cello` note from
   C4 to F5 no longer starts with a noise tick (`music synth starts a separate cello note from C4
 to F5 without a noise tick`).
+- **Correction of 2026-12-30, one fingerprint written again:** at 22,050 Hz many notes of
+  `celesta`, `glockenspiel`, `musicBox`, `vibraphone` and `marimba` were not finite numbers, as
+  their top noise band begins above half that rate. At 44,100 Hz, the rate of playback and
+  export, not a bit changes. The `glockenspiel` fingerprint, taken at 22,050 Hz, had recorded the
+  fault as silence. Test: `no preset renders a non-finite sample at 22,050 or 44,100 Hz`
+  (`tests/presets.test.ts`).
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.

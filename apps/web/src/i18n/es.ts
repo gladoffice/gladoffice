@@ -73,7 +73,7 @@ export default {
   untitled_audio: 'Audio sin título',
   label_subtitles: 'Subtítulos',
   action_subtitles: 'Nuevos subtítulos',
-  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su video',
+  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su vídeo',
   untitled_subtitles: 'Subtítulos sin título',
   label_scene3d: '3D',
   action_scene3d: 'Nueva escena 3D',
@@ -343,6 +343,7 @@ export default {
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   errorDiskFull:
     'El disco está lleno. Libera espacio e inténtalo de nuevo, o guarda un documento abierto en otro lugar con «Guardar como».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Este navegador no permite guardar la elección de idioma.',
   recoveryAvailable: 'Hay una copia de recuperación local de «{name}».',
   recoveryAvailableMany: 'Trabajo sin guardar de una sesión anterior: {n} documentos.',
@@ -884,6 +885,8 @@ export default {
   hiddenDataRemove: 'Quitar',
   hiddenDataRemoved:
     'Se quitaron los datos ocultos. Se volvió a abrir el documento y se reinició el historial de Deshacer.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'No se pudo inspeccionar el documento: {error}',
   hiddenDataChanged:
     'El documento cambió mientras se quitaban los datos ocultos, así que no se quitó nada. Inténtalo de nuevo.',

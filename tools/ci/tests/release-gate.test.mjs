@@ -390,7 +390,10 @@ test('a web release needs no desktop run:the desktop packages are the Desktop su
   assert.match(desktopSuite, /^on:\n {2}workflow_dispatch:\n/m)
   assert.doesNotMatch(desktopSuite, /^ {2}(push|pull_request|workflow_run|schedule|release):/m)
   // its run name carries the systems it built, which the gate reads back
-  assert.match(desktopSuite, /^run-name: Desktop suite \(\$\{\{ inputs\.systems \}\}\)$/m)
+  assert.match(
+    desktopSuite,
+    /^run-name: Desktop suite \(\$\{\{ inputs\.new-packages == 'none' && inputs\.systems /m,
+  )
   assert.deepEqual(desktopSystemsOf('Desktop suite (linux,windows,macos)'), [
     'linux',
     'windows',
@@ -402,6 +405,8 @@ test('a web release needs no desktop run:the desktop packages are the Desktop su
     'Release suite (full)',
     undefined,
     'Desktop suite (linux) x',
+    // packages no release carries yet, which build no system (desktop-suite.yml, new-packages)
+    'Desktop suite (new packages rpm,macos-x64)',
   ])
     assert.deepEqual(desktopSystemsOf(title), [], String(title))
   // the web suites build no desktop package

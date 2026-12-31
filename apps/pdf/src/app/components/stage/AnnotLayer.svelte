@@ -3,10 +3,11 @@
   import { ANNOT, type AnnotationInfo } from '@/engine/pdfium/annots';
   import { deviceRectToPage, rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
   import { documentStore } from '@/app/stores/documentStore';
-  import { annotationStore } from '@/app/stores/annotationStore';
+  import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
   import {
     annotationActions,
+    placeOf,
     pageAnnotations,
     rgbToHex,
   } from '@/app/annotations/annotationActions';
@@ -121,8 +122,8 @@
 
 <div class="annot-layer" style:pointer-events="none" data-testid={`annot-layer-${pageIndex}`}>
   {#each items as { info, device } (info.index)}
-    {@const isSel = selected?.pageIndex === pageIndex && selected.name === info.name}
-    {@const isEditing = isSel && editing?.name === info.name}
+    {@const isSel = isAnnotation(selected, pageIndex, info)}
+    {@const isEditing = isSel && isAnnotation(editing, pageIndex, info)}
     {@const box = drag && drag.index === info.index ? drag.preview : device}
     {@const isNote = info.subtype === ANNOT.TEXT}
     {@const isRedact = info.subtype === ANNOT.REDACT}
@@ -150,7 +151,7 @@
             if (info.subtype === ANNOT.INK) void annotationActions.remove(pageIndex, info.index);
             return;
           }
-          annotationStore.getState().select({ pageIndex, index: info.index, name: info.name });
+          annotationStore.getState().select(placeOf(pageIndex, info));
           if (!MOVABLE.has(info.subtype) || isEditing) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag = {

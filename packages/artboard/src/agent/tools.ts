@@ -238,7 +238,7 @@ export function artboardTools(): ArtboardTools {
         {
           type: 'object',
           properties: {
-            layout: { type: 'string', description: 'layout id or name (see design_read layouts)' },
+            layout: { type: 'string', description: 'layout id or name (design_read)' },
             after: { type: 'integer', description: '0-based slide index (default: the last)' },
           },
         },

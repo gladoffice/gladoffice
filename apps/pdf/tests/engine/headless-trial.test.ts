@@ -7,7 +7,7 @@ import { applyPdfOps, type PdfApplyEnv } from '@/headless/apply';
 import { pdfConversionLosses, pdfPagePixels } from '@/headless/convert';
 import { readPdfSections } from '@/headless/read-sections';
 import { readFields } from '@/engine/pdfium/forms';
-import { calloutEnd } from '@/engine/pdfium/annots';
+import { calloutEnd } from '@/engine/pdfium/annot-geometry';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { makeFixture } from './helpers/fixtures';
 import { formScriptPdf, SAMPLE_FIELDS } from './helpers/formScriptFixture';

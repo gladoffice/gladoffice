@@ -309,6 +309,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       keys.get(staff) ?? keys.get('') ?? { fifths: 0, concert: 'C major' }
     /** staves whose text crescendo has dashes still running, and their number */
     const openDashes = new Map<string, string>()
+    /** the dashes started and not stopped yet, `staff:number`, whatever their words */
+    const startedDashes = new Set<string>()
     /** staves whose rit. or accel. has dashes still running */
     const rampDashes = new Map<string, { ramp: RampWord; number: string }>()
     /** a trill whose wavy line is open, by staff: where its note ends */
@@ -385,7 +387,10 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       const direction = (result: DirectionResult, at: number) => {
         const staff = result.staff ?? '1'
         const stops = result.dashesStop
-        if (stops && openDashes.get(staff) === stops) {
+        // MuseScore can write a line's stop under another number than its start: a stop that
+        // nothing started ends the crescendo that is open
+        const orphan = stops !== undefined && !startedDashes.delete(`${staff}:${stops}`)
+        if (stops && openDashes.has(staff) && (orphan || openDashes.get(staff) === stops)) {
           openDashes.delete(staff)
           result.marks.push({
             at,
@@ -411,6 +416,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             ...(restoring ? { bpm: result.tempo } : {}),
           })
         if (restoring) delete result.tempo
+        if (result.dashesStart) startedDashes.add(`${staff}:${result.dashesStart}`)
         for (const mark of result.marks)
           if (mark.marks.hairpinText?.dashes) openDashes.set(mark.staff, result.dashesStart ?? '1')
           else if (mark.marks.hairpin === 'cresc' || mark.marks.hairpin === 'dim')

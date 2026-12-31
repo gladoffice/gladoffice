@@ -126,6 +126,7 @@ export default {
   'ribbon.protect.redactText': 'تحديد النص',
   'ribbon.protect.redactArea': 'تحديد منطقة',
   'ribbon.protect.applyRedactions': 'تطبيق',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'إزالة البيانات الوصفية',
   'ribbon.layout.insert': 'إدراج',
   'ribbon.layout.delete': 'حذف',
@@ -349,6 +350,13 @@ export default {
   'dialogs.properties.encrypted': 'مشفّر',
   'dialogs.properties.notEncrypted': 'غير مشفّر',
   'dialogs.properties.signatures': 'التوقيعات الرقمية',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': 'الحماية بكلمة مرور',
   'dialogs.protect.body': 'تشفير المستند باستخدام AES-256.',
   'dialogs.protect.userPassword': 'كلمة المرور للفتح',
@@ -391,6 +399,24 @@ export default {
   'dialogs.applyRedactions.removed': 'أُزيلت أيضًا حقول النماذج والتعليقات: {items}',
   'dialogs.applyRedactions.elsewhere': 'لا يزال النص المحجوب موجودًا في: {places}',
   'dialogs.applyRedactions.unsearched': 'لم يتم البحث في: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'ملف PDF هذا موقّع رقميًا. تؤدي إزالة بياناته الوصفية إلى إعادة كتابة الملف بالكامل، فتصبح توقيعاته غير صالحة.',
   'dialogs.createId.title': 'هوية رقمية جديدة',
@@ -663,6 +689,7 @@ export default {
   'forms.xfa.saveMessage':
     'قد يؤدي حفظ ملف PDF هذا إلى فقدان بيانات نموذج XFA. احتفظ بنسخة من الملف الأصلي قبل المتابعة.',
   'forms.xfa.continueSave': 'حفظ على أي حال',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'تمت إزالة البيانات الوصفية للمستند.',
   'protect.alreadyEncrypted': 'المستند محمي بالفعل. أزل الحماية أولًا لتغييرها.',
   'protect.signHint': 'اسحب مربعًا لتوقيع مرئي، أو انقر على الصفحة لتوقيع غير مرئي.',

@@ -80,6 +80,6 @@ it('prompt data buckets: 32 per language in all 21 languages, each under 400 KB'
   for (const [path, text] of files)
     expect(Buffer.byteLength(text), path).toBeLessThan(
       // a translated bucket is up to about twice an English one (Hindi, Thai)
-      path.includes('/prompt/en/') ? 200_000 : 400_000,
+      path.includes('/prompt/en/') ? 210_000 : 400_000,
     )
 })

@@ -339,6 +339,7 @@ export default {
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
   errorDiskFull:
     'Dysk jest pełny. Zwolnij miejsce i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą polecenia „Zapisz jako”.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Ta przeglądarka nie pozwala zapisać wyboru języka.',
   recoveryAvailable: 'Dostępna jest lokalna kopia odzyskiwania „{name}”.',
   recoveryAvailableMany: 'Niezapisana praca z wcześniejszej sesji. Liczba dokumentów: {n}.',
@@ -875,6 +876,8 @@ export default {
   hiddenDataRemove: 'Usuń',
   hiddenDataRemoved:
     'Ukryte dane zostały usunięte. Dokument został ponownie otwarty. Polecenie „Cofnij” obejmuje teraz tylko nowe zmiany.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Nie udało się sprawdzić dokumentu: {error}',
   hiddenDataChanged:
     'Podczas usuwania ukrytych danych dokument się zmienił, więc nic nie usunięto. Spróbuj ponownie.',

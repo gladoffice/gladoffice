@@ -58,6 +58,7 @@ import { pageAnchorName } from '../ir'
 import type { UnicodeScript } from '../script'
 import { isEastAsianScript, isNoSpaceScript } from '../script'
 import { isOutsideMargins } from '../glad/margins'
+import { pageNumberingXml, type PageNumbering } from '../glad/page-numbers'
 
 const PT_TO_TWIPS = 20
 const PT_TO_PX = 96 / 72
@@ -1322,6 +1323,7 @@ function sectionBreakParagraph(
   geo: PageGeometry,
   startType: 'nextPage' | 'continuous',
   titlePg = false,
+  numbering: Partial<PageNumbering> = {},
 ): SaveBlock {
   const s = geo.section
   const orient = sig.pageWidthTwips > sig.pageHeightTwips ? ' w:orient="landscape"' : ''
@@ -1333,6 +1335,7 @@ function sectionBreakParagraph(
     `<w:pgMar w:top="${s.marginTop}" w:right="${s.marginRight}"` +
     ` w:bottom="${s.marginBottom}" w:left="${s.marginLeft}"` +
     ` w:header="${s.headerDist ?? 708}" w:footer="${s.footerDist ?? 708}" w:gutter="0"/>` +
+    pageNumberingXml(numbering) +
     colsXml(sig) +
     (titlePg ? '<w:titlePg/>' : '') +
     (sig.bidi ? '<w:bidi/>' : '') +
@@ -1811,6 +1814,8 @@ export function pagesToSaveBlocks(
   footnotes?: NoteInfo[]
   /** re-emitted page furniture (P17): header/footer parts + first-page flags */
   hf?: FurnitureHfSave
+  /** the last section's page numbering */
+  pgNumType?: SaveOptions['pgNumType']
 } {
   const geo = computeGeometry(pages)
   // header/footer re-emission first: it sets pgMar header/footer distances on
@@ -1819,6 +1824,7 @@ export function pagesToSaveBlocks(
   // multi-section docs put w:titlePg on the FIRST section's sectPr (the
   // SaveOptions flag only reaches the trailing one); consumed on first use
   let titlePgPending = hf?.titlePg === true
+  let pageNumbering: Partial<PageNumbering> = furnitureHf.find((s) => s.numbering)?.numbering ?? {}
   const numbering = new ListNumbering()
   const blocks: SaveBlock[] = []
   // OOXML forbids table-after-table and a table as the last body element
@@ -1863,7 +1869,8 @@ export function pagesToSaveBlocks(
       sig.pageWidthTwips = curSig.pageWidthTwips
       sig.pageHeightTwips = curSig.pageHeightTwips
     }
-    blocks.push(sectionBreakParagraph(curSig, geo, curStart, titlePgPending))
+    blocks.push(sectionBreakParagraph(curSig, geo, curStart, titlePgPending, pageNumbering))
+    pageNumbering = { fmt: pageNumbering.fmt }
     // the break paragraph closes the PREVIOUS page; the new page starts after it
     if (atPageStart) {
       const cur = curRange()
@@ -2507,6 +2514,7 @@ export function pagesToSaveBlocks(
     blocks,
     section,
     ...(hfOut !== undefined ? { hf: hfOut } : {}),
+    ...(pageNumberingXml(pageNumbering) ? { pgNumType: pageNumbering } : {}),
     ...(sectionBreaks > 0 ? { sectionStartType: curStart } : {}),
     ...(numberingOptions !== undefined ? { numbering: numberingOptions } : {}),
     ...(footnotes.length > 0 ? { footnotes } : {}),
@@ -2575,10 +2583,8 @@ export async function rebuildDocx(pages: IrPage[], opts: RebuildOptions = {}): P
   // uninstalled families → metric-compatible stand-ins (P21 A); the assembly
   // loop then preflights every line against its output column's real width
   applyOutputFontSubstitutions(pages, opts.furnitureHf ?? [])
-  const { blocks, section, sectionStartType, numbering, footnotes, hf } = pagesToSaveBlocks(
-    pages,
-    opts.furnitureHf ?? [],
-  )
+  const { blocks, section, sectionStartType, numbering, footnotes, hf, pgNumType } =
+    pagesToSaveBlocks(pages, opts.furnitureHf ?? [])
   const parsed = await parseDocx(await buildBlankDocx())
   const pageColor = dominantBgColor(pages)
   return saveDocx(parsed, blocks, {
@@ -2593,5 +2599,6 @@ export async function rebuildDocx(pages: IrPage[], opts: RebuildOptions = {}): P
     ...(hf?.footerFirst !== undefined ? { footerFirst: hf.footerFirst } : {}),
     ...(hf?.titlePg === true ? { titlePg: true } : {}),
     ...(hf !== undefined ? { hfAllSections: true } : {}),
+    ...(pgNumType !== undefined ? { pgNumType } : {}),
   })
 }

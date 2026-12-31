@@ -4,6 +4,7 @@
   import { t } from '@/web-svelte/reactive';
   import {
     BadgeCheck,
+    BrushCleaning,
     Eraser,
     FileKey2,
     KeyRound,
@@ -89,6 +90,15 @@
     disabled={d}
     onclick={() => void removeMetadata()}
     testId="protect-remove-metadata"
+  />
+  <RibbonButton
+    icon={BrushCleaning}
+    label={t('ribbon.protect.hiddenData')}
+    command="ribbon.protect.hiddenData"
+    disabled={d || encrypted}
+    onclick={() => openDialog('hiddenData')}
+    testId="protect-hidden-data"
+    hint={encrypted ? t('protect.alreadyEncrypted') : undefined}
   />
 </RibbonGroup>
 <RibbonGroup label={t('ribbon.groups.signatures')}>

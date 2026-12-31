@@ -31,7 +31,7 @@ version/architecture, launcher identity (the desktop file named by the Linux app
 exact `Exec=/opt/GladOffice/gladoffice %F`, MIME associations,
 resolved template values and the executable ELF. It also checks these Linux-only
 payload requirements, which `scripts/package.mjs` hands electron-builder as the `.deb`'s
-`fpm` file mappings (the `.rpm` gets the same in Beta):
+`fpm` file mappings (the `.rpm` gets the same, and the inspector reads it too):
 
 - `apps/desktop/resources/com.gladoffice.GladOffice.xml` is installed at
   `/usr/share/mime/packages/com.gladoffice.GladOffice.xml`.
