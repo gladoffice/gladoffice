@@ -294,7 +294,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, and accessibility (alternative text, headings, table header rows, contrast, link texts, language, title), with the op that settles a finding in suggest; on a .gladdoc first its files (a merge conflict marker, with file and line).',
+      'Checks a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, and accessibility (alternative text, headings, table headers, contrast, link texts, language, title), with the op that settles a finding in suggest; on a .gladdoc first its files (merge conflict markers).',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: ['password'],
   },
@@ -402,7 +402,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
+      'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet, up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: [
       'sheet',
@@ -454,7 +454,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow, columns mixing numbers and text, numbers stored as text; on a .gladsheet first its files (a merge conflict marker with file and line, rows and formulas to review after a git merge).',
+      'Checks an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken names, chart references, number overflow, mixed columns, numbers stored as text, and accessibility (alternative text, sheet names, table headers, merged cells, colours); on a .gladsheet first its files (merge conflict markers, rows and formulas to review after a git merge).',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: ['password'],
   },
@@ -507,7 +507,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'audit',
     readOnly: true,
     description:
-      'Layout audit of a .pptx per slide: text overflow, out-of-bounds or off-slide elements, overlaps and stretched pictures (aspect off the cropped source by over 5%), with element ids and a suggested setTransform op for slides_apply. Heuristic glyph widths.',
+      'Layout audit of a .pptx per slide: text overflow, elements off the slide, overlaps and stretched pictures (by over 5%), with element ids and a suggested setTransform op for slides_apply. Heuristic glyph widths.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       'slide',
@@ -525,9 +525,9 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a deck-flow file on disk: an outline.json (core hook and page plan) or one page spec, checked against outline.json and style.md beside it or one folder up. The deck_* tools call this for you; use it for files written by other means.',
-    positionals: [{ key: 'file', description: 'path of outline.json or a page .json' }],
-    options: [{ key: 'outline_file', option: 'outline' }, 'page'],
+      'Accessibility of a .pptx (titles, alternative text, table headers, contrast, reading order), or a deck-flow file: outline.json or one page spec, against outline.json and style.md beside it or one folder up (the deck_* tools do this for theirs).',
+    positionals: [{ key: 'file', description: 'path of the .pptx or .json' }],
+    options: ['password', { key: 'outline_file', option: 'outline' }, 'page'],
   },
   {
     name: 'slides_replace',

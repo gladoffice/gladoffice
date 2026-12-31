@@ -243,7 +243,8 @@ const TYPE_KEYS: Partial<Record<CanvasElement['type'], SettableKey[]>> = {
     'borderWidth',
     'pixelated',
   ],
-  group: ['section'],
+  group: ['section', 'alt'],
+  chart: ['alt'],
   table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
   media: ['loop', 'volume', 'fit', 'cropX', 'cropY', 'cropScale', 'filters'],
 }
@@ -489,12 +490,12 @@ export function issueMessage(issue: z.core.$ZodIssue): string {
 export const designElementFields = (): string[] => [
   'Element fields by type (updateElement.set / addElement.element):',
   `  any: ${COMMON_KEYS.map(fieldLabel).join(', ')}`,
-  ...(['text', 'shape', 'line', 'image', 'group', 'table', 'media'] as const).map(
+  ...(['text', 'shape', 'line', 'image', 'group', 'table', 'chart', 'media'] as const).map(
     (type) => `  ${type}: ${TYPE_KEYS[type]!.map(fieldLabel).join(', ')}`,
   ),
   `  role: ${ELEMENT_ROLES.join(', ')}.`,
   `  section: ${SECTION_KINDS.join(', ')}; group with role "section" only.`,
-  '  alt: up to 250 characters on images; empty for decoration.',
+  "  alt: up to 250 characters on images, charts and groups (a group's speaks for all in it); empty for decoration.",
   '  addElement groups take children described like elements, with positions relative to the group.',
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these; rounded corners are rounded-rect (radius is a picture's).`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',

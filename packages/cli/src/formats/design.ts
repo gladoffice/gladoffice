@@ -413,6 +413,7 @@ export const DESIGN_CHECKS = [
   'shape ids, line caps, image sources, links and animations',
   'text overflow and off-page elements (estimates)',
   'layout critic: overflow, letter spacing, off-page, overlap, text on pictures, contrast, small text, orphans, kinsoku, alignment, gaps, empty areas, fonts, colours, stretched and upscaled pictures, site pages no link reaches (guide design check)',
+  'accessibility of a presentation: slide titles, alt text, table headers, reading order (accessibility: true)',
   'video motion: still stretches, end hold, crossfades and uniform slow pushes (motion fail), pacing, camera, type, photos and the beat (detail.motion)',
   "video and audio clips: each one's length, size, sound and bytes (the frames and sound inside a clip are not checked)",
 ]

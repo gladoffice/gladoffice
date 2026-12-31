@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Accessibility of the user's documents: Docs and PDF
+# Accessibility of the user's documents
 
 Part A (the checker in Docs) and part B (tagged PDF from Docs) are built; every PDF export of Docs is
 tagged, without an option. **Part C (the PDF editor)**: the report (2026-12-30) and its
 repairs (2026-12-31) are built. The interface's own accessibility is
-[accessibility.md](accessibility.md). Exported websites and apps, Slides and Sheets are not in
-this design.
+[accessibility.md](accessibility.md). **Parts D and E (2026-12-31)** are the checker in Slides and
+Sheets. Exported websites and apps are not in this design.
 
 ## What is missing today
 
@@ -149,6 +149,47 @@ Tests: `apps/pdf/tests/engine/accessibility-fix.test.ts` (read back with pdf-lib
   object, unused on its page; a `P` element with it; its entry in the parent tree (a new
   `StructParents` where the page has none); and a place among its page's elements, by where the text
   stands. Moving, undoing and deleting that text have to keep them in step. About 300 lines, a job of its own.
+
+## Part D: presentations
+
+The measure is the published rules of Office's own checker, "Rules for the Accessibility Checker"
+(https://support.microsoft.com/en-us/office/rules-for-the-accessibility-checker-651e08f2-0fc3-4e10-aaca-74b4a67101c1,
+read 2026-12-31). One core function, `checkDeck` in `packages/artboard/src/agent/accessibility.ts`, over
+the document model and the design critic's findings (its contrast is the only contrast measured).
+
+| Rule               | Finding                                                                     | Fix                                      |
+| ------------------ | --------------------------------------------------------------------------- | ---------------------------------------- |
+| `no_slide_title`   | a slide with something on it and no text whose role or placeholder is title | none: the words are the author's         |
+| `duplicate_title`  | a title that an earlier slide has too                                       | none                                     |
+| `missing_alt_text` | a picture, chart or diagram without alt text, not marked decorative         | a text field, or Decorative              |
+| `table_header`     | a table whose first row names its columns and is not marked as header       | the table's Header row                   |
+| `low_contrast`     | the critic's `contrast` and `text-on-picture`, errors and warnings          | none: the colour is the author's         |
+| `reading_order`    | a text read after one that stands wholly below it in the same column        | none: the order is also what covers what |
+
+- Hidden slides and elements are not checked, nor what the master draws, decoration (`deco`), an
+  empty picture frame, an equation (its LaTeX is its text) and a QR code.
+- Alternative text is `alt` of an image, a chart or a group (.glad 6.1; `""` is decorative). A group
+  with it speaks for everything in it. In a .pptx it is `descr` and `adec:decorative` of the shape's
+  `p:cNvPr`, read and written in place for all three. A group that PowerPoint cannot hold is written as
+  loose shapes and loses it, as it loses its name.
+- The table's Header row is written to a .pptx as `firstRow`.
+- Slides are read in the order of their layers. The rule speaks at most once a slide, and only of
+  texts one above the other: columns, cards and labels beside each other have no sure order. The brand
+  line, footers and page numbers are left out, and a line above the title may be read after it.
+  Measured 2026-12-31 on 527 of our deck templates: 202 of 3,466 slides, those looked at being true.
+- **Not told:** whether a video has speech, so subtitles are not asked for; section names; the alt
+  text of shapes, videos and 3D models.
+
+**Where it shows.** File › Check accessibility, below Check design, in presentations: the panel of Docs
+(`@gladoffice/ui/svelte/AccessibilityFindings.svelte`, its texts beside it), which follows the document.
+Every fix is an op of `design_apply` and one undo step. The assistant's `design_check` gives the findings as
+`accessibility`; `slides check <deck.pptx>` and `design check <deck.glad>` (MCP `slides_check`, `design_check`)
+list them marked `accessibility: true`, with the op in `suggest` where there is one. A .pptx takes alternative
+text through `setElementAltText` (`text`, or `decorative: true`) of `slides apply`.
+
+Tests: `packages/artboard/src/agent/accessibility.test.ts`,
+`packages/artboard/src/components/panels/AccessibilityPanel.test.ts`,
+`packages/pptx-artboard/tests/alt-text.test.ts`, `packages/cli/tests/slides-accessibility.test.ts`.
 
 ## Order and total
 

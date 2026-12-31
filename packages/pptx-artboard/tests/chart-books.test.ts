@@ -565,7 +565,7 @@ it('a chart written again keeps its alternative text, and a new one has none', a
   const { doc, base } = await open(zipSync(zip))
   const charts = chartsIn(doc.pages[0]!.elements)
   for (const { chart } of charts) chart.legend = 'right'
-  doc.pages[0]!.elements.push(newChart(charts[0]!), copyOf(charts[0]!))
+  doc.pages[0]!.elements.push({ ...newChart(charts[0]!), alt: undefined }, copyOf(charts[0]!))
   const saved = await savePptxOnto(doc, base)
   const frames = strFromU8(unzipSync(saved.bytes)[part]!).match(/<p:graphicFrame>.*?<p:nvPr/gs)!
   expect(frames.map((xml) => /\bdescr="[^"]*"/.exec(xml)?.[0])).toEqual([

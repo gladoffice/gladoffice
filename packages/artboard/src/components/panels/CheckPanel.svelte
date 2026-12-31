@@ -1,73 +1,35 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { untrack } from 'svelte'
-  import { critiqueInApp } from '../../agent/design-check'
   import { applyFix } from '../../agent/design-fix'
   import type { CriticIssue } from '../../agent/critic-types'
   import { t } from '../../i18n'
   import { editor } from '../../store/editorStore.svelte'
   import type { Page } from '../../types'
-  import { pathTo } from '../../utils/deep-select'
   import { findElement } from '../../utils/pages'
   import { CHECK_TITLES } from './check-titles'
+  import { followCritic } from './follow-critic.svelte'
   import { labelOf } from './elementLabel'
+  import { selectFound } from './select-found'
 
   /**
    * Check design (docs/spec/editors/design-editing.md, Check design): the design critic's
    * errors and warnings, page by page, each with the fix the critic tried out.
    */
-  let found = $state.raw(new Map<Page, CriticIssue[]>())
-  let failed = $state(false)
-  /** the page size the findings are for: a resize can keep the page objects */
-  let size = ''
+  const critic = followCritic((issue) => !!CHECK_TITLES[issue.check])
   const doc = $derived(editor.doc)
-  const waiting = $derived(!failed && doc.pages.some((page) => !found.has(page)))
   const lists = $derived(
     doc.pages.flatMap((page, index) => {
-      const issues = found.get(page)
+      const issues = critic.found.get(page)
       return issues?.length ? [{ page, index, issues }] : []
     }),
   )
-
-  // an edit makes a new page object, so only the pages it changed are checked again
-  $effect(() => {
-    const now = doc
-    if (size !== (size = `${now.width}×${now.height}`)) found = new Map()
-    let stopped = false
-    const timer = setTimeout(async () => {
-      for (const [index, page] of now.pages.entries()) {
-        if (untrack(() => found.has(page))) continue
-        const issues = await critiqueInApp(now, [index]).then(
-          (result) => result.issues,
-          () => undefined,
-        )
-        if (stopped) return
-        failed = !issues
-        if (!issues) return
-        const kept = [...untrack(() => found)].filter(([old]) => now.pages.includes(old))
-        found = new Map(kept).set(
-          page,
-          issues.filter((i) => i.severity !== 'info' && CHECK_TITLES[i.check]),
-        )
-      }
-    }, 300)
-    return () => {
-      stopped = true
-      clearTimeout(timer)
-    }
-  })
 
   const nameOf = (page: Page, issue: CriticIssue) => {
     const el = issue.ids[0] ? findElement(page, issue.ids[0]) : undefined
     return el ? labelOf(el) : ''
   }
 
-  function show(index: number, issue: CriticIssue) {
-    if (editor.pageIndex !== index) editor.setPageIndex(index)
-    // an element inside a group is shown by its group
-    const tops = issue.ids.flatMap((id) => pathTo(editor.page, id)[0] ?? [])
-    editor.select([...new Set(tops.filter((el) => !el.locked).map((el) => el.id))])
-  }
+  const show = (index: number, issue: CriticIssue) => selectFound(index, issue.ids)
 
   function fix(index: number, issue: CriticIssue) {
     const next = applyFix(editor.doc, index, issue.ops!)
@@ -77,11 +39,11 @@
   }
 </script>
 
-<div class="check-panel" data-check-panel aria-busy={waiting}>
+<div class="check-panel" data-check-panel aria-busy={critic.waiting}>
   <p class="muted" role="status">
-    {#if failed}
+    {#if critic.failed}
       {t('The design could not be checked')}
-    {:else if waiting}
+    {:else if critic.waiting}
       {t('Checking…')}
     {:else if !lists.length}
       {t('No problems found')}

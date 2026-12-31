@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A website's fields as a .glad file opens: its settings (keepSite) and its semantic fields
-// (docs/spec/template-semantics.md, Semantic websites, New fields): a picture's `alt` (an
-// image's, a string of at most 250 characters) and a page's `post` (well formed, else dropped).
+// (docs/spec/template-semantics.md, Semantic websites, New fields): a picture's, chart's or
+// group's `alt` (a string of at most 250 characters) and a page's `post` (well formed, else dropped).
 import { cleanPost } from '../site/posts'
 import { keepSite } from '../site/settings'
 import type { ArtboardDocument } from '../types'
@@ -19,7 +19,8 @@ export function keepWebsite(doc: ArtboardDocument): void {
     forEachElement(page, (el) => {
       const e = el as { alt?: unknown }
       if (e.alt === undefined) return
-      if (el.type === 'image' && typeof e.alt === 'string') el.alt = e.alt.slice(0, 250)
+      if (/^(image|chart|group)$/.test(el.type) && typeof e.alt === 'string')
+        e.alt = e.alt.slice(0, 250)
       else delete e.alt
     })
   }

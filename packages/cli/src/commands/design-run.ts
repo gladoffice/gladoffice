@@ -2,7 +2,8 @@
 import { mkdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { checkResult, type IssueDraft } from '../check'
+import { checkResult, excerpt, type IssueDraft } from '../check'
+import { checkDeck, CONTRAST_CHECKS } from '@gladoffice/artboard/agent/accessibility'
 import {
   applyDesignOps,
   assertNotOverNewer,
@@ -462,6 +463,7 @@ async function designFindings(
     estimate: true,
     ...(only === undefined ? {} : { pages: [only] }),
   })
+  const deck = doc.kind === 'deck'
   // a video's motion (docs/spec/motion/checker.md)
   const motion = motionHints(doc, ctx.env)
   const drafts: IssueDraft[] = [
@@ -488,7 +490,20 @@ async function designFindings(
       // the critic is shared with the app, whose tools its advice may name
       fix: i.fix && outsideApp(i.fix, 'cli'),
       ...(i.ops ? { ops: i.ops } : {}),
+      ...(deck && CONTRAST_CHECKS.has(i.check) ? { accessibility: true as const } : {}),
     })),
+    ...(deck ? checkDeck(doc) : [])
+      .filter(({ page }) => only === undefined || page === only)
+      .map(({ rule, page, ids, message, text, fix }) => ({
+        code: rule,
+        level: 'info' as const,
+        accessibility: true as const,
+        path: `page ${page}`,
+        ...(ids.length ? { ids } : {}),
+        message,
+        ...(text ? { context: excerpt(text, 80) } : {}),
+        ...(fix ? { suggest: fix } : {}),
+      })),
   ]
   return { issues, motion, drafts }
 }

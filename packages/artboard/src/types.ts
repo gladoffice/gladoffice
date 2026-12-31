@@ -18,7 +18,7 @@ import type { ChartData } from './types-chart'
 export * from './types-chart'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
-import type { GroupArrangement } from './types-group'
+import type { Described, GroupArrangement } from './types-group'
 import type {
   AnimationEffect,
   DocMotion,
@@ -1105,7 +1105,7 @@ export interface TableElement extends ElementBase, TableTextStyle {
   rtl?: boolean
 }
 
-export interface ChartElement extends ElementBase {
+export interface ChartElement extends ElementBase, Described {
   type: 'chart'
   chart: ChartData
 }

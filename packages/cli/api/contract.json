@@ -177,6 +177,7 @@
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
+        "notes": "switch",
         "ocr-lang": "value",
         "out": "value",
         "page-size": "value",
@@ -201,7 +202,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names] [--ids a,b | --artboards] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--notes] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names] [--ids a,b | --artboards] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -332,6 +333,7 @@
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
+        "notes": "switch",
         "ocr-lang": "value",
         "out": "value",
         "page": "value",
@@ -629,7 +631,7 @@
         "texts": "switch",
         "units": "value"
       },
-      "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>"
+      "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json>"
     },
     "subtitles": {
       "options": {
@@ -28950,6 +28952,14 @@
         },
         "group": "element"
       },
+      "setElementAltText": {
+        "fields": {
+          "decorative": {},
+          "target": {},
+          "text": {}
+        },
+        "group": "element"
+      },
       "setFill": {
         "fields": {
           "fill": {},
@@ -35236,6 +35246,9 @@
         "no_sound": {
           "type": "boolean"
         },
+        "notes": {
+          "type": "boolean"
+        },
         "ocr_lang": {
           "type": "string"
         },
@@ -37255,6 +37268,9 @@
         "page": {
           "minimum": 0,
           "type": "integer"
+        },
+        "password": {
+          "type": "string"
         }
       }
     },

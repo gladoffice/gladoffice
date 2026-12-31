@@ -97,6 +97,7 @@ gladoffice slides audit deck.pptx [--slide 0] --json        # overflow, off-slid
 gladoffice create --type pptx --ops deck.json --out deck.pptx
 gladoffice create --type pptx --spec deck/pages --outline deck/outline.json --out deck.pptx --audit
 gladoffice slides check deck/outline.json | deck/pages/03.json [--page 2]   # outline rules / build + audit one page file
+gladoffice slides check deck.pptx --json                     # accessibility: no_slide_title, missing_alt_text, table_header, low_contrast, reading_order…
 gladoffice slides replace deck.pptx --slide 2 --spec deck/pages/03.json
 
 gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or {sheets:[{name,rows}]}; "=..." cells are formulas

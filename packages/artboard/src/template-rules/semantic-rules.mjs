@@ -123,12 +123,13 @@ function kindsIn(band) {
 }
 
 /**
- * A picture's `alt` belongs to an image (an error elsewhere); the semantic checks of a website
+ * `alt` belongs to a picture, a chart or a group (an error elsewhere); the semantic checks of a website
  * page are errors, one per page and rule.
  */
 export function semanticErrors(el, where) {
   if (el.alt === undefined) return []
-  if (el.type !== 'image') return [`${where}: alt is for pictures`]
+  if (!['image', 'chart', 'group'].includes(el.type))
+    return [`${where}: alt is for pictures, charts and groups`]
   if (typeof el.alt !== 'string' || el.alt.length > 250)
     return [`${where}: alt must be a string of at most 250 characters`]
   return []

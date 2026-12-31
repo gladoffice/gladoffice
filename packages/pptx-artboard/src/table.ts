@@ -105,8 +105,10 @@ export function tableXml(
       return `<a:tr h="${emu(r.height)}">${cells}</a:tr>`
     })
     .join('')
-  const flags = TABLE_FLAGS.filter((key) => typeof t[key] === 'boolean')
-    .map((key) => ` ${key}="${t[key] ? 1 : 0}"`)
+  // the header row of our own table styles is the same option
+  const options = { ...t, ...(t.look?.header ? { firstRow: true } : {}) }
+  const flags = TABLE_FLAGS.filter((key) => typeof options[key] === 'boolean')
+    .map((key) => ` ${key}="${options[key] ? 1 : 0}"`)
     .join('')
   const style = tableStyleId(t.styleId) ?? (t.pptxStyle ? undefined : NO_STYLE)
   const grid = t.columns.map((w) => `<a:gridCol w="${emu(w)}"/>`).join('')

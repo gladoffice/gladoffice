@@ -19,6 +19,7 @@
   const UNTABBED: Partial<Record<PanelId, string>> = {
     living: 'Living Photo',
     check: 'Check design',
+    accessibility: 'Check accessibility',
   }
   const title = $derived(UNTABBED[id] ?? TABS.find((tab) => tab.id === id)?.label ?? id)
 </script>

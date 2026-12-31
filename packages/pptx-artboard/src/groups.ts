@@ -2,6 +2,7 @@
 // Groups of the document as PowerPoint's (docs/spec/pptx-mapping.md, Groups).
 import { effectsOf, type CanvasElement, type GroupElement } from '@gladoffice/artboard/model'
 import { elementSpid, type OpenedPptx } from '@gladoffice/pptx-engine'
+import { withAlt } from './alt-text'
 import type { Written } from './export'
 import { offset } from './export-paint'
 import { groupWritten, renamed, reparseGrouped } from './export-shapes'
@@ -61,7 +62,7 @@ export function writeGroups(
     )
     if (!made) continue
     const spid = elementSpid(made)!
-    let xml = made.anchor.originalXml
+    let xml = withAlt(made.anchor.originalXml, g)
     if (g.name) xml = renamed(xml, g.name)
     if (g.rotation)
       xml = xml.replace('<a:xfrm>', () => `<a:xfrm rot="${Math.round(g.rotation! * 60000)}">`)

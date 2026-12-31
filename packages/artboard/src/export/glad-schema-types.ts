@@ -186,6 +186,7 @@ const chart = obj(
 
 const vec3 = list(finite, { minItems: 3, maxItems: 3 })
 const capSize = obj({ length: finite, width: finite }, ['length', 'width'])
+const alt = { type: 'string', maxLength: 250 }
 const LINE_CAPS = ['none', 'arrow', 'triangle', 'stealth', 'diamond', 'circle', 'square', 'bar']
 const STROKE_STYLES = ['solid', 'dashed', 'dotted', 'dash-dot']
 const COMPOUNDS = ['dbl', 'thickThin', 'thinThick', 'tri']
@@ -272,7 +273,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     rows: list(obj({ height: finite, cells: list(cell) })),
   },
   image: {
-    alt: { type: 'string', maxLength: 250 },
+    alt,
     src: {
       anyOf: [
         { type: 'string', pattern: `^(?![\\s\\S]*\\p{Cc})${flaglessPattern(IMAGE_SRC)}` },
@@ -359,6 +360,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     endCapSize: capSize,
   },
   group: {
+    alt,
     // a group takes no blend (blend its parts); its draw scale is never stored
     blend: false,
     drawScale: false,
@@ -398,7 +400,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     pivot: list(finite, { minItems: 2, maxItems: 2 }),
     map: mapSpec,
   },
-  chart: { chart },
+  chart: { alt, chart },
   media: {
     poster: dataOr(/^data:image\/(png|jpeg|webp|gif);/i, ['png', 'jpg', 'webp', 'gif']),
     loop: yes,

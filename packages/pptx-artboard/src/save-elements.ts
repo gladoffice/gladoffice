@@ -30,6 +30,7 @@ import type { ExportNotice, LoadImage, Written } from './export'
 import { renamed } from './export-shapes'
 import { holdsDiagram, lostOutlines } from './export-smartart'
 import { objectLost } from './carried'
+import { withAlt } from './alt-text'
 import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
@@ -667,11 +668,14 @@ export async function patchGroup(
   const kept = new Set(now.map((c) => c.id))
   for (const id of before.keys()) if (!kept.has(id)) splice(spids[id]!, '')
 
-  // the group's own name, and a nested group's link: the slide's parse has no element for it
+  // the group's own name and alternative text, and a nested group's link: the slide's parse has no element for it
   const grp = group()
   if (nested) grp.anchor.originalXml = relabelled(on, grp.anchor.originalXml, el, was)
-  else if ((el.name ?? '') !== (was.name ?? ''))
-    grp.anchor.originalXml = renamed(grp.anchor.originalXml, el.name)
+  else {
+    if ((el.name ?? '') !== (was.name ?? ''))
+      grp.anchor.originalXml = renamed(grp.anchor.originalXml, el.name)
+    grp.anchor.originalXml = withAlt(grp.anchor.originalXml, el, was)
+  }
   // a nested group keeps its place (its parent checked it)
   if (!nested) moveFrame(group(), el, was)
   slide().structureDirty = true

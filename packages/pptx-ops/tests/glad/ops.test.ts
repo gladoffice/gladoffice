@@ -197,6 +197,12 @@ describe('our additions to the ops', () => {
       true,
     ])
     expect(run(alt).failures![0]!.error).toMatch(/already has that text/)
+    const decorative = { op: 'setElementAltText', target: box!, decorative: true }
+    expect(run(decorative).failures ?? []).toEqual([])
+    expect(run(decorative).failures![0]!.error).toMatch(/already decorative/)
+    expect(run({ ...alt, decorative: true }).failures![0]!.error).toMatch(/not both/)
+    expect(run(alt).failures ?? []).toEqual([])
+    expect(opened.archive.readText(opened.deck.slides[0]!.path)).not.toContain('decorative')
     expect(run({ ...turn, vert: 'up' }).failures![0]!.error).toMatch(/needs "vert"/)
     expect(run({ ...turn, cells: [{ row: 5, col: 0 }] }).applied).toBe(false)
   })

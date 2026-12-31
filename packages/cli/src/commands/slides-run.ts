@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
 import { flagBool, flagString } from '../args'
+import { checkResult } from '../check'
 import {
   describeDeck,
   PREVIEW_CHARS,
@@ -62,7 +63,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     default:
       throw new CliError(
         EXIT.usage,
-        'expected "slides read|apply|audit|replace <file.pptx>" or "slides check <outline.json|page.json>"',
+        'expected "slides read|apply|audit|replace <file.pptx>" or "slides check <file.pptx|outline.json|page.json>"',
         undefined,
         {
           reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
@@ -300,8 +301,8 @@ async function audit(
 }
 
 /**
- * Findings for one deck-flow artifact: an outline (core hook + page plan) or a
- * single page spec, told apart by their shape. Like every checker it exits 0 with
+ * The accessibility of a .pptx, or findings for one deck-flow artifact: an outline (core hook +
+ * page plan) or a single page spec, told apart by their shape. Like every checker it exits 0 with
  * its findings; `detail.counts.error` is what a script gates on.
  */
 async function check(
@@ -309,6 +310,13 @@ async function check(
   args: Parameters<CommandDef['run']>[0],
   ctx: CommandContext,
 ): Promise<CommandResult> {
+  if (file && /\.pptx$/i.test(file)) {
+    const { path, bytes } = await deckInput(file, args, ctx)
+    const opened = await openDeck(bytes)
+    const only = slideFlag(args, opened.deck.slides.length)
+    const { checkPptx, DECK_CHECKS } = await import('../formats/pptx-check')
+    return checkResult(path, await checkPptx(bytes, opened, only, ctx.env), DECK_CHECKS)
+  }
   const path = resolveInput(file, ctx)
   const text = readFileSync(path, 'utf-8')
   const dir = dirname(path)
