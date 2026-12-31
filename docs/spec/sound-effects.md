@@ -349,6 +349,11 @@ dictionaries, generated files and this description, net of what goes.
 - `renderSfx`, `sfxWav` and `sfxInfo` stay synchronous: whoever calls them awaits
   `loadSfx(ids)` first with the sounds it is about to use, and only their groups load. A sound
   whose group is not loaded throws, naming it. Ids that are no sound's are passed over.
+- **Offline.** An open editor keeps the groups among its on-use parts (shell.md, Idle preload of
+  the main editors), so a sound plays and exports offline. Slides keeps the .pptx save worker's
+  own copies too, as a Save renders the deck's sounds into the file; a .glad holds only their
+  ids. Few decks have such a sound, so on a metered connection the first edit does not fetch
+  them: the first save that needs one does.
 - **Files keep working.** An id, a file name and a file made with one stay valid for good. A
   document's unknown id is treated as before (Model): kept or dropped as its format says.
 - PowerPoint, HTML and video exports write what they wrote; they await the groups first.

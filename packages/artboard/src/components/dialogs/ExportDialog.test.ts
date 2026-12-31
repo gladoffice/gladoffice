@@ -228,7 +228,7 @@ it('closing the dialog while slides become video clips does not cancel them', as
 
 /** export, try to close the dialog, then press the progress row's Cancel */
 async function cancelsOnlyByCancel() {
-  running.signal = undefined
+  running.signal = undefined as AbortSignal | undefined
   const exportButton = document.querySelector<HTMLButtonElement>('dialog .modal-footer button')!
   await fireEvent.click(exportButton)
   const signal = await vi.waitFor(() => {
