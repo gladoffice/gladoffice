@@ -9,6 +9,7 @@ import {
   effectiveCellBorders,
   effectiveCellFill,
   type CellBorders,
+  type StyleAlign,
   type TableModel,
 } from '@gladoffice/docx-engine'
 import {
@@ -80,6 +81,7 @@ export const tableCellAttrs = {
   /** the table style's look of this cell: drawn under its own, never saved */
   styleFill: { default: null as string | null },
   styleBorders: { default: null as CellBorders | null },
+  styleAlign: { default: null as StyleAlign | null },
   color: { default: null as string | null },
   bold: { default: false },
   align: { default: null as string | null },
@@ -216,6 +218,7 @@ function tableCellHtml(node: PmNode): Record<string, string> {
     // `background` shorthand that shares the attribute with a custom property
     cellColor ? `color:#${cellColor};${dkColor(cellColor)}` : '',
     cellFill ? `background-color:#${cellFill};${dkBackground(`#${cellFill}`)}` : '',
+    node.attrs.styleAlign ? `text-align:${node.attrs.styleAlign}` : '',
     node.attrs.align ? textAlignDecl(String(node.attrs.align)) : '',
     node.attrs.noWrap && !node.attrs.noWrapSpill ? 'white-space:nowrap' : '',
     node.attrs.vAlign && node.attrs.vAlign !== 'top'

@@ -51,7 +51,16 @@ describe('styledCell', () => {
       bold: false,
       color: null,
       cellMarTwips: null,
+      align: null,
     })
+  })
+
+  it('takes the side of its part, else that of the whole table', () => {
+    const display = { ...DISPLAY, paraJc: 'left', firstRow: { paraJc: 'center' } }
+    const at = { rows: 4, col: 1, span: 1, cols: 2 }
+    expect(styledCell(display, LOOK, { ...at, row: 0 }).align).toBe('center')
+    expect(styledCell(display, LOOK, { ...at, row: 2 }).align).toBe('start')
+    expect(styledCell({ paraJc: 'right' }, LOOK, { ...at, row: 0 }).align).toBe('end')
   })
 })
 

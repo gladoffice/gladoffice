@@ -201,6 +201,7 @@ export function applyTablePreset(preset: TablePreset): Command {
           borders,
           styleFill: null,
           styleBorders: null,
+          styleAlign: null,
         })
       })
     })

@@ -6980,6 +6980,10 @@ function applyTableStyleDisplay(
   if (!ts) return
 
   const look = tableLookOf(tblPr)
+  // the default paragraph style's own side beats the table style's
+  const ownSide = [...ctx.styles.values()].some(
+    (s) => s.type === 'paragraph' && s.isDefault && s.display?.align,
+  )
   const bandSize = rowBandSizeOf(tblPr) ?? ts.rowBandSize ?? 1
   const totalCols = Math.max(
     ...rows.map((row) => row.reduce((sum, c) => sum + (c.colSpan ?? 1), 0)),
@@ -7022,6 +7026,7 @@ function applyTableStyleDisplay(
         cell.styleColor = styled.color
         if (!cell.color) cell.color = styled.color
       }
+      if (styled.align && !ownSide) cell.styleAlign = styled.align
       // explicit tcMar stays on top
       if (styled.cellMarTwips) {
         cell.cellMarTwips = { ...styled.cellMarTwips, ...(cell.cellMarTwips ?? {}) }

@@ -12,6 +12,7 @@
 import type {
   CellBorders,
   CellMargins,
+  StyleAlign,
   TableCell,
   TableCondFormat,
   TableLook,
@@ -40,9 +41,25 @@ export interface StyledCell {
   readonly bold: boolean
   readonly color: string | null
   readonly cellMarTwips: CellMargins | null
+  readonly align: StyleAlign | null
 }
 
-const NONE: StyledCell = { fill: null, borders: null, bold: false, color: null, cellMarTwips: null }
+const NONE: StyledCell = {
+  fill: null,
+  borders: null,
+  bold: false,
+  color: null,
+  cellMarTwips: null,
+  align: null,
+}
+
+/** a table style's w:jc */
+export function styleAlignOf(jc: string | undefined): StyleAlign | null {
+  if (!jc) return null
+  if (jc === 'center') return 'center'
+  if (jc === 'left' || jc === 'start') return 'start'
+  return jc === 'right' || jc === 'end' ? 'end' : 'justify'
+}
 
 /**
  * The style's look on one cell under the table's w:tblLook, with Word's
@@ -90,6 +107,7 @@ export function styledCell(
     bold: boldCond?.bold === true,
     color: colorCond?.color ?? null,
     cellMarTwips: Object.keys(margins).length > 0 ? margins : null,
+    align: styleAlignOf(conds.find((c) => c?.paraJc)?.paraJc ?? display.paraJc),
   }
 }
 
