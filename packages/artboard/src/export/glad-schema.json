@@ -3953,6 +3953,31 @@
                 }
               },
               "additionalProperties": false
+            },
+            "github": {
+              "type": "object",
+              "required": ["repository"],
+              "properties": {
+                "repository": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,38}\\/[A-Za-z0-9_.-]{1,100}$"
+                },
+                "branch": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\/-]*$"
+                },
+                "folder": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\/-]*$"
+                },
+                "astro": {
+                  "const": true
+                },
+                "actions": {
+                  "const": true
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { canPublishSite } from '@gladoffice/platform/publish-site'
+  import { platform } from '@gladoffice/platform'
   import { t } from '../../i18n'
   import { ui } from '../uiState.svelte'
 
@@ -9,7 +9,7 @@
 </script>
 
 <div class="publish">
-  {#if canPublishSite()}
+  {#if platform.app !== 'mobile'}
     <button
       type="button"
       {disabled}

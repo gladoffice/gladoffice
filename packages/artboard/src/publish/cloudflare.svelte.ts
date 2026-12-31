@@ -55,6 +55,7 @@ export class CloudflareTarget implements PublishTarget {
   readonly id = 'cloudflare'
   readonly label = 'Cloudflare'
   readonly Fields = CloudflareFields
+  readonly form = 'folder'
 
   name = $state('')
   token = $state('')

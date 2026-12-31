@@ -78,6 +78,7 @@
     "@gladoffice/ai-web": "*",
     "@gladoffice/annotate": "*",
     "@gladoffice/audio-core": "*",
+    "@gladoffice/cloud-storage": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/diagram-core": "*",
     "@gladoffice/docx-engine": "*",

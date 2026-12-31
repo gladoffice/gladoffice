@@ -2893,7 +2893,9 @@
       "defined": "packages/artboard/src/components/dialogs/PublishSiteRow.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/PublishSiteDialog.test.ts › the desktop app publishes a website, and the document keeps its place",
-        "e2e/web/publish-site.spec.ts › a website is published from the Export dialog"
+        "e2e/web/publish-site.spec.ts › a website is published from the Export dialog",
+        "packages/artboard/src/publish/github.test.ts › the web app commits a website, and the document keeps its place",
+        "e2e/web/publish-github.spec.ts › the web app publishes a website to a repository"
       ],
       "status": "covered"
     },

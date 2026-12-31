@@ -10,7 +10,12 @@ export interface Sent {
 
 /** how a publish ended; `record` is what the document keeps of it, also after some failures */
 export type Outcome = { record?: PublishedSites } & (
-  | { address: string; note?: string }
+  | {
+      address: string
+      note?: string
+      /** what is said in place of "Your website is online." */
+      said?: string
+    }
   /** null: the person stopped it */
   | { failure: string | null }
 )
@@ -22,13 +27,17 @@ export interface PublishTarget {
   readonly label: string
   /** the fields and what is said below them; they get the target itself */
   readonly Fields: Component<{ target: never; disabled: boolean }>
+  /** what is left to do once it is published */
+  readonly Done?: Component<{ target: never }>
+  /** the export it takes: the website's files, or its Astro project */
+  readonly form: 'folder' | 'astro'
   /** whether the fields are filled in */
   readonly ready: boolean
   /** a token is kept, which Forget token removes */
   readonly kept: boolean
   /** what is wrong with the fields, before anything is exported */
   problem(): string | null
-  /** sends the Website folder export; nothing leaves the computer before this call */
+  /** sends the export, a zip; nothing leaves the computer before this call */
   publish(zip: Uint8Array<ArrayBuffer>, onSent: (sent: Sent) => void): Promise<Outcome>
   cancel(): void
   /** rejects when the token could not be removed */

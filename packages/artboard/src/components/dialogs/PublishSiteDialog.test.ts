@@ -141,14 +141,9 @@ it('a failure is said and the fields stay', async () => {
   expect(editor.doc.site?.publish).toEqual({ cloudflare: own })
 }, 60_000)
 
-it('in the browser the row names the desktop app', async () => {
-  await openEditor([], { kind: 'site' })
-  ui.dialog = 'export'
-  await vi.waitFor(() => expect(part('desktop')).toBeTruthy(), LONG)
-  expect(document.querySelector('[data-command="export.publish"]')).toBeNull()
-  // an app has no such row
+it('only a website has the row', async () => {
   await openEditor([], { kind: 'app' })
   ui.dialog = 'export'
   await vi.waitFor(() => expect(document.querySelector('[data-export-format]')).toBeTruthy(), LONG)
-  expect(part('desktop')).toBeNull()
+  expect(document.querySelector('[data-command="export.publish"]')).toBeNull()
 }, 60_000)

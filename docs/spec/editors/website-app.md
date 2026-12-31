@@ -173,7 +173,7 @@ unchanged`, `every page links the site's favicon, else a favicon.svg of its init
 colour`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a fly-through website exports as an
 Astro project`, `a plain website exports as an Astro project`.
   - **Publish…** (decision 2026-12-31): the website folder on the web in the user's
-    own Cloudflare account, from the desktop app and the CLI
+    own Cloudflare account (desktop app and CLI) or, or its Astro project, in their GitHub repository
     ([publish-site.md](../publish-site.md)).
   - **Website and app exports never use JavaScript for layout or scaling** (owner
     decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page

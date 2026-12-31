@@ -5,7 +5,7 @@
   import { copyText } from '@gladoffice/platform/error-report'
   import type { PublishedSites } from '@gladoffice/platform/site-place'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
-  import { htmlExport } from '../../export/dialog-exports'
+  import { astroExport, htmlExport } from '../../export/dialog-exports'
   import { slugify } from '../../export/html/assets'
   import { locale, t } from '../../i18n'
   import type { Sent } from '../../publish/target'
@@ -27,6 +27,7 @@
   const targets = untrack(() =>
     publishTargets(
       editor.doc.site?.publish ?? {},
+      editor.doc.id,
       slugify(exportStem(editor.doc, editor)).replace(/-+$/, ''),
     ),
   )
@@ -36,7 +37,7 @@
   let working = $state(false)
   let sent = $state.raw<Sent | null>(null)
   let failure = $state<string | null>(null)
-  let done = $state.raw<{ address: string; note?: string } | null>(null)
+  let done = $state.raw<{ address: string; note?: string; said?: string } | null>(null)
   let copied = $state(false)
   $effect(() => (working ? config.onBusy?.(t('Publishing…')) : undefined))
 
@@ -68,12 +69,15 @@
       const doc = withoutGenerated(editor.documentNow)
       if (config.confirm && !(await confirmReplacedFonts(doc, 'html', config.confirm))) return
       let missing: string[] = []
-      const { blob } = await htmlExport(doc, '', 'site', {
-        format: 'folder',
+      const options = {
         uiLang: htmlLang(locale.current),
         loadScheme: () => editor.loadScheme(),
-        onMissingFonts: (families) => (missing = families),
-      })
+        onMissingFonts: (families: string[]) => void (missing = families),
+      }
+      const { blob } =
+        target.form === 'astro'
+          ? await astroExport(doc, slugify(exportStem(editor.doc, editor)), 'site', options)
+          : await htmlExport(doc, '', 'site', { ...options, format: 'folder' })
       const zip = new Uint8Array(await blob.arrayBuffer())
       const outcome = await target.publish(zip, (now) => (sent = now))
       if (outcome.record) remember(doc.id, outcome.record)
@@ -111,9 +115,10 @@
     }}
   >
     {#if done}
-      <p role="status">{t('Your website is online.')}</p>
+      <p role="status">{done.said ?? t('Your website is online.')}</p>
       <p class="address" data-publish-address>{done.address}</p>
       {#if done.note}<p class="note">{done.note}</p>{/if}
+      {#if target?.Done}<target.Done target={target as never} />{/if}
     {:else if target}
       {#if targets.length > 1}
         <Segmented

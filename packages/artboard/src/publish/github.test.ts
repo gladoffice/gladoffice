@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/publish-site.md, 7: GitHub in the Publish dialog. The repository is the core's own fake.
+import { fireEvent } from '@testing-library/svelte'
+import { unzipSync } from 'fflate'
+import { flushSync } from 'svelte'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { fakeGithub, GITHUB_TOKEN } from '../../../cloud-storage/tests/fake-github'
+import { fakeElectron, removeFakeElectron } from '../../../platform/tests/fake-electron'
+import { closeEditor, openEditor, stubBrowser } from '../components/test-editor'
+import { ui } from '../components/uiState.svelte'
+import { editor } from '../store/editorStore.svelte'
+import { createText } from '../utils/factory'
+import { githubOnTheWeb } from './github-web'
+
+const KEY = 'gladoffice.publish.githubToken'
+const LONG = { timeout: 20_000 }
+let github: ReturnType<typeof fakeGithub>
+
+beforeAll(stubBrowser)
+beforeEach(() => {
+  github = fakeGithub('ada/bakery', { 'README.md': 'Mine' })
+  const real = globalThis.fetch
+  vi.stubGlobal('fetch', (input: string, init?: RequestInit) =>
+    String(input).startsWith('https://api.github.com/')
+      ? github.fetch(input, init)
+      : real(input, init),
+  )
+})
+afterEach(async () => {
+  closeEditor()
+  removeFakeElectron()
+  vi.unstubAllGlobals()
+  await githubOnTheWeb.forget()
+})
+
+const part = <T extends HTMLElement>(name: string) =>
+  document.querySelector<T>(`dialog[open] [data-publish-${name}]`)
+const shown = (name: string) => vi.waitFor(() => expect(part(name)).toBeTruthy(), LONG)
+const type = (name: string, value: string) =>
+  fireEvent.input(part<HTMLInputElement>(name)!, { target: { value } })
+const press = (name: string) => flushSync(() => part<HTMLElement>(name)!.click())
+
+async function openPublish() {
+  await openEditor([createText({ id: 'h', text: 'Bakery' })], { kind: 'site' })
+  ui.dialog = 'export'
+  const row = '[data-command="export.publish"]'
+  await vi.waitFor(() => expect(document.querySelector(row)).toBeTruthy(), LONG)
+  document.querySelector<HTMLButtonElement>(row)!.click()
+}
+async function reopen() {
+  ui.dialog = null
+  flushSync()
+  ui.dialog = 'publish-site'
+}
+
+it('the web app commits a website, and the document keeps its place', async () => {
+  await openPublish()
+  await shown('repository')
+  await shown('token')
+  expect(part('desktop')).toBeTruthy()
+  expect(part<HTMLButtonElement>('go')!.disabled).toBe(true)
+  expect(part<HTMLInputElement>('token')!.type).toBe('password')
+  await type('repository', 'https://github.com/ada/bakery.git')
+  await type('token', ` ${GITHUB_TOKEN} `)
+  expect(github.log).toEqual([])
+  const steps = editor.past.length
+  press('go')
+  await shown('address')
+  expect(part('address')!.textContent).toBe('https://github.com/ada/bakery')
+  expect(part('next')!.textContent).toContain('bakery')
+  expect(github.files()['public/index.html']).toContain('Bakery')
+  const place = { repository: 'ada/bakery', branch: 'main' }
+  expect(editor.doc.site).toEqual({ publish: { github: place } })
+  expect(editor.past.length).toBe(steps)
+  expect(JSON.stringify(editor.doc)).not.toContain(GITHUB_TOKEN)
+
+  // again: the place is known, and nothing is sent when nothing changed
+  await reopen()
+  await shown('forget')
+  expect(part('token')).toBeNull()
+  expect(part<HTMLInputElement>('repository')!.value).toBe('ada/bakery')
+  press('go')
+  await shown('address')
+  expect(github.commits.size).toBe(2)
+}, 60_000)
+
+it('the token is remembered only when asked, and forgotten', async () => {
+  await openPublish()
+  await shown('token')
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  press('go')
+  await shown('address')
+  expect(localStorage.getItem(KEY)).toBeNull()
+  press('forget')
+  await reopen()
+  await shown('token')
+  await type('token', GITHUB_TOKEN)
+  press('remember')
+  press('go')
+  await shown('address')
+  expect(localStorage.getItem(KEY)).toBe(GITHUB_TOKEN)
+  press('forget')
+  await vi.waitFor(() => expect(localStorage.getItem(KEY)).toBeNull())
+}, 60_000)
+
+it('a failure opens the option it asks for', async () => {
+  github.push({ 'package.json': '{}' })
+  await openPublish()
+  await shown('token')
+  expect(part<HTMLDetailsElement>('options')!.open).toBe(false)
+  await type('token', 'wrong')
+  await type('repository', 'bakery')
+  press('go')
+  await shown('failure')
+  expect(github.log).toEqual([])
+  await type('repository', 'ada/bakery')
+  press('go')
+  await vi.waitFor(() => expect(part('failure')?.textContent).toContain('did not accept'), LONG)
+  await type('token', GITHUB_TOKEN)
+  press('go')
+  await vi.waitFor(() => expect(part('failure')?.textContent).toContain('package.json'), LONG)
+  expect(part<HTMLDetailsElement>('options')!.open).toBe(true)
+  expect(editor.doc.site?.publish).toBeUndefined()
+
+  await type('folder', '/web/')
+  press('astro')
+  press('actions')
+  press('go')
+  await shown('address')
+  expect(part('next')!.querySelector('a')!.href).toBe(
+    'https://github.com/ada/bakery/settings/secrets/actions',
+  )
+  expect(Object.keys(github.files())).toContain('web/src/pages/index.astro')
+  expect(editor.doc.site?.publish?.github).toEqual({
+    repository: 'ada/bakery',
+    branch: 'main',
+    folder: 'web',
+    astro: true,
+    actions: true,
+  })
+}, 60_000)
+
+it('the desktop app sends through its main process', async () => {
+  const site = { repository: 'ada/bakery', branch: 'main' }
+  const asked: { args: Record<string, unknown>; files: string[] }[] = []
+  fakeElectron((command, args = {}, body) => {
+    if (command.endsWith('_status')) return { token: asked.length > 0, session: false }
+    if (command !== 'publish_github') return undefined
+    asked.push({ args, files: Object.keys(unzipSync(body!)) })
+    return { site, address: 'https://github.com/ada/bakery', commit: 'c', worker: 'w', files: 1 }
+  })
+  await openPublish()
+  await shown('name')
+  const choice = [...document.querySelectorAll<HTMLElement>('dialog[open] button')].find(
+    (button) => button.textContent?.trim() === 'GitHub',
+  )
+  flushSync(() => choice!.click())
+  await shown('token')
+  expect(part('remember')).toBeNull()
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  press('go')
+  await shown('address')
+  expect(asked[0]!.args).toMatchObject({
+    site: { repository: 'ada/bakery' },
+    document: editor.doc.id,
+    token: GITHUB_TOKEN,
+  })
+  expect(asked[0]!.files).toContain('index.html')
+  expect(github.log).toEqual([])
+  expect(localStorage.getItem(KEY)).toBeNull()
+}, 60_000)

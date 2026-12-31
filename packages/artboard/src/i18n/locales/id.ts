@@ -2208,6 +2208,55 @@ export default {
   'Cloudflare could not be reached. Check your connection.':
     'Cloudflare could not be reached. Check your connection.',
   'Publishing failed: {error}': 'Publishing failed: {error}',
+  // ── a website in a GitHub repository (docs/spec/publish-site.md, 7)
+  'Give it only this repository, with the permissions Contents and Workflows, Read and write.':
+    'Give it only this repository, with the permissions Contents and Workflows, Read and write.',
+  'Give it only this repository, with the permission Contents, Read and write.':
+    'Give it only this repository, with the permission Contents, Read and write.',
+  'Write the repository as owner/name.': 'Write the repository as owner/name.',
+  'The repository has no such branch. Leave the field empty for its default branch.':
+    'The repository has no such branch. Leave the field empty for its default branch.',
+  'Use letters, digits, dots, hyphens and slashes for the folder.':
+    'Use letters, digits, dots, hyphens and slashes for the folder.',
+  'GitHub did not accept the token.': 'GitHub did not accept the token.',
+  'GitHub does not show this repository to the token. Check its name and the token.':
+    'GitHub does not show this repository to the token. Check its name and the token.',
+  'The branch is protected. Choose another branch.':
+    'The branch is protected. Choose another branch.',
+  'The repository has files that are not from this website ({file}), and nothing was changed. Choose another repository or a new folder in it.':
+    'The repository has files that are not from this website ({file}), and nothing was changed. Choose another repository or a new folder in it.',
+  'The website of another document is here. Choose another repository or a new folder in it.':
+    'The website of another document is here. Choose another repository or a new folder in it.',
+  'GitHub takes files of up to 100 MB: {file}': 'GitHub takes files of up to 100 MB: {file}',
+  'The repository has too many files.': 'The repository has too many files.',
+  'GitHub is busy or asks for a pause. Try again later.':
+    'GitHub is busy or asks for a pause. Try again later.',
+  'GitHub could not be reached. Check your connection.':
+    'GitHub could not be reached. Check your connection.',
+  'The website is in your GitHub repository.': 'The website is in your GitHub repository.',
+  'The repository already has this version of the website.':
+    'The repository already has this version of the website.',
+  Repository: 'Repository',
+  'GitHub token': 'GitHub token',
+  'Remember the token in this browser, unencrypted':
+    'Remember the token in this browser, unencrypted',
+  Options: 'Options',
+  Branch: 'Branch',
+  'Default branch': 'Default branch',
+  'Folder in the repository': 'Folder in the repository',
+  'Publish as an Astro project': 'Publish as an Astro project',
+  'Publish with GitHub Actions': 'Publish with GitHub Actions',
+  'Everyone can see the files of a public repository.':
+    'Everyone can see the files of a public repository.',
+  'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
+    'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.',
+  'Add the secrets': 'Add the secrets',
+  'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
+    'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.',
+  'How to connect the repository': 'How to connect the repository',
+  'Project name': 'Project name',
+  'Build command': 'Build command',
+  'Root directory': 'Root directory',
   'Astro project (.zip)': 'Proyek Astro (.zip)',
   'Website code to build with Astro': 'Kode sumber situs untuk dibangun dengan Astro',
   'Exported. Some motion is left out: {elements}':
