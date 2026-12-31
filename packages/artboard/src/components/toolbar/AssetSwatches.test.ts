@@ -23,6 +23,10 @@ const host = vi.hoisted(() => ({
   fetchSvgAsset: vi.fn(),
   templates: { index: [{ id: 'cv', category: 'resume' }] },
 }))
+vi.mock('../../media/svg-asset-motion', async (original) => {
+  const module = await original<typeof import('../../media/svg-asset-motion')>()
+  return { ...module, assetMotions: vi.fn(module.assetMotions) }
+})
 vi.mock('../config', async (original) => ({
   ...(await original<typeof import('../config')>()),
   getEditorConfig: () => ({ templates: host.templates }),
@@ -142,7 +146,26 @@ it('a figure picks a motion or none from the Motion menu, each one undo step', a
   bar.unmount()
 })
 
-it('the Motion menu says when the motions cannot be loaded, and asks once', async () => {
+it('the motions are baked when the menu opens, not at each change of the drawing', async () => {
+  host.fetchSvgAsset.mockResolvedValue({ name: 'w.svg', bytes: new TextEncoder().encode(WALKER) })
+  const { bar, trigger, rows, now } = await selected(WALKER)
+  await vi.waitFor(() => expect(trigger()).not.toBeNull())
+  vi.mocked(assetMotions).mockClear()
+  await fireEvent.click(trigger()!)
+  await vi.waitFor(() => expect(rows().length).toBe(8))
+  expect(assetMotions).toHaveBeenCalledTimes(1)
+  for (const x of [10, 20, 30]) {
+    editor.updateElements([now().id], { x })
+    flushSync()
+  }
+  await fireEvent.click(trigger()!)
+  expect(assetMotions).toHaveBeenCalledTimes(1)
+  await fireEvent.click(trigger()!)
+  expect(assetMotions).toHaveBeenCalledTimes(2)
+  bar.unmount()
+})
+
+it('the Motion menu says when the motions cannot be loaded, and asks again when it next opens', async () => {
   host.fetchSvgAsset.mockRejectedValue(new TypeError('offline'))
   const { bar, trigger, rows } = await selected(WALKER)
   await vi.waitFor(() => expect(trigger()).not.toBeNull())
@@ -151,6 +174,9 @@ it('the Motion menu says when the motions cannot be loaded, and asks once', asyn
     expect(rows().map((r) => r.textContent!.trim())).toEqual(['None', 'Could not load motions']),
   )
   expect(host.fetchSvgAsset).toHaveBeenCalledTimes(1)
+  await fireEvent.click(trigger()!)
+  await fireEvent.click(trigger()!)
+  await vi.waitFor(() => expect(host.fetchSvgAsset).toHaveBeenCalledTimes(2))
   bar.unmount()
 })
 

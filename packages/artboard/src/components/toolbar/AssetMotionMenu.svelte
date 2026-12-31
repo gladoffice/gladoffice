@@ -44,17 +44,18 @@
       () => null,
     )
 
-  /** bakes the motions for the parts as they are now, once the drawing's file is here */
-  let bake = $state.raw<((parts: GroupElement[]) => AssetMotion[]) | null>(null)
-  let failed = $state(false)
-  const motions = $derived(bake?.(motionParts(group)) ?? [])
+  // baked at each opening, for the parts as they are then: worked out from `group` they would
+  // be baked again at every step of a drag
+  let motions = $state.raw<AssetMotion[]>([])
+  let status = $state<'loading' | 'ready' | 'failed'>('loading')
+  let bake: (() => void) | undefined
+  let fetching = false
 
-  // once per selection: the open list reads its options again after a failure, which would
-  // otherwise fetch without end
-  let asked = false
-  async function load(source: Source) {
-    if (asked) return
-    asked = true
+  async function open(source: Source) {
+    if (bake) return bake()
+    if (fetching) return
+    fetching = true
+    status = 'loading'
     try {
       const [{ assetMotions }, samples] = await Promise.all([
         import('../../media/svg-asset-motion'),
@@ -62,21 +63,28 @@
       ])
       const { bytes } = await samples.fetchSvgAsset(source)
       const svg = new TextDecoder().decode(bytes)
-      bake = (parts) => assetMotions(svg, parts)
+      bake = () => (motions = assetMotions(svg, motionParts(group)))
+      bake()
+      status = 'ready'
     } catch {
-      failed = true
+      status = 'failed'
     }
+    fetching = false
   }
 
-  function options(source: Source) {
-    void load(source)
-    const note = failed ? t('Could not load motions') : bake ? '' : t('Loading motions…')
-    return [
-      { value: '', label: t('None') },
-      ...motions.map(({ id }) => ({ value: id, label: nameOf(id) })),
-      ...(note ? [{ value: '?', label: note, disabled: true }] : []),
-    ]
-  }
+  const options = () => [
+    { value: '', label: t('None') },
+    ...motions.map(({ id }) => ({ value: id, label: nameOf(id) })),
+    ...(status === 'ready'
+      ? []
+      : [
+          {
+            value: '?',
+            label: status === 'failed' ? t('Could not load motions') : t('Loading motions…'),
+            disabled: true,
+          },
+        ]),
+  ]
 
   function pick(id: string) {
     if (id === motionOf(group, motions)) return
@@ -94,7 +102,8 @@
         command="toolbar.context.Motion"
         value={motionOf(group, motions) ?? '?'}
         emptyIsOption
-        options={() => options(source)}
+        {options}
+        onOpen={() => void open(source)}
         onPick={pick}>{t('Motion')}</MenuSelect
       >
     </div>

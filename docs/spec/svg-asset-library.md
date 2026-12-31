@@ -1252,7 +1252,9 @@ Slides, Website & App and Video has a **Motion** menu: None, then the drawing's 
   (motion.md) has no menu, as its Animate panel offers no effects.
 - Opening it fetches the drawing's file from the library's bundle and bakes its motions
   (`assetMotions`: `movingAsset` at the size the parts have now); until then a row says that they
-  load, and if the file cannot be had, that they could not be loaded. None works without it.
+  load, and if the file cannot be had, that they could not be loaded (the next opening
+  tries again). None works without it. The motions are baked once per opening, never while the
+  drawing is dragged or recoloured.
 - Picking a motion writes its Custom motion step on each part that moves, and None writes none.
   Both first remove **every** Custom motion step of the parts, so motions never pile up; every
   other effect, the colours, the places and the sizes stay. One undo step.
@@ -2340,7 +2342,8 @@ bone's parent, pivot and end`, `two assets with the same gradient id keep their 
 colours`, `the converter loads only when an asset is inserted`
 (check-web-build budgets unchanged); the Motion menu (section 10) `a figure picks a motion or
 none from the Motion menu, each one undo step`, `the Motion menu says when the motions cannot be
-loaded, and asks once`, `no Motion menu for a drawing without motions or a printed document`, `a
+loaded, and asks again when it next opens`, `the motions are baked when the menu opens, not at each
+change of the drawing`, `no Motion menu for a drawing without motions or a printed document`, `a
 motion takes the place of the last one, None removes it, and other effects stay`, `the present
 motion is told from the steps, and none or an edited one is not named`, `a library asset is found
 by its id alone, with its own motions`, `the build names the library assets with motions of their
