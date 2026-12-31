@@ -861,6 +861,18 @@ export const en = {
   'agent.traced': 'Traced a picture into {count} shapes',
   'agent.foundAssets': 'Found {count} SVG assets',
   'agent.insertedAsset': 'Inserted an SVG asset',
+  // said only by late parts, for en-late.ts: ExportDialog/ExportArea.svelte (export.area),
+  // LayersPanel/LayerContextMenu.svelte and PropertiesPanel/ShapeSection.svelte (artboards)
+  'export.area': 'Area',
+  'export.area.drawing': 'Whole drawing',
+  'export.area.selection': 'Selection',
+  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
+  'export.area.artboards': 'All artboards',
+  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
+  'export.area.empty': 'The selected layers draw nothing.',
+  'artboards.make': 'Make artboards',
+  'artboards.artboard': 'Artboard',
+  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
 } as const
 
 export type EnglishKey = keyof typeof en

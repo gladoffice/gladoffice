@@ -12,6 +12,7 @@ import { displayProjectAt } from '../engine/apply'
 import { autoRigNames } from '../library/auto-rig'
 import { motionsFor } from '../library/motion'
 import { isPartialEllipse } from '../model/arc'
+import { artboardsOf } from '../model/artboards'
 import { CHECKS_LISTED, checkAnimation, easingOp } from './animation-check'
 import {
   WEB_ADDRESS,
@@ -345,6 +346,7 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
     .map((id) => nodeOut(shown, id, full, seen))
     .filter((node): node is Json => node !== null)
 
+  const boards = artboardsOf(shown)
   const out: Json = {
     artboard: {
       width: r(project.width),
@@ -356,6 +358,19 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
     },
     ...(options.time === undefined ? {} : { at: r(options.time) }),
     layers,
+    // each exports as a file of its own (svg-editor.md, Artboards)
+    ...(boards.length && !asked
+      ? {
+          artboards: boards.map(({ id, name, x, y, width, height }) => ({
+            id,
+            name,
+            x: r(x),
+            y: r(y),
+            width: r(width),
+            height: r(height),
+          })),
+        }
+      : {}),
     // the drawing's Info (svg-editor.md, File format, Info)
     ...(project.info ? { info: project.info as Json } : {}),
   }

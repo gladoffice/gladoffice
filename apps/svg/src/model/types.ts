@@ -322,6 +322,12 @@ export const SWATCH_ATTR = 'data-gladoffice-swatch'
  */
 export const WEB_ADDRESS = 'data-gladoffice-href'
 
+/**
+ * On a rectangle that is an artboard: a part of the drawing with a name, exported as a file of
+ * its own (docs/spec/svg-editor.md, Artboards).
+ */
+export const ARTBOARD_ATTR = 'data-gladoffice-artboard'
+
 /** A named colour of a library asset (docs/spec/svg-asset-library.md, 3). */
 export interface Swatch {
   id: string
@@ -375,4 +381,6 @@ export interface Project {
   asset?: AssetInfo
   /** the common metadata (docs/spec/svg-editor.md, File format, Info; glad-svg 1.1) */
   info?: Metadata
+  /** never saved: in an exported part, the size of the whole drawing, which filter regions keep */
+  whole?: { width: number; height: number }
 }

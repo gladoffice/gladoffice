@@ -124,17 +124,20 @@ function numberFlag(args: ParsedArgs, name: string, min: number): number | undef
   return n
 }
 
+/** The layers `--ids` names; undefined without it. */
+const idList = (args: ParsedArgs): string[] | undefined =>
+  flagString(args, 'ids')
+    ?.split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)
+
 async function read(
   file: string | undefined,
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { path, drawing } = await load(file, ctx)
-  const idsFlag = flagString(args, 'ids')
-  const ids = idsFlag
-    ?.split(',')
-    .map((id) => id.trim())
-    .filter(Boolean)
+  const ids = idList(args)
   const time = numberFlag(args, 'time', 0)
   let outline: Record<string, unknown>
   try {
@@ -352,8 +355,9 @@ export async function exportFile(
   // an APNG is a .png to every viewer, as the Export dialog names it
   const wanted =
     format === 'apng' && extension(out) === 'png' ? 'png' : SVG_EXPORT_EXTENSIONS[format]
+  const artboards = flagBool(args, 'artboards')
   // frames: a folder, or the dialog's ZIP
-  if (format !== 'frames' && extension(out) !== wanted)
+  if (format !== 'frames' && !artboards && extension(out) !== wanted)
     throw new CliError(
       EXIT.usage,
       `${basename(out)}: a ${format} export is a .${wanted} file`,
@@ -384,10 +388,24 @@ export async function exportFile(
       reason: 'invalid_argument',
     })
   const { path, drawing } = await load(file, ctx)
+  if (artboards) {
+    const { exportArtboards } = await import('./svg-part')
+    return exportArtboards(
+      path,
+      drawing.project,
+      out,
+      format,
+      { args, ctx, force: flagBool(args, 'force') },
+      (one) => exportFile(file, one, { ...ctx }, rasterizer),
+    )
+  }
   const folder = format === 'frames' && extension(out) !== 'zip'
   const force = flagBool(args, 'force')
   const output = resolveOutput(out, ctx, { force: force || folder, fresh: true })
-  const project = drawing.project
+  const ids = idList(args)
+  const project = ids
+    ? await (await import('./svg-part')).drawingPart(drawing.project, ids, format, time, ctx.env)
+    : drawing.project
   if (format === 'pdf') {
     const { pdfFile } = await import('../formats/svg-media')
     const size = flagString(args, 'page-size')

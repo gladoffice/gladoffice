@@ -19,6 +19,8 @@
     isAnimated,
     lottieText,
   } from '../../io/dialog-export'
+  import { artboardStems, partOf, stillAt } from '../../io/export-part'
+  import type { TextShapes } from '../../io/drawn-bounds'
   import { exportLottie } from '../../io/lottie-export'
   import type { PdfExportResult } from '../../io/pdf-export'
   import { exportPng, frameSize, frameSvg } from '../../io/png-export'
@@ -45,6 +47,7 @@
     type SvgTextMode,
   } from '../../io/svg-text-export'
   import { msg, type TranslationMessage } from '../../i18n'
+  import { artboardsOf } from '../../model/artboards'
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
   import { format as formatString } from '@gladoffice/i18n'
@@ -58,10 +61,12 @@
   import { escapeMarkup } from '@gladoffice/platform/escape'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
+  import ExportArea, { type ExportAreaChoice } from './ExportArea.svelte'
   import {
     FORMAT_DETAILS,
     FORMATS,
     MEDIA_FORMATS,
+    STILL_FORMATS,
     exportCommand,
     type ExportFormat,
     type MediaFormat,
@@ -104,10 +109,6 @@
     'animated-svg': '-animated',
     'optimized-svg': '-optimized',
     apng: '-animated',
-  }
-
-  function defaultFilename(stem: string, format: ExportFormat): string {
-    return `${stem}${SUFFIXES[format] ?? ''}${FORMAT_DETAILS[format].extension}`
   }
 
   /** The Optimized SVG options last chosen in this browser, else the defaults. */
@@ -153,7 +154,7 @@
 
 <script lang="ts">
   let {
-    project,
+    project: whole,
     currentTime,
     onClose,
   }: { project: Project; currentTime: number; onClose(): void } = $props()
@@ -177,27 +178,81 @@
   editor.view.exportFormat = null
   // static SVG and PNG show what the canvas shows: Design mode keeps the setup pose
   const setupPose = $derived(editor.mode.mode === 'design')
-  // the Animated SVG tab's Loop starts as the document's
-  let loop = $state(untrack(() => project.loop !== false))
-  // named as the document's tab ("Untitled SVG" for a new drawing)
-  let filename = $state(
-    untrack(() =>
-      defaultFilename(
-        filenameStem(editor.host.documentName?.() ?? '', t('export.untitledSvg')),
-        format,
-      ),
-    ),
+
+  /** What a still export writes (docs/spec/svg-editor.md, Export of a part). */
+  let chosenArea = $state<ExportAreaChoice>('drawing')
+  const area = $derived(STILL_FORMATS.has(format) ? chosenArea : 'drawing')
+  const still = $derived(stillAt(whole, currentTime, setupPose))
+  const boards = $derived(artboardsOf(still))
+  const areas = $derived<ExportAreaChoice[]>([
+    'drawing',
+    ...(editor.selection.selectedIds.length ? (['selection'] as const) : []),
+    ...(boards.length ? (['artboards'] as const) : []),
+  ])
+  /** The artboard on show: the first, then each in turn while the ZIP is written. */
+  let boardIndex = $state(0)
+  let outlines = $state.raw<TextShapes>()
+  let outlining: Promise<void> | undefined
+  /** The glyphs of the drawing's texts, by which a part is cropped. */
+  const outlinesReady = () =>
+    (outlining ??= prepareSvgText(whole, 'outline').then(
+      (text) => {
+        outlines = text.outlines
+      },
+      () => undefined,
+    ))
+  $effect(() => {
+    if (area !== 'drawing') void outlinesReady()
+  })
+  const part = $derived(
+    area === 'drawing'
+      ? null
+      : partOf(
+          still,
+          area === 'selection' ? editor.selection.selectedIds : [boards[boardIndex]!.id],
+          outlines,
+        ),
   )
+  const project = $derived(part ?? whole)
+  const nothing = $derived(area !== 'drawing' && !part)
+
+  const documentStem = () =>
+    filenameStem(editor.host.documentName?.() ?? '', t('export.untitledSvg'))
+  /** The file is named after the document, or after the one layer it shows. */
+  function areaStem(): string {
+    const ids = editor.selection.selectedIds
+    const name = area === 'selection' && ids.length === 1 ? whole.nodes[ids[0]!]?.name : undefined
+    return filenameStem(name ?? '', documentStem())
+  }
+  const extension = $derived(area === 'artboards' ? '.zip' : FORMAT_DETAILS[format].extension)
+  const defaultFilename = (stem: string) => `${stem}${SUFFIXES[format] ?? ''}${extension}`
+  const typedStem = () => {
+    const stem = withoutExtension(filename)
+    const suffix = SUFFIXES[format]
+    return suffix && stem.endsWith(suffix) ? stem.slice(0, -suffix.length) : stem
+  }
+  /** Changes what is written: a name the user typed stays, the area's own name follows. */
+  function choose(change: () => void) {
+    const typed = typedStem()
+    const own = typed === areaStem()
+    change()
+    boardIndex = 0
+    filename = defaultFilename(own ? areaStem() : filenameStem(typed, t('export.untitledSvg')))
+  }
+  // the Animated SVG tab's Loop starts as the document's
+  let loop = $state(untrack(() => whole.loop !== false))
+  // named as the document's tab ("Untitled SVG" for a new drawing)
+  let filename = $state(untrack(() => defaultFilename(documentStem())))
   let pngScale = $state(1)
   let backgroundMode = $state<BackgroundMode>('project')
-  let customBackground = $state(untrack(() => project.background))
+  let customBackground = $state(untrack(() => whole.background))
   let busy = $state(false)
   $effect(() => {
     if (!busy) return
     editor.host.onBusy?.(t('export.preparing'))
     return () => editor.host.onBusy?.(null)
   })
-  let fps = $state(untrack(() => project.fps))
+  let fps = $state(untrack(() => whole.fps))
   // a browser whose canvas writes no WebP (Safari) is not offered the tab, as in Design
   let webpOk = $state(false)
   void canEncodeWebpFrames().then((ok) => (webpOk = ok))
@@ -222,7 +277,9 @@
       ]),
     ),
   )
-  const hasText = $derived(textKey !== '[]')
+  /** The drawing whose fonts the list offers: every artboard's at once. */
+  const fontSource = $derived(area === 'artboards' ? whole : project)
+  const hasText = $derived(textNodes(fontSource).length > 0)
   /** Fonts and outlines per choice, text and families kept as names, loaded once each. */
   const preparing = new Map<string, Promise<PreparedSvgText>>()
   function textFor(
@@ -245,19 +302,21 @@
    * Embed fonts lists the drawing's families (docs/spec/font-embedding.md, 7): the rows per
    * text, loaded once each; null when the status logic cannot load (every family is carried).
    */
+  const rowsKey = $derived(area === 'artboards' ? 'artboards' : textKey)
   const rowLoads = new Map<string, Promise<EmbedFontRow[] | null>>()
   function rowsFor(): Promise<EmbedFontRow[] | null> {
-    let rows = rowLoads.get(textKey)
+    const key = rowsKey
+    let rows = rowLoads.get(key)
     if (!rows) {
-      rows = svgFontRows(project)
-      rowLoads.set(textKey, rows)
+      rows = svgFontRows(fontSource)
+      rowLoads.set(key, rows)
     }
     return rows
   }
   /** The checked families; null = the default choice. Remembered per drawing this session. */
-  let families = $state<string[] | null>(untrack(() => rememberedFamilies(project.id)))
+  let families = $state<string[] | null>(untrack(() => rememberedFamilies(whole.id)))
   /** How much of each font (Used slices by default), remembered per drawing this session. */
-  let scope = $state<FontEmbedScope>(untrack(() => rememberedScope(project.id)))
+  let scope = $state<FontEmbedScope>(untrack(() => rememberedScope(whole.id)))
   /** The families the list does not embed: they stay names. */
   function keptNames(rows: EmbedFontRow[] | null, chosen: string[] | null): string[] {
     if (!rows) return []
@@ -275,7 +334,7 @@
   let fontRows = $state<{ key: string; rows: EmbedFontRow[] | null } | null>(null)
   $effect(() => {
     if (!svgFormat || !hasText || textMode !== 'embed') return
-    const key = textKey
+    const key = rowsKey
     let live = true
     void rowsFor().then((rows) => {
       if (live) fontRows = { key, rows }
@@ -285,15 +344,15 @@
     }
   })
   /** undefined while the rows are read; null without the list */
-  const listRows = $derived(fontRows?.key === textKey ? fontRows.rows : undefined)
+  const listRows = $derived(fontRows?.key === rowsKey ? fontRows.rows : undefined)
   const embedding = $derived(
     listRows ? { rows: listRows, setting: { embed: true, scope, families } } : undefined,
   )
   function chooseFamilies(setting: FontEmbedSetting) {
     families = setting.families
     scope = setting.scope
-    rememberFamilies(project.id, families)
-    rememberScope(project.id, scope)
+    rememberFamilies(whole.id, families)
+    rememberScope(whole.id, scope)
   }
   const embedListT = (source: string, params?: Record<string, string | number>) => {
     const key = EMBED_LIST_KEYS[source]
@@ -327,7 +386,7 @@
   }
 
   /** Video, GIF and frame sequence need something that moves. */
-  const animated = $derived(isAnimated(project))
+  const animated = $derived(isAnimated(whole))
   const media = $derived(isMediaFormat(format))
   const frameRate = $derived(
     Number.isFinite(fps) && fps >= 1 ? Math.min(120, Math.round(fps)) : project.fps,
@@ -376,7 +435,7 @@
       ? null
       : backgroundMode === 'custom'
         ? customBackground
-        : project.background,
+        : whole.background,
   )
   function contentsWith(text: PreparedSvgText | undefined): string {
     // video, GIF and frames preview as the animation they render
@@ -439,14 +498,6 @@
       if (event.key === 'Escape' && !busy && !isComposing(event)) onClose()
     }),
   )
-
-  function chooseFormat(nextFormat: ExportFormat) {
-    let stem = withoutExtension(filename)
-    const suffix = SUFFIXES[format]
-    if (suffix && stem.endsWith(suffix)) stem = stem.slice(0, -suffix.length)
-    format = nextFormat
-    filename = defaultFilename(filenameStem(stem, t('export.untitledSvg')), nextFormat)
-  }
 
   /**
    * Video, GIF or frame sequence: the exporter loads on first use and renders frame by
@@ -559,9 +610,39 @@
   })
   async function savePdfBytes(): Promise<Uint8Array> {
     const result = await pdfFile()
-    pdfNotices = result.notices
+    for (const notice of result.notices)
+      if (!pdfNotices.some(({ key }) => key === notice.key)) pdfNotices.push(notice)
     // a copy: the shell may take the buffer it is given
     return result.bytes.slice()
+  }
+
+  /** The file of the drawing or of the part on show. */
+  async function fileBytes(name: string): Promise<Uint8Array> {
+    if (format === 'png')
+      return exportPng(project, {
+        timeMs: currentTime,
+        setupPose,
+        scale: pngScale,
+        background: pngBackground,
+        text: await rasterText(),
+      })
+    if (format === 'pdf') return savePdfBytes()
+    if (format === 'dotlottie')
+      return dotLottieBytes(project, lottieExport.lottie, withoutExtension(name))
+    return new TextEncoder().encode(await finalContents())
+  }
+
+  /** Every artboard as a file of its own, named after it. */
+  async function artboardsZip(): Promise<Uint8Array> {
+    const { zipSync } = await import('fflate')
+    const files: Record<string, Uint8Array> = {}
+    for (const [index, stem] of artboardStems(boards).entries()) {
+      boardIndex = index
+      const name = stem + details.extension
+      if (!nothing) files[name] = await fileBytes(name)
+    }
+    boardIndex = 0
+    return zipSync(files)
   }
 
   /** Through the shell: its save picker, a download, or the desktop dialog. */
@@ -569,23 +650,13 @@
     if (busy) return
     if (isMediaFormat(format)) return saveMedia(format)
     busy = true
-    const name = filenameWithExtension(filename, details.extension, t('export.untitledSvg'))
+    const name = filenameWithExtension(filename, extension, t('export.untitledSvg'))
     try {
-      const bytes =
-        format === 'png'
-          ? await exportPng(project, {
-              timeMs: currentTime,
-              setupPose,
-              scale: pngScale,
-              background: pngBackground,
-              text: await rasterText(),
-            })
-          : format === 'pdf'
-            ? await savePdfBytes()
-            : format === 'dotlottie'
-              ? await dotLottieBytes(project, lottieExport.lottie, withoutExtension(name))
-              : new TextEncoder().encode(await finalContents())
-      const written = await editor.host.exportFile({ name, bytes, mimeType: details.mimeType })
+      if (area !== 'drawing') await outlinesReady()
+      const zipped = area === 'artboards'
+      const bytes = await (zipped ? artboardsZip() : fileBytes(name))
+      const mimeType = zipped ? 'application/zip' : details.mimeType
+      const written = await editor.host.exportFile({ name, bytes, mimeType })
       status = written ? t('export.saved', { name }) : ''
       // what the PDF page could not hold, said once each (docs/spec/svg-editor.md, PDF)
       if (written && pdfNotices.length) editor.showToasts(pdfNotices)
@@ -651,7 +722,8 @@
           class={format === option ? 'is-active' : undefined}
           disabled={busy || needsAnimation}
           title={needsAnimation ? t('export.animationNeeded') : undefined}
-          onclick={() => chooseFormat(option)}>{t(FORMAT_DETAILS[option].labelKey)}</button
+          onclick={() => choose(() => (format = option))}
+          >{t(FORMAT_DETAILS[option].labelKey)}</button
         >
       {/each}
     </div>
@@ -666,6 +738,17 @@
           <span>{t('export.filename')}</span>
           <input type="text" bind:value={filename} spellcheck="false" disabled={busy} />
         </label>
+
+        {#if STILL_FORMATS.has(format) && areas.length > 1}
+          <ExportArea
+            {area}
+            choices={areas}
+            boards={boards.length}
+            empty={nothing}
+            disabled={busy}
+            onChange={(next) => choose(() => (chosenArea = next))}
+          />
+        {/if}
 
         {#if format === 'png' || media}
           <div class="export-video-field">
@@ -842,11 +925,13 @@
       {:else}
         <span class="export-dialog-status" role="status">{status}</span>
         <div>
-          {#if format !== 'png' && format !== 'pdf' && format !== 'dotlottie' && !media}
+          {#if area !== 'artboards' && format !== 'png' && format !== 'pdf' && format !== 'dotlottie' && !media}
             <button
               type="button"
+              disabled={nothing}
               onclick={() => {
-                void finalContents()
+                void (area === 'drawing' ? Promise.resolve() : outlinesReady())
+                  .then(finalContents)
                   .then(copyText)
                   .then(() => {
                     status = t('export.copied')
@@ -860,7 +945,7 @@
           <button
             class="gladoffice-dialog-primary"
             type="button"
-            disabled={busy}
+            disabled={busy || nothing}
             onclick={() => void save()}>{t('export.download')}</button
           >
         </div>
