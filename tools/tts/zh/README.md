@@ -58,5 +58,5 @@ espeak fallback) and recorded per case, so the TypeScript test needs no English 
 
 A case in `cases.json` may differ from misaki on purpose, always with a `reason`: `as` gives the
 reading our number rules produce (the expectation is misaki's output for it), `fix` replaces
-tone digits in misaki's output (our yi rule). `--stock` compares the fixture with stock misaki
-(full jieba dictionary with HMM, `large_pinyin`).
+parts of misaki's output (our yi rule, our polyphone readings). `--stock` compares the fixture
+with stock misaki (full jieba dictionary with HMM, `large_pinyin`).
