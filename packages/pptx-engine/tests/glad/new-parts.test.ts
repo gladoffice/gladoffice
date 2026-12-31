@@ -13,6 +13,7 @@ import {
   openPptx,
   pasteSlide,
   savePptx,
+  ensurePageMaster,
   setSections,
 } from '../../src/glad'
 import { ensureBuiltinLayout } from '../../src/builtin-layouts'
@@ -114,6 +115,31 @@ it('a master that differs only in the address of a linked picture comes along wi
   for (let i = 0; i < 2; i++) {
     pasteSlide(target!, 0, copySlide(source!, 0)!, { keepSourceFormatting: true })
     expect(masters()).toHaveLength(2)
+  }
+})
+
+it('a presentation that declares the relationship prefix on its entries is saved with it on the root', async () => {
+  const PRES = 'ppt/presentation.xml'
+  const other = await openPptx(await createBlankPptx())
+  const master = other.archive.readText(MASTER)!.replace('<p:cSld', '<p:cSld name="Other"')
+  other.archive.entries.set(MASTER, Buffer.from(master))
+  const edits: ((deck: Awaited<ReturnType<typeof openPptx>>) => unknown)[] = [
+    (deck) => insertSlideWithLayout(deck, 0, listLayouts(deck.archive)[0]!.path),
+    (deck) => duplicateSlide(deck, 0),
+    (deck) => pasteSlide(deck, 0, copySlide(other, 0)!, { keepSourceFormatting: true }),
+    (deck) => ensurePageMaster(deck.archive, 'handout'),
+  ]
+  for (const edit of edits) {
+    const deck = await openPptx(await createBlankPptx())
+    const text = deck.archive.readText(PRES)!
+    const declared = / xmlns:r="[^"]*"/.exec(text)![0]
+    const local = text
+      .replace(declared, '')
+      .replace(/<p:sld(?:Master)?Id /g, (tag) => tag.trimEnd() + declared + ' ')
+    deck.archive.entries.set(PRES, Buffer.from(local))
+    expect(edit(deck)).toBeTruthy()
+    const saved = await openPptx(await savePptx(deck))
+    expect(/<p:presentation [^>]*>/.exec(saved.archive.readText(PRES)!)![0]).toContain(declared)
   }
 })
 

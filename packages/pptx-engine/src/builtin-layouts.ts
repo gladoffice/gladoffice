@@ -11,7 +11,8 @@ import { Buffer } from 'buffer'
  * override + slideMaster registration (rels + sldLayoutIdLst), so the result
  * is a regular layout PowerPoint also understands.
  */
-import { nextMasterNumber, withRelationshipPrefix } from './glad/new-parts'
+import { nextMasterNumber } from './glad/new-parts'
+import { withRelationshipPrefix } from './glad/quotes'
 import type { PackageArchive } from './zip'
 import { relsPathFor, resolveTarget } from './zip'
 import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
