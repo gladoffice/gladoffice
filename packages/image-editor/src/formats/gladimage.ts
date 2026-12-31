@@ -258,12 +258,15 @@ export function withKept(zip: Uint8Array, source: Uint8Array, icc?: Uint8Array):
     keep(info, opened.manifest.info, INFO_KEYS)
     const authorsOf = (v: unknown) =>
       isObj(v) && Array.isArray(v.authors) ? v.authors.filter(isObj) : []
+    // the reader leaves the role `author` out (gladformat, readMetadata)
+    const roleIn = (author: Record<string, unknown>) => author.role ?? 'author'
     // by name and role, as one person may be there twice; by name alone where only the role changed
     const [then, left] = [authorsOf(opened.manifest.info), new Set(authorsOf(info))]
     for (const was of then) {
       const named = [...left].filter((author) => author.name === was.name)
       const alone = named.length === 1 && then.filter((a) => a.name === was.name).length === 1
-      const to = named.find((author) => author.role === was.role) ?? (alone ? named[0] : undefined)
+      const to =
+        named.find((author) => roleIn(author) === roleIn(was)) ?? (alone ? named[0] : undefined)
       if (to) left.delete(to)
       keep(to, was, AUTHOR_KEYS)
     }
