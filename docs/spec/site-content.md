@@ -13,16 +13,20 @@ What a repository holds is described by its `.pages.yml`, the format of Pages CM
 code of Pages CMS is in it.
 
 **State.** All of it is built: the core `packages/site-content` without browser or UI, the page
-`apps/web/src/content/`, the desktop app's main process side and `gladoffice content`. Not tried yet with a
-real token.
+`apps/web/src/content/`, the desktop app's main process side and `gladoffice content`. The screens of part 1
+are a new design (2026-12-31): drawn with sample data (`Frame`, `Start`, `Articles`, `Article`, `Steps`,
+`Pictures`, `Versions`), not wired yet; the page still shows the first ones.
+
+To check with a real token: a save; whether `GET /user/repos` answers a fine-grained token with its own
+repositories only; whether such a token reads the check runs of a public repository.
 
 Not in the first version: blocks, buttons that start workflows, changing branches, trees of folders,
 TOML and other front matter than `---`, rich text kept as HTML. We make no promise for sites GladOffice
 did not make. Never: invitations and roles, which need a server.
 
 **Size budget:** the core 1,650 lines without tests (1,500 until the review of 2026-12-31, whose mends took the rest), its
-preview, drafts and desktop side 350; the desktop app's main process 200; the screens with preview and drafts 3,100 lines with their
-CSS, without the dictionary (decision 2026-12-31, after 1,150 and 2,000 had proved too small); `gladoffice
+preview, drafts and desktop side 350; the desktop app's main process 200; the screens with preview and drafts 3,900 lines with their
+CSS, without the dictionary (2,940 before the new design, which may take a third more); `gladoffice
 content` 350.
 
 ## 1. The screens
@@ -37,22 +41,80 @@ It is a page of the shell in Home's place, as Batch convert is, loaded on first 
 same entry. Home, in the bar and in the page, leaves it; the opened website stays open for this visit and what
 was typed stays as a draft.
 
-**A. Open a website.** Only when no repository is given, or no token is kept.
-"Open a website" · "Each save is published with the next build of the website." · fields "Repository" (hint "owner/name"), "GitHub token" with the link "Create a token"
-and "Give it only this repository, with the permission Contents, Read and write." · checkbox "Remember
-the token in this browser, unencrypted" (not in the desktop app) · button "Open". The token field is the Publish dialog's component.
+**For whom.** Somebody who runs a bakery's website and has never seen a repository, and a developer, at the
+same screen. The first finds nothing to learn; the second finds the file, its source and the commit one step
+away, under Details. The words "repository", "commit", "entry", "front matter" and file names stand there
+only. A collection called `posts`, `blog`, `articles` or `news` holds articles; the texts for any other name
+nothing ("Add", "Nothing here yet"). Text is 14 px, controls are 36 px high and one accent marks the one next
+step of a view.
 
-**B. The list.** Left the content: groups with their collections and single files by label, below them
-the media libraries. Right the chosen collection: its name, "Search" field, button "New entry", and a
-table. The first column is the title, a link to the entry; then the configuration's columns; a click on a
-column's head sorts. An entry without its text yet shows its file's name; "Reading {done} of {total}"
-stands above the table meanwhile. Marks beside a title: "Draft on this device", "Draft" (its `draft`
-field), and the languages it has. Empty: "No entries yet." and with a search "Nothing found." A menu on
-the row: "Open", "Duplicate", "Rename…", "Delete…", "Open on GitHub".
+**A. Your websites.** Without a repository in the address. First the websites that were opened or published on
+this device: name, address or `owner/name`, when it was opened; a click opens one. "Add a website" unfolds
+three numbered steps; on a new device they are there at once under "Edit your website".
 
-**C. The entry.** The top bar: Back, the title, "Unsaved changes" or "Saved", "Preview" (a switch), "Save".
-With languages, tabs with their names; one without a file says "No {language} version yet." with the button
-"Create it", which starts from the default language's values. Below, one form:
+1. "Get a token from GitHub": what a token is, in one sentence, and "Open GitHub", which opens GitHub's page
+   with the name, the validity and Contents, Read and write, filled in (`name`, `expires_in`, `contents`,
+   and `target_name` where the owner is known: the parameters GitHub documents for it). The choice of the
+   repository has no parameter, so it is said, with GitHub's own English words for what to press.
+2. "Paste it here": the field, and "Remember it in this browser" with its warning (not in the desktop app). A
+   pasted token is tried at once.
+3. "Choose your website": what `GET /user/repos` answers and the person may write to, last changed first. "It is
+   not in the list" takes `owner/name` or an address. A repository without `.pages.yml` is answered here, below
+   its row, where the search for articles in repositories of others has its place (one component).
+
+A kept token skips to 3. An address with a repository and no token shows 1 and 2 and then opens it.
+
+**B. The list.** At the side the website: its name, its address, its collections and single files by label, its
+media, "All websites", "Back to Home". Beside it the collection: its label, "New article", search, "Show" (all,
+published, drafts, changes not published), the order, and rows or a table (kept on this device).
+
+- A row has the cover, the title, the date, the languages, the state and a menu ("Open", "Duplicate",
+  "Rename…", "Delete…", "Open on GitHub"). The whole row opens the article. A cover is read when its row comes
+  near the window, one request each.
+- The table has the configuration's columns and the state; a click on a column's head sorts.
+- New articles that are only on this device come first; a click goes on with one.
+- What is not read yet is a grey shape of a row, never a file name. A file that cannot be read has its name.
+- Empty: "Write your first article" with one sentence; with a search or a filter "Nothing found." and "Show all".
+
+**C. The article.** The writing stands in the middle, as on a page: a large title, the cover with "Change" and
+"Remove" and its description, then the text, 680 px wide, 18 px. The toolbar of the text stays in view.
+Everything else is at the side in Settings: "View on the website", the date and the short fields first, then
+"Short texts" (fields of the type text), "More" (color, groups, lists of groups, numbers) and "Details"
+(file name and path, last change with its commit, "Open on GitHub", "Rename the file…", "Edit as Markdown",
+keyboard shortcuts), folded. A part with a problem or an empty required field is open.
+
+What a field is follows from the configuration (`placesOf`), never from the values:
+
+| Place       | Field                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| title       | the collection's `primary` field, when it is a string and no list                              |
+| text        | `body` when it is a rich text, else the first rich text                                        |
+| cover       | the first image, one called `image`, `cover`, `hero`, `thumbnail` or `banner` before others    |
+| description | the string called as the cover with `Alt`, or `alt`                                            |
+| date        | the first date, one called `date`, `published` or `pubDate` before others                      |
+| state       | the boolean `draft`; it has no switch of its own, the buttons set it                           |
+| tags        | a list of strings: words in one field, each with its "Remove"; still moved with the arrow keys |
+
+Without a title or a text (data files, single files) the plain form below is the whole view, one column of
+680 px with the same bar. A field in two languages stands in its place with the language that is chosen.
+
+**Draft and published.** One model for the `draft` field and the draft of this device:
+
+| State                   | When                                        | Buttons                     |
+| ----------------------- | ------------------------------------------- | --------------------------- |
+| "Only on this device"   | a new article that was never saved          | "Save draft", **"Publish"** |
+| "Draft"                 | the file says `draft: true`                 | "Save draft", **"Publish"** |
+| "Published"             | the file is there and says no draft         | "Update", which waits       |
+| "Changes not published" | a published one with a draft on this device | **"Update"**                |
+
+"Publish" and "Update" save with `draft: false`, "Save draft" with `draft: true`; "Take off the website" in the
+menu does so for a published one. Each is one commit, as before. What is typed is always kept on this device
+without a button. The state is read from the file as it was saved, never from the value in the form, so a
+publishing that failed leaves the article what it was. Without a `draft` field there is "Publish" and "Update"
+alone. Ctrl+S or ⌘S is "Save draft" for a draft and a new article, else "Update".
+
+With languages, tabs with their names stand above the title; one without a file says "No {language} version yet." with the button
+"Create it", which starts from the default language's values. The fields, in Settings and in the plain form:
 
 - each field with its label, description and problem; required ones say "Required";
 - string, number and color as inputs, text as a growing text box, boolean as a switch, date as the date
@@ -65,7 +127,9 @@ With languages, tabs with their names; one without a file says "No {language} ve
 - a field of a kind the app does not know: its value as text and "This field cannot be changed here."
 - hidden fields are not shown.
 
-At the end of a new entry: "File name", when the configuration lets the person choose it. A single file
+A picture that is dropped or pasted into the text goes into the library with the next save, as "Upload" does.
+
+In Details of a new entry: "File name", when the configuration lets the person choose it. A single file
 opens in C at once. A file of text alone is one text box. A file that cannot be read shows its text and
 "This file has a mistake: {reason}", and can be mended there.
 
@@ -79,8 +143,10 @@ measured in a build of 2026-12-31 (Brotli), its chunks are there for Docs, about
 ProseMirror, 28 KB for `editor.ts` and 34 KB for the extensions, besides marked and KaTeX. New are our own
 node view and toolbar, one chunk that should stay below 5 KB.
 
-**D. Media.** The library's files as a grid with their names, "Search", "Upload…", and for each "Copy
-address", "Open on GitHub", "Delete…" ("{count} entries use this file." when their texts name it).
+**D. Media.** The library's pictures as a grid, their names small below them, "Search" and "Upload"; files may
+be dropped anywhere on it. A click shows one large at the side, with its size, the articles that use it and a
+menu: "Copy address", "Open on GitHub", "Delete…" ("{count} entries use this file."). Where a picture is
+chosen for an article, the click chooses it.
 
 **Preview** shows the entry in the site's own article design (8).
 
@@ -89,11 +155,13 @@ address", "Open on GitHub", "Delete…" ("{count} entries use this file." when t
 - Delete: "Delete “{title}”? It leaves the website with the next build. The repository's history keeps
   it." · "Delete" · "Cancel"
 - Leaving is never asked about: the draft stays (9).
-- Conflict: "“{title}” was changed on GitHub while you were editing." with both texts side by side, "Yours"
-  and "On GitHub", differences marked · "Keep yours" · "Take the one on GitHub" · "Go on editing". Keep
-  yours saves over what is there now, after one more comparison; Take keeps the own version as a draft
-  that "Undo" brings back. Deleted there: "“{title}” was deleted on GitHub." · "Save it again" ·
-  "Discard yours".
+- Conflict: "Somebody else changed this article" with both versions side by side as they look, "Your version"
+  and "The other version": the fields that differ by their labels, then the text, changed blocks marked and
+  in a changed paragraph the words. The texts are drawn by the visual editor, read only, so nothing of the
+  repository runs. "Show source" has both files with their lines marked · "Publish mine" · "Use the other
+  version" · "Decide later". Publish mine saves over what is there now, after one more comparison; Use the
+  other keeps the own version as a draft that "Undo" brings back. Deleted there: "Somebody else deleted this
+  article" · "Publish it again" · "Discard mine".
 
 **During a save** everything can be used. A save takes the form as it is when Save is pressed; when it ends, only
 what the form is compared with moves on (the file's text and git's name of it), never the form. What was
@@ -109,7 +177,18 @@ before it."
 A token GitHub turns down, or one without the permission to write, brings the token field of A with the reason;
 the same entry opens with its draft once another token is given.
 
-**After a save**: "Saved. The website shows it after its next build." with the link "See the commit".
+**After publishing** a small panel under the button: "Saved", "The website is being built", "On the website",
+then "View on the website". It asks GitHub for the commit's check runs, where the builds of Cloudflare and of
+GitHub Actions both report, every ten seconds while the page is visible, for ten minutes. A fine-grained token
+has no permission for check runs, so a private repository is asked for the workflow runs of the commit
+instead, which needs Actions, read. Where GitHub refuses both, the panel says "Saved. It is on the website in a
+few minutes." and asks no more in this visit: no further right is ever asked for. A build that failed: "The
+website could not be built. What was there before stays." with the link to the run. After "Save draft" the state
+beside Back says "Draft saved", without a panel.
+
+**The address of the website** is `site` in `astro.config.mjs`, else the repository's `homepage`. That of an
+article is known for GladOffice's own projects alone (`/blog/<slug>/`, where the repository has
+`src/pages/blog/[...slug]/index.astro`); elsewhere the link goes to the website's first page.
 
 **Failures** use Publish's reasons and texts, and add:
 
@@ -136,8 +215,9 @@ items move with their buttons (no drag alone). Each input has its label; problem
 never saved as empty. The list is a table with `aria-sort`. Focus goes to the heading
 of a view that opens and returns to the row that was left. Both themes.
 
-**Phone.** Under 700 px the content list is a menu above the table, the table shows title and date, the
-form is one column, and Preview takes the place of the form.
+**Narrow windows.** Under 1,000 px Settings is a sheet from below, opened by a button in the bar. Under 760 px
+the content is a menu above the list, there are rows only, "Save draft" and Preview are in the bar's menu, and
+every target is 44 px high. Preview takes the place of the writing.
 
 ## 2. What is read of `.pages.yml`
 
