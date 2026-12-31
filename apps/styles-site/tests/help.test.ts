@@ -54,6 +54,7 @@ import { linkTargets, renderText, targetKind, TextError } from '../src/help/lib/
 import { REPO } from '../src/lib/paths.mjs'
 import { SITE_LANGS } from '../src/lib/types'
 import { WEIGHT_BUDGET, pageWeights } from '../scripts/help-weight.mjs'
+import { auditFolders } from '../../../tools/site-head-audit.mjs'
 
 const DATA = readAppData(APP_LINKS, await shellDictionaries(SITE_LANGS))
 /** the shell's dictionaries but English, read here on their own */
@@ -760,6 +761,16 @@ describe('help site', () => {
     }
     expect(dupes).toEqual([])
   })
+
+  it.skipIf(!existsSync(join(REPO, 'dist-help', 'help.html')))(
+    'the built Help passes the head audit',
+    () => {
+      const { pages, errors } = auditFolders({ help: join(REPO, 'dist-help') })
+      expect(pages.length).toBeGreaterThan(CONTENT.pages.length)
+      expect(errors).toEqual([])
+    },
+    300_000,
+  )
 
   it('the built site stays under the file budget', () => {
     // one HTML file per page and language, the sitemaps, the stylesheet, _headers, _redirects

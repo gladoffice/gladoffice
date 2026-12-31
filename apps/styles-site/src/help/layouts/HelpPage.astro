@@ -15,6 +15,7 @@ import '@gladoffice/ui/wordmark.css'
 import '@gladoffice/ui/icon-motion.css'
 import '@gladoffice/web/src/site-footer.css'
 import { htmlDir } from '@gladoffice/i18n'
+import { metaDescription } from '../../lib/meta-description'
 import { hreflangOf, ogLocale } from '../../lib/seo'
 import { LANGS, type HelpLang } from '../lib/content'
 import { graphHtml, breadcrumbList, type Crumb } from '../lib/jsonld'
@@ -52,8 +53,6 @@ interface Props {
 const {
   lang,
   id,
-  title,
-  description,
   languages,
   crumbs,
   jsonLd = [],
@@ -65,6 +64,9 @@ const {
 const s = helpStrings(lang)
 /** a fallback page: the English body under this language's bar (Languages) */
 const { translated, canonical, alternates } = headLinks(id, lang, languages, absolute)
+/** a title that names GladOffice itself needs no brand after it */
+const title = Astro.props.title.replace(/(GladOffice.*?) \| GladOffice$/, '$1')
+const description = metaDescription(Astro.props.description, translated ? lang : 'en')
 const chrome = CHROME.bars[lang]!
 // the logo's wordmark drawn once for the bar and the footer (Build and hosting, Page weight)
 const {
@@ -117,9 +119,11 @@ const body = await Astro.slots.render('default')
     <meta property="og:image:width" content={String(OG_IMAGE.width)} />
     <meta property="og:image:height" content={String(OG_IMAGE.height)} />
     <meta property="og:image:alt" content={OG_IMAGE.alt} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={OG_IMAGE.url} />
+    <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:inline set:html={FONT_FACES} />
     <link rel="preload" href={wordmarkGlad} as="font" type="font/woff2" crossorigin />

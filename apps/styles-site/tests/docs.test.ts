@@ -15,7 +15,15 @@ import {
 } from '../src/docs/lib/data'
 import { docsPathOf, specPathOf } from '../src/docs/lib/links'
 import { codeBlocks, markdownUnits, renderMarkdown } from '../src/docs/lib/markdown'
-import { docsPages, linkFor, renderPage, samples } from '../src/docs/lib/model'
+import {
+  docsPages,
+  linkFor,
+  pageDescription,
+  pageHeadTitle,
+  renderPage,
+  samples,
+} from '../src/docs/lib/model'
+import { auditFolders } from '../../../tools/site-head-audit.mjs'
 import {
   isDelivered,
   pageFile,
@@ -34,6 +42,7 @@ const built = existsSync(join(OUT, 'docs.html'))
 /** the real sources, with a small stand-in for what the command line prints */
 const data: DocsData = {
   chrome: { theme: '', script: '', bars: {} },
+  og: { width: 1200, height: 630, alt: 'GladOffice' },
   readme: read('docs/format/README.md'),
   changelog: read('docs/format/CHANGELOG.md'),
   developers: Object.fromEntries(
@@ -302,6 +311,32 @@ describe('developer docs', () => {
     expect(untranslated(pages, 'de', { de: less }, en).units).toEqual([first])
     // a changed English unit is untranslated again
     expect(unitId('a')).not.toBe(unitId('a '))
+  })
+
+  it('a page is described by its line, its first paragraph or what its operations do', () => {
+    const head = (id: string) => {
+      const page = pages.find((p) => p.id === id)!
+      const ctx = { lang: 'en', s: en, translate: translator(page, 'en', {}) }
+      return [pageHeadTitle(page, ctx), pageDescription(page, data, ctx)]
+    }
+    expect(head('contributing')).toEqual([
+      'Contributing',
+      'How to report a problem, build GladOffice and test a change.',
+    ])
+    expect(head('file-formats/gladsound')[1]).toMatch(
+      /^A \.gladsound file says how a sound effect is made: [^`]*$/,
+    )
+    const [title, description] = head('ai-operations/text')
+    expect(title).toMatch(new RegExp(` · ${en.ops}$`))
+    expect(description).toContain(`${title}: `)
+    const all = pages.filter((p) => p.id).map((p) => head(p.id)[1])
+    expect(new Set(all).size).toBe(all.length)
+  })
+
+  it.skipIf(!built)('the built docs pass the head audit', () => {
+    const { pages, errors } = auditFolders({ docs: OUT })
+    expect(pages.length).toBeGreaterThan(0)
+    expect(errors).toEqual([])
   })
 
   it('a language that is not delivered has no page, no sitemap and no hreflang', () => {

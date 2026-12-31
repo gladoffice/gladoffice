@@ -406,11 +406,12 @@ function footer(
 function pageLanguages(page: SitePage | '404', lang: Lang, langs: Lang[]) {
   const root = lang === 'en' ? '' : '../'
   return langs.map((code) => {
-    const target = `${code === 'en' ? '' : `${code}/`}${page}.html`
+    const target = `${code === 'en' ? '' : `${code}/`}${page}`
     return {
       code,
-      href: page === '404' ? `/${target}` : root + target,
-      fileHref: page === '404' ? root + target : undefined,
+      // the clean URL: the host redirects one with `.html`
+      href: page === '404' ? `/${target}.html` : root + target,
+      fileHref: `${root}${target}.html`,
     }
   })
 }

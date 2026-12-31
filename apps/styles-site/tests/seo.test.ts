@@ -1,7 +1,85 @@
 // SPDX-License-Identifier: Apache-2.0
 // Search engines (docs/spec/styles-site.md): the sitemaps and the JSON-LD.
 import { describe, expect, it } from 'vitest'
+import { metaDescription, textWidth } from '../src/lib/meta-description'
 import { SITEMAP_BYTES, SITEMAP_URLS, jsonLdHtml, styleJsonLd, styleSitemap } from '../src/lib/seo'
+import { readPage, siteErrors } from '../../../tools/site-head-audit.mjs'
+
+describe('descriptions', () => {
+  it('a long description keeps the whole sentences a results page shows, at least the first', () => {
+    const [a, b, c] = ['A'.repeat(99) + '. ', 'B'.repeat(59) + '. ', 'C'.repeat(59) + '.']
+    expect(metaDescription(a + b + c, 'en')).toBe((a + b).trim())
+    expect(metaDescription('Short. Text.', 'en')).toBe('Short. Text.')
+    expect(metaDescription(`${'A'.repeat(200)}. B.`, 'en')).toBe(`${'A'.repeat(200)}.`)
+    // an East Asian character is two wide, and its full stop has no space after it
+    expect(textWidth('中文a')).toBe(5)
+    expect(metaDescription(`${'中'.repeat(50)}。${'文'.repeat(50)}。`, 'zh')).toBe(
+      `${'中'.repeat(50)}。`,
+    )
+    // Thai has no full stop: cut at its space
+    const thai = metaDescription(Array(10).fill('ก'.repeat(30)).join(' '), 'th')
+    expect(thai).toBe(`${Array(5).fill('ก'.repeat(30)).join(' ')}…`)
+  })
+})
+
+describe('the head audit', () => {
+  const SITE = 'https://gladoffice.com'
+  const page = (path: string, lang: string, description: string, more = '') => {
+    const url = SITE + path
+    const shared = { 'og:url': url, 'og:description': description, 'og:image': `${SITE}/a.png` }
+    const own = {
+      ...shared,
+      'og:type': 'website',
+      'og:site_name': 'GladOffice',
+      'og:locale': 'x',
+      'og:title': 'Page',
+      'og:image:alt': 'Picture',
+      'og:image:width': '1200',
+      'og:image:height': '630',
+      'twitter:card': 'summary_large_image',
+      'twitter:title': 'Page',
+      'twitter:description': description,
+      'twitter:image': `${SITE}/a.png`,
+      description,
+    }
+    const metas = Object.entries(own).map(([k, v]) => `<meta property="${k}" content="${v}">`)
+    return readPage(
+      path,
+      `<html lang="${lang}"><head><title>Page ${path}</title>${metas.join('')}
+<link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${SITE}/a">
+<link rel="alternate" hreflang="de" href="${SITE}/de/a"><link rel="alternate" hreflang="x-default" href="${SITE}/a">
+</head><body><h1>Page</h1>${more}</body></html>`,
+    )
+  }
+  const audit = (pages: ReturnType<typeof page>[], locs = pages.map((p) => SITE + p.path)) =>
+    siteErrors({
+      pages,
+      sitemaps: { 'sitemap-x.xml': locs },
+      follow: (path) => (path === '/old' ? 'redirects' : undefined),
+    }).map(([check, path]) => `${check} ${path}`)
+  const english = page('/a', 'en', 'An English description that is long enough.')
+  const german = 'Eine deutsche Beschreibung, die lang genug ist.'
+
+  it('finds nothing on sound pages', () => {
+    expect(audit([english, page('/de/a', 'de', german)])).toEqual([])
+  })
+  it('finds a copied description, a second heading, a moved link, a false claim and a page in no sitemap', () => {
+    const wrong = page(
+      '/de/a',
+      'de',
+      english.meta.description![0]!,
+      `<h1>Two</h1><a href="/old">x</a><script type="application/ld+json">
+{"@context":"https://schema.org","url":"${SITE}/de/a","aggregateRating":{}}</script>`,
+    )
+    expect(audit([english, wrong], [`${SITE}/a`]).sort()).toEqual([
+      'JSON-LD /de/a',
+      'internal links /de/a',
+      'language /de/a',
+      'one h1 /de/a',
+      'sitemap /de/a',
+    ])
+  })
+})
 
 describe('search engines', () => {
   it('a language sitemap lists its home, list pages, calendar, families, sub-categories and styles with every alternate', () => {

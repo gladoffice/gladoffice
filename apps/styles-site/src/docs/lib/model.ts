@@ -6,6 +6,8 @@
 // Pure.
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { DEVELOPER_SOURCES, type DocsData, type OpDomain } from './data'
+import { plainText } from '../../help/lib/text'
+import { SHOWN_WIDTH, textWidth } from '../../lib/meta-description'
 import { OWN_FORMATS, docsPathOf, type OwnFormat } from './links'
 import {
   REPOSITORY,
@@ -174,6 +176,34 @@ const textOf = (text: DocsPage['title'], ctx: RenderContext) =>
 export const pageTitle = (page: DocsPage, ctx: RenderContext) => textOf(page.title, ctx)
 /** The line under a page's title in a language. */
 export const pageLine = (page: DocsPage, ctx: RenderContext) => page.line && textOf(page.line, ctx)
+
+/** An op catalogue's page is titled with its app alone: its section tells it from the app. */
+export function pageHeadTitle(page: DocsPage, ctx: RenderContext): string {
+  const title = pageTitle(page, ctx)
+  return page.id.startsWith('ai-operations/') ? `${title} · ${ctx.s.ops}` : title
+}
+
+/**
+ * What a page is about, for search engines: its line in lists, else its own first paragraph;
+ * an op catalogue's, what its groups of operations do.
+ */
+export function pageDescription(page: DocsPage, data: DocsData, ctx: RenderContext): string {
+  const line = pageLine(page, ctx)
+  if (line) return plainText(line)
+  const ops = data.ops.find((d) => page.id === `ai-operations/${d.domain}`)
+  if (ops)
+    return ops.groups
+      .map((g) => ctx.translate(g.summary))
+      .reduce(
+        (text, summary, i) => {
+          const more = `${text}${i ? '; ' : ': '}${summary}`
+          return i && textWidth(more) > SHOWN_WIDTH ? text : more
+        },
+        pageHeadTitle(page, ctx),
+      )
+  const first = page.units.find((unit) => !unit.startsWith('#')) ?? ''
+  return plainText(ctx.translate(first)).replace(/\s+/g, ' ')
+}
 
 /**
  * A link target of a source at `from` (a repository path) as a docs address in `lang`: the

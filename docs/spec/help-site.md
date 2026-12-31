@@ -813,8 +813,10 @@ extensions left to right and points the conversion arrow at the target` (2026-11
 
 - **Head.** `<title>`, description, canonical, Open Graph (`og:type` `website`, site name,
   title, description, url, locale and the alternates of the translated languages), a Twitter
-  `summary` card. `og:image` is the main site's share picture (`OG_IMAGE`) until the site
-  draws its own (coming).
+  `summary_large_image` card with the same picture. The description is cut to the sentences a
+  results page shows, and a title that names GladOffice has no brand after it (`the built Help
+passes the head audit`; architecture.md, Site metadata › Head audit). `og:image` is the main
+  site's share picture (`OG_IMAGE`) until the site draws its own (coming).
 - **JSON-LD**, one `@graph` per page, `<` escaped: `BreadcrumbList` on every page. App:
   `SoftwareApplication` (`applicationCategory`, `operatingSystem` "Web browser", `offers`
   price 0, `isAccessibleForFree`, `featureList` from the features' titles) and `FAQPage`.

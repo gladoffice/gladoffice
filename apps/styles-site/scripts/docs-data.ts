@@ -9,7 +9,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildVersion } from '@gladoffice/web/config/build-version'
-import { sectionChrome } from '@gladoffice/web/config/site-pages'
+import { OG_IMAGE, sectionChrome } from '@gladoffice/web/config/site-pages'
 import { zipSync, type Zippable } from 'fflate'
 import type { Strings } from '../src/i18n/types'
 import { DICTIONARIES, docsStrings } from '../src/docs/i18n/strings'
@@ -172,7 +172,7 @@ function opDomains(contract: Contract): OpDomain[] {
 const guideText = (...args: string[]) => String(cliJson(['guide', ...args]).summary ?? '')
 
 const contract = JSON.parse(read('packages/cli/api/contract.json')) as Contract
-const sources: Omit<DocsData, 'chrome'> = {
+const sources: Omit<DocsData, 'chrome' | 'og'> = {
   readme: read('docs/format/README.md'),
   changelog: read('docs/format/CHANGELOG.md'),
   developers: Object.fromEntries(
@@ -247,6 +247,7 @@ const code = (html: string) => html.replace(/^<script>\n?|\n?<\/script>$/g, '')
 
 const data: DocsData = {
   chrome: { ...chrome, theme: code(chrome.theme), script: code(chrome.script) },
+  og: { width: OG_IMAGE.width, height: OG_IMAGE.height, alt: OG_IMAGE.alt },
   ...sources,
 }
 mkdirSync(CACHE, { recursive: true })

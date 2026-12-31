@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Help pages' JSON-LD (docs/spec/help-site.md, Search engines): one `@graph` per
 // page, `<` escaped. Pure.
+import { hreflangOf } from '../../lib/seo'
+import type { SiteLang } from '../../lib/types'
 
 export interface Crumb {
   name: string
@@ -31,7 +33,7 @@ export const softwareApplication = (o: {
   name: string
   url: string
   description: string
-  lang: string
+  lang: SiteLang
   category: string
   features: string[]
   appUrl: string
@@ -40,7 +42,7 @@ export const softwareApplication = (o: {
   name: `GladOffice ${o.name}`,
   url: o.url,
   description: o.description,
-  inLanguage: o.lang,
+  inLanguage: hreflangOf(o.lang),
   applicationCategory: o.category,
   operatingSystem: 'Web browser',
   installUrl: o.appUrl,
@@ -53,14 +55,14 @@ export const techArticle = (o: {
   headline: string
   url: string
   description: string
-  lang: string
+  lang: SiteLang
   format: { name: string; extension: string; mediaType?: string }
 }) => ({
   '@type': 'TechArticle',
   headline: o.headline,
   url: o.url,
   description: o.description,
-  inLanguage: o.lang,
+  inLanguage: hreflangOf(o.lang),
   about: {
     '@type': 'Thing',
     name: o.format.name,
@@ -74,27 +76,27 @@ export const article = (o: {
   headline: string
   url: string
   description: string
-  lang: string
+  lang: SiteLang
 }) => ({
   '@type': 'TechArticle',
   headline: o.headline,
   url: o.url,
   description: o.description,
-  inLanguage: o.lang,
+  inLanguage: hreflangOf(o.lang),
 })
 
 export const howTo = (o: {
   name: string
   url: string
   description: string
-  lang: string
+  lang: SiteLang
   steps: { name: string; text: string }[]
 }) => ({
   '@type': 'HowTo',
   name: o.name,
   url: o.url,
   description: o.description,
-  inLanguage: o.lang,
+  inLanguage: hreflangOf(o.lang),
   step: o.steps.map((s, i) => ({
     '@type': 'HowToStep',
     position: i + 1,
@@ -107,7 +109,7 @@ export const collectionPage = (o: {
   name: string
   url: string
   description: string
-  lang: string
+  lang: SiteLang
   site: string
   items: { name: string; url: string }[]
 }) => ({
@@ -115,7 +117,7 @@ export const collectionPage = (o: {
   name: o.name,
   url: o.url,
   description: o.description,
-  inLanguage: o.lang,
+  inLanguage: hreflangOf(o.lang),
   isPartOf: { '@type': 'WebSite', name: 'GladOffice', url: o.site },
   mainEntity: {
     '@type': 'ItemList',

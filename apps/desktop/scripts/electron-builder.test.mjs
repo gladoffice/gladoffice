@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import appImageTarget from 'app-builder-lib/out/targets/appimage/AppImageTarget.js'
 import { LinuxTargetHelper } from 'app-builder-lib/out/targets/LinuxTargetHelper.js'
 import { validateConfiguration } from 'app-builder-lib/out/util/config/config.js'
-import { en as siteEn } from '@gladoffice/web/site/en.ts'
+import { APP_DESCRIPTION } from '@gladoffice/web/site/en.ts'
 import {
   LINUX_APP_ID,
   appManifest,
@@ -142,10 +142,10 @@ test('each Linux desktop file has one field code: the .deb and the .rpm take pat
 
 // architecture.md, Site metadata › Head tags: the JSON cannot import the site's text
 test("the Linux packages' description is the app's English description", async () => {
-  assert.equal(base.linux.description, siteEn.aboutDescription)
+  assert.equal(base.linux.description, APP_DESCRIPTION)
   const { deb, appImage } = await desktopEntries()
   for (const [name, text] of Object.entries({ deb, appImage }))
-    assert.ok(text.split('\n').includes(`Comment=${siteEn.aboutDescription}`), name)
+    assert.ok(text.split('\n').includes(`Comment=${APP_DESCRIPTION}`), name)
   // a .deb's summary line stays under 80 characters, so the synopsis keeps its shorter text
   assert.ok(base.linux.synopsis.length < 80)
 })

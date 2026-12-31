@@ -1130,7 +1130,12 @@ describe('site pages', () => {
       const page = file.split('/').pop()!
       for (const [index, other] of menuOrder.entries()) {
         const target = `${other === 'en' ? '' : `${other}/`}${page}`
-        expect(new URL(links[index]!.href).pathname, file).toBe(`/${target}`)
+        // the clean URL (the host redirects `.html`), and the file for a page opened from disk
+        expect(new URL(links[index]!.href).pathname, file).toBe(
+          `/${page === '404.html' ? target : target.replace(/\.html$/, '')}`,
+        )
+        const { fileHref } = links[index]!.dataset
+        expect(new URL(fileHref!, document.baseURI).pathname, file).toBe(`/${target}`)
         expect(allFiles[target], `${file} -> ${target}`).toBeDefined()
         expect(links[index]!.lang, file).toBe(htmlLang(other))
         expect(links[index]!.dir, file).toBe(htmlDir(other))

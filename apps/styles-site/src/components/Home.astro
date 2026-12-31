@@ -84,6 +84,9 @@ const title = favourites
     : page > 1
       ? `${s.homeTitle} · ${pageLabel} · GladOffice`
       : `${s.homeTitle} · GladOffice`
+/** a further page's own sentence, with the full stop the description's language writes */
+const ofPages = (text: string) =>
+  page === 1 ? text : text.endsWith('。') ? `${text}${pageLabel}。` : `${text} ${pageLabel}${text.endsWith('।') ? '।' : '.'}`
 const description = favourites
   ? s.favouritesDescription
   : sub
@@ -93,9 +96,8 @@ const description = favourites
       family: family!.name,
     })
   : familyId
-    ? fill(s.familyDescription, { count: listed.length.toLocaleString(lang), name: family!.name }) +
-      (page > 1 ? ` ${pageLabel}.` : '')
-    : fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')
+    ? ofPages(fill(s.familyDescription, { count: listed.length.toLocaleString(lang), name: family!.name }))
+    : ofPages(fill(s.homeDescription, { count }))
 const familyHref = family && familyLink(lang, family.id)
 const jsonLd = favourites ? [] : [
   ...collectionJsonLd({
