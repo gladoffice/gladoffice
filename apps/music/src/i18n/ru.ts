@@ -196,6 +196,8 @@ export default {
   style_ballad68: '6/8 ballad',
   style_fiveFour: '5/4 groove',
   style_none: 'Без аккомпанемента',
+  drumFills: 'Drum fills',
+  drumFillsHint: 'The drums end each section with a fill that leads into the next',
   newSong: 'Новая композиция',
   editScore: 'Изменить',
   reverb: 'Реверберация',

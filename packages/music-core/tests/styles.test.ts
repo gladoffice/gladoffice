@@ -9,6 +9,8 @@ import {
   defaultTracks,
   fittingStyles,
   newScore,
+  parseMusicFile,
+  serializeText,
   type ArpPattern,
   type BassPattern,
   type DrumPattern,
@@ -20,6 +22,8 @@ function applied(doc: MusicDoc, ops: unknown[]): MusicDoc {
   if ('failure' in result) throw new Error(JSON.stringify(result.failure))
   return result.doc
 }
+const fits = (timeSig: readonly [number, number]) =>
+  fittingStyles(applied(newScore('Song'), [{ op: 'setGlobal', timeSig }]))[0]!.id
 const track = (doc: MusicDoc, id: string) => doc.tracks.find((t) => t.id === id)!
 
 describe('accompaniment styles', () => {
@@ -207,6 +211,92 @@ describe('accompaniment styles', () => {
     expect(
       applyMusicOps(doc, [{ op: 'setAccompanimentStyle', style: 'pop', section: 'zz' }]),
     ).toMatchObject({ failure: { index: 0 } })
+  })
+
+  it('drum fills end every section but the last in what the kit plays, and change nothing else', () => {
+    const start = applied(newScore('Song'), [
+      { op: 'addSection', name: 'B', id: 'b', bars: 2 },
+      { op: 'setForm', form: ['a', 'b', 'a'] },
+      { op: 'setAccompanimentStyle', style: 'reggae' },
+    ])
+    const doc = applied(start, [{ op: 'setGlobal', fills: true }])
+    const bars = arrange(doc).bars
+    const last = doc.sections[0]!.bars.length
+    /** a drum's velocities by 16th in a bar of the timeline */
+    const row = (score: MusicDoc, id: string, bar: number) => {
+      const out = Array<number>(16).fill(0)
+      const { events } = arrange(score).tracks.find((t) => t.track.id === id)!
+      for (const e of events) if (e.bar === bar) out[(e.start - bars[bar]!.start) * 4] = e.vel
+      return out
+    }
+    const fill = row(doc, 'snare', last - 1)
+    // the first half of the bar is the style's; the snare grows to its own loudest hit
+    expect(fill.slice(0, 8)).toEqual(row(start, 'snare', last - 1).slice(0, 8))
+    expect(fill.slice(8).filter(Boolean)).toHaveLength(7)
+    expect(Math.max(...fill)).toBe(0.9)
+    expect(row(doc, 'kick', last - 1).slice(8)).toEqual([1, 0, 0, 0, 0, 0, 0, 0])
+    expect(
+      row(doc, 'hat', last - 1)
+        .slice(8)
+        .some(Boolean),
+    ).toBe(false)
+    expect(
+      row(doc, 'snare', last + 1)
+        .slice(8)
+        .filter(Boolean),
+    ).toHaveLength(7)
+    // no other bar, no other track, and not the song's end
+    for (let bar = 0; bar < bars.length; bar++)
+      if (bar !== last - 1 && bar !== last + 1)
+        for (const id of ['kick', 'snare', 'hat'])
+          expect(row(doc, id, bar), `${id} ${bar}`).toEqual(row(start, id, bar))
+    const others = (score: MusicDoc) =>
+      arrange(score).tracks.filter((t) => t.track.role !== 'drums')
+    expect(others(doc).map((t) => t.events)).toEqual(others(start).map((t) => t.events))
+    // a bar's own pattern plays as written, and off is the song as it was
+    const steps = Array<number>(16).fill(1)
+    const pattern = { role: 'drums', steps }
+    const own = applied(doc, [
+      { op: 'setTrackPattern', track: 'snare', section: 'a', bar: last, pattern },
+    ])
+    expect(row(own, 'snare', last - 1)).toEqual(steps)
+    const off = applied(doc, [{ op: 'setGlobal', fills: false }])
+    expect(serializeText(off)).toBe(serializeText(start))
+  })
+
+  it('a drum fill takes a beat of a short or compound bar and stays in the bar', () => {
+    for (const [timeSig, steps] of [
+      [[2, 4], 4],
+      [[3, 4], 4],
+      [[6, 8], 6],
+      [[7, 8], 4],
+      [[5, 4], 8],
+    ] as const) {
+      const doc = applied(newScore('Song'), [
+        { op: 'setGlobal', timeSig, fills: true },
+        { op: 'addSection', name: 'B' },
+        ...(timeSig[0] === 7 ? [] : [{ op: 'setAccompanimentStyle', style: fits(timeSig) }]),
+      ])
+      const { bars, tracks } = arrange(doc)
+      const bar = doc.sections[0]!.bars.length - 1
+      const end = bars[bar]!.start + bars[bar]!.beats
+      const hits = (id: string) =>
+        tracks.find((t) => t.track.id === id)!.events.filter((e) => e.bar === bar)
+      const at = end - steps / 4
+      expect(hits('snare').at(-1)!.start, `${timeSig}`).toBe(end - 0.25)
+      expect(hits('snare').some((e) => e.start === at)).toBe(true)
+      expect(hits('hat').some((e) => e.start >= at)).toBe(false)
+      expect(hits('hat').length).toBeGreaterThan(0)
+    }
+  })
+
+  it('drum fills are saved in the song and need version 2.2', () => {
+    const doc = applied(newScore('Song'), [{ op: 'setGlobal', fills: true }])
+    const text = serializeText(doc)
+    expect(JSON.parse(text)).toMatchObject({ minor: 2, global: { fills: true } })
+    expect(parseMusicFile(text).global.fills).toBe(true)
+    expect(() => parseMusicFile(text.replace('"minor": 2', '"minor": 1'))).toThrow('drum fills')
+    expect(serializeText(newScore('Song'))).not.toContain('fills')
   })
 
   it('setAccompanimentStyle none deletes every auto track and keeps the notes and chords', () => {

@@ -881,6 +881,17 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   main thread at its first Play after an edit. That costs 5–9 ms for 1,024 bars and seven
   tracks (measured 2026-12-10, load ~60), so Play does not share the render Worker's
   arrangement: the Worker protocol would change for no felt gain.
+- **Drum fills** (2026-12-31): a switch under the select, **Drum fills** (`drumFills`), for a
+  song with an auto kick, snare or hi-hat; it runs `setGlobal {fills}` and is kept in the song
+  (`global.fills`, 2.2), off unless chosen. The fill is played, not written: `drumRow`
+  (`packages/music-core/src/drum-fill.ts`) ends the row of each of the three in a section's
+  last bar, every time the form plays it, so it follows a new style, an edited row and bars added
+  later. It takes the bar's last eight 16ths, six in a compound meter, four in a bar under
+  four quarters: the snare grows to the loudest hit of its own row, the kick marks its start, the
+  hi-hat rests. The song's last bar has none, as nothing follows. A bar's own pattern plays as
+  written, a silent row stays silent, and other drum voices play on. A drum track cannot be
+  frozen (`freezeTrack`) while the song's last section also plays earlier, as its last bar then
+  differs by pass; the refusal names the bar. Without `fills` every song plays as before.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
   and the styles that fit (`style_<id>`); choosing one
@@ -894,7 +905,10 @@ by meter and their drum rows fit the bar`, `every style fills each bar of its ow
 of one twice as long, and no more`, `setAccompanimentStyle sets a style's patterns and
 refuses one that does not fit`, `setAccompanimentStyle none deletes every auto track and
 keeps the notes and chords`, `a style for one section writes that section's overrides and
-none silences it`; (`apps/music/tests/ui2.test.ts`): `an
+none silences it`, `drum fills end every section but the last in what the kit plays, and
+change nothing else`, `a drum fill takes a beat of a short or compound bar and stays in the
+bar`, `drum fills are saved in the song and need version 2.2`; (`apps/music/tests/ui2.test.ts`):
+  `Drum fills in the Tracks tab is one undoable step, shown for a kit alone`, `an
 accompaniment style sets the band's patterns in one undoable step`, `No accompaniment in the
 Tracks tab removes the band in one undoable step`, `with a section in Mix for, the style
 applies to that section alone`; (`apps/music/tests/new-song.test.ts`): `a song silenced in

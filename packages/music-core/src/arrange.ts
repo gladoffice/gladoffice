@@ -6,6 +6,7 @@
  */
 import { EPS, pedalLookup, pedalSpans, prefixLength } from './arrange-pedal'
 import { STEP_BEATS, secondsFor, tempoMap, type TempoSegment } from './arrange-tempo'
+import { drumRow } from './drum-fill'
 import {
   BASIC_DYNAMICS,
   DYNAMIC_LEVELS,
@@ -882,7 +883,7 @@ function autoEvents(
     bars.forEach((t, index) => {
       const pattern = effectivePattern(track, t)
       if (pattern?.role !== 'drums') return
-      pattern.steps.forEach((vel, step) => {
+      drumRow(doc, track, pattern, bars, index).forEach((vel, step) => {
         if (vel > 0 && step * STEP_BEATS < t.beats - EPS)
           out.push({
             start: t.start + step * STEP_BEATS,

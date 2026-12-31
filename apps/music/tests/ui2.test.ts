@@ -420,6 +420,28 @@ describe('music mixer rows', () => {
 })
 
 describe('music accompaniment styles', () => {
+  it('Drum fills in the Tracks tab is one undoable step, shown for a kit alone', async () => {
+    const ui = await open(starterScore('Song'))
+    const box = () =>
+      [...ui.host.querySelectorAll<HTMLLabelElement>('.music-check')]
+        .find((label) => label.textContent!.trim() === en.drumFills)
+        ?.querySelector('input')
+    expect(box()!.checked).toBe(false)
+    box()!.click()
+    expect((await ui.saved()).global.fills).toBe(true)
+    expect(box()!.checked).toBe(true)
+    await ui.handle.undo!()
+    flushSync()
+    expect(box()!.checked).toBe(false)
+    expect((await ui.saved()).global.fills).toBeUndefined()
+    ui.handle.dispose()
+    const bare = starterScore('Song')
+    bare.tracks = bare.tracks.filter((track) => track.role !== 'drums')
+    const other = await open(bare)
+    expect(box.call(null)).toBeUndefined()
+    other.handle.dispose()
+  })
+
   it("an accompaniment style sets the band's patterns in one undoable step", async () => {
     const ui = await open(starterScore('Song'))
     const style = ui.host.querySelector<HTMLButtonElement>(

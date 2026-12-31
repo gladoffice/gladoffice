@@ -286,6 +286,8 @@ export const en = {
   style_ballad68: '6/8 ballad',
   style_fiveFour: '5/4 groove',
   style_none: 'No accompaniment',
+  drumFills: 'Drum fills',
+  drumFillsHint: 'The drums end each section with a fill that leads into the next',
   // the new-song card's heading (docs/spec/music/editor.md, New song)
   newSong: 'New song',
   // the phone listen layout's switch to editing (docs/spec/music.md, Phone listen layout)

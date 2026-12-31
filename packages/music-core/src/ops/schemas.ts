@@ -517,9 +517,10 @@ export const OP_SCHEMAS = {
         .describe('true: set the song tempo only, leaving the written bar tempos as they are'),
       key: z.string().max(20).optional().describe('"D major", "B minor"'),
       timeSig: timeSig.optional(),
+      fills: z.boolean().optional().describe('auto drums play a fill at each section end'),
     })
     .describe(
-      'Tempo, key or time signature (bars are re-filled to the new length; written tempos follow the tempo)',
+      'Tempo, key, time signature or drum fills (bars are re-filled to the new length; written tempos follow the tempo)',
     ),
   setTrackInstrument: z
     .strictObject({

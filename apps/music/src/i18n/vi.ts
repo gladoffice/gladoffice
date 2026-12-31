@@ -189,6 +189,8 @@ export default {
   style_ballad68: '6/8 ballad',
   style_fiveFour: '5/4 groove',
   style_none: 'Không có phần đệm',
+  drumFills: 'Drum fills',
+  drumFillsHint: 'The drums end each section with a fill that leads into the next',
   newSong: 'Bài hát mới',
   editScore: 'Chỉnh sửa',
   reverb: 'Âm vang',

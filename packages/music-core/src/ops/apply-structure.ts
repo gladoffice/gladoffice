@@ -200,6 +200,11 @@ export function applyStructureOp(
         resizeDrums(doc)
         parts.push(`${op.timeSig[0]}/${op.timeSig[1]}`)
       }
+      if (op.fills !== undefined) {
+        if (op.fills) doc.global.fills = true
+        else delete doc.global.fills
+        parts.push(`drum fills ${op.fills ? 'on' : 'off'}`)
+      }
       return parts.join(', ') || 'no change'
     }
     case 'setTrackInstrument': {

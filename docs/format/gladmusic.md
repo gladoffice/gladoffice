@@ -80,10 +80,10 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
-| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `2` when a bar has a curve of a track's volume or pan (Bar strings), else `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics` or a `reference`, and none otherwise |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `2` when a bar has a curve of a track's volume or pan (Bar strings), a track has a `transpose` or the song has `fills`, else `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics` or a `reference`, and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (a string of at most 200 characters; the file's own, never taken from the file name), then, all optional, the common metadata (`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and `transcription` (The song's metadata, below) |
-| `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
+| `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8), and optionally `"fills": true` (2.2): the auto kick, snare and hi-hat end each section but the song's last with a fill |
 | `lyrics`   | optional (2.1): the song's lyric versions and the default one (Lyric versions, below); required when an event has a lyric |
 | `seed`     | an integer 0 to 4294967295; every random value of a render derives from it, so a file sounds the same everywhere |
 | `form`     | section ids in play order (1 to 256 entries); a section may repeat |
@@ -615,8 +615,8 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 `schema` is the major version and the optional `minor` the minor one; this version is 2.2.
 Version 2.2 added the curves of a track's volume and pan (the `volume[…]` and `pan[…]` bar
-tokens: Bar strings) and a transposing part's `transpose` (Tracks); an older reader opens such a
-song read-only, plays its steady levels and draws the part as it sounds.
+tokens: Bar strings), a transposing part's `transpose` (Tracks) and drum fills (`global.fills`); an older reader opens such a
+song read-only, plays its steady levels and its drums without fills, and draws the part as it sounds.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
 instrument sounds), lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions) and
 the common metadata in `meta` with music's `transcription` (The song's metadata), the
@@ -625,7 +625,7 @@ and bar tokens: Kept MusicXML elements); a 2.0
 reader opens a file with kept sounds or lyrics read-only and plays the presets. Nothing was
 released before 2.1, so 2.0 never had a lyric mark or metadata field of its own: words are
 always in versions, and authors in `authors`. GladOffice writes the lowest version that holds
-the song: `"minor": 2` when a bar has a curve, `"minor": 1` when the song has `lyrics` or a `reference`, a track keeps its sound or a
+the song: `"minor": 2` when a bar has a curve, a track a `transpose` or the song `fills`, `"minor": 1` when the song has `lyrics` or a `reference`, a track keeps its sound or a
 note or bar keeps a MusicXML element, and no `minor`
 (2.0) otherwise. Following the rule of [README.md](README.md) (Versions and extensions):
 

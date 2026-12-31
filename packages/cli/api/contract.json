@@ -21441,6 +21441,9 @@
             "type": "number",
             "unit": "BPM"
           },
+          "fills": {
+            "type": "boolean"
+          },
           "keepTempos": {
             "type": "boolean"
           },

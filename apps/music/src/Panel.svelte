@@ -15,16 +15,15 @@
     SECTION_GAIN_RANGE,
     TRACK_CLEFS,
     composersText,
-    fittingStyles,
     notesTracks,
     withComposers,
     instrumentSpecs,
     trackVoice,
-    type AccompanimentStyleId,
     type DrumPattern,
     type MusicDoc,
     type Track,
   } from '@gladoffice/music-core'
+  import Accompaniment from './Accompaniment.svelte'
   import type { MusicController } from './controller.svelte'
   import {
     KEYS,
@@ -181,9 +180,6 @@
   /** Track rows whose Track settings are open (Tracks in the panel › Mixer rows). */
   let expanded = $state<Record<string, boolean>>({})
 
-  /** Accompaniment styles that fit the song's meter (Accompaniment styles). */
-  const styles = $derived(fittingStyles(doc))
-
   /** Mix for: '' is the whole song, else a section's id (Tracks in the panel › Mix for). */
   let mixScope = $state('')
   const scopeSection = $derived(doc.sections.find((s) => s.id === mixScope) ?? null)
@@ -338,34 +334,7 @@
         >
       </form>
       {#if doc.tracks.some((track) => track.kind === 'auto')}
-        <div class="music-mix-for">
-          <span>{t('accompanimentStyle')}</span>
-          <!-- pick-to-run: a pick applies the style and the list shows "Choose…" again -->
-          <LazySelect
-            action
-            aria-label={t('accompanimentStyle')}
-            value=""
-            options={[
-              { value: '', label: t('chooseStyle') },
-              { value: 'none', label: t('style_none') },
-              ...styles.map((style) => ({
-                value: style.id as string,
-                label: t(`style_${style.id}`),
-              })),
-            ]}
-            onchange={(event) => {
-              const id = event.currentTarget.value as AccompanimentStyleId | 'none'
-              if (id)
-                apply([
-                  {
-                    op: 'setAccompanimentStyle',
-                    style: id,
-                    ...(scopeSection ? { section: scopeSection.id } : {}),
-                  },
-                ])
-            }}
-          />
-        </div>
+        <Accompaniment {doc} {strings} {apply} section={scopeSection?.id} />
       {/if}
       <div class="music-mix-for">
         <span>{t('mixFor')}</span>

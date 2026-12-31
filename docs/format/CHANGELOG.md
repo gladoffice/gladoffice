@@ -99,9 +99,11 @@ describes them. The 2026-11-19 JSON draft was never released, and no reader conv
 ### 2.2
 
 Curves of a track's volume and pan over time, points in the bar strings (`volume[pad]=0:-6,96:0`,
-`pan[pad]=0:-1`; [gladmusic.md](gladmusic.md), Bar strings), and a transposing part's `transpose`
-(Tracks). A song with neither is written as before, at 2.1 or 2.0; a reader of 2.1 opens a song
-with one read-only, plays the track's steady level and pan and draws the part as it sounds.
+`pan[pad]=0:-1`; [gladmusic.md](gladmusic.md), Bar strings), a transposing part's `transpose`
+(Tracks), and drum fills at the section ends (`"fills": true` in `global`). A song with none of
+them is written as before, at 2.1 or 2.0; a reader of 2.1 opens a song
+with one read-only, plays the track's steady level and pan and the drums without fills, and draws
+the part as it sounds.
 
 ### 2.1
 

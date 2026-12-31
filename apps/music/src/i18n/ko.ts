@@ -189,6 +189,8 @@ export default {
   style_ballad68: '6/8 ballad',
   style_fiveFour: '5/4 groove',
   style_none: '반주 없음',
+  drumFills: 'Drum fills',
+  drumFillsHint: 'The drums end each section with a fill that leads into the next',
   newSong: '새 곡',
   editScore: '편집',
   reverb: '리버브',

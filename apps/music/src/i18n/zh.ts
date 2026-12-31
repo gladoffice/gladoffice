@@ -182,6 +182,8 @@ export default {
   style_ballad68: '6/8 ballad',
   style_fiveFour: '5/4 groove',
   style_none: '无伴奏',
+  drumFills: 'Drum fills',
+  drumFillsHint: 'The drums end each section with a fill that leads into the next',
   newSong: '新乐曲',
   editScore: '编辑',
   reverb: '混响',
