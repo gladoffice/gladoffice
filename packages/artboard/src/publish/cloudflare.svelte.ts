@@ -10,7 +10,7 @@ import {
   type PublishFailure,
 } from '@gladoffice/platform/publish-site'
 import { isSiteName, type CloudflareSite } from '@gladoffice/platform/site-place'
-import { t } from '../i18n'
+import { t } from './strings'
 import CloudflareFields from './CloudflareFields.svelte'
 import type { Outcome, PublishTarget, Sent } from './target'
 import { TokenTarget } from './token.svelte'

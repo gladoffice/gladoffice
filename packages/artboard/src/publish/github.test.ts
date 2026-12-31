@@ -9,6 +9,7 @@ import { fakeGithub, GITHUB_TOKEN } from '../../../cloud-storage/tests/fake-gith
 import { fakeElectron, removeFakeElectron } from '../../../platform/tests/fake-electron'
 import { closeEditor, openEditor, stubBrowser } from '../components/test-editor'
 import { ui } from '../components/uiState.svelte'
+import { setLang } from '../i18n'
 import { editor } from '../store/editorStore.svelte'
 import { createText } from '../utils/factory'
 import { githubOnTheWeb } from './github-web'
@@ -153,6 +154,18 @@ it('a failure opens the option it asks for', async () => {
     astro: true,
     actions: true,
   })
+}, 60_000)
+
+it('the dialog follows the interface language, its strings loaded with it', async () => {
+  try {
+    await openPublish()
+    await shown('go')
+    expect(part('go')!.textContent).toBe('Publish')
+    await setLang('de')
+    await vi.waitFor(() => expect(part('go')!.textContent).toBe('Veröffentlichen'), LONG)
+  } finally {
+    await setLang('en')
+  }
 }, 60_000)
 
 it('a translated copy does not take the place of the first website', async () => {

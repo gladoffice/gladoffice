@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { t } from '../i18n'
+  import { t } from './strings'
   import type { TokenTarget } from './token.svelte'
 
   /** A target's token, only while none is kept; it takes the Publish dialog's styles */

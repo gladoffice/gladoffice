@@ -9,7 +9,7 @@ import {
   type GithubSite,
 } from '@gladoffice/platform/github-place'
 import type { GithubHost, PublishFailure } from '@gladoffice/platform/publish-site'
-import { t } from '../i18n'
+import { t } from './strings'
 import GithubDone from './GithubDone.svelte'
 import GithubFields from './GithubFields.svelte'
 import type { Outcome, PublishTarget, Sent } from './target'

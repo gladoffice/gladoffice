@@ -55,6 +55,7 @@ export const SOURCES = [
   'packages/ai-web/src/translate-document-locales/zh.ts',
   'packages/artboard/src/i18n/locales/zh.ts',
   'packages/artboard/src/sound/locales/zh.ts',
+  'packages/artboard/src/publish/locales/zh.ts',
   'packages/artboard/src/fly-through/space/city-names/zh.ts',
   'packages/artboard/src/fly-through/space/place-names/zh.ts',
   'packages/cutout/src/locales/zh.ts',

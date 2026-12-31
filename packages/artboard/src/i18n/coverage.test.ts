@@ -7,7 +7,11 @@ import { fileURLToPath } from 'node:url'
 import { FONT_EMBED_STRINGS, FONT_PICKER_STRINGS } from '@gladoffice/fonts'
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
-import { en } from './en'
+import { en as publishEn } from '../publish/locales/en'
+import { en as editorEn } from './en'
+
+/** the editor's strings, and the Publish dialog's, which load with it */
+const en: Record<string, string> = { ...editorEn, ...publishEn }
 
 /**
  * The English dictionary defines the key set. Every literal passed to t() must be in it,
@@ -81,7 +85,15 @@ const placeholders = (s: string) =>
 const dicts = import.meta.glob<{ default: Record<string, string> }>('./locales/*.ts', {
   eager: true,
 })
-const dictOf = (lang: string) => dicts[`./locales/${lang}.ts`]?.default
+const publishDicts = import.meta.glob<{ default: Record<string, string> }>(
+  '../publish/locales/*.ts',
+  { eager: true },
+)
+const dictOf = (lang: string) => {
+  const own = dicts[`./locales/${lang}.ts`]?.default
+  const publish = publishDicts[`../publish/locales/${lang}.ts`]?.default
+  return own && publish ? { ...own, ...publish } : undefined
+}
 
 describe('i18n coverage', () => {
   const keys = usedKeys()
@@ -94,6 +106,10 @@ describe('i18n coverage', () => {
   it('every t() string is an English key', () => {
     const missing = [...keys].filter(([k]) => !(k in en)).map(([k, f]) => `${k}  (${f})`)
     expect(missing).toEqual([])
+  })
+
+  it('a string is in one of the two sets', () => {
+    expect(Object.keys(publishEn).filter((k) => k in editorEn)).toEqual([])
   })
 
   it('every English key is still used', () => {

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t } from '../i18n'
+  import { t } from './strings'
   import { permissionsNote, type GithubTarget } from './github.svelte'
   import TokenField from './TokenField.svelte'
 
