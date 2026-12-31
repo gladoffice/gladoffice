@@ -409,6 +409,10 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
     case 'tableToInfographic': {
       const t = table(doc, op.id)
       const { page } = element(doc, op.id)
+      const runs = t.rows.flatMap((r) =>
+        r.cells.flatMap((c) => c.paragraphs?.flatMap((p) => p.runs) ?? []),
+      )
+      const styled = runs.some((run) => Object.keys(run).length > 1)
       const made = tableToInfographic(doc, page, t.id, op.layout)
       if (!made) {
         const suits = infographicsOf(doc, page, t.id).map((i) => i.layout)
@@ -419,7 +423,13 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
         )
       }
       relayIn(doc, page)
-      return { op: op.op, id: t.id, created: made.element.id, layout: made.layout }
+      return {
+        op: op.op,
+        id: t.id,
+        created: made.element.id,
+        layout: made.layout,
+        ...(styled ? { warnings: ['links and formatting of the text in cells are not kept'] } : {}),
+      }
     }
     case 'addChart': {
       const at = pageIndex(doc, op.page)

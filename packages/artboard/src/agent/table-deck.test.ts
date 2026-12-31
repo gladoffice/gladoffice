@@ -56,7 +56,8 @@ describe('a table as chart slides', () => {
 
   it('reads decimal commas, currency and negative numbers, and leaves row numbers out', () => {
     const csv = 'Id;Item;Price;Change\n1;Tea;€ 1.234,50;-3,5\n2;Ink;€ 12,00;(2)'
-    expect(titles(csv).slice(1)).toEqual([['Price'], ['Change']])
+    expect(titles(csv).slice(1)).toEqual([['Price (€)'], ['Change']])
+    expect(charts(csv)[0]!.categories).toEqual(['Tea', 'Ink'])
     expect(charts(csv).map((c) => c.series[0]!.values)).toEqual([
       [1234.5, 12],
       [-3.5, -2],

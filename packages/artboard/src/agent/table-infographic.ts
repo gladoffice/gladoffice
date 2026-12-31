@@ -2,9 +2,11 @@
 // A table as an infographic (docs/spec/editors/design-objects.md, A table as an infographic):
 // native charts, large figures, a timeline or cards in the page's own colours, by rules.
 import { createDiagram } from '@gladoffice/diagram-core'
+import { resolveKind } from '../export/html/kind'
 import { estimateMeasurer, refitText } from '../keep/fit'
 import { readable } from '../keep/rest'
 import { smartArt, type SmartArtLayout } from '../smartart/smartart'
+import { SHRINK_STEPS } from '../text/autofit'
 import type { ArtboardDocument, CanvasElement, Page, TableElement, TextElement } from '../types'
 import { contrastRatio, firstColour, mixColors } from '../utils/color'
 import { createGroup, createShape, createText } from '../utils/factory'
@@ -12,6 +14,7 @@ import { clamp } from '../utils/geometry'
 import { findContainer, pageHeight } from '../utils/pages'
 import { designPalette, isNeutral } from '../utils/recolor'
 import { themeOf } from '../utils/theme'
+import { minimumSize } from './critic-base'
 import { fitScriptFonts } from './script-fonts'
 import { isTime, tableCharts } from './table-deck'
 
@@ -47,16 +50,25 @@ interface Cells {
 
 /** The first row holds names when the table says so or a column below it holds figures or times. */
 function cellsOf(table: TableElement): Cells | null {
+  // a label over several rows is each row's; a figure is its first row's alone
+  const over: { text: string; end: number }[] = []
   const grid = table.rows
-    .map((r) => r.cells.map((c) => (c.merged ? '' : c.text.replace(/\s+/g, ' ').trim())))
-    .filter((r) => r.some(Boolean))
+    .map((r, y) =>
+      r.cells.map((c, x) => {
+        if (c.merged) return over[x] && y < over[x].end ? over[x].text : ''
+        const text = c.text.replace(/\s+/g, ' ').trim()
+        over[x] = { text: isFigures([text]) ? '' : text, end: y + (c.rowSpan ?? 1) }
+        return text
+      }),
+    )
+    .filter((r, y) => r.some((text, x) => text && !table.rows[y]!.cells[x]!.merged))
   if (grid.length < 2) return null
   const used = grid[0]!.map((_, i) => i).filter((i) => grid.some((r) => r[i]))
   const [head, ...body] = grid.map((r) => used.map((i) => r[i] ?? ''))
   const says = !!(table.look?.header || table.firstRow)
   const named =
-    !head!.some((c) => isFigures([c])) &&
-    (says ||
+    says ||
+    (!head!.some((c) => isFigures([c])) &&
       head!.some((name, i) => {
         const cells = filled(body.map((r) => r[i]!))
         return isFigures(cells) || (inTime(cells) && !inTime([name]))
@@ -96,11 +108,12 @@ type Size = { width: number; height: number }
 function charts({ names, rows }: Cells, size: Size, look: Look): CanvasElement | null {
   const head = names ?? rows[0]!.map((_, i) => String(i + 1))
   const table = tableCharts([head, ...rows])
-  if (!table || table.left || table.rows < 2 || table.charts.length > MAX_CHARTS) return null
+  if (!table || table.left || table.mixed || table.rows < 2) return null
+  if (table.charts.length > MAX_CHARTS) return null
   if (table.charts.some(({ shown }) => shown < table.rows)) return null
   const gap = Math.round(size.width * 0.03)
   const width = Math.round((size.width + gap) / table.charts.length) - gap
-  const all = table.charts.map(({ chart: el, name }, i) => {
+  const all = table.charts.map(({ chart: el, name, unit }, i) => {
     Object.assign(el, { x: i * (width + gap), y: 0, width, height: size.height })
     const { chart } = el
     const wedges = chart.type === 'doughnut'
@@ -110,7 +123,7 @@ function charts({ names, rows }: Cells, size: Size, look: Look): CanvasElement |
     )
     if (wedges) chart.series[0]!.pointColors = shades
     else chart.series.forEach((s, k) => (s.color = shades[k]!))
-    if (names && chart.series.length === 1) chart.title = name
+    if (chart.series.length === 1 && (names || unit)) chart.title = names ? name : unit
     chart.color = look.ink
     chart.fontFamily = look.font
     chart.fontSize = Math.round(clamp(Math.min(look.size, size.height / 16), 8, 120))
@@ -120,14 +133,15 @@ function charts({ names, rows }: Cells, size: Size, look: Look): CanvasElement |
 }
 
 /**
- * The cells beside `but`, as lines, with their columns' names where there are several;
- * `titled`: the first is the item's own name and says no column's.
+ * The cells beside `but`, as lines, with their columns' names where the table has several;
+ * `titled`: the first column is the item's own name and says no column's.
  */
 const linesOf = ({ names }: Cells, row: string[], but: number, titled = false): string[] => {
-  const rest = row.flatMap((text, i) => (text && i !== but ? [{ text, name: names?.[i] }] : []))
-  return rest.map(({ text, name }, k) =>
-    rest.length > 1 && name && !(titled && k === 0) ? `${name}: ${text}` : text,
-  )
+  const own = titled ? Number(but === 0) : -1
+  return row.flatMap((text, i) => {
+    if (!text || i === but) return []
+    return [names?.[i] && row.length > 2 && i !== own ? `${names[i]}: ${text}` : text]
+  })
 }
 
 /** each figure with its label: one column of figures, or one row of them under their names */
@@ -145,9 +159,12 @@ function figureItems(cells: Cells) {
     }
   }
   if (rows.length > 1 || !names || columns.length < 2) return null
+  const words = names.map((_, i) => i).filter((i) => rows[0]![i] && !columns.includes(i))
   return {
     items: columns.map((i) => ({ value: rows[0]![i]!, label: names[i]! })),
-    caption: rows[0]!.filter((c, i) => c && !columns.includes(i)).join(' · '),
+    caption: words
+      .map((i, k) => (k && names[i] ? `${names[i]}: ` : '') + rows[0]![i]!)
+      .join(' · '),
   }
 }
 
@@ -275,6 +292,17 @@ export const shrinking = (el: CanvasElement): TextElement[] =>
       ? [el]
       : []
 
+/** its text fits by the estimate, no smaller than Check design calls an error */
+function reads(el: CanvasElement, doc: ArtboardDocument, page: Page): boolean {
+  const last = SHRINK_STEPS.at(-1)![0]
+  const at = { doc, page, W: doc.width, kind: resolveKind(doc) }
+  return shrinking(el).every((t) => {
+    refitText(t, estimateMeasurer)
+    const scale = t.fontScale ?? 1
+    return scale > last && t.fontSize * scale >= minimumSize(at, t.role) * 0.75
+  })
+}
+
 /** whole px, as every element on a page */
 function round(el: CanvasElement): void {
   for (const key of ['x', 'y'] as const) el[key] = Math.round(el[key])
@@ -285,6 +313,8 @@ function round(el: CanvasElement): void {
 
 /** what the new element keeps of the table: how it turns, moves and sits in its parent */
 const KEPT = [
+  'name',
+  'locked',
   'rotation',
   'opacity',
   'animation',
@@ -345,8 +375,7 @@ export function infographicsOf(doc: ArtboardDocument, page: Page, id: string): I
     Object.assign(element, place, JSON.parse(kept))
     round(element)
     fitScriptFonts([{ elements: [element] }])
-    for (const el of shrinking(element)) refitText(el, estimateMeasurer)
-    return [{ layout, element }]
+    return reads(element, doc, page) ? [{ layout, element }] : []
   })
 }
 

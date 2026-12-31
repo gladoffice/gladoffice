@@ -29,6 +29,8 @@ interface Column {
   numeric: boolean
   /** what the values are of: "%", a currency sign, or '' */
   unit: string
+  /** the values are not all of `unit` */
+  mixed: boolean
 }
 
 /** 1,234.5 / 1.234,5 / 1 234 / (12) / 12 % / €12: null for anything else */
@@ -48,12 +50,16 @@ function column(name: string, cells: string[]): Column {
     !filled.some((c) => /,\d{3}\.|^[^,]*\.\d{1,2}\D*$/.test(c))
   const values = cells.map((c) => numberIn(c, comma))
   const count = values.filter((v) => v !== null).length
+  const units = new Set(
+    cells.flatMap((c, i) => (values[i] === null ? [] : [/[%\p{Sc}]/u.exec(c)?.[0] ?? ''])),
+  )
   return {
     name,
     cells,
     values,
     numeric: count > 0 && count >= filled.length * NUMERIC && !ROW_KEY.test(name),
-    unit: /[%\p{Sc}]/u.exec(filled[0] ?? '')?.[0] ?? '',
+    unit: [...units][0] ?? '',
+    mixed: units.size > 1,
   }
 }
 
@@ -63,6 +69,7 @@ const TIME = [
   /^\d{4}[-/.]\d{1,2}([-/.]\d{1,2})?([T ].*)?$/,
   /^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/,
   /^(\d{4}[- ]?)?Q[1-4]([- ]?\d{4})?$/i,
+  /^(\d{4}年(\d{1,2}月(\d{1,2}日)?)?|\d{1,2}月(\d{1,2}日)?)$/,
 ]
 export const isTime = (cells: string[]) => TIME.some((re) => cells.every((c) => re.test(c)))
 
@@ -127,9 +134,13 @@ function chartOf(columns: Column[], labels: string[], time: boolean) {
     type,
     shown: rows.length,
     categories: rows.map((i) => labels[i]!),
-    series: columns.map((c) => ({ name: c.name, values: rows.map((i) => c.values[i] ?? 0) })),
+    series: columns.map((c) => ({ name: named(c), values: rows.map((i) => c.values[i] ?? 0) })),
   }
 }
+
+/** a column's name with the currency its values are of, which the chart's numbers do not show */
+const named = ({ name, unit }: Column) =>
+  !unit || unit === '%' || name.includes(unit) ? name : `${name} (${unit})`
 
 const text = (role: 'title' | 'subtitle', value: string, y: number, fontSize: number) =>
   createText({
@@ -145,8 +156,9 @@ const text = (role: 'title' | 'subtitle', value: string, y: number, fontSize: nu
 
 /**
  * A chart for each group of the table's number columns, not yet placed, with the names of its
- * columns and how many of the rows it shows; `left`: the columns no chart shows, row numbers
- * aside. The first row names the columns. Null without a column of numbers.
+ * columns and how many of the rows it shows; `left`: the columns no chart shows, plain row
+ * numbers aside; `mixed`: a column's values are of several units. The first row names the
+ * columns. Null without a column of numbers.
  */
 export function tableCharts(rows: string[][]) {
   const [head, ...body] = rows.map((r) => r.map((c) => c.trim())).filter((r) => r.some(Boolean))
@@ -166,7 +178,9 @@ export function tableCharts(rows: string[][]) {
     all = columns(body)
   }
   const label =
-    all.find((c, i) => i === 0 && isTime(c.cells)) ?? all.find((c) => !c.numeric && c.cells[0])
+    all.find((c, i) => i === 0 && isTime(c.cells)) ??
+    all.find((c) => !c.numeric && c.cells[0] && !ROW_KEY.test(c.name)) ??
+    all.find((c) => !c.numeric && c.cells[0])
   const numbers = all.filter((c) => c.numeric && c !== label)
   if (!numbers.length) return null
   const labels = label?.cells ?? body.map((_, i) => String(i + 1))
@@ -175,8 +189,10 @@ export function tableCharts(rows: string[][]) {
     const { type, shown, ...data } = chartOf(group, labels, time)
     const chart = createChart({ type })
     delete chart.chart.title
-    const whole = data.series.every((s) => s.values.every(Number.isInteger))
-    const format = group[0]!.unit === '%' ? (whole ? '0"%"' : '0.0"%"') : whole ? '#,##0' : ''
+    const values = data.series.flatMap((s) => s.values)
+    const digits = Math.max(0, ...values.map((v) => `${v}`.split('.')[1]?.length ?? 0))
+    const percent = `0${digits ? `.${'0'.repeat(Math.min(digits, 4))}` : ''}"%"`
+    const format = group[0]!.unit === '%' ? percent : digits ? '' : '#,##0'
     Object.assign(chart.chart, data, {
       legend: group.length > 1 || type === 'doughnut' ? 'bottom' : 'none',
       ...(format ? { dataLabelFmt: format, valAxisFmt: format } : {}),
@@ -184,13 +200,17 @@ export function tableCharts(rows: string[][]) {
     })
     return {
       chart,
-      name: group.map((c) => c.name).join(', '),
+      name: group.map(named).join(', '),
+      unit: group[0]!.unit,
       shown,
       of: group[0]!.values.filter((v) => v !== null).length,
     }
   })
-  const left = all.filter((c) => c !== label && !numbers.includes(c) && !ROW_KEY.test(c.name))
-  return { charts, rows: body.length, left: left.length }
+  const counts = (c: Column) =>
+    ROW_KEY.test(c.name) && c.cells.every((cell, i) => cell === String(i + 1))
+  const left = all.filter((c) => c !== label && !numbers.includes(c) && !counts(c))
+  const mixed = numbers.some((c) => c.mixed)
+  return { charts, rows: body.length, left: left.length, mixed }
 }
 
 /** The table's numbers as slides: its name, then its charts. Null without a column of numbers. */

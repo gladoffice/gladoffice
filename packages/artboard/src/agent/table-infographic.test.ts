@@ -101,6 +101,58 @@ describe('a table as an infographic', () => {
     expect(layouts('Town,People,Note\nA,10,old\nB,20,new')).not.toContain('chart')
   })
 
+  it('a chart says the currency of its numbers, and shows no column of several units', () => {
+    const [chart] = charts(element('Region,Sales\nNorth,"€1,200"\nSouth,€900', 'chart'))
+    expect(chart).toMatchObject({ title: 'Sales (€)', series: [{ values: [1200, 900] }] })
+    expect(layouts('Region,Sales\nNorth,"€1,200"\nSouth,$900')).toEqual(['figures', 'cards'])
+  })
+
+  it('a column of codes is never left out in silence, plain row numbers are', () => {
+    expect(layouts('Town,Zip,People\nLyon,69001,10\nNice,06000,20')).not.toContain('chart')
+    expect(layouts('No.,Town,People\n1,Lyon,10\n2,Nice,20')).toContain('chart')
+  })
+
+  it("the table's own Header row wins over figures in it, and 年 and 月 are times", () => {
+    const look = { style: 'none' as const, header: true, banded: false }
+    const names = (csv: string) =>
+      charts(made(deck(csv, { look })).find((i) => i.layout === 'chart')!.element).flatMap((c) =>
+        c.series.map((s) => s.name),
+      )
+    expect(names('Team,1,2\nRed,10,12\nBlue,9,14')).toEqual(['1', '2'])
+    expect(names('地区,2023年,2024年\n北,10,12\n南,9,14')).toEqual(['2023年', '2024年'])
+    expect(layouts('2023年,Founded\n2024年5月,First shop')).toEqual(['timeline', 'cards'])
+  })
+
+  it('a card with one line of several columns still names its column', () => {
+    const look = { style: 'none' as const, header: true, banded: false }
+    const doc = deck('Plan,For,Support\nFree,,Forum\nTeam,Offices,Mail', { look })
+    expect(texts(made(doc)[0]!.element).slice(0, 2)).toEqual(['Free', 'Support: Forum'])
+  })
+
+  it('a layout whose text would be too small to read is not offered', () => {
+    const long = 'a sentence that goes on for a good while and then some '.repeat(30).trim()
+    expect(layouts(`One,${long}\nTwo,${long}\nThree,${long}`)).toEqual([])
+  })
+
+  it('a label over several rows is the label of each', () => {
+    const doc = deck('Region,Year,Sales\nNorth,2024,10\n,2025,12\nSouth,2024,9')
+    const table = doc.pages[0]!.elements[0] as TableElement
+    table.rows[1]!.cells[0]!.rowSpan = 2
+    table.rows[2]!.cells[0]!.merged = true
+    const cards = made(doc).find((i) => i.layout === 'cards')!.element
+    expect(texts(cards).filter((s) => !s.includes(':'))).toEqual(['North', 'North', 'South'])
+  })
+
+  it('the op says that links and formatting in cells are not kept', () => {
+    const answer = (doc: ArtboardDocument) =>
+      JSON.stringify(applyDesignOps(doc, [{ op: 'tableToInfographic', id: 'tbl' }]))
+    expect(answer(deck(SALES))).not.toContain('not kept')
+    const doc = deck(SALES)
+    const table = doc.pages[0]!.elements[0] as TableElement
+    table.rows[1]!.cells[0]!.paragraphs = [{ runs: [{ text: 'North', fontWeight: 700 }] }]
+    expect(answer(doc)).toContain('links and formatting of the text in cells are not kept')
+  })
+
   it('takes a colour of the page that can be read there, and stays on the page', () => {
     const doc = deck(SALES, { x: 1500, y: 900, color: '#ffffff' })
     doc.pages[0]!.background = '#102030'

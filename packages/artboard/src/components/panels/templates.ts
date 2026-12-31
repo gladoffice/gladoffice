@@ -319,6 +319,8 @@ async function laidOut(doc: ArtboardDocument, index: number, template: Template,
 }
 
 const SUGGESTED = 4
+/** pages laid out to find them, each a pass over the fonts */
+const TRIED = 8
 
 /**
  * Suggested layouts (docs/spec/editors/design-editing.md): the pages `n` of the template that
@@ -332,8 +334,9 @@ export async function suggestLayouts(
   if (editor.masterView || !previewsContent(doc, index, template.category)) return []
   const { rankLayouts } = await import('../../keep/apply')
   const found: { n: number; page: Page }[] = []
-  for (const { n, holds } of rankLayouts(doc, template, index)) {
-    const kept = holds ? await laidOut(doc, index, template, n) : null
+  const holding = rankLayouts(doc, template, index).filter((l) => l.holds)
+  for (const { n } of holding.slice(0, TRIED)) {
+    const kept = await laidOut(doc, index, template, n)
     if (kept && !kept.added) found.push({ n, page: kept.pages[0]! })
     if (found.length === SUGGESTED) break
   }
