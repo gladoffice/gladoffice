@@ -121,6 +121,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     const staves = spec.staves.map((staff, s) => {
       const stave = new Stave(bar.x, staffY(s), bar.width)
       if (bar.clefAndKey) stave.addClef(staff.clef)
+      if (bar.endClefs?.[s]) stave.addEndClef(bar.endClefs[s], 'small')
       if (staff.clef !== 'percussion' && (bar.clefAndKey || bar.previousKey)) {
         const from = bar.previousKey && parseKey(bar.previousKey)
         stave.addKeySignature(
@@ -171,6 +172,8 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       above[0]!.push({ x0: bar.x, x1: bar.x + 40, y0: top - 120, y1: top - 40 })
     if (bar.ramp) above[0]!.push({ x0: bar.x, x1: right, y0: staffY(0) - 22, y1: staffY(0) - 4 })
     const notesX = Math.max(...staves.map((stave) => stave.getNoteStartX()))
+    const notesEnd = Math.min(...staves.map((stave) => stave.getNoteEndX()))
+    const clefOn = (s: number) => bar.clefs?.[s] ?? spec.staves[s]!.clef
     for (const stave of staves) stave.setNoteStartX(notesX).draw()
     // Jump texts may coexist (D.S. al Fine, for example), so draw each explicitly.
     if (marks.jump || marks.fine || marks.toCoda)
@@ -249,7 +252,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         if (!timed.length) return []
         const notes = staveNotes(
           timed.map((t) => t.event),
-          staff.clef,
+          clefOn(s),
           writtenKey(key, staff.transpose),
           barTicks,
           bar.partial,
@@ -329,13 +332,12 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         )
       return { voices }
     })
-    reserveLyricRooms(lyricVoices, staves[0]!.getNoteEndX() - notesX - 10)
+    reserveLyricRooms(lyricVoices, notesEnd - notesX - 10)
     const formatter = new Formatter()
     for (const part of parts)
       if (part.voices.length) formatter.joinVoices(part.voices.map((v) => v.voice))
     const allVoices = parts.flatMap((p) => p.voices.map((v) => v.voice))
-    if (allVoices.length)
-      formatter.format(allVoices, Math.max(10, staves[0]!.getNoteEndX() - notesX - 10))
+    if (allVoices.length) formatter.format(allVoices, Math.max(10, notesEnd - notesX - 10))
     // VexFlow's collision formatter treats the third voice as the lower voice.
     // Restore our voice directions after it has placed the shared beat columns.
     for (const part of parts)
@@ -391,7 +393,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         return {
           track: staff.track,
           staff: staff.staff ?? staff.track,
-          clef: staff.clef,
+          clef: clefOn(s),
           transpose: staff.transpose,
           top: staves[s]!.getYForLine(0),
           bottom: staves[s]!.getYForLine(4),

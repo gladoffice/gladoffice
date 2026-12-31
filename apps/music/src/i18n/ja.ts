@@ -643,6 +643,8 @@ export default {
   endingInvalid: '回目は1や1, 2のように数字で入力してください。',
   clef: '音部記号',
   clefAuto: '自動',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'ト音記号',

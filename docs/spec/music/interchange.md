@@ -804,7 +804,8 @@ part's last event`), which is how playback already read it; one that starts on t
 event; level kept`) and a mark after the final voice event or on a missing staff, as the
   direction that wrote it; `<sound>` attributes and children it does not read, as a
   `<sound>` of their own; `attributes` children other than divisions, key, time, staves,
-  transpose and instruments: a staff's later clefs, `staff-details`, `measure-style`
+  transpose and instruments: a staff's later clefs that no track can have or that stand inside a
+  bar (format-ops.md, Tracks › Clef changes), `staff-details`, `measure-style`
   (multiple rests too), `part-symbol`, `directive`, …, with `number` dropped (it names the
   staff, and so the track); `barline` children other than repeat, ending, segno and coda
   (`bar-style`, `fermata`, `wavy-line`, …); and every other `<measure>` child the importer
@@ -1107,8 +1108,8 @@ track name, measure the voice's 1-based bar in written order).
   `HP`/`Hp` and explicit accidentals (`K:D =c`, `K:D exp ^f`). Pitches follow the
   signature exactly. Our key is major or minor, so a mode is written as the major key
   with its signature (mixolydian, lydian) or the minor one (dorian, phrygian,
-  locrian), and explicit accidentals as the tonic's key: both reported. Clef words are
-  presentation; `transpose=` and `octave=` are reported and not applied.
+  locrian), and explicit accidentals as the tonic's key: both reported. Clef words set
+  the voice's clef or change it (format-ops.md, Tracks › Clef changes); `transpose=` and `octave=` are reported and not applied.
 - **Notes.** Letters with `,` and `'` (C is middle C, MIDI 60), accidentals `^ ^^ _ __ =`
   that hold for that letter and octave to the bar's end (a quarter-tone accidental is
   reported and read as a semitone), and a tied note keeps the pitch it is tied from

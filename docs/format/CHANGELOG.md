@@ -102,10 +102,11 @@ describes them. The 2026-11-19 JSON draft was never released, and no reader conv
 
 Curves of a track's volume and pan over time, points in the bar strings (`volume[pad]=0:-6,96:0`,
 `pan[pad]=0:-1`; [gladmusic.md](gladmusic.md), Bar strings), a transposing part's `transpose`
-(Tracks), and drum fills at the section ends (`"fills": true` in `global`). A song with none of
+(Tracks), drum fills at the section ends (`"fills": true` in `global`), and clef changes inside a
+piece (the bar token `clef[melody]=bass`; Bar strings). A song with none of
 them is written as before, at 2.1 or 2.0; a reader of 2.1 opens a song
 with one read-only, plays the track's steady level and pan and the drums without fills, and draws
-the part as it sounds.
+the part as it sounds and in its track's one clef.
 
 ### 2.1
 

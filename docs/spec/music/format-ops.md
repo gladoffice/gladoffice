@@ -38,10 +38,10 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 **Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
-`schema` is the major version. This version reads **2.2** (`FILE_MINOR` 2: curves of a track's volume and pan, a part's `transpose`, drum fills; 2.1: a track's kept
+`schema` is the major version. This version reads **2.2** (`FILE_MINOR` 2: curves of a track's volume and pan, a part's `transpose`, drum fills, clef changes; 2.1: a track's kept
 sound, `instrument.engine` and `instrument.voice`, below; lyric versions; the common metadata
 in `meta`, Song metadata below; a track's `part`) and writes the lowest version that holds the
-song: 2.2 (`"minor": 2`) when a bar has a curve, a track a `transpose` or the song `fills`, 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
+song: 2.2 (`"minor": 2`) when a bar has a curve or a clef change, a track a `transpose` or the song `fills`, 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
 `lyrics`, else 2.0 with
 `minor` omitted.
 
@@ -947,16 +947,16 @@ halving after doubling gives the song back`.
 
 ## Tracks
 
-| Op                  | Fields                                                      | What                                                                         |
-| ------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `addTrack`          | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                                 |
-| `deleteTrack`       | `track`                                                     | remove it with its notes and pattern overrides                               |
-| `duplicateTrack`    | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
-| `moveTrack`         | `track`, `to`                                               | move it to 1-based place `to` in the track list                              |
-| `setTrackName`      | `track`, `name`                                             | rename it; its id, notes and sound stay                                      |
-| `setTrackClef`      | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor                        |
-| `setTrackTranspose` | `track`, `semitones` (`null` or 0: as it sounds)            | the key its player reads: the staff and MusicXML move, no pitch does         |
-| `freezeTrack`       | `track`                                                     | turn an auto track into a notes track that sounds the same                   |
+| Op                  | Fields                                                      | What                                                                                                              |
+| ------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `addTrack`          | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                                                                      |
+| `deleteTrack`       | `track`                                                     | remove it with its notes and pattern overrides                                                                    |
+| `duplicateTrack`    | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions                                      |
+| `moveTrack`         | `track`, `to`                                               | move it to 1-based place `to` in the track list                                                                   |
+| `setTrackName`      | `track`, `name`                                             | rename it; its id, notes and sound stay                                                                           |
+| `setTrackClef`      | `track`, `clef` (`null`: chosen again), `section?`, `bar?`  | the clef its staff shows: treble, bass, alto or tenor; with `section`, from that bar on (`null`: no change there) |
+| `setTrackTranspose` | `track`, `semitones` (`null` or 0: as it sounds)            | the key its player reads: the staff and MusicXML move, no pitch does                                              |
+| `freezeTrack`       | `track`                                                     | turn an auto track into a notes track that sounds the same                                                        |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
   or `drums`; `drum` picks a kit part, `kick` (default), `snare` or `hat`. A new track
@@ -1010,8 +1010,8 @@ halving after doubling gives the song back`.
     choice would differ (2026-12-11 trial: a piano's left hand set to the bass clef came
     back without it, so its clef followed the notes again). MusicXML cannot tell a chosen
     clef from a set one, so a chosen bass clef comes back set. Other clefs
-    (G 1, F 3, C 1, C 2, C 5, octave clefs), clef changes inside the piece and TAB stay
-    unread, as before: the track's clef is then chosen.
+    (G 1, F 3, C 1, C 2, C 5, octave clefs) and TAB stay unread, as before: the track's clef
+    is then chosen.
   - **ABC** reads `clef=` (and the bare words `treble`, `bass`, `alto`, `tenor`) on a
     `V:` field, or on `K:` for a tune of one voice, and writes `clef=bass`, `clef=alto` or
     `clef=tenor` on a voice's `V:` line (treble is ABC's default and is not written).
@@ -1025,6 +1025,35 @@ track's clef`; (`packages/music-core/tests/abc.test.ts`) `ABC writes and reads a
 voice's clef`; (`apps/music/tests/layout.test.ts`) `alto and tenor staves draw notes
 and take clicks on their own lines`; (`apps/music/tests/ui2.test.ts`) `the track's
 Clef choice sets and clears its clef`.
+
+- **Clef changes** (decision 2026-12-31). `setTrackClef {track, clef, section, bar?}` changes the
+  clef from the start of a bar (default 1) to the track's next change, on through the following
+  sections in the order they are written: the staff is one line of music, unlike the key, which
+  each section starts anew. `clef: null` there takes that change away, so the clef from before
+  holds. No note moves: only the place on the staff, where a click writes, and where a first
+  typed letter lands follow the clef of the bar (`packages/music-core/src/clefs.ts`).
+  - The form does not matter: a bar has one clef in every pass of a repeat, D.C. or the form.
+  - Bars that an op adds, copies or deletes leave the others as they were read (`keepClefs`): the
+    bar that brought a clef may go, the next one then has the change. A duplicated bar or section
+    is read as its source; an added bar in the clef before it. Pasted bars bring a changed clef
+    along, bars in their track's own clef take the one that holds where they land. Halving does
+    not join two bars when the second changes a clef. A duplicated track has its changes, a
+    deleted one takes them away.
+  - The score draws a small clef before the bar line, also at a line's end when the next line
+    starts in another clef; each line starts with the full clef that holds. PDF, SVG, PNG and the
+    score video draw the same.
+  - The file has the bar mark `clef[TRACK]=bass` and is then a 2.2 file; without a change it is
+    written as before. A 2.1 reader opens it read-only and draws the track's own clef throughout.
+  - **MusicXML** writes the clef of a bar where it changes and reads a later `<clef>`. One at a
+    bar's end, where other programs write it, is the next bar's. One inside a bar is read from the
+    next bar, reported, and also kept as written for an export. A clef no track can have stays a
+    kept element, and the next clef after it is written even when it changes nothing here.
+  - **ABC** writes `[K:clef=bass]` at the bar and reads a later `clef=` of `K:` or `V:` as a
+    change; inside a bar, from the next one, reported. **MIDI** has no clef: the export's report
+    says that the changes are left out.
+
+  Tests: `packages/music-core/tests/clef-changes.test.ts`, `apps/music/tests/clef-changes.test.ts`,
+  `e2e/web/music-clef.spec.ts`.
 
 - **Freeze** (`freezeTrack`). The track becomes a notes track with the same id, name,
   instrument and mix, written from `arrange()`'s events for it: each event takes the

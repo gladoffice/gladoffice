@@ -15,6 +15,10 @@ export interface BarSpec {
   x: number
   width: number
   clefAndKey: boolean
+  /** each staff's clef in this bar; only in a score with clef changes, else `StaffSpec.clef` */
+  clefs?: Clef[]
+  /** the small clef before the bar line, on the staves whose next bar changes it */
+  endClefs?: (Clef | undefined)[]
   time: boolean
   /** a double bar line after it (a section ends), a final one after the last bar */
   end: 'single' | 'double' | 'final'
@@ -31,6 +35,7 @@ export interface BarSpec {
 export interface StaffSpec {
   /** the track a click on this staff belongs to ("drums" for the merged kit) */
   track: string
+  /** in the system's first bar (`BarSpec.clefs`: the others) */
   clef: Clef
   /** semitones it sounds from where it is written: its events are the written ones, the bars' key the sounding one */
   transpose?: number
