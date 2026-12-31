@@ -22,7 +22,17 @@ interface SelectedAnnot {
   pageIndex: number;
   index: number;
   name: string;
+  /** finds it again after an edit, whatever its name (`AnnotationInfo.object`) */
+  object?: number;
 }
+
+/** Whether `selected` is this annotation: other programs leave the name out, or give it twice. */
+export const isAnnotation = (
+  selected: SelectedAnnot | null,
+  pageIndex: number,
+  { index, name }: { index: number; name: string },
+): boolean =>
+  selected?.pageIndex === pageIndex && selected.index === index && selected.name === name;
 
 export interface TextSelection {
   pageIndex: number;

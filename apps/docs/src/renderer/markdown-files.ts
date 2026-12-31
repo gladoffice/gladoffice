@@ -781,7 +781,7 @@ function markdownTree(
   let lastStyledCode = false
   let quoteId: string | undefined
   let previousListLead: string | undefined
-  const inferred: MarkdownContainer[] = []
+  const inferred: (MarkdownContainer & { next?: number })[] = []
   const blocks = (document.content ?? []).flatMap((node, index) => {
     const formula = node.attrs?.formulaDisplay
     if (!formula) return [{ node, index }]
@@ -820,20 +820,22 @@ function markdownTree(
       const level = Math.max(0, Math.min(Number(node.attrs?.ilvl ?? 0), 8))
       const type = node.attrs?.kind === 'ordered' ? 'orderedList' : 'bulletList'
       inferred.length = Math.min(inferred.length, level * 2 + 1)
+      const value: number | undefined = type === 'orderedList' ? node.attrs?.listValue : undefined
+      // Markdown counts on by itself: another number starts a list of its own
+      if (value !== undefined && value !== (inferred[level * 2]?.next ?? value))
+        inferred.length = level * 2
       for (let depth = 0; depth <= level; depth++) {
         const at = depth * 2
         if (!inferred[at] || inferred[at].type !== type)
           inferred[at] = {
             id: `list-${index}-${depth}`,
             type,
-            attrs:
-              depth === level && type === 'orderedList'
-                ? { start: node.attrs?.listValue ?? 1 }
-                : undefined,
+            attrs: depth === level && type === 'orderedList' ? { start: value ?? 1 } : undefined,
           }
         if (!inferred[at + 1] || depth === level)
           inferred[at + 1] = { id: `item-${index}-${depth}`, type: 'listItem' }
       }
+      if (value !== undefined) inferred[level * 2].next = value + 1
       containers = inferred.slice(0, (level + 1) * 2)
     } else inferred.length = 0
     const item = containers.at(-1)

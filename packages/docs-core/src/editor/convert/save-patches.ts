@@ -52,6 +52,13 @@ export function asDrawn(image: NewImage, attrs: Attrs): NewImage {
   const offsets = offsetsOf(attrs)
   const bases = { relH: attrs.imageRelH ?? undefined, relV: attrs.imageRelV ?? undefined }
   if (offsets) image.posOffsetEmu = { ...offsets, ...bases }
+  // as imagePatchOf: both axes, and only without offsets
+  if (wrap && attrs.imagePosH && attrs.imagePosV) {
+    image.posH = attrs.imagePosH as NewImage['posH']
+    image.posV = attrs.imagePosV as NewImage['posV']
+    image.posFrom = bases as NewImage['posFrom']
+  }
+  if (attrs.imageCrop) image.crop = attrs.imageCrop as NewImage['crop']
   if (attrs.imageZOrder != null) image.zOrder = Number(attrs.imageZOrder)
   if (attrs.imageRotDeg) image.rotDeg = Number(attrs.imageRotDeg)
   if (attrs.imageFlipH) image.flipH = true

@@ -2502,8 +2502,7 @@ description, and every About page has its own language's`, `the install manifest
 JSON-LD carry the app page's description`, `404 pages are not indexed`, `every helper page of the
 build is noindex and in no sitemap`, `the social image is 1200 x 630 and absolute from the site URL`.
   - `apps/web/config/site-meta.ts` makes the JSON-LD, the sitemap and the schema files,
-    and the dev server serves them at the same paths. No `window.gladoffice` page API yet
-    (it needs a security review first).
+    and the dev server serves them at the same paths. There is no `window.gladoffice` page API.
   - Acceptance (`apps/web/tests/site-meta.test.ts`): `the home page JSON-LD parses and
 describes the app`, `the JSON-LD names no site but schema.org and our own`, `the
 sitemap lists the app and every About and Privacy page with its alternates`, `the

@@ -2403,7 +2403,13 @@ leaves the document writable`.
     (across a quarter of its width and a twentieth of its size or more into its glyphs:
     a card over a title's last line, live check 2026-11-07, run E slide 4, where the
     cut was 4 % of the title's glyphs and `design_check` came back clean; error; a picture
-    is not counted, as cut-outs overlap a title's edge by design). A turned shape covers
+    is not counted, as cut-outs overlap a title's edge by design). A picture that can have
+    see-through parts (an SVG, or a PNG, WebP or GIF whose header says it stores transparency;
+    `maySeeThrough`, `utils/picture-header-size.ts`; its pixels are not decoded) covers for
+    certain nothing: a text half or more under it "may be hidden" (warn, without ops), and
+    `crossing` counts a line behind it as seen (decision 2026-12-30; `overlap calls a text under
+a picture that can have see-through parts maybe hidden, and offers no fix op`, `crossing sees
+a line through a picture that can have see-through parts`). A turned shape covers
     what its turned outline covers, as for `crossing`. The fix names what
     `reorderElement` can order: the text's and the cover's ancestors that share a parent,
     or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and

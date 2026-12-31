@@ -302,6 +302,8 @@ test('the probe lists what the package’s libraries give on this system', async
       const directml = existsSync(join(process.env.SystemRoot!, 'System32', 'DirectML.dll'))
       expect(providers).toEqual(directml ? ['directml', 'cpu'] : ['cpu'])
     }
+    // ONNX Runtime has no build for Intel Macs: the models run in WebAssembly there
+    else if (process.platform === 'darwin' && process.arch === 'x64') expect(caps.onnx).toBeNull()
     // the package has the CPU build: no CUDA, whatever the machine has, and no Core ML
     else expect(providers).toEqual(['cpu'])
     expect(caps.ocr?.library).toBe('bundled')

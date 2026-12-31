@@ -320,6 +320,8 @@ export class EditorState {
     replaced?: (() => void) | undefined
     /** opened by a command in its turn, which waits for the answer (a PDF page chooser) */
     holdsTurn?: boolean
+    /** the turn waits for its answer, and Cancel changes nothing in the picture */
+    awaited?: boolean | undefined
   } | null>(null)
   dismissDialog(request = this.dialog) {
     if (!request || this.dialog !== request) return

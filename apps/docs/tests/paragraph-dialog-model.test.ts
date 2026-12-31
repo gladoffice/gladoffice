@@ -2,6 +2,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
+import type { Block } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { applyParagraphDraft, paragraphDraft } from '../src/renderer/paragraph-dialog-model'
 
@@ -94,6 +95,29 @@ it('the Paragraph dialog sets spacing in lines and shows it in lines again', () 
   )
   expect(paragraphDraft(editor).spaceUnits.spaceBefore).toBe('pt')
   expect(attrsAt(editor, 0).spaceBefore).toBe(240)
+})
+
+it('the Paragraph dialog shows the characters and lines of the file', () => {
+  const format = {
+    indentLeft: 210,
+    indentFirstLine: 420,
+    spaceBefore: 156,
+    spaceAfter: 100,
+    charIndents: { left: 100, firstLine: 200 },
+    linesInForce: { before: 50 },
+  }
+  const blocks = [{ docxIndex: 4, type: 'paragraph', format }] as unknown as Block[]
+  const { indentLeft, indentFirstLine, spaceBefore, spaceAfter } = format
+  const attrs = { docxIndex: 4, indentLeft, indentFirstLine, spaceBefore, spaceAfter }
+  const draft = paragraphDraft(make([attrs]), undefined, blocks)
+  expect(draft.chars).toEqual({ indentLeft: 1, special: 2 })
+  expect(draft).toMatchObject({ spaceBefore: 0.5, spaceAfter: 5 })
+  expect(draft.spaceUnits).toEqual({ spaceBefore: 'line', spaceAfter: 'pt' })
+  // set in points since
+  const changed = make([{ ...attrs, indentFirstLine: 300, spaceBefore: 200 }])
+  const later = paragraphDraft(changed, undefined, blocks)
+  expect(later.chars).toEqual({ indentLeft: 1 })
+  expect(later.spaceUnits.spaceBefore).toBe('pt')
 })
 
 it('the Paragraph dialog sets indents in characters and shows them in characters again', () => {

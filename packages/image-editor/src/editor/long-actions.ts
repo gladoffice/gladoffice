@@ -256,7 +256,7 @@ export async function dropPicture(ed: EditorState, file: File, signal: AbortSign
         choosePage: async (pages) => {
           const { default: PdfPage } = await import('../formats/PdfPage.svelte')
           return dialogAnswer<number>((done, replaced) =>
-            ed.ctx.dialog(PdfPage, { pages, done }, { replaced, signal }),
+            ed.ctx.dialog(PdfPage, { pages, done }, { replaced, signal, awaited: true }),
           )
         },
       })

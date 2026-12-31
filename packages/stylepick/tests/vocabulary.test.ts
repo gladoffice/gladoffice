@@ -278,7 +278,6 @@ describe('the generated style vocabulary', () => {
       ],
       ['cutaway-diorama', 'Cut-away diorama', 'digital-internet/vector-3d', 'digital'],
     ] as const
-    expect(catalogue).toHaveLength(1126)
     for (const [id, en, category, family] of added) {
       expect(of(id)?.name.en, id).toBe(en)
       expect(of(id)?.category, id).toBe(category)
@@ -304,6 +303,38 @@ describe('the generated style vocabulary', () => {
       // its output lines are blurred text: the closing rule forbids only readable text
       expect(terminal, theme).toContain('Text as blurred unreadable monospaced lines')
       expect(terminal, theme).not.toMatch(/\bNo text, letters\b/)
+    }
+  })
+
+  test('eight more styles, each with a family, a category and its swatch (2026-12-30)', () => {
+    const catalogue = JSON.parse(readFileSync(join(ROOT, 'data/styles.json'), 'utf8')) as {
+      id: string
+      name: { en: string }
+      category: string
+      family: string
+    }[]
+    const added = [
+      ['silent-film', 'Silent film', 'photography/film-analog', 'photo'],
+      ['inflatable-3d', 'Puffy inflatable', 'digital-internet/vector-3d', 'digital'],
+      ['embroidered-frieze', 'Embroidered story frieze', 'crafts-folk/embroidery-lace', 'craft'],
+      [
+        'pencil-test',
+        'Pencil animation test',
+        'animation-comics-games/experimental-animation',
+        'animation',
+      ],
+      ['knolling', 'Knolling flat lay', 'photography/light-and-genre', 'photo'],
+      ['gyotaku', 'Gyotaku fish print', 'printmaking/relief-print', 'print'],
+      ['microscopy', 'Light microscopy', 'photography/scientific-unusual', 'photo'],
+      ['ink-in-water', 'Ink in water', 'photography/camera-technique', 'photo'],
+    ] as const
+    expect(catalogue).toHaveLength(1134)
+    for (const [id, name, category, family] of added) {
+      expect(
+        catalogue.find((s) => s.id === id),
+        id,
+      ).toMatchObject({ name: { en: name }, category, family })
+      expect(definitionSwatch(id, ROOT), id).toHaveLength(5)
     }
   })
 

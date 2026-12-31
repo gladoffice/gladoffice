@@ -322,6 +322,8 @@ export async function loadFile(
         .catch(() => {})
     // pictures linked from outside show a placeholder (docs/spec/editors.md, Linked pictures)
     if (parsed.extras.linkedPictures) showToast(t('appLinkedPicturesNotLoaded'), 'info')
+    if (parsed.extras.listsLeftOut)
+      showToast(t('appDocsFormatWarning', { details: t('appFormatNoteContent') }), 'info')
     return 'ok'
   } catch (err) {
     if (!isCurrent() || ctx.editor.isDestroyed || generation !== lifecycle.openGeneration)

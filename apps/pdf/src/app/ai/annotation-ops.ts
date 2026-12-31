@@ -10,7 +10,6 @@ import {
   ANNOT,
   LINE_ENDING,
   addReply,
-  calloutEnd,
   createAnnotation,
   deleteAnnotation,
   readAnnotations,
@@ -18,6 +17,7 @@ import {
   type AnnotationPatch,
   type AnnotationSpec,
 } from '../../engine/pdfium/annots';
+import { calloutEnd } from '../../engine/pdfium/annot-geometry';
 import type { PdfDocument } from '../../engine/pdfium/document';
 import { FIELD, readFields } from '../../engine/pdfium/forms';
 import { addLink, type Rect } from '../../engine/pdfium/links';

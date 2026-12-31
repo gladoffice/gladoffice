@@ -4,7 +4,7 @@
   import type { PdfDocument } from '@/engine/pdfium/document';
   import { rectToDevice } from '@/engine/pdfium/coords';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
-  import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
+  import { annotationActions, pageAnnotations, placeOf } from '@/app/annotations/annotationActions';
   import {
     applyCommentMutation,
     buildCommentThreads,
@@ -159,7 +159,7 @@
             ),
             target,
           );
-          if (found) annotationStore.getState().select({ ...target, index: found.index });
+          if (found) annotationStore.getState().select(placeOf(target.pageIndex, found));
         },
         async onMutate(request) {
           try {

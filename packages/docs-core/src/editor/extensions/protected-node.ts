@@ -28,6 +28,7 @@ import {
   imageResizePlugin,
   floatingObjectDragPlugin,
 } from './pictures'
+import { pasteReader } from '../paste-source'
 import { runPicturePlugin } from './run-picture-plugin'
 import {
   buildProtectedDom,
@@ -228,6 +229,7 @@ export const DocProtected = Node.create({
         imageWrap: str(meta.imageWrap),
         model3d: cleanModel3d(meta.model3d),
         imageSvg: svg?.imageSvg ?? null,
+        ...pasteReader.placeAndLook(el, meta),
       }
     }
     return [

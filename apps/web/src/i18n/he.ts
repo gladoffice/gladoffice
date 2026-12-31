@@ -330,6 +330,7 @@ export default {
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
   errorDiskFull:
     'הדיסק מלא. יש לפנות מקום ולנסות שוב, או לשמור מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'הדפדפן הזה אינו מאפשר לשמור את בחירת השפה.',
   recoveryAvailable: 'קיים עותק שחזור מקומי של “{name}”.',
   recoveryAvailableMany: 'עבודה שלא נשמרה מהפעלה קודמת: {n} מסמכים.',

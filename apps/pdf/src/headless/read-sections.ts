@@ -5,6 +5,7 @@
  * at most 1,000 items as the in-app tools give. The copy permission is checked where the
  * command assembles its answer (`pdfCopyAllowed`).
  */
+import { readAccessibility } from '../engine/pdfium/accessibility';
 import { annotTypeName } from '../engine/pdfium/annots';
 import { PdfDocument } from '../engine/pdfium/document';
 import { readPageImages } from '../engine/pdfium/page-images';
@@ -30,6 +31,7 @@ export const PDF_READ_SECTIONS = [
   'attachments',
   'decorations',
   'security',
+  'accessibility',
 ] as const;
 export type PdfReadSection = (typeof PDF_READ_SECTIONS)[number];
 
@@ -47,7 +49,7 @@ export async function pdfCopyAllowed(bytes: Uint8Array, password?: string): Prom
 }
 
 const READERS: Record<
-  Exclude<PdfReadSection, 'security'>,
+  Exclude<PdfReadSection, 'security' | 'accessibility'>,
   (doc: PdfDocument, indices: number[]) => unknown[]
 > = {
   // pdf_pages_list's items: the displayed size, rotation and label of each page read
@@ -90,6 +92,15 @@ export async function readPdfSections(
     const indices = options.pages.map((page) => page - 1);
     const out: Record<string, unknown> = {};
     for (const section of options.sections) {
+      if (section === 'accessibility') {
+        const { fieldsWithoutTooltip, pagesWithoutTabOrder, ...rest } = readAccessibility(doc);
+        out.accessibility = {
+          ...rest,
+          fields_without_tooltip: bounded('fields_without_tooltip', fieldsWithoutTooltip),
+          pages_without_tab_order: bounded('pages_without_tab_order', pagesWithoutTabOrder),
+        };
+        continue;
+      }
       if (section !== 'security') {
         out[section] = bounded(section, READERS[section](doc, indices));
         continue;

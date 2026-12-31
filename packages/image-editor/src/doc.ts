@@ -25,6 +25,7 @@ import type { PaperId } from './brush/ids'
 /** a place in a picture's history (`PictureDoc.savePoint`) */
 export interface SavePoint {
   readonly revision: number
+  readonly starts: number
 }
 
 interface Brands {
@@ -176,6 +177,8 @@ export class PictureDoc {
   private savedRevision = 0
   /** a Save has read the picture: starting it again is a change from that file (`restart`) */
   filed = false
+  /** how often it was started again: a copy read before that holds another picture */
+  starts = 0
   /** Headless documents have one caller. A mounted editor supplies its queue's ownership check. */
   inTurn?: () => boolean
   mayWrite(): boolean {
@@ -304,11 +307,12 @@ export class PictureDoc {
   }
   /** the picture's place in the history now, for `markSaved` once its bytes are written */
   savePoint(): SavePoint {
-    return { revision: this.history.savedRevision }
+    return { revision: this.history.savedRevision, starts: this.starts }
   }
   /** saved at `point` (the place its picture was read at; now by default): a step after it stays a change */
   markSaved(point = this.savePoint()): void {
     if (!this.mayWrite()) return
+    if (point.starts !== this.starts) this.history.rebase()
     this.savedRevision = point.revision
     this.changed()
   }

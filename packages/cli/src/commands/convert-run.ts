@@ -601,7 +601,9 @@ async function produce(
     const doc = await openDocument(readInput(input), 'read')
     try {
       const exported = documentHtml(doc, ctx.warn)
-      const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
+      // Markdown counts on by itself: another number starts a list of its own
+      const html = exported.html.replace(/<\/li><li value="(\d+)"/g, '</li></ol><ol start="$1"><li')
+      const markdown = notesMarkdown(await htmlToMarkdown(html), exported.notes)
       // a note's mark has an id
       if (/<su[bp]>/.test(exported.html))
         ctx.warn({

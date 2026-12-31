@@ -8,6 +8,7 @@ import type {
   FieldTextRun,
   GeneratedBlock,
   ImageWrap,
+  NewImage,
   ParaFormat,
   PageNumberChapter,
   ParaFrame,
@@ -70,7 +71,7 @@ import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
 import { besideNested, cellsOf, nestedSegments, strayEnds } from './glad/nested-tables'
 import { keptRows, rowMarks, trPrChangeOf, withBookmarksBetween } from './glad/rows'
-import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
+import { codeIn, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
 import { firstElement, numPrXml } from './glad/values'
 
@@ -280,7 +281,10 @@ export function applyImageWrap(
     relH?: 'page' | 'margin' | 'column'
     relV?: 'page' | 'margin' | 'paragraph'
   },
-  marginAlign?: { h: 'left' | 'center' | 'right'; v: 'top' | 'center' | 'bottom' },
+  marginAlign?: {
+    h: 'left' | 'center' | 'right'
+    v: 'top' | 'center' | 'bottom'
+  } & NewImage['posFrom'],
   zOrder?: number,
 ): string {
   const hasAnchor = /<wp:anchor[\s>]/.test(xml)
@@ -318,8 +322,8 @@ export function applyImageWrap(
   } else if (marginAlign !== undefined) {
     position =
       '<wp:simplePos x="0" y="0"/>' +
-      `<wp:positionH relativeFrom="margin"><wp:align>${marginAlign.h}</wp:align></wp:positionH>` +
-      `<wp:positionV relativeFrom="margin"><wp:align>${marginAlign.v}</wp:align></wp:positionV>`
+      `<wp:positionH relativeFrom="${marginAlign.relH ?? 'margin'}"><wp:align>${marginAlign.h}</wp:align></wp:positionH>` +
+      `<wp:positionV relativeFrom="${marginAlign.relV ?? 'margin'}"><wp:align>${marginAlign.v}</wp:align></wp:positionV>`
   } else {
     const hAlign = wrap.endsWith('-right') ? 'right' : wrap === 'topBottom' ? 'center' : 'left'
     position =
@@ -704,8 +708,8 @@ function patchCellXml(
     const marked = entry.marks ? setMarkRevisions(own, entry.marks) : own
     const marks = bookmarksXml(null, entry.bookmarks ?? [], entry.runs)
     const comments = commentRangeEndsXml(entry)
-    const runs = entry.xml ?? runsXml(withBookmarkEnds(entry.runs, marks.ends), null)
-    return `<w:p>${marked}${marks.starts}${comments.starts}${runs}${comments.ends}</w:p>`
+    const runs = entry.xml ?? runsXml(entry.runs, null)
+    return `<w:p>${marked}${marks.starts}${comments.starts}${runs}${marks.ends}${comments.ends}</w:p>`
   })
   if (edited !== null) return edited
   // The run model re-emits every drawing it resolved media for (run.image.xml),
@@ -2789,7 +2793,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     marks.starts +
     own.starts +
     crossStarts +
-    generateRunsXml(withBookmarkEnds(block.runs, own.ends), ctx) +
+    generateRunsXml(block.runs, ctx) +
+    own.ends +
     crossEnds +
     marks.ends
   if (block.rawPPr !== undefined) return `<w:p>${block.rawPPr}${content}</w:p>`
@@ -3576,6 +3581,7 @@ export interface InlinePictureXmlOptions {
   rotDeg?: number
   flipH?: boolean
   flipV?: boolean
+  crop?: NewImage['crop']
 }
 
 /** The drawing re-sized to widthPx x heightPx: wp:extent and the picture's own
@@ -3629,6 +3635,8 @@ export function inlinePictureDrawingXml(o: InlinePictureXmlOptions): string {
   const blip = o.svgRId
     ? `<a:blip r:embed="${o.rId}"><a:extLst>${svgBlipExt(o.svgRId)}</a:extLst></a:blip>`
     : `<a:blip r:embed="${o.rId}"/>`
+  const side = (name: 'l' | 't' | 'r' | 'b') => ` ${name}="${Math.round(o.crop![name] * 100000)}"`
+  const srcRect = o.crop ? `<a:srcRect${side('l')}${side('t')}${side('r')}${side('b')}/>` : ''
   return (
     '<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
     `<wp:extent cx="${cx}" cy="${cy}"/>` +
@@ -3638,7 +3646,7 @@ export function inlinePictureDrawingXml(o: InlinePictureXmlOptions): string {
     '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
     '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
     `<pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>` +
-    `<pic:blipFill>${blip}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:blipFill>${blip}${srcRect}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
     `<pic:spPr><a:xfrm${rot ? ` rot="${rot * 60000}"` : ''}${o.flipH ? ' flipH="1"' : ''}${o.flipV ? ' flipV="1"' : ''}><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
     '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
     '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>'
