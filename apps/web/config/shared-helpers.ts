@@ -375,7 +375,7 @@ export const versionHistory =
  * open carries it.
  */
 export const gitFolder =
-  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/workspace\/close-window)\.ts(?:\?|$)/
+  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits|to-folder)|lib\/workspace\/close-window)\.ts(?:\?|$)/
 
 /**
  * What an opened file's bytes decide, as ONE lazy chunk, `unknown-file`: where a file its name
