@@ -146,7 +146,15 @@
           stroke={PIN_TEXT}
           stroke-width="2"
         />
-        <text x={at.x} y={at.y} fill={PIN_TEXT} class="pin-number">{i + 1}</text>
+        <text
+          x={at.x}
+          y={at.y}
+          fill={PIN_TEXT}
+          text-anchor="middle"
+          dominant-baseline="central"
+          pointer-events="none"
+          class="pin-number">{i + 1}</text
+        >
       </g>
     {/each}
   </svg>
@@ -175,8 +183,5 @@
 
   .pin-number {
     font: 700 12px/1 var(--font-sans);
-    text-anchor: middle;
-    dominant-baseline: central;
-    pointer-events: none;
   }
 </style>
