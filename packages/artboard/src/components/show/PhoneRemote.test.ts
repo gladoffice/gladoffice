@@ -6,6 +6,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { PhoneEvent, PhoneState } from '@gladoffice/platform/phone-remote'
 import { editor } from '../../store/editorStore.svelte'
+import type { Page } from '../../types'
 import { createDocument, createPage } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import PresenterView from '../dialogs/PresenterView.svelte'
@@ -20,12 +21,22 @@ vi.mock('../../sound/player', () => ({
   }),
 }))
 
+const drawn: { page: string; number?: number }[] = []
+vi.mock('../../export/rasterize', () => ({
+  pictureFonts: () => undefined,
+  rasterizePage: async (page: Page, _w: number, _h: number, { number }: { number?: number }) => {
+    if (number === 3) throw new Error('not drawn')
+    drawn.push({ page: page.id, number })
+    return new Blob(['jpeg'])
+  },
+}))
+
 let app: ReturnType<typeof mount> | null = null
 let presenter: Window
 let hear: ((event: PhoneEvent) => void) | undefined
 let refusal: string | undefined
 let codes: number
-const calls: [string, Record<string, unknown>][] = []
+const calls: [string, Record<string, unknown>, Uint8Array?][] = []
 const names = () => calls.map(([name]) => name).filter((name) => name !== 'phone_remote_show')
 const lastShown = () =>
   calls.filter(([name]) => name === 'phone_remote_show').at(-1)![1].state as PhoneState
@@ -35,8 +46,8 @@ const addresses = [
   { name: 'eth0', address: '10.0.0.5' },
 ]
 const desktop = {
-  invoke: async (name: string, args: Record<string, unknown>) => {
-    calls.push([name, args])
+  invoke: async (name: string, args: Record<string, unknown>, body?: Uint8Array) => {
+    calls.push([name, args, body])
     if (name !== 'phone_remote_start') return
     // as the preload rejects: with the text itself
     if (refusal) throw refusal
@@ -150,6 +161,49 @@ it("the panel shows the code and the address, and the phone's commands drive the
   await phone('away')
   expect(panel()!.textContent).toContain('The phone is away')
   expect(names()).toEqual(['phone_remote_start'])
+})
+
+it('the phone goes to a slide, points at it and gets its picture', async () => {
+  vi.stubGlobal('gladofficeDesktop', desktop)
+  editor.doc.pages[1]!.hidden = true
+  await start()
+  await open()
+  const [, args] = calls.find(([name]) => name === 'phone_remote_start')!
+  const ratio = 1920 / 1080
+  expect(args.slides).toEqual([false, true, false].map((hidden) => ({ ratio, hidden })))
+  await phone('on')
+  await phone('black')
+  await phone({ go: 2 })
+  expect(lastShown()).toMatchObject({ index: 2, slide: 'Slide 3 of 3', black: false })
+
+  const dots = () =>
+    [document, presenter.document].map((one) => {
+      const dot = one.querySelector('[data-laser]')
+      return dot && [dot.getAttribute('cx'), dot.getAttribute('cy')]
+    })
+  await phone({ point: [500, 250] })
+  expect(dots()).toEqual([
+    ['960', '270'],
+    ['960', '270'],
+  ])
+  await phone({ point: null })
+  expect(dots()).toEqual([null, null])
+  await phone({ point: [500, 250] })
+  await phone('away')
+  expect(dots(), 'the phone went with the finger down').toEqual([null, null])
+
+  const error = vi.spyOn(console, 'error').mockReturnValue()
+  const sent = () => calls.filter(([name]) => name === 'phone_remote_picture')
+  await phone({ picture: 0 })
+  await vi.waitFor(() => expect(sent()).toHaveLength(1), { timeout: 3_000 })
+  await phone({ picture: 2 })
+  await vi.waitFor(() => expect(sent()).toHaveLength(2), { timeout: 3_000 })
+  expect(drawn).toEqual([{ page: editor.doc.pages[0]!.id, number: 1 }])
+  expect(sent().map(([, { slide }, jpeg]) => [slide, jpeg!.length])).toEqual([
+    [0, 4],
+    [2, 0],
+  ])
+  expect(error).toHaveBeenCalledOnce()
 })
 
 it("the panel's end stops the server: closed, with Esc, or with the show", async () => {

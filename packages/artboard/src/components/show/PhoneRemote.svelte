@@ -7,6 +7,7 @@
   import {
     MAX_PHONE_NOTES,
     onPhone,
+    sendPhonePicture,
     showOnPhone,
     startPhoneRemote,
     stopPhoneRemote,
@@ -16,34 +17,50 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { locale, t } from '../../i18n'
   import { qrSrc } from '../../utils/generated'
+  import { pageShot } from '../../fly-through/shot'
+  import { pageHeight } from '../../utils/pages'
   import { clock, timeOfDay } from './clock'
-  import type { PresenterSession } from './presenter-session.svelte'
+  import type { PhoneShow } from './phone-show'
 
   /**
-   * The phone remote's panel in the presenter window (docs/spec/phone-remote.md). Its life is
-   * the server's: it starts one when it appears and stops it when it goes.
+   * The phone remote's panel in a show (docs/spec/phone-remote.md). Its life is the server's: it
+   * starts one when it appears and stops it when it goes; `hidden`, it goes on unseen.
    */
-  let { session, close }: { session: PresenterSession; close: () => void } = $props()
+  let {
+    show,
+    close,
+    hidden = false,
+    onphone,
+  }: {
+    show: PhoneShow
+    close: () => void
+    hidden?: boolean
+    /** a phone has connected, or a new code waits for one */
+    onphone?: (connected: boolean) => void
+  } = $props()
 
   let root: HTMLElement
   let server = $state.raw<PhoneServer | null>(null)
   let phone = $state<'waiting' | 'on' | 'away'>('waiting')
   let problem = $state('')
 
+  const page = $derived(show.doc.pages[show.index]!)
+  const segments = $derived.by(() => {
+    const all = page.timeline?.segments ?? []
+    return all.some((segment) => segment.notes) ? all : []
+  })
   const shown = $derived({
-    slide: t('Slide {n} of {count}', { n: session.show.index + 1, count: session.count }),
+    index: show.index,
+    slide: t('Slide {n} of {count}', { n: show.index + 1, count: show.doc.pages.length }),
     notes: cutText(
-      [
-        session.page.notes,
-        ...session.segments.map((segment) => `${clock(segment.start)} ${segment.notes ?? ''}`),
-      ]
+      [page.notes, ...segments.map((segment) => `${clock(segment.start)} ${segment.notes ?? ''}`)]
         .filter(Boolean)
         .join('\n\n'),
       MAX_PHONE_NOTES,
     ),
-    elapsed: clock(session.elapsed),
-    clock: timeOfDay(session.now, locale.current),
-    black: session.tools.screen === 'black',
+    elapsed: clock(show.elapsed),
+    clock: timeOfDay(show.now, locale.current),
+    black: show.tools.screen === 'black',
   })
 
   const explain = (error: unknown) => {
@@ -63,6 +80,7 @@
     root.focus()
     server = null
     phone = 'waiting'
+    onphone?.(false)
     problem = ''
     const words = {
       lang: htmlLang(locale.current),
@@ -71,26 +89,81 @@
       back: t('Previous'),
       black: t('Black screen'),
       notes: t('Speaker notes'),
+      slides: t('Slides'),
+      slide: t('Slide {n} of {count}', { n: '{n}', count: '{count}' }),
+      point: t('Touch the slide to point at it.'),
       lost: t(
         'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
       ),
       ended: t('This remote has ended. Scan the code on the computer to connect again.'),
       taken: t('Another phone is the remote. Choose “New code” on the computer to use this one.'),
     }
+    const slides = show.doc.pages.map((one) => ({
+      ratio: show.doc.width / pageHeight(show.doc, one),
+      hidden: !!one.hidden,
+    }))
     try {
-      const started = await startPhoneRemote(words, shown, address)
+      const started = await startPhoneRemote(words, slides, shown, address)
       if (mine === starts) server = started
     } catch (error) {
       if (mine === starts) problem = explain(error)
     }
   }
 
+  const PICTURE_PX = 800
+  const SETTLE_MS = 1_000
+  let turned = 0
+  $effect(() => {
+    void show.index
+    turned = Date.now()
+  })
+  let fonts: ReturnType<typeof import('../../export/rasterize').pictureFonts> | undefined
+  const draw = async (slide: number): Promise<Uint8Array> => {
+    // drawing holds up the page: the slide that has just come in plays first
+    await new Promise((done) => setTimeout(done, turned + SETTLE_MS - Date.now()))
+    const { pictureFonts, rasterizePage } = await import('../../export/rasterize')
+    const { doc } = show
+    const one = doc.pages[slide]!
+    const jpeg = await rasterizePage(one, doc.width, pageHeight(doc, one), {
+      scale: Math.min(1, PICTURE_PX / Math.max(doc.width, pageHeight(doc, one))),
+      format: 'jpeg',
+      quality: 0.8,
+      number: slide + 1,
+      fonts: (fonts ??= pictureFonts()),
+      flyThrough: pageShot(doc, one, 'still', true),
+    })
+    return new Uint8Array(await jpeg.arrayBuffer())
+  }
+  const sendPicture = async (slide: number) => {
+    const jpeg = await draw(slide).catch((error: unknown) => {
+      console.error('GladOffice phone remote', error)
+      return new Uint8Array()
+    })
+    await sendPhonePicture(slide, jpeg)
+  }
+
   const heard = (event: PhoneEvent) => {
-    if (event === 'next') session.step('next')
-    else if (event === 'back') session.step('previous')
-    else if (event === 'black') session.tools.toggleScreen('black')
+    if (typeof event === 'object') {
+      if ('picture' in event) void sendPicture(event.picture)
+      else if ('go' in event) {
+        show.tools.screen = 'none'
+        show.go(event.go)
+      } else if (!event.point) show.tools.point(null)
+      else {
+        const [x, y] = event.point.map((part) => part / 1_000) as [number, number]
+        const height = pageHeight(show.doc, page)
+        show.tools.point({ page: page.id, x: x * show.doc.width, y: y * height })
+      }
+    } else if (event === 'next') show.step('next')
+    else if (event === 'back') show.step('previous')
+    else if (event === 'black') show.tools.toggleScreen('black')
     else if (event === 'stopped') close()
-    else phone = event
+    else {
+      phone = event
+      if (event === 'on') onphone?.(true)
+      // a finger that was down when the phone went
+      else show.tools.point(null)
+    }
   }
 
   $effect(() =>
@@ -100,10 +173,14 @@
       return () => {
         starts++
         deaf()
+        show.tools.point(null)
         void stopPhoneRemote()
       }
     }),
   )
+  $effect(() => {
+    if (!hidden) root.focus()
+  })
   $effect(() => {
     showOnPhone(shown).catch((error: unknown) => console.error('GladOffice phone remote', error))
   })
@@ -115,6 +192,7 @@
   role="dialog"
   aria-label={t('Phone remote')}
   tabindex="-1"
+  {hidden}
   class="phone-remote"
 >
   <div class="head">
@@ -193,6 +271,11 @@
     line-height: 1.4;
     box-shadow: 0 25px 50px -12px var(--ab-black-25);
     outline-style: none;
+    cursor: default;
+  }
+
+  .phone-remote[hidden] {
+    display: none;
   }
 
   .head {

@@ -52,6 +52,16 @@ export class ShowTools {
     this.tool = this.tool === tool ? 'arrow' : tool
     if (this.tool !== 'laser') this.laser = null
   }
+  /** the tool in hand before the phone pointed */
+  #before: ShowTool = 'arrow'
+  /** the phone's laser, and with null the tool in hand again */
+  point(at: { page: string; x: number; y: number } | null) {
+    if (at) {
+      if (this.tool !== 'laser') this.#before = this.tool
+      this.tool = 'laser'
+    } else if (this.laser && this.tool === 'laser') this.tool = this.#before
+    this.laser = at
+  }
   erase(page: string) {
     const { [page]: _gone, ...rest } = this.ink
     this.ink = rest

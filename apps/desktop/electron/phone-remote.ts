@@ -2,17 +2,34 @@
 // The server behind a phone that drives a slide show (docs/spec/phone-remote.md, Security): the
 // one place where the app listens on the network. It needs no Electron, so its tests run without.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { once } from 'node:events'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { networkInterfaces, type NetworkInterfaceInfo } from 'node:os'
 import { PAGE, PAGE_CSP } from './phone-remote-page'
 
 const COMMANDS = ['next', 'back', 'black'] as const
-/** what the page hears: the phone's three commands, and its coming and going */
-export type PhoneEvent = (typeof COMMANDS)[number] | 'on' | 'away'
+/**
+ * what the page hears: the phone's commands, a slide whose picture the phone waits for, and the
+ * phone's coming and going. `point` is the laser in thousandths of the slide, null when lifted.
+ */
+export type PhoneEvent =
+  | (typeof COMMANDS)[number]
+  | 'on'
+  | 'away'
+  | { go: number }
+  | { picture: number }
+  | { point: [number, number] | null }
+
+/** a slide in the phone's list; `ratio` is its width over its height */
+export interface PhoneSlide {
+  ratio: number
+  hidden: boolean
+}
 
 /** the show as the phone reads it, in finished texts */
 export interface PhoneState {
+  index: number
   slide: string
   notes: string
   elapsed: string
@@ -28,6 +45,10 @@ export interface PhoneWords {
   back: string
   black: string
   notes: string
+  slides: string
+  /** a slide's name, with {n} and {count} */
+  slide: string
+  point: string
   lost: string
   ended: string
   taken: string
@@ -61,11 +82,19 @@ export function phoneAddresses(
     .sort((a, b) => rank(a) - rank(b))
 }
 
+/**
+ * The port it asks for first, so that a firewall can be told one; below the ports systems give
+ * to outgoing connections.
+ */
+export const PHONE_PORT = 28_417
+
 const TRIES = 10
 const TRIES_MS = 60_000
 const MAX_WATCHED = 1_000
 const MAX_STREAMS = 4
 const MAX_UNREAD = 1_000_000
+const MAX_WAITING = 8
+const PICTURE_MS = 20_000
 
 // no letter or digit that looks like another one: the address may be typed
 const LETTERS = '0123456789abcdefghjkmnpqrstvwxyz'
@@ -85,9 +114,13 @@ class Show {
   private key: string | undefined
   private readonly streams = new Set<ServerResponse>()
   private readonly tries = new Map<string, { count: number; until: number }>()
+  /** the slides drawn so far; an empty one could not be drawn */
+  private readonly pictures = new Map<number, Uint8Array>()
+  private readonly waiting = new Map<ServerResponse, number>()
 
   constructor(
     private readonly words: PhoneWords,
+    private readonly slides: PhoneSlide[],
     private state: PhoneState,
     private readonly send: (event: PhoneEvent) => void,
     patience: number,
@@ -105,13 +138,28 @@ class Show {
     this.server.on('clientError', (_, socket) => socket.destroy())
   }
 
-  async listen(address: string): Promise<string> {
-    await new Promise<void>((resolve, reject) => {
-      this.server.once('error', reject)
-      // closed while it was starting: Node drops the listen, or it still comes
-      this.server.once('close', () => reject(new Error('cancelled')))
-      this.server.listen(0, address, () => (this.closed ? this.server.close() : resolve()))
-    })
+  async listen(address: string, port: number): Promise<string> {
+    // closed while it was starting: Node drops the listen, or it still comes
+    this.server.on('listening', () => this.closed && this.server.close())
+    const cancelled = new Promise<never>((_, reject) =>
+      this.server.once('close', () => reject(new Error('cancelled'))),
+    )
+    const bind = async (at: number) => {
+      const listening = once(this.server, 'listening')
+      this.server.listen(at, address)
+      await Promise.race([listening, cancelled])
+      if (this.closed) await cancelled
+    }
+    // the show's end closes it too, long after anyone waits for this
+    cancelled.catch(() => {})
+    try {
+      await bind(port)
+    } catch (error) {
+      // another program has the port, or Windows keeps it for itself
+      const { code } = error as NodeJS.ErrnoException
+      if (this.closed || (code !== 'EADDRINUSE' && code !== 'EACCES')) throw error
+      await bind(0)
+    }
     // an error later on (too many open files) must not end the app
     this.server.on('error', (error) => console.error('GladOffice phone remote', error))
     this.host = `${address}:${(this.server.address() as AddressInfo).port}`
@@ -123,6 +171,7 @@ class Show {
     this.server.close()
     for (const stream of this.streams) stream.end('event: end\ndata:\n\n')
     this.streams.clear()
+    for (const res of this.waiting.keys()) res.destroy()
     // the time that last message needs to leave
     setTimeout(() => this.server.closeAllConnections(), 500).unref()
   }
@@ -139,6 +188,32 @@ class Show {
       stream.write(message)
       if (stream.writableLength > MAX_UNREAD) stream.destroy()
     }
+  }
+
+  /** a slide's picture (JPEG), or no bytes when it could not be drawn */
+  picture(slide: number, jpeg: Uint8Array): void {
+    this.pictures.set(slide, jpeg)
+    for (const [res, wanted] of this.waiting) if (wanted === slide) this.sendPicture(res, jpeg)
+  }
+
+  private sendPicture(res: ServerResponse, jpeg: Uint8Array): void {
+    this.waiting.delete(res)
+    if (jpeg.length) res.setHeader('Content-Type', 'image/jpeg')
+    else res.statusCode = 404
+    res.end(jpeg)
+  }
+
+  private wantPicture(res: ServerResponse, slide: number): void {
+    const drawn = this.pictures.get(slide)
+    if (drawn) return this.sendPicture(res, drawn)
+    const asked = [...this.waiting.values()].includes(slide)
+    this.waiting.set(res, slide)
+    const patience = setTimeout(() => this.sendPicture(res, new Uint8Array()), PICTURE_MS)
+    res.once('close', () => {
+      clearTimeout(patience)
+      this.waiting.delete(res)
+    })
+    if (!asked) this.send({ picture: slide })
   }
 
   private answer(req: IncomingMessage, res: ServerResponse): void {
@@ -181,15 +256,22 @@ class Show {
       return refuse(403, 'This address is not valid.')
     }
 
-    if (rest.length) return refuse(404)
+    // the only thing besides words that a phone can say: small whole numbers in the path
+    if (!rest.every((part) => /^\d{1,4}$/.test(part))) return refuse(404)
+    const [first = 0, second = 0] = rest.map(Number)
+    const slide = (what === 'go' || what === 'picture') && rest.length === 1
+    const point = what === 'point' && (rest.length === 0 || rest.length === 2)
+    if (slide ? first >= this.slides.length : point ? Math.max(first, second) > 1_000 : rest.length)
+      return refuse(404)
     if (what === '') {
       if (method !== 'GET') return refuse(405)
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       return void res.end(PAGE)
     }
     const command = COMMANDS.find((one) => one === what)
-    if (!command && what !== 'join' && what !== 'events') return refuse(404)
-    if (method !== (what === 'events' ? 'GET' : 'POST')) return refuse(405)
+    if (!command && !slide && !point && what !== 'join' && what !== 'events') return refuse(404)
+    const reads = what === 'events' || what === 'picture'
+    if (method !== (reads ? 'GET' : 'POST')) return refuse(405)
 
     const given = /(?:^|;\s*)remote=([\w-]+)/.exec(headers.cookie ?? '')?.[1]
     if (what === 'join' && !this.key) {
@@ -200,10 +282,15 @@ class Show {
 
     if (what === 'join') {
       res.setHeader('Content-Type', 'application/json')
-      return void res.end(JSON.stringify(this.words))
+      return void res.end(JSON.stringify({ words: this.words, slides: this.slides }))
     }
-    if (command) {
-      this.send(command)
+    if (what === 'picture') {
+      if (this.waiting.size >= MAX_WAITING) return refuse(429)
+      return this.wantPicture(res, first)
+    }
+    if (what !== 'events') {
+      if (command) this.send(command)
+      else this.send(slide ? { go: first } : { point: rest.length ? [first, second] : null })
       return void res.writeHead(204).end()
     }
     this.stream(res)
@@ -226,6 +313,7 @@ class Show {
 interface PhoneRemoteOptions {
   send(event: PhoneEvent): void
   addresses?: () => PhoneAddress[]
+  port?: number
   /** how long a client may take to send its request, in ms */
   patience?: number
 }
@@ -236,19 +324,24 @@ export class PhoneRemote {
   constructor(private readonly options: PhoneRemoteOptions) {}
 
   /** a server with a new token, on `wanted` when this computer has that address */
-  async start(words: PhoneWords, state: PhoneState, wanted?: string | null) {
+  async start(words: PhoneWords, slides: PhoneSlide[], state: PhoneState, wanted?: string | null) {
     this.stop()
     const addresses = (this.options.addresses ?? phoneAddresses)()
     const at = addresses.find(({ address }) => address === wanted) ?? addresses[0]
     if (!at) throw new Error('no-network')
-    const show = new Show(words, state, this.options.send, this.options.patience ?? 5_000)
+    const { send, patience = 5_000, port = PHONE_PORT } = this.options
+    const show = new Show(words, slides, state, send, patience)
     this.current = show
-    const url = await show.listen(at.address)
+    const url = await show.listen(at.address, port)
     return { url, address: at.address, addresses }
   }
 
   show(state: PhoneState): void {
     this.current?.show(state)
+  }
+
+  picture(slide: number, jpeg: Uint8Array): void {
+    this.current?.picture(slide, jpeg)
   }
 
   /** whether one was running */

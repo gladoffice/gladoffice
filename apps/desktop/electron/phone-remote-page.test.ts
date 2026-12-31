@@ -13,9 +13,35 @@ const words = {
   back: 'Back',
   black: 'Black screen',
   notes: 'Speaker notes',
+  slides: 'Slides',
+  slide: 'Slide {n} of {count}',
+  point: 'Touch to point',
   lost: 'Lost',
   ended: 'Ended',
   taken: 'Taken',
+}
+
+const slides = [2, 2, 0.5].map((ratio, i) => ({ ratio, hidden: i === 1 }))
+
+/** what is in view is what the test says */
+class Seen {
+  static see: (rows: Element[]) => void
+  rows = new Set<Element>()
+  constructor(heard: (rows: { isIntersecting: boolean; target: Element }[]) => void) {
+    Seen.see = (rows) =>
+      heard(
+        rows.filter((r) => this.rows.has(r)).map((target) => ({ isIntersecting: true, target })),
+      )
+  }
+  observe(row: Element) {
+    this.rows.add(row)
+  }
+  unobserve(row: Element) {
+    this.rows.delete(row)
+  }
+  disconnect() {
+    this.rows.clear()
+  }
 }
 
 class Stream {
@@ -43,13 +69,21 @@ afterEach(() => {
 
 function open(answer: (url: string) => { status: number; text: string } | Error) {
   const asked: string[] = []
+  const images: HTMLImageElement[] = []
   page = new JSDOM(PAGE, {
     url: 'http://192.168.1.20:5000/token',
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     beforeParse(window) {
+      Object.defineProperty(window.HTMLImageElement.prototype, 'src', {
+        set(this: HTMLImageElement, src: string) {
+          this.setAttribute('src', src)
+          images.push(this)
+        },
+      })
       Object.assign(window, {
         EventSource: Stream,
+        IntersectionObserver: Seen,
         AbortSignal,
         fetch: async (url: string, { method }: { method: string }) => {
           asked.push(`${method} ${url}`)
@@ -62,9 +96,9 @@ function open(answer: (url: string) => { status: number; text: string } | Error)
   })
   const { document } = page.window
   const el = (id: string) => document.getElementById(id) as HTMLButtonElement
-  return { asked, document, el }
+  return { asked, images, document, el }
 }
-const joined = () => ({ status: 200, text: JSON.stringify(words) })
+const joined = () => ({ status: 200, text: JSON.stringify({ words, slides }) })
 const stream = async (count = 1) => {
   await vi.waitFor(() => expect(Stream.made).toHaveLength(count), { timeout: 5_000 })
   return Stream.made.at(-1)!
@@ -107,6 +141,72 @@ it('the page shows notes as text, never as markup', async () => {
     'POST /token/back',
     'POST /token/black',
   ])
+})
+
+it('the page asks for one picture at a time, the slide on show first', async () => {
+  const { images, document, el } = open(joined)
+  const show = await stream()
+  show.onmessage!({ data: JSON.stringify({ index: 0 }) })
+  const asked = () => images.map((img) => img.getAttribute('src')!.split('/').at(-1)).join()
+  const arrives = () => images.at(-1)!.dispatchEvent(new page!.window.Event('load'))
+  expect(asked()).toBe('0')
+  expect(images[0]!.parentElement!.id).toBe('picture')
+  expect(el('picture').style.getPropertyValue('--ratio')).toBe('2')
+
+  el('slides').click()
+  const rows = [...document.querySelectorAll<HTMLButtonElement>('#list button')]
+  expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+    'Slide 1 of 3',
+    'Slide 2 of 3',
+    'Slide 3 of 3',
+  ])
+  expect(rows.map((row) => row.className)).toEqual(['', 'off', ''])
+  expect(rows[0]!.getAttribute('aria-current')).toBe('true')
+  Seen.see([rows[2]!])
+  expect(asked(), 'the first is still on its way').toBe('0')
+  arrives()
+  expect(asked(), 'the next slide is drawn ahead').toBe('0,1')
+  arrives()
+  expect(asked(), 'then the rows in view').toBe('0,1,2')
+  expect(images[2]!.parentElement).toBe(rows[2])
+  Seen.see([rows[0]!, rows[1]!])
+  show.onmessage!({ data: JSON.stringify({ index: 2 }) })
+  arrives()
+  expect(asked(), 'a new slide comes before the rows').toBe('0,1,2,2')
+  expect(rows[2]!.getAttribute('aria-current')).toBe('true')
+  arrives()
+  arrives()
+  arrives()
+  expect(asked()).toBe('0,1,2,2,0,1')
+})
+
+it('a slide chosen in the list, and a finger on the picture, reach the show', async () => {
+  const { asked, el } = open(joined)
+  const show = await stream()
+  show.onmessage!({ data: JSON.stringify({ index: 0 }) })
+  el('slides').click()
+  expect(el('stage').hidden).toBe(true)
+  ;(el('list').children[2] as HTMLButtonElement).click()
+  expect(el('list').hidden).toBe(true)
+  expect(asked.at(-1)).toBe('POST /token/go/2')
+
+  const at = el('picture')
+  at.setPointerCapture = () => {}
+  at.getBoundingClientRect = () => ({ left: 10, top: 20, width: 200, height: 100 }) as DOMRect
+  const touch = (type: string, clientX = 0, clientY = 0) => {
+    const event = new page!.window.MouseEvent(type, { clientX, clientY })
+    at.dispatchEvent(Object.assign(event, { pointerId: 1 }))
+  }
+  asked.length = 0
+  touch('pointermove', 50, 50)
+  expect(asked, 'nothing before the finger is down').toEqual([])
+  touch('pointerdown', 110, 45)
+  touch('pointermove', 120, 45)
+  touch('pointermove', 999, -5)
+  touch('pointerup')
+  await vi.waitFor(() => expect(asked.at(-1)).toBe('POST /token/point'))
+  // while the first is on its way only the last place counts
+  expect(asked).toEqual(['POST /token/point/500/250', 'POST /token/point'])
 })
 
 it('the page says when it is lost, taken or over', async () => {

@@ -3630,6 +3630,7 @@ export const en = {
   'The folded preview could not be made.': 'The folded preview could not be made.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Phone remote',
+  'Touch the slide to point at it.': 'Touch the slide to point at it.',
   'Phone connected': 'Phone connected',
   'New code': 'New code',
   Network: 'Network',

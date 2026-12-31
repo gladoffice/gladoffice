@@ -51,7 +51,7 @@ import { NO_PINS, readPins, type Pins } from './offline-pins'
 import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { PageRestarts } from './page-restarts'
-import { PhoneRemote, type PhoneState, type PhoneWords } from './phone-remote'
+import { PhoneRemote, type PhoneSlide, type PhoneState, type PhoneWords } from './phone-remote'
 import { PresenterWindow } from './presenter-window'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
@@ -643,12 +643,20 @@ function serveCommands(
       recent = { waiting: null, heard: true }
       return waiting
     },
-    phone_remote_start: (words: PhoneWords, state: PhoneState, address: string | null) => {
+    phone_remote_start: (
+      words: PhoneWords,
+      slides: PhoneSlide[],
+      state: PhoneState,
+      address: string | null,
+    ) => {
       if (offline?.noNetwork) throw new Error('offline')
-      if (!presenter?.pressed()) throw new Error('Refused: the phone remote follows a press.')
-      return phone.start(words, state, address)
+      // in presenter view's window, or in this one for Present
+      if (!presenter?.pressed() && Date.now() - lastInput > 5_000)
+        throw new Error('Refused: the phone remote follows a press.')
+      return phone.start(words, slides, state, address)
     },
     phone_remote_show: (state: PhoneState) => phone.show(state),
+    phone_remote_picture: (slide: number, jpeg: Uint8Array) => phone.picture(slide, jpeg),
     phone_remote_stop: () => void phone.stop(),
   }
   const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
