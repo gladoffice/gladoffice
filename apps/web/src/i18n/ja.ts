@@ -637,10 +637,10 @@ export default {
   appUpdatesMode_auto: '自動的に確認してインストール',
   appUpdatesMode_notify: '確認して通知',
   appUpdatesMode_off: '確認しない',
-  appUpdatesDebApt:
-    '.debパッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
-  appUpdatesDebManual:
-    '.debパッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
+  appUpdatesPackageSystem:
+    '{package}パッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
+  appUpdatesPackageManual:
+    '{package}パッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
   appUpdatesDmgManual:
     '.dmgからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
   updateSettingTitle: 'GladOfficeの更新方法を選んでください',
@@ -659,7 +659,7 @@ export default {
     'キャッシュされたテンプレート、フォント、画像、音楽を消去（約{size}）',
   appUninstall_nsis:
     'Windows：「設定」 › 「アプリ」 › 「インストールされているアプリ」を開き、GladOffice › 「アンインストール」を選びます。',
-  appUninstall_deb: 'Linux (.deb)：ターミナルで{command}を実行します。',
+  appUninstall_command: 'Linux ({package})：ターミナルで{command}を実行します。',
   appUninstall_appimage: 'Linux (AppImage)：AppImageファイルを削除します。',
   appUninstall_dmg:
     'macOS：GladOfficeを終了してから、「アプリケーション」フォルダからゴミ箱に入れます。',

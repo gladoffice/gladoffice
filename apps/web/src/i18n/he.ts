@@ -615,8 +615,9 @@ export default {
   appUpdatesMode_auto: 'בדיקה והתקנה אוטומטית',
   appUpdatesMode_notify: 'בדיקה והודעה אליי',
   appUpdatesMode_off: 'לא לבדוק',
-  appUpdatesDebApt: 'הותקן מחבילת ‎.deb‎: מעדכן התוכנה של המערכת מתקין גרסאות חדשות.',
-  appUpdatesDebManual: 'הותקן מחבילת ‎.deb‎: GladOffice מודיע על גרסה חדשה ומציג קישור להורדתה.',
+  appUpdatesPackageSystem: 'הותקן מחבילת ‎{package}‎: מעדכן התוכנה של המערכת מתקין גרסאות חדשות.',
+  appUpdatesPackageManual:
+    'הותקן מחבילת ‎{package}‎: GladOffice מודיע על גרסה חדשה ומציג קישור להורדתה.',
   appUpdatesDmgManual: 'הותקן מקובץ ‎.dmg‎: GladOffice מודיע על גרסה חדשה ומציג קישור להורדתה.',
   updateSettingTitle: 'איך לעדכן את GladOffice?',
   updateSettingMode_auto: 'בדיקה והתקנה אוטומטית (מומלץ)',
@@ -633,7 +634,7 @@ export default {
   appStorageClearCachedWithSize: 'ניקוי תבניות, גופנים, תמונות ומוזיקה השמורים במטמון (כ-{size})',
   appUninstall_nsis:
     'Windows‎: הגדרות › אפליקציות › אפליקציות מותקנות, ואז GladOffice › הסרת התקנה.',
-  appUninstall_deb: 'Linux (.deb)‎: הפעילו את {command} בטרמינל.',
+  appUninstall_command: 'Linux ({package})‎: הפעילו את {command} בטרמינל.',
   appUninstall_appimage: 'Linux (AppImage)‎: מחקו את קובץ ה-AppImage.',
   appUninstall_dmg: 'macOS‎: צאו מ-GladOffice, ואז העבירו אותו מתיקיית יישומים לפח.',
   guideTitle_chrome: 'Chrome במחשב',

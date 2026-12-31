@@ -81,6 +81,8 @@ pub enum Package {
     Deb,
     /// Its files are rpm's, and no dnf repository updates it yet.
     Rpm,
+    /// Flatpak updates it from the repository it came from; its files are read-only.
+    Flatpak,
     /// The Microsoft Store's MSIX, which carries the NSIS build's binary.
     Store,
     /// The macOS app: unsigned, so it cannot update itself.
@@ -124,15 +126,15 @@ fn in_app_package() -> bool {
 }
 
 /// Whether the app checks for updates by itself: not a development build, not the Store's
-/// package, which the Store updates, and not a `.deb` that apt updates.
+/// package, which the Store updates, nor a Flatpak, nor a `.deb` that apt updates.
 pub fn checks_by_itself(package: Package, apt_source: bool) -> bool {
     package != Package::Other && !system_managed(package, apt_source)
 }
 
-/// The Store's package and a `.deb` with our apt source are updated by the system: the app
+/// The Store's package, a Flatpak and a `.deb` with our apt source are updated by the system: the app
 /// makes no update request for them, not even on Check for updates.
 pub fn system_managed(package: Package, apt_source: bool) -> bool {
-    package == Package::Store || (package == Package::Deb && apt_source)
+    matches!(package, Package::Store | Package::Flatpak) || (package == Package::Deb && apt_source)
 }
 
 /// Where `updates_open_download` sends the user: the release the check found, by its
@@ -152,7 +154,7 @@ pub fn asset(package: Package) -> Option<&'static str> {
     match package {
         Package::Appimage => Some("GladOffice-linux-x86_64.AppImage"),
         Package::Nsis => Some("GladOffice-windows-x64-setup.exe"),
-        Package::Deb | Package::Rpm | Package::Store | Package::Dmg | Package::Other => None,
+        Package::Deb | Package::Rpm | Package::Flatpak | Package::Store | Package::Dmg | Package::Other => None,
     }
 }
 
@@ -218,7 +220,7 @@ pub fn action(package: Package, mode: Mode, apt_source: bool) -> Action {
         Package::Appimage | Package::Nsis if mode == Mode::Auto => Action::Install,
         Package::Appimage | Package::Nsis => Action::Offer,
         Package::Deb if apt_source => Action::SystemUpdater,
-        Package::Store => Action::SystemUpdater,
+        Package::Store | Package::Flatpak => Action::SystemUpdater,
         Package::Deb | Package::Rpm | Package::Dmg | Package::Other => Action::Download,
     }
 }
@@ -444,6 +446,17 @@ mod tests {
         assert!(checks_by_itself(Package::Rpm, false));
         assert_eq!(asset(Package::Rpm), None);
         assert_eq!(serde_json::to_value(Package::Rpm).unwrap(), "rpm", "the shell's name for it");
+    }
+
+    #[test]
+    fn a_flatpak_never_updates_itself_nor_checks_by_itself() {
+        for mode in [Mode::Auto, Mode::Notify] {
+            assert_eq!(action(Package::Flatpak, mode, false), Action::SystemUpdater);
+        }
+        assert!(!checks_by_itself(Package::Flatpak, false));
+        assert!(system_managed(Package::Flatpak, false));
+        assert_eq!(asset(Package::Flatpak), None);
+        assert_eq!(serde_json::to_value(Package::Flatpak).unwrap(), "flatpak", "the shell's name for it");
     }
 
     #[test]

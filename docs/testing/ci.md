@@ -424,6 +424,11 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   Acceptance: `a new package is built only when asked for, in a run no release counts or waits
 for`.
 
+- **Flatpak.** `desktop-flatpak.yml`, apart from the suite as it compiles nothing: it takes a
+  released tag's `.deb`, makes the Flatpak, installs and starts it
+  (`gh workflow run desktop-flatpak.yml --ref <branch> -f tag=<tag>`; docs/spec/desktop.md,
+  Flatpak). No release waits for it or counts it.
+
   Acceptance in `apps/desktop/scripts/ci.test.mjs`: `desktop CI builds each system with
 electron-builder, macOS on Apple silicon`, `desktop CI runs the electron E2E project
 on Linux under Xvfb and the smoke elsewhere`, `desktop CI rejects native Clippy warnings on

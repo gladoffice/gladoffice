@@ -637,10 +637,10 @@ export default {
   appUpdatesMode_auto: 'Semak dan pasang secara automatik',
   appUpdatesMode_notify: 'Semak dan beritahu saya',
   appUpdatesMode_off: 'Jangan semak',
-  appUpdatesDebApt:
-    'Dipasang daripada pakej .deb: pengemas kini perisian sistem anda memasang versi baharu.',
-  appUpdatesDebManual:
-    'Dipasang daripada pakej .deb: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
+  appUpdatesPackageSystem:
+    'Dipasang daripada pakej {package}: pengemas kini perisian sistem anda memasang versi baharu.',
+  appUpdatesPackageManual:
+    'Dipasang daripada pakej {package}: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
   appUpdatesDmgManual:
     'Dipasang daripada .dmg: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
   updateSettingTitle: 'Bagaimanakah GladOffice patut dikemas kini?',
@@ -660,7 +660,7 @@ export default {
     'Kosongkan templat, fon, imej dan muzik dalam cache (kira-kira {size})',
   appUninstall_nsis:
     'Windows: Tetapan › Apl › Apl yang dipasang, kemudian GladOffice › Nyahpasang.',
-  appUninstall_deb: 'Linux (.deb): jalankan {command} dalam terminal.',
+  appUninstall_command: 'Linux ({package}): jalankan {command} dalam terminal.',
   appUninstall_appimage: 'Linux (AppImage): padamkan fail AppImage.',
   appUninstall_dmg:
     'macOS: keluar daripada GladOffice, kemudian alihkannya daripada folder Aplikasi ke Sampah.',

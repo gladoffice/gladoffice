@@ -651,10 +651,10 @@ export default {
   appUpdatesMode_auto: 'Automatisch suchen und installieren',
   appUpdatesMode_notify: 'Suchen und mich benachrichtigen',
   appUpdatesMode_off: 'Nicht suchen',
-  appUpdatesDebApt:
-    'Aus dem .deb-Paket installiert: Neue Versionen installiert die Aktualisierungsverwaltung deines Systems.',
-  appUpdatesDebManual:
-    'Aus dem .deb-Paket installiert: GladOffice benachrichtigt dich über eine neue Version und verlinkt den Download.',
+  appUpdatesPackageSystem:
+    'Aus dem {package}-Paket installiert: Neue Versionen installiert die Aktualisierungsverwaltung deines Systems.',
+  appUpdatesPackageManual:
+    'Aus dem {package}-Paket installiert: GladOffice benachrichtigt dich über eine neue Version und verlinkt den Download.',
   appUpdatesDmgManual:
     'Aus der .dmg-Datei installiert: GladOffice benachrichtigt dich über eine neue Version und verlinkt den Download.',
   updateSettingTitle: 'Wie soll GladOffice aktualisiert werden?',
@@ -674,7 +674,7 @@ export default {
     'Zwischengespeicherte Vorlagen, Schriften, Bilder und Musik löschen (ca. {size})',
   appUninstall_nsis:
     'Windows: Einstellungen › Apps › Installierte Apps, dann GladOffice › Deinstallieren.',
-  appUninstall_deb: 'Linux (.deb): Führe {command} in einem Terminal aus.',
+  appUninstall_command: 'Linux ({package}): Führe {command} in einem Terminal aus.',
   appUninstall_appimage: 'Linux (AppImage): Lösche die AppImage-Datei.',
   appUninstall_dmg:
     'macOS: Beende GladOffice und bewege es dann aus dem Ordner „Programme“ in den Papierkorb.',

@@ -208,10 +208,10 @@ export const enLate = {
   appUpdatesMode_auto: 'Check and install automatically',
   appUpdatesMode_notify: 'Check and tell me',
   appUpdatesMode_off: "Don't check",
-  appUpdatesDebApt:
-    "Installed from the .deb package: your system's software updater installs new versions.",
-  appUpdatesDebManual:
-    'Installed from the .deb package: GladOffice tells you about a new version and links its download.',
+  appUpdatesPackageSystem:
+    "Installed from the {package} package: your system's software updater installs new versions.",
+  appUpdatesPackageManual:
+    'Installed from the {package} package: GladOffice tells you about a new version and links its download.',
   appUpdatesDmgManual:
     'Installed from the .dmg: GladOffice tells you about a new version and links its download.',
   appUpdatesStore: 'Updated automatically by the Microsoft Store',
@@ -228,7 +228,7 @@ export const enLate = {
   appStorageClearCached: 'Clear cached templates, fonts, images and music',
   appStorageClearCachedWithSize: 'Clear cached templates, fonts, images and music (about {size})',
   appUninstall_nsis: 'Windows: Settings › Apps › Installed apps, then GladOffice › Uninstall.',
-  appUninstall_deb: 'Linux (.deb): run {command} in a terminal.',
+  appUninstall_command: 'Linux ({package}): run {command} in a terminal.',
   appUninstall_appimage: 'Linux (AppImage): delete the AppImage file.',
   appUninstall_dmg: 'macOS: quit GladOffice, then move it from Applications to the Trash.',
   guideTitle_chrome: 'Chrome on a computer',

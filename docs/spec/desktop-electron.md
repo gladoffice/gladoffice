@@ -995,8 +995,8 @@ After Home shows on the first start of an AppImage, NSIS or macOS install, the a
   dialog keeps them unchanged, and choosing there (or importing settings that hold it) also
   counts as an answer: once answered, the question no longer shows, in this run either.
 - Every package that checks by itself asks: the AppImage, NSIS, macOS, a `.deb` without our
-  apt source, an `.rpm` and a build of unknown kind. A `.deb` with our apt source and the Store
-  package never ask (they never check).
+  apt source, an `.rpm` and a build of unknown kind. A `.deb` with our apt source, a Flatpak and
+  the Store package never ask (they never check).
 - "After Home shows" means Home is the view in front: when a launch file opens first, the
   question waits until Home is in front. It shows at most once a run.
 - The page reads `answered` from `updates_get` (beside `mode` and `package`); `updates_set_mode`
@@ -1100,8 +1100,9 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
   installs `com.gladoffice.GladOffice.xml`. macOS: `Info.plist`'s exported types move to `extendInfo`.
 - **Linux in the Alpha update: `.deb` and AppImage only** (owner decision, 2026-12-11). The
   `.rpm` (built when asked for; dnf repository later, it updates by download until then) and a
-  Flatpak go to Beta. The Flatpak comes first as a self-hosted bundle and repository on our
-  own site, with a Flathub submission prepared alongside it.
+  Flatpak go to Beta. The Flatpak is made from the released `.deb`, as a self-hosted bundle and
+  repository on our own site; Flathub's rules leave its manifest to a person
+  ([desktop.md](desktop.md#flatpak)).
 - Licence notices: Electron's `LICENSE` and `LICENSES.chromium.html` ship in every package
   and the Licences page links them; `native-notices.mjs` covers the addon's crates on all
   three systems (closing the Windows gap in TODO).

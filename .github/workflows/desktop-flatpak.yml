@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: Apache-2.0
+# The Flatpak of a released .deb (docs/spec/desktop.md, Flatpak; docs/RELEASE.md, Flatpak):
+# nothing is compiled, so it is apart from the desktop release and can neither hold it up nor
+# change it. Started by hand, for a tag whose Linux packages are published. `build` makes it from
+# the tag's checked .deb, installs it and starts it. With `repository`, and after the approval of
+# the Environment desktop-release, the repository is signed with the apt key and kept as workflow
+# artifacts: the site and the release assets, which are put online by hand.
+name: Desktop Flatpak
+run-name: Desktop Flatpak (${{ inputs.tag }}${{ inputs.repository && ', repository' || '' }})
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The released tag whose .deb becomes the Flatpak (v1.0.0-alpha.1)'
+        type: string
+        required: true
+      repository:
+        description: 'Also sign the repository and the bundle (asks for the approval of desktop-release)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: desktop-flatpak-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  build:
+    # its flatpak and appstream-compose; nothing here is compiled against its glibc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # package.mjs, whose names flatpak.mjs shares, loads its own tools
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: Flatpak, AppStream and minisign
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak appstream appstream-compose minisign dbus
+          # Ubuntu 24.04 lets only programs with a profile make the namespaces of a sandbox
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: The published .deb, checked against the signed checksums
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir release && cd release
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'SHA256SUMS*' -p GladOffice-linux-amd64.deb
+          signed=$(minisign -V -P "$(node ../apps/desktop/scripts/release-assets.mjs --app-key)" -m SHA256SUMS -x SHA256SUMS.minisig)
+          # an older signed list is not taken for this tag's
+          grep -qE "version:${TAG#v}([[:space:]]|$)" <<< "$signed"
+          grep ' GladOffice-linux-amd64\.deb$' SHA256SUMS | sha256sum -c -
+      - name: The runtime and the Electron base, from Flathub
+        shell: bash
+        run: |
+          set -euo pipefail
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          mapfile -t refs < <(node apps/desktop/scripts/flatpak.mjs refs)
+          flatpak install --user --noninteractive flathub "${refs[@]}"
+      - name: Flatpak
+        run: node apps/desktop/scripts/flatpak.mjs build release/GladOffice-linux-amd64.deb flatpak-out
+      - name: Install, start and remove it
+        run: dbus-run-session -- bash apps/desktop/scripts/flatpak-smoke.sh flatpak-out/repo
+      # one file: a download of many can pass with some missing (./.github/actions/web-dist)
+      - name: One archive of the repository
+        run: tar -C flatpak-out -cf flatpak-repo.tar repo && du -h flatpak-repo.tar
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gladoffice-flatpak-unsigned
+          path: flatpak-repo.tar
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  repository:
+    needs: build
+    if: inputs.repository
+    # the owner approves the use of the apt key, which is this environment's secret
+    environment: desktop-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: Flatpak
+        run: sudo apt-get update && sudo apt-get install -y flatpak
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: gladoffice-flatpak-unsigned
+      - name: Sign it and write the site and the release assets
+        shell: bash
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          tar -xf flatpak-repo.tar
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+          node apps/desktop/scripts/flatpak.mjs site repo "$TAG" dist-flatpak flatpak-assets --key "$key"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gladoffice-flatpak-repository
+          path: dist-flatpak
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gladoffice-flatpak-assets
+          path: flatpak-assets
+          compression-level: 0
+          if-no-files-found: error
