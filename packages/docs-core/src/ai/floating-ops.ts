@@ -33,7 +33,7 @@ const LENGTH_DESC = '"2.54cm", "1in", "72pt", "96px" or a bare number of points 
 export const SET_WATERMARK_TOOL: AgentToolDef = {
   name: 'set_watermark',
   description:
-    'Set, restyle or remove the page watermark: a gray text like DRAFT or CONFIDENTIAL, or a washed-out picture (a logo), drawn behind the body on every page (written into the page header, where Word shows it in Design > Watermark). Give text or image, not both; text null or image null removes whichever watermark the document has.',
+    'Set, restyle or remove the page watermark: a gray text like DRAFT or CONFIDENTIAL, or a washed-out picture (a logo), drawn behind the body on every page (in the page header). Give text or image, not both; text null or image null removes whichever watermark the document has.',
   inputSchema: {
     type: 'object',
     properties: {

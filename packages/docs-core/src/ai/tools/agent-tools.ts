@@ -69,7 +69,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'read_blocks',
     description:
-      'Read the full content of a block range (restricted HTML). Previews in the block list are truncated; you must read the full original text with this tool before rewriting. ' +
+      'Read the full content of a block range (restricted HTML). Block list previews are truncated: you must read the full text here before rewriting. ' +
       'Long ranges are paged: a truncated result says which offset to continue from.',
     inputSchema: {
       type: 'object',
@@ -114,7 +114,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'write_document',
     description:
-      '[For long new content: a whole document, a chapter, a full report, article or translation] Hands the writing to the system writer, which streams restricted HTML straight into the document while the user watches; you never write the text yourself. Give a concrete plan (title, section outline with the key points of each, tone, target length) and put every fact, figure, name and quote the text must use into context — the writer sees only the plan and context, not the conversation. Omit afterBlockIndex on a blank document; on a document with content, pass afterBlockIndex to insert after that block, or replaceDocument=true when the user asked to rewrite everything.',
+      '[For long new content: a whole document, a chapter, a full report, article or translation] Hands the writing to the system writer, which streams restricted HTML straight into the document while the user watches. Give a concrete plan (title, section outline with the key points of each, tone, target length) and put every fact, figure, name and quote the text must use into context — the writer sees only the plan and context, not the conversation. Omit afterBlockIndex on a blank document; on one with content, pass it to insert after that block, or replaceDocument=true when the user asked to rewrite everything.',
     inputSchema: {
       type: 'object',
       properties: {
