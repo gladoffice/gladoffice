@@ -34,6 +34,7 @@ import { applyWorkbookTheme } from './workbook-theme'
 import { hasFormulas, isManualCalculation } from './calc-options'
 import { calculateNowApplied, inSettleTime, settleEdits } from './calc-settle'
 import { settleConditionalFormats } from './cf-settle'
+import { loadedWorkbookVisuals } from './visuals-loader'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
 export type { PageLayoutContext } from './header-footer-apply'
 export { handleApplyHeaderFooter } from './header-footer-apply'
@@ -279,11 +280,12 @@ export async function sheetPrintPayload(
   const pictures = state
     ? await loadHeaderFooterPictures(state.file.sessionId, setup.headerFooterPictures)
     : new Map<string, HeaderFooterPictureImage>()
-  const [frames, { buildSheetPrintPayload }, { snapshotPrintVisuals, visualReady }] =
+  const [frames, { buildSheetPrintPayload }, { snapshotPrintVisuals, visualReady }, cellPictures] =
     await Promise.all([
       settledVisualFrames(ctx, state, worksheet),
       import('./print-html'),
       import('./print-visuals'),
+      import('./print-cell-pictures').then((m) => m.readCellPictures(state, sheetId)),
     ])
   const chartSheet = fileSheet?.chartSheet === true
   // Excel ignores manual page breaks while the sheet is fitted to pages
@@ -295,22 +297,27 @@ export async function sheetPrintPayload(
     state?.file.name ?? 'Book1',
     worksheet.getSheetName(),
     pictures,
-    snapshot,
+    { ...snapshot, cellPictures },
     { chartSheet },
   )
   const ready = new Set(snapshot.visuals.filter(visualReady).map((visual) => visual.id))
   const areas = chartSheet ? [] : (printAreas ?? setup.printAreas).map(parseRange)
-  const visualsMissing = sheetVisuals(state, sheetId).some(
-    ({ id, anchor }) =>
-      !ready.has(id) &&
-      (areas.length === 0 ||
-        areas.some(
-          (area) =>
-            anchor.fromRow <= area.endRow &&
-            anchor.toRow >= area.startRow &&
-            anchor.fromColumn <= area.endColumn &&
-            anchor.toColumn >= area.startColumn,
-        )),
+  const missing = [
+    ...sheetVisuals(state, sheetId).flatMap(({ id, anchor }) => (ready.has(id) ? [] : [anchor])),
+    ...cellPictures.flatMap(({ row, column, url }) =>
+      url ? [] : [{ fromRow: row, toRow: row, fromColumn: column, toColumn: column }],
+    ),
+  ]
+  const visualsMissing = missing.some(
+    (anchor) =>
+      areas.length === 0 ||
+      areas.some(
+        (area) =>
+          anchor.fromRow <= area.endRow &&
+          anchor.toRow >= area.startRow &&
+          anchor.fromColumn <= area.endColumn &&
+          anchor.toColumn >= area.startColumn,
+      ),
   )
   return visualsMissing ? { ...payload, visualsMissing } : payload
 }
@@ -370,7 +377,8 @@ export function workbookSheets(ctx: PageLayoutContext) {
   // an empty sheet prints no page; a chart sheet has a visual and no cells
   const filled = (s: UniverWorksheet) =>
     Object.keys(s.getSheet().getCellMatrix().getMatrix()).length > 0 ||
-    sheetVisuals(state, s.getSheetId()).length > 0
+    sheetVisuals(state, s.getSheetId()).length > 0 ||
+    !!(state && loadedWorkbookVisuals()?.cellImagesNow(state, s.getSheetId()).length)
   const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
   const sheets = workbook?.getSheets().filter(filled)
   const names = (hidden: boolean) =>

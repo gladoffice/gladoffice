@@ -3200,6 +3200,13 @@ it where the cell is` in `undo-delete-save.test.ts`.
   in the journal's entry): it goes where the cell goes and ends with another content, and the save
   writes it as Excel does (`xlsx-cell-image-add.ts`). PNG, JPEG and GIF only. Acceptance:
   `cell-picture-place.test.ts` (Sheets), `addImage places a picture in a cell` (CLI).
+  Print, Export PDF, the AI's printed render and the CLI's PDF and render show these pictures in the
+  table's own cells (`print-cell-pictures.ts`): in the middle of the cell, smaller to fit but never
+  larger, as on the screen; on every page a title row or column repeats on; over a merge without its
+  hidden lines, and cut where the print area or a page cuts the merge. The used range reaches as far
+  as the last of them, and text stops at one as at any content. One whose bytes cannot be read gives
+  the notice of a missing chart. Export HTML has no pictures. Acceptance:
+  `print-cell-pictures.test.ts` (Sheets).
   Cut moves file sparklines with their cells, including across sheets. Each destination
   gets a group with the same settings. Empty groups disappear. Source ranges follow the
   cut only when included in it.

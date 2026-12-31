@@ -5,6 +5,7 @@
 
 import { cellModelValues } from '@gladoffice/sheets-core/json-table'
 import type { PrintWorksheet } from './print-html'
+import type { PrintCellPicture } from './print-cell-pictures'
 import type { PrintVisual } from './print-visuals'
 
 export interface PrintArea {
@@ -86,19 +87,35 @@ export function pageBreakLines(lines: readonly number[], breaks: readonly number
   return starts
 }
 
-/// Excel's default print range covers the cells and the drawings over them.
+/// Excel's default print range covers the cells, those with a picture alone included, and the
+/// drawings over them.
 export function usedArea(
   worksheet: PrintWorksheet,
   visuals: readonly PrintVisual[],
   shown: ShownLines,
+  pictures: readonly PrintCellPicture[] = [],
 ): PrintArea {
+  const merges = pictures.length ? worksheet.getMergedRanges() : []
+  const cells = pictures.map(({ row, column }) => {
+    const merge = merges.find((m) => m.getRow() === row && m.getColumn() === column)
+    return {
+      endRow: row + (merge?.getHeight() ?? 1) - 1,
+      endColumn: column + (merge?.getWidth() ?? 1) - 1,
+    }
+  })
   return {
     startRow: 0,
     startColumn: 0,
-    endRow: Math.max(worksheet.getLastRow(), 0, ...visuals.map((visual) => visual.toRow)),
+    endRow: Math.max(
+      worksheet.getLastRow(),
+      0,
+      ...visuals.map((visual) => visual.toRow),
+      ...cells.map((cell) => cell.endRow),
+    ),
     endColumn: Math.max(
       worksheet.getLastColumn(),
       0,
+      ...cells.map((cell) => cell.endColumn),
       ...visuals.map((visual) => visualEndColumn(worksheet, visual, shown)),
     ),
   }
@@ -122,7 +139,7 @@ function visualEndColumn(
   return column
 }
 
-/// A merge as printed, on its first shown cell; `row` and `column` hold its text and style.
+/// A merge as printed, on the first of its cells that prints; `row` and `column` hold its text and style.
 interface PrintedMerge {
   readonly row: number
   readonly column: number
@@ -132,7 +149,16 @@ interface PrintedMerge {
   readonly columnSpan: number
 }
 
-export function mergeMaps(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines) {
+/// `parts` are the runs of rows that print one after another: title rows above, and the area's
+/// own. A merge has a cell in each it reaches, as a table row cannot span out of its section.
+export function mergeMaps(
+  worksheet: PrintWorksheet,
+  area: PrintArea,
+  shown: ShownLines,
+  parts: readonly { readonly start: number; readonly end: number }[] = [
+    { start: area.startRow, end: area.endRow },
+  ],
+) {
   const anchors = new Map<string, PrintedMerge>()
   const covered = new Set<string>()
   for (const merge of worksheet.getMergedRanges()) {
@@ -140,22 +166,18 @@ export function mergeMaps(worksheet: PrintWorksheet, area: PrintArea, shown: Sho
     const column = merge.getColumn()
     const endRow = row + merge.getHeight() - 1
     const endColumn = column + merge.getWidth() - 1
-    if (row > area.endRow || column > area.endColumn) continue
-    if (endRow < area.startRow || endColumn < area.startColumn) continue
-    const rows = linesBetween(row, endRow, shown.row)
-    const columns = linesBetween(column, endColumn, shown.column)
-    for (const r of rows) for (const c of columns) covered.add(`${r}:${c}`)
-    if (rows.length === 0 || columns.length === 0) continue
-    const key = `${rows[0]}:${columns[0]}`
-    covered.delete(key)
-    anchors.set(key, {
-      row,
-      column,
-      endRow,
-      endColumn,
-      rowSpan: rows.filter((r) => r <= area.endRow).length,
-      columnSpan: columns.filter((c) => c <= area.endColumn).length,
-    })
+    if (column > area.endColumn || endColumn < area.startColumn) continue
+    const from = Math.max(column, area.startColumn)
+    const columns = linesBetween(from, Math.min(endColumn, area.endColumn), shown.column)
+    for (const { start, end } of parts) {
+      const rows = linesBetween(Math.max(row, start), Math.min(endRow, end), shown.row)
+      if (rows.length === 0 || columns.length === 0) continue
+      for (const r of rows) for (const c of columns) covered.add(`${r}:${c}`)
+      const key = `${rows[0]}:${columns[0]}`
+      covered.delete(key)
+      const spans = { rowSpan: rows.length, columnSpan: columns.length }
+      anchors.set(key, { row, column, endRow, endColumn, ...spans })
+    }
   }
   return { anchors, covered }
 }

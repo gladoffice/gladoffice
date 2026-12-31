@@ -5,6 +5,7 @@
 /// custom properties resolved to their light-theme values so a dark UI prints
 /// the way Excel would. The layout places each snapshot by its anchor frame.
 
+import type { PrintCellPicture } from './print-cell-pictures'
 import type { InstalledVisualFrame } from './visual-state'
 
 export interface PrintVisual {
@@ -28,6 +29,7 @@ export interface PrintVisual {
 export interface PrintVisualSnapshot {
   readonly visuals: readonly PrintVisual[]
   readonly css: string
+  readonly cellPictures?: readonly PrintCellPicture[]
 }
 
 const SETTLE_POLL_MS = 60

@@ -317,7 +317,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets protectSheet with allowed actions, in app, CLI and MCP; a password stays with the user (decision of 2026-12-07, docs/spec/agent-editors.md, Not offered) — done on alpha/assistant-ops-1224
     - [x] Sheets users move pictures into and out of cells, and `addImage` has a placement in the assistant, CLI and MCP — done 2026-12-31 (spreadsheet.md, Drawings in cells)
     - [ ] An op cannot move a picture the workbook already has into or out of a cell: let `addImage.path` name one (`visual:<id>`, `cell:<address>`), then `deleteVisual` or `clearCell`; the CLI has to read a cell's picture through `richData` first.
-    - [ ] Print and Export PDF leave out pictures in cells, the file's and placed ones.
+    - [x] Print and Export PDF leave out pictures in cells, the file's and placed ones. — done 2026-12-31, the CLI's PDF and render too
     - [x] Find in the assistant and CLI does not match accents stored differently — done, 41921cb3ec
     - [x] CLI folder save: a text put back after its removal loses its permissions — done, f9f44d3afe
     - [x] CLI: the copy made on volumes without hard links is not synced — done, 32b2cd1306
