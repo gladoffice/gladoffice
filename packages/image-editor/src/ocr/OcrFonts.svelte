@@ -34,7 +34,12 @@
   /** each asked line's fonts, null where there is none */
   let found = $state.raw(new Map<number, FoundFonts | null>())
   let chosen = $state(0)
-  let replaced = $state.raw(new Set<number>())
+  /** the text layer each replaced line became: an undo takes it away, and another font can be tried */
+  let laid = $state.raw(new Map<number, number>())
+  const replaced = $derived.by(() => {
+    void ctx.version
+    return ctx.doc.layers.some((layer) => layer.id === laid.get(at))
+  })
   let message = $state('')
 
   const fonts = $derived(found.get(at))
@@ -68,7 +73,10 @@
   async function replace() {
     const line = at
     const result = await identify()
-    if (!result) return
+    if (!result) {
+      if (found.has(line)) message = ot('ocrNoFont')
+      return
+    }
     const size = textLayersSize(2, ctx.doc.width, ctx.doc.height)
     if (size.tooMany) {
       message = ot('ocrTooManyLayers', { count: 2, mb: size.mb, limit: TEXT_LAYERS_MB })
@@ -99,7 +107,7 @@
       }),
     )
     if (how === 'failed') message = ot('ocrReplaceFailed')
-    if (how === 'done') replaced = new Set(replaced).add(line)
+    if (how === 'done') laid = new Map(laid).set(line, ctx.doc.layers.at(-1)!.id)
   }
 </script>
 
@@ -130,17 +138,14 @@
     </fieldset>
   {/if}
   {#if message}<p role="alert" data-pe-ocr-font-message>{message}</p>{/if}
-  <div class="pe-ocr-actions">
+  <div class="gladoffice-dialog-actions">
     {#if !fonts}
       <button type="button" onclick={identify} {disabled} data-pe-ocr-identify
         >{ot('ocrIdentifyFont')}</button
       >
     {/if}
-    <button
-      type="button"
-      onclick={replace}
-      disabled={disabled || replaced.has(at)}
-      data-pe-ocr-replace>{ot('ocrReplace')}</button
+    <button type="button" onclick={replace} disabled={disabled || replaced} data-pe-ocr-replace
+      >{ot('ocrReplace')}</button
     >
   </div>
 </div>
@@ -151,6 +156,11 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  /* inside the dialog's body, whose rows are 8px apart */
+  .gladoffice-dialog-actions {
+    justify-content: flex-start;
+    margin: 0;
   }
   .pe-ocr-line {
     display: flex;
@@ -184,10 +194,5 @@
   }
   p {
     margin: 0;
-  }
-  .pe-ocr-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
   }
 </style>

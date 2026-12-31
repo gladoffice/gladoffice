@@ -219,7 +219,7 @@ describe('the dialog', () => {
       view.container.querySelector<T>(selector)
     await fireEvent.click($('[data-pe-ocr-recognise]')!)
     await waitFor(() => expect($('[data-pe-ocr-identify]')).not.toBeNull())
-    return { $, doc, view }
+    return { $, doc, view, ctx }
   }
 
   it('Identify font lists the closest fonts of the tallest line with a sample of its word', async () => {
@@ -235,7 +235,7 @@ describe('the dialog', () => {
   })
 
   it('Replace with editable text puts the chosen font over the repaired ground, one undo step', async () => {
-    const { $, doc } = await opened()
+    const { $, doc, view, ctx } = await opened()
     pick($('[data-pe-ocr-line]'), '0')
     await fireEvent.click($('[data-pe-ocr-identify]')!)
     await waitFor(() => expect($('[data-pe-ocr-font="Hind"]')).not.toBeNull())
@@ -250,6 +250,12 @@ describe('the dialog', () => {
     // the same line is not laid twice; the other one still can be
     await waitFor(() => expect($<HTMLButtonElement>('[data-pe-ocr-replace]')!.disabled).toBe(true))
     pick($('[data-pe-ocr-line]'), '1')
+    await waitFor(() => expect($<HTMLButtonElement>('[data-pe-ocr-replace]')!.disabled).toBe(false))
+    // undone, it can be laid in another font
+    pick($('[data-pe-ocr-line]'), '0')
+    await waitFor(() => expect($<HTMLButtonElement>('[data-pe-ocr-replace]')!.disabled).toBe(true))
+    doc.undo()
+    await view.rerender({ ctx: { ...ctx, version: 1 } as ToolContext })
     await waitFor(() => expect($<HTMLButtonElement>('[data-pe-ocr-replace]')!.disabled).toBe(false))
   })
 

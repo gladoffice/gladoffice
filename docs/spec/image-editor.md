@@ -2107,7 +2107,8 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   does, on a layer **Repaired ground** above all others, and over it goes a text layer of the
   measured size, place, turn and colour. One undo step, and the picture's own layers are not
   touched. The Text tool draws regular and bold, so a weight from 600 up is bold and any other
-  is regular. The dialog stays open for the next line; a line replaced is not replaced twice.
+  is regular. The dialog stays open for the next line; a line whose text
+  layer is there is not replaced twice; undo, and another font can be tried.
 - **Close** (or Escape) closes the dialog; it changes nothing by itself.
 - **AI** (owner correction, 2026-12-07: OCR is offered to AI). The op `recognizeText
 {language?, addLayers?, identifyFonts?, replace?}` (picture group, `src/agent/ocr.ts`) is the dialog's own reading:
