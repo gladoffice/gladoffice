@@ -96,8 +96,6 @@ export const ACTION_OP_SCHEMAS = {
         .describe('vertical-list: the former name of vertical-bullet-list'),
       labels: z
         .array(z.string())
-        .min(1)
-        .max(MAX_DIAGRAM_NODES)
         .optional()
         .describe(
           'the nodes’ text in outline order (default: the layout’s sample, "Text" in each)',
@@ -255,7 +253,12 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
         height: Math.round(doc.height * 0.55),
       })
       const kind = op.layout === 'vertical-list' ? 'vertical-bullet-list' : op.layout
-      const diagram = op.labels && createDiagram(kind, op.labels, op.levels)
+      // refused here, not by the schema, which API version 2 shipped without bounds
+      if ((op.labels?.length ?? 0) > MAX_DIAGRAM_NODES)
+        throw new OpError(
+          `a diagram has at most ${MAX_DIAGRAM_NODES} nodes; give at most ${MAX_DIAGRAM_NODES} labels`,
+        )
+      const diagram = op.labels?.length ? createDiagram(kind, op.labels, op.levels) : undefined
       const group = smartArt(kind, box.width, box.height, 'Text', diagram)
       Object.assign(group, { x: box.x, y: box.y })
       const list = doc.pages[at]!.elements
