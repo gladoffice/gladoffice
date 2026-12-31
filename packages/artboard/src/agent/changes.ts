@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { DocumentEdits } from '@gladoffice/platform/document-edits'
-import AgentVeil from '../components/canvas/AgentVeil.svelte'
 import { withoutGenerated } from '../site/standard'
 import { designEdits } from '../store/edit-stamp'
 import type { editor } from '../store/editorStore.svelte'
@@ -15,14 +14,11 @@ export interface CountedDesign {
 const VEIL_AFTER_MS = 500
 
 async function veiled<T>(work: () => Promise<T>, stop: () => void): Promise<T> {
-  const hide = () => (batchVeil.shown = null)
+  const hide = () => (batchVeil.stop = null)
   const timer = setTimeout(() => {
-    batchVeil.shown = {
-      view: AgentVeil,
-      stop: () => {
-        hide()
-        stop()
-      },
+    batchVeil.stop = () => {
+      hide()
+      stop()
     }
   }, VEIL_AFTER_MS)
   try {
