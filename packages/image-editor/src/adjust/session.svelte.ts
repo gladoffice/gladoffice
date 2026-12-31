@@ -134,15 +134,18 @@ export class Session {
     const render = this.at && k < 1 ? reduced(this.at(k), k, this.copy) : this.next
     const layer = this.surface.target()
     if (!layer) return
-    const { src, dst, box } = adjusted(layer, this.surface.selection, render, this.out)
+    const { dst, box } = adjusted(layer, this.surface.selection, render, this.out)
     this.out = dst
-    // the composite reads the layer's pixels: lend it the result for this one redraw
-    layer.pixels = dst
-    try {
-      this.ctx.recomposite(box ? [...box] : undefined)
-    } finally {
-      layer.pixels = src
-    }
+    // the composite reads the layer's pixels: it borrows the result each time it does
+    this.ctx.recomposite(box ? [...box] : undefined, (part) => {
+      const own = layer.pixels
+      layer.pixels = dst
+      try {
+        return this.ctx.doc.flattenBox(part)
+      } finally {
+        layer.pixels = own
+      }
+    })
   }
   /** `given`: what `render` runs on, the layer's canvas part when null (`filterWhole`) */
   ok(render: Render, given?: ReturnType<typeof filterWhole>): void {

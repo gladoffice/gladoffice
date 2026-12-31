@@ -594,7 +594,7 @@ export const upscaleCommands =
  * (`key-sections.ts`: the list, the command search), and the parts the Move tool's Align, the
  * shape tools' Rasterize and Smart Upscale share with the AI's layer tools (`align-offset.ts`,
  * `shape/drop-source.ts`), and the busy editor's inert walk (`editor/inert-except.ts`; out of
- * the first open) and the standalone modal's turn (`editor/modal-answer.ts`, which only on-use
+ * the first open), what draws a very large picture (`editor/large-view.ts`) and the standalone modal's turn (`editor/modal-answer.ts`, which only on-use
  * parts call), and what only the long actions import, on use: the paste (`paste.ts`), Remove
  * Background's merge (`cutout.ts`) and the PDF page picker (`formats/PdfPage.svelte`), and the
  * Brush settings panel with its dial and previews (`brush/BrushSettings.svelte`,
@@ -615,7 +615,7 @@ export const upscaleCommands =
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|frame-reach|key-sections|layer-rows|paste|cutout|brush\/(?:preview|choice|begin))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|large-view|inert-except|modal-answer|on-use)|packs\/on-use|frame-reach|key-sections|layer-rows|paste|cutout|brush\/(?:preview|choice|begin))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The stroke engine and the small mask and shape helpers that the image ops of a batch recipe and

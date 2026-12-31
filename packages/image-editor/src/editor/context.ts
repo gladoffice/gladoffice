@@ -43,7 +43,7 @@ export function makeContext(ed: EditorState): ToolContext {
     percent: ed.percent,
     select: (mask, mode, label, previous) => select(ed, mask, mode, label, previous),
     setSelection: (mask, label) => setSelection(ed, mask, true, label),
-    recomposite: (box) => recomposite(ed, box),
+    recomposite: (box, source) => recomposite(ed, box, source),
     draw: () => draw(ed),
     notice: (message) => {
       ed.notice = message

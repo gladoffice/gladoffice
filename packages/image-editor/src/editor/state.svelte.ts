@@ -7,6 +7,7 @@ import { prepareCommand, type CommandOptions } from './pointer'
 import { CommandQueue } from './command-queue.svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { FrontSignal } from '@gladoffice/platform/front'
+import type { LargeView } from './large-view'
 import type { startPinch } from '@gladoffice/ui/pinch'
 import type { PictureDoc } from '../doc'
 import type { Step, TileEdit } from '../history'
@@ -249,9 +250,15 @@ export class EditorState {
   vw = $state(0)
   vh = $state(0)
 
-  // the flattened picture, redrawn in the boxes that change
+  // the flattened picture, redrawn in the boxes that change (./canvas, putPicture)
   readonly composite: HTMLCanvasElement
   readonly compositeCtx: CanvasRenderingContext2D
+  /** what a picture too large for `composite` is drawn from; null while its code loads */
+  large: LargeView | null | undefined
+  /** its code did not load */
+  noLarge = false
+  /** the picture's size at the last change */
+  shownSize: [number, number]
 
   // ---- drawing ----
   ants: Path2D | null = null
@@ -346,7 +353,7 @@ export class EditorState {
   /** the Zoom tool's mode, from the status bar's Zoom menu: a click zooms out (Alt: in) */
   zoomOut = $state(false)
   altDown = $state(false)
-  /** a pan, by the pointer uid=1000(chen) gid=1000(chen) groups=1000(chen),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),114(lpadmin),984(docker),995(input) alone (a hovering pen beside a finger does not move it) */
+  /** a pan, by the pointer `id` alone (a hovering pen beside a finger does not move it) */
   pan: { x: number; y: number; vx: number; vy: number; id: number } | null = null
   stroke: {
     stroke: Painting
@@ -621,8 +628,7 @@ export class EditorState {
     this.hasFilters = this.commands.some((c) => c.menu === 'filter')
     this.keyRows = keyTable(this.rail, this.commands, this.modes)
     this.composite = document.createElement('canvas')
-    this.composite.width = this.doc.width
-    this.composite.height = this.doc.height
+    this.shownSize = [this.doc.width, this.doc.height]
     this.compositeCtx = this.composite.getContext('2d')!
     this.preview = document.createElement('canvas')
     this.starting = starting
