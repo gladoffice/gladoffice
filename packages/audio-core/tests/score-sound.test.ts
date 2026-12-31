@@ -96,6 +96,27 @@ it('measureScore gives a silence that starts with a section to that section', as
   ])
 })
 
+it('a silence at the end of a score lasts to its last bar', async () => {
+  const doc = score()
+  doc.sections = [
+    {
+      id: 'a',
+      name: 'A',
+      bars: [
+        { notes: { [doc.tracks[0]!.id]: whole(60) } },
+        { notes: {} },
+        { notes: {} },
+        { notes: {} },
+      ],
+    },
+  ]
+  doc.form = ['a']
+  // a render ends with the last sound
+  const mix = tone(3, -23, [[2, 3]])
+  const { sections } = await measureScore(rendered(mix, { mix }), doc)
+  expect(sections[0]!.silences).toEqual([{ bar: 2, from: 2, seconds: 6 }])
+})
+
 it('measureScore lists the loudest track first, whatever the ids', async () => {
   const text = JSON.stringify(score()).replaceAll('"melody"', '"10"').replaceAll('"low"', '"2"')
   const dry = { mix: tone(11, -20), 10: tone(11, -23), 2: tone(11, -32) }

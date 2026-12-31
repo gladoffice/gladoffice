@@ -11,6 +11,7 @@ import { CutReverb, tailCuts } from './cuts'
 import { outputStage } from './master'
 import {
   SAMPLE_RATE,
+  renderEnd,
   renderLength,
   renderSegment,
   segmentSpecs,
@@ -59,9 +60,8 @@ export function scoreStems(score: MusicDoc, options: StemOptions = {}): Stems {
   const plan = reverbPlan(doc.master.reverb, sampleRate)
   // the whole score's length and cuts, whichever track is rendered: the stems line up
   const cuts = tailCuts(doc, arrangement, sampleRate).reverb
-  const total = renderLength(specs, plan.tail)
-  const length =
-    options.to === undefined ? total : Math.min(total, Math.round(options.to * sampleRate))
+  const sound = renderLength(specs, plan.tail)
+  const length = renderEnd(arrangement, sound, sampleRate, options.to)
   const heard = specs
     .map((spec) => ({ spec, gains: trackGains(doc, spec) }))
     .filter(({ gains }) => gains.dryL || gains.dryR)

@@ -517,7 +517,7 @@ Nothing is rendered for them unless `sound` is asked for.
   `silences`: stretches of the mix under -60 dBFS for a second or more that start in it (or up
   to 10 ms before it), with the section's own bar, the one the ops take. A section's loudness is
   taken over its whole 100 ms steps; one under about half a second has none, nor its tracks
-  (`null`; "too short" in the lines).
+  (`null`; "too short" in the lines); a track without one in a section that has one is not heard.
 - **Cost**: a render where none is held, then a pass over the mix and one over every track, so it
   grows with the length and the number of tracks. No time is given yet: it has to be taken for a
   piece of three minutes at the processor's normal speed.
@@ -533,6 +533,7 @@ Nothing is rendered for them unless `sound` is asked for.
 
 Acceptance: `measureScore gives a tone of known level its loudness, true peak, levels, bars and
 silences`, `measureScore gives a silence that starts with a section to that section`,
+`a silence at the end of a score lasts to its last bar`,
 `measureScore lists the loudest track first, whatever the ids`, `renderScore hands scoreMeter one
 track at a time, for the figures measureScore gives`, `measureScore measures a rendered score, a muted track as not heard, and renders
 nothing twice`, `measureScore ends when its pause throws, and gives a score without sound no

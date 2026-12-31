@@ -208,16 +208,18 @@ export async function musicSound(doc: MusicDoc): Promise<ScoreSound> {
 
 /** The figures as lines, for a person at the terminal. */
 export function musicSoundText(sound: ScoreSound): string {
-  // a section under half a second may hold no 400 ms block to measure
-  const levels = (tracks: ScoreSound['tracks'], seconds: number) =>
-    tracks.map(([id, level]) => `${id} ${level ?? (seconds < 0.5 ? 'too short' : 'not heard')}`)
+  // a section under half a second may hold no 400 ms block to measure, and has no figure itself
+  const levels = (tracks: ScoreSound['tracks'], lufs: number | null, seconds: number) => {
+    const none = lufs === null && seconds < 0.5 ? 'too short' : 'not heard'
+    return tracks.map(([id, level]) => `${id} ${level ?? none}`)
+  }
   return [
     `sound: ${sound.lufs ?? '-'} LUFS, true peak ${sound.truePeakDb ?? '-'} dBTP, ${sound.seconds} s`,
-    `tracks, LU against the mix: ${levels(sound.tracks, sound.seconds).join(', ')}`,
+    `tracks, LU against the mix: ${levels(sound.tracks, sound.lufs, sound.seconds).join(', ')}`,
     ...sound.sections.map((s) =>
       [
         `${s.section}, bars ${s.bars.join('-')}, ${s.from}-${s.to} s: ${s.lufs ?? '-'} LUFS`,
-        ...levels(s.tracks, s.to - s.from),
+        ...levels(s.tracks, s.lufs, s.to - s.from),
         ...(s.silences ?? []).map(
           (q) => `silence of ${q.seconds} s from ${q.from} s (bar ${q.bar})`,
         ),
