@@ -18,7 +18,7 @@ import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definiti
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import { recordChartEdit } from './edit-journal-visuals'
 import type { PivotActionContext } from './pivot-actions'
-import { pivotDefinition, sheetPivots } from './sheet-pivots'
+import { pivotCaption, pivotDefinition, sheetPivots } from './sheet-pivots'
 import { pushVisualUndo } from './univer-sync'
 
 type Plotted = Pick<
@@ -79,6 +79,7 @@ export function replotPivotCharts(ctx: PivotActionContext, sheetId: string, path
     sheet.getSheetName(),
     parseRange(pivot.outputRef),
     sheet.getRange(pivot.outputRef).getValues() as ChartGridValue[][],
+    pivotCaption(state),
   )
   if (data.series.length === 0) return
   const step = (put: (was: boolean) => void) => {

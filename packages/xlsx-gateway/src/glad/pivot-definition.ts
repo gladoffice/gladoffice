@@ -12,6 +12,7 @@ import type {
   PivotSharedItem,
 } from '../gateway/xlsx-pivot'
 import { areaText } from './move-references'
+import { hasDates } from './pivot-members'
 
 /** What a refresh or a slicer can change in a definition: the members of the fields laid out, which
  *  of them are shown, and the lines. */
@@ -22,6 +23,8 @@ export interface PivotRefreshLayout {
     readonly shown: readonly PivotFieldItem[]
     /** the one member a report filter shows */
     readonly item: number | null
+    /** its new numbers are dates */
+    readonly dates: boolean
   }[]
   readonly rowLines: readonly PivotLayoutLine[]
   readonly colLines: readonly PivotLayoutLine[]
@@ -38,6 +41,7 @@ export function pivotRefreshLayout(definition: PivotDefinition): PivotRefreshLay
         items: definition.fields[field]!.sharedItems,
         shown: definition.fieldItems[field]!,
         item: pageFields.find((page) => page.field === field)?.item ?? null,
+        dates: hasDates(definition.fields[field]!),
       })),
     rowLines,
     colLines,
@@ -49,7 +53,7 @@ type NewPivot = Omit<PivotAddition, 'worksheetPath' | 'sourceSheetName'>
 /** The two axes in one form: a single level may be given in the older one. */
 export function pivotAxes(add: NewPivot) {
   const colItems = add.colLevelItems ?? (add.columnItems ? [add.columnItems] : [])
-  const each = (items: readonly string[] = []) =>
+  const each = (items: readonly PivotSharedItem[] = []) =>
     items.map((_, at): PivotAddRowLine => ({ t: 'data', members: [at] }))
   return {
     rows: {
@@ -106,9 +110,11 @@ export function newPivotDefinition(add: NewPivot, sourceSheet: string): PivotDef
       const { fieldIndex, ...grouping } =
         add.groupings?.find((group) => group.fieldIndex === field) ?? {}
       const formula = formulas[field - add.fieldNames.length]
+      const numFmt = add.fieldFormats?.[field] ?? undefined
       return {
         name,
         sharedItems: onAxis[field]!.items,
+        ...(numFmt === undefined ? {} : { numFmt }),
         ...(fieldIndex === undefined ? {} : { grouping: grouping as never }),
         ...(formula === undefined ? {} : { formula }),
       }
@@ -158,8 +164,8 @@ export function pivotWithDefinition<T extends NewPivot>(
   definition: PivotDefinition,
   location: PivotArea,
 ): T {
-  const items = (field: number) =>
-    definition.fields[field]!.sharedItems.map((item) => String(item ?? ''))
+  const items = (field: number) => [...definition.fields[field]!.sharedItems]
+  const fieldFormats = add.fieldNames.map((_, field) => definition.fields[field]!.numFmt ?? null)
   const hidden = (field: number) =>
     definition.fieldItems[field]!.flatMap((item) =>
       item.hidden && item.x !== null ? [item.x] : [],
@@ -172,6 +178,7 @@ export function pivotWithDefinition<T extends NewPivot>(
   return {
     ...add,
     location,
+    ...(fieldFormats.some((format) => format !== null) ? { fieldFormats } : {}),
     rowItems: items(add.rowFieldIndices[0]!),
     rowLevelItems: add.rowFieldIndices.map(items),
     rowHiddenItems: add.rowFieldIndices.map(hidden),

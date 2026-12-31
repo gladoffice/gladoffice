@@ -8,6 +8,8 @@ import {
   recomputePivotData,
 } from '@gladoffice/xlsx-gateway/domain/pivot-engine'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import { layoutPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import { workbookPivotAddSchema } from '../src/shared/desktop-api/save-schema'
 
 describe('groupValue', () => {
   it('groups dates by year / quarter / month from ISO strings', () => {
@@ -158,6 +160,33 @@ describe('grouped-field recompute', () => {
     expect(growth.definition.fields[0]!.sharedItems).toEqual(['Jan', 'Feb', 'Mar'])
     const result = recomputePivotData(growth.definition, source)
     expect(result.data).toEqual([[10], [7], [7], [24]])
+  })
+
+  it('a workbook that counts from 1904 groups its dates, and saves number ranges beside them', () => {
+    const rows = [
+      ['Day', 'Size', 'Amount'],
+      [43830, 12, 1],
+      [44196, 25, 2],
+    ]
+    const { definition } = layoutPivot(
+      rows,
+      [],
+      {
+        rowFields: ['Day', 'Size'],
+        values: [{ field: 'Amount', agg: 'sum' }],
+        groupings: [
+          { field: 'Day', kind: 'date', dateUnit: 'year' },
+          { field: 'Size', kind: 'range', rangeStep: 10 },
+        ],
+      },
+      true,
+      { subtotal: 'Subtotal', grandTotal: 'Grand Total' },
+    )
+    expect(definition.rowLevelItems[0]).toEqual(['2024', '2025'])
+    expect(workbookPivotAddSchema.shape.groupings.parse(definition.groupings)).toEqual([
+      { fieldIndex: 0, kind: 'date', dateUnit: 'year', date1904: true },
+      { fieldIndex: 1, kind: 'range', rangeStep: 10 },
+    ])
   })
 
   it('fails closed on a corrupted grouping extension', () => {

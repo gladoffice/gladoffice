@@ -71,10 +71,15 @@ export function addWorkbookPivotCache(workbookXml: string, cacheId: number, relI
 /// General.
 export async function pivotNumberFormats(
   pkg: MutablePackage,
-  layouts: readonly { readonly values: readonly PivotValueSpec[] }[],
+  layouts: readonly {
+    readonly values: readonly PivotValueSpec[]
+    readonly fieldFormats?: readonly (string | null)[] | undefined
+  }[],
 ): Promise<{ customNumFmtId?: (pattern: string) => number; save(touched: Set<string>): void }> {
-  const custom = layouts.some((layout) =>
-    layout.values.some((value) => value.numFmt && builtinNumFmtId(value.numFmt) === undefined),
+  const custom = layouts.some(({ values, fieldFormats = [] }) =>
+    [...values.map(({ numFmt }) => numFmt), ...fieldFormats].some(
+      (format) => format && builtinNumFmtId(format) === undefined,
+    ),
   )
   if (!custom || !(await pkg.has(STYLES_PATH))) return { save: () => {} }
   const styles = new StylesheetEditor(await pkg.readText(STYLES_PATH))

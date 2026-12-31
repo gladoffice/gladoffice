@@ -6,6 +6,8 @@
 /// (with a reason) instead of producing a silently wrong refresh.
 
 import type { PivotFilterDef } from '../domain/pivot-filters'
+import { cacheDateSerial } from '../glad/pivot-cache-items'
+import { isDateFormat } from '../glad/pivot-members'
 import { decodeXlsxEscapes } from './xlsx-escapes'
 import { parsePivotFormula } from '../domain/pivot-formula'
 import { isValidGrouping, type PivotFieldGrouping } from '../domain/pivot-grouping'
@@ -26,6 +28,11 @@ export type { PivotFilterDef, PivotLabelFilter, PivotValueFilter } from '../doma
 
 export type PivotSharedItem = string | number | boolean | null
 
+/// refreshedBy of the caches GladOffice writes: their members are values. Those with the older
+/// name in small letters have the texts the cells showed.
+export const WRITES_VALUES = 'GladOffice'
+const WROTE_CAPTIONS = 'gladoffice'
+
 export interface PivotFieldItem {
   /// sharedItems index; null for subtotal/function items.
   readonly x: number | null
@@ -35,6 +42,12 @@ export interface PivotFieldItem {
 export interface PivotCacheField {
   readonly name: string
   readonly sharedItems: readonly PivotSharedItem[]
+  /// The number format its members are shown in.
+  readonly numFmt?: string | undefined
+  /// The file has dates in it, and no date format for them.
+  readonly dates?: boolean | undefined
+  /// The file has error values among its members, which we cannot add to.
+  readonly errors?: boolean | undefined
   /// Grouped field (date/numeric ranges): when present, sharedItems are group
   /// labels, and refresh groups raw source values before matching. Stored in our
   /// private pivotTable extLst extension (real <fieldGroup> OOXML persistence: see
@@ -105,6 +118,8 @@ export interface PivotDefinition {
   readonly sourceRef: string
   /// the table or defined name read instead of an area
   readonly sourceName?: string | undefined
+  /// The members are the texts that cells showed (glad/pivot-members.ts, onSource).
+  readonly captionMembers?: boolean | undefined
   /// reasons this pivot cannot be recomputed; empty = refresh supported.
   readonly unsupported: readonly string[]
 }
@@ -137,7 +152,7 @@ function firstElement(xml: string, tag: string): string | null {
   return elements(xml, tag)[0] ?? null
 }
 
-function parseSharedItems(cacheFieldXml: string): PivotSharedItem[] {
+function parseSharedItems(cacheFieldXml: string, date1904: boolean): PivotSharedItem[] {
   const container = firstElement(cacheFieldXml, 'sharedItems')
   if (!container) return []
   const items: PivotSharedItem[] = []
@@ -148,7 +163,7 @@ function parseSharedItems(cacheFieldXml: string): PivotSharedItem[] {
     if (kind === 's') items.push(decodeXlsxEscapes(decodeEntities(value ?? '')))
     else if (kind === 'n') items.push(Number(value ?? '0'))
     else if (kind === 'b') items.push(value === '1' || value === 'true')
-    else if (kind === 'd') items.push(decodeEntities(value ?? ''))
+    else if (kind === 'd') items.push(cacheDateSerial(value ?? '', date1904) ?? value ?? '')
     else if (kind === 'm') items.push(null)
     else items.push(decodeEntities(value ?? '#ERROR'))
   }
@@ -206,6 +221,7 @@ export function parsePivotDefinition(
   pivotTableXml: string,
   cacheDefinitionXml: string,
   numberFormat?: (numFmtId: number) => string | undefined,
+  date1904 = false,
 ): PivotDefinition {
   const unsupported: string[] = []
 
@@ -241,7 +257,10 @@ export function parsePivotDefinition(
         if (typeof fieldIndex !== 'number' || !isValidGrouping(grouping)) {
           throw new Error('bad grouping entry')
         }
-        groupingByField.set(fieldIndex, grouping)
+        groupingByField.set(
+          fieldIndex,
+          grouping.kind === 'date' && date1904 ? { ...grouping, date1904 } : grouping,
+        )
       }
     } catch {
       unsupported.push('grouped-field extension metadata cannot be parsed')
@@ -257,12 +276,24 @@ export function parsePivotDefinition(
     const formula = attr(fieldXml, 'formula')
     if (formula !== null) formulaByField.set(index, decodeEntities(formula).replace(/^\s*=/, ''))
   })
-  const fields: PivotCacheField[] = cacheFields.map((fieldXml, index) => ({
-    name: decodeEntities(attr(fieldXml, 'name') ?? ''),
-    sharedItems: parseSharedItems(fieldXml),
-    ...(groupingByField.has(index) ? { grouping: groupingByField.get(index)! } : {}),
-    ...(formulaByField.has(index) ? { formula: formulaByField.get(index)! } : {}),
-  }))
+  const pivotFieldsBlock = firstElement(pivotTableXml, 'pivotFields')
+  const pivotFields = pivotFieldsBlock === null ? [] : elements(pivotFieldsBlock, 'pivotField')
+  const fields: PivotCacheField[] = cacheFields.map((fieldXml, index) => {
+    // the format a person gave the field in this PivotTable, before that of its source
+    const numFmt = [pivotFields[index], fieldXml]
+      .map((xml) => Number(attr(/^<[^>]*>/.exec(xml ?? '')?.[0] ?? '', 'numFmtId') ?? '0'))
+      .map((id) => (id > 0 ? numberFormat?.(id) : undefined))
+      .find((format) => format && !/^general$/i.test(format))
+    return {
+      name: decodeEntities(attr(fieldXml, 'name') ?? ''),
+      sharedItems: parseSharedItems(fieldXml, date1904),
+      ...(numFmt ? { numFmt } : {}),
+      ...(/<d\s/.test(fieldXml) && !isDateFormat(numFmt) ? { dates: true } : {}),
+      ...(/<e\s/.test(firstElement(fieldXml, 'sharedItems') ?? '') ? { errors: true } : {}),
+      ...(groupingByField.has(index) ? { grouping: groupingByField.get(index)! } : {}),
+      ...(formulaByField.has(index) ? { formula: formulaByField.get(index)! } : {}),
+    }
+  })
   // Calculated-field formulas must parse and may only reference non-calculated
   // source fields (chained references are unsupported).
   const sourceFieldNames = fields
@@ -296,8 +327,6 @@ export function parsePivotDefinition(
     }
   })
 
-  const pivotFieldsBlock = firstElement(pivotTableXml, 'pivotFields')
-  const pivotFields = pivotFieldsBlock === null ? [] : elements(pivotFieldsBlock, 'pivotField')
   const fieldItems: PivotFieldItem[][] = pivotFields.map((fieldXml) => {
     const itemsBlock = firstElement(fieldXml, 'items')
     if (!itemsBlock) return []
@@ -407,6 +436,16 @@ export function parsePivotDefinition(
     },
   )
 
+  for (const index of new Set([
+    ...rowFields,
+    ...colFields,
+    ...pageFields.map((page) => page.field),
+  ])) {
+    const items = firstElement(cacheFields[index] ?? '', 'sharedItems') ?? ''
+    if (/<d\s/.test(items) && /<n\s/.test(items))
+      unsupported.push(`field "${fields[index]?.name}" has dates and plain numbers`)
+  }
+
   // Calculated fields may only be data fields: used as a row/column/report-filter
   // dimension they cannot be grouped by formula.
   for (const [index] of formulaByField) {
@@ -497,6 +536,10 @@ export function parsePivotDefinition(
     sourceSheet,
     sourceRef,
     sourceName: decodeEntities(attr(worksheetSource ?? '', 'name') ?? '') || undefined,
+    ...(attr(/<pivotCacheDefinition\b[^>]*>/.exec(cacheDefinitionXml)?.[0] ?? '', 'refreshedBy') ===
+    WROTE_CAPTIONS
+      ? { captionMembers: true }
+      : {}),
     unsupported,
   }
 }

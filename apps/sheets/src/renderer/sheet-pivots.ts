@@ -2,7 +2,7 @@
 // The PivotTables of a sheet, the file's and those made since, as one list
 // (docs/spec/editors/spreadsheet-screen.md, A new PivotTable). A new one lives in the journal
 // alone, which the save writes and Undo keeps: its definition is read from there each time.
-import { type IRange, Rectangle } from '@univerjs/core'
+import { type IRange, isDefaultFormat, Rectangle } from '@univerjs/core'
 import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
@@ -12,6 +12,7 @@ import {
   sourceColumns,
   usedSourceFields,
 } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
+import { plainCaption, type PivotCaption } from '@gladoffice/xlsx-gateway/glad/pivot-members'
 import { pivotSourceAfter } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { WorkbookFile, WorkbookPivotAdd, WorkbookPivotDefinition } from '../shared/desktop-api'
 import type { StructuralJournalOp } from './edit-journal'
@@ -23,6 +24,7 @@ import {
   RANGE_SHIFT_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
 } from './app-constants'
+import { formatForMeasure } from './numfmt-fix'
 import { tablesOn } from './table-references'
 import { type LazyWorkbookState, pivotSourceSheetName, type UniverRuntime } from './univer-state'
 
@@ -229,6 +231,14 @@ export function lostPivotFields(
     return fields.length > 0 ? [{ pivot: definition.name ?? '', fields }] : []
   })
 }
+
+/** A PivotTable member as a cell with its field's number format shows it. */
+export const pivotCaption =
+  (state: LazyWorkbookState | null): PivotCaption =>
+  (value, format) =>
+    typeof value === 'number' && format && !isDefaultFormat(format)
+      ? formatForMeasure(format, value, state?.file.date1904 === true)
+      : plainCaption(value)
 
 /** The definitions of a sheet's PivotTables that are loaded, for GETPIVOTDATA. */
 export const pivotDefinitionsOf = (state: LazyWorkbookState | null, sheetId: string) =>

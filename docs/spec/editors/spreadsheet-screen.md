@@ -311,30 +311,35 @@ source of a pivot, but not one it uses`.
   numbers, texts in the Region's language, TRUE and FALSE, blank (`memberOrder`); a member that a
   Refresh finds comes last, as in Excel. Acceptance (`pivot-members.test.ts`): `the members of a new
 PivotTable are in order`.
-- Texts of a field that differ only in case are one member, named as the first of them is written, as
-  in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
-  and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
-  At Refresh a cell that is no member's text goes to the one with the same number, such as 7 shown as
-  7.00 since, or the same text without the spaces around it: "007" or "East " typed since joins 7 or
-  "East" until the PivotTable is laid out anew.
-  Until 2026-12-25 "East" and "east" were two rows, and Refresh wrote the sum of both in each.
-  Planned, not built (design of 2026-12-31): members with a type, so that Refresh keeps "007" and 7
-  apart too. Today the source is read as the texts its cells show (`readPivotSourceGrid`), and a new
-  PivotTable is laid out, filtered and saved (`<s v="7.00"/>`) by these texts; no rule for comparing
-  them can be right, as three mends showed. In its place:
-  1. the source is read as values, and each field has one number format, that of its first number;
-  2. a member is its value: a number by its amount, a text without regard to case, TRUE, FALSE or
-     blank. `sharedItems` of a definition can hold that already, as Excel's own files are read so;
-     the layout (`pivot-layout.ts`), the journal's addition (`rowItems`, `rowLevelItems`,
-     `pageLevelItems`) and the records get the same type in place of `string`;
-  3. a caption is made only where one is shown: the output cells (the number with the field's format,
-     as Excel writes them), slicers, report filters, charts, GETPIVOTDATA and label filters;
-  4. dates are numbers with a date format, read from and written as `<d v="…"/>`; grouping and
-     timelines take numbers already;
-  5. a file saved by GladOffice until then holds captions as texts: when it is read, a text member that
-     no cell equals but one cell shows becomes that cell's value.
-     Size: 350 to 450 lines in ten files and the expectations of about 35 tests, in one change, as two
-     halves that compare differently give wrong totals. Open Excel on a saved file before it is merged.
+- A member of a field is a value, as in Excel's cache, not the text a cell shows (decision 2026-12-31;
+  until then the shown text, so that "007" and 7 were confused and three mends gave wrong totals):
+  a number by its amount to 15 digits, a text without regard to case, TRUE, FALSE or blank. 7 is one member
+  in any number format, and texts that differ only in case are one, named as the first of them is
+  written; "007" and 7, TRUE and the text "TRUE", or "East" with and without a space behind, are two.
+  Making, Refresh, slicers and the saved records place a row in the same member
+  (`memberKey`, `packages/xlsx-gateway/src/glad/pivot-members.ts`).
+  - Each field has one number format: the file's (`pivotField` or `cacheField@numFmtId`), else that of
+    the first number in its source. It makes a caption where one is shown: slicers, report filters,
+    charts, label filters, and the item a report filter or GETPIVOTDATA names. The cells of the
+    PivotTable hold the number itself, with the field's format, and TRUE or FALSE as a text.
+  - A field with a date or time format is saved with `<d>` members, to the second as Excel does, when
+    all its numbers are days Excel knows; other numbers are `<n>`, logical values `<b>`, blanks `<m/>`.
+    `sharedItems` says of which kinds the values of every field are, one not laid out too, whose values
+    the records have. A new PivotTable whose source got a member after it was laid out is saved without
+    records, and Excel reads the source when it opens the file. A field in the layout that is also
+    counted or summed is marked as both.
+    In a workbook that counts from 1904 `<d>` is converted, and date groups and timelines count from
+    there too.
+  - What Excel wrote stays as it is: a Refresh or a slicer adds members, never changes one. A field
+    laid out in which a file mixes `<d>` and `<n>` is refused, as both can be the same number here,
+    and so is a new member in a field with error values (`<e>`).
+  - A file saved by GladOffice before (`refreshedBy="gladoffice"`; since then "GladOffice") holds
+    captions as texts. At a Refresh or slicer a text member that no text cell equals, but a number or
+    logical value in the source shows, becomes that value and is saved so. Where two members are one
+    value now, Refresh is refused with the field's name: to join them would move a filter.
+  - Size: 450 lines in the core and the editor. Acceptance: `pivot-members.test.ts`,
+    `pivot-patch.test.ts`, `pivot-definition.test.ts`, `new-pivot.test.ts` (`a number and a text code
+that looks like it`). To be opened in Excel before it is merged.
 - After Edit PivotTable, by the dialog or the assistant, its slicers show the members that are shown and
   its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
   or the PivotTable is the file's, whose new definition is read after a save. Undo brings it back. The

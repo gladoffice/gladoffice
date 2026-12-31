@@ -113,6 +113,19 @@ it('a new category of a refresh is in the chart, and Undo takes it out', async (
   expect(parts[CHART]).toContain('<c:pivotSource>')
 })
 
+it('dates stay in their format in a chart built again', async () => {
+  f.worksheet
+    .getRange('A2:A5')
+    .setValues([[45292], [45292], [45293], [45293]])
+    .setNumberFormat('yyyy-mm-dd')
+  await f.runOps([pivot()])
+  await settle()
+  await insertChart()
+  f.worksheet.getRange('A5').setValue(45294)
+  await refresh()
+  expect(added()[0]![3]).toEqual(['2024-01-01', '2024-01-02', '2024-01-03'])
+})
+
 it('a slicer leaves the grand total out, and a series that goes leaves the others their colour', async () => {
   await f.runOps([pivot('Rep')])
   await settle()
@@ -209,10 +222,10 @@ it('a new set of series drops the settings of the old ones by number, Select Dat
   const { editJournal } = f.state
   const seriesAxis = { 1: 'secondary' as const }
   recordChartEdit(editJournal, CHART, { seriesAxis, title: 'Kept' })
-  f.worksheet.getRange('B5').setValue('Ann')
+  f.worksheet.getRange('B4').setValue('Dan')
   await refresh()
   const edit = editJournal.chartEdits.get(CHART)!
-  expect(edit.seriesSet!.map(({ name }) => name)).toEqual(['Ann', 'Bob'])
+  expect(edit.seriesSet!.map(({ name }) => name)).toEqual(['Ann', 'Bob', 'Cy', 'Dan'])
   expect(edit.title).toBe('Kept')
   expect(edit).not.toHaveProperty('seriesAxis')
   await undo()

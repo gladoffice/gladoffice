@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// PivotChart data assembly: turns a pivot definition + the output area's current
 /// values into the categories/series needed for chart creation. series/cat point
 /// at output-area cells (absolute A1 references), so after a pivot refresh writes
@@ -16,6 +18,7 @@
 
 import { columnLabel } from './cell-address'
 import type { PivotDefinition, PivotLayoutLine } from '../gateway/xlsx-pivot'
+import { memberCaption, plainCaption, type PivotCaption } from '../glad/pivot-members'
 
 /// Chart point cap: oversized pivots are truncated to the first N data rows/cols
 /// (neither the literal cache nor rendering can handle tens of thousands of
@@ -48,14 +51,6 @@ export interface PivotChartData {
 
 type OutputCell = string | number | boolean | null | undefined
 
-/// Display caption of a member on a layout row/column (sharedItems value; empty
-/// members display as an empty string).
-function memberCaption(definition: PivotDefinition, field: number, member: number): string {
-  const item = definition.fieldItems[field]?.[member]
-  if (!item || item.x === null) return ''
-  return String(definition.fields[field]?.sharedItems[item.x] ?? '')
-}
-
 /// Caption of one data layout line: fixed member captions per level joined with
 /// " - "; the data-field level (-2) writes the data-field name (distinguishing
 /// series in multi-value pivots).
@@ -63,6 +58,7 @@ function dataLineLabel(
   definition: PivotDefinition,
   axisFields: readonly number[],
   line: PivotLayoutLine,
+  caption: PivotCaption,
 ): string {
   const parts: string[] = []
   for (let level = 0; level < axisFields.length; level += 1) {
@@ -72,7 +68,7 @@ function dataLineLabel(
     parts.push(
       field === -2
         ? (definition.dataFields[member]?.name ?? '')
-        : memberCaption(definition, field, member),
+        : memberCaption(definition, field, member, caption),
     )
   }
   return parts.filter((part) => part !== '').join(' - ')
@@ -101,6 +97,7 @@ export function buildPivotChartData(
   sheetName: string,
   bounds: PivotChartBounds,
   outputValues: readonly (readonly OutputCell[])[],
+  caption: PivotCaption = plainCaption,
 ): PivotChartData {
   // Layout indices of data rows/columns (subtotal/grand-total/blank lines are
   // all excluded).
@@ -128,7 +125,8 @@ export function buildPivotChartData(
     bounds.startRow + definition.firstDataRow + (dataRows[dataRows.length - 1] ?? 0)
 
   const categories = dataRows.map((rowIndex) => {
-    const label = dataLineLabel(definition, definition.rowFields, definition.rowLines[rowIndex]!)
+    const line = definition.rowLines[rowIndex]!
+    const label = dataLineLabel(definition, definition.rowFields, line, caption)
     return label === '' ? 'Total' : label
   })
   // Categories references are only written with a single label column:
@@ -140,7 +138,7 @@ export function buildPivotChartData(
 
   const series: PivotChartSeries[] = dataCols.map((colIndex, seriesIndex) => {
     const line = definition.colLines[colIndex]!
-    const label = dataLineLabel(definition, definition.colFields, line)
+    const label = dataLineLabel(definition, definition.colFields, line, caption)
     const name =
       label !== ''
         ? label

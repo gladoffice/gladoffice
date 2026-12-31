@@ -58,21 +58,32 @@ function addition(): PivotAddition {
   }
 }
 
-async function cacheRecords(): Promise<string> {
+async function savedCache(rowItems: string[]) {
   const pkg = inMemoryPackage({
     '[Content_Types].xml': CONTENT_TYPES,
     'xl/workbook.xml': WORKBOOK,
     'xl/_rels/workbook.xml.rels': WORKBOOK_RELS,
     'xl/worksheets/sheet1.xml': WORKSHEET,
   })
-  await applyPivotAdditions(pkg, [addition()], WORKBOOK, new Set())
-  return pkg.readText('xl/pivotCache/pivotCacheRecords1.xml')
+  await applyPivotAdditions(pkg, [{ ...addition(), rowItems }], WORKBOOK, new Set())
+  return {
+    records: await pkg.readText('xl/pivotCache/pivotCacheRecords1.xml'),
+    cache: await pkg.readText('xl/pivotCache/pivotCacheDefinition1.xml'),
+  }
 }
 
 describe('pivot source cell reads', () => {
   it('keeps a self-closing styled blank cell from absorbing the next cell', async () => {
-    const records = await cacheRecords()
+    const { records, cache } = await savedCache(['East'])
     expect(records).toContain('count="1"')
     expect(records).toContain('<r><x v="0"/><m/><n v="9"/></r>')
+    expect(cache).not.toContain('refreshOnLoad')
+  })
+
+  it('a source with a member the layout has not is left to Excel to read', async () => {
+    const { records, cache } = await savedCache(['West'])
+    expect(records).toContain('count="0"/>')
+    expect(cache).toContain('refreshOnLoad="1"')
+    expect(cache).toContain('recordCount="0"')
   })
 })

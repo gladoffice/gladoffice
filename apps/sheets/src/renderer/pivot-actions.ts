@@ -21,6 +21,12 @@ import {
   pivotWithDefinition,
 } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import { sourceByField, sourceColumns } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
+import {
+  hasDates,
+  memberCaption,
+  onSource,
+  type PivotCaption,
+} from '@gladoffice/xlsx-gateway/glad/pivot-members'
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t, type StringKey } from './i18n/locale'
@@ -37,6 +43,7 @@ import { resolvePivotSource } from './pivot-source'
 import {
   newPivotIndex,
   pivotAreas,
+  pivotCaption,
   pivotDefinition,
   pivotSourceSheetId,
   readPivotDefinition,
@@ -78,27 +85,19 @@ export interface PivotActionContext {
   refreshLazyVisuals: (state: LazyWorkbookState) => void
 }
 
-function pivotSourceValueFields(definition: WorkbookPivotDefinition): string[] {
-  return definition.dataFields.flatMap(({ field }) => {
-    const source = definition.fields[field]
-    return source && source.formula === undefined ? [source.name] : []
-  })
-}
-
-/** What a PivotTable reads now, a column for each of its fields. */
-const pivotSource = (
+/** What a PivotTable reads now, a column for each of its fields, and its definition on that. */
+function pivotSource(
   state: LazyWorkbookState,
-  definition: WorkbookPivotDefinition,
+  read: WorkbookPivotDefinition,
   sheet: UniverWorksheet,
-) =>
-  sourceByField(
-    definition,
-    readPivotSourceGrid(
-      sheet.getRange(definition.sourceRef),
-      state.file.date1904 === true,
-      pivotSourceValueFields(definition),
-    ),
-  )
+) {
+  const range = sheet.getRange(read.sourceRef)
+  const values = readPivotSourceGrid(range)
+  const sourceValues = sourceByField(read, values)
+  const formats = sourceByField(read, [values[0] ?? [], ...range.getNumberFormats().slice(1)])
+  const caption = pivotCaption(state)
+  return { sourceValues, caption, definition: onSource(read, sourceValues, formats, caption) }
+}
 
 interface FoundPivot {
   sheetId: string
@@ -223,20 +222,20 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
   if (!target) throw new Error(`Unknown sheet: ${sheetId}`)
   let refreshed = 0
   for (const pivot of pivots) {
-    const definition = pivotDefinition(state, pivot.path)
-    if (!definition) {
+    const known = pivotDefinition(state, pivot.path)
+    if (!known) {
       throw new Error(t('appPivotDefNotLoaded'))
     }
     const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
     if (!sourceSheet) {
-      throw new Error(t('appPivotSourceSheetMissing', { name: definition.sourceSheet }))
+      throw new Error(t('appPivotSourceSheetMissing', { name: known.sourceSheet }))
     }
-    const sourceValues = pivotSource(state, definition, sourceSheet)
+    const { definition, sourceValues, caption } = pivotSource(state, known, sourceSheet)
     // (3) Automatic layout growth: when source data has new categories outside
     // the cache, first fold the new members into the layout (in memory), then
     // recompute; without new categories, take the existing data-area-only
     // write-back path.
-    const growth = growPivotDefinition(definition, sourceValues)
+    const growth = growPivotDefinition(definition, sourceValues, caption)
     const grown = growth.definition
     const { data } = recomputePivotData(grown, sourceValues)
     const bounds = parseRange(definition.outputRef)
@@ -259,7 +258,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
       if (pivot.cachePath !== null && newPivotIndex(state, pivot.path) < 0)
         recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     } else {
-      const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds)
+      const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds, caption)
       adoptPivotOutput(state, sheetMeta, pivot, grown, bounds, newOutputRef)
     }
     replotPivotCharts(ctx, sheetId, pivot.path)
@@ -597,6 +596,7 @@ export async function handleOpenSlicerPicker(ctx: PivotActionContext): Promise<v
 
 /** What a slicer shows of a field: its members and those not hidden; null without any. */
 function slicerMembers(
+  state: LazyWorkbookState,
   definition: WorkbookPivotDefinition,
   field: number,
 ): Pick<SlicerUiState, 'members' | 'selected'> | null {
@@ -605,12 +605,8 @@ function slicerMembers(
   const page = definition.pageFields.find((entry) => entry.field === field)?.item ?? null
   definition.fieldItems[field]?.forEach((item, member) => {
     if (item.x === null) return
-    const shared = definition.fields[field]?.sharedItems[item.x]
-    members.push({
-      member,
-      label:
-        shared === null || shared === undefined || shared === '' ? t('appBlank') : String(shared),
-    })
+    const label = memberCaption(definition, field, member, pivotCaption(state))
+    members.push({ member, label: label === '' ? t('appBlank') : label })
     if (!item.hidden && (page === null || page === member)) selected.push(member)
   })
   return members.length === 0 ? null : { members, selected }
@@ -628,7 +624,7 @@ export function handleCreateSlicer(
   if (!state) return t('appSlicerPivotStale')
   const definition = pivotDefinition(state, picker.pivotPath)
   if (!definition) return t('appPivotDefNotLoaded')
-  const shown = slicerMembers(definition, field)
+  const shown = slicerMembers(state, definition, field)
   if (!shown) return t('appFieldNoMembers')
   const slicer: SlicerUiState = {
     id: `slicer-${Date.now().toString(36)}-${ctx.slicers.length + 1}`,
@@ -649,16 +645,22 @@ function writeReportFilter(
   definition: WorkbookPivotDefinition,
   field: number,
   bounds: { startRow: number; startColumn: number },
+  caption: PivotCaption,
 ): void {
   const { pageFields } = definition
   const at = pageFields.findIndex((page) => page.field === field)
   const row = bounds.startRow - 1 - pageFields.length + at
   if (at < 0 || row < 0) return
-  const { name, sharedItems } = definition.fields[field]!
+  const { name } = definition.fields[field]!
   if (target.getRange(row, bounds.startColumn).getValue() !== name) return
-  const members = definition.fieldItems[field]!.filter(({ x }) => x !== null)
+  const members = definition.fieldItems[field]!.flatMap(({ x, hidden }, member) =>
+    x === null ? [] : [{ member, hidden }],
+  )
   const shown = members.filter(({ hidden }) => !hidden)
-  const one = shown.length === 1 ? String(sharedItems[shown[0]!.x!] ?? '') : '(Multiple Items)'
+  const one =
+    shown.length === 1
+      ? memberCaption(definition, field, shown[0]!.member, caption)
+      : '(Multiple Items)'
   target
     .getRange(row, bounds.startColumn + 1)
     .setValue(shown.length === members.length ? '(All)' : one)
@@ -686,18 +688,18 @@ function applySlicerSelection(
   if (!workbook || !sheetMeta || !pivot) return t('appSlicerPivotMissing')
   const target = workbook.getSheetBySheetId(slicer.sheetId)
   if (!target) return t('appSlicerSheetMissing')
-  const definition = pivotDefinition(state, pivot.path)
-  if (!definition) return t('appPivotDefNotLoaded')
+  const known = pivotDefinition(state, pivot.path)
+  if (!known) return t('appPivotDefNotLoaded')
   const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
-  if (!sourceSheet) return t('appPivotSourceSheetMissing', { name: definition.sourceSheet })
+  if (!sourceSheet) return t('appPivotSourceSheetMissing', { name: known.sourceSheet })
   try {
-    const sourceValues = pivotSource(state, definition, sourceSheet)
-    const next = applyPivotSlicer(definition, sourceValues, slicer.field, selectedMembers)
+    const { definition, sourceValues, caption } = pivotSource(state, known, sourceSheet)
+    const next = applyPivotSlicer(definition, sourceValues, slicer.field, selectedMembers, caption)
     if (next === definition) return null
     const { data } = recomputePivotData(next, sourceValues)
     const bounds = parseRange(definition.outputRef)
-    const newOutputRef = applyGrownPivotOutput(target, next, data, bounds)
-    writeReportFilter(target, next, slicer.field, bounds)
+    const newOutputRef = applyGrownPivotOutput(target, next, data, bounds, caption)
+    writeReportFilter(target, next, slicer.field, bounds, caption)
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
     replotPivotCharts(ctx, slicer.sheetId, pivot.path)
     ctx.setPendingEdits(journalSize(state.editJournal), `${slicer.sheetId} pivot table`)
@@ -734,19 +736,17 @@ function swapPanel<P extends SlicerUiState | TimelineUiState>(
  * the file's, whose new definition is read only after a save.
  */
 export function panelsAfterPivotEdit(ctx: PivotActionContext, pivotPath: string): void {
-  const definition = pivotDefinition(ctx.lazyWorkbookRef.current!, pivotPath)
+  const state = ctx.lazyWorkbookRef.current!
+  const definition = pivotDefinition(state, pivotPath)
   const { slicers, timelines } = ctx
   for (const slicer of slicers) {
     if (slicer.pivotPath !== pivotPath) continue
-    const shown = definition ? slicerMembers(definition, slicer.field) : null
+    const shown = definition ? slicerMembers(state, definition, slicer.field) : null
     swapPanel(ctx, ctx.setSlicers, slicers, slicer, shown && { ...slicer, ...shown })
   }
   for (const timeline of timelines) {
     if (timeline.pivotPath !== pivotPath) continue
-    const { sharedItems = [], grouping } = definition?.fields[timeline.field] ?? {}
-    const domain = grouping
-      ? null
-      : timelineDomainOf(sharedItems, definition?.fieldItems[timeline.field] ?? [])
+    const domain = definition ? dateDomain(state, definition, timeline.field) : null
     const next = domain && { ...timeline, ...domain, range: null }
     swapPanel(ctx, ctx.setTimelines, timelines, timeline, next)
   }
@@ -808,6 +808,18 @@ export function handleRemoveSlicer(ctx: PivotActionContext, slicerId: string): v
     ctx.setMessage(t('appSlicerRemoved', { name: slicer.fieldName }))
 }
 
+/** The months of a field a timeline can filter; null when its members are not dates. */
+function dateDomain(
+  state: LazyWorkbookState,
+  { fields, fieldItems }: WorkbookPivotDefinition,
+  field: number,
+) {
+  const known = fields[field]
+  if (!known || known.grouping) return null
+  if (!hasDates(known) && known.sharedItems.some((item) => typeof item === 'number')) return null
+  return timelineDomainOf(known.sharedItems, fieldItems[field] ?? [], state.file.date1904 === true)
+}
+
 /// Insert timeline: like the slicer picker, but only ungrouped fields whose
 /// non-blank cache items all parse as dates qualify.
 export async function handleOpenTimelinePicker(ctx: PivotActionContext): Promise<void> {
@@ -816,10 +828,8 @@ export async function handleOpenTimelinePicker(ctx: PivotActionContext): Promise
   const { found, definition, taken } = picked
   const fields: { field: number; name: string }[] = []
   for (const field of dimensionFields(definition)) {
-    const meta = definition.fields[field]
-    if (!meta || meta.grouping !== undefined) continue
-    if (timelineDomainOf(meta.sharedItems, definition.fieldItems[field] ?? []) === null) continue
-    fields.push({ field, name: meta.name || t('appFieldN', { n: field + 1 }) })
+    if (!dateDomain(ctx.lazyWorkbookRef.current!, definition, field)) continue
+    fields.push({ field, name: definition.fields[field]!.name || t('appFieldN', { n: field + 1 }) })
   }
   if (fields.length === 0) {
     ctx.setMessage(t('appTimelineNoDateFields'))
@@ -849,7 +859,7 @@ export function handleCreateTimeline(
   const definition = pivotDefinition(state, picker.pivotPath)
   if (!definition) return t('appPivotDefNotLoaded')
   const meta = definition.fields[field]
-  const domain = timelineDomainOf(meta?.sharedItems ?? [], definition.fieldItems[field] ?? [])
+  const domain = dateDomain(state, definition, field)
   if (!domain) return t('appTimelineNoDateFields')
   const timeline: TimelineUiState = {
     id: `timeline-${Date.now().toString(36)}-${ctx.timelines.length + 1}`,
