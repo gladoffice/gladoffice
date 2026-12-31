@@ -74,8 +74,8 @@ and `RL` the flowchart from left to right, any other direction the one downwards
 id and picture of the old one with its id, else with its text. Our own code reads this subset:
 
 - **`flowchart`:** nodes `id`, `id[text]` and all other brackets. `{text}` is a decision; `(text)`
-  with two or three brackets and `([text])` a start when no link reaches it and an end when none
-  leaves it; every other shape is a step. A text may be quoted, with `<br>` and `#quot;` or `#35;`.
+  with two or three brackets and `([text])` a start when no link reaches it or when it is the
+  first node, and an end when no link leaves it; every other shape is a step. A text may be quoted, with `<br>` and `#quot;` or `#35;`.
   Links `-->`, `---`, `-.->`, `==>`, `--x`, `--o`, longer ones and `<-->` (two links), each drawn as
   one plain arrow; `-->|text|` and `-- text -->`; chains, `a & b`, several statements with `;`.
 - **`mindmap`:** a tree by its indents, any shape.
@@ -155,7 +155,8 @@ on it, opens the branch. The rest of the diagram is laid out without the hidden 
 one goes to the node that hides it. A node added to or moved into a collapsed branch opens it. The
 page, its exports and Word show the diagram as it is; the outline text always has all nodes and
 does not say which are collapsed. On the page the hidden nodes stay in the group as hidden
-elements, so they have the look the user gave them when they are shown again.
+elements, so they have the look the user gave them when they are shown again; a layout without
+branches to collapse shows them. Find and Replace pass over them, a translation does not.
 
 ## Operations
 
@@ -219,8 +220,9 @@ links`, `every link of a graph is drawn, and no other`, `shapes, quotes, entitie
 all kinds of links are read`, `what is not understood is named and the rest is read`, `a mindmap comes
 in by its indents`, `a diagram comes back from its Mermaid text`.
 
-packages/artboard/src/smartart/graph.test.ts: `Mermaid text sets the layout and what is left out is
-named`, `links are connectors glued to their nodes`, `the look
+packages/artboard/src/smartart/graph.test.ts: `another layout shows what was collapsed`, `a carried branch and a number of hidden nodes take no
+typing`, `Find and Replace pass over a collapsed branch`, `Mermaid text sets the layout and what is
+left out is named`, `links are connectors glued to their nodes`, `the look
 is the theme's and the user's own look stays`, `a changed kind takes its shape and colour`, `a label
 typed on the page is kept`, `a node picture is an image in its box`, `an edit that typed nothing is no
 step`, `a changed text keeps the runs beside what changed`, `a flowchart that was a pyramid for a

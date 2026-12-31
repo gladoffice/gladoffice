@@ -5,6 +5,7 @@ import {
   diagramFromText,
   DiagramOpError,
   layoutGraph,
+  MAX_DIAGRAM_NODES,
   mermaidText,
   notUnderstood,
   outlineText,
@@ -131,6 +132,31 @@ click A "https://example.org"`
       'A --> A',
     ])
     expect(() => read('flowchart TD')).toThrow(DiagramOpError)
+  })
+
+  it('more nodes than a diagram holds are refused before they are laid out', () => {
+    const chain = (n: number) =>
+      `flowchart TD\n${Array.from({ length: n }, (_, i) => `a${i} --> a${i + 1}`).join('\n')}`
+    expect(read(chain(MAX_DIAGRAM_NODES - 1)).nodes).toHaveLength(MAX_DIAGRAM_NODES)
+    expect(() => read(chain(MAX_DIAGRAM_NODES))).toThrow(/at most 500 nodes/)
+    // the dialog asks as the text is typed
+    expect(notUnderstood(chain(MAX_DIAGRAM_NODES))).toEqual([])
+  })
+
+  it('signs of Mermaid in a text and a start that a link returns to come back', () => {
+    const d = diagramFromText('flowchart-down', '(Go)\nx\ny?\n(End)')
+    d.nodes[1]!.text = 'C:\\new & "old" &lt; `code`'
+    d.nodes[2]!.links = [{ to: 'n1', label: 'no | "never"' }]
+    d.nodes[3]!.label = 'a|b'
+    const back = diagramFromText('flowchart-down', mermaidText(d))
+    expect(back.nodes.map((n) => [n.text, n.kind])).toEqual([
+      ['Go', 'start'],
+      ['C:\\new & "old" &lt; `code`', undefined],
+      ['y?', 'decision'],
+      ['End', 'end'],
+    ])
+    expect(drawn(back)).toEqual(drawn(d))
+    expect(drawn(back)).toContain('y?>Go: no | "never"')
   })
 
   it('a mindmap comes in by its indents', () => {

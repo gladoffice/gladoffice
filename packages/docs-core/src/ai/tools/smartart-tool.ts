@@ -71,7 +71,7 @@ export function runSmartArtTool(
       const { to } = blockRangePositions(editor, after, after)
       editor.chain().insertContentAt(to, { type: 'docProtected', attrs }).run()
       return {
-        output: `Inserted a ${layout} SmartArt diagram at block ${blockNumber(editor.state.doc, after + 1)}: ${smartArtOutline(attrs.genDiagram)}${leftOut(outline)}`,
+        output: `Inserted a ${attrs.genDiagram.layout} SmartArt diagram at block ${blockNumber(editor.state.doc, after + 1)}: ${smartArtOutline(attrs.genDiagram)}${leftOut(outline)}`,
         mutated: true,
         summary: t('aiSumSmartArt'),
       }

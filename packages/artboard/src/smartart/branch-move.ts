@@ -43,8 +43,8 @@ export function carry(group: DiagramGroup, nodeId: string, id: string): boolean 
   return true
 }
 
-/** a key while `id`'s branch is carried: true for a step, the drop's action, or false when none is
- * carried or the key puts it back */
+/** a key while `id`'s branch is carried: the drop's action, or true for a step; any other key puts
+ * it back, and is false when the page may still have it. False too when none is carried */
 export function carryKey(id: string, key: string): DiagramAction | boolean {
   const over = carried?.from === id ? branchTarget() : null
   const at = carried?.to.findIndex((t) => t.id === over) ?? -1
@@ -59,7 +59,9 @@ export function carryKey(id: string, key: string): DiagramAction | boolean {
   if (['Alt', 'Shift', 'Control', 'Meta'].includes(key)) return true
   carried = null
   showBranchTarget(null)
-  return key === 'Enter' && { moveTo: to[at]!.node }
+  if (key === 'Enter') return { moveTo: to[at]!.node }
+  // these would change the node that was only to be put back
+  return [...key].length === 1 || ['Tab', 'Delete', 'Backspace', 'F2'].includes(key)
 }
 
 /** the ids of what draws the branch at `nodes[i]`, but for its links */

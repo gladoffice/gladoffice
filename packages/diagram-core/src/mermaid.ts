@@ -4,6 +4,7 @@
 import { flowsOf } from './flowchart'
 import {
   isFlowchart,
+  MAX_DIAGRAM_NODES,
   MAX_NODE_LINKS,
   subtreeEnd,
   type Diagram,
@@ -153,7 +154,11 @@ function readFlowchart(lines: readonly string[], direction = 'TD'): MermaidText 
   }
   return {
     layout: direction === 'LR' || direction === 'RL' ? 'flowchart-right' : 'flowchart-down',
-    nodes: outlineOf(found, [...ways.values()], skipped),
+    // too many are refused by their number (outline-text.ts), without the walk
+    nodes:
+      found.size > MAX_DIAGRAM_NODES
+        ? [...found].map(([id, { text }]) => ({ id, text, level: 0 }))
+        : outlineOf(found, [...ways.values()], skipped),
     skipped,
   }
 }
@@ -200,7 +205,7 @@ function readStatement(
     const link = LINK.exec(rest) ?? TEXT_LINK.exec(rest)
     if (!link) return false
     take(link[0].length)
-    const piped = /^\|([^|]*)\|/.exec(s.slice(at))
+    const piped = /^\|\s*("[^"]*"|[^|]*?)\s*\|/.exec(s.slice(at))
     if (piped) take(piped[0].length)
     const label = plain(piped?.[1] ?? link[2] ?? link[3] ?? link[4] ?? '')
     const to = group()
@@ -258,6 +263,7 @@ function outlineOf(
     return best
   }
 
+  const [first] = found.keys()
   const later: string[] = []
   const run = (start: string, level: number, branch: boolean): void => {
     let id: string | undefined = start
@@ -267,7 +273,7 @@ function outlineOf(
       const ways = waysOf(id)
       const kind = decision
         ? 'decision'
-        : round && !reached.has(id)
+        : round && (!reached.has(id) || (id === first && ways.length))
           ? 'start'
           : round && !ways.length
             ? 'end'
@@ -358,11 +364,19 @@ function linked(
   }
 }
 
-const ESCAPES: Record<string, string> = { '#': '#35;', '"': '#quot;', '<': '#lt;', '>': '#gt;' }
+const ESCAPES: Record<string, string> = {
+  '#': '#35;',
+  '"': '#quot;',
+  '<': '#lt;',
+  '>': '#gt;',
+  '&': '#amp;',
+  '\\': '#92;',
+  '`': '#96;',
+}
 const quoted = (text: string) =>
   `"${
     text
-      .replace(/[#"<>]/g, (c) => ESCAPES[c]!)
+      .replace(/[#"<>&\\`]/g, (c) => ESCAPES[c]!)
       .replace(/\n/g, '<br>')
       .trim() || ' '
   }"`

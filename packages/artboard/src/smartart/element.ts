@@ -125,6 +125,8 @@ const LAYOUT_LOOK = new Set([
   'align',
   'fontFamily',
   'verticalAlign',
+  // a collapsed branch's: the new layout says again what it hides
+  'hidden',
 ])
 
 /**
@@ -336,6 +338,8 @@ function draw(
     el.y = Math.round(el.y)
     el.width = Math.max(1, Math.round(el.width))
     el.height = Math.max(1, Math.round(el.height))
+    // a mind map's or a flowchart's collapsed branch: there is none here
+    if (restyle) delete el.hidden
   }
   return { children, parts }
 }

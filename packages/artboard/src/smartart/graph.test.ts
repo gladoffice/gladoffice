@@ -9,6 +9,7 @@ import {
 import { editor } from '../store/editorStore.svelte'
 import { applyDesignOps } from '../agent/design-ops'
 import { summarize } from '../agent/element-summary'
+import { findMatches, replaceAll } from '../find/find'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import type {
   ArtboardDocument,
@@ -337,6 +338,56 @@ describe('mind maps and flowcharts on a page', () => {
     // another layout gives all its look
     act({ layout: 'mind-map' }, 'n2')
     expect(of<LineElement>('line').some((l) => l.endCap === 'triangle')).toBe(false)
+  })
+
+  it('another layout shows what was collapsed', () => {
+    const hidden = () => group().children.filter((c) => c.hidden).length
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    act({ picture: 'data:image/png;base64,AAAA' }, 'n3')
+    act('collapse', 'n2')
+    // the shape, the text, the picture and the link
+    expect(hidden()).toBe(4)
+    for (const layout of ['org-chart', 'basic-pyramid', 'vertical-bullet-list'] as const) {
+      act({ layout }, 'n1')
+      expect(hidden(), layout).toBe(0)
+      act({ layout: 'mind-map' }, 'n1')
+      expect(hidden()).toBe(4)
+    }
+    // out of the collapsed branch by a text that brings its layout
+    act({ outline: 'flowchart TD\nn1[Root] --> n2[A] --> n3[a1] --> n4[B]' }, 'n1')
+    expect(group().diagram!.layout).toBe('flowchart-down')
+    expect(hidden()).toBe(0)
+  })
+
+  it('a carried branch and a number of hidden nodes take no typing', () => {
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    const steps = editor.past.length
+    const key = (init: Partial<KeyboardEvent>) =>
+      diagramNode.key!(editor.selection[0]!, init as KeyboardEvent)
+    editor.select([text('n2').id])
+    for (const k of ['Delete', 'Backspace', 'Tab', 'x', 'X']) {
+      expect(key({ key: 'Enter', altKey: true })).toBe(true)
+      expect(key({ key: k, shiftKey: k === 'X' })).toBe(true)
+      expect(branchTarget()).toBeNull()
+    }
+    expect(editor.past.length).toBe(steps)
+    // a keyboard that types the full stop with Shift
+    expect(key({ key: '.', code: 'Comma', altKey: true, shiftKey: true })).toBe(true)
+    editor.select([text('more:n2').id])
+    expect(key({ key: 'X', shiftKey: true })).toBe(true)
+    expect(text('more:n2').text).toBe('+1')
+  })
+
+  it('Find and Replace pass over a collapsed branch', () => {
+    add('mind-map', 'Root\n  A\n    one\n  one')
+    expect(findMatches(editor.doc, 'one')).toHaveLength(2)
+    act('collapse', 'n2')
+    expect(findMatches(editor.doc, 'one').map((m) => m.id)).toEqual([text('n4').id])
+    const doc = plain(editor.doc)
+    expect(replaceAll(doc, 'one', 'two')).toBe(1)
+    expect((doc.pages[0]!.elements[0] as GroupElement).children).toContainEqual(
+      expect.objectContaining({ id: text('n3').id, text: 'one' }),
+    )
   })
 
   it('Mermaid text sets the layout and what is left out is named', () => {

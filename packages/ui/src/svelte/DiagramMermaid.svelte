@@ -3,6 +3,7 @@
      (docs/spec/diagrams.md, Mermaid text): what of a pasted Mermaid text is left out, and the
      outline copied as Mermaid text. -->
 <script lang="ts">
+  import { copyText } from '@gladoffice/platform/error-report'
   import {
     diagramFromText,
     mermaidText,
@@ -30,8 +31,7 @@
 
   async function copy() {
     const now = text
-    await navigator.clipboard.writeText(mermaidText(diagramFromText(layout, now)))
-    copied = now
+    if (await copyText(mermaidText(diagramFromText(layout, now)))) copied = now
   }
 </script>
 

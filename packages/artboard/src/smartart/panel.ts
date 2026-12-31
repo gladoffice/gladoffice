@@ -33,7 +33,7 @@ const MOVES = {
 /** a mind map's and a flowchart's keys (docs/spec/diagrams.md, Editing) */
 diagramNode.key = (id, e, typing = false) => {
   const hit = graphNodeOf(editor.page.elements, id)
-  if (!hit || hit.group.locked || e.ctrlKey || e.metaKey || e.shiftKey) return false
+  if (!hit || hit.group.locked || e.ctrlKey || e.metaKey) return false
   const { group, nodeId } = hit
   if (isHiddenCount(group, id)) {
     if (e.key === 'Enter' || e.key === 'F2') editSmartArt(id, 'expand')
@@ -44,21 +44,23 @@ diagramNode.key = (id, e, typing = false) => {
   const label = group.diagramParts?.[id] !== nodeId
   const textId = label ? id : nodeTextIds(group)[nodeId]
   if (!typing && !label) {
-    if (e.altKey && e.key === 'Enter') return carry(group, nodeId, id)
+    if (e.altKey && !e.shiftKey && e.key === 'Enter') return carry(group, nodeId, id)
     const carried = !e.altKey && carryKey(id, e.key)
     if (carried) {
       if (carried !== true) editSmartArt(id, carried)
       return true
     }
   }
-  // by its place: on a Mac the key types another sign with Alt
-  if (e.altKey && e.code === 'Period' && !typing && !label) {
+  // by its place too: on a Mac the key types another sign with Alt; some keyboards type . with Shift
+  const period = e.key === '.' || (e.code === 'Period' && !e.shiftKey)
+  if (e.altKey && period && !typing && !label) {
     const { diagram } = group
     const node = diagram.nodes.find((n) => n.id === nodeId)
     const action = node?.collapsed ? 'expand' : 'collapse'
     if (canApplyAction(diagram, nodeId, action)) editSmartArt(id, action)
     return true
   }
+  if (e.shiftKey) return false
   if (e.altKey) {
     const move = Object.hasOwn(MOVES, e.key) ? MOVES[e.key as keyof typeof MOVES] : undefined
     if (!move || typing || label) return false

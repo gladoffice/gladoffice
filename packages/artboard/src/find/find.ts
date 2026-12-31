@@ -37,13 +37,16 @@ function placesOf(text: string, pattern: RegExp): { start: number; end: number }
   )
 }
 
-/** each searchable text of a page's elements, with the id a match points at */
+/** each searchable text of a page's elements, with the id a match points at; `shown`: without
+ * the nodes a diagram's collapsed branches hide */
 export function texts(
   els: CanvasElement[],
+  shown = false,
 ): { id: string; el: TextElement; writeBack?: () => void }[] {
   return els.flatMap((el) => {
     if (el.type === 'text') return [{ id: el.id, el }]
-    if (el.type === 'group') return texts(el.children)
+    if (el.type === 'group')
+      return texts(shown && el.diagram ? el.children.filter((c) => !c.hidden) : el.children, shown)
     if (el.type === 'table')
       return cellBoxes(el).map((b) => {
         const text = cellText(el, b)
@@ -58,7 +61,7 @@ export function findMatches(doc: ArtboardDocument, query: string, o: FindOptions
   const pattern = findPattern(query, o)
   if (!pattern) return []
   return doc.pages.flatMap((page, i) =>
-    texts(page.elements).flatMap(({ id, el }) =>
+    texts(page.elements, true).flatMap(({ id, el }) =>
       placesOf(el.text, pattern).map((place) => ({ page: i, id, ...place })),
     ),
   )
@@ -110,7 +113,7 @@ export function replaceAll(
   if (!pattern) return 0
   let count = 0
   doc.pages.forEach((page) => {
-    for (const { el, writeBack } of texts(page.elements)) {
+    for (const { el, writeBack } of texts(page.elements, true)) {
       const found = placesOf(el.text, pattern)
       if (!found.length) continue
       count += found.length
