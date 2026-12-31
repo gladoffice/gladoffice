@@ -278,10 +278,25 @@ export function renderLength(specs: SegmentSpec[], tail: number): number {
   return specs.reduce((end, s) => Math.max(end, s.start + s.length), 0) + tail
 }
 
+/**
+ * The sample a render ends at: the last sound, or with `to` (seconds, Infinity for all) also the
+ * bars of rest after it.
+ */
+export function renderEnd(
+  arrangement: Arrangement,
+  sound: number,
+  sampleRate: number,
+  to: number | undefined,
+): number {
+  if (to === undefined) return sound
+  const end = Math.round(secondsAt(arrangement, arrangement.totalBeats) * sampleRate)
+  return Math.min(Math.max(sound, end), Math.round(to * sampleRate))
+}
+
 export interface RenderOptions {
   /** seconds; default 0 */
   from?: number
-  /** seconds; default the end */
+  /** seconds; default the end of the last sound */
   to?: number
   sampleRate?: number
   /**
@@ -309,9 +324,8 @@ export function renderScore(score: MusicDoc, options: RenderOptions = {}): Stere
   const arrangement = arrange(doc)
   const specs = segmentSpecs(doc, arrangement, sr)
   const plan = reverbPlan(doc.master.reverb, sr)
-  const total = renderLength(specs, plan.tail)
   const from = Math.max(0, Math.round((options.from ?? 0) * sr))
-  const s1 = Math.min(total, options.to === undefined ? total : Math.round(options.to * sr))
+  const s1 = renderEnd(arrangement, renderLength(specs, plan.tail), sr, options.to)
   // the compressor's detector runs from the piece's start, so a part needs the mix before it
   const s0 = compressorFor(doc.master, sr) ? 0 : Math.min(from, s1)
   const n = Math.max(0, s1 - s0)

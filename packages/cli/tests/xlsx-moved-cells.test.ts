@@ -162,16 +162,120 @@ it('a copy on its side is refused when the validation given before covers a part
   }
 })
 
+it('cells are not pasted under a validation given to them earlier in the batch', async () => {
+  for (const op of ['moveRange', 'copyRange']) {
+    const file = await book(tempDir(), [['a', 'b', 'c']])
+    const r = await apply(file, [dropdown('C1', 'A1:A2'), { op, source: 'B1', target: 'C1' }])
+    expect(r.stdout).toContain('send this op in a later batch')
+  }
+  // B1, outside the rule, comes along
+  const file = await book(tempDir(), [['a', 'b', 'c']])
+  const copy = { op: 'copyRange', source: 'B1:B2', target: 'C2' }
+  const r = await apply(file, [dropdown('B2:C3', 'A1:A2'), copy])
+  expect(r.stdout).toContain('send this op in a later batch')
+})
+
+it('the thresholds of a rule of the batch follow the cell they read', async () => {
+  const cell = { type: 'formula', value: '=$A$1' }
+  const colors = { minColor: '#FF0000', maxColor: '#00FF00' }
+  for (const rule of [
+    { kind: 'colorScale', ...colors, min: cell },
+    { kind: 'dataBar', max: cell },
+    { kind: 'iconSet', icons: '3Arrows', thresholds: [cell, { type: 'num', value: 9 }] },
+  ]) {
+    const given = { op: 'addConditionalFormat', range: 'D1:D5', rule }
+    const move = { op: 'moveRange', source: 'A1', target: 'F1' }
+    const [one, two] = [await book(tempDir(), [[1]]), await book(tempDir(), [[1]])]
+    await applied(one, [given, move])
+    // and so do those of the file
+    await applied(two, [given])
+    await applied(two, [move])
+    for (const file of [one, two]) {
+      const sheet = await sheetXml(file)
+      expect(sheet, rule.kind).toContain('type="formula" val="$F$1"')
+      expect(sheet, rule.kind).not.toContain('$A$1')
+    }
+  }
+})
+
+const link = (address: string, name: string) => ({
+  op: 'setHyperlink',
+  address,
+  target: `https://${name}.test/`,
+})
+const linked = async (file: string) =>
+  [...(await sheetXml(file)).matchAll(/<hyperlink [^>]*ref="(\w+)"/g)].map((m) => m[1])
+
+it('a copy clears the link of the cell it covers, also when a later sort moves that cell', async () => {
+  const rows = [
+    [2, 'b', 'c'],
+    [1, 'b', 'c'],
+  ]
+  const [one, two] = [await book(tempDir(), rows), await book(tempDir(), rows)]
+  const ops = [
+    { op: 'copyRange', source: 'B1', target: 'C1' },
+    { op: 'sortRange', range: 'A1:C2', byColumn: 'A', order: 'asc' },
+  ]
+  await applied(one, [link('C1', 'c'), ...ops])
+  expect(await linked(one)).toEqual([])
+  await applied(two, [link('C1', 'c'), link('C2', 'other')])
+  await applied(two, ops)
+  expect(await linked(two)).toEqual(['C1'])
+})
+
+it('a moved link and note go along when the cells are sorted after it', async () => {
+  const rows = [
+    [2, 'b'],
+    [1, 'b'],
+  ]
+  const file = await book(tempDir(), rows)
+  await applied(file, [link('B1', 'b'), { op: 'setNote', address: 'B1', text: 'Mine' }])
+  await applied(file, [
+    { op: 'moveRange', source: 'B1:B2', target: 'C1' },
+    { op: 'sortRange', range: 'A1:C2', byColumn: 'A', order: 'asc' },
+  ])
+  expect(await linked(file)).toEqual(['C2'])
+  expect(await part(file, 'xl/comments1.xml')).toContain('ref="C2"')
+})
+
+it('a move within a sheet before a sort leaves the notes and links of other cells alone', async () => {
+  const file = await book(tempDir(), [
+    [2, 'b', 'c'],
+    [1, 'b', 'c'],
+  ])
+  await applied(file, [link('B1', 'b'), { op: 'setNote', address: 'B1', text: 'Mine' }])
+  const zip = unzipSync(readFileSync(file))
+  zip[SHEET] = strToU8(strFromU8(zip[SHEET]!).replace('<hyperlink ', '<hyperlink tooltip="Tip" '))
+  writeFileSync(file, zipSync(zip))
+  await applied(file, [
+    { op: 'moveRange', source: 'C1', target: 'D1' },
+    { op: 'sortRange', range: 'A1:D2', byColumn: 'A', order: 'asc' },
+  ])
+  expect(await linked(file)).toEqual(['B2'])
+  expect(await sheetXml(file)).toContain('tooltip="Tip"')
+  expect(await part(file, 'xl/comments1.xml')).toContain('ref="B2"')
+})
+
+it('a note and a link moved to another sheet stay when their old column is deleted after it', async () => {
+  const file = await book(tempDir(), [[1, 'b', 'c']])
+  await applied(file, [
+    { op: 'addSheet', name: 'Two' },
+    link('B1', 'b'),
+    { op: 'setNote', address: 'B1', text: 'Mine' },
+  ])
+  await applied(file, [
+    { op: 'moveRange', source: 'B1', sheet: 'Two', sourceSheet: 'table', target: 'D1' },
+    { op: 'deleteCols', sheet: 'table', column: 'B', count: 1 },
+  ])
+  expect(await part(file, 'xl/worksheets/sheet2.xml')).toMatch(/<hyperlink [^>]*ref="D1"/)
+  expect(await part(file, 'xl/comments1.xml')).toContain('ref="D1"')
+})
+
 it('a copied link is the one the cell had before a later sort', async () => {
   const file = await book(tempDir(), [
     [2, 'beta'],
     [1, 'alpha'],
   ])
-  const link = (address: string, name: string) => ({
-    op: 'setHyperlink',
-    address,
-    target: `https://${name}.test/`,
-  })
   await applied(file, [link('B1', 'beta'), link('B2', 'alpha')])
   await applied(file, [
     { op: 'copyRange', source: 'B1', target: 'C1' },

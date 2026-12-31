@@ -2612,7 +2612,8 @@ through undoable operations`, `render --time draws the caption showing at that m
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
 burned-in captions and an SRT file` (E2E), `the subtitle file beside burned-in captions has a
 name players do not load` (`packages/artboard/src/video/subtitles.test.ts`). The CLI warns
-(`subtitle_file_beside`) when an earlier export left a `film.srt` beside such a video.
+(`subtitle_file_beside`) when an earlier export left a `film.srt` beside such a video, with or
+without `--srt`.
 
 ## 11. Video and audio elements as clips
 

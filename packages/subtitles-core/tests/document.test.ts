@@ -16,6 +16,7 @@ import {
   type SubtitleDoc,
   type SubtitleFormat,
 } from '../src/document'
+import { shift, splitCue } from '../src/edit'
 import { openSubtitles, subtitleBytes } from '../src/file'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 
@@ -267,6 +268,17 @@ describe('an edited file', () => {
     )
   })
 
+  it('the second half of a split SRT cue gets a number no other cue has', () => {
+    const numbers = (...own: number[]) => {
+      const text = own.map((n, i) => `${n}\n00:00:0${i},000 --> 00:00:0${i},900\nOne two\n`)
+      const { doc } = splitCue(readDocument(text.join('\n'), 'srt'), 1)
+      return [...writeDocument(doc).matchAll(/^\d+$/gm)].map(Number)
+    }
+    expect(numbers(10, 20)).toEqual([10, 2, 20])
+    expect(numbers(1, 2, 5)).toEqual([1, 3, 2, 5])
+    expect(numbers(1, 2)).toEqual([1, 2, 3])
+  })
+
   it('the second half of a split WebVTT cue keeps its settings and not its identifier', () => {
     const doc = readDocument(VTT, 'vtt')
     const first = doc.cues[0]!
@@ -425,6 +437,14 @@ describe('an edited file', () => {
       [5000, 7000, 'Last'],
     ])
     expect(writeDocument(edit(doc, 2, { text: 'End' }))).toBe(text.replace('Last', 'End'))
+  })
+
+  it('an empty LRC stamp that would end a moved line early goes', () => {
+    const text = '[00:00.50]\n[00:01.00]First\n[00:03.00]\n[00:03.50]\n[00:05.00]Last\n'
+    const moved = writeDocument(shift(readDocument(text, 'lrc'), undefined, 1000))
+    expect(moved).toBe('[00:00.50]\n[00:02.00]First\n[00:04.00]\n[00:06.00]Last\n')
+    const back = shift(readDocument(text.replace('00:00.50', '00:00.80'), 'lrc'), undefined, -500)
+    expect(times(readDocument(writeDocument(back), 'lrc'))[0]).toEqual([500, 2500, 'First'])
   })
 
   it('a line break of any kind in a new text is one of the format', () => {

@@ -213,6 +213,14 @@ it('a cue added where another one starts does not reach into it', () => {
   expect(c.cue).toMatchObject({ start: 2000, end: 2000 })
 })
 
+it('a cue added among cues out of order ends where the earliest later one starts', () => {
+  const at = (from: number, to: number) => `00:00:0${from},000 --> 00:00:0${to},000\nx\n`
+  const text = [at(0, 1), at(5, 6), at(2, 3)].map((cue, i) => `${i + 1}\n${cue}`).join('\n')
+  const c = new SubtitleController(readDocument(text, 'srt'), () => {})
+  c.add()
+  expect(c.cue).toMatchObject({ start: 1000, end: 2000 })
+})
+
 it('reads a typed time as a clock time or seconds', () => {
   expect(['1:02.5', '00:01:02,500', '62.5', ' 62,5 '].map(parseClock)).toEqual(
     Array(4).fill(62_500),

@@ -110,6 +110,8 @@ export interface SheetFileState {
   passwordProtected: boolean
   links: Map<string, string | null>
   notes: SheetNote[]
+  /** notes and links, at their cells in the file, that go with cells the batch deletes; a move or copy before that takes them */
+  cut?: { row: number; column: number; note?: SheetNote; target?: string | null }[]
   /** cells that show a picture or another value only their own markup holds */
   richCells: RangeBounds[]
   /** array formulas and data tables; `spills`: a copy of the first cell is one again */

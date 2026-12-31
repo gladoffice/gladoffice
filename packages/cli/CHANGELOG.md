@@ -7,7 +7,7 @@
 ### Breaking
 
 - `convert` never writes over a file it reads, by name or through a link, with `--force` too: a PDF's or design's numbered pages take another name (`a-2-01.png`), any other such output is refused (`invalid_argument`).
-- `convert … --srt` (MCP `srt`) writes `subtitles-<name>.srt` beside a video with burned captions (`detail.srt` names it): VLC and mpv loaded `<name>.srt` by itself and showed the captions twice. With `--no-captions` it is `<name>.srt` as before, for the player to load.
+- `convert … --srt` (MCP `srt`) writes `subtitles-<name>.srt` beside a video with burned captions (`detail.srt` names it): VLC and mpv loaded `<name>.srt` by itself and showed the captions twice. With `--no-captions` it is `<name>.srt` as before, for the player to load. A `<name>.srt` left beside a video with burned captions is named by the warning `subtitle_file_beside`.
 - `sheet apply` (MCP `sheet_apply`): `moveRange` now cuts and pastes, including across sheets and onto overlapping cells. References follow the moved cells. Merged cells go with them; a move that would split a merge is refused. Use `copyRange` to shift relative references.
 - The CLI and MCP save a formula such as `=B2:B5*2` as a dynamic array so Excel shows every result. Use `=@B2:B5*2` for one value.
 - MCP `sheet_read`: `cols` is a string of column letters (`A,C,E:G`), as `--cols` takes; its schema asked for a number, so no call could use it.

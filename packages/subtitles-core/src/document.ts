@@ -66,7 +66,7 @@ function readBlocks(text: string, format: BlockFormat): Partial<SubtitleDoc> {
       text: shown(text.slice(b.body, b.to), format),
     }
     if (format === 'srt') {
-      const n = Number(/^\s*(\d+)\s*[\r\n]/.exec(src.block)?.[1] ?? Number.NaN)
+      const n = srtNumber(src.block)
       if (i === 0) firstNumber = n
       else if (n !== firstNumber! + i) firstNumber = Number.NaN
     }
@@ -120,6 +120,8 @@ export function newDocument(format: SubtitleFormat): SubtitleDoc {
   return { ...EMPTY, ...start, format }
 }
 
+const srtNumber = (block: string) => Number(/^\s*(\d+)\s*[\r\n]/.exec(block)?.[1] ?? Number.NaN)
+
 /** an SRT, WebVTT or SBV cue; `number`: the one an SRT cue gets */
 function textBlock(doc: SubtitleDoc, cue: Cue, number: number | undefined): string {
   const format = doc.format as BlockFormat
@@ -170,13 +172,22 @@ export function writeDocument(doc: SubtitleDoc): string {
   if (doc.format === 'ttml') return writeTtml(doc)
   const ass = doc.format === 'ass' || doc.format === 'ssa'
   const out = joiner(doc, ass ? 1 : 2)
+  const own = (cue: Cue) => !!cue.src && cue.src.at >= 0
+  const taken = new Set(doc.cues.filter(own).map((cue) => srtNumber(cue.src!.block)))
+  /** among numbers out of order a new cue and a copy still need one, as SRT has it */
+  const numberOf = (cue: Cue, i: number): number | undefined => {
+    if (doc.firstNumber !== undefined) return doc.firstNumber + i
+    if (doc.format !== 'srt' || own(cue)) return undefined
+    let number = i + 1
+    while (taken.has(number)) number++
+    taken.add(number)
+    return number
+  }
   let near = doc.cues.find((cue) => cue.src)?.src?.block
   doc.cues.forEach((cue, i) => {
     const { src } = cue
     const at = src && src.at >= 0 ? src.at : undefined
-    // among numbers out of order a new cue still needs one, as SRT has it
-    const first = doc.firstNumber ?? (src || doc.format !== 'srt' ? undefined : 1)
-    const number = first === undefined ? undefined : first + i
+    const number = numberOf(cue, i)
     near =
       at !== undefined && untouched(cue) && doc.format !== 'srt'
         ? src!.block
