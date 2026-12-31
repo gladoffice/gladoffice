@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Cosa fa l’app Sottotitoli con ASS",
+      "h2": "Cosa fa l’Editor di sottotitoli con ASS",
       "list": [
         {
           "text": "Modifica il testo e i tempi. I codici restano visibili nel testo."
@@ -74,7 +74,7 @@
   "faq": [
     {
       "q": "GladOffice può mostrare i font e i colori di un file ASS?",
-      "a": "No. L’app Sottotitoli mostra i codici nel testo e le sole parole sull’immagine. Un lettore come VLC o mpv disegna gli stili, e GladOffice li conserva per lui quando salvi."
+      "a": "No. L’Editor di sottotitoli mostra i codici nel testo e le sole parole sull’immagine. Un lettore come VLC o mpv disegna gli stili, e GladOffice li conserva per lui quando salvi."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

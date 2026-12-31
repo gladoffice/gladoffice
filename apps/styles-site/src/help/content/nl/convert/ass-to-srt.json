@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je ASS-bestand openen",
-      "text": "Druk op **Ondertitels openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.ass`-bestand."
+      "text": "Druk op **Ondertiteleditor openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.ass`-bestand."
     },
     {
       "title": "Weghalen wat geen spraak is",

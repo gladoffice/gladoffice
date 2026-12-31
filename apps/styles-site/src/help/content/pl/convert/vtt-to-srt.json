@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz plik VTT",
-      "text": "Naciśnij **Otwórz Napisy** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.vtt` lub upuść go w oknie."
+      "text": "Naciśnij **Otwórz Edytor napisów** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.vtt` lub upuść go w oknie."
     },
     {
       "title": "Zapisz jako SRT",

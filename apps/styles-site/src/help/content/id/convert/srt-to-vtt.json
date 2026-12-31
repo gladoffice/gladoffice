@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas SRT Anda",
-      "text": "Tekan **Buka Subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.srt`, atau jatuhkan ke jendela."
+      "text": "Tekan **Buka Editor subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.srt`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai VTT",
@@ -63,7 +63,7 @@
     {
       "h2": "SRT lama dalam pengodean lain",
       "paragraphs": [
-        "Banyak berkas SRT disimpan dalam pengodean lama seperti Windows-1252, GB18030, atau Big5. Aplikasi Subtitel menampilkan pengodean yang dipakainya di baris status. Jika huruf terlihat salah, pilih pengodean yang benar di sana sebelum mengedit atau mengonversi. Berkas VTT selalu UTF-8, yang diharapkan browser."
+        "Banyak berkas SRT disimpan dalam pengodean lama seperti Windows-1252, GB18030, atau Big5. Editor subtitel menampilkan pengodean yang dipakainya di baris status. Jika huruf terlihat salah, pilih pengodean yang benar di sana sebelum mengedit atau mengonversi. Berkas VTT selalu UTF-8, yang diharapkan browser."
       ]
     }
   ],

@@ -70,7 +70,7 @@
     {
       "h2": "Ouverture des carnets",
       "paragraphs": [
-        "Déposez le `.ipynb` sur la fenêtre GladOffice ou choisissez Fichier › Ouvrir…. Il s’ouvre directement dans Carnet. Vous pouvez aussi choisir **Autres visionneuses** sur l’accueil, puis **Carnet**."
+        "Déposez le `.ipynb` sur la fenêtre GladOffice ou choisissez Fichier › Ouvrir…. Il s’ouvre directement dans Carnet. Vous pouvez aussi choisir **Autres visionneuses/éditeurs** sur l’accueil, puis **Carnet**."
       ]
     },
     {

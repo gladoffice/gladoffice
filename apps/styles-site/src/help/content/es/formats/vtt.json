@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Qué hace la aplicación Subtítulos con WebVTT",
+      "h2": "Qué hace el Editor de subtítulos con WebVTT",
       "list": [
         {
           "text": "Muestra los subtítulos en una tabla para corregir palabras y tiempos junto al vídeo vinculado. Los identificadores, los ajustes de cada subtítulo, las notas y los estilos permanecen en el archivo al guardar."

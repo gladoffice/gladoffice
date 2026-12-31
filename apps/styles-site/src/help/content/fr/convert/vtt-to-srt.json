@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez votre fichier VTT",
-      "text": "Appuyez sur **Ouvrir Sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.vtt`, ou déposez-le dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir Éditeur de sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.vtt`, ou déposez-le dans la fenêtre."
     },
     {
       "title": "Enregistrez en SRT",

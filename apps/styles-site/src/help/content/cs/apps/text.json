@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Převádějte data a titulky",
-      "text": "Soubor › Uložit jako… převádí JSON, YAML, TOML a XML mezi sebou (XML jen na JSON či YAML), zapisuje CSV z JSON nebo YAML, čte CSV a TSV do JSON, YAML či XML a převádí titulky SRT na WebVTT a zpět. Soubory titulků se nejprve otevřou v [aplikaci Titulky](apps/subtitles), která zapisuje více formátů. Soubor, který nelze zpracovat, se nezapíše a stavový řádek uvede důvod. Viz [CSV na JSON](convert/csv-to-json) a [XML na YAML](convert/xml-to-yaml)."
+      "text": "Soubor › Uložit jako… převádí JSON, YAML, TOML a XML mezi sebou (XML jen na JSON či YAML), zapisuje CSV z JSON nebo YAML, čte CSV a TSV do JSON, YAML či XML a převádí titulky SRT na WebVTT a zpět. Soubory titulků se nejprve otevřou v [Editoru titulků](apps/subtitles), který zapisuje více formátů. Soubor, který nelze zpracovat, se nezapíše a stavový řádek uvede důvod. Viz [CSV na JSON](convert/csv-to-json) a [XML na YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",

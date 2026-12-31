@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre tu archivo VTT",
-      "text": "Pulsa **Abrir Subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.vtt`, o suéltalo en la ventana."
+      "text": "Pulsa **Abrir Editor de subtítulos** en esta página, elige Archivo › Abrir… y selecciona el `.vtt`, o suéltalo en la ventana."
     },
     {
       "title": "Guarda como SRT",

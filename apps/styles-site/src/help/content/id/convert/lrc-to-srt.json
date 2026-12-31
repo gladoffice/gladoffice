@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka liriknya",
-      "text": "Tekan **Buka Subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.lrc`."
+      "text": "Tekan **Buka Editor subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.lrc`."
     },
     {
       "title": "Periksa waktu selesai",

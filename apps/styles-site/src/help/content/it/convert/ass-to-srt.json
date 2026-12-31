@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri il file ASS",
-      "text": "Premi **Apri Sottotitoli** su questa pagina, poi scegli File › Apri… e seleziona il file `.ass`."
+      "text": "Premi **Apri Editor di sottotitoli** su questa pagina, poi scegli File › Apri… e seleziona il file `.ass`."
     },
     {
       "title": "Togli ciò che non è parlato",

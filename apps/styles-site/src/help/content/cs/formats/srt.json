@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Co dělá aplikace Titulky s SRT",
+      "h2": "Co dělá Editor titulků s SRT",
       "list": [
         {
           "text": "Zobrazí titulky v tabulce, kde můžete opravit text, rozdělit a sloučit řádky a posunout, roztáhnout nebo synchronizovat časy vedle propojeného videa."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Mohu posunout všechny časy titulků najednou?",
-      "a": "Ano. V aplikaci Titulky posune příkaz Časování › **Posunout časy…** všechny titulky, nebo vybraný a všechny po něm. **Změnit rychlost…** je roztáhne pro jinou snímkovou frekvenci."
+      "a": "Ano. V Editoru titulků posune příkaz Časování › **Posunout časy…** všechny titulky, nebo vybraný a všechny po něm. **Změnit rychlost…** je roztáhne pro jinou snímkovou frekvenci."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

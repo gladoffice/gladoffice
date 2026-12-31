@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri il testo",
-      "text": "Premi **Apri Sottotitoli** su questa pagina, poi scegli File › Apri… e seleziona il file `.lrc`."
+      "text": "Premi **Apri Editor di sottotitoli** su questa pagina, poi scegli File › Apri… e seleziona il file `.lrc`."
     },
     {
       "title": "Controlla le fini",

@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "转换数据和字幕",
-      "text": "文件 › 另存为…可在JSON、YAML、TOML和XML之间互转（XML仅可转为JSON或YAML），将JSON或YAML写为CSV，将CSV和TSV读入JSON、YAML或XML，并在SRT字幕与WebVTT之间转换。字幕文件会先在[字幕应用](apps/subtitles)中打开，它能写出更多格式。无法解析的文件不会写入，状态栏会说明原因。参见[CSV转JSON](convert/csv-to-json)和[XML转YAML](convert/xml-to-yaml)。"
+      "text": "文件 › 另存为…可在JSON、YAML、TOML和XML之间互转（XML仅可转为JSON或YAML），将JSON或YAML写为CSV，将CSV和TSV读入JSON、YAML或XML，并在SRT字幕与WebVTT之间转换。字幕文件会先在[字幕编辑器](apps/subtitles)中打开，它能写出更多格式。无法解析的文件不会写入，状态栏会说明原因。参见[CSV转JSON](convert/csv-to-json)和[XML转YAML](convert/xml-to-yaml)。"
     },
     {
       "glyph": "languages",

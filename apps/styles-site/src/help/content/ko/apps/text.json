@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "데이터와 자막 변환",
-      "text": "파일 › 다른 이름으로 저장…은 JSON, YAML, TOML과 XML을 서로 변환하고(XML은 JSON 또는 YAML로만), JSON이나 YAML을 CSV로 기록하며, CSV와 TSV를 JSON, YAML 또는 XML로 읽고, SRT 자막과 WebVTT를 양방향으로 변환합니다. 자막 파일은 더 많은 형식을 쓰는 [자막 앱](apps/subtitles)에서 먼저 열립니다. 파싱할 수 없는 파일은 저장하지 않으며 상태 줄에 이유가 표시됩니다. [CSV를 JSON으로 변환](convert/csv-to-json) 및 [XML을 YAML로 변환](convert/xml-to-yaml)을 참조하세요."
+      "text": "파일 › 다른 이름으로 저장…은 JSON, YAML, TOML과 XML을 서로 변환하고(XML은 JSON 또는 YAML로만), JSON이나 YAML을 CSV로 기록하며, CSV와 TSV를 JSON, YAML 또는 XML로 읽고, SRT 자막과 WebVTT를 양방향으로 변환합니다. 자막 파일은 더 많은 형식을 쓰는 [자막 편집기](apps/subtitles)에서 먼저 열립니다. 파싱할 수 없는 파일은 저장하지 않으며 상태 줄에 이유가 표시됩니다. [CSV를 JSON으로 변환](convert/csv-to-json) 및 [XML을 YAML로 변환](convert/xml-to-yaml)을 참조하세요."
     },
     {
       "glyph": "languages",

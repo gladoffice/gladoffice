@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Cosa fa l’app Sottotitoli con SRT",
+      "h2": "Cosa fa l’Editor di sottotitoli con SRT",
       "list": [
         {
           "text": "Mostra i sottotitoli in una tabella per correggere il testo, dividere e unire righe e spostare, dilatare o sincronizzare i tempi accanto al video collegato."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Posso spostare tutti i tempi dei sottotitoli insieme?",
-      "a": "Sì. Nell’app Sottotitoli, Temporizzazione › **Sposta i tempi…** sposta tutti i sottotitoli, oppure quello selezionato e tutti i successivi. **Cambia velocità…** li dilata per un’altra frequenza dei fotogrammi."
+      "a": "Sì. Nell’Editor di sottotitoli, Temporizzazione › **Sposta i tempi…** sposta tutti i sottotitoli, oppure quello selezionato e tutti i successivi. **Cambia velocità…** li dilata per un’altra frequenza dei fotogrammi."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

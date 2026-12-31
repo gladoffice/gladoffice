@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz plik SRT",
-      "text": "Naciśnij **Otwórz Napisy** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.srt` lub upuść go w oknie."
+      "text": "Naciśnij **Otwórz Edytor napisów** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.srt` lub upuść go w oknie."
     },
     {
       "title": "Zapisz jako VTT",
@@ -63,7 +63,7 @@
     {
       "h2": "Stare pliki SRT w innych kodowaniach",
       "paragraphs": [
-        "Wiele plików SRT zapisano w starszym kodowaniu, takim jak Windows-1252, GB18030 lub Big5. Aplikacja Napisy pokazuje użyte kodowanie w wierszu stanu. Jeśli litery wyglądają źle, wybierz tam właściwe kodowanie przed edycją lub konwersją. VTT zawsze ma UTF-8, którego oczekują przeglądarki."
+        "Wiele plików SRT zapisano w starszym kodowaniu, takim jak Windows-1252, GB18030 lub Big5. Edytor napisów pokazuje użyte kodowanie w wierszu stanu. Jeśli litery wyglądają źle, wybierz tam właściwe kodowanie przed edycją lub konwersją. VTT zawsze ma UTF-8, którego oczekują przeglądarki."
       ]
     }
   ],

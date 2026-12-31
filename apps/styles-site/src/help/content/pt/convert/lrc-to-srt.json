@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra a letra",
-      "text": "Pressione **Abrir Legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.lrc`."
+      "text": "Pressione **Abrir Editor de legendas** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.lrc`."
     },
     {
       "title": "Confira os finais",

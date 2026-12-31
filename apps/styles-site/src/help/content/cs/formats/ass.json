@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Co dělá aplikace Titulky s ASS",
+      "h2": "Co dělá Editor titulků s ASS",
       "list": [
         {
           "text": "Upravuje text a časy. Kódy zůstávají v textu viditelné."
@@ -74,7 +74,7 @@
   "faq": [
     {
       "q": "Umí GladOffice zobrazit písma a barvy souboru ASS?",
-      "a": "Ne. Aplikace Titulky ukazuje kódy v textu a prostá slova na obraze. Styly vykresluje přehrávač, například VLC nebo mpv, a GladOffice je pro něj při uložení zachová."
+      "a": "Ne. Editor titulků ukazuje kódy v textu a prostá slova na obraze. Styly vykresluje přehrávač, například VLC nebo mpv, a GladOffice je pro něj při uložení zachová."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

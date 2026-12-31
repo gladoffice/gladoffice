@@ -70,7 +70,7 @@
     {
       "h2": "Abrir archivos de cuaderno",
       "paragraphs": [
-        "Suelta el `.ipynb` sobre la ventana de GladOffice o elige Archivo › Abrir…. El archivo va directamente a Cuaderno. También puedes elegir **Otros visores** en Inicio y después **Cuaderno**."
+        "Suelta el `.ipynb` sobre la ventana de GladOffice o elige Archivo › Abrir…. El archivo va directamente a Cuaderno. También puedes elegir **Otros visores/editores** en Inicio y después **Cuaderno**."
       ]
     },
     {

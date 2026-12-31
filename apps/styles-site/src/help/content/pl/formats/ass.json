@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Co aplikacja Napisy robi z ASS",
+      "h2": "Co Edytor napisów robi z ASS",
       "list": [
         {
           "text": "Edytuje tekst i czasy. Kody pozostają widoczne w tekście."
@@ -78,7 +78,7 @@
   "faq": [
     {
       "q": "Czy GladOffice pokazuje czcionki i kolory z pliku ASS?",
-      "a": "Nie. Aplikacja Napisy pokazuje kody w tekście, a na obrazie same słowa. Odtwarzacz taki jak VLC lub mpv rysuje style, a GladOffice zachowuje je dla niego przy zapisie."
+      "a": "Nie. Edytor napisów pokazuje kody w tekście, a na obrazie same słowa. Odtwarzacz taki jak VLC lub mpv rysuje style, a GladOffice zachowuje je dla niego przy zapisie."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

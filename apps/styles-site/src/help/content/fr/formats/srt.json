@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Ce que fait l’application Sous-titres avec le SRT",
+      "h2": "Ce que fait l’Éditeur de sous-titres avec le SRT",
       "list": [
         {
           "text": "Affiche les sous-titres dans un tableau pour corriger le texte, scinder et fusionner des lignes, et décaler, étirer ou synchroniser les temps à côté de la vidéo liée."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Puis-je décaler tous les sous-titres d’un coup ?",
-      "a": "Oui. Dans l’application Sous-titres, Minutage › **Décaler les temps…** déplace tous les sous-titres, ou celui sélectionné et tous les suivants. **Modifier la vitesse…** les étire pour une autre cadence d’images."
+      "a": "Oui. Dans l’Éditeur de sous-titres, Minutage › **Décaler les temps…** déplace tous les sous-titres, ou celui sélectionné et tous les suivants. **Modifier la vitesse…** les étire pour une autre cadence d’images."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

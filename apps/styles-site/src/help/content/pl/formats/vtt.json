@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Co aplikacja Napisy robi z WebVTT",
+      "h2": "Co Edytor napisów robi z WebVTT",
       "list": [
         {
           "text": "Pokazuje napisy w tabeli, aby poprawiać słowa i czasy obok połączonego wideo. Identyfikatory, ustawienia napisów, notatki i style pozostają w pliku po zapisaniu."

@@ -70,7 +70,7 @@
     {
       "h2": "Membuka berkas notebook",
       "paragraphs": [
-        "Jatuhkan berkas `.ipynb` ke jendela GladOffice, atau pilih File › Buka…. Berkas langsung dibuka di aplikasi Notebook. Anda juga dapat memilih **Penampil lain** di Beranda, lalu **Notebook**."
+        "Jatuhkan berkas `.ipynb` ke jendela GladOffice, atau pilih File › Buka…. Berkas langsung dibuka di aplikasi Notebook. Anda juga dapat memilih **Penampil/editor lain** di Beranda, lalu **Notebook**."
       ]
     },
     {
