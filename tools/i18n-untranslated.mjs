@@ -243,6 +243,15 @@ export const SETS = [
       tail: ' satisfies Record<keyof typeof en, string>\n',
     },
   })),
+  // signing in to publish, for the Publish dialog and the content manager (publish-sign-in.md)
+  {
+    en: 'packages/ui/src/sign-in-strings/locales/en.ts',
+    dir: 'packages/ui/src/sign-in-strings/locales',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
   // why a file does not open (docs-encrypted-files.md)
   {
     en: 'packages/ui/src/open-errors/en.ts',

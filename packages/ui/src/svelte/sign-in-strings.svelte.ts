@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The texts of signing in to publish, for the Publish dialog and the content manager
-// (docs/spec/publish-sign-in.md, 2). A language has a file once its translation is delivered; until
-// then it shows English.
+// (docs/spec/publish-sign-in.md, 2).
 import type { Params } from '@gladoffice/i18n'
 import type { PublishFailure } from '@gladoffice/platform/publish-site'
 import type { SignInService } from '@gladoffice/platform/sign-in'

@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  signInWith: 'כניסה באמצעות {service}',
+  useToken: 'שימוש באסימון גישה במקום זאת',
+  signedInAs: 'מחובר בשם {name}',
+  signedIn: 'מחובר',
+  signOut: 'יציאה מהחשבון',
+  enterCode: 'יש להזין את הקוד הזה ב-GitHub:',
+  copy: 'העתקה',
+  copied: 'הועתק',
+  openService: 'פתיחת {service}',
+  waiting: 'ממתין ל-{service}…',
+  cancel: 'ביטול',
+  goBack: 'יש לחזור ל-GladOffice. אפשר לסגור את הדף הזה.',
+  session: 'מחזיק המפתחות של המערכת אינו זמין: הכניסה נשמרת עד לסגירת GladOffice.',
+  failedDenied: 'הכניסה נדחתה.',
+  failedExpired: 'הזמן לכניסה עבר. יש לנסות שוב.',
+  failedPort: 'תוכנה אחרת במחשב הזה חוסמת את הכניסה. יש לסגור אותה או להשתמש באסימון גישה.',
+  failedOffline: 'לא ניתן להתחבר ל-{service}. יש לבדוק את החיבור.',
+  failedBusy: '{service} עמוס. יש לנסות שוב מאוחר יותר.',
+  failed: 'הכניסה נכשלה: {error}',
+  signedOut: 'תוקף הכניסה פג. יש להיכנס שוב.',
+  repository: 'מאגר',
+  chooseRepository: 'בחירת מאגר',
+  loading: 'טוען…',
+  createRepository: 'יצירת מאגר',
+  allowRepository: 'מתן הרשאה ל-GladOffice להשתמש במאגר',
+  noRepository:
+    'ל-GladOffice אין עדיין הרשאה להשתמש באף מאגר. יש לבחור מאגר ב-GitHub או ליצור אחד תחילה.',
+  repositoryRefused:
+    'ל-GladOffice אין הרשאה לכתוב במאגר הזה. יש לבחור אותו דרך ״מתן הרשאה ל-GladOffice להשתמש במאגר״.',
+  account: 'חשבון',
+  chooseAccount: 'בחירת חשבון',
+  accountRefused: 'Cloudflare לא אפשר זאת. יש לצאת מהחשבון ואז להיכנס לחשבון הנכון.',
+  tokenPage: 'פתיחת דף האסימונים ב-GitHub',
+  tokenRepository: 'יש לבחור שם את המאגר וליצור את האסימון.',
+  tokenPaste: 'יש להדביק כאן את האסימון.',
+  importSteps: 'יש לבחור שם את GitHub ואת {repository}, ואז ללחוץ על Save and Deploy.',
+} satisfies Record<keyof typeof en, string>
