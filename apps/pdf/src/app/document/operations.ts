@@ -84,8 +84,8 @@ const edits = {
   addLink,
   markTextRedaction,
   markAreaRedaction,
-  attach(doc: PdfDocument, files: { name: string; bytes: Uint8Array }[]) {
-    for (const { name, bytes } of files) addAttachment(doc, name, bytes);
+  attach(doc: PdfDocument, files: { name: string; bytes: Uint8Array; description?: string }[]) {
+    for (const { name, bytes, description } of files) addAttachment(doc, name, bytes, description);
   },
   deleteAttachment,
   writeBookmarks,

@@ -235,9 +235,9 @@ it.each(['plain', 'protected', 'signed'])(
       change(doc);
       const onPage = saveDocument(doc);
       doc.dispose();
-      FakePdfiumWorker.ran = [];
+      FakePdfiumWorker.did = [];
       expect(await ask(), name).toBe(true);
-      expect(FakePdfiumWorker.ran, name).toEqual(['edit']);
+      expect(FakePdfiumWorker.did, name).toEqual(['edit']);
       const [worker, page] = await Promise.all(
         [bytesNow(), onPage].map(async (bytes) =>
           sameMade(password ? await readable(bytes, password) : sameId(bytes)),
@@ -256,7 +256,7 @@ it.each(['plain', 'protected', 'signed'])(
 it('a new annotation made in the worker is selected', async () => {
   await open();
   expect(await annotationActions.create(2, NOTE)).toBe(true);
-  expect(FakePdfiumWorker.ran).toEqual(['edit']);
+  expect(FakePdfiumWorker.did).toEqual(['edit']);
   expect(annotationStore.getState().selected).toMatchObject({ pageIndex: 2, index: 0 });
 });
 
@@ -264,7 +264,7 @@ it('a document protected in the worker opens with its password', async () => {
   await open();
   const options = { userPassword: 'a', ownerPassword: 'b', permissions: 4 };
   expect(await protectActions.protect(options)).toBe(true);
-  expect(FakePdfiumWorker.ran).toEqual(['edit']);
+  expect(FakePdfiumWorker.did).toEqual(['edit']);
   expect(documentStore.getState().password).toBe('a');
   await expect(PdfDocument.open(bytesNow())).rejects.toMatchObject({ code: 'NEEDS_PASSWORD' });
   expect(names()[0]).toBe('P01');
@@ -276,7 +276,7 @@ it('a note that the worker has no memory for is made on the page', async () => {
     throw new PdfError('OUT_OF_MEMORY', 'full');
   };
   expect(await annotationActions.create(2, NOTE)).toBe(true);
-  expect(FakePdfiumWorker.ran).toEqual(['edit']);
+  expect([FakePdfiumWorker.ran, FakePdfiumWorker.did]).toEqual([['edit'], []]);
   expect([steps(), uiStore.getState().errorDialog]).toEqual([1, null]);
 });
 

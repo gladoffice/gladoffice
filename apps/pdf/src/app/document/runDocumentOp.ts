@@ -46,6 +46,9 @@ export class DocumentOpCancelled extends Error {
   }
 }
 
+/** The person edited the page meanwhile: a typed change is made again, any other is abandoned. */
+class DocumentOpOvertaken extends DocumentOpCancelled {}
+
 /** A mutation committed, but its acknowledgement failed. Never retry as an unchanged edit. */
 export class DocumentOpCommittedError extends Error {
   constructor() {
@@ -78,11 +81,11 @@ function captureDocumentOp(guard: DocumentOpGuard): () => void {
       !doc ||
       doc.isDisposed ||
       current.doc !== doc ||
-      current.sourceGeneration !== sourceGeneration ||
-      current.revision !== revision ||
-      current.pageRevisions !== pageRevisions
+      current.sourceGeneration !== sourceGeneration
     )
       throw new DocumentOpCancelled();
+    if (current.revision !== revision || current.pageRevisions !== pageRevisions)
+      throw new DocumentOpOvertaken();
   };
 }
 
@@ -150,39 +153,49 @@ async function commitOp(
     password: string | undefined,
   ) => Promise<Uint8Array>,
 ): Promise<boolean> {
+  const once = async (): Promise<boolean> => {
+    // edits typed before the operation land first: they are not a change during it
+    if (!(await settleTextEdits()) && !guard.typing) return false;
+    const st = documentStore.getState();
+    if (!st.doc || !st.file) return false;
+    const assertCurrent = captureDocumentOp(guard);
+    assertCurrent();
+    const editBase = unrecordedEditBase();
+    const before = await currentDocumentBytes();
+    if (!before) return false;
+    assertCurrent();
+    const after = await produce(before, assertCurrent, st.password);
+    // a word still being composed, or waiting for its font, would go with the old document
+    if (guard.typing) await settleTextEdits();
+    assertCurrent();
+    if (after === before) return true;
+    const committed = await documentStore
+      .getState()
+      .replaceBytes(after, guard.password, assertCurrent, (document) => {
+        acknowledgeCommit(
+          label,
+          editBase && !sameBytes(editBase, before) ? editBase : null,
+          before,
+          st.password,
+          after,
+          document,
+          guard,
+          st.sourceGeneration,
+        );
+      });
+    const current = documentStore.getState();
+    return (
+      !!committed && current.doc === committed && current.sourceGeneration === st.sourceGeneration
+    );
+  };
   try {
     return await takeTurn(guard.typing ? 'typing' : label, async () => {
-      // edits typed before the operation land first: they are not a change during it
-      if (!(await settleTextEdits())) return false;
-      const st = documentStore.getState();
-      if (!st.doc || !st.file) return false;
-      const assertCurrent = captureDocumentOp(guard);
-      assertCurrent();
-      const editBase = unrecordedEditBase();
-      const before = await currentDocumentBytes();
-      if (!before) return false;
-      assertCurrent();
-      const after = await produce(before, assertCurrent, st.password);
-      assertCurrent();
-      if (after === before) return true;
-      const committed = await documentStore
-        .getState()
-        .replaceBytes(after, guard.password, assertCurrent, (document) => {
-          acknowledgeCommit(
-            label,
-            editBase && !sameBytes(editBase, before) ? editBase : null,
-            before,
-            st.password,
-            after,
-            document,
-            guard,
-            st.sourceGeneration,
-          );
-        });
-      const current = documentStore.getState();
-      return (
-        !!committed && current.doc === committed && current.sourceGeneration === st.sourceGeneration
-      );
+      for (;;)
+        try {
+          return await once();
+        } catch (error) {
+          if (!guard.typing || !(error instanceof DocumentOpOvertaken)) throw error;
+        }
     });
   } catch (e) {
     if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
