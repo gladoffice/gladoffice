@@ -1067,4 +1067,18 @@ describe('a deck that lists a slide whose part is missing', () => {
       )
     expect(list(unzipSync(bytes))[2]).toBe(list(unzipSync(base.bytes))[2])
   })
+
+  it('a copy in the place of a deleted slide is there, also where the list declares a namespace', async () => {
+    const zip = fixture()
+    edit(zip, 'ppt/presentation.xml', (xml) =>
+      xml.replace(
+        '<p:sldIdLst>',
+        '<p:sldIdLst xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
+      ),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    doc.pages.splice(3, 1, clonePageWithNewIds(doc.pages[4]!))
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(shown((await importPptx(bytes)).doc.pages)).toEqual(shown(doc.pages))
+  })
 })
