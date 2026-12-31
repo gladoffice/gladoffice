@@ -735,7 +735,8 @@ it('one of two values put back after separate saves has its formula again, also 
     ([path, part]) => /chart\d+\.xml$/.test(path) && strFromU8(part).includes("'Sheet1'!$B$2"),
   )
   expect(quoted).toHaveLength(3)
-  let { doc, base } = await open(zipSync(zip))
+  const { doc: opened, base } = await open(zipSync(zip))
+  let doc = opened
   let last = base.bytes
   /** the cells B2 and B3 of each chart's workbook after a save: a formula or a value */
   const saved = async (change: (chart: ChartElement['chart']) => void) => {
