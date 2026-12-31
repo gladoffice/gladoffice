@@ -144,6 +144,12 @@ an editor's mount error or `onOpenFailed` becomes the tab's failure screen. Docs
 PDF, Design and Slides run in same-origin `editor.html` iframes, Code & Text and Music in
 the shell page, so a parse on any of their page threads freezes the whole window.
 
+A Word file whose list part (`word/numbering.xml`) ends in the middle opens with its text and the
+lists that are whole, and a notice; a save writes that part whole again and keeps the rest
+(`packages/docx-engine/src/glad/cut-lists.ts`; `opens with its text and the lists that are whole, and
+says so`, `a save writes a whole list part and keeps everything else`). A main part without a body
+stays refused.
+
 A small zip read whole goes through `@gladoffice/platform/unzip-capped`: the whole central
 directory is checked against its caps (each entry, the total, the count) before any entry
 is expanded, and each entry must expand to exactly the size it declares, never cut short
