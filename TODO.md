@@ -1954,7 +1954,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Templates: matching by section (the shared search vocabulary, dcdd903725, and responsive website HTML are done) (2026-10-17)
 - [ ] Mobile app: signing, licence notices, backup rules; wording that never mentions browser/CORS; slow writes of large files (2026-10-22) — spec: docs/spec/mobile.md
 - [ ] Mobile app: iOS (needs a Mac); method 2 over the local network (2026-10-17)
-- [ ] `docs/HANDOVER.md`: sections for music, motion, the template site and the bridge (today only a short summary in §1.1) (2026-10-25)
+- [x] `docs/HANDOVER.md`: sections for music, motion, the template site and the bridge (3.9 to 3.12, 2026-12-31)
 - [x] CLI/MCP: large files are slow: a 200,000-row CSV took 68 s through create_xlsx/sheet tools; measure where the time goes and speed it up (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP) — "CLI: a large workbook is opened, read and written once" (2026-12-30); what is left: `sheet read` of a small range still has the engine read the whole sheet
 - [x] CLI/MCP: many single `setCell` ops on a large sheet: 20 ops on 320,000 cells 48 → 15 s of CPU, 100 ops 13 s (2026-12-30, "CLI: many single cell ops no longer copy the sheet's cells each time")
 - [x] CLI/MCP: render Word and Excel files headless (offline), today `unsupported` outside the app (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP) — both render offline through a local Chrome since 2026-11-18; for a computer with no browser a design with size and cost is written, not built (2026-12-30): docs/spec/conversions.md, Word and Excel pages without a browser
