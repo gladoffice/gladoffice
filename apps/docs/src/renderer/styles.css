@@ -2086,7 +2086,15 @@ th.cell-rev-del {
   /* classic (non-overlay) scrollbars change clientWidth as they come and go,
      which would make the zoom auto-refit oscillate — reserve the gutter */
   scrollbar-gutter: stable;
-  padding: 26px 24px min(140px, 25%, 15vh); /* capped: a short phone (docs-status-responsive-ui.md) */
+  padding: 26px 24px 0;
+}
+
+/* the room to scroll past the last page: as padding it would set a least height, and a short
+   phone's viewport would draw over the status bar (docs-status-responsive-ui.md) */
+.editor-scroll:not(.start-screen-host)::after {
+  content: '';
+  display: block;
+  padding-bottom: min(140px, 25%);
 }
 
 .editor-scroll.image-drop-target .doc-page {
@@ -7824,6 +7832,10 @@ body.docs-crop-active
     height: auto !important;
     padding: 0 !important;
     background: none !important;
+  }
+
+  .editor-scroll::after {
+    display: none !important;
   }
 
   .doc-zoom {
