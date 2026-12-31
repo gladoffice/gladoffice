@@ -34,6 +34,7 @@ vi.mock('../../src/lib/install.svelte', () => ({
 }))
 
 const { Tab } = await import('../../src/lib/workspace.svelte')
+const { markMotionLevel } = await import('@gladoffice/platform/motion-level')
 const { default: EditorPanel } = await import('../../src/components/EditorPanel.svelte')
 
 const components: ReturnType<typeof mount>[] = []
@@ -91,4 +92,18 @@ it('an editor mounted by the real handler hears one offer, and one more only whe
   flushSync()
   expect(oneOffers()).toHaveLength(2)
   expect(twoOffers()).toHaveLength(1)
+})
+
+it("an editor's frame carries the page's motion level and follows its changes", () => {
+  markMotionLevel('off')
+  const tab = new Tab('t-motion', 'docs', 'Motion', undefined, false)
+  panel(tab)
+  // jsdom loads no page into the frame
+  const page = document.implementation.createHTMLDocument()
+  Object.defineProperty(tab.frame!, 'contentDocument', { value: page })
+  tab.frame!.dispatchEvent(new Event('load'))
+  expect(page.documentElement.dataset.motion).toBe('off')
+  markMotionLevel('full')
+  expect(page.documentElement.dataset.motion).toBe('full')
+  markMotionLevel(null)
 })

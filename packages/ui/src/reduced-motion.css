@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The interface holds still at reduced and no motion: one rule for the shell's page and every
+   editor's frame, which the shell marks with its level (docs/spec/shell.md, Interface motion).
+   The id only gives the rule its weight: it wins over every component's rule and loses to an
+   inline style, which is where a document's own motion is written; a drawing's content is
+   left out too. A wait that must stay hidden at first names its own still form. */
+:root:is([data-motion='reduced'], [data-motion='off']) :not(#reduced-motion, svg *),
+:root:is([data-motion='reduced'], [data-motion='off']) :not(#reduced-motion, svg *)::before,
+:root:is([data-motion='reduced'], [data-motion='off']) :not(#reduced-motion, svg *)::after {
+  transition: none;
+  animation: var(--reduced-animation, none);
+  scroll-behavior: auto;
+}
