@@ -46,10 +46,15 @@ export async function makeGeneratedSeeds(harness, work) {
   for (let i = 1; i <= 40; i++)
     rows.push(`Item ${i},${i * 3.5},2026-01-${(i % 28) + 1},"say ""hi"", ok"`)
   writeFileSync(join(work, 'seed.csv'), `${rows.join('\r\n')}\r\n`)
-  // a small zip of a few files for the archive viewer
+  // a small zip of a few files for the archive viewer; one names a place outside its folder,
+  // which no damage would write
   writeFileSync(
     join(work, 'seed.zip'),
-    zipSync({ 'a.txt': strToU8('hello'), 'dir/b.csv': strToU8(rows.join('\n')) }),
+    zipSync({
+      'a.txt': strToU8('hello'),
+      'dir/b.csv': strToU8(rows.join('\n')),
+      '../beside.txt': strToU8('outside'),
+    }),
   )
   // an uncompressed 4 x 2 TGA (the repository has none)
   const tga = new Uint8Array(18 + 4 * 2 * 3)
