@@ -67,6 +67,10 @@ export interface EffectContext {
    * timing, steps and springs included (easing.ts `runtimeEasing`; set when compiled)
    */
   ease?: string
+  /** a shape without an outline (ShapeBody draws a stroke only with a width) */
+  bare?: true
+  /** WordArt's warped text: a picture, with no words or letters to move */
+  warped?: true
   // batch 2 (docs/spec/motion.md, 9.10)
   /**
    * a chart's type, number of categories and first series (its parts are `part`); every
@@ -111,6 +115,8 @@ export interface Kid {
   type: string
   /** the length of its own stroke (a line, a connector, a shape's outline), px */
   length?: number
+  /** a shape without an outline */
+  bare?: true
   /** its stroke colour */
   ink?: string
   /** a text box's number of characters (spaces left out) */

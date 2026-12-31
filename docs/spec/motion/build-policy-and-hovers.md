@@ -617,3 +617,71 @@ come 40-85 ms apart and a line break pauses`, `a grapheme is half in focus 70 ms
 burst`, `a long text is paced to end with the step`, `the dot rides after the last grapheme
 shown and fades when the text is in`, `the same seed streams the same`, `reduced motion fades
 it in as the typewriter`, `addAnimation takes text-stream for a text box only`.
+
+### 9.38 The families' last effects (2026-12-31)
+
+The ids the families named without a module (9.20). Each is one module like its neighbours,
+played by the same keyframes, overlays, masks, segments and pieces in the editor's preview, the
+video export and exported pages. `descend` is not built.
+
+| Id             | Kind     | Params (defaults)                         | How                                                                                                                                                                                                                                                                                                                                                                                                                                       | Reduced | PPTX         |
+| -------------- | -------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------ |
+| `scan`         | entrance | `from` top, `color` `#8fe9ff`, 1200 ms    | a bar (60 px at 1080, at most a quarter of the way) crosses from `from`; the clip's edge is the bar's bright front, and the bar leaves the box after it (the neighbour `row-build` has no bar and moves in rows)                                                                                                                                                                                                                          | fade    | wipe (lossy) |
+| `brush-write`  | entrance | 1200 ms; the step's `split` by letter     | word after word, each taking its share of the run by its length, uncovered along its reading direction (from the right in Arabic and Hebrew words) by a clip of nine seeded bristles that part as the brush sets down and close as it lifts (the neighbour `chalk-write` goes letter by letter with a straight edge and a wobble)                                                                                                         | fade    | wipe (lossy) |
+| `contour-rise` | entrance | `stagger` 120, 1200 ms                    | on a group each contour draws on (`draw-on`; a child without a stroke or an outline fades), the largest box, the lowest level, first, whatever the document's order (`inscribe` keeps that order); a lone stroke draws on; anything else, a shape without an outline too, arrives through the mask `contour-rise`: a seeded relief in eight levels, each drawn round its middle. The levels are the mask's own, not read from the picture | fade    | fade (lossy) |
+| `gate-weave`   | loop     | `amount` 1.2 px at 1080, 2000 ms          | held at 24 frames a second (a period over 2.5 s in 60 frames): two seeded waves of whole turns a period within `amount`, the brightness within 2 %, and on a picture two specks of dust a period, two frames each. A picture moves inside its frame, enlarged past the weave. Half a pixel, as 2.9 first had it, cannot be seen; the grain is the film setting's or `shader-bg` `film-grain`'s                                            | none    | left out     |
+| `neon-hum`     | loop     | `glow` 5 px, 8000 ms                      | the glow breathes about every two seconds with the brightness up 6 %; one seeded double dip a period (60 ms each, to 0.55, 210 ms apart: under three flashes a second; a period under a second has none); at rest at the period's ends                                                                                                                                                                                                    | none    | left out     |
+| `rack-focus`   | camera   | `amount` 0.005 of the page width, 1200 ms | the focus goes from depth −1 to the page plane; an element's blur is its distance from the focus times `amount`, so the far layer starts sharp and ends soft and a layer between is sharp on the way. It plays when the page opens, not over its whole time, and holds. A far picture grows under its frame so the blur leaves no soft edge. Page furniture (depth null) stays sharp                                                      | none    | static       |
+
+`grid-scroll` is not an effect of its own: it is the look `grid-floor` of `shader-bg` (9.14), a
+perspective floor whose lines pass every two seconds. The synthwave voice names it among its
+showpieces, under 7.12's gate; its loop is the family's `neon-hum`.
+
+A glow is drawn in `currentColor` on the element's own box, while a text's colour is set on a
+node inside it, so `neon-on`, `fire-flicker` and `glow-up` glowed in the page's text colour, black
+as a rule. The box of an element with one of them (and `neon-hum`) now has the colour of its text,
+or of its shape's fill, else outline (`glowColor`).
+
+Auto-animate plays `gate-weave` on the page's hero picture and `neon-hum` on its title. Not
+built: a choice of the two depths of `rack-focus` (two new controls, two new file fields).
+
+Acceptance (`animation/family-effects.test.ts`): `scan uncovers the element behind a bar that
+keeps to the edge and leaves the box`, `scan comes from the side asked for and takes a hex colour
+only`, `brush-write writes word after word, a longer word for longer`, `brush-write's edge is
+ragged on the way, hides the word before and clears it after`, `brush-write runs from the right in
+Arabic`, `contour-rise draws a group from its outermost contour in`, `contour-rise draws a lone
+line on and takes a picture level by level`, `rack-focus pulls from the far layer to the page plane
+and holds there`, `rack-focus keeps a far picture in its frame while it blurs`, `gate-weave holds
+24 frames a second, stays within its amount and loops at rest`, `gate-weave moves a picture in its
+frame, enlarged past the weave`, `neon-hum breathes and flickers twice a period, no faster than
+three a second`, `a glow takes the text's or the shape's own colour`, `synthwave has its floor grid
+as a shader look; its loop is the family hum`, `reduced: the two loops do not play; the entrances
+fade`.
+
+### 9.39 A text's exit by line, word or letter (2026-12-31)
+
+`fade-out`, the four `fly-out-*` and `zoom-out` take `split`: `none` (the default: the text as
+one), `line`, `word` or `grapheme`, and `stagger` (ms between segments, 0–500, default 40; it
+shrinks so that every segment keeps at least half of the step). Each segment leaves as the whole
+text does: the same way, distance and easing. Text boxes only: on anything else, on WordArt's
+warped text and with an unknown value, the element leaves as one. A stop-motion easing
+(`on-twos`, `on-threes`) does not step the segments, as in the text entrances.
+
+- `split` is a parameter, not the step's own `split` field, which these effects never read, so no
+  existing document changes.
+- Segments wrap the text anew, so in the player a split exit is mounted when it starts, not at
+  the start of the page as other steps are: the entrance's segments keep playing until then, and
+  one that is still playing gives way (in the video export too). At its
+  end the text is hidden as after any exit. The video export draws the segments from the text's
+  pictures, as an entrance's.
+- Reduced motion: the text fades as one. PowerPoint: the exit of the whole text, without the
+  segments; its export does not list this yet.
+- The Animate panel shows Split and Stagger for these exits when only text boxes are selected.
+  `addAnimation` and `setAnimation` take both in `params` (`guide effects`).
+
+Acceptance (`animation/effects/exit-split.test.ts`): `an exit split by word moves each word as
+the whole text leaves, in turn`, `an exit without a split, or on a shape, leaves as one`,
+`reduced: a split exit fades as one`, `a split exit on warped text leaves as one: its
+letters are the picture's`, `an entrance that ends during a split exit leaves the exit's words`, `a split exit leaves the entrance's segments alone until it
+starts (sampler)`, `mounts when it starts, not over the entrance's segments, and hides the text at
+its end`.

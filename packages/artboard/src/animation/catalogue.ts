@@ -19,6 +19,7 @@ import type { MotionKind } from './registry'
 import {
   AXES,
   DRAW_WAYS,
+  EXIT_SPLIT,
   IRIS_SHAPES,
   LINE_STYLES,
   ORIGIN_POINTS,
@@ -38,6 +39,7 @@ import {
 } from './catalogue-params'
 import { AXIS_LENS, AXIS_MORPH, AXIS_WAVE } from './catalogue-axis'
 import { CAMERA_ROWS } from './catalogue-camera'
+import { FAMILY_ROWS, SHADER_ROW } from './catalogue-family'
 import { TRANSITION_ROWS } from './catalogue-transitions'
 import { CARD_FLIP_AXES } from './catalogue-turn'
 import type { ParamSpec, PreviewSample, Trigger } from './catalogue-types'
@@ -383,17 +385,17 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   }),
 
   // exit
-  row('fade-out', 'exit', 'Fade', 'Fades out.'),
+  row('fade-out', 'exit', 'Fade', 'Fades out.', EXIT_SPLIT),
   row('disappear', 'exit', 'Disappear', 'Disappears at once.'),
-  row('fly-out-down', 'exit', 'Fly out down', 'Flies out through the bottom.'),
-  row('fly-out-up', 'exit', 'Fly out up', 'Flies out through the top.'),
-  row('fly-out-left', 'exit', 'Fly out to left', 'Flies out to the left.'),
-  row('fly-out-right', 'exit', 'Fly out to right', 'Flies out to the right.'),
+  row('fly-out-down', 'exit', 'Fly out down', 'Flies out through the bottom.', EXIT_SPLIT),
+  row('fly-out-up', 'exit', 'Fly out up', 'Flies out through the top.', EXIT_SPLIT),
+  row('fly-out-left', 'exit', 'Fly out to left', 'Flies out to the left.', EXIT_SPLIT),
+  row('fly-out-right', 'exit', 'Fly out to right', 'Flies out to the right.', EXIT_SPLIT),
   row('wipe-out', 'exit', 'Wipe', 'Covered by a straight edge from one side.', {
     // the side the edge starts from, like the wipe in's (motion.md 2.1)
     params: [from('to')],
   }),
-  row('zoom-out', 'exit', 'Zoom', 'Shrinks away while fading out.'),
+  row('zoom-out', 'exit', 'Zoom', 'Shrinks away while fading out.', EXIT_SPLIT),
   row('shrink-turn', 'exit', 'Shrink & turn', 'Shrinks and turns as it leaves.'),
 
   // loops
@@ -969,33 +971,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('lamp-flicker', 'loop', 'Lamp flicker', 'Wavers like a candle, now and then dipping.', {
     params: [percent('depth', 'Dip', 0, 1, 0.05)],
   }),
-  row(
-    'shader-bg',
-    'loop',
-    'Shader background',
-    'A slow generated background: aurora, clouds, stars and more.',
-    {
-      only: ['shape'],
-      params: [
-        choice('preset', 'Look', [
-          { value: 'aurora', label: 'Aurora' },
-          { value: 'mesh-gradient', label: 'Mesh gradient' },
-          { value: 'flow-field', label: 'Flow field' },
-          { value: 'film-grain', label: 'Film grain' },
-          { value: 'liquid-chrome', label: 'Liquid chrome' },
-          { value: 'noise-clouds', label: 'Clouds' },
-          { value: 'sunset-bands', label: 'Sunset bands' },
-          { value: 'starfield', label: 'Starfield' },
-          { value: 'caustics', label: 'Caustics' },
-          { value: 'plasma-soft', label: 'Soft plasma' },
-        ]),
-        { key: 'colors', label: 'Colors', control: 'text', placeholder: '#0b1626, #5cf0a6' },
-        range('speed', 'Speed', 0.25, 4, 0.25, '×'),
-        percent('intensity', 'Intensity', 0, 1, 0.05),
-        range('still', 'Still frame at', 0, 20000, 500, 'ms'),
-      ],
-    },
-  ),
+  SHADER_ROW,
   row('turntable-3d', 'loop', 'Turntable', 'Turns to and fro in 3D with a glint of light.', {
     params: [
       angle('angle', 'Angle', 2, 45),
@@ -1160,6 +1136,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('play', 'media', 'Play', 'Plays the clip.', { only: ['media'] }),
   row('pause', 'media', 'Pause', 'Pauses the clip.', { only: ['media'] }),
   row('stop', 'media', 'Stop', 'Stops the clip.', { only: ['media'] }),
+  ...FAMILY_ROWS,
 ]
 
 // ── groups and triggers

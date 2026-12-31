@@ -124,3 +124,5 @@ export const sprayIn = signature(
   scaled(200),
   wipeFrom('left'),
 )
+/** contour-rise on a picture (./contour-rise.ts) */
+export const contourMask = signature('contour-rise', 1200, 'linear', {}, scaled(200), lossy('fade'))

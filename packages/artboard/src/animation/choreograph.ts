@@ -1281,7 +1281,7 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
       const row = rowOf(id, 'element')
       const targets: Placed[] = memeLoop
         ? [memeLoop]
-        : id === 'ken-burns' || id === 'deep-fry'
+        : id === 'ken-burns' || id === 'deep-fry' || id === 'gate-weave'
           ? heroPicture && heroPicture.el.type === 'image'
             ? [heroPicture]
             : []

@@ -18,7 +18,7 @@
   import FormBody from './FormBody.svelte'
   import TextBody from './TextBody.svelte'
   import MotionParts from './MotionParts.svelte'
-  import { effectParams, groundFillOf, hasParts } from '../../animation/parts'
+  import { effectParams, glowColor, groundFillOf, hasParts } from '../../animation/parts'
   import { getContext, setContext } from 'svelte'
   import { pageNumber } from './pageNumber'
   import { withPageNumber } from '../../text/field'
@@ -149,6 +149,7 @@
     style:height="{el.height}px"
     style:transform={el.rotation ? `rotate(${el.rotation}deg)` : undefined}
     style:opacity={el.opacity}
+    style:color={glowColor(el)}
     style:isolation={filledText ? 'isolate' : undefined}
     style:background-color={filledText && el.type === 'text' ? el.backgroundColor : undefined}
     style:z-index={lift ? '1' : undefined}

@@ -492,7 +492,7 @@ fragment shader. Only our own presets run; a document names a preset, never shad
 
 | Param       | Default  | Meaning                                                                                                           |
 | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `preset`    | `aurora` | one of the ten presets below (an unknown name plays `aurora`; the validator reports it)                           |
+| `preset`    | `aurora` | one of the eleven presets below (an unknown name plays `aurora`; the validator reports it)                        |
 | `colors`    | preset's | up to four hex colours, comma separated, in the preset's roles; a missing or malformed one takes the preset's own |
 | `speed`     | 1        | how far the field travels in one period (0.25–4); the loop stays seamless at any speed                            |
 | `intensity` | 0.6      | how strongly the effect shows over its base colours (0–1)                                                         |
@@ -518,6 +518,7 @@ the same frame without knowing the document.
 | `starfield`     | space `#05070f`, nebula `#2a2f6b`, stars `#ffffff`                        | three layers of stars circling at their own depth and twinkling, over a faint nebula                                             |
 | `caustics`      | deep `#04314a`, light `#bff6ff`, shallow `#0a7c99`                        | light caustics on a pool floor, the light blended in at under half strength by default (it was added at full, 2026-10-22 review) |
 | `plasma-soft`   | four pastels `#ffd1dc`, `#c9b6ff`, `#a8e6ff`, `#fff3b0`                   | a slow, soft plasma of sines between the four colours                                                                            |
+| `grid-floor`    | ground `#150524`, lines `#ff4fc3`, horizon glow `#5a2a9c`                 | a perspective floor grid under a glowing horizon, a line passing every two seconds (9.38)                                        |
 
 Every preset also has a **designed gradient** of its colours (a `GradientFill`,
 `shader-presets.ts` `presetGradient`): what shows where no frame can be drawn.

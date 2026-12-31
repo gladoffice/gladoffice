@@ -2037,7 +2037,18 @@
       "L": "neon-hum",
       "never": ["ink-roll", "ink-bleed", "stitch", "tape"],
       "members": {
-        "synthwave": { "L": "grid-scroll" },
+        "synthwave": {
+          "voice": {
+            "ambient": [
+              "fall-loop",
+              "twinkle",
+              "breeze",
+              "float",
+              { "effect": "shader-bg", "params": { "preset": "grid-floor" } },
+              "mesh-drift"
+            ]
+          }
+        },
         "vaporwave": {},
         "y2k": {},
         "cyberpunk": {},

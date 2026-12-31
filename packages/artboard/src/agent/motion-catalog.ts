@@ -21,6 +21,7 @@ import {
   type Trigger,
 } from '../animation/catalogue'
 import { motionCategory, type MotionCategory } from '../animation/motion-category'
+import type { ParamSpec } from '../animation/catalogue-types'
 import type { AnimationEffect, ArtboardDocument, PageCamera, TransitionEffect } from '../types'
 
 const ids = <T extends string>(rows: readonly CatalogueRow[]) =>
@@ -99,16 +100,16 @@ export function checkPageMotion(
 }
 
 function paramText(r: CatalogueRow): string {
-  return (r.params ?? [])
-    .map((p) => {
-      // the panel shows value × scale in its unit (stop: ms shown as s), the op takes the value
-      if (p.control === 'range')
-        return `${p.key} ${p.min}-${p.max}${p.unit ? (p.scale ? ` (×${p.scale} = ${p.unit})` : ` ${p.unit}`) : ''}`
-      if (p.control === 'choice') return `${p.key} ${p.options.map((o) => o.value).join('|')}`
-      if (p.control === 'toggle') return `${p.key} true|false`
-      return `${p.key} (${p.control})`
-    })
-    .join('; ')
+  return (r.params ?? []).map((p) => (p.text ? `${textOf(p)} (text boxes)` : textOf(p))).join('; ')
+}
+
+function textOf(p: ParamSpec): string {
+  // the panel shows value × scale in its unit (stop: ms shown as s), the op takes the value
+  if (p.control === 'range')
+    return `${p.key} ${p.min}-${p.max}${p.unit ? (p.scale ? ` (×${p.scale} = ${p.unit})` : ` ${p.unit}`) : ''}`
+  if (p.control === 'choice') return `${p.key} ${p.options.map((o) => o.value).join('|')}`
+  if (p.control === 'toggle') return `${p.key} true|false`
+  return `${p.key} (${p.control})`
 }
 
 function line(r: CatalogueRow, triggers: boolean, categories: readonly MotionCategory[]): string {

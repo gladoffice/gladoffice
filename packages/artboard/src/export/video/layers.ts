@@ -783,7 +783,8 @@ export async function openPage(
     // text laid out from its glyphs (LayerMeta.glyphs), prepared when first drawn
     const layouts = new Map<string, Promise<GlyphLayout | null>>()
     const glyphs = async (layer: number, local: number) => {
-      const w = meta.layers[layer]!.glyphs?.find((w) => local >= w.from && local < w.to)
+      // the last of two that overlap, as the player and the sampler show it
+      const w = meta.layers[layer]!.glyphs?.filter((w) => local >= w.from && local < w.to).at(-1)
       const step = w ? steps[w.step] : undefined
       const node = step ? elNodes.get(step.id) : undefined
       if (!w || !step || !node) return undefined

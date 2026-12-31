@@ -35,4 +35,7 @@ export const CAMERA_ROWS: readonly CatalogueRow[] = [
       ],
     },
   ),
+  cam('rack-focus', 'Rack focus', 'The focus pulls from the far layer to the page.', {
+    params: [percent('amount', 'Amount', 0.001, 0.02, 0.001)],
+  }),
 ]

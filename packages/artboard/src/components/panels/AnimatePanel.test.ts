@@ -129,6 +129,28 @@ function deck(kind: 'deck' | 'site' = 'deck') {
 }
 const effect = () => editor.page.elements[0]!.animation
 
+it("a text's exit offers its split and stagger; a shape's does not", async () => {
+  recordAnimations()
+  const step = { effect: 'fade-out', duration: 500, delay: 0, trigger: 'auto', order: 0 } as const
+  deck()
+  editor.page.elements = [
+    createText({ id: 'text', text: 'Leave now', animation: { ...step } }),
+    createShape({ id: 'shape', animation: { ...step } }),
+  ]
+  const pane = render(AnimatePanel)
+  const params = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-param]')].map((n) => n.dataset.param)
+  editor.select(['text'])
+  await settled()
+  expect(params()).toEqual(['split', 'stagger'])
+  for (const ids of [['shape'], ['text', 'shape']]) {
+    editor.select(ids)
+    await settled()
+    expect(params()).toEqual([])
+  }
+  pane.unmount()
+})
+
 it('search matches labels and descriptions and picks the effect', async () => {
   recordAnimations()
   deck()

@@ -3154,7 +3154,12 @@
               "path",
               "play",
               "pause",
-              "stop"
+              "stop",
+              "scan",
+              "brush-write",
+              "contour-rise",
+              "gate-weave",
+              "neon-hum"
             ],
             "required": true,
             "type": "string"
@@ -6992,7 +6997,12 @@
               "path",
               "play",
               "pause",
-              "stop"
+              "stop",
+              "scan",
+              "brush-write",
+              "contour-rise",
+              "gate-weave",
+              "neon-hum"
             ],
             "type": "string"
           },
@@ -7608,7 +7618,8 @@
                   "drift",
                   "push-in",
                   "pull-out",
-                  "depth-parallax"
+                  "depth-parallax",
+                  "rack-focus"
                 ],
                 "type": "string"
               },

@@ -39,6 +39,7 @@ export const CAMERA_MOVES: ReadonlySet<string> = new Set([
   'push-in',
   'pull-out',
   'depth-parallax',
+  'rack-focus',
 ])
 const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 

@@ -146,6 +146,12 @@ import { sliderReveal } from './slider-reveal'
 // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
 import { axisLens, axisMorph, axisWave } from './axis'
 import { shaderBg } from './shader-bg'
+import { brushWrite } from './brush-write'
+import { contourRise } from './contour-rise'
+import { gateWeave } from './gate-weave'
+import { neonHum } from './neon-hum'
+import { rackFocus } from './rack-focus'
+import { scan } from './scan'
 import { livingPhoto } from './living-photo'
 import { turntable3d } from './turntable-3d'
 // the signature effects (docs/spec/motion.md, 9.17)
@@ -367,6 +373,13 @@ const ALL: MotionEffect[] = [
   wiggle,
   shake,
   glowUp,
+  // the families' last effects (docs/spec/motion.md, 9.38)
+  scan,
+  brushWrite,
+  contourRise,
+  gateWeave,
+  neonHum,
+  rackFocus,
   keyframes,
 ]
 

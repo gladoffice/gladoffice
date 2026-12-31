@@ -114,6 +114,12 @@ describe('a route of several pieces', () => {
     expect(piece.closest('mask')).not.toBeNull()
     expect(one.querySelector('[data-motion-part="piece-1"]')).toBeNull()
     expect(one.querySelector('[data-shape-d]')!.getAttribute('stroke')).toBe('none')
+    // and so is one drawn by a contour's rise (9.38)
+    const rise = document.body.appendChild(document.createElement('div'))
+    const contour = { ...el, animation: fx('contour-rise') }
+    apps.push(mount(ShapeBody, { target: rise, props: { el: contour } }))
+    flushSync()
+    expect(rise.querySelectorAll('mask [data-motion-part^="piece-"]')).toHaveLength(2)
   })
 
   it("an outline drawn by pieces lies over a shader's still frame", async () => {
