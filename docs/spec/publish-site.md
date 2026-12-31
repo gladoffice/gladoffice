@@ -20,6 +20,9 @@ files (`siteFiles`) and `PublishError` (`packages/cloud-storage/src/site.ts`) an
 `packages/cloud-storage`, and its entry in `site.publish`. With more than one the dialog shows a
 choice above the fields. Parts 1 to 3 and 6 below describe Cloudflare, part 7 GitHub.
 
+The Privacy page (site-pages.md) and the Help guide `publish-website` (help-site.md, Guide pages) tell
+the user what is sent, where the token stays and what to do: they change with this spec.
+
 Not in it: other hosts, own domains, a list of the account's sites, deleting a site,
 statistics. The user does those in Cloudflare's dashboard.
 
