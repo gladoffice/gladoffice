@@ -12,6 +12,14 @@ function picture(width: number, height: number, rgba: (x: number, y: number) => 
 }
 
 describe('One-click remove processing', () => {
+  it("the larger model's input is not brightened and its probabilities are not stretched", () => {
+    const grey = picture(4, 4, () => [51, 51, 51, 255])
+    expect(modelInput(grey, 2, 255)[0]).toBeCloseTo((0.2 - 0.485) / 0.229, 4)
+    // a picture without a subject stays without one
+    expect(Math.max(...subjectMask([0.1, 0.05, 0.1, 0.05], 2, 2, 2, false))).toBeLessThan(30)
+    expect(Math.max(...subjectMask([0.1, 0.05, 0.1, 0.05], 2, 2, 2))).toBe(255)
+  })
+
   it('resamples by area when shrinking and bilinearly when growing', () => {
     // 4 × 1 → 2 × 1: each target pixel averages the two it covers
     expect([...resample([0, 10, 20, 40], 4, 1, 1, 2, 1)]).toEqual([5, 30])

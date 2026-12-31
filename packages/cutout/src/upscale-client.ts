@@ -20,6 +20,7 @@ import { ask, isDownloadError, modelInApp } from './channel'
 import type { Pixels } from './colour'
 import { APP_DOWNLOADS, COLORIZE_MODEL_FILE, modelFolder, modelsSite, ortFolder } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
+import { withLarger } from './larger'
 import { formatDuration, TILE_MODELS, type Scale, type TileModelName } from './upscale-tiles'
 
 export { isDownloadError } from './channel'
@@ -43,7 +44,13 @@ export function upscale(
   scale: Scale,
   opts: UpscaleOptions = {},
 ): Promise<Pixels & { ms: number }> {
-  return tiled('upscale', pixels, scale, opts)
+  return withLarger(
+    'upscale',
+    () => tiled('upscaleLarger', pixels, scale, opts),
+    () => tiled('upscale', pixels, scale, opts),
+    undefined,
+    opts.signal,
+  )
 }
 
 /**
@@ -105,8 +112,11 @@ async function storedDownload(name: string): Promise<boolean> {
   }
 }
 
+/** the tiled models every build has */
+type StandardModel = Exclude<TileModelName, 'upscaleLarger'>
+
 /** each model's MB as it travels compressed */
-const MODEL_MB: Record<TileModelName | 'colorize', number> = {
+const MODEL_MB: Record<StandardModel | 'colorize', number> = {
   upscale: 2.4,
   denoise: 53.6,
   colorize: 124,
@@ -122,7 +132,7 @@ const MODEL_MB: Record<TileModelName | 'colorize', number> = {
  * which the page cannot ask, so there the note shows each time.
  */
 export async function firstUseMegabytes(
-  model: TileModelName | 'colorize' = 'upscale',
+  model: StandardModel | 'colorize' = 'upscale',
 ): Promise<number> {
   const file = model === 'colorize' ? COLORIZE_MODEL_FILE : TILE_MODELS[model].file
   if (modelInApp(file)) return 0
@@ -140,14 +150,14 @@ export async function firstUseMegabytes(
 const JOB_KEYS = {
   upscale: ['upscaleWorking', 'upscaleProgress', 'upscaleCloseStops', 'upscaleFailed'],
   denoise: ['denoiseWorking', 'denoiseProgress', 'denoiseCloseStops', 'denoiseFailed'],
-} as const satisfies Record<TileModelName, readonly [Key, Key, Key, Key]>
+} as const satisfies Record<StandardModel, readonly [Key, Key, Key, Key]>
 
 /**
  * The words an editor shows while `model`'s job runs in the background, in UI language `code`:
  * its progress (with the time left, when known), what closing the tab stops, and why it
  * failed (a failed download, or a device that cannot run it)
  */
-export async function jobTexts(code: string, model: TileModelName = 'upscale') {
+export async function jobTexts(code: string, model: StandardModel = 'upscale') {
   const lang = uiLang(code)
   const strings = await stringsFor(lang)
   const t = (key: Key, params?: Record<string, string | number>) => text(strings, lang, key, params)

@@ -16,8 +16,9 @@ import { nativeGpu } from '@gladoffice/heavy-files/native-page'
 import { hasGpu } from '@gladoffice/heavy-files/ort'
 import { platform } from '@gladoffice/platform'
 import { freeMemoryGb } from '@gladoffice/platform/native-compute'
-import { modelFolder, modelsSite } from './folder'
-import type { Key } from './i18n'
+import { showToast } from '@gladoffice/ui/toast-bus'
+import { LARGER_CUTOUT_FILE, LARGER_UPSCALE_FILE, modelFolder, modelsSite } from './folder'
+import { stringsFor, text, uiLang, type Key } from './i18n'
 
 interface LargerModel {
   /** its files' names in the build's list: `larger/` and the name in packages/cutout/larger/ */
@@ -32,7 +33,7 @@ interface LargerModel {
 
 export const LARGER_MODELS = {
   upscale: {
-    files: ['larger/realesrgan-x4plus_fp16.onnx'],
+    files: [LARGER_UPSCALE_FILE],
     name: 'upscaleTitle',
     gpu: true,
     memoryGb: 3,
@@ -52,6 +53,12 @@ export const LARGER_MODELS = {
     name: 'recognizeText',
     gpu: false,
     memoryGb: 3,
+  },
+  cutout: {
+    files: [LARGER_CUTOUT_FILE],
+    name: 'title',
+    gpu: true,
+    memoryGb: 8,
   },
 } as const satisfies Record<string, LargerModel>
 
@@ -131,6 +138,11 @@ export async function downloadLarger(
   if ((await missingPieces(pieces, site)).length) throw new Error('The model could not be stored')
 }
 
+const tellUser = async () => {
+  const lang = uiLang(document.documentElement.lang)
+  showToast(text(await stringsFor(lang), lang, 'largerFell'), 'info')
+}
+
 /** models that failed in this visit, and those whose user was told */
 const failed = new Set<LargerId>()
 const told = new Set<LargerId>()
@@ -140,15 +152,26 @@ const told = new Set<LargerId>()
  * model cannot run or fails, `standard` does the work, `tell` hears it once a visit, and a failed
  * one is not tried again in that visit.
  */
-export async function withLarger<T>(
+export function withLarger<T>(
+  id: LargerId,
+  larger: () => Promise<T>,
+  standard: () => Promise<T>,
+  tell: () => void = tellUser,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (platform.app !== 'desktop' || failed.has(id)) return standard()
+  return choose(id, larger, standard, tell, signal)
+}
+
+async function choose<T>(
   id: LargerId,
   larger: () => Promise<T>,
   standard: () => Promise<T>,
   tell: () => void,
   signal?: AbortSignal,
 ): Promise<T> {
-  if (failed.has(id)) return standard()
   const { state } = await largerState(id)
+  signal?.throwIfAborted()
   if (state === 'ready')
     try {
       return await larger()

@@ -2,7 +2,8 @@
 // The one-click cut-out's worker protocol (docs/spec/editors.md, Remove Background).
 import { describe, expect, it, vi } from 'vitest'
 import { COLORIZE_SIZE, mergeChroma } from '../src/colorize'
-import { MODEL_SIZE } from '../src/mask'
+import { LARGER_CUTOUT_FILE } from '../src/folder'
+import { LARGER_SIZE, MODEL_SIZE } from '../src/mask'
 import {
   COLORIZE_MODEL_FILE,
   type ColorizeRequest,
@@ -63,6 +64,26 @@ describe('cut-out worker protocol', () => {
     expect(mask.backend).toBe('stub')
     expect([...mask.mask]).toEqual([0, 0, 255, 255, 0, 0, 255, 255])
     expect(replies[3]).toMatchObject({ type: 'mask', id: 2 })
+  })
+
+  it('a cut-out by the larger model opens its file and runs at its size', async () => {
+    const sizes: number[] = []
+    const files: string[] = []
+    const replies: CutReply[] = []
+    const handle = cutoutHandler(
+      async (_folders, _progress, file) => {
+        files.push(file)
+        return {
+          backend: 'stub',
+          run: async (_input, size) => (sizes.push(size), new Float32Array(size * size).fill(1)),
+        }
+      },
+      (reply) => replies.push(reply),
+    )
+    await handle({ ...request(1), larger: true })
+    expect(files).toEqual([LARGER_CUTOUT_FILE])
+    expect(sizes).toEqual([LARGER_SIZE])
+    expect(replies[0]).toMatchObject({ type: 'mask', mask: new Uint8ClampedArray(8).fill(255) })
   })
 
   it('reports a failure and opens again on the next request', async () => {

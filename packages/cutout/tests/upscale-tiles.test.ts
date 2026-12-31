@@ -303,6 +303,21 @@ describe('Smart Upscale & Enhance tiles', () => {
     expect(failing.mock.calls.map(([backend]) => backend)).toEqual(['native', 'wasm'])
   })
 
+  it('a model for a GPU only fails where none runs it, and WebAssembly never opens it', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const open = vi.fn(async (backend: Backend) => ({
+      backend,
+      run: async (): Promise<number[]> => {
+        throw new Error(`${backend} run failed`)
+      },
+      release: async () => {},
+    }))
+    await expect(withFallback(open, false, false, undefined, false)).rejects.toThrow(/No GPU/)
+    const runtime = await withFallback(open, true, true, undefined, false)
+    await expect(runtime.run(new Float32Array(3), 1, 1)).rejects.toThrow()
+    expect(open.mock.calls.map(([backend]) => backend)).toEqual(['native', 'webgpu'])
+  })
+
   it('a cut-out asked while an upscale runs answers between its tiles', async () => {
     const order: string[] = []
     let tiles = 0

@@ -8,6 +8,7 @@
   import { findSubject, isStored } from './client'
   import { cornerColor, removeBackground, type Pixels } from './colour'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
+  import LargerModel from './LargerModel.svelte'
   import { applyMask } from './mask'
   import type { RemoveBackgroundResult } from './index'
 
@@ -326,6 +327,15 @@
         </figure>
       </div>
       {#if method === 'subject'}
+        <LargerModel
+          id="cutout"
+          {lang}
+          onReady={() => {
+            mask = null
+            subject = 'idle'
+            attempt++
+          }}
+        />
         <div class="cutout-status" aria-live="polite" data-cutout-status={subject}>
           {#if subject === 'failed'}
             <p class="cutout-note">{t('failed')}</p>

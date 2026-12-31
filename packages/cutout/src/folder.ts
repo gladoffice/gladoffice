@@ -21,6 +21,10 @@ export const COLORIZE_MODEL_FILE = 'ddcolor-tiny_fp16.onnx'
 /** the image editor's Smart Denoise model in the models' folder: NAFNet-SIDD-width32, fp16 (docs/spec/image-editor.md) */
 export const DENOISE_MODEL_FILE = 'nafnet-sidd-w32_fp16.onnx'
 
+/** the desktop app's larger models (docs/spec/desktop.md, Larger AI models): Real-ESRGAN x4plus and BiRefNet lite */
+export const LARGER_UPSCALE_FILE = 'larger/realesrgan-x4plus_fp16.onnx'
+export const LARGER_CUTOUT_FILE = 'larger/birefnet-lite_fp16.onnx'
+
 /** whether the build ships the AI fill model ('off' without the inpaint pack; on elsewhere, tests included) */
 export const aiFillShipped = (): boolean => import.meta.env.GLADOFFICE_AI_FILL !== 'off'
 

@@ -17,6 +17,7 @@ import {
   COLORIZE_MODEL_FILE,
   DENOISE_MODEL_FILE,
   INPAINT_MODEL_FILE,
+  LARGER_CUTOUT_FILE,
   MODEL_FILE,
   UPSCALE_MODEL_FILE,
 } from '../../../packages/cutout/src/folder'
@@ -86,14 +87,16 @@ const sttModels = () =>
 
 /**
  * The desktop app's larger models (docs/spec/desktop.md, Larger AI models), the `larger` pack:
- * every build lists those it has, and the app offers only what its build lists
+ * every build lists those it has, and the app offers only what its build lists. BiRefNet lite
+ * was trained on DIS5K, whose terms are for research: not listed until that is decided
  */
 const largerModels = () =>
   Object.fromEntries(
-    Object.entries(packageFiles('cutout', 'larger')).map(([name, path]) => [
-      `larger/${name}`,
-      path,
-    ]),
+    Object.entries(packageFiles('cutout', 'larger'))
+      .map(([name, path]) => [`larger/${name}`, path] as const)
+      .filter(
+        ([name]) => name !== LARGER_CUTOUT_FILE || process.env.GLADOFFICE_LARGER_CUTOUT === 'on',
+      ),
   )
 
 /**
