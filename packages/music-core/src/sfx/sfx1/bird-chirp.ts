@@ -9,7 +9,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'bird-chirp',
-  category: 'nature',
+  category: 'animals',
   label: 'Bird chirp',
   file: 'birdchirp.wav',
   seconds: 0.6,

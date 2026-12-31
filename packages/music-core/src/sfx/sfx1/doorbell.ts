@@ -9,7 +9,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'doorbell',
-  category: 'objects',
+  category: 'home',
   label: 'Doorbell',
   file: 'doorbell.wav',
   seconds: 2.0,

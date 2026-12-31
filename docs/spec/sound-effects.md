@@ -288,26 +288,26 @@ response or wavetable is used); author "GPT 6.2 Astra xhigh".
 | `scribble`           | Scribble           | objects     | 1.4 s      |
 | `bubble`             | Bubble             | objects     | 0.25 s     |
 | `bubbles`            | Bubbles            | objects     | 1.5 s      |
-| `cork-pop`           | Cork pop           | objects     | 0.5 s      |
+| `cork-pop`           | Cork pop           | kitchen     | 0.5 s      |
 | `coin-drop`          | Coin drop          | objects     | 1.4 s      |
 | `coins`              | Coins              | objects     | 1 s        |
 | `desk-bell`          | Desk bell          | objects     | 2 s        |
-| `doorbell`           | Doorbell           | objects     | 2 s        |
-| `door-knock`         | Door knock         | objects     | 0.9 s      |
-| `door-close`         | Door close         | objects     | 0.9 s      |
-| `footsteps`          | Footsteps          | objects     | 3 s        |
-| `clock-tick-loop`    | Clock ticking      | objects     | 4 s (loop) |
-| `phone-vibrate`      | Phone vibrate      | objects     | 1.4 s      |
+| `doorbell`           | Doorbell           | home        | 2 s        |
+| `door-knock`         | Door knock         | home        | 0.9 s      |
+| `door-close`         | Door close         | home        | 0.9 s      |
+| `footsteps`          | Footsteps          | people      | 3 s        |
+| `clock-tick-loop`    | Clock ticking      | home        | 4 s (loop) |
+| `phone-vibrate`      | Phone vibrate      | machines    | 1.4 s      |
 | `zipper`             | Zipper             | objects     | 0.7 s      |
-| `glass-clink`        | Glass clink        | objects     | 1.2 s      |
+| `glass-clink`        | Glass clink        | kitchen     | 1.2 s      |
 | `rain-loop`          | Rain               | nature      | 8 s (loop) |
 | `wind-loop`          | Wind loop          | nature      | 8 s (loop) |
 | `waves-loop`         | Waves              | nature      | 8 s (loop) |
 | `wave-crash`         | Wave crash         | nature      | 3.5 s      |
 | `stream-loop`        | Stream             | nature      | 6 s (loop) |
-| `birdsong`           | Birdsong           | nature      | 3 s        |
-| `bird-chirp`         | Bird chirp         | nature      | 0.6 s      |
-| `crickets-loop`      | Crickets           | nature      | 6 s (loop) |
+| `birdsong`           | Birdsong           | animals     | 3 s        |
+| `bird-chirp`         | Bird chirp         | animals     | 0.6 s      |
+| `crickets-loop`      | Crickets           | animals     | 6 s (loop) |
 | `thunder`            | Thunder            | nature      | 3.5 s      |
 | `thunder-distant`    | Distant thunder    | nature      | 3.5 s      |
 | `fire-loop`          | Fire               | nature      | 6 s (loop) |

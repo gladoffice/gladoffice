@@ -614,7 +614,7 @@ take that does not decode is offered as a download`.
   sound like any other (cut, gain, fades…). The popover's code and the sound names load
   when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
   first previewed or inserted. **From Home** (owner, 2026-11-17): Home's Audio card counts
-  the built-in sounds ("101 sounds", the number of ids) and links to
+  the built-in sounds (over 1,000: the number of ids) and links to
   (since 2026-11-18: the sound library at `#/sound-lib`, libraries.md 4; the popover
   links to it) `#/new/audio?sounds`, a new Audio tab whose Sound effects popover is already open (the
   shell's tab template `sounds`; shell.md, Library count buttons and New links); a sound

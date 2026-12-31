@@ -511,7 +511,7 @@ export const SFX1 = [
   },
   {
     id: 'cork-pop',
-    category: 'objects',
+    category: 'kitchen',
     tags: ['bottle', 'champagne', 'celebrate', 'open'],
     label: 'Cork pop',
     file: 'corkpop.wav',
@@ -551,7 +551,7 @@ export const SFX1 = [
   },
   {
     id: 'doorbell',
-    category: 'objects',
+    category: 'home',
     tags: ['door', 'ding-dong', 'visitor', 'home'],
     label: 'Doorbell',
     file: 'doorbell.wav',
@@ -561,7 +561,7 @@ export const SFX1 = [
   },
   {
     id: 'door-knock',
-    category: 'objects',
+    category: 'home',
     tags: ['door', 'knock', 'wood', 'visitor'],
     label: 'Door knock',
     file: 'doorknock.wav',
@@ -571,7 +571,7 @@ export const SFX1 = [
   },
   {
     id: 'door-close',
-    category: 'objects',
+    category: 'home',
     tags: ['door', 'shut', 'latch', 'home'],
     label: 'Door close',
     file: 'doorclose.wav',
@@ -581,7 +581,7 @@ export const SFX1 = [
   },
   {
     id: 'footsteps',
-    category: 'objects',
+    category: 'people',
     tags: ['walk', 'steps', 'shoes', 'floor'],
     label: 'Footsteps',
     file: 'footsteps.wav',
@@ -591,7 +591,7 @@ export const SFX1 = [
   },
   {
     id: 'clock-tick-loop',
-    category: 'objects',
+    category: 'home',
     tags: ['clock', 'time', 'tick', 'wait'],
     label: 'Clock ticking',
     file: 'clocktickloop.wav',
@@ -601,7 +601,7 @@ export const SFX1 = [
   },
   {
     id: 'phone-vibrate',
-    category: 'objects',
+    category: 'machines',
     tags: ['phone', 'buzz', 'vibration', 'call'],
     label: 'Phone vibrate',
     file: 'phonevibrate.wav',
@@ -621,7 +621,7 @@ export const SFX1 = [
   },
   {
     id: 'glass-clink',
-    category: 'objects',
+    category: 'kitchen',
     tags: ['glass', 'toast', 'cheers', 'drink'],
     label: 'Glass clink',
     file: 'glassclink.wav',
@@ -681,7 +681,7 @@ export const SFX1 = [
   },
   {
     id: 'birdsong',
-    category: 'nature',
+    category: 'animals',
     tags: ['birds', 'morning', 'chirp', 'spring'],
     label: 'Birdsong',
     file: 'birdsong.wav',
@@ -691,7 +691,7 @@ export const SFX1 = [
   },
   {
     id: 'bird-chirp',
-    category: 'nature',
+    category: 'animals',
     tags: ['bird', 'tweet', 'chirp', 'cute'],
     label: 'Bird chirp',
     file: 'birdchirp.wav',
@@ -701,7 +701,7 @@ export const SFX1 = [
   },
   {
     id: 'crickets-loop',
-    category: 'nature',
+    category: 'animals',
     tags: ['night', 'insects', 'summer', 'loop'],
     label: 'Crickets',
     file: 'cricketsloop.wav',

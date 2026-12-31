@@ -70,9 +70,13 @@ describe('the sound effects library', () => {
     expect(counts).toEqual({
       interface: 17,
       transitions: 13,
-      nature: 11,
-      objects: 19,
-      people: 1,
+      nature: 8,
+      animals: 3,
+      people: 2,
+      home: 4,
+      kitchen: 2,
+      objects: 11,
+      machines: 1,
       music: 8,
       cartoon: 5,
       ambience: 5,
@@ -158,7 +162,7 @@ describe('the sound effects library', () => {
         new Intl.Collator('zh').compare(chinese.sounds[a as SfxId], chinese.sounds[b as SfxId]),
       ),
     )
-    expect(searchSfx('人', chinese, 'zh')).toEqual(['applause', 'heartbeat'])
+    expect(searchSfx('人', chinese, 'zh')).toEqual(['applause', 'footsteps', 'heartbeat'])
   })
 
   it('with a French interface the sound library finds sounds for a Chinese word', async () => {

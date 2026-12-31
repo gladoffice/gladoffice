@@ -9,7 +9,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'cork-pop',
-  category: 'objects',
+  category: 'kitchen',
   label: 'Cork pop',
   file: 'corkpop.wav',
   seconds: 0.5,

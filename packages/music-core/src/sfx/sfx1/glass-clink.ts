@@ -6,7 +6,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'glass-clink',
-  category: 'objects',
+  category: 'kitchen',
   label: 'Glass clink',
   file: 'glassclink.wav',
   seconds: 1.2,

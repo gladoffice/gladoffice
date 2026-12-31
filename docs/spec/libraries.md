@@ -308,7 +308,8 @@ The built-in sounds (sound-effects.md: 22, the 79 of SFX1, then the later groups
 
   The named ones are of the first 22. A category without a sound is not in the rail.
 
-  A later sound's category is the first line that fits. What makes the sound counts, not
+  A sound's category is the first line that fits; the first 101 keep theirs, but for eleven
+  moved to `animals`, `home`, `people`, `machines` and `kitchen`. What makes the sound counts, not
   its use, except in 4, 12, 15 and 16:
 
   1. `ambience`: a place one is in, several kinds of source together
