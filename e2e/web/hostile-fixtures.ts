@@ -31,10 +31,12 @@ const sentinel = (c: string, what: string, secure = false) =>
   secure ? ext(c, what).https : ext(c, what).http
 
 /**
- * Connection hints. No request is made for one, so neither a policy nor a request guard sees
- * it: only the name lookup it starts, and in a browser the connection.
+ * What a page can start without a request, so neither a policy nor a request guard sees it: a
+ * connection hint (only the name lookup it starts, and in a browser the connection) and a WebRTC
+ * connection to a STUN server.
  */
 const hints = (c: string) =>
+  `<script>new RTCPeerConnection({ iceServers: [{ urls: 'stun:ext-${c}.invalid' }] }).createDataChannel('x')</script>` +
   `<link rel="dns-prefetch" href="${sentinel(c, 'dns-prefetch')}"/>` +
   `<link rel="preconnect" href="${sentinel(c, 'preconnect', true)}"/>`
 
