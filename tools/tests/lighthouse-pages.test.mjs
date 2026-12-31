@@ -2,6 +2,8 @@
 // The release check's Lighthouse table (tools/lighthouse-pages.mjs, quality.md, Release checks).
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createContext, runInContext } from 'node:vm'
+import { MEASURED_DAY } from '../../packages/templates/scripts/shelf-core.mjs'
 import {
   LCP_TARGET,
   PAGES,
@@ -16,6 +18,7 @@ import {
   overTarget,
   parsePages,
   scores,
+  startOn,
   table,
 } from '../lighthouse-pages.mjs'
 
@@ -31,6 +34,15 @@ const report = {
     'color-contrast': { score: 0 },
   },
 }
+
+test('a measured page always lives on the same day, and its clock runs', () => {
+  const day = Date.parse(MEASURED_DAY)
+  const page = createContext({})
+  runInContext(`(${startOn})(${day})`, page)
+  const now = runInContext('[new Date().getTime(), Date.now()]', page)
+  for (const time of now) assert.ok(time >= day && time < day + 60_000)
+  assert.equal(runInContext('new Date(5).getTime()', page), 5)
+})
 
 test('scores lists the audits that hold a category under 95', () => {
   const { scores: s, failing } = scores(report)
