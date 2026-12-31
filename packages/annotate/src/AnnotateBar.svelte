@@ -70,9 +70,11 @@
     const current = annotate.set
     if (!current || !annotate.ready || sending) return
     sending = true
+    let again = false
     try {
+      const before = JSON.stringify(current)
       const content = await host.content(current)
-      if (!content) return
+      if (!content || annotate.set !== current) return
       const fitted = fittedAnnotation(content.page, current, content.words)
       if (!fitted) {
         host.toast(t('Too many marks to send. Remove some and try again.'))
@@ -80,6 +82,13 @@
       }
       const { payload, text } = fitted
       const { annotated, clean } = await content.pictures()
+      // cleared, replaced or no AI left meanwhile: nothing goes out
+      if (annotate.set !== current) return
+      // a mark, a note or the page changed meanwhile: what is sent is what the user sees
+      if (JSON.stringify(current) !== before || content.isCurrent?.() === false) {
+        again = true
+        return
+      }
       const images = [annotated, clean]
       const counts = t('Annotations on page {page}: marks {marks}, pins {pins}', {
         marks: payload.marks.length,
@@ -100,6 +109,7 @@
       host.failed(t('The annotated image could not be made. Try again.'), error)
     } finally {
       sending = false
+      if (again) void send()
     }
   }
 </script>

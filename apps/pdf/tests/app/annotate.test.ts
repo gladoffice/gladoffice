@@ -17,9 +17,10 @@ import PageView from '@/app/components/stage/PageView.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { viewStore } from '@/app/stores/viewStore';
+import { movePages } from '@/engine/pdfdoc/reorder';
 import { rectToDevice } from '@/engine/pdfium/coords';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { rotatePages, setCropBox } from '@/engine/pdfium/pages';
+import { deletePages, rotatePages, setCropBox } from '@/engine/pdfium/pages';
 import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/security';
 import { call, send, textPdf } from './helpers/agent-ops';
 
@@ -29,6 +30,8 @@ vi.mock('@/app/render/renderQueue', () => ({
   cancelRender() {},
   RenderCancelled: class extends Error {},
 }));
+/** what happens while the pictures are made */
+const meanwhile = vi.hoisted(() => ({ run: null as (() => unknown) | null }));
 const drawn = vi.hoisted(
   () => [] as { set: Pick<AnnotationSet, 'marks' | 'pins'>; width: number }[],
 );
@@ -39,6 +42,9 @@ vi.mock('@gladoffice/annotate/draw', () => ({
     width: number,
   ) => {
     drawn.push({ set, width });
+    const { run } = meanwhile;
+    meanwhile.run = null;
+    await run?.();
     const image = (base64: string) => ({ base64, mime: 'image/png' as const });
     return { annotated: image('bWFya2Vk'), clean: image('Y2xlYW4=') };
   },
@@ -69,6 +75,7 @@ afterEach(async () => {
   flushSync(() => handle?.dispose());
   handle = undefined;
   drawn.length = requests.length = reports.length = 0;
+  meanwhile.run = null;
   viewStore.setState({ tool: 'hand', tab: 'home', currentPage: 0 });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -176,7 +183,7 @@ it("the payload names what lies under a mark with the ids of the PDF's list tool
   const objects = (await listed('pdf_objects_list')).objects!;
   const fields = (await listed('pdf_fields_list')).items!;
   const notes = (await listed('pdf_notes_list')).items!;
-  const page = (await annotatedPdfPage(0))!.page;
+  const page = (await annotatedPdfPage({ pageId: pageIdOf(0), marks: [], pins: [] }))!.page;
   const refs = page.elements.map((element) => element.ref);
   expect(page.id).toEqual({ pageNumber: 1 });
   expect(refs.filter((ref) => ref.type === 'text')).toEqual(
@@ -210,6 +217,7 @@ it('the PDF offers Annotate only while an AI is reachable and copying is allowed
   expect(reports.at(-1)).toEqual({ offered: true, active: true });
   editor.setAi!(false);
   await waitFor(() => expect(reports.at(-1)).toEqual({ offered: false, active: false }));
+  expect(annotateSlot.parts).toBeNull();
   editor.setOutsideAi!(['Codex']);
   await offered();
   const locked = await PdfDocument.open(await textPdf());
@@ -236,11 +244,17 @@ it("annotating puts the PDF's own tools down, and Esc or another tool ends it", 
   flushSync();
   editor.annotate!();
   flushSync();
-  expect(viewStore.getState().tool).toBe('hand');
+  expect(viewStore.getState().tool).toBe('annotate');
   expect(annotate.active).toBe(true);
+  viewStore.getState().setTool('hand');
+  flushSync();
+  expect(annotate.active).toBe(false);
+  editor.annotate!();
+  flushSync();
   fireEvent.keyDown(document.body, { key: 'Escape' });
   flushSync();
   expect(annotate.active).toBe(false);
+  expect(viewStore.getState().tool).toBe('hand');
   editor.annotate!();
   flushSync();
   expect(annotate.active).toBe(true);
@@ -350,6 +364,80 @@ it("Send hands the marks to the dock, and annotations_read has them until the AI
   await send(agent as never, 'edit', [call('pdf_pages_rotate', { pages: [2], quarterTurns: 1 })]);
   expect((await tools()).names).not.toContain('annotations_read');
   expect(annotate.set).toBeNull();
+});
+
+/** One pin on page 1, the bar open beside it. */
+async function pinned() {
+  const editor = await open(await textPdf());
+  editor.setAi!(true, true);
+  await offered();
+  editor.annotate!();
+  annotate.addPin(pageIdOf(0), { x: 100, y: 200 });
+  flushSync();
+  const { Bar, t, send: toDock } = annotateSlot.parts!;
+  const { container } = renderSvelte(Bar, { t, send: toDock });
+  const button = () => container.querySelector<HTMLButtonElement>('[data-annotate-send]')!;
+  await waitFor(() => expect(button()?.disabled).toBe(false));
+  return { editor, container, button };
+}
+
+it('Send sends what is on the page when it goes out, and nothing once the marks are gone', async () => {
+  const { editor, button } = await pinned();
+  /** a new pin on page 1, once the Send before it is over */
+  const pinAgain = async () => {
+    expect(annotate.set).toBeNull();
+    if (!annotate.active) editor.annotate!();
+    annotate.addPin(pageIdOf(0), { x: 100, y: 200 });
+    flushSync();
+    await waitFor(() => expect(button().disabled).toBe(false));
+    expect(annotate.sent).toBeNull();
+    expect(requests).toHaveLength(0);
+  };
+  meanwhile.run = () => annotate.clear();
+  fireEvent.click(button());
+  await waitFor(() => expect(annotate.set).toBeNull());
+  await pinAgain();
+
+  // another file in the tab
+  meanwhile.run = async () =>
+    documentStore.getState().openBytes({ name: 'b.pdf', bytes: await textPdf() });
+  fireEvent.click(button());
+  await waitFor(() => expect(documentStore.getState().file?.name).toBe('b.pdf'));
+  await pinAgain();
+
+  // a second pin and an AI's edit: the page is read again
+  drawn.length = 0;
+  meanwhile.run = async () => {
+    annotate.addPin(pageIdOf(0), { x: 50, y: 60 });
+    await send(editor.agent as never, 'edit', [
+      call('pdf_pages_rotate', { pages: [1], quarterTurns: 1 }),
+    ]);
+  };
+  fireEvent.click(button());
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(drawn).toHaveLength(2);
+  expect(drawn[1]!.set.pins).toHaveLength(2);
+  expect(requests[0]!.annotation!.text).toContain('"x":50,"y":60');
+  expect(requests[0]!.annotation!.text).toContain('turned by 90 degrees');
+});
+
+it('deleting the marked page drops its marks, and a moved page is named by its new number', async () => {
+  const { editor, container, button } = await pinned();
+  fireEvent.click(button());
+  await waitFor(() => expect(annotate.sent).not.toBeNull());
+  movePages(doc(), [1, 0]);
+  documentStore.getState().refreshPages();
+  expect(annotateSlot.parts!.sent()!.note).toContain('page 2');
+  expect(annotateSlot.parts!.sent()!.read().output).toContain('The page is page 2 now.');
+  deletePages(doc(), [1]);
+  documentStore.getState().refreshPages();
+  expect(annotate.set).toBeNull();
+  expect(annotateSlot.parts!.sent()).toBeNull();
+  // the bar follows the page that stands there now
+  editor.annotate!();
+  annotate.addPin(pageIdOf(0), { x: 10, y: 10 });
+  flushSync();
+  expect(container.querySelector('[data-pin-note="1"]')).not.toBeNull();
 });
 
 it("the PDF's File row has Annotate for AI only for an outside AI alone", async () => {

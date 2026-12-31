@@ -29,17 +29,25 @@ class AnnotateSlot {
 }
 export const annotateSlot = new AnnotateSlot();
 
-/** Follows whether an AI is reachable; the first one loads Annotate. */
+/** Annotate is there while an AI is reachable, and gone with the last one. */
 export function annotateFor(context: AnnotateContext) {
   let ai = { app: false, pictures: true, outside: [] as string[] };
   let session: Promise<{ reach(now: typeof ai): void; stop(): void }> | undefined;
   let disposed = false;
+  const wanted = () => !disposed && (ai.app || ai.outside.length > 0);
   function reach(change: Partial<typeof ai>) {
     ai = { ...ai, ...change };
-    if (disposed || (!session && !ai.app && !ai.outside.length)) return;
-    session ??= import('./session.svelte').then((module) => module.startAnnotate(context));
-    session.then(
-      (started) => (disposed ? started.stop() : started.reach(ai)),
+    if (!session && !wanted()) return;
+    const own = (session ??= import('./session.svelte').then((module) =>
+      module.startAnnotate(context),
+    ));
+    own.then(
+      (started) => {
+        if (session !== own) return;
+        if (wanted()) return started.reach(ai);
+        session = undefined;
+        started.stop();
+      },
       (error: unknown) => {
         // as the Ask AI controls: no Annotate, and the next change tries again
         session = undefined;
@@ -51,7 +59,7 @@ export function annotateFor(context: AnnotateContext) {
     reach,
     dispose() {
       disposed = true;
-      void session?.then((started) => started.stop());
+      reach({});
     },
   };
 }

@@ -15,6 +15,7 @@ import {
 import { renderRatio } from '@gladoffice/platform/agent-render';
 import { readPageObjects } from '@/app/ai/object-executor';
 import { listNotes } from '@/app/ai/read-lists';
+import { captureCopySource } from '@/app/document/exportActions';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
 import { pageIndexOf, pageObject } from '@/engine/pdfdoc/page-labels';
@@ -62,17 +63,21 @@ export interface AnnotatedPdfPage {
   width: number;
   /** `set` as the picture shows it */
   shown: Pick<AnnotationSet, 'marks' | 'pins'>;
+  /** the PDF is still the one read, unchanged, and may be copied from */
+  isCurrent(): boolean;
 }
 
-/** The page as an AI's tools read it, with the text typed so far; null when it was closed. */
+/** The page of `set` as an AI's tools read it, with the text typed so far; null when it is gone. */
 export async function annotatedPdfPage(
-  index: number,
-  set: Pick<AnnotationSet, 'marks' | 'pins'> = { marks: [], pins: [] },
+  set: Pick<AnnotationSet, 'pageId' | 'marks' | 'pins'>,
 ): Promise<AnnotatedPdfPage | null> {
-  const bytes = await currentDocumentBytes();
+  const source = await captureCopySource();
+  const bytes = source && (await currentDocumentBytes());
   const { doc, password } = documentStore.getState();
-  if (!bytes || !doc) return null;
-  // all from one moment of the document: only the objects, below, are read from its bytes
+  const index = indexOfPage(set.pageId);
+  if (!bytes || !doc || index < 0) return null;
+  // changed while its bytes were made: they are not what the document shows now
+  if (!source.isCurrent()) return annotatedPdfPage(set);
   const info = doc.pageInfo(index);
   const visible = visibleBox(doc, index);
   const picture = renderPage(doc, index, { scale: renderRatio(info.width, info.height, 1) });
@@ -139,5 +144,6 @@ export async function annotatedPdfPage(
     canvas,
     width: info.width,
     shown,
+    isCurrent: source.isCurrent,
   };
 }

@@ -21,7 +21,11 @@
     const marked = annotate.set && !annotate.faded ? indexOfPage(annotate.set.pageId) : -1;
     return marked < 0 ? Math.min(viewStore.current.currentPage, pages.length - 1) : marked;
   });
-  const pageId = $derived(pageIndex < 0 ? '' : pageIdOf(pageIndex));
+  const pageId = $derived.by(() => {
+    // another page may stand at the same index now
+    void documentStore.current;
+    return pageIndex < 0 ? '' : pageIdOf(pageIndex);
+  });
 
   const host: AnnotateHost = {
     t: (source, params) => t(source, params),
@@ -37,15 +41,16 @@
       return toPage(doc!, pageIndex, { x: width / 2, y: height / 2 });
     },
     async content(set) {
-      const index = indexOfPage(set.pageId);
-      const found = index < 0 ? null : await annotatedPdfPage(index, set);
+      const found = await annotatedPdfPage(set);
       if (!found) return null;
-      const { page, words, canvas, shown, width } = found;
+      const { page, words, canvas, shown, width, isCurrent } = found;
+      const { pageNumber } = page.id;
       return {
         page,
         words,
-        pageIndex: index + 1,
-        number: index + 1,
+        pageIndex: pageNumber,
+        number: pageNumber,
+        isCurrent,
         pictures: async () =>
           (await import('@gladoffice/annotate/draw')).markedPictures(canvas, shown, width),
       };

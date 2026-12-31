@@ -1169,11 +1169,15 @@ Annotate works over a PDF page as above. What differs:
 - **The picture** is the page as the `render` tool draws it, without rulers.
 - **Not PDF annotations.** Marks for the AI are never saved. The PDF editor's own pen, shapes and
   notes stay what they are: part of the file. Annotating puts the PDF's tools and selections down,
-  and choosing a tool ends it. Another file in the tab drops the marks; an edit or Undo keeps them.
+  and choosing a tool ends it. Another file in the tab, or deleting the marked page,
+  drops the marks; other edits and Undo keep them.
+- **Send** reads the page again when a mark, a note or the PDF changed while it was read, and sends
+  nothing when the marks were cleared, the file was replaced or the last AI went. A page moved after
+  Send is named by its new number.
 - **A PDF that forbids copying** has no Annotate, as `render` and the reading tools need that permission.
 - **Where it starts** with an outside AI alone: "Annotate for AI" at the end of the File row.
-- **Loading.** Nothing of it is in the PDF's first open: it loads when an AI is reachable, the bar
-  when the mode is first turned on.
+- **Loading.** Nothing of it is in the PDF's first open: it loads when an AI is reachable and
+  goes with the last one; the bar loads when the mode is first turned on.
 
 Acceptance (`apps/pdf/tests/app/annotate.test.ts`):
 
@@ -1184,6 +1188,8 @@ Acceptance (`apps/pdf/tests/app/annotate.test.ts`):
 - `a mark goes to the page it is drawn on and takes the comment with it`
 - `marks never enter the PDF, its history or its recovery copy`
 - `Send hands the marks to the dock, and annotations_read has them until the AI's edit`
+- `Send sends what is on the page when it goes out, and nothing once the marks are gone`
+- `deleting the marked page drops its marks, and a moved page is named by its new number`
 - `the PDF's File row has Annotate for AI only for an outside AI alone`
 - E2E (`e2e/web/annotate-pdf.spec.ts`): `annotating a PDF page sends the marks and pictures to the dock`
 

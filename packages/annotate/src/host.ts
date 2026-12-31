@@ -14,6 +14,8 @@ export interface AnnotatedContent {
   number: number
   /** the page drawn with the marks and clean, as model pictures */
   pictures(): Promise<{ annotated: AgentImage; clean: AgentImage }>
+  /** whether the document is still as it was read; absent: not watched */
+  isCurrent?(): boolean
 }
 
 /** The members the bar shows are read in its markup, so they follow the editor's runes. */

@@ -17,6 +17,7 @@ import { viewStore } from '@/app/stores/viewStore';
 import { hasKeyboardOwner } from '@/app/view/keyboard-navigation';
 import PdfAnnotateBar from './PdfAnnotateBar.svelte';
 import PdfAnnotateLayer from './PdfAnnotateLayer.svelte';
+import { indexOfPage } from './page';
 import { annotateSlot, type AnnotateContext } from './slot.svelte';
 
 let strings = $state.raw((source: string) => source);
@@ -40,13 +41,17 @@ function takesMarks(): boolean {
 function putToolsDown() {
   const { tool, setTool } = viewStore.getState();
   if (tool === 'edit' || tool === 'addText') exitEditMode();
-  else setTool('hand');
+  setTool('annotate');
   const { select, setTextSelection, setImageSelection } = annotationStore.getState();
   select(null);
   setTextSelection(null);
   setImageSelection(null);
   formStore.getState().select(null);
 }
+
+const pickToolsUp = () => {
+  if (viewStore.getState().tool === 'annotate') viewStore.getState().setTool('hand');
+};
 
 export async function startAnnotate({ agentHost, agentSessionId, onAnnotate }: AnnotateContext) {
   await loadStrings(lang());
@@ -62,10 +67,10 @@ export async function startAnnotate({ agentHost, agentSessionId, onAnnotate }: A
   const stopEffects = $effect.root(() => {
     $effect(() => void loadStrings(lang()));
     $effect(() => {
-      if (annotate.active) untrack(putToolsDown);
+      untrack(annotate.active ? putToolsDown : pickToolsUp);
     });
     $effect(() => {
-      if (viewStore.current.tool !== 'hand') untrack(() => annotate.close());
+      if (viewStore.current.tool !== 'annotate') untrack(() => annotate.close());
     });
     $effect(() => {
       if (takesMarks()) return;
@@ -76,9 +81,9 @@ export async function startAnnotate({ agentHost, agentSessionId, onAnnotate }: A
     });
   });
   const stopDocument = documentStore.subscribe((state, previous) => {
-    if (state.sourceGeneration === previous.sourceGeneration) return;
-    annotate.close();
-    annotate.clear();
+    if (state.sourceGeneration !== previous.sourceGeneration) annotate.close();
+    // another file, or the page was deleted: a later page may get its object number
+    if (annotate.set && indexOfPage(annotate.set.pageId) < 0) annotate.clear();
   });
   annotateSlot.parts = {
     state: annotate,
@@ -99,14 +104,19 @@ export async function startAnnotate({ agentHost, agentSessionId, onAnnotate }: A
             })
         : undefined,
     sent() {
-      const { sent } = annotate;
-      return (
-        sent && {
-          tool: ANNOTATIONS_TOOL,
-          note: annotationsWaiting(sent),
-          read: () => readAnnotations(sent),
-        }
-      );
+      const { sent, set } = annotate;
+      if (!sent || !set) return null;
+      // the user may have moved the page since
+      const pageIndex = indexOfPage(set.pageId) + 1;
+      const now =
+        pageIndex === sent.pageIndex
+          ? sent
+          : { ...sent, pageIndex, text: `The page is page ${pageIndex} now.\n\n${sent.text}` };
+      return {
+        tool: ANNOTATIONS_TOOL,
+        note: annotationsWaiting(now),
+        read: () => readAnnotations(now),
+      };
     },
   };
   return {
@@ -116,11 +126,13 @@ export async function startAnnotate({ agentHost, agentSessionId, onAnnotate }: A
     },
     stop() {
       annotateSlot.parts = null;
+      onAnnotate?.({ offered: false, active: false });
       window.removeEventListener('keydown', onKey, true);
       stopReport();
       stopEffects();
       stopDocument();
       annotate.reset();
+      pickToolsUp();
     },
   };
 }
