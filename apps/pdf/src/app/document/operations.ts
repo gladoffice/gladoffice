@@ -14,9 +14,21 @@ import type { PdfTexts, WrittenTexts } from '../../engine/translate';
 import type { RedactedTexts, RedactionTarget } from '../../engine/pdfdoc/page-tools-redaction';
 import { scalePagesToPaper } from '../../engine/pdfdoc/page-tools-size';
 import { movePages, reorderPages } from '../../engine/pdfdoc/reorder';
+import { PdfError } from '../../engine/errors';
+import {
+  addReply,
+  createAnnotation,
+  deleteAnnotation,
+  updateAnnotation,
+  type AnnotationSpec,
+} from '../../engine/pdfium/annots';
+import { addAttachment, deleteAttachment } from '../../engine/pdfium/attachments';
+import { writeBookmarks } from '../../engine/pdfium/bookmarks';
 import { PdfDocument } from '../../engine/pdfium/document';
 import { flattenForms } from '../../engine/pdfium/forms';
-import type { Rect } from '../../engine/pdfium/links';
+import { writePdfInfo } from '../../engine/pdfium/info';
+import { addLink, type Rect } from '../../engine/pdfium/links';
+import { clearMetadata } from '../../engine/pdfium/metadata';
 import {
   clearCropBox,
   cropPages,
@@ -26,9 +38,14 @@ import {
   rotatePages,
   splitByRanges,
 } from '../../engine/pdfium/pages';
-import { applyRedactions, markAreaRedaction, redactedText } from '../../engine/pdfium/redact';
+import {
+  applyRedactions,
+  markAreaRedaction,
+  markTextRedaction,
+  redactedText,
+} from '../../engine/pdfium/redact';
 import { drawUndrawnText } from '../../engine/pdfium/undrawn-text';
-import { isEncrypted } from '../../engine/pdfium/security';
+import { encryptDocument, isEncrypted } from '../../engine/pdfium/security';
 import { openToWrite } from '../../engine/text/pdfdoc/prepareForEditing';
 import { encodeJpegInBrowser as encodeJpeg } from '../../engine/text/util/jpegEncoder';
 import { insertPieces } from '../add-files/pieces';
@@ -46,12 +63,43 @@ const onDocument =
     const doc = await PdfDocument.open(bytes, password);
     try {
       await change(doc, ...args);
+      // without fonts a worker would draw what the file already says as `?`
+      if (doc.undrawnText.size && typeof document === 'undefined')
+        throw new PdfError('UNSUPPORTED', 'Only the page has the fonts for this text');
       await drawUndrawnText(doc);
       return finishSave(rawDocument(doc));
     } finally {
       doc.dispose();
     }
   };
+
+/** Small changes, which take PDFium a write of the whole document all the same. */
+const edits = {
+  annotate(doc: PdfDocument, items: { pageIndex: number; spec: AnnotationSpec }[]) {
+    for (const { pageIndex, spec } of items) createAnnotation(doc, pageIndex, spec);
+  },
+  updateAnnotation,
+  deleteAnnotation,
+  addReply,
+  addLink,
+  markTextRedaction,
+  markAreaRedaction,
+  attach(doc: PdfDocument, files: { name: string; bytes: Uint8Array }[]) {
+    for (const { name, bytes } of files) addAttachment(doc, name, bytes);
+  },
+  deleteAttachment,
+  writeBookmarks,
+  writePdfInfo,
+  clearMetadata,
+  encryptDocument,
+};
+export type EditName = keyof typeof edits;
+export type EditArgs<Name extends EditName> =
+  Parameters<(typeof edits)[Name]> extends [unknown, ...infer Args] ? Args : never;
+
+/** `args` are the `EditArgs` of `name`, as `runEdit` asks for them. */
+export const applyEdit = (doc: PdfDocument, name: EditName, ...args: unknown[]) =>
+  (edits[name] as (doc: PdfDocument, ...args: unknown[]) => unknown)(doc, ...args);
 
 const move = onDocument(movePages);
 const reorder: Operation<[order: number[], encrypted: boolean]> = async (
@@ -177,6 +225,7 @@ const writeTexts: Operation<
 };
 
 const operations = {
+  edit: onDocument(applyEdit),
   rotate: onDocument(rotatePages),
   delete: onDocument(deletePages),
   replace: onDocument(replacePages),

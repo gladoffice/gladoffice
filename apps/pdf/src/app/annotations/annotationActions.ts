@@ -2,13 +2,10 @@
 // Modified by GladOffice.
 /** Annotation mutations through the document pipeline, plus a per-revision read cache. */
 import {
-  addReply,
-  createAnnotation,
-  deleteAnnotation,
   ensureAnnotationThreadNames,
   mayHaveAnnotations,
+  newAnnotName,
   readAnnotations,
-  updateAnnotation,
   type AnnotationInfo,
   type AnnotationPatch,
   type AnnotationSpec,
@@ -17,7 +14,7 @@ import type { PdfDocument } from '@/engine/pdfium/document';
 import { annotates } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
-import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { runDocumentOp, runEdit, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { commitTyped } from '@/app/document/turns';
 
 const cache = new Map<string, AnnotationInfo[]>();
@@ -111,17 +108,9 @@ export const annotationActions = {
     select = true,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const author = authorFor(guard);
-    let name = '';
-    const ok = await runDocumentOp(
-      annotates([pageIndex], spec.contents),
-      (doc) => {
-        const idx = createAnnotation(doc, pageIndex, { author, ...spec });
-        name = readAnnotations(doc, pageIndex, true).find((a) => a.index === idx)?.name ?? '';
-      },
-      guard,
-    );
-    if (ok && select && name) {
+    const name = spec.name ?? newAnnotName();
+    const ok = await annotationActions.createMany([{ pageIndex, spec: { ...spec, name } }], guard);
+    if (ok && select) {
       const found = annotationsOn(pageIndex).find((a) => a.name === name);
       if (found) annotationStore.getState().select(placeOf(pageIndex, found));
     }
@@ -134,15 +123,13 @@ export const annotationActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     const author = authorFor(guard);
-    return runDocumentOp(
+    return runEdit(
       annotates(
         items.map((item) => item.pageIndex),
         ...items.map((item) => item.spec.contents),
       ),
-      (doc) => {
-        for (const { pageIndex, spec } of items)
-          createAnnotation(doc, pageIndex, { author, ...spec });
-      },
+      'annotate',
+      [items.map(({ pageIndex, spec }) => ({ pageIndex, spec: { author, ...spec } }))],
       guard,
     );
   },
@@ -154,18 +141,20 @@ export const annotationActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     return commitTyped(() =>
-      runDocumentOp(
+      runEdit(
         annotates([pageIndex], patch.contents),
-        (doc) => updateAnnotation(doc, pageIndex, index, patch),
+        'updateAnnotation',
+        [pageIndex, index, patch],
         { ...guard, typing: true },
       ),
     );
   },
 
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
-    const ok = await runDocumentOp(
+    const ok = await runEdit(
       annotates([pageIndex], annotationsOn(pageIndex).find((a) => a.index === index)?.contents),
-      (doc) => deleteAnnotation(doc, pageIndex, index),
+      'deleteAnnotation',
+      [pageIndex, index],
       guard,
     );
     if (ok) annotationStore.getState().select(null);
@@ -180,13 +169,10 @@ export const annotationActions = {
   ): Promise<boolean> {
     const author = authorFor(guard);
     return commitTyped(() =>
-      runDocumentOp(
-        annotates([pageIndex], contents),
-        (doc) => {
-          addReply(doc, pageIndex, index, contents, author);
-        },
-        { ...guard, typing: true },
-      ),
+      runEdit(annotates([pageIndex], contents), 'addReply', [pageIndex, index, contents, author], {
+        ...guard,
+        typing: true,
+      }),
     );
   },
 };
