@@ -377,11 +377,11 @@ export const workbookSheetOpSchema = z.union([
   z.object({ kind: z.literal('reorder-sheets') }).strict(),
 ])
 
-/// A visual created in the editor this session; the save writes charts as new
-/// chart + drawing parts, shapes as anchors on the sheet's drawing part.
 /// '': decorative.
 const altTextSchema = z.string().max(2_000).optional()
 
+/// A visual created in the editor this session; the save writes charts as new
+/// chart + drawing parts, shapes as anchors on the sheet's drawing part.
 export const workbookVisualAddSchema = z
   .object({
     sheetId: z.string().min(1),
