@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The skeleton and its pictures are made here (CC0), written by the published format notes.
-import { strToU8, zipSync } from 'fflate'
+import { strToU8, unzipSync, zipSync } from 'fflate'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { encodePng } from '@gladoffice/platform/png'
 import { describe, expect, it } from 'vitest'
@@ -217,6 +217,70 @@ describe('a DragonBones skeleton', () => {
     expect(tip(0).y - root.y).toBeCloseTo(-60)
     expect(tip(1000).x - root.x).toBeCloseTo(10)
     expect(tip(1000).y - root.y).toBeCloseTo(-110)
+  })
+
+  it('a picture goes where its bone goes', async () => {
+    const { project } = await read(skeleton())
+    expect(project.nodes['slot-1']).toMatchObject({ boneId: 'bone-2' })
+    const at = (ms: number) => drawnAt(project, 'slot-1', 'slot-1-1', { x: 5, y: 2 }, ms)
+    const [before, after] = [at(0), at(1000)]
+    // 40 along with the root, and 10° with the arm 20 above its pivot
+    expect(after.x - before.x).toBeCloseTo(40 + 20 * Math.sin(Math.PI / 18))
+    expect(after.y - before.y).toBeCloseTo(20 - 20 * Math.cos(Math.PI / 18))
+  })
+
+  it('turns onward by clockwise from where the last turn ended', async () => {
+    const rotateFrame = [
+      { duration: 10, rotate: 0, clockwise: 2, tweenEasing: 0 },
+      { duration: 10, rotate: -90, clockwise: 1, tweenEasing: 0 },
+      { duration: 0, rotate: 0 },
+    ]
+    const { project } = await read(skeleton({}, { bone: [{ name: 'root', rotateFrame }] }))
+    expect([0, 500, 1000].map((ms) => poseAt(project, ms)['bone-1']!.rotation)).toEqual([
+      0, 630, 720,
+    ])
+  })
+
+  it('a bone listed before its parent keeps it, and its limb both bones', async () => {
+    const { bone } = skeleton().armature[0]! as unknown as { bone: object[] }
+    const { project } = await read(
+      skeleton({
+        bone: [bone[2], bone[0], bone[1], bone[3]],
+        ik: [{ name: 'reach', bone: 'fore', target: 'hook', chain: 1 }],
+      }),
+    )
+    expect(project.bones!['bone-1']!.parentId).toBe('bone-3')
+    expect(project.ik![0]!.boneIds).toEqual(['bone-3', 'bone-1'])
+  })
+
+  it('a bend flips at its own frame, and a hidden slot fades in', async () => {
+    const curve = [0.25, 0.25, 0.4, 0.75, 0.5, 0.75, 0.75, 0.8, 0.9, 1]
+    const { project } = await read(
+      skeleton(
+        {
+          slot: [{ name: 'beam', parent: 'arm', color: { aM: 0 } }],
+          ik: [{ name: 'reach', bone: 'fore', target: 'hook', chain: 1 }],
+        },
+        {
+          ik: [{ name: 'reach', frame: [{ duration: 20, curve }, { bendPositive: false }] }],
+          slot: [{ name: 'beam', colorFrame: [{ duration: 20, value: { aM: 100 } }] }],
+        },
+      ),
+    )
+    const bend = project.tracks.find(({ property }) => property === 'ikBend')!
+    expect(bend.keyframes.map(({ time, value }) => [time, value])).toEqual([
+      [0, 1],
+      [1000, -1],
+    ])
+    expect(displayProjectAt(project, 0).nodes['slot-1']!.opacity).toBe(1)
+  })
+
+  it('a zip made on macOS opens, its hidden files passed over', async () => {
+    const hidden = Uint8Array.of(0, 5, 22, 7, 0)
+    const files = { ...unzipSync(zip(skeleton())), '__MACOSX/crane/._crane_ske.json': hidden }
+    const { project, warnings } = await importLottieBytes(zipSync(files))
+    expect(warnings).toEqual([])
+    expect(Object.keys(project.bones!)).toHaveLength(4)
   })
 
   it('eases as the frames say, through the points of a long curve', async () => {

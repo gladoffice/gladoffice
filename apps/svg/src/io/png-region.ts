@@ -19,6 +19,12 @@ export interface Region {
 /** the largest atlas read: 8192 × 8192 */
 const MAX_PIXELS = 2 ** 26
 
+function paeth(left: number, up: number, corner: number): number {
+  const guess = left + up - corner
+  const [dl, du, dc] = [Math.abs(guess - left), Math.abs(guess - up), Math.abs(guess - corner)]
+  return dl <= du && dl <= dc ? left : du <= dc ? up : corner
+}
+
 /** An 8-bit RGB or RGBA PNG without interlacing, what texture packers write; null for another. */
 export function readPng(bytes: Uint8Array): Pixels | null {
   if (!PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)) return null
@@ -46,12 +52,12 @@ export function readPng(bytes: Uint8Array): Pixels | null {
       const left = i > size ? raw[at - size]! : 0
       const up = y > 0 ? raw[at - line]! : 0
       const corner = i > size && y > 0 ? raw[at - line - size]! : 0
-      const guess = left + up - corner
-      const [dl, du, dc] = [left, up, corner].map((value) => Math.abs(guess - value))
-      const paeth = dl! <= du! && dl! <= dc! ? left : du! <= dc! ? up : corner
-      raw[at]! += [0, left, up, (left + up) >> 1, paeth][filter!] ?? 0
-      const pixel = (i - 1) / size
-      rgba[(y * width + Math.floor(pixel)) * 4 + ((i - 1) % size)] = raw[at]!
+      if (filter === 1) raw[at]! += left
+      else if (filter === 2) raw[at]! += up
+      else if (filter === 3) raw[at]! += (left + up) >> 1
+      else if (filter === 4) raw[at]! += paeth(left, up, corner)
+      const channel = (i - 1) % size
+      rgba[(y * width + (i - 1 - channel) / size) * 4 + channel] = raw[at]!
     }
   }
   return { width, height, rgba }

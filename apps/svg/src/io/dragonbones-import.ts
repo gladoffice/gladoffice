@@ -40,6 +40,15 @@ const numbers = (value: unknown): number[] =>
   Array.isArray(value) ? value.map((entry) => num(entry)) : []
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
+/** A file's JSON; null for any other, such as macOS's hidden `._` files in a `.zip`. */
+export function jsonOf(bytes: Uint8Array): unknown {
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes))
+  } catch {
+    return null
+  }
+}
+
 export const isDragonBones = (json: unknown): json is Obj => Array.isArray(obj(json).armature)
 
 /** A `transform` as a matrix: `skY` turns the x axis, `skX` the y axis. */
@@ -118,17 +127,18 @@ function keysOf(frames: Obj[], fps: number, read: (frame: Obj, index: number) =>
   return keys
 }
 
-/** Each turn from the one before: the short way, or round by `clockwise` turns. */
+/** Each turn from the one before: the short way, or onward by `clockwise` turns. */
 function turnsOf(frames: Obj[]): number[] {
+  const within = (degrees: number) => ((degrees % 360) + 360) % 360
   let [before, rounds] = [0, 0]
   return frames.map((frame, index) => {
     let turn = num(frame.rotate)
     if (index > 0) {
-      if (rounds === 0) turn = before + ((((turn - before + 180) % 360) + 360) % 360) - 180
-      else {
-        const onward = rounds > 0 ? turn >= before : turn <= before
-        turn += 360 * (onward ? rounds - Math.sign(rounds) : rounds)
-      }
+      const way = Math.sign(rounds)
+      turn =
+        way === 0
+          ? before + within(turn - before + 180) - 180
+          : before + way * within(way * (turn - before)) + 360 * (rounds - way)
     }
     rounds = Math.trunc(num(frame.clockwise))
     before = turn
@@ -146,12 +156,12 @@ interface Picture {
 
 const base = (path: string) => path.split('/').pop()!
 
-/** The PNG pictures of a `.zip`: cut from its atlases, or a file each. */
+/** The PNG pictures of a `.zip`: cut from its atlases when asked for, or a file each. */
 function picturesOf(files: Files) {
-  const found = new Map<string, Picture>()
+  const found = new Map<string, () => Picture | undefined>()
   for (const [path, bytes] of Object.entries(files)) {
     if (!path.endsWith('.json')) continue
-    const atlas = obj(JSON.parse(new TextDecoder().decode(bytes)))
+    const atlas = obj(jsonOf(bytes))
     const parts = list(atlas.SubTexture)
     if (parts.length === 0) continue
     const file = Object.keys(files).find((name) => base(name) === base(text(atlas.imagePath)))
@@ -159,18 +169,23 @@ function picturesOf(files: Files) {
     for (const part of parts) {
       const [x, y, width, height] = ['x', 'y', 'width', 'height'].map((side) => num(part[side]))
       const region = { x: x!, y: y!, width: width!, height: height! }
-      const png = pixels && part.rotated !== true ? cutPng(pixels, region) : null
-      if (!png) continue
-      found.set(text(part.name), {
-        href: bytesToDataUrl(png, 'image/png'),
-        width: num(part.frameWidth, width),
-        height: num(part.frameHeight, height),
-        part: { x: -num(part.frameX), y: -num(part.frameY), width: width!, height: height! },
+      if (!pixels || part.rotated === true) continue
+      found.set(text(part.name), () => {
+        const png = cutPng(pixels, region)
+        return png
+          ? {
+              href: bytesToDataUrl(png, 'image/png'),
+              width: num(part.frameWidth, width),
+              height: num(part.frameHeight, height),
+              part: { x: -num(part.frameX), y: -num(part.frameY), width: width!, height: height! },
+            }
+          : undefined
       })
     }
   }
   return (name: string): Picture | undefined => {
-    if (found.has(name)) return found.get(name)
+    const cut = found.get(name)
+    if (cut) return cut()
     const path = Object.keys(files).find((file) => `/${file}`.endsWith(`/${name}.png`))
     const size = path && readPng(files[path]!)
     if (!size) return undefined
@@ -194,13 +209,13 @@ export function importDragonBones(json: Obj, files: Files = {}) {
   const fps = num(armature.frameRate) || num(json.frameRate) || 24
 
   const bones: Record<string, Bone> = Object.create(null)
-  const boneIds = new Map<string, string>()
-  for (const [index, source] of list(armature.bone).entries()) {
+  const sources = list(armature.bone)
+  const boneIds = new Map(sources.map(({ name }, index) => [text(name), `bone-${index + 1}`]))
+  for (const [index, source] of sources.entries()) {
     const id = `bone-${index + 1}`
     const { x, y, skX, skY, scX, scY } = obj(source.transform)
     if (num(scX, 1) !== 1 || num(scY, 1) !== 1 || Math.abs(num(skX) - num(skY)) > 0.01)
       without('io.dragonbones.scale')
-    boneIds.set(text(source.name), id)
     bones[id] = {
       id,
       name: text(source.name) || id,
@@ -277,11 +292,11 @@ export function importDragonBones(json: Obj, files: Files = {}) {
     if (children.length === 0) continue
     const color = obj(slot.color)
     if (tints(color)) without('io.dragonbones.other')
-    nodes[id] = createGroup({
-      ...{ id, name: text(slot.name) || id, children },
-      opacity: num(color.aM, 100) / 100,
+    const opacity = num(color.aM, 100) / 100
+    nodes[id] = {
+      ...createGroup({ id, name: text(slot.name) || id, children, opacity }),
       ...(boneId ? { boneId } : {}),
-    })
+    }
   }
 
   const animations = list(armature.animation)
@@ -341,7 +356,7 @@ export function importDragonBones(json: Obj, files: Files = {}) {
     const colors = list(timeline.colorFrame)
     const colorOf = (frame: Obj) => obj(frame.value ?? frame.color)
     if (colors.some((frame) => tints(colorOf(frame)))) without('io.dragonbones.other')
-    if (colors.some((frame) => num(colorOf(frame).aM, 100) !== 100))
+    if (colors.some((frame) => num(colorOf(frame).aM, 100) / 100 !== nodes[slot.id]!.opacity))
       add(
         { nodeId: slot.id },
         'opacity',
@@ -353,13 +368,17 @@ export function importDragonBones(json: Obj, files: Files = {}) {
     const constraint = ik.find(({ name }) => name === timeline.name)
     if (!constraint) continue
     const boneId = ikKeyBoneId(constraint)
-    const keys = keysOf(list(timeline.frame), fps, ({ weight, bendPositive }) => [
-      Math.min(1, Math.max(0, num(weight, 1))),
-      bendPositive === false ? -1 : 1,
-    ])
-    add({ boneId }, 'ikMix', keys, ([mix]) => mix!)
-    const bends = keys.map((key) => ({ ...key, easing: { kind: 'hold' } as const }))
-    add({ boneId }, 'ikBend', bends, ([, bend]) => bend!)
+    const frames = list(timeline.frame)
+    add(
+      { boneId },
+      'ikMix',
+      keysOf(frames, fps, ({ weight }) => [num(weight, 1)]),
+      ([mix]) => Math.min(1, Math.max(0, mix!)),
+    )
+    // without the frames' easing: a bend is held until the next frame
+    const bends = frames.map(({ duration, bendPositive }) => ({ duration, bendPositive }))
+    const bendOf = ({ bendPositive }: Obj) => [bendPositive === false ? -1 : 1]
+    add({ boneId }, 'ikBend', keysOf(bends, fps, bendOf), ([bend]) => bend!)
   }
   if (list(animation.ffd).length > 0 || list(obj(animation.zOrder).frame).length > 0)
     without('io.dragonbones.other')

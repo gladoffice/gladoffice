@@ -32,7 +32,7 @@ import {
   withKnownBones,
 } from './pose'
 import type { BoneWorlds } from './pose'
-import { bentPath } from './skin'
+import { bentPath, jumps } from './skin'
 import type {
   Bone,
   BoneId,
@@ -496,9 +496,13 @@ function keepLook(
     track.property === 'pathD' && bending.has(track.nodeId)
       ? {
           ...track,
-          keyframes: track.keyframes.map((key) => ({
+          // bent, keys of two shapes may fit each other: they jump as before
+          keyframes: track.keyframes.map((key, index, keys) => ({
             ...key,
             value: bend(track.nodeId, String(key.value)),
+            ...(keys[index + 1] && jumps(key, keys[index + 1]!)
+              ? { easing: { kind: 'hold' as const } }
+              : {}),
           })),
         }
       : track,

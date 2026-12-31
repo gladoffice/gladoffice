@@ -6,7 +6,7 @@ import { type EditablePath, serializeEditablePath } from '../engine/path-edit'
 import type { AnimTrack, Keyframe, NodeId, Project, SceneNode } from '../model/types'
 import { frameTime, lastFrame, PART_ERROR } from './bake'
 import { drawnMatrix, poseAt } from './pose'
-import { bendingIds, bentPath, boneWorlds, sameShape } from './skin'
+import { bendingIds, bentPath, boneWorlds, jumps, sameShape } from './skin'
 
 interface Sample {
   time: number
@@ -37,6 +37,7 @@ class PathKeys {
   constructor(readonly thin: boolean) {}
 
   #keep(sample: Sample): void {
+    if (this.#kept === sample) return
     this.keys.push({
       id: `bend-${this.keys.length}`,
       time: sample.time,
@@ -48,8 +49,13 @@ class PathKeys {
     this.#high = new Float64Array(sample.values.length).fill(Infinity)
   }
 
-  add(sample: Sample, tolerance: number): void {
-    if (!this.#kept || !this.thin) this.#keep(sample)
+  /** `jump`: the outline changes at once, so the frame before is held until this one. */
+  add(sample: Sample, tolerance: number, jump: boolean): void {
+    if (jump && this.#last) {
+      this.#keep(this.#last)
+      this.keys.at(-1)!.easing = { kind: 'hold' }
+    }
+    if (!this.#kept || !this.thin || jump) this.#keep(sample)
     else if (this.#last && this.#last !== this.#kept) {
       const kept = this.#kept
       const span = sample.time - kept.time
@@ -68,7 +74,7 @@ class PathKeys {
   }
 
   end(): Keyframe[] {
-    if (this.#last && this.#last !== this.#kept) this.#keep(this.#last)
+    if (this.#last) this.#keep(this.#last)
     return this.keys
   }
 }
@@ -82,15 +88,16 @@ export function withBakedBends(project: Project): Project {
   const pathTrack = (id: NodeId) => (track: AnimTrack) =>
     track.boneId === undefined && track.nodeId === id && track.property === 'pathD'
   const baked = ids.map((id) => {
-    const values = project.tracks
-      .filter(pathTrack(id))
-      .flatMap((track) => track.keyframes.map((key) => String(key.value)))
+    const keys = project.tracks.filter(pathTrack(id)).flatMap((track) => track.keyframes)
+    const values = keys.map((key) => String(key.value))
     return {
       id,
       moved: false,
+      jumps: keys.slice(1).filter((key, index) => jumps(keys[index]!, key)),
       keys: new PathKeys(values.every((value) => sameShape(value, values[0]!))),
     }
   })
+  let before = 0
   for (let frame = 0; frame <= last; frame += 1) {
     const time = frameTime(frame, last, fps, duration)
     const sampled = sampledProjectAt(project, time)
@@ -103,8 +110,10 @@ export function withBakedBends(project: Project): Project {
       item.moved ||= bent.moved
       const { a, b, c, d } = drawnMatrix(sampled, item.id, worlds)
       const scale = Math.hypot(a, b, c, d) || 1
-      item.keys.add(sampleOf(time, bent.path), PART_ERROR / Math.SQRT2 / scale)
+      const jump = item.jumps.some((key) => before < key.time && key.time <= time)
+      item.keys.add(sampleOf(time, bent.path), PART_ERROR / Math.SQRT2 / scale, jump)
     }
+    before = time
   }
   const nodes = { ...project.nodes }
   let { tracks } = project

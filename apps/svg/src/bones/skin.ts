@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A path that bends over several bones (docs/spec/svg-bones.md, Mesh skinning): the canvas and
 // every export draw it with these numbers.
+import { arePathDataCompatible } from '../engine/interpolate'
 import { type EditablePath, type PathAnchor, parseEditablePath } from '../engine/path-edit'
 import { segmentCount, serializeEditablePath } from '../engine/path-edit'
 import {
@@ -10,7 +11,7 @@ import {
   type Matrix,
   multiplyMatrices,
 } from '../model/geometry'
-import type { NodeId, Project, SceneNode, Vec2 } from '../model/types'
+import type { Keyframe, NodeId, Project, SceneNode, Vec2 } from '../model/types'
 import {
   bendBones,
   type BoneWorlds,
@@ -89,6 +90,10 @@ export function sameShape(a: string, b: string): boolean {
   const [left, right] = [parseEditablePath(a), parseEditablePath(b)]
   return !!left && !!right && shapeOf(left) === shapeOf(right)
 }
+
+/** Whether path keys jump at `next` instead of turning into it. */
+export const jumps = (key: Keyframe, next: Keyframe): boolean =>
+  key.easing.kind === 'hold' || !arePathDataCompatible([String(key.value), String(next.value)])
 
 function distance(point: Vec2, [from, to]: [Vec2, Vec2]): number {
   const [dx, dy] = [to.x - from.x, to.y - from.y]

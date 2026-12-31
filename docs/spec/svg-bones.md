@@ -673,7 +673,8 @@ into a path first (Convert to path).
   `pathD` track: `<animate>` of `d` in the animated SVG (CSS has no path keys that every browser
   plays) and `ks` keys in Lottie. Frames are dropped while every point and handle stays within
   the part error (0.2 px). The path is then inside no bone wrapper. Keys whose shape changes on
-  the way are written frame by frame, each held. Static SVG, PNG, PDF and video draw it bent.
+  the way are written frame by frame, each held; a held key, or one whose commands do not fit the
+  next, jumps at the next frame, and stays a jump when the path is detached. Static SVG, PNG, PDF and video draw it bent.
 - **Agents:** `attach {ids, bone, bendWith?}` (an empty list: rigid again); `svg_read` shows
   `bendWith`.
 - **Not done:** shares set by hand (a weight brush), and dragging a bent path in Animate mode
@@ -705,20 +706,23 @@ than the alpha, drawing order changes, deformations, a bone's scale in the setup
 bone or passed on to its children, skewing, and pictures that are not found (JPEG and WebP
 pictures and atlas parts packed on their side count as such). Not said: other skins than the default
 one, events, bounding boxes, and 6.0's physics and transform constraints. A file older than 5.5
-is refused with that reason.
+is refused with that reason. Only the atlas parts in use are cut, and a file in the `.zip` that is
+not JSON (macOS's hidden `._` files) is passed over.
 
 ## Acceptance
 
 - DragonBones import (`io/dragonbones-import.test.ts`, on a skeleton made there): `its bones, slots
 and pictures lie as the skeleton says, on the artboard`, `its animation moves the bones and swaps the
 displays`, `a limb with IK reaches its target, and a keyed weight lets it go`, `says what it leaves
-out`, `the importLottie op takes one too, for the AI, the CLI and MCP`, `is saved as an SVG that opens
+out`, `a picture goes where its bone goes`, `turns onward by clockwise from where the last turn
+ended`, `a bone listed before its parent keeps it, and its limb both bones`, `a bend flips at its own
+frame, and a hidden slot fades in`, `a zip made on macOS opens, its hidden files passed over`, `the importLottie op takes one too, for the AI, the CLI and MCP`, `is saved as an SVG that opens
 as it was`.
 
 Unit tests in `apps/svg/src/bones/*.test.ts` and beside the commands, exporters and
 components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 
-- `bones/skin.test.ts`: `a path that bends over several bones` (drawing, exports, files, edits); `attach bends a path over more bones, and says how a shape becomes one`; `Bends with adds and takes away further bones of a path, in Design mode`
+- `bones/skin.test.ts`: `a path that bends over several bones` (drawing, exports, files, edits); `an error toast says when the bones could not be loaded` (`BoneOverlay-load.test.ts`); `attach bends a path over more bones, and says how a shape becomes one`; `Bends with adds and takes away further bones of a path, in Design mode`
 - `a child bone's world matrix is its parents' chain`
 - `a stretched bone stretches its own parts along its axis; a child moves with the tip, unstretched`
 - `IK solves a limb with its stretched lengths`

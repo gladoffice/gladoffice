@@ -19,13 +19,13 @@ async function importSkeleton(bytes: Uint8Array) {
   const files = isZip(bytes) ? unzipCapped(bytes) : {}
   // a dotLottie file has its manifest at the top
   if (files['manifest.json']) return null
-  const { importDragonBones, isDragonBones } = await import('./dragonbones-import')
+  const { importDragonBones, isDragonBones, jsonOf } = await import('./dragonbones-import')
   const sources = isZip(bytes)
     ? Object.keys(files)
         .filter((name) => name.endsWith('.json'))
         .map((name) => files[name]!)
     : [bytes]
-  const json = sources.map(parsed).find(isDragonBones)
+  const json = sources.map(jsonOf).find(isDragonBones)
   return json ? importDragonBones(json, files) : null
 }
 

@@ -9,7 +9,7 @@ import { exportLottie } from '../io/lottie-export'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import { createGroup, createPath } from '../model/factories'
 import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
-import type { PathNode, Project, SceneNode, Vec2 } from '../model/types'
+import type { Keyframe, PathNode, Project, SceneNode, Vec2 } from '../model/types'
 import { isEditableNode } from '../store/node-edit-actions'
 import { PART_ERROR } from './bake'
 import { DESIGN_VIEW, detachNodes, removeBone, setBendBones, setBoneSetup } from './edit'
@@ -162,6 +162,39 @@ describe('a path that bends over several bones', () => {
     const svg = exportAnimatedSvg(project, { loop: true })
     expect(svg).toContain('calcMode="discrete"')
     expect(svg.match(/keyTimes="([^"]*)"/)![1]!.split(';')).toHaveLength(31)
+  })
+
+  it.each([
+    ['held', 'M200 90 L225 90 L250 90', 'M200 90 L225 60 L250 90', 'hold'],
+    [
+      'of other commands',
+      'M200 90 L225 90 L250 90',
+      'M200 90 C205 60 220 60 225 60 L250 90',
+      'linear',
+    ],
+  ])('a jump between keys stays a jump, exported and detached: %s', (_name, from, to, kind) => {
+    const project = sleeve({ d: from })
+    project.tracks.push({
+      id: 'morph',
+      nodeId: 'sleeve',
+      property: 'pathD',
+      keyframes: [from, to].map((value, i) => ({
+        id: `m${i}`,
+        time: i * 500,
+        value,
+        easing: { kind } as Keyframe['easing'],
+      })),
+    })
+    const baked = withBakedBends(project)
+    const track = baked.tracks.find((item) => item.nodeId === 'sleeve')!
+    // the last frame before the jump is shown until it
+    const before = points(displayProjectAt(project, (14 * 1000) / 30))
+    points(baked, 'sleeve', String(sampleTrack(track, 490))).forEach((at, i) =>
+      expectPoint(at, before[i]!, 0),
+    )
+    const loose = detachNodes(project, ['sleeve'], { time: 250, setupPose: false })
+    const shown = points(displayProjectAt(project, 250))
+    points(displayProjectAt(loose, 250)).forEach((at, i) => expectPoint(at, shown[i]!, 3))
   })
 
   it('bones that never move leave its outline and keys as they are', () => {
