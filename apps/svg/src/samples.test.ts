@@ -808,6 +808,7 @@ describe('the library in the SVG assets source', () => {
       category: 'people',
       style: 'flat-cut',
       rig: 'humanoid-v1',
+      view: 'side',
       colours: 33,
       library: true,
       browse: 0,
@@ -870,7 +871,7 @@ describe('the library in the SVG assets source', () => {
     // svg-asset-library.md, 10, The Motion menu: no index is fetched
     const lib = folder()
     const { seen, fetcher } = server({
-      [`${lib}bundles/objects--mono-line.json`]: { [lamp.id]: '<svg/>' },
+      [`${lib}bundles/objects--mono-line.json`]: { version: 1, assets: { [lamp.id]: '<svg/>' } },
     })
     const asset = svgLibraryAsset(lamp.id, lib, { [lamp.id]: ['nod'] })!
     expect(asset.motions).toEqual(['nod'])
