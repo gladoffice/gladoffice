@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Modèles avec son",
-      "text": "Partez d’un modèle vidéo paysage, mobile ou story. Sa musique, ses effets sonores et ses sous-titres sont inclus. Un modèle de présentation convient aussi : chaque diapositive devient une scène, avec ses animations minutées."
+      "text": "Partez d’un modèle vidéo paysage, mobile ou story. Sa musique, ses effets sonores et ses sous-titres sont inclus. Un modèle de présentation convient aussi\u00a0: chaque diapositive devient une scène, avec ses animations minutées."
     },
     {
       "glyph": "music",
       "title": "Des photos montées en musique",
-      "text": "**Vidéo à partir de photos et de musique…**, dans le panneau Importations, crée des scènes à partir de 200 photos au plus et les change au rythme de la musique. Choisissez un morceau dans la bibliothèque ou votre propre fichier ; une vidéo qui a déjà de la musique est montée sur celle-ci. Chaque scène reçoit un lent mouvement de caméra, et tout reste modifiable. Dans votre propre fichier, le rythme est détecté sur votre appareil, sans IA. Si aucun n’est entendu dans les 45 premières secondes, les photos changent à intervalles réguliers et un message le signale."
+      "text": "**Vidéo à partir de photos et de musique…**, dans le panneau Importations, crée des scènes à partir de 200 photos au plus et les change au rythme de la musique. Choisissez un morceau dans la bibliothèque ou votre propre fichier\u00a0; une vidéo qui a déjà de la musique est montée sur celle-ci. Chaque scène reçoit un lent mouvement de caméra, et tout reste modifiable. Dans votre propre fichier, le rythme est détecté sur votre appareil, sans IA. Si aucun n’est entendu dans les 45 premières secondes, les photos changent à intervalles réguliers et un message le signale."
     },
     {
       "glyph": "file-code",
@@ -77,12 +77,12 @@
     {
       "glyph": "monitor-down",
       "title": "Enregistrez l’écran",
-      "text": "Éléments › Vidéo et audio › **Enregistrement de l’écran** enregistre un écran, une fenêtre ou un onglet pendant 10 minutes au plus, sous forme de scène à part, avec votre micro et votre caméra si vous les choisissez. **Zoomer là où il se passe quelque chose** ajoute des zooms aux endroits animés ; vous pouvez les déplacer ou les supprimer sur la chronologie."
+      "text": "Éléments › Vidéo et audio › **Enregistrement de l’écran** enregistre un écran, une fenêtre ou un onglet pendant 10 minutes au plus, sous forme de scène à part, avec votre micro et votre caméra si vous les choisissez. **Zoomer là où il se passe quelque chose** ajoute des zooms aux endroits animés\u00a0; vous pouvez les déplacer ou les supprimer sur la chronologie."
     },
     {
       "glyph": "chart-column",
       "title": "Vidéos de graphiques à partir d’un tableau",
-      "text": "Une course de barres, des colonnes qui grandissent, une courbe qui se trace ou un anneau viennent de l’[application Feuilles de calcul](apps/sheet) : sélectionnez-y le tableau et choisissez Insertion › Graphiques › **Graphique en vidéo**. La vidéo s’ouvre ici avec un titre d’ouverture et une image de fin, le tout modifiable."
+      "text": "Une course de barres, des colonnes qui grandissent, une courbe qui se trace ou un anneau viennent de l’[application Feuilles de calcul](apps/sheet)\u00a0: sélectionnez-y le tableau et choisissez Insertion › Graphiques › **Graphique en vidéo**. La vidéo s’ouvre ici avec un titre d’ouverture et une image de fin, le tout modifiable."
     }
   ],
   "sections": [

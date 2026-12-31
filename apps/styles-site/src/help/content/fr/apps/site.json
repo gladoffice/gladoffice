@@ -87,7 +87,7 @@
         "Le fichier HTML unique contient les styles, les scripts, les images et les polices qu’il peut incorporer. Certaines polices devront peut-être être installées. Chaque page devient une section, et les liens entre pages deviennent des liens internes au fichier.",
         "L’option **Projet Astro** (sous Pour les développeurs) exporte le même site sous forme de projet Astro : un fichier `.astro` par page, un fichier JSON par page pour en modifier les textes, le CSS dans `src/styles/` et les images, polices et scripts dans `public/`. Exécutez `npm install` puis `npm run dev` pour travailler sur le projet, et `npm run build` pour générer un site statique.",
         "Une page exportée est dimensionnée par CSS dès le premier affichage : elle ne saute pas à l’exécution d’un script. Les pages en mise en page automatique se réorganisent ; les autres s’adaptent à la fenêtre par mise à l’échelle. Cochez **Disposition exacte** pour une exportation pixel pour pixel.",
-        "Une image avec **Photo animée** bouge sur le site exporté. Les visiteurs dont l’appareil demande moins d’animations voient la photo. C’est aussi le cas quand vous ouvrez les pages du dossier du site directement depuis votre disque ; sur un serveur web, et dans le fichier HTML unique, l’image bouge."
+        "Une image avec **Photo animée** bouge sur le site exporté. Les visiteurs dont l’appareil demande moins d’animations voient la photo. C’est aussi le cas quand vous ouvrez les pages du dossier du site directement depuis votre disque\u00a0; sur un serveur web, et dans le fichier HTML unique, l’image bouge."
       ]
     }
   ],

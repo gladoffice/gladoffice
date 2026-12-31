@@ -11,7 +11,7 @@
     },
     {
       "label": "Forme d’onde",
-      "text": "Pour une vidéo ou un son lié de 6 heures au plus ; au-delà, la lecture se fait sans elle"
+      "text": "Pour une vidéo ou un son lié de 6 heures au plus\u00a0; au-delà, la lecture se fait sans elle"
     },
     {
       "label": "Vitesse de lecture",
@@ -22,7 +22,7 @@
     {
       "glyph": "table",
       "title": "Tous les sous-titres dans un tableau",
-      "text": "Chaque ligne donne le début, la fin, le texte, le nombre de caractères par seconde et les éventuels problèmes. Modifiez le sous-titre sélectionné sous le tableau ; ajoutez, scindez, fusionnez ou supprimez des sous-titres et triez-les par temps. La scission se fait à la position du curseur dans le texte."
+      "text": "Chaque ligne donne le début, la fin, le texte, le nombre de caractères par seconde et les éventuels problèmes. Modifiez le sous-titre sélectionné sous le tableau\u00a0; ajoutez, scindez, fusionnez ou supprimez des sous-titres et triez-les par temps. La scission se fait à la position du curseur dans le texte."
     },
     {
       "glyph": "timer",
@@ -59,8 +59,8 @@
     {
       "h2": "Ouvrir des fichiers de sous-titres",
       "paragraphs": [
-        "Les fichiers qui enfreignent un peu les règles s’ouvrent quand même : SRT sans numéros ni lignes vides, points à la place des virgules, temps abrégés. Une ligne dont le temps est illisible reste dans le fichier, et l’application indique combien il y en a.",
-        "Les anciens sous-titres ne sont souvent pas en UTF-8. La ligne d’état affiche alors l’encodage, et vous pouvez en choisir un autre tant que vous n’avez rien modifié. Les encodages cyrillique, grec, turc, arabe, hébreu, thaï et d’Europe centrale ne sont pas détectés : choisissez-les vous-même quand les lettres semblent fausses."
+        "Les fichiers qui enfreignent un peu les règles s’ouvrent quand même\u00a0: SRT sans numéros ni lignes vides, points à la place des virgules, temps abrégés. Une ligne dont le temps est illisible reste dans le fichier, et l’application indique combien il y en a.",
+        "Les anciens sous-titres ne sont souvent pas en UTF-8. La ligne d’état affiche alors l’encodage, et vous pouvez en choisir un autre tant que vous n’avez rien modifié. Les encodages cyrillique, grec, turc, arabe, hébreu, thaï et d’Europe centrale ne sont pas détectés\u00a0: choisissez-les vous-même quand les lettres semblent fausses."
       ]
     },
     {
@@ -83,7 +83,7 @@
           "text": "L’application n’écrit pas de sous-titres à partir de la parole et n’a pas de commande de traduction propre."
         },
         {
-          "text": "Les styles et positions des fichiers ASS sont conservés et affichés sous forme de codes dans le texte ; l’image à côté des sous-titres ne montre que les mots."
+          "text": "Les styles et positions des fichiers ASS sont conservés et affichés sous forme de codes dans le texte\u00a0; l’image à côté des sous-titres ne montre que les mots."
         },
         {
           "text": "Changer la vitesse n’étire pas le minutage à l’intérieur d’une ligne, comme le karaoké en ASS."
@@ -93,7 +93,7 @@
   ],
   "faq": [
     {
-      "q": "Mes sous-titres arrivent deux secondes trop tard. Comment corriger ?",
+      "q": "Mes sous-titres arrivent deux secondes trop tard. Comment corriger\u00a0?",
       "a": "Choisissez Minutage › **Décaler les temps…**, saisissez -2 secondes et appliquez à tous les sous-titres. S’ils s’écartent de plus en plus au fil du film, utilisez **Synchroniser sur deux sous-titres…** avec un sous-titre près du début et un près de la fin."
     }
   ],

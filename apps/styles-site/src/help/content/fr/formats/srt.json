@@ -40,7 +40,7 @@
           "text": "Lit les fichiers en UTF-8, UTF-16 et dans d’anciens encodages comme GBK, Big5 ou Windows-1252, fréquents dans les anciens sous-titres, et enregistre un fichier modifié dans son encodage d’origine."
         },
         {
-          "text": "Fichier › Enregistrer sous… › Sous-titres WebVTT (.vtt) convertit le fichier, et ASS, SBV, TTML et LRC figurent dans la même liste. Les temps reçoivent un `.` avant les millisecondes, les numéros sont supprimés et `<i>`, `<b>` et `<u>` sont conservés ; les autres balises comme `<font>` sont supprimées."
+          "text": "Fichier › Enregistrer sous… › Sous-titres WebVTT (.vtt) convertit le fichier, et ASS, SBV, TTML et LRC figurent dans la même liste. Les temps reçoivent un `.` avant les millisecondes, les numéros sont supprimés et `<i>`, `<b>` et `<u>` sont conservés\u00a0; les autres balises comme `<font>` sont supprimées."
         }
       ]
     },

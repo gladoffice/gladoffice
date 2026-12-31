@@ -109,7 +109,7 @@
           "text": "Sur le Web, un agent local nécessite l’extension de navigateur GladOffice et le connecteur. L’application de bureau n’a besoin que du connecteur. Les paramètres de l’IA affichent la commande de configuration, `npx gladoffice setup`. Les agents locaux ne sont pas proposés dans l’application mobile."
         },
         {
-          "text": "Vérifier l’orthographe, Traduire la diapositive, Traduire le document et Générer une image s’adressent directement à un fournisseur ; elles sont donc masquées quand un agent local tient lieu de fournisseur."
+          "text": "Vérifier l’orthographe, Traduire la diapositive, Traduire le document et Générer une image s’adressent directement à un fournisseur\u00a0; elles sont donc masquées quand un agent local tient lieu de fournisseur."
         }
       ]
     },
@@ -126,7 +126,7 @@
           "text": "Une fenêtre affiche le prompt. Vous pouvez le modifier et le recopier avec **Copier à nouveau**. La fenêtre se ferme après 5 secondes, sauf si vous la survolez ou y saisissez du texte. Si la copie échoue, la fenêtre le signale et reste ouverte."
         },
         {
-          "text": "Votre outil d’IA a besoin du connecteur GladOffice, configuré avec `npx gladoffice setup`, et l’onglet GladOffice doit rester ouvert ; si l’outil ne parvient pas à atteindre l’onglet, le prompt lui demande de vous expliquer comment vous connecter. Les commandes qui s’adressent directement à un fournisseur, comme Vérifier l’orthographe et Générer le code sémantique, sont masquées avec ce fournisseur, comme avec un agent local. L’application mobile ne le propose pas."
+          "text": "Votre outil d’IA a besoin du connecteur GladOffice, configuré avec `npx gladoffice setup`, et l’onglet GladOffice doit rester ouvert\u00a0; si l’outil ne parvient pas à atteindre l’onglet, le prompt lui demande de vous expliquer comment vous connecter. Les commandes qui s’adressent directement à un fournisseur, comme Vérifier l’orthographe et Générer le code sémantique, sont masquées avec ce fournisseur, comme avec un agent local. L’application mobile ne le propose pas."
         }
       ]
     },
@@ -149,7 +149,7 @@
           "text": "La synthèse vocale en chinois et en anglais génère une voix à partir de votre texte : **Insérer de la parole…** dans l’[application Audio](apps/audio) et **Générer une narration à partir du texte…** sur la piste Voix de [Vidéo](apps/movie)."
         },
         {
-          "text": "La reconnaissance vocale écrit ce qui est dit : **Transcrire la parole…** dans [Vidéo](apps/movie) et l’[application Audio](apps/audio), et Accueil › Voix › **Dicter** dans l’[application Document](apps/doc). L’enregistrement ne quitte pas votre appareil."
+          "text": "La reconnaissance vocale écrit ce qui est dit\u00a0: **Transcrire la parole…** dans [Vidéo](apps/movie) et l’[application Audio](apps/audio), et Accueil › Voix › **Dicter** dans l’[application Document](apps/doc). L’enregistrement ne quitte pas votre appareil."
         },
         {
           "text": "**Agrandissement et amélioration intelligents…** et **Débruitage intelligent**, dans l’[application Image](apps/image), agrandissent une image ou en retirent le bruit."

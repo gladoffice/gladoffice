@@ -1,5 +1,5 @@
 {
-  "title": "Fichier LRC : paroles synchronisées | GladOffice",
+  "title": "Fichier LRC\u00a0: paroles synchronisées | GladOffice",
   "description": "Un fichier .lrc contient les paroles d’une chanson avec le temps de chaque ligne. Découvrez son contenu, corrigez lignes et temps dans votre navigateur et convertissez en SRT ou VTT.",
   "h1": "LRC",
   "name": "Paroles synchronisées LRC",
@@ -19,15 +19,15 @@
     },
     {
       "label": "Norme",
-      "value": "Aucun ; les lecteurs suivent la même convention"
+      "value": "Aucun\u00a0; les lecteurs suivent la même convention"
     }
   ],
   "sections": [
     {
       "h2": "Ce qu’il contient",
       "paragraphs": [
-        "Une ligne se présente ainsi : `[01:23.45]Words of the song`. Plusieurs temps devant une même ligne la répètent, comme pour un refrain. Des balises comme `[ti:]`, `[ar:]` et `[al:]` nomment le titre, l’artiste et l’album, et `[offset:]` décale tous les temps ensemble.",
-        "Le LRC a un début pour chaque ligne et pas de fin : une ligne reste jusqu’au début de la suivante, ou jusqu’à un temps sans paroles."
+        "Une ligne se présente ainsi\u00a0: `[01:23.45]Words of the song`. Plusieurs temps devant une même ligne la répètent, comme pour un refrain. Des balises comme `[ti:]`, `[ar:]` et `[al:]` nomment le titre, l’artiste et l’album, et `[offset:]` décale tous les temps ensemble.",
+        "Le LRC a un début pour chaque ligne et pas de fin\u00a0: une ligne reste jusqu’au début de la suivante, ou jusqu’à un temps sans paroles."
       ]
     },
     {

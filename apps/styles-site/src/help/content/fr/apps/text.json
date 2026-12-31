@@ -83,7 +83,7 @@
     {
       "glyph": "folder-tree",
       "title": "Ouvrez un dossier comme projet",
-      "text": "Le bouton **Projet** de la barre d’outils affiche un dossier de votre ordinateur sous forme d’arborescence. Ouvrez ses fichiers texte dans des onglets, modifiez-les, ajoutez, renommez ou supprimez des fichiers, puis enregistrez-les dans le dossier. Il faut Chrome, Edge ou l’application de bureau ; `.git` et `node_modules` restent masqués."
+      "text": "Le bouton **Projet** de la barre d’outils affiche un dossier de votre ordinateur sous forme d’arborescence. Ouvrez ses fichiers texte dans des onglets, modifiez-les, ajoutez, renommez ou supprimez des fichiers, puis enregistrez-les dans le dossier. Il faut Chrome, Edge ou l’application de bureau\u00a0; `.git` et `node_modules` restent masqués."
     }
   ],
   "sections": [

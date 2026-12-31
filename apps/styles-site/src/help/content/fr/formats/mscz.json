@@ -1,5 +1,5 @@
 {
-  "title": "Fichier MSCZ : ouvrir sans MuseScore | GladOffice",
+  "title": "Fichier MSCZ\u00a0: ouvrir sans MuseScore | GladOffice",
   "description": "Un fichier .mscz est une partition enregistrée par MuseScore. Ouvrez-le dans votre navigateur, écoutez et modifiez les notes, et convertissez-le en MusicXML, MIDI, PDF ou MP3.",
   "h1": "MSCZ",
   "name": "Partition MuseScore",
@@ -7,7 +7,7 @@
   "facts": [
     {
       "label": "Extension",
-      "value": "`.mscz` ; la partition non compressée à l’intérieur est un `.mscx`"
+      "value": "`.mscz`\u00a0; la partition non compressée à l’intérieur est un `.mscx`"
     },
     {
       "label": "Créé par",
@@ -36,7 +36,7 @@
           "text": "Les notes, voix, n-olets, liaisons de prolongation et d’expression, petites notes, ornements, nuances, lignes de pédale et d’octave, indications de tempo, symboles d’accords, paroles, reprises, fins de reprise et renvois sont repris."
         },
         {
-          "text": "La mise en page ne l’est pas : l’application remet la partition en page. Les lignes de glissando et les textes dans des cadres, hors titre et auteurs, sont laissés de côté et nommés dans le **Rapport de conversion**."
+          "text": "La mise en page ne l’est pas\u00a0: l’application remet la partition en page. Les lignes de glissando et les textes dans des cadres, hors titre et auteurs, sont laissés de côté et nommés dans le **Rapport de conversion**."
         },
         {
           "text": "Ce qui est masqué sur la page est laissé de côté, mais un tempo ou une nuance masqués s’entendent toujours."
@@ -55,7 +55,7 @@
   ],
   "faq": [
     {
-      "q": "Puis-je enregistrer une partition au format MSCZ ?",
+      "q": "Puis-je enregistrer une partition au format MSCZ\u00a0?",
       "a": "Non. GladOffice ne fait que lire les fichiers MuseScore. Exportez en MusicXML et ouvrez ce fichier dans MuseScore."
     }
   ],

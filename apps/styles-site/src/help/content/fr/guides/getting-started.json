@@ -9,7 +9,7 @@
       "h2": "Créer ou ouvrir un document",
       "list": [
         {
-          "text": "Chaque carte de l’accueil crée un document dans l’application correspondante. Une adresse comme `gladoffice.com/new/doc` fait la même chose depuis un favori ou un lien : `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` et `subtitles` fonctionnent de la même façon."
+          "text": "Chaque carte de l’accueil crée un document dans l’application correspondante. Une adresse comme `gladoffice.com/new/doc` fait la même chose depuis un favori ou un lien\u00a0: `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio` et `subtitles` fonctionnent de la même façon."
         },
         {
           "text": "Vous pouvez aussi indiquer un format dans l’adresse. Avec `/new/docx`, `/new/xlsx` ou `/new/pptx`, le format correspondant est proposé au premier enregistrement du nouveau document. `/new/md` crée un fichier Markdown dans Code et texte."
@@ -21,7 +21,7 @@
           "text": "Ctrl+K (⌘K) ouvre les **Commandes** : créer un document de chaque type, effectuer une conversion par lot, ouvrir ou enregistrer un fichier, changer d’onglet, de thème ou de langue. Dans les applications Document et Feuille de calcul, Ctrl+K insère un lien. Dans Design, il ouvre les commandes propres à cette application."
         },
         {
-          "text": "**Conversion par lot**, la dernière carte de l’accueil, convertit plusieurs fichiers à la fois, vers un seul format pour tous ou vers un format par type de fichier. **Utiliser une recette** leur applique à la place votre propre liste d’étapes : reconnaître le texte, compresser, ajouter un filigrane ou nettoyer des PDF ; redimensionner, ajouter un filigrane, compresser ou nettoyer des images ; ou remplacer du texte, compresser les images et supprimer les données personnelles dans des fichiers Word, Excel et PowerPoint, et ajouter un filigrane aux fichiers Word. Une recette porte sur un seul de ces types de fichiers."
+          "text": "**Conversion par lot**, la dernière carte de l’accueil, convertit plusieurs fichiers à la fois, vers un seul format pour tous ou vers un format par type de fichier. **Utiliser une recette** leur applique à la place votre propre liste d’étapes\u00a0: reconnaître le texte, compresser, ajouter un filigrane ou nettoyer des PDF\u00a0; redimensionner, ajouter un filigrane, compresser ou nettoyer des images\u00a0; ou remplacer du texte, compresser les images et supprimer les données personnelles dans des fichiers Word, Excel et PowerPoint, et ajouter un filigrane aux fichiers Word. Une recette porte sur un seul de ces types de fichiers."
         },
         {
           "text": "Le filigrane d’une recette est un texte ou votre logo. Sur les PDF et les images, il se place à l’un de neuf emplacements ou se répète partout, avec la taille, l’angle et l’opacité que vous réglez. Dans un fichier Word, il remplace le filigrane existant. Les fichiers Excel et PowerPoint ne peuvent pas en recevoir."
@@ -39,7 +39,7 @@
           "text": "Sans termes de recherche, la bibliothèque d’images, la bibliothèque de ressources SVG et la bibliothèque d’effets sonores affichent tout par catégorie. Dans chaque catégorie, les éléments utilisés par le plus de modèles viennent en premier, puis les plus récents. Une recherche affiche d’abord les résultats les plus pertinents."
         },
         {
-          "text": "Un autre site web peut confier un fichier à GladOffice. Une page à l’adresse `gladoffice.com/open` nomme alors le site et le fichier, et rien ne s’ouvre tant que vous n’appuyez pas sur **Ouvrir**. Enregistrer renvoie le fichier modifié à ce site ; gardez ce premier onglet ouvert jusqu’à ce que vous ayez terminé. Enregistrer sous conserve plutôt le fichier sur votre appareil."
+          "text": "Un autre site web peut confier un fichier à GladOffice. Une page à l’adresse `gladoffice.com/open` nomme alors le site et le fichier, et rien ne s’ouvre tant que vous n’appuyez pas sur **Ouvrir**. Enregistrer renvoie le fichier modifié à ce site\u00a0; gardez ce premier onglet ouvert jusqu’à ce que vous ayez terminé. Enregistrer sous conserve plutôt le fichier sur votre appareil."
         }
       ]
     },
@@ -84,7 +84,7 @@
           "text": "Vous pouvez masquer ou déplacer chaque carte et chaque section de l’accueil. Les éléments masqués se retrouvent dans le menu **Masqués**. Paramètres › **Rétablir la disposition par défaut de l’accueil** rétablit la disposition de la première visite."
         },
         {
-          "text": "**Paramètres**, la roue dentée de la barre supérieure, réunit des choix qui s’appliquent aussitôt : **Nom affiché dans les commentaires**, le nom unique porté sur vos annotations PDF et vos commentaires dans Design et Présentation ; **Région**, qui détermine l’écriture des dates et des nombres et si les nouvelles pages sont en A4 ou en Lettre ; **Animations** (suivre le système, complètes, réduites ou aucune) ; l’affichage sur l’accueil du titre et des descriptions des cartes ; et, dans un navigateur, l’ouverture ou non des liens dans un nouvel onglet avec le bouton du milieu."
+          "text": "**Paramètres**, la roue dentée de la barre supérieure, réunit des choix qui s’appliquent aussitôt\u00a0: **Nom affiché dans les commentaires**, le nom unique porté sur vos annotations PDF et vos commentaires dans Design et Présentation\u00a0; **Région**, qui détermine l’écriture des dates et des nombres et si les nouvelles pages sont en A4 ou en Lettre\u00a0; **Animations** (suivre le système, complètes, réduites ou aucune)\u00a0; l’affichage sur l’accueil du titre et des descriptions des cartes\u00a0; et, dans un navigateur, l’ouverture ou non des liens dans un nouvel onglet avec le bouton du milieu."
         },
         {
           "text": "Paramètres › **Sauvegarde** contient **Exporter les paramètres**, qui enregistre vos choix, la disposition de l’accueil, le thème, la langue et les préférences de chaque éditeur dans un fichier. **Importer les paramètres…** les rétablit ici ou sur un autre appareil. Les clés des fournisseurs d’IA ne sont jamais exportées. Dans un navigateur, l’export peut aussi inclure les documents conservés dans ce navigateur."

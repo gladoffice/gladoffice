@@ -44,7 +44,7 @@
       "text": "Des **signets** pour les titres de niveau 1 à 6, imbriqués par niveau et pointant chacun sur leur titre. Le volet des signets est visible à l’ouverture du PDF."
     },
     {
-      "text": "**Balises pour les lecteurs d’écran** : titres, listes, tableaux, liens et texte de remplacement des images, dans l’ordre de lecture."
+      "text": "**Balises pour les lecteurs d’écran**\u00a0: titres, listes, tableaux, liens et texte de remplacement des images, dans l’ordre de lecture."
     }
   ],
   "changes": [

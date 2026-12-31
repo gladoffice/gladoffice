@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Exportez en PDF, images, pages web et livres numériques",
-      "text": "Fichier › Exporter en PDF crée un PDF avec du texte réel et sélectionnable, un signet pour chaque titre, ainsi que les balises, la langue et le texte de remplacement dont un lecteur d’écran a besoin. Exporter les pages en images… crée un PNG par page, et Fichier › Exporter produit une page HTML, un dossier de site web ou un livre EPUB avec ses notes. Les modifications suivies sont écrites comme si vous les aviez acceptées ; les commentaires ne figurent ni dans la page web ni dans le livre."
+      "text": "Fichier › Exporter en PDF crée un PDF avec du texte réel et sélectionnable, un signet pour chaque titre, ainsi que les balises, la langue et le texte de remplacement dont un lecteur d’écran a besoin. Exporter les pages en images… crée un PNG par page, et Fichier › Exporter produit une page HTML, un dossier de site web ou un livre EPUB avec ses notes. Les modifications suivies sont écrites comme si vous les aviez acceptées\u00a0; les commentaires ne figurent ni dans la page web ni dans le livre."
     },
     {
       "glyph": "message-square-text",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistant IA",
-      "text": "Une fois la clé de votre propre fournisseur d’IA ajoutée, l’assistant apparaît : il rédige, traduit, résout des commentaires et résume les révisions, et ses modifications s’annulent comme les vôtres. Révision › Traduire › **Traduire le document…** traduit tout le document dans une nouvelle copie ou sur place, en conservant sa mise en page et sa mise en forme, avec votre propre liste de termes. Un agent que vous exécutez, comme Claude Code ou Codex, peut aussi travailler sur le document ouvert via MCP ou la ligne de commande. Supprimer l’arrière-plan n’a besoin ni de l’un ni de l’autre : son modèle est intégré à l’application."
+      "text": "Une fois la clé de votre propre fournisseur d’IA ajoutée, l’assistant apparaît\u00a0: il rédige, traduit, résout des commentaires et résume les révisions, et ses modifications s’annulent comme les vôtres. Révision › Traduire › **Traduire le document…** traduit tout le document dans une nouvelle copie ou sur place, en conservant sa mise en page et sa mise en forme, avec votre propre liste de termes. Un agent que vous exécutez, comme Claude Code ou Codex, peut aussi travailler sur le document ouvert via MCP ou la ligne de commande. Supprimer l’arrière-plan n’a besoin ni de l’un ni de l’autre\u00a0: son modèle est intégré à l’application."
     },
     {
       "glyph": "contact",
@@ -84,12 +84,12 @@
     {
       "glyph": "mic",
       "title": "Écrivez à la voix",
-      "text": "Accueil › Voix › **Dicter** écrit ce que vous dites après le curseur, une phrase à la fois, et s’arrête après deux minutes de silence. Un modèle vocal s’exécute sur votre appareil : il est téléchargé une fois depuis le site de GladOffice, et votre voix n’est ni envoyée ni conservée."
+      "text": "Accueil › Voix › **Dicter** écrit ce que vous dites après le curseur, une phrase à la fois, et s’arrête après deux minutes de silence. Un modèle vocal s’exécute sur votre appareil\u00a0: il est téléchargé une fois depuis le site de GladOffice, et votre voix n’est ni envoyée ni conservée."
     },
     {
       "glyph": "eye",
       "title": "Vérifier l’accessibilité",
-      "text": "Révision › **Vérifier l’accessibilité** liste ce qui gêne les personnes qui utilisent un lecteur d’écran ou voient mal : images sans texte de remplacement, niveaux de titre sautés, tableaux sans ligne d’en-tête, contraste faible, titre ou langue manquants. Sélectionnez une ligne pour aller à l’endroit concerné ; quand il n’existe qu’une bonne réponse, un bouton effectue la correction."
+      "text": "Révision › **Vérifier l’accessibilité** liste ce qui gêne les personnes qui utilisent un lecteur d’écran ou voient mal\u00a0: images sans texte de remplacement, niveaux de titre sautés, tableaux sans ligne d’en-tête, contraste faible, titre ou langue manquants. Sélectionnez une ligne pour aller à l’endroit concerné\u00a0; quand il n’existe qu’une bonne réponse, un bouton effectue la correction."
     }
   ],
   "sections": [

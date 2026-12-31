@@ -55,7 +55,7 @@
     {
       "h2": "Ce que l’application Image fait avec TIFF",
       "paragraphs": [
-        "L’application Image lit le TIFF avec son propre lecteur, chargé depuis le site de GladOffice à la première ouverture d’un tel fichier : le TIFF s’ouvre donc dans tout navigateur, compressé ou non. Un fichier à plusieurs pages s’ouvre sur sa plus grande page ; les autres ne sont pas ouvertes. À l’écran et pour la peinture, elle utilise 8 bits par canal.",
+        "L’application Image lit le TIFF avec son propre lecteur, chargé depuis le site de GladOffice à la première ouverture d’un tel fichier\u00a0: le TIFF s’ouvre donc dans tout navigateur, compressé ou non. Un fichier à plusieurs pages s’ouvre sur sa plus grande page\u00a0; les autres ne sont pas ouvertes. À l’écran et pour la peinture, elle utilise 8 bits par canal.",
         "L’enregistrement en TIFF produit une image RGBA avec transparence, sans compression sauf si vous choisissez LZW ou Deflate sous **Compression** dans Enregistrer sous. Sans compression, chaque pixel est conservé, mais le fichier est lourd : une image de 4000 × 3000 px occupe environ 48 Mo. LZW et Deflate sont également sans perte et produisent des fichiers bien plus petits."
       ]
     }

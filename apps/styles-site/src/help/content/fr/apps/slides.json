@@ -42,7 +42,7 @@
     {
       "glyph": "sparkles",
       "title": "Animations, transitions et Morphose",
-      "text": "Ajoutez des animations d’entrée, d’accentuation, de sortie et de trajectoire, des transitions de page et Morphose, qui déplace les objets correspondants d’une diapositive à la suivante. Activez **Chronologie** dans le volet Animation pour minuter une diapositive sur une horloge : le diaporama avance jusqu’à chaque point de pause et y attend votre clic."
+      "text": "Ajoutez des animations d’entrée, d’accentuation, de sortie et de trajectoire, des transitions de page et Morphose, qui déplace les objets correspondants d’une diapositive à la suivante. Activez **Chronologie** dans le volet Animation pour minuter une diapositive sur une horloge\u00a0: le diaporama avance jusqu’à chaque point de pause et y attend votre clic."
     },
     {
       "glyph": "table",
@@ -52,7 +52,7 @@
     {
       "glyph": "layout-template",
       "title": "Masque des diapositives et dispositions",
-      "text": "Le bouton **Masque des diapositives** de la barre d’état affiche le masque et ses dispositions à la place des diapositives ; à sa fermeture, les diapositives reprennent ces réglages. Enregistrer comme modèle conserve l’apparence de la présentation dans Mes modèles. Dans une présentation créée à partir d’un modèle, le menu **Disposition** commence par **Suggestions** : jusqu’à quatre pages du modèle qui ont de la place pour tout ce que contient la diapositive, montrées avec votre propre contenu."
+      "text": "Le bouton **Masque des diapositives** de la barre d’état affiche le masque et ses dispositions à la place des diapositives\u00a0; à sa fermeture, les diapositives reprennent ces réglages. Enregistrer comme modèle conserve l’apparence de la présentation dans Mes modèles. Dans une présentation créée à partir d’un modèle, le menu **Disposition** commence par **Suggestions**\u00a0: jusqu’à quatre pages du modèle qui ont de la place pour tout ce que contient la diapositive, montrées avec votre propre contenu."
     },
     {
       "glyph": "film",
@@ -92,22 +92,22 @@
     {
       "glyph": "mic",
       "title": "Enregistrez votre exposé",
-      "text": "Présenter › **Enregistrer…** enregistre votre voix pendant que vous présentez, ainsi que l’image de votre caméra si vous cochez **Caméra**. L’enregistrement est conservé dans la présentation : écoutez-le, refaites une seule diapositive, exportez-le en vidéo ou ouvrez-le comme vidéo pour le modifier. Enregistré en `.pptx`, il devient la narration de PowerPoint, avec les minutages des diapositives."
+      "text": "Présenter › **Enregistrer…** enregistre votre voix pendant que vous présentez, ainsi que l’image de votre caméra si vous cochez **Caméra**. L’enregistrement est conservé dans la présentation\u00a0: écoutez-le, refaites une seule diapositive, exportez-le en vidéo ou ouvrez-le comme vidéo pour le modifier. Enregistré en `.pptx`, il devient la narration de PowerPoint, avec les minutages des diapositives."
     },
     {
       "glyph": "monitor-smartphone",
       "title": "Télécommande mobile",
-      "text": "Dans l’application de bureau, **Télécommande mobile**, en mode présentateur, affiche un code QR. Un téléphone sur le même réseau fait alors défiler les diapositives, montre la diapositive et vos notes, et pointe avec votre doigt comme un laser. La connexion n’est pas chiffrée : toute personne capable d’observer le réseau peut voir les diapositives et les notes ; utilisez donc un réseau de confiance."
+      "text": "Dans l’application de bureau, **Télécommande mobile**, en mode présentateur, affiche un code QR. Un téléphone sur le même réseau fait alors défiler les diapositives, montre la diapositive et vos notes, et pointe avec votre doigt comme un laser. La connexion n’est pas chiffrée\u00a0: toute personne capable d’observer le réseau peut voir les diapositives et les notes\u00a0; utilisez donc un réseau de confiance."
     },
     {
       "glyph": "file-check",
       "title": "Vérifiez le design et l’accessibilité",
-      "text": "**Fichier › Vérifier le design** liste le texte qui ne rentre pas, les contrastes faibles, les espacements inégaux et les cadres d’image vides ; beaucoup de résultats ont un bouton **Corriger**. **Fichier › Vérifier l’accessibilité** cherche les diapositives sans titre, les images sans texte de remplacement et le texte lu dans le mauvais ordre. Cliquez sur un résultat pour y accéder."
+      "text": "**Fichier › Vérifier le design** liste le texte qui ne rentre pas, les contrastes faibles, les espacements inégaux et les cadres d’image vides\u00a0; beaucoup de résultats ont un bouton **Corriger**. **Fichier › Vérifier l’accessibilité** cherche les diapositives sans titre, les images sans texte de remplacement et le texte lu dans le mauvais ordre. Cliquez sur un résultat pour y accéder."
     },
     {
       "glyph": "sparkles",
       "title": "Assistant IA et traduction",
-      "text": "Avec votre propre fournisseur d’IA connecté, l’assistant rédige et modifie des diapositives, et **Traduire le document…** crée une copie de la présentation dans une autre langue, avec sa disposition, ses notes et ses graphiques. **Générer une image…**, dans le panneau Éléments, demande une image à OpenAI, Google Gemini ou OpenRouter ; ce fournisseur reçoit votre description et vous facture ce service."
+      "text": "Avec votre propre fournisseur d’IA connecté, l’assistant rédige et modifie des diapositives, et **Traduire le document…** crée une copie de la présentation dans une autre langue, avec sa disposition, ses notes et ses graphiques. **Générer une image…**, dans le panneau Éléments, demande une image à OpenAI, Google Gemini ou OpenRouter\u00a0; ce fournisseur reçoit votre description et vous facture ce service."
     }
   ],
   "sections": [
@@ -125,7 +125,7 @@
         "Certaines fonctions n’existent qu’en `.glad` : graisses autres que normal et gras, par exemple, et animation machine à écrire, convertie en balayage dans PowerPoint. L’exportation indique le nombre d’éléments qu’elle n’a pas pu écrire.",
         "À l’exportation en MP4, le son est encodé en AAC, même dans les navigateurs sans encodeur AAC, comme Firefox.",
         "Quand vous enregistrez une copie ou exportez une présentation dont les polices manquent sur cet ordinateur, un avis les nomme, avec les polices proches dans lesquelles elles s’affichent. Le fichier conserve les noms de polices d’origine.",
-        "Certaines animations ne peuvent pas être lancées par des clics dans PowerPoint, par exemple celle qui se poursuit au-delà d’un point de pause. L’export nomme ces diapositives et les propose **En clips vidéo** : elles ont le bon aspect, mais rien ne peut y être modifié dans PowerPoint.",
+        "Certaines animations ne peuvent pas être lancées par des clics dans PowerPoint, par exemple celle qui se poursuit au-delà d’un point de pause. L’export nomme ces diapositives et les propose **En clips vidéo**\u00a0: elles ont le bon aspect, mais rien ne peut y être modifié dans PowerPoint.",
         "Une image avec **Photo animée** est exportée vers PowerPoint sous forme de vidéo en boucle qui démarre avec sa diapositive. Elle reste une photo fixe lorsqu’elle est pivotée, transparente, arrondie, masquée ou dotée d’effets, lorsque le navigateur ne peut pas encoder la vidéo H.264 et lorsque vous enregistrez sur un fichier PowerPoint que vous avez ouvert."
       ]
     }

@@ -1,9 +1,9 @@
 {
-  "title": "Fichier GLADAUDIO : le projet son de GladOffice | GladOffice",
+  "title": "Fichier GLADAUDIO\u00a0: le projet son de GladOffice | GladOffice",
   "description": "Un fichier .gladaudio est un projet son avec ses pistes, extraits, marqueurs et enregistrements d’origine. Ouvrez-le dans votre navigateur et enregistrez le mix en WAV ou MP3.",
   "h1": "GLADAUDIO",
   "name": "Projet audio GladOffice",
-  "lead": "Le GLADAUDIO conserve un projet son pour que vous puissiez le poursuivre : les pistes, les extraits qu’elles portent, les marqueurs et tous les sons que les extraits jouent.",
+  "lead": "Le GLADAUDIO conserve un projet son pour que vous puissiez le poursuivre\u00a0: les pistes, les extraits qu’elles portent, les marqueurs et tous les sons que les extraits jouent.",
   "facts": [
     {
       "label": "Extension",
@@ -26,7 +26,7 @@
     {
       "h2": "Ce qu’il contient",
       "paragraphs": [
-        "Un extrait est un morceau d’un son : quel fichier, à partir d’où, sur quelle durée et à quel endroit de la chronologie. Couper, déplacer et faire des fondus change ces nombres : un enregistrement n’est donc jamais réencodé et reste le fichier que vous avez importé.",
+        "Un extrait est un morceau d’un son\u00a0: quel fichier, à partir d’où, sur quelle durée et à quel endroit de la chronologie. Couper, déplacer et faire des fondus change ces nombres\u00a0: un enregistrement n’est donc jamais réencodé et reste le fichier que vous avez importé.",
         "Un projet peut aussi contenir des morceaux en `.gladmusic` et des sons de synthèse en `.gladsound`, rendus à son ouverture, ainsi que des courbes pour le volume et le panoramique d’une piste."
       ]
     },

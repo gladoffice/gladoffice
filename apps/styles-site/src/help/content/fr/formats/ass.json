@@ -1,13 +1,13 @@
 {
-  "title": "Fichier ASS : définition et modification | GladOffice",
+  "title": "Fichier ASS\u00a0: définition et modification | GladOffice",
   "description": "Un fichier .ass contient des sous-titres avec polices, couleurs, positions et karaoké. Découvrez son contenu, modifiez texte et temps dans votre navigateur, convertissez en SRT ou VTT.",
   "h1": "ASS",
   "name": "Sous-titres Advanced SubStation Alpha",
-  "lead": "L’ASS est un format de sous-titres avec mise en forme : chaque ligne peut avoir sa police, sa couleur, sa place dans l’image et son effet. Il est courant pour les anime et le karaoké.",
+  "lead": "L’ASS est un format de sous-titres avec mise en forme\u00a0: chaque ligne peut avoir sa police, sa couleur, sa place dans l’image et son effet. Il est courant pour les anime et le karaoké.",
   "facts": [
     {
       "label": "Extension",
-      "value": "`.ass` ; l’ancienne version est `.ssa`"
+      "value": "`.ass`\u00a0; l’ancienne version est `.ssa`"
     },
     {
       "label": "Créé par",
@@ -26,8 +26,8 @@
     {
       "h2": "Ce qu’il contient",
       "paragraphs": [
-        "`[Script Info]` contient le titre et la taille d’image à laquelle les positions se rapportent. `[V4+ Styles]` nomme les styles avec leurs polices, couleurs et marges. `[Events]` compte une ligne `Dialogue:` par sous-titre, avec ses temps, son style et son texte ; les lignes `Comment:` ne sont pas affichées.",
-        "Des codes entre accolades changent une partie d’une ligne : `{\\i1}` démarre l’italique, `{\\an8}` place la ligne en haut, `{\\k50}` minute une syllabe pour le karaoké. `\\N` coupe la ligne. Des polices peuvent être intégrées au fichier."
+        "`[Script Info]` contient le titre et la taille d’image à laquelle les positions se rapportent. `[V4+ Styles]` nomme les styles avec leurs polices, couleurs et marges. `[Events]` compte une ligne `Dialogue:` par sous-titre, avec ses temps, son style et son texte\u00a0; les lignes `Comment:` ne sont pas affichées.",
+        "Des codes entre accolades changent une partie d’une ligne\u00a0: `{\\i1}` démarre l’italique, `{\\an8}` place la ligne en haut, `{\\k50}` minute une syllabe pour le karaoké. `\\N` coupe la ligne. Des polices peuvent être intégrées au fichier."
       ]
     },
     {
@@ -77,7 +77,7 @@
   },
   "faq": [
     {
-      "q": "GladOffice peut-il afficher les polices et les couleurs d’un fichier ASS ?",
+      "q": "GladOffice peut-il afficher les polices et les couleurs d’un fichier ASS\u00a0?",
       "a": "Non. L’application Sous-titres montre les codes dans le texte et les mots seuls sur l’image. Un lecteur comme VLC ou mpv dessine les styles, et GladOffice les conserve pour lui à l’enregistrement."
     }
   ],

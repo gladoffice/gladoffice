@@ -52,7 +52,7 @@
       "h2": "Comment GladOffice le lit",
       "paragraphs": [
         "L’application Musique et partitions lit MusicXML 3.x et 4.0 sans aucune requête réseau et le convertit en sa propre partition. Notes, voix, liaisons de prolongation, divisions irrégulières, appoggiatures, reprises et fins, nuances, liaisons d’expression, ornements, marques de pédale et paroles sont conservés.",
-        "La mise en page, les sauts de système, la direction des hampes, les ligatures, les polices et les couleurs sont omis : l’application remet la partition en page pour l’écran et le PDF. Les doigtés et les glissandos sont conservés pour l’export MusicXML. La tablature de guitare devient une tablature sous sa portée."
+        "La mise en page, les sauts de système, la direction des hampes, les ligatures, les polices et les couleurs sont omis\u00a0: l’application remet la partition en page pour l’écran et le PDF. Les doigtés et les glissandos sont conservés pour l’export MusicXML. La tablature de guitare devient une tablature sous sa portée."
       ]
     }
   ],
@@ -102,7 +102,7 @@
     },
     {
       "q": "Puis-je ouvrir un fichier MuseScore ?",
-      "a": "Oui, un fichier de MuseScore 3 ou 4 : voir [MSCZ](formats/mscz). GladOffice n’écrit pas de fichiers MuseScore ; le MusicXML est la voie du retour."
+      "a": "Oui, un fichier de MuseScore 3 ou 4\u00a0: voir [MSCZ](formats/mscz). GladOffice n’écrit pas de fichiers MuseScore\u00a0; le MusicXML est la voie du retour."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

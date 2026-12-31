@@ -74,7 +74,7 @@
     },
     {
       "q": "Que se passe-t-il si mon SRT contient un sous-titre incorrect ?",
-      "a": "Un sous-titre dont le temps est illisible est laissé de côté, et l’application le signale avant d’enregistrer. Un sous-titre qui se termine avant de commencer est signalé dans le tableau ; corrigez-le avant de convertir, car il est écrit tel quel."
+      "a": "Un sous-titre dont le temps est illisible est laissé de côté, et l’application le signale avant d’enregistrer. Un sous-titre qui se termine avant de commencer est signalé dans le tableau\u00a0; corrigez-le avant de convertir, car il est écrit tel quel."
     }
   ],
   "related": [

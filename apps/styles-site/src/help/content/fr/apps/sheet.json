@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tableaux et tableaux croisés dynamiques",
-      "text": "Mettez une plage en forme comme tableau Excel, créez un tableau ou un graphique croisé dynamique depuis la sélection et filtrez-le avec des segments et des chronologies. L’actualisation ajoute les nouvelles lignes et les nouveaux éléments et redessine les graphiques croisés dynamiques ; avant de supprimer une colonne qu’un tableau croisé dynamique utilise, l’application vous le demande."
+      "text": "Mettez une plage en forme comme tableau Excel, créez un tableau ou un graphique croisé dynamique depuis la sélection et filtrez-le avec des segments et des chronologies. L’actualisation ajoute les nouvelles lignes et les nouveaux éléments et redessine les graphiques croisés dynamiques\u00a0; avant de supprimer une colonne qu’un tableau croisé dynamique utilise, l’application vous le demande."
     },
     {
       "glyph": "paintbrush",
@@ -72,7 +72,7 @@
     {
       "glyph": "image-minus",
       "title": "Images et suppression de l’arrière-plan",
-      "text": "Insérez images, icônes, cases à cocher, zones de texte, liens, équations et symboles. **Placer dans la cellule** met une image dans la cellule même, **Placer sur les cellules** la pose sur la feuille. Faites un clic droit sur une image et choisissez **Supprimer l’arrière-plan** : **Supprimer en un clic** repère le sujet avec U²-Net, un modèle d’IA exécuté sur votre appareil, ou **Par couleur** efface la couleur choisie. L’outil télécharge une fois environ 5 ou 7 Mo depuis le site de GladOffice, puis fonctionne hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image)."
+      "text": "Insérez images, icônes, cases à cocher, zones de texte, liens, équations et symboles. **Placer dans la cellule** met une image dans la cellule même, **Placer sur les cellules** la pose sur la feuille. Faites un clic droit sur une image et choisissez **Supprimer l’arrière-plan**\u00a0: **Supprimer en un clic** repère le sujet avec U²-Net, un modèle d’IA exécuté sur votre appareil, ou **Par couleur** efface la couleur choisie. L’outil télécharge une fois environ 5 ou 7 Mo depuis le site de GladOffice, puis fonctionne hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image)."
     },
     {
       "glyph": "sparkles",
@@ -87,7 +87,7 @@
     {
       "glyph": "clapperboard",
       "title": "Transformez un tableau en vidéo de graphique",
-      "text": "Sélectionnez un tableau avec ses titres et choisissez Insertion › Graphiques › **Graphique en vidéo** : course de barres, colonnes qui grandissent, courbe qui se trace ou anneau. Réglez le style, le titre, la durée et le format paysage ou portrait, et la vidéo s’ouvre dans l’[application Vidéo](apps/movie), où vous pouvez la modifier. Elle ne garde aucun lien avec le classeur : quand les chiffres changent, **Mettre à jour une ancienne vidéo de graphique…** la redessine et conserve ce que vous y avez ajouté."
+      "text": "Sélectionnez un tableau avec ses titres et choisissez Insertion › Graphiques › **Graphique en vidéo**\u00a0: course de barres, colonnes qui grandissent, courbe qui se trace ou anneau. Réglez le style, le titre, la durée et le format paysage ou portrait, et la vidéo s’ouvre dans l’[application Vidéo](apps/movie), où vous pouvez la modifier. Elle ne garde aucun lien avec le classeur\u00a0: quand les chiffres changent, **Mettre à jour une ancienne vidéo de graphique…** la redessine et conserve ce que vous y avez ajouté."
     },
     {
       "glyph": "eye",
@@ -111,7 +111,7 @@
           "text": "Un fichier `.xlsb` s’ouvre comme nouvelle copie `.xlsx` avec ses valeurs, formules, formats de nombre, noms et feuilles masquées. Les polices, remplissages, bordures et graphiques ne sont pas repris."
         },
         {
-          "text": "Si le convertisseur de documents ne peut pas fonctionner, un fichier `.xls` ou `.ods` s’ouvre comme nouvelle copie `.xlsx` avec ses valeurs, formats de date, noms et feuilles masquées. Un `.ods` conserve ses formules ; la plupart des formules d’un `.xls` arrivent sous forme de valeurs."
+          "text": "Si le convertisseur de documents ne peut pas fonctionner, un fichier `.xls` ou `.ods` s’ouvre comme nouvelle copie `.xlsx` avec ses valeurs, formats de date, noms et feuilles masquées. Un `.ods` conserve ses formules\u00a0; la plupart des formules d’un `.xls` arrivent sous forme de valeurs."
         },
         {
           "text": "Imprimer et Exporter en PDF traitent jusqu’à 50,000 cellules à la fois ; définissez une Zone d’impression pour les feuilles plus grandes."

@@ -35,10 +35,10 @@
   ],
   "changes": [
     {
-      "text": "La mise en page, les sauts de ligne et le texte dans des cadres ne sont pas repris ; le logiciel qui ouvre le MusicXML met lui-même la partition en page."
+      "text": "La mise en page, les sauts de ligne et le texte dans des cadres ne sont pas repris\u00a0; le logiciel qui ouvre le MusicXML met lui-même la partition en page."
     },
     {
-      "text": "Les lignes de glissando et les liaisons « laisser vibrer » sont laissées de côté."
+      "text": "Les lignes de glissando et les liaisons «\u00a0laisser vibrer\u00a0» sont laissées de côté."
     },
     {
       "text": "Les notes et signes masqués sur la page sont laissés de côté, sauf un tempo ou une nuance masqués."
@@ -46,7 +46,7 @@
   ],
   "faq": [
     {
-      "q": "Mon fichier vient de MuseScore 2. Pourquoi ne s’ouvre-t-il pas ?",
+      "q": "Mon fichier vient de MuseScore 2. Pourquoi ne s’ouvre-t-il pas\u00a0?",
       "a": "GladOffice lit les fichiers de MuseScore 3 et versions ultérieures. Ouvrez l’ancien fichier dans un MuseScore plus récent et réenregistrez-le."
     }
   ],

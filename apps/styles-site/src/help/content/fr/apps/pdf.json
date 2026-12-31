@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Protéger, caviarder et signer numériquement",
-      "text": "Définissez ou supprimez un mot de passe, effacez définitivement du texte ou des zones sensibles, puis retirez les métadonnées avant le partage. **Supprimer les données masquées** liste les commentaires, les pièces jointes, les données de formulaire, les scripts et tout ce qui n’est pas dessiné sur les pages, puis réécrit le fichier sans ces éléments ; les champs de formulaire deviennent du contenu ordinaire, tandis que les commentaires disparaissent avec tout ce qu’ils dessinent, comme les zones de texte, les tampons et l’encre. Signez ou certifiez le PDF avec une identité numérique provenant d’un fichier `.p12` ou créée sur place, et vérifiez les signatures déjà présentes."
+      "text": "Définissez ou supprimez un mot de passe, effacez définitivement du texte ou des zones sensibles, puis retirez les métadonnées avant le partage. **Supprimer les données masquées** liste les commentaires, les pièces jointes, les données de formulaire, les scripts et tout ce qui n’est pas dessiné sur les pages, puis réécrit le fichier sans ces éléments\u00a0; les champs de formulaire deviennent du contenu ordinaire, tandis que les commentaires disparaissent avec tout ce qu’ils dessinent, comme les zones de texte, les tampons et l’encre. Signez ou certifiez le PDF avec une identité numérique provenant d’un fichier `.p12` ou créée sur place, et vérifiez les signatures déjà présentes."
     },
     {
       "glyph": "minimize-2",
       "title": "Compression et traitement par lots",
-      "text": "**Compresser** réduit la résolution des images à 300, 150 ou 96 ppp et peut supprimer les métadonnées ou aplatir les formulaires. **Par lots** applique à plusieurs PDF une rotation, un filigrane, une numérotation Bates, un aplatissement ou une compression et produit un ZIP accompagné d’un rapport ; les originaux restent intacts. Pour apposer votre logo sur de nombreux PDF, ou pour combiner la reconnaissance de texte avec d’autres étapes, utilisez une recette dans la Conversion par lot ([Premiers pas](guides/getting-started))."
+      "text": "**Compresser** réduit la résolution des images à 300, 150 ou 96 ppp et peut supprimer les métadonnées ou aplatir les formulaires. **Par lots** applique à plusieurs PDF une rotation, un filigrane, une numérotation Bates, un aplatissement ou une compression et produit un ZIP accompagné d’un rapport\u00a0; les originaux restent intacts. Pour apposer votre logo sur de nombreux PDF, ou pour combiner la reconnaissance de texte avec d’autres étapes, utilisez une recette dans la Conversion par lot ([Premiers pas](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -82,7 +82,7 @@
     {
       "glyph": "eye",
       "title": "Rendez un PDF accessible",
-      "text": "**Propriétés du document** montre ce qu’un lecteur d’écran manquerait : absence de titre ou de langue, absence de balises, pages numérisées sans texte, champs de formulaire sans info-bulle ou sans ordre de tabulation, et images sans texte de remplacement. Vous pouvez y écrire le texte de remplacement à côté de chaque image, la marquer comme décorative ou définir l’ordre de tabulation. Ce n’est pas un contrôle de conformité à la norme PDF/UA."
+      "text": "**Propriétés du document** montre ce qu’un lecteur d’écran manquerait\u00a0: absence de titre ou de langue, absence de balises, pages numérisées sans texte, champs de formulaire sans info-bulle ou sans ordre de tabulation, et images sans texte de remplacement. Vous pouvez y écrire le texte de remplacement à côté de chaque image, la marquer comme décorative ou définir l’ordre de tabulation. Ce n’est pas un contrôle de conformité à la norme PDF/UA."
     },
     {
       "glyph": "sparkles",
@@ -106,7 +106,7 @@
     {
       "h2": "Enregistrement et exportation",
       "paragraphs": [
-        "**Vers Word** et **Vers PowerPoint** commencent par reconnaître le texte d’une copie temporaire de chaque page comportant une image mais aucun texte, dans la langue de l’interface et en anglais, à 300 ppp. Une page qui n’est qu’une photo reste une image. Dans le nouveau fichier, les mots reconnus remplacent les images et les dessins de cette page ; votre PDF ne change pas. **Vers Excel** conserve les pages numérisées telles quelles.",
+        "**Vers Word** et **Vers PowerPoint** commencent par reconnaître le texte d’une copie temporaire de chaque page comportant une image mais aucun texte, dans la langue de l’interface et en anglais, à 300 ppp. Une page qui n’est qu’une photo reste une image. Dans le nouveau fichier, les mots reconnus remplacent les images et les dessins de cette page\u00a0; votre PDF ne change pas. **Vers Excel** conserve les pages numérisées telles quelles.",
         "Le convertisseur n’a pas accès aux polices installées sur votre appareil. Le nouveau fichier utilise donc les noms de polices courantes sous Windows et Mac ; les retours à la ligne peuvent changer de place."
       ]
     },

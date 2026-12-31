@@ -92,7 +92,7 @@
     {
       "glyph": "layout-grid",
       "title": "Plusieurs icônes dans un fichier",
-      "text": "Sélectionnez les icônes et choisissez **Créer des plans de travail** dans le menu des calques : chacune obtient un plan de travail à son nom. Dans Exporter, **Zone** propose le dessin entier, la sélection ou tous les plans de travail dans un ZIP, un fichier chacun."
+      "text": "Sélectionnez les icônes et choisissez **Créer des plans de travail** dans le menu des calques\u00a0: chacune obtient un plan de travail à son nom. Dans Exporter, **Zone** propose le dessin entier, la sélection ou tous les plans de travail dans un ZIP, un fichier chacun."
     },
     {
       "glyph": "file-output",
@@ -120,10 +120,10 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Une sélection ou un plan de travail s’exporte comme image fixe : SVG, PNG ou PDF. Lottie, la vidéo et le GIF montrent toujours le dessin entier."
+          "text": "Une sélection ou un plan de travail s’exporte comme image fixe\u00a0: SVG, PNG ou PDF. Lottie, la vidéo et le GIF montrent toujours le dessin entier."
         },
         {
-          "text": "Un fichier `.ai` ne s’ouvre que si Illustrator l’a enregistré avec **Create PDF Compatible File**. Les calques désactivés dans Illustrator, les filets de dégradé et certains effets sont laissés de côté, et un avis les liste."
+          "text": "Un fichier `.ai` ne s’ouvre que si Illustrator l’a enregistré avec **Créer un fichier compatible PDF**. Les calques désactivés dans Illustrator, les filets de dégradé et certains effets sont laissés de côté, et un avis les liste."
         }
       ]
     }

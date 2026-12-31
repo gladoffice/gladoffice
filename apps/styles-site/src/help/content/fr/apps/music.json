@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Vos fichiers",
-      "text": "Les morceaux s’enregistrent en `.gladmusic`. Un fichier MusicXML, MuseScore, MIDI ou ABC ouvert devient un nouveau morceau `.gladmusic` du même nom : l’original n’est jamais écrasé."
+      "text": "Les morceaux s’enregistrent en `.gladmusic`. Un fichier MusicXML, MuseScore, MIDI ou ABC ouvert devient un nouveau morceau `.gladmusic` du même nom\u00a0: l’original n’est jamais écrasé."
     },
     {
       "label": "Bibliothèque musicale",
@@ -22,7 +22,7 @@
     {
       "glyph": "pencil-line",
       "title": "Écrivez des notes sur la portée",
-      "text": "Cliquez sur la portée ou tapez de A à G pour écrire une note, et choisissez sa durée avec les touches 1 à 7. Vous pouvez utiliser des liaisons de prolongation, des triolets, des notes pointées, des accords sur une même hampe et jusqu’à quatre voix par portée (V passe à la voix suivante) ; une partition importée en affiche jusqu’à huit."
+      "text": "Cliquez sur la portée ou tapez de A à G pour écrire une note, et choisissez sa durée avec les touches 1 à 7. Vous pouvez utiliser des liaisons de prolongation, des triolets, des notes pointées, des accords sur une même hampe et jusqu’à quatre voix par portée (V passe à la voix suivante)\u00a0; une partition importée en affiche jusqu’à huit."
     },
     {
       "glyph": "layers",
@@ -57,12 +57,12 @@
     {
       "glyph": "metronome",
       "title": "Lecture, métronome et décompte",
-      "text": "La barre d’espace lance la lecture ou la met en pause ; les boutons Arrêter et Boucle se trouvent à côté de Lecture. Un métronome marque chaque temps pendant la lecture, et un décompte d’une ou deux mesures précède le début. **Vitesse de travail** ralentit le morceau jusqu’à 50 % sans changer la hauteur ; le morceau et ses exports gardent leur tempo."
+      "text": "La barre d’espace lance la lecture ou la met en pause\u00a0; les boutons Arrêter et Boucle se trouvent à côté de Lecture. Un métronome marque chaque temps pendant la lecture, et un décompte d’une ou deux mesures précède le début. **Vitesse de travail** ralentit le morceau jusqu’à 50 % sans changer la hauteur\u00a0; le morceau et ses exports gardent leur tempo."
     },
     {
       "glyph": "keyboard",
       "title": "Clavier de piano à l’écran",
-      "text": "Affichez un clavier sous la partition et cliquez sur une touche pour écrire la note. Maj-clic ajoute la note à un accord. **Clavier MIDI** reprend les notes d’un clavier branché, et **Enregistrer** écrit ce que vous jouez en même temps que le morceau, calé sur une grille ; votre navigateur doit prendre en charge les appareils MIDI."
+      "text": "Affichez un clavier sous la partition et cliquez sur une touche pour écrire la note. Maj-clic ajoute la note à un accord. **Clavier MIDI** reprend les notes d’un clavier branché, et **Enregistrer** écrit ce que vous jouez en même temps que le morceau, calé sur une grille\u00a0; votre navigateur doit prendre en charge les appareils MIDI."
     },
     {
       "glyph": "library",
@@ -82,7 +82,7 @@
     {
       "glyph": "rows-3",
       "title": "Piano roll et courbes",
-      "text": "**Piano roll** affiche les mêmes notes sur une grille temporelle : double-cliquez pour en écrire une, faites-la glisser pour la déplacer, tirez sa fin pour changer sa durée. Le bouton **Volume et panoramique dans le temps**, sous ses touches, ouvre une bande qui trace les deux pour n’importe quelle piste."
+      "text": "**Piano roll** affiche les mêmes notes sur une grille temporelle\u00a0: double-cliquez pour en écrire une, faites-la glisser pour la déplacer, tirez sa fin pour changer sa durée. Le bouton **Volume et panoramique dans le temps**, sous ses touches, ouvre une bande qui trace les deux pour n’importe quelle piste."
     },
     {
       "glyph": "file-archive",
@@ -92,7 +92,7 @@
     {
       "glyph": "rows-3",
       "title": "Tablature de guitare",
-      "text": "**Tablature**, dans les réglages d’une piste, sur l’onglet **Pistes**, la place sous la portée pour guitare, basse, ukulélé ou mandoline. L’application calcule les cases à partir des notes ; placez-y un capodastre, ou choisissez la **Corde** de la note sélectionnée sur l’onglet **Signes**. La tablature est imprimée avec la partition et conservée en MusicXML."
+      "text": "**Tablature**, dans les réglages d’une piste, sur l’onglet **Pistes**, la place sous la portée pour guitare, basse, ukulélé ou mandoline. L’application calcule les cases à partir des notes\u00a0; placez-y un capodastre, ou choisissez la **Corde** de la note sélectionnée sur l’onglet **Signes**. La tablature est imprimée avec la partition et conservée en MusicXML."
     }
   ],
   "sections": [
@@ -107,7 +107,7 @@
       "h2": "Limites",
       "paragraphs": [
         "Les MP3, WAV et autres fichiers audio s’ouvrent dans l’[application Audio](apps/audio). Dans Musique et partitions, utilisez Ajouter un audio de référence… pour jouer en même temps, ou Enregistrer une mélodie ou Mélodie à partir d’un fichier audio… pour transformer un air en notes.",
-        "Les paroles sont conservées et imprimées, mais les voix ne les chantent pas. Un fichier MuseScore doit venir de MuseScore 3 ou 4 ; ouvrez-y un fichier plus ancien et réenregistrez-le. GladOffice n’écrit pas de fichiers MuseScore : exportez donc en MusicXML pour y revenir."
+        "Les paroles sont conservées et imprimées, mais les voix ne les chantent pas. Un fichier MuseScore doit venir de MuseScore 3 ou 4\u00a0; ouvrez-y un fichier plus ancien et réenregistrez-le. GladOffice n’écrit pas de fichiers MuseScore\u00a0: exportez donc en MusicXML pour y revenir."
       ]
     }
   ],

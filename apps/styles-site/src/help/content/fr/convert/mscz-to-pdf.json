@@ -6,7 +6,7 @@
   "app": "music",
   "why": {
     "h2": "Pourquoi convertir MSCZ en PDF",
-    "text": "Un musicien qui veut seulement jouer la partition n’a besoin d’aucun logiciel de notation : un PDF s’ouvre partout et s’imprime tel qu’il apparaît."
+    "text": "Un musicien qui veut seulement jouer la partition n’a besoin d’aucun logiciel de notation\u00a0: un PDF s’ouvre partout et s’imprime tel qu’il apparaît."
   },
   "steps": [
     {
@@ -32,7 +32,7 @@
   ],
   "changes": [
     {
-      "text": "La partition est remise en page : les systèmes et les pages se coupent à d’autres endroits que dans MuseScore."
+      "text": "La partition est remise en page\u00a0: les systèmes et les pages se coupent à d’autres endroits que dans MuseScore."
     },
     {
       "text": "Les images, les textes dans des cadres et les polices choisies dans MuseScore ne sont pas repris."
