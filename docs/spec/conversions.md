@@ -1056,7 +1056,8 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   the same Page size and Margin. Vectors are written only when the page looks as the drawing
   does (`exact`, svg-editor.md, PDF). A drawing with anything else (an effect, a mask, a
   transparent gradient, a see-through group of several layers, a font the export does not
-  carry, something the import changed) goes in as the picture it draws, through the Image
+  carry, something the import changed or does not read: CSS geometry, letters placed one by one,
+  a stylesheet on gradient stops) goes in as the picture the file itself draws, through the Image
   editor's decoder, and the file's note says so. The CLI and MCP `convert` keep the same rule
   and `--page-size`; the picture needs the local browser, and without one the vectors stay
   with a `pdf_export` warning for each thing they leave out. `svg export --format pdf` always

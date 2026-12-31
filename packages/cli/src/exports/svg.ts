@@ -2,10 +2,12 @@
 // The svg area's headless exports (exports/types.ts): loaded on first use. Each route is
 // `svg export` with the same options (docs/spec/svg-editor.md, Samples, (f)); a PDF its
 // vectors would not show right holds a picture.
-import { join } from 'node:path'
+import { writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { flagBool, flagString } from '../args'
 import type { SvgExportFormat } from '../formats/svg-export'
-import { WRITES } from '../formats/image-file'
+import { pictureBrowser } from '../formats/image-browser'
+import { pngBytes, WRITES } from '../formats/image-file'
 import { withTempDir } from '../formats/gladsheet'
 import { readInput } from '../fs'
 import { CliError, EXIT, type Warning } from '../result'
@@ -40,7 +42,12 @@ async function pdf(call: ExportCall): Promise<Produced> {
       { ...args, flags: { ...args.flags, format: 'pdf', out: vectors } },
       { ...ctx, warn: (warning) => said.push(warning) },
     )
-    const { exact, ...detail } = made.detail as { exact: boolean; pagePt: { width: number } }
+    const { exact, whole, ...detail } = made.detail as {
+      exact: boolean
+      whole: boolean
+      time: number
+      pagePt: { width: number }
+    }
     if (exact || !findBrowser(ctx.env)) {
       said.forEach(ctx.warn)
       return { bytes: readInput(vectors), detail }
@@ -49,8 +56,15 @@ async function pdf(call: ExportCall): Promise<Produced> {
     // the picture at 96 pixels an inch of the drawing's own page
     const { width: _w, height: _h, scale: _s, resolution: _r, ...flags } = args.flags
     const width = String(Math.max(1, Math.round((detail.pagePt.width * 96) / 72)))
-    const page = { ...call, args: { ...args, flags: { ...flags, width, dpi: '96' } } }
-    await produce({ ...page, to: 'png', output: input })
+    let page = { ...call, args: { ...args, flags: { ...flags, width, dpi: '96' } } }
+    if (whole || detail.time) await produce({ ...page, to: 'png', output: input })
+    else {
+      // the file's own picture: what the import changed is wrong in the editor's too
+      const pixels = await ownPicture(call)
+      writeFileSync(input, pngBytes(pixels))
+      const dpi = String((pixels.width * 72) / detail.pagePt.width)
+      page = { ...call, args: { ...args, flags: { ...flags, dpi } } }
+    }
     const why = said.filter(({ code }) => code === 'pdf_export').map(({ message }) => message)
     ctx.warn({
       code: 'pdf_export',
@@ -61,6 +75,17 @@ async function pdf(call: ExportCall): Promise<Produced> {
     })
     return pictures.produce({ ...page, from: 'png', input })
   })
+}
+
+/** the SVG file as the local browser draws it */
+async function ownPicture({ input, ctx }: ExportCall) {
+  const { MAX_SIDE } = await import('@gladoffice/image-editor/doc')
+  const browser = pictureBrowser(ctx.env)
+  try {
+    return await browser.decode(readInput(input), basename(input), { maxSide: MAX_SIDE })
+  } finally {
+    await browser.close()
+  }
 }
 
 export async function produce(call: ExportCall): Promise<Produced> {

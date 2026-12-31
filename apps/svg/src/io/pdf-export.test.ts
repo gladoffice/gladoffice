@@ -10,6 +10,7 @@ import {
   createForeign,
   createGroup,
   createImage,
+  createPath,
   createRect,
   createText,
 } from '../model/factories'
@@ -377,9 +378,30 @@ describe('exportPdf', () => {
         false,
       ],
       ['<text>Name</text>', false],
+      ['<rect width="9" height="9" transform="rotate(180)" transform-origin="5px 5px"/>', false],
+      ['<path d="M0 0H90" stroke="red" pathLength="10" stroke-dasharray="5 5"/>', false],
+      ['<path d="M0 0H90" stroke="red" pathLength="10"/>', true],
     ] as const)
       expect((await drawn(body)).exact, body).toBe(exact)
+    for (const [root, exact] of [
+      ['opacity=".5"', false],
+      ['opacity="1"', true],
+      ['clip-path="url(#cut)"', false],
+      ['preserveAspectRatio="none"', true],
+    ] as const)
+      expect((await drawn(rect, {}, root)).exact, root).toBe(exact)
+    const { project } = importSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 100" preserveAspectRatio="none">${rect}</svg>`,
+    )
+    expect((await exportPdf(project)).exact).toBe(false)
   })
+
+  it('a plot of a hundred thousand points is written', async () => {
+    const points = Array.from({ length: 132_000 }, (_, i) => ({ x: i / 1000, y: i % 90 }))
+    const d = `M${points.map(({ x, y }) => `${x} ${y}`).join('L')}`
+    const { bytes } = await exportPdf(projectOf([createPath({ id: 'plot', d })]))
+    expect(bytes.length).toBeGreaterThan(1000)
+  }, 60_000)
 
   it('on paper the drawing is fitted inside the margin, cut at its artboard', async () => {
     const { bytes, content } = await drawn('<circle r="150"/>', {
@@ -395,9 +417,14 @@ describe('exportPdf', () => {
     const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`
     const paper = { pageSize: 'fit', margin: 10 } as const
     expect(await svgToPdf(svg('<path d="M0 0H9V9Z"/>'), 'a.svg', paper)).toBeInstanceOf(Uint8Array)
-    expect(await svgToPdf(svg('<path d="M0 0H9V9Z" fill="lab(50% 40 59)"/>'), 'a.svg', paper)).toBe(
-      null,
-    )
+    for (const body of [
+      '<path d="M0 0H9V9Z" fill="lab(50% 40 59)"/>',
+      '<rect style="width:100px;height:50px"/>',
+      '<rect width="9" height="9" style="transform:translateX(80px)"/>',
+      '<text x="10 90" y="20">AB</text>',
+      '<style>.a{stop-color:red}</style><linearGradient id="g"><stop class="a"/></linearGradient><path d="M0 0H9V9Z" fill="url(#g)"/>',
+    ])
+      expect(await svgToPdf(svg(body), 'a.svg', paper), body).toBe(null)
   })
 
   it('kept markup and other pictures are left out with a notice', async () => {

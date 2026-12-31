@@ -398,6 +398,12 @@ export async function exportFile(
       size === 'a4' || size === 'letter' ? { size, margin: 36 } : undefined,
     )
     for (const warning of warnings) ctx.warn(warning)
+    if (!drawing.whole)
+      ctx.warn({
+        code: 'pdf_export',
+        message:
+          'the drawing has something the export reads differently (CSS geometry, letters placed one by one, a stylesheet on a gradient, an unknown colour), so the page may not look the same',
+      })
     await writeChecked(output, bytes)
     return {
       summary: `exported ${basename(path)} at ${time} ms as a ${project.width}×${project.height} px vector PDF to ${basename(output)} (${bytes.length} bytes)`,
@@ -407,6 +413,7 @@ export async function exportFile(
         time,
         pagePt,
         exact: exact && drawing.whole,
+        whole: drawing.whole,
         bytes: bytes.length,
       },
     }

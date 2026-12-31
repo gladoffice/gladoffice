@@ -5,6 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { PDFDocument } from 'pdf-lib'
+import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
 import { findBrowser } from '../src/formats/diagrams'
 import { writeFrames } from '../src/formats/svg-media'
@@ -139,6 +140,25 @@ describe('svg export: PDF and media', () => {
         /\/Subtype\s*\/Image/,
       )
       expect(bare.json().warnings[0].message).toContain('left out')
+
+      // what the import does not read shows in the picture, and is said without one
+      const moved = join(dir, 'moved.svg')
+      writeFileSync(
+        moved,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48"><rect width="9" height="9" style="transform:translateX(80px)"/></svg>',
+      )
+      const own = await cli(['convert', moved, '--to', 'pdf'], dir)
+      expect(own.code, own.stderr).toBe(0)
+      const png = await cli(['convert', 'moved.pdf', '--to', 'png'], dir)
+      expect(png.code, png.stderr).toBe(0)
+      const { width, data } = PNG.sync.read(readFileSync(png.json().output_path))
+      const at = (x: number) => data[(4 * width + Math.round((x * width) / 96)) * 4]
+      expect([at(4), at(84)]).toEqual([255, 0])
+      const said = await run(['convert', moved, '--to', 'pdf', '--force', '--json'], {
+        cwd: dir,
+        env: { ...env, CHROME_PATH: join(dir, 'none'), PATH: '' },
+      })
+      expect(said.json().warnings[0].message).toContain('reads differently')
     },
   )
 

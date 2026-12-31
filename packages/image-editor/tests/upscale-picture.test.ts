@@ -20,6 +20,7 @@ vi.mock('@gladoffice/cutout/upscale', async (original) => ({
     progress: (done: number, tiles: number, left?: number) =>
       left === undefined ? 'Upscaling…' : `${done} of ${tiles}`,
     failed: () => 'Upscale does not work on this device.',
+    tooLarge: (max: number) => `Too large: at most ${max} px a side`,
   }),
   upscale: mocks.upscale,
 }))
@@ -69,6 +70,18 @@ it('a closed dialog and a stopped job give nothing, a failed job says why', asyn
     throw stop.signal.reason
   })
   expect(await upscalePicture({ src: 'x', lang, signal: stop.signal })).toBeNull()
+})
+
+it('a picture the codec opened smaller is left as it is, with the reason', async () => {
+  mocks.decode.mockResolvedValueOnce({
+    pixels: opaque(4, 2),
+    type: 'image/png',
+    scaled: { width: 6000, height: 3000 },
+  })
+  expect(await upscalePicture({ src: 'x', lang })).toEqual({
+    failed: `Too large: at most ${MAX_SIDE} px a side`,
+  })
+  expect(mocks.openUpscale).not.toHaveBeenCalled()
 })
 
 it("a given scale opens no dialog and keeps to the editor's largest picture", async () => {

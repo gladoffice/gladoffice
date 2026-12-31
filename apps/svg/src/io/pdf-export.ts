@@ -81,22 +81,37 @@ const PLAIN: Record<string, RegExp> = {
     /^(?!.*(^|[;\s])(clip|filter|mask|offset|rotate|scale|text-shadow|text-transform|transform|translate|zoom))/s,
   'text-decoration': /^none$/,
   textLength: /^$/,
+  'transform-origin': /^0(px)?( 0(px)?)?$/,
   'vector-effect': /^none$/,
   'word-spacing': /^(normal|0(px)?)$/,
   'writing-mode': /^(lr|lr-tb|horizontal-tb)$/,
 }
+
+const attrsHaveMore = (attrs: Record<string, string> = {}): boolean =>
+  Object.entries(attrs).some(
+    ([name, value]) =>
+      // clip paths, masks and filters stay in the SVG only
+      (name !== 'fill' && name !== 'stroke' && value.includes('url(')) ||
+      (Object.hasOwn(PLAIN, name) && !PLAIN[name]!.test(value.trim())),
+  )
 
 /** whether a layer has an effect or a kept attribute the page cannot show */
 const hasMore = (node: SceneNode): boolean =>
   hasEffects(node) ||
   !!node.blend ||
   Object.keys(drawnMarkers(node)).length > 0 ||
-  Object.entries(node.attrs ?? {}).some(
-    ([name, value]) =>
-      // clip paths, masks and filters stay in the SVG only
-      (name !== 'fill' && name !== 'stroke' && value.includes('url(')) ||
-      (Object.hasOwn(PLAIN, name) && !PLAIN[name]!.test(value.trim())),
+  (!!node.attrs?.pathLength && !!node.stroke?.dash.length) ||
+  attrsHaveMore(node.attrs)
+
+/** the same for the root: its opacity, clip path and style, and how it fits a viewport of another shape */
+const rootHasMore = (attrs: Record<string, string>, sameShape: boolean): boolean => {
+  const { preserveAspectRatio: fit = '', opacity, ...rest } = attrs
+  return (
+    fraction(opacity) < 1 ||
+    (!sameShape && !/^(xMidYMid( meet)?)?$/.test(fit.trim())) ||
+    attrsHaveMore(rest)
   )
+}
 
 /** where a layer is drawn: its px on the drawing, its opacity, and what it inherits */
 interface Place {
@@ -150,6 +165,7 @@ export async function exportPdf(
   const size = rootSize(posed, posed.preserved?.rootAttributes)
   let width = (fixedLength(size.width) || posed.width) * PT_PER_PX
   let height = (fixedLength(size.height) || posed.height) * PT_PER_PX
+  const sameShape = Math.abs(width / height / (posed.width / posed.height) - 1) < 0.001
   const { paper } = options
   if (paper) {
     const [short, long] = PAPER[paper.size]
@@ -205,6 +221,7 @@ export async function exportPdf(
     }
   }
   if (posed.preserved?.head.some((entry) => /<style[\s>]/i.test(entry))) w.notes.add('keptMarkup')
+  if (rootHasMore(posed.preserved?.rootAttributes ?? {}, sameShape)) w.notes.add('keptMarkup')
   const seen = new Set<string>()
   const root: Place = {
     world: IDENTITY,
@@ -213,7 +230,8 @@ export async function exportPdf(
   }
   for (const id of posed.rootIds) await drawNode(w, posed, id, root, seen)
   w.ops.push(lib.popGraphicsState())
-  page.pushOperators(...w.ops)
+  // one by one: a plot's hundred thousand points are too many arguments for one call
+  for (const op of w.ops) page.pushOperators(op)
   const notices: TranslationMessage[] = []
   for (const note of ['keptMarkup', 'textFont', 'pictures', 'stopOpacity'])
     if (w.notes.has(note))

@@ -5,6 +5,7 @@
  */
 import { exportPdf } from './pdf-export'
 import { readSvgFile } from './svg-file'
+import { GEOMETRY_PROPERTIES } from './svg-import-style'
 import { prepareSvgText } from './svg-text-export'
 
 /** import messages about what no picture of the drawing shows either */
@@ -19,7 +20,15 @@ const UNSEEN = new Set([
 ])
 
 /** a layer placed or shaped in CSS, which the import does not read */
-const CSS_GEOMETRY = /[\s;{"'](transform|cx|cy|rx?|ry|d)\s*:/
+const CSS_GEOMETRY = new RegExp(`[\\s;{"'](${[...GEOMETRY_PROPERTIES].join('|')})\\s*:`)
+/** letters placed one by one, of which the import keeps the first place */
+const LETTER_PLACES =
+  /<(text|tspan)\s[^>]*?\b(x|y|dx|dy|rotate)\s*=\s*["']\s*[^\s,"']+[\s,]+[^\s"']/
+/** gradient stops coloured by a stylesheet, which the import reads without it */
+const styledStops = (svg: string) =>
+  (svg.match(/<style[\s>][\s\S]*?<\/style>/gi) ?? []).some((css) =>
+    /stop-(color|opacity)/.test(css),
+  )
 
 /** whether the model holds all of the drawing in the file `svg` */
 export const readWhole = (
@@ -27,6 +36,8 @@ export const readWhole = (
   { warnings, markupDiffers, newer, newerFormat }: ReturnType<typeof readSvgFile>,
 ): boolean =>
   !CSS_GEOMETRY.test(svg) &&
+  !LETTER_PLACES.test(svg) &&
+  !styledStops(svg) &&
   !markupDiffers &&
   !newer &&
   !newerFormat &&

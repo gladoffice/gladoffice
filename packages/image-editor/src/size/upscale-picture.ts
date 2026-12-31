@@ -16,7 +16,9 @@ export async function upscalePicture({
   scale,
   onProgress,
 }: UpscalePictureOptions): Promise<UpscaledPicture | null> {
-  const { pixels, type } = await decode(src)
+  const { pixels, type, scaled } = await decode(src)
+  // opened smaller than it is: even Keep size would lose pixels
+  if (scaled) return { failed: (await jobTexts(lang())).tooLarge(MAX_SIDE) }
   if (scale && !fitsLimits(pixels.width, pixels.height, scale, MAX_SIDE, MAX_AREA))
     return {
       failed: `${pixels.width} × ${pixels.height} px at ${scale}× is above the largest picture, ${MAX_SIDE} px a side`,
