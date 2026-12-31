@@ -123,6 +123,26 @@ it('one that has the area of a table follows it and names it in the file', async
   expect(await savedSource(b)).toBe(NAMED)
 })
 
+it('a renamed column beside a new one leaves the values to Excel, not blank', async () => {
+  const b = await liveWorkbook(withTable())
+  addPivot(b)
+  for (const [cell, header] of [
+    ['B1', 'Revenue'],
+    ['C1', 'Tax'],
+  ]) {
+    await b.run('sheet.command.set-range-values', {
+      ...b.at('Data'),
+      range: b.sheet('Data').getRange(cell!).getRange(),
+      value: { v: header },
+    })
+    await b.settle()
+  }
+  expect(source(b)).toBe('A1:C10')
+  const files = unzipSync(await b.save())
+  expect(strFromU8(files[CACHE]!)).toContain('refreshOnLoad="1"')
+  expect(strFromU8(files['xl/pivotCache/pivotCacheRecords1.xml']!)).toContain('count="0"')
+})
+
 it('a part of a table stays the source it was', async () => {
   const b = await liveWorkbook(withTable())
   addPivot(b, 'A1:B9')

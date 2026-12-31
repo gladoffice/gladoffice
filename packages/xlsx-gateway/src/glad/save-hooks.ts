@@ -308,7 +308,7 @@ export async function afterSave(
   touched: Set<string>,
 ): Promise<MutationPlan> {
   await dropUnnamedPeople(pkg, touched)
-  await settlePivotSources(pkg, before, touched)
+  await settlePivotSources(pkg, before, structuralOps, touched)
   await settlePivotCharts(pkg, before, touched)
   await dropDeleted(pkg, before, refreshedPivots, structuralOps, touched)
   const plan = pkg.toPlan(touched)

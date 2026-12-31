@@ -15,7 +15,7 @@ import {
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
 import { handleEditPivotApply } from '../src/renderer/pivot-dialog-actions'
-import { sheetPivots } from '../src/renderer/sheet-pivots'
+import { readPivotDefinitions, sheetPivots } from '../src/renderer/sheet-pivots'
 import { handleInsertChart, type VisualActionContext } from '../src/renderer/visual-actions'
 import type { WorkbookFile, WorkbookVisualObject } from '../src/shared/desktop-api'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
@@ -134,6 +134,43 @@ it('the assistant’s chart of a whole PivotTable is built again with it, one of
   )
   await undo()
   expect(added()).toEqual([['Sum of Sales', 'Data!G2:G3', [3, 12], ['East', 'West']]])
+})
+
+it('the assistant’s chart of a PivotTable with a column field plots its data, not its headers', async () => {
+  await f.runOps([{ ...pivot('Region'), rowFields: ['Rep'] }])
+  await settle()
+  await f.runOps([{ op: 'add_chart', sheetId: 'data', chartType: 'column', dataRange: 'F1:I6' }])
+  await settle()
+  const reps = ['Ann', 'Bob', 'Cy']
+  expect(added()).toEqual([
+    ['East', 'Data!G3:G5', [1, 2, 0], reps],
+    ['West', 'Data!H3:H5', [4, 0, 8], reps],
+  ])
+})
+
+it('a chart made while the definitions load has the name of its PivotTable', async () => {
+  await f.runOps([pivot()])
+  await settle()
+  const { bytes, parts } = await f.saved()
+  f.dispose()
+  f = await editWorkbook(client, bytes)
+  const table = f.state.file.sheets.flatMap(({ pivotTables }) => pivotTables)[0]!
+  delete (table as { name?: string }).name
+  const definition = parsePivotDefinition(parts[table.path]!, parts[table.cachePath!]!)
+  let loaded = () => {}
+  const loading = new Promise<void>((done) => (loaded = done))
+  const readPivotDefinition = () => loading.then(() => definition)
+  vi.stubGlobal('window', { desktopApi: { readPivotDefinition } })
+  readPivotDefinitions(f.state)
+  vi.unstubAllGlobals()
+  const made = f.runOps([
+    { op: 'add_chart', sheetId: 'data', chartType: 'column', dataRange: 'F1:G3' },
+  ])
+  await settle()
+  loaded()
+  await made
+  await settle()
+  expect(added()[0]![1]).toBe('Data!G2:G3')
 })
 
 it('dates stay in their format in a chart built again', async () => {

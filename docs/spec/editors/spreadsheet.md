@@ -2912,7 +2912,9 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     `packages/xlsx-gateway/src/glad/pivot-charts.ts`), for the charts it adds: one that carries the
     name of its PivotTable (`pivotTable`, which a choice of other series takes away) is bound when the
     file gets that PivotTable, and one without it when its value ranges cover all values of a
-    PivotTable, with or without grand totals, and nothing else. That second rule serves the
+    PivotTable, with or without its grand totals and its header rows, and nothing else (the
+    assistant's chart of one with a column field gets the series of Insert PivotChart, as the names
+    stand in the second header row). That second rule serves the
     CLI and MCP, and the assistant's chart by the same function (`plotsPivot`, `glad/pivot-plot.ts`)
     when it is made, so that it is built again with its PivotTable before a save too; a chart of a part of a PivotTable stays an ordinary chart with
     the cells that were asked for. A PivotTable that is not in the file leaves an ordinary chart. A new

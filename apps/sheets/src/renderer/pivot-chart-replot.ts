@@ -36,7 +36,7 @@ const plotted = (series: readonly Plotted[]) =>
   )
 
 /** Series that stay as many keep their look; otherwise one keeps the colour it had by its name. */
-function replotted(
+export function replotted(
   chart: ChartVisualState,
   { series }: PivotChartData,
 ): Pick<ChartStateEdit, 'series' | 'seriesSet' | 'title'> | null {

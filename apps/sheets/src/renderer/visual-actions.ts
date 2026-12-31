@@ -18,6 +18,7 @@ import {
   chartDataFromValues,
   comboSeriesSetDefaults,
   isComboChartTypes,
+  type ChartStateEdit,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { withCategoryFormat } from '@gladoffice/xlsx-gateway/glad/chart-values'
@@ -46,6 +47,7 @@ import { isCellPicture } from './workbook-picture'
 import { readCellFormats } from './cell-formats'
 import { t } from './i18n/locale'
 import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pivot-actions'
+import { replotted } from './pivot-chart-replot'
 import { pivotCaption, readPivotDefinition, sheetPivots, shownDefinition } from './sheet-pivots'
 import {
   pictureFileProblem,
@@ -615,16 +617,18 @@ async function plottedPivot(
   sheetId: string,
   sheet: string,
   refs: readonly string[],
-): Promise<string | undefined> {
-  for (const { path, name, outputRef } of sheetPivots(state, sheetId)) {
+) {
+  for (const { path } of sheetPivots(state, sheetId)) {
     await readPivotDefinition(state, path)
     const definition = shownDefinition(state, path)
-    if (!definition) continue
+    // its name comes with its definition
+    const { name, outputRef } = sheetPivots(state, sheetId).find((one) => one.path === path) ?? {}
+    if (!definition || !name || !outputRef) continue
     const { firstDataRow, firstDataCol, rowLines, colLines } = definition
     const totals = (lines: typeof rowLines) => lines.filter(({ t }) => t === 'grand').length
     const [totalRows, totalColumns] = [totals(rowLines), totals(colLines)]
     const pivot = { sheet, outputRef, firstDataRow, firstDataCol, totalRows, totalColumns }
-    if (plotsPivot(refs, pivot)) return name
+    if (plotsPivot(refs, pivot)) return { name, outputRef, definition }
   }
   return undefined
 }
@@ -660,8 +664,24 @@ export async function insertAiChartVisual(
   })
   const { chart } = visual
   if (chart && op.chartType !== 'scatter') {
-    const refs = chart.series.map(({ valuesRef = '' }) => valuesRef)
-    chart.pivotTable = await plottedPivot(state, op.sheetId, target.getSheetName(), refs)
+    const [sheet, refs] = [target.getSheetName(), chart.series.map((one) => one.valuesRef ?? '')]
+    const pivot = await plottedPivot(state, op.sheetId, sheet, refs)
+    let edit: ChartStateEdit | null = null
+    // the names of its series stand in the second header row, which the chart took for values
+    if (pivot && pivot.definition.firstDataRow > 1) {
+      const { definition, outputRef } = pivot
+      const shown = await readChartGridValues(state, runtime, op.sheetId, outputRef)
+      const area = parseRange(outputRef)
+      edit = replotted(
+        chart,
+        buildPivotChartData(definition, sheet, area, shown, pivotCaption(state)),
+      )
+    }
+    if (pivot)
+      visual.chart = {
+        ...(edit ? applyChartStateEdit(chart, edit) : chart),
+        pivotTable: pivot.name,
+      }
   }
   write(() => pushVisualAddUndo(ctx, runtime, state, visual))
   queueCtxVisualInstall(ctx, runtime)

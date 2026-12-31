@@ -1,36 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which pivot caches read a sheet or a table of this workbook.
-import {
-  attributeIn,
-  OFFICE_RELATIONSHIPS_NAMESPACES,
-  setAttribute,
-  spliceSpans,
-  SPREADSHEETML_NAMESPACES,
-  xmlElements,
-  type XmlElementSpan,
-} from '@gladoffice/ooxml-repair/opc'
+import { setAttribute, spliceSpans, type XmlElementSpan } from '@gladoffice/ooxml-repair/opc'
 import { StructuralShiftError, type StructuralOp } from '../gateway/xlsx-structure'
+import { localPivotSources } from './pivot-cache-source'
 import { sourceArea, takesSource } from './pivot-fields'
 import { pivotSourceAfter } from './sheet-positions'
-
-/// A pivot cache's sources in this workbook, read by namespace and path (any prefix; a
-/// comment or extension data names none): its worksheetSource and each consolidation
-/// rangeSet. One with an r:id lives in another workbook, so local sheets never meet it.
-const localPivotSources = (cacheXml: string): XmlElementSpan[] => [
-  ...localSources(cacheXml, 'worksheetSource'),
-  ...localSources(cacheXml, 'consolidation', 'rangeSets', 'rangeSet'),
-]
-
-const localSources = (cacheXml: string, ...path: string[]): XmlElementSpan[] =>
-  xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [
-    'pivotCacheDefinition',
-    'cacheSource',
-    ...path,
-  ]).filter((element) => attributeIn(element, OFFICE_RELATIONSHIPS_NAMESPACES, 'id') === undefined)
-
-/** The one source of a cache that reads cells or a table of this workbook, no consolidation. */
-export const sheetSource = (cacheXml: string): XmlElementSpan | undefined =>
-  localSources(cacheXml, 'worksheetSource')[0]
 
 /// The local sources that name the sheet (worksheetSource@sheet, rangeSet@sheet). Sheet
 /// names compare case-insensitively, matching Excel.
