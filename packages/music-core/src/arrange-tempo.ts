@@ -97,13 +97,17 @@ export function sectionTempo(doc: MusicDoc, section: Section): TempoPiece[][] {
  * The tempo where playback jumps to bar `b` (a repeat, a volta, D.C. or D.S., a new section):
  * the section's marks before it in written order, without the bars of other endings, so a
  * rit. in a first ending never slows the second (score-model.md, Played tempo and loudness).
+ * Of the endings it has left behind the last counts, which was played last.
  */
 function jumpState(doc: MusicDoc, section: Section, beats: number[], b: number): TempoState {
   const state: TempoState = { bpm: playedBpm(doc.global.bpm), ramp: null }
   const own = section.bars[b]!.ending
   for (let i = 0; i < b; i++) {
     const ending = section.bars[i]!.ending
-    if (own && ending && !ending.some((pass) => own.includes(pass))) continue
+    let last = i
+    while (last < b && section.bars[last + 1]!.ending) last++
+    const played = last < b ? section.bars[last]!.ending : own
+    if (ending && !ending.some((pass) => played!.includes(pass))) continue
     barTempo(section, beats, i, state)
   }
   return state

@@ -94,6 +94,24 @@ describe('music played tempo', () => {
     expect(b8! - b4!).toBeCloseTo(4, 6)
   })
 
+  it('after a jump past two endings the tempo is that of the ending played last', () => {
+    // 1 (segno) |[1. 2 (rit.) :| [2. 3 | 4 | [1. 5 :| [2. 6 | D.S. al coda 7
+    const doc = score(
+      [four(), four(), four(), four(), four(), four()],
+      [
+        { repeatStart: true },
+        { ending: [1], repeatEnd: 2, tempo: 60 },
+        { ending: [2] },
+        { repeatStart: true },
+        { ending: [1], repeatEnd: 2 },
+        { ending: [2] },
+      ],
+    )
+    // play order 1 2 1 3 4 5 4 6: every bar but the first ending is at 120
+    const [a, b, c, d] = times(doc, [12, 16, 20, 28])
+    expect([b! - a!, c! - b!, d! - c!].map((s) => +s.toFixed(6))).toEqual([2, 2, 4])
+  })
+
   it('music plays a mid-bar tempo change at its tick', () => {
     const doc = score([four(), four()], [{ tempoAt: [{ at: 96, bpm: 60 }] }])
     expect(times(doc, [1, 2, 3, 4, 5])).toEqual([0.5, 1, 2, 3, 4])
