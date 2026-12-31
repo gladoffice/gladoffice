@@ -69,10 +69,11 @@
       "src": ["docs/spec/architecture.md › The converter"]
     },
     {
-      "text": "Fonts that are not on your device are drawn in a similar font, and the app names them after the export.",
+      "text": "Fonts that are not on your device are drawn in a similar font, and the app names them before it writes the PDF.",
       "src": [
         "packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted",
-        "docs/spec/docs-pdf-export.md › Faces"
+        "docs/spec/docs-pdf-export.md › Faces",
+        "docs/spec/font-embedding.md › Fonts that will be replaced (When it asks)"
       ]
     },
     {

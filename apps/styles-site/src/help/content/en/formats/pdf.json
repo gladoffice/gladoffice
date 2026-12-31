@@ -5,11 +5,7 @@
   "name": "Portable Document Format",
   "lead": "A PDF holds finished pages that look the same on every screen and printer. You can read, edit, fill, sign and convert PDFs in the PDF app.",
   "facts": [
-    {
-      "label": "Extension",
-      "value": "`.pdf`",
-      "src": ["apps/web/src/file-kind.ts pdf"]
-    },
+    { "label": "Extension", "value": "`.pdf`", "src": ["apps/web/src/file-kind.ts pdf"] },
     {
       "label": "Media type",
       "value": "`application/pdf`",
@@ -91,11 +87,16 @@
           ]
         },
         {
-          "text": "**Metadata.** The title, author and other document properties. Protect › Remove metadata clears them before you share a file.",
+          "text": "**Metadata.** The title, author and other document properties. Protect › Remove metadata clears them before you share a file, and Protect › Remove hidden data lists comments, attachments, form data and scripts and rewrites the file without them.",
           "src": [
             "apps/pdf/src/locales/en.json ribbon.protect.removeMetadata, file.properties",
-            "docs/spec/parity/pdf.md › Protect Remove metadata"
+            "docs/spec/parity/pdf.md › Protect Remove metadata",
+            "apps/pdf/src/locales/en.ts ribbon.protect.hiddenData, dialogs.hiddenData"
           ]
+        },
+        {
+          "text": "**Tags for screen readers.** A tagged PDF says what is a heading, a list or a table and in which order to read. The PDF app shows what is missing in Document Properties, where you can write the alternative text of pictures and set the Tab order. It does not add tags to a file without them.",
+          "src": ["docs/spec/document-accessibility.md › Part C: PDF editor"]
         }
       ]
     },

@@ -71,8 +71,11 @@
       "src": ["docs/spec/music.md › MIDI"]
     },
     {
-      "text": "From the drum channel only kick, snare and hi-hat play.",
-      "src": ["packages/music-core/src/interchange/midi.ts importMidi"]
+      "text": "The drum channel plays on GladOffice's own drum and percussion sounds.",
+      "src": [
+        "packages/music-core/src/interchange/midi.ts importMidi",
+        "docs/spec/music/interchange.md › Percussion"
+      ]
     },
     {
       "text": "The level is not normalised. The mix plays as set, with the master's soft limiter keeping peaks in range.",
