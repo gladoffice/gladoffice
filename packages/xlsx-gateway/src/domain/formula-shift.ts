@@ -106,18 +106,8 @@ const REF_RE =
 const REWRITE_SKIP_RE =
   /("(?:[^"]|"")*"|(?<!['\\])\[(?:'.|[^\][']|\[(?:'.|[^\]['])*\])*\](?![\p{L}\p{N}_.]))/su
 
-// A quoted sheet name may hold quotation marks and brackets: 'Q1 "Sales"'!A1 has no text in it.
-const SHEET_OR_SKIP_RE = new RegExp(`('(?:[^']|'')+'!)|${REWRITE_SKIP_RE.source}`, 'gsu')
-
 export function splitFormulaForRewrite(formula: string): string[] {
-  const parts: string[] = []
-  let done = 0
-  for (const { 0: text, 1: sheet, index } of formula.matchAll(SHEET_OR_SKIP_RE)) {
-    if (sheet !== undefined) continue
-    parts.push(formula.slice(done, index), text)
-    done = index + text.length
-  }
-  return [...parts, formula.slice(done)]
+  return formula.split(REWRITE_SKIP_RE)
 }
 
 function decodeQuotedSheetName(quoted: string): string {

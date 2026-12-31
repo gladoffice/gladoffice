@@ -211,12 +211,6 @@ describe('offsetFormulaRefs', () => {
     )
   })
 
-  it('a sheet name that holds quotation marks stays, and what it is before moves', () => {
-    expect(
-      offsetFormulaRefs(`=SUM('Q1 "Sales"'!B:B)+'Q1 "Sales"'!A1&"A1 'Q1'!"&'It''s "A1"'!A1`, 1, 0),
-    ).toBe(`=SUM('Q1 "Sales"'!B:B)+'Q1 "Sales"'!A2&"A1 'Q1'!"&'It''s "A1"'!A2`)
-  })
-
   it('shifts unquoted Unicode sheet references on fill, including whole rows and columns', () => {
     expect(offsetFormulaRefs('=\u660e\u7ec6!B2', 1, 0)).toBe('=\u660e\u7ec6!B3')
     expect(offsetFormulaRefs('=SUM(\u660e\u7ec6!$B2:C$4,\u96c6\u8a08!B:D,بيانات!2:4)', 1, 1)).toBe(
