@@ -907,7 +907,8 @@ output limit goes back to the model to split`). It is never a provider error.
   Budget: 200 source lines without strings.
   - **Output.** A 400 that names the model's largest `max_tokens`, or what its context has
     left beside the request (at least 1,024 tokens), sends the request once more with that
-    number. The model's own limit is kept for the page's later requests, never stored
+    number (twice at most: vLLM names its context first, then what the request leaves of it;
+    `a context named as the limit is asked for less what the request takes`). The model's own limit is kept for the page's later requests, never stored
     (`asks again with the limit the provider named, and at once the next time`). Before, this
     showed as `too-large` and told the user to start a new chat, which could not help.
   - **Context.** A `too-large` refusal before any text makes the conversation smaller and
@@ -918,7 +919,12 @@ output limit goes back to the model to split`). It is never a provider error.
 keeping what the user asked`, `cuts older tool outputs of the run, then the newest`, `a
 message that cannot be made smaller ends the run with the error`; `a conversation too large
 for the model is folded and the message sent again`). The transcript shows "Earlier
-    conversation summarized", as after any fold. A server that cuts a long request silently
+    conversation summarized", as after any fold. A run that fails all the same gives the
+    earlier conversation back unfolded (`a run that fails all the same leaves the earlier
+conversation as it was`), and one picture or file over its own limit (`file-too-large`) folds
+    nothing. An answer that fills the context (Anthropic's `model_context_window_exceeded`) is
+    cut off, as at the output limit (`an answer that fills the context is cut off, not
+finished`). A server that cuts a long request silently
     (Ollama's default) is not seen.
   - **Rate limit.** The time to wait is read from `retry-after-ms`, `Retry-After` or the
     refusal's text (OpenAI's and Groq's "try again in 6.5s", Gemini's `retryDelay`): a browser
@@ -928,12 +934,14 @@ for the model is folded and the message sent again`). The transcript shows "Earl
 provider named`, `Stop during the wait sends nothing more`). A longer wait ends the run
     and the message names the minutes; a limit without a time ends it as before (`a long wait
 ends the run and names the time; so does a limit that never passes`, `a limit without a time is
-not waited for`). An account with nothing left is `quota`, no `rate-limit`; a single
+not waited for`). An account with nothing left, at its own spend
+    limit or at a day's quota is `quota`, no `rate-limit`; Qwen's `insufficient_quota` is its
+    limit a minute, so on a custom endpoint that word alone is a `rate-limit`; a single
     request over the tokens a minute allows is `too-large`: waiting helps neither.
 - **Provider problems** (`ProviderError.problem`, `packages/ai-web/src/provider-problems.ts`;
   `kind` stays the coarse `unauthorized`, `rate-limit`, `network` or `endpoint`): `key`
-  (HTTP 401 or 403), `rate-limit` (429), `quota` (402, and a 400 or a 429 without a time to
-  wait whose body says the account
+  (HTTP 401 or 403), `rate-limit` (429), `quota` (402, and a 429, each without a time to
+  wait, and a 400, whose body says the account
   has no balance, credit or quota left, such as DeepSeek's 402 "Insufficient Balance" or
   Anthropic's "credit balance is too low": its text asks the user to check their plan and
   balance, live check 2026-11-07), `not-found` (404 on a custom endpoint: the base

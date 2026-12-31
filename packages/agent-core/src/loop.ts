@@ -128,6 +128,8 @@ export class AgentLoop<TSnapshot = unknown> {
   private closing = false
   /** user message of the in-flight run; a failed run rolls it (and everything after) back out of history */
   private runUserMsg: AgentMessage | null = null
+  /** what came before it, when this run folded that for a model it was too large for */
+  private unfolded: AgentMessage[] | null = null
   /** invalidates stale transport callbacks after cancel/reset */
   private generation = 0
   /** per-run abort: aborted on cancel(); long tools (e.g. generate_deck) use it to break internal loops */
@@ -282,6 +284,7 @@ export class AgentLoop<TSnapshot = unknown> {
       userMsg = { ...userMsg, text: sanitizeAgentPayload(userMsg.text) }
     }
     this.runUserMsg = userMsg
+    this.unfolded = null
     this.history.push(userMsg)
     this.startTurn()
   }
@@ -294,8 +297,12 @@ export class AgentLoop<TSnapshot = unknown> {
     const msg = this.runUserMsg
     this.runUserMsg = null
     if (!msg) return
-    const i = this.history.lastIndexOf(msg)
+    let i = this.history.lastIndexOf(msg)
     if (i < 0) return
+    if (this.unfolded) {
+      this.history = [...this.unfolded, ...this.history.slice(i)]
+      i = this.unfolded.length
+    }
     // A run whose tools already changed the document keeps its calls and results,
     // closed by a failure marker, so the next run knows what was done. Any other
     // failed run leaves no trace.
@@ -608,7 +615,10 @@ export class AgentLoop<TSnapshot = unknown> {
               !this.turnText && this.toolCalls.length === 0 && this.options.tooLarge?.(error)
                 ? shrinkHistory(this.history, this.runUserMsg)
                 : null
-            if (smaller) this.history = smaller
+            if (smaller) {
+              this.unfolded ??= this.history.slice(0, this.history.lastIndexOf(this.runUserMsg!))
+              this.history = smaller
+            }
             const delay = smaller ? 0 : retryEmpty ? emptyDelay : EMPTY_STREAM_RETRY_DELAYS_MS[0]
             if ((retryEmpty || retryDrop || smaller) && !this.cancelled) {
               setTimeout(() => {

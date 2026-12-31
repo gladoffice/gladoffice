@@ -14,6 +14,7 @@ export type ProviderProblem =
   | 'not-found'
   | 'model'
   | 'too-large'
+  | 'file-too-large'
   | 'bad-request'
   | 'server'
   | 'unreachable'
@@ -29,6 +30,7 @@ export const PROVIDER_PROBLEMS: Readonly<Record<ProviderProblem, string>> = Obje
   'not-found': 'The provider address answered “not found”. Check the base URL.',
   model: 'The provider does not know this model ID. Check the model ID.',
   'too-large': 'The request was too large for the model.',
+  'file-too-large': 'A picture or file was too large for the provider.',
   'bad-request': 'The provider refused the request.',
   server: 'The provider had a problem on its side. Try again in a moment.',
   unreachable: 'The provider could not be reached (offline, CORS or a blocked request).',
@@ -45,6 +47,7 @@ export const PROBLEM_KIND = Object.freeze({
   'not-found': 'endpoint',
   model: 'endpoint',
   'too-large': 'endpoint',
+  'file-too-large': 'endpoint',
   'bad-request': 'endpoint',
   server: 'endpoint',
   unreachable: 'network',
@@ -85,6 +88,8 @@ export function waitSeconds(
   body: string,
   now = Date.now(),
 ): number | undefined {
+  // a day's quota at Gemini names a delay of seconds all the same
+  if (body.includes('PerDay')) return undefined
   const after = headers?.get('retry-after')
   const text =
     /"retryDelay":\s*"([\d.]+s)"/.exec(body)?.[1] ??
@@ -110,24 +115,32 @@ const LEAST_OUTPUT = 1024
 export function outputLimitIn(body: string, sent: number): number | undefined {
   const context = Number(/maximum context length (?:is|of) (\d+)/i.exec(body)?.[1])
   const asked = Number(/requested (?:about )?(\d+) tokens/i.exec(body)?.[1])
+  const input = Number(/has (\d+) input tokens/i.exec(body)?.[1]) || asked - sent
   // the count is an estimate at some providers: a little stays free
-  if (context && asked) {
-    const room = context - (asked - sent) - 128
+  if (context && !Number.isNaN(input)) {
+    const room = context - input - 128
     return room >= LEAST_OUTPUT && room < sent ? room : undefined
   }
   if (!/max_(?:completion_|output_)?tokens|(?:output|completion) tokens/i.test(body)) return
-  const named = /(?:at most |less than or equal to |> |\[\d+, ?)`?(\d+)/i.exec(body)?.[1]
+  const named =
+    /(?:at most |less than or equal to |> |cannot be greater than \S*=|\[\d+, ?)`?(\d+)/i.exec(
+      body,
+    )?.[1]
   const limit = Number(named)
   return limit > 0 && limit < sent ? limit : undefined
 }
 
 const TOO_LARGE =
-  /context|too (large|long|many tokens)|maximum (context|length|input)|token limit|exceeds?|payload|request entity/
+  /context|too (large|long|many tokens)|maximum (context|length|input)|range of input length|token limit|exceeds?|payload|request entity/
+/** one picture or file over its own limit: a shorter conversation does not help */
+const FILE_TOO_LARGE = /\b(image|picture|file|pdf)s?\b[^"]{0,60}(exceeds?|too (large|big))/
 /** OpenRouter says "No endpoints found for <model>" */
 const MODEL = /model|no endpoints found for/
-/** an account with no balance, credit or quota left (DeepSeek, OpenRouter, Anthropic, OpenAI) */
+/** an account with no balance or credit left, or at its own spend limit; Arrearage: Qwen */
 const BALANCE =
-  /insufficient[ _](balance|credits?|funds|quota)|credit balance|exceeded your current quota/
+  /insufficient[ _](balance|credits?|funds)|credit[ _]balance|spend_limit_(reached|exceeded)|specified api usage limits|arrearage/
+/** no quota left at OpenAI and Gemini; at Qwen its limit a minute */
+const QUOTA = /insufficient[ _]quota|exceeded your current quota/
 
 /**
  * The problem of a failed response. `fixedEndpoint`: Anthropic, OpenAI or Gemini, whose
@@ -137,22 +150,26 @@ export function classifyStatus(
   status: number,
   body: string,
   fixedEndpoint = false,
+  headers: Headers | null = null,
 ): ProviderProblem {
   const text = body.toLowerCase()
   if (status === 401 || status === 403) return 'key'
   // over what a minute allows by itself: waiting never helps
   if (status === 429 && text.includes('request too large')) return 'too-large'
-  // Gemini words every limit as a quota, and says when it passes
-  if (status === 402 || (status === 429 && BALANCE.test(text) && !waitSeconds(null, body)))
-    return 'quota'
-  if (status === 429) return 'rate-limit'
+  // OpenRouter's 402 may pass; Gemini words every limit as a quota, and says when it passes
+  if (status === 402) return waitSeconds(headers, body) ? 'rate-limit' : 'quota'
+  if (status === 429) {
+    const empty = BALANCE.test(text) || (fixedEndpoint && QUOTA.test(text))
+    return empty && !waitSeconds(null, body) ? 'quota' : 'rate-limit'
+  }
   if (status === 413) return 'too-large'
   if (status >= 500) return 'server'
   // OpenRouter: the address is right, but no provider of the model takes tools or pictures
   if (status === 404 && text.includes('no endpoints found that support')) return 'bad-request'
   if (status === 404) return fixedEndpoint || MODEL.test(text) ? 'model' : 'not-found'
   if (status === 400 || status === 422) {
-    if (BALANCE.test(text)) return 'quota'
+    if (BALANCE.test(text) || QUOTA.test(text)) return 'quota'
+    if (FILE_TOO_LARGE.test(text) && !/context|tokens/.test(text)) return 'file-too-large'
     if (TOO_LARGE.test(text)) return 'too-large'
     if (MODEL.test(text)) return 'model'
   }
@@ -183,6 +200,8 @@ export async function readErrorBody(response: Response): Promise<string> {
 /** The settings dictionary key of a problem's text in the reader's language. */
 export function providerProblemKey(problem: ProviderProblem, desktop = false): AiPanelKey {
   if (problem === 'unreachable' && desktop) return 'problem_unreachableDesktop'
+  // its text names the files too
+  if (problem === 'file-too-large') return 'problem_tooLarge'
   return `problem_${problem.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())}` as AiPanelKey
 }
 

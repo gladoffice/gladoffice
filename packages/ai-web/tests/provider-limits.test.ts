@@ -7,6 +7,7 @@ import {
 } from '../src/agent-transport'
 import { complete } from '../src/client'
 import { classifyStatus, outputLimitIn, waitSeconds } from '../src/provider-problems'
+import { readProviderStream } from '../src/provider-stream'
 import { forgetConfiguration, getAgentAccess, setConfiguration } from '../src/settings'
 import type { AiConfiguration } from '../src/types'
 
@@ -45,14 +46,72 @@ describe('a rate limit says how long to wait', () => {
   })
   it('an empty account is told apart from a limit that passes', () => {
     expect(classifyStatus(402, '')).toBe('quota')
-    expect(classifyStatus(429, '{"code":"insufficient_quota"}')).toBe('quota')
+    expect(classifyStatus(429, '{"code":"insufficient_quota"}', true)).toBe('quota')
     // Gemini words every limit as a quota, and says when it passes
     expect(classifyStatus(429, 'You exceeded your current quota. {"retryDelay": "34s"}')).toBe(
       'rate-limit',
     )
   })
+  it.each([
+    // Qwen words its limit a minute as a quota, and names no time
+    [429, 'insufficient_quota: Allocated quota exceeded', false, 'rate-limit'],
+    [429, 'insufficient_quota: You exceeded your current quota', false, 'rate-limit'],
+    [400, '{"code":"Arrearage","message":"Access denied"}', false, 'quota'],
+    [400, 'Range of input length should be [1, 129024]', false, 'too-large'],
+    [429, '{"error_code":"enforced_spend_limit_reached"}', true, 'quota'],
+    [400, 'You have reached your specified API usage limits.', true, 'quota'],
+    [429, '{"code":"credit_balance_exhausted"}', true, 'quota'],
+    [429, '{"code":"project_spend_limit_exceeded"}', true, 'quota'],
+    // a day's quota names a delay of a second
+    [
+      429,
+      'You exceeded your current quota "GenerateRequestsPerDayPerProject" "retryDelay":"1s"',
+      true,
+      'quota',
+    ],
+    [400, 'image exceeds 5 MB maximum: 6000000 bytes > 5242880 bytes', true, 'file-too-large'],
+  ] as const)('HTTP %i %s → %s, %s', (status, body, fixed, problem) => {
+    expect(classifyStatus(status, body, fixed)).toBe(problem)
+  })
+  it('a 402 that names a time is a wait', () => {
+    expect(classifyStatus(402, '', false, new Headers({ 'retry-after': '5' }))).toBe('rate-limit')
+  })
   it('a request over the tokens a minute allows is too large, not to be waited for', () => {
     expect(classifyStatus(429, 'Request too large for m on tokens per min (TPM)')).toBe('too-large')
+  })
+})
+
+describe('an answer that fills the context is cut off, not finished', () => {
+  const anthropic: AiConfiguration = {
+    provider: 'anthropic',
+    apiKey: 'PRIVATE_KEY_SENTINEL',
+    model: 'claude',
+    remember: false,
+  }
+  const reason = 'model_context_window_exceeded'
+  it('in a whole answer', async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      Response.json({
+        content: [{ type: 'tool_use', id: 't', name: 'write', input: {} }],
+        stop_reason: reason,
+      }),
+    )
+    expect(await complete(anthropic, request, { fetch })).toMatchObject({
+      stopReason: 'max_tokens',
+      toolCalls: [{ id: 't', truncated: true }],
+    })
+  })
+  it('in a stream', async () => {
+    const events = [
+      { type: 'message_start', message: {} },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: 'Half' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: reason } },
+      { type: 'message_stop' },
+    ]
+    const body = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('')
+    const completion = await readProviderStream(anthropic, new Response(body), () => undefined)
+    expect(completion).toMatchObject({ text: 'Half', stopReason: 'max_tokens' })
   })
 })
 
@@ -144,9 +203,31 @@ describe('a model with a smaller output limit answers within it', () => {
       "This model's maximum context length is 16384 tokens. However, you requested 48000 tokens (16000 in the messages, 32000 in the completion).",
       undefined,
     ],
+    [
+      "This model's maximum context length is 16384 tokens and your request has 1000 input tokens (32000 > 16384 - 1000).",
+      15256,
+    ],
+    ['max_tokens=32000 cannot be greater than max_model_len=max_total_tokens=16384.', 16384],
     ['prompt is too long: 210000 tokens > 200000 maximum', undefined],
   ] as const)('%s → %s', (body, limit) => {
     expect(outputLimitIn(body, 32000)).toBe(limit)
+  })
+  it('a context named as the limit is asked for less what the request takes', async () => {
+    const sent: number[] = []
+    const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const { max_tokens } = JSON.parse(String(init!.body)) as { max_tokens: number }
+      sent.push(max_tokens)
+      if (max_tokens > 16384)
+        return refusal(400, 'max_tokens=32000 cannot be greater than max_model_len=16384.')
+      return max_tokens > 15384
+        ? refusal(
+            400,
+            'maximum context length is 16384 tokens and your request has 1000 input tokens',
+          )
+        : answer()
+    }) as unknown as typeof globalThis.fetch
+    await complete({ ...custom, model: 'vllm' }, request, { fetch })
+    expect(sent).toEqual([32000, 16384, 15256])
   })
   it('asks again with the limit the provider named, and at once the next time', async () => {
     const sent: number[] = []

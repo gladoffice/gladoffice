@@ -285,6 +285,9 @@ export function geminiToolInput(call: Json): Json {
 export function cutOff(call: Omit<ToolCall, 'input' | 'truncated'>): ToolCall {
   return { ...call, input: {}, truncated: true }
 }
+/** An answer that filled the context was cut off, as one at the output limit. */
+export const anthropicStop = (reason: unknown): string =>
+  reason === 'model_context_window_exceeded' ? 'max_tokens' : string(reason)
 export function assertCompletedTools(provider: Provider, completion: Completion): void {
   if (['content_filter', 'refusal', 'safety'].includes(completion.stopReason))
     throw new ProviderError('endpoint', PROVIDER_PROBLEMS['bad-request'], 'bad-request')
@@ -430,7 +433,7 @@ export async function readProviderStream(
           if (!block || block.closed) throw invalid()
           block.closed = true
         } else if (type === 'message_delta') {
-          stopReason = string(object(json.delta).stop_reason) || stopReason
+          stopReason = anthropicStop(object(json.delta).stop_reason) || stopReason
           usage = mergeUsage(usage, usageOf('anthropic', json))
         } else if (type === 'message_stop') {
           if (!anthropicStarted || !stopReason || [...blocks.values()].some((b) => !b.closed))

@@ -10,6 +10,7 @@ import {
   validateConfiguration,
 } from './settings'
 import {
+  anthropicStop,
   assertNoKeyInAnswer,
   assertCompletedTools,
   cutOff,
@@ -359,14 +360,14 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         .map((b) => string(b.text))
         .join(''),
       toolCalls:
-        json.stop_reason === 'max_tokens'
+        anthropicStop(json.stop_reason) === 'max_tokens'
           ? blocks
               .filter((b) => b.type === 'tool_use')
               .map((b) => cutOff({ id: string(b.id), name: string(b.name) }))
           : blocks
               .filter((b) => b.type === 'tool_use')
               .map((b) => ({ id: string(b.id), name: string(b.name), input: toolInput(b.input) })),
-      stopReason: string(json.stop_reason),
+      stopReason: anthropicStop(json.stop_reason),
     })
   }
   if (config.provider === 'gemini') {
@@ -427,15 +428,15 @@ interface RequestOptions {
   fetch?: typeof fetch
 }
 /**
- * One explicit user request, sent a second time only when the provider refused its output
- * limit and named its own. No proxy fallback, background network, or key-bearing URL.
+ * One explicit user request, sent again only when the provider refused its output limit and
+ * named its own: twice at most, as vLLM names its context first and then what is left of it. No proxy fallback, background network, or key-bearing URL.
  */
 async function fetchCompletion(
   config: AiConfiguration,
   request: CompletionRequest,
   options: RequestOptions,
   stream: boolean,
-  again = false,
+  refits = 0,
 ): Promise<Response> {
   const built = buildRequest(config, request, stream)
   let response: Response
@@ -474,14 +475,16 @@ async function fetchCompletion(
     // prompts, or untrusted markup (docs/spec/ai.md, Provider problems).
     const body = await readErrorBody(response)
     const sent = Number(built.body.max_tokens)
-    const named = response.status === 400 && sent && !again ? outputLimitIn(body, sent) : undefined
+    const named =
+      response.status === 400 && sent && refits < 2 ? outputLimitIn(body, sent) : undefined
     if (named && !options.signal?.aborted) {
       // what the context has left depends on the conversation: only the model's own is kept
       if (!/context length/i.test(body)) learnedLimits.set(modelKey(config), named)
       const smaller = { ...request, maxTokens: named }
-      return fetchCompletion(config, smaller, options, stream, true)
+      return fetchCompletion(config, smaller, options, stream, refits + 1)
     }
-    const problem = classifyStatus(response.status, body, config.provider !== 'custom')
+    const fixed = config.provider !== 'custom'
+    const problem = classifyStatus(response.status, body, fixed, response.headers)
     throw new ProviderError(
       PROBLEM_KIND[problem],
       `Provider returned HTTP ${response.status}. ${PROVIDER_PROBLEMS[problem]}`,
