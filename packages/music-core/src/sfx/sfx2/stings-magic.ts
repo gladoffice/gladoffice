@@ -249,6 +249,8 @@ export const magic: Sfx1Module[] = [
         const at = 0.06 + (k.s - 0.16) * ((i + k.rng.next()) / 62)
         k.around(out, k.bubble(f, k.between(0.4, 1)), at, k.between(0.3, 1) * (200 / f) ** 0.3)
       }
+      // one large bubble rings across the join
+      k.around(out, k.bubble(95, 0.8), k.s - 0.07, 0.9)
       for (let i = 0; i < 110; i++)
         k.around(
           out,
