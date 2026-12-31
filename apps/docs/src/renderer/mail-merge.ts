@@ -15,9 +15,13 @@ import type { ExportedFile } from '../web/host'
 export async function tableText(file: File): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (!/\.xls[xm]$/i.test(file.name)) return decodeText(bytes)?.text ?? ''
-  const { readSheetRows } = await import('@gladoffice/xlsx-gateway/gateway/xlsx-gateway')
-  // it only hands the bytes to the zip reader
-  return rowsAsText(await readSheetRows(bytes as Parameters<typeof readSheetRows>[0]))
+  const [{ readSheetRows }, { respelledZip }] = await Promise.all([
+    import('@gladoffice/xlsx-gateway/gateway/xlsx-gateway'),
+    import('@gladoffice/ooxml-repair/part-case-zip'),
+  ])
+  // it only hands the bytes to the zip reader, and finds the workbook's parts by exact name
+  const book = (await respelledZip(bytes)) as Parameters<typeof readSheetRows>[0]
+  return rowsAsText(await readSheetRows(book))
 }
 
 interface MergeRequest {

@@ -152,3 +152,21 @@ it('the dialog refuses two columns of one name, and explains fields where there 
   })
   expect(host.querySelector('textarea')).toBeNull()
 })
+
+it('a workbook whose parts are stored in other capitals is a table too', async () => {
+  const rel = (type: string, target: string) =>
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/></Relationships>`
+  const main = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+  const book = zipSync({
+    '[Content_Types].xml': strToU8('<Types/>'),
+    '_rels/.rels': strToU8(rel('officeDocument', 'xl/workbook.xml')),
+    'xl/Workbook.xml': strToU8(
+      `<workbook ${main} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="People" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    ),
+    'xl/_rels/workbook.xml.rels': strToU8(rel('worksheet', 'worksheets/sheet1.xml')),
+    'xl/worksheets/SHEET1.XML': strToU8(
+      `<worksheet ${main}><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Name</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>Ada</t></is></c></row></sheetData></worksheet>`,
+    ),
+  })
+  expect((await tableText(new File([book], 'people.xlsx'))).trim()).toBe('Name\nAda')
+})
