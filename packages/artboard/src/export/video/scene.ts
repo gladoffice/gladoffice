@@ -146,6 +146,11 @@ export interface LayerMeta {
    * itself in place of its picture (split.ts `vectorOf`, stroke-draw.ts)
    */
   vector?: VectorShape
+  /**
+   * a plain shape or line with colour keyframes: the compositor paints it in its colour of
+   * the moment in place of its picture (tint.ts)
+   */
+  recolour?: VectorShape
 }
 
 export interface DeepPicture {

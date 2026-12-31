@@ -27,6 +27,7 @@ import {
 } from './scene'
 import { slides } from './blur'
 import { vectorPicture } from './stroke-draw'
+import { tinted } from './tint'
 import { imageFilterCss } from '../../utils/image-filters'
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -176,16 +177,23 @@ function paintMask(ctx: Ctx2D, m: SoftMask, at: Mat) {
 }
 
 /**
- * the picture a draw op shows: a sample, its shape stroked as far as it is drawn, a boil
- * frame, or its own
+ * the picture a draw op shows: a sample, its shape stroked as far as it is drawn or painted
+ * in its colour, a boil frame, or its own
  */
 function pictureOf(op: DrawOp, page: DrawnPage): Picture | null | undefined {
   const layer = page.layers[op.layer]
   if (op.sample !== undefined || op.glyphs !== undefined) return page.samples?.get(op.layer)
   const rest = op.deep !== undefined ? page.samples?.get(op.layer) : layer?.picture
-  const vector = op.vector && page.meta.layers[op.layer]?.vector
+  const meta = page.meta.layers[op.layer]
+  const vector = op.vector ? meta?.vector : op.tint && meta?.recolour
   const box = vector && page.meta.targets[vector.id]?.box
-  if (vector && box && rest) return vectorPicture(vector, box, rest, op.vector!)
+  if (vector && box && rest)
+    return vectorPicture(
+      op.tint ? tinted(vector, op.tint) : vector,
+      box,
+      rest,
+      op.vector ?? { draw: [] },
+    )
   if (op.deep !== undefined) return rest
   if (op.boil !== undefined && layer?.boil?.has(op.boil)) return layer.boil.get(op.boil)
   if (op.tint !== undefined && layer?.tints?.has(op.tint)) return layer.tints.get(op.tint)

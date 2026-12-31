@@ -20,7 +20,7 @@ import { movingModel } from './model3d'
 import { svgArtworkOf } from '../../media/artwork'
 import { imageMask } from '../../utils/mask'
 import { clipOutset } from '../../animation/clip-shape'
-import { vectorOf, vectorParts, vectorShape, type VectorElement } from './stroke-plan'
+import { recolours, vectorOf, vectorParts, vectorShape, type VectorElement } from './stroke-plan'
 import {
   IDENTITY,
   mul,
@@ -560,6 +560,9 @@ export function splitLayers(
     if (shape && s.paragraph == null && vectorParts(s).length)
       for (const layer of layers)
         if (layer.chain.at(-1) === key && !layer.vector) layer.vector = vectorOf(shape, s)
+    // or its colour keyframes: painted in the colour of the moment (tint.ts)
+    if (shape && recolours(s))
+      for (const layer of layers) if (layer.chain.at(-1) === key) layer.recolour ??= vectorOf(shape)
     const drawn = !sampled && lettered(s.id) && glyphStep(s, glyphs === true)
     const boil = [
       ...new Set(

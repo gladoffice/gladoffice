@@ -17,6 +17,7 @@ import {
   strokeLinejoin,
 } from '../../utils/outline'
 import { scalePath, splitSubpaths } from '../../utils/pathCommands'
+import { parseColor } from '../../utils/color'
 import { strokeFadeOf } from '../../utils/stroke-fade'
 import type { VectorShape } from './scene'
 
@@ -101,19 +102,30 @@ export function vectorParts(s: Step): StepPart[] {
   )
 }
 
-/** what the compositor strokes of plain shape or line `el` (vectorShape) for step `s` */
-export function vectorOf(el: VectorElement, s: Step): VectorShape {
+/** whether a colour can be seen: a shape without one has no picture to be painted over */
+const seen = (c: string | undefined) => c === undefined || (parseColor(c)?.a ?? 1) > 0
+
+/** whether the compositor can paint plain shape or line's colour step `s` (tint.ts) */
+export const recolours = (s: Step) => !!s.paint && seen(s.paint.fill) && seen(s.paint.stroke)
+
+/**
+ * what the compositor strokes of plain shape or line `el` (vectorShape) for drawing step
+ * `s`; without one, its whole outline
+ */
+export function vectorOf(el: VectorElement, s?: Step): VectorShape {
   // the stroked path in px, as the timeline measures it (parts.ts strokeRoute)
   const route = strokeRoute(el) ?? ''
   const geometry = el.type === 'shape' ? shapeGeometry(el) : undefined
   const d = geometry ? scalePath(geometry.d, el.width / 100, el.height / 100) : route
   const pieces = splitSubpaths(route)
-  const strokes = vectorParts(s).flatMap((p) => {
-    if (p.part === 'fill') return []
-    const k = p.part === 'stroke' ? -1 : Number(p.part.slice(6))
-    const path = k < 0 ? route : pieces[k]
-    return path ? [{ part: p.part, d: path, len: p.len! }] : []
-  })
+  const strokes = s
+    ? vectorParts(s).flatMap((p) => {
+        if (p.part === 'fill') return []
+        const k = p.part === 'stroke' ? -1 : Number(p.part.slice(6))
+        const path = k < 0 ? route : pieces[k]
+        return path ? [{ part: p.part, d: path, len: p.len! }] : []
+      })
+    : [{ part: 'stroke', d: route, len: 0 }]
   const line = el.type === 'line'
   const out: VectorShape = {
     id: el.id,
