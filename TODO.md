@@ -2066,7 +2066,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Waiting on the owner
 
-- [ ] Alternatives research tables: template and asset counts, watermark and account terms (3 commits, 2026-12-03) — branch `docs/alternatives-gpui-puter` (0428ad1a2c), docs only (15 research files), merges clean on `next` 4d3812aa55; the counts date from 2026-12-03 (branch audit 2026-12-11). Merge now if the research tables should stay current, else drop: the owner's call
+- [x] Alternatives research tables: template and asset counts, watermark and account terms were merged already (00f5e254c4, 3473034781, 21a35f96ff); the rows now name the date of the counts, 3 December 2026 (2026-12-31)
 - [ ] check-native-controls reads tags attribute by attribute instead of Svelte's parser (-300 lines, 2026-12-07) — branch `simplify/native-controls-check` (e801a44a53), conflicts with `next` (the tool is 425 lines there, 292 on the branch); small value (branch audit 2026-12-11). The owner decides: redo on `next` or drop
 - [x] Owner decision 2026-12-07: Info reaches a sound file only with the whole file; `retagSound` and its read-back go — redone by hand on the current code (2026-12-11, branch `fix/sound-tags-export-only-r`, from `simplify/sound-tags-export-only` e17803829b; spec: docs/format/gladaudio.md › Which files take Info, One save rule): the in-place retagger, its read-back, whole-file accounting (`flacFrames`, `soundInfo`'s `deep`) and the CLI's tags-only open (`openTags`) are gone; an Info change of a WAV or FLAC encodes it again with its own writer, any other file's stays refused; the strict reader stays; CHANGELOG and contract follow
 - [x] Privacy page: a Limited Use sentence in the extension section, which the Chrome Web Store asks
