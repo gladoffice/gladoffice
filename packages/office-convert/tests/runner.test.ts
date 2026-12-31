@@ -12,8 +12,8 @@ const script = readFileSync(
 )
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-/** the browser's stream classes, which a fresh context lacks */
-const streams = { TransformStream, DecompressionStream, Response }
+/** the browser's classes a fresh context lacks */
+const browser = { TransformStream, DecompressionStream, Response, URL }
 const pack = (bytes: number[]) => new Uint8Array(gzipSync(Uint8Array.from(bytes)))
 
 /**
@@ -33,8 +33,8 @@ function frameWith(
   const started = vi.fn()
   const compiled = vi.fn(async (_bytes: Uint8Array) => ({ instance: {}, module: {} }))
   const sandbox: Record<string, unknown> = {
-    ...streams,
-    location: { origin, pathname: '/convert/writer/runner.html' },
+    ...browser,
+    location: new URL('/convert/writer/runner.html', origin),
     addEventListener: (_type: string, listener: (event: unknown) => void) =>
       listeners.push(listener),
     fetch: async (name: string) => {
@@ -175,10 +175,10 @@ it('a job sent while LibreOffice starts reaches it on its message port', async (
   let openPort!: (value: typeof port) => void
   const files: Record<string, Uint8Array> = {}
   const sandbox: Record<string, unknown> = {
-    location: { origin, pathname: '/convert/calc/runner.html' },
+    location: new URL('/convert/calc/runner.html', origin),
     addEventListener: (_type: string, listener: (event: unknown) => void) =>
       listeners.push(listener),
-    ...streams,
+    ...browser,
     fetch: async () => new Response(JSON.stringify({ wasm: [], data: [], bytes: 0 })),
     WebAssembly: { instantiate: async () => ({ instance: {}, module: {} }) },
     FS: {
@@ -278,10 +278,10 @@ function startedFrame(opened: Promise<{ postMessage(message: unknown): void }>, 
   const parent = { postMessage: vi.fn() }
   const listeners: Array<(event: unknown) => void> = []
   const sandbox: Record<string, unknown> = {
-    location: { origin, pathname: '/convert/calc/runner.html' },
+    location: new URL('/convert/calc/runner.html', origin),
     addEventListener: (_type: string, listener: (event: unknown) => void) =>
       listeners.push(listener),
-    ...streams,
+    ...browser,
     fetch: async () => new Response(JSON.stringify({ wasm: [], data: [], bytes: 0 })),
     WebAssembly: { instantiate: async () => ({ instance: {}, module: {} }) },
     FS: fs,
