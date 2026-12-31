@@ -4,6 +4,7 @@
 import { PublishError } from '@gladoffice/cloud-storage/site'
 import { isBranchName, isRepository, repositoryIn } from '@gladoffice/platform/github-place'
 import {
+  CONFIG_FILE,
   contentsOf,
   type Collection,
   type SingleFile,
@@ -273,12 +274,89 @@ const changed = (path: string) =>
     suggestion: 'read it again and repeat the change',
   })
 
+/** a `.pages.yml` for a repository that has none (docs/spec/site-content.md, 11) */
+async function init({ args, site }: Pick<Call, 'args' | 'site'>): Promise<CommandResult> {
+  const { repository, branch } = site
+  if (site.shaOf(CONFIG_FILE))
+    throw new CliError(
+      EXIT.file,
+      `${repository} has a ${CONFIG_FILE} already; it is never written over`,
+      undefined,
+      {
+        reason: 'output_exists',
+        suggestion: 'see `content list <owner/name>` for what it describes',
+      },
+    )
+  const { configText, findContent } = await import('@gladoffice/site-content/detect')
+  const proposal = await findContent(site)
+  const { found, skipped, media } = proposal
+  if (!found.length)
+    throw refused(
+      'target_not_found',
+      `${repository} has no articles that could be found`,
+      'they are looked for in folders with two or more Markdown files that have front matter',
+    )
+  const asked = flagString(args, 'collection')?.split(',')
+  const unknown = asked?.find((name) => !found.some((each) => each.name === name))
+  if (unknown !== undefined)
+    throw refused(
+      'target_not_found',
+      `nothing called ${unknown} was found`,
+      `use one of: ${found.map(({ name }) => name).join(', ')}`,
+    )
+  const taken = found.map((each) => ({
+    ...each,
+    chosen: asked ? asked.includes(each.name) : each.chosen,
+  }))
+  const chosen = taken.filter((each) => each.chosen)
+  if (!chosen.length)
+    throw refused(
+      'missing_argument',
+      'only files of data were found',
+      `name what is wanted: --collection ${found.map(({ name }) => name).join(',')}`,
+    )
+  const text = configText(
+    proposal,
+    chosen.map(({ name }) => ({ name })),
+  )
+  const dryRun = flagBool(args, 'dry-run')
+  if (!dryRun)
+    await site.save(
+      [{ path: CONFIG_FILE, content: text }],
+      flagString(args, 'message') ?? `Add ${CONFIG_FILE}`,
+    )
+  const rows = taken.map(
+    ({ chosen, name, path, count }) => `${chosen ? '+' : '-'} ${name}  ${path}  ${count}`,
+  )
+  const without = skipped.map(
+    ({ path, count, reason }) =>
+      `! ${path}  ${count}  ${reason === 'format' ? 'no format that is edited here' : 'front matter that cannot be read'}`,
+  )
+  return {
+    summary: dryRun
+      ? printed(text)
+      : [...rows, ...without, `${CONFIG_FILE}: committed to ${branch}`].join('\n'),
+    detail: {
+      repository,
+      branch,
+      path: CONFIG_FILE,
+      text,
+      found: taken.map(({ item: _, ...each }) => each),
+      skipped,
+      ...(media ? { media } : {}),
+      ...(dryRun ? { dryRun } : {}),
+    },
+    summaryOnly: true,
+  }
+}
+
 const ACTIONS: Record<string, (call: Call) => Promise<CommandResult>> = { list, read, write }
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [action = '', given] = args.positionals
   const act = Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : undefined
-  if (!act) throw usage('say what to do', { suggestion: 'use content list, read or write' })
+  if (!act && action !== 'init')
+    throw usage('say what to do', { suggestion: 'use content list, read, write or init' })
   if (!given) throw refused('missing_argument', 'missing <owner/name> argument')
   const repository = repositoryIn(given)
   const branch = flagString(args, 'branch')
@@ -289,12 +367,13 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const token = githubToken(ctx.env)
   try {
     const site = await openContent({ repository, branch, token, fetch })
+    if (!act) return await init({ args, site })
     const config = await site.config()
     if (!config)
       throw refused(
         'target_not_found',
         `${repository} has no .pages.yml, which says what its content is`,
-        'publish the website again as an Astro project: `publish --github --astro`',
+        'write one from its folders: `content init <owner/name>`',
       )
     for (const { at, reason } of config.problems)
       ctx.warn({

@@ -63,6 +63,7 @@ gladoffice content list me/my-site --collection posts --search "rye bread"
 gladoffice content read me/my-site posts/bread.md --json   # its values, text and sha
 gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --message "New title"
 gladoffice content write me/my-site --collection posts --values new.json --dry-run
+gladoffice content init me/my-blog --dry-run               # a .pages.yml for a website that has none
 ```
 
 `gladoffice content list|read|write <owner/name>` works on the articles of such a website, or of any
@@ -70,8 +71,10 @@ repository with a `.pages.yml` (the format of Pages CMS), with the same `GITHUB_
 collections, and with `--collection <name>` its entries; `read <path>` prints a file, with `--json` its
 values and `sha` too; `write <path> --values values.json` commits the fields that JSON names and leaves
 every other byte as it was. Without a path, `--collection` makes a new entry. `--base <sha>` refuses a file
-that changed since you read it, and `--dry-run` prints the file instead of committing it. The MCP server
-has no such tool.
+that changed since you read it, and `--dry-run` prints the file instead of committing it. `init` writes
+the `.pages.yml` of a website that has none (Astro, Hugo, Jekyll, Eleventy, Next.js and others): it finds the
+folders with articles and says which fields they have; `--dry-run` prints it, `--collection posts,authors`
+chooses, and one that is there is never written over. The MCP server has no such tool.
 
 On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
 package (`@gladoffice/cli-<os>-<arch>`), when the version has one for your system, with native

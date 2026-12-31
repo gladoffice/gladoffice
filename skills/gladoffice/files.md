@@ -64,6 +64,8 @@ Take figures and wording from that material; never `cat` or `unzip` the Office f
 3. `gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --dry-run` prints the file. The JSON holds only the fields to change (`null` takes one away, `body` is the text). Without a path, `--collection posts` makes a new entry.
 4. The same without `--dry-run`, with `--message "New title"`, is a commit, and the website shows it after its next build: show the user the file first. `stale` means that someone changed it since: read again.
 
+A repository without `.pages.yml`: `gladoffice content init me/my-blog --dry-run` prints one made from its folders of articles (`--json` lists what was `found`, and `skipped` with the reason; `--collection posts,authors` chooses). Show it to the user, then run it without `--dry-run`. It never writes over a `.pages.yml`.
+
 It deletes, renames and uploads nothing, and there is no MCP tool for it.
 
 ## Document Info
