@@ -358,6 +358,8 @@ export const workbookVisualEditSchema = z
     flipV: z.boolean().optional(),
     /// cNvPr descr; empty removes it.
     altText: z.string().max(2_000).optional(),
+    /// GladOffice: marks it as decorative, in place of alternative text.
+    decorative: z.literal(true).optional(),
     editAs: z.enum(['twoCell', 'oneCell', 'absolute']).optional(),
     /// cNvPr a:hlinkClick target; empty removes the link.
     hyperlink: z.string().max(2_048).optional(),
@@ -376,6 +378,7 @@ export const workbookVisualEditSchema = z
       edit.flipH !== undefined ||
       edit.flipV !== undefined ||
       edit.altText !== undefined ||
+      edit.decorative !== undefined ||
       edit.editAs !== undefined ||
       edit.hyperlink !== undefined,
     { message: 'A visual edit needs a removal or at least one property.' },

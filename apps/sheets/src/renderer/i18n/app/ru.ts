@@ -1180,6 +1180,9 @@ export const ru = {
   appGroupProofing: 'Правописание',
   appWorkbookStatsLabel: 'Статистика книги',
   appSheetsCellsFormulas: 'Листы, ячейки, формулы',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Перевод',
   appGroupLanguage: 'Язык',
   appTranslateTitle: 'Перевести выделение с помощью ИИ',

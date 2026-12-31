@@ -1163,6 +1163,9 @@ export const id = {
   appGroupProofing: 'Pemeriksaan',
   appWorkbookStatsLabel: 'Statistik Buku Kerja',
   appSheetsCellsFormulas: 'Lembar, sel, rumus',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Terjemahkan',
   appGroupLanguage: 'Bahasa',
   appTranslateTitle: 'Terjemahkan pilihan dengan AI',

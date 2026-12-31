@@ -33,6 +33,7 @@ export const SHEET_CHECKS = [
   'text_numbers',
   'rules_present',
   'broken_xml',
+  'accessibility (missing_alt_text, sheet_name, table_header, merged_header)',
 ] as const
 
 /** mixed_types: a numeric column has this many cells at least, its stray text this share of them */

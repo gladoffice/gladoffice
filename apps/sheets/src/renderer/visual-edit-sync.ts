@@ -467,6 +467,11 @@ export function visualPresent(state: LazyWorkbookState, visualId: string): boole
   )
 }
 
+/** Whether alternative text can be written on it: not on a part of a group, which has no place of its own. */
+export const visualDescribable = (state: LazyWorkbookState, visualId: string): boolean =>
+  visualPresent(state, visualId) &&
+  !state.file.visuals.some(({ id, drawingIndex }) => id === visualId && drawingIndex === undefined)
+
 /** The shapeEditRef implementation: true once the change is made (one undo step). */
 export function applyShapeEdit(
   ctx: VisualSyncContext,
@@ -532,7 +537,9 @@ export function applyShapeEdit(
     const visual = state.file.visuals.find((candidate) => candidate.id === visualId)
     if (
       changes.text !== undefined ||
-      (changes.anchor === undefined && changes.imageDataUrl === undefined)
+      (changes.anchor === undefined &&
+        changes.imageDataUrl === undefined &&
+        changes.altText === undefined)
     ) {
       ctx.setMessage(t('appFileVisualMoveDeleteOnly'))
       return false
@@ -550,6 +557,7 @@ export function applyShapeEdit(
             }
           : {}),
         ...(changes.frameSize ? { frameSize: changes.frameSize } : {}),
+        ...(changes.altText === undefined ? {} : { altText: changes.altText }),
       })
     ) {
       ctx.setMessage(t('appVisualNoMove'))
@@ -572,7 +580,7 @@ export function applyShapeEdit(
       queueChartRefResync(ctx, visualId)
     },
   })
-  if (changes.imageDataUrl === undefined)
+  if (changes.imageDataUrl === undefined && changes.altText === undefined)
     ctx.setMessage(
       changes.remove
         ? t('appVisualDeleted')

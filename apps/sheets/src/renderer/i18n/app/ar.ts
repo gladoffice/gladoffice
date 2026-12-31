@@ -1122,6 +1122,9 @@ export const ar = {
   appGroupProofing: 'تدقيق',
   appWorkbookStatsLabel: 'إحصائيات المصنف',
   appSheetsCellsFormulas: 'الأوراق والخلايا والصيغ',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'ترجمة',
   appGroupLanguage: 'اللغة',
   appTranslateTitle: 'ترجمة التحديد بالذكاء الاصطناعي',

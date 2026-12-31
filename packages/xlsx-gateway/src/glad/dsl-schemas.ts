@@ -741,6 +741,19 @@ export const applyCellStyleSchema = z.object({
   style: z.enum(Object.keys(CELL_STYLE_PRESETS) as [string, ...string[]]),
 })
 
+// What a screen reader says of a picture, chart or shape: `text`, or that it is decorative.
+export const setAltTextSchema = z
+  .object({
+    op: z.literal('set_alt_text'),
+    visualId: z.string().min(1).max(300),
+    text: z.string().trim().min(1).max(2000).optional(),
+    decorative: z.literal(true).optional(),
+  })
+  .refine(
+    ({ text, decorative }) => (text === undefined) !== (decorative === undefined),
+    'Give text or decorative, not both.',
+  )
+
 // The sheet's tab color; null removes it.
 export const setTabColorSchema = z.object({
   op: z.literal('set_tab_color'),

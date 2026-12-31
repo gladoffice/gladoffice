@@ -2,6 +2,7 @@
 // The contract between the Svelte chrome and the React controller (App.tsx): the
 // controller publishes a snapshot of what the chrome echoes and implements the
 // actions the chrome runs. Neither side imports the other's framework.
+import type { SheetFinding } from '@gladoffice/sheets-core/accessibility'
 import type { Workbook } from '@univerjs/core'
 import type { IFunctionInfo } from '@univerjs/engine-formula'
 import type { IFindReplaceService } from '@univerjs/find-replace'
@@ -131,6 +132,7 @@ export interface ChromeSnapshot {
   readonly timelines: readonly TimelineUiState[]
   /// The Watch Window's cells; null while it is closed.
   readonly watchCells: readonly WatchCell[] | null
+  readonly accessibilityOpen: boolean
 }
 
 export const EMPTY_SNAPSHOT: ChromeSnapshot = {
@@ -160,6 +162,7 @@ export const EMPTY_SNAPSHOT: ChromeSnapshot = {
   slicers: [],
   timelines: [],
   watchCells: null,
+  accessibilityOpen: false,
 }
 
 /** What the chrome asks of the controller. Error-returning actions give a message or null. */
@@ -277,6 +280,11 @@ export interface ChromeActions {
   addWatchSelection(): void
   removeWatch(key: string): void
   closeWatch(): void
+  // ---- Check Accessibility ----
+  accessibilityFindings(): Promise<SheetFinding[]>
+  /// '' marks the picture, chart or group as decorative.
+  setAltText(visualId: string, text: string): void
+  closeAccessibility(): void
 }
 
 /** The dialog the chrome shows (one at a time, like Excel's modal dialogs). */

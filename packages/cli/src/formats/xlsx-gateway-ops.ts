@@ -119,7 +119,7 @@ interface GatewayBuildInput {
   file: WorkbookFileState
   /** the file's charts by part, when an editChart changes series (xlsx-dsl.ts) */
   charts: Map<string, FileChart>
-  /** the file's visuals by id, when editShape or deleteVisual address them */
+  /** the file's visuals by id, when an op addresses them */
   visuals?: Map<string, FileVisual>
   /** the file's tables grown past their end or removed (xlsx-file-objects.ts) */
   tableEdits?: SheetTableGrowth[]
@@ -617,7 +617,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       }
       case 'editShape':
-      case 'deleteVisual': {
+      case 'deleteVisual':
+      case 'setAltText': {
         // the visual was found when the op was read (xlsx-dsl.ts)
         const visual = findFileVisual(input.visuals ?? new Map(), op.visualId)!
         const problem = addVisualEdit(visualEdits, visual, op)

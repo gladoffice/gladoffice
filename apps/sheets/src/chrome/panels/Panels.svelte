@@ -36,6 +36,9 @@
     {/if}
   </div>
 {/if}
+{#if s.accessibilityOpen}
+  <LazyPanel load={() => import('./AccessibilityWindow.svelte')} props={{}} />
+{/if}
 {#if s.watchCells}
   <LazyPanel load={() => import('./WatchWindow.svelte')} props={{ cells: s.watchCells }} />
 {/if}

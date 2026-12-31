@@ -67,6 +67,7 @@ export const GATEWAY_DSL_OPS = [
   'groupCols',
   'editShape',
   'deleteVisual',
+  'setAltText',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */

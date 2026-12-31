@@ -1222,6 +1222,9 @@ export const fr = {
   appGroupProofing: 'Vérification',
   appWorkbookStatsLabel: 'Statistiques du classeur',
   appSheetsCellsFormulas: 'Feuilles, cellules, formules',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Traduire',
   appGroupLanguage: 'Langue',
   appTranslateTitle: "Traduire la sélection avec l'IA",

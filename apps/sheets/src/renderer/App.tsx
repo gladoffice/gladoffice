@@ -253,6 +253,7 @@ export function App({
   /// panel-models.ts).
   const [slicers, setSlicers, slicersRef] = useLiveState<readonly SlicerUiState[]>([])
   const [watchOpen, setWatchOpen] = useState(false)
+  const [accessibilityOpen, setAccessibilityOpen] = useState(false)
   const [watchCells, setWatchCells] = useState<readonly WatchCell[]>([])
   const [calcManual, setCalcManual] = useState(false)
   /// In-session timelines (same session-only model as slicers).
@@ -606,6 +607,7 @@ export function App({
       pageLayoutContext,
       csvExportContext,
       setWatchOpen,
+      setAccessibilityOpen,
       togglePageBreakPreview,
       crossHighlightVisible,
       setCrossHighlightVisible,
@@ -887,6 +889,7 @@ export function App({
     slicers,
     timelines,
     watchCells: watchOpen ? watchCells : null,
+    accessibilityOpen,
   }
   const actions: ChromeActions = createChromeActions({
     handleRibbonCommand,
@@ -922,6 +925,7 @@ export function App({
     setWatchCells,
     watchCells,
     setWatchOpen,
+    setAccessibilityOpen,
   })
   useLayoutEffect(() => {
     chrome.actions = actions

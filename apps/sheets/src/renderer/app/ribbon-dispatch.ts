@@ -56,6 +56,7 @@ export interface RibbonDispatchDeps {
   readonly pageLayoutContext: () => PageLayoutContext
   readonly csvExportContext: () => CsvExportContext
   readonly setWatchOpen: Dispatch<SetStateAction<boolean>>
+  readonly setAccessibilityOpen: Dispatch<SetStateAction<boolean>>
   readonly togglePageBreakPreview: () => void
   readonly crossHighlightVisible: boolean
   readonly setCrossHighlightVisible: Dispatch<SetStateAction<boolean>>
@@ -90,6 +91,7 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
     pageLayoutContext,
     csvExportContext,
     setWatchOpen,
+    setAccessibilityOpen,
     togglePageBreakPreview,
     crossHighlightVisible,
     setCrossHighlightVisible,
@@ -167,6 +169,10 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
   function handleRibbonCommand(command: string): void {
     if (command === 'watch-window') {
       setWatchOpen((open) => !open)
+      return
+    }
+    if (command === 'check-accessibility') {
+      setAccessibilityOpen((open) => !open)
       return
     }
     if (command === 'toggle-page-break-preview') {

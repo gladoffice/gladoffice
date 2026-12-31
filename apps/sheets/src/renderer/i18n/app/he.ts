@@ -1101,6 +1101,9 @@ export const he = {
   appGroupProofing: 'הגהה',
   appWorkbookStatsLabel: 'סטטיסטיקת חוברת עבודה',
   appSheetsCellsFormulas: 'גיליונות, תאים, נוסחאות',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'תרגם',
   appGroupLanguage: 'שפה',
   appTranslateTitle: 'תרגום הבחירה עם AI',

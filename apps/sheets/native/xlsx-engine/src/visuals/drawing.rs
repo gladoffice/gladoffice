@@ -416,6 +416,16 @@ pub(crate) fn apply_anchor_properties(
     visual.alt_text = nv
         .and_then(|node| node.attribute("descr"))
         .filter(|value| !value.is_empty())
+        // GladOffice: an empty text is Office's "Mark as decorative"
+        .or_else(|| {
+            nv.filter(|node| {
+                node.descendants().any(|child| {
+                    child.has_tag_name("decorative")
+                        && matches!(child.attribute("val"), Some("1" | "true"))
+                })
+            })
+            .map(|_| "")
+        })
         .map(ToOwned::to_owned);
     visual.hyperlink = nv
         .and_then(|node| {

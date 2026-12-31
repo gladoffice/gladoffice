@@ -454,7 +454,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Checks an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken names, chart references, number overflow, mixed columns, numbers stored as text, and accessibility (alternative text, sheet names, table headers, merged cells, colours); on a .gladsheet first its files (merge conflict markers, rows and formulas to review after a git merge).',
+      'Checks an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken names, chart references, number overflow, mixed columns, numbers stored as text, and accessibility (alternative text, sheet names, table headers, merged cells); on a .gladsheet first its files (merge conflict markers, rows and formulas to review after a git merge).',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: ['password'],
   },

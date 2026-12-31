@@ -1188,6 +1188,9 @@ export const pl = {
   appGroupProofing: 'Sprawdzanie',
   appWorkbookStatsLabel: 'Statystyki skoroszytu',
   appSheetsCellsFormulas: 'Arkusze, komórki, formuły',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Przetłumacz',
   appGroupLanguage: 'Język',
   appTranslateTitle: 'Przetłumacz zaznaczenie z AI',

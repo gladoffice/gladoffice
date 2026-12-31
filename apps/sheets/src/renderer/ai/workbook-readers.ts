@@ -6,6 +6,7 @@
  * App.tsx; the App component wires these into SheetsSkillDeps with a
  * WorkbookReadContext closing over its refs.
  */
+import { workbookAccessibility } from '../accessibility'
 import type { IRange } from '@univerjs/core'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { dvRuleSummary } from '@gladoffice/sheets-core/data-validation'
@@ -251,6 +252,17 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
             `${visual.text ? ` text "${visual.text}"` : ''} (${origin})`,
         )
       }
+    }
+    const missing = workbookAccessibility(ctx.univerRef.current, state).filter(
+      (finding) => finding.sheetId === sheetId,
+    )
+    if (missing.length) {
+      lines.push(`Accessibility: ${missing.length} finding(s):`)
+      for (const { message, area, visualId } of missing.slice(0, 20))
+        lines.push(
+          `- ${area ? `${columnLabel(area.startColumn)}${area.startRow + 1}: ` : ''}${message}` +
+            (visualId ? ` (visualId=${visualId}, setAltText)` : ''),
+        )
     }
     const pictures = mayHaveCellPictures(state)
       ? loadedWorkbookVisuals()?.cellImagesNow(state, sheetId)

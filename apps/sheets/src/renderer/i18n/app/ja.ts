@@ -1203,6 +1203,9 @@ export const ja = {
   appGroupProofing: '文章校正',
   appWorkbookStatsLabel: 'ブックの統計情報',
   appSheetsCellsFormulas: 'シート、セル、数式',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: '翻訳',
   appGroupLanguage: '言語',
   appTranslateTitle: 'AIで選択範囲を翻訳',

@@ -92,7 +92,9 @@ it('a text read after one that stands below it is reported once a slide', () => 
   const late = deck([body('second', 500), body('third', 700), title('Plan')])
   expect(found(late)).toEqual([['reading_order', 0, 'Plan']])
   // a line above the title is read after it
-  expect(found(deck([title('Plan', { y: 300 }), body('kicker', 10, { height: 40 })]))).toEqual([])
+  expect(
+    found(deck([body('Plan', 300, { role: 'title' }), body('kicker', 10, { height: 40 })])),
+  ).toEqual([])
   // beside each other, on the master, or a footer: no sure order
   const beside = body('right', 200, { x: 1000 })
   const footer = body('footer', 1000, { footer: 'text' })

@@ -13,6 +13,7 @@ import {
   type CellInput,
 } from '../formats/xlsx'
 import { workbookPackage, type WorkbookPackage } from '../formats/xlsx-package'
+import { checkSheetAccessibility } from '../formats/xlsx-accessibility'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
 import { csvChoiceFlags } from '../formats/csv'
 import { computeFormulaCells } from '../formats/xlsx-formulas'
@@ -123,9 +124,15 @@ async function check(
     gladsheet?.form === 'folder' ? withUnreadNames(path, gladsheet.files) : gladsheet?.files
   const own = files ? checkGladsheet(files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
-  const { issues } = await withSheetFile(
+  const issues = await withSheetFile(
     path,
-    (xlsx) => checkWorkbook(readInput(xlsx), (cells) => computeFormulaCells(xlsx, cells)),
+    async (xlsx) => {
+      const bytes = readInput(xlsx)
+      const { issues } = await checkWorkbook(bytes, (cells) => computeFormulaCells(xlsx, cells))
+      // a part that cannot be read is the finding; the engine would only refuse the file for it
+      if (issues.some((i) => i.code === 'broken_xml')) return issues
+      return [...issues, ...(await checkSheetAccessibility(xlsx, bytes))]
+    },
     { password },
   )
   return checkResult(

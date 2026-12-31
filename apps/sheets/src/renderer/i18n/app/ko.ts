@@ -1179,6 +1179,9 @@ export const ko = {
   appGroupProofing: '언어 교정',
   appWorkbookStatsLabel: '통합 문서 통계',
   appSheetsCellsFormulas: '시트, 셀, 수식',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: '번역',
   appGroupLanguage: '언어',
   appTranslateTitle: 'AI로 선택 영역 번역',

@@ -9,6 +9,8 @@ export const en = {
   no_slide_title: 'Slide without a title',
   duplicate_title: 'Title of an earlier slide',
   table_header: 'Table without a header row',
+  sheet_name: 'Sheet without a name of its own',
+  merged_header: 'Merged cells in a header row',
   low_contrast: 'Text hard to read on its background',
   link_text: 'Link that does not say where it leads',
   reading_order: 'Read in another order than it stands',

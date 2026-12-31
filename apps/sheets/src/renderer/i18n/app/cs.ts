@@ -1165,6 +1165,9 @@ export const cs = {
   appGroupProofing: 'Kontrola pravopisu',
   appWorkbookStatsLabel: 'Statistika sešitu',
   appSheetsCellsFormulas: 'Listy, buňky, vzorce',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Přeložit',
   appGroupLanguage: 'Jazyk',
   appTranslateTitle: 'Přeložit výběr pomocí AI',

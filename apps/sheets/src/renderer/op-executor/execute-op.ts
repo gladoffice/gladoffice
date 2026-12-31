@@ -29,6 +29,7 @@ import { removeDuplicateRows } from '../remove-duplicates'
 import { heldNotice } from '../univer-sync/recalc'
 import { applyOutline, insertSubtotals } from '../data-tools-actions'
 import { setWorkbookStructureLock, setAllowEditRanges } from '../protection-actions'
+import { visualDescribable } from '../visual-edit-sync'
 import { applyWorkbookTheme } from '../workbook-theme'
 import {
   isManualCalculation,
@@ -300,6 +301,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     )
     if (!visual) throw new Error(`Unknown visual: ${op.visualId}`)
     ctx.shapeEditRef.current(visual.id, { remove: true })
+  } else if (op.op === 'set_alt_text') {
+    if (!visualDescribable(state, op.visualId))
+      throw new Error(`No visual to describe: ${op.visualId}`)
+    ctx.shapeEditRef.current(op.visualId, { altText: op.text ?? '' })
   } else if (op.op === 'delete_table') {
     applyAiTableDelete(runtime, state, op)
   } else if (op.op === 'add_chart') {

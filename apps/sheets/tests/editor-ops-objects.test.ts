@@ -8,6 +8,7 @@ import '@univerjs/sheets-table/facade'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { WorkbookPivotDefinition } from '../src/shared/desktop-api'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
+import { workbookAccessibility } from '../src/renderer/accessibility'
 import { visualPresent } from '../src/renderer/visual-edit-sync'
 import {
   toSaveTableAdds,
@@ -468,6 +469,43 @@ it('delete_visual by chart path marks the file drawing removed and undo restores
   await undo(f)
   expect(visualPresent(f.state, visual.id)).toBe(true)
   expect(toSaveVisualEdits(f.state.editJournal)).toEqual([])
+})
+
+it('set_alt_text describes an added shape and a file picture, reaches the save and undoes', async () => {
+  const f = await shapeFixture()
+  const added = f.state.editJournal.visualAdds[0]!.id
+  const { anchor } = f.state.editJournal.visualAdds[0]!
+  const picture = {
+    id: 'photo',
+    sheetId: 'data',
+    kind: 'image' as const,
+    drawingPath: 'xl/drawings/drawing1.xml',
+    drawingIndex: 0,
+    anchor,
+  }
+  f.state.file.visuals.push(picture, { ...picture, id: 'part', drawingIndex: undefined })
+  const found = () =>
+    workbookAccessibility(f.runtime, f.state).map(({ rule, visualId }) => [rule, visualId])
+  expect(found()).toContainEqual(['missing_alt_text', 'photo'])
+  expect(
+    await apply(
+      f,
+      { op: 'set_alt_text', visualId: 'photo', decorative: true },
+      { op: 'set_alt_text', visualId: added, text: 'A note' },
+    ),
+  ).toMatchObject({ ok: true })
+  expect(toSaveVisualEdits(f.state.editJournal)).toEqual([
+    { drawingPath: picture.drawingPath, drawingIndex: 0, decorative: true },
+  ])
+  expect(toSaveVisualAdds(f.state.editJournal)[0]?.shape).toMatchObject({ altText: 'A note' })
+  expect(found()).not.toContainEqual(['missing_alt_text', 'photo'])
+  for (const visualId of ['part', 'nothing'])
+    expect(await apply(f, { op: 'set_alt_text', visualId, text: 'A lake' })).toMatchObject({
+      ok: false,
+    })
+  await undo(f)
+  expect(toSaveVisualEdits(f.state.editJournal)).toEqual([])
+  expect(found()).toContainEqual(['missing_alt_text', 'photo'])
 })
 
 it('add_sparkline records each host cell source reference type and color for the live model and save', async () => {

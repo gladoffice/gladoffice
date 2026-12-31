@@ -1120,6 +1120,9 @@ export const th = {
   appGroupProofing: 'การพิสูจน์อักษร',
   appWorkbookStatsLabel: 'สถิติสมุดงาน',
   appSheetsCellsFormulas: 'แผ่นงาน เซลล์ สูตร',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'แปล',
   appGroupLanguage: 'ภาษา',
   appTranslateTitle: 'แปลส่วนที่เลือกด้วย AI',

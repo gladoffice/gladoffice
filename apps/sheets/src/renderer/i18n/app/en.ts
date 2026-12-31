@@ -1173,6 +1173,9 @@ export const en = {
   appGroupProofing: 'Proofing',
   appWorkbookStatsLabel: 'Workbook Statistics',
   appSheetsCellsFormulas: 'Sheets, cells, formulas',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Translate',
   appGroupLanguage: 'Language',
   appTranslateTitle: 'Translate the selection with AI',

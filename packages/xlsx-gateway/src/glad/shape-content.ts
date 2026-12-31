@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a visual edit changes inside a drawing's anchor beyond upstream's: a shape's text and a
-// picture's source (sheets-agent.md, A file's own tables, shapes and visuals).
+// picture's source, and any visual's alternative text (sheets-agent.md, A file's own tables, shapes and visuals).
+import { withShapeAlt } from '@gladoffice/ooxml-repair/alt-text'
 import type { WorkbookVisualEdit } from '../shared/edit-schemas'
 import {
   allocatePartPath,
@@ -39,7 +40,11 @@ export async function applyVisualContent(
   for (const edit of edits) {
     if (
       edit.remove ||
-      (!edit.anchor?.explicitTo && edit.image === undefined && edit.text === undefined)
+      (!edit.anchor?.explicitTo &&
+        edit.image === undefined &&
+        edit.text === undefined &&
+        !edit.decorative &&
+        !edit.altText)
     )
       continue
     const anchor = [...xml.matchAll(ANCHOR_PATTERN)][edit.drawingIndex]
@@ -63,6 +68,8 @@ export async function applyVisualContent(
     if (edit.image)
       markup = await withPicture(pkg, drawingPath, markup, p, edit.image, replaced, touchedEntries)
     if (edit.text !== undefined) markup = withText(markup, p, edit.text)
+    if (edit.decorative || edit.altText)
+      markup = withShapeAlt(markup, edit.decorative ? '' : edit.altText)
     xml = xml.slice(0, anchor.index) + markup + xml.slice(anchor.index + anchor[0].length)
   }
   return { xml, replaced }

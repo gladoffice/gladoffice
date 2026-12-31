@@ -98,6 +98,7 @@ interface ChromeActionDeps {
   readonly setWatchCells: Dispatch<SetStateAction<readonly WatchCell[]>>
   readonly watchCells: readonly WatchCell[]
   readonly setWatchOpen: Dispatch<SetStateAction<boolean>>
+  readonly setAccessibilityOpen: Dispatch<SetStateAction<boolean>>
 }
 
 // each one by its name, as in visuals-loader.ts
@@ -159,6 +160,7 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     setWatchCells,
     watchCells,
     setWatchOpen,
+    setAccessibilityOpen,
   } = deps
   function loadAll(): void {
     if (univerRef.current) loadEntireWorkbook(univerRef.current, lazyWorkbookRef, setMessage)
@@ -315,5 +317,12 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     addWatchSelection,
     removeWatch: (key) => setWatchCells(watchCells.filter((cell) => watchKey(cell) !== key)),
     closeWatch: () => setWatchOpen(false),
+    accessibilityFindings: async () =>
+      (await import('../accessibility')).workbookAccessibility(
+        univerRef.current,
+        lazyWorkbookRef.current,
+      ),
+    setAltText: (visualId, altText) => visualContext().shapeEditRef.current(visualId, { altText }),
+    closeAccessibility: () => setAccessibilityOpen(false),
   }
 }

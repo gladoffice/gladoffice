@@ -71,6 +71,7 @@ const ours = [
   schemas.setAllowEditRangesSchema,
   schemas.applyCellStyleSchema,
   schemas.setTabColorSchema,
+  schemas.setAltTextSchema,
   schemas.setThemeSchema,
   schemas.setCalculationModeSchema,
   schemas.calculateSchema,
@@ -99,6 +100,7 @@ const FOLLOWS: Readonly<Record<string, string>> = {
   autofit_col_width: 'set_col_width',
   edit_pivot: 'add_pivot',
   reapply_filter: 'clear_filter',
+  set_alt_text: 'add_image',
 }
 const theirNames = theirs.workbookOperationSchema.options.map(nameOf)
 const place = (option: Option): number => {
@@ -165,6 +167,7 @@ export type CopyRangeOperation = z.infer<typeof schemas.copyRangeSchema>
 export type SortRangeOperation = z.infer<typeof schemas.sortRangeSchema>
 export type RemoveDuplicatesOperation = z.infer<typeof schemas.removeDuplicatesSchema>
 export type TextToColumnsOperation = z.infer<typeof schemas.textToColumnsSchema>
+export type SetAltTextOperation = z.infer<typeof schemas.setAltTextSchema>
 export type GoalSeekOperation = z.infer<typeof schemas.goalSeekSchema>
 
 type OurOperation = z.infer<(typeof ours)[number]>
@@ -186,6 +189,7 @@ export type LayoutOperation =
       | 'protect_workbook'
       | 'set_allow_edit_ranges'
       | 'set_tab_color'
+      | 'set_alt_text'
       | 'set_theme'
       | 'set_calculation_mode'
       | 'calculate'

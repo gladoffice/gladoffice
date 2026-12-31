@@ -1269,6 +1269,7 @@
     }
   },
   "issue_codes": [
+    "accessibility (missing_alt_text, sheet_name, table_header, merged_header)",
     "bar-overfull",
     "bar-underfull",
     "below_ground",
@@ -27179,6 +27180,25 @@
         "fields": {},
         "group": "editor-only",
         "needs": "app"
+      },
+      "setAltText": {
+        "aliases": [
+          "set_alt_text"
+        ],
+        "fields": {
+          "decorative": {
+            "const": true,
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "visualId": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "visuals"
       },
       "setCalculationMode": {
         "aliases": [

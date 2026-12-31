@@ -53,7 +53,9 @@ export async function checkPptx(
         const chain = chainTo(doc.pages[page]!.elements, id).reverse()
         for (const { id } of chain) {
           const spids = from?.elements[id]
-          const el = slide?.elements.find((e) => spids?.includes(elementSpid(e)!))
+          const el =
+            Array.isArray(spids) &&
+            slide?.elements.find((e) => spids.includes(elementSpid(e) ?? -1))
           if (el) return elementDurableId(el)
           const inner = from?.children?.[id]?.[0]
           if (inner !== undefined) return `e_${inner}`

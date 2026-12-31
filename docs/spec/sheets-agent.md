@@ -772,7 +772,8 @@ on a miss (`visual ids survive separate saves and stay on their sheet`). A group
 - **editShape** on a file shape replaces its text (one paragraph per line, keeping the first
   paragraph's and run's properties), sets its fill to a solid colour, or moves it to
   `anchorCell` keeping its size. Text and fill need a shape (`xdr:sp`), not a picture,
-  chart or group. **deleteVisual** removes a chart, picture or shape from its drawing, with
+  chart or group. **setAltText** says what a screen reader tells of any picture, chart, shape or group, or that
+  it is decorative (document-accessibility.md, Part E). **deleteVisual** removes a chart, picture or shape from its drawing, with
   the parts only it used (the editor's own removal).
 - `addTableRow` can follow a named `addTable` in the same batch. It fills columns whose data
   rows all have the same row-relative formula (`sheet apply fills a calculated column in a new table`).

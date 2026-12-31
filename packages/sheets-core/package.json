@@ -7,6 +7,7 @@
   "description": "GladOffice Sheets core: grid-free spreadsheet rules the editor and the CLI share (conditional-format scales and icon sets, outline, subtotal, text to columns, chart axes)",
   "exports": {
     "./op-catalog": "./src/op-catalog.ts",
+    "./accessibility": "./src/accessibility.ts",
     "./cf-scale-rules": "./src/cf-scale-rules.ts",
     "./data-validation": "./src/data-validation.ts",
     "./outline-subtotal": "./src/outline-subtotal.ts",

@@ -191,6 +191,36 @@ Tests: `packages/artboard/src/agent/accessibility.test.ts`,
 `packages/artboard/src/components/panels/AccessibilityPanel.test.ts`,
 `packages/pptx-artboard/tests/alt-text.test.ts`, `packages/cli/tests/slides-accessibility.test.ts`.
 
+## Part E: workbooks
+
+The measure is the same page of rules (read 2026-12-31), its Excel part. One core function, `checkSheets` in
+`packages/sheets-core/src/accessibility.ts`, over plain facts that the editor takes from the open workbook and
+the CLI from the file.
+
+| Rule               | Finding                                                                             | Fix                                 |
+| ------------------ | ----------------------------------------------------------------------------------- | ----------------------------------- |
+| `missing_alt_text` | a picture or chart without alt text, not marked decorative                          | a text field, or Decorative         |
+| `sheet_name`       | a name a program gave (Sheet1, Tabelle1, Feuil1…) when more than one sheet is shown | none: the words are the author's    |
+| `table_header`     | a table without a header row                                                        | none: its first row may be data     |
+| `merged_header`    | merged cells in the first row of a table or of the sheet's filter                   | none: unmerging moves what is shown |
+
+- Hidden sheets are not checked. Pictures and charts in a group are described by the group, once.
+- Excel tables cannot hold merged cells, so `merged_header` speaks mostly of filtered ranges; a range that is
+  neither a table nor filtered has no header row we can be sure of.
+- Alternative text is `descr` and `adec:decorative` of the object's `xdr:cNvPr`, written in place.
+- **Not told yet:** low contrast of cells, and red as the only mark of a negative number (left out for the size of
+  this part, decision 2026-12-31); blank sheets; the alt text of shapes, slicers and embedded objects.
+
+**Where it shows.** Review › Check Accessibility, the button and the list of Docs in a floating panel like the
+Watch Window. Alternative text is one undo step, by the op `setAltText` (`visualId`, and `text` or
+`decorative: true`), which `sheet apply` and the assistant have too. The assistant's `read_sheet_features` and
+`sheet check` (MCP `sheet_check`) list the findings, the latter marked `accessibility: true` with the visual's id in
+`ids`. A workbook that our engine cannot open gets one `accessibility_not_checked` line instead.
+
+Tests: `packages/sheets-core/tests/accessibility.test.ts`, `packages/cli/tests/sheet-accessibility.test.ts`,
+`apps/sheets/tests/editor-ops-objects.test.ts` (`set_alt_text …`), `apps/sheets/tests/sheets-panels.test.ts`
+(`Check Accessibility`).
+
 ## Order and total
 
 A, then B, then C: A is worth something alone, B makes A's fixes reach the PDF, C mostly reports. About 1,700

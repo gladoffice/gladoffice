@@ -7,7 +7,7 @@ import { fitBundle } from './paste-fit'
 import { removeLinksToSlide, slideRef } from './slide-links'
 
 export * from '../index'
-export { labelAlt, shapeAlt, withShapeAlt } from './alt-text'
+export { labelAlt, shapeAlt, withShapeAlt } from '@gladoffice/ooxml-repair/alt-text'
 export { chartExtension } from './chart-mark'
 export {
   getSlideAnimations,

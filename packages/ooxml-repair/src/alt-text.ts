@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The alternative text of a shape on its label, `p:cNvPr`: its `descr`, or the mark of Office
-// 2019 that says it is decorative (docs/spec/document-accessibility.md, Part D).
+// The alternative text of a shape of a presentation or a workbook on its label, `cNvPr`: its
+// `descr`, or the mark of Office 2019 that says it is decorative (docs/spec/document-accessibility.md).
 import {
   append,
   attr,
@@ -14,13 +14,19 @@ import {
   serialize,
   setAttr,
   walk,
+  escapeText,
   type El,
-} from '@gladoffice/ooxml-repair/xml'
-import { escapeXmlAttr } from '../xml-utils'
+} from './xml'
 
 const DECORATIVE = '{C183D7F6-B498-43B3-948B-1728B52AA6E4}'
 /** a shape's own label: the first in its XML, before those of what is in it */
-const LABEL = /<p:cNvPr\b(?:"[^"]*"|'[^']*'|[^>"'])*?(?:\/>|>[\s\S]*?<\/p:cNvPr>)/
+const LABEL = /<((?:\w+:)?)cNvPr\b(?:"[^"]*"|'[^']*'|[^>"'])*?(?:\/>|>[\s\S]*?<\/\1cNvPr>)/
+
+/** a reader turns a line break written as such in an attribute into a space */
+const attribute = (text: string) =>
+  escapeText(text)
+    .replace(/"/g, '&quot;')
+    .replace(/\r\n?|\n/g, '&#10;')
 
 const decorativeMarks = (label: El) =>
   walk(label).filter((el) => el.name === 'a:ext' && attr(el, 'uri') === DECORATIVE)
@@ -40,7 +46,7 @@ export function shapeAlt(xml: string): string | undefined {
 
 /** Writes it on a label: '' marks the shape as decorative, undefined takes both away. */
 export function labelAlt(label: El, alt: string | undefined): void {
-  if (alt) setAttr(label, 'descr', escapeXmlAttr(alt))
+  if (alt) setAttr(label, 'descr', attribute(alt))
   else removeAttr(label, 'descr')
   for (const ext of decorativeMarks(label)) {
     const list = ext.parent!
