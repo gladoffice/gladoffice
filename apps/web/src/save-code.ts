@@ -153,6 +153,8 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       ...glad.starts,
       'packages/artboard/src/export/pptx-write.ts',
       'packages/artboard/src/export/pptx-file.ts',
+      // a recorded talk is PowerPoint's narration
+      'packages/artboard/src/talk/narration.ts',
       'packages/pptx-artboard/src/save-elements.ts',
       'packages/pptx-artboard/src/pptxSave.worker.ts',
     ],
