@@ -2,6 +2,8 @@
 // Check spelling and Translate slide (docs/spec/editors.md): one request to the user's
 // own provider about the current slide's text, applied as one undo step.
 import type { Lang } from '@gladoffice/i18n'
+import { languageName } from '@gladoffice/i18n/translate-languages'
+import { repliedTexts } from '@gladoffice/i18n/translate-texts'
 import type { SemanticRequest } from '../export/semantic'
 import { editText, texts } from '../find/find'
 import { editor } from '../store/editorStore.svelte'
@@ -14,31 +16,6 @@ export type ReviewMode = { kind: 'spelling' } | { kind: 'translate'; lang: Lang 
 export type ReviewAsk = (request: SemanticRequest) => Promise<string>
 
 type ReviewResult = { ok: true; changed: number } | { ok: false; error: string }
-
-/** Translate slide's languages: the interface languages, each in its own name */
-export const TRANSLATE_LANGUAGES: readonly { lang: Lang; name: string; english: string }[] = [
-  { lang: 'en', name: 'English', english: 'English' },
-  { lang: 'zh', name: '简体中文', english: 'Simplified Chinese' },
-  { lang: 'zh-TW', name: '繁體中文', english: 'Traditional Chinese' },
-  { lang: 'ja', name: '日本語', english: 'Japanese' },
-  { lang: 'ko', name: '한국어', english: 'Korean' },
-  { lang: 'fr', name: 'Français', english: 'French' },
-  { lang: 'de', name: 'Deutsch', english: 'German' },
-  { lang: 'es', name: 'Español', english: 'Spanish' },
-  { lang: 'pt', name: 'Português', english: 'Portuguese' },
-  { lang: 'it', name: 'Italiano', english: 'Italian' },
-  { lang: 'nl', name: 'Nederlands', english: 'Dutch' },
-  { lang: 'pl', name: 'Polski', english: 'Polish' },
-  { lang: 'cs', name: 'Čeština', english: 'Czech' },
-  { lang: 'ru', name: 'Русский', english: 'Russian' },
-  { lang: 'ar', name: 'العربية', english: 'Arabic' },
-  { lang: 'he', name: 'עברית', english: 'Hebrew' },
-  { lang: 'hi', name: 'हिन्दी', english: 'Hindi' },
-  { lang: 'th', name: 'ไทย', english: 'Thai' },
-  { lang: 'vi', name: 'Tiếng Việt', english: 'Vietnamese' },
-  { lang: 'id', name: 'Bahasa Indonesia', english: 'Indonesian' },
-  { lang: 'ms', name: 'Bahasa Melayu', english: 'Malay' },
-]
 
 /** one paragraph of the slide as the model sees it */
 interface SlideParagraph {
@@ -85,15 +62,16 @@ const RULE = {
   translate:
     'Translate every paragraph naturally and concisely, as slide text. Keep names, numbers, links, code and symbols. A paragraph already in that language stays as it is.',
 }
-const target = (mode: ReviewMode & { kind: 'translate' }) =>
-  `${languageName(mode.lang)} (${mode.lang})`
 
 /** The request for the model (English: the user never sees it). */
 function reviewRequest(items: SlideParagraph[], mode: ReviewMode): SemanticRequest {
   const task =
     mode.kind === 'spelling'
       ? ['You check the spelling of the text of one presentation slide.', RULE.spelling]
-      : [`You translate the text of one presentation slide into ${target(mode)}.`, RULE.translate]
+      : [
+          `You translate the text of one presentation slide into ${languageName(mode.lang)}.`,
+          RULE.translate,
+        ]
   return {
     system: [...task, ...COMMON].join('\n'),
     text: JSON.stringify(items.map(({ id, text }) => ({ id, text }))),
@@ -113,7 +91,7 @@ export function reviewPrompt(mode: ReviewMode, store = editor): string {
           RULE.spelling,
         ]
       : [
-          `Translate the text on ${slide} into ${target(mode)} in place: its text boxes and table cells.`,
+          `Translate the text on ${slide} into ${languageName(mode.lang)} in place: its text boxes and table cells.`,
           RULE.translate,
         ]
   return [
@@ -125,27 +103,11 @@ export function reviewPrompt(mode: ReviewMode, store = editor): string {
   ].join(' ')
 }
 
-const languageName = (lang: Lang) =>
-  TRANSLATE_LANGUAGES.find((l) => l.lang === lang)?.english ?? lang
-
 /** The reply's changed texts by id: unknown ids, non-strings and unreadable replies drop. */
 function parseReview(reply: string, items: SlideParagraph[]): Map<string, string> {
   const out = new Map<string, string>()
-  const start = reply.indexOf('[')
-  const end = reply.lastIndexOf(']')
-  if (start < 0 || end < start) return out
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(reply.slice(start, end + 1))
-  } catch {
-    return out
-  }
-  if (!Array.isArray(parsed)) return out
   const known = new Map(items.map((item) => [item.id, item]))
-  for (const entry of parsed) {
-    if (!entry || typeof entry !== 'object') continue
-    const { id, text } = entry as Record<string, unknown>
-    if (typeof id !== 'string' || typeof text !== 'string') continue
+  for (const [id, text] of repliedTexts(reply)) {
     const item = known.get(id)
     if (item && text !== item.text) out.set(id, text.replace(/[\r\n]+/g, ' '))
   }

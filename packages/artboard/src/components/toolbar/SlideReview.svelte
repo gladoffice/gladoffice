@@ -3,12 +3,8 @@
   import { Languages, SpellCheck } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import {
-    reviewPrompt,
-    reviewSlide,
-    TRANSLATE_LANGUAGES,
-    type ReviewMode,
-  } from '../../slides/review'
+  import { reviewPrompt, reviewSlide, type ReviewMode } from '../../slides/review'
+  import { TRANSLATE_LANGUAGES } from '@gladoffice/i18n/translate-languages'
   import { getEditorConfig } from '../config'
   import { copiesPrompt } from '../../host/ai-mode'
   import { toastWithUndo } from '../actions'

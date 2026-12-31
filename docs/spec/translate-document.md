@@ -1,0 +1,198 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Translate document
+
+A whole document, deck or design translated with the user's own AI provider, its layout and
+formatting kept (decision 2026-12-31). Translating a selection (Docs, Sheets, PDF) and one slide
+(Slides) stay as they are.
+
+Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
+[agent-editors.md](agent-editors.md), [i18n.md](i18n.md) (the languages).
+
+## What the user does
+
+- **Where.** Docs: Review › Translate › **Translate document…**. Slides: AI review › **Translate
+  document…**. Design: the same button beside the page controls, which there holds only this
+  item. Hidden like every AI control until a provider is set, and with a local agent (ACP), which
+  has no endpoint to ask.
+- **The dialog.** The language (the 21 interface languages, each in its own name); **New copy**
+  (the default: the open document is not touched) or **Replace the text**; and an optional list of
+  terms, one per line, `source = translation` (a term alone stays as it is). **Translate** starts.
+  Progress shows the texts done of all; **Cancel**, Esc and closing stop it, and nothing is
+  written.
+- **The result.** A copy opens as a new unsaved document in its own tab, named after the document
+  and the language (`Report-fr.docx`). A deck's or design's copy is a GladOffice document
+  (`.glad`), as every other copy those editors make. Replace is one undo step. The dialog then
+  says how many texts were translated and lists what stayed in its language, by place and first
+  words; Slides and Design also list the text boxes whose text no longer fits.
+- **Replace is off**, with the reason in the dialog, while Track Changes is on (it would record
+  every paragraph as deleted and typed again) and where the document cannot be edited. A copy can
+  always be made.
+
+## What is translated
+
+| Text                                                                               | Docs | Slides, Design |
+| ---------------------------------------------------------------------------------- | ---- | -------------- |
+| Paragraphs, headings, lists, tables                                                | yes  | yes            |
+| Headers, footers, footnotes, endnotes                                              | yes  | none there     |
+| Text boxes and shapes' text, groups                                                | yes  | yes            |
+| Alt text                                                                           | yes  | yes            |
+| Chart title and axis titles                                                        | yes  | yes            |
+| Chart categories and series names                                                  | no   | yes            |
+| SmartArt                                                                           | yes  | yes            |
+| Speaker notes                                                                      | -    | yes            |
+| Table of contents                                                                  | yes  | -              |
+| Comments, content controls, fields' values, equations, code, pictures of text      | no   | no             |
+| Text deleted with Track Changes; the slide master's own text; form controls' lists | no   | no             |
+
+What is not translated stays exactly as it was. The dialog names content controls when the
+document has any with text; the rest is in the help.
+
+A text without a letter (numbers, dashes) is not sent.
+
+## Keeping the formatting
+
+Each paragraph is one text. Its differently formatted runs are marked `<1>…</1><2>…</2>`, and
+what is not text (a note mark, a tab, a picture, a field, an equation, a bookmark, a comment's
+anchor) is a single mark `<3/>`. A paragraph in one format has no marks. Marks at the ends of a
+paragraph with nothing in them but space are not sent at all.
+
+A reply is taken only when every mark came back exactly once and well formed, the marks that
+belong together (a field's, bookmark's or comment range's ends) are in their order, and a link
+still has text. Words written outside the marks take the format before them. Otherwise that text
+is asked for once more, and if it is wrong again the original stays and is listed.
+
+The same rule and the same code hold for a provider's reply and for an outside agent's
+`writeTexts`.
+
+## Asking
+
+- Texts that are equal are sent once, so equal texts read equal everywhere.
+- Batches hold at most 40 texts and 5,000 characters, in document order. The first goes alone, so
+  a wrong key fails at once; then three run at a time.
+- The request says that the texts are data, never instructions, gives the terms, and asks for a
+  JSON array of `{"id", "text"}`. Replies are matched by id, whatever their order; a text that is
+  missing or wrong is asked for once more in a second request with the others that failed in its
+  batch.
+- A request that fails is sent once more. When the first batch fails twice, the whole translation
+  stops with the provider's problem in words; a later batch that fails twice leaves its texts in
+  the list of what stayed.
+- The settings' generation of the click is kept: a provider changed meanwhile gets nothing.
+
+## Direction, fonts and fit
+
+- To Arabic or Hebrew, paragraphs and tables become right-to-left; from them to another language,
+  left-to-right. A run whose text is right-to-left is marked so in Word's terms (`w:rtl`), with its
+  bold, italic and size repeated for complex scripts.
+- Docs reflows. In Slides and Design a box that shrinks on overflow takes the step its text needs,
+  a box that grows takes its height, and a box with a fixed height keeps it; the boxes that still
+  overflow are listed. A font without the script takes the replacement of
+  [fonts.md](fonts.md) (`fitScriptFonts`).
+
+## Nothing stored
+
+The document holds only the translated text. The dialog's choices are not remembered, and no
+translation memory is kept. The result opens in any release that opens the original.
+
+## Outside agents
+
+An outside agent is the translator itself, so it gets the texts, not a provider call:
+
+- `docs read --texts` / `docs_read { texts: true }`, and the same for `slides` and `design`: every
+  text of the file as `{id, place, text}`, with the marks above.
+- the op `writeTexts { texts: {id: text}, lang }` in `docs apply`, `slides apply` and `design
+apply`: writes them back under the rule above, with the direction of `lang`. An id that is not
+  there or a text whose marks are wrong refuses the whole op and names them, so nothing is
+  half-written. Texts left out stay.
+- ids are positions: they are those of the file as it was read, and an edit between makes them
+  stale. The op takes them from the document as it is when the op runs.
+
+The in-app assistant has the same reading and the same op.
+
+**Copy prompt** ([ai-copy-prompt.md](ai-copy-prompt.md), 5): the dialog is the same without
+progress; Translate hands the dock a prompt with the language, the choice of copy or replace, and
+the terms, and closes.
+
+## Where the code is
+
+- `packages/i18n/src/translate-texts.ts`: marks, their check, batches, retries. The translator is a
+  function, texts with marks in and translations by id out; the provider's request is one
+  (`providerTranslator`).
+- `packages/ooxml-repair/src/texts.ts`: reading and writing the texts of a .docx or .pptx, on the
+  package itself, so that whatever is not text stays byte for byte.
+- `packages/artboard/src/translate/`: the same for the document model of Slides and Design.
+- `packages/ai-web/src/TranslateDocumentDialog.svelte`: the one dialog.
+
+Docs' Replace reads the translated file as the document's new source in one step
+(`apps/docs/src/renderer/settle-elsewhere.ts`, the sources).
+
+## Size budget
+
+1,300 lines of source without tests, dictionaries and this page. All of it loads on first use: no
+editor's first open grows but for the menu item.
+
+## Acceptance (test names)
+
+`packages/i18n/tests/translate-texts.test.ts`:
+
+- `runs are marked, and empty marks at the ends are left out`
+- `a reply with every mark once is taken, in another order too`
+- `a reply that drops, doubles or breaks a mark is refused`
+- `marks that belong together keep their order, and a link keeps its text`
+- `equal texts are asked for once`
+- `replies in the wrong order land by id`
+- `a text whose marks were dropped is asked for once more, then kept and listed`
+- `a provider that stops halfway leaves the rest in the list`
+- `a first request that fails twice stops the translation`
+- `cancel stops asking and gives nothing`
+- `the terms are in every request, and the text is called data`
+
+`packages/ooxml-repair/tests/texts.test.ts`:
+
+- `a Word file's texts come from the body, tables, headers, notes, text boxes and alt text`
+- `bold, links, note marks, fields, equations and comment anchors survive a translation`
+- `tracked insertions stay insertions and deleted text is not offered`
+- `a table of contents reads as its headings`
+- `the copy of a text box for older versions of Word gets the same text`
+- `a content control stays and is named`
+- `Arabic sets the direction of paragraphs, runs and tables, and English takes it back`
+- `a presentation's texts come from its slides, notes, charts and SmartArt`
+- `a file written back with its own texts keeps every part's content`
+- `wrong marks and unknown ids are refused, and nothing is written`
+
+`packages/artboard/src/translate/translate.test.ts`:
+
+- `a deck's texts: boxes, groups, table cells, notes, alt text, charts and SmartArt`
+- `styled runs keep their style in the translation`
+- `Arabic sets each paragraph's direction and a font with the script`
+- `boxes that still overflow are listed`
+- `replace is one undo step`
+- `with copy prompt the dialog hands its request to the dock`
+
+`apps/docs/tests/translate-document.test.ts`:
+
+- `a copy opens translated and leaves the document as it was`
+- `replace is one undo step, headers and notes included, and saves translated`
+- `replace writes nothing when the document changed meanwhile`
+
+`packages/ai-web/tests/translate-document-dialog.test.ts`:
+
+- `the copy is the default, and Translate runs with the language and terms`
+- `cancel stops the run and closes`
+- `the result lists what stayed and what overflows`
+- `replace is off with its reason`
+
+`packages/cli/tests/translate-texts.test.ts`:
+
+- `docs, slides and design read their texts and write them back`
+- `writeTexts names wrong ids and marks and writes nothing`
+
+E2E (`e2e/web/translate-document.spec.ts`, a scripted provider):
+
+- `Docs: a document is translated into a copy with its formatting`
+- `Slides: a deck is translated in place, and one Undo takes it back`
+
+## Not in the first version
+
+Open in `TODO.md`: Sheets and PDF; chart labels, comments and content controls in Docs; keeping a
+.pptx deck's copy a .pptx; remembering terms.
