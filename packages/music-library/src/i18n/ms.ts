@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'Sub bes 808',
   instrument_fmBass: 'Bes FM',
   instrument_choir: 'Koir',
+  instrument_singer: 'Nyanyian robot',
+  instrument_singerHigh: 'Nyanyian robot, tinggi',
   instrument_timpani: 'Timpani',
   instrument_steelpan: 'Steelpan',
   instrument_piano: 'Piano grand',

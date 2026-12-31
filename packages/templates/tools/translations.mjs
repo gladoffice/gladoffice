@@ -529,7 +529,7 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   for (const [key, size] of Object.entries(previous.sizes ?? {}))
     if (order.includes(key) && previous.texts?.[key] === texts[key]) sizes[key] = size
   const source = { ...previous.source, ...jobSource }
-  const out = {}
+  const out = /** @type {TemplateTranslation & Record<string, unknown>} */ ({})
   for (const key of Object.keys(previous)) {
     if (key === 'texts') {
       out.texts = texts

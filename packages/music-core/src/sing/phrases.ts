@@ -145,7 +145,7 @@ export function sungPhrases(
         if (wordless && (i === 0 || n.event.from === undefined)) n.syllable = LA
         else if (i === 0) n.syllable ??= held(last?.syllable)
       })
-      last = phrase.findLast((n) => n.sung.text) ?? last
+      last = phrase.filter((n) => n.sung.text).at(-1) ?? last
       place(phrase)
       phrase = []
     }

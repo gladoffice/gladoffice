@@ -98,7 +98,7 @@ function facesOf(fonts: EmbeddedFont[], family: string, style: OutlineStyle): Em
 
 /** The face a character draws in: the last one whose unicode-range covers it, as CSS picks. */
 const faceFor = (faces: EmbeddedFont[], codePoint: number): EmbeddedFont | undefined =>
-  faces.findLast((f) => f.range === undefined || inRange(f.range)(codePoint))
+  [...faces].reverse().find((f) => f.range === undefined || inRange(f.range)(codePoint))
 
 export type Outliner = (
   text: string,

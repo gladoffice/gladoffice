@@ -302,6 +302,8 @@ export default {
   instrument_sub808: '808超低音',
   instrument_fmBass: 'FM贝司',
   instrument_choir: '合唱',
+  instrument_singer: '机械歌声',
+  instrument_singerHigh: '机械歌声（高音）',
   instrument_timpani: '定音鼓',
   instrument_steelpan: '钢鼓',
   instrument_piano: '三角钢琴',

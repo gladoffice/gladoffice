@@ -283,7 +283,7 @@ export function audioRequests(
   ops: readonly unknown[],
   doc?: Pick<ArtboardDocument, 'audio'>,
 ): AudioRequest[] {
-  return ops.flatMap((raw, index) => {
+  return ops.flatMap((raw, index): AudioRequest[] => {
     const op = raw as { op?: unknown; piece?: unknown; file?: unknown } | null
     if (op?.op !== 'addAudioClip' && op?.op !== 'addPhotos') return []
     const key = audioKey(op)

@@ -235,7 +235,10 @@ describe('the table of a chart film (docs/spec/data-film.md)', () => {
       'Jan 2024',
     ])
     // one year: as the cells show them
-    const one = filmTable(grid.toSpliced(1, 1), { formats: formats.slice(1) })
+    const one = filmTable(
+      grid.filter((_, r) => r !== 1),
+      { formats: formats.slice(1) },
+    )
     expect(one?.periods.map((p) => p.replace('.', ''))).toEqual(['Jan', 'Feb'])
   })
 

@@ -2,7 +2,14 @@
 // The cells a spill has left when it got smaller or was blocked (docs/spec/editors/spreadsheet.md,
 // Held values). Univer clears them only after the calculation: a formula that read them with others,
 // `SUM(F1:F9)`, still counted what was there, and one that read them alone was not computed.
-import { CellValueType, ObjectMatrix, Rectangle, type ICellData, type IRange } from '@univerjs/core'
+import {
+  CellValueType,
+  ObjectMatrix,
+  Rectangle,
+  type ICellData,
+  type IRange,
+  type Nullable,
+} from '@univerjs/core'
 import {
   BaseReferenceObject,
   ICalculateFormulaService,
@@ -100,7 +107,7 @@ export function installSpillReads(runtime: UniverRuntime): { dispose(): void } {
     // an empty cell among the results is 0, as in Excel; `=A1` alone is no array
     if (result.isReferenceObject() && startRow === endRow && startColumn === endColumn) return
     const spilled = this.getRuntimeArrayFormulaCellData()[unitId]?.[sheetId]
-    const asZero = (value: ICellData | null | undefined) => {
+    const asZero = (value: Nullable<ICellData>) => {
       if (value && value.v === null) Object.assign(value, { v: 0, t: CellValueType.NUMBER })
     }
     asZero(computed?.getValue(currentRow, currentColumn))

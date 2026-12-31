@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'Саб-бас 808',
   instrument_fmBass: 'FM-бас',
   instrument_choir: 'Хор',
+  instrument_singer: 'Роботизированный вокал',
+  instrument_singerHigh: 'Роботизированный вокал, высокий',
   instrument_timpani: 'Литавры',
   instrument_steelpan: 'Стальной барабан',
   instrument_piano: 'Рояль',

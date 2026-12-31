@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'ساب باس 808',
   instrument_fmBass: 'باس FM',
   instrument_choir: 'كورال',
+  instrument_singer: 'غناء آلي',
+  instrument_singerHigh: 'غناء آلي، طبقة عالية',
   instrument_timpani: 'تيمباني',
   instrument_steelpan: 'ستيل بان',
   instrument_piano: 'بيانو كبير',
