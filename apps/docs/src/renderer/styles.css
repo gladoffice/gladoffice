@@ -2089,14 +2089,6 @@ th.cell-rev-del {
   padding: 26px 24px 0;
 }
 
-/* the room to scroll past the last page: as padding it would set a least height, and a short
-   phone's viewport would draw over the status bar (docs-status-responsive-ui.md) */
-.editor-scroll:not(.start-screen-host)::after {
-  content: '';
-  display: block;
-  padding-bottom: min(140px, 25%);
-}
-
 .editor-scroll.image-drop-target .doc-page {
   outline: 2px dashed var(--accent);
   outline-offset: -2px;
@@ -7832,10 +7824,6 @@ body.docs-crop-active
     height: auto !important;
     padding: 0 !important;
     background: none !important;
-  }
-
-  .editor-scroll::after {
-    display: none !important;
   }
 
   .doc-zoom {
