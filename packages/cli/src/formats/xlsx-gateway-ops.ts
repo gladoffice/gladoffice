@@ -252,7 +252,9 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           const [taken, covered] = [given(source, from), given(dest, to)]
           // a fill down inside the rule's own range needs nothing
           const fills = (rule: (typeof taken)[number]) =>
-            source === dest && taken.includes(rule) && rule.ranges.some((range) => holds(range, to))
+            source === dest &&
+            taken.includes(rule) &&
+            rule.ranges.some((range) => holds(range, from) && holds(range, to))
           if (![...taken, ...covered].every(fills))
             reject(
               i,
@@ -270,6 +272,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           (message) => reject(i, op.op, message),
           cellAfter(ops as unknown as BatchOp[], ops.indexOf(op), op.sheetId),
           (sheet) => cellBefore(ops as unknown as BatchOp[], ops.indexOf(op), sheet),
+          (sheet) => cellAfter(ops.slice(0, ops.indexOf(op)) as unknown as BatchOp[], -1, sheet),
         )
         break
       case 'setHyperlink': {

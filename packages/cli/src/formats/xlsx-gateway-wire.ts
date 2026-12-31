@@ -386,6 +386,9 @@ export function moveRules(
 
 type Link = SheetHyperlinkEdits['edits'][number]
 
+const THREADED =
+  'has a threaded comment. Move it within this sheet or use Excel to move it across sheets.'
+
 /**
  * The file's and the batch's notes and links are read as they stand after the whole batch. So each
  * is taken `back` to its cell at the op, compared with the op's ranges there, and what the op puts
@@ -400,6 +403,8 @@ export function carryAnnotations(
   reject: (message: string) => never,
   after: ReturnType<typeof cellAfter>,
   back: (sheetId: string) => ReturnType<typeof cellBefore>,
+  /** from a cell of the file to its place at the op */
+  until: (sheetId: string) => ReturnType<typeof cellAfter>,
 ) {
   const copy = op.op === 'copyRange'
   if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
@@ -414,7 +419,8 @@ export function carryAnnotations(
   const pending: Link[] = []
   for (const sheet of sheets) {
     const state = file(sheet)
-    const before = back(sheet === dest ? op.sheetId : (op.sourceSheetId ?? op.sheetId))
+    const sheetId = sheet === dest ? op.sheetId : (op.sourceSheetId ?? op.sheetId)
+    const before = back(sheetId)
     const mover = cellMover(sheet, move)
     const go = (row: number, column: number) => {
       const was = before(row, column)
@@ -425,6 +431,10 @@ export function carryAnnotations(
       const put = after(at.row, at.column)
       return put && { sheet: dest, ...put }
     }
+    const copied = (own: { row: number; column: number }) => {
+      const offset = copySourceOffset(op, own.row - from.startRow, own.column - from.startColumn)
+      return after(to.startRow + offset.row, to.startColumn + offset.column)
+    }
     const list = notes.get(sheet) ?? state.notes
     if (!copy && list.length) {
       const left = list.flatMap((note) => {
@@ -432,9 +442,7 @@ export function carryAnnotations(
         if (!at) return []
         if (at.sheet === sheet) return [{ ...note, row: at.row, column: at.column }]
         if (note.author.startsWith('tc='))
-          reject(
-            `${sheet}!${formatAddress(note.row, note.column)} has a threaded comment. Move it within this sheet or use Excel to move it across sheets.`,
-          )
+          reject(`${sheet}!${formatAddress(note.row, note.column)} ${THREADED}`)
         arrived.push({ ...note, row: at.row, column: at.column })
         return []
       })
@@ -460,12 +468,7 @@ export function carryAnnotations(
         const cell = parseRange(formatAddress(own.row, own.column))
         if (sheet === dest && holds(to, cell)) cleared.push({ row, column, target: null })
         if (sheet === source && holds(from, cell)) {
-          const offset = copySourceOffset(
-            op,
-            own.row - from.startRow,
-            own.column - from.startColumn,
-          )
-          const put = after(to.startRow + offset.row, to.startColumn + offset.column)
+          const put = copied(own)
           if (put) pending.push({ ...put, target: value })
         }
       } else if (at) {
@@ -477,6 +480,27 @@ export function carryAnnotations(
       }
     }
     if (!copy && edits.has(sheet)) edits.set(sheet, kept)
+
+    // what stands in rows or columns deleted later is in neither list, and leaves with its cell
+    if (sheet !== source) continue
+    state.cut = state.cut?.filter((one) => {
+      const was = until(sheetId)(one.row, one.column)
+      if (!was || !holds(from, parseRange(formatAddress(was.row, was.column)))) return true
+      const at = copy ? null : mover(was.row, was.column)
+      const put = copy ? copied(was) : at && after(at.row, at.column)
+      if (one.note && !copy && put) {
+        if (sheet !== dest && one.note.author.startsWith('tc='))
+          reject(`${sheet}!${formatAddress(was.row, was.column)} ${THREADED}`)
+        arrived.push({ ...one.note, ...put })
+      } else if (one.target !== undefined && put) {
+        const { target } = one
+        pending.push({
+          ...put,
+          target: !copy && target?.startsWith('#') ? moveLocation(target, sheet, move) : target,
+        })
+      }
+      return copy
+    })
   }
   if (arrived.length) notes.set(dest, [...(notes.get(dest) ?? file(dest).notes), ...arrived])
   if (cleared.length || pending.length)

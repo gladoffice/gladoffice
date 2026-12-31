@@ -245,7 +245,12 @@ export function cellAfter(ops: readonly BatchOp[], index: number, sheetId: unkno
   const steps = ops.slice(index + 1).flatMap((op): ((at: Cell) => Cell | null)[] => {
     if (op.sheetId === sheetId && isSorted(op)) {
       const go = cellMover('', moveOf(op.__sorted, '')!)
-      return [({ row, column }) => go(row, column)]
+      return [
+        (at) => {
+          const to = go(at.row, at.column)
+          return to && { row: to.row, column: to.column }
+        },
+      ]
     }
     return shiftsAfter([op], -1, sheetId).map((spec) => (at) => {
       const to = shiftIndex(at[spec.axis], spec)

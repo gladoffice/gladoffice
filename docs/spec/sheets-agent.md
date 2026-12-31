@@ -424,6 +424,8 @@ starts with` (app).
   `the link of a copied cell goes along when the copy is sorted`,
   `a copy clears the link of the cell it covers, also when a later sort moves that cell`,
   `a moved link and note go along when the cells are sorted after it`,
+  `a move within a sheet before a sort leaves the notes and links of other cells alone`,
+  `a note and a link moved to another sheet stay when their old column is deleted after it`,
   `cells are not pasted under a validation given to them earlier in the batch`,
   `the thresholds of a rule of the batch follow the cell they read`,
   `cells with a validation or format of the same batch are not moved without it`,

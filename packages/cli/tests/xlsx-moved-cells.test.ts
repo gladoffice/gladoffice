@@ -168,6 +168,11 @@ it('cells are not pasted under a validation given to them earlier in the batch',
     const r = await apply(file, [dropdown('C1', 'A1:A2'), { op, source: 'B1', target: 'C1' }])
     expect(r.stdout).toContain('send this op in a later batch')
   }
+  // B1, outside the rule, comes along
+  const file = await book(tempDir(), [['a', 'b', 'c']])
+  const copy = { op: 'copyRange', source: 'B1:B2', target: 'C2' }
+  const r = await apply(file, [dropdown('B2:C3', 'A1:A2'), copy])
+  expect(r.stdout).toContain('send this op in a later batch')
 })
 
 it('the thresholds of a rule of the batch follow the cell they read', async () => {
@@ -231,6 +236,39 @@ it('a moved link and note go along when the cells are sorted after it', async ()
   ])
   expect(await linked(file)).toEqual(['C2'])
   expect(await part(file, 'xl/comments1.xml')).toContain('ref="C2"')
+})
+
+it('a move within a sheet before a sort leaves the notes and links of other cells alone', async () => {
+  const file = await book(tempDir(), [
+    [2, 'b', 'c'],
+    [1, 'b', 'c'],
+  ])
+  await applied(file, [link('B1', 'b'), { op: 'setNote', address: 'B1', text: 'Mine' }])
+  const zip = unzipSync(readFileSync(file))
+  zip[SHEET] = strToU8(strFromU8(zip[SHEET]!).replace('<hyperlink ', '<hyperlink tooltip="Tip" '))
+  writeFileSync(file, zipSync(zip))
+  await applied(file, [
+    { op: 'moveRange', source: 'C1', target: 'D1' },
+    { op: 'sortRange', range: 'A1:D2', byColumn: 'A', order: 'asc' },
+  ])
+  expect(await linked(file)).toEqual(['B2'])
+  expect(await sheetXml(file)).toContain('tooltip="Tip"')
+  expect(await part(file, 'xl/comments1.xml')).toContain('ref="B2"')
+})
+
+it('a note and a link moved to another sheet stay when their old column is deleted after it', async () => {
+  const file = await book(tempDir(), [[1, 'b', 'c']])
+  await applied(file, [
+    { op: 'addSheet', name: 'Two' },
+    link('B1', 'b'),
+    { op: 'setNote', address: 'B1', text: 'Mine' },
+  ])
+  await applied(file, [
+    { op: 'moveRange', source: 'B1', sheet: 'Two', sourceSheet: 'table', target: 'D1' },
+    { op: 'deleteCols', sheet: 'table', column: 'B', count: 1 },
+  ])
+  expect(await part(file, 'xl/worksheets/sheet2.xml')).toMatch(/<hyperlink [^>]*ref="D1"/)
+  expect(await part(file, 'xl/comments1.xml')).toContain('ref="D1"')
 })
 
 it('a copied link is the one the cell had before a later sort', async () => {
