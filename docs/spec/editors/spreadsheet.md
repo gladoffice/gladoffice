@@ -954,7 +954,9 @@ keeps the computer's order after a conversion's region and after a DOM`;
     of tab-separated rows reopens with the types the grid used to calculate, including
     numbers in General or decimal formats and leading zeros in Text
     (`Tab-separated numbers pasted from plain text reopen as numbers`). Ribbon and keyboard paste
-    keep empty cells at either end of the block. Excel's HTML number format
+    keep empty cells at either end of the block. A cell in double quotes, as Excel and Google
+    Sheets write one with a line break, a tab or a quote, is one cell without them (`copiedRows`;
+    `a quoted cell of plain text keeps its line breaks, tabs and quotes`). Excel's HTML number format
     takes precedence over the destination's numeric format (`00123` with `00000` keeps its zeros
     even over `0.00`). Where regions read the text differently, Sheets uses the format outside
     en-US only when it reproduces the pasted text (`1,5 kg`). A date is read in the Region's

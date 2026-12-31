@@ -3,7 +3,7 @@
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files: Univer's own
 // clipboard service and paste hooks over a live grid.
 import { Blob } from 'node:buffer'
-import { CellValueType } from '@univerjs/core'
+import { CellValueType, DocumentDataModel } from '@univerjs/core'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { afterEach, expect, it } from 'vitest'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
@@ -104,6 +104,43 @@ it('plain text keeps empty edge cells with Paste and the keyboard', async () => 
   await paste('A3', text)
   const block = ['', 42, 30, '']
   expect(sheet.getRange('A1:B4').getRawValues().flat()).toEqual([...block, ...block])
+})
+
+it('a quoted cell of plain text keeps its line breaks, tabs and quotes', async ({
+  onTestFinished,
+}) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook({}))
+  provideRegionPaste(b.runtime, () => false, expect.fail)
+  // the grid's skeleton lends Univer the document it reads a cell with line breaks into
+  const reader = b.clipboard as unknown as { _htmlToUSM: Record<string, unknown> }
+  reader._htmlToUSM._getCurrentSkeleton = () => ({
+    skeleton: {
+      getBlankCellDocumentModel: () => ({
+        documentModel: new DocumentDataModel({ id: 'd', body: { dataStream: '\r\n' } } as never),
+      }),
+    },
+  })
+  const paste = async (address: string, text: string) => {
+    b.sheet('Ledger').getRange(address).activate()
+    expect(await b.clipboard.legacyPaste!('', text)).toBe(true)
+  }
+  await paste('L1', 'Name\t"North\r\nEast <1>"\t5\r\n"a\tb"\t"say ""hi"""\t"6"\r\n')
+  // one cell alone, as Excel copies it
+  await paste('L5', '"one\ntwo"\n')
+  // a quote that does not hold the whole cell is part of the text
+  await paste('L7', '"Hi," she said\t5" pipe\n"open\tend')
+  const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(again.sheet('Ledger').getRange('L1:N8').getRawValues()).toEqual([
+    ['Name', 'North\nEast <1>', 5],
+    ['a\tb', 'say "hi"', 6],
+    [null, null, null],
+    [null, null, null],
+    ['one\ntwo', null, null],
+    [null, null, null],
+    ['"Hi," she said', '5" pipe', null],
+    ['"open', 'end', null],
+  ])
 })
 
 it('a column pasted in Germany is read as Germany writes it', async () => {

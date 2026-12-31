@@ -43,6 +43,23 @@ export function parseCsv(text: string): string[][] {
   return rows.map((r) => r.map((c) => c.trim())).filter((r) => r.some((c) => c !== ''))
 }
 
+/**
+ * The rows of tab-separated text as Excel, Google Sheets and Calc copy it, each cell as it is.
+ * A cell in double quotes may hold tabs, line breaks and doubled quotes; it ends at a quote
+ * right before a tab, a line break or the end, else its quotes are text.
+ */
+export function copiedRows(text: string): string[][] {
+  const src = text.replace(/\r\n?/g, '\n').replace(/\n$/, '')
+  const rows: string[][] = [[]]
+  const cell = /"((?:[^"]|"")*)"(?=[\t\n]|$)|[^\t\n]*/y
+  for (;;) {
+    const [plain, quoted] = cell.exec(src)!
+    rows.at(-1)!.push(quoted?.replaceAll('""', '"') ?? plain)
+    if (cell.lastIndex >= src.length) return rows
+    if (src[cell.lastIndex++] === '\n') rows.push([])
+  }
+}
+
 /** Rows as the text a spreadsheet copies, which `parseCsv` reads back. */
 export const rowsAsText = (rows: readonly (readonly string[])[]): string =>
   Array.from(rows, (row) =>
