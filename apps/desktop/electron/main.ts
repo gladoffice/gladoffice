@@ -658,7 +658,7 @@ function serveCommands(
     clear_app_data: async () => {
       quickbar?.forget()
       recent.waiting = null
-      await publisher?.forget().catch(() => undefined)
+      await publisher?.forgetAll()
       await native.clear_app_data()
       await session.defaultSession.clearStorageData()
       await session.defaultSession.clearCache()

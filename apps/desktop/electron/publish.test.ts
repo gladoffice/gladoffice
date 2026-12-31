@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/publish-site.md, 3. Cloudflare is the core's own fake.
+// docs/spec/publish-site.md, 3 and 7. Cloudflare and GitHub are the core's own fakes.
 import { zipSync } from 'fflate'
 import { expect, it, vi } from 'vitest'
 import {
@@ -7,12 +7,16 @@ import {
   fakeCloudflare,
   TOKEN,
 } from '../../../packages/cloud-storage/tests/fake-cloudflare'
+import { fakeGithub, GITHUB_TOKEN } from '../../../packages/cloud-storage/tests/fake-github'
 import { Publisher } from './publish'
 
 const zip = (text = 'Bakery') => zipSync({ 'index.html': new TextEncoder().encode(text) })
 const own = { account: ACCOUNT, name: 'bakery' }
 
-function setup({ keychain = true } = {}) {
+function setup({
+  keychain = true,
+  fetch,
+}: { keychain?: boolean; fetch?: typeof globalThis.fetch } = {}) {
   const cloud = fakeCloudflare()
   const state = { noNetwork: false, agree: true }
   const entries = new Map<string, string>()
@@ -27,7 +31,7 @@ function setup({ keychain = true } = {}) {
   const progress = vi.fn()
   const publisher = new Publisher({
     addon,
-    fetch: cloud.fetch,
+    fetch: fetch ?? cloud.fetch,
     noNetwork: () => state.noNetwork,
     confirm,
     progress,
@@ -128,4 +132,33 @@ it('one publish at a time, and Cancel ends it', async () => {
   agree(true)
   expect(await first).toEqual({ failed: 'cancelled' })
   expect(cloud.log).toEqual([])
+})
+
+it('a commit to GitHub is agreed to in the same dialog, with a token of its own', async () => {
+  const github = fakeGithub('ada/bakery', { 'README.md': '' })
+  const { state, entries, confirm, progress, publisher } = setup({ fetch: github.fetch })
+  const commands = publisher.commands()
+  const site = { repository: 'ada/bakery' }
+  const publish = (token: string | null) =>
+    commands.publish_github(site, 'doc-1', token, null, zip())
+  state.agree = false
+  expect(await publish(GITHUB_TOKEN)).toEqual({ failed: 'cancelled' })
+  expect(confirm.mock.calls[0]![0].message).toContain('ada/bakery')
+  expect(github.log).toEqual([])
+
+  state.agree = true
+  const done = await publish(GITHUB_TOKEN)
+  expect(done).toMatchObject({ site: { ...site, branch: 'main' }, worker: 'bakery' })
+  expect(JSON.stringify(done)).not.toContain(GITHUB_TOKEN)
+  expect(progress).toHaveBeenLastCalledWith({ done: 3, total: 3 })
+  expect([...entries]).toEqual([['github-token', GITHUB_TOKEN]])
+  expect(await commands.publish_github_status()).toEqual({ token: true, session: false })
+  expect(await commands.publish_status()).toEqual({ token: false, session: false })
+  expect(await publish(null)).toMatchObject({ uploaded: 0 })
+  await publisher.forgetAll()
+  expect(entries.size).toBe(0)
+  expect(await publish(null)).toEqual({ failed: 'token' })
+  expect(
+    await commands.publish_github({ repository: 'ada/bakery\nx' }, 'd', null, null, zip()),
+  ).toEqual({ failed: 'name' })
 })

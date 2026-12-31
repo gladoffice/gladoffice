@@ -59,6 +59,34 @@ it("a publish reaches only Cloudflare's paths for it, while it runs", () => {
     expect(publishMayReach(url, { requesting: true }), url).toBe(false)
 })
 
+it("a publish reaches only the repository's own paths at GitHub, while it runs", () => {
+  const repository = 'https://api.github.com/repos/ada/bakery.site'
+  for (const url of [
+    repository,
+    'https://api.github.com/repositories/42',
+    `${repository}/git/ref/heads/a/b`,
+    `${repository}/git/refs/heads/main`,
+    `${repository}/git/commits`,
+    `${repository}/git/trees/${'a'.repeat(40)}?recursive=1`,
+    `${repository}/git/blobs`,
+    `${repository}/contents/web/.gladoffice.json`,
+  ]) {
+    expect(publishMayReach(url, { requesting: true }), url).toBe(true)
+    expect(publishMayReach(url, { requesting: false }), url).toBe(false)
+  }
+  for (const url of [
+    'https://api.github.com/user',
+    'https://api.github.com/user/repos',
+    `${repository}/actions/secrets`,
+    `${repository}/contents/README.md`,
+    `${repository}/git/tags`,
+    `${repository}/git/refs/../../keys`,
+    'https://github.com/repos/ada/bakery',
+    'http://api.github.com/repos/ada/bakery',
+  ])
+    expect(publishMayReach(url, { requesting: true }), url).toBe(false)
+})
+
 describe('links that leave the app', () => {
   it('a link opens in the browser after the user clicked or pressed a key, once per gesture', () => {
     const gate = new ExternalLinks()

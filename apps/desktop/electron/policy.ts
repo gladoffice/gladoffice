@@ -163,17 +163,18 @@ export function mayLeave(
 const CLOUDFLARE_PATHS =
   /^\/client\/v4\/accounts(?:\/[0-9a-f]{32}\/workers\/(?:subdomain|assets\/upload|scripts(?:\/[a-z0-9-]{1,63}(?:\/(?:assets-upload-session|subdomain))?)?))?$/
 
+const GITHUB_PATHS =
+  /^\/(?:repos\/[\w-]+\/[\w.-]+|repositories\/\d+)(?:\/git\/(?:ref|refs|commits|trees|blobs)(?:\/[\w./%-]+)?|\/contents\/[\w./-]*\.gladoffice\.json)?$/
+
 /**
- * Whether the publishing session may send a request (docs/spec/publish-site.md, 3): only while a
- * publish the person agreed to runs, and only what `publishSite` asks of Cloudflare.
+ * Whether the publishing session may send a request (docs/spec/publish-site.md, 3 and 7): only while
+ * a publish the person agreed to runs, and only what it asks of Cloudflare or GitHub.
  */
 export function publishMayReach(url: string, publisher: { readonly requesting: boolean }): boolean {
   const asked = URL.parse(url)
-  return (
-    publisher.requesting &&
-    asked?.origin === 'https://api.cloudflare.com' &&
-    CLOUDFLARE_PATHS.test(asked.pathname)
-  )
+  if (!publisher.requesting || !asked) return false
+  if (asked.origin === 'https://api.github.com') return GITHUB_PATHS.test(asked.pathname)
+  return asked.origin === 'https://api.cloudflare.com' && CLOUDFLARE_PATHS.test(asked.pathname)
 }
 
 /** GitHub's release pages and the host its downloads redirect to (checked 2026-12-11). */

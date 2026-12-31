@@ -17,8 +17,8 @@ use keyring::{Entry, Error};
 pub const SERVICE: &str = "com.gladoffice.app";
 /// The remembered AI configuration (provider, model and both keys) as one JSON text, so it is
 /// replaced or forgotten as a whole: the only entry the webview may use; and the desktop app's
-/// main process's own, the Cloudflare token (docs/spec/publish-site.md, 3).
-pub const ENTRIES: [&str; 2] = ["ai-configuration", "cloudflare-token"];
+/// main process's own, the tokens of Publish (docs/spec/publish-site.md, 3).
+pub const ENTRIES: [&str; 3] = ["ai-configuration", "cloudflare-token", "github-token"];
 /// UTF-16 units: more than any configuration needs, and within Windows' 2,560-byte
 /// credential blob.
 pub const MAX_SECRET_UNITS: usize = 1200;

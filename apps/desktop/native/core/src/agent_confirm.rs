@@ -134,6 +134,7 @@ mod tests {
                 "permissionTitle",
                 "projectFolder",
                 "publishAllow",
+                "publishGithubLead",
                 "publishLead",
                 "publishReplaces",
                 "publishTitle",

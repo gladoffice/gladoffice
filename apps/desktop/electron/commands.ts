@@ -97,6 +97,18 @@ const phoneState = record({
   clock: text(40),
   black: flag,
 })
+const githubPlace = record({
+  repository: text(140),
+  branch: optional(text(200)),
+  folder: optional(text(200)),
+  astro: optional(flag),
+  actions: optional(flag),
+})
+// absent fields stay absent, as the core reads them
+const githubSite: Check = (value, name) =>
+  Object.fromEntries(
+    Object.entries(githubPlace(value, name) as object).filter(([, field]) => field !== null),
+  )
 const ratio: Check = (value, name) =>
   typeof value === 'number' && value > 0 && value < 1_000 ? value : refuse(name)
 const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
@@ -265,6 +277,18 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     },
     body: true,
   },
+  publish_github_status: { electron: true },
+  publish_github: {
+    electron: true,
+    args: {
+      site: githubSite,
+      document: text(200),
+      token: optional(text(1_024)),
+      published: optional(githubSite),
+    },
+    body: true,
+  },
+  publish_github_forget_token: { electron: true },
   publish_cancel: { electron: true },
   publish_forget_token: { electron: true },
 }
