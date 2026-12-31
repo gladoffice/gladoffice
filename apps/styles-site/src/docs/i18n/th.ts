@@ -14,7 +14,8 @@ export default {
   homeLead:
     'โครงสร้างไฟล์ของ GladOffice และวิธีที่โปรแกรมและเอเจนต์ AI อ่าน เขียน และแก้ไขไฟล์เหล่านี้',
   fileFormats: 'รูปแบบไฟล์',
-  fileFormatsText: 'รายละเอียดของรูปแบบ .glad, .gladdoc, .gladsheet และ .gladmusic ทีละฟิลด์',
+  fileFormatsText:
+    'รายละเอียดของรูปแบบ .glad, .gladdoc, .gladsheet, .gladmusic และ .gladsound ทีละฟิลด์',
   versioning: 'เวอร์ชันและความเข้ากันได้',
   versioningText:
     'หลักการกำหนดเวอร์ชัน วิธีที่แอปรุ่นเก่าจัดการกับไฟล์รุ่นใหม่ และเวอร์ชันที่ตัวเขียนบันทึกลงไฟล์',
@@ -71,7 +72,7 @@ export default {
   opsSheets: 'สเปรดชีต',
   opsSlides: 'งานนำเสนอ',
   opsSvg: 'SVG',
-  opsSubtitles: 'Subtitles',
+  opsSubtitles: 'คำบรรยาย',
   opsCodeText: 'โค้ดและข้อความ',
   notFoundTitle: 'ไม่พบหน้า',
   notFoundText: 'ไม่พบเนื้อหาที่ที่อยู่นี้ ลิงก์อาจเก่าแล้วหรือพิมพ์ผิด',
