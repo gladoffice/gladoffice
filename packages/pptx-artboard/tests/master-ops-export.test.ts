@@ -139,8 +139,7 @@ describe('master ops on export', () => {
     expect(named.doc.masters!.map((m) => m.name)).toContain('Price $& list')
     expect(named.doc.masters!.filter((m) => m.kind === 'layout')).toHaveLength(layouts.length)
 
-    // a second save onto the first: the next rename and a master shape are kept too
-    const next: PptxBase = { bytes: first.bytes, source: first.source, snapshot: renamed }
+    // a second save: the next rename and a master shape are kept too
     const edited = run(renamed, [
       { op: 'renameLayout', layout: layouts[2]!.layout!, name: 'Second' },
       {
@@ -162,7 +161,7 @@ describe('master ops on export', () => {
         ],
       },
     ])
-    const second = await savePptxOnto(edited, next)
+    const second = await savePptxOnto(edited, base)
     const back = await importPptx(second.bytes)
     const names = back.doc.masters!.filter((m) => m.kind === 'layout').map((m) => m.name)
     expect(names).toHaveLength(layouts.length)
@@ -231,10 +230,9 @@ describe('master ops on export', () => {
     )
     expect(back.doc.pages[0]!.layout).toBe(quote.path)
 
-    // a second save onto the first: the new layout is that file's part now, renamed in place
-    const next: PptxBase = { bytes: first.bytes, source: first.source, snapshot: edited }
+    // a second save writes the new layout again, as the same part with its new name
     const renamed = run(edited, [{ op: 'renameLayout', layout: 'Quote', name: 'Pull quote' }])
-    const second = await savePptxOnto(renamed, next)
+    const second = await savePptxOnto(renamed, base)
     const again = await openPptx(second.bytes)
     const names = listSlideLayouts(again.archive).map((l) => l.name)
     expect(names).toHaveLength(layouts.length)
@@ -247,12 +245,9 @@ describe('master ops on export', () => {
     const original = business()
     const { doc, source } = await importPptx(original)
     const count = doc.masters!.filter((m) => m.kind === 'layout').length
+    const base = { bytes: original, source, snapshot: structuredClone(doc) }
     const first = run(doc, [{ op: 'addLayout', name: 'First' }])
-    const one = await savePptxOnto(first, {
-      bytes: original,
-      source,
-      snapshot: structuredClone(doc),
-    })
+    const one = await savePptxOnto(first, base)
     const firstPath = listSlideLayouts((await openPptx(one.bytes)).archive).find(
       (l) => l.name === 'First',
     )!.path
@@ -262,7 +257,7 @@ describe('master ops on export', () => {
       { op: 'addLayout', name: 'Second', placeholders: ['title', 'subtitle'] },
     ])
     expect(again.masters!.find((m) => m.name === 'Second')!.layout).toBe('custom-1')
-    const two = await savePptxOnto(again, { bytes: one.bytes, source: one.source, snapshot: first })
+    const two = await savePptxOnto(again, base)
     const layouts = listSlideLayouts((await openPptx(two.bytes)).archive)
     expect(layouts).toHaveLength(count + 1)
     expect(layouts.map((l) => l.name)).not.toContain('First')
@@ -361,16 +356,13 @@ describe('master ops on export', () => {
   it('a slide moved between custom layouts sharing an id across saves goes on the new one (review r2)', async () => {
     const original = business()
     const { doc, source } = await importPptx(original)
+    const base = { bytes: original, source, snapshot: structuredClone(doc) }
     const builtin = doc.pages[0]!.layout!
     const first = run(doc, [
       { op: 'addLayout', name: 'First' },
       { op: 'setSlideLayout', page: 0, layout: 'First' },
     ])
-    const one = await savePptxOnto(first, {
-      bytes: original,
-      source,
-      snapshot: structuredClone(doc),
-    })
+    const one = await savePptxOnto(first, base)
     const firstPath = listSlideLayouts((await openPptx(one.bytes)).archive).find(
       (l) => l.name === 'First',
     )!.path
@@ -380,11 +372,7 @@ describe('master ops on export', () => {
       { op: 'addLayout', name: 'Second' },
       { op: 'setSlideLayout', page: 0, layout: 'Second' },
     ])
-    const two = await savePptxOnto(second, {
-      bytes: one.bytes,
-      source: one.source,
-      snapshot: first,
-    })
+    const two = await savePptxOnto(second, base)
     const opened = await openPptx(two.bytes)
     const layouts = listSlideLayouts(opened.archive)
     const secondPath = layouts.find((l) => l.name === 'Second')!.path
@@ -396,16 +384,12 @@ describe('master ops on export', () => {
   it("a slide with the master's shapes moved onto a new layout still shows the layout's (review r2)", async () => {
     const original = business()
     const { doc, source } = await importPptx(original)
-    // a master shape on every slide, saved, then a new layout with a bar of its own
+    const base = { bytes: original, source, snapshot: structuredClone(doc) }
+    // a master shape on every slide, then a new layout with a bar of its own
     const logo = { type: 'shape', id: 'logo', x: 10, y: 10, width: 40, height: 40, fill: '#a1b2c3' }
     const withLogo = run(doc, [
       { op: 'editMasters', ops: [{ op: 'addElement', page: 0, element: logo }] },
     ])
-    const one = await savePptxOnto(withLogo, {
-      bytes: original,
-      source,
-      snapshot: structuredClone(doc),
-    })
     const count = withLogo.masters!.length
     const bar = { type: 'shape', id: 'bar', x: 0, y: 0, width: 100, height: 20, fill: '#123456' }
     const moved = run(withLogo, [
@@ -413,12 +397,7 @@ describe('master ops on export', () => {
       { op: 'editMasters', ops: [{ op: 'addElement', page: count, element: bar }] },
       { op: 'setSlideLayout', page: 0, layout: 'Barred' },
     ])
-    const two = await savePptxOnto(moved, {
-      bytes: one.bytes,
-      source: one.source,
-      snapshot: withLogo,
-    })
-    const opened = await openPptx(two.bytes)
+    const opened = await openPptx((await savePptxOnto(moved, base)).bytes)
     const slide = opened.archive.readText(opened.deck.slides[0]!.path)!.toUpperCase()
     const layout = opened.archive.readText(opened.deck.slides[0]!.layoutPath!)!.toUpperCase()
     // the bar shows: from the layout, or as the slide's own when the slide hides the layout's
@@ -498,12 +477,10 @@ describe('master ops on export', () => {
       { op: 'addLayout', name: 'Mine', copy: home },
       { op: 'setSlideLayout', page: 0, layout: 'Mine' },
     ])
-    const one = await savePptxOnto(moved, { bytes: original, source, snapshot: doc })
-    const next: PptxBase = { bytes: one.bytes, source: one.source, snapshot: moved }
-    expect(await shapes(one.bytes)).toBe(count)
-    expect(await shapes((await savePptxOnto(doc, next)).bytes)).toBe(count)
+    const base = { bytes: original, source, snapshot: doc }
     const back = run(moved, [{ op: 'setSlideLayout', page: 0, layout: home }])
-    expect(await shapes((await savePptxOnto(back, next)).bytes)).toBe(count)
+    for (const now of [moved, { ...doc, show: { loop: true } }, back])
+      expect(await shapes((await savePptxOnto(now, base)).bytes)).toBe(count)
   })
 
   it('a slide whose file hides the master shapes is saved with those the deck shows after Change Layout, and none after its undo', async () => {
@@ -522,9 +499,9 @@ describe('master ops on export', () => {
       { op: 'setSlideLayout', page: 0, layout: 'Mine' },
     ])
     const want = moved.pages[0]!.elements.filter((e) => e.type === 'shape' && !e.hidden).length
-    const one = await savePptxOnto(moved, { bytes: original, source, snapshot: doc })
-    expect(await shapes(one.bytes)).toBe(want)
-    const two = await savePptxOnto(doc, { bytes: one.bytes, source: one.source, snapshot: moved })
+    const base = { bytes: original, source, snapshot: doc }
+    expect(await shapes((await savePptxOnto(moved, base)).bytes)).toBe(want)
+    const two = await savePptxOnto({ ...doc, show: { loop: true } }, base)
     expect(await shapes(two.bytes)).toBe(seen)
   })
 
@@ -533,22 +510,13 @@ describe('master ops on export', () => {
     const { doc, source } = await importPptx(original)
     const hidden = structuredClone(doc)
     for (const el of hidden.pages[0]!.elements) if (el.master) el.hidden = true
-    const one = await savePptxOnto(hidden, { bytes: original, source, snapshot: doc })
     const moved = run(hidden, [
       { op: 'addLayout', name: 'Mine', copy: doc.pages[0]!.layout },
       { op: 'setSlideLayout', page: 0, layout: 'Mine' },
     ])
-    const two = await savePptxOnto(moved, {
-      bytes: one.bytes,
-      source: one.source,
-      snapshot: hidden,
-    })
-    const three = await savePptxOnto(hidden, {
-      bytes: two.bytes,
-      source: two.source,
-      snapshot: moved,
-    })
-    for (const { bytes } of [one, two, three]) {
+    const back = run(moved, [{ op: 'setSlideLayout', page: 0, layout: doc.pages[0]!.layout }])
+    for (const now of [hidden, moved, back]) {
+      const { bytes } = await savePptxOnto(now, { bytes: original, source, snapshot: doc })
       const [page] = (await importPptx(bytes)).doc.pages
       expect(page!.elements.filter((e) => e.type === 'shape' && !e.hidden)).toEqual([])
     }
@@ -570,30 +538,25 @@ describe('master ops on export', () => {
       doc,
       unused.map((l) => ({ op: 'removeLayout', layout: l.layout })),
     )
-    const one = await savePptxOnto(without, { bytes: original, source, snapshot: doc })
-    // a save between, which has nothing to do with the layouts, keeps them for the undo
-    const noted = structuredClone(without)
+    const base = { bytes: original, source, snapshot: doc }
+    const one = await savePptxOnto(without, base)
+    expect(listSlideLayouts((await openPptx(one.bytes)).archive)).toHaveLength(
+      layouts.length - unused.length,
+    )
+    const noted = structuredClone(doc)
     noted.pages[0]!.notes = 'Changed'
-    const two = await savePptxOnto(noted, {
-      bytes: one.bytes,
-      source: one.source,
-      snapshot: without,
-    })
-    const three = await savePptxOnto(doc, { bytes: two.bytes, source: two.source, snapshot: noted })
+    const back = await savePptxOnto(noted, base)
     const xmlOf = async (bytes: Uint8Array, name: string) => {
       const { archive } = await openPptx(bytes)
       return archive.readText(listSlideLayouts(archive).find((l) => l.name === name)!.path)
     }
     for (const { name } of unused) {
       expect((await placeholdersOf(original, name)).length, name).toBeGreaterThan(0)
-      expect(await placeholdersOf(three.bytes, name), name).toEqual(
-        await placeholdersOf(original, name),
-      )
+      expect(await xmlOf(back.bytes, name), name).toBe(await xmlOf(original, name))
     }
-    expect((await xmlOf(three.bytes, unused[0]!.name))!.length).toBeGreaterThan(0)
-    expect(listSlideLayouts((await openPptx(three.bytes)).archive)).toHaveLength(layouts.length)
+    expect(listSlideLayouts((await openPptx(back.bytes)).archive)).toHaveLength(layouts.length)
     if (xmllintAvailable())
-      expect(newProblems(await validatePptx(original), await validatePptx(three.bytes))).toEqual([])
+      expect(newProblems(await validatePptx(original), await validatePptx(back.bytes))).toEqual([])
   })
 
   it('a copied layout has every placeholder of its original, and the changes made to the copy', async () => {
@@ -673,7 +636,7 @@ describe('master ops on export', () => {
     }
   })
 
-  it('a copy of a copy keeps the placeholders of the file, in the same save and after one', async () => {
+  it('a copy of a copy keeps the placeholders of the file, the copy between there or not', async () => {
     const original = drawn()
     const { doc, source } = await importPptx(original)
     const phs = await placeholdersOf(original, 'Two Content')
@@ -703,13 +666,6 @@ describe('master ops on export', () => {
     expect(alone.notice).toEqual([])
     const drawnShapes = (await importPptx(alone.bytes)).doc.masters!.find((m) => m.name === 'Two')!
     expect(drawnShapes.page.elements.filter((e) => e.type === 'shape')).toHaveLength(1)
-    const first = await savePptxOnto(one, base)
-    const next = await savePptxOnto(two, {
-      bytes: first.bytes,
-      source: first.source,
-      snapshot: one,
-    })
-    expect(await placeholdersOf(next.bytes, 'Two')).toEqual(phs)
   })
 
   it('a copied layout has its shapes in the order the deck has them', async () => {
@@ -760,24 +716,13 @@ describe('master ops on export', () => {
     page.elements.push(createImage({ x: 0, y: 0, width: 100, height: 100, src: png }))
     const media = (bytes: Uint8Array) =>
       Object.keys(unzipSync(bytes)).filter((path) => /^ppt\/media\/./.test(path))
-    const one = await savePptxOnto(added, {
-      bytes: original,
-      source,
-      snapshot: structuredClone(doc),
-    })
+    const base = { bytes: original, source, snapshot: structuredClone(doc) }
+    const one = await savePptxOnto(added, base)
     expect(media(one.bytes)).toHaveLength(media(original).length + 1)
     const without = run(added, [{ op: 'removeLayout', layout: 'Photo' }])
-    const two = await savePptxOnto(without, {
-      bytes: one.bytes,
-      source: one.source,
-      snapshot: added,
-    })
+    const two = await savePptxOnto({ ...without, show: { loop: true } }, base)
     expect(media(two.bytes)).toHaveLength(media(original).length)
-    const three = await savePptxOnto(added, {
-      bytes: two.bytes,
-      source: two.source,
-      snapshot: without,
-    })
+    const three = await savePptxOnto(added, base)
     expect(media(three.bytes)).toHaveLength(media(original).length + 1)
     expect(listSlideLayouts((await openPptx(three.bytes)).archive).map((l) => l.name)).toContain(
       'Photo',

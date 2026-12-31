@@ -27,9 +27,7 @@ import {
   getSections,
   getSlideAdvanceTime,
   getSlideHidden,
-  readSlideTransitionSoundXml,
   openPptx,
-  readShowSetup,
   type PackageArchive,
   unescapeXml,
   withParseMemo,
@@ -241,7 +239,7 @@ async function importDeck(
   // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
   const parsed = () => (opts.parsed?.(), yieldToMain())
   const opened = await openPptx(bytes, parsed, true)
-  const effects: FileEffects = { known: {}, told: {} }
+  const effects: FileEffects = { known: {}, told: new Set() }
   const source: PptxSource = { pages: {}, effects }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
@@ -393,11 +391,7 @@ async function importDeck(
     const t = transition(slide)
     if (t) page.transition = t
     const sound = readTransitionSound(opened, slide)
-    if (sound !== undefined) {
-      page.transitionSound = sound
-      const start = readSlideTransitionSoundXml(slide.bodySuffix)
-      if (start.kind === 'file' && start.loop) from.loopingSound = sound
-    }
+    if (sound !== undefined) page.transitionSound = sound
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)
     if (after != null) page.advanceAfter = after
@@ -558,10 +552,7 @@ async function importDeck(
   const guides = readGuides(opened)
   if (guides) doc.guides = guides
   const customShows = readCustomShows(opened, pageIds)
-  if (customShows) {
-    doc.customShows = customShows
-    source.startupShow = readShowSetup(opened).customShow ?? undefined
-  }
+  if (customShows) doc.customShows = customShows
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
   // Loop continuously until 'Esc' (design-slide-tools.md, Present button and its menu)

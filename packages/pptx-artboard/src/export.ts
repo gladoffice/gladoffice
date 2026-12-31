@@ -51,7 +51,6 @@ import {
   setSlideHidden,
   setSlideSize,
   withParseMemo,
-  type ChartBook,
   type OpenedPptx,
   type Slide,
 } from '@gladoffice/pptx-engine'
@@ -576,8 +575,7 @@ async function exportDeck(
     for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
   }
 
-  const firstCharts = new Map<string, ChartBook>()
-  const books = chartBooks(opened, undefined, undefined, firstCharts)
+  const books = chartBooks(opened)
   for (const [index, raw] of (deck ?? doc).pages.entries()) {
     const page = chained(raw)
     if (raw.timeline) notice.push({ page: index, kind: 'show-setting', element: 'Timeline' })
@@ -633,7 +631,6 @@ async function exportDeck(
     writeShowAnimation(opened, false)
   if (doc.show?.loop) writeShowLoop(opened, true)
   nameLeftOut(doc, notice)
-  if (firstCharts.size) source.firstCharts = firstCharts
   return { bytes: await savePptx(opened), notice, source }
 }
 

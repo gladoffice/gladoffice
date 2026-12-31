@@ -19,6 +19,7 @@ import {
   openPptx,
   savePptx,
   patchSlideXml,
+  readSlideTransitionSoundXml,
   reparseDeck,
   setSlideAdvanceTime,
   setSlideHidden,
@@ -57,13 +58,7 @@ import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu } from './units'
 import { lostOutlines } from './export-smartart'
-import {
-  deletedLayouts,
-  knownParts,
-  onParts,
-  removeDeletedLayouts,
-  writeAddedLayouts,
-} from './save-layouts'
+import { deletedLayouts, onParts, removeDeletedLayouts, writeAddedLayouts } from './save-layouts'
 import {
   canonicalMediaTargetXml,
   patchMediaTimingXml,
@@ -140,14 +135,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const layoutParts = await writeAddedLayouts(opened, doc, base, load, notice)
   doc = onParts(doc, layoutParts.parts)
   // and is in the file as the deck has it, so a new slide on it leaves it what it draws
-  const snapshot = onParts(base.snapshot, knownParts(base.snapshot, base))
   const fresh = (doc.masters ?? []).filter((m) => layoutParts.added[m.id])
-  base = {
-    ...base,
-    snapshot: fresh.length
-      ? { ...snapshot, masters: [...(snapshot.masters ?? []), ...fresh] }
-      : snapshot,
-  }
+  const { snapshot } = base
+  if (fresh.length)
+    base = { ...base, snapshot: { ...snapshot, masters: [...(snapshot.masters ?? []), ...fresh] } }
   // a layout the deck deleted takes no slide, not even a page that follows the one before
   const gone = deletedLayouts(doc, base)
   const layouts = new Set(
@@ -156,31 +147,24 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       .filter((path) => !gone.has(path)),
   )
   const nameCopies = lostInCopies(opened, base, notice)
-  const cachedCharts = new Set(base.source.cachedCharts)
-  const firstCharts = new Map(base.source.firstCharts)
-  const books = chartBooks(opened, base, cachedCharts, firstCharts)
+  const books = chartBooks(opened, base)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   const sized = doc.width !== base.snapshot.width || doc.height !== base.snapshot.height
   if (sized) writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   // the save's own: it notes there what it wrote less of
-  const effects = base.source.effects && {
-    ...base.source.effects,
-    told: { ...base.source.effects.told },
-  }
+  const effects = base.source.effects && { ...base.source.effects, told: new Set<string>() }
   base = { ...base, source: { ...base.source, effects } }
-  const source: PptxSource = { pages: {}, startupShow: base.source.startupShow, effects }
-  if (cachedCharts.size) source.cachedCharts = cachedCharts
+  const source: PptxSource = { pages: {}, effects }
   const { redrawn, commit } = await stageMasters(opened, doc, base, load, notice, books)
-  // The original has no link to a page it has not got: one that is there now (its deletion
-  // undone after a save) makes the element differ, one that is in neither does not.
-  const inOriginal = new Set(before.keys())
-  const known = new Set([...inOriginal, ...doc.pages.map((p) => p.id)])
+  // a link to a page that is in neither deck leads nowhere, and is no change of its element
+  const known = new Set([...before.keys(), ...doc.pages.map((p) => p.id)])
 
   for (const [index, raw] of doc.pages.entries()) {
     let from = base.source.pages[raw.id] ?? copies.get(raw.id)?.from
-    const last = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
+    // a copy: the groups taken apart below are taken apart in it too
+    const last = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, known)
     const asOpened = last && chained(last)
     const page = chained(unrouted(linkedTo(raw, known), asOpened))
     if (raw.timeline) notice.push({ page: index, kind: 'show-setting', element: 'Timeline' })
@@ -189,7 +173,6 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       slide: opened.deck.slides[index]!.path,
       elements: map,
     }
-    if (from?.loopingSound) entry.loopingSound = from.loopingSound
     source.pages[page.id] = entry
     const comments = (before?: PptxSource['pages'][string]['comments']) => {
       const refs = writeComments(opened, index, page.comments, before)
@@ -398,14 +381,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const drawn = staysHidden
       ? { ...page, elements: graphics.map(({ hidden: _, ...e }) => e as CanvasElement) }
       : page
-    const own = graphics.some(
-      (e) => Array.isArray(from.elements[e.id]) && from.elements[e.id]!.length,
-    )
     // other copies than it had, if only by their ids (a graphic moved away and back)
     const recopied =
       relaid || old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
     const fits =
-      !own &&
       (recopied ||
         redrawn.has(opened.deck.slides[index]!.layoutPath ?? '') ||
         (hides && graphics.some((e) => !e.hidden))) &&
@@ -605,6 +584,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       !same(page.transition, old.transition) ||
       !same(page.transitionSound, old.transitionSound)
     ) {
+      const start = readSlideTransitionSoundXml(live.bodySuffix)
+      const loops = start.kind === 'file' && start.loop
       writeTransition(
         opened,
         index,
@@ -612,7 +593,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
         page.transitionSound,
       )
-      if (from.loopingSound && same(page.transitionSound, from.loopingSound))
+      if (loops && same(page.transitionSound, old.transitionSound))
         setSlideTransitionSoundLoop(live, true)
     }
     if (page.advanceAfter !== old.advanceAfter)
@@ -627,12 +608,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   commit(source)
   if (Object.keys(layoutParts.added).length)
     Object.assign((source.masters ??= {}), layoutParts.added)
-  const inDeck = new Set(doc.masters?.map((m) => m.id))
-  const removed = Object.entries({
-    ...base.source.removed,
-    ...removeDeletedLayouts(opened, gone, base),
-  }).filter(([id]) => !inDeck.has(id))
-  if (removed.length) source.removed = Object.fromEntries(removed)
+  removeDeletedLayouts(opened, gone)
   // moveSlide already orders each section and keeps empty sections that have no page in the editor.
   const shape = (d: ArtboardDocument) =>
     JSON.stringify(
@@ -650,7 +626,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     (doc.customShows?.length || base.snapshot.customShows?.length) &&
     (!same(doc.customShows, base.snapshot.customShows) || slideIds(doc) !== slideIds(base.snapshot))
   )
-    writeCustomShows(opened, doc, source.startupShow)
+    writeCustomShows(opened, doc)
   // the motion policy, only when it changed (motion.md, 9.27)
   const never = (d: ArtboardDocument) =>
     d.motion?.policy === 'never' || d.motion?.policy === 'hover-only'
@@ -661,7 +637,6 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop && !writeShowLoop(opened, !!doc.show?.loop))
     lost('Loop until Esc')
   await dropOldContentFrom(opened.archive.entries, 'pptx')
-  if (firstCharts.size) source.firstCharts = firstCharts
   return { bytes: await savePptx(opened), notice, source }
 }
 

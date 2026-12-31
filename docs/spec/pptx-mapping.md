@@ -653,7 +653,7 @@ one preset stay apart`).
 - **Kept as the file has them** (`src/file-effects.ts`): an effect that no preset says whole, one of
   PowerPoint 97 to 2003 (Crawl In, Flash Once, Thread) or one set otherwise than the gallery's (a repeat,
   Auto-reverse, letters one by one, another amount). The import gives it an id, a digest of the effect,
-  after a `#` in `pptxPreset`, and remembers under it (`PptxSource.effects`, handed on by every save) the
+  after a `#` in `pptxPreset`, and remembers under it (`PptxSource.effects`) the
   effect and the animation it was read as. An animation with that id that does what it was read as is
   written as the file had it, wherever and whenever it plays now; one that does something else is
   written as its preset or effect, and the first save to do so names it. So does the first save of one
@@ -876,7 +876,7 @@ refuse to answer, resolve or delete them, and `slides read --full`, `design read
 list them with `readOnly: true`. Likes, tasks and formats are not shown.
 
 A save leaves the part as it is, and it goes only with its slide. A page that comes without the part (a
-new file, or a deleted slide brought back after a save) has them written as classic comments, as
+new file, or a slide pasted from another deck) has them written as classic comments, as
 replies are. In a `.glad` they are ordinary comments. Acceptance: `threads of PowerPoint 365 open
 read-only, and a save keeps their part`, `a slide brought back after a save has its own thread, not that of
 one that looks like it` (`packages/pptx-artboard/tests/comments.test.ts`), `a thread of
@@ -953,22 +953,18 @@ view; one that is no copy goes under the first), that master's
 relationship and `p:sldLayoutId` (the next free id of the range master and layout ids
 share) and a content type override. A layout copied from one of the file's (its
 `copyOf`, which `addLayout` with `copy` records, the first one's for a copy of a copy; also when
-that one is deleted in the same save or was taken out by an earlier one) is a copy of
-that part instead, and one an earlier save took out, back by an undo, is that part again, kept in
-the source map (`removed`) with the parts it used: date, footer and slide number boxes, a content
-placeholder's kind and whatever else the deck does not hold stay. Only what the deck changed is
+that one is deleted in the same save) is a copy of
+that part instead: date, footer and slide number boxes, a content
+placeholder's kind and whatever else the deck does not hold stay. A deleted layout back by an undo
+is its part in the file as it was opened (One base). Only what the deck changed is
 written into it: the name, the background, moved, deleted, changed and new shapes and placeholders;
 the stacking order; a changed date, footer or slide number box is only moved, and is in the export
-notice as a text left out. A layout without `copyOf`, or whose source is neither in the file nor
-in the source map, is written anew: nothing is guessed, and its date, footer and slide number boxes
-are in the notice. From there on the save goes by the part: each layout
-id that is not its part's path (`custom-<n>`) is read as that part, on this save and on
-every later one (the source map keys the part to the layout page, whose id no other added
-layout ever has; the deck as saved and the deck now are each read by their own layout
-pages, so a `custom-<n>` removed and one added since are two parts). A slide moved onto the
+notice as a text left out. A layout without `copyOf`, or whose source is not in the file, is
+written anew: nothing is guessed, and its date, footer and slide number boxes
+are in the notice. From there on the save goes by the part: each added layout's
+id (`custom-<n>`) is read as the part it was written as. A slide moved onto the
 new layout shows its shapes from the layout, as a new slide does, without a copy of its
-own, unless it hides the master's shapes (the user hid them, or an earlier save wrote them as
-the slide's own): then it writes the shown ones as its own, on every later Change Layout or undo too
+own, unless it hides the master's shapes: then it writes the shown ones as its own
 (`Change Layout, saved and undone, keeps the master shapes over the next save`). A layout the agent
 deleted (`removeLayout`) takes no slide on this save, not even a new page that follows a
 slide on it (that page goes on the first layout), and leaves the package with its
@@ -991,8 +987,8 @@ added layout's picture leaves the file with it, and an undo after the save write
 again`, `a deleted layout undone after the save has its part again, date, footer and content boxes
 included`, `a copied layout has every placeholder of its original, and the changes made to the
 copy`, `every layout copied and recoloured keeps its placeholders, its source deleted in the same
-save or not`, `a copy of a copy keeps the placeholders of the file, in the same save and after
-one`, `a copied layout has its shapes in the order the deck has them`, `a date, footer or number box
+save or not`, `a copy of a copy keeps the placeholders of the file, the copy between
+there or not`, `a copied layout has its shapes in the order the deck has them`, `a date, footer or number box
 a layout cannot keep, or whose change it cannot take, is in the notice`.
 
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
@@ -1039,8 +1035,8 @@ refused, with the id of each`).
     next to the others when those are empty; the cells of removed ones are emptied; the table
     around the data follows. The stored results of the workbook's formulas are removed, and
     Excel works them out when it opens; a text no cell shows any more goes too.
-  - Each save puts the data into the workbook as it was before the first save that changed them
-    (`PptxSource.firstCharts`, for as long as the file is open), so Undo after a save brings back what
+  - Each save puts the data into the workbook as it was when the file was opened (One base), so Undo
+    after a save brings back what
     a value was written over, a formula, an emptied cell or a replaced workbook. After a reopen
     there is nothing to undo, and a value written over a formula stays a value.
   - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
@@ -1086,7 +1082,8 @@ keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`t
   `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `after %s, a save and
 Undo, a chart has the workbook of the file again`, `a workbook that new data replaced is back when they
 are undone, and is said to be lost once`, `Undo brings a formula back in a copied chart, a deleted one,
-and one pasted into a new deck`, `new values and
+and one pasted into a new deck`, `undoing a slide deletion after a save keeps the workbook of each
+of two charts alike`, `new values and
 names leave all else of a chart as the file has it, with its workbook or without`, `cleared %s of a
 chart stay cleared, and typed again keep its look`, `whatever is moved,
 grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so
@@ -1176,8 +1173,7 @@ out of the file, and no other`); slides that cannot be put in order stop the sav
      (`deleting a slide others link to leaves no link to it, and keeps the text that was
 linked`; engine: `removes what pointed at the slide elsewhere, and keeps its text, shapes and
 pictures`, `removes the links to the slide from SmartArt and its place in the outline view`).
-     So a link counts as part of the snapshot only when the snapshot has its page: a slide
-     deleted, saved and brought back by Undo has its links written again (`a slide deleted,
+     A slide deleted, saved and brought back by Undo has them all (`a slide deleted,
 saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
      same deck) starts as a copy of that slide. The editor asks `duplicateSlide` to leave
      notes and classic comments to the page saver. The engine copies threaded comments with the slide.
@@ -1572,11 +1568,10 @@ a table cell changes only that cell`, `a wider column and a filled cell leave th
 keeps the rest`).
 - Its shape id stays, so its animations, those of the other shapes and the glue of connectors do
   too, and an edit that is undone writes the bytes that were opened (`an edit that is undone saves
-the slide as it was opened`). A paragraph added to a list that builds by paragraph has no effect, also
-  one brought back after a save without it; the notice counts it among the effects left out (`a paragraph added to a list that builds by
-paragraph leaves the timing as it was, and the save says it is not in the build`, `a paragraph brought back
-after a save without it has no effect, and the save says so`, `a list that lost its only effect with a
-paragraph says so when the paragraph is back`, `a paragraph added to a list a kept click sequence builds
+the slide as it was opened`). A paragraph added to a list that builds by paragraph has no effect; one of
+  the file brought back after a save without it has its own again (`a paragraph brought back after a
+save without it has %s again`). The notice counts an added one among the effects left out (`a paragraph added to a list that builds by
+paragraph leaves the timing as it was, and the save says it is not in the build`, `a paragraph added to a list a kept click sequence builds
 is named also when the rest is written again`).
   An effect follows its paragraph, known by its words, else by its place among the others (`paragraphs in
 another order or typed again keep their effects`). When paragraphs went and others were typed anew, only the place
@@ -1723,10 +1718,9 @@ next edit, after a reopen or an undo, starts from the same state.
   it, else written anew in its place; new ones are added, deleted ones go, and the stacking order
   follows. Of placeholders and of date, footer and slide number boxes only the place, a deletion and
   hiding are written: their text and its look reach PowerPoint through the slides.
-- **A deleted shape** is remembered in the source map as its XML was, so undoing the deletion after
-  a save puts that XML back, with another number when a shape made since has its own. One that names
-  other parts (a picture) is written from the page instead.
-- **Slides.** When a layout draws other shapes than at the last save, a slide whose background
+- **A deleted shape** undone after a save is in the file as it was opened, with its XML and parts
+  (One base).
+- **Slides.** When a layout draws other shapes than in the file as opened, a slide whose background
   graphics are those shapes keeps none of its own: it shows the layout's. A slide that hides them
   stays `showMasterSp="0"`, without copies. Where a shape cannot be written (a picture that does not
   load, or that was never shown), the part keeps the old one, at the page's place for it, and the save
