@@ -106,7 +106,7 @@ English first and translated by delivery, like Help.
    (`gladoffice guide design design`) and the design check (`gladoffice guide design check`), the parts that already
    ship to users. Nothing else of the template rules is published.
 9. **Pages for developers** (`DEVELOPER_SOURCES`, `src/docs/lib/data.ts`): `docs/developers/<id>.md`
-   (`extension-bridge`, `exported-sites`, `npm-packages`, `architecture`, `contributing`,
+   (`extension-bridge`, `open-in-gladoffice`, `exported-sites`, `npm-packages`, `architecture`, `contributing`,
    `assets`) and `SECURITY.md` (`security`), as written. A page's title is its level-1 heading and
    the line under it in lists is its first paragraph, one sentence. The licences and credits
    themselves stay at `/licenses`, which `assets` links.

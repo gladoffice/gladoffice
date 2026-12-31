@@ -600,9 +600,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       own = !!handle
       if (!handle && picker) handle = await pick()
     }
-    if (saveOptions.agent && handle && 'newer' in handle)
+    if (saveOptions.agent && handle && ('newer' in handle || 'site' in handle))
       throw new PlatformError(
-        'This file is in the user’s cloud storage: ask the user to save it.',
+        'Saving sends this file to the user’s cloud storage or a website: ask the user to save it.',
         'permission-denied',
         'Save file',
         { params: { cloud: 'agent' } },
