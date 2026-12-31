@@ -365,6 +365,31 @@ export function missingAltWarning(doc: ArtboardDocument) {
   }
 }
 
+/** the design at `input` as the Export dialog's HTML, with what the dialog and the check warn of */
+export async function designHtml(
+  input: string,
+  doc: ArtboardDocument,
+  args: { format: 'folder' | 'single'; exact: boolean },
+  ctx: CommandContext,
+) {
+  // what design check names as dead ends, said where the site is made (website-app.md, Dead ends)
+  doc.pages.forEach((page, i) => {
+    for (const d of pageDeadEnds(doc, page))
+      ctx.warn({ code: d.code, message: `page ${i}: ${d.message}`, suggestion: d.fix })
+  })
+  const noAlt = missingAltWarning(doc)
+  if (noAlt) ctx.warn(noAlt)
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+    input,
+    ctx,
+    'gladofficeExportHtml',
+    args,
+  )
+  warnFonts(ctx, fonts)
+  warnNotEmbedded(ctx, made.missingFonts)
+  return { bytes, fonts }
+}
+
 /** the dialog's HTML: a website or app as its folder in a zip, the rest as one file */
 async function html({ input, output, args, ctx }: ExportCall): Promise<Produced> {
   const raw = flagString(args, 'html-format')
@@ -377,21 +402,12 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
   const doc = await openDesign(input)
   const kind = resolveKind(doc)
   const format = raw ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')
-  // what design check names as dead ends, said where the site is made (website-app.md, Dead ends)
-  doc.pages.forEach((page, i) => {
-    for (const d of pageDeadEnds(doc, page))
-      ctx.warn({ code: d.code, message: `page ${i}: ${d.message}`, suggestion: d.fix })
-  })
-  const noAlt = missingAltWarning(doc)
-  if (noAlt) ctx.warn(noAlt)
-  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+  const { bytes, fonts } = await designHtml(
     input,
-    ctx,
-    'gladofficeExportHtml',
+    doc,
     { format, exact: flagBool(args, 'exact') },
+    ctx,
   )
-  warnFonts(ctx, fonts)
-  warnNotEmbedded(ctx, made.missingFonts)
   let written = output
   if (format === 'folder' && /\.html?$/i.test(output)) {
     written = output.replace(/\.html?$/i, '-html.zip')

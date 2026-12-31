@@ -20,6 +20,7 @@ npx -y gladoffice setup              # connect the browsers and coding agents on
 gladoffice setup --remove            # take it away again
 gladoffice verify-site https://gladoffice.com   # does the site serve exactly the released code?
 gladoffice verify-site https://gladoffice.com --all --manifest gladoffice-web-manifest.txt
+gladoffice publish site.glad --cloudflare --name my-site   # your website design on the web
 ```
 
 `gladoffice setup` registers, in one step, the browser extension's native host for every
@@ -35,6 +36,15 @@ module, style sheet and page of the app from the site, and compares them. It exi
 file differs or is missing. `--all` also checks pictures, fonts, data and the help, docs and
 style pages; `--manifest <file>` takes a list you downloaded, for example one whose origin
 `gh attestation verify` proved. It works on GladOffice's own sites and on a copy you host.
+
+`gladoffice publish <file.glad> --cloudflare --name <name>` puts a website design on the web as a
+Worker of static files in your own Cloudflare account and prints its address,
+`https://<name>.<account>.workers.dev`. Anyone can open it. Set the API token in the environment
+variable `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts, Edit, and Account Settings, Read); it is
+never an argument. The file remembers its account, name and address, so the next time
+`gladoffice publish <file.glad> --cloudflare` sends only what changed. `--account <id>` chooses among
+several accounts; a Worker the file did not publish is written over only with `--replace`. The MCP
+server has no such tool: putting something online needs a person.
 
 On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
 package (`@gladoffice/cli-<os>-<arch>`), when the version has one for your system, with native
@@ -819,7 +829,7 @@ included (a host name's lookup keeps the system's own limit); a picture that can
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
 language data from gladoffice.com (OCR, above), library templates and music from its sites when
 a command needs one (Libraries, above), the release list from GitHub and the site you name for
-`verify-site`, and, in the MCP server's remote mode, the
+`verify-site`, Cloudflare's API for `publish`, and, in the MCP server's remote mode, the
 URLs a client passes for its files.
 
 ## Path policy and audit log

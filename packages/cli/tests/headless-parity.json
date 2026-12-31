@@ -209,6 +209,7 @@
     "sheets:panel.toggleSlicerMember": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:panel.removeTimeline": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:panel.setTimelineRange": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
-    "docs:context.removeBackground": "needs the cut-out model in the editor's picture session; Design and Image offer it, and a Word picture can be cut out in Image first (owner decision, 2026-12-09)"
+    "docs:context.removeBackground": "needs the cut-out model in the editor's picture session; Design and Image offer it, and a Word picture can be cut out in Image first (owner decision, 2026-12-09)",
+    "artboard:export.publish": "putting a website online is a public act: a person presses Publish and agrees in the app's own dialog, or runs `gladoffice publish` with their own token; no agent surface offers it (owner decision, 2026-12-31)"
   }
 }
