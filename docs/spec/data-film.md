@@ -54,7 +54,7 @@ and Jost, drawn for charts that are read at a glance), so nothing in it needs a 
 - Beside the title the period runs with the chart; every bar, column and line head carries
   its running value.
 - Values are written by the Region: its separators, and three digits with a short unit in a
-  film that reaches a million (`1.23M`, `1,23 Mio.`, `123万`).
+  film that reaches a million (`1.23M`, `1,23 Mio.`).
 - Ties keep the table's order. Between two periods a value moves evenly; a gap between two
   values is bridged, before the first and after the last value a name is not shown (a line
   ends there).
@@ -86,7 +86,9 @@ names in Other), `last` (a ring shows one period). Problems, which make no film:
 
 ## Budget and limits
 
-First version: 700 lines of core, 250 of UI, 150 of CLI. The table and film modules load with the
+Written with a budget of 700 lines of core, 250 of UI and 150 of CLI; the core came to about
+1,500 formatted lines (four charts and three scenes, each placed for two shapes), the rest kept
+to it. The table and film modules load with the
 dialog, on its first use. Sheets reads at most 2,000 cells, as for a chart.
 
 ## Acceptance

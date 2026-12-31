@@ -79,6 +79,7 @@ const CORE_ENTRIES = {
     'src/layout/resolve.ts',
     'src/keep/fit.ts',
     'src/video/rows.ts',
+    'src/video/data-film.ts',
   ],
 }
 

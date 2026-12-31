@@ -48,6 +48,22 @@ export interface FilmNotice {
   period?: string
 }
 
+/** the problems and notices in English, for the CLI and the assistant; the dialog has its own */
+export const PROBLEM_TEXT: Record<FilmProblem, string> = {
+  'no-names': 'a race needs two names or more',
+  'no-periods': 'a line needs two periods or more',
+  negative: 'a ring cannot show negative values',
+  empty: 'a ring needs a value above 0',
+}
+const NOTICES: Record<FilmNotice['code'], (n: FilmNotice) => string> = {
+  periods: ({ n }) => `one period in ${n} is shown`,
+  names: ({ n, of }) => `${n} of ${of} names are shown at a time`,
+  gaps: ({ n }) => `${n} missing value(s) were bridged between their neighbours`,
+  rest: ({ n }) => `${n} names are together in Other`,
+  last: ({ period, of }) => `only the last of ${of} periods is shown (${period})`,
+}
+export const noticeText = (n: FilmNotice): string => NOTICES[n.code](n)
+
 /** a table is shown in at most this many periods: a keyframes step holds 64 keys */
 const PERIODS = 60
 const ROOM: Record<FilmKind, [landscape: number, portrait: number]> = {

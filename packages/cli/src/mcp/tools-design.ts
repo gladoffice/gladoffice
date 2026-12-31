@@ -67,6 +67,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     options: [
       'template',
       'blank',
+      { key: 'data', kind: 'inline-json' },
       'name',
       { key: 'kind', choices: [...KINDS, 'website'] },
       {
