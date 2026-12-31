@@ -842,7 +842,7 @@ pointer`.
     `meter`; a template's music gets them the same way). A clip with a `piece` and no `bpm`
     (files made before) is looked up in the catalogue when the timeline opens; the
     catalogue is loaded only then, and only for such a clip. An uploaded or recorded clip
-    has no tempo. The grid follows the earliest-starting Music clip with a tempo: beat 0 is
+    has no tempo, unless Photos and music to video heard one ([photo-film.md](photo-film.md)). The grid follows the earliest-starting Music clip with a tempo: beat 0 is
     where its piece starts (`start − offset − pieceStart`), so a trimmed piece keeps its
     beats: a beat `b` ms into the piece plays at `start + (b − offset − pieceStart)`.
     `AudioClip.pieceStart` (ms, absent 0) is where the clip's `src` begins in the piece:

@@ -75,6 +75,15 @@ export function fitted(text: string, size: number, width: number): string {
   return `${letters.join('').trimEnd()}…`
 }
 
+/** the largest size of `sizes` at which the title takes `most` lines or fewer; cut at the last */
+export function titleFit(title: string, sizes: readonly number[], width: number, most: number) {
+  const size = sizes.find((s) => linesOf(title, s, width) <= most) ?? sizes.at(-1)!
+  let text = title
+  while (linesOf(text, size, width) > most)
+    text = `${Array.from(text).slice(0, -2).join('').trimEnd()}…`
+  return { text, size, lines: linesOf(text, size, width) }
+}
+
 export function label(
   text: string,
   box: { x: number; y: number; width: number; size: number; lines?: number },

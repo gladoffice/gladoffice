@@ -32,6 +32,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [diagrams.md](diagrams.md)                     | Mind maps and flowcharts: the outline and its text, the layouts, editing, files                                   |
 | [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
 | [data-film.md](data-film.md)                   | Data to video: a sheet range as an animated chart film (Sheets, CLI, MCP, assistant)                              |
+| [photo-film.md](photo-film.md)                 | Photos to photo-first pages, photos and music to a video cut on the beat (Uploads, CLI, MCP, assistant)           |
 | [subtitles.md](subtitles.md)                   | Subtitle files and their editor (Beta): seven formats kept as they are, conversion, losses, encodings, timing     |
 | [cloud-storage.md](cloud-storage.md)           | Google Drive (Beta): sign-in, open, save back, conflicts; absent without a client id                              |
 | [open-api.md](open-api.md)                     | Open in GladOffice from other sites: `/open`, the messages, consent, saving back, threats                         |
