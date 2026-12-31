@@ -98,6 +98,8 @@ const config: KnipConfig = {
         'tools/roundtrip/workers/{tests/*.worker.test.ts,vitest.config.mjs}',
         // the hum to score script, run by hand (docs/spec/music/hum.md, Script)
         'tools/hum-transcribe.ts',
+        // the font finder's descriptors and its measurement, run by hand (docs/spec/fonts.md)
+        'tools/font-shapes/{make,measure}.ts',
         // fixture generators, run by hand (e2e/fixtures/conversion-matrix/README.md)
         'e2e/fixtures/conversion-matrix/make/*.ts',
         'e2e/web/fixtures/exif/make.mjs',
@@ -108,10 +110,14 @@ const config: KnipConfig = {
       // tools/check-duplicates.mjs runs its CLI by path (the package exports no bin path);
       // e2e/a11y/scan.spec.ts reads axe-core's script by path and injects it into the page;
       // tools/sheets-fidelity/univer-editor.mjs bundles apps/sheets's own Univer packages, which
-      // resolve through the hoisted node_modules (declaring them at the root moves other hoists)
+      // resolve through the hoisted node_modules (declaring them at the root moves other hoists);
+      // e2e/web/long-session/image.ts makes a PSD with the image editor's own ag-psd, and
+      // tools/font-shapes/measure.ts reads its pictures with the CLI's sharp, both hoisted too
       ignoreDependencies: [
         'jscpd',
         'axe-core',
+        'ag-psd',
+        'sharp',
         '@univerjs/core',
         '@univerjs/sheets',
         '@univerjs/sheets-numfmt',

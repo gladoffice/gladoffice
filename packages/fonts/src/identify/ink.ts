@@ -38,7 +38,7 @@ const hull = (boxes: readonly Box[]): Box => [
 ]
 export const grown = (b: Box, by: number): Box => [b[0] - by, b[1] - by, b[2] + by, b[3] + by]
 
-export interface Ink {
+interface Ink {
   mask: Mask
   ink: Rgb
   /** the mask's corner in the picture */

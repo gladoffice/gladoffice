@@ -142,8 +142,11 @@ function narrate(opened: OpenedPptx, talk: SlideNarration) {
           ? '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>'
           : '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 8000"/></a:avLst></a:prstGeom>'
         return xml
-          .replace('<a:stretch>', `<a:srcRect l="${x}" t="${y}" r="${x}" b="${y}"/><a:stretch>`)
-          .replace('<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>', shape)
+          .replace(
+            '<a:stretch>',
+            () => `<a:srcRect l="${x}" t="${y}" r="${x}" b="${y}"/><a:stretch>`,
+          )
+          .replace('<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>', () => shape)
       },
     )
   if (talk.voice)

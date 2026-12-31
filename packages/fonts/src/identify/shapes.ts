@@ -85,7 +85,7 @@ function wrap(v: number): number {
 }
 
 /** where a word's ink lies: ln of its width over its height, its density, and its profiles */
-export interface WordShape {
+interface WordShape {
   ratio: number
   density: number
   across: Float32Array

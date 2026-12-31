@@ -59,7 +59,7 @@ async function press(button: Locator, times = 1000): Promise<number> {
   return pressed
 }
 
-export interface Report {
+interface Report {
   edits: Record<string, number>
   saves: number
   faults: string[]
