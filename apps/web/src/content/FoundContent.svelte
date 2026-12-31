@@ -56,9 +56,9 @@
           <details>
             <summary>{t('foundDetails')}</summary>
             <p>{t('foundFolder')} <code dir="ltr">{path}</code></p>
-            <p dir="ltr">
+            <p class="fields" dir="ltr">
               {#each fields as field (field.name)}
-                <code>{field.name}: {field.type}{field.list ? '[]' : ''}</code>{' '}
+                <code>{field.name}: {field.type}{field.list ? '[]' : ''}</code>
               {/each}
             </p>
             {#if left.length}
@@ -146,6 +146,11 @@
   }
   details p {
     margin-top: var(--space-2);
+  }
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
   }
   code {
     font-family: var(--font-mono);
