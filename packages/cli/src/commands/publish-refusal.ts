@@ -9,7 +9,7 @@ export const usage = (message: string, hints: ErrorHints = {}) =>
 export const exists = (message: string, suggestion: string) =>
   new CliError(EXIT.file, message, undefined, { reason: 'output_exists', suggestion })
 
-export const failed = (message: string, suggestion?: string) =>
+const failed = (message: string, suggestion?: string) =>
   new CliError(EXIT.conversion, message, undefined, {
     reason: 'conversion_failed',
     ...(suggestion ? { suggestion } : {}),

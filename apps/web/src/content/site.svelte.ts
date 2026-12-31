@@ -27,7 +27,7 @@ import { currentLang } from '../i18n/runtime.svelte'
 import { notify } from '../lib/notices.svelte'
 import { t } from './strings'
 
-export interface Place {
+interface Place {
   repository: string
   branch?: string | undefined
 }

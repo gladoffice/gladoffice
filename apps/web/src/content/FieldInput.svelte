@@ -66,7 +66,6 @@
       undefined,
   )
   const common = $derived({
-    id: `${uid}-input`,
     'aria-describedby': described,
     'aria-invalid': problem ? true : undefined,
     'aria-required': field.required || undefined,
@@ -217,6 +216,7 @@
       <p class="note">{t('cannotChange')}</p>
     {:else if field.type === 'boolean'}
       <input
+        id="{uid}-input"
         {...common}
         type="checkbox"
         role="switch"
@@ -225,6 +225,7 @@
       />
     {:else if field.type === 'number'}
       <input
+        id="{uid}-input"
         {...common}
         type="number"
         step="any"
@@ -255,6 +256,7 @@
         />
       {/if}
       <Select
+        id="{uid}-input"
         {...common}
         labelledby="{uid}-label"
         value={chosen}
@@ -319,6 +321,7 @@
       {/await}
     {:else if field.type === 'text' || field.type === 'code'}
       <textarea
+        id="{uid}-input"
         {...common}
         class:code={field.type === 'code'}
         value={text}
@@ -326,6 +329,7 @@
     {:else}
       <div class="tools">
         <input
+          id="{uid}-input"
           {...common}
           type="text"
           value={text}

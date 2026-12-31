@@ -29,7 +29,7 @@ type Cut = [from: number, to: number, text: string]
 type Span = [start: number, end: number]
 type Tokens = { type: string; offset: number }[] | undefined
 
-export interface EditOptions {
+interface EditOptions {
   json?: boolean
   /** a date is written without quotes, as other tools write it; other text like one is quoted */
   isDate?: (path: Path) => boolean
