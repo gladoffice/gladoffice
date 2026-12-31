@@ -119,6 +119,23 @@ it('a master that differs only in the address of a linked picture comes along wi
   }
 })
 
+it('a master that declares the prefix on its layouts only comes once, a save between too', async () => {
+  const source = await openPptx(await createBlankPptx())
+  const text = source.archive.readText(MASTER)!.replace('<p:cSld', '<p:cSld name="Other"')
+  const declared = / xmlns:r="[^"]*"/.exec(text)![0]
+  const local = text.replace(declared, '').replace(/<p:sldLayoutId /g, `<p:sldLayoutId${declared} `)
+  source.archive.entries.set(MASTER, Buffer.from(local))
+  let target = await openPptx(await createBlankPptx())
+  for (let i = 0; i < 2; i++) {
+    pasteSlide(target, 0, copySlide(source, 0)!, { keepSourceFormatting: true })
+    target = await openPptx(await savePptx(target))
+    const masters = [...target.archive.entries.keys()].filter((p) =>
+      /slideMasters\/[^/]*\.xml$/.test(p),
+    )
+    expect(masters).toHaveLength(2)
+  }
+})
+
 it('a presentation that declares the relationship prefix on its entries is saved with it on the root', async () => {
   const PRES = 'ppt/presentation.xml'
   const other = await openPptx(await createBlankPptx())
