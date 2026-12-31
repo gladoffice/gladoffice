@@ -479,7 +479,7 @@ describe('master ops on export', () => {
     ])
     const base = { bytes: original, source, snapshot: doc }
     const back = run(moved, [{ op: 'setSlideLayout', page: 0, layout: home }])
-    for (const now of [moved, { ...doc, show: { loop: true } }, back])
+    for (const now of [moved, { ...doc, show: { loop: true as const } }, back])
       expect(await shapes((await savePptxOnto(now, base)).bytes)).toBe(count)
   })
 

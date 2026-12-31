@@ -65,7 +65,7 @@ async function saves(played: string, ...steps: (string[] | ((list: TextElement) 
   const bytes = zipSync(zip)
   const { doc, source } = await importPptx(bytes)
   const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
-  let last = bytes
+  let last: Uint8Array = bytes
   const list = doc.pages[0]!.elements.at(-1) as TextElement
   expect(list.text).toBe('One\nTwo\nThree')
   let said: string[] = []
