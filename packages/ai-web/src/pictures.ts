@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Pictures made by the user's own provider (docs/spec/generated-pictures.md): each provider's
 // request, its answer and what went wrong. Loaded with the dialog or the assistant's first use.
-import { fromBase64 } from '@gladoffice/platform/base64'
+import { fromBase64, parseDataUrl } from '@gladoffice/platform/base64'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+import { sniffMagic } from '@gladoffice/platform/magic'
 import { classifyStatus, readErrorBody, type ProviderProblem } from './provider-problems'
 import {
   array,
@@ -122,12 +123,10 @@ export function nearestRatio(aspect: number, of: readonly string[]): string {
   return of.reduce((best, name) => (distance(name) < distance(best) ? name : best))
 }
 
-const base64Of = (dataUrl: string) => dataUrl.slice(dataUrl.indexOf(',') + 1)
-
 const geminiImage = (dataUrl: string, reference?: 'base_image' | 'mask') => ({
   type: 'image',
   mime_type: 'image/png',
-  data: base64Of(dataUrl),
+  data: parseDataUrl(dataUrl)!.data,
   ...(reference && { annotations: [{ type: 'image_metadata', reference_type: reference }] }),
 })
 
@@ -192,20 +191,14 @@ function requestOf(
   }
 }
 
-/** The type from the bytes themselves: only raster pictures, never SVG markup. */
-function pictureType(bytes: Uint8Array): string | null {
-  const starts = (at: number, text: string) =>
-    [...text].every((c, i) => bytes[at + i] === c.charCodeAt(0))
-  if (starts(0, '\x89PNG')) return 'image/png'
-  if (starts(0, '\xff\xd8\xff')) return 'image/jpeg'
-  return starts(0, 'RIFF') && starts(8, 'WEBP') ? 'image/webp' : null
-}
+/** Only raster pictures, by the bytes themselves; never SVG markup. */
+const RASTER = ['png', 'jpeg', 'webp']
 
 function pictureOf(data: string): Blob | null {
   try {
     const bytes = fromBase64(data)
-    const type = pictureType(bytes)
-    return type ? new Blob([bytes], { type }) : null
+    const id = sniffMagic(bytes)?.id ?? ''
+    return RASTER.includes(id) ? new Blob([bytes], { type: `image/${id}` }) : null
   } catch {
     return null
   }

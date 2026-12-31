@@ -21,6 +21,12 @@ interface VisualOptions {
   differences?: [from: number, to: number][][]
 }
 
+// The browser tells a new selection late. While the editor still has an old, empty one it leaves a cut
+// to the browser, which takes the label of a source block and loses the source.
+function readSelection(view: Editor['view']): void {
+  ;(view as unknown as { domObserver: { flush(): void } }).domObserver.flush()
+}
+
 export async function mountVisual(options: VisualOptions): Promise<Editor> {
   const [{ Editor, extensions }, { Decoration, Node }] = await Promise.all([
     modules(false),
@@ -119,6 +125,9 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
     editorProps: {
       attributes: options.attributes,
       handleDOMEvents: {
+        copy: readSelection,
+        cut: readSelection,
+        dragstart: readSelection,
         // where nothing can be typed the browser follows a link
         click(_view, event) {
           if (differences) event.preventDefault()
