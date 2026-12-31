@@ -102,7 +102,7 @@ export const SPELLED: Record<string, { seen: string; unseen: string }> = {
       scien-za ʃɛntsa, la-scia-re laʃare, pe-sce peʃe, scuo-la skwɔla, ro-sa rɔza, vi-so vizo,
       so-le sole, stel-la stella, mam-ma mamma, bel-la bɛlla, not-te nɔtte, ter-ra tɛrra,
       cuo-re kwɔre, uo-mo wɔmo, ie-ri jɛri, più pju, può pwɔ, per-ché perke, cit-tà tʃitta,
-      ze-ro dzɛro, zi-o dzio, piaz-za pjattsa, mez-zo mɛddzo, a-zio-ne atsjone, gra-zie ɡrattsje,
+      ze-ro dzɛro, zi-o dzio, piaz-za pjattsa, mez-zo mɛddzo, a-zio-ne atsjone, gra-zie ɡratsje,
       pran-zo prandzo, sba-glio zbaʎo, sguar-do zɡwardo, spec-chio spɛkkjo, oc-chi ɔkki,
       far-ma-ci-a farmatʃia, ho ɔ, hai aj, han-no anno, l'a-mo-re lamore, c'è tʃɛ, d'o-ro dɔro,
       mi-o mio, tu-o tuo, lui luj, ma-gi-a madʒia, giù dʒu, lun-go lunɡo, bian-co bjanko,

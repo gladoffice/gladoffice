@@ -128,6 +128,18 @@ describe('sung words', () => {
     expect(readWords([{ text: 'le', syllabic: 'end' }], 'fr').map(spell)).toEqual(['L [AX]'])
   })
 
+  it('an accent parts two vowels of one note, and a double consonant closes the note before', () => {
+    expect(sung('día historia', 'es')).toEqual(['D [IY] A', '[IY] S T O DX Y A'])
+    expect(sung('uc-cel-lo mag-gio', 'it')).toEqual([
+      '[UW] T',
+      'T SH [E] L',
+      'L [O]',
+      'M [A] D',
+      'D ZH [O]',
+    ])
+    expect(sung('Na-ti-on', 'de')).toEqual(['N [A]', 'T S [IY]', '[O] N'])
+  })
+
   it('French sounds a silent end before a vowel, and drops a weak e before one on its note', () => {
     expect(sung("les en-fants c'est un a-mi", 'fr')).toEqual([
       'L [E] Z',
@@ -138,7 +150,11 @@ describe('sung words', () => {
       '[A]',
       'M [IY]',
     ])
-    expect(sung('les roses, les héros', 'fr').at(-2)).toBe('L [E]')
+    // a silent h lets the sound through, an aspirated one does not
+    for (const word of ['roses', 'hé-ros', 'huit', 'hi-boux', 'hau-tes', 'hors'])
+      expect(sung(`les ${word}`, 'fr')[0], word).toBe('L [E]')
+    for (const word of ['heu-res', 'hi-vers', 'hé-ro-ï-nes', 'hom-mes', 'hui-les', 'her-bes'])
+      expect(sung(`les ${word}`, 'fr')[0], word).toBe('L [E] Z')
     expect(sung('u-ne\u203Fa-mie', 'fr')).toEqual(['[UE]', 'N [A]', 'M [IY]'])
   })
 
@@ -174,6 +190,14 @@ describe('sung words', () => {
     const timeline = [{ section: doc.sections[0]!, bar: 1, repeatPass: 1 }] as TimelineBar[]
     const sings = sungBy(doc, doc.tracks[0]!, timeline)
     expect(notes.slice(0, 3).map((n) => sings(n, 0).text)).toEqual(['sa', 'ku', 'ra'])
+    // the shown words name no language, but their kana do
+    doc.lyrics!.versions.words!.lang = 'und'
+    notes[2]!.lyric!.unshift({ text: 'ら', version: 'words' })
+    expect([sungVersion(doc), sungLanguage(doc)]).toEqual(['latin', 'ja'])
+    // a reading that lacks a note's words would lose them
+    const last = notes[2]!.lyric!.pop()!
+    expect(sungVersion(doc)).toBe('words')
+    notes[2]!.lyric!.push(last)
     // a version without kanji is sung itself, and one with other verses is no reading of it
     notes[0]!.lyric!.push({ text: 'sa', version: 'latin', verse: 2 })
     expect(sungVersion(doc)).toBe('words')

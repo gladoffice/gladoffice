@@ -12,6 +12,8 @@ import { isVowelPhone, phonesOf, type PhoneName } from './phones'
  * vowel with `*` is nasal.
  */
 type Rules = [spelling: string, phones: string][]
+/** stands between two vowels of a note that do not glide into each other */
+const APART = '.'
 
 const VOWEL_LETTERS = 'aàáâãäæeèéêëəiìíîïoòóôõöœuùúûüyÿ'
 const compile = (spelling: string) =>
@@ -59,20 +61,45 @@ const DOUBLED: Rules = [...'bdfglmnprt'].map((c) => [`${c}_${c}`, PLAIN[c]!])
 /** n before k and g */
 const VELAR_N: Rules = [['n(?=_(?:[kq]|[cg](?![eiéèêíì])))', 'NG']]
 
+/** An accent or diaeresis parts a vowel from the one beside it: día, país, haïr. */
+const HIATUS: Rules = [
+  ['[íï](?=[V])|(?<=[V]h?)[íï]', `${APART} IY ${APART}`],
+  ['ú(?=[V])|(?<=[V]h?)ú', `${APART} UW ${APART}`],
+]
+
 /** German: two consonants follow, which makes a vowel short */
 const CLOSED = "(?=[^V'-]{2}|[^V'-]+-[^V'-]|-ck)"
+
+/**
+ * French: what stands before an -ent that sounds, as nouns and adjectives have it. A verb's é turns
+ * to è before its silent ending, so é and one consonant are never a verb's.
+ */
+const SOUNDED_ENT = [
+  'é_(?:[cdnrst]|(?:lo_)?qu)', // décent, précédent, cohérent, présent, compétent, fréquent
+  '(?<!dé_c|gu|^v)i_d|(?<!o)u_d|^ar_d', // accident, prudent
+  '(?<![bf])li_g|ul_g|er_g|ur_g', // intelligent, indulgent, convergent, urgent
+  '[bprt]_?u_l|(?:cel|i)_(?:va_)?l|^in_so_l|vi_?o_l|^ta_l', // turbulent, excellent, équivalent
+  '[éi]_?m_?mi_n|é_mi_n|ti_n|ma_n', // éminent, continent, permanent
+  '[io]_c|es_c|ac_c', // réticent, innocent, adolescent
+  'mit_t|sou_v|cou_v|fer_v|ab_s|or_r|ur_r',
+  "(?:^|')(?:mé_)?con_t|(?:^|')ar_g|(?:^|')a_g|(?:^|')ser_p|(?:^|'|ap_|ans_)pa_r",
+  '[ct]i_?|(?<!b)li_?|^o_ri_', // patient, client
+].join('|')
 
 const LATIN: Rules = [
   ["gli(?=[aeou])|gli(?=')", 'L Y'],
   ['gli', 'L Y IY'],
   ['g_n', 'N Y'],
   ['sci(?=[aàoòuùeè])|sc(?=[eièé])', 'SH'],
-  ["(?:c_)?(?:ci(?=[aàoòuùeè])|c(?=_'?[eièéì]))", 'T SH'],
-  ['(?:g_)?(?:gi(?=[aàoòuùeè])|g(?=_[eièéì]))', 'D ZH'],
-  ['(?:c_)?ch', 'K'],
-  ['(?:g_)?gh', 'G'],
+  // a double consonant closes the note before it (uc-cel-lo, mag-gio, piaz-za)
+  ['c(?=_c[eièéì])|z(?=_z)', 'T'],
+  ['g(?=_g[eièéì])', 'D'],
+  ["ci(?=[aàoòuùeè])|c(?=_'?[eièéì])", 'T SH'],
+  ['gi(?=[aàoòuùeè])|g(?=_[eièéì])', 'D ZH'],
+  ['ch', 'K'],
+  ['gh', 'G'],
   ['qu', 'K W'],
-  ['z_z|z', 'T S'],
+  ['z', 'T S'],
   ['r_r', 'DX DX'],
   ['h', ''],
   ...VELAR_N,
@@ -80,6 +107,7 @@ const LATIN: Rules = [
 
 const LANGUAGES: Record<string, Rules> = {
   es: [
+    ...HIATUS,
     ['ch', 'T SH'],
     ['l_l', 'Y'],
     ['r_r|^r|(?<=[nls]-)r', 'DX DX'],
@@ -95,7 +123,8 @@ const LANGUAGES: Record<string, Rules> = {
     ...VELAR_N,
   ],
   it: [
-    ['^z|(?<=^me)z_z', 'D Z'],
+    ['(?<=^me)z(?=_z)', 'D'],
+    ['^z|(?<=^mez_)z', 'D Z'],
     ['(?<=[V]_)(?<!^c[ao]_)s(?=_[V])|s(?=[bdgvmnlr])', 'Z'],
     ['gui', 'G W IY'],
     ['ui', 'UW ~IH'],
@@ -135,14 +164,12 @@ const LANGUAGES: Record<string, Rules> = {
     // -ent is a silent ending of verbs, and a sound in other words
     ['aient$', 'EH'],
     ["(?<=(?:^|')[^V'-]*)ents?$", 'AA*'],
-    ['(?<!^ai_|dor_|for_|fer_|char_|nom_|pri_|ani_)ments?$', 'M AA*'],
-    [
-      '(?<=sou_v|cou_v|con_t|ré_s|pré_s|ab_s|ar_g|ur_g|a_g|ser_p|no_c|ré_c|ac_c|pa_r|ta_l|or_r|i_|lé_r|fé_r)ents?$',
-      'AA*',
-    ],
+    ['(?<!^ai_|dor_|for_|fer_|char_|nom_|pri_|ani_|[fs]u_|l_lu_)ments?$', 'M AA*'],
+    [`(?<=${SOUNDED_ENT})ents?$`, 'AA*'],
     ["(?<=(?:^|-|')(?:[qg]u|[^V'-])*)e(?:s|nt)?$", 'AX'],
     ['e(?:s|nt)?$', ''],
     ['e[nm]~', 'AA*'],
+    ...HIATUS,
     // il, ill
     ['ail(?:_l|(?=s?$))', 'A Y'],
     ['(?:eu|ue|œ|oe)il(?:_l)?', 'OE Y'],
@@ -211,9 +238,13 @@ const LANGUAGES: Record<string, Rules> = {
     ['qu(?=[eiéêí])', 'K'],
     ['qu', 'K W'],
     ['gu(?=[eiéêí])', 'G'],
-    // open vowels no accent marks
-    ['é|e(?=l%)|e(?=_l[ao]s?$)|e(?=_r(?:as?|o)$)|e(?=r_ra|s_tas?$)', 'EH'],
-    ['ó|o(?=l%)|(?<!r_r)o(?=z$)|o(?=_[rs]as?$)|o(?=r_t[ae]s?$)|o(?=_v[ae][ms]?$)', 'AO'],
+    ...HIATUS,
+    // stressed vowels that are more often open than closed; no accent marks them
+    ['é|e(?=l%)|e(?=_l[ao]s?$)|e(?=_r(?:as?|o)$)|e(?=s_s?_?t?as?$)|(?<=qu)e(?=r$)', 'EH'],
+    ["e(?=r_[^V'd-]{1,2}[aeo][ms]?$)|e(?=_(?:v[ae]|ga|[bdg]r[ae])[ms]?$)", 'EH'],
+    ['ó|o(?=l%)|(?<!r_r)o(?=z$)|(?<=[nvp])o(?=s_sos?$)', 'AO'],
+    // before the last a or e, but not before m, n, lh and ç: bola, forte, not folha, moça
+    ["o(?!_(?:lh|[Vmn])|[^V']*ç|r_que$)(?=(?:[qg]u|[^V'])+[ae][ms]?$)", 'AO'],
     ['iu', 'IY ~UH'],
     ['ui', 'UW ~IH'],
     // the weak ends of words
@@ -235,6 +266,13 @@ const LANGUAGES: Record<string, Rules> = {
     ...DOUBLED,
   ],
   de: [
+    // words in -tion are foreign ones: v and st keep their plain sounds and e is not weak
+    ['(?<!s_)ti(?=on)', 'T S Y'],
+    ['(?<!s_)ti(?=-on)', 'T S IY'],
+    ['v(?=.*ti_on)', 'V'],
+    ['(?<=.-)s(?=[tp].*ti_on)', 'S'],
+    ['e(?=n-.*ti_on)', 'EH'],
+    ['(?<=^[bg])e(?=-.*ti_on)', 'E'],
     ['tsch', 'T SH'],
     ['sch', 'SH'],
     ['(?<=[aeou])ch_s', 'K S'],
@@ -357,8 +395,9 @@ const LIAISONS: [RegExp, PhoneName][] = [
   [/(?:^|')(?:un|on|en|[mts]on|bien|rien)$/, 'N'],
   [/(?:^|')(?:est|sont|petit|grand|quand|tout)$/, 'T'],
 ]
+/** A silent h lets the sound through; before most h + a, o, u, and these with e and i, none comes. */
 const STARTS_WITH_VOWEL =
-  /^(?!oui|onz)(?:[aàâeéèêiîoôuœy]|h(?:[eiuy]|om|on_?n|ab|ar_?m)(?<!hé_ros))/
+  /^(?:(?!oui|onz)[aàâeéèêiîoôuœy]|h(?:[eéè](?!-?ros|-?ris|urt|r-?s)|i(?!-?bou|-?ss|-?[ée])|u(?:-?m|î|i-?l)|y|om|on-?n|o-?r(?!s)|ô|ab|a-?b|ar-?m|a-?le))/
 
 const clean = (text: string) =>
   text
@@ -371,13 +410,13 @@ const clean = (text: string) =>
 
 /**
  * The phones of a word's notes in Latin letters; a note may carry several words ("che il").
- * `inner`: the first text goes on with a word. `next` is the text after these.
+ * `inner`: the first text goes on with a word. `next` are the texts of the word after these.
  */
 export function spelledPhones(
   texts: string[],
   lang: string,
   inner = false,
-  next = '',
+  next: string[] = [],
 ): PhoneName[][] {
   const rules = LANGUAGES[lang] ?? OTHER
   const regex = matcher(rules)
@@ -405,13 +444,15 @@ export function spelledPhones(
     }
     if (lang !== 'fr') return
     const after = words[w + 1]
-    if (!STARTS_WITH_VOWEL.test(after ?? clean(next))) return
+    if (!STARTS_WITH_VOWEL.test(after ?? next.map(clean).join('-'))) return
     const liaison = LIAISONS.find(([ending]) => ending.test(word))
     if (liaison) sounds.push({ name: liaison[1], note })
     else if (after !== undefined && sounds.at(-1)?.name === 'AX') sounds.pop()
   })
   const plain = withoutNasalVowels(sounds)
   return texts.map((_, i) =>
-    joined(phonesOf(plain.flatMap((s) => (s.note === i ? [s.name] : [])).join(' '))),
+    joined(phonesOf(plain.flatMap((s) => (s.note === i ? [s.name] : [])).join(' '))).filter(
+      (phone: string) => phone !== APART,
+    ),
   )
 }

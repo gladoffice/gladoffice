@@ -38,6 +38,9 @@ function expected(ipa: string, lang: string): string {
   return comparable(out.join(' '), lang)
 }
 
+/** what a double sound may not pass for: in Spanish the rolled r, in Italian any */
+const SINGLE: Record<string, RegExp> = { es: /\b((?!DX)\w+)(?: \1\b)+/g, it: /(?!)/g }
+
 /** Glides and the ends of diphthongs are one here, and so are a double sound and a single one. */
 function comparable(phones: string, lang: string): string {
   const slides = phones
@@ -47,7 +50,7 @@ function comparable(phones: string, lang: string): string {
   const german = slides.replace(/\b(AO?) (?:IH|UE)\b/g, '$1 Y').replace(/\bA UH\b/g, 'A W')
   return (lang === 'de' ? german : slides)
     .replace(/NG (?=[KG])/g, 'N ')
-    .replace(lang === 'es' ? /\b((?!DX)\w+)(?: \1\b)+/g : /\b(\w+)(?: \1\b)+/g, '$1')
+    .replace(SINGLE[lang] ?? /\b(\w+)(?: \1\b)+/g, '$1')
 }
 
 /** The words of a list of `sing-spelling-words.ts` that are read with any sound wrong. */

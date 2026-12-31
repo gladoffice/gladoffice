@@ -3,7 +3,6 @@
  * A line of lyrics as syllables the robot singer can sing (docs/spec/music/singer.md): the script
  * and the language choose the reader, and the dictionaries it needs are data files loaded on use.
  */
-import { scoreEvents, UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import type { MusicDoc, Syllabic } from '../model'
 import { sings } from '../played-track'
 import { dataOf, LEXICON } from '../synth/data'
@@ -11,7 +10,7 @@ import { englishSyllables, type Lexicon } from './english'
 import { hangulPhones, kanaPhones, pinyinPhones } from './letters'
 import { syllableOf, type PhoneName, type Syllable } from './phones'
 import { spelledPhones } from './spelling'
-import { hasKanji, primaryLanguage, sungVersion, withReadings } from './verse'
+import { hasKana, hasKanji, sungVersion, withReadings, wordsLanguage, type SungDoc } from './verse'
 
 export interface SungText {
   text: string
@@ -21,12 +20,10 @@ export interface SungText {
 type Reader = 'en' | 'zh' | 'ja' | 'ko' | 'letters'
 const FILES: Partial<Record<Reader, string>> = { en: LEXICON, zh: 'sing-zh.txt' }
 
-const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
-
 /** What reads a syllable, or undefined when nothing can. */
 function readerOf(text: string, lang: string): Reader | undefined {
   if (/\p{Script=Hangul}/u.test(text)) return 'ko'
-  const kana = KANA.test(text)
+  const kana = hasKana(text)
   // the kana beside a kanji are not its sound: that word is not known
   if (hasKanji(text)) return lang === 'ja' || kana ? undefined : 'zh'
   if (kana) return 'ja'
@@ -35,20 +32,11 @@ function readerOf(text: string, lang: string): Reader | undefined {
   return ['en', 'und', 'zh', 'ko'].includes(lang) ? 'en' : 'letters'
 }
 
-type Words = Partial<Pick<MusicDoc, 'sections' | 'lyrics'>>
-
-/** The language of the sung words. An import often names none: words with kana are Japanese. */
-export function sungLanguage(doc: Words): string {
-  const version = sungVersion(doc)
-  const lang = primaryLanguage(doc.lyrics?.versions[version ?? '']?.lang ?? UNKNOWN_LYRIC_LANG)
-  if (lang !== UNKNOWN_LYRIC_LANG) return lang
-  for (const event of scoreEvents({ sections: doc.sections ?? [] }))
-    if (event.lyric?.some((l) => l.version === version && KANA.test(l.text))) return 'ja'
-  return lang
-}
+/** The language of the sung words. */
+export const sungLanguage = (doc: SungDoc): string => wordsLanguage(doc, sungVersion(doc))
 
 /** The dictionaries the words of the score's singing tracks need. */
-export function singFiles(doc: Pick<MusicDoc, 'tracks'> & Words): string[] {
+export function singFiles(doc: Pick<MusicDoc, 'tracks'> & SungDoc): string[] {
   const singers = doc.tracks.filter(sings).map((t) => t.id)
   const files = new Set<string>()
   if (!singers.length || !doc.lyrics) return []
@@ -138,7 +126,10 @@ export function readWords(texts: SungText[], lang: string): (Syllable | undefine
     else if (reader === 'ko') out.push(syllableOf(hangulPhones(text)))
     else if (reader === 'letters') {
       const inner = syllabic === 'middle' || syllabic === 'end'
-      const notes = spelledPhones(run, lang, inner, texts[to]?.text)
+      let end = to + 1
+      while (['middle', 'end'].includes(texts[end]?.syllabic ?? '')) end++
+      const next = texts.slice(to, end).map((t) => t.text)
+      const notes = spelledPhones(run, lang, inner, next)
       out.push(...notes.map((phones) => syllableOf(phones)))
     } else out.push(undefined)
   }
