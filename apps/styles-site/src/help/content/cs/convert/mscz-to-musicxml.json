@@ -1,0 +1,54 @@
+{
+  "title": "Převod MSCZ na MusicXML zdarma, bez MuseScore | GladOffice",
+  "description": "Převeďte partituru MuseScore .mscz na MusicXML, který otevřou Sibelius, Finale a Dorico. Zdarma v prohlížeči, bez nahrávání. Podívejte se, co zůstane a o co stránka přijde.",
+  "h1": "Převod MSCZ na MusicXML",
+  "lead": "Převeďte partituru MuseScore na MusicXML, formát, který čtou ostatní notační programy, bez instalace MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převádět MSCZ na MusicXML",
+    "text": "Soubory `.mscz` otevře jen MuseScore a několik dalších programů. MusicXML je obvyklý způsob, jak partituru předat někomu, kdo pracuje s jiným notačním programem."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor MuseScore",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mscz`. **Zpráva o převodu** vyjmenuje, co aplikace nemohla převzít."
+    },
+    {
+      "title": "Projděte partituru",
+      "text": "Přehrajte ji a tam, kde je třeba, opravte notu."
+    },
+    {
+      "title": "Exportujte MusicXML",
+      "text": "Zvolte Soubor › Exportovat › MusicXML…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noty, pomlky, hlasy, nepravidelné rytmické skupiny, ligatury, přírazy, klíče, tóniny a taktová označení."
+    },
+    {
+      "text": "Legatové obloučky, dynamika, vidlice, ozdoby, pedálové a oktávové čáry, tempová označení a akordové značky."
+    },
+    {
+      "text": "Text písně, repetice, volty a skoky, název a autoři."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rozložení stránky, zalomení řádků a text v rámečcích se nepřenesou; partituru rozvrhne program, který MusicXML otevře."
+    },
+    {
+      "text": "Čáry glissanda a obloučky „let ring“ se vynechají."
+    },
+    {
+      "text": "Noty a značky skryté na stránce se vynechají, kromě skrytého tempa nebo dynamiky."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můj soubor je z MuseScore 2. Proč se neotevře?",
+      "a": "GladOffice čte soubory MuseScore 3 a novější. Otevřete starý soubor v novějším MuseScore a znovu ho uložte."
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

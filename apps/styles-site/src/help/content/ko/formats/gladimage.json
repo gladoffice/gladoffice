@@ -1,0 +1,75 @@
+{
+  "title": "GLADIMAGE 파일: GladOffice 레이어 이미지 형식 | GladOffice",
+  "description": ".gladimage 파일은 GladOffice 이미지 앱의 레이어 그림으로, git으로 추적할 수 있게 저장됩니다. 내용을 확인하고 열어 PSD, PNG, JPEG로 저장하세요.",
+  "h1": "GLADIMAGE",
+  "name": "GladOffice 레이어 이미지",
+  "lead": "GLADIMAGE는 GladOffice 이미지 앱에서 편집할 수 있는 모든 것을 그림과 함께 보관합니다. 레이어, 그룹, 마스크, 조정, 텍스트, 도형, 스타일이 담깁니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.gladimage`(ZIP 파일 또는 같은 파일이 든 폴더)"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "개발자",
+      "value": "GladOffice"
+    },
+    {
+      "label": "파일 종류",
+      "value": "레이어의 JSON 목록과 레이어 및 마스크마다 PNG 하나"
+    },
+    {
+      "label": "최대 그림 크기",
+      "value": "한 변 8192픽셀, 50메가픽셀"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "파일에 들어 있는 내용",
+      "list": [
+        {
+          "text": "`image.json`: 크기와 위에서 아래 순서의 레이어(이름, 불투명도, 혼합 모드, 마스크, 잠금, 텍스트, 도형, 스타일, 조정 값)."
+        },
+        {
+          "text": "`media` 폴더: 각 레이어의 픽셀을 PNG로 담으며 캔버스 밖 부분도 포함합니다. 바뀌지 않은 레이어의 파일은 그대로입니다."
+        },
+        {
+          "text": "색상 프로필과 그림의 제목 및 작성자. 연 사진의 카메라 정보는 보관하지 않습니다."
+        }
+      ]
+    },
+    {
+      "h2": "git으로 문서 관리하기",
+      "paragraphs": [
+        "브라우저가 폴더에 쓸 수 있는 환경(Chrome, Edge, 데스크톱 앱)에서는 다른 이름으로 저장에 **GladOffice 레이어 이미지 폴더 (.gladimage)**가 있습니다. 이후 저장은 바뀐 레이어만 쓰며, git 비교에서 편집한 레이어를 알 수 있습니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "`.gladimage` 파일과 폴더를 열고 저장하며, 그림을 PSD, PNG, JPEG 등 다른 이미지 형식으로 씁니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "레이어", "열 수 있는 환경", "적합한 용도"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": ["이미지 앱의 모든 요소", "GladOffice", "계속 편집하거나 git에 보관할 그림"]
+      },
+      {
+        "label": "PSD",
+        "cells": ["지원", "Photoshop과 많은 이미지 편집기", "다른 사람에게 레이어 전달"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["없음", "모든 환경", "완성된 그림"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

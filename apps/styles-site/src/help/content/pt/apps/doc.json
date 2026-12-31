@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Exporte PDF, imagens, páginas da web e e-books",
-      "text": "Arquivo › Exportar PDF cria um PDF com texto selecionável e um indicador para cada título. Exportar páginas como imagens… cria um PNG por página. Arquivo › Exportar gera uma página HTML, uma pasta de site ou um livro EPUB."
+      "text": "Arquivo › Exportar PDF cria um PDF com texto real e selecionável, um indicador para cada título e as tags, o idioma e o texto alternativo de que um leitor de tela precisa. Exportar páginas como imagens… cria um PNG por página, e Arquivo › Exportar gera uma página HTML, uma pasta de site ou um livro EPUB com as notas. As alterações controladas são gravadas como se você as tivesse aceitado; os comentários ficam fora da página web e do livro."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabelas, imagens, formas e equações",
-      "text": "A guia **Inserir** adiciona tabelas, imagens, gráficos, formas, WordArt, caixas de texto, capitulares, capas, símbolos, links, indicadores e referências cruzadas, além de desenhos e ícones da biblioteca de **Recursos SVG**. Digite equações em LaTeX. Elas aparecem em Cambria Math se a fonte estiver instalada; caso contrário, em STIX Two Math, uma fonte matemática fornecida pelo próprio GladOffice."
+      "text": "A guia **Inserir** adiciona tabelas, imagens, gráficos, diagramas SmartArt, mapas mentais, fluxogramas, formas, WordArt, caixas de texto, capitulares, capas, símbolos, links, indicadores e referências cruzadas, além de desenhos e ícones da **Biblioteca de recursos SVG**. Digite equações em LaTeX. Elas aparecem em Cambria Math se a fonte estiver instalada; caso contrário, em STIX Two Math, uma fonte matemática fornecida pelo próprio GladOffice. A opção **Estrutura…** de um mapa mental ou fluxograma aceita texto Mermaid, e **Copiar como Mermaid** entrega o diagrama nesse formato."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Assistente de IA",
-      "text": "Ao adicionar a chave do seu provedor de IA, o assistente aparece e pode escrever, traduzir, resolver comentários e resumir revisões. As edições dele podem ser desfeitas como as suas. Um agente que você executa, como Claude Code ou Codex, também pode trabalhar no documento aberto via MCP ou linha de comando. Remover fundo não precisa de nenhum deles: o modelo faz parte do aplicativo."
+      "text": "Ao adicionar a chave do seu provedor de IA, o assistente aparece e pode escrever, traduzir, resolver comentários e resumir revisões. As edições dele podem ser desfeitas como as suas. Revisão › Traduzir › **Traduzir documento…** traduz o documento inteiro em uma nova cópia ou no próprio arquivo, mantendo o layout e a formatação, com a sua própria lista de termos. Um agente que você executa, como Claude Code ou Codex, também pode trabalhar no documento aberto via MCP ou linha de comando. Remover plano de fundo não precisa de nenhum deles: o modelo faz parte do aplicativo."
+    },
+    {
+      "glyph": "contact",
+      "title": "Mala direta",
+      "text": "Escreva campos como `{{name}}` em uma carta, ou abra uma que tenha os campos de mala direta do próprio Word, e escolha **Arquivo › Mala direta…**. Cole linhas de uma planilha ou abra uma tabela `.xlsx`, `.csv` ou `.tsv`, percorra os registros e gere um único documento com todas as cópias ou arquivos separados em um ZIP. **Etiquetas** preenche uma folha de etiquetas de endereço a partir da primeira célula da tabela."
+    },
+    {
+      "glyph": "mic",
+      "title": "Digite falando",
+      "text": "Página Inicial › Voz › **Ditar** escreve o que você diz depois do cursor, uma frase de cada vez, e para após dois minutos de silêncio. Um modelo de fala roda no seu dispositivo: é baixado uma única vez do próprio site do GladOffice, e a sua voz não é enviada nem armazenada."
+    },
+    {
+      "glyph": "eye",
+      "title": "Verificar acessibilidade",
+      "text": "Revisão › **Verificar acessibilidade** lista o que atrapalha quem usa leitor de tela ou enxerga pouco: imagens sem texto alternativo, níveis de título pulados, tabelas sem linha de cabeçalho, contraste fraco, falta de título ou de idioma. Selecione um item para ir até o local; quando só há uma resposta certa, um botão faz a alteração."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Limites",
       "paragraphs": [
-        "Um documento muito grande abre no Modo de Leitura, e você pressiona Esc para editá-lo. Em documentos grandes, a ortografia não é verificada enquanto você digita até que você a ative em Revisão › Ortografia."
+        "Um documento muito grande abre no Modo de Leitura, e você pressiona Esc para editá-lo. Em documentos grandes, a ortografia não é verificada enquanto você digita até que você a ative em Revisão › Ortografia.",
+        "A mala direta não envia e-mails e não tem condições. Em uma tradução, equações, código, controles de conteúdo bloqueados e texto dentro de imagens ficam no idioma original."
       ]
     }
   ],

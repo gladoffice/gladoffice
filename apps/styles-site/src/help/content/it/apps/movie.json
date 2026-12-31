@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Sottotitoli",
-      "text": "Aggiungi le righe di sottotitoli nella traccia dedicata o importa un file `.srt` o `.vtt`. Puoi esportare in entrambi i formati. **Stile sottotitoli…** imposta carattere, dimensione e colori. Con **Parole pronunciate** e **Parole rimanenti** i sottotitoli si evidenziano parola per parola. I sottotitoli vengono impressi nel video esportato; **File di sottotitoli (.srt)** salva anche un `.srt` accanto al video."
+      "text": "Aggiungi le righe di sottotitoli nella traccia dedicata o importa un file `.srt` o `.vtt`, ed esporta in entrambi i formati. **Trascrivi parlato…** nel menu della traccia le scrive a partire da ciò che viene detto nel video, fino a un’ora, con un modello di riconoscimento vocale che funziona sul tuo dispositivo e si scarica una sola volta. **Stile dei sottotitoli…** imposta carattere, dimensione e colori, con **Parole già pronunciate** e **Parole da pronunciare** per sottotitoli che si illuminano parola per parola. I sottotitoli vengono impressi nel video esportato, e **File di sottotitoli (.srt)** salva anche un `.srt` accanto al video, con un nome che evita a un lettore di mostrare i sottotitoli due volte."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Modelli con audio",
-      "text": "Parti da un modello video orizzontale, per dispositivi mobili o per storie. Musica, effetti sonori e sottotitoli sono inclusi."
+      "text": "Parti da un modello video orizzontale, per dispositivi mobili o per storie. Musica, effetti sonori e sottotitoli sono inclusi. Funziona anche un modello di presentazione: ogni diapositiva diventa una scena, con le animazioni temporizzate."
+    },
+    {
+      "glyph": "music",
+      "title": "Foto montate a ritmo di musica",
+      "text": "**Video da foto e musica…** nel pannello Caricamenti crea scene da un massimo di 200 foto e le cambia a tempo con la musica. Scegli un brano dalla libreria o un tuo file; un video che ha già la musica viene montato su quella. Ogni scena riceve un lento movimento di camera e tutto è modificabile. In un tuo file il ritmo viene individuato sul tuo dispositivo, senza AI. Se nei primi 45 secondi non se ne sente uno, le foto cambiano a intervalli regolari e un messaggio lo segnala."
     },
     {
       "glyph": "file-code",
       "title": "Composizioni HTML per sviluppatori",
       "text": "Esporta una composizione HyperFrames (HTML) o un progetto Remotion pronto da eseguire per continuare a lavorare al video come codice."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Registra lo schermo",
+      "text": "Elementi › Video e audio › **Registrazione schermo** registra uno schermo, una finestra o una scheda per un massimo di 10 minuti come scena a sé, con microfono e videocamera se li scegli. **Ingrandisci dove succede qualcosa** aggiunge zoom nei punti più attivi, che puoi spostare o eliminare sulla linea temporale."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Video di grafici da una tabella",
+      "text": "Una gara a barre, colonne che crescono, una linea che si disegna o un anello nascono dall’[app Foglio di calcolo](apps/sheet): selezionaci la tabella e scegli Inserisci › Grafici › **Video del grafico**. Il video si apre qui con un titolo iniziale e un fotogramma di chiusura, tutto modificabile."
     }
   ],
   "sections": [

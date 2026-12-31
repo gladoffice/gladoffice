@@ -3,7 +3,7 @@
   "description": "Đổi phụ đề WebVTT .vtt sang SubRip .srt cho trình sửa video, trình phát và TV. Miễn phí, trong trình duyệt, không tải lên. Nội dung bị bỏ và lý do.",
   "h1": "Đổi VTT sang SRT",
   "lead": "Đổi phụ đề WebVTT, chẳng hạn từ video web hoặc bản ghi, thành tệp SRT mà trình sửa video, trình phát và TV đọc được. Các đoạn phụ đề giữ thời gian và văn bản.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Vì sao nên đổi VTT sang SRT",
     "text": "WebVTT là định dạng phụ đề của web, nhưng nhiều trình sửa video, trình phát máy tính, TV và biểu mẫu tải lên yêu cầu tệp SubRip `.srt`. SRT đơn giản hơn trong hai loại và được đọc gần như mọi nơi."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở tệp VTT",
-      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.vtt`, hoặc thả tệp vào cửa sổ."
+      "text": "Nhấn **Mở Phụ đề** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.vtt`, hoặc thả tệp vào cửa sổ."
     },
     {
       "title": "Lưu dưới dạng SRT",
-      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề SubRip (.srt)** trong danh sách Loại tệp."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề SubRip (.srt)**. Khi định dạng mới không chứa được thứ gì đó, ứng dụng sẽ nêu rõ trước."
     },
     {
       "title": "Chọn nơi lưu",
@@ -53,7 +53,7 @@
       "text": "Bỏ phần đầu `WEBVTT` và các khối `NOTE`, `STYLE`, `REGION`."
     },
     {
-      "text": "Các dòng kết thúc bằng LF. Nếu trình phát cũ cần CRLF của Windows, mở tệp mới và chọn CRLF trong bộ chọn ký tự xuống dòng trên thanh trạng thái."
+      "text": "Các dòng kết thúc bằng LF. Nếu trình phát cũ cần CRLF của Windows, hãy mở tệp mới trong Mã và văn bản rồi chọn CRLF trên thanh trạng thái."
     }
   ],
   "sections": [
@@ -70,6 +70,6 @@
     "formats/srt",
     "formats/webm",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

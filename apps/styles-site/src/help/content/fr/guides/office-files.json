@@ -17,6 +17,9 @@
         },
         {
           "text": "Les listes de polices affichent les polices courantes de votre appareil sans demander d’autorisation. Dans Chrome et Edge, le bouton **Afficher toutes les polices de cet appareil** demande une seule fois l’accès à toutes les polices installées."
+        },
+        {
+          "text": "Quand vous exportez un tel fichier en PDF, en image ou en page web, GladOffice nomme les polices qu’il va remplacer et demande votre accord avant de continuer. Il ne le demande qu’une fois par document ouvert. Les fichiers Word, Excel et PowerPoint conservent les noms de polices\u00a0: les enregistrer ne demande rien."
         }
       ]
     },

@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Altri pacchetti per Linux, un `.rpm` e un Flatpak, arriveranno con la versione Beta. Fino ad allora l’AppImage funziona su Fedora e altri sistemi.",
+          "text": "Altri pacchetti per Linux, un `.rpm` e un Flatpak, sono in arrivo. Fino ad allora l’AppImage funziona su Fedora e altri sistemi.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Tutto ciò che serve per aprire, convertire e salvare un documento è dentro l’app: il convertitore di documenti, il riconoscimento del testo in tutte le 21 lingue e **Rimuovi sfondo**. Niente di tutto questo viene scaricato al primo utilizzo."
         },
         {
-          "text": "Nell’editor di immagini, **Riduzione rumore intelligente** scarica invece il suo modello dal sito di GladOffice al primo utilizzo."
+          "text": "La **Riduzione rumore intelligente** dell’editor di immagini e il riconoscimento vocale (**Trascrivi parlato…**, **Dettatura**) scaricano invece il loro modello dal sito di GladOffice al primo utilizzo."
         },
         {
           "text": "Modelli, immagini della libreria e font di GladOffice arrivano ancora dai siti di GladOffice al primo utilizzo e restano nella cache dell’app. Un documento che usa solo i font del tuo sistema e nessuna immagine della libreria funziona del tutto senza connessione."
@@ -60,7 +60,16 @@
           "text": "Se avvii GladOffice mentre è già aperto, i file passano alla finestra aperta."
         },
         {
-          "text": "La riga delle schede è la barra del titolo della finestra, con i propri pulsanti per ridurre a icona, ingrandire e chiudere."
+          "text": "La riga delle schede è la barra del titolo della finestra e contiene i pulsanti per ridurre a icona, ingrandire e chiudere. In Windows 11, punta il pulsante di ingrandimento per scegliere un layout di ancoraggio."
+        },
+        {
+          "text": "La **barra rapida** converte e apre file da qualsiasi programma: premi Ctrl+Alt+Spazio (⌃⌥⌘Spazio su Mac) mentre GladOffice è in esecuzione, poi digita quello che vuoi o trascina un file. Il nuovo file viene scritto accanto al vecchio. Impostazioni › **Barra rapida** cambia la scorciatoia o la disattiva."
+        },
+        {
+          "text": "**Converti con GladOffice…** si trova nel menu del clic destro dei file in Windows (in Windows 11 sotto **Mostra altre opzioni**) e, con il `.deb`, nei gestori di file di KDE e Cinnamon."
+        },
+        {
+          "text": "In una presentazione, **Telecomando** trasforma un telefono sulla stessa rete in un telecomando con le tue note e un puntatore laser ([Presentazione](apps/slides))."
         }
       ]
     },

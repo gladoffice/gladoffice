@@ -55,7 +55,7 @@
     {
       "h2": "Co aplikacja Obraz robi z TIFF",
       "paragraphs": [
-        "Aplikacja Obraz odczytuje TIFF własnym czytnikiem, ładowanym z witryny GladOffice przy pierwszym otwarciu takiego pliku. Dzięki temu TIFF otwiera się w każdej przeglądarce, z kompresją lub bez. W pliku wielostronicowym otwiera się największa strona; pozostałe nie są otwierane. Edytor pracuje z 8 bitami na kanał.",
+        "Aplikacja Obraz odczytuje TIFF własnym czytnikiem, ładowanym z witryny GladOffice przy pierwszym otwarciu takiego pliku. Dzięki temu TIFF otwiera się w każdej przeglądarce, z kompresją lub bez. W pliku wielostronicowym otwiera się największa strona; pozostałe nie są otwierane. Na ekranie i przy malowaniu używa 8 bitów na kanał.",
         "Zapis TIFF tworzy pojedynczy obraz RGBA z przezroczystością, bez kompresji, chyba że wybierzesz LZW lub Deflate w opcji **Kompresja** w Zapisz jako. Nieskompresowany zapis zachowuje każdy piksel, ale tworzy duże pliki: obraz 4000 × 3000 px zajmuje około 48 MB. LZW i Deflate też są bezstratne i dają znacznie mniejsze pliki."
       ]
     }
@@ -90,7 +90,7 @@
     },
     {
       "q": "Czy aplikacja Obraz zachowuje 16-bitowe pliki TIFF lub TIFF w CMYK?",
-      "a": "Nie. Pracuje w RGB z 8 bitami na kanał, więc 16-bitowy TIFF lub TIFF w CMYK jest konwertowany przy otwarciu i zapisywany jako 8-bitowy RGB."
+      "a": "16-bitowy TIFF zapisuje się w 16 bitach, gdy jedynymi zmianami są warstwy dopasowania Jasność/kontrast, Poziomy, Krzywe, Odwróć kolory albo Temperatura i odcień. Każda inna edycja daje 8 bitów. TIFF w CMYK jest przy otwarciu konwertowany do RGB."
     },
     {
       "q": "Czy mogę otwierać pliki TIFF bezpośrednio z komputera?",

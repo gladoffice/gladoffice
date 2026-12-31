@@ -58,7 +58,10 @@
           "text": "**Enkripsi.** PDF terlindungi meminta kata sandi saat dibuka dan mempertahankannya saat disimpan. Lindungi › Kata sandi menambahkan enkripsi AES-256 beserta izin; Hapus keamanan menghapusnya."
         },
         {
-          "text": "**Metadata.** Judul, penulis, dan properti dokumen lain. Lindungi › Hapus metadata membersihkannya sebelum berkas dibagikan."
+          "text": "**Metadata.** Judul, penulis, dan properti dokumen lain. Lindungi › Hapus metadata membersihkannya sebelum berkas dibagikan, dan Lindungi › Hapus data tersembunyi mencantumkan komentar, lampiran, data formulir, dan skrip, lalu menulis ulang berkas tanpa semua itu."
+        },
+        {
+          "text": "**Tag untuk pembaca layar.** PDF bertag menyatakan mana judul, daftar, atau tabel, dan urutan membacanya. Aplikasi PDF menunjukkan apa yang kurang di Properti dokumen, tempat Anda bisa menulis teks alternatif gambar dan mengatur urutan Tab. Aplikasi tidak menambahkan tag ke berkas yang tidak memilikinya."
         }
       ]
     },

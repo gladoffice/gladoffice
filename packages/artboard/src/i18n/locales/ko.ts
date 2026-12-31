@@ -1131,6 +1131,7 @@ export default {
   'Record the presentation': '프레젠테이션 녹화',
   'Recorded: {time}, {size} in this presentation': '녹화됨: {time}, 프레젠테이션에 {size} 추가',
   'Record slide {n} again': '{n}번 슬라이드 다시 녹화',
+  'Camera|webcam': '카메라',
   'Camera picture': '카메라 영상',
   'Remove camera picture': '카메라 영상 제거',
   'Times of the clicks': '클릭 시점',

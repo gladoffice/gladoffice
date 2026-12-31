@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Chaque pixel de la plus grande page du TIFF, sans perte, à 8 bits par canal."
+      "text": "Chaque pixel de la plus grande page du TIFF, sans perte."
     },
     {
       "text": "La transparence, si le TIFF possède un canal alpha."
@@ -31,13 +31,13 @@
       "text": "Seule la plus grande page d’un TIFF multipage est convertie."
     },
     {
-      "text": "Un TIFF de 16 bits devient un PNG de 8 bits : la profondeur tonale supplémentaire utile à la retouche photo est perdue."
+      "text": "Un TIFF 16 bits devient un PNG 16 bits tant que vous ajoutez seulement des calques de réglage comme Niveaux ou Courbes. Peindre, rogner ou toute autre modification, la Conversion par lot et certains fichiers, comme un TIFF pivoté ou ouvert en réduction, donnent 8 bits par canal."
     },
     {
       "text": "Les grandes images sont réduites à l’ouverture. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
     },
     {
-      "text": "Les balises TIFF comme la résolution (dpi) et EXIF ne sont pas copiées ; les données XMP et un profil colorimétrique RVB le sont."
+      "text": "Les balises TIFF comme la résolution (dpi) et EXIF ne sont pas copiées\u00a0; les données XMP et un profil colorimétrique RVB le sont."
     }
   ],
   "sections": [

@@ -23,7 +23,7 @@
     {
       "glyph": "scaling",
       "title": "Cambia a cualquier tamaño",
-      "text": "Un diseño nuevo se abre en A4 vertical y, mientras la página está vacía, también puedes elegir A4 horizontal, Cuadrado y **Más**. Con Archivo › Cambiar tamaño del diseño puedes cambiar el formato de una página, por ejemplo, convertir un folleto A4 en una publicación cuadrada. La lista muestra cada tamaño una sola vez, con los formatos de papel primero y un selector Vertical / Horizontal. Las reglas indican el tamaño real en pulgadas: una página A4 mide 8,27 pulgadas de ancho."
+      "text": "Un diseño nuevo se abre en A4 vertical y, mientras la página está vacía, también puedes elegir A4 horizontal, Cuadrado y **Más**. Con Archivo › Cambiar tamaño del diseño puedes cambiar el formato de una página, por ejemplo, convertir un folleto A4 en una publicación cuadrada. **Escalar el contenido para ajustarlo** mantiene la página como un solo dibujo; la otra opción vuelve a distribuir los elementos para la nueva forma. La lista muestra cada tamaño una sola vez, con los formatos de papel primero y un selector Vertical / Horizontal. Las reglas indican el tamaño real en pulgadas: una página A4 mide 8,27 pulgadas de ancho."
     },
     {
       "glyph": "table",
@@ -41,9 +41,19 @@
       "text": "En Bibliotecas, dentro del panel Elementos, la **Biblioteca de imágenes** y la **Biblioteca de recursos vectoriales SVG** permiten insertar imágenes y dibujos editables. El panel también ofrece conjuntos de iconos con buscador y un código QR para un enlace o texto. La opción **Reemplazar** de una imagen sugiere imágenes de la biblioteca."
     },
     {
+      "glyph": "images",
+      "title": "Páginas a partir de tus fotos",
+      "text": "**De fotos a páginas…**, en el panel Subidas, maqueta hasta 200 fotos, de una a tres por página, sobre un fondo con colores tomados de ellas. Funciona en tu dispositivo sin IA y después puedes mover o recortar cada foto."
+    },
+    {
       "glyph": "chart-column",
       "title": "Gráficos y tablas",
-      "text": "Inserta gráficos y tablas y cambia los números de un gráfico con **Editar datos**."
+      "text": "Inserta gráficos, tablas, mapas mentales y diagramas de flujo, y cambia los números de un gráfico con **Editar datos**. **Crear una infografía**, en la barra de herramientas de una tabla seleccionada, la convierte en un gráfico, cifras grandes, una cronología o tarjetas. Solo ofrece las opciones en las que cabe todo el texto de la tabla y no necesita IA."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Mapas mentales y diagramas de flujo",
+      "text": "La tecla Tab añade un nodo debajo del seleccionado e Intro, uno al lado, y el diagrama se organiza solo. Arrastra un nodo sobre otro para mover allí toda su rama. **Contraer rama** oculta lo que hay bajo un nodo y muestra cuántos nodos son; haz clic en el número para abrirla. **Esquema…** presenta el diagrama como texto editable, también admite texto `flowchart` y `mindmap` de Mermaid e indica lo que ha tenido que omitir. **Copiar como Mermaid** copia el diagrama como texto de Mermaid."
     },
     {
       "glyph": "film",
@@ -74,6 +84,31 @@
       "glyph": "type",
       "title": "Fuentes en cualquier ordenador",
       "text": "La lista incluye las fuentes de GladOffice, servidas desde nuestro propio sitio, y las de tu dispositivo. Las plantillas solo usan fuentes de GladOffice, por lo que un diseño se ve igual en cualquier ordenador."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Folletos plegados",
+      "text": "Archivo › Cambiar tamaño del diseño tiene una lista **Pliegue**: pliegue simple, pliegue envolvente (tríptico), pliegue en Z, pliegue en ventana, pliegue en acordeón y pliegue en cruz. El lienzo muestra las líneas de pliegue, una zona segura y el nombre de cada panel, y **Vista previa del plegado…**, en el menú de la página, pliega la hoja en pantalla. Para la imprenta, un PDF puede llevar **Marcas de corte y sangrado**, con 3 mm de sangrado."
+    },
+    {
+      "glyph": "palette",
+      "title": "Tu logotipo y tus colores",
+      "text": "**Usar un logo…**, en el panel Diseño, da a una plantilla los colores de tu logotipo y lo coloca donde la plantilla muestra un nombre de marca. **Importar DESIGN.md…** toma los colores y las fuentes de un archivo de diseño."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Revisar diseño",
+      "text": "**Archivo › Revisar diseño** recorre las páginas en busca de texto cortado, demasiado pequeño o difícil de leer, elementos que casi están alineados, imágenes deformadas y texto de ejemplo que se haya quedado. Funciona en tu dispositivo y no necesita IA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistente de IA e imágenes generadas",
+      "text": "Cuando conectas tu propio proveedor de IA, el asistente puede crear y modificar un diseño, y **Traducir documento…** hace una copia en otro idioma. **Generar imagen** dibuja una imagen a partir de tu descripción con OpenAI, Google Gemini u OpenRouter, o cambia la imagen del marco seleccionado, que entonces también se envía. El cuadro de diálogo indica quién la recibe y advierte que el proveedor cobra por ello."
+    },
+    {
+      "glyph": "camera",
+      "title": "Foto animada",
+      "text": "Selecciona una foto y elige **Foto animada** para que se mueva en bucle: el agua ondea, las nubes pasan, el sol brilla y el sujeto principal permanece quieto. Pinta dónde están el agua y el cielo, deja que **Detectar** los busque en tu dispositivo o usa **Seleccionar en el editor de imágenes…** para marcarlos con sus herramientas de selección. El movimiento se reproduce en una presentación y en un vídeo o sitio web exportado, y PowerPoint lo recibe como un vídeo en bucle; un PNG, JPG o PDF lleva la foto fija."
     }
   ],
   "sections": [

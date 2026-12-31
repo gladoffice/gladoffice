@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Konwersja danych i napisów",
-      "text": "Plik › Zapisz jako… konwertuje JSON, YAML, TOML i XML między sobą (XML tylko do JSON lub YAML), zapisuje CSV z JSON lub YAML, odczytuje CSV i TSV do JSON, YAML lub XML oraz zamienia napisy SRT na WebVTT i odwrotnie. Plik z błędną składnią nie jest zapisywany, a wiersz stanu wyjaśnia powód. Zobacz [CSV na JSON](convert/csv-to-json) i [XML na YAML](convert/xml-to-yaml)."
+      "text": "Plik › Zapisz jako… konwertuje JSON, YAML, TOML i XML między sobą (XML tylko do JSON lub YAML), zapisuje CSV z JSON lub YAML, odczytuje CSV i TSV do JSON, YAML lub XML oraz zamienia napisy SRT na WebVTT i odwrotnie. Pliki napisów otwierają się najpierw w [aplikacji Napisy](apps/subtitles), która zapisuje więcej formatów. Plik z błędną składnią nie jest zapisywany, a wiersz stanu wyjaśnia powód. Zobacz [CSV na JSON](convert/csv-to-json) i [XML na YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "AI czyta i edytuje plik",
       "text": "Po dodaniu klucza własnego dostawcy AI asystent może odczytywać i edytować otwarty plik. To samo może robić agent podłączony przez MCP lub wiersz poleceń. Ich zmiany można cofać jak zwykłe edycje."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Otwieranie folderu jako projektu",
+      "text": "Przycisk **Projekt** na pasku narzędzi pokazuje folder z komputera jako drzewo plików. Otwieraj jego pliki tekstowe w kartach, edytuj je, dodawaj, zmieniaj nazwy lub usuwaj pliki i zapisuj je z powrotem w folderze. Wymaga Chrome, Edge lub aplikacji komputerowej; `.git` i `node_modules` pozostają ukryte."
     }
   ],
   "sections": [

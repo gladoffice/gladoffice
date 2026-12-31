@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Setiap piksel halaman terbesar TIFF tanpa kehilangan data, pada 8 bit setiap saluran."
+      "text": "Setiap piksel halaman terbesar TIFF, tanpa kehilangan data."
     },
     {
       "text": "Ketelusan apabila TIFF mempunyai saluran alfa."
@@ -31,7 +31,7 @@
       "text": "Hanya halaman terbesar TIFF berbilang halaman ditukar."
     },
     {
-      "text": "TIFF 16 bit menjadi PNG 8 bit, jadi kedalaman tona tambahan untuk menyunting foto hilang."
+      "text": "TIFF 16 bit menjadi PNG 16 bit selagi anda hanya menambah lapisan pelarasan seperti Aras atau Lengkung. Melukis, memangkas atau suntingan lain, Tukar kelompok, dan sesetengah fail, seperti TIFF yang diputar atau yang dibuka dalam skala diperkecil, menghasilkan 8 bit bagi setiap saluran."
     },
     {
       "text": "Imej besar dikecilkan apabila dibuka. Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."

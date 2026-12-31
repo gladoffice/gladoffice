@@ -1136,6 +1136,7 @@ export default {
   'Record the presentation': 'प्रस्तुति रिकॉर्ड करें',
   'Recorded: {time}, {size} in this presentation': 'रिकॉर्डिंग: {time}, इस प्रस्तुति में {size}',
   'Record slide {n} again': 'स्लाइड {n} फिर रिकॉर्ड करें',
+  'Camera|webcam': 'कैमरा',
   'Camera picture': 'कैमरा इमेज',
   'Remove camera picture': 'कैमरा इमेज हटाएँ',
   'Times of the clicks': 'क्लिक के समय',

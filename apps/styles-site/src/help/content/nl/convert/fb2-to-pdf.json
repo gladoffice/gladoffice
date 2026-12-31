@@ -37,6 +37,9 @@
     },
     {
       "text": "Titel, auteurs en taal in de PDF-eigenschappen."
+    },
+    {
+      "text": "Verwijzingen die naar hun noot leiden, en een bladwijzer voor elke sectie van de inhoudsopgave."
     }
   ],
   "changes": [

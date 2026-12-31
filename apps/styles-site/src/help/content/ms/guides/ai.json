@@ -53,7 +53,7 @@
     {
       "h2": "Data yang dihantar dan bila dihantar",
       "paragraphs": [
-        "**Hantar** dalam panel AI, **Uji sambungan** dan **Gunakan tetapan ini** menghubungi penyedia anda, terus daripada peranti anda. Membuka panel, menukar tab atau menukar bahasa tidak menghantar apa-apa. Penyedia mungkin mengenakan caj untuk setiap permintaan."
+        "**Hantar** dalam panel AI, **Uji sambungan**, **Gunakan tetapan ini** dan arahan AI yang anda tekan sendiri, seperti **Terjemah**, **Semak ejaan** atau **Jana**, menghubungi penyedia anda, terus daripada peranti anda. Membuka panel, menukar tab atau menukar bahasa tidak menghantar apa-apa. Penyedia mungkin mengenakan caj untuk setiap permintaan."
       ],
       "list": [
         {
@@ -67,6 +67,12 @@
         },
         {
           "text": "Setiap perubahan yang dibuat oleh AI ialah suntingan biasa yang boleh dibatalkan dengan Buat asal. **Buat asal seluruh pelaksanaan** membatalkan semua perubahan dalam satu pelaksanaan jika itulah perubahan terakhir. Sebelum memadamkan atau menulis ganti banyak kandungan, panel meminta izin dengan pilihan **Benarkan sekali** dan **Tolak**."
+        },
+        {
+          "text": "**Terjemah dokumen…** dalam Dokumen, Hamparan, Persembahan, Reka bentuk dan PDF menghantar teks seluruh fail."
+        },
+        {
+          "text": "**Jana gambar…** dan **Isian generatif…** berfungsi dengan OpenAI dan Google Gemini, dan yang pertama juga dengan OpenRouter. Penyedia menerima perihalan anda, bagi isian juga bahagian gambar di sekeliling pilihan, dan gambar itu sendiri apabila anda meminta untuk mengubahnya. Ia mengenakan caj bagi setiap gambar, dan tiada apa-apa yang dihantar sebelum anda menekan **Jana**. Apabila pembantu mahukan gambar, ia bertanya kepada anda dahulu."
         }
       ]
     },
@@ -103,7 +109,7 @@
           "text": "Di web, ejen setempat memerlukan sambungan pelayar dan penyambung GladOffice. Aplikasi desktop memerlukan penyambung. Tetapan AI memaparkan perintah untuk menyediakan penyambung, `npx gladoffice setup`. Aplikasi mudah alih tidak menyediakan ejen setempat."
         },
         {
-          "text": "Semak ejaan dan Terjemah slaid pada bar alat slaid menghantar permintaan terus kepada penyedia. Oleh itu, kedua-duanya disembunyikan apabila ejen setempat digunakan sebagai penyedia."
+          "text": "Semak ejaan, Terjemahkan slaid, Terjemah dokumen dan Jana gambar menghubungi penyedia secara terus, jadi semuanya disembunyikan apabila ejen setempat ialah penyedianya."
         }
       ]
     },
@@ -120,14 +126,14 @@
           "text": "Tetingkap menunjukkan arahan AI, yang boleh anda ubah dan salin semula dengan **Salin semula**. Tetingkap tertutup sendiri selepas 5 saat kecuali jika anda menghalakan penuding kepadanya atau menaip di dalamnya. Jika penyalinan gagal, tetingkap akan memaklumkan anda dan kekal terbuka."
         },
         {
-          "text": "Alat AI anda memerlukan penyambung GladOffice yang disediakan dengan `npx gladoffice setup`, dan tab GladOffice mesti kekal terbuka. Jika alat tidak dapat mencapai tab itu, arahan AI meminta alat tersebut memberitahu anda cara menyambung. Semak ejaan, Terjemah slaid dan Jana kod semantik disembunyikan untuk penyedia ini, seperti apabila menggunakan ejen setempat. Aplikasi mudah alih tidak menawarkan pilihan ini."
+          "text": "Alat AI anda memerlukan penyambung GladOffice, yang disediakan dengan `npx gladoffice setup`, dan tab GladOffice mesti kekal terbuka; apabila alat tidak dapat mencapai tab itu, prom memintanya memberitahu anda cara menyambung. Arahan yang menghubungi penyedia secara terus, seperti Semak ejaan dan Jana kod semantik, disembunyikan untuk penyedia ini, sama seperti dengan ejen setempat. Aplikasi mudah alih tidak menawarkannya."
         }
       ]
     },
     {
       "h2": "Model AI terbina dalam",
       "paragraphs": [
-        "Beberapa alat menjalankan model AI pada peranti anda. Dalam pelayar, setiap model dimuat turun sekali daripada laman milik GladOffice apabila anda pertama kali menggunakan alatnya. Selepas itu, model boleh digunakan di luar talian. Aplikasi desktop sudah dilengkapi dengan model tersebut. Model ini tidak memerlukan penyedia AI dan berasingan daripada pembantu AI."
+        "Beberapa alat menjalankan model AI pada peranti anda. Dalam pelayar, setiap model dimuat turun sekali daripada laman GladOffice sendiri, kali pertama anda menggunakan alatnya, dan berfungsi di luar talian selepas itu. Aplikasi desktop sudah mengandunginya, kecuali Pengurangan hingar pintar dan pengecaman pertuturan, yang dimuat turun dengan cara yang sama. Ia tidak memerlukan penyedia AI dan berasingan daripada pembantu AI."
       ],
       "list": [
         {
@@ -141,6 +147,12 @@
         },
         {
           "text": "Penukaran teks kepada pertuturan dalam bahasa Cina dan Inggeris menghasilkan suara daripada teks anda. Gunakan **Sisipkan pertuturan…** dalam [aplikasi Audio](apps/audio) dan **Jana narasi daripada teks…** pada trek Suara dalam [Video](apps/movie)."
+        },
+        {
+          "text": "Pengecaman pertuturan menulis apa yang diperkatakan: **Transkripsikan pertuturan…** dalam [Video](apps/movie) dan [aplikasi Audio](apps/audio), serta Laman Utama › Suara › **Imlak** dalam [aplikasi Dokumen](apps/doc). Rakaman tidak meninggalkan peranti anda."
+        },
+        {
+          "text": "**Pembesaran dan penambahbaikan pintar…** dan **Pengurangan hingar pintar** dalam [aplikasi Imej](apps/image) membesarkan gambar atau membuang hingar daripadanya."
         }
       ]
     }

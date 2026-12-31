@@ -1,0 +1,85 @@
+{
+  "title": "Fichier ASS\u00a0: définition et modification | GladOffice",
+  "description": "Un fichier .ass contient des sous-titres avec polices, couleurs, positions et karaoké. Découvrez son contenu, modifiez texte et temps dans votre navigateur, convertissez en SRT ou VTT.",
+  "h1": "ASS",
+  "name": "Sous-titres Advanced SubStation Alpha",
+  "lead": "L’ASS est un format de sous-titres avec mise en forme\u00a0: chaque ligne peut avoir sa police, sa couleur, sa place dans l’image et son effet. Il est courant pour les anime et le karaoké.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ass`\u00a0; l’ancienne version est `.ssa`"
+    },
+    {
+      "label": "Créé par",
+      "value": "SubStation Alpha puis Aegisub, des éditeurs de sous-titres pour Windows"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte brut en sections"
+    },
+    {
+      "label": "Précision temporelle",
+      "value": "Un centième de seconde"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ce qu’il contient",
+      "paragraphs": [
+        "`[Script Info]` contient le titre et la taille d’image à laquelle les positions se rapportent. `[V4+ Styles]` nomme les styles avec leurs polices, couleurs et marges. `[Events]` compte une ligne `Dialogue:` par sous-titre, avec ses temps, son style et son texte\u00a0; les lignes `Comment:` ne sont pas affichées.",
+        "Des codes entre accolades changent une partie d’une ligne\u00a0: `{\\i1}` démarre l’italique, `{\\an8}` place la ligne en haut, `{\\k50}` minute une syllabe pour le karaoké. `\\N` coupe la ligne. Des polices peuvent être intégrées au fichier."
+      ]
+    },
+    {
+      "h2": "Ce que fait l’application Sous-titres avec l’ASS",
+      "list": [
+        {
+          "text": "Modifie le texte et les temps. Les codes restent visibles dans le texte."
+        },
+        {
+          "text": "Conserve les styles, les commentaires et les polices intégrées tels qu’ils sont dans le fichier. Un nouveau sous-titre prend le style du précédent."
+        },
+        {
+          "text": "Ne recherche les chevauchements qu’à l’intérieur d’un même style, car textes d’écran et paroles s’affichent souvent ensemble."
+        },
+        {
+          "text": "Enregistre en SRT, WebVTT et les autres formats avec l’italique, le gras et le soulignement. Les styles, positions et effets sont annoncés comme perdus avant l’enregistrement."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Modifie les lignes et les temps, et les convertit en SRT, WebVTT, SBV, TTML ou LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Styles", "Position", "Lu par"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": [
+          "Polices, couleurs, effets",
+          "N’importe où",
+          "Lecteurs sur ordinateur comme VLC et mpv"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Balises simples dans de nombreux lecteurs", "Aucune", "Presque partout"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["Classes et CSS", "Réglages du sous-titre", "Navigateurs web"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "GladOffice peut-il afficher les polices et les couleurs d’un fichier ASS\u00a0?",
+      "a": "Non. L’application Sous-titres montre les codes dans le texte et les mots seuls sur l’image. Un lecteur comme VLC ou mpv dessine les styles, et GladOffice les conserve pour lui à l’enregistrement."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

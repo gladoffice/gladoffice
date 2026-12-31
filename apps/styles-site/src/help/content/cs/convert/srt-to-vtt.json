@@ -3,7 +3,7 @@
   "description": "Převeďte titulky SubRip .srt na WebVTT .vtt pro přehrávače HTML5. Zdarma v prohlížeči, bez nahrávání. Časy, kurzíva a zalomení řádků zůstanou.",
   "h1": "Převod SRT na VTT",
   "lead": "Převeďte titulky SubRip na WebVTT, formát titulků, který prohlížeče přehrávají pomocí prvku HTML `<track>`. Časování a text zůstanou stejné.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Proč převádět SRT na VTT",
     "text": "SRT je nejběžnější soubor titulků, ale prohlížeče ho na webové stránce nepřehrávají. Prvek HTML `<track>` čte WebVTT, takže video na webu potřebuje titulky jako `.vtt`."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otevřete soubor SRT",
-      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.srt`, nebo ho přetáhněte do okna."
+      "text": "Na této stránce stiskněte **Otevřít Titulky**, zvolte Soubor › Otevřít… a vyberte soubor `.srt`, nebo ho přetáhněte do okna."
     },
     {
       "title": "Uložte jako VTT",
-      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **Titulky WebVTT (.vtt)**."
+      "text": "Zvolte Soubor › Uložit jako… a pak **Titulky WebVTT (.vtt)**. Pokud nový formát něco neumí uchovat, aplikace to nejprve vyjmenuje."
     },
     {
       "title": "Vyberte místo uložení",
@@ -63,7 +63,7 @@
     {
       "h2": "Staré soubory SRT v jiných kódováních",
       "paragraphs": [
-        "Mnoho SRT bylo uloženo ve starším kódování, například Windows-1252, GB18030 nebo Big5. Aplikace Kód a text při otevření rozpozná kódování a zobrazí ho ve stavovém řádku. Pokud znaky vypadají chybně, před převodem pomocí výběru kódování ve stavovém řádku znovu otevřete soubor se správným kódováním. VTT je vždy UTF-8, jak prohlížeče očekávají."
+        "Mnoho SRT bylo uloženo ve starším kódování, například Windows-1252, GB18030 nebo Big5. Aplikace Titulky zobrazuje použité kódování ve stavovém řádku. Pokud znaky vypadají chybně, před úpravami nebo převodem tam vyberte správné. VTT je vždy UTF-8, jak prohlížeče očekávají."
       ]
     }
   ],
@@ -74,7 +74,7 @@
     },
     {
       "q": "Co když můj SRT obsahuje poškozený titulek?",
-      "a": "Blok bez platného časového řádku nebo s koncovým časem, který není pozdější než počáteční, se přeskočí. Ostatní titulky se převedou."
+      "a": "Titulek, jehož čas nelze přečíst, se vynechá a aplikace to před uložením oznámí. Titulek, který končí dřív, než začne, je označen v tabulce; před převodem ho opravte, protože se zapíše tak, jak je."
     }
   ],
   "related": [
@@ -83,6 +83,6 @@
     "formats/vtt",
     "formats/mp4",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

@@ -33,6 +33,9 @@
     },
     {
       "text": "Diagramas Mermaid e WaveDrom como imagens, renderizados como na prévia."
+    },
+    {
+      "text": "Notas de rodapé escritas como `[^1]`, como notas de rodapé reais do Word."
     }
   ],
   "changes": [

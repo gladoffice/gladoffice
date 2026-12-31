@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "Wat Code en tekst met SRT doet",
+      "h2": "Wat de app Ondertitels met SRT doet",
       "list": [
         {
-          "text": "Opent het bestand als platte tekst, zodat je een typefout kunt corrigeren, een tijd wijzigen of een regel splitsen. Zoeken en vervangen met reguliere expressies helpt bij meerdere ondertitels tegelijk."
+          "text": "Toont de ondertitels in een tabel om de tekst te corrigeren, regels te splitsen en samen te voegen en de tijden te verschuiven, uit te rekken of te synchroniseren naast de gekoppelde video."
         },
         {
-          "text": "Leest bestanden in UTF-8, UTF-16 en oudere coderingen zoals GBK, Big5 of Windows-1252, die oudere ondertitelbestanden vaak gebruiken, en slaat ze standaard op als UTF-8."
+          "text": "Leest bestanden in UTF-8, UTF-16 en oudere coderingen zoals GBK, Big5 of Windows-1252, die oudere ondertitelbestanden vaak gebruiken, en slaat een bewerkt bestand op in de codering die het had."
         },
         {
-          "text": "Bestand › Opslaan als… › WebVTT-ondertitels (.vtt) zet het bestand om. Tijden krijgen een `.` voor de milliseconden, ondertitelnummers verdwijnen en `<i>`, `<b>` en `<u>` blijven behouden; andere tags zoals `<font>` worden verwijderd."
+          "text": "Bestand › Opslaan als… › WebVTT-ondertitels (.vtt) zet het bestand om, en ASS, SBV, TTML en LRC staan in dezelfde lijst. Tijden krijgen een `.` voor de milliseconden, ondertitelnummers verdwijnen en `<i>`, `<b>` en `<u>` blijven behouden; andere tags zoals `<font>` worden verwijderd."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Beperkingen",
       "list": [
         {
-          "text": "Er is geen tijdlijn of videovoorbeeld: je bewerkt de tijden als tekst."
+          "text": "Kleuren en posities in tags zoals `<font>` of `{\\an8}` blijven in het bestand, maar worden niet op het beeld getoond."
         },
         {
           "text": "De speler van de [Video-app](apps/video) laadt geen ondertitelbestanden die naast de video staan."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Bewerkt, timet en controleert de ondertitels naast hun video en slaat ze op in zeven ondertitelformaten."
+    },
+    {
       "app": "text",
-      "text": "Opent en bewaart het als tekst en zet het om naar WebVTT via Bestand › Opslaan als…."
+      "text": "Toont het bestand als platte tekst via Bestand › Openen met, om de onbewerkte ondertitels te bekijken."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Waarom tonen mijn ondertitels vreemde tekens?",
-      "a": "Het bestand is waarschijnlijk opgeslagen in een oudere regionale codering. Klik op de codering in de statusbalk, kies Opnieuw openen met codering en selecteer de juiste. Sla daarna op; het bestand wordt als UTF-8 geschreven."
+      "a": "Het bestand is waarschijnlijk opgeslagen in een oudere regionale codering. Klik, voordat je iets bewerkt, op de codering in de statusregel en kies de juiste."
     },
     {
       "q": "Kan ik alle ondertiteltijden tegelijk verschuiven?",
-      "a": "Nee, er is geen opdracht om tijden te verschuiven of uit te rekken. Je kunt tijden afzonderlijk wijzigen of via Zoeken en vervangen."
+      "a": "Ja. In de app Ondertitels verplaatst Timing › **Tijden verschuiven…** alle ondertitels, of de geselecteerde en alle daarna. **Snelheid wijzigen…** rekt ze uit voor een andere beeldsnelheid."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }

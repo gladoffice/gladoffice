@@ -53,7 +53,7 @@
     {
       "h2": "Co se odesílá a kdy",
       "paragraphs": [
-        "Tlačítka **Odeslat** v panelu AI, **Otestovat připojení** a **Použít toto nastavení** kontaktují vašeho poskytovatele přímo z vašeho zařízení. Otevřením panelu, přepnutím karty ani změnou jazyka se nic neodešle. Poskytovatel může každý požadavek zpoplatnit."
+        "Tlačítka **Odeslat** v panelu AI, **Otestovat připojení**, **Použít toto nastavení** a příkazy AI, které sami spustíte, například **Přeložit**, **Zkontrolovat pravopis** nebo **Vygenerovat**, kontaktují vašeho poskytovatele přímo z vašeho zařízení. Otevřením panelu, přepnutím karty ani změnou jazyka se nic neodešle. Poskytovatel může každý požadavek zpoplatnit."
       ],
       "list": [
         {
@@ -67,6 +67,12 @@
         },
         {
           "text": "Každá změna provedená AI je běžná úprava, kterou lze vrátit příkazem Zpět. Příkaz **Vrátit celý běh** vrátí všechny úpravy z běhu, dokud je nejnovější změnou. Před rozsáhlým odstraněním nebo přepsáním obsahu panel nejprve požádá o souhlas tlačítky **Povolit jednou** a **Zamítnout**."
+        },
+        {
+          "text": "**Přeložit dokument…** v aplikacích Dokument, Tabulka, Prezentace, Design a PDF odesílá texty celého souboru."
+        },
+        {
+          "text": "**Vygenerovat obrázek…** a **Generativní výplň…** fungují s OpenAI a Google Gemini, první i s OpenRouter. Poskytovatel dostane váš popis, u výplně také část obrázku kolem výběru a samotný obrázek, když ho chcete změnit. Za každý obrázek si účtuje poplatek a nic neodejde dřív, než stisknete **Vygenerovat**. Když chce obrázek asistent, nejprve se vás zeptá."
         }
       ]
     },
@@ -103,7 +109,7 @@
           "text": "Ve webové verzi potřebuje místní agent rozšíření prohlížeče GladOffice a konektor, zatímco v počítačové aplikaci stačí konektor. V nastavení AI uvidíte příkaz k nastavení konektoru: `npx gladoffice setup`. Mobilní aplikace místní agenty nepodporuje."
         },
         {
-          "text": "Příkazy Zkontrolovat pravopis a Přeložit snímek na panelu nástrojů snímku komunikují přímo s poskytovatelem. Proto jsou skryté, když je poskytovatelem místní agent."
+          "text": "Příkazy Zkontrolovat pravopis, Přeložit snímek, Přeložit dokument a Vygenerovat obrázek komunikují přímo s poskytovatelem. Proto jsou skryté, když je poskytovatelem místní agent."
         }
       ]
     },
@@ -120,14 +126,14 @@
           "text": "Pokyn se zobrazí v okně. Můžete ho změnit a znovu zkopírovat tlačítkem **Znovu kopírovat**. Pokud na okno neukážete ukazatelem ani do něj nezačnete psát, po 5 sekundách se samo zavře. Pokud se kopírování nezdaří, okno zobrazí upozornění a zůstane otevřené."
         },
         {
-          "text": "Nástroj AI potřebuje konektor GladOffice nastavený příkazem `npx gladoffice setup` a karta GladOffice musí zůstat otevřená. Pokud se nástroj ke kartě nemůže připojit, pokyn jej požádá, aby vám popsal, jak připojení nastavit. Stejně jako u místního agenta jsou skryté příkazy Zkontrolovat pravopis, Přeložit snímek a Vygenerovat sémantický kód. Mobilní aplikace tuto volbu poskytovatele nenabízí."
+          "text": "Nástroj AI potřebuje konektor GladOffice nastavený příkazem `npx gladoffice setup` a karta GladOffice musí zůstat otevřená. Pokud se nástroj ke kartě nemůže připojit, pokyn jej požádá, aby vám popsal, jak připojení nastavit. Stejně jako u místního agenta jsou s tímto poskytovatelem skryté příkazy, které komunikují přímo s poskytovatelem, například Zkontrolovat pravopis a Vygenerovat sémantický kód. Mobilní aplikace tuto volbu poskytovatele nenabízí."
         }
       ]
     },
     {
       "h2": "Vestavěné modely AI",
       "paragraphs": [
-        "Některé nástroje spouštějí model AI ve vašem zařízení. V prohlížeči se každý model stáhne jednou z vlastního webu GladOffice při prvním použití nástroje a potom funguje bez připojení. V počítačové aplikaci jsou modely vestavěné. Nepotřebují poskytovatele AI a fungují nezávisle na asistentovi AI."
+        "Některé nástroje spouštějí model AI ve vašem zařízení. V prohlížeči se každý model stáhne jednou z vlastního webu GladOffice při prvním použití nástroje a potom funguje bez připojení. V počítačové aplikaci jsou modely vestavěné, kromě Chytrého odšumění a rozpoznávání řeči, které stahuje stejným způsobem. Nepotřebují poskytovatele AI a fungují nezávisle na asistentovi AI."
       ],
       "list": [
         {
@@ -141,6 +147,12 @@
         },
         {
           "text": "Převod textu na řeč vytvoří mluvený záznam z čínského nebo anglického textu. Použijte **Vložit řeč…** v aplikaci [Zvuk](apps/audio) nebo **Vytvořit mluvený komentář z textu…** na hlasové stopě aplikace [Video](apps/movie)."
+        },
+        {
+          "text": "Rozpoznávání řeči zapisuje, co zazní: **Přepsat řeč…** v aplikacích [Video](apps/movie) a [Zvuk](apps/audio) a Domů › Hlas › **Diktovat** v [aplikaci Dokument](apps/doc). Nahrávka neopustí vaše zařízení."
+        },
+        {
+          "text": "**Chytré zvětšení a vylepšení…** a **Chytré odšumění** v [aplikaci Obrázek](apps/image) zvětší obrázek nebo z něj odstraní šum."
         }
       ]
     }

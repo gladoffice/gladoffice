@@ -1139,6 +1139,7 @@ export default {
   'Record the presentation': 'Presentatie opnemen',
   'Recorded: {time}, {size} in this presentation': 'Opgenomen: {time}, {size} in deze presentatie',
   'Record slide {n} again': 'Dia {n} opnieuw opnemen',
+  'Camera|webcam': 'Camera',
   'Camera picture': 'Camerabeeld',
   'Remove camera picture': 'Camerabeeld verwijderen',
   'Times of the clicks': 'Tijdstippen van de klikken',

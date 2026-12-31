@@ -1,0 +1,44 @@
+{
+  "title": "GLADAUDIO-bestand: GladOffice-geluidsproject | GladOffice",
+  "description": "Een .gladaudio-bestand is een geluidsproject met sporen, clips, labels en de originele opnames. Bekijk de inhoud, open het in je browser en sla de mix op als WAV of MP3.",
+  "h1": "GLADAUDIO",
+  "name": "GladOffice-audioproject",
+  "lead": "GLADAUDIO bewaart een geluidsproject zodat je ermee verder kunt: de sporen, de clips erop, de labels en elk geluid dat de clips afspelen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.gladaudio`, een ZIP-bestand of een map met dezelfde bestanden"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    { "label": "Gemaakt door", "value": "GladOffice" },
+    {
+      "label": "Bestandstype",
+      "value": "Eén JSON-bestand met het project en een map `media` met de geluiden"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat erin zit",
+      "paragraphs": [
+        "Een clip is een stuk van een geluid: welk bestand, vanaf waar, hoe lang en waar het op de tijdlijn staat. Knippen, verplaatsen en vervagen wijzigen deze getallen, dus een opname wordt nooit opnieuw gecodeerd en blijft het bestand dat je hebt geïmporteerd.",
+        "Een project kan ook muziekstukken als `.gladmusic` en gesynthetiseerde geluiden als `.gladsound` bevatten, die worden gerenderd wanneer het opent, en curven voor het volume en de pan van een spoor."
+      ]
+    },
+    {
+      "h2": "Wat je moet weten voordat je het deelt",
+      "paragraphs": [
+        "Het project bevat elk geluid volledig, ook de delen die je hebt weggeknipt. Om alleen over te dragen wat te horen is, sla je de mix op als WAV, FLAC, MP3, M4A of Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opent en bewaart het project als bestand of map en schrijft de mix in de gebruikelijke geluidsformaten."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

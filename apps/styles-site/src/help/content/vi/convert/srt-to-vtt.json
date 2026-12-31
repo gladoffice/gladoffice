@@ -3,7 +3,7 @@
   "description": "Đổi phụ đề SubRip .srt sang WebVTT .vtt cho trình phát HTML5. Miễn phí, trong trình duyệt, không tải lên. Giữ thời gian, chữ nghiêng và ngắt dòng.",
   "h1": "Đổi SRT sang VTT",
   "lead": "Đổi phụ đề SubRip sang WebVTT, định dạng phụ đề mà trình duyệt phát bằng phần tử HTML `<track>`. Thời gian và văn bản giữ nguyên.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Vì sao nên đổi SRT sang VTT",
     "text": "SRT là loại tệp phụ đề phổ biến nhất nhưng trình duyệt không phát nó trong trang web. Phần tử HTML `<track>` đọc WebVTT, nên video trên trang web cần phụ đề dạng `.vtt`."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở tệp SRT",
-      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.srt`, hoặc thả tệp vào cửa sổ."
+      "text": "Nhấn **Mở Phụ đề** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.srt`, hoặc thả tệp vào cửa sổ."
     },
     {
       "title": "Lưu dưới dạng VTT",
-      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề WebVTT (.vtt)** trong danh sách Loại tệp."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề WebVTT (.vtt)**. Khi định dạng mới không chứa được thứ gì đó, ứng dụng sẽ nêu rõ trước."
     },
     {
       "title": "Chọn nơi lưu",
@@ -63,7 +63,7 @@
     {
       "h2": "Tệp SRT cũ dùng mã hóa khác",
       "paragraphs": [
-        "Nhiều tệp SRT được lưu bằng mã hóa cũ như Windows-1252, GB18030 hoặc Big5. Ứng dụng Mã và văn bản nhận diện mã hóa khi mở tệp và thanh trạng thái hiển thị mã hóa đó. Nếu chữ trông sai, dùng bộ chọn mã hóa trên thanh trạng thái để mở lại tệp bằng mã hóa đúng trước khi chuyển đổi. Tệp VTT luôn dùng UTF-8, như trình duyệt yêu cầu."
+        "Nhiều tệp SRT được lưu bằng bảng mã cũ như Windows-1252, GB18030 hoặc Big5. Ứng dụng Phụ đề hiển thị bảng mã đã dùng ở dòng trạng thái. Nếu chữ trông sai, hãy chọn đúng bảng mã tại đó trước khi sửa hoặc chuyển đổi. Tệp VTT luôn dùng UTF-8, như trình duyệt yêu cầu."
       ]
     }
   ],
@@ -74,7 +74,7 @@
     },
     {
       "q": "Nếu tệp SRT có đoạn phụ đề hỏng thì sao?",
-      "a": "Khối không có dòng mã thời gian hợp lệ, hoặc kết thúc không muộn hơn lúc bắt đầu, sẽ bị bỏ qua. Các đoạn còn lại được chuyển đổi."
+      "a": "Đoạn phụ đề có thời gian không đọc được sẽ bị bỏ, và ứng dụng báo trước khi lưu. Đoạn kết thúc trước khi bắt đầu được đánh dấu trong bảng; hãy sửa trước khi chuyển đổi, vì đoạn đó được ghi nguyên như vậy."
     }
   ],
   "related": [
@@ -83,6 +83,6 @@
     "formats/vtt",
     "formats/mp4",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

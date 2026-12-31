@@ -1131,6 +1131,7 @@ export default {
   'Recorded: {time}, {size} in this presentation':
     'Đã ghi: {time}, chiếm {size} trong bản trình bày này',
   'Record slide {n} again': 'Ghi lại trang chiếu {n}',
+  'Camera|webcam': 'Camera',
   'Camera picture': 'Hình ảnh camera',
   'Remove camera picture': 'Xóa hình ảnh camera',
   'Times of the clicks': 'Thời điểm các lần bấm',

@@ -35,7 +35,7 @@
       "h2": "Co je soubor GLAD",
       "paragraphs": [
         "Soubor `.glad` je bezeztrátový formát pro aplikace GladOffice s plátnem. Uchovává vše, co v editoru vytvoříte: každou stránku, prvek, styl textu, animaci, přechod, poznámku přednášejícího i nastavení. PowerPoint, PNG nebo HTML jsou formáty pro export. V úpravách pokračujete v souboru `.glad`.",
-        "Pole `kind` určuje druh dokumentu a tím i aplikaci, ve které se otevře. Typ `deck` se otevře v [aplikaci Prezentace](apps/slides). Typy `design`, `site` a `app` se otevřou v [aplikaci Design](apps/design), kde weby a obrazovky aplikací patří do kategorie [Web a aplikace](apps/site)."
+        "Pole `kind` určuje druh dokumentu a tím i aplikaci, ve které se otevře: `deck` se otevře v [aplikaci Prezentace](apps/slides), `design` v [aplikaci Design](apps/design), `site` a `app` v aplikaci [Web a aplikace](apps/site) a `video` v [aplikaci Video](apps/movie)."
       ]
     },
     {

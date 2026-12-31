@@ -1,0 +1,63 @@
+{
+  "title": "MSCZ文件：不装MuseScore也能打开MuseScore乐谱 | GladOffice",
+  "description": ".mscz文件是MuseScore保存的乐谱。了解其内容，在浏览器中打开、播放和编辑音符，并转换为MusicXML、MIDI、PDF或MP3。",
+  "h1": "MSCZ",
+  "name": "MuseScore乐谱",
+  "lead": "MSCZ是打谱软件MuseScore的文件格式。它把写好的乐谱及其版式压缩在一个文件中。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.mscz`；其中未压缩的乐谱是`.mscx`"
+    },
+    {
+      "label": "开发者",
+      "value": "MuseScore"
+    },
+    {
+      "label": "文件类型",
+      "value": "以XML保存乐谱的ZIP压缩包"
+    },
+    {
+      "label": "GladOffice可读取",
+      "value": "MuseScore 3和4的文件"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "文件内部有什么",
+      "paragraphs": [
+        "压缩包内是XML格式的`.mscx`乐谱文件、页面样式，通常还有一张小预览图。乐谱列出分谱、谱表和小节，以及每小节中各声部的音符。"
+      ]
+    },
+    {
+      "h2": "GladOffice如何读取",
+      "list": [
+        {
+          "text": "音符、声部、连音、延音线、圆滑线、装饰音、装饰记号、力度记号、踏板线和八度线、速度记号、和弦符号、歌词、反复、跳房子和跳转记号都会带过来。"
+        },
+        {
+          "text": "页面版式不会带过来：应用重新排版。滑音线和框内文字（标题和作者除外）被略去，并在**转换报告**中列出。"
+        },
+        {
+          "text": "页面上隐藏的内容被略去，但隐藏的速度或力度记号仍起作用。"
+        },
+        {
+          "text": "早于MuseScore 3的文件会被拒绝。请在较新的MuseScore中打开后重新保存。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "把乐谱打开为可播放和编辑的新歌曲，并可导出MusicXML、MIDI、ABC、音频或PDF乐谱。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "可以把乐谱存为MSCZ吗？",
+      "a": "不可以。GladOffice只读取MuseScore文件。请导出MusicXML，再在MuseScore中打开。"
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

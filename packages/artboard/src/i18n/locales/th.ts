@@ -1130,6 +1130,7 @@ export default {
   'Recorded: {time}, {size} in this presentation':
     'บันทึกแล้ว: {time} ใช้พื้นที่ {size} ในงานนำเสนอนี้',
   'Record slide {n} again': 'บันทึกสไลด์ {n} ใหม่',
+  'Camera|webcam': 'กล้อง',
   'Camera picture': 'ภาพจากกล้อง',
   'Remove camera picture': 'ลบภาพจากกล้อง',
   'Times of the clicks': 'เวลาของการคลิก',

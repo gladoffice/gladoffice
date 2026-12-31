@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Napisy",
-      "text": "Dodaj napisy w osobnym wierszu lub zaimportuj plik `.srt` lub `.vtt`. Oba formaty są też dostępne przy eksporcie. **Styl napisów…** ustawia czcionkę, rozmiar i kolory. Opcje **Wypowiedziane słowa** i **Nadchodzące słowa** pozwalają podświetlać napisy słowo po słowie. Napisy są trwale naniesione na eksportowane wideo. **Plik napisów (.srt)** zapisuje obok wideo także plik `.srt`."
+      "text": "Dodaj napisy w osobnym wierszu lub zaimportuj plik `.srt` lub `.vtt`. Oba formaty są też dostępne przy eksporcie. **Transkrybuj mowę…** w menu wiersza tworzy napisy z tego, co słychać w wideo, do godziny, modelem mowy, który działa na twoim urządzeniu i pobiera się raz. **Styl napisów…** ustawia czcionkę, rozmiar i kolory. Opcje **Wypowiedziane słowa** i **Kolejne słowa** pozwalają podświetlać napisy słowo po słowie. Napisy są trwale naniesione na eksportowane wideo. **Plik napisów (.srt)** zapisuje obok wideo także plik `.srt`, nazwany tak, aby odtwarzacz nie pokazał napisów dwukrotnie."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Szablony z dźwiękiem",
-      "text": "Zacznij od szablonu filmu poziomego, mobilnego lub relacji. Dołączone są jego muzyka, efekty dźwiękowe i napisy."
+      "text": "Zacznij od szablonu filmu poziomego, mobilnego lub relacji. Dołączone są jego muzyka, efekty dźwiękowe i napisy. Nadaje się też szablon prezentacji: każdy slajd staje się sceną, a jego animacje dostają czasy."
+    },
+    {
+      "glyph": "music",
+      "title": "Zdjęcia montowane pod muzykę",
+      "text": "**Zdjęcia i muzyka na wideo…** w panelu Przesłane tworzy sceny z maksymalnie 200 zdjęć i zmienia je w rytm muzyki. Wybierz utwór z biblioteki lub własny plik; wideo, które ma już muzykę, jest montowane pod nią. Każda scena dostaje powolny ruch kamery i wszystko można edytować. We własnym pliku rytm jest wykrywany na twoim urządzeniu, bez AI. Jeśli w pierwszych 45 sekundach nie słychać rytmu, zdjęcia zmieniają się w równych odstępach, o czym informuje komunikat."
     },
     {
       "glyph": "file-code",
       "title": "Kompozycje HTML dla programistów",
       "text": "Eksportuj kompozycję HyperFrames (HTML) lub gotowy do uruchomienia projekt Remotion, aby pracować dalej nad filmem w kodzie."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Nagrywanie ekranu",
+      "text": "Elementy › Wideo i dźwięk › **Nagrywanie ekranu** nagrywa ekran, okno lub kartę przez maksymalnie 10 minut jako osobną scenę, z mikrofonem i kamerą, jeśli je wybierzesz. **Przybliżaj tam, gdzie coś się dzieje** dodaje przybliżenia w miejscach akcji; można je przesuwać i usuwać na osi czasu."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Filmy z wykresami z tabeli",
+      "text": "Wyścig słupków, rosnące kolumny, rysowana linia lub pierścień pochodzą z [aplikacji Arkusz kalkulacyjny](apps/sheet): zaznacz tam tabelę i wybierz Wstawianie › Wykresy › **Wideo z wykresem**. Film otwiera się tutaj z planszą tytułową i końcową, a wszystko można edytować."
     }
   ],
   "sections": [

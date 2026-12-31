@@ -1,0 +1,54 @@
+{
+  "title": "Convertir ASS en SRT gratuit, sans envoi | GladOffice",
+  "description": "Transformez des sous-titres .ass stylés en .srt simple pour téléviseurs, téléphones et sites vidéo. Gratuit, sans envoi. Voyez ce qui est conservé et quels styles sont perdus.",
+  "h1": "Convertir ASS en SRT",
+  "lead": "Transformez des sous-titres Advanced SubStation Alpha en SubRip. Les mots, les temps et la mise en évidence de base restent\u00a0; les polices, les couleurs et les positions, non.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Pourquoi convertir ASS en SRT",
+    "text": "Les lecteurs sur ordinateur affichent bien l’ASS, mais beaucoup de téléviseurs, de téléphones, de logiciels de montage et de formulaires d’envoi n’acceptent que le `.srt`."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier ASS",
+      "text": "Appuyez sur **Ouvrir Sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.ass`."
+    },
+    {
+      "title": "Retirez ce qui n’est pas de la parole",
+      "text": "Les textes d’écran et les lignes de karaoké deviennent des sous-titres ordinaires en SRT. Supprimez ceux dont vous ne voulez pas."
+    },
+    {
+      "title": "Enregistrez en SRT",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Sous-titres SubRip (.srt)**. L’application nomme ce que le SRT ne peut pas contenir\u00a0; continuez et choisissez où enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque ligne avec son heure de début et de fin, ainsi que ses sauts de ligne."
+    },
+    {
+      "text": "L’italique, le gras et le soulignement, écrits `<i>`, `<b>` et `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les polices, couleurs, tailles et positions sont supprimées\u00a0: un texte prévu en haut de l’image s’affiche donc en bas."
+    },
+    {
+      "text": "Le karaoké, les fondus et les déplacements sont supprimés\u00a0; les mots restent."
+    },
+    {
+      "text": "Les noms des locuteurs, les lignes de commentaire, les informations du script et les polices intégrées sont laissés de côté."
+    },
+    {
+      "text": "Le fichier est écrit en UTF-8."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Est-ce que cela fonctionne aussi avec les fichiers .ssa\u00a0?",
+      "a": "Oui. Ouvrez le fichier `.ssa` de la même façon\u00a0; c’est l’ancienne version du même format."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/ass", "formats/srt", "apps/subtitles"]
+}

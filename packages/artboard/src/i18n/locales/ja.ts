@@ -1132,6 +1132,7 @@ export default {
   'Recorded: {time}, {size} in this presentation':
     '記録済み：{time}（このプレゼンテーション内の記録データ：{size}）',
   'Record slide {n} again': 'スライド{n}を再記録',
+  'Camera|webcam': 'カメラ',
   'Camera picture': 'カメラ映像',
   'Remove camera picture': 'カメラ映像を削除',
   'Times of the clicks': 'クリックのタイミング',

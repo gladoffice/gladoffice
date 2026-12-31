@@ -1134,6 +1134,7 @@ export default {
   'Record the presentation': 'Nahrát prezentaci',
   'Recorded: {time}, {size} in this presentation': 'Záznam: {time}, {size} v této prezentaci',
   'Record slide {n} again': 'Znovu nahrát snímek {n}',
+  'Camera|webcam': 'Kamera',
   'Camera picture': 'Obraz z kamery',
   'Remove camera picture': 'Odstranit obraz z kamery',
   'Times of the clicks': 'Časy kliknutí',

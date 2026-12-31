@@ -1,0 +1,45 @@
+{
+  "title": "Konwersja tekstów LRC na napisy SRT za darmo | GladOffice",
+  "description": "Zamień zsynchronizowane teksty .lrc na napisy .srt do teledysku lub karaoke. Za darmo, w przeglądarce, bez wysyłania. Jak wyznaczany jest koniec wiersza.",
+  "h1": "Konwersja LRC na SRT",
+  "lead": "Zamień zsynchronizowany tekst piosenki na napisy, aby mógł je pokazać odtwarzacz lub edytor wideo.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Po co konwertować LRC na SRT",
+    "text": "LRC powstał dla odtwarzaczy muzyki. Odtwarzacze i edytory wideo odczytują napisy, najczęściej SRT."
+  },
+  "steps": [
+    {
+      "title": "Otwórz tekst piosenki",
+      "text": "Naciśnij **Otwórz Napisy** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż plik `.lrc`."
+    },
+    {
+      "title": "Sprawdź końce",
+      "text": "LRC nie ma czasów końca, więc wiersz trwa do początku następnego. Skróć wiersze przed częścią instrumentalną i ustaw koniec ostatniego, który dostaje pięć sekund."
+    },
+    {
+      "title": "Zapisz jako SRT",
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **Napisy SubRip (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy wiersz o swoim czasie. Znacznik `[offset:]` z pliku jest uwzględniany."
+    },
+    {
+      "text": "Wiersz z kilkoma czasami, np. refren, staje się osobnym napisem dla każdego czasu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Każdy wiersz dostaje czas końca."
+    },
+    {
+      "text": "Znaczniki tytułu, wykonawcy i albumu są pomijane."
+    },
+    {
+      "text": "Czasy pojedynczych słów, obecne w niektórych plikach LRC, są pomijane."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

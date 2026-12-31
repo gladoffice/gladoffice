@@ -37,6 +37,12 @@
     },
     {
       "text": "Tajuk, pengarang dan bahasa dalam sifat dokumen PDF."
+    },
+    {
+      "text": "Jadual kandungan, sebagai penanda buku bersarang pada panel sisi PDF."
+    },
+    {
+      "text": "Pautan antara bab, ke halaman web dan ke alamat e-mel, yang boleh anda klik."
     }
   ],
   "changes": [

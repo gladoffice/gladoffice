@@ -58,7 +58,10 @@
           "text": "**Crittografia.** Un PDF protetto chiede la password all'apertura e la mantiene al salvataggio. Proteggi › Password aggiunge crittografia AES-256 con autorizzazioni e Rimuovi protezione la elimina."
         },
         {
-          "text": "**Metadati.** Titolo, autore e altre proprietà del documento. Proteggi › Rimuovi metadati li cancella prima di condividere."
+          "text": "**Metadati.** Titolo, autore e altre proprietà del documento. Proteggi › Rimuovi metadati li cancella prima di condividere un file, e Proteggi › Rimuovi dati nascosti elenca commenti, allegati, dati dei moduli e script e riscrive il file senza."
+        },
+        {
+          "text": "**Tag per le utilità di lettura dello schermo.** Un PDF con tag dice che cosa è un titolo, un elenco o una tabella e in quale ordine leggere. L’app PDF mostra ciò che manca in Proprietà del documento, dove puoi scrivere il testo alternativo delle immagini e impostare l’ordine di tabulazione. Non aggiunge tag a un file che non ne ha."
         }
       ]
     },

@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Effekte, Markierungen und Schnittmasken",
-      "text": "Unter **Effekte** erhält eine Form einen Mischmodus, eine Unschärfe oder einen Schlagschatten. Für Linien und Pfade können Sie Pfeil, Dreieck, Kreis, Quadrat oder Strich als **Startmarkierung** und **Endmarkierung** wählen. Füllungen unterstützen lineare und radiale Verläufe. Bearbeiten › Schnittmaske erstellen zeigt eine Form nur innerhalb einer anderen."
+      "text": "Unter **Effekte** erhält eine Form einen Mischmodus, eine Unschärfe oder einen Schlagschatten. Für Linien und Pfade können Sie Pfeil, Dreieck, Kreis, Quadrat oder Querstrich als **Startmarkierung** und **Endmarkierung** wählen. Füllungen unterstützen lineare und radiale Verläufe, die Sie mit Griffen an der Form drehen und strecken. Bearbeiten › Schnittmaske erstellen zeigt eine Form nur innerhalb einer anderen, und **Deckkraftmaske erstellen** blendet sie nach den Hell- und Dunkelwerten der darüberliegenden Form aus."
     },
     {
       "glyph": "clock",
@@ -47,7 +47,7 @@
     {
       "glyph": "bone",
       "title": "Knochen für Figuren",
-      "text": "Bauen Sie mit dem Werkzeug **Knochen** ein Skelett, befestigen Sie die Teile einer Figur an den Knochen und bringen Sie einen Arm oder ein Bein durch Ziehen seines IK-Ziels in Position."
+      "text": "Bauen Sie mit dem Werkzeug **Knochen** ein Skelett, befestigen Sie die Teile einer Figur an den Knochen und bringen Sie einen Arm oder ein Bein durch Ziehen seines IK-Ziels in Position. **Biegt sich mit** lässt einen Pfad sich über mehrere Knochen biegen. Heißen die Ebenen head, chest, upper-arm-l und so weiter, baut **Rig aus Ebenennamen erstellen** das ganze Skelett. Eine DragonBones-Datei kommt über Datei › Lottie importieren… herein."
     },
     {
       "glyph": "library",
@@ -88,6 +88,16 @@
       "glyph": "image-plus",
       "title": "Bilder platzieren",
       "text": "Datei › Bild platzieren…, ein hineingezogenes oder eingefügtes Bild ergänzt ein PNG-, JPEG-, WebP-, GIF- oder SVG-Bild. Es bleibt in der Zeichnung eingebettet, sodass die Datei eine einzige Datei bleibt."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Viele Symbole in einer Datei",
+      "text": "Wählen Sie die Symbole aus und im Ebenenmenü **Zeichenflächen anlegen**: Jedes erhält eine Zeichenfläche mit eigenem Namen. Beim Export bietet **Bereich** die ganze Zeichnung, die Auswahl oder alle Zeichenflächen als ZIP mit je einer Datei an."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Illustrator- und PDF-Dateien",
+      "text": "Datei › **Illustrator oder PDF importieren…** macht aus einer Seite bearbeitbare Pfade, Texte, Bilder und Verläufe, und eine `.ai`-Datei öffnet sich direkt von der Startseite. Der Export schreibt die Zeichnung als eine Vektor-PDF-Seite."
     }
   ],
   "sections": [
@@ -110,10 +120,10 @@
       "h2": "Grenzen",
       "list": [
         {
-          "text": "Eine Zeichenfläche je Datei. Mehrere Zeichenflächen und der Export nur der Auswahl sind geplant."
+          "text": "Eine Auswahl oder eine Zeichenfläche wird als Standbild exportiert: SVG, PNG oder PDF. Lottie, Video und GIF zeigen immer die ganze Zeichnung."
         },
         {
-          "text": "Verläufe werden über ein Winkelfeld eingestellt. Verlaufsgriffe auf der Leinwand sind geplant."
+          "text": "Eine `.ai`-Datei öffnet sich nur, wenn Illustrator sie mit **PDF-kompatible Datei erstellen** gespeichert hat. In Illustrator ausgeschaltete Ebenen, Verlaufsgitter und manche Effekte entfallen, und ein Hinweis listet sie auf."
         }
       ]
     }

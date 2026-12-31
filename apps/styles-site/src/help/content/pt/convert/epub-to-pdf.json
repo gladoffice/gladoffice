@@ -37,6 +37,12 @@
     },
     {
       "text": "Título, autores e idioma nas propriedades do documento PDF."
+    },
+    {
+      "text": "O sumário, como indicadores aninhados no painel lateral do PDF."
+    },
+    {
+      "text": "Links clicáveis entre capítulos, para páginas da web e para endereços de e-mail."
     }
   ],
   "changes": [

@@ -31,7 +31,7 @@
       "text": "Jika **Pemampatan** dibiarkan pada Tiada, TIFF menggunakan 4 bait setiap piksel. Imej 3000 × 2000 menjadi kira-kira 24 MB. LZW dan Deflate mengecilkan fail tanpa kehilangan maklumat."
     },
     {
-      "text": "Fail ditulis dengan 8 bit setiap saluran; PNG 16 bit dikurangkan kepada 8."
+      "text": "PNG 16 bit menghasilkan TIFF 16 bit jika anda tidak mengubah apa-apa, atau hanya menambah lapisan pelarasan seperti Aras atau Lengkung. Selepas suntingan lain, dalam Tukar kelompok, dan daripada sesetengah fail, seperti PNG berjalin (interlaced) atau PNG dengan profil warna selain sRGB, TIFF mempunyai 8 bit bagi setiap saluran."
     },
     {
       "text": "Lapisan diratakan menjadi satu imej. Gunakan PSD untuk mengekalkannya."

@@ -2,12 +2,12 @@
   "title": "Editor di spartiti e notazione gratis, senza upload | GladOffice",
   "description": "Scrivi e riproduci spartiti nel browser. Apri MusicXML, MIDI e ABC, aggiungi accordi e accompagnamento ed esporta MP3, WAV, FLAC o spartiti PDF.",
   "h1": "Scrivi, riproduci e converti spartiti nel browser",
-  "lead": "Scrivi note sul pentagramma, aggiungi sigle degli accordi e un gruppo di accompagnamento e ascolta subito il risultato. Apri file MusicXML, MIDI e ABC ed esporta audio o uno spartito da stampare.",
+  "lead": "Scrivi note sul pentagramma, aggiungi sigle degli accordi e un gruppo di accompagnamento e ascolta subito il risultato. Apri file MusicXML, MuseScore, MIDI e ABC ed esporta audio o uno spartito da stampare.",
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "I tuoi file",
-      "text": "I brani si salvano in `.gladmusic`. Un MusicXML, MIDI o ABC aperto diventa un nuovo brano `.gladmusic` con lo stesso nome, così l'originale non viene mai sovrascritto."
+      "text": "I brani si salvano in `.gladmusic`. Un file MusicXML, MuseScore, MIDI o ABC aperto diventa un nuovo brano `.gladmusic` con lo stesso nome, così l’originale non viene mai sovrascritto."
     },
     {
       "label": "Libreria musicale",
@@ -22,12 +22,12 @@
     {
       "glyph": "pencil-line",
       "title": "Scrivi note sul pentagramma",
-      "text": "Fai clic sul pentagramma o digita una lettera da A a G per scrivere una nota e usa i tasti da 1 a 7 per sceglierne la durata. Puoi usare legature di valore, terzine, punti di valore, accordi su un unico gambo e una seconda voce. Uno spartito importato mostra fino a otto voci per pentagramma."
+      "text": "Fai clic sul pentagramma o digita una lettera da A a G per scrivere una nota e usa i tasti da 1 a 7 per sceglierne la durata. Puoi usare legature di valore, terzine, punti di valore, accordi su un unico gambo e fino a quattro voci per pentagramma (V passa alla voce successiva); uno spartito importato ne mostra fino a otto."
     },
     {
       "glyph": "layers",
       "title": "Accordi con accompagnamento",
-      "text": "Digita sigle di accordi come Am7 o D/F# sopra le battute. Le tracce di tappeto armonico, arpeggio, linea di basso e batteria seguono gli accordi nello stile scelto (pop, ballata, rock, disco, bossa nova o valzer). Puoi convertirle in note per modificarle."
+      "text": "Digita sigle di accordi come Am7 o D/F# sopra le battute. Le tracce di tappeto armonico, arpeggio, linea di basso e batteria seguono gli accordi nello stile scelto (tra cui pop, ballata, rock, disco, bossa nova, valzer, latin, funk, reggae e country), e puoi convertirne qualsiasi in note per modificarle. **Fill di batteria** collega una sezione all’altra, la **Griglia batteria** imposta ogni colpo, e **Aggiungi intro** e **Aggiungi finale** scrivono quelle parti a partire dagli accordi del brano."
     },
     {
       "glyph": "lightbulb",
@@ -52,17 +52,17 @@
     {
       "glyph": "arrow-up-down",
       "title": "Trasponi e cambia tonalità",
-      "text": "**Trasponi** sposta l'intero brano o la selezione di un intervallo fino a un'ottava. Le impostazioni del brano cambiano tonalità, indicazione di tempo e anacrusi e aggiungono cambi di tonalità, metro e tempo a una battuta scelta."
+      "text": "**Trasponi** sposta l’intero brano o la selezione di un intervallo fino a un’ottava. Le impostazioni del brano cambiano tonalità, indicazione di tempo e anacrusi e aggiungono cambi di tonalità, metro e tempo a una battuta scelta. **Scritto per** mostra una parte nella tonalità letta da uno strumento traspositore, come un clarinetto in si♭, e **Chiave da qui** cambia la chiave all’interno di un brano."
     },
     {
       "glyph": "metronome",
       "title": "Riproduzione, metronomo e conteggio iniziale",
-      "text": "La barra spaziatrice avvia o mette in pausa la riproduzione. I pulsanti Interrompi e Loop sono accanto a Riproduci. Il metronomo scandisce ogni movimento e, prima che il brano inizi, può suonare un conteggio di una o due battute."
+      "text": "La barra spaziatrice avvia o mette in pausa la riproduzione. I pulsanti Interrompi e Loop sono accanto a Riproduci. Il metronomo scandisce ogni movimento e, prima che il brano inizi, può suonare un conteggio di una o due battute. **Velocità di studio** rallenta il brano fino al 50 % senza cambiarne l’altezza; il brano e le sue esportazioni conservano il loro tempo."
     },
     {
       "glyph": "keyboard",
       "title": "Tastiera di pianoforte sullo schermo",
-      "text": "Mostra una tastiera sotto lo spartito e fai clic su un tasto per scrivere la nota. Maiusc e clic aggiungono la nota a un accordo."
+      "text": "Mostra una tastiera sotto lo spartito e fai clic su un tasto per scrivere la nota. Maiusc e clic aggiungono la nota a un accordo. **Tastiera MIDI** prende le note da una tastiera collegata, e **Registra** scrive quello che suoni insieme al brano, agganciato a una griglia; il browser deve supportare i dispositivi MIDI."
     },
     {
       "glyph": "library",
@@ -72,19 +72,34 @@
     {
       "glyph": "printer",
       "title": "Stampa lo spartito",
-      "text": "**Spartito in PDF…** impagina la musica su fogli A4 o Letter con titolo, compositore e numeri di pagina. Scegli se stampare anche le tracce di accompagnamento."
+      "text": "**Spartito in PDF…** impagina la musica su fogli A4 o Letter con titolo, compositore e numeri di pagina. Il testo cantato viene stampato sotto le note. Scegli se stampare anche le tracce di accompagnamento."
     },
     {
       "glyph": "sparkles",
       "title": "L'AI legge e modifica lo spartito",
       "text": "L’assistente AI è facoltativo e resta nascosto finché non aggiungi il tuo fornitore di AI o non colleghi un agente. Allora può leggere, scrivere e controllare lo spartito. Ogni sua modifica si annulla in un passaggio."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Piano roll e curve",
+      "text": "**Piano roll** mostra le stesse note su una griglia temporale: fai doppio clic per scriverne una, trascinala per spostarla, trascina la fine per cambiarne la durata. Il pulsante **Volume e pan nel tempo**, sotto i tasti, apre una corsia in cui disegnare entrambi per qualsiasi traccia."
+    },
+    {
+      "glyph": "file-archive",
+      "title": "Stem da mixare altrove",
+      "text": "File › Esporta › **Stem** salva un file audio per traccia, tutti della stessa durata, in uno ZIP. Escludono il compressore e il limitatore finali, così puoi rimixarli in un altro programma."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Intavolatura per chitarra",
+      "text": "**Intavolatura** nelle impostazioni di una traccia, nella scheda **Tracce**, la mette sotto il pentagramma per chitarra, basso, ukulele o mandolino. L’app calcola i tasti dalle note; imposta lì un capotasto, oppure scegli la **Corda** della nota selezionata nella scheda **Segni**. Viene stampata con lo spartito e conservata in MusicXML."
     }
   ],
   "sections": [
     {
       "h2": "Apertura di altri file di notazione",
       "paragraphs": [
-        "Quando apri un file MusicXML, compresso o no (`.mxl`), un file MIDI o un file ABC, l’app lo converte nel proprio spartito e mostra quando serve un **Rapporto di conversione**, per parte e battuta. Le note non vengono mai inventate o corrette.",
+        "Quando apri un file MusicXML, compresso o no (`.mxl`), un file MuseScore (`.mscz` o `.mscx`), un file MIDI o un file ABC, l’app lo converte nel proprio spartito e mostra quando serve un **Rapporto di conversione**, per parte e battuta. Le note non vengono mai inventate o corrette.",
         "Un semplice file `.xml` si apre nell'app Codice e testo dalla Home. Per aprire un MusicXML salvato come `.xml`, usa File › Importa… nell'app Musica e spartiti."
       ]
     },
@@ -92,7 +107,7 @@
       "h2": "Limiti",
       "paragraphs": [
         "MP3, WAV e altri file audio si aprono nell’[app Audio](apps/audio). In Musica e spartiti usa Aggiungi audio di riferimento… per suonarci insieme, oppure Registra melodia o Melodia da file audio… per trasformare un motivo in note.",
-        "Il testo cantato viene conservato e stampato, ma le voci non lo cantano. Per un file MuseScore `.mscz`, esporta MusicXML da MuseScore e apri quello."
+        "Il testo cantato viene conservato e stampato, ma le voci non lo cantano. Un file MuseScore deve provenire da MuseScore 3 o 4; uno più vecchio va aperto lì e salvato di nuovo. GladOffice non scrive file MuseScore, quindi per tornare indietro esporta MusicXML."
       ]
     }
   ],

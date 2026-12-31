@@ -1,0 +1,101 @@
+{
+  "title": "Editor subtitel gratis: SRT, VTT, ASS, dan lainnya | GladOffice",
+  "description": "Edit, atur waktu, periksa, dan konversi subtitel di browser. Buka SRT, WebVTT, ASS, SBV, TTML, LRC, tautkan video, perbaiki waktunya. Tanpa unggah atau akun.",
+  "h1": "Edit dan atur waktu subtitel di samping videonya",
+  "lead": "Perbaiki teks, geser atau regangkan waktu, temukan subtitel yang terlalu cepat atau tumpang tindih, lalu simpan berkas dalam format subtitel lain.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Berkas baru",
+      "text": "`Untitled.srt`, kosong"
+    },
+    {
+      "label": "Bentuk gelombang",
+      "text": "Untuk video atau suara tertaut hingga 6 jam; yang lebih panjang diputar tanpanya"
+    },
+    {
+      "label": "Kecepatan baca",
+      "text": "Subtitel ditandai di atas 20 karakter per detik, atau 11 untuk bahasa Tionghoa, Jepang, dan Korea"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Semua subtitel dalam satu tabel",
+      "text": "Setiap baris memuat awal, akhir, teks, karakter per detik, dan masalah jika ada. Edit subtitel terpilih di bawah tabel; tambah, pisah, gabung, atau hapus subtitel, dan urutkan menurut waktu. Pemisahan terjadi di posisi kursor dalam teks."
+    },
+    {
+      "glyph": "timer",
+      "title": "Geser, regangkan, dan sinkronkan waktu",
+      "text": "Menu **Pengaturan waktu** memiliki **Geser waktu…**, **Ubah kecepatan…** untuk subtitel yang dibuat bagi laju bingkai lain, dan **Sinkronkan pada dua subtitel…**, tempat Anda menentukan kapan dua subtitel harus mulai dan sisanya mengikuti. Terapkan pada semua subtitel, yang dipilih, atau yang dipilih dan semua setelahnya."
+    },
+    {
+      "glyph": "play",
+      "title": "Atur waktu mengikuti video",
+      "text": "Pengaturan waktu › **Tautkan video atau suara…** memutar berkas Anda di samping subtitel, dengan subtitel saat ini di gambar dan bentuk gelombang tempat Anda menyeret kedua ujungnya. Tombol `[` dan `]` memulai dan mengakhiri subtitel pada kepala pemutar. Tautan bertahan sampai Anda menutup tab, dan berkas subtitel tidak menyebut videonya."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Temukan masalah",
+      "text": "Subtitel yang tumpang tindih, tanpa teks, urutannya salah, hanya menyisakan jeda sekilas di antaranya, terlalu cepat, atau barisnya terlalu panjang akan ditandai. **Masalah berikutnya** berpindah dari satu ke yang berikutnya."
+    },
+    {
+      "glyph": "replace",
+      "title": "Cari dan ganti",
+      "text": "Ganti sebuah kata di semua subtitel, dengan pencocokan huruf besar/kecil dan ekspresi reguler. Tag huruf miring, warna, dan posisi tidak disentuh."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Konversi antarformat subtitel",
+      "text": "File › Simpan Sebagai menulis SRT, WebVTT, ASS, SSA, SBV, TTML, atau LRC. Sebelum Anda memilih tempat berkas, aplikasi menyebutkan apa yang tidak bisa ditampung format baru, seperti gaya, posisi, atau nama pembicara."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asisten AI",
+      "text": "Dengan penyedia AI Anda sendiri terhubung, asisten bisa memperbaiki teks, mengatur ulang waktu, dan menelusuri masalah. Setiap editannya adalah satu langkah urungkan, dan menghapus lebih dari setengah subtitel ditanyakan dulu kepada Anda."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka berkas subtitel",
+      "paragraphs": [
+        "Berkas yang sedikit melanggar aturan tetap terbuka: SRT tanpa nomor atau baris kosong, titik di tempat koma, waktu yang ditulis pendek. Baris yang waktunya tidak bisa dibaca tetap ada di berkas, dan aplikasi menyebutkan jumlahnya.",
+        "Subtitel lama sering tidak dalam UTF-8. Baris status lalu menampilkan pengodeannya, dan Anda bisa memilih yang lain selama belum mengedit apa pun. Pengodean Sirilik, Yunani, Turki, Arab, Ibrani, Thai, dan Eropa Tengah tidak dideteksi, jadi pilih sendiri jika huruf terlihat salah."
+      ]
+    },
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "paragraphs": [
+        "Simpan hanya mengubah subtitel yang Anda edit. Gaya, catatan, pengaturan entri, dan font yang disematkan tetap ada di berkas seperti semula, dalam pengodeannya sendiri, dan berkas yang tidak Anda edit ditulis kembali bita demi bita.",
+        "Jika Simpan akan menghilangkan sesuatu, aplikasi menyebutkan apa dan melanjutkan lewat Simpan Sebagai, sehingga berkas yang Anda buka tidak terganti tanpa diduga. Berkas dalam format lain ditulis dalam UTF-8."
+      ]
+    },
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Untuk menggambar subtitel ke dalam gambar video, agar tampil di semua pemutar, simpan dulu berkas sebagai SRT atau WebVTT. Lalu buka [editor Video](apps/movie), impor berkas itu pada baris Takarir, dan ekspor videonya. **Transkripsikan ucapan…** di sana menulis takarir dari ucapan, yang bisa Anda ekspor dan perbaiki di sini. Untuk melihat berkas subtitel sebagai teks polos, pilih File › Buka dengan lalu pilih [Kode & Teks](apps/text)."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Aplikasi ini tidak membuat subtitel dari ucapan dan tidak punya perintah terjemahan sendiri."
+        },
+        {
+          "text": "Gaya dan posisi berkas ASS dipertahankan dan ditampilkan sebagai kode dalam teks; gambar di samping entri hanya menampilkan kata-katanya."
+        },
+        {
+          "text": "Mengubah kecepatan tidak meregangkan pengaturan waktu di dalam baris, seperti karaoke dalam ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Subtitel saya terlambat dua detik. Bagaimana memperbaikinya?",
+      "a": "Pilih Pengaturan waktu › **Geser waktu…**, masukkan -2 detik dan terapkan pada semua subtitel. Jika selisihnya makin jauh seiring film berjalan, gunakan **Sinkronkan pada dua subtitel…** dengan satu subtitel di dekat awal dan satu di dekat akhir."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

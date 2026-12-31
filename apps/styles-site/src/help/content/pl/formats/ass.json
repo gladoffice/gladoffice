@@ -1,0 +1,85 @@
+{
+  "title": "Plik napisów ASS: czym jest i jak go edytować | GladOffice",
+  "description": "Plik .ass zawiera napisy z czcionkami, kolorami, położeniami i karaoke. Zobacz, co ma w środku, edytuj tekst i czasy w przeglądarce i konwertuj na SRT lub VTT.",
+  "h1": "ASS",
+  "name": "Napisy Advanced SubStation Alpha",
+  "lead": "ASS to format napisów ze stylami: każdy wiersz może mieć własną czcionkę, kolor, miejsce na obrazie i efekt. Jest popularny w anime i karaoke.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.ass`; starsza wersja to `.ssa`"
+    },
+    {
+      "label": "Twórca",
+      "value": "SubStation Alpha, a później Aegisub, edytory napisów dla systemu Windows"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Zwykły tekst podzielony na sekcje"
+    },
+    {
+      "label": "Krok czasu",
+      "value": "Setna sekundy"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co jest w środku",
+      "paragraphs": [
+        "`[Script Info]` zawiera tytuł i rozmiar obrazu, dla którego podano położenia. `[V4+ Styles]` nazywa style z ich czcionkami, kolorami i marginesami. `[Events]` ma po jednym wierszu `Dialogue:` na każdy napis, z czasami, stylem i tekstem; wiersze `Comment:` nie są wyświetlane.",
+        "Kody w nawiasach klamrowych zmieniają część wiersza: `{\\i1}` zaczyna kursywę, `{\\an8}` przenosi wiersz na górę, `{\\k50}` wyznacza czas sylaby w karaoke. `\\N` łamie wiersz. W pliku można osadzić czcionki."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Napisy robi z ASS",
+      "list": [
+        {
+          "text": "Edytuje tekst i czasy. Kody pozostają widoczne w tekście."
+        },
+        {
+          "text": "Zachowuje style, komentarze i osadzone czcionki tak, jak są w pliku. Nowy napis przejmuje styl poprzedniego."
+        },
+        {
+          "text": "Sprawdza nakładanie tylko w obrębie jednego stylu, bo opisy na ekranie i mowa często są widoczne razem."
+        },
+        {
+          "text": "Zapisuje jako SRT, WebVTT i w innych formatach z kursywą, pogrubieniem i podkreśleniem. Przed zapisem wymienia style, położenia i efekty jako utracone."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Edytuje wiersze i czasy oraz konwertuje je na SRT, WebVTT, SBV, TTML lub LRC."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Stylowanie", "Położenie", "Programy odczytujące"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": [
+          "Czcionki, kolory, efekty",
+          "Dowolne",
+          "Odtwarzacze komputerowe, takie jak VLC i mpv"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Podstawowe znaczniki w wielu odtwarzaczach", "Brak", "Niemal wszystko"]
+      },
+      {
+        "label": "WebVTT",
+        "cells": ["Klasy i CSS", "Ustawienia napisów", "Przeglądarki internetowe"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy GladOffice pokazuje czcionki i kolory z pliku ASS?",
+      "a": "Nie. Aplikacja Napisy pokazuje kody w tekście, a na obrazie same słowa. Odtwarzacz taki jak VLC lub mpv rysuje style, a GladOffice zachowuje je dla niego przy zapisie."
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

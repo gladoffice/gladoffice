@@ -35,7 +35,7 @@
       "h2": "Wat is een GLAD-bestand?",
       "paragraphs": [
         "Een `.glad`-bestand is het verliesvrije formaat van de GladOffice-apps met een canvas. Alles wat je in de editor kunt maken blijft behouden: elke pagina, elk element en elke tekststijl, animatie, overgang, sprekersnotitie en instelling. PowerPoint, PNG en HTML zijn exportformaten; in het `.glad`-bestand werk je verder.",
-        "Het veld `kind` geeft het soort document aan en bepaalt in welke app het opent: `deck` opent in de [app Presentatie](apps/slides). De typen `design`, `site` en `app` openen in de [app Ontwerp](apps/design), waar websites en appschermen onder [Website en app](apps/site) vallen."
+        "Het veld `kind` geeft het soort document aan en bepaalt in welke app het opent: `deck` opent in de [app Presentatie](apps/slides), `design` in de [app Ontwerp](apps/design), `site` en `app` in [Website en app](apps/site) en `video` in de [app Video](apps/movie)."
       ]
     },
     {

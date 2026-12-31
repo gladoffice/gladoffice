@@ -1,0 +1,75 @@
+{
+  "title": "GLADIMAGEファイル：GladOfficeのレイヤー付き画像形式 | GladOffice",
+  "description": ".gladimageファイルはGladOffice画像アプリのレイヤー付き画像で、gitで追跡できる形で保存されます。中身を確認し、開いて、PSD、PNG、JPEGで保存できます。",
+  "h1": "GLADIMAGE",
+  "name": "GladOfficeレイヤー付き画像",
+  "lead": "GLADIMAGEは、GladOffice画像アプリで編集できるすべてを持つ画像です：レイヤー、グループ、マスク、調整、テキスト、図形、スタイル。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.gladimage`（ZIPファイル、または同じファイルを含むフォルダー）"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "開発者",
+      "value": "GladOffice"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "レイヤーのJSON一覧と、レイヤーおよびマスクごとのPNG"
+    },
+    {
+      "label": "最大の画像サイズ",
+      "value": "1辺8192ピクセル、50メガピクセル"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ファイルの中身",
+      "list": [
+        {
+          "text": "`image.json`：サイズと上から順のレイヤー（名前、不透明度、描画モード、マスク、ロック、テキスト、図形、スタイル、調整の値）。"
+        },
+        {
+          "text": "`media`フォルダー：各レイヤーのピクセルをPNGで保持し、キャンバス外の部分も含みます。変更していないレイヤーのファイルはそのままです。"
+        },
+        {
+          "text": "カラープロファイルと、画像のタイトルと作成者。開いた写真のカメラ情報は保持しません。"
+        }
+      ]
+    },
+    {
+      "h2": "gitで管理する",
+      "paragraphs": [
+        "ブラウザーがフォルダーに書き込める場合（Chrome、Edge、デスクトップアプリ）、「名前を付けて保存」で**GladOfficeレイヤー付き画像フォルダー(.gladimage)**を選べます。以後の保存では変更したレイヤーだけを書き込み、gitの比較で編集されたレイヤーがわかります。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "`.gladimage`のファイルとフォルダーを開いて保存し、画像をPSD、PNG、JPEGなどの画像形式で書き出します。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "レイヤー", "対応環境", "適した用途"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": ["画像アプリのすべての要素", "GladOffice", "編集を続ける画像や、gitで管理する画像"]
+      },
+      {
+        "label": "PSD",
+        "cells": ["あり", "Photoshopや多くの画像エディター", "レイヤーを他の人に渡す"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["なし", "あらゆる環境", "完成した画像"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

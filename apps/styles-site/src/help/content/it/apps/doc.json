@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Esporta PDF, immagini, pagine web ed e-book",
-      "text": "File › Esporta PDF crea un PDF con testo selezionabile e un segnalibro per ogni titolo. Esporta pagine come immagini… crea un PNG per pagina, mentre File › Esporta genera una pagina HTML, una cartella di sito web o un libro EPUB."
+      "text": "File › Esporta PDF crea un PDF con testo vero e selezionabile, un segnalibro per ogni titolo e i tag, la lingua e il testo alternativo di cui ha bisogno un’utilità di lettura dello schermo. Esporta pagine come immagini… crea un PNG per pagina, mentre File › Esporta genera una pagina HTML, una cartella di sito web o un libro EPUB con le sue note. Le revisioni vengono scritte come se le avessi accettate; i commenti restano fuori dalla pagina web e dal libro."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabelle, immagini, forme ed equazioni",
-      "text": "La scheda **Inserisci** aggiunge tabelle, immagini, grafici, forme, WordArt, caselle di testo, capilettera, copertine, simboli, collegamenti, segnalibri e riferimenti incrociati. Dalla libreria **Risorse SVG** puoi aggiungere disegni e icone. Le equazioni si scrivono in LaTeX e si visualizzano in Cambria Math, se installato sul tuo dispositivo; altrimenti si usa STIX Two Math, un carattere per formule distribuito da GladOffice."
+      "text": "La scheda **Inserisci** aggiunge tabelle, immagini, grafici, diagrammi SmartArt, mappe mentali, diagrammi di flusso, forme, WordArt, caselle di testo, capilettera, copertine, simboli, collegamenti, segnalibri e riferimenti incrociati. Dalla libreria **Risorse SVG** puoi aggiungere disegni e icone. Le equazioni si scrivono in LaTeX e si visualizzano in Cambria Math, se installato sul tuo dispositivo; altrimenti si usa STIX Two Math, un carattere per formule distribuito da GladOffice. La **Struttura…** di una mappa mentale o di un diagramma di flusso accetta testo Mermaid, e lì **Copia come Mermaid** ti dà il diagramma in quella forma."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Assistente AI",
-      "text": "Quando aggiungi la chiave del tuo fornitore di AI, compare l’assistente: può scrivere, tradurre, risolvere commenti e riassumere le revisioni. Le sue modifiche si annullano come le tue. Anche un agente che esegui tu, come Claude Code o Codex, può lavorare sul documento aperto tramite MCP o la riga di comando. Rimuovi sfondo non richiede né l’assistente né un agente: il modello è integrato nell’app."
+      "text": "Quando aggiungi la chiave del tuo fornitore di AI, compare l’assistente: può scrivere, tradurre, risolvere commenti e riassumere le revisioni. Le sue modifiche si annullano come le tue. Revisione › Traduci › **Traduci documento…** traduce l’intero documento in una nuova copia o nello stesso file, mantenendo layout e formattazione e usando il tuo elenco di termini. Anche un agente che esegui tu, come Claude Code o Codex, può lavorare sul documento aperto tramite MCP o la riga di comando. Rimuovi sfondo non richiede né l’assistente né un agente: il modello è integrato nell’app."
+    },
+    {
+      "glyph": "contact",
+      "title": "Stampa unione",
+      "text": "Scrivi campi come `{{name}}` in una lettera, oppure aprine una con i campi unione di Word, e scegli **File › Stampa unione…**. Incolla righe da un foglio di calcolo o apri una tabella `.xlsx`, `.csv` o `.tsv`, scorri i record, poi crea un unico documento con tutte le copie oppure file separati in uno ZIP. **Etichette** compila un foglio di etichette con indirizzi a partire dalla prima cella della tabella."
+    },
+    {
+      "glyph": "mic",
+      "title": "Scrivi parlando",
+      "text": "Home › Voce › **Dettatura** scrive quello che dici dopo il cursore, una frase alla volta, e si ferma dopo due minuti di silenzio. Il modello di riconoscimento vocale funziona sul tuo dispositivo: si scarica una sola volta dal sito di GladOffice e la tua voce non viene inviata né conservata."
+    },
+    {
+      "glyph": "eye",
+      "title": "Verifica accessibilità",
+      "text": "Revisione › **Verifica accessibilità** elenca ciò che ostacola chi usa un’utilità di lettura dello schermo o ci vede poco: immagini senza testo alternativo, livelli di titolo saltati, tabelle senza riga di intestazione, contrasto debole, titolo o lingua mancanti. Seleziona una riga per andare al punto; dove c’è una sola risposta giusta, un pulsante applica la modifica."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Limiti",
       "paragraphs": [
-        "Un documento molto grande si apre in Modalità di lettura e premi Esc per modificarlo. Nei documenti grandi l'ortografia non viene controllata mentre scrivi finché non la attivi in Revisione › Ortografia."
+        "Un documento molto grande si apre in Modalità di lettura e premi Esc per modificarlo. Nei documenti grandi l'ortografia non viene controllata mentre scrivi finché non la attivi in Revisione › Ortografia.",
+        "La stampa unione non invia e-mail e non ha condizioni. In una traduzione, equazioni, codice, controlli contenuto bloccati e testo all’interno delle immagini restano nella loro lingua."
       ]
     }
   ],

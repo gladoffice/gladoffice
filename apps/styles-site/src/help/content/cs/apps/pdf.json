@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Ochrana, začernění a elektronický podpis",
-      "text": "Před sdílením nastavte nebo odstraňte heslo, trvale odstraňte citlivý text či oblasti a smažte skrytá metadata. Dokument podepište nebo certifikujte pomocí digitální identity ze souboru `.p12` nebo nově vytvořené identity. Existující podpisy můžete ověřit."
+      "text": "Před sdílením nastavte nebo odstraňte heslo, trvale odstraňte citlivý text či oblasti a smažte metadata. **Odstranit skrytá data** vyjmenuje komentáře, přílohy, data formulářů, skripty a vše ostatní, co se na stránkách nevykresluje, a přepíše soubor bez toho; pole formuláře se stanou běžným obsahem stránky, zatímco komentáře zmizí se vším, co vykreslují, například textovými poli, razítky a inkoustem. Dokument podepište nebo certifikujte pomocí digitální identity ze souboru `.p12` nebo nově vytvořené identity. Existující podpisy můžete ověřit."
     },
     {
       "glyph": "minimize-2",
       "title": "Komprese a hromadné zpracování",
-      "text": "**Komprimovat** sníží rozlišení obrázků na 300, 150 nebo 96 dpi a může odebrat metadata nebo převést formuláře na neměnný obsah. **Hromadné zpracování** v jedné dávce otočí, opatří vodoznakem či Batesovým číslováním, převede na neměnný obsah nebo zkomprimuje více PDF a vytvoří archiv ZIP se zprávou. Původní soubory se nemění."
+      "text": "**Komprimovat** sníží obrázky na 300, 150 nebo 96 dpi a může odstranit metadata nebo sloučit formuláře. Příkaz **Dávkově** v jednom běhu otočí, opatří vodoznakem, Batesovými čísly, sloučí nebo zkomprimuje mnoho PDF a dá vám ZIP se zprávou; původní soubory zůstanou beze změny. Chcete-li dát své logo na mnoho PDF nebo spojit rozpoznávání textu s dalšími kroky, použijte recept v Hromadném převodu ([Začínáme](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Převod a extrakce",
       "text": "Karta **Převést** ukládá PDF jako soubor Word, Excel, PowerPoint, obrázky nebo prostý text. **Extrahovat obrázky** uloží všechny obrázky kromě drobných ikon a duplicit. **Extrahovat text** zkopíruje nebo uloží veškerý text. S nástrojem Výběr můžete kliknout pravým tlačítkem na obrázek a samostatně ho zkopírovat nebo uložit."
+    },
+    {
+      "glyph": "eye",
+      "title": "Přístupné PDF",
+      "text": "**Vlastnosti dokumentu** ukazují, co by čtečce obrazovky chybělo: žádný název nebo jazyk, žádné značky, naskenované stránky bez textu, pole formulářů bez popisku nebo bez pořadí pro Tab a obrázky bez alternativního textu. Vedle každého obrázku napište alternativní text, označte ho jako dekorativní, nebo tam nastavte pořadí pro Tab. Nejde o kontrolu podle normy PDF/UA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistent AI",
+      "text": "Po připojení vlastního poskytovatele AI může asistent odpovídat na otázky k otevřenému PDF, vyplňovat jeho formuláře a upravovat stránky. **Přidat poznámky pro AI** umožňuje kreslit na stránku značky a psát poznámky, abyste ukázali, co máte na mysli. PDF, které zakazuje kopírování, asistentovi ze svého textu nic neposkytne."
+    },
+    {
+      "glyph": "languages",
+      "title": "Překlad celého PDF",
+      "text": "Po připojení vlastního poskytovatele AI zapíše Revize › **Přeložit dokument…** text v jiném jazyce na stejná místa, do nové kopie nebo do otevřeného souboru. Dialog vyjmenuje, co musel nechat beze změny. Text se odešle vašemu poskytovateli."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "**Do Wordu** a **Do PowerPointu** nejprve rozpoznají text dočasné kopie každé stránky, která má obrázek, ale žádný text, v jazyce rozhraní a v angličtině při 300 dpi. Rozpoznaná slova v novém souboru nahradí obrázky a kresby na příslušné stránce. Vaše PDF se nezmění. **Do Excelu** zachová naskenované stránky tak, jak jsou.",
+        "**Do Wordu** a **Do PowerPointu** nejprve rozpoznají text dočasné kopie každé stránky, která má obrázek, ale žádný text, v jazyce rozhraní a v angličtině při 300 dpi. Stránka, která je jen fotografií, zůstane obrázkem. Rozpoznaná slova v novém souboru nahradí obrázky a kresby na příslušné stránce. Vaše PDF se nezmění. **Do Excelu** zachová naskenované stránky tak, jak jsou.",
         "Převod nemůže číst písma nainstalovaná na vašem zařízení. V novém souboru proto použije názvy běžných písem pro Windows a Mac a řádky se mohou zalamovat jinde."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "Soubory HTML větší než 5 MB nelze převést na PDF."
+        },
+        {
+          "text": "**Odstranit skrytá data** odmítne podepsané PDF i PDF se začerněními, která jste nepoužili, a u chráněného je vypnuté. Text skrytý pod obrázkem, oříznuté části obrázků a text z rozpoznávání v souboru zůstávají."
         }
       ]
     }

@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Stopy a automatické ztišení",
-      "text": "Přidávejte stopy, importujte do nich zvuk a nastavujte jejich hlasitost, ztlumení a sólo. Automatické ztišení ztlumí ostatní stopy, když zní hlasová stopa; nastavit lze míru, náběh a doznívání."
+      "text": "Přidávejte stopy, importujte do nich zvuk a nastavujte jejich hlasitost, ztlumení a sólo. Automatické ztišení ztlumí ostatní stopy, když zní hlasová stopa; nastavit lze míru, náběh a doznívání. **Hlasitost a panorama v čase** otevře pod stopou pruh, do kterého obojí nakreslíte jako křivky."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Vestavěné zvukové efekty",
-      "text": "Tlačítko **Zvukové efekty** zobrazí 101 vestavěných zvuků s jejich délkami. Zvuk si můžete přehrát nebo ho vložit jako klip na místo kurzoru, což lze vrátit jedním krokem. **Knihovna zvukových efektů…** otevře celou prohledávatelnou knihovnu s osmi kategoriemi."
+      "text": "Tlačítko **Zvukové efekty** zobrazí 101 vestavěných zvuků s jejich délkami. Zvuk si můžete přehrát nebo ho vložit jako klip na místo kurzoru, což lze vrátit jedním krokem. **Knihovna zvuků…** otevře celou prohledávatelnou knihovnu s osmi kategoriemi. Soubor `.gladsound` uchovává zvuk jako recept; jeho panel **Vrstvy zvuku** mění tón, šum a výšku každé vrstvy."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Převádějte mezi formáty",
       "text": "Otevřete soubor a zvolte Soubor › Uložit jako. Můžete ho uložit jako WAV, FLAC, MP3, M4A nebo Ogg Opus. Vytvoří se kopie a na kartě zůstane původní soubor i formát. Dalším uložením tedy nepřepíšete bezztrátový originál."
+    },
+    {
+      "glyph": "captions",
+      "title": "Přepis řeči do značek",
+      "text": "**Úpravy › Přepsat řeč…** zapíše, co zazní ve výběru nebo v celé nahrávce dlouhé nejvýše hodinu, jako značky v příslušných časech; vše lze vrátit jedním krokem. Model rozpoznávání řeči běží na vašem zařízení a stáhne se jednou; Standardní je menší, Lepší toho rozpozná víc."
+    },
+    {
+      "glyph": "music",
+      "title": "Skladba jako stopa",
+      "text": "Importujte skladbu `.gladmusic` a bude hrát vedle vašich nahrávek. Dvojím kliknutím ji otevřete v [aplikaci Hudba a noty](apps/music) a upravíte noty; tamní Uložit skladbu zde znovu vykreslí. Projekt `.gladaudio` uchovává skladbu, nahrávky i všechny stopy."
     }
   ],
   "sections": [

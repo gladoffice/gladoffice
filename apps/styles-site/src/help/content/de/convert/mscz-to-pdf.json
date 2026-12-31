@@ -1,0 +1,42 @@
+{
+  "title": "MSCZ kostenlos in PDF-Noten umwandeln, ohne Upload | GladOffice",
+  "description": "MuseScore-Partitur (.mscz) ohne MuseScore drucken oder als PDF speichern. Gratis im Browser, ohne Upload. A4 oder Letter, scharfe Noten, Seitenzahlen.",
+  "h1": "MSCZ in PDF umwandeln",
+  "lead": "Wandeln Sie eine MuseScore-Partitur in Seiten um, die Sie drucken oder auf dem Tablet lesen können, auf einem Computer ohne MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MSCZ in PDF umwandeln?",
+    "text": "Wer nur aus den Noten spielen möchte, braucht kein Notationsprogramm: Ein PDF lässt sich überall öffnen und wird so gedruckt, wie es aussieht."
+  },
+  "steps": [
+    {
+      "title": "Die MuseScore-Datei öffnen",
+      "text": "Klicken Sie auf dieser Seite auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und die `.mscz`-Datei. Der **Konvertierungsbericht** listet auf, was die App nicht übernehmen konnte."
+    },
+    {
+      "title": "Den Titel prüfen",
+      "text": "Prüfen Sie Titel und Komponist unter **Song-Einstellungen**. Aktivieren oder deaktivieren Sie unter Datei › Exportieren **Partiturexport enthält die Begleitung**."
+    },
+    {
+      "title": "Das PDF exportieren",
+      "text": "Wählen Sie Datei › Exportieren › PDF-Partitur…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die Noten, Zeichen, Akkordsymbole und der Liedtext, als Linien und Buchstaben gezeichnet, die beim Vergrößern scharf bleiben."
+    },
+    {
+      "text": "Titel und Komponist oben auf der ersten Seite."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Partitur wird neu gesetzt, sodass Systeme und Seiten an anderen Stellen umbrechen als in MuseScore."
+    },
+    {
+      "text": "Bilder, Texte in Rahmen und die in MuseScore gewählten Schriften werden nicht übernommen."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

@@ -37,6 +37,9 @@
     },
     {
       "text": "De taal van de tekst in `<html lang>` en de rechts-naar-linksrichting voor Arabisch of Hebreeuws."
+    },
+    {
+      "text": "Voetnoten en eindnoten als lijst na de tekst, in beide richtingen gekoppeld."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "De pagina is één lange kolom zonder pagina-einden; kop- en voetteksten worden weggelaten."
     },
     {
-      "text": "Bijgehouden verwijderingen worden weggelaten en opmerkingen worden niet getoond."
+      "text": "Bijgehouden wijzigingen worden geschreven alsof je ze had geaccepteerd. Opmerkingen en verborgen tekst worden weggelaten."
     },
     {
       "text": "Ingebedde lettertypen maken het bestand groter dan alleen de tekst."

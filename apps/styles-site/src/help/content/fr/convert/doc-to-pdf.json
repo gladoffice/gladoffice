@@ -44,7 +44,7 @@
       "text": "Le DOC est d’abord lu par LibreOffice : les anciens champs, objets de dessin ou mises en page inhabituelles peuvent donc différer légèrement de Word."
     },
     {
-      "text": "Les polices absentes de votre appareil sont remplacées par des polices proches, signalées après l’exportation."
+      "text": "Les polices absentes de votre appareil sont remplacées par une police proche, et l’application les nomme avant d’écrire le PDF."
     },
     {
       "text": "Chaque page contient une image à 192 dpi sous son texte : le PDF peut donc être plus volumineux que celui produit par Word."

@@ -35,13 +35,16 @@
       "text": "**Rovnice**, vykreslené úplným matematickým písmem."
     },
     {
-      "text": "**Skutečný text**, označitelný a prohledávatelný, v písmech dokumentu nebo blízkých náhradách uvedených v upozornění po exportu."
+      "text": "**Skutečný text**, označitelný a prohledávatelný, v písmech dokumentu nebo blízkých náhradách (vyjmenovaných před exportem)."
     },
     {
       "text": "**Webové a e-mailové odkazy** zůstanou klikatelné."
     },
     {
       "text": "**Záložky** z nadpisů úrovní 1 až 6, vnořené podle úrovně a s odkazem na příslušný nadpis. Panel záložek se zobrazí při otevření PDF."
+    },
+    {
+      "text": "**Značky pro čtečky obrazovky**: nadpisy, seznamy, tabulky, odkazy a alternativní texty obrázků v pořadí čtení."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**Stránkování** se může lišit od Word: aplikace Dokument sama rozvrhuje dokument, takže u dlouhého dokumentu s neobvyklým rozložením může řádek či stránku zalomit jinde."
     },
     {
-      "text": "Záložka nevznikne u nadpisů uvnitř tabulek, textových polí, záhlaví či zápatí, ani u odstavce, který je nadpisem jen díky stylu číslovaného seznamu."
+      "text": "Záložka nevznikne u nadpisů uvnitř tabulek, textových polí, záhlaví či zápatí."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Budou písma vypadat správně?",
-      "a": "Pro běžná písma Microsoft používá GladOffice volná písma se stejnými šířkami znaků, například Carlito pro Calibri, takže řádky a stránky se lámou na stejných místech. Nedostupné písmo se nahradí podobným a export uvede kterým. V Chrome a Edge můžete GladOffice povolit používat písma nainstalovaná v počítači."
+      "a": "Pro běžná písma Microsoft používá GladOffice volná písma se stejnými šířkami znaků, například Carlito pro Calibri, takže řádky a stránky se lámou na stejných místech. Písmo, které k dispozici nemá, nahradí podobným a aplikace ho vyjmenuje a zeptá se dřív, než PDF zapíše. V Chrome a Edge můžete GladOffice povolit používat písma nainstalovaná v počítači."
     }
   ],
   "related": [

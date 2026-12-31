@@ -1,0 +1,48 @@
+{
+  "title": "GLADSOUND 파일: 레시피로 보관하는 효과음 | GladOffice",
+  "description": ".gladsound 파일은 효과음을 녹음이 아니라 음과 노이즈의 레이어로 기술합니다. 내용을 확인하고 브라우저에서 바꿔 WAV나 MP3로 저장하세요.",
+  "h1": "GLADSOUND",
+  "name": "GladOffice 사운드",
+  "lead": "GLADSOUND는 클릭음, 휙 소리, 종소리가 어떻게 만들어지는지 기술합니다. 짧은 텍스트 파일이며 GladOffice가 이를 바탕으로 소리를 재생합니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "개발자",
+      "value": "GladOffice"
+    },
+    {
+      "label": "파일 종류",
+      "value": "JSON 텍스트(레이어 목록)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "파일에 들어 있는 내용",
+      "paragraphs": [
+        "각 레이어는 음, 노이즈, 뜯는 소리, 종, 타격음 같은 레시피와 음높이, 음량, 사라지는 속도를 지정합니다. 레이어는 늦게 시작하거나 점점 작아지며 반복할 수 있습니다. 파일에 제목, 작가, 라이선스를 적을 수 있습니다.",
+        "녹음, 스크립트, 주소가 없으므로 열어도 아무것도 실행하거나 불러오지 않습니다."
+      ]
+    },
+    {
+      "h2": "바꾸고 사용하기",
+      "paragraphs": [
+        "오디오 앱은 **사운드 레이어** 패널에 레이어를 보여 주며, 값을 바꾸고 결과를 들을 수 있습니다. 다른 클립, 레이블, 페이드를 추가하면 이 파일에 담을 수 없으므로 다른 이름으로 저장은 프로젝트나 소리 파일을 제안합니다.",
+        "프레젠테이션에서는 소리 메뉴 끝의 **.gladsound 파일에서…**로 슬라이드나 애니메이션에 그 소리를 넣습니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "소리를 레이어와 함께 열고 `.gladsound`로 저장하며, WAV, FLAC, MP3, M4A, Ogg Opus로 씁니다."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}
