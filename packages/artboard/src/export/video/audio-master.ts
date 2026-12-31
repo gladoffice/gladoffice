@@ -107,8 +107,9 @@ function leveled(job: AudioJob, peaks: Float32Array, db: number): AudioJob {
 /**
  * `job` with its true peak at most -1 dBTP (the envelope, and with a target the ceiling at -1.5 dBFS) and,
  * with a `target`, normalised to that many LUFS by one gain on its sounds' volumes; every
- * export's mix goes through it (docs/spec/video.md, 4). A silent mix is left as it is, and so
- * is one without a target that never passes -1 dBTP.
+ * export's mix goes through it (docs/spec/video.md, 4). A mix with no target, or too
+ * short or quiet to have a loudness, is only held under -1 dBTP; one that never passes it is
+ * written as it is summed.
  */
 export async function masterMix(
   job: AudioJob,
@@ -119,12 +120,10 @@ export async function masterMix(
   // the sum is linear in the gain, so the raw peaks give the envelope for any gain
   const peaks = new Float32Array(Math.ceil(job.frames / ENVELOPE_BLOCK))
   const raw = await measure(job, sources, undefined, signal, peaks)
-  if (!Number.isFinite(raw)) return job
-  // without a loudness target only the envelope limits: the ceiling's soft knee would turn down
-  // a mix that never overshoots
-  if (target === null)
+  if (target === null || !Number.isFinite(raw))
     return peaks.every((p) => p <= TRUE_PEAK_MAX)
-      ? job
+      ? // the full-scale limiter bends from -1.9 dBFS on, which this mix does not need
+        { ...job, ceiling: Infinity }
       : { ...leveled(job, peaks, 0), ceiling: job.ceiling }
   let db = target - raw
   let out = leveled(job, peaks, db)
