@@ -3,6 +3,8 @@
 // Placement on vertically aligned pages and of the blocks of vertical-text sections.
 import type { SectionInfo, TextFlowDirection } from '@gladoffice/docx-engine'
 
+import { FOOTNOTE_SEPARATOR_H } from './line-metrics'
+import { verticalNotePlacement } from './pagination-measure'
 import { blockInlineExtraPx, sectionColGeom, sectionVertical } from './pagination-sections'
 import { pinnedFloatPage } from './pagination-slices'
 import type {
@@ -10,6 +12,7 @@ import type {
   ColumnBlockPlacement,
   FloatBox,
   NoteFlow,
+  PageNoteItem,
   PageSlice,
   SectionGeom,
 } from './pagination-types'
@@ -121,20 +124,37 @@ export function verticalFloatCarriers(
 
 /**
  * Where notes of vertical text stand on the page: as high as its lines are long, `from` px
- * across the text area from the side the lines begin at.
+ * across the text area from the side the lines begin at, in the page's column `band`.
  */
 export function verticalNotesBox(
   flow: NoteFlow,
   page: { left: number; top: number; fill: number },
   from: number,
   thickness: number,
+  band = 0,
 ): { left: number; top: number; width: number; height: number } {
   return {
     left: page.left + (flow.mode === 'btLr' ? from : page.fill - from - thickness),
-    top: page.top,
+    top: page.top + band * (flow.linePx + (flow.gapPx ?? 0)),
     width: thickness,
     height: flow.linePx,
   }
+}
+
+/** The footnotes of a page of vertical text, those of each column at its own end. */
+export function verticalNoteAreas<T extends PageNoteItem>(
+  items: T[],
+  page: { left: number; top: number; fill: number },
+  textEnd: number | undefined,
+  slice: PageSlice,
+) {
+  const bands = [...new Set(items.map(({ band = 0 }) => band))]
+  return bands.map((band) => {
+    const own = items.filter((item) => (item.band ?? 0) === band)
+    const thickness = own.reduce((sum, { height }) => sum + height, FOOTNOTE_SEPARATOR_H)
+    const { top } = verticalNotePlacement(thickness, textEnd, slice, page.fill)
+    return { items: own, ...verticalNotesBox(own[0].flow!, page, top, thickness, band) }
+  })
 }
 
 /** Block-axis size of a vertical-text block's own box: its measured room less the space around it. */

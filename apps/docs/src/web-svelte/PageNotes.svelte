@@ -25,7 +25,7 @@
   // a note that began on an earlier page may end here
   const shown = $derived(
     notes.filter((note) =>
-      kind === 'endnote'
+      kind === 'endnote' || flow
         ? !area || itemOf.has(note.id)
         : !skipIds?.has(note.id) || itemOf.get(note.id)?.fromPx,
     ),

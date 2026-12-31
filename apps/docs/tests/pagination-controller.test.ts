@@ -161,7 +161,7 @@ it('beneathText follows the last vertical line on each canvas page', async () =>
   disposals.push(mountPagination(context))
   const first = editor.view.dom.querySelector<HTMLElement>('.page-gap-notes')!
   expect(first.style.left).toBe('596px')
-  expect(context.setFootnotesArea).toHaveBeenCalledWith(expect.objectContaining({ left: 596 }))
+  expect(context.setFootnotesArea).toHaveBeenCalledWith([expect.objectContaining({ left: 596 })])
 })
 
 it('Docs pagination measures the owning editor and preserves page slices after edits', async () => {

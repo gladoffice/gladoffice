@@ -69,7 +69,7 @@ export interface PaginationContext {
   marginHandlersRef: Ref<MarginHandlers>
   setEndnotesAreaTop: (value: number | FootnoteArea[] | null) => void
   /** the last page's footnote area (print view), null elsewhere */
-  setFootnotesArea?: (area: FootnoteArea | null) => void
+  setFootnotesArea?: (areas: FootnoteArea[] | null) => void
   setGapNoteIds: StateSetter<Set<string>>
   setHfMeasureEpoch: StateSetter<number>
   /** this pass's layout-time fields, for the edge header/footer areas */

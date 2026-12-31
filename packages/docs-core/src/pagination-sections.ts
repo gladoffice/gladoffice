@@ -131,7 +131,7 @@ export function docCharSpacePt(sections: SectionInfo[]): number | null {
 
 /** Column count of a section (w:cols w:num; covers equal and explicit-width columns) */
 export function sectionColumns(s: SectionInfo): number {
-  return s.oneColumn ? 1 : Math.max(1, s.settings.columns ?? 1)
+  return Math.max(1, s.settings.columns ?? 1)
 }
 
 /** Section column geometry (px). Equal-width columns divide evenly per w:cols

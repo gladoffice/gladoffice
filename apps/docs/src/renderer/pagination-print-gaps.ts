@@ -20,8 +20,7 @@ import {
   firstColumnDx,
   sectionVertical,
   sectionColGeom,
-  verticalNotesBox,
-  verticalNotePlacement,
+  verticalNoteAreas,
   pageAt,
   singleCutCell,
   sectionFirstPages,
@@ -542,35 +541,33 @@ export function buildPrintPageGaps(
         : {}
     // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the
     // gap enlarged by the reserved height; an in-table gap draws them in its fill
-    let notes: HTMLElement | undefined
+    let notes: HTMLElement[] | undefined
     let notesKey: string | undefined
     let notesMetrics = metrics
     if (items.length > 0) {
       const contentW = twipsToPx(prevSec.pageWidth - prevSec.marginLeft - prevSec.marginRight)
       const bodyLeft = bodyLeftOf(prevSec, k)
-      const upright =
-        flow &&
-        verticalNotesBox(
-          flow,
-          { left: bodyLeft, top: 0, fill: contentW },
-          verticalNotePlacement(notesPx, input.textEnds[k], slices[k], contentW).top,
-          notesPx,
+      const page = { left: bodyLeft, top: 0, fill: contentW }
+      const areas = flow
+        ? verticalNoteAreas(items, page, input.textEnds[k], slices[k])
+        : [{ items, left: bodyLeft, top: 0, width: contentW, height: fnH }]
+      notes = areas.map((area) => {
+        const el = makeGapNotesEl(
+          area.items,
+          area.left,
+          area.width,
+          area.height,
+          footnoteLineHeightPx(prevSec.docGrid),
+          (id) => editNote('footnote', id),
         )
-      const notesLeft = upright?.left ?? bodyLeft
-      notes = makeGapNotesEl(
-        items,
-        notesLeft,
-        upright?.width ?? contentW,
-        upright?.height ?? fnH,
-        footnoteLineHeightPx(prevSec.docGrid),
-        (id) => editNote('footnote', id),
-      )
-      notesKey = `${getLang()}:${Math.round(notesPx)}:${notesLeft.toFixed(1)}:${items.map((n) => `${n.no}${n.text}${n.fromPx ?? ''}`).join('|')}`
-      if (flow) {
-        notes.style.top = 'auto'
-        notes.style.bottom = `${metrics.marginBottom + GAP_BAND + metrics.marginTop}px`
-        notesKey += `:${notes.style.bottom}:${flow.mode}${flow.linePx}`
-      }
+        if (!flow) return el
+        const below = prevContentH - area.top - area.height
+        el.style.top = 'auto'
+        el.style.bottom = `${below + metrics.marginBottom + GAP_BAND + metrics.marginTop}px`
+        return el
+      })
+      notesKey = `${getLang()}:${Math.round(notesPx)}:${notes.map((el) => `${el.style.left}${el.style.bottom}`)}:${items.map((n) => `${n.no}${n.text}${n.fromPx ?? ''}${n.band ?? ''}`).join('|')}`
+      if (flow) notesKey += `:${flow.mode}${flow.linePx}`
       notesMetrics = { ...metrics, marginBottom: metrics.marginBottom + fnH }
     }
     const markShown = () => items.forEach((n) => gapIds.add(n.id))
@@ -612,7 +609,7 @@ export function buildPrintPageGaps(
     const i = fsBlock ? -1 : startBlockAt(slice.start)
     if (i >= 0 && blocks[i].el) {
       // footnotes sit at the paper bottom (Word): shift past the padding
-      if (notes && !flow && pad > 0) notes.style.top = `${5 + pad}px`
+      if (notes && !flow && pad > 0) notes[0].style.top = `${5 + pad}px`
       gaps.push({
         el: blocks[i].el!,
         boundaryY: slice.start,
@@ -707,7 +704,7 @@ export function buildPrintPageGaps(
             for (let d = $pos.depth; d > 0; d--) {
               if ($pos.node(d).type.name === 'docTableRow') {
                 // the page's notes sit at the paper bottom of the gap's fill (Word)
-                if (notes && pad > 0) notes.style.top = `${5 + pad}px`
+                if (notes && pad > 0) notes[0].style.top = `${5 + pad}px`
                 const tableMetrics =
                   pad > 0
                     ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
@@ -797,7 +794,7 @@ export function buildPrintPageGaps(
           const inset = (padding: string, border: string) =>
             (parseFloat(padding) || 0) + (parseFloat(border) || 0)
           const paperLeft = pmRect.left + pageLeftOf(nextSec) * factor
-          if (notes && !flow && pad > 0) notes.style.top = `${5 + pad}px`
+          if (notes && !flow && pad > 0) notes[0].style.top = `${5 + pad}px`
           markShown()
           gaps.push({
             pos,
@@ -846,7 +843,7 @@ export function buildPrintPageGaps(
     }
     const placed = columnSpecs.find((s) => s.el === b.el)
     if (placed || sideways) {
-      if (notes && !flow && pad > 0) notes.style.top = `${5 + pad}px`
+      if (notes && !flow && pad > 0) notes[0].style.top = `${5 + pad}px`
       const marginBottom = notesMetrics.marginBottom + pad
       const turn = marginBottom + GAP_BAND + metrics.marginTop - pullUp
       const from = tails.get(b.el) ?? {

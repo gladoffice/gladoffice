@@ -1164,8 +1164,6 @@ export interface SectionInfo {
   footerRefs: Partial<Record<'default' | 'first' | 'even', string>>
   /** editor-side: created by a not yet saved section break; its sectPr lives in the break paragraph's generated XML, not in a parsed block */
   pendingBreak?: true
-  /** layout only: columns of vertical text beside notes (docs-vertical-text.md, Known gaps) */
-  oneColumn?: true
 }
 
 /** one rich paragraph of a header / footer part */

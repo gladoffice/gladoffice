@@ -494,7 +494,7 @@ export function createDocumentLayout(
       if (!st.doc || panels.footnotes.length === 0 || !st.section) return out
       const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
       slices.forEach(({ notes = [] }, page) => {
-        for (const { block, mark, fromPx, toPx } of notes) {
+        for (const { block, mark, fromPx, toPx, band } of notes) {
           const b = blocks[block]
           const ids = footnoteIdsOf(b.docxIndex, b.el)
           const sec = sectionSettingsOf(b.el)
@@ -512,6 +512,7 @@ export function createDocumentLayout(
               ...(fn.noRefMark ? { noRefMark: true as const } : {}),
               ...info,
               ...(part ? { fromPx, height: toPx - fromPx } : {}),
+              ...(band ? { band } : {}),
             })
           }
         }
@@ -568,8 +569,9 @@ export function createDocumentLayout(
     const flows = new Map<SectionSettings, NoteFlow>()
     if (!hasVertical) return flows
     sectionGeoms(hf.hfSections, hfHeightsOf(hf.hfSections)).forEach((g, i) => {
-      if (g.vertical)
-        flows.set(hf.hfSections[i].settings, { mode: g.vertical, linePx: g.contentWidth! })
+      if (!g.vertical) return
+      const { colWidthPx: linePx, gapPx } = sectionColGeom(hf.hfSections[i], g.contentWidth)
+      flows.set(hf.hfSections[i].settings, { mode: g.vertical, linePx, gapPx })
     })
     return flows
   })
