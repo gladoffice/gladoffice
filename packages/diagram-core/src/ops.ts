@@ -26,6 +26,7 @@ export type DiagramOp =
   | { op: 'demote'; id: string }
   | { op: 'moveUp'; id: string }
   | { op: 'moveDown'; id: string }
+  | { op: 'move'; id: string; to: string }
   | { op: 'setLayout'; layout: DiagramLayout }
   | { op: 'setText'; id: string; text: string }
   | { op: 'setPicture'; id: string; picture: string | null }
@@ -121,6 +122,22 @@ export function applyDiagramOp(
       swap(nodes, i, end, subtreeEnd(nodes, end))
       return done(op.id)
     }
+    case 'move': {
+      const i = indexOf(nodes, op.id)
+      const end = subtreeEnd(nodes, i)
+      const at = indexOf(nodes, op.to)
+      if (at >= i && at < end)
+        throw new DiagramOpError('a node cannot go under itself or a node below it')
+      const by = nodes[at]!.level + 1 - nodes[i]!.level
+      shift(nodes, i, end, by)
+      if (nodes.slice(i, end).some((n) => n.level > MAX_DIAGRAM_LEVEL))
+        throw new DiagramOpError(DEEPEST)
+      const branch = nodes.splice(i, end - i)
+      const into = subtreeEnd(nodes, indexOf(nodes, op.to))
+      if (into === i && !by) throw new DiagramOpError('it is the last node there already')
+      nodes.splice(into, 0, ...branch)
+      return done(op.id)
+    }
     case 'setLayout':
       return { diagram: { layout: op.layout, nodes } }
     case 'setText': {
@@ -197,6 +214,7 @@ const OP_FIELDS: Record<DiagramOp['op'], Record<string, [FieldKind, boolean?]>> 
   demote: { id: ['id'] },
   moveUp: { id: ['id'] },
   moveDown: { id: ['id'] },
+  move: { id: ['id'], to: ['id'] },
   setLayout: { layout: ['layout'] },
   setText: { id: ['id'], text: ['text'] },
   setPicture: { id: ['id'], picture: ['picture'] },
@@ -234,6 +252,7 @@ export type DiagramAction =
   | { layout: DiagramLayout }
   | { picture: string | null }
   | { kind: NodeKind }
+  | { moveTo: string }
   | { outline: string }
 
 /** the op a node panel action is on node `id` */
@@ -244,6 +263,7 @@ export function actionOp(action: DiagramAction, id: string): DiagramOp {
       : { op: action, id }
   if ('layout' in action) return { op: 'setLayout', layout: action.layout }
   if ('kind' in action) return { op: 'setKind', id, kind: action.kind }
+  if ('moveTo' in action) return { op: 'move', id, to: action.moveTo }
   if ('outline' in action) return { op: 'setOutline', text: action.outline }
   return { op: 'setPicture', id, picture: action.picture }
 }

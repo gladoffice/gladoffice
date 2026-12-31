@@ -6010,6 +6010,7 @@
               "demote",
               "moveUp",
               "moveDown",
+              "move",
               "setLayout",
               "setText",
               "setPicture",

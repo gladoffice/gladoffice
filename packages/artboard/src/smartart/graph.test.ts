@@ -20,7 +20,9 @@ import { connectionSites, connectorEnds, connectorPath, routeConnectors } from '
 import { firstChild, moveTargets } from '../utils/deep-select'
 import { createDocument } from '../utils/factory'
 import { OFFICE_THEME } from '../utils/theme'
-import { diagramNode, diagramOf } from './find'
+import { branchTarget } from '../components/canvas/flowMove.svelte'
+import { takers } from './branch-move'
+import { diagramNode, diagramOf, type DiagramGroup } from './find'
 import { graphLook } from './graph'
 import { editSmartArt } from './panel'
 import { smartArt } from './smartart'
@@ -237,7 +239,44 @@ describe('mind maps and flowcharts on a page', () => {
     ])
   })
 
-  it('a drag on a node moves the diagram', () => {
+  it('a branch is carried to another node by keyboard in one step', () => {
+    add('mind-map', 'Root\n  A\n    a1\n  B\n  C')
+    const steps = editor.past.length
+    const outline = () => outlineText(group().diagram!)
+    const key = (k: string, init: KeyboardEventInit = {}) =>
+      diagramNode.key!(editor.selection[0]!, { key: k, ...init } as KeyboardEvent)
+    editor.select([text('n2').id])
+    expect(key('Enter', { altKey: true })).toBe(true)
+    expect(branchTarget()).toBe(shape('n1').id)
+    expect(key('ArrowDown')).toBe(true)
+    expect(branchTarget()).toBe(shape('n4').id)
+    expect(key('ArrowRight')).toBe(true)
+    expect(key('ArrowRight')).toBe(true)
+    expect(branchTarget()).toBe(shape('n5').id)
+    expect(key('Enter')).toBe(true)
+    expect(outline()).toBe('Root\n  B\n  C\n    A\n      a1')
+    expect(branchTarget()).toBeNull()
+    expect(editor.past.length).toBe(steps + 1)
+    // put back by another selection (Esc) and by any other key
+    expect(key('Enter', { altKey: true })).toBe(true)
+    editor.select([group().id])
+    expect(branchTarget()).toBeNull()
+    editor.select([text('n2').id])
+    expect(key('ArrowDown')).toBe(false)
+    editor.undo()
+    expect(outline()).toBe('Root\n  A\n    a1\n  B\n  C')
+  })
+
+  it('only nodes outside a branch can take it', () => {
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    expect(takers(group() as DiagramGroup, 'n2').map((t) => t.node)).toEqual(['n1', 'n4'])
+    // the last child of its parent is there already
+    expect(takers(group() as DiagramGroup, 'n4').map((t) => t.node)).toEqual(['n2', 'n3'])
+    // the root goes with its diagram
+    expect(takers(group() as DiagramGroup, 'n1')).toEqual([])
+  })
+
+  it('the arrow keys on a node move the diagram', () => {
     add('mind-map', 'Root\n  A')
     const { id } = text('n2')
     expect(moveTargets(editor.page, [id], id)).toEqual([group().id])

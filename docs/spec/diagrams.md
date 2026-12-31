@@ -21,6 +21,13 @@ on Slides, Design and Whiteboard pages and leaves through every export those hav
   needs a browser and is loaded for Markdown alone.
 - Size budget: 1,000 source lines, of them 600 in diagram-core.
 
+## Decision (2026-12-31): the second part
+
+Moving a branch, collapsing one, a link's own look, Mermaid text and an outline kept in `.pptx`
+are added to the diagram above: fields of the outline, ops and one more reader and writer in
+diagram-core; no new element, editor or dependency. Size budget: 950 source lines, of them 450 in
+diagram-core.
+
 ## Model
 
 `DiagramNode` gains three optional fields, which only a flowchart draws and every layout keeps:
@@ -92,8 +99,15 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
   after it was added goes again, in the same undo step; an old one that is emptied keeps its box.
   With the whole diagram selected, Tab steps to the next element of the page and Enter goes into
   the diagram, as with any group.
-- **A drag** on a node or an arrow key moves the whole diagram; a node has no place and no resize
-  handles of its own. A link's label is typed in place; emptied, it is gone.
+- **Moving a branch:** a drag on a selected node takes it with all below it: the branch follows the
+  pointer, half clear, the node under the pointer that can take it is outlined, and the drop makes the
+  branch that node's last child, in one undo step. A drop anywhere else, on a node of the branch or
+  on the parent it is already last under changes nothing. By keyboard: Alt+Enter picks the branch
+  up, the arrow keys go through the nodes that can take it, in outline order, Enter drops it and
+  Esc or any other key leaves it where it was.
+- **The whole diagram** is moved by a drag while it is selected and no node of it is, by a drag on
+  the mind map's root or on a link, with Alt, Ctrl or ⌘ (a copy) or Shift, and by the arrow keys; a
+  node has no place and no resize handles of its own. A link's label is typed in place; emptied, it is gone.
 - **Node panel:** the buttons SmartArt has, a flowchart's node kind (Step, Start, Decision, End)
   and **Outline…**, a dialog with the outline text. Its button is one undo step.
 - Everything above is a diagram-core op through the same undoable path as SmartArt's.
@@ -107,6 +121,7 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
 | `link`       | `id`, `to`, `text?` | a link to another node; one that is there gets the new label |
 | `unlink`     | `id`, `to`          | removes that link                                            |
 | `setOutline` | `text`              | the whole outline from its text                              |
+| `move`       | `id`, `to`          | the node with all below it becomes `to`'s last child         |
 
 `remove` also drops the links to what it removed. A text in a script the theme's font does not
 draw takes a font that does (`fitScriptFonts`), as a deck the assistant writes. Agents, CLI and MCP reach them as actions of
@@ -131,7 +146,7 @@ list show kinds, labels and links.
 
 ## Not in this version
 
-Dragging a node onto another, collapsing a branch, notes and icons on nodes, swimlanes, free
+Collapsing a branch, notes and icons on nodes, swimlanes, free
 places, Mermaid text, an outline kept in `.pptx`, a node's text inside its PowerPoint shape, theme
 colours for a diagram in Docs. A connector's own colour or width is lost at the next change of the
 diagram, as in SmartArt.
@@ -148,7 +163,8 @@ beside their links and on no box`; tests/outline-text.test.ts: `an outline comes
 text`, `an edited line keeps its node and an unchanged one all it has`, `a moved line keeps its node,
 and an empty or listed text stays`, `an outline edited as a mind map keeps what only a flowchart
 shows`, `links name nodes by their
-text`; tests/ops.test.ts: `kinds, labels and links are ops, and remove drops links to what is gone`;
+text`; tests/ops.test.ts: `kinds, labels and links are ops, and remove drops links to what is gone`,
+`a branch moves under another node with all below it`;
 tests/ooxml.test.ts: `a flowchart comes back from its Word data part`.
 
 packages/artboard/src/smartart/graph.test.ts: `links are connectors glued to their nodes`, `the look
@@ -156,12 +172,13 @@ is the theme's and the user's own look stays`, `a changed kind takes its shape a
 typed on the page is kept`, `a node picture is an image in its box`, `an edit that typed nothing is no
 step`, `a changed text keeps the runs beside what changed`, `a flowchart that was a pyramid for a
 while has its shapes again`, `right-to-left texts have the direction of their letters`, `an agent’s
-diagram takes a font that draws its script`, `Tab, Enter and Delete add and remove nodes in one step each`, `a drag
-on a node moves the diagram`, `the outline dialog's text is one step`, `a flowchart survives a .glad
+diagram takes a font that draws its script`, `Tab, Enter and Delete add and remove nodes in one step each`, `the arrow
+keys on a node move the diagram`, `a branch is carried to another node by keyboard in one step`,
+`only nodes outside a branch can take it`, `the outline dialog's text is one step`, `a flowchart survives a .glad
 save and open`, `the design ops make and edit a flowchart`.
 
 packages/pptx-artboard/tests/graph-diagram.test.ts: `a flowchart is shapes with text and joined
 connectors in PowerPoint`, `a bent connector keeps its bend through PowerPoint`.
 packages/docs-core/tests/smartart-docs.test.ts: `a flowchart in Docs is drawn, edited and saved as
 Word SmartArt`. E2E (e2e/web/mind-map.spec.ts, Chromium): `a mind map grows by Tab and Enter and
-undoes step by step`, `a flowchart is edited as an outline`.
+undoes step by step`, `a flowchart is edited as an outline`, `a branch is dragged onto another node`.

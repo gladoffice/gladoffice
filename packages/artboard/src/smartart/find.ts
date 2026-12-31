@@ -76,6 +76,8 @@ export function graphNodeOf(elements: readonly CanvasElement[], id: string) {
 export const diagramNode: {
   /** a key on a node or (`typing`) in its text; true when it was the diagram's */
   key?: (id: string, e: KeyboardEvent, typing?: boolean) => boolean
+  /** a press on `id`, drawn in `root`: true when a drag of it moves its branch, not the diagram */
+  drag?: (e: PointerEvent, id: string, root: HTMLElement) => boolean
   /** the text edit of `id` ends; true when it is a node's, which stays though empty */
   leftText?: (id: string) => boolean
 } = {}

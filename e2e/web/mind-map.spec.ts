@@ -44,6 +44,37 @@ test('a mind map grows by Tab and Enter and undoes step by step', async ({ page 
   await expect(group).toContainText('Ideas')
 })
 
+test('a branch is dragged onto another node', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-smartart="mind-map"]').click()
+  const panel = frame.locator('[data-smartart-controls]')
+  await panel.locator('[data-smartart-action="outline"]').click()
+  const text = frame.locator('[data-diagram-outline-text]')
+  await expect(text).toBeFocused()
+  await text.fill('Root\n  Ideas\n  Plans\n  Costs')
+  await frame.locator('[data-diagram-outline-apply]').click()
+  await expect(text).toHaveCount(0)
+  const group = frame.locator(`${canvas} [data-el-type="group"]`)
+  const node = (name: string) => group.locator('[data-el-type="text"]', { hasText: name })
+  await expect(node('Plans')).toHaveCount(1)
+
+  // the outline's button left a node selected: a click selects the next one
+  await node('Ideas').click()
+  await expect(panel.locator('[data-smartart-action="remove"]')).toBeEnabled()
+  const from = (await node('Ideas').boundingBox())!
+  const to = (await node('Plans').boundingBox())!
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 })
+  await expect(frame.locator('.artboard-drop-target')).toBeVisible()
+  await page.mouse.up()
+  await expect(frame.locator('.artboard-drop-target')).toHaveCount(0)
+
+  await panel.locator('[data-smartart-action="outline"]').click()
+  await expect(text).toHaveValue('Root\n  Plans\n    Ideas\n  Costs')
+})
+
 test('a flowchart is edited as an outline', async ({ page }) => {
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()

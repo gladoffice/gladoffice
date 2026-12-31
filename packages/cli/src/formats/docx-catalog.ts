@@ -91,7 +91,7 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
   insert_smart_art:
     'SmartArt diagram, mind map or flowchart from an outline (items {text, level}, or outline as text), saved as Word SmartArt drawn by our layout; appended when afterBlockIndex is omitted',
   edit_smart_art:
-    'node ops on a SmartArt block, in order: add {after?, text?, child?}, remove/promote/demote/moveUp/moveDown {id}, setText {id, text}, setLayout {layout}, setPicture {id, picture} (a PNG, JPEG or GIF data:image URL, or null), setKind {id, kind}, setLabel {id, text}, link {id, to, text?}, unlink {id, to}, setOutline {text}; `gladoffice docs read` lists its node ids',
+    'node ops on a SmartArt block, in order: add {after?, text?, child?}, remove/promote/demote/moveUp/moveDown {id}, move {id, to}, setText {id, text}, setLayout {layout}, setPicture {id, picture} (a PNG, JPEG or GIF data:image URL, or null), setKind {id, kind}, setLabel {id, text}, link {id, to, text?}, unlink {id, to}, setOutline {text}; `gladoffice docs read` lists its node ids',
   set_header_footer:
     '\\n between lines; {PAGE} {NUMPAGES} {DATE} {TIME} become fields; "" clears; align and font {bold,italic,underline,fontSize,fontFamily,color} apply to every line; view first/even switches that variant on, off: true off; section N (header default 0, footer last); linkToPrevious true/false (text optional); image (path or URL) adds a picture line, at most 48 pt high, placed by align; `gladoffice docs read --header-footer` shows the text',
   set_page_setup:

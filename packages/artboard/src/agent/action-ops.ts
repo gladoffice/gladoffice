@@ -135,6 +135,7 @@ export const ACTION_OP_SCHEMAS = {
         'demote',
         'moveUp',
         'moveDown',
+        'move',
         'setLayout',
         'setText',
         'setPicture',
@@ -157,7 +158,10 @@ export const ACTION_OP_SCHEMAS = {
           'add, setText: the text; setLabel, link: the link’s label; setOutline: the outline',
         ),
       kind: z.enum(NODE_KINDS).optional().describe('setKind: what a flowchart node is'),
-      to: z.string().optional().describe('link, unlink: the node the link goes to'),
+      to: z
+        .string()
+        .optional()
+        .describe('link, unlink: the node the link goes to; move: the new parent'),
       child: z.boolean().optional().describe('add: as the node’s last child'),
       layout: layout.optional().describe('setLayout'),
       picture: z
@@ -168,7 +172,7 @@ export const ACTION_OP_SCHEMAS = {
         .describe('setPicture: the node’s picture as a data:image URL; null removes it'),
     })
     .describe(
-      'One SmartArt node op: add, remove (with its subtree), promote, demote, moveUp, moveDown, setLayout, setText, setPicture, setKind, setLabel (the link into the node), link, unlink, setOutline; the diagram is laid out again in its box. Returns the node ids after the op',
+      'One SmartArt node op: add, remove (with its subtree), promote, demote, moveUp, moveDown, move (with its subtree, last under `to`), setLayout, setText, setPicture, setKind, setLabel (the link into the node), link, unlink, setOutline; the diagram is laid out again in its box. Returns the node ids after the op',
     ),
   recolorDesign: z
     .object({
@@ -216,17 +220,14 @@ function smartArtOp(op: Extract<ActionOp, { op: 'editSmartArt' }>): DiagramOp {
   }
   if (action === 'setOutline') return checkDiagramOp({ op: action, text: op.text })
   if (node === undefined) throw new OpError(`${action} needs node`)
-  if (action === 'setKind' || action === 'setLabel' || action === 'link' || action === 'unlink')
-    return checkDiagramOp({ op: action, id: node, kind: op.kind, to: op.to, text: op.text })
   if (action === 'setPicture') {
     if (op.picture === undefined) throw new OpError('setPicture needs picture (null removes it)')
     if (op.picture !== null && !safeImageSrc(op.picture))
       throw new OpError('picture is not a picture the document can hold')
     return { op: 'setPicture', id: node, picture: op.picture }
   }
-  if (action !== 'setText') return { op: action, id: node }
-  if (op.text === undefined) throw new OpError('setText needs text')
-  return { op: 'setText', id: node, text: op.text }
+  if (action === 'setText' && op.text === undefined) throw new OpError('setText needs text')
+  return checkDiagramOp({ op: action, id: node, kind: op.kind, to: op.to, text: op.text })
 }
 
 /** a diagram group's node ids and the text box of each drawn node */

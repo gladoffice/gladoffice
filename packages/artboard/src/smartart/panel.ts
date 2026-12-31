@@ -5,6 +5,7 @@ import { editor, findElement } from '../store/editorStore.svelte'
 import { graphLook } from './graph'
 import { smartArtAction } from './edit'
 import { editDiagram, nodeTextIds, syncDiagramText } from './element'
+import { carry, carryKey, dragBranch } from './branch-move'
 import { diagramNode, graphNodeOf } from './find'
 
 /** one action on the diagram element `id` is or is in; returns what to select next */
@@ -36,6 +37,14 @@ diagramNode.key = (id, e, typing = false) => {
   const { group, nodeId } = hit
   const label = group.diagramParts?.[id] !== nodeId
   const textId = label ? id : nodeTextIds(group)[nodeId]
+  if (!typing && !label) {
+    if (e.altKey && e.key === 'Enter') return carry(group, nodeId, id)
+    const carried = !e.altKey && carryKey(id, e.key)
+    if (carried) {
+      if (carried !== true) editSmartArt(id, carried)
+      return true
+    }
+  }
   if (e.altKey) {
     const move = Object.hasOwn(MOVES, e.key) ? MOVES[e.key as keyof typeof MOVES] : undefined
     if (!move || typing || label) return false
@@ -77,6 +86,8 @@ diagramNode.key = (id, e, typing = false) => {
   }
   return false
 }
+
+diagramNode.drag = (e, id, root) => dragBranch(e, id, root, (action) => editSmartArt(id, action))
 
 /** the boxes take the size of the text typed, in the edit's own step */
 diagramNode.leftText = (id) => {
