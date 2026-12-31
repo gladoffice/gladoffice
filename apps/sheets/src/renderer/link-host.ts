@@ -2,7 +2,11 @@
 import type { EditorContext } from '@gladoffice/platform'
 
 /**
- * The shell's linked tabs (docs/spec/shell.md, Linked tabs), set when the editor mounts:
- * Edit picture in a new tab is hidden without it.
+ * The shell's tabs, set when the editor mounts: linked ones (docs/spec/shell.md, Linked tabs;
+ * Edit picture in a new tab is hidden without it) and new unsaved documents (a chart film,
+ * docs/spec/data-film.md).
  */
-export const linkHost: { openLinked?: EditorContext['openLinked'] } = {}
+export const linkHost: {
+  openLinked?: EditorContext['openLinked']
+  openNew?: EditorContext['openNew']
+} = {}

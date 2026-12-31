@@ -30,7 +30,7 @@ Until the first workbook is open, requests wait for it: the grid holds a placeho
 
 The dock's system prompt is the workbook guidance in `ai/prompts/base.md` (also the
 dev hook's skill prompt) plus the editor's limits (never save or export; only
-`create_document` makes a new unsaved CSV). It tells the model to read before
+`create_document` makes a new unsaved CSV or chart video). It tells the model to read before
 writing, to answer questions in text, to compute counts and totals with
 `aggregate_range` (with `where` for a conditional total) instead of copying rows,
 never to write scratch, probe or helper cells into the user's workbook, to stay on
@@ -1065,6 +1065,9 @@ values into a new CSV document and opens it with `EditorContext.openNew` as a ne
 unsaved tab. The workbook is unchanged. The output tab is independent: undoing the
 run does not close it; the user closes or undoes it there. The tool is advertised
 only when the mount has `openNew`.
+
+`create_document {type: 'video', range, sheetId?, kind?, title?, periods?, seconds?, portrait?}`
+makes a chart film of a range the same way, a new unsaved video ([data-film.md](data-film.md)).
 
 ## Merging attached workbooks
 

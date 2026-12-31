@@ -87,6 +87,7 @@ export interface RibbonCommandContext {
   /// Opens one of the chrome's dialogs (Svelte; see src/chrome).
   openDialog: (dialog: ChromeDialog) => void
   openRecommendedCharts: () => void
+  openChartVideo: () => void
   setPendingEdits: (count: number, place: string) => void
   visualContext: () => VisualActionContext
   dataToolsContext: () => DataToolsContext
@@ -443,6 +444,9 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       return
     case 'recommended-charts-open':
       ctx.openRecommendedCharts()
+      return
+    case 'chart-video-open':
+      ctx.openChartVideo()
       return
     case 'insert-icons':
       ctx.openDialog({ kind: 'icons' })

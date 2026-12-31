@@ -76,6 +76,7 @@ export async function mountEditor(
   })
   // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
   linkHost.openLinked = context.openLinked
+  linkHost.openNew = context.openNew
   // behind another tab the grid rests (docs/spec/shell.md, Background tabs rest)
   frontHost.signal = context.front
   const reactHost = container.appendChild(document.createElement('div'))
@@ -135,6 +136,7 @@ export async function mountEditor(
     dispose: () => {
       disposed = true
       if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined
+      if (linkHost.openNew === context.openNew) linkHost.openNew = undefined
       agentBinding?.dispose()
       stopLang()
       root.unmount()
