@@ -8,11 +8,12 @@ import {
   repositoryIn,
   type GithubSite,
 } from '@gladoffice/platform/github-place'
-import type { GithubHost, PublishFailure, PublishStatus } from '@gladoffice/platform/publish-site'
+import type { GithubHost, PublishFailure } from '@gladoffice/platform/publish-site'
 import { t } from '../i18n'
 import GithubDone from './GithubDone.svelte'
 import GithubFields from './GithubFields.svelte'
 import type { Outcome, PublishTarget, Sent } from './target'
+import { TokenTarget } from './token.svelte'
 
 export const permissionsNote = (actions: boolean) =>
   actions
@@ -21,7 +22,7 @@ export const permissionsNote = (actions: boolean) =>
       )
     : t('Give it only this repository, with the permission Contents, Read and write.')
 
-export class GithubTarget implements PublishTarget {
+export class GithubTarget extends TokenTarget implements PublishTarget {
   readonly id = 'github'
   readonly label = 'GitHub'
   readonly Fields = GithubFields
@@ -35,15 +36,8 @@ export class GithubTarget implements PublishTarget {
   /** the options are shown: they hold something, or a failure asks for one of them */
   open = $state(false)
 
-  token = $state('')
   remember = $state(false)
-  status = $state.raw<PublishStatus>()
-  private refused = $state(false)
-  readonly asksToken = $derived(!!this.status && (!this.status.token || this.refused))
-  readonly ready = $derived(
-    !!this.status && !!this.repository.trim() && (!this.asksToken || !!this.token.trim()),
-  )
-  readonly kept = $derived(!!this.status?.token)
+  readonly ready = $derived(this.hasToken && !!this.repository.trim())
   readonly form = $derived(this.astro ? 'astro' : 'folder')
 
   /** the Worker's name for the steps at Cloudflare, once published */
@@ -56,10 +50,10 @@ export class GithubTarget implements PublishTarget {
     /** the page keeps the token itself, so the person says whether it stays */
     readonly inPage: boolean,
   ) {
+    super(host)
     // a plain copy: the document's own object cannot cross to the main process
     if (site) this.show((this.site = { ...site }))
     this.open = !!(this.folder || this.astro || this.actions)
-    void this.readStatus()
   }
 
   private show(site: GithubSite) {
@@ -68,13 +62,6 @@ export class GithubTarget implements PublishTarget {
     this.folder = site.folder ?? ''
     this.astro = !!site.astro
     this.actions = !!site.actions
-  }
-
-  private readStatus(): Promise<void> {
-    return this.host.status().then(
-      (status) => void (this.status = status),
-      () => void (this.status = { token: false, session: false }),
-    )
   }
 
   private asked(): GithubSite {
@@ -145,21 +132,19 @@ export class GithubTarget implements PublishTarget {
         site: this.asked(),
         document: this.document,
         published: this.site,
-        token: this.asksToken ? this.token.trim() : undefined,
+        token: this.given(),
         remember: this.remember,
       },
       onSent,
     )
     if ('failed' in answer) {
-      this.refused = ['token', 'permission', 'repository'].includes(answer.failed)
+      this.refuse(answer.failed, ['token', 'permission', 'repository'])
       return { failure: this.said(answer) }
     }
     this.site = answer.site
     this.show(answer.site)
     this.worker = answer.worker
-    this.token = ''
-    this.refused = false
-    await this.readStatus()
+    await this.accepted()
     return {
       said: answer.commit
         ? t('The website is in your GitHub repository.')
@@ -171,13 +156,5 @@ export class GithubTarget implements PublishTarget {
 
   cancel() {
     this.host.cancel()
-  }
-
-  async forget() {
-    try {
-      await this.host.forget()
-    } finally {
-      await this.readStatus()
-    }
   }
 }

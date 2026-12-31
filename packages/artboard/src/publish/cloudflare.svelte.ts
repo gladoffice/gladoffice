@@ -8,12 +8,12 @@ import {
   publishSite,
   publishStatus,
   type PublishFailure,
-  type PublishStatus,
 } from '@gladoffice/platform/publish-site'
 import { isSiteName, type CloudflareSite } from '@gladoffice/platform/site-place'
 import { t } from '../i18n'
 import CloudflareFields from './CloudflareFields.svelte'
 import type { Outcome, PublishTarget, Sent } from './target'
+import { TokenTarget } from './token.svelte'
 
 export const permissionsNote = () =>
   t('It needs these permissions: Workers Scripts, Edit, and Account Settings, Read.')
@@ -51,34 +51,21 @@ function said({ failed, detail }: PublishFailure): string | null {
   }
 }
 
-export class CloudflareTarget implements PublishTarget {
+export class CloudflareTarget extends TokenTarget implements PublishTarget {
   readonly id = 'cloudflare'
   readonly label = 'Cloudflare'
   readonly Fields = CloudflareFields
   readonly form = 'folder'
 
   name = $state('')
-  token = $state('')
-  status = $state.raw<PublishStatus>()
-  /** the kept token did not do: another is asked for */
-  private refused = $state(false)
-  readonly asksToken = $derived(!!this.status && (!this.status.token || this.refused))
-  readonly ready = $derived(!!this.status && (!this.asksToken || !!this.token.trim()))
-  readonly kept = $derived(!!this.status?.token)
+  readonly ready = $derived(this.hasToken)
 
   constructor(
     private site: CloudflareSite | undefined,
     name: string,
   ) {
+    super({ status: publishStatus, forget: forgetPublishToken })
     this.name = site?.name ?? (name || 'my-site')
-    void this.readStatus()
-  }
-
-  private readStatus(): Promise<void> {
-    return publishStatus().then(
-      (status) => void (this.status = status),
-      () => void (this.status = { token: false, session: false }),
-    )
   }
 
   problem() {
@@ -91,11 +78,11 @@ export class CloudflareTarget implements PublishTarget {
     try {
       const answer = await publishSite(zip, {
         name,
-        token: this.asksToken ? this.token.trim() : undefined,
+        token: this.given(),
         published: site && { account: site.account, name: site.name },
       })
       if ('failed' in answer) {
-        this.refused = ['token', 'permission', 'accounts'].includes(answer.failed)
+        this.refuse(answer.failed, ['token', 'permission', 'accounts'])
         const { placed } = answer
         // the same place keeps the address it has
         const moved = placed && (placed.account !== site?.account || placed.name !== site.name)
@@ -104,9 +91,7 @@ export class CloudflareTarget implements PublishTarget {
       }
       const { account, address } = answer
       this.site = { account, name, address }
-      this.token = ''
-      this.refused = false
-      await this.readStatus()
+      await this.accepted()
       return {
         address,
         note: t('A new address can take a minute to answer.'),
@@ -119,13 +104,5 @@ export class CloudflareTarget implements PublishTarget {
 
   cancel() {
     void cancelPublish()
-  }
-
-  async forget() {
-    try {
-      await forgetPublishToken()
-    } finally {
-      await this.readStatus()
-    }
   }
 }

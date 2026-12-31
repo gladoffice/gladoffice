@@ -5,13 +5,11 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import type { PublishResult } from '@gladoffice/platform/publish-site'
 import { isSiteName, type SitePlace } from '@gladoffice/platform/site-place'
 import { webFileType } from '@gladoffice/platform/web-file-type'
-import { PublishError } from './site'
+import { hexDigest, jsonRequest, PublishError, requester } from './site'
 
 /** Cloudflare's limits for a free account (docs/spec/publish-site.md, 2) */
 const MAX_FILES = 20_000
 const MAX_FILE_BYTES = 25 << 20
-const TRIES = 4
-const REQUEST_MS = 600_000
 /** Cloudflare's codes for a token it does not know, some of which come with another status */
 const BAD_TOKEN = new Set([1000, 6003, 6111, 9109])
 
@@ -31,8 +29,7 @@ export interface CloudflareOptions {
   fetch: typeof fetch
   signal?: AbortSignal | undefined
   onProgress?: ((done: number, total: number) => void) | undefined
-  /** the pause before the next try, 1 for the first */
-  wait?: (tried: number) => Promise<void>
+  wait?: ((seconds: number) => Promise<void>) | undefined
   api?: string
 }
 
@@ -40,9 +37,6 @@ interface Answer<T> {
   result?: T
   errors?: { code?: number; message?: string }[]
 }
-
-const seconds = (tried: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, 2 ** (tried - 1) * 1000))
 
 function refusal(status: number, said: Answer<unknown> | undefined): PublishError {
   const error = said?.errors?.[0]
@@ -56,75 +50,34 @@ function refusal(status: number, said: Answer<unknown> | undefined): PublishErro
  * A file's key at Cloudflare: 32 hex digits of its content and its type, as the type a file is
  * served with is stored with the content.
  */
-async function keyOf(bytes: Uint8Array, type: string): Promise<string> {
-  const kind = new TextEncoder().encode(type)
-  const all = new Uint8Array(bytes.length + kind.length)
-  all.set(bytes)
-  all.set(kind, bytes.length)
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', all))
-  return [...hash.subarray(0, 16)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
-}
+const keyOf = async (bytes: Uint8Array, type: string): Promise<string> =>
+  (await hexDigest('SHA-256', bytes, new TextEncoder().encode(type))).slice(0, 32)
 
 /** Puts the files on the web, sending only those Cloudflare does not have. */
 export async function publishToCloudflare(options: CloudflareOptions): Promise<PublishResult> {
-  const { files, name, token, published, signal, wait = seconds, api = CLOUDFLARE_API } = options
+  const { files, name, token, published, api = CLOUDFLARE_API } = options
   if (!isSiteName(name)) throw new PublishError('name')
   if (!files.has('index.html')) throw new PublishError('empty')
   if (files.size > MAX_FILES) throw new PublishError('too-many')
   for (const [path, bytes] of files)
     if (bytes.length > MAX_FILE_BYTES) throw new PublishError('too-large', path)
 
-  async function once<T>(path: string, init: RequestInit, bearer: string): Promise<T> {
-    const limit = AbortSignal.timeout(REQUEST_MS)
-    const lost = () => new PublishError(signal?.aborted ? 'cancelled' : 'offline')
-    if (signal?.aborted) throw lost()
-    const answer = await options
-      .fetch(api + path, {
-        ...init,
-        headers: { ...init.headers, Authorization: `Bearer ${bearer}` },
-        cache: 'no-store',
-        credentials: 'omit',
-        redirect: 'error',
-        signal: signal ? AbortSignal.any([signal, limit]) : limit,
-      })
-      .catch(() => {
-        throw lost()
-      })
-    const text = await answer.text().catch(() => {
-      throw lost()
-    })
-    let said: Answer<T> | undefined
-    try {
-      said = JSON.parse(text) as Answer<T>
-    } catch {
-      // a proxy's page or a cut answer: the status alone tells
-    }
-    if (!answer.ok) {
-      const error = refusal(answer.status, said)
+  const requests = requester({
+    api,
+    token,
+    fetch: options.fetch,
+    signal: options.signal,
+    wait: options.wait,
+    refusal(answer, said, init) {
+      const error = refusal(answer.status, said as Answer<unknown> | undefined)
       // an upload has a key of its own, which lasts an hour: the user's token is not at fault
-      if (bearer !== token && error.reason === 'token')
-        throw new PublishError('refused', 'the upload took longer than an hour')
-      throw error
-    }
-    if (!said) throw new PublishError('refused', 'an answer that is not JSON')
-    return said.result as T
-  }
-
-  // every request may be sent again: each one ends in the same state as the first
-  async function ask<T>(path: string, init: RequestInit = {}, bearer = token): Promise<T> {
-    for (let tried = 1; ; tried++)
-      try {
-        return await once<T>(path, init, bearer)
-      } catch (error) {
-        if ((error as PublishError).reason !== 'busy' || tried === TRIES) throw error
-        await wait(tried)
-      }
-  }
-  const json = (method: string, body: unknown): RequestInit => ({
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+      return error.reason === 'token' && new Headers(init.headers).has('Authorization')
+        ? new PublishError('refused', 'the upload took longer than an hour')
+        : error
+    },
   })
+  const ask = async <T>(path: string, init?: RequestInit) =>
+    (await requests.ask<Answer<T>>(path, init)).result as T
 
   async function findAccount(): Promise<string> {
     if (options.account) return options.account
@@ -165,7 +118,7 @@ export async function publishToCloudflare(options: CloudflareOptions): Promise<P
   const script = `${workers}/scripts/${name}`
   const session = await ask<{ jwt?: string; buckets?: string[][] }>(
     `${script}/assets-upload-session`,
-    json('POST', { manifest }),
+    jsonRequest('POST', { manifest }),
   )
   const buckets = (session?.buckets ?? []).filter((keys) => keys.length)
   const total = buckets.flat().length
@@ -180,11 +133,11 @@ export async function publishToCloudflare(options: CloudflareOptions): Promise<P
       if (!file) throw new PublishError('refused', 'a file that was not offered is asked for')
       form.append(key, new Blob([toBase64(file.bytes)], { type: file.type }), key)
     }
-    const answer = await ask<{ jwt?: string } | null>(
-      `${workers}/assets/upload?base64=true`,
-      { method: 'POST', body: form },
-      session.jwt,
-    )
+    const answer = await ask<{ jwt?: string } | null>(`${workers}/assets/upload?base64=true`, {
+      method: 'POST',
+      body: form,
+      headers: { Authorization: `Bearer ${session.jwt}` },
+    })
     if (answer?.jwt) ended = answer.jwt
     options.onProgress?.((done += keys.length), total)
   }
@@ -208,7 +161,7 @@ export async function publishToCloudflare(options: CloudflareOptions): Promise<P
     if (['busy', 'offline', 'cancelled'].includes(error.reason)) placed(error)
     throw error
   })
-  const open = json('POST', { enabled: true, previews_enabled: false })
+  const open = jsonRequest('POST', { enabled: true, previews_enabled: false })
   await ask(`${script}/subdomain`, open).catch(placed)
   return {
     ...place,

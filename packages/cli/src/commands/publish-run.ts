@@ -16,8 +16,9 @@ import { designHtml } from '../exports/design'
 import { assertNotOverNewer, newNotes, readDesignFile, saveDesign } from '../formats/design'
 import { extension, isGladFolder, preflightWrite, resolveInput } from '../fs'
 import type { CommandDef } from '../registry'
-import { CliError, EXIT } from '../result'
-import { publishOnGithub, usage } from './publish-github'
+import type { CliError } from '../result'
+import { publishOnGithub } from './publish-github'
+import { exists, sharedRefusal, usage } from './publish-refusal'
 
 const TOKEN = 'CLOUDFLARE_API_TOKEN'
 
@@ -36,7 +37,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const others = github === undefined ? GITHUB_ONLY : CLOUDFLARE_ONLY
   const stray = others.find((name) => flagBool(args, name))
   if (stray)
-    throw usage(`--${stray} is not for --${github === undefined ? 'cloudflare' : 'github'}`, {})
+    throw usage(`--${stray} is not for --${github === undefined ? 'cloudflare' : 'github'}`)
   const path = resolveInput(file, ctx)
   if (extension(path) !== 'glad')
     throw usage(`${basename(path)} is not a .glad design`, { reason: 'unsupported' })
@@ -108,15 +109,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   }
 }
 
-function refusal({ reason, detail }: PublishError, name: string): CliError {
-  const failed = (message: string, suggestion?: string) =>
-    new CliError(EXIT.conversion, message, undefined, {
-      reason: 'conversion_failed',
-      ...(suggestion ? { suggestion } : {}),
-    })
-  switch (reason) {
-    case 'token':
-      return usage(`Cloudflare did not accept the token in ${TOKEN}`, {})
+function refusal(error: PublishError, name: string): CliError {
+  switch (error.reason) {
     case 'permission':
       return usage(`the token in ${TOKEN} lacks a permission`, {
         suggestion:
@@ -132,30 +126,16 @@ function refusal({ reason, detail }: PublishError, name: string): CliError {
           'open Workers & Pages in the Cloudflare dashboard once, or check the --account id',
       })
     case 'taken':
-      return new CliError(
-        EXIT.file,
+      return exists(
         `the account has a Worker named ${name} which this file did not publish`,
-        undefined,
-        {
-          reason: 'output_exists',
-          suggestion: 'choose another --name, or write over it with --replace',
-        },
+        'choose another --name, or write over it with --replace',
       )
-    case 'too-large':
-    case 'too-many':
-      return new CliError(
-        EXIT.file,
-        reason === 'too-large'
-          ? `${detail} is over the 25 MB Cloudflare takes`
-          : 'the website has more than 20,000 files',
-        undefined,
-        { reason: 'resource_limit' },
-      )
-    case 'busy':
-      return failed('Cloudflare is busy or out of order', 'try again later')
-    case 'offline':
-      return failed('Cloudflare could not be reached', 'check the connection and try again')
     default:
-      return failed(`publishing failed: ${detail ?? reason}`)
+      return sharedRefusal(error, {
+        name: 'Cloudflare',
+        token: TOKEN,
+        largest: '25 MB',
+        tooMany: 'the website has more than 20,000 files',
+      })
   }
 }

@@ -2,11 +2,11 @@
 <script lang="ts">
   import { t } from '../i18n'
   import { permissionsNote, type GithubTarget } from './github.svelte'
+  import TokenField from './TokenField.svelte'
 
   /** GitHub's fields in the Publish dialog, whose styles they take */
   let { target, disabled }: { target: GithubTarget; disabled: boolean } = $props()
 
-  const uid = $props.id()
   const tokenPage = $derived(
     `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({
       name: 'GladOffice',
@@ -27,30 +27,20 @@
     data-publish-repository
   />
 </label>
-{#if target.asksToken}
-  <div class="field">
-    <label class="label" for="{uid}-token">{t('GitHub token')}</label>
-    <input
-      id="{uid}-token"
-      type="password"
-      autocomplete="off"
-      bind:value={target.token}
-      {disabled}
-      aria-describedby="{uid}-note"
-      data-publish-token
-    />
-    <span id="{uid}-note" class="note">
-      {permissionsNote(target.actions)}
-      <a href={tokenPage} target="_blank" rel="noopener noreferrer">{t('Create a token')}</a>
-    </span>
-    {#if target.inPage}
-      <label class="check">
-        <input type="checkbox" bind:checked={target.remember} {disabled} data-publish-remember />
-        {t('Remember the token in this browser, unencrypted')}
-      </label>
-    {/if}
-  </div>
-{/if}
+<TokenField
+  {target}
+  label={t('GitHub token')}
+  note={permissionsNote(target.actions)}
+  page={tokenPage}
+  {disabled}
+>
+  {#if target.inPage}
+    <label class="check">
+      <input type="checkbox" bind:checked={target.remember} {disabled} data-publish-remember />
+      {t('Remember the token in this browser, unencrypted')}
+    </label>
+  {/if}
+</TokenField>
 {#if target.status?.session && !target.inPage}
   <p class="note" data-publish-session>
     {t('The system keychain is not available: the token is kept until you close GladOffice.')}

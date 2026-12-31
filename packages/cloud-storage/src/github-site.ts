@@ -11,17 +11,13 @@ import {
 } from '@gladoffice/platform/github-place'
 import type { GithubPublished } from '@gladoffice/platform/publish-site'
 import { LIST, projectFiles, WRANGLER } from './github-project'
-import { PublishError } from './site'
+import { hexDigest, jsonRequest, PublishError, requester } from './site'
 
 export const GITHUB_API = 'https://api.github.com'
 
 const MAX_FILE_BYTES = 100 << 20
 /** text that goes inside the tree's own request; the rest is sent file by file */
 const MAX_INLINE_BYTES = 5_000_000
-const TRIES = 4
-const REQUEST_MS = 600_000
-/** GitHub may ask for a pause; a longer one is the user's to wait */
-const LONGEST_PAUSE = 120
 /** GitHub allows 80 new objects a minute: a site with more files to send goes slower */
 const FAST_FILES = 60
 
@@ -60,23 +56,13 @@ export interface GithubOptions {
   sent?: Set<string> | undefined
 }
 
-type Refusal = PublishError & { status?: number; pause?: number }
-
-const sleep = (seconds: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, seconds * 1000))
-
-function refusal(answer: Response, message: string, reading: boolean): Refusal {
-  const { status, headers } = answer
-  const as = (reason: PublishError['reason'], detail?: string, pause?: number): Refusal =>
-    Object.assign(new PublishError(reason, detail), { status, ...(pause ? { pause } : {}) })
+function refusal({ status, headers }: Response, message: string, reading: boolean): PublishError {
+  const as = (reason: PublishError['reason'], detail?: string) => new PublishError(reason, detail)
   const spent = headers.get('x-ratelimit-remaining') === '0'
   if (status === 429 || (status === 403 && (spent || /rate limit|abuse/i.test(message)))) {
     const reset = spent ? Number(headers.get('x-ratelimit-reset')) - Date.now() / 1000 : 60
-    return as(
-      'busy',
-      undefined,
-      Math.ceil(Number(headers.get('retry-after')) || Math.max(reset, 1)),
-    )
+    const pause = Number(headers.get('retry-after')) || Math.max(reset, 1)
+    return Object.assign(as('busy'), { pause: Math.ceil(pause) })
   }
   if (status >= 500) return as('busy')
   if (status === 401) return as('token')
@@ -88,14 +74,8 @@ function refusal(answer: Response, message: string, reading: boolean): Refusal {
 }
 
 /** git's own name of a file's content */
-async function blobName(bytes: Uint8Array): Promise<string> {
-  const head = new TextEncoder().encode(`blob ${bytes.length}\0`)
-  const all = new Uint8Array(head.length + bytes.length)
-  all.set(head)
-  all.set(bytes, head.length)
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-1', all))
-  return [...hash].map((byte) => byte.toString(16).padStart(2, '0')).join('')
-}
+const blobName = (bytes: Uint8Array): Promise<string> =>
+  hexDigest('SHA-1', new TextEncoder().encode(`blob ${bytes.length}\0`), bytes)
 
 function textOf(bytes: Uint8Array): string | undefined {
   if (bytes.includes(0)) return undefined
@@ -123,7 +103,7 @@ const samePlace = (a: GithubSite, b: GithubSite) =>
 
 /** Commits the site to its branch, sending only what the repository does not have. */
 export async function publishToGithub(options: GithubOptions): Promise<GithubPublished> {
-  const { token, signal, onProgress, wait = sleep, sent = new Set<string>() } = options
+  const { onProgress, sent = new Set<string>() } = options
   const asked = options.site
   if (!isRepository(asked.repository)) throw new PublishError('name')
   if (asked.branch !== undefined && !isBranchName(asked.branch)) throw new PublishError('branch')
@@ -133,54 +113,22 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
   for (const [path, bytes] of options.files)
     if (bytes.length > MAX_FILE_BYTES) throw new PublishError('too-large', path)
 
-  async function once<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const limit = AbortSignal.timeout(REQUEST_MS)
-    const lost = () => new PublishError(signal?.aborted ? 'cancelled' : 'offline')
-    if (signal?.aborted) throw lost()
-    try {
-      const answer = await options.fetch(GITHUB_API + path, {
-        method,
-        headers: {
-          Accept: 'application/vnd.github+json',
-          Authorization: `Bearer ${token}`,
-          'X-GitHub-Api-Version': '2026-03-10',
-          ...(body ? { 'Content-Type': 'application/json' } : {}),
-        },
-        ...(body ? { body: JSON.stringify(body) } : {}),
-        cache: 'no-store',
-        credentials: 'omit',
-        // a renamed repository answers from its new address
-        redirect: method === 'GET' ? 'follow' : 'error',
-        signal: signal ? AbortSignal.any([signal, limit]) : limit,
-      })
-      const said = (await answer.json().catch((error: unknown) => {
-        if (error instanceof SyntaxError) return {}
-        throw error
-      })) as { message?: string }
-      if (!answer.ok) throw refusal(answer, said.message ?? '', method === 'GET')
-      return said as T
-    } catch (error) {
-      throw error instanceof PublishError ? error : lost()
-    }
-  }
-  const stopped = new Promise<void>((resolve) =>
-    signal?.addEventListener('abort', () => resolve(), { once: true }),
-  )
-  const pause = (seconds: number) => Promise.race([wait(seconds), stopped])
-  // every request may be sent again: each one ends in the same state as the first
-  async function ask<T>(method: string, path: string, body?: unknown): Promise<T> {
-    for (let tried = 1; ; tried++)
-      try {
-        return await once<T>(method, path, body)
-      } catch (error) {
-        const { reason, pause: seconds = 2 ** (tried - 1) } = error as Refusal
-        if (reason !== 'busy' || tried === TRIES || seconds > LONGEST_PAUSE) throw error
-        await pause(seconds)
-      }
-  }
+  const requests = requester({
+    api: GITHUB_API,
+    token: options.token,
+    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' },
+    fetch: options.fetch,
+    signal: options.signal,
+    wait: options.wait,
+    refusal: (answer, said, { method }) =>
+      refusal(answer, (said as { message?: string } | undefined)?.message ?? '', !method),
+  })
+  // a renamed repository answers from its new address
+  const get = <T>(path: string) => requests.ask<T>(path, { redirect: 'follow' })
+  const send = <T>(method: string, path: string, body: unknown) =>
+    requests.ask<T>(path, jsonRequest(method, body))
 
-  const found = await ask<{ full_name: string; default_branch: string; html_url: string }>(
-    'GET',
+  const found = await get<{ full_name: string; default_branch: string }>(
     `/repos/${asked.repository}`,
   )
   const repository = isRepository(found.full_name) ? found.full_name : asked.repository
@@ -197,21 +145,19 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
   const encoded = branch.split('/').map(encodeURIComponent).join('/')
 
   const head = () =>
-    ask<{ object: { sha: string } }>('GET', `${git}/ref/heads/${encoded}`).then(
-      ({ object }) => object.sha,
-    )
+    get<{ object: { sha: string } }>(`${git}/ref/heads/${encoded}`).then(({ object }) => object.sha)
   async function readHead(): Promise<string> {
     try {
       return await head()
     } catch (error) {
-      const { status } = error as Refusal
+      const { status } = error as PublishError
       if (status === 404) throw new PublishError('branch')
       if (status !== 409) throw error
     }
     // an empty repository has no branch yet, and only this older endpoint can make the first commit
     if (branch !== found.default_branch) throw new PublishError('branch')
     const empty: SiteList = { document: options.document, files: [] }
-    await ask('PUT', `/repos/${repository}/contents/${base}${LIST}`, {
+    await send('PUT', `/repos/${repository}/contents/${base}${LIST}`, {
       message: MESSAGE,
       content: toBase64(new TextEncoder().encode(JSON.stringify(empty))),
     })
@@ -220,9 +166,8 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
 
   async function commit(): Promise<GithubPublished> {
     const parent = await readHead()
-    const { tree } = await ask<{ tree: { sha: string } }>('GET', `${git}/commits/${parent}`)
-    const listing = await ask<{ tree: Entry[]; truncated: boolean }>(
-      'GET',
+    const { tree } = await get<{ tree: { sha: string } }>(`${git}/commits/${parent}`)
+    const listing = await get<{ tree: Entry[]; truncated: boolean }>(
       `${git}/trees/${tree.sha}?recursive=1`,
     )
     if (listing.truncated) throw new PublishError('too-many')
@@ -233,7 +178,7 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const kept = present.get(base + LIST)
     const list = kept
       ? readList(
-          await ask<{ content: string }>('GET', `${git}/blobs/${kept}`).then(({ content }) =>
+          await get<{ content: string }>(`${git}/blobs/${kept}`).then(({ content }) =>
             textOf(fromBase64(content.replace(/\s/g, ''))),
           ),
         )
@@ -303,23 +248,23 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     for (const [path, { sha, bytes }] of single) {
       const object = `${repository}:${sha}`
       if (!sent.has(object)) {
-        if (single.length > FAST_FILES) await pause(0.8)
-        await ask('POST', `${git}/blobs`, { content: toBase64(bytes), encoding: 'base64' })
+        if (single.length > FAST_FILES) await requests.pause(0.8)
+        await send('POST', `${git}/blobs`, { content: toBase64(bytes), encoding: 'base64' })
         sent.add(object)
       }
       entries.push({ ...FILE, path, sha })
       onProgress?.(++done, changed.length)
     }
-    const made = await ask<{ sha: string }>('POST', `${git}/trees`, {
+    const made = await send<{ sha: string }>('POST', `${git}/trees`, {
       base_tree: tree.sha,
       tree: entries,
     })
-    const saved = await ask<{ sha: string }>('POST', `${git}/commits`, {
+    const saved = await send<{ sha: string }>('POST', `${git}/commits`, {
       message: MESSAGE,
       tree: made.sha,
       parents: [parent],
     })
-    await ask('PATCH', `${git}/refs/heads/${encoded}`, { sha: saved.sha, force: false })
+    await send('PATCH', `${git}/refs/heads/${encoded}`, { sha: saved.sha, force: false })
     onProgress?.(changed.length, changed.length)
     return { ...result, commit: saved.sha }
   }

@@ -30,7 +30,7 @@ const publish = (options: Partial<CloudflareOptions> = {}) =>
     name: 'my-bakery',
     token: TOKEN,
     fetch: cloud.fetch,
-    wait: async (tried) => void waited.push(tried),
+    wait: async (seconds) => void waited.push(seconds),
     ...options,
   })
 const failure = (promise: Promise<unknown>) =>
@@ -166,7 +166,7 @@ it('a busy server is asked again a few times, a lost connection is not', async (
   waited = []
   cloud.fail(/upload-session/, { status: 500 }, 4)
   expect((await failure(publish({ published: own })))?.reason).toBe('busy')
-  expect(waited).toEqual([1, 2, 3])
+  expect(waited).toEqual([1, 2, 4])
 
   waited = []
   cloud.fail(/upload-session/, 'cut')

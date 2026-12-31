@@ -15,13 +15,11 @@ import type { PublishedSites } from '@gladoffice/platform/site-place'
 import { flagBool, flagString } from '../args'
 import { designAstro, designHtml } from '../exports/design'
 import type { CommandDef } from '../registry'
-import { CliError, EXIT, type ErrorHints } from '../result'
+import type { CliError } from '../result'
+import { exists, failed, sharedRefusal, usage } from './publish-refusal'
 import { usage } from './publish-run'
 
 const TOKEN = 'GITHUB_TOKEN'
-
-export const usage = (message: string, hints: ErrorHints) =>
-  new CliError(EXIT.usage, message, undefined, { reason: 'invalid_argument', ...hints })
 
 interface GithubCall {
   path: string
@@ -57,7 +55,7 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
       suggestion: 'write it as owner/name',
     })
   if (branch !== undefined && !isBranchName(branch))
-    throw usage(`--branch ${branch} is not a branch name`, {})
+    throw usage(`--branch ${branch} is not a branch name`)
   if (folder && !isFolderPath(folder))
     throw usage(`--folder ${folder} is not a folder in the repository`, {
       suggestion: 'use letters, digits, dots, hyphens and slashes',
@@ -107,18 +105,9 @@ export async function publishOnGithub(call: GithubCall): ReturnType<CommandDef['
   }
 }
 
-function refusal({ reason, detail }: PublishError, site: GithubSite): CliError {
+function refusal(error: PublishError, site: GithubSite): CliError {
   const { repository } = site
-  const failed = (message: string, suggestion?: string) =>
-    new CliError(EXIT.conversion, message, undefined, {
-      reason: 'conversion_failed',
-      ...(suggestion ? { suggestion } : {}),
-    })
-  const exists = (message: string, suggestion: string) =>
-    new CliError(EXIT.file, message, undefined, { reason: 'output_exists', suggestion })
-  switch (reason) {
-    case 'token':
-      return usage(`GitHub did not accept the token in ${TOKEN}`, {})
+  switch (error.reason) {
     case 'permission':
       return usage(`the token in ${TOKEN} lacks a permission`, {
         suggestion: `give it Contents, Read and write${site.actions ? ', and Workflows, Read and write,' : ''} for ${repository}`,
@@ -135,7 +124,7 @@ function refusal({ reason, detail }: PublishError, site: GithubSite): CliError {
       return failed('the branch is protected', 'choose another --branch')
     case 'content':
       return exists(
-        `${repository} has files that are not from this website (${detail}); nothing was changed`,
+        `${repository} has files that are not from this website (${error.detail}); nothing was changed`,
         'choose another repository, or a new folder in it with --folder',
       )
     case 'taken':
@@ -143,21 +132,12 @@ function refusal({ reason, detail }: PublishError, site: GithubSite): CliError {
         'the website of another document is there',
         'choose another --folder, or write over it with --replace',
       )
-    case 'too-large':
-    case 'too-many':
-      return new CliError(
-        EXIT.file,
-        reason === 'too-large'
-          ? `${detail} is over the 100 MB GitHub takes`
-          : `${repository} has too many files`,
-        undefined,
-        { reason: 'resource_limit' },
-      )
-    case 'busy':
-      return failed('GitHub is busy or asks for a pause', 'try again later')
-    case 'offline':
-      return failed('GitHub could not be reached', 'check the connection and try again')
     default:
-      return failed(`publishing failed: ${detail ?? reason}`)
+      return sharedRefusal(error, {
+        name: 'GitHub',
+        token: TOKEN,
+        largest: '100 MB',
+        tooMany: `${repository} has too many files`,
+      })
   }
 }
