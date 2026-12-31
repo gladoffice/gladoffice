@@ -12,6 +12,7 @@
     effectRow,
     effectsFor,
     motionCategory,
+    templateCategory,
     triggerLabel,
     triggersOf,
     type CatalogueRow,
@@ -102,16 +103,13 @@
       return undefined
     }
   })()
-  const templateCategory = $derived(
-    editor.doc.template
-      ? templates?.index.find((s) => s.id === editor.doc.template)?.category
-      : undefined,
-  )
   /** "Show effects anyway" on a print document: the design scope for the session */
   let anyway = $state(false)
   // a slide with a timeline plays as a video's scene: no clicks to wait for
   const found = $derived(
-    editor.page.timeline ? 'video' : motionCategory(editor.doc, templateCategory),
+    editor.page.timeline
+      ? 'video'
+      : motionCategory(editor.doc, templateCategory(templates, editor.doc)),
   )
   const category = $derived(found === 'print' && anyway ? 'design' : found)
 

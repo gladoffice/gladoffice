@@ -9,6 +9,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import {
   musicLibraryOut,
   svgLibraryCount,
+  svgLibraryMotions,
   svgLibraryPacks,
   writeMusicLibrary,
   writeSvgLibrary,
@@ -162,6 +163,21 @@ describe('template site build', () => {
       'animals--flat-cut': 'svg-library-20261117s-06',
       'people--mono-line': 'svg-library-20261120a-01',
     })
+  })
+
+  it('the build names the library assets with motions of their own', () => {
+    // svg-asset-library.md, 10, The Motion menu: GLADOFFICE_SVG_LIBRARY_MOTIONS
+    const root = tempDir('gladoffice-svg-motions-')
+    expect(svgLibraryMotions(join(root, 'missing'))).toEqual({})
+    const assets = [
+      { id: 'objects-lamp-flat-cut', motions: ['nod', 'switch-on'] },
+      { id: 'objects-crate-flat-cut' },
+    ]
+    writeFileSync(
+      join(root, 'index.json'),
+      JSON.stringify({ format: 'glad-svg-library', schema: 1, assets }),
+    )
+    expect(svgLibraryMotions(root)).toEqual({ 'objects-lamp-flat-cut': ['nod', 'switch-on'] })
   })
 
   it('writes the music library for its own origin into dist-music, else beside the template files', () => {

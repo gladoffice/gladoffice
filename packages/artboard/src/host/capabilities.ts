@@ -185,6 +185,10 @@ export interface SvgSamplesModule {
   ): SvgAsset[]
   /** builds, in slices, the names index `searchSvgAssets` orders the list by */
   prepareSvgNames(assets: readonly SvgAsset[]): Promise<void>
+  /** the library asset `id` for `fetchSvgAsset`, with its own motions, without the index */
+  svgLibraryAsset(
+    id: string,
+  ): (Pick<SvgAsset, 'id' | 'name' | 'url'> & { motions: string[] }) | null
   fetchSvgAsset(
     asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
     fetcher?: typeof fetch,
