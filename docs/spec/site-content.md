@@ -1,0 +1,308 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Website content
+
+Beta. The content manager for published websites (decision 2026-12-31). The design of a website belongs
+to GladOffice, its articles to the repository it was published to
+([publish-site.md](publish-site.md), 7). Here a person opens that repository, writes, changes and deletes
+articles, and each save is one commit; the site's own build puts it on the web. There is no server of
+ours: the page talks to `api.github.com` with the user's own token, the one Publish keeps.
+
+What a repository holds is described by its `.pages.yml`, the format of Pages CMS
+(<https://pagescms.org/docs/configuration/>), so both programs edit the same site. The app is ours: no
+code of Pages CMS is in it.
+
+**State.** Parts 2 to 7 are built: `packages/site-content`, a core without browser or UI. Parts 1, 8 and 9
+are the design of the next stage.
+
+Not in the first version: blocks, buttons that start workflows, changing branches, trees of folders,
+TOML and other front matter than `---`, rich text kept as HTML. We make no promise for sites GladOffice
+did not make. Never: invitations and roles, which need a server.
+
+**Size budget:** the core 1,500 lines without tests (it has about 1,500); the screens, the preview and the
+drafts 1,500; `gladoffice content` 200.
+
+## 1. The screens
+
+**Where it is opened.** One entry, in the Publish dialog of a website for GitHub: **Edit articles…**,
+shown once the document was published as an Astro project (`site.publish.github.astro`), also right after
+publishing. And one address of its own, `#/content?repository=<owner/name>&branch=<name>`, which can be
+kept as a bookmark; without a repository it asks for one. No Home card, no menu entry.
+
+It is a page of the shell in a tab of its own, loaded on first use. It has four views; Back and
+the browser's own Back go one view up.
+
+**A. Open a website.** Only when no repository is given, or no token is kept.
+"Open a website" · fields "Repository" (hint "owner/name"), "GitHub token" with the link "Create a token"
+and "Give it only this repository, with the permission Contents, Read and write." · checkbox "Remember
+on this device" · button "Open". The token field is the Publish dialog's component.
+
+**B. The list.** Left the content: groups with their collections and single files by label, below them
+the media libraries. Right the chosen collection: its name, "Search" field, button "New entry", and a
+table. The first column is the title, a link to the entry; then the configuration's columns; a click on a
+column's head sorts. An entry without its text yet shows its file's name; "Reading {done} of {total}"
+stands above the table meanwhile. Marks beside a title: "Draft on this device", "Draft" (its `draft`
+field), and the languages it has. Empty: "No entries yet." and with a search "Nothing found." A menu on
+the row: "Open", "Duplicate", "Rename…", "Delete…", "Open on GitHub".
+
+**C. The entry.** The top bar: Back, the title, "Unsaved changes" or "Saved", "Preview" (a switch), "Save".
+With languages, tabs with their names; one without a file says "No {language} version yet." with the button
+"Create it", which starts from the default language's values. Below, one form:
+
+- each field with its label, description and problem; required ones say "Required";
+- string, number and color as inputs, text as a growing text box, boolean as a switch, date as the date
+  field of `packages/ui`, select as its Select, code as a plain text box in the code font;
+- image and file: the picture or the name, "Choose…", "Upload…", "Remove";
+- reference: a searchable list of the other collection's titles;
+- object: a group with its fields; lists: the items with "Add item", "Move up", "Move down", "Remove";
+- rich text: a visual editor (headings, bold, italic, link, lists, quote, code, table, picture) with the
+  switch "Markdown", which shows the source. A block it cannot show is a box "Kept as source" with its text;
+- a field of a kind the app does not know: its value as text and "This field cannot be changed here."
+- hidden fields are not shown.
+
+At the end of a new entry: "File name", when the configuration lets the person choose it. A single file
+opens in C at once. A file of text alone is one text box. A file that cannot be read shows its text and
+"This file has a mistake: {reason}", and can be mended there.
+
+**D. Media.** The library's files as a grid with their names, "Search", "Upload…", and for each "Copy
+address", "Open on GitHub", "Delete…" ("{count} entries use this file." when their texts name it).
+
+**Preview** shows the entry in the site's own article design (8).
+
+**Questions**, in the app's own dialogs:
+
+- Delete: "Delete “{title}”? It leaves the website with the next build. The repository's history keeps
+  it." · "Delete" · "Cancel"
+- Leaving is never asked about: the draft stays (9).
+- Conflict: "“{title}” was changed on GitHub while you were editing." with both texts side by side, "Yours"
+  and "On GitHub", differences marked · "Keep yours" · "Take the one on GitHub" · "Go on editing". Keep
+  yours saves over what is there now, after one more comparison; Take keeps the own version as a draft
+  that "Undo" brings back. Deleted there: "“{title}” was deleted on GitHub." · "Save it again" ·
+  "Discard yours".
+
+**After a save**: "Saved. The website shows it after its next build." with the link "See the commit".
+
+**Failures** use Publish's reasons and texts, and add:
+
+| What                         | What it says                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| no `.pages.yml`              | "This repository does not say what its content is. Publish the website again from GladOffice as an Astro project." |
+| a `.pages.yml` with mistakes | "Some parts of .pages.yml could not be read and are left out:" and the places                                      |
+| no `.pages.yml` that is YAML | ".pages.yml has a mistake: {reason}"                                                                               |
+| `required`                   | "Fill in this field."                                                                                              |
+| `type`                       | "This is not a number." / "…date." / "…color, such as #1a2b3c."                                                    |
+| `pattern`                    | the configuration's own message, or "This does not have the right form."                                           |
+| `short`, `long`              | "At least {n} characters." / "At most {n} characters."                                                             |
+| `low`, `high`                | "At least {n}." / "At most {n}."                                                                                   |
+| `few`, `many`                | "At least {n} items." / "At most {n} items."                                                                       |
+| `choice`                     | "Choose one of the list."                                                                                          |
+| upload `type`, `size`        | "This library does not take {extension} files." / "The file is larger than {size}."                                |
+| no connection                | "GitHub could not be reached. Your draft is kept on this device."                                                  |
+
+A save with problems is not sent: the first one gets the focus, and "{n} fields need attention" is said.
+
+**Accessibility.** Everything works with the keyboard: Ctrl+S or ⌘S saves, Escape closes a dialog, list
+items move with their buttons (no drag alone). Each input has its label; problems are tied to it with
+`aria-describedby` and announced once. The list is a table with `aria-sort`. Focus goes to the heading
+of a view that opens and returns to the row that was left. Both themes.
+
+**Phone.** Under 700 px the content list is a menu above the table, the table shows title and date, the
+form is one column, and Preview takes the place of the form.
+
+## 2. What is read of `.pages.yml`
+
+`readConfig` (`config.ts`). It lies at the root of the repository.
+
+- **content**: `collection`, `file`, `group`, with `name`, `label`, `path`, `fields`, `format`, `filename`,
+  `subfolders`, `exclude`, `operations`, `list` (a file that is a list), `view` (`fields`, `primary`, `sort`,
+  `search`, `default`), `i18n`.
+- **fields**: string, text, rich-text, code, number, boolean, date, select, color, image, file, reference,
+  object; `label`, `description`, `required`, `default`, `readonly`, `hidden`, `list` with `min` and `max`,
+  `pattern`, `localized`, `options`, and `component`.
+- **media**: one or several libraries, `input`, `output`, `extensions`, `categories`, `rename`, `maxsize`.
+- **i18n**: languages, with one file each (`files`: by file name or folder) or in one file (`fields`).
+
+Formats: `yaml-frontmatter`, `yaml`, `json`, and files without fields as plain text. A field or format of
+another kind is `other`: shown, never changed, and saved as it was. So is a file whose whole content is
+`localized`.
+
+Not read: `actions`, `settings`, `icon`, `commit`, `large`, `view.layout`. A part with a mistake is left out
+and named in `problems`; the rest works. A path that leaves the repository is a mistake.
+
+## 3. Checks
+
+`problemsIn` (`validate.ts`) before each save. A value the file has already is no problem, so an old
+mistake never stops the change of another field. Read-only, hidden and unknown fields are not asked for.
+
+A date is kept in the field's own form (`format`) when that is made of year, month, day, hour, minute and
+second in digits; with names of months, 12 hours or a time zone the field is edited as text.
+
+## 4. Nothing else changes
+
+`readEntry` and `writeEntry` (`entry.ts`, `yaml-edit.ts`). What the person did not change stays byte for byte:
+the order of keys, comments, quotes, blank lines, line ends, a byte order mark, unknown keys.
+
+- The new values are compared with the file's. Each one that differs is cut into the text at its place; a
+  new key goes to the end, one taken away takes its line, items of lists too.
+- **A text is a proposal, and it is read again.** Only one that reads as the wanted values is written.
+  Else the values are written in double quotes, then by the YAML library (comments and order stay,
+  spacing may not), then whole. This is the case for anchors, and for a list whose kind of item changed.
+- New text takes the quotes of the old one. What YAML 1.1 would read as a switch or a date (`yes`,
+  `2026-12-31`) is quoted, since site builders still do; the value of a date field is not.
+- An optional field that is made empty is taken out of the file. One that was empty before stays.
+- A file that changes keeps the line ends of its unchanged lines, also when they are mixed.
+
+**Rich text** (`rich-text.ts`) is Markdown through the shared editor schema of `packages/markdown-docx`, whose
+save writes every unchanged block as the file has it
+([docs-markdown-ui.md](docs-markdown-ui.md), Source text of blocks). A block with something the schema
+does not have becomes a source block with its own text: HTML, footnotes, template tags (`{{ }}`, `{% %}`),
+`:::` directives, GitHub alerts, imports of MDX. If the parser does not give back the text exactly, the
+whole body is one source block.
+
+## 5. Files
+
+`files.ts`. A collection's entries are the files below its path with the extension of its `filename`,
+without hidden and excluded ones. A new entry is named by the template (default
+`{year}-{month}-{day}-{primary}.md`); letters of every script stay, and a name that is taken, in either
+case, gets `-2`. A picture goes into the library's `input` and is written with its `output`.
+
+## 6. The list
+
+`list.ts`. Search wants every word, in the title, the file's name and the configuration's search fields,
+without regard to case or accents. Titles are sorted as people count (9 before 10); entries without a value
+are last in both directions.
+
+## 7. GitHub
+
+`openContent` (`repository.ts`) over `packages/cloud-storage/src/github-repo.ts`.
+
+**How many requests.** The names of all files come with one request for the whole tree, so a folder needs
+none of its own. The titles are in the files, and REST gives one file a request. GraphQL gives many: a
+hundred texts by their git names in one. Its endpoint `https://api.github.com/graphql` answers web pages
+(checked on 2026-12-31 without a token: the preflight allows `Authorization` and `POST` from every origin)
+and needs the token always. A folder of 500 posts costs:
+
+| What                                     | Requests |
+| ---------------------------------------- | -------- |
+| repository, branch, commit, tree         | 4        |
+| `.pages.yml`                             | 1        |
+| 500 texts, a hundred at a time (GraphQL) | 5        |
+| **the list with its titles**             | **10**   |
+| an entry that is opened                  | 0        |
+| a save (3 to read again, 3 to commit)    | 6        |
+| each new picture of a save               | 1        |
+
+GitHub allows 5,000 REST requests an hour, and 5,000 points of GraphQL counted apart. Texts are kept by
+git's name of their content, so a second look asks only for what changed. The list shows itself at once
+with file names, and the titles come in parts of a hundred.
+
+- GitHub cuts long texts in GraphQL and mends broken ones. A text counts only when git's hash of it is the
+  file's; any other is read alone when it is opened.
+- **Limits:** 5,000 texts for a list, the others go by file name; 100,000 files in the repository (GitHub's
+  own limit of a tree: `too-many`); 100 MB a file.
+
+**A save** is one commit with the entry, its pictures and, for a rename, the old file's removal. The branch
+is read again first. Commits of others stay. If one of them touched a file of this save, nothing is sent,
+and `ContentConflict` has the text that is there now; the person decides (1). A branch is never forced.
+
+**The token** is Publish's: in the web app memory, or with Remember the browser's storage. In the desktop
+app the page never has it (publish-site.md, 3): the main process runs this same core and answers
+the page with texts, and a person agrees in the native dialog to the first save to a repository, once until
+the app closes.
+
+## 8. Preview
+
+The entry in the site's own article design, in a frame with `sandbox` and nothing allowed: no scripts, not
+our origin (architecture.md, Outside content). Its page is built from data: the values, the Markdown as
+sanitised HTML, and the repository's `src/styles/article.css` and site styles as text. Pictures come from
+the repository as `data:` addresses. It is offered where `article.css` is there, and follows typing after a
+short pause.
+
+## 9. Drafts
+
+What is typed is kept in the browser (IndexedDB) by repository, branch and file after a second, with the text
+it began from and git's name of it, and removed by a save. A draft opens again with "You have a draft from
+{time}." · "Discard". One whose file changed since opens as a conflict. "Clear all data" removes drafts.
+Drafts are of this device; the `draft` field of an article is the site's own mark for not showing it.
+
+## 10. The command line
+
+`gladoffice content list|read|write <owner/repository>` with `GITHUB_TOKEN`, over the same core. No MCP
+tool: its list is at its cap (parity guard, with that reason).
+
+## Tests
+
+`packages/site-content/tests/` (GitHub is played by `fake-github.ts`, no network):
+
+`config.test.ts`:
+
+- `a .pages.yml is read with its groups, components, libraries and languages`
+- `a field or a format this app does not know is shown and never changed`
+- `what is wrong in a .pages.yml is named, and the rest is read`
+- `a component that holds itself ends`
+
+`entry.test.ts`:
+
+- `an entry that was not changed is the same bytes`
+- `a changed value changes its own text alone`
+- `a new value goes to the end, and one taken away takes its line`
+- `Windows line ends stay, and a new line has them too`
+- `text that other readers take for a date or a switch is quoted, a date is not`
+- `a file without front matter gets one, and an empty body its first text`
+- `JSON keeps its indents, its order and the text of its numbers`
+- `a list of objects keeps keys no field knows`
+- `anchors keep their meaning`
+- `any change of any values reads back as those values, and leaves other lines alone`
+- `a field left or made empty is not written, one the file has empty stays`
+- `a new entry starts with the defaults and today`
+
+`rich-text.test.ts`:
+
+- `a text that was not changed is the same bytes`
+- `what the editor cannot show is a block of its source`
+- `a changed paragraph changes its own lines alone`
+- `a source block is edited, moved, added and deleted like any other`
+- `an empty text gets its first paragraph`
+
+`validate.test.ts`:
+
+- `each kind of field is checked before a save`
+- `a value the file has already does not stop a save`
+- `a field that cannot be changed here is not asked for`
+- `a field with languages is checked in each`
+- `a date is read and written in the field’s own form`
+
+`files.test.ts`:
+
+- `the entries of a collection are its files, without others`
+- `a new entry is named by the template, in every script, and never takes a name that is there`
+- `a translation lies where the configuration says, and is read back`
+- `a picture’s address and its file are found from each other`
+- `a new picture gets a free name, and one the library does not take is refused`
+
+`list.test.ts`:
+
+- `a list has titles, and the file’s name for what cannot be read or is not here yet`
+- `a search finds every word, without accents, in titles, names and the searched fields`
+- `rows are ordered by title as people count, or by a field with the empty ones last`
+
+`repository.test.ts`:
+
+- `a folder of 500 posts costs ten requests`
+- `a text GitHub cut is not taken for the file’s`
+- `a save is one commit with the entry and its pictures`
+- `a rename is one commit, and a deleted entry is gone`
+- `another person’s change of another entry stays, and of the same one stops the save`
+- `an entry deleted meanwhile, and a new one whose name was taken, are conflicts too`
+
+Of the next stage:
+
+- `Edit articles opens the repository a website was published to`
+- `an article is written with a picture and saved as one commit`
+- `a save with a problem goes to its field and sends nothing`
+- `a draft survives closing the tab, and a save removes it`
+- `a conflict shows both versions, and neither is lost`
+- `the preview runs no script of the repository`
+- `the content manager works with the keyboard and at phone width`
+- `the desktop app saves through its main process, and the page never gets the token`
+- `gladoffice content lists, reads and writes entries`

@@ -1485,6 +1485,23 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/site-content": {
+      "name": "@gladoffice/site-content",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/cloud-storage": "*",
+        "@gladoffice/markdown-docx": "*",
+        "@gladoffice/platform": "*",
+        "@tiptap/core": "3.31.0",
+        "marked": "^17.0.6",
+        "yaml": "^2.9.1",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/stt": {
       "name": "@gladoffice/stt",
       "version": "0.1.0",
@@ -2389,6 +2406,8 @@
     "@gladoffice/sheets": ["@gladoffice/sheets@workspace:apps/sheets"],
 
     "@gladoffice/sheets-core": ["@gladoffice/sheets-core@workspace:packages/sheets-core"],
+
+    "@gladoffice/site-content": ["@gladoffice/site-content@workspace:packages/site-content"],
 
     "@gladoffice/stt": ["@gladoffice/stt@workspace:packages/stt"],
 

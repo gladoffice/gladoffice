@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { JSONContent } from '@tiptap/core'
+import { expect, it } from 'vitest'
+import { readRichText, SOURCE, writeRichText } from '../src/rich-text'
+
+const FILE = `Intro with **bold** and __strong__.
+
+<div class="card">
+
+* one
+* two <br> more
+
+A note[^1] here.
+
+{{< youtube abc >}}
+
+| a | b |
+|---|:-:|
+| 1 | 2 |
+
+> [!TIP]
+> Save often.
+
+[^1]: The note.
+
+![Pic](/assets/a.png)
+
+[ref]: https://example.com
+See [this][ref].
+`
+const edited = async (text: string, edit: (blocks: JSONContent[]) => void) => {
+  const read = await readRichText(text)
+  const document = structuredClone(read.document)
+  edit(document.content!)
+  return writeRichText(document, read)
+}
+const paragraph = (text: string): JSONContent => ({
+  type: 'paragraph',
+  content: [{ type: 'text', text }],
+})
+
+it('a text that was not changed is the same bytes', async () => {
+  for (const text of [
+    FILE,
+    FILE.replace(/\n/g, '\r\n'),
+    '',
+    '\n\n',
+    '[a]: b\n',
+    '- a <br>\n---\n',
+    'a\tb\n\n\n\nc',
+  ])
+    expect(await edited(text, () => {})).toBe(text)
+})
+
+it('what the editor cannot show is a block of its source', async () => {
+  const { document } = await readRichText(FILE)
+  const sources = document
+    .content!.filter(({ type }) => type === SOURCE)
+    .map(({ attrs }) => attrs!.text)
+  expect(sources).toEqual([
+    '<div class="card">',
+    '* one\n* two <br> more',
+    'A note[^1] here.',
+    '{{< youtube abc >}}',
+    '> [!TIP]\n> Save often.',
+    '[^1]: The note.',
+  ])
+})
+
+it('a changed paragraph changes its own lines alone', async () => {
+  const out = await edited(FILE, (blocks) => {
+    blocks[0]!.content![0]!.text = 'Start with '
+  })
+  expect(out).toBe(
+    FILE.replace('Intro with **bold** and __strong__', 'Start with **bold** and **strong**'),
+  )
+})
+
+it('a source block is edited, moved, added and deleted like any other', async () => {
+  const text = 'a\n\n<b>x</b>\n\nc\n'
+  expect(await edited(text, (blocks) => (blocks[1]!.attrs = { text: '<i>$& $1</i>' }))).toBe(
+    'a\n\n<i>$& $1</i>\n\nc\n',
+  )
+  expect(await edited(text, (blocks) => blocks.reverse())).toBe('c\n\n<b>x</b>\n\na\n')
+  expect(await edited(text, (blocks) => blocks.splice(1, 1))).toBe('a\n\nc\n')
+  expect(
+    await edited(text, (blocks) => blocks.push({ type: SOURCE, attrs: { text: '<hr>' } })),
+  ).toBe(`${text}\n<hr>\n`)
+})
+
+it('an empty text gets its first paragraph', async () => {
+  expect(await edited('', (blocks) => blocks.splice(0, 1, paragraph('Hi *there*')))).toBe(
+    'Hi \\*there\\*\n',
+  )
+})

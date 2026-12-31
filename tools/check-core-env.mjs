@@ -60,6 +60,7 @@ const CORE = [
   'pipelines',
   'scene3d-core',
   'sheets-core',
+  'site-content',
   'subtitles-core',
   'cloud-storage',
   ...ENGINES,
