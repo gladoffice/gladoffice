@@ -690,3 +690,18 @@ and the notice names it` (`pptx-artboard/tests/motion.test.ts`), `an exit withou
 letters are the picture's`, `an entrance that ends during a split exit leaves the exit's words`, `a split exit leaves the entrance's segments alone until it
 starts (sampler)`, `mounts when it starts, not over the entrance's segments, and hides the text at
 its end`.
+
+### 9.40 Words of a right-to-left line (2026-12-31)
+
+A text effect puts each word or letter into a box of its own, and the browser orders boxes as
+signs without a direction: the words of an Arabic or Hebrew line stood left to right while they
+moved and jumped at the end. In text with a right-to-left word or paragraph each word therefore
+stands between two marks of its own direction (U+200F, U+200E) while the effect plays; a number
+takes the direction of the word before it, and a number in pieces (10:30, 31/12/2026) stays in
+one left-to-right piece. The text itself never changes. Other text is wrapped as before.
+
+Known: played letter by letter, brackets around a number inside a right-to-left line stand the
+other way round until the end.
+
+Acceptance (`animation/batch1b.test.ts`): `the words of a right-to-left line keep their places:
+marks around each, a number in one piece`.
