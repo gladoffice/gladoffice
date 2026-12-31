@@ -10,6 +10,7 @@ import { flagBool, flagString } from '../args'
 import { designHtml } from '../exports/design'
 import { assertNotOverNewer, newNotes, readDesignFile, saveDesign } from '../formats/design'
 import { extension, isGladFolder, preflightWrite, resolveInput } from '../fs'
+import { withReads } from '../read-files'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT, type ErrorHints } from '../result'
 
@@ -61,8 +62,12 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 
   const remember = async (cloudflare: CloudflareSite) => {
     if (JSON.stringify(cloudflare) === JSON.stringify(published)) return
-    doc.site = { ...doc.site, publish: { ...doc.site?.publish, cloudflare } }
-    await saveDesign(path, doc, isGladFolder(path))
+    // read again: the export and the upload take minutes, and the file may be saved meanwhile
+    await withReads(async () => {
+      const now = await readDesignFile(path)
+      now.site = { ...now.site, publish: { ...now.site?.publish, cloudflare } }
+      await saveDesign(path, now, isGladFolder(path))
+    })
   }
   const { bytes, fonts } = await designHtml(path, doc, { format: 'folder', exact: false }, ctx)
   try {
