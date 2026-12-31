@@ -5406,7 +5406,8 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
 - **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
   op definitions the validator uses (agent-editors.md, Guides and the token budget).
 - **In the app:** the assistant's dock lists the Image tab like the other editors; its
-  tools are `image_read`, `image_apply` and the existing `picture_search`. The Edit image
+  tools are `image_read`, `image_apply` and the existing `picture_search`, and with a provider
+  that fills `generative_fill` ([generated-pictures.md](generated-pictures.md)). The Edit image
   modal has no assistant (it is a quick edit).
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,

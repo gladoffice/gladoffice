@@ -3289,6 +3289,18 @@
       "status": "covered"
     },
     {
+      "id": "agent.generative_fill",
+      "label": "generative_fill",
+      "surface": "ai-tool",
+      "defined": "packages/image-editor/src/agent/surface.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-generative-fill.test.ts › generative_fill is there only with a provider that fills, and the prompt says so",
+        "packages/image-editor/tests/agent-generative-fill.test.ts › the assistant fills the selection after the question, as one step Undo run takes back"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "agent.guide",
       "label": "guide",
       "surface": "ai-tool",

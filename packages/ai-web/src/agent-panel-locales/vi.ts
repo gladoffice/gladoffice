@@ -74,6 +74,8 @@ export default {
     'Chỉ phần sau của lần chạy này được hoàn tác. Hãy dùng Hoàn tác của trình chỉnh sửa cho phần còn lại.',
   partlyUndone: 'Đã hoàn tác một phần',
   confirmUnchecked: 'Trình chỉnh sửa không thể kiểm tra hành động này sẽ thay đổi những gì.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Đọc và thay đổi thẻ khác: “{name}”',

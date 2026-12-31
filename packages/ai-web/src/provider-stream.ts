@@ -142,6 +142,7 @@ async function readBody(
   response: Response,
   consume: (chunk: string) => boolean,
   signal?: AbortSignal,
+  max = MAX_STREAM_BYTES,
 ): Promise<void> {
   if (!response.body) throw invalid()
   const reader = response.body.getReader()
@@ -175,7 +176,7 @@ async function readBody(
         return
       }
       total += next.value.byteLength
-      if (total > MAX_STREAM_BYTES) throw invalid()
+      if (total > max) throw invalid()
       if (consume(decoder.decode(next.value, { stream: true }))) return
     }
   } catch (error) {
@@ -192,7 +193,11 @@ async function readBody(
   }
 }
 
-export async function readProviderJson(response: Response, signal?: AbortSignal): Promise<unknown> {
+export async function readProviderJson(
+  response: Response,
+  signal?: AbortSignal,
+  max?: number,
+): Promise<unknown> {
   let text = ''
   await readBody(
     response,
@@ -201,6 +206,7 @@ export async function readProviderJson(response: Response, signal?: AbortSignal)
       return false
     },
     signal,
+    max,
   )
   try {
     return JSON.parse(text)
