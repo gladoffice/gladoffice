@@ -42,7 +42,7 @@
       ]
     },
     {
-      "h2": "Gestire la cartella di lavoro con git",
+      "h2": "Gestire l’immagine con git",
       "paragraphs": [
         "Salva con nome offre **Cartella immagine GladOffice con livelli (.gladimage)** dove il browser può scrivere cartelle: Chrome, Edge e l’app desktop. Un salvataggio scrive allora solo i livelli cambiati, e un confronto in git indica il livello modificato."
       ]
@@ -71,7 +71,7 @@
       },
       {
         "label": "PNG",
-        "cells": ["Nessuna", "Ovunque", "L’immagine finita"]
+        "cells": ["Nessuno", "Ovunque", "L’immagine finita"]
       }
     ]
   },
