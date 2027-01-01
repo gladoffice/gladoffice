@@ -38,10 +38,12 @@ for (const [id, name] of Object.entries(tools))
     await tile.click()
     await expect(page).toHaveURL(new RegExp(`#/tools/${id}(\\?|$)`))
     const heading = page.getByRole('heading', { name, level: 1 })
-    await expect(heading).toBeFocused()
     // the tool itself, which loads after its frame
     const body = page.locator(`[data-tool="${id}"] > h1 + :not(.tool-failure)`)
     await expect(body).toBeVisible()
+    // the calculator takes the focus to its line once it is there, to type at once
+    const line = page.getByRole('textbox', { name: 'Calculation' })
+    await expect(id === 'calculator' ? line : heading).toBeFocused()
     await page.locator('.tool-back').click()
     await expect(tile).toBeFocused()
     await page.goto(`/?again#/tools/${id}`)

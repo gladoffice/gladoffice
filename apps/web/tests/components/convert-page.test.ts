@@ -267,6 +267,12 @@ it("the route's to and from preselect the target and the accepted types", async 
   expect(input().accept.split(',')).toEqual(expect.arrayContaining(['.docx', '.png', '.mp3']))
 })
 
+it('a target is named for the asked types before a file is there', () => {
+  show('to=webp&from=jpg,png')
+  const target = document.querySelector('[data-convert-all-target]')!
+  expect(target.textContent).toContain('WebP Image')
+})
+
 it('the page shows progress at once, and Cancel exports nothing', async () => {
   let release: () => void = () => {}
   engine.convertFiles = vi.fn<ConvertEngine['convertFiles']>(

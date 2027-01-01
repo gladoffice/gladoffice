@@ -101,6 +101,13 @@
   color: var(--text-secondary);
   font-size: 14px;
 }
+/* what a field says while one types stands in the gap below: the fields beside it do not move */
+@media (min-width: 601px) {
+  .tool-field > [role='status'] {
+    position: absolute;
+    top: 100%;
+  }
+}
 
 /* role="tablist" with {@attach tabList} (@gladoffice/ui/tab-keys) */
 .tool-tabs {

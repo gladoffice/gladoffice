@@ -20,7 +20,8 @@ tools.
   `apps/web/src/tools/registry.ts`, each with a line of what it does.
 - **Tiles are links** with their address; only a plain click is handled in the app.
 - **A tool** stands in the same frame (`ToolFrame.svelte`): the way back to Tools, its name as the heading,
-  then the tool. Its name is the browser tab's title. Opened from its tile it has the focus on its heading;
+  then the tool. Its name is the browser tab's title. Opened from its tile it has the focus on its heading,
+  the calculator on its line, to type at once;
   the way back gives the tile the focus. A tool that fails to load says so in the frame.
 - **What is typed stays** for as long as the page is open: a look at a document, another tool or another tab of a tool
   loses nothing, in Text not even what can be taken back. It is kept in memory alone, never stored (`kept.svelte.ts`).
@@ -126,8 +127,10 @@ Tests: `packages/tools-core/tests/units/units.test.ts`, `apps/web/tests/componen
 - **Cities.** One's own, from the browser's zone, is first and stays. Others are added by typing a city, a country or a
   region, in the interface language or English; any of a zone's names finds it (Kolkata, Calcutta), and typing "China"
   finds Mainland China, Hong Kong, Macau and Taiwan. A city that shares its zone has its own name and place: Beijing beside
-  Shanghai, San Francisco beside Los Angeles. The cities a country's times are known by come first (CLDR's zones for the
-  world: New York before Detroit), for Mainland China Beijing, and "China" gives Beijing, then
+  Shanghai, San Francisco beside Los Angeles. Hong Kong and Macau are called as the regions are (4), not as CLDR
+  names them (Macao). The cities a country's times are known by come first (CLDR's zones for the
+  world: New York before Detroit), and for a few countries the city people expect (`FIRST`: Beijing, New York, Sydney, New Delhi and so on). A country typed in
+  full, or as USA, UK or UAE, comes before a city with that word in its name (India before Indianapolis). "China" gives Beijing, then
   the cities of Hong Kong, Macau and Taiwan and Shanghai, before all others. They are kept in `gladoffice.tools.zones` and stand in the
   address (`#/tools/zones?with=Beijing;Asia/Tokyo`: a zone for the city it is named after, else the city's English name); a
   link opens its cities without replacing the kept ones.

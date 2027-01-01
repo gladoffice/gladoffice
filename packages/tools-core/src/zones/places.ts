@@ -34,8 +34,21 @@ export interface Places {
   of: (id: string) => Place | undefined
 }
 
-/** the city a list begins with, where its zone is named after another */
-const FIRST: Readonly<Record<string, string>> = { CN: 'Beijing' }
+/** the city a country's list begins with, where the shortest name would not be the expected one */
+const FIRST: Readonly<Record<string, string>> = {
+  AR: 'Buenos Aires',
+  AU: 'Sydney',
+  BR: 'São Paulo',
+  CA: 'Toronto',
+  CN: 'Beijing',
+  IN: 'New Delhi',
+  MN: 'Ulaanbaatar',
+  MX: 'Mexico City',
+  RU: 'Moscow',
+  US: 'New York',
+}
+/** cities that are a region of their own and have its name, which is ours and not CLDR's */
+const CITY_REGIONS: readonly string[] = ['HK', 'MO']
 /** a city in a zone that is named after another country's */
 const REGIONS: Readonly<Record<string, string>> = { Pristina: 'XK' }
 
@@ -92,7 +105,9 @@ export async function loadPlaces(lang: Lang): Promise<Places> {
     leads: number,
   ): Entry => {
     const region = code && regionName(code, lang)
+    const aliases = code ? regionAliases(code, lang) : ['GMT']
     const en = normalize(inEnglish)
+    if (CITY_REGIONS.includes(code)) place = { ...place, city: region }
     return {
       ...place,
       region,
@@ -100,8 +115,10 @@ export async function loadPlaces(lang: Lang): Promise<Places> {
       fields: {
         name: normalize(place.city),
         en,
-        others: [en, ...others.map(normalize)],
-        context: normalize([region, ...(code ? regionAliases(code, lang) : ['GMT'])].join(' ')),
+        // a country typed in full, but for its code, finds its cities before a city with that word
+        // in its name: India before Indianapolis, UK before Nuuk
+        others: [en, ...[...others, region, ...aliases.slice(1)].map(normalize)],
+        context: normalize([region, ...aliases].join(' ')),
       },
     }
   }

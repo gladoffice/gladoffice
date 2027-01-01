@@ -40,9 +40,14 @@ function intlName(code: string, lang: Lang): string {
 export const regionName = (code: string, lang: Lang): string =>
   OURS[lang][code as Ours] ?? intlName(code, lang)
 
-/** What else a search finds it by: its code, its English name, and "China" for the four above. */
+/** short names people type that are no code */
+const SHORT: Readonly<Record<string, string>> = { US: 'USA', GB: 'UK', AE: 'UAE' }
+
+/** What else a search finds it by: its code, a short name, its English name, and "China" for the
+ *  four above. */
 export const regionAliases = (code: string, lang: Lang): string[] => [
   code,
+  ...(SHORT[code] ? [SHORT[code]] : []),
   regionName(code, 'en'),
   ...(code in OURS.en ? [intlName('CN', 'en'), intlName('CN', lang)] : []),
 ]

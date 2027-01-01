@@ -39,6 +39,12 @@ describe('names of countries and regions', () => {
     expect(regionAliases('JP', 'fr')).toEqual(['JP', 'Japan'])
   })
 
+  it('are found by the short names that are no code', () => {
+    expect(regionAliases('US', 'de')).toContain('USA')
+    expect(regionAliases('GB', 'de')).toContain('UK')
+    expect(regionAliases('AE', 'de')).toContain('UAE')
+  })
+
   it('stand in a list in the order of those names', () => {
     expect(regionOptions(['CN', 'MX', 'CL', 'MO'], 'en').map(({ label }) => label)).toEqual([
       'Chile',

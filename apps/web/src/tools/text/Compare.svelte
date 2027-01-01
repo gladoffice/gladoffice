@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { htmlLang } from '@gladoffice/i18n'
   import type { ComparedLine, ComparedRow } from '@gladoffice/tools-core/text'
   import { messageForError } from '../../file-kind'
   import { currentLang } from '../../i18n/runtime.svelte'
@@ -32,7 +31,7 @@
   })
   $effect(() => void compare({ ...texts }))
 
-  const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
+  const number = $derived(new Intl.NumberFormat(currentLang()))
   const count = (kind: ComparedRow['kind']) =>
     number.format(rows?.filter((row) => row.kind === kind).length ?? 0)
   const shown = $derived<Shown[]>(rows ? folded(rows, opened) : [])
