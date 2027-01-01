@@ -4250,8 +4250,8 @@ keep their own controls in the top bar.
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Region** (owner decision, 2026-12-07): the shared Select, named by the section's
   heading, of every region `Intl.DisplayNames` names (the two-letter codes, less groupings
-  such as EU and UN), each by its name in the interface language and sorted by it, so we
-  translate no region name (`gladoffice.ui.region` = the code; `@gladoffice/platform/region`).
+  such as EU and UN), each by its name in the interface language and sorted by it
+  (i18n.md, Names of countries and regions; `gladoffice.ui.region` = the code; `@gladoffice/platform/region`).
   By default nothing is stored and the region follows the system: in the desktop app the
   operating system's regional format (the `system_region` command, read at startup:
   Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;

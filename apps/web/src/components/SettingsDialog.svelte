@@ -2,6 +2,7 @@
 <!-- Settings (docs/spec/shell.md, Settings): the app's own preferences, with the Install
      dialog's frame. Loaded the first time it opens; each change is stored and applies at once. -->
 <script lang="ts">
+  import { regionOptions } from '@gladoffice/i18n/region-name'
   import { platform } from '@gladoffice/platform'
   import { keepFocus } from '@gladoffice/ui/keep-focus'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
@@ -51,14 +52,7 @@
     regionChoice = region()
     paperChoice = storedPaper()
   })
-  // region names from Intl in the interface language, so none is ours to translate
-  const regions = $derived.by(() => {
-    const lang = currentLang()
-    const names = new Intl.DisplayNames([lang], { type: 'region' })
-    return regionCodes()
-      .map((code) => ({ value: code, label: names.of(code) ?? code }))
-      .sort((a, b) => a.label.localeCompare(b.label, lang))
-  })
+  const regions = $derived(regionOptions(regionCodes(), currentLang()))
   let motion = $state(readMotion())
   // the choices shown follow an import or another tab's change (shell.md, Icon hover motion):
   // an import of the settings marks the motion level again, Region included; another tab's
