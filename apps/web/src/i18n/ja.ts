@@ -879,6 +879,7 @@ export default {
   fontEmbedScopeFont: 'フォント全体',
   fontEmbedScopeSlices: '使用文字を含む範囲',
   fontEmbedScopeCharacters: '使用する文字のみ',
+  publishArticleMenu: '記事として公開…',
   inspectDocumentMenu: 'ドキュメントの検査…',
   inspectDocument: 'ドキュメントの検査',
   hiddenDataInspecting: '非表示のデータや個人情報を探しています…',

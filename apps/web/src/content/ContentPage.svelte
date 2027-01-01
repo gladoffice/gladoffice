@@ -6,6 +6,7 @@
   import { tick, untrack } from 'svelte'
   import '../i18n/en-late'
   import { t as shellText } from '../i18n/runtime.svelte'
+  import { handed } from '../lib/handed-article.svelte'
   import { notify } from '../lib/notices.svelte'
   import Article from './Article.svelte'
   import Articles from './Articles.svelte'
@@ -13,6 +14,7 @@
   import Pictures from './Pictures.svelte'
   import {
     addressOf,
+    blame,
     failureText,
     hasToken,
     isTokenFailure,
@@ -77,9 +79,11 @@
       page?.querySelector<HTMLElement>('h1')?.focus()
     } catch (error) {
       const reason = reasonOf(error)
-      if (reason) notify(reason, true)
+      if (reason) notify(reason, blame(error))
     }
   }
+  // a document that was handed over waits only while the person looks for its place
+  $effect(() => () => (handed.file = undefined))
   $effect(() => {
     void [view.repository, view.branch, site?.refused]
     untrack(() => void open())
@@ -117,12 +121,14 @@
       })),
     ],
   )
+  /** files become articles, or the document that Docs handed over does */
+  const adds = $derived(!!view.add || (!view.at && !!handed.file))
   const editing = $derived(!library && view.entry !== undefined && shown?.type === 'collection')
 
   // the heading of a view that opens gets the focus, but not that of the page itself
   let before: string | undefined
   $effect(() => {
-    const now = site && `${view.at}\n${view.entry}`
+    const now = site && `${view.at}\n${view.entry}\n${view.add}`
     if (before !== undefined && now !== before)
       void tick().then(() => page?.querySelector<HTMLElement>('h1')?.focus())
     before = now
@@ -144,6 +150,13 @@
       {/if}
       {#if library}
         {#key library}<Pictures {site} media={library} />{/key}
+      {:else if adds}
+        {@const collection = view.at && shown?.type === 'collection' ? shown : undefined}
+        {#await import('./AddFiles.svelte') then { default: AddFiles }}
+          {#key collection}<AddFiles {site} {collection} />{/key}
+        {:catch error}
+          <p class="failure" role="alert">{t('failed', { error: String(error) })}</p>
+        {/await}
       {:else if shown && (view.entry !== undefined || shown.type === 'file')}
         {#key `${shown.name}\n${view.entry}\n${view.from}\n${view.draft}`}
           <Article

@@ -871,6 +871,7 @@ export default {
   fontEmbedScopeFont: 'Toàn bộ phông chữ',
   fontEmbedScopeSlices: 'Dải chứa ký tự đã dùng',
   fontEmbedScopeCharacters: 'Chỉ ký tự đã dùng',
+  publishArticleMenu: 'Xuất bản thành bài viết…',
   inspectDocumentMenu: 'Kiểm tra tài liệu…',
   inspectDocument: 'Kiểm tra tài liệu',
   hiddenDataInspecting: 'Đang tìm dữ liệu ẩn và thông tin cá nhân…',

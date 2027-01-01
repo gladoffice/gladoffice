@@ -240,6 +240,17 @@
                 },
               ]
             : []),
+          // from the same capture (docs/spec/site-content.md, 12)
+          ...(offer.publishArticle
+            ? [
+                {
+                  label: offer.publishArticle,
+                  command: 'file.publish-article',
+                  disabled: !canSaveAs,
+                  onSelect: shellRequest('gladoffice-publish-article-request'),
+                },
+              ]
+            : []),
         ]),
     ...extraItems,
   ]

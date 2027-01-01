@@ -469,6 +469,19 @@ it('Inspect document is offered for Word, Excel and PowerPoint files in their ed
   expect(f.ui.inspectDocument).toBeUndefined()
 })
 
+it('Publish as article hands the open document of Docs to the content manager', async () => {
+  // docs/spec/site-content.md, 12: saved or not, and only for a document
+  const { handed } = await import('../src/lib/handed-article.svelte')
+  const tab = await mounted('docs', { ...source, name: 'Rye bread.odt' })
+  expect(workspace.fileMenuState(tab).publishArticle).toBe('publishArticleMenu')
+  const sheet = await mounted('sheets', { ...source, id: 'b', name: 'Budget.xlsx' })
+  expect(workspace.fileMenuState(sheet)).not.toHaveProperty('publishArticle')
+  contexts[0]!.request!('publish-article' as never)
+  await vi.waitFor(() => expect(location.hash).toBe('#/content'))
+  expect(handed.file?.name).toBe('Rye bread.docx')
+  expect(new Uint8Array(await handed.file!.arrayBuffer())).toEqual(saved.bytes)
+})
+
 it("Inspect document waits for a new document's first save, in every editor that offers it", async () => {
   // docs/spec/office-hidden-data.md, Editors: not before a new document's first save, even when
   // the background copy the shell keeps of it has taken the place of its (absent) file

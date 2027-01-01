@@ -189,7 +189,8 @@ function visualOrder<G extends { char: string }>(line: G[], rtl: boolean): G[] {
     if (last && (own ?? last.rtl) === last.rtl) last.glyphs.push(g)
     else {
       // the spaces between two directions are in the line's own
-      const from = last && last.rtl !== rtl ? last.glyphs.findLastIndex(strong) + 1 : Infinity
+      const from =
+        last && last.rtl !== rtl ? last.glyphs.map(strong).lastIndexOf(true) + 1 : Infinity
       parts.push({ rtl: own ?? rtl, glyphs: [...(last?.glyphs.splice(from) ?? []), g] })
     }
   }

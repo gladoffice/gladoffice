@@ -180,6 +180,7 @@ export type ShellToEditor =
       cloud?: { open: string; save: string }
       saveTypes?: SaveTypeChoice[]
       inspectDocument?: string
+      publishArticle?: string
     }
   | { type: 'dispose' }
   /**
@@ -326,6 +327,8 @@ export type EditorToShell =
         | 'save-to-cloud'
         /** File › Inspect document… (docs/spec/office-hidden-data.md, Editors) */
         | 'inspect-document'
+        /** File › Publish as article… (docs/spec/site-content.md, 12) */
+        | 'publish-article'
       /** `save-as` from a command search entry "Save as <type>": the dialog starts on this type id */
       format?: string
     }

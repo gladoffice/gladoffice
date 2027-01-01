@@ -63,6 +63,8 @@ export interface FileMenuOffer {
    * or PowerPoint package (docs/spec/office-hidden-data.md, Editors); the shell's dialog
    */
   inspectDocument?: string
+  /** File › Publish as article…, for a document of Docs (docs/spec/site-content.md, 12) */
+  publishArticle?: string
 }
 
 declare global {

@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import { normalizeLinkUrl } from '@gladoffice/artboard/utils/links'
   import {
     readRichText,
     SOURCE,
@@ -166,8 +167,16 @@
       confirm: t('apply'),
     })
     if (href === undefined) return
-    if (href.trim()) run().extendMarkRange('link').setLink({ href: href.trim() }).run()
-    else run().extendMarkRange('link').unsetLink().run()
+    const text = href.trim()
+    if (!text) return void run().extendMarkRange('link').unsetLink().run()
+    // `prices.html` is a file beside this one, and no website
+    const file = /^[^/?#]+\.(?:mdx?|html?|pdf|zip|png|jpe?g|webp|svg)(?:[?#]|$)/i.test(text)
+    const attrs = { href: (!file && normalizeLinkUrl(text)) || text }
+    if (editor!.state.selection.empty && !editor!.isActive('link'))
+      run()
+        .insertContent({ type: 'text', text, marks: [{ type: 'link', attrs }] })
+        .run()
+    else run().extendMarkRange('link').setLink(attrs).run()
   }
   async function picture() {
     const src = await choose?.()

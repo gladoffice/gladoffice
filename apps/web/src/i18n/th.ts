@@ -852,6 +852,7 @@ export default {
   fontEmbedScopeFont: 'ฟอนต์แบบเต็ม',
   fontEmbedScopeSlices: 'ช่วงอักขระที่ใช้',
   fontEmbedScopeCharacters: 'เฉพาะอักขระที่ใช้',
+  publishArticleMenu: 'เผยแพร่เป็นบทความ…',
   inspectDocumentMenu: 'ตรวจสอบเอกสาร…',
   inspectDocument: 'ตรวจสอบเอกสาร',
   hiddenDataInspecting: 'กำลังค้นหาข้อมูลที่ซ่อนอยู่และข้อมูลส่วนบุคคล…',

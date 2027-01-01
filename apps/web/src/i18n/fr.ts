@@ -897,6 +897,7 @@ export default {
   fontEmbedScopeFont: 'Police entière',
   fontEmbedScopeSlices: 'Plages de caractères utilisées',
   fontEmbedScopeCharacters: 'Caractères utilisés',
+  publishArticleMenu: 'Publier comme article…',
   inspectDocumentMenu: 'Inspecter le document…',
   inspectDocument: 'Inspecter le document',
   hiddenDataInspecting: 'Recherche de données masquées et d’informations personnelles…',

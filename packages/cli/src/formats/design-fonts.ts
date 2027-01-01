@@ -120,7 +120,7 @@ export function officeFaceRules(families: string[]): string {
       return CUTS.map(([cut, weight, italic]) => {
         const file = readFileSync(join(officeFacesDir(), `${face}-${cut}.woff2`))
         const url = `data:font/woff2;base64,${file.toString('base64')}`
-        return fontFaceRule(family, { file: '', weight: [weight, weight], italic }, [], url)
+        return fontFaceRule(family, { weight: [weight, weight], italic }, [], url)
       })
     })
     .join('\n')
