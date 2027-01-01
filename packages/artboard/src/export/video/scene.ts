@@ -367,10 +367,11 @@ export function boxOf(r: LayerMeta['rect'], ms: Mat[], pad = 0): Bounds {
 /** a matrix's average scale (filter lengths follow the element's own scale, as in CSS) */
 export const scaleOf = (m: Mat) => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]))
 
-/** `f` with its lengths `k` times as long */
-function scaled(f: FilterFn, k: number): FilterFn {
-  if (f[0] === 'blur') return ['blur', f[1] * k]
-  return f[0] === 'drop-shadow' ? [f[0], f[1] * k, f[2] * k, f[3] * k, f[4]] : f
+/** `f`, given in an element's own px, in page px: `m` turns a shadow's offset too */
+function onPage(f: FilterFn, m: Mat): FilterFn {
+  if (f[0] === 'blur') return ['blur', f[1] * scaleOf(m)]
+  if (f[0] !== 'drop-shadow') return f
+  return [f[0], ...applyMat([m[0], m[1], m[2], m[3], 0, 0], f[1], f[2]), f[3] * scaleOf(m), f[4]]
 }
 
 /** the canvas 2D filter functions of a frame (the player's CSS filter, keyframes.ts frameCss) */
@@ -607,7 +608,7 @@ export function pageOps(
         // an animated clip replaces the target's own (CSS: the animation's clip-path wins)
         const shape = clipOf(st, g.w, g.h, g.outset) ?? g.clip
         if (shape) shapes.push({ matrix: box, shape })
-        filters.push(...filtersOf(st, g.color).map((f) => scaled(f, scaleOf(matrix))))
+        filters.push(...filtersOf(st, g.color).map((f) => onPage(f, box)))
         if (st.spot) masks.push({ matrix: box, w: g.w, h: g.h, spot: st.spot })
         if (st.mk !== undefined && g.mask) {
           const n = g.mask.n - 1
@@ -646,7 +647,7 @@ export function pageOps(
     const own = op.glyphs ?? op.deep ?? op.clip
     if (layer.blank && own === undefined && !pieces.length) return
     ops.push(op)
-    const cut = !!op.clipBox && (!!layer.cover || (layer.frame?.scale ?? 1) > 1)
+    const cut = !!op.clipBox && !!(layer.cover || layer.frame)
     // letters fly out of the box their text rests in, a clip may fill more than its poster
     const loose = op.glyphs !== undefined || !!op.clipBox
     const box = (pad: number) => (loose ? null : boxOf(layer.rect, [matrix], pad))

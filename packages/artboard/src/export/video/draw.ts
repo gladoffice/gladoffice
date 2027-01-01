@@ -261,7 +261,7 @@ function paintLayer(
     const crop = meta?.frame ?? { scale: 1, x: 0.5, y: 0.5 }
     const s = (cover ? Math.max : Math.min)(w / frame.width, h / frame.height) * crop.scale
     ctx.setTransform(...mul(at, op.clipBox.matrix))
-    if (cover || crop.scale > 1) {
+    if (cover || meta?.frame) {
       ctx.beginPath()
       ctx.rect(0, 0, w, h)
       ctx.clip()
@@ -371,8 +371,10 @@ function drawRun(
   depth: number,
 ) {
   const { width, height } = ctx.canvas
-  const ends = [IDENTITY, trail.moves[0]!, trail.moves.at(-1)!]
-  const box = opsBox(ops, depth, ends, 2 + (trail.smear ?? 0) * 3, page, shake, [width, height])
+  const box = opsBox(ops, depth, endsOf(trail), 2 + (trail.smear ?? 0) * 3, page, shake, [
+    width,
+    height,
+  ])
   if (!box) return
   const [left, top, w, h] = box
   // a small run in the corner of canvases of its own, the page moved under them
@@ -417,6 +419,8 @@ function drawRun(
   ctx.restore()
 }
 
+const endsOf = ({ moves }: NonNullable<DrawOp['trail']>) => [IDENTITY, moves[0]!, moves.at(-1)!]
+
 /** the page moved by output px, to be drawn on a canvas that shows another part of it */
 const movedPage = (page: DrawnPage, x: number, y: number): DrawnPage => ({
   ...page,
@@ -427,7 +431,8 @@ const movedPage = (page: DrawnPage, x: number, y: number): DrawnPage => ({
  * The output px box `ops` cover under each of `moves`, with room for what their filters (a
  * shadow, a glow) and those of their groups from `depth` on draw past their pictures and
  * `pad` px more, inside the canvas grown by `past`; null when it lies wholly outside. Ops
- * with pieces, which fly anywhere, take all of it.
+ * with pieces, which fly anywhere, take all of it. With `trails`, a motion-blurred run
+ * inside covers what its copies do.
  */
 function opsBox(
   ops: DrawOp[],
@@ -438,10 +443,18 @@ function opsBox(
   shake: [number, number] | undefined,
   [width, height]: [number, number],
   past = 0,
+  trails = false,
 ): [number, number, number, number] | null {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
   const at = placed(page.placement, shake)
+  const rest = { moves, pad }
+  let run = 0
   for (const op of ops) {
+    if (trails && op.trail) {
+      moves = endsOf(op.trail)
+      pad = rest.pad + (op.trail.smear ?? 0) * 3
+      run = op.trail.count
+    } else if (--run <= 0) ({ moves, pad } = rest)
     // letters fly out of the box their text rests in
     const taken = op.sample !== undefined || op.glyphs !== undefined
     const r = (taken ? page.samples?.get(op.layer) : page.meta.layers[op.layer])?.rect
@@ -494,7 +507,8 @@ function drawGroup(
     Math.ceil(filterReach(look.filters) * page.placement.scale),
     Math.max(width, height),
   )
-  const box = opsBox(ops, depth + 1, [IDENTITY], 2, page, shake, [width, height], past)
+  const size: [number, number] = [width, height]
+  const box = opsBox(ops, depth + 1, [IDENTITY], 2, page, shake, size, past, trails)
   if (!box) return
   const [x, y, w, h] = box
   const { canvas, ctx: own } = scratch(`group-${depth}`, w, h)

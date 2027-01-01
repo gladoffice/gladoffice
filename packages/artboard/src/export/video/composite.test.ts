@@ -449,6 +449,12 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
     expect(calls).toContain('drawImage(-100,0,600,600)')
     expect(calls).toContain('rect(0,0,400,200)')
     expect(filtersSet).toContain('blur(10px)')
+    // contained and blurred, it is cut at its frame too (MediaBody clips every framed clip)
+    const soft = { ...video('s'), filters: { ...NEUTRAL_FILTERS, blur: 10 } } as CanvasElement
+    expect(draws(soft)).toContain('rect(0,0,400,200)')
+    const g = group([soft], { animation: kf([{ offset: 0, blur: 4 } as Keyframe]) })
+    const { at } = planned([g])
+    expect(at(500).ops.find((o) => o.clipBox)!.groups).toMatchObject([{ key: 'g' }])
   })
 
   it('a clip on an element with an outset covers its stroke and glow at inset 0', () => {

@@ -29,7 +29,7 @@ export type Bounds = [number, number, number, number]
 export interface Nested {
   op: DrawOp
   looks: (GroupLook & { filters: FilterFn[]; masks: SoftMask[] })[]
-  /** its picture is cut at its box as it is drawn (a clip that covers it) */
+  /** its picture is cut at its box as it is drawn (a framed clip) */
   cut: boolean
   /** where its picture lies, page px, `pad` wider; null: anywhere */
   box(pad: number): Bounds | null
@@ -48,24 +48,25 @@ const meet = (a: Bounds | null, b: Bounds | null) =>
 
 /** Puts each layer's looks on its op, and on `op.groups` those of the groups drawn as one. */
 export function nestLooks(layers: Nested[]): void {
-  /** the boxes of the pictures in each see-through or masked target, until two meet */
+  /** the boxes of the pictures in each see-through, masked or filtered target, until two meet */
   const boxes = new Map<string, (Bounds | null)[]>()
   const [many, over, mixing] = [new Set<string>(), new Set<string>(), new Set<string>()]
   /** targets with pieces, which lie beside their own element and in the groups around it */
   const beside = new Set<string>()
   const seen = new Set<string>()
   for (const { op, looks, box } of layers)
-    looks.forEach(({ key, alpha, masks }, i) => {
+    looks.forEach(({ key, alpha, masks, filters }, i) => {
       const inner = looks.slice(i + 1)
       if (op.pieces && !inner.length) beside.add(key)
       if (seen.has(key) || op.pieces) many.add(key)
       seen.add(key)
       if (inner.some((l) => l.blend)) mixing.add(key)
-      if (over.has(key) || (alpha >= 1 && !masks.length)) return
+      if (over.has(key) || (alpha >= 1 && !masks.length && !filters.length)) return
       const mine = op.pieces ? null : box(filterReach(looks.flatMap((l) => l.filters)))
-      const others = boxes.get(key) ?? []
-      if (op.pieces || others.some((b) => meet(b, mine))) over.add(key)
-      boxes.set(key, [...others, mine])
+      const others = boxes.get(key)
+      if (op.pieces || others?.some((b) => meet(b, mine))) over.add(key)
+      if (others) others.push(mine)
+      else boxes.set(key, [mine])
     })
   for (const { op, looks, cut } of layers) {
     let at: Look = op

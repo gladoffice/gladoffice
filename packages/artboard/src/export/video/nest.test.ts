@@ -7,7 +7,15 @@ import type { MotionFrame } from '../../animation/frame'
 import type { ElementState } from '../../animation/sample'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
 import { blurScene } from './blur'
-import { IDENTITY, pageOps, translate, type DrawOp, type PageMeta, type TargetGeom } from './scene'
+import {
+  IDENTITY,
+  pageOps,
+  rotation,
+  translate,
+  type DrawOp,
+  type PageMeta,
+  type TargetGeom,
+} from './scene'
 
 const geom = (over: Partial<TargetGeom> = {}): TargetGeom => ({
   parent: IDENTITY,
@@ -107,11 +115,32 @@ describe('groups as one picture', () => {
     expect(opsOf([['a']], {}, blend).ops[0]!.groups).toBeUndefined()
   })
 
-  it('a motion-blurred run does not leave the group it starts in', () => {
-    const chains = [['g', 'a'], ['g', 'b'], ['c']]
+  it('a colour filter goes on the finished picture of parts that meet', () => {
+    const two = [
+      ['g', 'a'],
+      ['g', 'b'],
+    ]
+    const bright = { g: { bright: 2 }, a: { opacity: 0.5 }, b: {} }
+    expect(keys(opsOf(two, bright).ops)).toEqual([['g'], ['g']])
+    expect(keys(opsOf(two, { ...bright, b: { x: 100 } }).ops)).toEqual([[], []])
+  })
+
+  it("a shadow falls in its element's own directions, turned with it", () => {
+    const cast = (over: Partial<TargetGeom>, g: MotionFrame = {}) =>
+      opsOf([['g', 'a']], { g, a: { hard: 10 } }, { a: over }).ops[0]!.filters![0]!.slice(1, 4)
+    const near = (got: unknown[], want: number[]) =>
+      want.forEach((v, i) => expect(got[i]).toBeCloseTo(v, 6))
+    near(cast({ box: rotation(90) }), [-10, 10, 0])
+    near(cast({}, { rotate: 90 }), [-10, 10, 0])
+    near(cast({}, { scale: 2 }), [20, 20, 0])
+  })
+
+  /** how many ops each op's run has, `still` standing and the others moving together */
+  const runs = (chains: string[][], still: string, g: MotionFrame, targets = {}) => {
     const at = (t: number) => {
-      const move = { x: t - 500 }
-      const { ops } = opsOf(chains, { g: { opacity: 0.5 }, a: {}, b: move, c: move })
+      const own = chains.map((c) => c.at(-1)!)
+      const moves = own.map((k) => [k, k === still ? {} : { x: t - 500 }])
+      const { ops } = opsOf(chains, { g, ...Object.fromEntries(moves) }, targets)
       return [{ page: 0, ops }]
     }
     const scene = at(500)
@@ -121,7 +150,29 @@ describe('groups as one picture', () => {
       scale: () => 1,
       size: () => [400, 200],
     })
-    expect(scene[0]!.ops.map((o) => o.trail?.count)).toEqual([undefined, 1, 1])
+    return scene[0]!.ops.map((o) => o.trail?.count)
+  }
+
+  it('a motion-blurred run does not leave the group it starts in', () => {
+    expect(runs([['g', 'a'], ['g', 'b'], ['c']], 'a', { opacity: 0.5 })).toEqual([undefined, 1, 1])
+  })
+
+  it('a motion-blurred run does not end inside a group it did not start in', () => {
+    const chains = [['c'], ['g', 'a'], ['g', 'b']]
+    expect(runs(chains, 'b', { opacity: 0.5 })).toEqual([1, 1, undefined])
+    expect(runs(chains, '', { opacity: 0.5 })).toEqual([3, undefined, undefined])
+  })
+
+  it('a blended picture that fades under its shadow is not motion-blurred', () => {
+    const blend = { a: { blend: 'multiply' as const } }
+    const at = (t: number) => {
+      const { ops } = opsOf([['a']], { a: { x: t - 500, hard: 8, opacity: 0.5 } }, blend)
+      return [{ page: 0, ops }]
+    }
+    const scene = at(500)
+    const layers = { rect: () => rect, still: () => false, scale: () => 1 }
+    const size = (): [number, number] => [400, 200]
+    expect(blurScene(scene, 500, { open: 16, samples: 8 }, at, { ...layers, size })).toBe(0)
   })
 })
 
@@ -200,6 +251,20 @@ describe('drawing a group', () => {
     )
     // the pictures reach from -90 to 10, the blur 30 px past the frame's edge
     expect(drawn(meta, ops).sizes['group-0']).toEqual([30 + 10 + 2, 100 + 2 * 2])
+  })
+
+  it("a group's canvas holds the trails of what moves in it", () => {
+    const still = { g: { opacity: 0.5 }, a: { x: 100 }, b: { x: 100 } }
+    const { meta, ops } = opsOf(
+      [
+        ['g', 'a'],
+        ['g', 'b'],
+      ],
+      still,
+    )
+    ops[0]!.trail = { count: 1, moves: [translate(-14, 0), translate(14, 0)], smear: 3 }
+    // 14 px and three times the smear on both sides, and 2 px of room
+    expect(drawn(meta, ops).sizes['group-0']![0]).toBe(100 + 2 * (14 + 9 + 2))
   })
 
   it('a run inside a group is drawn on its canvas, a run around a group once', () => {

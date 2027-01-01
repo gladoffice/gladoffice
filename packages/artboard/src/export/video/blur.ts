@@ -152,7 +152,8 @@ export function blurScene(
     /** the op's move across the shutter, or null: not blurred (drawn as it is) */
     const moveOf = (op: DrawOp): Move | null => {
       if (op.sample !== undefined || op.deep !== undefined) return null
-      if (op.blend || layers.still(draw.page, op.layer)) return null
+      if (op.blend || op.groups?.some((g) => g.blend)) return null
+      if (layers.still(draw.page, op.layer)) return null
       const rect = layers.rect(draw.page, op.layer)
       const m = op.matrix
       if (!rect || Math.abs(m[0] * m[3] - m[1] * m[2]) < 1e-6) return null
@@ -188,6 +189,8 @@ export function blurScene(
         if (off * scale >= 1) break
         most = Math.max(most, apart(m.open, m.close, m.pts) * scale)
       }
+      // and one that started before a group takes all of it or none
+      while (shared(ops[j - 1], ops[j]) > shared(ops[i], ops[j - 1])) j--
       let area = 0
       if (!slides(first.open) || !slides(first.close)) {
         // the copies are resampled: the run's box counts
