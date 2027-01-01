@@ -99,6 +99,24 @@ export function wrapPosition(at: number, loop: TimeRange | null): number {
   return span > 0 ? loop.start + ((at - loop.start) % span) : loop.start
 }
 
+/** A loop on the sound's own samples. */
+export interface SampleLoop {
+  first: number
+  length: number
+}
+
+/** `loop` at `rate` samples a second, where it is longer than `most` samples. */
+export function longLoop(loop: TimeRange | null, rate: number, most: number): SampleLoop | null {
+  if (!loop) return null
+  const first = Math.round(loop.start * rate)
+  const length = Math.round(loop.end * rate) - first
+  return length > most ? { first, length } : null
+}
+
+/** The sample that sounds at `at`, which counts on past the loop's end. */
+export const wrapSample = (at: number, { first, length }: SampleLoop): number =>
+  first + ((at - first) % length)
+
 /** The written bars a time range covers. */
 export function barsAt(doc: MusicDoc, range: TimeRange): BarRange | null {
   const arrangement = arrange(doc)

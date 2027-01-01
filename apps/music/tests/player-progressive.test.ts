@@ -33,6 +33,7 @@ interface Started {
   length: number
   loop: boolean
   node: {
+    buffer: { samples: Float32Array } | null
     onended: (() => void) | null
     stopped: number | undefined
     disconnected: boolean
@@ -50,11 +51,17 @@ class RecordingContext {
     return Promise.resolve()
   }
   createBuffer(_channels: number, length: number, sampleRate: number) {
-    return { length, duration: length / sampleRate, copyToChannel() {} }
+    const samples = new Float32Array(length)
+    return {
+      length,
+      duration: length / sampleRate,
+      samples,
+      copyToChannel: (part: Float32Array) => samples.set(part),
+    }
   }
   createBufferSource() {
     const node = {
-      buffer: null as { length: number } | null,
+      buffer: null as { length: number; samples: Float32Array } | null,
       loop: false,
       loopStart: 0,
       loopEnd: 0,
@@ -705,6 +712,116 @@ describe('music player progressive playback', () => {
       expect(subject.position()).toBeCloseTo(start + 1, 6)
     },
   )
+
+  describe('a long loop', () => {
+    /** a render of `length` seconds whose every sample tells its place */
+    async function render(subject: Player, length: number) {
+      const id = await begin(subject, length)
+      const all = new Float32Array(length * SR)
+      for (let i = 0; i < all.length; i++) all[i] = Math.sin(i * 0.37 + (i % 9_973))
+      ScriptedWorker.latest.reply({ ...chunk(id, 0, 0), left: all, right: all } as RenderReply)
+      ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+    }
+    /** Let `seconds` pass, each node ending when it has sounded. */
+    function pass(seconds: number) {
+      const until = context.currentTime + seconds
+      for (;;) {
+        const next = started
+          .filter(({ loop, node }) => !loop && node.onended)
+          .map((s) => ({ s, ends: s.when + s.length / SR - s.offset }))
+          .sort((a, b) => a.ends - b.ends)[0]
+        if (!next || next.ends > until) break
+        context.currentTime = Math.max(context.currentTime, next.ends)
+        next.s.node.onended!()
+      }
+      context.currentTime = until
+    }
+    /** what the nodes from `first` on play, sample by sample; fails on a gap or an overlap */
+    function heard(first: number): Float32Array {
+      const nodes = started.slice(first)
+      const out = new Float32Array(nodes.reduce((sum, { length }) => sum + length, 0))
+      let at = 0
+      for (const { when, offset, node } of nodes) {
+        expect((when - nodes[0]!.when) * SR).toBeCloseTo(at, 3)
+        expect(offset).toBe(0)
+        out.set(node.buffer!.samples, at)
+        at += node.buffer!.samples.length
+      }
+      return out
+    }
+
+    it.each([
+      [300, 20.00003, 170.5],
+      [700, 0, 700],
+      // empty bars at the end have no samples
+      [100, 30, 130],
+    ])(
+      'of a piece of %i s, from %f to %f s, plays from parts that join sample by sample, round after round',
+      async (length, start, end) => {
+        const subject = player()
+        await render(subject, length)
+        const { left } = await subject.current()
+        subject.setLoop({ start, end })
+        await subject.play(start + 10)
+        const begun = started[0]!.when
+        const span = Math.round(end * SR) - Math.round(start * SR)
+        for (let t = 0; t < 2.5 * (end - start); t += 5) {
+          expect(subject.position()).toBeCloseTo(
+            start + ((10 + Math.max(0, context.currentTime - begun)) % (end - start)),
+            3,
+          )
+          // never more than a minute and a half of it beside the piece itself
+          const held = started.filter(({ node }) => node.onended)
+          expect(held.reduce((sum, { length }) => sum + length, 0)).toBeLessThanOrEqual(90 * SR)
+          pass(5)
+        }
+        expect(started.every(({ loop }) => !loop)).toBe(true)
+        const played = heard(0)
+        expect(played.length).toBeGreaterThan(2.5 * span)
+        const from = Math.round(start * SR)
+        const first = Math.round((start + 10) * SR) - from
+        const wrong = played.findIndex((x, i) => x !== (left[from + ((first + i) % span)] ?? 0))
+        expect(wrong).toBe(-1)
+        subject.stop()
+        expect(sounding()).toEqual([])
+      },
+    )
+
+    it('keeps the sound it has until a new render of the whole is there', async () => {
+      const subject = player()
+      await render(subject, 300)
+      const { left } = await subject.current()
+      subject.setLoop({ start: 0, end: 300 })
+      await subject.play()
+      pass(5)
+      const id = await begin(subject, 300)
+      ScriptedWorker.latest.reply(chunk(id, 0, 200))
+      // parts read meanwhile, of places the new render has too
+      pass(60)
+      const before = started.length
+      expect(before).toBe(4)
+      expect(heard(0).findIndex((x, i) => x !== left[i])).toBe(-1)
+      ScriptedWorker.latest.reply(chunk(id, 200, 100))
+      expect(started.length).toBeGreaterThan(before)
+      expect(heard(before)[0]).toBeCloseTo(0.1, 6)
+      expect(subject.position()).toBeCloseTo(65, 1)
+    })
+
+    it('goes on in the loop after a page that slept through its parts', async () => {
+      const subject = player()
+      await render(subject, 300)
+      subject.setLoop({ start: 100, end: 200 })
+      await subject.play(150)
+      const last = started.at(-1)!
+      context.currentTime = last.when + last.length / SR + 7
+      for (const { node } of [...started]) node.onended?.()
+      expect(subject.playing).toBe(true)
+      expect(subject.waiting).toBe(false)
+      expect(subject.position()).toBeGreaterThanOrEqual(100)
+      expect(subject.position()).toBeLessThan(200)
+      expect(started.at(-1)!.when).toBeGreaterThan(context.currentTime)
+    })
+  })
 
   it('a long count-in leaves no gap after the first node, and a node copies its samples once', async () => {
     const subject = player()
