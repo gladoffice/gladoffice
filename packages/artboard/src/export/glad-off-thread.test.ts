@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { packPackage, unpackPackage } from '@gladoffice/platform/package-folder'
@@ -10,7 +10,7 @@ import {
   type WorkerScope,
 } from '@gladoffice/platform/timed-worker'
 import type { CanvasElement } from '../types'
-import { createDocument, createImage } from '../utils/factory'
+import { createDocument, createImage, createPage } from '../utils/factory'
 import { GLADOFFICE_MIME } from './formats'
 import { newNotes, type GladReadNotes } from './glad-files'
 
@@ -172,6 +172,34 @@ it('writeGlad in a worker writes the bytes the page wrote', async () => {
   expect(cache.size).toBe(0)
   expect(await writeGlad(proxied, new Map())).toEqual(expected)
   expect(digest).toHaveBeenCalledTimes(1)
+})
+
+it('a picture on many pages goes to the .glad worker and back once', async () => {
+  const { readGlad, writeGlad } = await import('./glad-package')
+  // the same picture, over the size a worker reads (bytes after the PNG's end)
+  const bytes = Buffer.concat([Buffer.from(picture.split(',')[1]!, 'base64'), randomBytes(twoMiB)])
+  const src = `data:image/png;base64,${bytes.toString('base64')}`
+  const doc = createDocument({ name: 'Backdrops', width: 100, height: 100 })
+  doc.pages = [1, 2, 3].map(() => ({ ...createPage(), elements: [createImage({ src })] }))
+  const expected = await writeGlad(doc)
+  const clone = vi.spyOn(globalThis, 'structuredClone')
+  page(await gladJob())
+  expect(await writeGlad(doc)).toEqual(expected)
+  const opened = await readGlad(expected)
+  expect(opened.pages.map((p) => (p.elements[0] as { src: string }).src === src)).toEqual([
+    true,
+    true,
+    true,
+  ])
+  const text = JSON.stringify(
+    clone.mock.calls.map(([message]) => message),
+    (_key, value) =>
+      typeof value === 'string' || Array.isArray(value) || value?.constructor === Object
+        ? value
+        : undefined,
+  )
+  expect(clone.mock.calls.length).toBeGreaterThan(3)
+  expect(text).not.toContain(src.slice(0, 2000))
 })
 
 it('readGlad in a worker keeps unknown elements and the notes', async () => {

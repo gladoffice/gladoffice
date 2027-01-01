@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
-import { unzipSync, zipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   serveTimedWorker,
@@ -9,7 +9,14 @@ import {
 } from '@gladoffice/platform/timed-worker'
 import { MAX_XML_PART_BYTES, PartTooLargeError } from '@gladoffice/platform/zip-parts'
 import { runImportJob, type ImportRequest } from '../src/import-jobs'
-import { importPptx } from '../src/index'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  type ArtboardDocument,
+  type CanvasElement,
+} from '@gladoffice/artboard/model'
+import { exportPptx, importPptx } from '../src/index'
 import { importPptxOffThread, warmPptxImport } from '../src/open'
 
 class ImportWorker implements WorkerLike {
@@ -109,6 +116,28 @@ it("the PowerPoint import in a worker gives the page's deck", async () => {
   }
 })
 
+it('a picture on many slides comes from the import worker once', async () => {
+  const src = `data:image/png;base64,${Buffer.from(new Uint8Array(3000).fill(7)).toString('base64')}`
+  const picture = (id: string) =>
+    ({ ...createImage({ src, width: 100, height: 100 }), id }) as CanvasElement
+  const deck = createDocument({ width: 1920, height: 1080 })
+  deck.pages = ['a', 'b', 'c'].map((id) => ({ ...createPage(), elements: [picture(id)] }))
+  const { bytes } = await exportPptx(deck)
+  const clone = vi.spyOn(globalThis, 'structuredClone')
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const { doc } = await importPptxOffThread(bytes)
+  const pictures = doc.pages.flatMap((p) => p.elements.map((e) => (e as { src: string }).src))
+  expect(pictures).toEqual([src, src, src])
+  const replies = clone.mock.calls.map(
+    ([message]) => (message as { value?: { imported?: { doc: ArtboardDocument } } }).value,
+  )
+  const sent = replies.find((value) => value?.imported)!.imported!.doc
+  const objects = sent.pages.map((p) => (p.elements[0] as { src: unknown }).src)
+  expect(typeof objects[0]).toBe('object')
+  expect(new Set(objects).size).toBe(1)
+})
+
 it('the PowerPoint import on the page only posts to the worker', async () => {
   const postMessage = vi.spyOn(ImportWorker.prototype, 'postMessage')
   vi.stubGlobal('Worker', ImportWorker)
@@ -192,6 +221,35 @@ it('draws deferred TIFF pictures on the page and preserves the report if a pictu
   }
   expect(tiffInWorker).toHaveBeenCalled()
   expect(tiffOnPage).toHaveBeenCalled()
+})
+
+it('a picture file used three times is sent and drawn once, and each use that fails is reported', async () => {
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const parts = unzipSync(fixture('./fixtures/group-tiff.pptx'))
+  const slide = 'ppt/slides/slide1.xml'
+  parts[slide] = strToU8(strFromU8(parts[slide]!).replace(/<p:pic>.*?<\/p:pic>/s, '$&$&$&'))
+  const bytes = zipSync(parts)
+  tiffInWorker.mockResolvedValue(null)
+  const restartIds = repeatableDocument()
+  for (const raster of [png, null]) {
+    tiffInWorker.mockClear()
+    tiffOnPage.mockClear()
+    tiffOnPage.mockReturnValue(raster)
+    const inline = await importPptx(bytes, { rasterize: async () => raster })
+    restartIds()
+    const clone = vi.spyOn(globalThis, 'structuredClone')
+    expect(await importPptxOffThread(bytes)).toEqual(inline)
+    restartIds()
+    const sent = clone.mock.calls
+      .map(([m]) => (m as { value?: { deferred?: { bytes: unknown }[] } }).value?.deferred)
+      .find(Boolean)!
+    clone.mockRestore()
+    expect(sent).toHaveLength(3)
+    expect(new Set(sent.map((picture) => picture.bytes)).size).toBe(1)
+    expect(tiffInWorker).toHaveBeenCalledOnce()
+    expect(tiffOnPage).toHaveBeenCalledOnce()
+  }
 })
 
 it('a TIFF drawn by the worker needs no page rasterization', async () => {
