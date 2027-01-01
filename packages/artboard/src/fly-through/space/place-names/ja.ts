@@ -132,7 +132,7 @@ export default {
   Luxembourg: 'ルクセンブルク',
   Macau: 'マカオ',
   Madagascar: 'マダガスカル',
-  'Mainland China': '中国大陸',
+  'Mainland China': '中国本土',
   Malawi: 'マラウイ',
   Malaysia: 'マレーシア',
   Maldives: 'モルディブ',

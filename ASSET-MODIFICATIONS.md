@@ -1694,6 +1694,18 @@ into Somalia and Cyprus (their states and places too), Siachen is kept as land o
 and a country takes the globe's neutral short name where the globe has one ("Mainland China",
 "DR Congo", "United States" and others), Natural Earth's names kept as search names.
 
+## Public holidays (packages/tools-core/src/holidays/data)
+
+`tools/holidays.mjs` writes one file a country or region from the output of AHCal's generator (MIT)
+of 2027-01-01, which reads python-holidays 0.111 (MIT, https://github.com/vacanza/holidays), the
+holiday notices of China's State Council of 2008 to 2027 (gov.cn) and Unicode CLDR 47's English
+names of states (docs/spec/holidays.md). The generator adds Chinese names and computes lunar dates
+beyond python-holidays' tables. Changed here: only days off are kept (no observances), each
+holiday's years are packed into one row, a state's differences are in its country's file,
+"Macao" is spelled "Macau", and Traditional Chinese names are made from the Simplified ones with
+OpenCC (the local ones for Hong Kong, Macau and Taiwan). Three territories without any public
+holiday are left out.
+
 ## Spelling dictionaries (packages/fonts/dict, the dict pack)
 
 `tools/spell-dicts.mjs` copies Chromium's Hunspell dictionaries from
