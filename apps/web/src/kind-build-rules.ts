@@ -442,6 +442,10 @@ export const svgLikely: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/components\/Timeline\/Timeline\.svelte$/,
     why: "Animate mode's timeline (lazy-parts.ts, timeline)",
   },
+  {
+    module: /\/apps\/svg\/src\/io\/svg-copy\.ts$/,
+    why: 'the recovery copy made in a worker, wanted seconds after the first edit (mount.ts)',
+  },
   lazySelect('Properties: stroke cap and join, bone, font weight, blend mode'),
 ]
 
