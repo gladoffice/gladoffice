@@ -13,6 +13,7 @@ import {
   chartTextStyle,
   chartTextUnit,
 } from '../chart-text-scale'
+import { ErrorBars, errorValues } from './error-bars'
 import { seriesColor } from './install'
 import {
   type ChartSeries,
@@ -36,15 +37,15 @@ import {
   smoothLinePath,
   AUTO_MARKER_SYMBOLS,
   MarkerGlyph,
-  TrendLine,
   CategoryTick,
   categoryTickStride,
   CategoryGroupBand,
   linePoints,
   niceAxisMaximum,
 } from './chart-parts'
-import { ChartDates1904, formatAxisValue, formatCategory } from './chart-numbers'
+import { ChartDates1904, formatAxisValue, formatCategory, largest, smallest } from './chart-numbers'
 import { truncateLabel } from './scatter-pie'
+import { along, Trendlines } from './trendlines'
 
 interface LineAreaChartProps extends ChartElementProps {
   readonly seriesList: readonly ChartSeries[]
@@ -100,7 +101,9 @@ function lineChartLayout(
     (categoryAxis?.titleSize ?? AXIS_TITLE_PT) * baseUnit,
   )
   const { unit, extra } = layoutFor(bottom.viewBoxHeight)
-  return { bottom, unit, extra, catFont: catPt * unit, numberFormat }
+  const catFont = catPt * unit
+  const stride = categoryTickStride(categories, primary.values.length, slotWidth, CHAR_EM * catFont)
+  return { bottom, unit, extra, catFont, numberFormat, slotWidth, stride }
 }
 
 function LineChartFrame({
@@ -259,21 +262,22 @@ export function LineChart(
   }
   const isSecondary = (series: ChartSeries): boolean =>
     secondaryAxis !== undefined && !isStacked && series.onSecondaryAxis === true
-  const primaryValues = seriesList.flatMap((series) => (isSecondary(series) ? [] : series.values))
+  const plotted = (series: ChartSeries): number[] => [...series.values, ...errorValues([series])]
+  const primaryValues = seriesList.flatMap((series) => (isSecondary(series) ? [] : plotted(series)))
   const bounds = isPercent
     ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] }
     : axisBounds(
         isStacked
-          ? Math.max(...(stackTotals[stackTotals.length - 1] ?? [0]), 0)
-          : Math.max(...primaryValues, 0),
+          ? largest(stackTotals[stackTotals.length - 1] ?? [], 0)
+          : largest(primaryValues, 0),
         isStacked ? undefined : valueAxis,
         // Stack totals clamp negatives to 0; only the plain branch goes below.
-        isStacked ? 0 : Math.min(...primaryValues),
+        isStacked ? 0 : smallest(primaryValues),
       )
   const secondarySeries = seriesList.filter(isSecondary)
-  const secondaryValues = secondarySeries.flatMap((series) => series.values)
+  const secondaryValues = secondarySeries.flatMap(plotted)
   const secondaryBounds = secondarySeries.length
-    ? axisBounds(Math.max(...secondaryValues, 0), secondaryAxis, Math.min(...secondaryValues))
+    ? axisBounds(largest(secondaryValues, 0), secondaryAxis, smallest(secondaryValues))
     : bounds
   const boundsOf = (series: ChartSeries): Bounds => (isSecondary(series) ? secondaryBounds : bounds)
   const categories = primary.categories.map((value) =>
@@ -324,6 +328,15 @@ export function LineChart(
           />
         )
       })}
+      {!isStacked &&
+        seriesList.map((series, seriesIndex) => (
+          <ErrorBars
+            key={`error-${seriesIndex}`}
+            series={series}
+            across={plotX}
+            along={(value) => plotY(value, boundsOf(series))}
+          />
+        ))}
       {seriesList.map((series, seriesIndex) => {
         const stroke = lineStroke(series, seriesIndex)
         if (stroke === null) return null
@@ -384,18 +397,16 @@ export function LineChart(
           </g>
         )
       })}
-      {seriesList.map((series, seriesIndex) =>
-        series.trendline === 'linear' ? (
-          <TrendLine
+      {!isStacked &&
+        seriesList.map((series, seriesIndex) => (
+          <Trendlines
             key={`trend-${seriesIndex}`}
-            values={displayValues(seriesIndex)}
-            minimum={boundsOf(series).min}
-            maximum={boundsOf(series).max}
+            series={series}
+            place={(x, y) => [plotX(x - 1), 280 - along(y, boundsOf(series)) * 240]}
+            plot={[60, 40, 580, 280]}
             color={seriesColor(series, seriesIndex)}
-            xFor={plotX}
           />
-        ) : null,
-      )}
+        ))}
       {secondarySeries.length > 0 && (
         <SecondaryAxisLabels
           axis={secondaryAxis}
@@ -409,13 +420,8 @@ export function LineChart(
             key={index}
             x={plotX(index)}
             label={categories[index] ?? String(index + 1)}
-            slotWidth={500 / Math.max(1, count)}
-            stride={categoryTickStride(
-              categories,
-              primary.values.length,
-              500 / Math.max(1, count),
-              CHAR_EM * catFont,
-            )}
+            slotWidth={layout.slotWidth}
+            stride={layout.stride}
             index={index}
             fontUnits={catFont}
             onClick={
@@ -515,15 +521,14 @@ export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
           seriesList.reduce((sum, series) => sum + Math.max(0, series.values[index] ?? 0), 0) || 1,
       )
     : []
+  const allValues = seriesList.flatMap((series) => series.values)
   const bounds = isPercent
     ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] }
     : axisBounds(
-        isStacked
-          ? Math.max(...(stackBounds[stackBounds.length - 1] ?? [0]), 0)
-          : Math.max(...seriesList.flatMap((series) => [...series.values]), 0),
+        largest(isStacked ? (stackBounds[stackBounds.length - 1] ?? []) : allValues, 0),
         isStacked ? undefined : valueAxis,
         // Stack bounds clamp negatives to 0; only the plain branch goes below.
-        isStacked ? 0 : Math.min(...seriesList.flatMap((series) => [...series.values])),
+        isStacked ? 0 : smallest(allValues),
       )
   const axisSpan = bounds.max - bounds.min
   const stackY = (raw: number, index: number): number =>
@@ -595,13 +600,8 @@ export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
             key={index}
             x={60 + (index / count) * 500}
             label={categories[index] ?? String(index + 1)}
-            slotWidth={500 / Math.max(1, count)}
-            stride={categoryTickStride(
-              categories,
-              primary.values.length,
-              500 / Math.max(1, count),
-              CHAR_EM * catFont,
-            )}
+            slotWidth={layout.slotWidth}
+            stride={layout.stride}
             index={index}
             fontUnits={catFont}
           />
@@ -661,7 +661,10 @@ export function RadarChart({
   const cy = 168
   const r = 118
   const maximum = niceAxisMaximum(
-    Math.max(...seriesList.flatMap((series) => [...series.values]), 0),
+    largest(
+      seriesList.flatMap((series) => series.values),
+      0,
+    ),
   )
   const vertex = (index: number, radius: number): [number, number] => {
     const theta = (index / count) * 2 * Math.PI

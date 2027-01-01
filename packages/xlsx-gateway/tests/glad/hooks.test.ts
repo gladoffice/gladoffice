@@ -55,14 +55,14 @@ describe('a chart', () => {
     expect(named.series[0]).toMatchObject({ values: [4, 0], blanks: [1] })
   })
 
-  describe('with an axis unit, a second axis or a trendline', () => {
+  describe('with an axis unit or a second axis', () => {
     afterEach(() => setChartPartPatch(null))
-    const edit = { chartPath: 'xl/charts/chart1.xml', trendlines: { 0: 'linear' as const } }
+    const edit = { chartPath: 'xl/charts/chart1.xml', seriesAxis: { 0: 'secondary' as const } }
 
     it('is written by our chart writers, and never saved without them', () => {
       expect(() => applyChartEdit('<c:chartSpace/>', edit)).toThrow('GladOffice chart writers')
-      setChartPartPatch((xml, { trendlines }) => `${xml}<!--${trendlines?.[0]}-->`)
-      expect(applyChartEdit('<c:chartSpace/>', edit)).toBe('<c:chartSpace/><!--linear-->')
+      setChartPartPatch((xml, { seriesAxis }) => `${xml}<!--${seriesAxis?.[0]}-->`)
+      expect(applyChartEdit('<c:chartSpace/>', edit)).toBe('<c:chartSpace/><!--secondary-->')
     })
   })
 })

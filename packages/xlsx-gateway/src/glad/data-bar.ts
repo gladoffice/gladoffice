@@ -6,6 +6,7 @@ import { randomUUID } from '#node'
 import { setAttribute } from '@gladoffice/ooxml-repair/opc'
 import { serializeRule, X14_CF_EXT_URI, type CfWireRule } from '../gateway/xlsx-cf'
 import { insertRootExt } from '../gateway/xlsx-root-tail'
+import { linkedIds } from './linked-ids'
 import { areaText } from './move-references'
 
 export type BarSetting =
@@ -113,12 +114,12 @@ export function changeBars(xml: string, bars: ReadonlyMap<number, BarChange>): s
       (rule, priority) => {
         const change = bars.get(Number(priority))
         if (!change) return rule
-        linked.set(/<x14:id>([^<]*)/.exec(rule)?.[1] ?? '', change)
+        for (const id of linkedIds(rule)) linked.set(id, change)
         return withSettings(rule, change)
       },
     )
     .replace(/<x14:cfRule\b[^>]*\sid="([^"]*)"[^>]*(?<!\/)>[\s\S]*?<\/x14:cfRule>/g, (rule, id) => {
-      const change = linked.get(id)
+      const change = linked.get(id.trim())
       return change ? withSettings(rule, change) : rule
     })
 }

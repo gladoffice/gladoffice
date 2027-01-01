@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { useContext } from 'react'
-import { scatterAxisBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { scatterAxisBounds, valueAxisScale } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from '../i18n/locale'
 import {
   type ChartTextBox,
@@ -12,6 +12,8 @@ import {
   AXIS_TITLE_PT,
   chartTextStyle,
 } from '../chart-text-scale'
+import { ErrorBars, errorValues } from './error-bars'
+import { along, Trendlines } from './trendlines'
 import { seriesColor } from './install'
 import {
   type ChartSeries,
@@ -28,7 +30,6 @@ import {
 import {
   type ChartValueAxis,
   VerticalAxis,
-  TrendLine,
   type ChartLabelPosition,
   labelTextStyle,
 } from './chart-parts'
@@ -39,7 +40,24 @@ import {
   formatLabelValue,
   formatPiePercent,
   formatScatterTick,
+  largest,
+  smallest,
 } from './chart-numbers'
+
+/** Each point's radius in a plot of 520 × 240: Excel draws the largest bubble of all the series a
+ *  quarter as wide as the plot is high, and none for a size of 0 or less. */
+function bubbleRadii(seriesList: readonly ChartSeries[]): number[][] | null {
+  const all = seriesList.flatMap((series) => series.bubbles?.sizes ?? [])
+  if (!seriesList.some((series) => series.bubbles)) return null
+  const whole = largest(all, 0) || 1
+  return seriesList.map(({ bubbles, values }) => {
+    const full = (240 / 4 / 2) * ((bubbles?.scale ?? 100) / 100)
+    return values.map((_, index) => {
+      const share = Math.max(0, bubbles?.sizes[index] ?? 0) / whole
+      return full * (bubbles?.byWidth ? share : Math.sqrt(share))
+    })
+  })
+}
 
 export function ScatterChart({
   seriesList,
@@ -80,7 +98,7 @@ export function ScatterChart({
 } & ChartElementProps): React.JSX.Element {
   const date1904 = useContext(ChartDates1904)
   const points = seriesList.map((series) => {
-    const read = series.categories.map((value) => Number.parseFloat(value))
+    const read = series.values.map((_, index) => Number.parseFloat(series.categories[index] ?? ''))
     // Blank cache slots are 0 fillers, not data — Excel plots no point.
     const blankSet = new Set(series.blanks ?? [])
     // no number at all: the points are counted, as Excel does
@@ -92,12 +110,44 @@ export function ScatterChart({
   const allX = points.flatMap((entry) =>
     entry.xValues.filter((_, index) => !entry.blankSet.has(index)),
   )
-  const allY = points.flatMap((entry) =>
-    entry.series.values.filter((_, index) => !entry.blankSet.has(index)),
-  )
+  const allY = [
+    ...points.flatMap((entry) =>
+      entry.series.values.filter((_, index) => !entry.blankSet.has(index)),
+    ),
+    ...errorValues(seriesList),
+  ]
   if (allY.length === 0) return <></>
-  const boundsX = scatterAxisBounds(allX, xAxis)
-  const boundsY = scatterAxisBounds(allY, valueAxis)
+  const radii = bubbleRadii(seriesList)
+  const placed = points.flatMap(({ series, xValues, blankSet }, at) =>
+    series.values.flatMap((y, index) => {
+      const radius = radii?.[at]?.[index]
+      return radius && !blankSet.has(index) ? [{ x: xValues[index]!, y, radius }] : []
+    }),
+  )
+  const axisBounds = (
+    values: readonly number[],
+    axis: 'x' | 'y',
+    length: number,
+    explicit: Parameters<typeof scatterAxisBounds>[1],
+  ) => {
+    let bounds = scatterAxisBounds(values, explicit)
+    // Excel's axes hold the whole of a bubble, which covers more once the axis is longer
+    for (let round = 0; round < 3 && placed.length; round += 1) {
+      const unit = (bounds.max - bounds.min) / length
+      const ends = (sign: number) => placed.map((one) => one[axis] + sign * one.radius * unit)
+      const [low, high] = [smallest(ends(-1), 0), largest(ends(1), 0)]
+      const [first, second] = valueAxisScale(high - low).ticks
+      const step = explicit?.majorUnit ?? second! - first!
+      bounds = scatterAxisBounds([], {
+        min: explicit?.min ?? Math.floor(low / step) * step,
+        max: explicit?.max ?? Math.ceil(high / step) * step,
+        majorUnit: step,
+      })
+    }
+    return bounds
+  }
+  const boundsX = axisBounds(allX, 'x', 520, xAxis)
+  const boundsY = axisBounds(allY, 'y', 240, valueAxis)
   // lineMarker / smoothMarker / line / smooth connect the points; a series
   // whose spPr line is an explicit noFill stays marker-only.
   const styleWantsLines = scatterStyle !== undefined && scatterStyle !== 'marker'
@@ -188,18 +238,20 @@ export function ScatterChart({
       ))}
       {points.map(({ series, xValues, blankSet }, seriesIndex) => (
         <g key={seriesIndex}>
-          {series.trendline === 'linear' && (
-            <TrendLine
-              values={series.values.filter((_, index) => !blankSet.has(index))}
-              xValues={xValues.filter((_, index) => !blankSet.has(index))}
-              minimum={boundsY.min}
-              maximum={boundsY.max}
-              color="#000000"
-              xFor={plotX}
-              showEquation={series.trendlineShowEquation}
-              showRSquared={series.trendlineShowRSquared}
-            />
-          )}
+          <Trendlines
+            series={{ ...series, blanks: [...blankSet] }}
+            xValues={xValues}
+            place={(x, y) => [60 + along(x, boundsX) * 520, 280 - along(y, boundsY) * 240]}
+            plot={[60, 40, 580, 280]}
+            color="#000000"
+          />
+          <ErrorBars
+            series={{ ...series, blanks: [...blankSet] }}
+            xValues={xValues}
+            across={(index) => plotX(xValues[index] ?? 0)}
+            along={plotY}
+            xAlong={plotX}
+          />
           {styleWantsLines && series.lineColor !== 'none' && series.values.length > 1 && (
             <polyline
               points={series.values
@@ -224,9 +276,15 @@ export function ScatterChart({
                   key={index}
                   cx={plotX(xValues[index] ?? 0)}
                   cy={plotY(value)}
-                  r={isSelectedPoint(selectedEl, seriesIndex, index) ? 6 : 4}
+                  r={
+                    radii
+                      ? (radii[seriesIndex]![index] ?? 0)
+                      : isSelectedPoint(selectedEl, seriesIndex, index)
+                        ? 6
+                        : 4
+                  }
                   fill={seriesColor(series, seriesIndex)}
-                  opacity="0.85"
+                  opacity={radii ? 0.75 : 0.85}
                   {...(isSelectedPoint(selectedEl, seriesIndex, index)
                     ? { stroke: '#107C41', strokeWidth: 2 }
                     : {})}

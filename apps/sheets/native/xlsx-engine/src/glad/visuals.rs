@@ -11,8 +11,9 @@ use super::memory_files::File;
 
 use crate::archive::resolve_relationship_target;
 use crate::visuals::{
-    ColorContext, Relationship, group_xfrm, hidden_attribute, media_type_for_path, parse_anchor,
-    parse_document, read_relationships, read_worksheet_envelope, relationship_id, shape_visual,
+    ColorContext, Relationship, cached_points, direct_child as child, drawing_fill_color,
+    formula_ref, group_xfrm, hidden_attribute, media_type_for_path, parse_anchor, parse_document,
+    read_relationships, read_worksheet_envelope, relationship_id, shape_visual,
 };
 use crate::{
     SidecarError, WorkbookMetadata, normalize_worksheet_path, read_sheet_declarations,
@@ -31,22 +32,12 @@ pub struct ChartDataTable {
 
 /// The data table Excel draws under the plot (`c:plotArea/c:dTable`).
 pub(crate) fn data_table(chart: Option<Node<'_, '_>>) -> Option<ChartDataTable> {
-    let table = chart?
-        .children()
-        .find(|node| node.has_tag_name("plotArea"))?
-        .children()
-        .find(|node| node.has_tag_name("dTable"))?;
-    // CT_Boolean: a flag without @val is on
-    let flag = |name| {
-        table.children().any(|node| {
-            node.has_tag_name(name) && !matches!(node.attribute("val"), Some("0") | Some("false"))
-        })
-    };
+    let table = child(child(chart?, "plotArea")?, "dTable")?;
     Some(ChartDataTable {
-        horz_border: flag("showHorzBorder"),
-        vert_border: flag("showVertBorder"),
-        outline: flag("showOutline"),
-        keys: flag("showKeys"),
+        horz_border: flag(table, "showHorzBorder"),
+        vert_border: flag(table, "showVertBorder"),
+        outline: flag(table, "showOutline"),
+        keys: flag(table, "showKeys"),
     })
 }
 
@@ -95,15 +86,185 @@ pub(crate) fn on_secondary_axis(series: Node<'_, '_>) -> bool {
         })
 }
 
-/// A flag of a series' trendline (`dispEq`, `dispRSqr`).
-pub(crate) fn trendline_flag(series: Node<'_, '_>, name: &str) -> Option<bool> {
-    series
+/// A series' `c:errBars`, its kinds named as the file names them.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartErrorBars {
+    pub axis: String,
+    pub side: String,
+    pub kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plus: Option<Vec<f64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plus_ref: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minus: Option<Vec<f64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minus_ref: Option<String>,
+    pub end_cap: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+}
+
+/// CT_Boolean: a flag without @val is on, an absent one off.
+fn flag(node: Node<'_, '_>, name: &str) -> bool {
+    child(node, name).is_some_and(|node| !matches!(node.attribute("val"), Some("0" | "false")))
+}
+
+fn child_value<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
+    child(node, name)?.attribute("val")
+}
+
+fn stroke_color(node: Node<'_, '_>, colors: &ColorContext) -> Option<String> {
+    drawing_fill_color(child(child(node, "spPr")?, "ln")?, colors)
+}
+
+/// The numbers a part keeps of its cells, a blank one as 0.
+fn cached_numbers(node: Node<'_, '_>) -> Vec<f64> {
+    let number = |value: Option<String>| {
+        let value = value.and_then(|value| value.trim().parse::<f64>().ok());
+        value.filter(|value| value.is_finite()).unwrap_or(0.0)
+    };
+    cached_points(node).into_iter().map(number).collect()
+}
+
+/// The sizes of a bubble series, with what its plot says of them.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartBubbles {
+    pub sizes: Vec<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sizes_ref: Option<String>,
+    /// Percent of the usual size.
+    pub scale: f64,
+    /// A size is the bubble's width, not its area.
+    pub by_width: bool,
+}
+
+pub(crate) fn bubbles(series: Node<'_, '_>) -> Option<ChartBubbles> {
+    let plot = series
+        .parent()
+        .filter(|plot| plot.has_tag_name("bubbleChart"))?;
+    let sizes = child(series, "bubbleSize");
+    Some(ChartBubbles {
+        sizes: sizes.map(cached_numbers).unwrap_or_default(),
+        sizes_ref: sizes.and_then(formula_ref),
+        scale: child_value(plot, "bubbleScale")
+            .and_then(|scale| scale.trim_end_matches('%').parse::<f64>().ok())
+            .map_or(100.0, |scale| scale.clamp(0.0, 300.0)),
+        by_width: child_value(plot, "sizeRepresents") == Some("w"),
+    })
+}
+
+pub(crate) fn error_bars(
+    series: Node<'_, '_>,
+    colors: &ColorContext,
+) -> Option<Vec<ChartErrorBars>> {
+    let bars = series
         .children()
-        .find(|node| node.has_tag_name("trendline"))?
+        .filter(|node| node.has_tag_name("errBars"))
+        .map(|bars| {
+            let amounts = |name| {
+                let node = child(bars, name);
+                let numbers = node.map(cached_numbers).unwrap_or_default();
+                (
+                    (!numbers.is_empty()).then_some(numbers),
+                    node.and_then(formula_ref),
+                )
+            };
+            let (plus, plus_ref) = amounts("plus");
+            let (minus, minus_ref) = amounts("minus");
+            let text = |name, missing: &str| child_value(bars, name).unwrap_or(missing).to_owned();
+            ChartErrorBars {
+                axis: text("errDir", "y"),
+                side: text("errBarType", "both"),
+                kind: text("errValType", "fixedVal"),
+                value: child_value(bars, "val")
+                    .and_then(|value| value.parse().ok())
+                    .filter(|value: &f64| value.is_finite()),
+                plus,
+                plus_ref,
+                minus,
+                minus_ref,
+                end_cap: !flag(bars, "noEndCap"),
+                color: stroke_color(bars, colors),
+            }
+        })
+        .collect::<Vec<_>>();
+    (!bars.is_empty()).then_some(bars)
+}
+
+/// A series' `c:trendline`, its kind and dash named as the file names them.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartTrendline {
+    pub kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub order: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub period: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forward: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backward: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub intercept: Option<f64>,
+    pub r_squared: bool,
+    pub equation: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// In points.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub width: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dash: Option<String>,
+}
+
+pub(crate) fn trendlines(
+    series: Node<'_, '_>,
+    colors: &ColorContext,
+) -> Option<Vec<ChartTrendline>> {
+    let lines = series
         .children()
-        .find(|node| node.has_tag_name(name))?
-        .attribute("val")
-        .map(|value| value == "1" || value == "true")
+        .filter(|node| node.has_tag_name("trendline"))
+        .map(|line| {
+            let number = |name| {
+                child_value(line, name)
+                    .and_then(|value| value.parse::<f64>().ok())
+                    .filter(|value| value.is_finite())
+            };
+            let stroke = child(line, "spPr").and_then(|properties| child(properties, "ln"));
+            let kind = child_value(line, "trendlineType").unwrap_or("linear");
+            ChartTrendline {
+                kind: kind.to_owned(),
+                name: child(line, "name").and_then(|name| name.text().map(str::to_owned)),
+                // what the kind does not use says nothing
+                order: number("order")
+                    .filter(|order| kind == "poly" && (2.0..=6.0).contains(order))
+                    .map(|order| order as u8),
+                period: number("period")
+                    .filter(|period| kind == "movingAvg" && *period >= 2.0)
+                    .map(|period| period as u32),
+                forward: number("forward"),
+                backward: number("backward"),
+                intercept: number("intercept"),
+                r_squared: flag(line, "dispRSqr"),
+                equation: flag(line, "dispEq"),
+                color: stroke_color(line, colors),
+                width: stroke
+                    .and_then(|stroke| stroke.attribute("w")?.parse::<f64>().ok())
+                    .map(|width| width / 12700.0),
+                dash: stroke
+                    .and_then(|stroke| child_value(stroke, "prstDash"))
+                    .map(str::to_owned),
+            }
+        })
+        .collect::<Vec<_>>();
+    (!lines.is_empty()).then_some(lines)
 }
 
 /// A picture's part and media type; none for a picture kept outside the package, whose target

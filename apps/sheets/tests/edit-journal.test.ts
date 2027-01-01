@@ -1353,6 +1353,22 @@ describe('recordChartEdit', () => {
       { index: 0, values: [4, 5, 6], valuesRef: "'Data'!$C$2:$C$4" },
     ])
   })
+
+  it('a kind of chart without error bars and trendlines drops those asked for before', () => {
+    const journal = createEditJournal()
+    const path = 'xl/charts/chart1.xml'
+    recordChartEdit(journal, path, {
+      errorBars: { 0: { type: 'standardError' } },
+      trendlines: { 0: 'linear' },
+    })
+    const before = new Map(journal.chartEdits)
+    recordChartEdit(journal, path, { chartType: 'line' })
+    expect(toSaveChartEdits(journal)[0]).toMatchObject({ trendlines: { 0: 'linear' } })
+    recordChartEdit(journal, path, { chartType: 'pie' })
+    expect(toSaveChartEdits(journal)).toEqual([{ chartPath: path, chartType: 'pie' }])
+    // what an undo puts back
+    expect(before.get(path)).toHaveProperty('errorBars')
+  })
 })
 
 describe('recordStructuralOp visual shifting', () => {

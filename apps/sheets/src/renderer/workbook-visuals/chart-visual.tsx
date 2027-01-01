@@ -34,12 +34,22 @@ import {
   legendSwatchColor,
 } from './chart-parts'
 import { formatAxisValue } from './chart-numbers'
+import { errorBarsFromCells } from './error-bars'
 import { RadarChart, AreaChart, LineChart } from './line-charts'
 import { PieChart, ScatterChart, truncateLabel } from './scatter-pie'
 
 export type ChartMetadata = NonNullable<WorkbookVisualObject['chart']>
 export type ChartSeries = ChartMetadata['series'][number]
 export type PointLabel = NonNullable<ChartSeries['pointLabels']>[number]
+
+interface SeriesFromCells {
+  values: readonly number[] | null
+  blanks?: number[]
+  categories: readonly string[] | null
+  name: string | null
+  errorBars: ChartSeries['errorBars']
+  bubbles: ChartSeries['bubbles']
+}
 
 const CHART_TYPE_OPTIONS = [
   { value: 'column', labelKey: 'appChartColumn' },
@@ -129,17 +139,11 @@ export function ChartVisual({
     (series) =>
       (series.values.length === 0 && series.valuesRef) ||
       (series.categories.length === 0 && series.categoriesRef) ||
+      series.errorBars?.some((bars) => bars.plusRef || bars.minusRef) ||
+      series.bubbles?.sizesRef ||
       series.nameRef,
   )
-  const [hydration, setHydration] = useState<ReadonlyMap<
-    number,
-    {
-      values: readonly number[] | null
-      blanks?: number[]
-      categories: readonly string[] | null
-      name: string | null
-    }
-  > | null>(null)
+  const [hydration, setHydration] = useState<ReadonlyMap<number, SeriesFromCells> | null>(null)
   useEffect(() => {
     if (!needsHydration || !readVector) return
     let cancelled = false
@@ -147,24 +151,21 @@ export function ChartVisual({
       // the reader waits until the sheet has loaded; what fails is a reference nothing answers
       const read = (ref: string | undefined) =>
         ref === undefined ? null : readVector(editKey, ref).catch(() => null)
-      const entries = new Map<
-        number,
-        {
-          values: readonly number[] | null
-          blanks?: number[]
-          categories: readonly string[] | null
-          name: string | null
-        }
-      >()
+      const entries = new Map<number, SeriesFromCells>()
       for (const [index, series] of sourceChart.series.entries()) {
         const values = await read(series.values.length === 0 ? series.valuesRef : undefined)
         const categories = await read(
           series.categories.length === 0 ? series.categoriesRef : undefined,
         )
         const name = await read(series.nameRef)
-        if (values === null && categories === null && name === null) continue
+        const errorBars = series.errorBars && (await errorBarsFromCells(series.errorBars, read))
+        const sizes = (await read(series.bubbles?.sizesRef))?.vector.map((v) => Number(v) || 0)
+        if (values === null && categories === null && name === null && !errorBars && !sizes)
+          continue
         const nameText = String(name?.vector[0] ?? '').slice(0, 255)
         entries.set(index, {
+          errorBars,
+          bubbles: series.bubbles && { ...series.bubbles, sizes: sizes ?? series.bubbles.sizes },
           ...blanksOf(values?.vector ?? []),
           values:
             values?.vector.map((value) => {
@@ -196,6 +197,8 @@ export function ChartVisual({
               ? { categories: [...entry.categories] }
               : {}),
             ...(entry.name !== null ? { name: entry.name } : {}),
+            ...(entry.errorBars ? { errorBars: entry.errorBars } : {}),
+            ...(entry.bubbles ? { bubbles: entry.bubbles } : {}),
           }
         }),
       }
@@ -234,7 +237,7 @@ export function ChartVisual({
   const types = chart.chartTypes
   const isDoughnut = types.includes('doughnutChart')
   const isPie = types.includes('pieChart') || isDoughnut
-  const isScatter = types.includes('scatterChart')
+  const isScatter = types.includes('scatterChart') || types.includes('bubbleChart')
   const isCombo = types.includes('barChart') && types.includes('lineChart')
   const comboLineIdx = isCombo ? comboLineIndices(populated) : new Set<number>()
   const comboBarIdx = comboBarIndices(populated, comboLineIdx)

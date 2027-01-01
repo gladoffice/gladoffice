@@ -73,19 +73,21 @@ export const gridIconId = (iconType: string, fileIcon: number) =>
   String(WORST_FIRST_ICON_SETS.has(iconType) ? fileIcon : iconCount(iconType) - 1 - fileIcon)
 
 /// The editor's icon-set chain: best icon first with descending thresholds, from the file's
-/// ascending thresholds (the first is the catch-all minimum) and its reverse flag.
+/// ascending thresholds (the first is the catch-all minimum) and its reverse flag. `icons` are
+/// those of a set somebody put together, in the file's order.
 export function iconSetConfigs(
   iconType: string,
   ascending: readonly { value: CfValueConfig; gte?: boolean | undefined }[],
   reverse: boolean,
+  icons: readonly { set: string; id: number }[] = [],
 ): CfIconConfig[] {
   const count = ascending.length
   const configs: CfIconConfig[] = []
   for (let index = count - 1; index >= 0; index -= 1) {
-    const fileIcon = reverse ? count - 1 - index : index
+    const { set, id } = icons[index] ?? { set: iconType, id: reverse ? count - 1 - index : index }
     configs.push({
-      iconType,
-      iconId: gridIconId(iconType, fileIcon),
+      iconType: set === 'NoIcons' ? 'EMPTY_ICON_TYPE' : set,
+      iconId: gridIconId(set, id),
       operator: index > 0 && ascending[index]?.gte === false ? 'greaterThan' : 'greaterThanOrEqual',
       value: index === 0 ? { type: 'min' } : ascending[index]!.value,
     })
