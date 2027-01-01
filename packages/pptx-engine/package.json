@@ -37,8 +37,8 @@
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/zip-gate": "*",
-    "fast-xml-parser": "^5.12.2",
-    "jszip": "^3.10.2",
+    "fast-xml-parser": "^5.12.1",
+    "jszip": "^3.10.1",
     "@gladoffice/agent-core": "*"
   },
   "devDependencies": {

@@ -59,7 +59,7 @@
     "zod": "^4.6.7",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3",
-    "fast-xml-parser": "^5.12.2"
+    "fast-xml-parser": "^5.3.4"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

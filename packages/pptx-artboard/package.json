@@ -33,7 +33,7 @@
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/pptx-render": "*",
     "@gladoffice/scene3d-core": "*",
-    "fast-xml-parser": "^5.12.2"
+    "fast-xml-parser": "^5.3.4"
   },
   "devDependencies": {
     "typescript": "~6.0.3",

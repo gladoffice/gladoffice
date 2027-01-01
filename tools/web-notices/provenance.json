@@ -1,7 +1,7 @@
 {
   "license": "SPDX-License-Identifier: Apache-2.0",
   "packages": {
-    "@fluentui/react-icons@2.0.348": [
+    "@fluentui/react-icons@2.0.333": [
       {
         "file": "licenses/fluentui-icons-MIT.txt",
         "source": "https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE (Git blob bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3)",

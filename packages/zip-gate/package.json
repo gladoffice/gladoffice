@@ -15,7 +15,7 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "jszip": "^3.10.2",
+    "jszip": "^3.10.1",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },

@@ -29,8 +29,8 @@
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/xlsx-gateway": "*",
     "@gladoffice/zip-gate": "*",
-    "fast-xml-parser": "^5.12.2",
-    "jszip": "^3.10.2",
+    "fast-xml-parser": "^5.12.1",
+    "jszip": "^3.10.1",
     "utif2": "^4.1.0",
     "@gladoffice/agent-core": "*",
     "@gladoffice/platform": "*",
@@ -39,7 +39,7 @@
   "devDependencies": {
     "@types/node": "^24.10.1",
     "saxes": "^6.0.0",
-    "tsx": "^4.23.18",
+    "tsx": "^4.21.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },

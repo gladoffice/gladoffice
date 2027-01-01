@@ -170,7 +170,7 @@ Acceptance: `a font with its own licence file is listed with it`.
 `provenance.json` binds each supplemental text to an exact npm version and a
 SHA-256 of the saved legal file. Changing a dependency version requires review.
 
-- `@fluentui/react-icons` 2.0.348 omits LICENSE from its npm package. Its upstream
+- `@fluentui/react-icons` 2.0.333 omits LICENSE from its npm package. Its upstream
   root MIT text is preserved here, verified Git blob
   `bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3`.
 - `harfbuzzjs` 1.5.0 includes the JavaScript wrapper's MIT license but its compiled
