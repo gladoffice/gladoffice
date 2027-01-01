@@ -754,7 +754,9 @@ tablet or phone widths`.
   text (`body`, `subtitle`, `caption`, `quote`, `footer`, `attribution`, or no role at
   22 px or less) are spaces when the line before has 20 or more characters, does not end a
   sentence or clause (`. ! ? : ;` and their wide forms) and the next line is not a list item
-  (`softBreaks`, `softText` in `layout/breakpoints.ts`). Headings, short lines (addresses,
+  (`softBreaks`, `softText` in `layout/breakpoints.ts`). In a `footer` a next line that starts
+  with a capital letter or a digit keeps its break too: an address over the opening hours (`a
+footer keeps the break before a line that starts anew`). Headings, short lines (addresses,
   verse) and lists keep their breaks. Export: each soft break is a `span.al-br` whose
   `white-space` is `normal` below 1024 px; the canvas preview and the engine's measure use
   `softText`.
