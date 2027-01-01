@@ -71,6 +71,11 @@ describe('chart colours', () => {
     const changed = await apply(out, [{ ...edit, colors: { 0: '#000000' } }])
     expect(changed.code, changed.stdout).toBe(0)
     expect(slices()).toEqual(['000000', '1122AA', '22AA11'])
+    // editChart's own seriesColors stays the series' colour
+    const whole = await apply(out, [{ ...edit, seriesColors: { 0: '#FF0000' } }])
+    expect(whole.code, whole.stdout).toBe(0)
+    expect(slices()).toEqual(['000000', '1122AA', '22AA11'])
+    expect(chartXml(out)).toMatch(/<c:ser>(?:(?!<c:dPt>)[\s\S])*srgbClr val="FF0000"/)
   })
 })
 

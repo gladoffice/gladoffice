@@ -178,10 +178,9 @@ export function parseChartPartXml(
     const name = seriesName(ser)
     const entry: ChartSeries = { ...(name !== undefined ? { name } : {}), values }
     const spPr = findChild(ser, 'c:spPr')
-    const lines = kind === 'line' || kind === 'radar'
-    const color =
-      solidFillHex(spPr, theme) ??
-      (spPr && lines ? solidFillHex(findChild(spPr, 'a:ln'), theme) : undefined)
+    const fill = solidFillHex(spPr, theme)
+    const lines = kind === 'line' || (kind === 'radar' && radarStyle !== 'filled')
+    const color = lines ? lineHex(spPr, theme, fill) : fill
     if (color) entry.color = color
     const pointColors = dataPointColors(ser, theme, maxPoints)
     if (pointColors) entry.pointColors = pointColors
@@ -396,7 +395,7 @@ function richText(node: XNode): string {
 function lineHex(
   spPr: XNode | undefined,
   theme: ThemeColors | null | undefined,
-  auto: string,
+  auto: string | undefined,
 ): string | undefined {
   const ln = spPr ? findChild(spPr, 'a:ln') : undefined
   if (!ln) return auto

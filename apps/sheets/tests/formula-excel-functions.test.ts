@@ -165,6 +165,14 @@ it('everyday_excel', async () => {
   })
 })
 
+it('east_asian_text', async () => {
+  const { cells, cases }: Table = shared('east-asian-text')
+  const actual = await results(Object.keys(cases), cells)
+  expect(Object.fromEntries(Object.keys(cases).map((formula, i) => [formula, actual[i]]))).toEqual(
+    cases,
+  )
+})
+
 it('fixed_and_dollar', async () => {
   expect(await results(Object.keys(fixedDollar))).toEqual(Object.values(fixedDollar))
 })

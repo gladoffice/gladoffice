@@ -73,6 +73,7 @@ export {
 } from './styles'
 export {
   arrange,
+  arrangeTime,
   barIndexAt,
   beatAt,
   chordSpans,
@@ -83,6 +84,7 @@ export {
   sectionTempo,
   timeline,
   type ArrangedEvent,
+  type ArrangedTime,
   type Arrangement,
   type ChordSpan,
   type TempoSegment,

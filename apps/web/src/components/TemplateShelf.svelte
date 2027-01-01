@@ -29,16 +29,14 @@
     type GalleryFilters,
     type TemplateMeta,
   } from '@gladoffice/artboard/gallery/home'
+  import { cardPage, templateLibrary, CATALOGUE_COUNTS } from '@gladoffice/templates'
   import {
-    cardPage,
-    templateLibrary,
-    CATALOGUE_COUNTS,
     FEATURED,
     SHELF_CANDIDATES,
     SHELF_CATEGORIES as shelfCategories,
     SHELF_POOL,
     withShelfVideo,
-  } from '@gladoffice/templates'
+  } from '@gladoffice/templates/shelf'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
   import { catalogCategories, categoryScope } from '@gladoffice/artboard/template-search'
   import { readHashRoute, templateRoute } from '../file-kind'

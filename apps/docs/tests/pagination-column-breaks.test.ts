@@ -64,24 +64,31 @@ describe('mid-paragraph column breaks (innerColBreaks)', () => {
     ])
   })
 
-  it('measureBlocks reports a column break with text on both sides as an inner cut, not a break after the paragraph', () => {
-    const proto = Range.prototype as unknown as { getClientRects?: () => DOMRect[] }
-    const orig = proto.getClientRects
-    proto.getClientRects = () =>
-      [{ top: 40, height: 20, width: 80, left: 0, right: 80, bottom: 60 }] as DOMRect[]
-    try {
-      const pm = document.createElement('div')
-      const el = document.createElement('p')
-      el.innerHTML = 'A paragraph split<br class="doc-col-br"> by a column break'
-      el.getBoundingClientRect = () =>
-        ({ top: 0, height: 80, bottom: 80, left: 0, right: 100, width: 100 }) as DOMRect
-      pm.appendChild(el)
-      const b = measureBlocks(pm, 0, 1).blocks[0]
-      expect(b.innerColBreaks).toEqual([40])
-      expect(b.colBreakAfter).toBeUndefined()
-      expect(b.colBreakBefore).toBeUndefined()
-    } finally {
-      proto.getClientRects = orig
-    }
-  })
+  it.each([
+    ['text on both sides', 'A paragraph split<br class="doc-col-br"> by a column break'],
+    ['a picture before it', '<img src="a.png"><br class="doc-col-br"> by a column break'],
+    ['a picture behind it', 'A paragraph split<br class="doc-col-br"><img src="a.png">'],
+  ])(
+    'measureBlocks reports a column break with %s as an inner cut, not a break after the paragraph',
+    (_, html) => {
+      const proto = Range.prototype as unknown as { getClientRects?: () => DOMRect[] }
+      const orig = proto.getClientRects
+      proto.getClientRects = () =>
+        [{ top: 40, height: 20, width: 80, left: 0, right: 80, bottom: 60 }] as DOMRect[]
+      try {
+        const pm = document.createElement('div')
+        const el = document.createElement('p')
+        el.innerHTML = html
+        el.getBoundingClientRect = () =>
+          ({ top: 0, height: 80, bottom: 80, left: 0, right: 100, width: 100 }) as DOMRect
+        pm.appendChild(el)
+        const b = measureBlocks(pm, 0, 1).blocks[0]
+        expect(b.innerColBreaks).toEqual([40])
+        expect(b.colBreakAfter).toBeUndefined()
+        expect(b.colBreakBefore).toBeUndefined()
+      } finally {
+        proto.getClientRects = orig
+      }
+    },
+  )
 })

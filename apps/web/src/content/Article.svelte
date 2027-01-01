@@ -169,11 +169,13 @@
   async function finish(run: () => Promise<string | undefined>) {
     if (!open || form.saving) return
     const from = document.activeElement as HTMLButtonElement | null
+    const heading = element?.querySelector('h1')
+    // the button goes off while it saves, and keepFocus would take the one beside it
+    if (from?.matches('[data-content-save], [data-content-save-draft]')) heading?.focus()
     const saved = await run()
     await tick()
-    // a button that is off lets go of the focus
-    if (!left && document.activeElement?.matches('body, :disabled'))
-      (from?.isConnected && !from.disabled ? from : element?.querySelector('h1'))?.focus()
+    if (!left && document.activeElement?.matches('body, h1'))
+      (from?.isConnected && !from.disabled ? from : heading)?.focus()
     if (left) {
       const { repository } = site.place
       const href = `https://github.com/${repository}/commit/${form.saved}`

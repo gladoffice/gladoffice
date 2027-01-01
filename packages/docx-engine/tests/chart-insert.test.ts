@@ -56,6 +56,22 @@ describe('buildChartPartXml', () => {
     expect(read('pie', { pointColors: [null, 'AABBCC'] }).pointColors?.[1]).toBe('AABBCC')
   })
 
+  it('a line has the colour of its stroke, a filled shape that of its fill', () => {
+    const solid = (hex: string) => `<a:solidFill><a:srgbClr val="${hex}"/></a:solidFill>`
+    const both = `<c:spPr>${solid('FF0000')}<a:ln>${solid('0000FF')}</a:ln></c:spPr>`
+    const read = (kind: 'bar' | 'line' | 'radar', style = 'marker') =>
+      parseChartPartXml(
+        buildChartPartXml({ ...SPEC, kind, series: [{ ...SPEC.series[0]!, color: '112233' }] })
+          .replace(/<c:spPr>[\s\S]*?<\/c:spPr>/, both)
+          .replace('<c:radarStyle val="marker"/>', `<c:radarStyle val="${style}"/>`),
+        'word/charts/chart1.xml',
+      )!.series[0]!.color
+    expect(read('line')).toBe('0000FF')
+    expect(read('radar')).toBe('0000FF')
+    expect(read('radar', 'filled')).toBe('FF0000')
+    expect(read('bar')).toBe('FF0000')
+  })
+
   it('emits axes for bar/line and none for pie', () => {
     expect(buildChartPartXml(SPEC)).toContain('<c:catAx>')
     expect(buildChartPartXml({ ...SPEC, kind: 'line' })).toContain('<c:lineChart>')

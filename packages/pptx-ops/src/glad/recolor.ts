@@ -20,18 +20,22 @@ import { GuidedError, lookup, register, type Op, type OpContext } from '../ops/r
 
 const THEME = /^ppt\/theme\/theme\d+\.xml$/
 const OWN = /^ppt\/(?:slides|slideLayouts|slideMasters|charts|diagrams)\/[^/]+\.xml$/
-const SRGB = /(<a:srgbClr\b[^>]*?\bval=")([0-9a-f]{6})(?=")/gi
+// a picture's own colours (its duotone, the colour it makes transparent) match first and stay
+const SRGB =
+  /<a:blip\b(?![^>]*\/>)[\s\S]*?<\/a:blip>|(<a:srgbClr\b[^>]*?\bval=")([0-9a-f]{6})(?=")/gi
 const SCHEME = /<a:clrScheme\b[^>]*>[\s\S]*?<\/a:clrScheme>/
 const SLOT = /<a:(dk1|lt1|dk2|lt2|accent[1-6]|hlink|folHlink)>([\s\S]*?)<\/a:\1>/g
 const SERIES = /(<c:ser>[\s\S]*?<\/c:ser>)/
+const ACCENT = /<a:schemeClr\b[^>]*?\bval="(accent[1-6])"/g
 
 const MIN_TEXT_CONTRAST = 3
 
 const hexOf = (value: string) => `#${value.toLowerCase()}`
-const colorsIn = (xml: string) => [...xml.matchAll(SRGB)].map((m) => hexOf(m[2]!))
+const colorsIn = (xml: string) =>
+  [...xml.matchAll(SRGB)].flatMap((m) => (m[2] ? [hexOf(m[2])] : []))
 const moved = (xml: string, map: ReadonlyMap<string, string>) =>
-  xml.replace(SRGB, (all, head: string, value: string) => {
-    const to = map.get(hexOf(value))
+  xml.replace(SRGB, (all, head?: string, value?: string) => {
+    const to = value && map.get(hexOf(value))
     return to ? head + to.slice(1).toUpperCase() : all
   })
 
@@ -77,10 +81,11 @@ function recolorParts(ctx: OpContext, palette: string[], mode: unknown): number 
   // six accents on a palette of three would give charts and diagrams parts of one colour
   for (const slots of themes) {
     const accents = [...slots].flatMap(([slot, c]) => (slot.startsWith('accent') ? [c] : []))
-    for (const [from, color] of keepApart(accents, to, groundOf(slots), palette))
+    for (const [from, color] of keepApart(accents, to, [groundOf(slots)], palette))
       map.set(from, color)
   }
-  const ground = groundOf(themes[0] ?? new Map())
+  const slots = themes[0] ?? new Map<string, string>()
+  const ground = groundOf(slots)
   for (const { path, xml } of parts) {
     let next: string
     if (THEME.test(path))
@@ -95,8 +100,11 @@ function recolorParts(ctx: OpContext, palette: string[], mode: unknown): number 
     else {
       // a chart's series at the odd places
       const pieces = xml.split(SERIES)
-      const series = pieces.filter((_, i) => i % 2).flatMap(colorsIn)
-      const apart = keepApart(series, to, ground, palette)
+      const series = pieces.filter((_, i) => i % 2)
+      const themed = series.flatMap((ser) =>
+        [...ser.matchAll(ACCENT)].flatMap((m) => to(slots.get(m[1]!) ?? '') || []),
+      )
+      const apart = keepApart(series.flatMap(colorsIn), to, [ground, ...themed], palette)
       next = pieces.map((piece, i) => moved(piece, i % 2 ? apart : map)).join('')
     }
     if (next !== xml) archive.entries.set(path, Buffer.from(next, 'utf8'))
@@ -134,12 +142,13 @@ function readableTexts(ctx: OpContext, candidates: string[]): number {
         const own = plain(el.fill)
         if (own !== undefined) drawn.push({ at: el.transform.offset, color: own })
         const on = own === undefined ? ground : own
+        if (!on) continue
         const runs = (el.text?.paragraphs ?? []).flatMap((p) => p.runs)
-        const ratio = (color: string) => contrastRatio(rgb(color), rgb(on!))
+        const ratio = (color: string) => contrastRatio(rgb(color), rgb(on))
         const hard = runs.some(
           (r) => r.text.trim() && r.color?.startsWith('#') && ratio(r.color) < MIN_TEXT_CONTRAST,
         )
-        if (!on || !hard) continue
+        if (!hard) continue
         const color = [...candidates].sort((a, b) => ratio(b) - ratio(a))[0]!
         const op = {
           op: 'setFont',

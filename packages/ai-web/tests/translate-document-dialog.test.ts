@@ -210,7 +210,7 @@ it('without a provider the device translates, from the language found, after its
   device.translate.mockImplementation(async ({ texts }, options) => {
     options?.onDownload?.(5_000_000, 27_100_000)
     flushSync()
-    expect(document.querySelector('.running')!.textContent).toMatch(/5.*28 MB/)
+    expect(document.querySelector('.running')!.textContent).toMatch(/5.*28\sMo/)
     return texts.map(({ text }) => text.toUpperCase())
   })
   const run = vi.fn<TranslateHost['run']>(async (choice, { signal }) => {
@@ -227,7 +227,7 @@ it('without a provider the device translates, from the language found, after its
     expect(find('[data-translate-device]').dataset.translateDevice).toBe('noRoute'),
   )
   await pick('[data-translate-language]', 'English')
-  await vi.waitFor(() => expect(find('[data-translate-device]').textContent).toContain('28 MB'))
+  await vi.waitFor(() => expect(find('[data-translate-device]').textContent).toMatch(/28\sMo/))
   expect(device.availability).toHaveBeenLastCalledWith(['fr-en'])
   await start()
   await vi.waitFor(() => expect(find('[data-translate-done]')).toBeTruthy())
@@ -302,7 +302,7 @@ it('a failed download is said, and Translate tries again', async () => {
     expect(find('[data-translate-device]').dataset.translateDevice).toBe('failed'),
   )
   await start()
-  await vi.waitFor(() => expect(find('.problem').textContent).toMatch(/connection/))
+  await vi.waitFor(() => expect(find('.problem').textContent).toMatch(/connexion/))
   run.mockResolvedValue(DONE)
   await start()
   await vi.waitFor(() => expect(find('[data-translate-done]')).toBeTruthy())

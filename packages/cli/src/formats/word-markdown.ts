@@ -13,7 +13,7 @@ export async function wordMarkdown(
 ) {
   const doc = await openDocument(docx, 'read')
   try {
-    const exported = documentHtml(doc, warn, { images })
+    const exported = documentHtml(doc, warn, { images, labelsAsText: true })
     // Markdown counts on by itself: another number starts a list of its own
     const html = exported.html.replace(/<\/li><li value="(\d+)"/g, '</li></ol><ol start="$1"><li')
     const markdown = notesMarkdown(await htmlToMarkdown(html), exported.notes)

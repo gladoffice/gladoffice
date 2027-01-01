@@ -76,6 +76,7 @@
     isProtected: boolean
     commentsAllowed: boolean
     onTableInserted: () => void
+    sectionContentWidthPx?: number
     pickImage: () => Promise<PickImageResult | null>
     /** an open header or footer takes Upload image (header-footer-ui.ts, picture) */
     hfEditing?: HfEditingInfo | null
@@ -297,7 +298,8 @@
   /** Insert › SmartArt: the layout's sample at the selection (docs/spec/smartart.md, Editing in Docs) */
   function insertSmartArt(layout: DiagramLayout) {
     command((editor) => {
-      const attrs = newSmartArtAttrs(sampleDiagram(layout, t('ribbonSmartArtText')), editor)
+      const sample = sampleDiagram(layout, t('ribbonSmartArtText'))
+      const attrs = newSmartArtAttrs(sample, editor, props.sectionContentWidthPx)
       insertTopLevelBlockAtSelection(editor, { type: 'docProtected', attrs })
     })
   }

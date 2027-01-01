@@ -222,6 +222,20 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
     expect(await documentXml(docx)).toBe(xml)
   })
 
+  it("a table takes one of the gallery's styles, which the file then defines", async () => {
+    const dir = tempDir()
+    const [md, docx, ops] = ['t.md', 't.docx', 'ops.json'].map((name) => join(dir, name))
+    writeFileSync(md!, '| Item | Qty |\n| --- | --- |\n| Apple | 3 |\n')
+    expect((await run(['create', '--type', 'docx', '--from', md!, '--out', docx!])).code).toBe(0)
+    const op = { op: 'setTableStyle', target: { nodeType: 'table' }, styleId: 'GladGreenHeader' }
+    writeFileSync(ops!, JSON.stringify([op]))
+    const applied = await run(['docs', 'apply', docx!, '--ops', ops!, '--json'])
+    expect(applied.code, applied.stdout).toBe(0)
+    expect(await documentXml(docx!)).toContain('<w:tblStyle w:val="GladGreenHeader"/>')
+    const { tableStyles } = (await run(['docs', 'read', docx!, '--json'])).json().detail
+    expect(tableStyles).toContainEqual({ id: 'GladGreenHeader', name: 'GladOffice Green Header' })
+  })
+
   it('paragraph lengths take a unit', async () => {
     const dir = tempDir()
     writeFileSync(join(dir, 'a.md'), '# Title\n\nBody text.\n')

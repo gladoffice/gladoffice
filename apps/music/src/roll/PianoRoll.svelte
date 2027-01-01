@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import {
-    arrange,
     loadLateOps,
     notesTracks,
     parseKey,
@@ -19,6 +18,7 @@
   import { inRange, playbackAt, type BarRange } from '../loop'
   import { trackName } from '../names'
   import type { Player } from '../player.svelte'
+  import { arrangedTime } from '../score-read'
   import type { MusicKey, MusicStrings } from '../strings'
   import { zoomStep, zoomTo } from '../zoom'
   import CurveRow from './CurveRow.svelte'
@@ -325,7 +325,7 @@
     write(x, y)
   }
 
-  const arrangement = $derived(arrange(controller.doc))
+  const arrangement = $derived(arrangedTime(controller.doc))
   let cursor = $state<number | null>(null)
   $effect(() => {
     const playing = player.playing && !player.waiting && player.front

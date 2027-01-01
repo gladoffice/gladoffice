@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import { pickOnePerCategory, pickShelf } from '../../artboard/src/gallery/shelves'
-import { SHELF_CANDIDATES } from '.'
+import { SHELF_CANDIDATES } from './shelf'
 import { readNames, shelfCard } from '../scripts/catalog-files.mjs'
 import { decodeShelf, decodeSummary } from '../scripts/summary-core.mjs'
 import {
@@ -30,6 +30,13 @@ it('on the day Lighthouse measures, the first card of the Home strip has a pictu
   expect(pages[0].elements).toContainEqual(
     expect.objectContaining({ type: 'image', x: 0, y: 0, width, height }),
   )
+})
+
+// docs/spec/architecture.md, Templates: Slides and Design wait for the library when they open
+it('the library that an editor opens with holds none of the Home strip', () => {
+  const library = readFileSync(new URL('./index.ts', import.meta.url), 'utf8')
+  expect(library).toContain("from './index.json'")
+  expect(library).not.toMatch(/from '[^']*(?:shelf|featured)[^']*'/)
 })
 
 // docs/spec/shell.md, Home › Templates › Home strip

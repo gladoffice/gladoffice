@@ -101,6 +101,7 @@ const ELSEWHERE = [
   'transcribe',
   'model3d',
   'tts',
+  'translate',
 ]
 
 const put = (name: string, text: string | Uint8Array) => writeFileSync(join(dir, name), text)

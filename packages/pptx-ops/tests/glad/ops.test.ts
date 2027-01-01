@@ -122,6 +122,21 @@ describe('our additions to the ops', () => {
     expect(run({ ...two, colors: { first: red } }).failures![0]!.error).toMatch(/"colors" is a/)
   })
 
+  it('setChart colours a series it adds', () => {
+    const green = '#11AA22'
+    run({ ...chart, kind: 'column', colors: ['#AA1122'] })
+    const el = opened.deck.slides[0]!.elements.at(-1)!.id
+    const series = [chart.series[0]!, { name: 'T', values: [3, 4] }]
+    for (const patch of [
+      { series, colors: { 1: green } },
+      { series: [series[0]!, { ...series[1]!, color: green }] },
+    ]) {
+      expect(run({ op: 'setChart', target: { slide: 0, el }, patch }).applied).toBe(true)
+      expect(drawn()!.series.map((s) => s.color?.toUpperCase())).toEqual(['#AA1122', green])
+      run({ op: 'setChart', target: { slide: 0, el }, patch: { series: chart.series } })
+    }
+  })
+
   it('addChart and setChart hide an axis and set the gap between bars', () => {
     const op = { ...chart, kind: 'column', gapWidthPct: 40, valAxisHidden: true }
     expect(run({ ...op, catAxisTitle: 'Plan' }).applied).toBe(true)

@@ -5,7 +5,7 @@ import { parseRange, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/ce
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { deletePivotSchema } from '@gladoffice/xlsx-gateway/glad/dsl-schemas'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
-import type { SheetFileState } from './xlsx-gateway-payloads'
+import type { PivotOnSheet, SheetFileState } from './xlsx-gateway-payloads'
 
 /** Where an area of the sheet stands after the ops before. */
 type Now = (area: RangeBounds) => RangeBounds | null
@@ -37,15 +37,17 @@ export function takePivot(
   const area = now(pivot!.range)
   return {
     removed: { sheetId, name: pivot!.name },
-    clear: area ? [{ op: 'clearRange', sheetId, range: areaText(area), __index: op.__index as number }] : [],
+    clear: area
+      ? [{ op: 'clearRange', sheetId, range: areaText(area), __index: op.__index as number }]
+      : [],
   }
 }
 
 /** Why an op may not clear these cells: they are a PivotTable's. */
 export function clearsPivot(
-  op: Record<string, unknown>,
-  pivots: SheetFileState['pivots'] = [],
-  now: Now,
+  op: object & { op?: unknown; range?: unknown; address?: unknown },
+  pivots: readonly PivotOnSheet[] = [],
+  now: Now = (area) => area,
 ): string | undefined {
   const cells = op.op === 'clearRange' ? op.range : op.op === 'clearCell' ? op.address : undefined
   if (typeof cells !== 'string') return undefined

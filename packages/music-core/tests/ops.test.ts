@@ -36,6 +36,23 @@ const melody = (doc: MusicDoc, section: string, bar: number) =>
   doc.sections.find((s) => s.id === section)!.bars[bar - 1]!.notes.melody!
 
 describe('music ops', () => {
+  it('music ops keep the bars a batch leaves as they were, and never write into the score given', () => {
+    const doc = sample()
+    const text = JSON.stringify(doc)
+    const after = ok(doc, [
+      { op: 'transpose', section: 'a', bar: 2, toBar: 2, track: 'melody', steps: 1 },
+      { op: 'addBar', section: 'a', at: 1 },
+    ])
+    const [was, is] = [doc, after].map((d) => d.sections.find((s) => s.id === 'a')!.bars)
+    expect(is!.map((bar) => was!.indexOf(bar))).toEqual([
+      -1,
+      0,
+      -1,
+      ...was!.slice(2).map((_, i) => i + 2),
+    ])
+    expect(JSON.stringify(doc)).toBe(text)
+  })
+
   it('music ops keep every bar exactly full', () => {
     let doc = sample()
     // lengthen the first quarter to a half: it consumes the two eighths

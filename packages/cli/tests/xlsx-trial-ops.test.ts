@@ -144,6 +144,15 @@ describe('sheet apply: the trial ops', () => {
     )
   })
 
+  it('clearing cells of a PivotTable added earlier in the batch is refused too', async () => {
+    const out = await budget()
+    const clear = { op: 'clearRange', sheet: 'Summary', range: 'A14:D17' }
+    const r = await apply(out, [PIVOT, clear])
+    expect(r.code).toBe(1)
+    expect(r.json().message).toMatch(/"ExpensesByMonth" stands at A14:D18/)
+    expect((await apply(out, [clear, PIVOT, { ...clear, range: 'F1:G9' }])).code).toBe(0)
+  })
+
   it('addPivot puts its report filters above the body', async () => {
     const out = await budget()
     const { columnField: _, ...plain } = PIVOT

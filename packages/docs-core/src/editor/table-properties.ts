@@ -175,24 +175,28 @@ export function setTableLookOption(key: keyof TableLook, value: boolean): Comman
   }
 }
 
-/** Gives the table a card's style, whose fills table-look.ts draws, and its cells the card's lines. */
-export function applyTablePreset({ styleId, line }: TableCard): Command {
+/** Gives the cells of the table at `pos` a card's lines; its style's fills table-look.ts draws. */
+export function setCardCells(tr: Transaction, pos: number, table: PmNode, { line }: TableCard) {
+  const border = { style: 'single', szEighths: 4, color: line }
+  const borders = { top: border, right: border, bottom: border, left: border }
+  table.forEach((row, rowOffset) => {
+    row.forEach((cell, cellOffset) => {
+      tr.setNodeMarkup(pos + 1 + rowOffset + 1 + cellOffset, undefined, {
+        ...cell.attrs,
+        fill: null,
+        borders,
+      })
+    })
+  })
+}
+
+export function applyTablePreset(card: TableCard): Command {
   return (state, dispatch) => {
     const selected = selectedTable(state)
     if (!selected) return false
-    const border = { style: 'single', szEighths: 4, color: line }
-    const borders = { top: border, right: border, bottom: border, left: border }
     const { tr } = state
-    selected.node.forEach((row, rowOffset) => {
-      row.forEach((cell, cellOffset) => {
-        tr.setNodeMarkup(selected.tableStart + rowOffset + 1 + cellOffset, undefined, {
-          ...cell.attrs,
-          fill: null,
-          borders,
-        })
-      })
-    })
-    tr.setNodeMarkup(selected.pos, undefined, { ...selected.node.attrs, tblStyleId: styleId })
+    setCardCells(tr, selected.pos, selected.node, card)
+    tr.setNodeMarkup(selected.pos, undefined, { ...selected.node.attrs, tblStyleId: card.styleId })
     dispatch?.(tr)
     return true
   }

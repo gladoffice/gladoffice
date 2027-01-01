@@ -85,6 +85,27 @@ const consumePress = (head: number): boolean => {
   return firstTime
 }
 
+/** The sides of the column in which `block`, or a shifted part of it, is drawn. */
+function columnOf(block: Element, part?: HTMLElement | null): { left: number; right: number } {
+  const { left, right } = block.getBoundingClientRect()
+  const dx = part ? parseFloat(part.style.getPropertyValue('--tail-dx')) * zoomOf(part) : 0
+  return { left: left + dx, right: right + dx }
+}
+
+/**
+ * Whether a line of a paragraph's shifted part stands in the band, in the column at x. A hit-test
+ * cannot tell: beside a line's words there is nothing of the paragraph, which keeps its own place,
+ * so it finds some other one.
+ */
+const lineOfPart = (view: EditorView, x: number, band: { top: number; bottom: number }) =>
+  Array.from(view.dom.querySelectorAll<HTMLElement>('.page-gap-tail')).some((part) => {
+    const column = columnOf(part.closest('.page-gap-cut-para')!, part)
+    if (x < column.left || x > column.right) return false
+    return Array.from(part.getClientRects()).some(
+      (r) => r.height > 0 && r.top > band.top - 2 && r.bottom < band.bottom + 2,
+    )
+  })
+
 function crossPageGap(view: EditorView, dir: -1 | 1, extend: boolean): boolean {
   const { selection, doc } = view.state
   if (!(selection instanceof TextSelection)) return false
@@ -100,8 +121,17 @@ function crossPageGap(view: EditorView, dir: -1 | 1, extend: boolean): boolean {
   // the band test passes vacuously and the landing resolves garbage (page 2
   // selections jumped to page 4). The DOM rect stays authoritative for the
   // VERTICAL line only (the wrap-boundary ambiguity it was introduced for).
-  const estimate = view.coordsAtPos(selection.head, dir === 1 ? -1 : 1)
-  const x = (estimate.left + estimate.right) / 2
+  const side = dir === 1 ? -1 : 1
+  const estimate = view.coordsAtPos(selection.head, side)
+  let x = (estimate.left + estimate.right) / 2
+  // the space that ends a full line hangs over the column's edge, and out there a hit-test finds
+  // another column's text or none
+  const at = view.domAtPos(selection.head, side).node
+  const part = (at instanceof Element ? at : at.parentElement!).closest<HTMLElement>(
+    '.page-gap-tail',
+  )
+  const column = columnOf(view.nodeDOM(selection.$head.before()) as HTMLElement, part)
+  x = Math.max(column.left + 1, Math.min(column.right - 1, x))
   // nearest gap in the pressed direction at this x (rect scan, not
   // elementFromPoint: the gap may sit outside the viewport)
   let gap: HTMLElement | null = null
@@ -155,6 +185,10 @@ function crossPageGap(view: EditorView, dir: -1 | 1, extend: boolean): boolean {
       caretBottom = c.bottom
       gapRect = gap.getBoundingClientRect()
       b = band()
+    }
+    if (lineOfPart(view, x, b)) {
+      restore()
+      return false
     }
     const mid = view.posAtCoords({ left: x, top: (b.top + b.bottom) / 2 })
     if (!mid) {
