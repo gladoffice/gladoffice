@@ -372,7 +372,7 @@ test.describe('Living Photo panel', () => {
       const uploads = root.locator('[aria-label="Uploads"]')
       await uploads
         .locator('[data-uploads-input]')
-        .setInputFiles(resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp'))
+        .setInputFiles(resolve(repoRoot, 'e2e/fixtures/photo/jar.webp'))
       await uploads.locator('[role="button"][draggable="true"]').first().click()
       const picture = root
         .locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type="image"]')
