@@ -121,7 +121,7 @@ const IN_APP: [string, Wording][] = [
   // the design critic's colour advice: the app's restyle_design is no tool outside it
   [
     'restyle_design maps a design onto a palette',
-    'the recolorDeck op maps a whole .pptx onto a palette',
+    'the recolorDesign op maps a design onto a palette, recolorDeck a whole .pptx',
   ],
 ]
 

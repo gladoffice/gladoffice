@@ -21,6 +21,7 @@ export function convertToValuesBatchError(operations: readonly WorkbookOperation
 const FREE_OPS = new Set([
   'add_pivot',
   'edit_pivot',
+  'delete_pivot',
   'edit_shape',
   'set_alt_text',
   'edit_chart',

@@ -65,6 +65,7 @@ beforeEach(async () => {
     setPendingEdits: () => {},
     refreshLazyVisuals: () => {},
   }
+  f.ribbon.pivotContext = () => ctx
   f.worksheet.getRange('A1:C5').setValues([
     ['Region', 'Rep', 'Sales'],
     ['East', 'Ann', 1],

@@ -19,6 +19,7 @@ import { engineApart } from './engine-apart'
 import type { Repaired, TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { readPivot } from './pivot-reading'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { markRefused, readSaveRequest, saveFailure } from './save-refused'
 import { csvBytes } from './csv-bytes'
@@ -560,23 +561,7 @@ export async function createSheetsBridge(
     },
     readPivotDefinition: async (request: Parameters<DesktopApi['readPivotDefinition']>[0]) => {
       const s = sessionFor(request.sessionId)
-      // the archive reader and its part parsers load with the first pivot read, out of
-      // Sheets' first open (the save loads them in engine-tasks.ts)
-      const [{ browserEntrySource }, { parsePivotDefinition }, ids] = await Promise.all([
-        import('./archive-source'),
-        import('@gladoffice/xlsx-gateway/gateway/xlsx-pivot'),
-        import('@gladoffice/sheets-core/number-format-ids'),
-      ])
-      const source = await browserEntrySource(client, s.file.bytes)
-      const parts = [await source.readText(request.path), await source.readText(request.cachePath)]
-      const [pivotXml, cacheXml] = parts as [string, string]
-      // the formats of data fields (sheets-agent.md, Pivot number format) and of members
-      const styles =
-        /\bnumFmtId="[1-9]/.test(parts.join('')) && (await source.has('xl/styles.xml'))
-          ? ids.stylesNumberFormats(await source.readText('xl/styles.xml'))
-          : new Map<number, string>()
-      const format = (id: number) => styles.get(id) ?? ids.builtinNumberFormat(id)
-      return parsePivotDefinition(pivotXml, cacheXml, format, s.metadata.date1904 === true)
+      return readPivot(client, s.file.bytes, request, s.metadata.date1904 === true)
     },
     readSaveProblems: async (id: string) => {
       const { file, sheetNames, officeInput } = sessionFor(id)

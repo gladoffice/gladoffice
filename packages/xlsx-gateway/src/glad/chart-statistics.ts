@@ -67,7 +67,14 @@ export const errorBarsEditSchema = z.union([
   z
     .object({
       type: z.enum(['standardError', 'standardDeviation', 'percentage', 'fixedValue']),
-      value: z.number().finite().positive().optional(),
+      value: z
+        .number()
+        .finite()
+        .positive()
+        .optional()
+        .describe(
+          'percent, standard deviations or an amount in the axis unit, over 0, default 5, 1, 1',
+        ),
       direction: z.enum(['both', 'plus', 'minus']).optional(),
     })
     .strict(),
@@ -80,9 +87,18 @@ export const trendlineEditSchema = z.union([
   z.enum(['none', 'linear']),
   z.object({ type: z.enum(['linear', 'exponential', 'logarithmic', 'power']), ...label }).strict(),
   z
-    .object({ type: z.literal('polynomial'), order: z.number().int().min(2).max(6), ...label })
+    .object({
+      type: z.literal('polynomial'),
+      order: z.number().int().min(2).max(6).describe('degree of the polynomial, 2 to 6'),
+      ...label,
+    })
     .strict(),
-  z.object({ type: z.literal('movingAverage'), period: z.number().int().min(2).max(255) }).strict(),
+  z
+    .object({
+      type: z.literal('movingAverage'),
+      period: z.number().int().min(2).max(255).describe('number of points averaged, 2 to 255'),
+    })
+    .strict(),
 ])
 export type TrendlineEdit = z.infer<typeof trendlineEditSchema>
 

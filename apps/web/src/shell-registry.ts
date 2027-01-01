@@ -708,12 +708,12 @@ export const kindBuild = {
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },
-  // the Subtitle editor (subtitles.md, 9): no time budget yet, nothing is measured
+  // the Subtitle editor (subtitles.md, 9)
   subtitles: {
     source: '/apps/subtitles/src/index.ts',
     mount: 'page',
-    // its first budget: 733 ms measured + 3 %, 2026-12-24
-    firstOpenMs: 755,
+    // 758 ms measured + 3: Svelte 5.64's runtime is 1,000 B Brotli larger than 5.61's (quality.md)
+    firstOpenMs: 761,
     likelyAfterOpen: [lazySelect('the encoding a file is read again in')],
     onUseAfterOpen: [shortcutListOnUse, ...subtitlesOnUse],
     ownCode: /apps\/subtitles\/src\/|packages\/subtitles-core\/src\//,
@@ -755,7 +755,8 @@ export const kindBuild = {
   calendar: {
     source: '/packages/viewer-calendar/src/index.ts',
     mount: 'page',
-    firstOpenMs: 670,
+    // 674 ms measured + 3: Svelte 5.64's runtime, as for subtitles
+    firstOpenMs: 677,
     onUseAfterOpen: calendarOnUse,
     ownCode: /packages\/viewer-calendar\/src\//,
     firstOpenBrotli: 60 * 1024,

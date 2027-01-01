@@ -71,6 +71,7 @@ function* keptState(runtime: UniverRuntime, state: LazyWorkbookState): Iterable<
   yield* fields('file', file, ['themeColors', 'themeFonts', 'styles'])
   yield list('tables', journal.tableAdds)
   yield list('pivots', journal.pivotAdds)
+  yield* members('pivot gone', journal.pivotRemovals)
   yield* members('cache', journal.pivotCacheRefresh)
   yield* entries('refresh', journal.pivotRefreshUpdates)
   yield* entries('definition', state.pivotDefinitions)

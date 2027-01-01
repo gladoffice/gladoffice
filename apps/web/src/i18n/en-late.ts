@@ -9,8 +9,6 @@ import { en, type ShellStrings } from './en'
 export const enLate = {
   backToHome: 'Back to Home',
   viewersOpenAsHex: 'Open a file as hex',
-  label_convert: 'Batch convert',
-  description_convert: 'Convert many files at once: documents, sheets, images, sound and more',
   convertAddFiles: 'Add files…',
   convertFiles: 'Files to convert',
   convertRemove: 'Remove {name}',

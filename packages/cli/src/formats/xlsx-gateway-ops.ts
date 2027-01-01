@@ -992,6 +992,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     hiddenOps: [...hidden].map(([sheetName, ops]) => ({ sheetName, ops })),
     tabs,
     pivotAdditions: pivots,
+    pivotRemovals: [],
     bakedCells: baked,
     sparklineAdditions: sparklines,
     warnings,

@@ -502,10 +502,11 @@ export function pivotSourceSheetName(state: LazyWorkbookState, sheetId: string):
   )
     return name
   const tableNames = tables.map((table) => table.name?.toLowerCase())
-  for (const { sourceSheet, sourceName } of state.pivotDefinitions?.values() ?? [])
+  for (const [path, { sourceSheet, sourceName }] of state.pivotDefinitions ?? [])
     if (
-      sourceSheet.toLowerCase() === name.toLowerCase() ||
-      (sourceName && tableNames.includes(sourceName.toLowerCase()))
+      !state.editJournal.pivotRemovals.has(path) &&
+      (sourceSheet.toLowerCase() === name.toLowerCase() ||
+        (sourceName && tableNames.includes(sourceName.toLowerCase())))
     )
       return name
   return null

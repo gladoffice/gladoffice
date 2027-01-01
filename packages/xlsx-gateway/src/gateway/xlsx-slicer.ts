@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Slicer OOXML persistence (MS-XLSX x14 slicers). Timelines (x15) are not
 /// persisted by this writer: their parts ride a save untouched, and the
 /// session timeline feature stays session-only (to land separately).
@@ -606,7 +608,8 @@ async function ensureControlFrame(
 ): Promise<void> {
   const drawing = await ensureSheetDrawing(pkg, worksheetPath, touchedEntries)
   const xml = await pkg.readText(drawing.path)
-  if (new RegExp(`<sle:slicer\\b[^>]*\\bname="${escapeRegExp(name)}"`).test(xml)) return
+  const written = escapeRegExp(escapeAttribute(name))
+  if (new RegExp(`<sle:slicer\\b[^>]*\\bname="${written}"`).test(xml)) return
   // No session geometry: new controls land in a column of slots below the
   // used range's first rows, offset per existing anchor so they do not stack.
   const anchors = (xml.match(/<xdr:twoCellAnchor\b/g) ?? []).length
@@ -683,7 +686,7 @@ async function removeControlFrame(
   const xml = await pkg.readText(drawingPath)
   const pattern = new RegExp(
     `<xdr:twoCellAnchor\\b[^>]*>(?:(?!</xdr:twoCellAnchor>)[\\s\\S])*?` +
-      `<sle:slicer\\b[^>]*\\bname="${escapeRegExp(name)}"[^>]*/>` +
+      `<sle:slicer\\b[^>]*\\bname="${escapeRegExp(escapeAttribute(name))}"[^>]*/>` +
       `[\\s\\S]*?</xdr:twoCellAnchor>\\s*`,
   )
   const stripped = xml.replace(pattern, '')
