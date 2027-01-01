@@ -102,7 +102,8 @@ export async function websiteOf(
   const texts = folder + (hugo ? 'assets/blog.json' : 'src/content/blog.json')
   // without them the website still opens, by the repository's name
   await content.load([configuration, texts]).catch(() => undefined)
-  const site = /^\s*(?:site:|baseURL\s*=)\s*(["'])(https?:\/\/[^"'\s]+)\1/m.exec(
+  // settings on one line too: `export default { site: '…' }`
+  const site = /^(?:[^/#\n]*[{,])?\s*(?:site:|baseURL\s*=)\s*(["'])(https?:\/\/[^"'\s]+)\1/m.exec(
     content.textAt(configuration) ?? '',
   )?.[2]
   let name: unknown
