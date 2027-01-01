@@ -250,50 +250,73 @@ function recordNativeArrow(view: EditorView, dir: -1 | 1, extend: boolean): void
   }
 }
 
-// The continuation is shifted to another sheet. Native line motion stops at the shift.
-function crossVerticalCut(view: EditorView, event: KeyboardEvent): boolean {
+// The rest of a paragraph is shifted to another sheet or column. Native line motion stops at the
+// shift, or lands in the wrong place of the line.
+function crossCut(view: EditorView, event: KeyboardEvent): boolean {
   const { selection, doc } = view.state
   if (!(selection instanceof TextSelection) || (!selection.empty && !event.shiftKey)) return false
   const { head, $head } = selection
-  const tails = gaps.getState(view.state)!.find(head, $head.end(), (s) => s.dy !== undefined)
-  const next = tails.find((t) => t.from > head)
-  if (!next) return false
+  if (!$head.parent.isTextblock) return false
+  const [start, end] = [$head.start(), $head.end()]
+  const tails = gaps.getState(view.state)!.find(start, end, (s) => s.dy !== undefined)
+  if (!tails.length) return false
   const block = view.nodeDOM($head.before()) as HTMLElement
-  if (!block.classList.contains('doc-vert-block')) return false
+  const vertical = block.classList.contains('doc-vert-block')
   const up = block.classList.contains('doc-vert-btLr')
-  if (event.key !== (up ? 'ArrowRight' : 'ArrowLeft')) return false
+  const back = !vertical && event.key === 'ArrowUp'
+  if (!back && event.key !== (!vertical ? 'ArrowDown' : up ? 'ArrowRight' : 'ArrowLeft'))
+    return false
+  const at = tails.filter((t) => t.from <= head).length - 1
+  const here = tails[at]
+  const next = tails[back ? at - 1 : at + 1]
+  if (back ? !here : !next) return false
+  /** the first character past the cut, and the one before it */
+  const [far, near] = back ? [here!.from - 1, here!.from] : [next!.from, next!.from - 1]
   const range = anchorRange()
   const glyph = (pos: number) => {
     const start = view.domAtPos(pos, 1)
     const end = view.domAtPos(pos + 1, -1)
     range.setStart(start.node, start.offset)
     range.setEnd(end.node, end.offset)
-    return range.getBoundingClientRect()
+    const r = range.getBoundingClientRect()
+    // its place along the line, and across the lines
+    const [x, y] = [
+      { from: r.left, to: r.right },
+      { from: r.top, to: r.bottom },
+    ]
+    return vertical ? { along: y, across: x } : { along: x, across: y }
   }
+  type Glyph = ReturnType<typeof glyph>
   const reversed = () => up !== (firstStrongDir(range.toString()) === 'rtl')
-  const caret = glyph(head)
-  const top = reversed() ? caret.bottom : caret.top
-  const sameLine = (a: DOMRect, b: DOMRect) =>
-    Math.min(a.right, b.right) - Math.max(a.left, b.left) > Math.min(a.width, b.width) / 2
-  if (head < next.from - 1 && !sameLine(caret, glyph(next.from - 1))) return false
-  const here = tails.find((t) => t.from <= head && head < t.to)
-  const y = top + (next.spec.dy - (here?.spec.dy ?? 0)) * zoomOf(block)
-  const first = glyph(next.from)
-  let pos = next.from
+  const last = head === end
+  const caret = glyph(last ? head - 1 : head)
+  const edge = reversed() !== last ? caret.along.to : caret.along.from
+  const sameLine = ({ across: a }: Glyph, { across: b }: Glyph) =>
+    Math.min(a.to, b.to) - Math.max(a.from, b.from) > Math.min(a.to - a.from, b.to - b.from) / 2
+  if (head !== near && !sameLine(caret, glyph(near))) return false
+  const shiftOf = (part?: (typeof tails)[number]) =>
+    part ? (vertical ? part.spec.dy : part.spec.dx) : 0
+  const goal = edge + (shiftOf(next) - shiftOf(here)) * zoomOf(block)
+  const first = glyph(far)
+  let pos = far
   let best = Infinity
-  for (let i = next.from; i < next.to; i++) {
-    const r = i === next.from ? first : glyph(i)
+  const stop = back ? (next?.from ?? start) - 1 : next!.to
+  for (let i = far; i !== stop; i += back ? -1 : 1) {
+    const r = i === far ? first : glyph(i)
     if (!sameLine(first, r)) break
-    const dy = y - (r.top + r.height / 2)
-    const distance = Math.abs(dy) - r.height / 2
+    const { from, to } = r.along
+    const off = goal - (from + to) / 2
+    const distance = Math.abs(off) - (to - from) / 2
     if (distance < best) {
       best = distance
-      pos = i + Number(reversed() ? dy < 0 : dy > 0)
+      pos = i + Number(reversed() ? off < 0 : off > 0)
     }
     if (distance <= 0) break
   }
+  // the place behind a line's last character is the next line's first
+  if (back) pos = Math.min(pos, far)
   // never between the halves of an emoji
-  if (/^[\uDC00-\uDFFF]/.test(doc.textBetween(pos, pos + 1))) pos++
+  if (/^[\uDC00-\uDFFF]/.test(doc.textBetween(pos, Math.min(pos + 1, end)))) pos += back ? -1 : 1
   const target = TextSelection.create(doc, event.shiftKey ? selection.anchor : pos, pos)
   view.dispatch(view.state.tr.setSelection(target).scrollIntoView())
   return true
@@ -310,10 +333,10 @@ export const PageGapNavExtension = Extension.create({
           handleKeyDown(view, event) {
             if (event.altKey || event.ctrlKey || event.metaKey) return false
             if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-              return crossVerticalCut(view, event)
+              return crossCut(view, event)
             if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return false
             const dir = event.key === 'ArrowDown' ? 1 : -1
-            const handled = crossPageGap(view, dir, event.shiftKey)
+            const handled = crossCut(view, event) || crossPageGap(view, dir, event.shiftKey)
             if (handled) nativeArrow = null
             else recordNativeArrow(view, dir, event.shiftKey)
             return handled

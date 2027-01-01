@@ -180,11 +180,9 @@ for the words inside the block (tracked changes, agents and page ends do not see
 6. **The page.** Such a top-and-bottom box is placed by the slicer like a floating table that is not
    cut. The rule is new: today what floats takes the text beside it along to the next page
    (`placeFloat` turns the page from the text's top), and here the lines above the box stay. The canvas
-   needs more: it moves a paragraph as a whole into the column its first line is in
-   (`columnLayoutSpecs`; docs-columns.md, Canvas), and file 31 needs one split between two columns. That comes first, or canvas and print disagree about this page.
+   can split the paragraph between two columns, as file 31 needs (docs-columns.md, Canvas).
 
-The order for whoever builds it: the split between two columns on the canvas; then 1 to 5 in one
-change; then 6. Tests to begin with: `a paragraph with a text box that is only opened and saved keeps its
+The order for whoever builds it: 1 to 5 in one change; then 6. Tests to begin with: `a paragraph with a text box that is only opened and saved keeps its
 bytes`, `an edit of the words keeps the box, its anchor, its wrap and its text`, `Enter before the words
 keeps the box once`, `a box deleted with Track Changes on is a tracked run`, `the box that has no room
 begins the next column, and the lines above it stay` (31 gives 2 pages).

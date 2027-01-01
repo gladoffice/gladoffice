@@ -2204,9 +2204,7 @@ th.cell-rev-del {
    variable from App.tsx's .doc-page injection; mixed docs set it per block via
    the layout decoration channel (doc-charspace-block). Both selectors also
    reach preview/export clones (.pv-content carries the doc-page class). */
-.doc-page {
-  letter-spacing: var(--doc-char-space, normal);
-}
+.doc-page,
 .doc-page .doc-charspace-block {
   letter-spacing: var(--doc-char-space, normal);
 }
@@ -2247,10 +2245,12 @@ th.cell-rev-del {
   display: none !important;
 }
 
-/* a page end inside a paragraph that stands in a column (PageGapSpec.after) */
+/* a page or column end inside a paragraph that stands in a column (PageGapSpec.after); its mark
+   goes with its last lines */
 .editor-scroll .doc-page:not(.measuring-natural) .page-gap {
   top: calc(-1 * var(--gap-raise, 0px));
 }
+.editor-scroll .show-marks .doc-page:not(.measuring-natural) .page-gap-cut-para::after,
 .editor-scroll .doc-page:not(.measuring-natural) .page-gap-tail {
   position: relative;
   left: var(--tail-dx);
