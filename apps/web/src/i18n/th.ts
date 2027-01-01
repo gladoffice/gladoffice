@@ -377,7 +377,7 @@ export default {
   untitled_design: 'ดีไซน์ไม่มีชื่อ',
   label_web: 'เว็บไซต์และแอป',
   action_web: 'เว็บไซต์ใหม่',
-  description_web: 'ออกแบบเว็บไซต์ แลนดิงเพจ และหน้าจอแอปมือถือ',
+  description_web: 'ออกแบบเว็บไซต์และแอปมือถือ พร้อมเผยแพร่เว็บไซต์',
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',
   label_movie: 'วิดีโอ',
   action_movie: 'วิดีโอใหม่',

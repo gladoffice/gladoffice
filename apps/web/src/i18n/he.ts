@@ -375,7 +375,7 @@ export default {
   untitled_design: 'עיצוב ללא שם',
   label_web: 'אתר ואפליקציה',
   action_web: 'אתר חדש',
-  description_web: 'עיצוב אתרים, דפי נחיתה ומסכי אפליקציות לנייד',
+  description_web: 'עיצוב אתרים ואפליקציות לנייד ופרסום אתרים',
   untitled_web: 'אתר ללא שם',
   label_movie: 'וידאו',
   action_movie: 'וידאו חדש',

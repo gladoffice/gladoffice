@@ -365,7 +365,7 @@ export default {
   untitled_design: '未命名设计',
   label_web: '网站与应用',
   action_web: '新建网站',
-  description_web: '网站、落地页和手机App界面设计',
+  description_web: '设计网站和手机App，发布网站',
   untitled_web: '未命名网站',
   label_movie: '视频',
   action_movie: '新建视频',

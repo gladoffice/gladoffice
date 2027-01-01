@@ -388,7 +388,7 @@ export default {
   untitled_design: 'Дизайн без названия',
   label_web: 'Сайт и приложение',
   action_web: 'Новый сайт',
-  description_web: 'Сайты, лендинги и экраны мобильных приложений',
+  description_web: 'Дизайн сайтов и мобильных приложений, публикация сайтов',
   untitled_web: 'Сайт без названия',
   label_movie: 'Видео',
   action_movie: 'Новое видео',

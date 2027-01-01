@@ -388,7 +388,7 @@ export default {
   untitled_design: '無題のデザイン',
   label_web: 'ウェブサイトとアプリ',
   action_web: '新しいウェブサイト',
-  description_web: 'ウェブサイト、ランディングページ、モバイルアプリ画面',
+  description_web: 'ウェブサイトとモバイルアプリをデザインし、サイトを公開',
   untitled_web: '無題のウェブサイト',
   label_movie: 'ビデオ',
   action_movie: '新しいビデオ',

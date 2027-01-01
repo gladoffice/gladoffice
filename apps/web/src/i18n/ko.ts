@@ -382,7 +382,7 @@ export default {
   untitled_design: '제목 없는 디자인',
   label_web: '웹사이트 및 앱',
   action_web: '새 웹사이트',
-  description_web: '웹사이트, 랜딩 페이지, 모바일 앱 화면 디자인',
+  description_web: '웹사이트와 모바일 앱 디자인, 웹사이트 게시',
   untitled_web: '제목 없는 웹사이트',
   label_movie: '동영상',
   action_movie: '새 동영상',

@@ -391,7 +391,7 @@ export default {
   untitled_design: 'Design sem título',
   label_web: 'Site e aplicativo',
   action_web: 'Novo site',
-  description_web: 'Projetar sites, landing pages e telas de apps móveis',
+  description_web: 'Projetar sites e apps móveis e publicar sites',
   untitled_web: 'Site sem título',
   label_movie: 'Vídeo',
   action_movie: 'Novo vídeo',

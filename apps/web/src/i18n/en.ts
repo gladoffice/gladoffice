@@ -317,7 +317,7 @@ export const en = {
   untitled_design: 'Untitled design',
   label_web: 'Website & App',
   action_web: 'New Website',
-  description_web: 'Design websites, landing pages and mobile app screens',
+  description_web: 'Design websites & mobile apps, deploy websites',
   untitled_web: 'Untitled website',
   label_movie: 'Video',
   action_movie: 'New Video',

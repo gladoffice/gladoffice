@@ -383,7 +383,7 @@ export default {
   untitled_design: 'बिना शीर्षक का डिज़ाइन',
   label_web: 'वेबसाइट और ऐप',
   action_web: 'नई वेबसाइट',
-  description_web: 'वेबसाइट, लैंडिंग पेज और मोबाइल ऐप स्क्रीन डिज़ाइन करें',
+  description_web: 'वेबसाइट और मोबाइल ऐप डिज़ाइन करें और वेबसाइट प्रकाशित करें',
   untitled_web: 'बिना शीर्षक की वेबसाइट',
   label_movie: 'वीडियो',
   action_movie: 'नया वीडियो',

@@ -386,7 +386,7 @@ export default {
   untitled_design: 'Reka bentuk tanpa tajuk',
   label_web: 'Laman Web & Apl',
   action_web: 'Laman web baharu',
-  description_web: 'Reka laman web, halaman pendaratan dan skrin apl mudah alih',
+  description_web: 'Reka laman web dan apl mudah alih serta terbitkan laman web',
   untitled_web: 'Laman web tanpa tajuk',
   label_movie: 'Video',
   action_movie: 'Video baharu',

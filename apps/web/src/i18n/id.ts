@@ -386,7 +386,7 @@ export default {
   untitled_design: 'Desain tanpa judul',
   label_web: 'Situs Web & Aplikasi',
   action_web: 'Situs web baru',
-  description_web: 'Rancang situs web, halaman arahan, dan layar aplikasi seluler',
+  description_web: 'Rancang situs web dan aplikasi seluler, lalu publikasikan situs web',
   untitled_web: 'Situs web tanpa judul',
   label_movie: 'Video',
   action_movie: 'Video baru',

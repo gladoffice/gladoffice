@@ -378,7 +378,7 @@ export default {
   untitled_design: 'تصميم بلا عنوان',
   label_web: 'موقع ويب وتطبيق',
   action_web: 'موقع جديد',
-  description_web: 'تصميم مواقع ويب وصفحات هبوط وشاشات تطبيقات الجوال',
+  description_web: 'تصميم مواقع الويب وتطبيقات الجوال ونشر المواقع',
   untitled_web: 'موقع بلا عنوان',
   label_movie: 'فيديو',
   action_movie: 'فيديو جديد',
