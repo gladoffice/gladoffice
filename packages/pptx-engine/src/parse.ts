@@ -9,7 +9,7 @@
  */
 import { namedActionOf } from './named-action'
 import { XMLParser } from './glad/parse-memo'
-import { diagramData } from './glad/diagram-data'
+import { diagramBackdrop, diagramData } from './glad/diagram-data'
 import { inDiagramDirection } from './glad/mirror-shapes'
 import { outlineOver } from './glad/style-outline'
 import { layoutHierTree, parseHierConstraints } from './dgm-hier'
@@ -1767,6 +1767,9 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
           el.previewShapes = inDiagramDirection(shapes, dataXml, transform.offset.cx)
       }
     }
+    const backdrop = !ownLayout && transform && diagramBackdrop(dataXml, transform.offset)
+    if (backdrop && el.previewShapes?.length)
+      el.previewShapes = [...ownDiagramShapes(backdrop, ctx), ...el.previewShapes]
   }
   // OLE read-only preview: p:pic embedded in graphicData (often inside mc:AlternateContent/mc:Fallback),
   // or — in legacy converted decks — a VML shape keyed by the oleObj spid (v:imagedata, usually WMF/EMF)
