@@ -14,7 +14,7 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 
-it('Tab goes from the close button into the preview and on to the button again, both ways', () => {
+it('Tab goes from the close button into the preview and on to the button again, both ways', async () => {
   component = mount(ContentPreviewDialog, {
     target: document.body,
     props: {
@@ -29,6 +29,10 @@ it('Tab goes from the close button into the preview and on to the button again, 
   const close = document.querySelector<HTMLElement>('[data-close]')!
   const frame = document.querySelector('iframe')!
   const end = document.querySelector<HTMLElement>('dialog > [tabindex="0"]')!
+  // as Firefox does: a frame takes no focus while a key is being handled
+  let handling = false
+  const focus = frame.focus.bind(frame)
+  frame.focus = () => void (handling || focus())
   const press = (shiftKey: boolean) => {
     const event = new KeyboardEvent('keydown', {
       key: 'Tab',
@@ -36,17 +40,19 @@ it('Tab goes from the close button into the preview and on to the button again, 
       bubbles: true,
       cancelable: true,
     })
+    handling = true
     document.activeElement!.dispatchEvent(event)
+    handling = false
     return event.defaultPrevented
   }
   expect(document.activeElement).toBe(close)
   // not left to the browser: a frame of another process takes the focus late, and the dialog's
   // own watch for a focus that leaves it would send it back to the button
   expect(press(false)).toBe(true)
-  expect(document.activeElement).toBe(frame)
+  await vi.waitFor(() => expect(document.activeElement).toBe(frame))
   // Tab at the end of the frame's page arrives at the last stop, from nowhere the page knows
   end.dispatchEvent(new FocusEvent('focus', { relatedTarget: null }))
   expect(document.activeElement).toBe(close)
   expect(press(true)).toBe(true)
-  expect(document.activeElement).toBe(frame)
+  await vi.waitFor(() => expect(document.activeElement).toBe(frame))
 })

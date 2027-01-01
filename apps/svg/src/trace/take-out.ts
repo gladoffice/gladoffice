@@ -14,7 +14,7 @@ import { parseHexColor } from '@gladoffice/ui/color'
 export interface Candidate {
   box: Box
   thickness: number
-  /** the texts that could stand for it: the same in several weights */
+  /** the texts that could stand for it: the same in several fonts and weights */
   texts: TracedText[]
 }
 
