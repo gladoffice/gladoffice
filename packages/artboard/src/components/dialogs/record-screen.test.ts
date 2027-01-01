@@ -40,7 +40,7 @@ vi.mock('../../media/import', async (original) => ({
         })
   },
 }))
-vi.mock('../../video/watch-clip', () => ({ watchClip: async () => clip.marks }))
+vi.mock('../../video/watch-clip', () => ({ watchClip: async () => ({ marks: clip.marks }) }))
 // the recorder's file is no video: cut at every tenth minute (video/split-recording.test.ts)
 vi.mock('../../video/split-recording', () => ({
   splitRecording: async (file: Blob, length: number, camera: TalkClip[], voice: TalkClip[]) =>

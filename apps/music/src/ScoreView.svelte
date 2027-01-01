@@ -32,6 +32,7 @@
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { followCursor } from './cursor-follow'
+  import { drawNear } from './near-systems'
   import {
     cursorAt,
     first,
@@ -201,19 +202,6 @@
     return () => observer.disconnect()
   })
 
-  /**
-   * Fit width (up to 100 %) holds while the view resizes: the zoom follows the score area's
-   * width, which the scrollbar never changes; a resize's fit two points or less from the zoom
-   * leaves it, so nothing can swing it back and forth. Choosing the fit applies it exactly.
-   */
-  let fitApplied = false
-  $effect(() => {
-    const width = area.width
-    if (!fitted) return void (fitApplied = false)
-    untrack(() => setZoom(fitWidthZoom(width, fitApplied ? zoom : undefined), true))
-    fitApplied = width > 0
-  })
-
   /** where a zoom by wheel or pinch is centred, in client coordinates */
   let zoomOrigin: { x: number; y: number } | null = null
   function setZoom(next: number, fit = false, origin: typeof zoomOrigin = null): void {
@@ -222,6 +210,19 @@
     zoomOrigin = origin
     zoom = next
   }
+
+  /**
+   * Fit width: the zoom follows the area's width, but for a fit two points or less away, so nothing
+   * swings it; choosing the fit applies it exactly. `pre`: the systems are laid out once.
+   */
+  let fitApplied = false
+  $effect.pre(() => {
+    const width = area.width
+    if (!fitted) return void (fitApplied = false)
+    untrack(() => setZoom(fitWidthZoom(width, fitApplied ? zoom : undefined), true))
+    fitApplied = width > 0
+  })
+
   /** A point in a drawn system's own coordinates: the page is zoomed (CSS `zoom`). */
   function local(event: { clientX: number; clientY: number }, element: Element) {
     const rect = element.getBoundingClientRect()
@@ -392,11 +393,9 @@
         const target = targets[i]
         if (!target || !notation) return
         try {
-          const bars = notation.drawSystem(target, list[i]!.spec)
+          const bars = drawNear(target, list.length, list[i]!.spec, notation.drawSystem)
           drawnKeys[i] = list[i]!.key
-          const copy = [...drawn]
-          copy[i] = bars
-          drawn = copy
+          drawn = drawn.map((was, at) => (at === i ? bars : was))
         } catch (error) {
           console.warn(error)
           drawnKeys[i] = ''

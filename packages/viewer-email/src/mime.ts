@@ -21,9 +21,23 @@ interface Part {
   body: string
 }
 
+/**
+ * `binaryString`, by the engine's own decoder where the bytes are all ASCII, as in most mail:
+ * with a large attachment the page waits for it.
+ */
+function byteChars(bytes: Uint8Array): string {
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+    if (text.length === bytes.length) return text
+  } catch {
+    // bytes that are not UTF-8
+  }
+  return binaryString(bytes)
+}
+
 /** a whole eml file as a message */
 export function parseEml(bytes: Uint8Array): Message {
-  const raw = binaryString(bytes)
+  const raw = byteChars(bytes)
   const root = splitPart(raw)
   // bytes with no header field are no message; an empty file is an empty one (viewers.md)
   if (!root.headers.size && /\S/.test(raw)) throw new Error('No message header')
@@ -172,6 +186,12 @@ function splitOutsideQuotes(text: string): string[] {
 
 /** base64 read leniently, as mail holds it: line breaks, stray characters and missing padding */
 function base64Bytes(text: string): Uint8Array {
+  try {
+    // line breaks and missing padding are fine with it
+    return fromBase64(text)
+  } catch {
+    // stray characters, or a part cut off
+  }
   const clean = text.replace(/[^A-Za-z0-9+/]/g, '')
   const padded = clean.length % 4 === 1 ? clean.slice(0, -1) : clean
   try {

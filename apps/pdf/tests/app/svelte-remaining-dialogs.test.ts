@@ -480,6 +480,25 @@ it('cancelling the digital ID save creates nothing', async () => {
   expect(uiStore.getState().errorDialog).toBeNull();
 });
 
+it('PDF password dialog Cancel stops the open it started', async () => {
+  const before = documentStore.getState().doc;
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  let finish!: (doc: PdfDocument) => void;
+  vi.spyOn(PdfDocument, 'open').mockReturnValueOnce(new Promise((done) => (finish = done)));
+  uiStore.setState({
+    passwordPrompt: { file: { name: 'locked.pdf', bytes: new Uint8Array([1]) }, wrong: false },
+  });
+  mounted.push(mount(PasswordDialog, { target: document.body }));
+  flushSync();
+  input(screen.getByTestId('password-input'), 'secret');
+  click(screen.getByTestId('password-submit'));
+  click(screen.getByText(t('common.cancel')));
+  finish(doc);
+  await vi.waitFor(() => expect(doc.isDisposed).toBe(true));
+  expect(documentStore.getState()).toMatchObject({ loading: false, file: { name: 'source.pdf' } });
+  expect(documentStore.getState().doc === before).toBe(true);
+});
+
 it('PDF password dialog retries an encrypted file and error dialog dismisses its message', async () => {
   const file = {
     name: 'locked.pdf',

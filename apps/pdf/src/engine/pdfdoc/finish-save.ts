@@ -12,6 +12,7 @@ import {
   resolveValue,
   rewriteCanonicalPdf,
   set,
+  type EditablePdf,
   type Value,
 } from './compact';
 import { withCopiedFields, type CopiedObjects } from './form-copy';
@@ -55,6 +56,8 @@ export interface RawSave {
   /** What edits wrote on the pages of a tagged document. */
   textTags?: readonly TextTags[];
   passwords?: string[];
+  /** A change made in the file as written, which no worker can be sent; not for a protected one. */
+  change?: (pdf: EditablePdf) => void;
 }
 
 /** Where the value of a set `/NeedAppearances` is, as PDFium or `withSpaces` writes it from `start` on, or -1. */
@@ -100,6 +103,7 @@ export function finishSave(raw: RawSave): Uint8Array {
       })),
     );
   if (raw.textTags?.length) bytes = withTextTags(bytes, raw.textTags, scrub.edited);
+  if (raw.change) bytes = rewriteCanonicalPdf(bytes, { mutate: raw.change });
   if (!raw.copying || removed)
     bytes = withoutDeleted(
       bytes,

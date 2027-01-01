@@ -1077,6 +1077,8 @@ export default {
   'Screen recording': 'Nagrywanie ekranu',
   Recording: 'Nagrywanie',
   'Stop recording': 'Zatrzymaj nagrywanie',
+  'Looking for places to zoom in on… {percent}%': 'Szukanie miejsc do przybliżenia… {percent}%',
+  'This browser cannot decode the video.': 'Ta przeglądarka nie może zdekodować tego filmu.',
   'Smart Upscale': 'Inteligentne powiększanie',
   'Remove background': 'Usuń tło',
   'Edit image': 'Edytuj obraz',

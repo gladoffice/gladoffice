@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Where things happen in a screen recording (docs/spec/video.md, 15).
 import { expect, it } from 'vitest'
-import { WATCH, changeBetween, zoomStops, type ActionMark } from './action-zooms'
+import { WATCH, changeBetween, moved, zoomStops, type ActionMark } from './action-zooms'
 import { ZOOM_MOVE } from './zoom-path'
 
 const mark = (at: number, x: number, y: number, size = 0.02): ActionMark => ({
@@ -59,6 +59,24 @@ it('a caret and a clock are nothing, a turned page is a change of view', () => {
   expect(changeBetween(frame(), frame(), 500)).toBeNull()
   expect(changeBetween(frame(), frame([50, 50, 1, 5]), 500)).toBeNull()
   expect(changeBetween(frame(), frame([0, 0, 320, 90]), 500)).toEqual({ at: 500 })
+})
+
+it('a page of thin text that scrolls is a change of view', () => {
+  const lines = Array.from({ length: 17 }, (_, k): [number, number, number, number] => [
+    20,
+    5 + k * 10,
+    280,
+    1,
+  ])
+  expect(changeBetween(frame(), frame(...lines), 500)).toEqual({ at: 500 })
+})
+
+it('a screen with typing and a caret stands still, a film moves all over', () => {
+  expect(moved(frame(), frame([80, 90, 16, 4], [200, 50, 1, 5]))).toBe(false)
+  // a camera's picture: nearly every pixel is a little different each time
+  const film = frame().map((v, i) => v + ((i >> 2) % 3) * 2)
+  expect(moved(frame(), film)).toBe(true)
+  expect(changeBetween(frame(), film, 500)).toBeNull()
 })
 
 it('the place of a change is where most of it is', () => {

@@ -10,7 +10,6 @@ import {
   rangeIds,
   reveal,
   scrollToShow,
-  visibleWindow,
 } from './layersTree'
 
 const box = (id: string): CanvasElement => ({ ...createShape({ shapeId: 'rect' }), id })
@@ -81,14 +80,6 @@ describe('layers tree', () => {
     // onto itself, or a row of another parent: unchanged
     expect(moveAmongSiblings(kids, ['b'], 'b', 'above')).toEqual(kids)
     expect(moveAmongSiblings(kids, ['b'], 'zz', 'above')).toEqual(kids)
-  })
-
-  it('only the rows in view are drawn', () => {
-    // 1000 rows of 28 px, a 280 px view scrolled to row 100, 5 rows around
-    expect(visibleWindow(2800, 280, 28, 1000, 5)).toEqual({ start: 95, end: 115 })
-    expect(visibleWindow(0, 280, 28, 1000, 5)).toEqual({ start: 0, end: 15 })
-    expect(visibleWindow(27_720, 280, 28, 1000, 5)).toEqual({ start: 985, end: 1000 })
-    expect(visibleWindow(0, 0, 28, 0, 5)).toEqual({ start: 0, end: 0 })
   })
 
   it('the panel scrolls only to a row out of view', () => {

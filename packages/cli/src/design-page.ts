@@ -70,6 +70,7 @@ import './design-page-svg'
 import './design-page-audio'
 // a video file as a GIF (convert clip.mp4 --to gif)
 import './design-page-video-gif'
+import './design-page-watch'
 
 // the chart renderer and PowerPoint (convert --to pptx) are the only capabilities these
 // pages reach (docs/spec/architecture.md, Artboard capabilities); the others would put

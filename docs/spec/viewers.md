@@ -573,7 +573,8 @@ with a plain reason.
 - A ZIP keeps the clock time of the computer that made it, without a zone, so the assistant and the
   CLI get it without `Z` (`a zip entry's time names no zone`).
 - A list of entries as a tree: name, size, packed size, modified; folders fold; sort by a
-  column; a filter box.
+  column; a filter box. The entries are plain data, never `$state`: a proxy for each of 60,000
+  held the page for over a second (`a long archive opens without a proxy for each entry`).
 - **Open** on an entry (double click or Enter) opens it in its editor or viewer in a new
   tab as an unsaved copy (`EditorContext.openNew`). The viewer offers Open on every file:
   `EditorContext` cannot ask which kinds open, so the shell says when a kind cannot.
@@ -692,6 +693,8 @@ Outlook stores beside it shows).
   attachments as a list.
 - Multipart parsing preserves line endings inside each part
   (`multipart bodies and attachments keep their original line endings`).
+- The browser's own decoders read a large attachment; a part they refuse goes through ours
+  (`a base64 attachment reads whole with line breaks, stray characters, no padding or a cut end`).
 - **Bodies and parts** (2026-12-16 review): inside a `multipart/alternative` the first
   plain and the first HTML body are the two versions of one text (a blank plain version
   counts as none); outside one (a `multipart/mixed` with text before and after a photo)
@@ -766,10 +769,15 @@ only`). The description applies a monthly position to the whole weekday list
   reader, loaded only then (`a vCard in Windows-1252 keeps its accents`).
 - The month view includes RDATE dates and date-times once, subject to exclusions and moves
   (`RDATE keeps additions, exclusions and moves`).
-- The list makes its date formatters once, and lays out only the days in sight: with one made for
-  every event, 50,000 events froze the page for 22 to 26 s; 11 s are left, for their buttons
-  (development build, measured 2026-12-31; `a long calendar makes one date formatter for its
-list, not one for each event`).
+- A long calendar never freezes the page: the file is read in slices, the list makes its date
+  formatters once, and it makes its events in blocks of 100, only those within 600 px of the
+  view, the block with the focus and the one on each side of it, so that Tab goes on to the next
+  event (`besideFocus`, `@gladoffice/ui/in-view`: the rule of every such list); an empty box
+  stands for each other block (`a long calendar
+makes one date formatter for its list, not one for each event`, `a long calendar draws only the
+events near the screen, and keeps the one with the focus`). Each block's list has its day as
+  its label and says each event's place among those of the whole day. The browser's own Find
+  reaches only the events made.
 - vcf: a list of contacts with a details pane. A 2.1 photo can continue on unindented
   base64 lines (`vCard 2.1 keeps a multiline photo`).
 - **Save As** CSV and XLSX write one row per event or contact and a heading row in the UI

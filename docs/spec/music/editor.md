@@ -1492,6 +1492,15 @@ name stands clear of the chord symbols in every system`);
     staves never overlap. The system's height follows (`SystemSpec.staffTops` and
     `height`, which print spacing already uses). Print spacing (Score PDF and image) keeps
     its measured second drawing; the editor's estimate is its first drawing.
+- **Long scores**: systems are drawn one per frame, and a score of more than 60 keeps the
+  drawings of those within 1,500 px of the view only, made again as they come near. Their
+  places stay, so the cursor, the selection and the bar numbers work in the whole score. With
+  every drawing kept, the 242 systems of Beethoven's Ninth (fourth movement) make about a
+  million elements; now about 10,000 are there at a time (`apps/music/tests/near-systems.test.ts`:
+  `a long score keeps the drawing of the systems near the view only`, `a shorter score keeps
+every system drawn`). A system keeps what it is drawn from, not the layout of the whole score,
+  which each edit makes anew (`near-systems-memory.test.ts`: `an edit of a long score does not
+keep the layout it was drawn from`). A score is laid out once as it opens, at its fit zoom.
 - **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS
   `zoom` on the page, so the notation, its overlays and the lyrics field scale together
   and pointer positions are divided by the zoom) and lays the systems out again for the
