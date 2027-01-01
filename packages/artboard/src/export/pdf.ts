@@ -7,6 +7,8 @@ import { pageHeight, pxPerInch } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import { pageShot } from '../fly-through/shot'
+import { documentText } from '../layout/direction'
+import { documentLanguage } from '../template-rules/detect-lang.mjs'
 import { safeLinkUrl } from '../utils/links'
 import { shownPages } from './print'
 import { foldLayout } from '../fold/fold'
@@ -70,11 +72,12 @@ export async function exportPdf(
   } = {},
 ): Promise<Blob> {
   // loaded only when someone exports
-  const [{ PDFDocument }, text, { domToForeignObjectSvg }] = await Promise.all([
-    import('pdf-lib'),
-    import('@gladoffice/pdf-text'),
-    import('modern-screenshot'),
-  ])
+  const [{ PDFDocument, PDFHexString, PDFName }, text, { domToForeignObjectSvg }] =
+    await Promise.all([
+      import('pdf-lib'),
+      import('@gladoffice/pdf-text'),
+      import('modern-screenshot'),
+    ])
   const indexes = (opts.pageIndexes ?? shownPages(doc)).filter(
     (i) => i >= 0 && i < doc.pages.length,
   )
@@ -165,6 +168,10 @@ export async function exportPdf(
   if (opts.marks)
     for (const { out, picture, ptPerPx, page } of drawn)
       await addPrintMarks(out, picture, foldLayout(doc, page)?.lines ?? [], ptPerPx)
+  // a screen reader's voice, and the name it says for the window
+  const lang = doc.site?.lang ?? documentLanguage(documentText(doc), '').lang
+  if (lang) pdf.catalog.set(PDFName.of('Lang'), PDFHexString.fromText(lang))
+  if (doc.name) pdf.setTitle(doc.name, { showInWindowTitleBar: true })
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
 }

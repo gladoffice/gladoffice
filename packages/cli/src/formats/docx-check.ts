@@ -141,6 +141,8 @@ function accessibility(doc: OpenDocument, { title, language }: DocInfo): IssueDr
     })
     .map(({ rule, message, text, block, picture, fix }) => {
       const id = block === undefined ? undefined : ids[block]
+      // an id names one block; a fix for several keeps their numbers
+      const several = ((fix?.target as { blockIndexes?: number[] })?.blockIndexes?.length ?? 0) > 1
       return {
         code: rule,
         level: rule === 'empty_heading' ? 'warning' : 'info',
@@ -151,7 +153,7 @@ function accessibility(doc: OpenDocument, { title, language }: DocInfo): IssueDr
         ...(id ? { blockId: id } : {}),
         message,
         ...(text ? { context: excerpt(text, 80) } : {}),
-        ...(fix ? { suggest: { ...fix, ...(id ? { target: { id } } : {}) } } : {}),
+        ...(fix ? { suggest: { ...fix, ...(id && !several ? { target: { id } } : {}) } } : {}),
       }
     })
 }

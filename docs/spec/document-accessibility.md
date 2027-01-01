@@ -25,18 +25,21 @@ is in. It returns findings `{ rule, message, text, block?, from?, to?, picture?,
 belong to the file's Info, which is no undo step anywhere in Docs; the document is unsaved
 after them. The rules' names are the CLI's issue codes.
 
-| Rule                            | Finding                                                               | Fix                                                               |
-| ------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `missing_alt_text`              | a picture, shape or chart without alt text, not marked decorative     | a text field, or Decorative (Word's `adec:decorative`)            |
-| `heading_skip`, `empty_heading` | a level is skipped (1 to 3), or an empty heading                      | the level that follows; an empty heading becomes a paragraph      |
-| `fake_heading`                  | a short paragraph, bold and larger as a whole, before body text       | Heading of the level its place gives                              |
-| `table_header`                  | a table whose first row names its columns and is not marked as header | Repeat Header Rows on the first row                               |
-| `low_contrast`                  | text under 4.5:1 (3:1 from 18 pt, or 14 pt bold) on its shading       | none in one click: the colour is the author's; the row selects it |
-| `link_text`                     | a link whose text is its address or "here"                            | none: selects it                                                  |
-| `no_language`                   | the document names no language                                        | the language its text is in                                       |
-| `no_title`                      | no title in Info                                                      | the first Heading 1                                               |
+| Rule                            | Finding                                                                                                         | Fix                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `missing_alt_text`              | a picture, shape or chart without alt text, not marked decorative, or with a file name for one (`IMG_2041.jpg`) | a text field, or Decorative (Word's `adec:decorative`)                                                           |
+| `heading_skip`, `empty_heading` | a level is skipped (1 to 3), or an empty heading                                                                | the level that follows, for every heading of that level under the same one; an empty heading becomes a paragraph |
+| `fake_heading`                  | a short paragraph, bold and larger as a whole, before body text                                                 | Heading of the level its place gives; a line that is only bold stands below the first level of the real headings |
+| `table_header`                  | a table whose first row names its columns and is not marked as header                                           | Repeat Header Rows on the first row                                                                              |
+| `low_contrast`                  | text under 4.5:1 (3:1 from 18 pt, or 14 pt bold) on its shading                                                 | none in one click: the colour is the author's; the row selects it                                                |
+| `link_text`                     | a link whose text is its address or "here"                                                                      | none: selects it                                                                                                 |
+| `no_language`                   | the document names no language                                                                                  | the language its text is in                                                                                      |
+| `no_title`                      | no title in Info                                                                                                | the first paragraph in the style Title, else the first Heading 1                                                 |
 
 Text deleted with Track Changes is not checked. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text, or has a picture in that row, has none.
+Two columns are as often a form of labels and values (Client, Address, Date): there the first row must also be
+bold or filled where the next is not, or name a column of numbers. Docs and Slides share this rule, and all three
+checkers the one for file names (`@gladoffice/platform/accessibility`).
 Automatic text colour is not checked, since it turns white on a dark fill. The vague link words are
 English only; addresses are found in every language, and a link to a place in the document is left
 alone. Word's old VML pictures have no decorative mark, so `setAltText` with `decorative` is refused
@@ -225,6 +228,8 @@ the document model and the design critic's findings (its contrast is the only co
   texts one above the other: columns, cards and labels beside each other have no sure order. The brand
   line, footers and page numbers are left out, and a line above the title may be read after it.
   Measured 2026-12-31 on 527 of our deck templates: 202 of 3,466 slides, those looked at being true.
+- Contrast is measured against what a shape draws: a preset (an arrow, a pentagon) by its own outline, flipped
+  as it is, and not only the middle of its box. A turned one still counts by the middle of its box.
 - **Not told:** whether a video has speech, so subtitles are not asked for; section names; the alt
   text of shapes, videos and 3D models.
 
@@ -276,6 +281,32 @@ Watch Window. Alternative text is one undo step, by the op `setAltText` (`visual
 Tests: `packages/sheets-core/tests/accessibility.test.ts`, `packages/cli/tests/sheet-accessibility.test.ts`,
 `apps/sheets/tests/editor-ops-objects.test.ts` (`set_alt_text …`), `apps/sheets/tests/sheets-panels.test.ts`
 (`Check Accessibility`).
+
+## What the exported file says
+
+A finding that is settled must reach the file. Checked 2027-01-01 on our own documents and on some with planted
+faults:
+
+- **.docx, .pptx, .xlsx**: alternative text, the decorative mark, heading levels and header rows are written in place.
+- **PDF of Docs**: tagged (part B). **PDF of a presentation, design or website**: its language and title; no
+  tags, so no headings, order or alternative text.
+- **HTML of a presentation or design** (`export/html/described.ts`): a picture's alternative text (an equation's
+  LaTeX), a chart's or described group's as its label; a decorative one is hidden, unless it holds a link. A
+  slide's title is a heading. A website's chart and linked picture say what the user wrote; without it, the chart's
+  title and series, and the link's address.
+- **HTML of Docs**: a chart's or diagram's drawing is one picture with its alternative text, a decorative picture
+  has an empty `alt`. Save As HTML and Markdown, and the CLI's `convert --to html`, keep a picture's text too, and
+  the page names the language its text is in. The CLI keeps only a chart's title and says so
+  (`charts_as_text`); a diagram's words stay.
+
+Tests: `packages/artboard/src/export/html/described.test.ts`, `packages/artboard/src/export/pdf.test.ts`
+(`a PDF of pages names its language and its title`), `apps/docs/tests/html-export.test.ts` (`says a chart once …`),
+`apps/docs/tests/docs-save-as.test.ts` (`Save As HTML and Markdown keep the alternative text …`),
+`packages/cli/tests/docx-html.test.ts` (`HTML names its language …`).
+
+Known limits: `no_language` is settled in Info, not in Word's own proofing language (`w:lang`), since a language
+there can change the line rules of East Asian text. Text on a picture that stands behind it in a Word document
+is measured on the page's colour.
 
 ## Order and total
 

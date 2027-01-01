@@ -98,6 +98,20 @@ describe('print marks', () => {
   })
 })
 
+it('a PDF of pages names its language and its title', async () => {
+  const doc = createDocument({ width: 400, height: 300 })
+  doc.name = 'Jahresbericht'
+  doc.pages[0]!.elements = [
+    createText({
+      id: 'a',
+      text: 'Die Kosten sind in diesem Jahr nicht gestiegen, und das ist gut.',
+    }),
+  ]
+  const pdf = await PDFDocument.load(await (await exportPdf(doc)).arrayBuffer())
+  expect(pdf.getTitle()).toBe('Jahresbericht')
+  expect(pdf.catalog.lookup(PDFName.of('Lang'), PDFHexString).decodeText()).toBe('de')
+})
+
 describe('coveredLeaves', () => {
   const box = (left: number, top: number, width: number, height: number) =>
     new DOMRect(left, top, width, height)

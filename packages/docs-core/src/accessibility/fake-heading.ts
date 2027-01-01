@@ -67,9 +67,12 @@ export function fakeHeadings(
   const sizes = [
     ...new Set(found.filter((l) => l.size >= bodySize * ENLARGED).map((l) => l.size)),
   ].sort((a, b) => b - a)
+  const real = top.children.flatMap((n) => headingLevelOf(n.type.name, n.attrs, styles) ?? [])
+  // a line that is only bold never stands beside the first level of the headings there are
+  const above = Math.max(sizes.length, real.length ? Math.min(...real) : 0)
   return found.map((l) => {
     const rank = sizes.indexOf(l.size)
-    const level = Math.min(6, (rank >= 0 ? rank : sizes.length) + 1)
+    const level = Math.min(6, (rank >= 0 ? rank : above) + 1)
     const how = [
       ...(l.bold ? ['bold'] : []),
       ...(l.size >= bodySize * ENLARGED

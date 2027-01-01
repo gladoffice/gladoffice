@@ -21,7 +21,13 @@ import {
   type DecodedText,
   type TextEncodingName,
 } from '@gladoffice/platform'
-import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
+import {
+  buildBlankDocx,
+  drawingAltOf,
+  parseDocx,
+  saveDocx,
+  type NewImage,
+} from '@gladoffice/docx-engine'
 import { withoutHtmlCode } from '@gladoffice/markdown-docx/html-code'
 import { matchBlockMath, matchInlineMath } from '@gladoffice/markdown-docx/math-syntax'
 import type { SourceBlock } from '@gladoffice/markdown-docx'
@@ -527,7 +533,8 @@ function exportInline(
         diagnostics.push(diagnostic('unsupported-image-source', path))
         return []
       }
-      return [{ type: 'image', attrs: { src, alt: '', title: null }, marks: pictureMarks(node) }]
+      const alt = drawingAltOf(String(node.attrs.xml ?? ''))?.text ?? ''
+      return [{ type: 'image', attrs: { src, alt, title: null }, marks: pictureMarks(node) }]
     }
     if (node.type !== 'text') {
       const formula = node.type === 'docInlineMath'
@@ -651,12 +658,13 @@ function exportBlock(
         diagnostics.push(diagnostic('unsupported-image-source', path))
         return textParagraph({ type: 'text', text: original?.alt ?? node.attrs.label ?? '' })
       }
+      const described = node.attrs.alt?.text ?? node.attrs.genImage?.altText
       return {
         type: 'image',
         attrs: {
           ...original,
           src,
-          alt: original?.alt ?? node.attrs.label ?? '',
+          alt: original?.alt ?? described ?? node.attrs.label ?? '',
           title: original?.title ?? null,
         },
         marks: metadata?.marks ?? pictureMarks(node),

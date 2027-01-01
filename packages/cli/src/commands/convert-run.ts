@@ -16,6 +16,7 @@ import {
   markdownToDocx,
   markdownToHtml,
   renderMathInHtml,
+  textLanguage,
 } from '../formats/markdown'
 import {
   closeDocument,
@@ -553,8 +554,11 @@ async function produce(
       const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
       const pictures = stripPicturesIn(exported.html)
       const body = await renderMathInHtml(notesInHtml(pictures, exported.notes))
+      const lang = textLanguage(
+        doc.editor.state.doc.textBetween(0, doc.editor.state.doc.content.size, '\n'),
+      )
       const html =
-        '<!doctype html>\n<html><head><meta charset="utf-8">' +
+        `<!doctype html>\n<html${lang && ` lang="${lang}"`}><head><meta charset="utf-8">` +
         `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
       if (exported.skipped.images > 0) {
         ctx.warn({

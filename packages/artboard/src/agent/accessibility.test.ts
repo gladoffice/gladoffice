@@ -43,6 +43,7 @@ it('pictures, charts and diagrams need alternative text unless they are decorati
     title('Plan'),
     image('photo'),
     image('told', { alt: 'A lake' }),
+    image('file', { alt: 'IMG_2041.jpg' }),
     image('ornament', { alt: '' }),
     image('empty', { src: '' }),
     image('formula', { equation: 'x^2' }),
@@ -55,11 +56,13 @@ it('pictures, charts and diagrams need alternative text unless they are decorati
   const doc = deck(elements)
   expect(found(doc)).toEqual([
     ['missing_alt_text', 0, 'photo'],
+    ['missing_alt_text', 0, 'file'],
     ['missing_alt_text', 0, 'chart'],
     ['missing_alt_text', 0, 'diagram'],
   ])
   const result = applyDesignOps(doc, [
     { op: 'updateElement', id: 'photo', set: { alt: 'The lake' } },
+    { op: 'updateElement', id: 'file', set: { alt: 'A "before.png" and after' } },
     { op: 'updateElement', id: 'chart', set: { alt: 'Sales rise' } },
     { op: 'updateElement', id: 'diagram', set: { alt: '' } },
   ])
@@ -74,6 +77,11 @@ it('a table whose first row names its columns is mended with its Header row', ()
   const doc = deck([title('Plan'), table])
   expect(found(doc)).toEqual([])
   set(0, 1, 'Year')
+  set(1, 1, 'Spring')
+  // labels and values, whose first row is none
+  expect(found(doc)).toEqual([])
+  set(1, 1, '2026')
+  set(2, 1, '2027')
   const [finding] = checkDeck(doc)
   expect(finding).toMatchObject({ rule: 'table_header', ids: ['table'] })
   const result = applyDesignOps(doc, [finding!.fix!])

@@ -21,6 +21,29 @@ it('links Word endnotes to their lowercase Roman labels in HTML', async () => {
   expect(html).toContain('Cell with a footnote<sup id="ref-6"><a href="#note-6">6</a></sup>')
 })
 
+it('HTML names its language and keeps the alternative text of pictures; a chart left out is told', async () => {
+  const dir = tempDir()
+  const html = async (input: string) => {
+    const out = join(dir, 'out.html')
+    const r = await run(['convert', input, '--to', 'html', '--out', out, '--force', '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const warnings = ((r.json().warnings ?? []) as { code: string }[]).map((w) => w.code)
+    return { text: readFileSync(out, 'utf8'), warnings }
+  }
+  const fixture = (name: string) => join(__dirname, '../../../fixtures/docs', name)
+  const pictures = await html(fixture('06-images-inline.docx'))
+  expect(pictures.text).toContain('<html lang="en">')
+  expect(pictures.text).toContain('<img ')
+  expect(pictures.text).not.toContain('alt=""')
+  expect((await html(fixture('30-charts.docx'))).warnings).toContain('charts_as_text')
+  const md = join(dir, 'de.md')
+  writeFileSync(
+    md,
+    '# Bericht\n\nDie Kosten sind in diesem Jahr nicht gestiegen, und das ist gut.\n',
+  )
+  expect((await html(md)).text).toContain('<html lang="de">')
+})
+
 it('a fenced block of Markdown comes back from Word as it was, indentation too', async () => {
   const at = (name: string) => join(dir, name)
   const dir = tempDir()

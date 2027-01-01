@@ -11,6 +11,7 @@ import {
   type DrawingAlt,
   type StyleInfo,
 } from '@gladoffice/docx-engine'
+import { FILE_NAME_ALT, isFileName, namesColumns } from '@gladoffice/platform/accessibility'
 import { contrastNeeded, contrastRatio } from '@gladoffice/platform/contrast'
 import { fakeHeadings } from './accessibility/fake-heading'
 import { blockNumber } from './ai/block-numbers'
@@ -91,25 +92,27 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
   const fakes = new Map(fakeHeadings(doc, styles, docDefaults).map((f) => [f.index, f]))
   let lastLevel = 0
   let firstHeading = ''
+  let title = ''
   doc.forEach((node, pos, block) => {
     if (isTrackedDeleted(node)) return
     const text = liveText(node).trim()
+    if (/^title$/i.test(styles.get(String(node.attrs.styleId))?.name ?? '')) title ||= text
     const target = { blockIndexes: [block] }
     const whole = { block, from: pos, to: pos + node.nodeSize, text }
     const inside = { ...whole, from: pos + 1, to: pos + 1 + node.content.size }
 
     if (node.type.name === 'docProtected') {
-      const alt = isWordless(node) && altOfNode(node)
-      if (alt && !alt.text.trim() && !alt.decorative)
-        out.push({ rule: 'missing_alt_text', message: NO_ALT, ...whole, text: beside(doc, block) })
+      const message = isWordless(node) && altProblem(node)
+      if (message)
+        out.push({ rule: 'missing_alt_text', message, ...whole, text: beside(doc, block) })
       return
     }
     runPicturesIn(node, pos).forEach((run, picture) => {
-      const alt = altOfNode(run.node)
-      if (alt && !alt.text.trim() && !alt.decorative)
+      const message = altProblem(run.node)
+      if (message)
         out.push({
           rule: 'missing_alt_text',
-          message: NO_ALT,
+          message,
           block,
           picture,
           from: run.pos,
@@ -133,7 +136,11 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
           rule: 'heading_skip',
           message: `heading level jumps from ${lastLevel} to ${level}`,
           ...inside,
-          fix: { op: 'setHeadingLevel', target, level: lastLevel + 1 },
+          fix: {
+            op: 'setHeadingLevel',
+            target: { blockIndexes: besideHeading(doc, styles, block, level) },
+            level: lastLevel + 1,
+          },
         })
       lastLevel = level
       if (level === 1) firstHeading ||= text
@@ -148,7 +155,7 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
       })
 
     const first = node.type.name === 'docTable' ? node.firstChild : null
-    if (first && node.childCount > 1 && !first.attrs.repeatHeader && namesColumns(first))
+    if (first && !first.attrs.repeatHeader && hasHeader(node))
       out.push({
         rule: 'table_header',
         message:
@@ -171,27 +178,59 @@ export function checkAccessibility(input: AccessibilityInput): AccessibilityFind
         fix: { op: 'setDocumentInfo', language: [input.textLanguage] },
       }),
     })
+  title ||= firstHeading
   if (!input.title?.trim())
     out.push({
       rule: 'no_title',
       message: 'the document has no title in its Info; a reader hears the file name instead',
-      text: firstHeading,
-      ...(firstHeading && { fix: { op: 'setDocumentInfo', title: firstHeading } }),
+      text: title,
+      ...(title && { fix: { op: 'setDocumentInfo', title } }),
     })
   return out
 }
 
-/**
- * Whether a table's first row reads as its header: a short text over every column but the first,
- * which may be empty, and no picture. Tables that only lay out pictures and text have none to mark.
- */
-function namesColumns(row: PmNode): boolean {
-  const texts: string[] = []
+/** What is wrong with a drawing's alternative text. */
+function altProblem(node: PmNode): string | undefined {
+  const alt = altOfNode(node)
+  if (!alt || alt.decorative) return undefined
+  return !alt.text.trim() ? NO_ALT : isFileName(alt.text) ? FILE_NAME_ALT : undefined
+}
+
+/** A heading and those beside it under the same one: moved alone, it would take the others in. */
+function besideHeading(
+  doc: PmNode,
+  styles: ReadonlyMap<string, StyleInfo>,
+  block: number,
+  level: number,
+): number[] {
+  const out: number[] = []
+  for (let i = block; i < doc.childCount; i++) {
+    const node = doc.child(i)
+    const own = !isTrackedDeleted(node) && headingLevelOf(node.type.name, node.attrs, styles)
+    if (own && own < level) break
+    if (own === level) out.push(i)
+  }
+  return out
+}
+
+/** Whether a table has a header row to mark; one that lays out pictures has none. */
+function hasHeader(table: PmNode): boolean {
   let pictured = false
-  row.descendants((node) => void (pictured ||= !!altOfNode(node)))
+  table.firstChild!.descendants((node) => void (pictured ||= !!altOfNode(node)))
   if (pictured) return false
-  row.forEach((cell) => void texts.push(cell.textBetween(0, cell.content.size, ' ').trim()))
-  return texts.length > 1 && texts.every((text, i) => text.length <= 60 && (text || !i))
+  return namesColumns(
+    table.children.map((row) =>
+      row.children.map((cell) => {
+        let strong = true
+        cell.descendants((node) => void (strong &&= !node.isText || !!markOf(node, 'bold')))
+        const { bold, fill, styleFill } = cell.attrs
+        return {
+          text: cell.textBetween(0, cell.content.size, ' ').trim(),
+          strong: strong || !!(bold || fill || styleFill),
+        }
+      }),
+    ),
+  )
 }
 
 /**
@@ -205,11 +244,12 @@ export function checkEditor(
   const { styles, docDefaults } = storage.listNumbering
   const { doc } = state
   const found = checkAccessibility({ ...rest, doc, styles: styles ?? new Map(), docDefaults })
-  return found.map((f) =>
-    f.fix && f.block !== undefined
-      ? { ...f, fix: { ...f.fix, target: { blockIndexes: [blockNumber(doc, f.block)] } } }
-      : f,
-  )
+  return found.map((f) => {
+    if (!f.fix || f.block === undefined) return f
+    const { blockIndexes } = f.fix.target as { blockIndexes: number[] }
+    const target = { blockIndexes: blockIndexes.map((index) => blockNumber(doc, index)) }
+    return { ...f, fix: { ...f.fix, target } }
+  })
 }
 
 /** Selects a finding's place and shows it; its positions must be of the document as it is now. */
