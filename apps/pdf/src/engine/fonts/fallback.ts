@@ -348,12 +348,20 @@ export async function loadFontProgram(source: FallbackFontSource): Promise<Uint8
 const configured = (source: FallbackFontSource) =>
   !!(source.family || source.bytes || source.url || source.load);
 
-function fallbackShelves(): Shelf[] {
-  return [
+/** The regional fallback's bold face, for text beside bold letters; it is a hosted family's alone. */
+function boldRegional(family: string): Shelf | undefined {
+  const regional = getRegionalFontSource(getCjkRegion()).family;
+  return regional && /bold|black|heavy/i.test(family) ? familyShelf(`${regional} Bold`) : undefined;
+}
+
+function fallbackShelves(beside = ''): Shelf[] {
+  const bold = boldRegional(beside);
+  const [latin = [], ...others] = [
     [getFallbackFontSource(), 'Noto Sans'] as const,
     [getRegionalFontSource(getCjkRegion()), REGIONAL_FAMILIES[getCjkRegion()]] as const,
     [getRareHanFontSource(), 'GladOffice Rare Han'] as const,
-  ].flatMap(([source, family]) => (configured(source) ? [programShelf(source, family)] : []));
+  ].map(([source, family]) => (configured(source) ? [programShelf(source, family)] : []));
+  return [...latin, ...(bold ? [bold] : []), ...others.flat()];
 }
 
 const BOX = '□';
@@ -375,13 +383,23 @@ async function drawAsBoxes(chars: string): Promise<boolean> {
   return true;
 }
 
-/** A prepared fallback program that draws the whole of `text`, never missing glyphs. */
-export function fallbackFontFor(text: string): FallbackFont | null {
-  for (const shelf of fallbackShelves()) {
+/**
+ * A prepared fallback program that draws the whole of `text`, never missing glyphs: a bold one
+ * beside a bold `family` where there is one.
+ */
+export function fallbackFontFor(text: string, family = ''): FallbackFont | null {
+  for (const shelf of fallbackShelves(family)) {
     const font = covering(shelf, text);
     if (font) return font;
   }
   return boxes && fontCovers(boxes, text) ? boxes : null;
+}
+
+/** Whether `ch` has the fallback it gets beside `family`: the regular one may come before the bold. */
+export function fallbackReady(ch: string, family = ''): boolean {
+  const font = fallbackFontFor(ch, family);
+  const bold = boldRegional(family);
+  return !!font && (!bold || bold.asked.has(ch) || font === covering(fallbackShelves()[0], ch));
 }
 
 /** A prepared subset of `family` that draws the whole of `text`, or null. */
@@ -395,7 +413,7 @@ export function familyFontFor(family: string, text: string): FallbackFont | null
  */
 export function fallbackSegments(text: string, family?: string): string[] {
   const fontFor = (part: string) =>
-    (family ? familyFontFor(family, part) : null) ?? fallbackFontFor(part);
+    (family ? familyFontFor(family, part) : null) ?? fallbackFontFor(part, family);
   if (fontFor(text)) return [text];
   const chunks: { text: string; id: string | undefined }[] = [];
   for (const ch of text) {
@@ -407,15 +425,20 @@ export function fallbackSegments(text: string, family?: string): string[] {
   return chunks.map((part) => part.text);
 }
 
-/** Prepare the fallback programs `text` needs, or say why they cannot be had. */
-export async function ensureFontsForText(text: string): Promise<void> {
+/** Prepare the fallback programs `text` needs beside `family`, or say why they cannot be had. */
+export async function ensureFontsForText(text: string, family = ''): Promise<void> {
   if ([...text].every((ch) => ch.codePointAt(0)! < 128)) return;
-  const uncovered = () =>
-    [...new Set(text)].filter((ch) => !/\s/u.test(ch) && !fallbackFontFor(ch)).join('');
+  const without = (has: (ch: string) => boolean) =>
+    [...new Set(text)].filter((ch) => !/\s/u.test(ch) && !has(ch)).join('');
+  const uncovered = () => without((ch) => !!fallbackFontFor(ch, family));
   const latin = getFallbackFontSource();
   // a Latin face that could not load (offline) leaves Cyrillic or Greek to no font at all
   const latinFailed =
     configured(latin) && !!(await prepare(programShelf(latin, 'Noto Sans'), text));
+  // a bold face that cannot be had leaves its letters to the regular one
+  const bold = boldRegional(family);
+  const light = bold && without((ch) => fallbackReady(ch, family));
+  if (light) await prepare(bold, light);
   // it has symbols too, such as arrows and units
   if (uncovered()) {
     const region = getCjkRegion();
