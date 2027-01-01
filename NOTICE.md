@@ -762,6 +762,16 @@ in the third-party notices.
 
 ## Data
 
+### Public holidays
+
+The Dates tool's public holidays (`packages/tools-core/src/holidays/data`) are made from
+python-holidays 0.111 (https://github.com/vacanza/holidays), Copyright (c) Vacanza Team and
+individual contributors, dr-prodigy and ryanss, under the MIT License, by the generator of AHCal,
+Copyright (c) 2026 AHCal contributors, also under the MIT License. Mainland China's days off and
+make-up working days are those of the notices of the General Office of the State Council. English
+names of states and provinces are from Unicode CLDR 47, under the Unicode License V3. The full
+texts are in the third-party notices. What was changed: ASSET-MODIFICATIONS.md.
+
 ### Windows time zone names
 
 The Calendar viewer (`packages/viewer-calendar/src/windows-zones.json`) maps Windows time zone
@@ -771,6 +781,15 @@ Copyright © 1991-2013 Unicode, Inc., under the Unicode License V3, whose full t
 third-party notices. `tools/windows-zones.mjs` extracts the rows; the names are unchanged.
 Other components under the Unicode License, such as the Unicode Character Database tables
 inside HarfBuzz, are listed with it in the third-party notices.
+
+### Time zones and their cities
+
+Tools › Time zones (`packages/tools-core/src/zones/places.json` and `cities/*.json`) names the time
+zones, their countries and their cities in the interface languages with data taken from Unicode
+CLDR 49.1 (https://github.com/unicode-org/cldr-json, the packages `cldr-bcp47`, `cldr-core` and
+`cldr-dates-full`), Copyright © 2001–2026 Unicode, Inc., under the Unicode License V3, whose full
+text is in the third-party notices. `packages/tools-core/tools/zone-places.mjs` extracts them; the
+names are unchanged.
 
 ### Microsoft PowerPoint built-in table style XML
 

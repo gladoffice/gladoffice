@@ -28,6 +28,8 @@ The parts of `.` (`src/index.ts`) that matter; the subpaths are under Layout:
 - `src/search-rank.ts` (`@gladoffice/i18n/search-rank`): the one ranking of every search over
   named things, with per-language stop words (docs/spec/command-search.md, Ranking), which the
   libraries' query expander reuses (`stopWord`, `dictionaryApart`; libraries.md, 9).
+- `src/region-name.ts` (`@gladoffice/i18n/region-name`): what a country or region is called in
+  the interface language (docs/spec/i18n.md, Names of countries and regions).
 - `src/lazy-strings.ts`: a small editor's or viewer's dictionaries, each language fetched when first needed.
 - `src/calendar.ts` (dates), `src/numbering.ts` (Roman numerals and letters), `src/ocr-languages.ts`
   (the text recognition languages), `src/texts-op.ts` (an agent's reading and writing of every text).

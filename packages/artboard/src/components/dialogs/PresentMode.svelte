@@ -46,7 +46,7 @@
   import { PresentPhone } from '../show/present-phone.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
-  import { keepAwake } from '../show/wake-lock'
+  import { keepAwake } from '@gladoffice/platform/keep-awake'
   import { StageClock, stepsFrom, withoutClips, type ClockMoment } from '../show/slide-clock'
   import {
     firedSteps,

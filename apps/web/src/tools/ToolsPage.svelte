@@ -2,7 +2,6 @@
 <script lang="ts">
   import { plainClick } from '@gladoffice/ui/plain-click'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import { RefreshCw } from 'lucide'
   import { tick, untrack } from 'svelte'
   import '../i18n/en-late'
   import { t as shellText } from '../i18n/runtime.svelte'
@@ -13,6 +12,14 @@
   import { t } from './strings'
   import ToolFrame from './ToolFrame.svelte'
   import './tools.css'
+
+  /** Batch convert's own glyph: there and back, so that it never reads as a browser's reload */
+  const convertArcs = [
+    ['path', { d: 'M4.48 9.26a8 8 0 0 1 15.04 0' }],
+    ['path', { d: 'm15.9 7.57 3.62 1.69 1.69-3.62' }],
+    ['path', { d: 'M19.52 14.74a8 8 0 0 1-15.04 0' }],
+    ['path', { d: 'm8.1 16.43-3.62-1.69-1.69 3.62' }],
+  ] as const
 
   /** The Tools page and its tools, in Home's place (docs/spec/tools.md); `part` is a tool's id */
   let { part = '' }: { part?: string } = $props()
@@ -77,7 +84,7 @@
       <ul class="files" aria-labelledby="tools-files">
         <li class="large">
           <a class="tile" href="#/convert" data-tile="convert">
-            <span class="icon"><Icon icon={RefreshCw} size={28} strokeWidth={1.75} /></span>
+            <span class="icon"><Icon icon={convertArcs} size={28} strokeWidth={1.75} /></span>
             <span class="words">
               <strong>{shellText('label_convert')}</strong>
               <span>{shellText('description_convert')}</span>

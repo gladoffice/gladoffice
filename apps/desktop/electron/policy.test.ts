@@ -214,6 +214,11 @@ describe('permissions', () => {
     expect(permissionAllowed('screen-wake-lock', 'https://example.com/')).toBe(false)
   })
 
+  it('only the app may tell the end of a timer', () => {
+    expect(permissionAllowed('notifications', 'app://gladoffice/#/tools/timer')).toBe(true)
+    expect(permissionAllowed('notifications', 'https://example.com/')).toBe(false)
+  })
+
   it('only the app may ask what to share of the screen', () => {
     expect(permissionAllowed('display-capture', 'app://gladoffice/')).toBe(true)
     expect(permissionAllowed('display-capture', 'https://example.com/')).toBe(false)
