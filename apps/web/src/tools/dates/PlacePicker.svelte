@@ -35,7 +35,8 @@
             name: normalize(label),
             others: regionAliases(value, lang).map(normalize),
           }),
-          { lang },
+          // "China" finds four, the nearest name first
+          { lang, first: ({ value }) => value === 'CN' },
         )
       : all,
   )
