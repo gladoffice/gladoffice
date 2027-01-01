@@ -218,6 +218,7 @@ export function runSetFont(op: Op, env: RunEnv): OpResult {
 }
 
 export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
+  refuseCells('setParagraphFormat', scopedRange(targetOf(op), env.sel), env.sel)
   const patch: Record<string, unknown> = {}
   // what is set in characters or lines, and what in points
   const lengths: Parameters<typeof unitAttrs>[1] = {}
