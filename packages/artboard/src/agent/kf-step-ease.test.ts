@@ -34,6 +34,13 @@ const add = (params: Record<string, string>, extra: object = {}) => ({
   ...extra,
 })
 
+it('keyframes given as a list are refused with the form they take', () => {
+  const list = add({}, { params: { kf: [{ offset: 0 }, { offset: 1 }] } })
+  const r = applyDesignOps(docWith(), [list])
+  expect('failure' in r && r.failure.error).toContain('params.kf: a number, a text or true|false')
+  expect('failure' in r && r.failure.error).toContain('a list, as kf, is JSON text')
+})
+
 describe('stepped eases inside params.kf', () => {
   it('addAnimation refuses on-twos as a keyframe ease, naming the keyframe and steps(n)', () => {
     const r = applyDesignOps(docWith(), [add({ kf: kf('on-twos') })])
