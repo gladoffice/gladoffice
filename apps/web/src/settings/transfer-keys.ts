@@ -32,8 +32,9 @@ export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Ke
     'gladoffice.ui.motion',
     'gladoffice.gitFolder.askNote',
     'gladoffice.content.table',
-    // the Tools page: the units used last, the chosen zones, the timer's sound and notice
+    // the Tools page: the units used last, the chosen zones, country and state, the timer's sound
     'gladoffice.tools.units',
+    'gladoffice.tools.holidays',
     'gladoffice.tools.zones',
     'gladoffice.tools.timerOptions',
   ],
