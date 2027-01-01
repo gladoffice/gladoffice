@@ -987,6 +987,7 @@ export const zh = {
   appWatchValue: '值',
   appWatchFormula: '公式',
   appGroupCalculation: '计算',
+  appCalculating: '正在计算…',
   appCalculationOptions: '计算选项',
   appCalculationOptionsTitle: '自动或手动重算',
   appCalcAuto: '自动',

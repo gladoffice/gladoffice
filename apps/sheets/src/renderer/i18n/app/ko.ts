@@ -1075,6 +1075,7 @@ export const ko = {
   appWatchValue: '값',
   appWatchFormula: '수식',
   appGroupCalculation: '계산',
+  appCalculating: '계산 중…',
   appCalculationOptions: '계산 옵션',
   appCalculationOptionsTitle: '자동 또는 수동 재계산',
   appCalcAuto: '자동',

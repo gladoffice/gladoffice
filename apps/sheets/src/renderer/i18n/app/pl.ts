@@ -1086,6 +1086,7 @@ export const pl = {
   appWatchValue: 'Wartość',
   appWatchFormula: 'Formuła',
   appGroupCalculation: 'Obliczanie',
+  appCalculating: 'Obliczanie…',
   appCalculationOptions: 'Opcje obliczania',
   appCalculationOptionsTitle: 'Przeliczanie automatyczne lub ręczne',
   appCalcAuto: 'Automatycznie',

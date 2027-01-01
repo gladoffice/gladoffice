@@ -2102,8 +2102,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Later, not now (decision 2027-01-01): new websites for more generators than Astro and Hugo, such as Docusaurus, from the content manager's "New website", and a check of the content manager on real Docusaurus websites (`docs/` and `blog/`, sidebars, versioned and translated folders)
 - [ ] To try in a browser: the first export of a fly-through to PowerPoint while offline may fail, as parts it loads are not in the offline copy (found 2027-01-01 while measuring first opens; older than that change)
 - [ ] The undo history of Design, Video and Website has a limit of 100 steps and none of bytes, unlike the picture and SVG editors': large pictures and videos can pile up
-- [ ] Sheets: the bar of a long calculation needs a text of its own, "Calculating…", in all languages; it borrows "Calculation", which in Japanese is the method
-- [ ] Hugo project, left: the new texts in 20 languages; Cloudflare's own build of one with a real token
+- [x] Sheets: the bar of a long calculation has a text of its own, "Calculating…", in all languages (done 2027-01-01; it borrowed "Calculation", which in Japanese is the method) — spec: docs/spec/editors/spreadsheet.md
+- [ ] Hugo project, left: Cloudflare's own build of one with a real token (its texts are in all languages, checked 2027-01-01)
 - [ ] Publish, articles in the repository: editing a published site at pagescms.org itself is not tried
 - [ ] Publish to GitHub, to check with a real token: a new and an empty repository, a second publish, a protected branch, the Actions option with and without the Workflows permission, and Cloudflare's build of the HTML and the Astro form, with an article of a Chinese title in it (docs/spec/publish-site.md, 7)
 - [x] Publish (Cloudflare and GitHub), small things from the reviews of 2026-12-31: Forget token says its own failure (2027-01-01). Not built: the place of a document closed while its publish runs, as the app asks before it closes one; unzipping outside the desktop's main process, as 100 MB take 0.03 s and the hashes run beside it

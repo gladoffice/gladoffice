@@ -1079,6 +1079,7 @@ export const ru = {
   appWatchValue: 'Значение',
   appWatchFormula: 'Формула',
   appGroupCalculation: 'Вычисление',
+  appCalculating: 'Вычисление…',
   appCalculationOptions: 'Параметры вычислений',
   appCalculationOptionsTitle: 'Автоматический или ручной пересчёт',
   appCalcAuto: 'Автоматически',
