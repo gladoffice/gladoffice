@@ -5,6 +5,7 @@ import { fnv1a } from '@gladoffice/artboard/animation/random'
 import type { ElementAnimation } from '@gladoffice/artboard/model'
 import type { SlideAnimation } from '@gladoffice/pptx-engine'
 import { pagePath, playedAs } from './anim-presets'
+import { lettersId } from './file-letters'
 import { canonical } from './save-compare'
 
 export interface FileEffects {
@@ -29,7 +30,10 @@ export function remember(effects: FileEffects, file: SlideAnimation, read: Eleme
     /(\b(?:id|spid|grpId|tn val)=\\?")\d+/g,
     '$1',
   )
-  const id = `${fnv1a(text).toString(36)}-${text.length.toString(36)}`
+  // paragraphs start by delays that already hold the wait of the letters before them
+  const letters = file.paragraph == null ? lettersId(file.presetXml) : ''
+  const digest = fnv1a(text).toString(36)
+  const id = `${letters}${letters ? digest.padStart(7, '0') : digest}-${text.length.toString(36)}`
   read.pptxPreset = `${read.pptxPreset ?? ''}#${id}`
   effects.known[id] = { file, read: structuredClone(read) }
 }

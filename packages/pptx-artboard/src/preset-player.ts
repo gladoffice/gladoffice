@@ -16,6 +16,7 @@ import {
   type AnimFrame,
 } from '@gladoffice/pptx-engine/anim-behaviors'
 import { keptPreset } from './anim-presets'
+import { lettersOf, ownLetters } from './file-letters'
 import { tint, tinted, tinting } from './preset-colours'
 import {
   inLine,
@@ -206,15 +207,18 @@ function keyframesOf(list: Sample[], colours: ReturnType<typeof tinted>): Motion
 export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
   const preset = keptPreset(a)
   const program = preset && presetProgram(preset.effect, preset.variant)
-  if (!program) return undefined
+  if (!program) return ownLetters(a)
   const [cls] = a.pptxPreset!.split(':')
   const colours = tinting(program)
   const styled = styling(program)
   const duration = a.duration ?? 0
-  const wait = letterWait(program, a.pptxPreset!, duration)
+  const { by, wait } = lettersOf(a.pptxPreset) ?? {
+    by: 'grapheme' as const,
+    wait: letterWait(program, a.pptxPreset!, duration),
+  }
   /** how many letters it plays on, one by one; 0: on the element */
   const letters = ({ type, text, warped }: EffectContext) =>
-    wait === undefined || type !== 'text' || warped ? 0 : letterCount(text)
+    wait === undefined || type !== 'text' || warped ? 0 : letterCount(text, by)
   let made: { ctx: EffectContext; list: Sample[] } | undefined
   const of = (ctx: EffectContext) => {
     if (made?.ctx !== ctx) {
@@ -249,7 +253,7 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
     ...((inLine(program) || wait !== undefined) && { members }),
     lasts: (text) =>
       letterCount(text) && wait !== undefined
-        ? Math.max(1, duration) + lettersWait(wait, text)
+        ? Math.max(1, duration) + lettersWait(wait, text, by)
         : duration,
     plays: (ctx) =>
       // a clip of a line without height or width shows nothing of it
@@ -269,7 +273,7 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
       if (!n) return {}
       const kf = keyframesOf(of(ctx), tinted(program, ctx.paint))
       const i = inLine(program) && { i: true as const }
-      return { seg: { by: 'grapheme', n, kf, st: wait!, d: Math.max(1, duration), ...i } }
+      return { seg: { by, n, kf, st: wait!, d: Math.max(1, duration), ...i } }
     },
     // PowerPoint leaves a shape where its effect ends: Credits above the slide
     holds: (ctx) =>

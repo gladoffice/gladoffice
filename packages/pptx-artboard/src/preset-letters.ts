@@ -39,12 +39,12 @@ export function letterWait(
   return program.durMs ? (step * duration) / program.durMs : step
 }
 
-export const letterCount = (text: string | undefined) =>
-  animatedSegments(text ?? '', 'grapheme').length
+export const letterCount = (text: string | undefined, by = 'grapheme') =>
+  animatedSegments(text ?? '', by).length
 
-/** ms from the start of the first letter to that of the last */
-export const lettersWait = (wait: number | undefined, text: string | undefined) =>
-  (wait ?? 0) * Math.max(0, letterCount(text) - 1)
+/** ms from the start of the first letter (or word) to that of the last */
+export const lettersWait = (wait: number | undefined, text: string | undefined, by?: string) =>
+  (wait ?? 0) * Math.max(0, letterCount(text, by) - 1)
 
 /** whether a group's children are a shape and its text (Decisions 6), whose letters play inside it */
 export const isShapeText = (kids: readonly { type: string }[]) =>

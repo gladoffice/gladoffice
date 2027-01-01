@@ -725,6 +725,13 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   letter at once, each about itself, in a text box and in a shape's text. One that only moves (Ascend,
   Peek In) plays the text whole, as its letters would go together; it stays in the import report, as
   each letter would start from its own place.
+- **Letters as the file sets them** (2027-01-01, `src/file-letters.ts`): Effect Options can animate the
+  text of any effect by letter or by word. The id of such an effect ("Kept as the file has them") begins
+  with what it says, `#l50x…` a letter every 50 ms and `#w300x…` a word every 300 ms, so the page plays
+  it so: a preset with its own frames, and Fade, Fly In, Zoom and the other effects of the page that are
+  plain keyframes with theirs, on each letter or word of a text box or of a shape's text. Played whole,
+  as before: letters from the last to the first, a motion path, an effect on a paragraph, warped text, a
+  colour change set otherwise than the gallery's, and an effect imported before this.
 - **Text styles**: three frame fields of a letter, `fs` (a factor on its size), `fw` (1 bold, −1
   regular, 0 its own) and `ul` (1 underlined), and its colour `fc`. Such letters stay inline
   (`SegmentPlan.i`), the space after each with it, so the browser lays the text out again as it grows,
@@ -772,6 +779,9 @@ last letter`, `a shape with text plays as one shape, and its text letter by lett
 turns each letter about itself, all together`, `a text whose letters would only move together plays whole`, `a turned text moves its letters
 along the slide, and warped text plays whole`, `a text style on a shape without text, on a group and on
 a paragraph`, `a preset of letters is saved as the file had it`;
+`tests/file-letters.test.ts`: `an effect of ours set to play by letter does, and keeps its XML in a slide
+written again`, `Appear by letter types the text`, `a preset waits between its letters, or its words, as
+the file says`, `what the page cannot play by letters plays whole: a path, letters from the last, a shape`;
 `packages/artboard/src/animation/text-looks-dom.test.ts`: `each is an inline span with the space after
 it, and waits for its turn`, `a space that begins a run goes with the letter before it`, `a later
 effect of the text, by letters or whole, leaves them their look`, `letters that go back to their own look leave the text as it was`;
