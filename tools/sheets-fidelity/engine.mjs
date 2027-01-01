@@ -21,9 +21,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import init, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
-import { displayText, textFunction } from '@gladoffice/sheets-core/display-text'
+import './ts-resolve.mjs'
 import { compareFormula, functionsOf, summarizeFormulas } from './score.mjs'
 import { buildEditorBundle } from './univer.mjs'
+
+const { displayText, textFunction } = await import('@gladoffice/sheets-core/display-text')
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SERVE = process.argv[2] === '--serve'

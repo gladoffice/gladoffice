@@ -44,6 +44,16 @@ it('Docs exports repeating rows as headers in HTML and EPUB', () => {
 })
 
 describe('buildStandaloneHtml', () => {
+  it('keeps the emphasis marks of Chinese and Japanese text', () => {
+    const root = mount(
+      '<p>See <span style="text-emphasis-style: filled dot; text-emphasis-position: under right">重要</span></p>',
+    )
+    const html = buildStandaloneHtml(root, { title: 'Marks' })
+    expect(html).toMatch(
+      /text-emphasis-style:filled dot;text-emphasis-position:under right[^>]*>重要/,
+    )
+    root.remove()
+  })
   it("a photo's camera data stays out of the HTML file and the website folder", async () => {
     const photo = unzipSync(
       readFileSync(

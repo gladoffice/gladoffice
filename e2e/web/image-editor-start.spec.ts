@@ -14,6 +14,13 @@ test('a new image starts at a chosen size from the start card and Canvas size ex
   await expect(card.locator('[data-pe-start-open]')).toBeVisible()
   await expect(card.locator('[data-pe-start-library]')).toBeVisible()
   await expect(card.locator('[data-pe-start-paste]')).toHaveCount(0)
+  // each size field holds its unit
+  for (const side of ['width', 'height']) {
+    const field = card.locator(`[data-pe-start-${side}]`)
+    const box = (await field.boundingBox())!
+    const unit = (await field.locator('xpath=following-sibling::*').boundingBox())!
+    expect(unit.x + unit.width, side).toBeLessThan(box.x + box.width)
+  }
   // the shared Selects: a trigger opens its list, a row picks
   await card.locator('[data-pe-start-preset]').click()
   await card.locator('[role="option"][data-value="1080x1080"]').click()

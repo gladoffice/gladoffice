@@ -26,6 +26,7 @@
     "./calendars/solar-terms": "./src/calendars/solar-terms.ts",
     "./validate-core": "./scripts/validate-core.mjs",
     "./category-synonyms": "./src/category-synonyms.ts",
+    "./picture-alts": "./scripts/picture-alts.mjs",
     "./picture-records": "./scripts/picture-records.mjs",
     "./picture-search": "./src/picture-search.ts",
     "./schema/template.json": "./schema/template.json"

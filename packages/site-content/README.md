@@ -21,10 +21,15 @@ describes it: read, checked and written so that what was not changed stays byte 
 - `./places`: `placesOf(content)`, which field is the title, the text, the cover, the date; `isArticles`;
   `websiteOf(content, contents)`, the name and address of the website that holds the articles, and an entry's address.
 - `./drafts`: `draftsOf(storage, repository, branch)`, what is typed and not saved yet; `isOutdated`.
+  `removeOwn` leaves what another tab wrote, `remove` does not.
+- `./given`: `withGiven(given, was, content)`, some values over those of a file at every depth; `NotChangeable`.
 - `./preview`: `openPreview(content, path, media, safe)`, an entry as a page in the site's own article design;
   `pictureReader`, pictures as `data:` addresses.
 - `./detect`: `findContent(content)`, what a website without `.pages.yml` holds, from the names of its files and at
   most 40 texts; `configText(proposal, chosen)`, the file for it.
+- `./import`: `articleFrom(source, collection, config, { taken, now, fit })`, a file's Markdown as the values of an
+  entry with its pictures and what was left out; `articlePath`, `articleText`, `overOld` (an entry that is replaced).
+- `./word`: `wordFacts(bytes)`, what a Word file says of itself and what of it Markdown has no form for.
 - `./data`: `isData`, `Data`.
 - `./store`: `githubStore`, the repository at GitHub, on which `contentOf` works; `./desktop`: `desktopStore`,
   the same over the desktop app's main process.

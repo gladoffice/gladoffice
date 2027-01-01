@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -61,14 +61,17 @@ describe('the built package', () => {
   })
 
   it('loads no CommonJS-only chunk with import(), whose named exports would be missing', () => {
-    const chunks = readdirSync(dist).filter((n) => n.endsWith('.mjs'))
-    const cjsOnly = chunks.filter((n) => {
-      const text = readFileSync(join(dist, n), 'utf8')
+    const { outputs } = JSON.parse(readFileSync(join(dist, 'build-meta.json'), 'utf8')) as {
+      outputs: Record<string, { exports: string[] }>
+    }
+    const chunks = Object.keys(outputs).map((path) => basename(path))
+    const cjsOnly = Object.entries(outputs)
+      .filter(([, { exports }]) => exports.join() === 'default')
+      .map(([path]) => basename(path))
       // regenerator-runtime is imported only to set its global (pdf-text loadFontkit)
-      return (
-        /^export default require_(?!runtime\()\w+\(\);?$/m.test(text) && !/^export \{/m.test(text)
+      .filter((n) =>
+        /export default require_(?!runtime\()\w+\(\)/.test(readFileSync(join(dist, n), 'utf8')),
       )
-    })
     const dynamic = chunks.flatMap((n) => {
       const text = readFileSync(join(dist, n), 'utf8')
       return cjsOnly.filter((c) => text.includes(`import("./${c}")`)).map((c) => `${n} → ${c}`)
@@ -87,6 +90,25 @@ describe('the built package', () => {
     expect(heavy).toEqual([])
     for (const page of ['design-page.js', 'diagram-page.js'])
       expect(readFileSync(join(dist, page), 'utf8'), page).not.toMatch(/opencc|createSourceFile/)
+  })
+
+  it('the package carries nothing no command reads', () => {
+    // docs/spec/architecture.md, The gladoffice npm package
+    const { inputs } = JSON.parse(readFileSync(join(dist, 'build-meta.json'), 'utf8')) as {
+      inputs: Record<string, { bytes: number }>
+    }
+    const big = (pattern: RegExp) =>
+      Object.entries(inputs)
+        .filter(([path, { bytes }]) => pattern.test(path) && bytes > 1000)
+        .map(([path]) => path)
+    // the editors' dictionaries: the CLI speaks English
+    expect(
+      big(
+        /(docs-core\/src\/i18n\/(ai|app|editor|ribbon|table)|apps\/svg\/src\/i18n)\/(?!en\.)[a-z]{2}(-TW)?\.ts$/,
+      ),
+    ).toEqual([])
+    expect(big(/node_modules\/(node-fetch|lucide\/dist\/cjs)\//)).toEqual([])
+    expect(readdirSync(dist).filter((name) => name.endsWith('.map'))).toEqual([])
   })
 
   it('npm packs both skills and the guide lexicon without shards', () => {

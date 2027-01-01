@@ -93,7 +93,10 @@ export const SETS = [
   { en: 'packages/tts-ui/src/locales/en.ts', dir: 'packages/tts-ui/src/locales' },
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
   // the built-in sounds' names, by id (sound-effects.md, Names)
-  { en: 'packages/artboard/src/sound/locales/en.ts', dir: 'packages/artboard/src/sound/locales' },
+  {
+    en: 'packages/music-library/src/sound/locales/en.ts',
+    dir: 'packages/music-library/src/sound/locales',
+  },
   // the Publish dialog, loaded with it (publish-site.md)
   {
     en: 'packages/artboard/src/publish/locales/en.ts',

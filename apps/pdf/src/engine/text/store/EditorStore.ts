@@ -12,9 +12,9 @@ import { resetCmapCache } from '@/engine/text/charcode/CmapResolver';
 import { resetContentStreamCache } from '@/engine/text/charcode/ContentStreamResolver';
 import {
   resetCharCoverageCache,
-  resetOnPageAdvCache,
   resetPerCharBranchPtrs,
 } from '@/engine/text/commands/editTextHelpers';
+import { resetOnPageAdvCache } from '@/engine/text/commands/pageAdvances';
 import type { Command } from '@/engine/text/commands/Command';
 import type { TextRun } from '@/engine/text/model/TextRun';
 import type { GroupingMode, PageSnapshot, WidthMode } from '@/engine/text/types';

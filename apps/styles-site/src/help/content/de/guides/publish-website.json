@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Von da an aktualisiert jedes Veröffentlichen die Website.",
-        "Statt Schritt 5 können Sie Optionen › **Mit GitHub Actions veröffentlichen** einschalten und dem Repository die Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` hinzufügen. Das Token braucht dann auch die Berechtigung Workflows, Read and write. Unter Optionen › **Veröffentlichen als** legen Sie fest, was in das Repository kommt: die Website-Dateien, ein Astro-Projekt oder ein Hugo-Projekt. Bei einem Projekt erstellt Cloudflare die Website mit dem Build-Befehl, den der Dialog anzeigt (`npm run build` oder `hugo`), und Sie können die Artikel im Repository bearbeiten. Wenn Sie von einem Projekt zum anderen wechseln, ziehen Ihre Artikel mit um."
+        "Statt Schritt 5 können Sie Optionen › **Mit GitHub Actions veröffentlichen** einschalten und dem Repository die Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` hinzufügen. Das Token braucht dann auch die Berechtigung Workflows, Read and write. Unter Optionen › **Veröffentlichen als** legen Sie fest, was in das Repository kommt: die Website-Dateien, ein Astro-Projekt oder ein Hugo-Projekt. Bei einem Projekt erstellt Cloudflare die Website mit dem Build-Befehl, den der Dialog anzeigt (`npm run build` oder `hugo`), und Sie können die Artikel bearbeiten: **Artikel bearbeiten…** im Dialog „Veröffentlichen“ öffnet sie in GladOffice, und jedes Speichern geht in das Repository. Wenn Sie von einem Projekt zum anderen wechseln, ziehen Ihre Artikel mit um."
       ]
     }
   ],

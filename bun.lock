@@ -72,7 +72,6 @@
       "name": "@gladoffice/audio",
       "version": "0.1.0",
       "dependencies": {
-        "@gladoffice/artboard": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
@@ -1311,6 +1310,7 @@
       "name": "@gladoffice/pdf-text",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "@pdf-lib/fontkit": "^1.1.1",
@@ -1508,6 +1508,7 @@
       "dependencies": {
         "@gladoffice/cloud-storage": "*",
         "@gladoffice/markdown-docx": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@tiptap/core": "3.31.0",
         "marked": "^17.0.6",
@@ -1517,6 +1518,7 @@
       "devDependencies": {
         "@gladoffice/viewer-email": "*",
         "@types/node": "^24.10.1",
+        "fflate": "^0.8.3",
         "jsdom": "^28.1.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",

@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Da quel momento ogni pubblicazione aggiorna il sito web.",
-        "Invece del passaggio 5, puoi attivare Opzioni › **Pubblica con GitHub Actions** e aggiungere al repository i secret `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. In questo caso il token richiede anche l’autorizzazione Workflows, Read and write. Opzioni › **Pubblica come** stabilisce che cosa va nel repository: i file del sito web, un progetto Astro o un progetto Hugo. Con un progetto, Cloudflare genera il sito con il comando di build mostrato nella finestra di dialogo (`npm run build` o `hugo`) e puoi modificare gli articoli nel repository. Se passi da un progetto all’altro, i tuoi articoli si spostano con esso."
+        "Invece del passaggio 5, puoi attivare Opzioni › **Pubblica con GitHub Actions** e aggiungere al repository i secret `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. In questo caso il token richiede anche l’autorizzazione Workflows, Read and write. Opzioni › **Pubblica come** stabilisce che cosa va nel repository: i file del sito web, un progetto Astro o un progetto Hugo. Con un progetto, Cloudflare genera il sito con il comando di build mostrato nella finestra di dialogo (`npm run build` o `hugo`) e puoi modificare gli articoli: **Modifica articoli…** nella finestra di dialogo di pubblicazione li apre in GladOffice, e ogni salvataggio va nel repository. Se passi da un progetto all’altro, i tuoi articoli si spostano con esso."
       ]
     }
   ],

@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Placez des images",
-      "text": "Fichier › Placer une image…, une image déposée ou collée ajoute une image PNG, JPEG, WebP, GIF ou SVG. Elle est intégrée au dessin : le fichier reste unique."
+      "text": "Fichier › Placer une image…, une image déposée ou collée ajoute une image PNG, JPEG, WebP, GIF ou SVG. Elle est intégrée au dessin : le fichier reste unique. Édition › **Vectoriser l’image…** transforme une image placée en formes, un groupe par couleur, et peut garder son texte sous forme de texte dans une police correspondante."
     },
     {
       "glyph": "layout-grid",

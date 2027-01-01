@@ -142,7 +142,7 @@ const lines = (...shown: [x: number, y: number, text: string, size?: number][]) 
         body: streamBody(
           '',
           shown
-            .map(([x, y, text, size = 12]) => `BT /F1 ${size} Tf ${x} ${y} Td (${text}) Tj ET`)
+            .map(([x, y, text, size = 12]) => `BT /F1 ${size} Tf ${x} ${y} Td [(${text})] TJ ET`)
             .join(' '),
         ),
       },
@@ -166,6 +166,14 @@ it('only the phrase another text touches is refused, and the others of its page 
   expect(Object.keys(refused)).toEqual(['1']);
   expect(text).not.toMatch(/Good|stand/);
   expect(text).toContain('Secret');
+});
+
+it('a phrase is not refused when PDFium rounds the kerning of the letters that stay', async () => {
+  const kerned = ['Good ', 'words ', 'stand ', 'here ', 'for ', 'us'].join(') -33.337 (');
+  const { bytes } = await redactExactText(lines([40, 200, kerned]), 0, 'stand');
+  const doc = await PdfDocument.open(bytes);
+  expect(extractPageText(doc, 0)).toMatch(/Good words\s+here for us/);
+  doc.dispose();
 });
 
 it('a phrase is not refused for the letters an area beside it moves', async () => {

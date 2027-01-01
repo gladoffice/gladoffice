@@ -68,9 +68,10 @@
   )
   let word = $state('')
   function addWord() {
-    const text = word.trim()
+    // several at once when they were pasted, or typed with a comma of another script
+    const added = word.split(/[,，،、]/).flatMap((each) => each.trim() || [])
     word = ''
-    if (text) onchange([...items, text])
+    if (added.length) onchange([...items, ...added])
   }
   // what stands in the box is a word too for a save
   const flushWord = async () => addWord()
@@ -691,6 +692,7 @@
   }
   .tools > input[type='text'] {
     flex: 1;
+    min-width: 0;
   }
   textarea {
     field-sizing: content;

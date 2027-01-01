@@ -399,6 +399,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.cloud ? { cloud: data.cloud } : {}),
         ...(data.saveTypes ? { saveTypes: data.saveTypes } : {}),
         ...(data.inspectDocument ? { inspectDocument: data.inspectDocument } : {}),
+        ...(data.publishArticle ? { publishArticle: data.publishArticle } : {}),
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'document-properties') handle?.documentProperties?.()
@@ -669,6 +670,10 @@ for (const command of ['open-from-cloud', 'save-to-cloud'] as const)
 // File › Inspect document…: the shell's dialog (docs/spec/office-hidden-data.md, Editors)
 window.addEventListener('gladoffice-inspect-document-request', () =>
   send({ type: 'command', command: 'inspect-document' }),
+)
+// File › Publish as article…: the content manager's (docs/spec/site-content.md, 12)
+window.addEventListener('gladoffice-publish-article-request', () =>
+  send({ type: 'command', command: 'publish-article' }),
 )
 // File › New without a kind: a new document like this one (docs/spec/shell.md)
 window.addEventListener('gladoffice-new-request', (event) => {

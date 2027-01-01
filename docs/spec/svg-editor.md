@@ -1044,8 +1044,11 @@ artboard into the view`.
 - **Properties layout:** the Transform section is two equal columns, X and Y, then W and
   H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
   collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
-  never symbols or cut words.
-- **Several layers selected:** an edit changes the one value edited on each layer and
+  never symbols or cut words. In every section a field with a word for its label is a row of its
+  own (a shadow's, a stroke's, a rectangle's and an ellipse's too): two beside each other left no
+  room for the label and the number in most languages.
+- **Several layers selected:** in the Layers list a Shift-click or a Ctrl- or ⌘-click adds a
+  layer to the selection or takes it out. An edit changes the one value edited on each layer and
   keeps each layer's others: a shadow field leaves the other shadow fields, a stroke width,
   dash, cap or join changes only the layers with a stroke (leaving Dash without typing
   sends nothing: `PropertiesPanel.multi.test.ts`, `tabbing out of Dash edits nothing`), and Add shadow or Add stroke
@@ -1275,7 +1278,10 @@ open`.
     takes it back (`translate(-origin)` last), with its gradients and its filter region
     there too. An unmoved layer is so written with its source `x` and `y` and no transform; a
     move, turn or scale carries the reference along, as in a browser. A layer without a kept
-    reference has no `origin`.
+    reference has no `origin`, but in a drawing with a script of its own every layer has one:
+    the script sets `x`, `cx` or `rotate(40 100 20)` by the values the file had
+    (`io/svg-source-space.test.ts`: `a drawing with a script is saved with the coordinates its
+script reads`).
   - A path made from such a layer (Convert to Path) keeps the `origin` and its `x` and `y`; its
     `d` is written at that point. A boolean's result has none, and replacing the last kept
     reference (a new fill, say) drops it.
@@ -1600,7 +1606,8 @@ pictures that keep transparency`.
     unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
     route with `options.svgo`. Same code, same defaults. `--text embed|outline|names` (MCP
     `text`, the workspace's `document_export` option `text`) is the dialog's Text; without
-    it, font names only (2026-12-09; conversions.md 10.7).
+    it, font names only (2026-12-09; conversions.md 10.7). With `embed` each text also names,
+    after its font, the script fallbacks embedded for it.
   - Acceptance (`io/svg-optimize.test.ts`, `ExportDialog.optimize.test.ts`,
     `packages/cli/tests/svg-export.test.ts`, `e2e/web/svg-export.spec.ts`: `the Optimized SVG
 keeps the bone animation playing and drops the editor model`): `the optimized SVG has no editor model or editor
@@ -2514,6 +2521,8 @@ Lottie file in one undo step`). `replaceMarkup {markup}` replaces the drawing wi
     name; the importer's notes are `svg_import` warnings; markup that does not parse is
     rejected with the parser's message; `replaceMarkup replaces the drawing as Code mode's
 Apply does`, `replaceMarkup rejects markup that does not parse`).
+    `recordScript` runs the drawing's own script once in the sandbox and keeps its motion as
+    tracks ([svg-record.md](svg-record.md)).
 - **In the app:** `EditorHandle.agent` is the shared `AgentSurface` with the tools
   `svg_read`, `svg_apply` and `guide {topic}`. A batch of ops is ONE undo step through
   the editor's command history, like the user's own edits; the selection and playhead are
@@ -3086,8 +3095,9 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
 read lists the artboards, and svg export --artboards writes each under its name`.
 
   - `png`, `webp`: one frame at `--time` (default 0) in the animation's pose at that
-    time (`frameSvg`, as the editor's PNG export; drawn as an image, so text, which no
-    sample has, takes the browser's fonts);
+    time (`frameSvg`, as the editor's PNG export; drawn as an image, its text in the GladOffice
+    fonts the CLI has, carried in the frame with the fallbacks of its scripts, else in the
+    browser's; a family the drawing has its own `@font-face` of keeps that one);
     the size is the artboard's times `--scale` (0 < n ≤ 4, default 1), or `--width` or
     `--height` px with the other side in proportion; the background is the project's
     (none: transparent), or `--background`. Drawn in a local Chrome, Chromium or Edge,

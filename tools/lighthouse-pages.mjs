@@ -66,7 +66,9 @@ export function gated(perfReportOnly) {
 /** a report's four scores out of 100 and the audits below 1 in the categories under 95 */
 export function scores(report) {
   const out = {}
-  const failing = []
+  const failing = report.runtimeError
+    ? [`the page did not load: ${report.runtimeError.message}`]
+    : []
   for (const name of CATEGORIES) {
     const category = report.categories?.[name]
     const score = typeof category?.score === 'number' ? Math.round(category.score * 100) : null

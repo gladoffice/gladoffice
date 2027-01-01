@@ -333,11 +333,13 @@ record new visual-diff baselines after an intended change:
   else from the deploy's cache `styles-renders-`, and the deploy never takes the suite's. Until
   2026-12-23 they were a cache too: GitHub evicted it, and the deploy's, within hours. A render's key
   holds `RENDER_VERSION`, `apps/styles-site/scripts/preview-jobs.mjs`, raised by hand after a change of
-  the renderer), then its built-site tests
-  (`apps/styles-site/tests/build.test.ts` with `GLADOFFICE_STYLES_SITE_BUILT=1`, which
-  fails when no full build is there; a plain run without a build skips them), the Help site
+  the renderer), the Help site
   (`build-help.mjs --local-assets`, `GLADOFFICE_HELP_ALLOW_MISSING=1`) and the developer docs
-  (`build-docs.mjs`), the first two's E2E on three browsers
+  (`build-docs.mjs`). Once all three are built every test runs, whichever fails before it: the
+  style site's built-site tests
+  (`apps/styles-site/tests/build.test.ts` with `GLADOFFICE_STYLES_SITE_BUILT=1`, which
+  fails when no full build is there; a plain run without a build skips them), the first two
+  sites' E2E on three browsers
   (`e2e/styles-site/playwright.config.ts` and `help.config.ts`), then the accessibility of a
   page of every type (`bun run check:a11y-sites`, accessibility.md, The sites) and
   Lighthouse on their pages (the style site's home and a style page, the Help home, an
@@ -608,12 +610,10 @@ does but with the converter, and smoke-tests that output; it only reads the repo
 keeps the packages as artifacts (the `.rpm` and a Flatpak are in no release yet):
 
 1. the tag names the release's one version (`node tools/ci/release-check.mjs <tag> --previous
-<latest release>`: root, `apps/web` and `packages/cli` `package.json`, `tauri.conf.json`,
-   `Cargo.toml`, the crate's `Cargo.lock` entry and `apps/desktop/package.json`), the updater sees it as newer than the latest published release, and apt sees the
+<latest release>`: every file of its table `VERSION_FILES`), the updater sees it as newer than the latest published release, and apt sees the
    package's Debian form (`1.0.0~alpha.1`, `apps/desktop/scripts/deb-version.mjs`) as newer
-   (semantic-version order: `1.0.0-alpha.1` < `1.0.0-alpha.2` < `1.0.0`), and no MSI is built
-   from a pre-release without a numeric `bundle.windows.wix.version` (NSIS takes a
-   pre-release; `verify-deb.mjs` then checks the `.deb`);
+   (semantic-version order: `1.0.0-alpha.1` < `1.0.0-alpha.2` < `1.0.0`; `verify-deb.mjs` then
+   checks the `.deb`);
 2. on Linux, the web build inside the packages, served by `vite preview` on 4174, opens Home
    and one file of each family (`node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/
 --only app-loads,files-open`);

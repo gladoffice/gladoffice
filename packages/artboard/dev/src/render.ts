@@ -85,7 +85,7 @@ declare global {
      * the video export's frames of a one-page document at `times` (ms), each the RGBA of
      * `area` (output px) on a frame of `width` × `height`; `glyphs` false draws text
      * effects as the player shows them, frame by frame (e2e/web/video-glyphs.spec.ts),
-     * `strokes` false drawing strokes (e2e/web/video-strokes.spec.ts)
+     * `strokes` false drawing strokes (e2e/web/video-strokes.spec.ts); `notes` the export's
      */
     __videoFrames: (
       doc: ArtboardDocument,
@@ -97,7 +97,7 @@ declare global {
         glyphs: boolean
         strokes?: boolean
       },
-    ) => Promise<{ frames: number[][]; ms: number }>
+    ) => Promise<{ frames: number[][]; ms: number; notes: string[] }>
   }
 }
 
@@ -667,6 +667,7 @@ window.__videoFrames = async (doc, opts) => {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
   const wanted = new Map(opts.times.map((t) => [Math.round((t * 30) / 1000), t] as const))
   const frames: number[][] = opts.times.map(() => [])
+  const notes = new Set<string>()
   try {
     await runFrames(
       {
@@ -692,10 +693,10 @@ window.__videoFrames = async (doc, opts) => {
         finish: async () => ({ blob: new Blob(), ext: 'raw' }),
         cancel: async () => undefined,
       },
-      { onProgress: () => undefined },
+      { onProgress: () => undefined, onNote: (n) => notes.add(n) },
     )
   } finally {
     session.close()
   }
-  return { frames, ms: performance.now() - started }
+  return { frames, ms: performance.now() - started, notes: [...notes] }
 }

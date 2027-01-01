@@ -29,13 +29,17 @@ writes what the walk gives:
 - Save As › Markdown, Web Page and Plain text, and the CLI's `convert` from Word to Markdown,
   HTML, EPUB and text, write the walk's content (an equation in HTML as MathML beside its LaTeX,
   `renderMathInHtml` of `@gladoffice/markdown-docx`), in which a block the editor keeps whole is
-  ordinary paragraphs and each note mark has its label. The shared Markdown schema has a node for
+  ordinary paragraphs, each note mark has its label and a phonetic guide has its reading in
+  brackets after its text, as Word writes it in plain text. The shared Markdown schema has a node for
   a note mark (`noteRef`), written `[^1]`; only the way from Markdown to Word makes one
   (Notes, below).
 - File › Export › HTML and EPUB keep the page's look, so they are written from the page
   (`apps/docs/src/renderer/html-export.ts`: `buildStandaloneHtml`, and `buildBookHtml` for the
-  book, whose sizes are relative and whose face, line height and widths are the reader's). The
-  page gives the look, never the choice of words: `leftOutOfPage` (`page-words.ts`) finds the
+  book, whose sizes are relative and whose face, line height and widths are the reader's).
+  Phonetic guides and emphasis marks go with it
+  (`keeps the emphasis marks of Chinese and Japanese text`, `apps/docs/tests/html-export.test.ts`).
+  A guide in a nested table or a box the editor keeps whole shows its reading on the page too.
+  The page gives the look, never the choice of words: `leftOutOfPage` (`page-words.ts`) finds the
   page's nodes of what the walk left out, by their place in the document, in the editor of a text
   box as in the page's. No class or style of the page takes text away, so a view that hides text
   (Outline, field codes) exports it all.

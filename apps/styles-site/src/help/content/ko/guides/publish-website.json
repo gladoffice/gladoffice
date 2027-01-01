@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "그 뒤로는 게시할 때마다 웹사이트가 업데이트됩니다.",
-        "5단계 대신 옵션 › **GitHub Actions로 게시**를 켜고 리포지토리에 시크릿 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID`를 추가할 수도 있습니다. 이 경우 토큰에는 Workflows, Read and write 권한도 필요합니다. 옵션 › **게시 형식**에서 리포지토리에 넣을 항목을 고릅니다. 웹사이트 파일, Astro 프로젝트, Hugo 프로젝트 중 하나입니다. 프로젝트를 고르면 Cloudflare가 대화상자에 표시된 빌드 명령(`npm run build` 또는 `hugo`)으로 웹사이트를 빌드하며, 리포지토리에서 글을 편집할 수 있습니다. 한 프로젝트에서 다른 프로젝트로 바꾸면 글도 함께 옮겨집니다."
+        "5단계 대신 옵션 › **GitHub Actions로 게시**를 켜고 리포지토리에 시크릿 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID`를 추가할 수도 있습니다. 이 경우 토큰에는 Workflows, Read and write 권한도 필요합니다. 옵션 › **게시 형식**에서 리포지토리에 넣을 항목을 고릅니다. 웹사이트 파일, Astro 프로젝트, Hugo 프로젝트 중 하나입니다. 프로젝트를 고르면 Cloudflare가 대화상자에 표시된 빌드 명령(`npm run build` 또는 `hugo`)으로 웹사이트를 빌드하며, 글을 편집할 수 있습니다. 게시 대화상자의 **글 편집…**을 누르면 GladOffice에서 글이 열리고, 저장할 때마다 리포지토리에 반영됩니다. 한 프로젝트에서 다른 프로젝트로 바꾸면 글도 함께 옮겨집니다."
       ]
     }
   ],

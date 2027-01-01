@@ -46,6 +46,7 @@ export {
   collectNoteStates,
   editedThreads,
 } from './univer-sync/names-notes'
+export { restoreSavedViews } from './univer-sync/saved-view'
 export {
   getScrollAnchor,
   loadVisibleRange,

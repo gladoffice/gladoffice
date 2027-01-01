@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Baixe o aplicativo",
-          "text": "Clique em **Download e armazenamento** na barra superior. A coluna para computador oferece um instalador para Windows e dois downloads para Linux, um `.deb` para Debian e Ubuntu e um AppImage para outros sistemas, com o seu sistema em primeiro lugar."
+          "text": "Clique em **Download e armazenamento** na barra superior. A coluna para computador oferece um instalador para Windows, uma imagem de disco para computadores Mac com Apple Silicon e dois downloads para Linux, um `.deb` para Debian e Ubuntu e um AppImage para outros sistemas, com o seu sistema em primeiro lugar."
         },
         {
           "title": "No Windows",
@@ -22,7 +22,7 @@
         },
         {
           "title": "No macOS",
-          "text": "O aplicativo para macOS é uma versão de teste para computadores Mac com Apple Silicon e macOS 13 ou posterior. Baixe o `GladOffice-macos-arm64.dmg` nas versões publicadas do GladOffice no GitHub, abra-o e arraste o GladOffice para a pasta Aplicativos. O aplicativo ainda não é assinado nem autenticado pela Apple, por isso o macOS o bloqueia na primeira vez: abra-o uma vez e feche o aviso com **OK**, não com **Mover para o Lixo**. Depois, em cerca de uma hora, vá em Ajustes do Sistema › Privacidade e Segurança, escolha **Abrir Mesmo Assim** e confirme."
+          "text": "O aplicativo para macOS é uma versão de teste para computadores Mac com Apple Silicon e macOS 13 ou posterior. Abra o arquivo `GladOffice-macos-arm64.dmg` baixado e arraste o GladOffice para a pasta Aplicativos. O aplicativo ainda não é assinado nem autenticado pela Apple, por isso o macOS o bloqueia na primeira vez: abra-o uma vez e feche o aviso com **OK**, não com **Mover para o Lixo**. Depois, em cerca de uma hora, vá em Ajustes do Sistema › Privacidade e Segurança, escolha **Abrir Mesmo Assim** e confirme."
         }
       ],
       "list": [
@@ -39,7 +39,7 @@
           "text": "Tudo o que um documento precisa para ser aberto, convertido e salvo está no aplicativo: o conversor de documentos, o reconhecimento de texto em todos os 21 idiomas e **Remover plano de fundo**. Nada disso é baixado no primeiro uso."
         },
         {
-          "text": "A **Redução de ruído inteligente** do editor de imagens e o reconhecimento de fala (**Transcrever fala…**, **Ditar**), porém, baixam o modelo do site do GladOffice no primeiro uso."
+          "text": "A **Redução de ruído inteligente** do editor de imagens e o reconhecimento de fala (**Transcrever fala…**, **Ditar**), porém, baixam o modelo do site do GladOffice no primeiro uso. Para o reconhecimento de texto e o de fala, o aplicativo oferece, em um computador com memória livre suficiente, um modelo maior que comete menos erros. A ferramenta mostra o tamanho dele e não baixa nada até você concordar; você pode removê-lo depois em Configurações."
         },
         {
           "text": "Os modelos, as imagens da biblioteca e as fontes do GladOffice continuam vindo dos sites do GladOffice no primeiro uso e ficam no cache do aplicativo. Um documento que usa apenas as fontes do seu sistema e nenhuma imagem da biblioteca funciona totalmente sem conexão."

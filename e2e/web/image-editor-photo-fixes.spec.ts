@@ -127,6 +127,11 @@ test('replace sky finds the sky in its worker, previews a sky and applies it as 
   await expect(dialog.locator('[data-pe-sky="clouds"]')).toHaveAttribute('aria-pressed', 'true', {
     timeout: SLOW,
   })
+  // a tile holds its picture, and the chosen one is framed
+  const tile = (await dialog.locator('[data-pe-sky="sunset"]').boundingBox())!
+  const picture = (await dialog.locator('[data-pe-sky="sunset"] canvas').boundingBox())!
+  expect(picture.y).toBeGreaterThan(tile.y)
+  expect(picture.y + picture.height).toBeLessThan(tile.y + tile.height)
   await dialog.locator('[data-pe-sky="sunset"]').click()
   // the sunset is redder than blue
   await expect

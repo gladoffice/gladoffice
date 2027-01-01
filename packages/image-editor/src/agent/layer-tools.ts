@@ -22,7 +22,7 @@ import { contentBounds } from '../outside'
 import { revealAll } from '../size/reframe'
 import { boxQuad, flipH, flipV, type Box, type Quad } from '../transform'
 import type { Field, OpDef } from './catalog'
-import { COORD, int, LAYER, LAYERS, num, POINT, req } from './fields'
+import { COORD, int, LARGEST_SIZE, LAYER, LAYERS, num, POINT, req } from './fields'
 import type { ExtraHelpers } from './layer-extras'
 
 const COLOR = (description: string): Field => ({ type: 'color', named: true, description })
@@ -33,14 +33,14 @@ export const LAYER_TOOL_OPS: OpDef[] = [
     op: 'fitCanvas',
     group: 'size',
     name: 'fitCanvas',
-    note: "Fit canvas to content: the canvas made the smallest box holding every pixel layer's opaque pixels, those outside the canvas included (image_read gives each layer's box); nothing changes when it fits already",
+    note: "Fit canvas to content: the canvas made the smallest box holding every pixel layer's opaque pixels, those outside the canvas included",
     fields: {},
   },
   {
     op: 'revealAll',
     group: 'size',
     name: 'revealAll',
-    note: 'Image › Reveal All: the canvas grown to show every pixel layer has outside it (moved past the edge, or cut off by crop or canvasSize), at most 4096 px a side; nothing changes when nothing lies outside',
+    note: `Image › Reveal All: the canvas grown to show every pixel layer has outside it, at most ${LARGEST_SIZE}`,
     fields: {},
   },
   {
@@ -129,7 +129,7 @@ export const LAYER_TOOL_OPS: OpDef[] = [
     op: 'selectFromLayer',
     group: 'select',
     name: 'loadSelection',
-    note: "the layer's opacity as the selection (Ctrl/⌘-click on its thumbnail): opaque pixels selected, semi-transparent ones in part; it replaces the selection and the active layer stays",
+    note: "the layer's opacity as the selection (Ctrl/⌘-click on its thumbnail); it replaces the selection and the active layer stays",
     fields: { layer: LAYER },
   },
   {
@@ -147,7 +147,7 @@ export const LAYER_TOOL_OPS: OpDef[] = [
     op: 'removeColor',
     group: 'picture',
     name: 'removeBackground',
-    note: "Remove background › By color, without a model: the layer's pixels near the colour become transparent, those reached from the picture's edges (fromEdges, default) or all; the cut edge fades. Rejected when no pixel is near it",
+    note: "Remove background › By color, without a model: the layer's pixels near the colour become transparent, those reached from the picture's edges (fromEdges, default) or all; the cut edge fades",
     fields: {
       color: COLOR('default the most common of the four corner colours'),
       tolerance: num(0, 100, 'percent of the largest colour distance, default 15'),

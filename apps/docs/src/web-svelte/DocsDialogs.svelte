@@ -352,6 +352,7 @@
       hfParts={vm.doc.parsed.hfParts ?? {}}
       parsed={vm.doc.parsed}
       pageColor={vm.pageColor}
+      pagePicture={vm.pagePicture}
       colMode={vm.viewMode === 'print' ? vm.colMode : 'none'}
       hf={{
         header: vm.hfPhantom

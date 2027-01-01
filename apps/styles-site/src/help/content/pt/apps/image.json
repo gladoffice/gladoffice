@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retoque e remova objetos",
-      "text": "Carimbo de clone, Pincel de recuperação, Pincel de recuperação de manchas, Remendo e Preenchimento com reconhecimento de conteúdo. Selecione um trecho da imagem. O preenchimento reconstrói a área usando a textura ao redor, em resolução total."
+      "text": "Carimbo de clone, Pincel de recuperação, Pincel de recuperação de manchas, Remendo e Preenchimento com reconhecimento de conteúdo. Selecione um trecho da imagem. O preenchimento reconstrói a área usando a textura ao redor, em resolução total. No menu Filtro, **Suavizar pele…** uniformiza a pele e mantém os poros, e **Substituir céu…** coloca um de quatro céus ou uma imagem sua. Os dois funcionam sem IA."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "O editor exibe e pinta com 8 bits por canal de cor. Um PNG ou TIFF de 16 bits continua sendo salvo em 16 bits quando as suas únicas alterações são camadas de ajuste de Brilho/Contraste, Níveis, Curvas, Inverter cores ou Temperatura e matiz; qualquer outra edição resulta em 8 bits, e um aviso informa isso quando o arquivo é aberto. Um PSD de 16 bits abre em 8 bits."
+          "text": "O editor exibe e pinta com 8 bits por canal de cor. Um PNG ou TIFF de 16 bits continua sendo salvo em 16 bits quando as suas únicas alterações são camadas de ajuste, com ou sem máscaras, que não sejam Limiar nem Mapa de gradiente; o menu Imagem adiciona os ajustes dele a uma imagem assim como camadas. Qualquer outra edição resulta em 8 bits, e um aviso informa isso quando o arquivo é aberto. Um PSD de 16 bits abre em 8 bits."
         },
         {
           "text": "Um JPEG, PNG, WebP ou PSD alterado mantém os dados da câmera e a localização, também quando você o salva em outro desses formatos. Para fazer cópias sem eles, use Arquivo › Conversão em lote…. As cores são convertidas para sRGB; só arquivos PSD e TIFF mantêm o perfil de cor. Uma imagem que você não alterou é salva como o arquivo original."

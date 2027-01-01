@@ -10,7 +10,9 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { describePictures } from '../../artboard/src/template-rules/picture-sources.mjs'
 import { detectTemplateLanguage, templateText } from './detect-lang.mjs'
+import { altReader } from './picture-alts.mjs'
 import {
   READER_LANGS,
   TRANSLATED_LANGS,
@@ -162,7 +164,7 @@ export async function readerTranslation(
 }
 
 /** Every translation of one reader language, by template id. */
-async function collect(lang, root, families) {
+async function collect(lang, root, families, alts, pictures) {
   const out = new Map()
   for (const id of await translatedIds(lang, root)) {
     const tr =
@@ -172,6 +174,18 @@ async function collect(lang, root, families) {
     // the source hashes are for translators, not readers (template-semantics.md, Translations)
     if (tr) {
       delete tr.source
+      if (alts.langs.includes(lang)) {
+        // every template once, not once a language: there are thousands
+        if (!pictures.has(id))
+          pictures.set(
+            id,
+            describePictures(readTemplate(id, root), () => undefined),
+          )
+        for (const { key, name } of pictures.get(id)) {
+          const alt = alts(name, lang)
+          if (alt) (tr.texts ??= {})[key] = alt
+        }
+      }
       out.set(id, tr)
     }
   }
@@ -194,9 +208,11 @@ export async function buildTranslations({
   out = join(root, 'generated', 'translations'),
 } = {}) {
   const families = readFamilies()
+  const alts = altReader(join(root, 'src', 'library'))
+  const pictures = new Map()
   const counts = {}
   for (const lang of READER_LANGS) {
-    const all = await collect(lang, root, families)
+    const all = await collect(lang, root, families, alts, pictures)
     counts[lang] = all.size
     const shards = new Map()
     for (const [id, tr] of all) {

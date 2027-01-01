@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retus dan buang objek",
-      "text": "Setem klon, Berus penyembuh, Berus penyembuh bintik, Tampalan dan Isian sedar kandungan. Pilih sesuatu dan Isian sedar kandungan membina semula kawasan itu daripada tekstur sekeliling pada resolusi penuh."
+      "text": "Setem klon, Berus penyembuh, Berus penyembuh bintik, Tampalan dan Isian sedar kandungan. Pilih sesuatu dan Isian sedar kandungan membina semula kawasan itu daripada tekstur sekeliling pada resolusi penuh. Dalam menu Penapis, **Licinkan kulit…** meratakan kulit dan mengekalkan liangnya, dan **Ganti langit…** meletakkan salah satu daripada empat langit atau gambar anda sendiri. Kedua-duanya berfungsi tanpa AI."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Had",
       "list": [
         {
-          "text": "Editor memaparkan dan melukis pada 8 bit bagi setiap saluran warna. PNG atau TIFF 16 bit masih disimpan pada 16 bit apabila satu-satunya perubahan anda ialah lapisan pelarasan untuk Kecerahan/Kontras, Aras, Lengkung, Songsangkan warna atau Suhu dan seri warna; suntingan lain menghasilkan 8 bit, dan notis menyatakannya apabila fail dibuka. PSD 16 bit dibuka pada 8 bit."
+          "text": "Editor memaparkan dan melukis pada 8 bit bagi setiap saluran warna. PNG atau TIFF 16 bit masih disimpan pada 16 bit apabila satu-satunya perubahan anda ialah lapisan pelarasan, dengan atau tanpa topeng, selain Ambang dan Peta kecerunan; menu Imej menambah pelarasannya pada gambar sebegitu sebagai lapisan. Suntingan lain menghasilkan 8 bit, dan notis menyatakannya apabila fail dibuka. PSD 16 bit dibuka pada 8 bit."
         },
         {
           "text": "JPEG, PNG, WebP atau PSD yang diubah mengekalkan data kamera dan lokasinya, juga apabila anda menyimpannya sebagai format lain dalam kumpulan ini. Untuk membuat salinan tanpanya, gunakan Fail › Tukar kelompok…. Warna ditukar kepada sRGB; hanya fail PSD dan TIFF mengekalkan profil warnanya. Imej yang tidak diubah disimpan seperti fail asal."

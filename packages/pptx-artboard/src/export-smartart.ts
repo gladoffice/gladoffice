@@ -105,11 +105,12 @@ export const holdsDiagram = (el: CanvasElement): boolean =>
 export function lostOutlines(
   page: number,
   elements: CanvasElement[],
-  written: Array<{ el: CanvasElement }>,
+  written: Array<{ el: CanvasElement; outline?: boolean }>,
 ): ExportNotice[] {
   const own = new Set(written.map((w) => w.el.id))
+  const kept = new Set(written.filter((w) => w.outline).map((w) => w.el.id))
   return elements.flatMap((el): ExportNotice[] => {
-    if (el.type !== 'group' || el.master) return []
+    if (el.type !== 'group' || el.master || kept.has(el.id)) return []
     if (!el.diagram) return lostOutlines(page, el.children, written)
     // a group of its shapes is written with them, a frame alone
     const frame = own.has(el.id) && !el.children.some((c) => own.has(c.id))

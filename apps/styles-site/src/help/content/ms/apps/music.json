@@ -107,7 +107,7 @@
       "h2": "Had",
       "paragraphs": [
         "MP3, WAV dan fail bunyi lain dibuka dalam [aplikasi Audio](apps/audio). Dalam Muzik dan Skor, gunakan Tambah audio rujukan… untuk bermain mengiringinya, atau Rakam melodi atau Melodi daripada fail audio… untuk menukar lagu kepada not.",
-        "Lirik dikekalkan dan dicetak, tetapi suara tidak menyanyikannya. Fail MuseScore mesti daripada MuseScore 3 atau 4; buka yang lebih lama di sana dan simpan semula. GladOffice tidak menulis fail MuseScore, jadi eksport MusicXML untuk kembali."
+        "Lirik dikekalkan dan dicetak, dan hanya alat muzik **Nyanyian robot** dan **Nyanyian robot, tinggi** menyanyikannya, dengan suara yang sengaja berbunyi seperti mesin. Fail MuseScore mesti daripada MuseScore 3 atau 4; buka yang lebih lama di sana dan simpan semula. GladOffice tidak menulis fail MuseScore, jadi eksport MusicXML untuk kembali."
       ]
     }
   ],

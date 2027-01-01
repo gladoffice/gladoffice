@@ -42,7 +42,7 @@
           "text": "El **Mando con el móvil** de una presentación, en la aplicación de escritorio, envía las diapositivas y tus notas al teléfono por tu propia red, sin cifrado, hasta que cierras su panel o terminas la presentación. Úsalo solo en una red de confianza."
         },
         {
-          "text": "Al publicar un sitio web, sus archivos y tu token de acceso se envían a Cloudflare o GitHub cuando pulsas **Publicar**, como se describe en [Publica un sitio web](guides/publish-website)."
+          "text": "Al publicar un sitio web, sus archivos y tu token de acceso o tu inicio de sesión se envían a Cloudflare o GitHub cuando pulsas **Publicar**, como se describe en [Publica un sitio web](guides/publish-website). Iniciar sesión, así como abrir o guardar los artículos de un sitio web publicado, también contacta con ese servicio."
         },
         {
           "text": "La cámara, el micrófono y la pantalla solo se leen mientras grabas o dictas, después de que tu navegador o tu sistema te lo pidan. Una grabación entra en tu documento y en ningún otro sitio. De lo que dictas solo entran las palabras; el sonido no se conserva."

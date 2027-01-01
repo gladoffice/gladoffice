@@ -2,6 +2,7 @@
 <!-- The current cue's fields under the table (docs/spec/subtitles.md, 9). -->
 <script lang="ts">
   import { tidy, type Cue } from '@gladoffice/subtitles-core/document'
+  import { isComposing } from '@gladoffice/ui/composing'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import type { SubtitleController } from './controller.svelte'
   import TimeField from './TimeField.svelte'
@@ -40,6 +41,7 @@
   }
 
   function keydown(event: KeyboardEvent) {
+    if (isComposing(event)) return
     if (event.key === 'Escape') onLeave()
     else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       c.move(1)

@@ -1,5 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
+/* the page background's picture (docs-word-fidelity.md, 19), over the page colour */
+.doc-page,
+.page-sheet,
+.page-notes,
+.pv-page {
+  background-image: var(--page-picture, none);
+  background-size: var(--page-picture-size, auto);
+}
+
 @media screen {
   /* the room to scroll past the last page: as padding it would set a least height, and a short
      phone's viewport would draw over the status bar (docs-status-responsive-ui.md) */

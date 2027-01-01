@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb'
+import { IDBFactory, IDBKeyRange, IDBObjectStore, IDBTransaction } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { equalFileContent, IndexedDbStorage, PART } from '../src/storage'
 import { createPlatform } from '../src/platform'
@@ -26,6 +26,19 @@ afterEach(() => {
 })
 
 describe('IndexedDB durability', () => {
+  it('a small write is committed at once, one in parts only after its last part', async () => {
+    const commit = vi.spyOn(IDBTransaction.prototype, 'commit')
+    const storage = new IndexedDbStorage('commit-test', () => factory)
+    await storage.write([{ store: 'settings', key: 'draft', value: { title: 'T' } }])
+    expect(commit).toHaveBeenCalledTimes(1)
+    const bytes = new Uint8Array(PART + 1).fill(7)
+    await storage.write([{ store: 'files', key: 'big', value: { ...document(), bytes } }])
+    expect(commit).toHaveBeenCalledTimes(1)
+    expect(await storage.get('settings', 'draft')).toEqual({ title: 'T' })
+    expect((await storage.get<OfficeFile>('files', 'big'))!.bytes.length).toBe(PART + 1)
+    await storage.close()
+  })
+
   it('roundtrips binary bytes through a closed database and new platform instance', async () => {
     const firstStorage = new IndexedDbStorage('binary-test', () => factory)
     const first = createPlatform({

@@ -28,14 +28,18 @@ const L22 = 'ppt/slideLayouts/slideLayout22.xml'
 const L21 = 'ppt/slideLayouts/slideLayout21.xml'
 const SLIDE2 = 'ppt/slides/slide2.xml'
 
-/** a deck open in the editor: edits of its masters and saves, one after another */
+/** a deck open in the editor: edits of its masters and saves, each onto the file as it was opened */
 class Session {
   /** what the last save said it could not write */
   notice: string[] = []
+  /** the file, as opened or as the last save wrote it */
+  bytes: Uint8Array
   private constructor(
     public doc: ArtboardDocument,
-    public base: PptxBase,
-  ) {}
+    private base: PptxBase,
+  ) {
+    this.bytes = base.bytes
+  }
   static async open(bytes: Uint8Array) {
     const { doc, source } = await importPptx(bytes)
     return new Session(doc, { bytes, source, snapshot: structuredClone(doc) })
@@ -47,17 +51,17 @@ class Session {
     propagateMasters(this.doc, before)
   }
   async save() {
-    const { bytes, source, notice } = await savePptxOnto(this.doc, this.base)
+    const { bytes, notice } = await savePptxOnto(structuredClone(this.doc), this.base)
     this.notice = notice.map((n) => n.kind)
     if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
-    this.base = { bytes, source, snapshot: structuredClone(this.doc) }
+    this.bytes = bytes
     return bytes
   }
   async reopened() {
     return Session.open(await this.save())
   }
   part(path: string) {
-    return strFromU8(unzipSync(this.base.bytes)[path]!)
+    return strFromU8(unzipSync(this.bytes)[path]!)
   }
   master(part: string) {
     return this.doc.masters!.find((m) => this.base.source.masters![m.id]!.part === part)!
@@ -296,7 +300,7 @@ describe('a Slide Master edit saved, then edited again', () => {
 
   it('a picture background a layout got and lost leaves no picture in the file', async () => {
     const s = await Session.open(twoMasters())
-    const media = () => Object.keys(unzipSync(s.base.bytes)).filter((p) => /^ppt\/media\/./.test(p))
+    const media = () => Object.keys(unzipSync(s.bytes)).filter((p) => /^ppt\/media\/./.test(p))
     const was = media()
     const before = structuredClone(s.doc)
     s.inMasterView(() => (s.master(L22).page.backgroundImage = { src: png, mode: 'fill' }))
@@ -343,7 +347,7 @@ describe('a Slide Master edit saved, then edited again', () => {
     both.masters!.find((m) => m.id === s.master(L21).id)!.page.elements.push(box)
     s.doc = both
     await s.save()
-    const { elements } = (await Session.open(s.base.bytes)).master(L21).page
+    const { elements } = (await Session.open(s.bytes)).master(L21).page
     expect(elements.filter(isNumber)).toHaveLength(1)
     expect(elements.filter((e) => Math.round(e.width) === 33)).toHaveLength(1)
   })

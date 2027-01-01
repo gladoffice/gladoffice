@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': 'Mode Animation',
   'menu.view.snap': 'Alignement magnétique',
   'menu.view.runScriptPreview': 'Exécuter l’aperçu du script',
+  'menu.view.recordScript': 'Enregistrer le script en animation',
   'preview.close': 'Fermer l’aperçu',
   'menu.assets': 'Ressources',
   'menu.assetsTip': 'Insérer depuis la bibliothèque de ressources SVG',
@@ -912,4 +913,20 @@ export default {
   'artboards.make': 'Créer des plans de travail',
   'artboards.artboard': 'Plan de travail',
   'artboards.hint': 'Une partie du dessin qui s’exporte dans son propre fichier.',
+  'record.running': 'Enregistrement de ce que fait le script…',
+  'record.loop': 'Le script est désormais une animation qui se répète toutes les {seconds} s.',
+  'record.still': 'Le script est désormais une animation de {seconds} s lue une seule fois.',
+  'record.endless':
+    'Le mouvement ne se répète jamais : ses {seconds} premières secondes sont désormais une animation.',
+  'record.static':
+    'Le script ne fait rien bouger. Ce qu’il a dessiné fait désormais partie du dessin.',
+  'record.nothing': 'Le script n’a rien modifié qui puisse être enregistré.',
+  'record.failed': 'Impossible d’enregistrer le script.',
+  'record.lost.pointer':
+    'Ses réactions à un clic, à une touche ou au pointeur ne sont pas reprises.',
+  'record.lost.random': 'Il utilise des nombres aléatoires : ceci n’en est qu’une exécution.',
+  'record.lost.other':
+    'Les changements sans images clés ici, comme le texte, les dégradés ou l’inclinaison, ne sont pas repris.',
+  'record.lost.many': 'Seuls les {count} premiers éléments qu’il a ajoutés sont conservés.',
+  'record.lost.error': 'Il a signalé une erreur pendant son exécution.',
 } satisfies Record<EnglishKey, string>

@@ -80,7 +80,8 @@ interface VideoExportOptions {
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
  * living picture is drawn still: no WebGL in the worker or on the page), `lightfield-still` (a
  * light field of a design, deck or website is drawn still), `code-not-run` (a code
- * element showed its poster: not run, or its code stopped).
+ * element showed its poster: not run, or its code stopped), `no-filters` (the browser has no
+ * canvas filters, and a frame asked for one).
  */
 type VideoNote =
   | 'fallback'
@@ -98,6 +99,7 @@ type VideoNote =
   | 'living-still'
   | 'lightfield-still'
   | 'code-not-run'
+  | 'no-filters'
 
 interface VideoExportResult {
   blob: Blob

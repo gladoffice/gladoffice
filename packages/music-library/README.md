@@ -15,6 +15,7 @@ and synthesizer: `@gladoffice/music-core`; editor: `apps/music`. Scores are CC0 
   take `{ shards: true }` for the main files joined with the shards'.
 - `./view`: `MusicLibrary` (the Svelte view) and `PreviewPlayer`, loaded on first open.
 - `./files`, `./preview`, `./composers`: file URLs, the preview player, composer names.
+- `./sound/label-names`: the built-in sounds' names in a UI language (docs/spec/sound-effects.md, Names).
 
 ## Layout
 

@@ -184,6 +184,43 @@ function paintRules(target: string, paint: NonNullable<Step['paint']>): string[]
   return out
 }
 
+/** one letter's frame, its look written as the player writes it (player.ts `css`) */
+function letterCss(f: MotionFrame = {}): Record<string, string> {
+  const out = frameCss(f)
+  if (f.fs !== undefined) out['font-size'] = `${Math.round(f.fs * 1000) / 1000}em`
+  if (f.fw !== undefined) out['font-weight'] = f.fw ? (f.fw > 0 ? '700' : '400') : 'inherit'
+  if (f.ul !== undefined) out['text-decoration-line'] = f.ul ? 'underline' : 'none'
+  if (f.fc) out.color = cssColour(f.fc)
+  return out
+}
+const LETTER_REST: Record<string, string> = {
+  ...REST,
+  opacity: '1',
+  'font-size': '1em',
+  'text-decoration-line': 'none',
+}
+
+/** the keyframes of each letter of the text `key`, from the letters of each frame */
+function letterRules(
+  key: string,
+  frames: { o: number; letters: MotionFrame[] }[],
+  opts: { scope: string; name: string; duration: number },
+): string[] {
+  const n = Math.max(...frames.map((f) => f.letters.length))
+  return Array.from({ length: n }, (_, k) => {
+    const own = frames.map(({ o, letters }) => ({ o, css: letterCss(letters[k]) }))
+    const props = new Set(own.flatMap((f) => Object.keys(f.css)))
+    if (!props.size) return []
+    for (const f of own) for (const p of props) f.css[p] ??= LETTER_REST[p] ?? 'inherit'
+    const name = `${opts.name}-${k}`
+    return [
+      keyframesRule(name, own),
+      `${opts.scope} [data-letter="${cssString(`${key}~${k}`)}"]` +
+        `{animation:${name} ${Math.round(opts.duration)}ms linear 0ms 1 both}`,
+    ]
+  }).flat()
+}
+
 export interface ElementWindow {
   /** ms on the scene's clock where the window starts (its clip's start) */
   start: number
@@ -213,6 +250,8 @@ export function sceneMotion(
     boxed?: ReadonlySet<string>
     /** the turned elements: a keyframe's `transform` replaces the one that turns them */
     turns?: ReadonlyMap<string, number>
+    /** the texts whose letters the markup names (remotion/letters.ts) */
+    lettered?: ReadonlyMap<string, unknown>
     sceneWindow: ElementWindow
     windowOf?: (id: string) => ElementWindow | undefined
   },
@@ -227,7 +266,7 @@ export function sceneMotion(
   for (const states of sceneStates) {
     for (const [key, st] of states) {
       keys.add(key)
-      const loss = lossOf(key, st)
+      const loss = lossOf(key, opts.lettered?.has(key) ? { ...st, segments: undefined } : st)
       if (loss) lossy.set(key.split('@')[0]!, lossy.get(key.split('@')[0]!) ?? loss)
     }
   }
@@ -244,8 +283,13 @@ export function sceneMotion(
       return {
         o: win.duration > 0 ? t / win.duration : 1,
         css: { ...stateCss(st), ...colourCss(st) },
+        letters: st?.segments ?? [],
       }
     })
+    if (opts.lettered?.has(key)) {
+      const name = `${opts.name}-${++n}`
+      css.push(...letterRules(key, frames, { scope: opts.scope, name, duration: win.duration }))
+    }
     const paint = para === undefined && part === undefined ? paintOn(timeline, id) : undefined
     // every property any frame names, in every frame (missing: at rest)
     const props = new Set(frames.flatMap((f) => Object.keys(f.css)))

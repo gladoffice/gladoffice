@@ -34,6 +34,7 @@ export const en = {
   'menu.view.animateMode': 'Animate Mode',
   'menu.view.snap': 'Snap',
   'menu.view.runScriptPreview': 'Run script preview',
+  'menu.view.recordScript': 'Record script as animation',
   'preview.close': 'Close preview',
   'menu.assets': 'Assets',
   'menu.assetsTip': 'Insert from SVG asset library',

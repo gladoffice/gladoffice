@@ -114,6 +114,8 @@ export interface IndexHead {
   keywordShards: number
   /** the import days (`createdAt`), newest first */
   days?: string[]
+  /** the languages of the pictures' texts (`alt.<lang>.<n>.json`) */
+  altLangs?: string[]
   /**
    * on the template site only: the folder `library/<rev>/` that holds this head's other files,
    * whose rows point into this head's tables by position
@@ -126,6 +128,8 @@ export interface IndexHead {
  * number, or rising positions each after the first as its distance from the one before).
  */
 export type KeywordShard = Record<string, number | number[]>
+
+export const ALT_PARTS: number
 
 /** The gzip budget of one keyword shard. */
 export const KEYWORD_SHARD_GZIP: number

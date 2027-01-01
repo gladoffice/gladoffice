@@ -3,17 +3,13 @@
 import type {
   CanvasElement,
   DocTheme,
-  EffectSound,
   LineCap,
   LineElement,
-  MasterPage,
   MediaElement,
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
-  type ChartBook,
   type LinkTarget,
-  type SlideBundle,
   type SlideElement,
   type TextElement as PptxText,
 } from '@gladoffice/pptx-engine'
@@ -50,12 +46,10 @@ export interface ImportReport {
  * the master or layout).
  */
 export interface PptxSource {
-  startupShow?: number
   pages: Record<
     string,
     {
       slide: string
-      loopingSound?: EffectSound
       elements: Record<string, number[] | 'decoration'>
       /** each child of a top-level group: the shape ids of what it is in that group */
       children?: Record<string, number[]>
@@ -66,10 +60,6 @@ export interface PptxSource {
       comments?: Record<string, CommentRef>
     }
   >
-  cachedCharts?: Set<string>
-  /** by element id, the charts whose data a save changed, as they were before the first such save:
-   * an undo gets back what that wrote over in the workbook, its formulas */
-  firstCharts?: Map<string, ChartBook>
   /** master pages by id: the master or layout part, and the shape ids there of each element and
    * of the children of its groups */
   masters?: Record<
@@ -78,24 +68,12 @@ export interface PptxSource {
       part: string
       elements: Record<string, number[]>
       children?: Record<string, number[]>
-      /** shapes a save took out, by element id, as they were and the shape each was right above:
-       * an undo puts them back */
-      gone?: Record<string, { el: CanvasElement; xml: string; above?: number }>
     }
   >
   /** the effects a save writes as the file had them */
   effects?: FileEffects
   /** a file with living pictures: the clips some of them are there, by element id */
   living?: Record<string, MediaElement>
-  /** the layouts saves took out of the file, by page id, as they were: an undo puts them back */
-  removed?: Record<string, RemovedLayout>
-}
-
-export interface RemovedLayout {
-  layout: MasterPage
-  elements: Record<string, number[]>
-  /** the part, and the parts it used */
-  bundle: SlideBundle
 }
 
 export interface ImportOptions {
@@ -189,6 +167,10 @@ export interface SlideContext {
   size: { width: number; height: number }
   /** shapes marked as empty picture frames, by engine element id: their marker */
   frames?: Map<string, string>
+  /** the slide's tag part of a relationship, where a diagram's outline is (./diagram-outline) */
+  tagPart?: (rel: string) => string | null | undefined
+  /** the shapes, by engine element id, that are a diagram's nodes: with a text even when empty */
+  nodes?: Set<string>
   /** connectors glued to shapes, resolved once the slide's elements exist */
   glue?: Array<{ line: LineElement; connection: NonNullable<PptxText['connection']> }>
 }

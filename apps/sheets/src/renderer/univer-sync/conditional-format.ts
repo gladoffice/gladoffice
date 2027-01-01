@@ -693,7 +693,15 @@ function buildHighlightCondition(
             isPercent: rule.percent,
             value: rule.rank,
           })
+    // Excel writes a date rule ("last week") with the formula that says the same
+    case 'timePeriod':
     case 'expression':
+      if (
+        rule.ruleType === 'timePeriod' &&
+        rule.operator &&
+        coveredCells > CELLIS_FORMULA_CELL_LIMIT
+      )
+        return builder.whenDate(rule.operator as Parameters<typeof builder.whenDate>[0])
       return rule.formulas[0] ? builder.whenFormulaSatisfied(`=${rule.formulas[0]}`) : null
     default:
       return null

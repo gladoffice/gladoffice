@@ -233,6 +233,7 @@ describe('command search', () => {
       'svg.view.designMode',
       'svg.view.motionPaths',
       'svg.view.onionSkin',
+      'svg.view.recordScript',
       'svg.view.runScriptPreview',
       'svg.view.showBones',
       'svg.view.snap',

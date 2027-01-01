@@ -23,6 +23,8 @@ it('conversion notes tell each loss once, in plain words', () => {
   expect(notes('odt-hidden-text-may-show', 'odt-hidden-object-left-out')).toBe(
     'text that was hidden may now show; some content was simplified or left out',
   )
+  // a hidden section's text stays hidden: only the section itself goes
+  expect(notes('odt-hidden-section')).toBe('some content was simplified or left out')
   expect(notes('html-subscript-superscript-flattened', 'plain-text-formatting')).toBe(
     'some formatting was left out',
   )

@@ -119,11 +119,18 @@ export async function drawWords(
     const shape = face.shapes?.get(word)
     const laid = shape ? null : laidOut(font, word.text)
     // letter spacing is character spacing (Tc), added after every glyph as CSS adds it
-    const spacing = shape ? 0 : (word.letterSpacing ?? 0) * pxToPt
+    let spacing = shape ? 0 : (word.letterSpacing ?? 0) * pxToPt
+    const letters = Array.from(word.text).length
     const natural = shape
       ? (shape.advance * sizePt) / shape.unitsPerEm
-      : laid!.width * sizePt + spacing * Array.from(word.text).length
-    const squeeze = natural > 0 && !word.spread ? (word.width * pxToPt * 100) / natural : 100
+      : laid!.width * sizePt + spacing * letters
+    const room = word.width * pxToPt - natural
+    // letters the browser fitted keep their shape: room goes between them, a blank half away
+    const fitted = word.fit === 'gap' ? room > 0 : !!word.fit && room < 0
+    if (fitted && room > 0) spacing += room / letters
+    const x = word.x * pxToPt + (fitted && word.fit === 'start' ? room : 0)
+    const squeeze =
+      natural > 0 && !word.spread && !fitted ? (word.width * pxToPt * 100) / natural : 100
     const baseline = (word.top + word.height * (word.baseline ?? face.baseline)) * pxToPt
     const [r, g, b, a] = word.color
     const fills = a > 0
@@ -185,7 +192,7 @@ export async function drawWords(
     } else
       draw.push(
         // Chromium's synthetic oblique: x shifts by a quarter of the height above the baseline
-        ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, word.x * pxToPt, height - baseline),
+        ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, x, height - baseline),
         ops.showText(laid!.encoded),
       )
     draw.push(ops.endText())

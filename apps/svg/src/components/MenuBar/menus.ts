@@ -287,6 +287,12 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
               message: { html: scriptPreviewHtml(project) },
             }),
         },
+        {
+          // its motion as tracks, by the same rule (svg-record.md)
+          ...row('view.recordScript'),
+          disabled: !hasOwnScript(project),
+          run: () => void import('../../record/frame').then((it) => it.recordOwnScript(editor)),
+        },
       ]
   }
 }

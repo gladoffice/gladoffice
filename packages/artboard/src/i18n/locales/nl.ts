@@ -3628,4 +3628,6 @@ export default {
   'Choose at most {count} photos at a time.': 'Kies maximaal {count} foto’s tegelijk.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'Er was geen regelmatige maat in de muziek te horen, dus wisselen de foto’s met gelijke tussenpozen.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'Deze browser kan sommige vervagingen, schaduwen en kleurwijzigingen in een video niet tekenen, dus die ontbreken. Chrome, Edge en Firefox kunnen dat wel.',
 } satisfies Record<keyof typeof en, string>

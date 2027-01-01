@@ -115,7 +115,7 @@
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "Ogni pagina diventa una pagina PDF, dimensionata a 96 pixel per pollice, in modo che un progetto A4 o US Letter sia una vera pagina A4 o Letter. Il testo è selezionabile, a meno che un altro elemento lo copra o il suo font non possa essere incorporato. L’avviso indica i font mancanti. I link restano cliccabili.",
+        "Ogni pagina diventa una pagina PDF, dimensionata a 96 pixel per pollice, in modo che un progetto A4 o US Letter sia una vera pagina A4 o Letter. Il testo è selezionabile, a meno che un altro elemento lo copra o il suo font non possa essere incorporato. L’avviso indica i font mancanti. I link restano cliccabili e il PDF ha i tag, la lingua e il testo alternativo di cui ha bisogno uno screen reader.",
         "Le esportazioni HTML e SVG incorporano i font che possono e indicano gli altri."
       ]
     },

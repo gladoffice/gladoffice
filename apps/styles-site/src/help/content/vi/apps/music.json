@@ -107,7 +107,7 @@
       "h2": "Giới hạn",
       "paragraphs": [
         "MP3, WAV và các tệp âm thanh khác mở trong [ứng dụng Âm thanh](apps/audio). Trong Nhạc và bản nhạc, dùng Thêm âm thanh tham chiếu… để chơi theo, hoặc Thu giai điệu hay Giai điệu từ tệp âm thanh… để chuyển một giai điệu thành nốt.",
-        "Lời bài hát được giữ và in, nhưng âm sắc không hát lời. Tệp MuseScore phải từ MuseScore 3 hoặc 4; hãy mở tệp cũ hơn trong đó rồi lưu lại. GladOffice không ghi tệp MuseScore, nên hãy xuất MusicXML để đưa ngược lại."
+        "Lời bài hát được giữ và in, và chỉ hai nhạc cụ **Giọng hát robot** và **Giọng hát robot, cao** hát lời, bằng giọng cố ý nghe như máy. Tệp MuseScore phải từ MuseScore 3 hoặc 4; hãy mở tệp cũ hơn trong đó rồi lưu lại. GladOffice không ghi tệp MuseScore, nên hãy xuất MusicXML để đưa ngược lại."
       ]
     }
   ],

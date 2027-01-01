@@ -77,4 +77,30 @@ describe('in a Chromium engine', () => {
       for (const name of fields)
         expect(ops.get(op)?.[name], `${op}.${name}`).toMatchObject({ max: 8192 })
   })
+
+  it('the agent refuses an upscale above the largest area, though each side fits, and its guide names both limits', async () => {
+    vi.stubGlobal('navigator', { userAgentData: { brands: [{ brand: 'Chromium' }] } })
+    vi.resetModules()
+    const [{ imageOps }, { applyImageOps }, { PictureDoc }, { blank }] = await Promise.all([
+      import('../src/agent/catalog'),
+      import('../src/agent/apply'),
+      import('../src/doc'),
+      import('../src/pixels'),
+    ])
+    const upscale = vi.fn()
+    const result = await applyImageOps(
+      new PictureDoc(4000, 4000, blank(4000, 4000)),
+      [{ op: 'upscale', scale: 2 }],
+      { upscale },
+    )
+    const limits = 'at most 8192 px a side and 50 megapixels'
+    expect(result).toMatchObject({
+      failure: { reason: 'out_of_range', error: expect.stringContaining(limits) },
+    })
+    expect(upscale).not.toHaveBeenCalled()
+    for (const op of ['upscale', 'revealAll'])
+      expect(imageOps().find((d) => d.op === op)!.note, op).toContain(
+        '8192 px a side and 50 megapixels',
+      )
+  })
 })

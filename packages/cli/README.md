@@ -75,15 +75,20 @@ gladoffice content list me/my-site --collection posts --search "rye bread"
 gladoffice content read me/my-site posts/bread.md --json   # its values, text and sha
 gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --message "New title"
 gladoffice content write me/my-site --collection posts --values new.json --dry-run
+gladoffice content add me/my-site trip/*.docx notes.md --dry-run   # files as new articles
 gladoffice content init me/my-blog --dry-run               # a .pages.yml for a website that has none
 ```
 
-`gladoffice content list|read|write <owner/name>` works on the articles of such a website, or of any
+`gladoffice content list|read|write|add <owner/name>` works on the articles of such a website, or of any
 repository with a `.pages.yml` (the format of Pages CMS), with the same sign-in or `GITHUB_TOKEN`. `list` shows the
 collections, and with `--collection <name>` its entries; `read <path>` prints a file, with `--json` its
 values and `sha` too; `write <path> --values values.json` commits the fields that JSON names and leaves
 every other byte as it was. Without a path, `--collection` makes a new entry. `--base <sha>` refuses a file
-that changed since you read it, and `--dry-run` prints the file instead of committing it. `init` writes
+that changed since you read it, and `--dry-run` prints the file instead of committing it. `add <files…>` makes
+an article of each Word, HTML or Markdown file, with its pictures in the website's library, all in one commit:
+drafts where the website has such a mark, unless `--publish`. It names what Markdown cannot hold (comments, colors,
+columns, text boxes…), skips a file that lacks a required field (`--values` gives one for all files) and never writes
+over an article without `--replace`. `init` writes
 the `.pages.yml` of a website that has none (Astro, Hugo, Jekyll, Eleventy, Next.js and others): it finds the
 folders with articles and says which fields they have; `--dry-run` prints it, `--collection posts,authors`
 chooses, and one that is there is never written over. The MCP server has no such tool.
@@ -389,11 +394,11 @@ open).
 | Case                                                                                                                         | What the engine answers                                                                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                                      | Stored result if present, otherwise blank, with a warning on read                                                                               |
-| An array criterion, `=SUM(COUNTIFS(A1:A5,{"a","b"}))`                                                                        | Stored result if present, otherwise blank, with a warning on read                                                                               |
-| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works)                     | `#REF!`                                                                                                                                         |
+| An array criterion, `=SUM(COUNTIFS(A1:A5,{"a","b"}))`                                                                        | not computed: `#NAME?`                                                                                                                          |
+| `INDIRECT` of a table's column, `=SUM(INDIRECT("Items[Cost]"))` (a defined name and an address text work)                    | `#REF!`                                                                                                                                         |
 | A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                                         | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
 | `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD`                           | not implemented: `#NAME?`                                                                                                                       |
-| `SUMPRODUCT` over a function's array result (`=SUMPRODUCT(ROW(A1:A3))`), a whole row or over 200,000 cells                   | not computed: `#NAME?` (the engine evaluates no function as an array)                                                                           |
+| `SUMPRODUCT` over a function's array result (`=SUMPRODUCT(ROW(A1:A3))`), a whole row or over 200,000 cells                   | not computed: `#NAME?`                                                                                                                          |
 | A range compared or signed inside a function that takes arrays, `=MAX(-B1:B3)`, `=SUM(B1:B3>1)`                              | not computed: `#NAME?`                                                                                                                          |
 | `REGEXTEST` with a pattern outside the subset both GladOffice engines share (look-around, back-references, `\b`, `(a+)+`, …) | not computed: `#NAME?` (`docs/spec/editors/spreadsheet.md`, Formula functions the headless engine adds)                                         |
 
@@ -657,10 +662,10 @@ binary and UTF-16 files are refused.
 
 ### Not available outside the app
 
-HTML→Word, and PDF output from sources other than Word, Excel, designs, decks and SVG
-drawings, need the GladOffice app's layout engine. They answer `unsupported` with the
-routes that exist (`gladoffice guide export`). A design's or deck's PDF, pictures,
-PowerPoint and website are the app's own exports run in a local Chrome, Chromium or Edge
+HTML→Word with its layout (`create --type docx --from page.html` reads the HTML by its meaning)
+and the formats of the LibreOffice converter (.doc, .rtf, .odt, .ppt, .odp) need the GladOffice
+app. `convert` answers `unsupported` with the routes that exist (`gladoffice guide export`).
+A design's or deck's PDF, pictures, PowerPoint and website are the app's own exports run in a local Chrome, Chromium or Edge
 (`convert`). `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides and
 GladOffice design pages with the editor's own renderer in a local Chrome, Chromium or Edge
 (with the machine's fonts). A route that needs the browser and finds none answers
@@ -873,8 +878,9 @@ included (a host name's lookup keeps the system's own limit); a picture that can
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
 language data from gladoffice.com (OCR, above), library templates and music from its sites when
 a command needs one (Libraries, above), the release list from GitHub and the site you name for
-`verify-site`, Cloudflare's or GitHub's API for `publish`, GitHub's for `content`, and, in the MCP server's remote mode, the
-URLs a client passes for its files.
+`verify-site`, Cloudflare's or GitHub's sign-in for `login` and `logout`, their API for
+`publish`, GitHub's for `content`, and, in the MCP server's remote mode, the URLs a client
+passes for its files.
 
 ## Path policy and audit log
 

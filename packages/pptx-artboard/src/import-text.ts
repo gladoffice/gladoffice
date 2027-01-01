@@ -53,6 +53,7 @@ const STYLE_KEYS = [
 export function runStyle(run: PptxRun, fallbackFamily: string, pageIds: string[] = []): RunStyle {
   // nominal sizes: a shrinking box keeps PowerPoint's scale apart (`fontScale`)
   const pt = run.fontSize ?? 18
+  const spacing = run.letterSpacing ?? run.letterSpacingInherited ?? 0
   return {
     fontFamily: run.fontFamily ?? fallbackFamily,
     fontSize: round(pt * 2),
@@ -61,7 +62,7 @@ export function runStyle(run: PptxRun, fallbackFamily: string, pageIds: string[]
     underline: !!run.underline,
     strike: !!run.strike,
     color: css(run.color),
-    letterSpacing: run.letterSpacing ? round((run.letterSpacing / pt) * 1000) / 1000 : 0,
+    letterSpacing: round((spacing / pt) * 1000) / 1000,
     baseline: run.baseline ? (run.baseline > 0 ? 'super' : 'sub') : 'none',
     textTransform: run.cap === 'all' ? 'uppercase' : 'none',
     href: runHref(run.hyperlink, pageIds),
@@ -95,27 +96,16 @@ function inheritedStyle(p: Paragraph, fallback: string) {
       if (!authored(run.styleSrc?.[key === 'fontWeight' ? 'bold' : key]))
         Object.assign(values, { [key]: style[key] })
     }
-    if (run.letterSpacing === undefined)
-      values.letterSpacing = (run.letterSpacingInherited ?? 0) / (run.fontSize ?? 18)
+    if (run.letterSpacing === undefined) values.letterSpacing = style.letterSpacing
   }
   return values
 }
 
 /** artboard paragraphs from engine paragraphs; `\n` (a soft break) starts a new one */
-function textRuns(
-  body: TextBody,
-  placeholder: boolean,
-  layout: RenderTextLayout | undefined,
-  pageIds: string[] = [],
-) {
+function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds: string[] = []) {
   const fallback =
     layout?.lines.flatMap((l) => l.runs).find((r) => !r.isBullet)?.fontFamily ?? 'Calibri'
-  const look = (run: PptxRun) => {
-    const style = runStyle(run, fallback, pageIds)
-    if (placeholder && run.letterSpacingInherited)
-      style.letterSpacing = run.letterSpacingInherited / (run.fontSize ?? 18)
-    return style
-  }
+  const look = (run: PptxRun) => runStyle(run, fallback, pageIds)
   const paragraphs: Array<Array<TextRun & RunStyle>> = []
   const source: Paragraph[] = []
   /** whether each artboard paragraph starts or ends its pptx paragraph (soft breaks split one) */
@@ -206,7 +196,7 @@ export function textElement(
           ? 'stacked'
           : undefined
   const columns = Math.min(16, Math.max(1, Math.round(body.numCol ?? 1)))
-  const { paragraphs, source, edges } = textRuns(body, empty, layout, ctx.pageIds)
+  const { paragraphs, source, edges } = textRuns(body, layout, ctx.pageIds)
   const all = paragraphs.flat()
   // links and highlights belong to runs (or the whole element), never to the box's base style
   const { href: _href, highlight: _highlight, textTransform, ...base } = commonStyle(all)

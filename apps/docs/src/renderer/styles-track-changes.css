@@ -61,6 +61,9 @@
 .rev-display-original
   .doc-para-mark-ins:not(.doc-para-ins-collapse, .doc-li)
   + :is(p, h1, h2, h3, h4, h5, h6),
+.rev-display-original .doc-para-ins-through + :is(p, h1, h2, h3, h4, h5, h6),
+.rev-display-none .doc-para-del-through + :is(p, h1, h2, h3, h4, h5, h6),
+.rev-display-simple .doc-para-del-through + :is(p, h1, h2, h3, h4, h5, h6),
 .rev-display-none .doc-para-mark-del:not(.doc-para-del-collapse, .doc-li),
 .rev-display-simple .doc-para-mark-del:not(.doc-para-del-collapse, .doc-li),
 .rev-display-none

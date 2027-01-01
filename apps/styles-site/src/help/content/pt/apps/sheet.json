@@ -117,7 +117,7 @@
           "text": "Imprimir e Exportar PDF processam até 50,000 células por vez; defina uma Área de Impressão para planilhas maiores."
         },
         {
-          "text": "Um arquivo de texto com mais de 250.000 células salva os valores que você digitou e as linhas e colunas inseridas ou excluídas. Depois de uma fórmula, um intervalo preenchido ou células movidas, salve-o como `.xlsx`."
+          "text": "Classificar, mover células e remover duplicadas em uma pasta de trabalho com mais de 50.000 células exige que ela esteja carregada por inteiro, o que o aplicativo oferece até 250.000 células. Uma pasta de trabalho desse tamanho com fórmulas não pode ser reorganizada assim, e o aplicativo avisa. Um arquivo de texto com mais de 250.000 células salva os valores digitados, as áreas preenchidas, os resultados das fórmulas, as células movidas dentro da planilha e as linhas e colunas inseridas ou excluídas. Depois de recortar para outra planilha ou de outra planilha, ou com uma fórmula que preenche várias células ou lê colunas inteiras, salve-o como `.xlsx`."
         },
         {
           "text": "Não é possível salvar a inserção, exclusão ou classificação de linhas em uma planilha cujos dados descompactados passem de 64 MiB. O app avisa e deixa o arquivo como estava."

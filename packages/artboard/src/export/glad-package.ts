@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { packStrings, unpackStrings } from '@gladoffice/platform/shared-strings'
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
 import type { PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
@@ -80,7 +81,7 @@ export async function writeGlad(
 ): Promise<Uint8Array> {
   if (!canUseGladWorker()) return writeInline(doc, cache, notes)
   const wire = gladDocumentForWorker(doc)
-  const job = { op: 'write', doc: wire, cacheId: cache && idOf(cache) } as const
+  const job = { op: 'write', doc: packStrings(wire), cacheId: cache && idOf(cache) } as const
   const { bytes, resets } = await run<GladWriteReply>(job, async () => {
     const resets: string[] = []
     return { bytes: await writeInline(gladDocumentFromWorker(wire), cache, { resets }), resets }
@@ -114,5 +115,5 @@ export async function readGlad(
     if (reply.notes.unknown) notes.unknown?.push(...reply.notes.unknown)
     if (reply.notes.extra) notes.extra?.push(...reply.notes.extra)
   }
-  return gladDocumentFromWorker(reply.doc)
+  return gladDocumentFromWorker(unpackStrings(reply.doc))
 }

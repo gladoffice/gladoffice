@@ -22,6 +22,7 @@ import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { clonePageWithNewIds } from '@gladoffice/artboard/utils/resize'
 import { slideObjects } from '../src/carried'
 import { chartToSvg } from '../src/chart'
+import { saverOnto } from '../src/deck-saver'
 import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const offset = { x: 914400, y: 914400, cx: 3657600, cy: 2743200 }
@@ -212,6 +213,7 @@ it('whatever is moved, grouped, copied or undone, each chart has its own workboo
     }
     const pick: Pick = (list) => list[random(list.length || 1)]
     let { doc, base } = await open(original)
+    let last = original
     let undo: ArtboardDocument[] = []
     const played = [`seed ${seed}`]
     for (let step = 0; step < 12; step++) {
@@ -219,7 +221,7 @@ it('whatever is moved, grouped, copied or undone, each chart has its own workboo
       played.push(move)
       if (move === 'undo') doc = undo.pop() ?? doc
       else if (move === 'open') {
-        ;({ doc, base } = await open(base.bytes))
+        ;({ doc, base } = await open(last))
         undo = []
       } else {
         undo.push(structuredClone(doc))
@@ -230,7 +232,7 @@ it('whatever is moved, grouped, copied or undone, each chart has its own workboo
       const saved = await savePptxOnto(structuredClone(doc), base)
       expect(await chartsOf(saved.bytes), played.join(', ')).toEqual(expected(doc))
       expect(exportLosses(saved.notice).workbooks, played.join(', ')).toBe(0)
-      base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+      last = saved.bytes
     }
   }
 }, 120_000)
@@ -422,14 +424,13 @@ it.each<[string, (chart: Chart) => void]>([
   ['no series but another', (chart) => (chart.series = [{ name: 'New', values: [1] }])],
 ])('after %s, a save and Undo, a chart has the workbook of the file again', async (_what, edit) => {
   const { zip, book } = await formulaDeck()
-  const opened = await open(zipSync(zip))
-  const { doc } = opened
-  let { base } = opened
+  const { doc, base } = await open(zipSync(zip))
+  let last = base.bytes
   const el = () => chartsIn(doc.pages[1]!.elements)[0]!
   const save = async () => {
     const saved = await savePptxOnto(structuredClone(doc), base)
     expect(exportLosses(saved.notice).workbooks ?? 0).toBe(0)
-    base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+    last = saved.bytes
     return Object.values(unzipSync(saved.bytes)).filter(
       (part) => part.length === book.length && part.every((byte, i) => byte === book[i]),
     ).length
@@ -442,7 +443,7 @@ it.each<[string, (chart: Chart) => void]>([
   expect(await save()).toBe(0)
   Object.assign(el().chart, structuredClone({ ...was, title: 'Delta' }))
   expect(await save()).toBe(1)
-  expect((await chartsOf(base.bytes))[1]).toEqual([
+  expect((await chartsOf(last))[1]).toEqual([
     'Delta 3  Gamma Gamma', // no plain number stands in the formula's cell
   ])
   // Redo and Undo, and a copy made after them
@@ -454,48 +455,42 @@ it.each<[string, (chart: Chart) => void]>([
 })
 it('Undo brings a formula back in a copied chart, a deleted one, and one pasted into a new deck', async () => {
   const { zip, book } = await formulaDeck()
-  const kept = (bytes: Uint8Array) =>
+  const kept = ({ bytes }: { bytes: Uint8Array }) =>
     Object.values(unzipSync(bytes)).filter(
       (part) => part.length === book.length && part.every((byte, i) => byte === book[i]),
     ).length
-  const save = async (doc: ArtboardDocument, base: PptxBase): Promise<PptxBase> => {
-    const { bytes, source } = await savePptxOnto(structuredClone(doc), base)
-    return { bytes, source, snapshot: structuredClone(doc) }
-  }
   const chart = (page: Page) => chartsIn(page.elements)[0]!.chart
 
   // a slide duplicated, and the copy changed before its first save
-  let { doc, base } = await open(zipSync(zip))
+  const { doc, base } = await open(zipSync(zip))
+  const before = structuredClone(doc)
+  const save = async () => kept(await savePptxOnto(structuredClone(doc), base))
   doc.pages.push(clonePageWithNewIds(doc.pages[1]!))
   chart(doc.pages[2]!).series[0]!.values[0] = 50
-  base = await save(doc, base)
-  expect(kept(base.bytes)).toBe(1)
+  expect(await save()).toBe(1)
   chart(doc.pages[2]!).series[0]!.values[0] = 3
-  base = await save(doc, base)
-  expect(kept(base.bytes)).toBe(2)
+  expect(await save()).toBe(2)
 
-  // changed, saved, deleted, saved, and both undone
-  ;({ doc, base } = await open(zipSync(zip)))
-  const [before, first] = [structuredClone(doc), base]
+  // changed, deleted, and both undone but for another title
+  doc.pages = structuredClone(before.pages)
   chart(doc.pages[1]!).series[0]!.values[0] = 50
-  base = await save(doc, base)
+  expect(await save()).toBe(0)
   doc.pages[1]!.elements = doc.pages[1]!.elements.filter((e) => e.type !== 'chart')
-  base = await save(doc, base)
-  expect(kept(base.bytes)).toBe(0)
-  expect(kept((await save(before, base)).bytes)).toBe(1)
+  expect(await save()).toBe(0)
+  doc.pages = structuredClone(before.pages)
+  chart(doc.pages[1]!).title = 'Delta'
+  expect(await save()).toBe(1)
 
   // pasted into a new deck and changed before its first save
   const target = structuredClone(before)
   delete target.masters
   target.pages = [{ ...target.pages[1]!, layout: undefined }]
-  const brought = await slideObjects(before.pages, first, new Map())
+  const brought = await slideObjects(before.pages, base, new Map())
   for (const el of chartsIn(target.pages[0]!.elements)) el.extensions = brought[el.id]!
   chart(target.pages[0]!).series[0]!.values[0] = 50
-  const made = await exportPptx(target)
-  expect(kept(made.bytes)).toBe(0)
-  base = { bytes: made.bytes, source: made.source, snapshot: structuredClone(target) }
+  expect(kept(await exportPptx(target))).toBe(0)
   chart(target.pages[0]!).series[0]!.values[0] = 3
-  expect(kept((await save(target, base)).bytes)).toBe(1)
+  expect(kept(await exportPptx(target))).toBe(1)
 })
 
 function addRow({ categories, series }: Chart) {
@@ -522,19 +517,13 @@ it('a workbook that new data replaced is back when they are undone, and is said 
   // what a real .xlsb has, which no reader here takes for cells
   const [name] = Object.keys(zip).filter((n) => n.endsWith('.xlsb'))
   zip[name!] = strToU8('not a workbook of XML')
-  const opened = await open(zipSync(zip))
-  const { doc } = opened
-  let { base } = opened
-  const changed: string[] = []
+  const { doc, base } = await open(zipSync(zip))
+  const saver = saverOnto(base)
+  let last = base.bytes
   const save = async () => {
-    const saved = await savePptxOnto(structuredClone(doc), base)
-    base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
-    changed.push(
-      Object.keys(unzipSync(saved.bytes))
-        .filter((n) => n.endsWith('.xlsb'))
-        .join(),
-    )
-    return exportLosses(saved.notice).workbooks ?? 0
+    const saved = await saver(structuredClone(doc), {})
+    last = saved.bytes
+    return saved.workbooks ?? 0
   }
   const books = Object.keys(zip).filter((n) => n.endsWith('.xlsb'))
   const charts = doc.pages.flatMap((p) => chartsIn(p.elements))
@@ -547,8 +536,8 @@ it('a workbook that new data replaced is back when they are undone, and is said 
   expect(await save()).toBe(0)
   charts.forEach((el, i) => (el.chart = structuredClone(was[i]!)))
   expect(await save()).toBe(0)
-  expect(changed.at(-1)!.split(',')).toHaveLength(books.length)
-  const after = unzipSync(base.bytes)
+  const after = unzipSync(last)
+  expect(Object.keys(after).filter((n) => n.endsWith('.xlsb'))).toHaveLength(books.length)
   expect(Object.values(after).map((part) => strFromU8(part))).toContain('not a workbook of XML')
 })
 
@@ -658,10 +647,8 @@ it('a changed value undone after a save is saved again in a chart that came with
 })
 
 it('undoing slide deletion keeps both cached charts without creating or reporting a workbook', async () => {
-  const { doc, base } = await cachedDeck()
-  doc.pages.pop()
-  const first = await savePptxOnto(doc, base)
-  const saved = await savePptxOnto(base.snapshot, { ...first, snapshot: doc })
+  const { base } = await cachedDeck()
+  const saved = await savePptxOnto({ ...base.snapshot, show: { loop: true } }, base)
   const back = await importPptx(saved.bytes)
   expect(back.doc.pages.map((p) => chartsIn(p.elements)[0]?.chart.series[0]?.values)).toEqual([
     [4.3],
@@ -674,7 +661,7 @@ it('undoing slide deletion keeps both cached charts without creating or reportin
       expect(strFromU8(xml)).not.toContain('externalData')
 })
 
-it('undoing a slide deletion warns instead of borrowing a lookalike chart’s workbook', async () => {
+it('undoing a slide deletion after a save keeps the workbook of each of two charts alike', async () => {
   const opened = await openPptx(await createBlankPptx())
   insertBlankSlide(opened, 0)
   for (const index of [0, 1])
@@ -705,20 +692,17 @@ it('undoing a slide deletion warns instead of borrowing a lookalike chart’s wo
   }
   const { doc, base } = await open(zipSync(zip))
   doc.pages.pop()
-  const first = await savePptxOnto(doc, base)
-  const saved = await savePptxOnto(base.snapshot, {
-    bytes: first.bytes,
-    source: first.source,
-    snapshot: doc,
-  })
+  const saver = saverOnto(base)
+  await saver(doc, {})
+  const saved = await saver(base.snapshot, {})
   const parts = unzipSync(saved.bytes)
   const sheets = Object.entries(parts)
     .filter(([path]) => path.endsWith('.xlsx'))
     .map(([, bytes]) => strFromU8(unzipSync(bytes)[sheet]!))
   expect(sheets).toHaveLength(2)
   expect(sheets.filter((xml) => xml.includes('<f>F2*2</f>'))).toHaveLength(1)
-  expect(sheets.filter((xml) => xml.includes('<c r="B2"><v>4.3</v></c>'))).toHaveLength(1)
-  expect(exportLosses(saved.notice).workbooks).toBe(1)
+  expect(sheets.filter((xml) => xml.includes('<f>F2/2</f>'))).toHaveLength(1)
+  expect(saved.workbooks).toBe(0)
 })
 
 it('a chart pasted from another deck has a new workbook, and the save says so once', async () => {
@@ -772,14 +756,15 @@ it('one of two values put back after separate saves has its formula again, also 
     ([path, part]) => /chart\d+\.xml$/.test(path) && strFromU8(part).includes("'Sheet1'!$B$2"),
   )
   expect(quoted).toHaveLength(3)
-  let { doc, base } = await open(zipSync(zip))
+  const { doc: opened, base } = await open(zipSync(zip))
+  let doc = opened
+  let last = base.bytes
   /** the cells B2 and B3 of each chart's workbook after a save: a formula or a value */
   const saved = async (change: (chart: ChartElement['chart']) => void) => {
     doc = structuredClone(doc)
     change(chartsIn(doc.pages[0]!.elements)[0]!.chart)
-    const { bytes, source } = await savePptxOnto(structuredClone(doc), base)
-    base = { bytes, source, snapshot: structuredClone(doc) }
-    return Object.entries(unzipSync(bytes))
+    last = (await savePptxOnto(structuredClone(doc), base)).bytes
+    return Object.entries(unzipSync(last))
       .filter(([path]) => path.endsWith('.xlsx'))
       .map(([, book]) =>
         [
@@ -801,5 +786,5 @@ it('one of two values put back after separate saves has its formula again, also 
   expect(await saved((chart) => (chart.title = 'Later'))).toEqual(['9,8', whole, whole])
   expect(await saved(put(1, 5))).toEqual(['9,B30*2', whole, whole])
   expect(await saved(put(0, 1))).toEqual([whole, whole, whole])
-  expect((await chartsOf(base.bytes)).flat().join()).toContain('Later')
+  expect((await chartsOf(last)).flat().join()).toContain('Later')
 })

@@ -202,7 +202,7 @@
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "Each page becomes one PDF page, sized at 96 pixels to the inch, so an A4 or US Letter design is a real A4 or Letter page. Text is selectable unless another element covers it or its font cannot be embedded. The notice names missing fonts. Links stay clickable.",
+        "Each page becomes one PDF page, sized at 96 pixels to the inch, so an A4 or US Letter design is a real A4 or Letter page. Text is selectable unless another element covers it or its font cannot be embedded. The notice names missing fonts. Links stay clickable, and the PDF has the tags, language and alternative text a screen reader needs.",
         "HTML and SVG exports embed the fonts they can and name the others."
       ],
       "src": [

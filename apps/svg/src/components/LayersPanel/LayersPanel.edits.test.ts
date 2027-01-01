@@ -59,7 +59,7 @@ describe('Layers panel edits', () => {
     vi.restoreAllMocks()
   })
 
-  it('a click selects a layer and Shift-click adds it or takes it out', () => {
+  it('a click selects a layer and Shift- or Ctrl-click adds it or takes it out', () => {
     const { editor, row } = setup()
     fireEvent.click(row('a'))
     expect(editor.selection.selectedIds).toEqual(['a'])
@@ -67,6 +67,10 @@ describe('Layers panel edits', () => {
     expect(editor.selection.selectedIds).toEqual(['a', 'b'])
     fireEvent.click(row('a'), { shiftKey: true })
     expect(editor.selection.selectedIds).toEqual(['b'])
+    fireEvent.click(row('a'), { ctrlKey: true })
+    expect(editor.selection.selectedIds).toEqual(['b', 'a'])
+    fireEvent.click(row('b'), { metaKey: true })
+    expect(editor.selection.selectedIds).toEqual(['a'])
   })
 
   it('a double-click renames the layer on Enter, as one undo step; Escape keeps the name', async () => {
