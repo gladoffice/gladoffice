@@ -144,10 +144,10 @@
     if (!link) return
     untrack(() => {
       ui.templateLink = undefined
+      // a tab that is not open (a reload, a shared link) is dropped
+      const own = splitOrigin(link.params ?? '', (id) => !!findTab(id))
+      origin = own.origin
       if (!link.id) {
-        // a tab that is not open (a reload, a shared link) is dropped
-        const own = splitOrigin(link.params ?? '', (id) => !!findTab(id))
-        origin = own.origin
         const filters = knownFilters(own.params)
         // Back from a preview over the gallery: the same filters keep the gallery's place
         if (!galleryOpen) seeAll(filters)
@@ -226,6 +226,8 @@
   let templateSession = 0
   const left = () => {
     templateSession += 1
+    // what a preview without the gallery was opened for ends with it
+    if (!galleryOpen) origin = {}
   }
   /** each opening of the gallery or a preview: a choice holds only until the next one (review r6) */
   let templateOpenings = 0
@@ -255,7 +257,9 @@
     // Keep the current preview while the user acts on it.
     if (linked) return
     // its depth from the entry it is pushed over, once a pending Back has landed
-    historyPush(templateHref(meta.id), () => ({ templateDepth: templateDepth() + 1 }))
+    historyPush(withOrigin(templateHref(meta.id), origin), () => ({
+      templateDepth: templateDepth() + 1,
+    }))
     linked = meta
     templateOpenings += 1
   }
@@ -373,6 +377,7 @@
           library={galleryLibrary}
           onOpen={open}
           onClose={closePreview}
+          address={(href) => withOrigin(href, origin)}
           {stylePicker}
         />
       {/if}
@@ -444,7 +449,6 @@
     galleryOpen = false
     left()
     leaveLink()
-    origin = {}
   }}
 >
   <!-- the gallery's own heading names it -->

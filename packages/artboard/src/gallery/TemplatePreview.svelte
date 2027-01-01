@@ -38,6 +38,7 @@
     actions,
     pageActions,
     onLink,
+    address = (href) => href,
   }: {
     meta: TemplateMeta
     template: Template | null
@@ -84,7 +85,10 @@
     pageActions?: Snippet<[number]>
     /** in an editor: a fact's link filters the editor's library in place of the address */
     onLink?: (filters: Partial<GalleryFilters>) => void
+    /** in the shell: a gallery address with what the gallery was opened for */
+    address?: (href: string) => string
   } = $props()
+  const linkTo = (filters: Partial<GalleryFilters>) => address(galleryHref(filters))
 
   /** a fact's link: its address, or in an editor the library filtered in place */
   const follow = (filters: Partial<GalleryFilters>) => (e: MouseEvent) => {
@@ -162,8 +166,7 @@
   <div>
     <dt class="fact-label">{label}</dt>
     <dd class="fact-value">
-      {#if filters}<a href={galleryHref(filters)} onclick={follow(filters)} class="fact-link"
-          >{value}</a
+      {#if filters}<a href={linkTo(filters)} onclick={follow(filters)} class="fact-link">{value}</a
         >{:else}{value}{/if}
     </dd>
   </div>
@@ -319,7 +322,7 @@
             <dt class="fact-label">{t('Made with')}</dt>
             <dd>
               <a
-                href={galleryHref({ authors: [meta.author] })}
+                href={linkTo({ authors: [meta.author] })}
                 onclick={follow({ authors: [meta.author] })}
                 class="author-link">{meta.author}</a
               >
@@ -333,7 +336,7 @@
               {#each styles as style (style.id)}
                 {#if style.name}
                   <a
-                    href={galleryHref({ style: style.id })}
+                    href={linkTo({ style: style.id })}
                     onclick={follow({ style: style.id })}
                     class="fact-link">{style.name}</a
                   >
@@ -352,7 +355,7 @@
               {#each uses as use (use.id)}
                 {#if use.name}
                   <a
-                    href={galleryHref({ uses: [use.id] })}
+                    href={linkTo({ uses: [use.id] })}
                     onclick={follow({ uses: [use.id] })}
                     class="fact-link">{use.name}</a
                   >
@@ -368,7 +371,7 @@
       {#if loc.tags.length > 0}
         <div class="tags">
           {#each loc.tags.slice(0, 8) as tag, i (i)}
-            <a href={galleryHref({ tag })} onclick={follow({ tag })} class="tag">{tag}</a>
+            <a href={linkTo({ tag })} onclick={follow({ tag })} class="tag">{tag}</a>
           {/each}
         </div>
       {/if}

@@ -67,7 +67,10 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
   `new` (they share the code that reads and writes it) but have no mode dropdown.
 - The template gallery also takes `project=astro` or `project=hugo`, without `new` or `insert`: a
   website template chosen there opens as a website with articles (site-content.md, 1); any other
-  template opens as always. Test: `the template gallery keeps the project a new website is for`
+  template opens as always. A preview opened from the gallery has it in its address
+  (`#/templates/<id>?project=hugo`) and its links in theirs, so a tag's link and a reload keep it; a
+  card's own link, which a person shares, has none. Tests: `a new website's project stays through a preview, its links
+and a reload` (`apps/web/tests/components/template-shelf.test.ts`), `the template gallery keeps the project a new website is for`
   (`apps/web/tests/libraries.test.ts`).
 - An unknown parameter or value is ignored and dropped from the address once the library has
   loaded. Every change of category or search replaces the address (`history.replaceState`),
