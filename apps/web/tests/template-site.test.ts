@@ -460,8 +460,11 @@ describe('template site build', () => {
       'src/search',
       'src/library',
       'assets/img/thumb',
+      'assets/img/offline-thumb',
     ])
       mkdirSync(join(pkg, folder), { recursive: true })
+    // only the desktop app's offline mode asks for these, from their own site
+    writeFileSync(join(pkg, 'assets', 'img', 'offline-thumb', 'sea.webp'), 'o')
     writeFileSync(join(pkg, 'assets', 'img', 'sea.webp'), 'x')
     writeFileSync(join(pkg, 'assets', 'img', 'thumb', 'sea.webp'), 't')
     const own = join(root, 'dist', 'templates')

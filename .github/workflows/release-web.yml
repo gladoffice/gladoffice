@@ -158,7 +158,7 @@ jobs:
           GLADOFFICE_SITE_URL: https://gladoffice.com/
           GLADOFFICE_USERCONTENT_URL: https://usercontent.gladoffice.com/
           GLADOFFICE_TEMPLATES_URL: https://tmpl0.gladoffice.com/
-          GLADOFFICE_IMAGES_URL: https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/
+          GLADOFFICE_IMAGES_URL: https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/,https://img3.gladoffice.com/
           GLADOFFICE_FONTS_URL: https://font0.gladoffice.com/,https://font1.gladoffice.com/
           GLADOFFICE_STYLES_THUMBS_URL: https://thumb0.gladoffice.com/
           GLADOFFICE_STYLES_PREVIEWS_URL: https://preview0.gladoffice.com/
@@ -390,7 +390,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          sites="dist-font:gladoffice-font0 dist-font1:gladoffice-font1 dist-img:gladoffice-img0 dist-img1:gladoffice-img1 dist-img2:gladoffice-img2 dist-tmpl:gladoffice-tmpl0 dist-styles-thumb:gladoffice-thumb0 dist-styles-preview:gladoffice-preview0 dist-usercontent:gladoffice-usercontent"
+          sites="dist-font:gladoffice-font0 dist-font1:gladoffice-font1 dist-img:gladoffice-img0 dist-img1:gladoffice-img1 dist-img2:gladoffice-img2 dist-img3:gladoffice-img3 dist-tmpl:gladoffice-tmpl0 dist-styles-thumb:gladoffice-thumb0 dist-styles-preview:gladoffice-preview0 dist-usercontent:gladoffice-usercontent"
           configs="wrangler.styles.toml wrangler.help.toml wrangler.docs.toml wrangler.toml"
           for site in $sites; do
             test -d "${site%%:*}" || { echo "::error::no folder ${site%%:*} in the build"; exit 1; }
@@ -413,7 +413,7 @@ jobs:
           for attempt in 1 2 3; do
             if node tools/release-manifest.mjs --check https://gladoffice.com/ https://tmpl0.gladoffice.com/ \
               https://img0.gladoffice.com/ https://img1.gladoffice.com/ https://img2.gladoffice.com/ \
-              https://font0.gladoffice.com/ https://font1.gladoffice.com/ https://thumb0.gladoffice.com/ \
+              https://img3.gladoffice.com/ https://font0.gladoffice.com/ https://font1.gladoffice.com/ https://thumb0.gladoffice.com/ \
               https://preview0.gladoffice.com/ https://usercontent.gladoffice.com/ \
               --manifest gladoffice-web-manifest.txt &&
               # the app's files again, those of earlier releases among them

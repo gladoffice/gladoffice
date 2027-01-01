@@ -756,7 +756,7 @@ test("the tool's table of deployed folders is the runbook's and the Workers'", (
   const rows = [
     ...runbook.matchAll(/^\| `(dist[a-z0-9-]*)\/`\s*\|\s*([a-z0-9]+(?:\.[a-z0-9-]+)+)/gm),
   ]
-  assert.equal(rows.length, 13, 'the table of step 5 lists thirteen folders')
+  assert.equal(rows.length, 14, 'the table of step 5 lists fourteen folders')
   const documented = Object.fromEntries(rows.map((row) => [row[1], `https://${row[2]}/`]))
   assert.deepEqual(SITES, documented)
   assert.deepEqual(DEPLOYED_FOLDERS, Object.keys(SITES))

@@ -16,7 +16,7 @@ addon), so the page's CSP can close everything else (decided 2026-10-17).
 
 `connect-src 'self' blob:` and the sites
 (`https://tmpl0.gladoffice.com https://img0.gladoffice.com https://img1.gladoffice.com
-https://img2.gladoffice.com https://font0.gladoffice.com https://font1.gladoffice.com`), which also appear in `img-src` (pictures) and `font-src`
+https://img2.gladoffice.com https://img3.gladoffice.com https://font0.gladoffice.com https://font1.gladoffice.com`), which also appear in `img-src` (pictures) and `font-src`
 (fonts). `BASE_CSP` and `siteCsp` in `apps/desktop/scripts/app-web.mjs` make it; the main
 process serves it on every `app://` response without Tauri's `ipc:` and
 `http://ipc.localhost`, which only the mobile app still uses (`desktopCsp` in

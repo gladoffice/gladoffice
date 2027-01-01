@@ -97,9 +97,11 @@ export function writeTemplateFiles(
   if (pictures) {
     // the pictures, and their thumbnails in img/thumb/ (architecture.md, Pictures site)
     const img = resolve(templatesPackage, 'assets', 'img')
-    mkdirSync(resolve(outDir, 'img'))
-    cpSync(img, resolve(outDir, 'img'), { recursive: true })
-    for (const entry of readdirSync(img, { withFileTypes: true, recursive: true }))
+    const to = resolve(outDir, 'img')
+    // the offline thumbnails are for a picture site of their own only (writePictureSites)
+    const offline = resolve(img, 'offline-thumb')
+    cpSync(img, to, { recursive: true, filter: (from) => resolve(from) !== offline })
+    for (const entry of readdirSync(to, { withFileTypes: true, recursive: true }))
       if (entry.isFile()) files++
   }
   const shards = resolve(templatesPackage, 'generated', 'translations')

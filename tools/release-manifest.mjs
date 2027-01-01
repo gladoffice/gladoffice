@@ -50,6 +50,7 @@ export const SITES = Object.freeze({
   'dist-img': 'https://img0.gladoffice.com/',
   'dist-img1': 'https://img1.gladoffice.com/',
   'dist-img2': 'https://img2.gladoffice.com/',
+  'dist-img3': 'https://img3.gladoffice.com/',
   'dist-font': 'https://font0.gladoffice.com/',
   'dist-font1': 'https://font1.gladoffice.com/',
   'dist-styles-thumb': 'https://thumb0.gladoffice.com/',
