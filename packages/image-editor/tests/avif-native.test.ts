@@ -103,6 +103,17 @@ describe('AVIF encoding, native or WASM', () => {
     expect(bridge.warn).not.toHaveBeenCalled()
   })
 
+  it('a graphic encodes natively when the WASM encoder is missing or fails', async () => {
+    bridge.caps = { ...CAPS, imageEncode: ['avif'] }
+    const missing = async () => {
+      throw new Error('avif_enc.wasm is missing')
+    }
+    bridge.invoke.mockResolvedValue(NATIVE)
+    expect(await encodeAvif(mixed(400, 600, 80), 60, missing)).toBe(NATIVE)
+    bridge.invoke.mockRejectedValue(new Error('no such command'))
+    await expect(encodeAvif(mixed(400, 600, 80), 60, missing)).rejects.toThrow('is missing')
+  })
+
   it('pixels nobody sees count as smooth, whatever their colour', async () => {
     bridge.caps = { ...CAPS, imageEncode: ['avif'] }
     expect(await encodeAvif(mixed(400, 600, 0, 0), 60, async () => WASM)).toBe(WASM)
