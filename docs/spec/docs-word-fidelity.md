@@ -1714,7 +1714,7 @@ where the lines of the text break. Lines and fill (`w:shd`) begin at the first l
 The indents, the first line and the border may each come from the style or from the paragraph.
 Inside a table cell the lines stand in the cell's margin.
 
-Not yet: list items, whose lines begin at the margin; paragraphs in a frame and in a header or
+Not yet: list items, whose lines begin at the margin while their text keeps its indent; paragraphs in a frame and in a header or
 footer, whose text is still 4 px inside the lines.
 
 Tests: `apps/docs/tests/para-border-reset.test.ts` (`stands outside the indents, with a hanging first

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { DocDefaults, ParsedDocFull, StyleDisplay, StyleInfo } from '@gladoffice/docx-engine'
 import { darkPageColor } from '@gladoffice/docs-core/editor/dark-page'
-import { paraBorderCss } from '@gladoffice/docs-core/editor/hf-dom'
+import {
+  paraBorderCss,
+  paraBorderPadding,
+  paraBorderPaddingDecls,
+} from '@gladoffice/docs-core/editor/hf-dom'
 import {
   firstLineDecls,
   paraBoxDecls,
@@ -42,6 +46,12 @@ export function styleIndentRules(styleId: string, d: StyleDisplay): string[] {
     })
     const decls = [...sides, ...paraBoxDecls(true)].join(';')
     rules.push(`.doc-page ${s}:not(${LIST_LINES}, .doc-para-frame) { ${decls} }`)
+    const drawn = (['l', 'r'] as const).filter((side) => d.borderSides?.[side]).join('')
+    const inside = paraBorderPaddingDecls(paraBorderPadding(drawn)).join(';')
+    if (inside)
+      rules.push(
+        `:is(.page-hf-editor ${s}:not(${LIST_LINES}), .doc-page ${s}.doc-para-frame) { ${inside} }`,
+      )
   }
   return rules
 }

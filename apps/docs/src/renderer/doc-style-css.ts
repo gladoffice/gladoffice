@@ -978,6 +978,8 @@ export function docStyleCss(parsed: ParsedDocFull): string {
         decls.push(`border-${side}:${css}`)
         darkDecls.push(`border-${side}:${darkPageBorderCss(css)}`)
       }
+      // the room at the sides is styleIndentRules': a list item's is its indent
+      drawn = drawn.replace(/[lr]/g, '')
       decls.push(...paraBorderPaddingDecls(paraBorderPadding(drawn, d.borderSides)))
     }
     // the static sheet guesses italic for h4-h6 (Word's built-in defaults);

@@ -44,7 +44,11 @@ describe('docStyleCss paragraph borders', () => {
     const boxed = docStyleCss(
       parsedWith('Box', { borderSides: { t: { spacePt: 1 }, l: { spacePt: 4 }, b: {}, r: {} } }),
     )
-    expect(boxed).toContain('padding-top:1pt;padding-right:4px;padding-bottom:0;padding-left:4px }')
+    expect(boxed).toContain('padding-top:1pt;padding-bottom:0 }')
+    // not on list items, whose left padding is their indent
+    expect(boxed).toContain(
+      '[data-style="Box"].doc-para-frame) { padding-right:4px;padding-left:4px }',
+    )
   })
 
   it("a style's side lines and fill stand outside the text, whatever indent the paragraph has", () => {
