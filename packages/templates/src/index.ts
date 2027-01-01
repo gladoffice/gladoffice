@@ -414,6 +414,8 @@ const pictures: PictureLibrary = {
   choose: async (...args) => (await import('./picture-library')).pictureLibrary.choose(...args),
   candidates: async (...args) =>
     (await import('./picture-library')).pictureLibrary.candidates(...args),
+  search: async (...args) => (await import('./picture-library')).pictureLibrary.search!(...args),
+  describe: async (...args) => (await import('./picture-library')).describePicture(...args),
   url: (name, options) => pictureUrl(name, options),
 }
 

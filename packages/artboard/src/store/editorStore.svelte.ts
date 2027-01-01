@@ -25,7 +25,7 @@ import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { addComment, deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
-import { takePicture } from '../utils/crop'
+import { takePicture, type NewPicture } from '../utils/crop'
 import { copyPages, type ScaleContent } from '../utils/resize'
 import { foldAfter, resizeFolded } from '../fold/fold'
 import type { PageFold } from '../types-fold'
@@ -752,9 +752,9 @@ class EditorStore extends Steps {
    * `picture` names a library picture the user chose (editors.md, Library pictures), marked as
    * chosen by hand, else it is the user's own; `asset`: the SVG sample (svg-asset-library.md, 13)
    */
-  setImageSource(ids: string[], src: string, aspect: number, picture?: string, asset?: string) {
+  setImageSource(ids: string[], ...picture: NewPicture) {
     this.updateElements(ids, (el) => {
-      if (el.type === 'image') takePicture(el, src, aspect, picture, asset)
+      if (el.type === 'image') takePicture(el, ...picture)
     })
   }
 

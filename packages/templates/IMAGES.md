@@ -720,7 +720,8 @@ gzip** as the file is written (with its closing newline), half the file budget, 
 its tokens: the folded concepts of its positions after the lexicon expansion, and their
 singulars (`textures` → `texture`); a picture has a keyword token when one of its keyword
 positions is listed under it. Never for a ranking, a restyle or a browse without a query.
-The CLI reads every shard. Every file stays within **48 KB gzip** (docs/spec/quality.md, Budgets); a shard the new
+The CLI reads every shard. What each picture shows, as an alternative text, is in
+`alt.<lang>.<n>.json` (docs/spec/document-accessibility.md, Part G). Every file stays within **48 KB gzip** (docs/spec/quality.md, Budgets); a shard the new
 fields push over it is split (`<group>-2.json`…, all parts listed for the group). Tests:
 `the browser index lists library pictures in the shard of each of their groups`, `rows
 decode to the record they came from`, `every picture is in the browser index with its
