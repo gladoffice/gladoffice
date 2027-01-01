@@ -2,7 +2,7 @@
 
 # @gladoffice/templates
 
-The design template library: about 12,300 templates (`templates/<id>.json`) with their
+The design template library: about 13,000 templates (`templates/<id>.json`) with their
 categories, search data, translations, styles, looks, occasions and uses, the picture
 library, and the validator, render and import tools. The document format and search engine
 are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick`.

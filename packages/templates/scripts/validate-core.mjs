@@ -184,15 +184,7 @@ export const CATEGORY_SIZES = {
  * each with the one other size it may have.
  * Remove an id when its size or category is fixed (a test fails on one that passes).
  */
-export const SIZE_PENDING = new Map([
-  ['vertical-post-entre-rios-cloud-ronda-g11087', '1296x1728'],
-  // websites whose height is not the first screen's 900: only `height` changes there
-  ['website-courtyard-game-nights-g8576', '1440x4000'],
-  ['website-parcel-three-studio-g8573', '1440x4000'],
-  ['website-small-stops-nairobi-g10087', '1440x1024'],
-  ['website-weather-lantern-days-g8569', '1440x4000'],
-  ['website-xian-small-shop-ledger-g10091', '1440x1024'],
-])
+export const SIZE_PENDING = new Map([['vertical-post-entre-rios-cloud-ronda-g11087', '1296x1728']])
 
 /** Whether `<width>x<height>` is one of `sizes`. */
 const sizeAllowed = (sizes, width, height) => sizes.includes(`${width}x${height}`)
