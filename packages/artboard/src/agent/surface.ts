@@ -121,6 +121,7 @@ import {
   type StylePromptKind,
 } from '../stylepicker/types'
 import type { DesignItems } from '../restyle/service'
+import { isRtlDocument } from '../layout/direction'
 import { aiMakes } from '@gladoffice/platform/ai-makes'
 import { toBase64 } from '@gladoffice/platform/base64'
 
@@ -975,8 +976,7 @@ export function createArtboardAgentSurface(
             )
           const count = built.doc.pages.length
           const summary = `Described design (${count} ${deck() ? 'slide' : 'page'}${count === 1 ? '' : 's'})`
-          // a website's or app's pages become auto layout, as templates are, so the export
-          // reflows with CSS instead of shrinking the 1440 px page (responsive-web.md)
+          // a website's or app's pages become auto layout: the export reflows (responsive-web.md)
           const kind = resolveKind(store.doc)
           let moved = 0
           const pages =
@@ -986,7 +986,7 @@ export function createArtboardAgentSurface(
                     { ...p, height: p.height ?? built.doc.height },
                     built.doc.width,
                     storedMeasure,
-                    { kind },
+                    { kind, rtl: isRtlDocument(built.doc) },
                   )
                   moved += c.moved.length
                   return c.page

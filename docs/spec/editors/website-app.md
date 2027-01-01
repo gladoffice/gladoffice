@@ -682,7 +682,8 @@ opens inside the window`).
 - **Keys.** Shift+A adds auto layout to the selection: one group is converted; several
   elements are grouped first, in the same undo step. With one element inside auto layout
   selected, the arrow keys move it earlier (Left, Up) or later (Right, Down) instead of
-  nudging it.
+  nudging it. On a right-to-left page Left and Right change places, as its rows run to the left
+  (`on a right-to-left page the left arrow moves a child later, the way the row runs`).
 - **Bundles.** The Layout popover and the width switch load when first shown (dynamic
   imports); nothing is added to the initial JavaScript.
 - **Acceptance** (`packages/artboard/src/components/responsive/ops.test.ts`): `a desktop

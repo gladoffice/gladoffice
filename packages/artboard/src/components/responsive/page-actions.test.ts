@@ -69,7 +69,7 @@ describe('Make page responsive', () => {
     expect(editor.past.length).toBe(depth + 1)
     expect(lastToast()).toBeNull()
     // a website converts with website breakpoints
-    expect(vi.mocked(convertPage).mock.calls[0]![3]).toEqual({ kind: 'site' })
+    expect(vi.mocked(convertPage).mock.calls[0]![3]).toEqual({ kind: 'site', rtl: false })
     editor.undo()
     expect(editor.doc.pages[0]).toEqual(before.pages[0])
     expect(editor.page.autoLayout).toBeUndefined()
@@ -81,8 +81,23 @@ describe('Make page responsive', () => {
     await fireEvent.click(
       document.querySelector('[data-command="responsive.page-layout.Make page responsive"]')!,
     )
-    expect(vi.mocked(convertPage).mock.calls[0]![3]).toEqual({ kind: 'app' })
+    expect(vi.mocked(convertPage).mock.calls[0]![3]).toEqual({ kind: 'app', rtl: false })
     expect(editor.page.autoLayout).toBeDefined()
+  })
+
+  it('a right-to-left page keeps its row: the first child is the one at the right', async () => {
+    const word = (id: string, x: number, words: string) => ({
+      ...text(id, x, 100, 200, 30),
+      text: words,
+    })
+    load([word('a', 900, 'الرئيسية'), word('b', 500, 'منتجاتنا'), word('c', 100, 'اتصل بنا')])
+    render(PageLayoutButton)
+    await fireEvent.click(
+      document.querySelector('[data-command="responsive.page-layout.Make page responsive"]')!,
+    )
+    const ids = JSON.stringify(editor.page.elements).match(/"id":"[abc]"/g)
+    expect(ids).toEqual(['"id":"a"', '"id":"b"', '"id":"c"'])
+    expect(findElement(editor.page, 'a')!.x).toBeGreaterThan(findElement(editor.page, 'c')!.x)
   })
 
   it('refuses a page that would drift more than 2 px, says so and changes nothing', async () => {
@@ -141,6 +156,7 @@ describe('Add auto layout', () => {
       expect(vi.mocked(setAutoLayout).mock.calls[0]![4]).toEqual({
         kind,
         designWidth: kind === 'app' ? 390 : 1440,
+        rtl: false,
       })
       editor.undo()
       expect((findElement(editor.page, 'g') as GroupElement).autoLayout).toBeUndefined()

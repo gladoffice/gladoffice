@@ -23,6 +23,7 @@ import {
 } from './ops'
 import { preview } from './preview.svelte'
 import { convertPage } from '../../layout/convert'
+import { isRtlDocument } from '../../layout/direction'
 import { storedMeasure } from './measure'
 
 /** the open page replaced by `fn(page)`, one undo step (the store relays it out) */
@@ -64,6 +65,7 @@ export function toggleAutoLayout(id: string, on: boolean): boolean {
     setAutoLayout(p, id, on, storedMeasure, {
       kind: preview.kind === 'app' ? 'app' : 'site',
       designWidth: editor.doc.width,
+      rtl: isRtlDocument(editor.doc),
     }),
   )
 }
@@ -156,6 +158,7 @@ export function convertOpenPage(): boolean {
   if (!page || page.autoLayout) return false
   const { page: next, drift } = convertPage(page, editor.doc.width, storedMeasure, {
     kind: preview.kind === 'app' ? 'app' : 'site',
+    rtl: isRtlDocument(editor.doc),
   })
   if (drift > 2) return false
   return commit(() => next)
