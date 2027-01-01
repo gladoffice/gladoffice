@@ -229,7 +229,10 @@ test('an .odt with a hidden section keeps its text hidden through an edit and a 
   const frame = await docs(page)
   await expect(content(frame)).toContainText(PROBE)
   await expect(content(frame).getByText('Secret price')).toBeHidden()
-  await expect(frame.getByText(/odt-hidden-section \(Prices\)/)).toBeVisible()
+  // the section goes, its text stays hidden: the notes say the one and not the other
+  const notes = frame.getByText(/Format conversion notes: /)
+  await expect(notes).toContainText('some content was simplified or left out')
+  await expect(notes).not.toContainText('may now show')
   await content(frame).click()
   await page.keyboard.press('ControlOrMeta+End')
   await page.keyboard.type(EDIT)
