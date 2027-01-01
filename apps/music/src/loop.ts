@@ -8,10 +8,10 @@ import {
   beatAt,
   secondsAt,
   TICKS_PER_QUARTER,
-  type Arrangement,
+  type ArrangedTime,
   type MusicDoc,
 } from '@gladoffice/music-core'
-import { arrangementOf } from './score-read'
+import { arrangedTime } from './score-read'
 
 /** A bar selection: the bar clicked first and the bar clicked last. */
 export interface BarSelection {
@@ -61,7 +61,7 @@ export function displayBars(doc: MusicDoc): { section: string; bar: number }[] {
  * after that.
  */
 export function loopRange(doc: MusicDoc, range: BarRange | null): TimeRange {
-  const arrangement = arrangementOf(doc)
+  const arrangement = arrangedTime(doc)
   const played = arrangement.bars
   if (!played.length) return { start: 0, end: 0 }
   const end = played.at(-1)!
@@ -119,7 +119,7 @@ export const wrapSample = (at: number, { first, length }: SampleLoop): number =>
 
 /** The written bars a time range covers. */
 export function barsAt(doc: MusicDoc, range: TimeRange): BarRange | null {
-  const arrangement = arrangementOf(doc)
+  const arrangement = arrangedTime(doc)
   const played = arrangement.bars
   const from = beatAt(arrangement, range.start)
   const to = beatAt(arrangement, range.end)
@@ -136,7 +136,7 @@ export function barsAt(doc: MusicDoc, range: TimeRange): BarRange | null {
 }
 
 /** Seconds at `tick` into the timeline's bar `index`: the inverse of `playbackAt`. */
-export function secondsAtTick(arrangement: Arrangement, index: number, tick: number): number {
+export function secondsAtTick(arrangement: ArrangedTime, index: number, tick: number): number {
   const bar = arrangement.bars[index]
   if (!bar) return 0
   return secondsAt(
@@ -150,7 +150,7 @@ export function secondsAtTick(arrangement: Arrangement, index: number, tick: num
  * play it more than once (or not at all: null).
  */
 export function secondsAtBar(
-  arrangement: Arrangement,
+  arrangement: ArrangedTime,
   section: string,
   bar: number,
   tick: number,
@@ -169,7 +169,7 @@ export function secondsAtBar(
  * Locate the playback cursor in the expanded timeline, from the player's seconds; its
  * `bar` names the written bar of the current pass.
  */
-export function playbackAt(arrangement: Arrangement, seconds: number) {
+export function playbackAt(arrangement: ArrangedTime, seconds: number) {
   const beat = beatAt(arrangement, seconds)
   const last = arrangement.bars.at(-1)
   if (last && beat >= last.start + last.beats)
@@ -191,14 +191,14 @@ export function playbackAt(arrangement: Arrangement, seconds: number) {
  */
 export function samePlace(from: MusicDoc, to: MusicDoc): (seconds: number) => number {
   if (from === to) return (seconds) => seconds
-  let sides: [Arrangement, Arrangement] | undefined
+  let sides: [ArrangedTime, ArrangedTime] | undefined
   return (seconds) => {
     if (seconds <= 0) return 0
-    const [here, there] = (sides ??= [arrangementOf(from), arrangementOf(to)])
+    const [here, there] = (sides ??= [arrangedTime(from), arrangedTime(to)])
     const at = playbackAt(here, seconds)
     for (let i = at?.index ?? -1; i >= 0; i--) {
       const own = here.bars[i]!
-      const same = (b: Arrangement['bars'][number]) =>
+      const same = (b: ArrangedTime['bars'][number]) =>
         b.section.id === own.section.id &&
         b.bar === own.bar &&
         b.pass === own.pass &&

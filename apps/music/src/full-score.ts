@@ -6,6 +6,7 @@
  * draws the form as written, each bar with its first pass's accompaniment.
  */
 import {
+  arrange,
   fillTicks,
   grandStaffParts,
   hasClefs,
@@ -31,7 +32,6 @@ import {
   type LaidSystem,
 } from './layout'
 import type { StaffSpec } from './notation'
-import { arrangementOf } from './score-read'
 import { kitKey, type Clef, type StaffEvent } from './staff-events'
 
 interface FullStaff {
@@ -174,7 +174,7 @@ function half(bars: StaffEvent[][], upper: boolean): StaffEvent[][] {
 }
 
 export function fullScore(doc: MusicDoc): FullScore {
-  const arrangement = arrangementOf(doc)
+  const arrangement = arrange(doc)
   const bars = arrangement.bars
   const staves: FullStaff[] = []
   const drums: { track: Track; events: ArrangedEvent[] }[] = []

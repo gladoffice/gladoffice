@@ -9,7 +9,7 @@
   import { readMetronome, readRecordGrid } from './metronome'
   import { openMidi, stepEntry, type Listener } from './midi-in'
   import type { Player } from './player.svelte'
-  import { arrangementOf } from './score-read'
+  import { arrangedTime } from './score-read'
   import { playFailed, type MusicMessage } from './strings'
 
   /**
@@ -111,7 +111,7 @@
     const at = currentBar
     const into = voice
     const from =
-      (at && secondsAtBar(arrangementOf(doc), at.section, at.bar, 0, player.position())) ?? 0
+      (at && secondsAtBar(arrangedTime(doc), at.section, at.bar, 0, player.position())) ?? 0
     controller.taking = takeName
     keys = []
     held.clear()

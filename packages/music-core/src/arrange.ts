@@ -436,13 +436,7 @@ interface Pending extends ArrangedEvent {
   note: Played
 }
 
-function notesEvents(
-  doc: MusicDoc,
-  track: Track,
-  bars: TimelineBar[],
-  end: number,
-  fermatas: [number, number][],
-): Pending[] {
+function notesEvents(doc: MusicDoc, track: Track, bars: TimelineBar[], end: number): Pending[] {
   const notes: Played[] = []
   const marks: Mark[] = []
   /** tied notes by voice and pitch */
@@ -471,7 +465,6 @@ function notesEvents(
     }
   })
   marks.sort((a, b) => a.at - b.at)
-  for (const m of marks) if (m.event.art?.includes('fermata')) fermatas.push([m.at, m.at + m.dur])
   const dynamics = levels(marks, end)
   const pedal = pedalSpans(marks, end)
   const words = wordSpans(marks, bars, end)
@@ -894,16 +887,40 @@ function autoEvents(
   return out.sort((a, b) => a.start - b.start)
 }
 
-export function arrange(doc: MusicDoc): Arrangement {
+/** The spans of beats a fermata holds, in any notes track. */
+function fermataSpans(doc: MusicDoc, bars: TimelineBar[]): [number, number][] {
+  const held = (event: NoteEvent) => event.art?.includes('fermata')
+  const marks: Mark[] = []
+  for (const track of doc.tracks) {
+    if (track.kind !== 'notes') continue
+    bars.forEach((t, index) => {
+      const events = barOf(t).notes[track.id]
+      if (!events?.some(held)) return
+      for (const voice of voicesIn(events))
+        voiceNotes(voiceEvents(events, voice), t, index, marks, voice)
+    })
+  }
+  return marks.filter((m) => held(m.event)).map((m) => [m.at, m.at + m.dur])
+}
+
+export type ArrangedTime = Pick<Arrangement, 'bars' | 'tempo'>
+/** When each bar plays, without what plays in it: all a cursor or a loop needs, in a fraction of the time. */
+export function arrangeTime(doc: MusicDoc): ArrangedTime {
   const bars = timeline(doc)
-  const spans = chordSpans(doc, bars)
+  return { bars, tempo: tempoMap(doc, bars, endOf(bars), fermataSpans(doc, bars)) }
+}
+const endOf = (bars: TimelineBar[]) => {
   const last = bars.at(-1)
-  const totalBeats = last ? last.start + last.beats : 0
-  const fermatas: [number, number][] = []
+  return last ? last.start + last.beats : 0
+}
+
+export function arrange(doc: MusicDoc): Arrangement {
+  const { bars, tempo } = arrangeTime(doc)
+  const spans = chordSpans(doc, bars)
+  const totalBeats = endOf(bars)
   const pending = doc.tracks.map((track) =>
-    track.kind === 'notes' ? notesEvents(doc, track, bars, totalBeats, fermatas) : undefined,
+    track.kind === 'notes' ? notesEvents(doc, track, bars, totalBeats) : undefined,
   )
-  const tempo = tempoMap(doc, bars, totalBeats, fermatas)
   const tracks = doc.tracks.map((track, i) => ({
     track,
     events: pending[i] ? realise(pending[i], tempo) : autoEvents(doc, track, bars, spans),
