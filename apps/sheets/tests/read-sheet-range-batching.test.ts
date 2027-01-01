@@ -142,9 +142,9 @@ describe('readSheetRangeMapped: over-cap reads are row-batched', () => {
       freeze = { frozenRows: 1, frozenColumns: 2 },
     ) => {
       const sheet = { ...sheetMeta, freeze }
-      readWorkbookRange.mockClear()
       // nothing indexed yet, so that nothing is drawn
-      readWorkbookRange.mockResolvedValue({ indexedThroughRow: null } as never)
+      const readWorkbookRange = vi.fn(async (_: RangeCall) => ({ indexedThroughRow: null }))
+      vi.stubGlobal('window', { desktopApi: { readWorkbookRange } })
       const view = { startRow, endRow: startRow + 9, startColumn, endColumn: startColumn + 4 }
       await loadFrozenStrips({} as never, { current: state() }, worksheet, sheet, view)
       return readWorkbookRange.mock.calls.map(([{ range }]) => [

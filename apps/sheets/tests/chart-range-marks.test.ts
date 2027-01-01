@@ -99,7 +99,7 @@ it('the lines and the marks of a plot on the second axis are measured by that ax
   expect(lines.map(({ y1, y2 }) => [y1, y2])[0]).toEqual(['88', '232'])
   expect(bars.map(({ y, height }) => [y, height])[0]).toEqual(['88', '144'])
   expect(strokes).toEqual(['60,232 310,232 560,232', '60,88 310,88 560,88'])
-  expect(labels).toEqual(expect.arrayContaining(['40', '500', '1000']))
+  expect(labels).toEqual(expect.arrayContaining(['40', '500', '1,000']))
   // a chart without a second axis has one scale
   expect(render([first, from, to]).strokes[0]).toBe('60,40 310,40 560,40')
 })

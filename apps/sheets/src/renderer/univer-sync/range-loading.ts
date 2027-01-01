@@ -78,6 +78,7 @@ export async function loadFrozenStrips(
     { ...viewportRange, ...rows },
     { ...rows, ...columns },
   ].filter(({ endRow, endColumn }) => endRow >= 0 && endColumn >= 0)
+  if (strips.length === 0) return
   const sheetId = worksheet.getSheetId()
   // once more when the sheet is indexed: its merges come at the end of its part
   const isIndexing = state.decorationsPendingSheets.has(sheetId)
