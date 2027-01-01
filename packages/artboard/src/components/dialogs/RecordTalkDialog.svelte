@@ -5,7 +5,7 @@
   import { locale, t } from '../../i18n'
   import { editor } from '../../store/editorStore.svelte'
   import { CameraChoice } from '../../talk/camera-choice.svelte'
-  import { CAMERA_MB_A_MINUTE, recordingBytes } from '../../talk/camera'
+  import { CAMERA_MB_A_MINUTE, recordingBytes, talkLength } from '../../talk/camera'
   import { TalkRecorder } from '../../talk/recorder.svelte'
   import { shownAt, withRetake } from '../../talk/retake'
   import { SCENE_MIN, VIDEO_MAX } from '../../video/model'
@@ -171,7 +171,8 @@
       unit: 'megabyte',
       maximumFractionDigits: n < 10 ? 1 : 0,
     }).format(n)
-  const tooLong = $derived((recording?.duration ?? 0) > VIDEO_MAX)
+  const length = $derived(recording ? talkLength(editor.doc, recording) : 0)
+  const tooLong = $derived(length > VIDEO_MAX)
 </script>
 
 <Modal {open} onClose={close} title={t('Record the presentation')} width={440}>
@@ -180,7 +181,7 @@
       <div class="kept">
         <span data-talk-kept
           >{t('Recorded: {time}, {size} in this presentation', {
-            time: clock(recording.duration),
+            time: clock(length),
             size: megabytes(recordingBytes(recording) / 1024 ** 2),
           })}</span
         >
