@@ -1770,9 +1770,10 @@ library controls are links to the library route that handle only a plain click`
 (owner decision, 2026-11-25)
 
 - **TypeScript 6 and 7.** The root `typescript` is 6.0.x, `~6.0.3` in every `package.json`:
-  typescript-eslint, knip and svelte-check accept no TypeScript 7 yet and use it. The plain
+  typescript-eslint accepts no TypeScript 7 yet (8.79 asks for less than 6.1), and svelte-check
+  uses the same one. The plain
   `tsc --noEmit` checks inside the `typecheck` scripts run on TypeScript 7, the native
-  compiler, through the `@typescript/native` alias (`npm:typescript@7.0.2`, root
+  compiler, through the `@typescript/native` alias (`npm:typescript@7.1.2`, root
   `devDependencies`) that `tools/tsgo.mjs` starts: `node ../../tools/tsgo.mjs --noEmit`. The
   alias links its own `tsc` into `node_modules/.bin` next to TypeScript 6's, so no script says a
   bare `tsc`. The two `.mjs` tool checks (`tsconfig.tools.json` at the root and in
