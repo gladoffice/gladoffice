@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Latin as it is sung in church, the Italian way (docs/spec/music/singer.md, Spelling rules).
+ae|oe|æ|œ = E
+(?<=^mi_|^ni_)h = K
+h =
+(?<![stx]_?)ti(?=_[V]) = T S IY
+ph = F
+x(?=_c(?:[eiyæœ]|[ao]e)) = K
+(?<=x_)c(?=[eiyæœ]|[ao]e) = SH
+(?<=(?:^|^in_|^co_)e_)x(?=_h?[V]) = G Z
+s_c(?=[eiyæœ]|[ao]e) = SH
+s(?=_[bdgmnlv]) = Z
+c(?=_c_?(?:[eiyæœ]|[ao]e)) = T
+g(?=_g_?[eiyæœ]) = D
+c_h = K
+c(?=_(?:[eiyæœ]|[ao]e)) = T SH
+g_n = N Y
+g(?=_(?:[eiyæœ]|[ao]e)) = D ZH
+qu = K W
+(?<=n_)gu(?=[V]) = G W
+n(?=_(?:[kqx]|[cg](?![eiyæœ]|[ao]e))) = NG
+y = IY
+j = Y
+z = D Z

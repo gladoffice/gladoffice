@@ -15,6 +15,11 @@ const BURST_SECONDS = 0.012
 const BREATH_AFTER_STOP_SECONDS = 0.06
 /** the mouth starts to move this long before a sound begins */
 const AHEAD_SECONDS = 0.025
+/**
+ * A nasal vowel (Klatt 1980): a resonance of the nose and, above it, a gap in the sound, which weakens
+ * the first resonance; the gap lies on the resonance and both cancel in every other sound.
+ */
+const NOSE = { hz: 270, gap: 470, width: 100 }
 /** harmonics up to here decide the level */
 const HEARD_HZ = 4000
 
@@ -53,6 +58,7 @@ interface Pose {
   h: number
   n?: Phone['n']
   damped?: boolean
+  nasal?: boolean
   /** the end of a diphthong: a slow slide */
   slide?: boolean
 }
@@ -81,7 +87,10 @@ function poses(
   }
   // the l of "well" is darker than that of "let"
   if (name === 'L' && !(nextPhone && nextPhone.v > 0.6)) f = phoneOf('DARK').f
-  if (!phone.stop) return [{ from, f, v, h, n, damped, slide: name[0] === '~' }] as Pose[]
+  const slide = name[0] === '~'
+  // the whole of a nasal diphthong is nasal
+  const nasal = phone.nasal || (slide && before?.endsWith('*'))
+  if (!phone.stop) return [{ from, f, v, h, n, damped, nasal, slide }] as Pose[]
   const hiss = nextPhone && !nextPhone.stop ? nextPhone.n : undefined
   const breathed = phone.stop === 'breathed' && !hiss && before !== 'S' && before !== 'SH'
   const length = to - from
@@ -128,8 +137,8 @@ function timeline(body: Body, notes: PhraseNote[]): Pose[] {
       vowelAt = Math.max(begin, seconds)
       run(on, vowelAt - seconds, seconds / sum(on), undefined, held)
     }
-    const { f, v, damped } = body.phoneOf(held)
-    out.push({ from: vowelAt, f, v, h: 0, damped })
+    const { f, v, damped, nasal } = body.phoneOf(held)
+    out.push({ from: vowelAt, f, v, h: 0, damped, nasal })
     // this syllable's last consonants and the next one's first share the end of the note
     const nextOn = next?.on ?? []
     const wanted = sum(off) + sum(nextOn)
@@ -173,6 +182,15 @@ function sing(body: Body, { midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput
   let breathing = 0
   let hissing = 0
   let hiss: NonNullable<Phone['n']> = [5000, 2000, 0]
+  const hasNasals = line.some((pose) => pose.nasal)
+  const noseR = Math.exp((-Math.PI * NOSE.width) / sr)
+  const noseB = 2 * noseR * Math.cos((2 * Math.PI * NOSE.hz) / sr)
+  const noseC = -noseR * noseR
+  let gap = NOSE.hz
+  let nose1 = 0
+  let nose2 = 0
+  let mouth1 = 0
+  let mouth2 = 0
 
   const b = new Float64Array(5)
   const c = new Float64Array(5)
@@ -224,6 +242,10 @@ function sing(body: Body, { midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput
       f[1] = Math.max(f[1]!, f[0]! + 200)
       f[2] = Math.max(f[2]!, f[1]! + 200)
     }
+    // on a high note the gap stays between the first two harmonics: on one it would take the note away
+    if (hasNasals) gap += quick * ((shape.nasal ? Math.max(NOSE.gap, 1.5 * f0) : NOSE.hz) - gap)
+    const gapB = 2 * noseR * Math.cos((2 * Math.PI * gap) / sr)
+    const noseLevel = (1 - noseB - noseC) / (1 - gapB - noseC)
     const damping = pose.damped ? 2.5 : 1
     for (let k = 0; k < 5; k++) {
       const r = Math.exp((-Math.PI * widths[k]! * damping) / sr)
@@ -244,6 +266,7 @@ function sing(body: Body, { midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput
     let noise = 0
     for (let hz = f0, k = 1; hz < HEARD_HZ; hz += f0, k++) {
       let gain = 1
+      if (hasNasals) gain = resonance(hz, NOSE.hz, NOSE.width) / resonance(hz, gap, NOSE.width)
       for (let i = 0; i < 5; i++) gain *= resonance(hz, f[i]!, widths[i]! * damping)
       noise += gain * gain
       if (k === 1) gain *= softness
@@ -283,6 +306,15 @@ function sing(body: Body, { midi, hold, vel, p, sr, n, rng, phrase }: VoiceInput
         const next = (1 - b[k]! - c[k]!) * y + b[k]! * y1[k]! + c[k]! * y2[k]!
         y2[k] = y1[k]!
         y1[k] = next
+        y = next
+      }
+      if (hasNasals) {
+        const next =
+          noseLevel * (y - gapB * mouth1 - noseC * mouth2) + noseB * nose1 + noseC * nose2
+        mouth2 = mouth1
+        mouth1 = y
+        nose2 = nose1
+        nose1 = next
         y = next
       }
       const x = white * hissGain
