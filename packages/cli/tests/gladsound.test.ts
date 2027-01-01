@@ -50,6 +50,8 @@ describe('a gladsound in the CLI', () => {
     const wav = join(dir, 'drop.wav')
     const rendered = await cli(['audio', 'render', path, '--out', wav], dir)
     expect(rendered.code, rendered.stdout + rendered.stderr).toBe(0)
+    // its Info is the document's, and it has no tags beside it to leave out
+    expect(rendered.json().warnings).toBeUndefined()
     const sound = readWav(readFileSync(wav))
     expect(sound.sampleRate).toBe(48000)
     expect(sound.channels[0]!.length).toBeGreaterThan(0.3 * 48000)

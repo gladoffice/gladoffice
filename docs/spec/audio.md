@@ -1141,7 +1141,8 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there"). An apply
   that encodes (with an edit of the sound, or into another format) and `audio render` (each
   `--labels` part too) write through `writeSoundInfo`: the fields the format cannot hold are
-  left out and named in an `info_dropped` warning; a `.gladaudio` keeps
+  left out and named in an `info_dropped` warning (a `.gladsound` or a score has its Info and
+  no tags beside it: nothing is named); a `.gladaudio` keeps
   every field; a FLAC written from a FLAC, by `audio apply` or `audio render`, carries the
   source's application, cue sheet and picture blocks (docs/format/gladaudio.md, Which files
   take Info);
