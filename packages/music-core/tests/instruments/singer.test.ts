@@ -68,6 +68,23 @@ it("the singer's vowels have their resonances where the table says", () => {
   }
 })
 
+it('a nasal vowel has a gap where the plain one is full, and is as loud', () => {
+  const singers = [SINGERS.singer, SINGERS.singerHigh]
+  for (const [i, midi] of [41, 60, 69, 79].entries()) {
+    const voice = singers[i >> 1]!
+    const [plain, nasal] = (['AA', 'AA*'] as const).map((held) =>
+      phrase(vowel(held, midi), { breath: 0 }, voice),
+    ) as [Float64Array, Float64Array]
+    expect(rmsAt(nasal, 0.3, 0.9) / rmsAt(plain, 0.3, 0.9), `${midi}`).toBeCloseTo(1, 0)
+    const sounding = nasal.subarray(0.3 * SR)
+    expect(Math.abs(cents(pitchOf(sounding, mtof(midi)), mtof(midi))), `${midi}`).toBeLessThan(5)
+    if (i) continue
+    const share = (x: Float64Array, hz: number) => band(x, hz, 0.3, 0.9, 8) / rmsAt(x, 0.3, 0.9)
+    expect(share(nasal, 470)).toBeLessThan(0.6 * share(plain, 470))
+    expect(share(nasal, 260)).toBeGreaterThan(share(plain, 260))
+  }
+})
+
 it("the high singer's vowels have a woman's resonances and a softer pulse", () => {
   const high = (held: VowelName, midi: number) =>
     phrase(vowel(held, midi), { breath: 0 }, SINGERS.singerHigh)

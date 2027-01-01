@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+# Swedish (docs/spec/music/singer.md, Spelling rules).
+# words that keep to themselves
+(?<=^o)ch$ = K
+(?<=^ja)g$|(?<=^de)t$ =
+(?<=^[mds])ig$ = EH ~IH
+(?<=^d)e(?=m?$) = AO
+(?<=^(?:d|n|g))u$ = UE
+o(?=m$)|(?<=[V][^V']*)o(?=r$)|(?<=^nå_g)o = AO
+(?<=l)i(?=_g) = IH
+a(?=_re[ns]?$) = A
+(?<=[V][^V']*d)a(?=g$) = AA
+(?<=[V][^V']*h)e(?=t$) = E
+(?<=^k)a(?=n$)|(?<=^h)a(?=n$)|(?<=^m)a(?=n$)|^a(?=tt$) = A
+# hissing and soft consonants; k, g and sk are soft where a word begins
+^(?:stj|skj|sj|sch|sk(?=[eiyäö])) = SH
+sj|sch = SH
+t_ion = SH UW N
+^(?:tj|kj|k(?=[eiyäö])) = X
+^[dghl]j|^g(?=[eiyäö]) = Y
+(?<=[lr]_?)g$ = Y
+g(?=_t) = K
+j = Y
+g_n = NG N
+n_g = NG
+n(?=_k) = NG
+c_k = K
+c(?=[eiy]) = S
+ch = SH
+z = S
+# the last syllable after another vowel is weak: its vowels are short
+(?<=[V][^V']*)a(?=[^V'-]{0,2}$) = A
+(?<=[V][^V']*)i(?=[^V'-]{1,2}$) = IH
+(?<=[V][^V']*)e(?=[^V'-]{0,2}$) = EH
+# a vowel is long before one consonant or none, and before rd and rn, and short before others
+a(?=_[^V'-]_?[V]|[^V'-]?$|r_[dn]) = AA
+å(?=_[^V'-]_?[V]|[^V'-]?$|r_[dn]) = O
+i(?=_[^V'-]_?[V]|[^V'-]?$) = IY
+o(?=_[^V'-]_?[V]|[^V'-]?$|r_[dn]) = UW
+u(?=_[^V'-]_?[V]|[^V'-]?$) = UE
+(?<=^[^V']*)(?<!^b)e(?=_[^V'-]_?[V]|[^V'-]?$) = E
+e|ä = EH
+i = IH
+[åo] = AO
+u|ö = OE
+y = UE

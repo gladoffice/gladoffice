@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Indonesian and Malay (docs/spec/music/singer.md, Spelling rules).
+n_g_g = NG G
+n_g = NG
+n_y = N Y
+sy = SH
+k_h = KH
+n(?=_k) = NG
+c = T SH
+j = D ZH
+# spelling does not tell e from the weak one, which is the more common but in these places
+é|è = E
+(?<=a_)e|e(?=_[ow]|$) = E
+e(?=_[^V'-rlm]{1,2}$) = E
+e(?=_[^V'-]{1,2}_?e_?[^V'-]{0,2}$) = E
+e = AX
