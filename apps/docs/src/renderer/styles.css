@@ -4972,7 +4972,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 .column-resize-handle {
   position: absolute;
   top: 0;
-  right: -2px;
+  inset-inline-end: -2px;
   bottom: -2px;
   width: 4px;
   pointer-events: none;

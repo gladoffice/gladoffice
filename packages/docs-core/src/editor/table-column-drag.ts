@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { EditorView } from '@tiptap/pm/view'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { columnResizingPluginKey } from '@tiptap/pm/tables'
+import { cellAround, columnResizingPluginKey, TableMap } from '@tiptap/pm/tables'
 import { MIN_TABLE_COLUMN_PX, setTableGridAtCell, tableGridAtCell } from './table-sizing'
 
 export const tableColumnDragKey = new PluginKey('docTableColumnDrag')
@@ -106,6 +106,33 @@ function restorePreview(preview: Preview): void {
   for (const col of createdCols) col.remove()
 }
 
+const HANDLE_PX = 5
+
+/**
+ * prosemirror-tables takes the right edge of a cell for its column's end. In a right-to-left
+ * table the end is at the left, so there the border under the pointer is found here, and the
+ * library is kept from looking.
+ */
+function hoverRightToLeft(view: EditorView, event: MouseEvent): boolean {
+  const resize = columnResizingPluginKey.getState(view.state) as
+    { activeHandle: number; dragging: unknown } | undefined
+  const dom = (event.target as Element | null)?.closest?.('td, th')
+  if (!view.editable || !resize || resize.dragging || !dom) return false
+  const $cell = cellAround(view.state.doc.resolve(view.posAtDOM(dom, 0)))
+  if (!$cell?.node(-1).attrs.bidiVisual) return false
+  const { left, right } = dom.getBoundingClientRect()
+  let cell = $cell.pos
+  if (event.clientX - left > HANDLE_PX) {
+    if (right - event.clientX > HANDLE_PX) return false
+    const map = TableMap.get($cell.node(-1))
+    const index = map.map.indexOf(cell - $cell.start(-1))
+    cell = index % map.width ? $cell.start(-1) + map.map[index - 1] : -1
+  }
+  if (cell !== resize.activeHandle)
+    view.dispatch(view.state.tr.setMeta(columnResizingPluginKey, { setHandle: cell }))
+  return true
+}
+
 /**
  * Starts a Word-style border drag when prosemirror-tables has a live resize
  * handle. Runs before the library's own mousedown so its single-column preview
@@ -137,7 +164,7 @@ function startDrag(view: EditorView, event: MouseEvent): boolean {
   const screenPerModel = rect.width > 0 ? rect.width / startTotal : 1
   // CSS px per model px (CSS zoom leaves offsetWidth unscaled)
   const cssPerModel = table.offsetWidth > 0 ? table.offsetWidth / startTotal : 1
-  const rtl = getComputedStyle(table).direction === 'rtl'
+  const rtl = $cell.node(-1).attrs.bidiVisual === true
   const startX = event.clientX
   const win = view.dom.ownerDocument.defaultView ?? window
   let current = start
@@ -200,6 +227,7 @@ export function tableColumnDrag(): Plugin {
     key: tableColumnDragKey,
     props: {
       handleDOMEvents: {
+        mousemove: hoverRightToLeft,
         mousedown: (view, event) => startDrag(view, event),
       },
     },

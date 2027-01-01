@@ -51,8 +51,10 @@ describe('dragColumnBorder (Word border drag)', () => {
   })
 })
 
-async function openTable(): Promise<{ editor: Editor; cells: number[]; table: HTMLTableElement }> {
-  const parsed = await parseDocx(await buildDocx({ bodyXml: TABLE }))
+async function openTable(
+  bodyXml = TABLE,
+): Promise<{ editor: Editor; cells: number[]; table: HTMLTableElement }> {
+  const parsed = await parseDocx(await buildDocx({ bodyXml }))
   const element = document.createElement('div')
   document.body.appendChild(element)
   const editor = new Editor({
@@ -146,6 +148,41 @@ describe('Word-style column border drag in the editor', () => {
     ).toEqual(colsBefore)
     window.dispatchEvent(mouse('mouseup', 600, 0))
     expect(gridOf(editor)).toEqual([267, 267, 267])
+    editor.destroy()
+  })
+
+  it('a right-to-left table takes the border under the pointer, not the one beyond the cell', async () => {
+    const { editor, cells } = await openTable(
+      TABLE.replace('<w:tblPr>', '<w:tblPr><w:bidiVisual/>'),
+    )
+    // each cell 100 px wide, the first column at the right
+    const doms = cells.map((pos) => editor.view.nodeDOM(pos) as HTMLElement)
+    doms.forEach((dom, i) => {
+      const left = 200 - (i % 3) * 100
+      vi.spyOn(dom, 'getBoundingClientRect').mockReturnValue({
+        left,
+        right: left + 100,
+      } as DOMRect)
+    })
+    const hover = (cell: number, clientX: number) => {
+      doms[cell]!.dispatchEvent(mouse('mousemove', clientX, 0))
+      return columnResizingPluginKey.getState(editor.state)!.activeHandle
+    }
+    // the border of the first and the second column, from both sides
+    expect(hover(0, 202)).toBe(cells[0])
+    expect(hover(1, 198)).toBe(cells[0])
+    // the table's outer edges: only the last column's moves
+    expect(hover(2, 2)).toBe(cells[2])
+    expect(hover(3, 298)).toBe(-1)
+    expect(hover(0, 250)).toBe(-1)
+
+    vi.spyOn(editor.view.dom.querySelector('table')!, 'getBoundingClientRect').mockReturnValue({
+      width: 800,
+    } as DOMRect)
+    hover(1, 198)
+    expect(press(editor, 198)).toBe(true)
+    window.dispatchEvent(mouse('mouseup', 98, 0))
+    expect(gridOf(editor)).toEqual([367, 167, 267])
     editor.destroy()
   })
 
