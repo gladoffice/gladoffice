@@ -9,6 +9,7 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 import { mergeFieldName } from '@gladoffice/docx-engine'
 import { isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
 import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
+import { cropImageDataUrl } from '@gladoffice/docs-core/editor/image-actions'
 import { linkedHtml, notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
 import { COVER_END_HTML } from '@gladoffice/docs-core/book-export'
 import { hasWords, isWritten, type LeftOut } from './page-words'
@@ -613,6 +614,37 @@ function shownText(node: Node, mergeFields = false): string {
   return node === first ? `{{${code}}}` : ''
 }
 
+/** A picture's data without what its crop hides, which the reader of the file must not get; null
+ * when it cannot be cut. */
+function shownPicture(img: HTMLImageElement): string | null {
+  const inset = /object-view-box:\s*inset\(([^)]+)\)/.exec(img.getAttribute('style') ?? '')
+  const frame = cropFrame(img)
+  let crop: Parameters<typeof cropImageDataUrl>[1]
+  if (inset) {
+    const sides = inset[1]!.trim().split(/\s+/)
+    const [t = 0, r = t, b = t, l = r] = sides.map((side) => parseFloat(side) / 100)
+    crop = { l, t, r: 1 - r, b: 1 - b }
+  } else if (frame) {
+    const [x, y, w, h] = [img.style.left, img.style.top, img.style.width, img.style.height].map(
+      parseFloat,
+    ) as [number, number, number, number]
+    const part = (at: number) => Math.min(1, Math.max(0, at))
+    const { width, height } = frame
+    crop = { l: part(-x / w), t: part(-y / h), r: part((width - x) / w), b: part((height - y) / h) }
+  } else return img.getAttribute('src')
+  try {
+    return img.naturalWidth > 0 ? cropImageDataUrl(img, crop, img.src) : null
+  } catch {
+    return null
+  }
+}
+
+/** the size of the window a picture with a paragraph of its own is cropped by */
+function cropFrame(img: HTMLElement): { width: number; height: number } | null {
+  const style = img.closest<HTMLElement>('.doc-img-crop-viewport')?.parentElement?.style
+  return style ? { width: parseFloat(style.width), height: parseFloat(style.height) } : null
+}
+
 function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[], walk: Walk): void {
   const { win, styleElement } = walk
   if (!isWritten(node, walk.leftOut)) return
@@ -701,7 +733,8 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   for (const a of KEEP_ATTRS) {
     // other elements' titles are the editor's: jump hints, the author of a tracked row
     if (a === 'title' && tag !== 'a' && tag !== 'img') continue
-    const v = el.getAttribute(a)
+    const v =
+      a === 'src' && tag === 'img' ? shownPicture(el as HTMLImageElement) : el.getAttribute(a)
     if (v !== null && v !== '') attrs.push(` ${a}="${escapeMarkup(v)}"`)
     // without the attribute a screen reader reads the picture's file name or data out
     else if (tag === 'img' && a === 'alt') attrs.push(' alt=""')
@@ -716,8 +749,10 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   if (note?.first) attrs.push(` id="ref-${escapeMarkup(note.anchor)}"`)
   if (semantic?.className) attrs.push(` class="${semantic.className}"`)
   if (tag === 'img') {
-    const w = Math.round(parseFloat(cs.width))
-    const h = Math.round(parseFloat(cs.height))
+    const frame = cropFrame(el)
+    const w = Math.round(frame?.width ?? parseFloat(cs.width))
+    const h = Math.round(frame?.height ?? parseFloat(cs.height))
+    if (frame) decls.push(`width:${w}px`, `height:${h}px`)
     if (w > 0 && h > 0) attrs.push(` width="${w}" height="${h}"`)
     // crop windows and diagram fills deliberately overflow their box: keep them unclamped
     const box = el.parentElement?.clientWidth ?? 0

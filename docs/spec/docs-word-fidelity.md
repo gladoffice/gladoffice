@@ -592,7 +592,8 @@ their VML twins, as Word draws them.
 - **Pictures in a line of text** show their colours (`a:lum`, `a:grayscl`, `a:biLevel`) and only what
   their crop leaves (`a:srcRect`), like a picture with a paragraph of its own. The crop is drawn with
   `object-view-box`, which Chromium has: Firefox and Safari show the whole picture squeezed, as
-  before. A picture's outline may have a theme colour, and a picture cut to a `roundRect` or an
+  before. An HTML or EPUB export cuts the data itself, so that the hidden part is not in the file
+  (`what a crop cuts off a picture stays out of the HTML file and the book`). A picture's outline may have a theme colour, and a picture cut to a `roundRect` or an
   `ellipse` has round corners; the other shapes a picture can be cut to are not drawn.
 - **Preset adjustments.** A preset shape is drawn with its own `a:avLst` values (the point of a
   `homePlate`, the corners of a `roundRect`, the depth of a star).
