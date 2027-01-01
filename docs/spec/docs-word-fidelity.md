@@ -542,7 +542,12 @@ their VML twins, as Word draws them.
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
   1-1 and the dash-dot mixes; a VML stroke's `dashstyle` the same), in the `a:ln` colour (scheme colours included) before the style's
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
-  and a line no taller than its stroke is drawn level.
+  and a line no taller than its stroke is drawn level. One that leans by up to 3 px over its whole
+  height is drawn upright, in the 12 px band of a vertical line, so its arrowhead is whole.
+- **Turned text in a text box.** The text runs down or up the box as `wps:bodyPr vert` or the VML
+  `layout-flow` says, also while it is edited; its lines are as long as the box is high, and such a
+  box does not grow with its text. Not yet: the spacing between its paragraphs, and text boxes of a
+  header.
 - **Shapes in a line of text.** A shape without text that stands inline among words (a rule across the
   paragraph, `128197_compat15`) is drawn at its place, from the VML twin in `mc:Fallback`; its XML is
   saved as it was. One without such a twin is not drawn. Words beside a VML shape that draws nothing
@@ -621,6 +626,10 @@ drawn from its run, with words beside it or alone`, `a floating VML line in a ta
 room`, `a VML group without text is drawn shape by shape, at its place on the page`
 - `packages/docs-core/tests/run-picture-align.test.ts`: `a picture counts its Y from above the space
 before of its paragraph, as Word does`
+- `packages/docx-engine/tests/vml-textbox.test.ts`: `reads which way the text of a box runs`;
+  `packages/docs-core/tests/textbox-wordart.test.ts`: `turned text runs down or up its box, in lines as
+long as the box is high`; `packages/docx-engine/tests/shape-display.test.ts`: `a line that leans by a
+pixel is drawn in the band of a vertical one`
 - `packages/docx-engine/tests/vml-textbox.test.ts`: `keeps the picture in the line of a paragraph that
 also anchors a picture and a box`
 - `packages/docx-engine/tests/vml-textbox.test.ts`: `reads a place in whole inches and a nought

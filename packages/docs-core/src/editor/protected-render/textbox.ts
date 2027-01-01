@@ -47,7 +47,13 @@ import {
   textEffectDecls,
 } from '../text-effects'
 import { emptyFieldLabel } from '@gladoffice/docx-engine'
-import type { AutoSpace, Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
+import type {
+  AutoSpace,
+  Run,
+  TextboxDisplay,
+  TextboxParaDisplay,
+  TextboxVert,
+} from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import { floatZIndex } from '../extensions/pictures'
 
@@ -118,6 +124,15 @@ export function cellLeftCss(box: TextboxDisplay): string {
   if (!box.cellAlign) return `${textboxLeftPx(box).toFixed(1)}px`
   const free = `100% - ${box.widthPx ?? 0}px`
   return `max(0px, calc(${box.cellAlign === 'center' ? `(${free})/2` : free}))`
+}
+
+const TEXT_FLOW: Record<TextboxVert, string> = {
+  eaVert: 'writing-mode:vertical-rl',
+  vert: 'writing-mode:vertical-rl;text-orientation:sideways',
+  vert270: 'writing-mode:sideways-lr',
+  mongolianVert: 'writing-mode:vertical-lr',
+  wordArtVert: 'writing-mode:vertical-lr;text-orientation:upright',
+  wordArtVertRtl: 'writing-mode:vertical-rl;text-orientation:upright',
 }
 
 export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }): string {
@@ -207,6 +222,9 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     box.widthPx ? `width:${box.widthPx}px` : '',
     // Word clips fixed-height (noAutofit) boxes instead of growing them
     box.heightPx ? `height:${box.heightPx}px` : '',
+    box.vert ? TEXT_FLOW[box.vert] : '',
+    // turned lines need a length to break at
+    box.vert && !box.heightPx && box.minHeightPx ? `height:${box.minHeightPx}px` : '',
     `padding:${insetTop}px ${insetRight}px ${insetBottom}px ${insetLeft}px`,
     transforms.length > 0 ? `transform:${transforms.join(' ')}` : '',
     waStyle?.color ? `-webkit-text-fill-color:${waStyle.color}` : '',

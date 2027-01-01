@@ -40,6 +40,22 @@ describe('VML textbox display extraction', () => {
     expect(box?.paras[0].runs[0].text).toBe('Sidebar title')
   })
 
+  it('reads which way the text of a box runs', async () => {
+    const flowOf = async (style: string) => {
+      const bodyXml = vmlTextboxParagraph('<w:p><w:r><w:t>x</w:t></w:r></w:p>').replace(
+        '<v:textbox>',
+        `<v:textbox style="${style}">`,
+      )
+      const box = (await parseDocx(await buildDocx({ bodyXml }))).blocks[0].textboxes![0]
+      return [box.vert, box.heightPx]
+    }
+    const turned = 'layout-flow:vertical;mso-layout-flow-alt:bottom-to-top'
+    expect(await flowOf('mso-fit-shape-to-text:t')).toEqual([undefined, undefined])
+    expect(await flowOf('layout-flow:vertical;mso-fit-shape-to-text:t')).toEqual(['vert', 72])
+    expect(await flowOf(turned)).toEqual(['vert270', 72])
+    expect(await flowOf('layout-flow:vertical-ideographic')).toEqual(['eaVert', 72])
+  })
+
   it('keeps the picture in the line of a paragraph that also anchors a picture and a box', async () => {
     // coral-sea report: the cover picture, its title, the logos and two bands are one paragraph
     const drawing = (wrap: string, place: string) =>

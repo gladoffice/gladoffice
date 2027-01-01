@@ -114,7 +114,7 @@ export function vmlLinePicture(pict: XNode): Picture | null {
   if (/mso-position-(?:horizontal|vertical):(?!absolute)/.test(style)) return null
   const shape = vmlLineShape(line)
   if (!shape) return null
-  const edge = (axis: string) => {
+  const edge = (axis: string): 'page' | 'margin' | undefined => {
     const from = vmlStyleProp(style, `mso-position-${axis}-relative`)
     return from === 'page' || from === 'margin' ? from : undefined
   }

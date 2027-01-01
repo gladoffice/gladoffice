@@ -76,6 +76,7 @@ import {
   readThemeFormat,
 } from './theme'
 import { themeStyle } from './glad/theme-styles'
+import { vmlTextFlow } from './glad/vml-text-flow'
 import {
   COMBINE_BRACKETS,
   PAGE_MARK,
@@ -4569,10 +4570,11 @@ function extractTextboxes(
       const h = vmlShapeDimPx(style, 'height', scale)
       // mso-fit-shape-to-text: Word resizes the shape to its text, so the
       // declared height is stale and the box sizes to content like autofit
-      const fitToText = /mso-fit-shape-to-text:\s*t/.test(
-        attrsOf(findChild(shape, 'v:textbox') ?? {})['style'] ?? '',
-      )
-      if (h && !fitToText) {
+      const textStyle = attrsOf(findChild(shape, 'v:textbox') ?? {})['style'] ?? ''
+      const vert = vmlTextFlow(textStyle)
+      if (vert) box.vert = vert
+      const fitToText = /mso-fit-shape-to-text:\s*t/.test(textStyle)
+      if (h && (!fitToText || vert)) {
         box.heightPx = h
         box.minHeightPx = h
       }
