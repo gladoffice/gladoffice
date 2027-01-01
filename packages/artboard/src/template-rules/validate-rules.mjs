@@ -192,17 +192,7 @@ const TRANSITIONS = new Set([
   'fade-through',
   'film-burn',
 ])
-const CHART_TYPES = new Set([
-  'column',
-  'bar',
-  'line',
-  'area',
-  'pie',
-  'doughnut',
-  'scatter',
-  'radar',
-  'combo',
-])
+const CHART_TYPES = new Set('column bar line area pie doughnut scatter radar combo'.split(' '))
 /** chart style fields (docs/spec/editors.md, Charts › Style fields): [min, max] */
 const CHART_RANGES = {
   lineWidth: [0.5, 24],
