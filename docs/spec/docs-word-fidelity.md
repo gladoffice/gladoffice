@@ -706,7 +706,8 @@ at the right` in `apps/docs/tests/chart-svg-draw.test.ts`.
   `apps/docs/tests/chart-svg-draw.test.ts`.
 
 Not yet: 3-D bars in perspective, 3-D areas and surfaces draw as 2-D; a lone anchored chart without
-text keeps its flow place; of combined charts, columns over areas, stock charts and a second scatter
+text keeps its flow place; a pie of pie (`c:ofPieChart`) is one pie with all its values; up and down
+bars; a chart in a group; of combined charts, columns over areas, stock charts and a second scatter
 chart, and the title of the right axis; dashed chart lines; logarithmic axes, minor tick marks, the height of a manual layout of the
 title, and an axis title or a legend entry that runs over more than one line.
 

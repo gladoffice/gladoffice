@@ -264,6 +264,13 @@ describe('parseChartPartXml doughnut hole and legend position', () => {
     expect(parseChartPartXml(doughnut('<c:holeSize val="large"/>'), 'p')!.holePct).toBe(50)
   })
 
+  it('reads a pie of pie as one pie', () => {
+    const xml = chartSpace(
+      `<c:ofPieChart><c:ofPieType val="bar"/><c:varyColors val="1"/>${pieSer}</c:ofPieChart>`,
+    )
+    expect(parseChartPartXml(xml, 'word/charts/chart1.xml')!.kind).toBe('pie')
+  })
+
   it('leaves plain pies without a hole', () => {
     const xml = chartSpace(`<c:pieChart><c:varyColors val="1"/>${pieSer}</c:pieChart>`)
     expect(parseChartPartXml(xml, 'p')!.holePct).toBeUndefined()

@@ -35,6 +35,8 @@ const CHART_KINDS: Record<string, ChartDisplay['kind']> = {
   'c:pieChart': 'pie',
   'c:pie3DChart': 'pie',
   'c:doughnutChart': 'pie',
+  // all its values in the one pie
+  'c:ofPieChart': 'pie',
   'c:areaChart': 'area',
   'c:area3DChart': 'area',
   'c:scatterChart': 'scatter',
