@@ -17,6 +17,7 @@ import {
   extractPureTextFromCell,
   type ICellData,
   type IMutationInfo,
+  type Nullable,
   type Worksheet,
 } from '@univerjs/core'
 import {
@@ -205,7 +206,7 @@ export function installCellClipboard(
     id: 'gladoffice-cell-pictures',
     refusePaste: (sheetId: string, changes: IMutationInfo[]) => refuse(pictures(sheetId), changes),
   }
-  let copied: Worksheet | null | undefined
+  let copied: Nullable<Worksheet>
   const hook = clipboardService.addClipboardHook({
     ...gate,
     onBeforeCopy(workbookId, sheetId) {
