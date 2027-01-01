@@ -26,6 +26,12 @@ export const MAX_MONTHS = 1200
 const MAX_RATE = exact(1000)
 const ONE = exact(1)
 
+/** A term in whole months, `2.5` years too; null when it is none. */
+export function termInMonths(term: Exact, unit: 'years' | 'months'): number | null {
+  const { n, d } = unit === 'years' ? multiply(term, exact(12)) : term
+  return n > 0n && n % d === 0n && n / d <= BigInt(MAX_MONTHS) ? Number(n / d) : null
+}
+
 /** What a loan of 1 costs a month; null for a rate or a term out of range. */
 function monthlyShare(yearlyRate: Exact, months: number): Exact | null {
   if (!Number.isInteger(months) || months < 1 || months > MAX_MONTHS) return null

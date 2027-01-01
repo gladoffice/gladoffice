@@ -127,9 +127,13 @@ export function calculate(expression: string, locale: string): Calculation {
   }
 }
 
+/** What it comes to so far, while one types: `12 + 3 ×` is 15 until its last number is there. */
+export const calculateSoFar = (expression: string, locale: string): Calculation =>
+  calculate(expression.replace(/[\s+\-−×÷*/(]+$/, ''), locale)
+
 /** The expression with the sign of its last number changed, as the ± key does. */
 export function changeSign(expression: string): string {
-  const [number] = /(?:[\d.,](?:[\s\d.,'’]*[\d.,])?(?:e[+-]?\d+)?\s*%?)?$/i.exec(expression)!
+  const [number] = /(?:[\d.,](?:[\s\d.,'’]*[\d.,])?(?:e[+\-−]?\d+)?\s*%?)?$/i.exec(expression)!
   const before = expression.slice(0, expression.length - number.length)
   if (!number && /[)%]\s*$/.test(before)) return expression
   const signed = /(^|[(+\-−×÷*/])\s*[-−]\s*$/.exec(before)

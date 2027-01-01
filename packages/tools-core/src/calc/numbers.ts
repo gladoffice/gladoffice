@@ -25,6 +25,8 @@ export const plainText = (text: string): string =>
     .replace(/(?<=\d)[\s'’](?=\d{3}(?!\d))/g, '')
     .trim()
 
+export const decimalMark = (locale: string): string => regionMarks(locale).decimal
+
 const GROUPED = /^\d{1,3}(?:[.,]\d{2,3})*[.,]\d{3}$/
 
 /**
@@ -73,5 +75,5 @@ export function writeNumber(value: Exact, locale: string, options: WriteOptions 
   const before = grouped
     ? new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).format(BigInt(whole))
     : whole
-  return sign + before + (fraction ? regionMarks(locale).decimal + fraction : '') + exponent
+  return sign + before + (fraction ? decimalMark(locale) + fraction : '') + exponent
 }

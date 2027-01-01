@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   calculate,
+  calculateSoFar,
   changeSign,
   exact,
   loanFromAmount,
@@ -10,6 +11,7 @@ import {
   percentOf,
   priceLess,
   readNumber,
+  termInMonths,
   whatPercent,
   writeNumber,
   type Exact,
@@ -70,6 +72,16 @@ describe('expressions', () => {
     ['1e99999', 'unreadable'],
     ['1'.repeat(1001), 'tooLong'],
   ])('%j is %s', (expression, error) => expect(result(expression)).toBe(error))
+
+  test.each([
+    ['12 + 3 ×', '15'],
+    ['12 × (', '12'],
+    ['−', 'empty'],
+    ['5 / 0 +', 'divisionByZero'],
+  ])('so far %j is %s', (expression, expected) => {
+    const all = calculateSoFar(expression, 'en')
+    expect(all.ok ? writeNumber(all.value, 'en') : all.error).toBe(expected)
+  })
 
   test('a bracket left open closes at the end', () => expect(result('2 × (3 + 4')).toBe('14'))
 
@@ -193,6 +205,12 @@ describe('loan', () => {
   test('the other way gives the amount back', () => {
     const { payment } = loanFromAmount(exact(25000), exact('3.75'), 60)!
     expect(text(loanFromPayment(payment, exact('3.75'), 60)!.amount)).toBe('25000')
+  })
+  test('a term is whole months', () => {
+    expect(termInMonths(exact('2.5'), 'years')).toBe(30)
+    expect(termInMonths(exact(18), 'months')).toBe(18)
+    for (const term of ['0', '-1', '0.3', '101'])
+      expect(termInMonths(exact(term), 'years')).toBeNull()
   })
   test.each([
     [1000, 5, 0],
