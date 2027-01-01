@@ -127,7 +127,7 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
     // the clip before runs on for a moment into its slide until the next begins (takes.ts)
     const seen =
       camera && !camera.hidden?.includes(page.id)
-        ? partsOf(cameraClips(talk), slide).filter(({ duration }) => duration >= CLIP_LEAST)
+        ? partsOf(cameraClips(doc, talk), slide).filter(({ duration }) => duration >= CLIP_LEAST)
         : []
     const pictures: SlideNarration['pictures'] = []
     for (const [k, part] of seen.entries()) {
@@ -185,7 +185,7 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
   const order = told.some((s, k) => s.spans.length > 1 || s.index !== inOrder[start + k])
   // what was done on a slide deleted since is no loss
   const played = (from: number, to = from) =>
-    told.some(({ spans }) => spans.some((s) => from < s.to && to >= s.from))
+    told.some(({ spans }) => spans.some((s) => from < s.to && (to > s.from || from === s.from)))
   const colours = new Set(talk.screens?.filter((s) => played(s.at, s.end)).map((s) => s.color))
   const clicks = talk.slides.flatMap((s) => [...(s.clicks ?? []), ...(s.on ?? []).map((o) => o.at)])
   const recordingLosses = [
