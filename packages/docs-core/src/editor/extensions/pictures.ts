@@ -117,7 +117,7 @@ export function pictureFilterCss(fx: ImageEffects | null | undefined, turnDeg = 
   if (fx.biLevelThresh !== undefined) {
     fns.push(...affineFilterCss(1000, 0.5 - Math.max(0, Math.min(1, fx.biLevelThresh))))
   }
-  if (fx.shadow) fns.push(`drop-shadow(${shadowCss(fx.shadow, turnDeg)})`)
+  if (fx.shadow) fns.push(shadowCss(fx.shadow, turnDeg, 'drop-shadow'))
   return fns.length ? `filter:${fns.join(' ')}` : ''
 }
 

@@ -184,7 +184,10 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     : ''
   const turn = ((box.rotDeg ?? 0) + (turned ? 180 : 0)) % 360
   // printing makes a picture of a filtered box, its text too: only an outline of its own needs that
-  const shadow = box.shadow && (box.fill || box.borderColor) && shadowCss(box.shadow, turn)
+  const shadow =
+    box.shadow &&
+    (box.fill || box.borderColor) &&
+    shadowCss(box.shadow, turn, geomCss ? 'drop-shadow' : 'box-shadow')
   const transforms = pictureTransformFns(turn, box.picture && box.flipH, box.picture && box.flipV)
   // Word keeps floating drawing objects on the page: a column-relative X that
   // would hang past a paper edge is pulled back on (Word-authored files carry
@@ -210,7 +213,7 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
   return [
     geomCss ?? '',
     geomCss ? '' : boxFillCss(box, boxW, boxH),
-    shadow ? (geomCss ? `filter:drop-shadow(${shadow})` : `box-shadow:${shadow}`) : '',
+    shadow ? `${geomCss ? 'filter' : 'box-shadow'}:${shadow}` : '',
     !geomCss && box.borderColor ? `border-color:#${box.borderColor}` : '',
     !geomCss && box.borderColor ? `border-width:${box.borderWidthPx ?? 1}px` : '',
     !geomCss && box.borderColor && box.borderDash ? `border-style:${box.borderDash}` : '',

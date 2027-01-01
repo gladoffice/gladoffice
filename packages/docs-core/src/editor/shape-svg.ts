@@ -60,13 +60,23 @@ function gradientLine(g: NonNullable<TextboxDisplay['gradient']>, w: number, h: 
   return { a, dx: half * Math.cos(a), dy: half * Math.sin(a) }
 }
 
-/** a shadow as box-shadow and drop-shadow() take it; it falls the same way beside a turned shape */
-export function shadowCss(shadow: NonNullable<TextboxDisplay['shadow']>, turnDeg = 0): string {
+/** a shadow as a declaration, of the box or of what it draws; it falls the same way beside a turned
+ *  shape */
+export function shadowCss(
+  shadow: NonNullable<TextboxDisplay['shadow']>,
+  turnDeg: number,
+  of: 'box-shadow' | 'drop-shadow',
+): string {
   const turn = (-turnDeg * Math.PI) / 180
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
-  const { xPx: x, yPx: y, blurPx, hex, alpha } = shadow
-  const at = [x * cos - y * sin, x * sin + y * cos, blurPx].map((v) => `${round2(v)}px`)
-  return `${at.join(' ')} ${hexAlphaCss(hex, alpha)}`
+  const { xPx: x, yPx: y, blurPx, hex, alpha, glow } = shadow
+  const blur = glow ? blurPx / 2 : blurPx
+  const px = [x * cos - y * sin, x * sin + y * cos, blur].map((v) => `${round2(v)}px`)
+  const color = hexAlphaCss(hex, alpha)
+  if (of === 'box-shadow') return [...px, ...(glow ? [px[2]] : []), color].join(' ')
+  // drop-shadow() has no spread: a shadow of the shadow reaches as far
+  const drop = `drop-shadow(${px.join(' ')} ${color})`
+  return glow ? `${drop} ${drop}` : drop
 }
 
 /** the fill of a box without an outline of its own */

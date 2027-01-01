@@ -575,8 +575,8 @@ their VML twins, as Word draws them.
 - **Shadows.** A shape or text box with a fill or an outline, and a picture, has its outer shadow
   (`a:outerShdw`, VML `v:shadow`) at its distance, direction, blur, colour and opacity; it falls the
   same way when the shape is turned. A glow (`a:glow`) without a shadow is drawn as one that falls
-  nowhere, as wide as its radius. Display only, saved as it was. Not yet: shadows that are scaled
-  or slanted (`sx`, `kx`, a VML `matrix`), those of shapes in a header and of text alone.
+  nowhere, as wide as its radius, full in colour over half of it. Display only, saved as it was.
+  Not yet: shadows that are scaled or slanted (`sx`, `kx`, a VML `matrix`), those of shapes in a header and of text alone.
 - **Shapes in the theme's styles.** A gallery shape without a fill or effect of its own has the
   gradient and the shadow its `a:fillRef` and `a:effectRef` point at in the theme
   (`glad/theme-styles.ts`), in the colour the reference names. `a:satMod` is not counted, so a pale

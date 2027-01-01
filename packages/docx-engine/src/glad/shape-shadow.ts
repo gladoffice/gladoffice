@@ -11,6 +11,8 @@ export interface ShapeShadow {
   blurPx: number
   hex: string
   alpha?: number
+  /** a:glow: blurPx is how far it reaches, and it is full in colour near the shape */
+  glow?: true
 }
 
 /** a:outerShdw of a wps:spPr or pic:spPr, or else its a:glow, a shadow that falls nowhere; one that
@@ -31,6 +33,7 @@ export function shapeShadow(spPr: XNode, theme?: ThemeColors | null): ShapeShado
     blurPx: (Number(a['blurRad'] ?? a['rad']) || 0) / 9525,
     hex,
     ...(alpha !== undefined ? { alpha } : {}),
+    ...(a['rad'] ? { glow: true } : {}),
   }
 }
 

@@ -65,6 +65,15 @@ describe('fills and adjustments of docs shapes', () => {
     expect(textboxBoxStyle({ ...base, shadow, prst: 'star5' })).toContain(
       `filter:drop-shadow(4px 0px 2px ${colour})`,
     )
+    // a glow is full in colour near the shape: half of its reach is spread
+    const glow = { ...shadow, xPx: 0, blurPx: 10, glow: true as const }
+    expect(textboxBoxStyle({ ...base, shadow: glow })).toContain(
+      `box-shadow:0px 0px 5px 5px ${colour}`,
+    )
+    const half = `drop-shadow(0px 0px 5px ${colour})`
+    expect(textboxBoxStyle({ ...base, shadow: glow, prst: 'star5' })).toContain(
+      `filter:${half} ${half}`,
+    )
     expect(textboxBoxStyle({ ...base, fill: undefined, shadow })).not.toContain('shadow')
     expect(pictureFilterCss({ grayscale: true, shadow })).toBe(
       `filter:grayscale(1) drop-shadow(4px 0px 2px ${colour})`,
