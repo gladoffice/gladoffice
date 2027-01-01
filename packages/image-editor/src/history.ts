@@ -4,6 +4,7 @@
 // `maxSteps` steps and `maxBytes` are kept; the oldest go first.
 import type { Key } from './i18n'
 import { resting, type Pixels } from './pixels'
+import type { Box } from './transform'
 
 export const TILE = 64
 
@@ -24,13 +25,33 @@ export interface Step {
   noPixels?: boolean
   /** the selection before and after the step (`PictureDoc.record` adds it; undo and redo restore it) */
   selection?: readonly [before: Uint8Array | null, after: Uint8Array | null]
+  /** the only part of the picture it changes; without one it may have changed all of it */
+  box?: Box | undefined
 }
+
+/** the box of a step that changes no pixel */
+export const NOWHERE: Box = [0, 0, 0, 0]
 
 /** the memory of `steps` made one */
 export const weightOf = (...steps: (Step | null | undefined)[]) => ({
   bytes: steps.reduce((sum, s) => sum + (s?.bytes ?? 0), 0),
   holds: steps.flatMap((s) => s?.holds ?? []),
 })
+
+/** the box round what `steps` change, or none when one of them has none */
+export const boxOf = (...steps: Step[]): Box | undefined =>
+  steps
+    .map((s) => s.box)
+    .reduce((a, b) => {
+      if (!a || !b || a === NOWHERE) return a && b
+      if (b === NOWHERE) return a
+      return [
+        Math.min(a[0], b[0]),
+        Math.min(a[1], b[1]),
+        Math.max(a[2], b[2]),
+        Math.max(a[3], b[3]),
+      ]
+    })
 
 export class History {
   /** The state before the oldest retained step, without keeping evicted pixel tiles alive. */
@@ -191,7 +212,7 @@ export class TileEdit {
     private pixels: () => Pixels,
     /** the step's name (Step.label) */
     readonly label: Key,
-    private onChange: () => void = () => {},
+    private onChange: (box: Box) => void = () => {},
   ) {}
 
   touch(x0: number, y0: number, x1: number, y1: number): void {
@@ -255,6 +276,16 @@ export class TileEdit {
     this.before = new Map()
     const p = this.pixels()
     const cols = Math.ceil(p.width / TILE)
+    // every tile touched, as one that is the same again may have been drawn changed meanwhile
+    const box: Box = [p.width, p.height, 0, 0]
+    for (const key of touched.keys()) {
+      const x = (key % cols) * TILE
+      const y = Math.floor(key / cols) * TILE
+      box[0] = Math.min(box[0], x)
+      box[1] = Math.min(box[1], y)
+      box[2] = Math.max(box[2], Math.min(p.width, x + TILE))
+      box[3] = Math.max(box[3], Math.min(p.height, y + TILE))
+    }
     // the side the layer does not show: before while the step is done, after while it is undone
     const tiles = [...touched].flatMap(([key, other]) => {
       const tx = key % cols
@@ -272,10 +303,11 @@ export class TileEdit {
           t.other = shown
         }
       done = to
-      changed()
+      changed(box)
     }
     return {
       label: this.label,
+      box,
       bytes: tiles.reduce((sum, t) => sum + t.other.byteLength, 0),
       undo: () => turn(false),
       redo: () => turn(true),
