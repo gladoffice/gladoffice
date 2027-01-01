@@ -354,8 +354,8 @@ One line each; the details are in the spec named, and the open questions are in
   converted; `workspace:*` becomes `*`.
 - **Toolchain.** Stay on Vite 7 with `@sveltejs/vite-plugin-svelte` 6. The imported design
   editor used Vite 8; it is moved down. A Vite 8 upgrade is a separate later step.
-- **TypeScript.** `typescript` is 6.0.x (`~6.0.3` in every `package.json`; typescript-eslint
-  does not accept 7 yet, and svelte-check uses the same one). The plain `tsc --noEmit`
+- **TypeScript.** `typescript` is 6.0.x (`~6.0.3` in every `package.json`; typescript-eslint,
+  knip and svelte-check do not accept 7 yet, so they keep using it). The plain `tsc --noEmit`
   checks run on TypeScript 7 (the native compiler, `@typescript/native`, started with
   `tools/tsgo.mjs`); the two `.mjs` tool checks (`tsconfig.tools.json` at the root and in
   `packages/templates`) stay on TypeScript 6. Details and the lint set-up:

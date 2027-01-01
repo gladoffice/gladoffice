@@ -206,7 +206,7 @@
     "@playwright/test": "^1.66.1",
     "@tiptap/core": "^3.31.0",
     "@tiptap/pm": "^3.31.0",
-    "@typescript/native": "npm:typescript@7.1.2",
+    "@typescript/native": "npm:typescript@7.0.2",
     "@univerjs/engine-formula": "^0.25.1",
     "@univerjs/sheets-formula": "^0.25.1",
     "@xmldom/xmldom": "^0.9.12",

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/quality.md, Type checking and lint: `typescript` is 6.0.x for the tools that need it
-// (typescript-eslint, svelte-check), the plain `tsc --noEmit` checks run on TypeScript 7
+// (typescript-eslint, knip, svelte-check), the plain `tsc --noEmit` checks run on TypeScript 7
 // through tools/tsgo.mjs, and no script says a bare `tsc` (the `@typescript/native` alias links
 // its own `tsc` into node_modules/.bin).
 import assert from 'node:assert/strict'
