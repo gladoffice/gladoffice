@@ -155,10 +155,12 @@
         "collection": "value",
         "dry-run": "switch",
         "message": "value",
+        "publish": "switch",
+        "replace": "switch",
         "search": "value",
         "values": "value"
       },
-      "usage": "content list <owner/name> [--collection <name>] [--search <words>] | read <owner/name> <path> | write <owner/name> [<path>] --values <file|-> [--collection <name>] [--base <sha>] [--message <text>] [--dry-run] | init <owner/name> [--collection <name>,…] [--message <text>] [--dry-run]   (all: [--branch <name>]; token: GITHUB_TOKEN)"
+      "usage": "content list <owner/name> [--collection <name>] [--search <words>] | read <owner/name> <path> | write <owner/name> [<path>] --values <file|-> [--collection <name>] [--base <sha>] [--message <text>] [--dry-run] | add <owner/name> <files…> [--collection <name>] [--values <file|->] [--publish] [--replace] [--message <text>] [--dry-run] | init <owner/name> [--collection <name>,…] [--message <text>] [--dry-run]   (all: [--branch <name>]; token: GITHUB_TOKEN)"
     },
     "convert": {
       "options": {
@@ -33473,6 +33475,10 @@
           }
         },
         "group": "path"
+      },
+      "recordScript": {
+        "fields": {},
+        "group": "document"
       },
       "releaseClip": {
         "fields": {
