@@ -83,7 +83,7 @@
             aria-expanded={expanded === group.id}
             onclick={() => (expanded = expanded === group.id ? null : group.id)}
           >
-            <Icon icon={expanded === group.id ? ChevronDown : ChevronRight} size={13} />
+            <Icon icon={expanded === group.id ? ChevronDown : ChevronRight} size={13} mirrors />
           </button>
           <button
             type="button"
@@ -298,7 +298,7 @@
   }
 
   .subcategories {
-    margin-left: 1.5rem;
+    margin-inline-start: 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.125rem;

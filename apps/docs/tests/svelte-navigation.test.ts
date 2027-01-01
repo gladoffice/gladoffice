@@ -202,6 +202,12 @@ it('Docs Svelte navigation grows towards the page in a right-to-left language', 
     handle.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX, bubbles: true }))
   await tick()
   expect(pane.style.width).toBe('302px')
+  // only the arrow of a closed heading points on; an open one points down
+  const arrow = () => ui.row('First').querySelector('.nav-twisty svg')!
+  expect(arrow().matches('.mirrors')).toBe(false)
+  ui.row('First').querySelector('button')!.click()
+  await tick()
+  expect(arrow().matches('.mirrors')).toBe(true)
 })
 it('Docs Svelte navigation caps saved width on phones without replacing the desktop preference', async () => {
   vi.stubGlobal('innerWidth', 390)

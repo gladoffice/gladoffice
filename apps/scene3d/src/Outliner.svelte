@@ -256,7 +256,7 @@
           onclick={(event) => {
             event.stopPropagation()
             toggle(node.id)
-          }}><Icon icon={open ? ChevronDown : ChevronRight} size={12} /></button
+          }}><Icon icon={open ? ChevronDown : ChevronRight} size={12} mirrors /></button
         >
       {:else}
         <span class="s3-spacer"></span>

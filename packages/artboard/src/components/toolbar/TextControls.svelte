@@ -381,7 +381,7 @@
   disabled={!para.level}
   onclick={() => indentText(ids, -1)}
 >
-  <Icon icon={IndentDecrease} size={15} />
+  <Icon icon={IndentDecrease} size={15} mirrors />
 </IconBtn>
 <IconBtn
   label={t('Increase list level')}
@@ -389,7 +389,7 @@
   disabled={(para.level ?? 0) >= 8}
   onclick={() => indentText(ids, 1)}
 >
-  <Icon icon={IndentIncrease} size={15} />
+  <Icon icon={IndentIncrease} size={15} mirrors />
 </IconBtn>
 
 {#if fixedHeight}

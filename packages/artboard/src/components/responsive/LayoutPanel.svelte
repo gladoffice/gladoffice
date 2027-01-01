@@ -638,7 +638,7 @@
             data-command="responsive.layout.Move earlier"
             onclick={() => moveInLayout(el.id, -1)}
           >
-            <Icon icon={ChevronLeft} size={12} />
+            <Icon icon={ChevronLeft} size={12} mirrors />
           </button>
           <button
             type="button"
@@ -648,7 +648,7 @@
             data-command="responsive.layout.Move later"
             onclick={() => moveInLayout(el.id, 1)}
           >
-            <Icon icon={ChevronRight} size={12} />
+            <Icon icon={ChevronRight} size={12} mirrors />
           </button>
         </span>
       </div>

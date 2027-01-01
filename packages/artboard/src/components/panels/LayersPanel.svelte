@@ -310,7 +310,8 @@
         class="treeitem"
         class:selected={isSelected}
         class:is-hidden={el.hidden}
-        style="top:{i * rowHeight}px;height:{rowHeight}px;padding-left:{4 + row.depth * INDENT}px"
+        style="top:{i * rowHeight}px;height:{rowHeight}px;padding-inline-start:{4 +
+          row.depth * INDENT}px"
       >
         <span
           role="presentation"
@@ -321,7 +322,12 @@
             if (row.branch) setExpanded(el.id, !row.expanded)
           }}
         >
-          <Icon icon={ChevronRight} size={12} class="caret {row.expanded ? 'open' : ''}" />
+          <Icon
+            icon={ChevronRight}
+            size={12}
+            class="caret {row.expanded ? 'open' : ''}"
+            mirrors={!row.expanded}
+          />
         </span>
         <span
           class="kind"

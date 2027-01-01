@@ -332,7 +332,7 @@
           aria-expanded={!section.collapsed}
           onclick={() => editor.collapseSections(!section.collapsed, section.id)}
         >
-          <Icon icon={section.collapsed ? ChevronRight : ChevronDown} size={12} />
+          <Icon icon={section.collapsed ? ChevronRight : ChevronDown} size={12} mirrors />
         </button>
         {#if renaming === section.id}
           <!-- svelte-ignore a11y_autofocus -->

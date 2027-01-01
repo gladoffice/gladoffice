@@ -430,7 +430,7 @@
         onclick={() => (changing = !changing)}
         class="add-animation change-effect"
       >
-        <Icon icon={changing ? ChevronDown : ChevronRight} size={13} />
+        <Icon icon={changing ? ChevronDown : ChevronRight} size={13} mirrors />
         {t('Change effect')}
       </button>
     {/if}

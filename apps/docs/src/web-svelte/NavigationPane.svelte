@@ -44,6 +44,8 @@
   import { createNavigationSearch, type SearchState } from '../renderer/navigation-search'
   import NavigationPages from './NavigationPages.svelte'
   import NavigationMenu from './NavigationMenu.svelte'
+  import { ChevronRight } from 'lucide'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
   import { tabList } from '@gladoffice/ui/tab-keys'
 
@@ -439,9 +441,11 @@
                 e.stopPropagation()
                 if (row.hasChildren) toggle(row.node.ref)
               }}
-              >{#if row.hasChildren}<svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"
-                  ><path d="M1.5 1l4 3-4 3z" fill="currentColor" /></svg
-                >{/if}</button
+              >{#if row.hasChildren}<Icon
+                  icon={ChevronRight}
+                  size={12}
+                  mirrors={row.collapsed}
+                />{/if}</button
             >
             <span class="nav-row-text">{row.node.ref.text || '\u00a0'}</span>
             {#if counts && count > 0}<span class="nav-badge" title={t('appFindResults', { count })}
@@ -527,7 +531,7 @@
 <style>
   @media (max-width: 639px) {
     .nav-pane-resizer {
-      right: 0;
+      inset-inline-end: 0;
     }
   }
 </style>

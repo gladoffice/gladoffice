@@ -786,14 +786,14 @@
 
   .lock-note {
     width: 100%;
-    padding-left: 3rem;
+    padding-inline-start: 3rem;
     font-size: 11px;
     color: var(--warning);
   }
 
   .range-note {
     width: 100%;
-    padding-left: 3rem;
+    padding-inline-start: 3rem;
     font-size: 11px;
     color: var(--danger);
   }

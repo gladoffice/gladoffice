@@ -39,6 +39,7 @@
   >
 {:else}
   <svg
+    class:mirrors={kind === 'IndentDec' || kind === 'IndentInc'}
     width="20"
     height="20"
     viewBox="0 0 16 16"
@@ -138,3 +139,9 @@
     {/if}
   </svg>
 {/if}
+
+<style>
+  .mirrors:dir(rtl) {
+    scale: -1 1;
+  }
+</style>

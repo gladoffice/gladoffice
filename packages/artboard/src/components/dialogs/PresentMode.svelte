@@ -728,7 +728,7 @@
       disabled={prevIndex === index && !page.timeline}
       class="round-btn"
     >
-      <Icon icon={ChevronLeft} size={18} />
+      <Icon icon={ChevronLeft} size={18} mirrors />
     </button>
     <span class="page-count">
       {index + 1} / {count}
@@ -740,7 +740,7 @@
       disabled={nextIndex === index && !hasBuilds}
       class="round-btn"
     >
-      <Icon icon={ChevronRight} size={18} />
+      <Icon icon={ChevronRight} size={18} mirrors />
     </button>
     <span class="separator"></span>
     <ShowToolButtons {tools} button="round-btn" pressed="pressed" />

@@ -297,7 +297,7 @@
           data-command="panel.design.item.{item}"
           onclick={() => toggle(item)}
         >
-          <Icon icon={expanded ? ChevronDown : ChevronRight} size={13} class="chevron" />
+          <Icon icon={expanded ? ChevronDown : ChevronRight} size={13} class="chevron" mirrors />
           <span class="item-head">
             <span class="item-title">{t(ITEM_LABELS[item])}</span>
             <span class="option" id="design-option-{item}" data-option
