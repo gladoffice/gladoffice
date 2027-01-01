@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Descargarla",
-          "text": "Pulsen **Descargas y almacenamiento** en la barra superior. La columna «Aplicación de escritorio» ofrece un instalador para Windows y dos descargas para Linux, un `.deb` para Debian y Ubuntu y una AppImage para otros sistemas, con su sistema en primer lugar."
+          "text": "Pulsen **Descargas y almacenamiento** en la barra superior. La columna «Aplicación de escritorio» ofrece un instalador para Windows, una imagen de disco para equipos Mac con chip de Apple y dos descargas para Linux, un `.deb` para Debian y Ubuntu y una AppImage para otros sistemas, con su sistema en primer lugar."
         },
         {
           "title": "En Windows",
@@ -22,7 +22,7 @@
         },
         {
           "title": "En macOS",
-          "text": "La aplicación para macOS es una versión de prueba para equipos Mac con chip de Apple y macOS 13 o posterior. Descarguen `GladOffice-macos-arm64.dmg` de las versiones publicadas de GladOffice en GitHub, ábranlo y arrastren GladOffice a la carpeta Aplicaciones. Apple todavía no ha firmado ni certificado la aplicación, así que macOS la bloquea la primera vez: ábranla una vez y cierren la advertencia con **Aceptar**, no con **Mover a la Papelera**. Después, en el plazo de una hora aproximadamente, vayan a Ajustes del Sistema › Privacidad y seguridad, elijan **Abrir igualmente** y confirmen."
+          "text": "La aplicación para macOS es una versión de prueba para equipos Mac con chip de Apple y macOS 13 o posterior. Abran el archivo `GladOffice-macos-arm64.dmg` descargado y arrastren GladOffice a la carpeta Aplicaciones. Apple todavía no ha firmado ni certificado la aplicación, así que macOS la bloquea la primera vez: ábranla una vez y cierren la advertencia con **Aceptar**, no con **Mover a la Papelera**. Después, en el plazo de una hora aproximadamente, vayan a Ajustes del Sistema › Privacidad y seguridad, elijan **Abrir igualmente** y confirmen."
         }
       ],
       "list": [
@@ -39,7 +39,7 @@
           "text": "Todo lo que un documento necesita para abrirse, convertirse y guardarse está dentro de la aplicación: el conversor de documentos, el reconocimiento de texto en los 21 idiomas y **Eliminar fondo**. Nada de ello se descarga al usarlo por primera vez."
         },
         {
-          "text": "La **Reducción de ruido inteligente** del editor de imágenes y el reconocimiento de voz (**Transcribir voz…**, **Dictar**) sí descargan su modelo del sitio de GladOffice la primera vez que se usan."
+          "text": "La **Reducción de ruido inteligente** del editor de imágenes y el reconocimiento de voz (**Transcribir voz…**, **Dictar**) sí descargan su modelo del sitio de GladOffice la primera vez que se usan. Para el reconocimiento de texto y el de voz, la aplicación ofrece, en un equipo con suficiente memoria libre, un modelo más grande que comete menos errores. La herramienta muestra su tamaño y no descarga nada hasta que se acepta; después se puede quitar en Configuración."
         },
         {
           "text": "Las plantillas, las imágenes de la biblioteca y las fuentes de GladOffice siguen llegando de los sitios de GladOffice la primera vez que se usan, y quedan en la caché de la aplicación. Un documento que solo usa las fuentes de su sistema y ninguna imagen de la biblioteca funciona por completo sin conexión."

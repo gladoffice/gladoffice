@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Insira imagens",
-      "text": "Arquivo › Inserir imagem…, uma imagem arrastada ou uma imagem colada adiciona uma imagem PNG, JPEG, WebP, GIF ou SVG. Ela fica dentro do desenho, para que tudo continue em um único arquivo."
+      "text": "Arquivo › Inserir imagem…, uma imagem arrastada ou uma imagem colada adiciona uma imagem PNG, JPEG, WebP, GIF ou SVG. Ela fica dentro do desenho, para que tudo continue em um único arquivo. Editar › **Traçado de imagem…** transforma uma imagem inserida em formas, um grupo por cor, e pode manter o texto dela como texto em uma fonte correspondente."
     },
     {
       "glyph": "layout-grid",

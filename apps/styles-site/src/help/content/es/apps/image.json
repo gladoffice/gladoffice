@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retoca y elimina objetos",
-      "text": "Tampón de clonar, Pincel corrector, Pincel corrector puntual, Parche y Relleno según el contenido. Selecciona una zona y Relleno según el contenido la reconstruye con la textura que la rodea, a resolución completa."
+      "text": "Tampón de clonar, Pincel corrector, Pincel corrector puntual, Parche y Relleno según el contenido. Selecciona una zona y Relleno según el contenido la reconstruye con la textura que la rodea, a resolución completa. En el menú Filtro, **Suavizar piel…** iguala la piel y conserva sus poros, y **Reemplazar cielo…** pone uno de cuatro cielos o una imagen propia. Ambos funcionan sin IA."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "El editor muestra y pinta con 8 bits por canal de color. Un PNG o TIFF de 16 bits se sigue guardando con 16 bits cuando tus únicos cambios son capas de ajuste de brillo/contraste, niveles, curvas, invertir colores o temperatura y matiz; cualquier otra edición da 8 bits, y un aviso lo indica al abrir el archivo. Un PSD de 16 bits se abre con 8 bits."
+          "text": "El editor muestra y pinta con 8 bits por canal de color. Un PNG o TIFF de 16 bits se sigue guardando con 16 bits cuando tus únicos cambios son capas de ajuste, con o sin máscaras, que no sean Umbral ni Mapa de degradado; el menú Imagen añade sus ajustes a una imagen así como capas. Cualquier otra edición da 8 bits, y un aviso lo indica al abrir el archivo. Un PSD de 16 bits se abre con 8 bits."
         },
         {
           "text": "Un JPEG, PNG, WebP o PSD modificado conserva los datos de cámara y la ubicación, también si lo guardas en otro de estos formatos. Para hacer copias sin ellos, usa Archivo › Conversión por lotes…. Los colores se convierten a sRGB; solo los archivos PSD y TIFF conservan su perfil de color. Una imagen sin modificar se guarda como estaba el archivo original."

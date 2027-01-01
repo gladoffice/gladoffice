@@ -107,7 +107,7 @@
       "h2": "Batasan",
       "paragraphs": [
         "MP3, WAV, dan berkas suara lain dibuka di [aplikasi Audio](apps/audio). Di Musik dan Partitur, gunakan Tambah audio referensi… untuk bermain mengiringinya, atau Rekam melodi atau Melodi dari file audio… untuk mengubah lagu menjadi not.",
-        "Lirik dipertahankan dan dicetak, tetapi suara tidak menyanyikannya. Berkas MuseScore harus berasal dari MuseScore 3 atau 4; buka berkas yang lebih lama di sana dan simpan lagi. GladOffice tidak menulis berkas MuseScore, jadi ekspor MusicXML untuk kembali."
+        "Lirik dipertahankan dan dicetak, dan hanya instrumen **Nyanyian robot** dan **Nyanyian robot, tinggi** yang menyanyikannya, dengan suara yang memang dibuat terdengar seperti mesin. Berkas MuseScore harus berasal dari MuseScore 3 atau 4; buka berkas yang lebih lama di sana dan simpan lagi. GladOffice tidak menulis berkas MuseScore, jadi ekspor MusicXML untuk kembali."
       ]
     }
   ],

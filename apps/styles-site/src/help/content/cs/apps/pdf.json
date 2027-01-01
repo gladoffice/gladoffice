@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Rozpoznejte naskenovaný text (OCR)",
-      "text": "Převést › **Rozpoznat text** načte skenované stránky pomocí Tesseractu na vašem zařízení a přidá neviditelnou textovou vrstvu, ve které lze hledat a ze které lze kopírovat. Vyberte jeden z 21 jazyků. Při prvním použití jazyka se data stáhnou z webu GladOffice a poté fungují offline. Volba jazyka se uloží i pro rozpoznávání textu v [editoru obrázků](apps/image)."
+      "text": "Převést › **Rozpoznat text** načte skenované stránky pomocí Tesseractu na vašem zařízení a přidá neviditelnou textovou vrstvu, ve které lze hledat a ze které lze kopírovat. Vyberte jeden z 21 jazyků. Při prvním použití jazyka se data stáhnou z webu GladOffice a poté fungují offline. Volba jazyka se uloží i pro rozpoznávání textu v [editoru obrázků](apps/image). Desktopová aplikace nabízí také větší model, který čte lépe ([Desktopová aplikace](guides/desktop))."
     },
     {
       "glyph": "eraser",

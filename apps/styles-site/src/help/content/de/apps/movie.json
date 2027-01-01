@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Den Bildschirm aufnehmen",
-      "text": "Elemente › Video und Audio › **Bildschirmaufnahme** nimmt einen Bildschirm, ein Fenster oder einen Tab bis zu 10 Minuten lang als eigene Szene auf, auf Wunsch mit Mikrofon und Kamera. **Dorthin zoomen, wo etwas passiert** setzt Zooms auf die bewegten Stellen, die Sie auf der Zeitleiste verschieben oder löschen können."
+      "text": "Elemente › Video und Audio › **Bildschirmaufnahme** nimmt einen Bildschirm, ein Fenster oder einen Tab als eigene Szene auf, auf Wunsch mit Mikrofon und Kamera. Nach jeweils 10 Minuten geht die Aufnahme in einer neuen Szene weiter, bis zu den 30 Minuten des Videos. **Dorthin zoomen, wo etwas passiert** setzt Zooms auf die bewegten Stellen, die Sie auf der Zeitleiste verschieben oder löschen können; bei einer anderswo erstellten Bildschirmaufnahme steht der Befehl im Menü ihres Clips."
     },
     {
       "glyph": "chart-column",

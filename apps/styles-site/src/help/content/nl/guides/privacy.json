@@ -42,7 +42,7 @@
           "text": "De **Telefoonbediening** van een diavoorstelling, in de desktopapp, stuurt de dia’s en je notities via je eigen netwerk naar de telefoon, zonder versleuteling, totdat je het paneel sluit of de voorstelling beëindigt. Gebruik dit alleen op een netwerk dat je vertrouwt."
         },
         {
-          "text": "Als je een website publiceert, worden de bestanden ervan en je toegangstoken naar Cloudflare of GitHub gestuurd wanneer je op **Publiceren** drukt, zoals [Een website publiceren](guides/publish-website) beschrijft."
+          "text": "Als je een website publiceert, worden de bestanden ervan en je toegangstoken of aanmelding naar Cloudflare of GitHub gestuurd wanneer je op **Publiceren** drukt, zoals [Een website publiceren](guides/publish-website) beschrijft. Ook bij aanmelden en bij het openen of opslaan van de artikelen van een gepubliceerde website wordt met die dienst verbinding gemaakt."
         },
         {
           "text": "De camera, de microfoon en het scherm worden alleen gelezen terwijl je opneemt of dicteert, nadat je browser of systeem het je heeft gevraagd. Een opname gaat in je document en nergens anders heen. Van wat je dicteert, komen alleen de woorden erin; het geluid wordt niet bewaard."

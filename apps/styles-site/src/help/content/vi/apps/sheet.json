@@ -117,7 +117,7 @@
           "text": "In và Xuất PDF nhận tối đa 50,000 ô một lần; đặt Vùng in cho trang tính lớn hơn."
         },
         {
-          "text": "Tệp văn bản có hơn 250.000 ô lưu được các giá trị bạn gõ và các hàng, cột đã chèn hoặc xóa. Sau khi nhập công thức, điền một vùng hoặc di chuyển ô, hãy lưu thành `.xlsx`."
+          "text": "Sắp xếp, di chuyển ô và xóa mục trùng lặp trong sổ làm việc có hơn 50.000 ô cần tải toàn bộ sổ, và ứng dụng cho phép làm vậy đến 250.000 ô. Sổ cỡ đó có công thức thì không sắp xếp lại được theo cách này, và ứng dụng sẽ báo. Tệp văn bản có hơn 250.000 ô lưu được các giá trị đã gõ, các vùng đã điền, kết quả của công thức, các ô di chuyển trong trang tính, và các hàng, cột đã chèn hoặc xóa. Sau khi cắt sang hoặc từ một trang tính khác, hoặc có công thức điền nhiều ô hay đọc cả cột, hãy lưu thành `.xlsx`."
         },
         {
           "text": "Không lưu được việc chèn, xóa hoặc sắp xếp hàng trong trang tính có dữ liệu giải nén lớn hơn 64 MiB. Ứng dụng báo điều đó và giữ nguyên tệp."

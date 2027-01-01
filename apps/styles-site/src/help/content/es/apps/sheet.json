@@ -117,7 +117,7 @@
           "text": "Imprimir y Exportar PDF procesan hasta 50,000 celdas a la vez; define un Área de impresión para hojas mayores."
         },
         {
-          "text": "Un archivo de texto de más de 250,000 celdas guarda los valores que hayas escrito y las filas y columnas insertadas o eliminadas. Después de una fórmula, un rango rellenado o celdas movidas, guárdalo como `.xlsx`."
+          "text": "Para ordenar, mover celdas y quitar duplicados en un libro de más de 50,000 celdas hace falta cargarlo entero, lo que la aplicación ofrece hasta 250,000 celdas. Un libro de ese tamaño con fórmulas no se puede reorganizar así, y la aplicación lo indica. Un archivo de texto de más de 250,000 celdas guarda los valores escritos, las áreas rellenadas, los resultados de las fórmulas, las celdas movidas dentro de la hoja y las filas y columnas insertadas o eliminadas. Después de cortar hacia otra hoja o desde ella, o con una fórmula que rellena varias celdas o lee columnas enteras, guárdalo como `.xlsx`."
         },
         {
           "text": "No se puede guardar la inserción, eliminación u ordenación de filas en una hoja cuyos datos ocupen más de 64 MiB descomprimidos. La aplicación lo indica y deja el archivo como estaba."

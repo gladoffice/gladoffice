@@ -117,7 +117,7 @@
           "text": "Stampa ed Esporta PDF elaborano fino a 50,000 celle alla volta; imposta un'Area di stampa per fogli più grandi."
         },
         {
-          "text": "Un file di testo di oltre 250.000 celle salva i valori che hai digitato e le righe e colonne inserite o eliminate. Dopo una formula, un intervallo compilato o celle spostate, salvalo come `.xlsx`."
+          "text": "Per ordinare, spostare celle e rimuovere i duplicati in una cartella di lavoro di oltre 50.000 celle bisogna caricarla per intero, cosa che l’app propone fino a 250.000 celle. Una cartella di lavoro di quelle dimensioni con formule non può essere riorganizzata in questo modo, e l’app lo segnala. Un file di testo di oltre 250.000 celle salva i valori digitati, le aree compilate, i risultati delle formule, le celle spostate all’interno del foglio e le righe e colonne inserite o eliminate. Dopo un taglia e incolla verso o da un altro foglio, o con una formula che riempie più celle o legge colonne intere, salvalo come `.xlsx`."
         },
         {
           "text": "L’inserimento, l’eliminazione o l’ordinamento di righe non si può salvare in un foglio i cui dati superano i 64 MiB decompressi. L’app lo segnala e lascia il file com’era."

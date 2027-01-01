@@ -115,7 +115,7 @@
     {
       "h2": "Enregistrement et exportation",
       "paragraphs": [
-        "Chaque page devient une page PDF dimensionnée à 96 pixels par pouce, de sorte qu’une création au format A4 ou Lettre US donne une véritable page A4 ou Lettre US. Le texte est sélectionnable, sauf si un autre élément le recouvre ou si sa police ne peut pas être incorporée. L’avis nomme les polices manquantes. Les liens restent cliquables.",
+        "Chaque page devient une page PDF dimensionnée à 96 pixels par pouce, de sorte qu’une création au format A4 ou Lettre US donne une véritable page A4 ou Lettre US. Le texte est sélectionnable, sauf si un autre élément le recouvre ou si sa police ne peut pas être incorporée. L’avis nomme les polices manquantes. Les liens restent cliquables, et le PDF contient les balises, la langue et le texte de remplacement dont un lecteur d’écran a besoin.",
         "Les exportations HTML et SVG incorporent les polices qu’elles peuvent et nomment les autres."
       ]
     },

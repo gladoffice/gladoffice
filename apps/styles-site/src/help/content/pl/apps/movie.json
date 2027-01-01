@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Nagrywanie ekranu",
-      "text": "Elementy › Wideo i dźwięk › **Nagrywanie ekranu** nagrywa ekran, okno lub kartę przez maksymalnie 10 minut jako osobną scenę, z mikrofonem i kamerą, jeśli je wybierzesz. **Przybliżaj tam, gdzie coś się dzieje** dodaje przybliżenia w miejscach akcji; można je przesuwać i usuwać na osi czasu."
+      "text": "Elementy › Wideo i dźwięk › **Nagrywanie ekranu** nagrywa ekran, okno lub kartę jako osobną scenę, z mikrofonem i kamerą, jeśli je wybierzesz. Po każdych 10 minutach nagranie przechodzi do nowej sceny, aż do 30 minut filmu. **Przybliżaj tam, gdzie coś się dzieje** dodaje przybliżenia w miejscach akcji; można je przesuwać i usuwać na osi czasu; w przypadku nagrania ekranu zrobionego gdzie indziej ta opcja jest w menu jego klipu."
     },
     {
       "glyph": "chart-column",

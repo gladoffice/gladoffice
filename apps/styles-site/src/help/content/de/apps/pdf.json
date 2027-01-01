@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Gescannten Text erkennen (OCR)",
-      "text": "Konvertieren › **Text erkennen** liest gescannte Seiten mit der lokal ausgeführten Tesseract-Engine und legt eine unsichtbare Textebene darüber. So können Sie Wörter suchen und kopieren. Wählen Sie eine von 21 Sprachen. Bei der ersten Nutzung einer Sprache lädt die App deren Daten von der GladOffice-Website; danach funktioniert sie offline. Die Sprachwahl gilt auch für die Texterkennung in der [Bild-App](apps/image)."
+      "text": "Konvertieren › **Text erkennen** liest gescannte Seiten mit der lokal ausgeführten Tesseract-Engine und legt eine unsichtbare Textebene darüber. So können Sie Wörter suchen und kopieren. Wählen Sie eine von 21 Sprachen. Bei der ersten Nutzung einer Sprache lädt die App deren Daten von der GladOffice-Website; danach funktioniert sie offline. Die Sprachwahl gilt auch für die Texterkennung in der [Bild-App](apps/image). Die Desktop-App bietet außerdem ein größeres Modell an, das besser liest ([Desktop-App](guides/desktop))."
     },
     {
       "glyph": "eraser",

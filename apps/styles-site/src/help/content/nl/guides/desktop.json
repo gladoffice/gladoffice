@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Downloaden",
-          "text": "Klik op **Downloads en opslag** in de bovenste balk. De desktopkolom biedt een installatieprogramma voor Windows en twee downloads voor Linux, een `.deb` voor Debian en Ubuntu en een AppImage voor andere systemen, waarbij je eigen systeem vooraan staat."
+          "text": "Klik op **Downloads en opslag** in de bovenste balk. De desktopkolom biedt een installatieprogramma voor Windows, een schijfkopie voor Macs met Apple silicon en twee downloads voor Linux, een `.deb` voor Debian en Ubuntu en een AppImage voor andere systemen, waarbij je eigen systeem vooraan staat."
         },
         {
           "title": "Op Windows",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Op macOS",
-          "text": "De macOS-app is een testversie voor Macs met Apple silicon en macOS 13 of nieuwer. Download `GladOffice-macos-arm64.dmg` bij de releases van GladOffice op GitHub, open het bestand en sleep GladOffice naar de map Apps. De app is nog niet door Apple ondertekend of genotariseerd, dus macOS blokkeert hem de eerste keer: open de app één keer en sluit de waarschuwing met **Gereed**, niet met **Verplaats naar prullenmand**. Ga daarna binnen ongeveer een uur naar Systeeminstellingen › Privacy en beveiliging, kies **Open toch** en bevestig."
+          "text": "De macOS-app is een testversie voor Macs met Apple silicon en macOS 13 of nieuwer. Open het gedownloade bestand `GladOffice-macos-arm64.dmg` en sleep GladOffice naar de map Apps. De app is nog niet door Apple ondertekend of genotariseerd, dus macOS blokkeert hem de eerste keer: open de app één keer en sluit de waarschuwing met **Gereed**, niet met **Verplaats naar prullenmand**. Ga daarna binnen ongeveer een uur naar Systeeminstellingen › Privacy en beveiliging, kies **Open toch** en bevestig."
         }
       ],
       "list": [
@@ -39,7 +39,7 @@
           "text": "Alles wat nodig is om een document te openen, te converteren en op te slaan zit in de app: de documentconverter, tekstherkenning in alle 21 talen en **Achtergrond verwijderen**. Niets daarvan wordt pas bij het eerste gebruik gedownload."
         },
         {
-          "text": "**Slimme ruisonderdrukking** in de afbeeldingseditor en spraakherkenning (**Spraak transcriberen…**, **Dicteren**) downloaden bij het eerste gebruik wel hun model van de site van GladOffice."
+          "text": "**Slimme ruisonderdrukking** in de afbeeldingseditor en spraakherkenning (**Spraak transcriberen…**, **Dicteren**) downloaden bij het eerste gebruik wel hun model van de site van GladOffice. Voor tekstherkenning en spraakherkenning biedt de app op een computer met genoeg vrij geheugen een groter model aan dat minder fouten maakt. De functie toont de grootte en downloadt niets tot je akkoord gaat; je kunt het model weer verwijderen in Instellingen."
         },
         {
           "text": "Sjablonen, afbeeldingen uit de bibliotheek en GladOffice-lettertypen komen bij het eerste gebruik nog steeds van de sites van GladOffice en blijven in de cache van de app. Een document dat alleen de lettertypen van je systeem en geen bibliotheekafbeeldingen gebruikt, werkt volledig zonder verbinding."
