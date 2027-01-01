@@ -6,11 +6,12 @@ import { mulberry32 } from '@gladoffice/artboard/animation/random'
 import { parseColor } from '@gladoffice/ui/color'
 import {
   type Added,
-  AT,
   frameMs,
   LAYER_KEY,
   type Loss,
   MAX_ADDED,
+  MAX_VALUES,
+  type NextSample,
   NO_COLOR,
   PATIENCE,
   RECORDED,
@@ -18,6 +19,7 @@ import {
   type Recorded,
   type Recording,
   type Sample,
+  unseen,
 } from './protocol'
 
 /** what `Date.now()` says at the clock's 0: 2000-01-01T00:00:00Z, as a code element's */
@@ -203,12 +205,7 @@ function sampleOf(element: SVGGraphicsElement): Sample {
   }
 }
 
-const gone = (sample: Sample): Sample => ({
-  ...sample,
-  n: sample.n.map((value, at) => (at === AT.opacity ? 0 : value)),
-})
-
-const same = (a: Sample, b: Sample) =>
+const same = (a: NextSample, b: NextSample) =>
   a.d === b.d && a.dash === b.dash && a.n.every((value, index) => value === b.n[index])
 
 interface Watched extends Recorded {
@@ -243,6 +240,8 @@ async function record(drawing: SVGSVGElement): Promise<Recording> {
     watched.push({ key, element, base, last: base, samples: [] })
   }
 
+  let prefix = 'added-'
+  while (watched.some(({ key }) => key.startsWith(prefix))) prefix = `_${prefix}`
   let count = 0
   const findAdded = (frame: number) => {
     const fresh = new Set<Element>()
@@ -257,7 +256,7 @@ async function record(drawing: SVGSVGElement): Promise<Recording> {
         lost('many')
         continue
       }
-      const key = `added-${count}`
+      const key = `${prefix}${count}`
       if (!fresh.has(parent)) {
         // the ones added with it have no key yet: they go before the same one, in their order
         let next = element.nextElementSibling
@@ -267,8 +266,14 @@ async function record(drawing: SVGSVGElement): Promise<Recording> {
       fresh.add(element)
       element.setAttribute(LAYER_KEY, key)
       const first = sampleOf(element)
-      const before = Array.from({ length: frame }, (_, k) => (k ? 0 : gone(first)))
-      watched.push({ key, element, base: null, last: frame ? gone(first) : first, samples: before })
+      const before = Array.from({ length: frame }, (_, k) => (k ? 0 : unseen(first)))
+      watched.push({
+        key,
+        element,
+        base: null,
+        last: frame ? unseen(first) : first,
+        samples: before,
+      })
     }
     for (const { element, parent, before } of tops)
       added.push({ markup: new XMLSerializer().serializeToString(element), parent, before })
@@ -307,6 +312,7 @@ async function record(drawing: SVGSVGElement): Promise<Recording> {
 
   const births = new Map<Animation, number>()
   const start = realNow()
+  let values = 0
   for (let frame = 0; frame < RECORD_FRAMES && realNow() - start < PATIENCE; frame += 1) {
     const time = frameMs(frame)
     await runUntil(time)
@@ -322,10 +328,16 @@ async function record(drawing: SVGSVGElement): Promise<Recording> {
     }
     findAdded(frame)
     for (const entry of watched) {
-      const now = root.contains(entry.element) ? sampleOf(entry.element) : gone(entry.last)
-      entry.samples.push(frame > 0 && same(now, entry.last) ? 0 : now)
+      const now = root.contains(entry.element) ? sampleOf(entry.element) : unseen(entry.last)
+      if (entry.samples.length > 0 && same(now, entry.last)) entry.samples.push(0)
+      else {
+        const d = entry.samples.length > 0 && now.d === entry.last.d ? null : now.d
+        entry.samples.push({ ...now, d })
+        values += now.n.length + (d?.length ?? 0)
+      }
       entry.last = now
     }
+    if (values > MAX_VALUES) throw new Error('too much motion')
   }
   return {
     elements: watched

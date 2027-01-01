@@ -61,9 +61,13 @@ not play meanwhile: they stay, and a recorded property of a layer replaces its t
 - The samples become as few keys as hold them within 0.25 px (0.25°, 0.4 % of a scale, 0.5 % of an
   opacity, two steps of a colour), each stretch a straight line or a cubic easing. A jump is held.
 - **How long:** a drawing that comes back to where it was ends there and loops; the period may lie
-  between two frames and is seen half as long again before it counts, so the longest found is about
-  13 s. One that stands still for the last second ends where it stopped and plays once. Any other
-  keeps its first 10 s.
+  between two frames and is seen half as long again, some of its motion with it, before it counts,
+  so the longest found is about 13 s. Else one that stands still for the last second ends where it
+  stopped and plays once. Any other keeps its first 10 s, however slowly it moves.
+- An outline that is empty for a while is a layer that is not seen then. Where the recording says
+  when a layer is seen, the file's own `visibility` and, on a layer kept as markup, its opacity go.
+- **How much:** a recording of more than 20 million numbers (`MAX_VALUES`) is refused with "The
+  script could not be recorded". Only what changes counts: an outline that stays is not repeated.
 
 ## What is not kept
 
@@ -80,10 +84,13 @@ Exporting to video or GIF works from the recorded drawing.
 
 - `apps/svg/src/record/fit.test.ts`: `a swing keeps few keys, each within the tolerance`, `a jump
 is held, not drawn through`, `a loop ends where it repeats, between two frames too`, `a motion that
-comes to rest ends there`, `a drift, however slow, is endless and keeps ten seconds`.
+comes to rest ends there`, `a drift, however slow, is endless and keeps ten seconds`, `a blink with
+a long rest repeats, and one that is seen once does not`.
 - `apps/svg/src/record/apply.test.ts`: `a turn about a point is one track of two keys, and the
 script is gone`, `a circle that moves, grows from nothing and fades plays once and keeps its
-stroke`, `a line whose ends move becomes a path that does`, `an element the script adds is a layer
+stroke`, `a line whose ends move becomes a path that does`, `a layer hidden at the start is seen once
+the script shows it`, `an outline that starts empty is not seen until it has something`, `an outline
+that stays takes no room, and too much motion is refused`, `an element the script adds is a layer
 in its place, seen only while it is there`, `saves as an animated SVG with no script that opens as
 it was`, `an answer that is not a recording is refused`.
 - `apps/svg/src/record/record.test.ts`: `the recorded drawing is at rest, its elements naming

@@ -33,10 +33,12 @@ import {
   frameMs,
   LAYER_KEY,
   type Loss,
+  MAX_VALUES,
   NO_COLOR,
   type Recording,
   RECORD_FPS,
   type Sample,
+  unseen,
 } from './protocol'
 
 const MOVES = ['x', 'y', 'rotation', 'scaleX', 'scaleY'] as const
@@ -77,12 +79,22 @@ function outlineRows(samples: Sample[]): number[][] | null {
   return samples.map(({ d }) => rows.get(d)!)
 }
 
-function momentsOf({ samples }: Moving): Series {
+/** What of a layer changes at all, at every frame; `room` is how many numbers that may be. */
+function momentsOf({ samples }: Moving, room: number): Series {
   const names = [...new Set(samples.map(({ d }) => d))]
-  const outlines = outlineRows(samples) ?? samples.map(({ d }) => [names.indexOf(d)])
+  const outlines =
+    names.length > 1 ? (outlineRows(samples) ?? samples.map(({ d }) => [names.indexOf(d)])) : null
+  const changing = (rows: number[][]) =>
+    rows[0]!.flatMap((value, c) => (rows.some((row) => row[c] !== value) ? [c] : []))
+  const numbers = changing(samples.map(({ n }) => n))
+  const points = outlines ? changing(outlines) : []
+  if ((numbers.length + points.length) * samples.length > room) throw new Error('too much motion')
   return {
-    rows: samples.map(({ n }, k) => [...n, ...outlines[k]!]),
-    tolerance: [...SAME_MOMENT, ...outlines[0]!.map(() => 0.5)],
+    rows: samples.map(({ n }, k) => [
+      ...numbers.map((c) => n[c]!),
+      ...points.map((c) => outlines![k]![c]!),
+    ]),
+    tolerance: [...numbers.map((c) => SAME_MOMENT[c]!), ...points.map(() => 0.5)],
   }
 }
 
@@ -211,13 +223,12 @@ function recordLayer({ node: layer, base, samples }: Moving, span: Span) {
     else if (samples.every((sample) => parsePathData(sample.d)))
       track(
         'pathD',
-        times
-          .slice(0, -1)
-          .flatMap((time, k) =>
-            k > 0 && samples[k]!.d === samples[k - 1]!.d
-              ? []
-              : [{ time, value: samples[k]!.d, easing: { kind: 'hold' as const } }],
-          ),
+        // the end of a loop is its start again; any other ends on what was drawn last
+        (span.kind === 'loop' ? times.slice(0, -1) : times).flatMap((time, k) =>
+          k > 0 && samples[k]!.d === samples[k - 1]!.d
+            ? []
+            : [{ time, value: samples[k]!.d, easing: { kind: 'hold' as const } }],
+        ),
       )
     else lost = true
     node = {
@@ -298,13 +309,24 @@ function recordLayer({ node: layer, base, samples }: Moving, span: Span) {
     }
   }
   if (changes(AT.opacity)) {
-    // a kept layer's markup has its own opacity, and this one is around it
-    const inside = (node.type === 'foreign' && rest?.n[AT.opacity]) || 1
-    const values = samples.map(({ n }) => n[AT.opacity]! / inside)
+    const values = samples.map(({ n }) => n[AT.opacity]!)
     node = { ...node, opacity: number('opacity', values, 0.005), visible: true }
+    // the track says when it is seen; a hidden group would hide it all the same
+    if (node.type === 'foreign') node.markup = shownMarkup(node.markup)
+    else if (node.type !== 'group' && (base?.n[AT.opacity] === 0 || node.attrs?.visibility))
+      node.attrs = { ...node.attrs, visibility: 'visible' }
   }
   return { node, tracks, lost }
 }
+
+/** A kept layer's markup without the opacity and hiding that the group around it now has. */
+const shownMarkup = (markup: string) =>
+  markup.replace(/^<([\w:-]+)((?:\s+[\w:.-]+="[^"]*")*)/, (_, name: string, attributes: string) => {
+    const kept = attributes
+      .replace(/\s(?:opacity|visibility|display)="[^"]*"/g, '')
+      .replace(/(\sstyle="|;)\s*(?:(?:opacity|visibility|display)\s*:[^;"]*;?\s*)+/g, '$1')
+    return `<${name}${kept} visibility="visible"`
+  })
 
 const KEY_IN_MARKUP = new RegExp(` ${LAYER_KEY}="([^"]*)"`, 'g')
 
@@ -360,9 +382,31 @@ export function withRecording(project: Project, recording: Recording): AppliedRe
     const node = nodes[layers.get(key) ?? '']
     if (!node) return []
     let last = samples[0] as Sample
-    return [{ node, base, samples: samples.map((sample) => (last = sample || last)) }]
+    const whole = samples.map((sample): Sample => {
+      if (sample) last = { ...sample, d: sample.d ?? last.d }
+      return last
+    })
+    // an empty outline has no shape to turn into the next: it is one that is not seen
+    let d = whole.find((sample) => sample.d)?.d
+    if (d && whole.some((sample) => !sample.d))
+      return [
+        {
+          node,
+          base,
+          samples: whole.map((sample) =>
+            sample.d ? ((d = sample.d), sample) : { ...unseen(sample), d: d! },
+          ),
+        },
+      ]
+    return [{ node, base, samples: whole }]
   })
-  const span = spanOf(moving.map(momentsOf))
+  let room = MAX_VALUES
+  const moments = moving.map((layer) => {
+    const series = momentsOf(layer, room)
+    room -= series.tolerance.length * series.rows.length
+    return series
+  })
+  const span = spanOf(moments)
   const recorded: AnimTrack[] = []
   for (const layer of moving) {
     const { node, tracks, lost } = recordLayer(layer, span)

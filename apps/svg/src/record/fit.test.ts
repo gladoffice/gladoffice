@@ -74,7 +74,14 @@ describe('how long a recording is', () => {
   })
 
   it('a drift, however slow, is endless and keeps ten seconds', () => {
-    for (const speed of [0.005, 0.2])
+    for (const speed of [0.001, 0.005, 0.2])
       expect(spanOf([series(601, (t) => t * speed, 0.5)])).toEqual({ kind: 'endless', frames: 300 })
+  })
+
+  it('a blink with a long rest repeats, and one that is seen once does not', () => {
+    const blink = (at: (t: number) => number) =>
+      spanOf([series(601, (t) => (at(t) >= 1000 && at(t) < 1500 ? 1 : 0), 0.01)])
+    expect(blink((t) => (t % 3000) + 1000)).toEqual({ kind: 'loop', frames: 90 })
+    expect(blink((t) => t - 9000)).toEqual({ kind: 'still', frames: 315 })
   })
 })

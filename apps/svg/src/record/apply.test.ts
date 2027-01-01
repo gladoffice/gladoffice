@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { displayProjectAt } from '../engine/apply'
+import { exportStaticSvg } from '../io/svg-export'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import { applyMatrix, matrixForTransform } from '../model/geometry'
 import type { Project } from '../model/types'
@@ -79,8 +80,9 @@ describe('a recording as tracks', () => {
     const grows = (ms: number) => at(`M0 0${'L5 5'.repeat(1 + Math.min(3, Math.floor(ms / 500)))}`)
     const held = withRecording(project, recording('trail', at('M0 0L1 1'), grows))!
     expect(held.project.tracks.map(({ keyframes }) => keyframes.map(({ time }) => time))).toEqual([
-      [0, 500, 1000],
+      [0, 500, 1000, 1500],
     ])
+    expect(held.project.duration).toBe(1500)
     expect(held.losses).toEqual([])
     const broken = withRecording(
       project,
@@ -134,10 +136,53 @@ describe('a recording as tracks', () => {
       project,
       recording('note', at(0), (ms) => at(Math.min(1, ms / 1000))),
     )!
-    expect(displayProjectAt(applied.project, 500).nodes.note).toMatchObject({
-      transform: { x: 20, y: 0 },
-      opacity: 0.5,
+    const note = displayProjectAt(applied.project, 500).nodes.note!
+    expect(note).toMatchObject({ transform: { x: 20, y: 0 }, opacity: 0.25 })
+    expect(note.type === 'foreign' && note.markup).not.toContain('opacity')
+  })
+
+  it('a layer hidden at the start is seen once the script shows it', () => {
+    const project = scripted(
+      '<rect id="box" width="10" height="80" visibility="hidden"/>' +
+        '<text id="note" style="visibility:hidden;opacity:.5;fill:red">a<tspan fill="red">b</tspan></text>',
+    )
+    for (const [key, d] of [
+      ['box', RECT],
+      ['note', ''],
+    ] as const) {
+      const at = (opacity: number) => sample(0, 0, d, { opacity })
+      const { project: shown } = withRecording(
+        project,
+        recording(key, at(0), (ms) => at(ms < 1000 ? 0 : 1)),
+      )!
+      const file = exportStaticSvg(displayProjectAt(shown, 1000))
+      const [element] = new RegExp(`<(rect|text)[^>]*id="${key}"[^>]*>`).exec(file)!
+      expect(element).not.toMatch(/hidden|opacity/)
+      if (key === 'note') expect(element).toContain('fill:red')
+      expect(displayProjectAt(shown, 500).nodes[key]!.opacity).toBe(0)
+    }
+  })
+
+  it('an outline that starts empty is not seen until it has something', () => {
+    const project = scripted('<path id="trail" d="" stroke="#00f"/>')
+    const { project: drawn, losses } = withRecording(
+      project,
+      recording('trail', sample(0, 0), (ms) => sample(0, 0, ms < 1000 ? '' : 'M0 0L50 0')),
+    )!
+    expect(losses).toEqual([])
+    expect(displayProjectAt(drawn, 500).nodes.trail!.opacity).toBe(0)
+    expect(displayProjectAt(drawn, 1000).nodes.trail).toMatchObject({ d: 'M0 0 L50 0', opacity: 1 })
+  })
+
+  it('an outline that stays takes no room, and too much motion is refused', () => {
+    const long = `M0 0${'L5 5'.repeat(40_000)}`
+    const project = scripted('<path id="trail" d="M0 0L1 1"/>')
+    const fades = (ms: number) => sample(0, 0, long, { opacity: ms < 1000 ? 1 : 0.5 })
+    expect(keysOf(withRecording(project, recording('trail', fades(0), fades))!.project)).toEqual({
+      opacity: 3,
     })
+    const turns = (ms: number) => sample(0, 0, ms < 1000 ? long : long.replaceAll('5', '6'))
+    expect(() => withRecording(project, recording('trail', turns(0), turns))).toThrow('too much')
   })
 
   it('saves as an animated SVG with no script that opens as it was', () => {

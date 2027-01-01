@@ -11,6 +11,8 @@ export const RECORD_FPS = 30
 export const RECORD_FRAMES = 601
 /** the most elements a script may add; the later ones are left out */
 export const MAX_ADDED = 1000
+/** the most numbers a recording may hold: a few hundred MB while it is fitted */
+export const MAX_VALUES = 20_000_000
 /** a recording that takes longer than this ends where it is */
 export const PATIENCE = 15_000
 /**
@@ -35,12 +37,21 @@ export interface Sample {
   d: string
 }
 
+/** The sample of an element that is not there. */
+export const unseen = (sample: Sample): Sample => ({
+  ...sample,
+  n: sample.n.map((value, at) => (at === AT.opacity ? 0 : value)),
+})
+
+/** A sample after another: `d` is null where the outline is still the one before. */
+export type NextSample = Omit<Sample, 'd'> & { d: string | null }
+
 export interface Recorded {
   key: string
   /** before the script ran; null: the script added it */
   base: Sample | null
-  /** a sample per frame; 0: the same as the frame before */
-  samples: Array<Sample | 0>
+  /** a sample per frame, the first one whole; 0: the same as the frame before */
+  samples: Array<NextSample | 0>
 }
 
 /** An element the script added: its markup when it was first seen, its place then. */
@@ -66,13 +77,14 @@ const isObj = (value: unknown): value is Obj => typeof value === 'object' && val
 const isText = (value: unknown): value is string => typeof value === 'string'
 const isKey = (value: unknown): value is string | null => value === null || isText(value)
 
-const isSample = (value: unknown): value is Sample =>
+const isNext = (value: unknown): value is NextSample =>
   isObj(value) &&
   Array.isArray(value.n) &&
   value.n.length === NUMBERS &&
   value.n.every((entry) => Number.isFinite(entry)) &&
   isText(value.dash) &&
-  isText(value.d)
+  isKey(value.d)
+const isSample = (value: unknown): value is Sample => isNext(value) && value.d !== null
 
 /** The page's answer, or null: the file's script runs in that page and may answer for it. */
 export function asRecording(value: unknown): Recording | null {
@@ -87,7 +99,7 @@ export function asRecording(value: unknown): Recording | null {
       Array.isArray(entry.samples) &&
       entry.samples.length === frames &&
       isSample(entry.samples[0]) &&
-      entry.samples.every((sample) => sample === 0 || isSample(sample)),
+      entry.samples.every((sample) => sample === 0 || isNext(sample)),
   )
   const added = value.added.every(
     (entry) => isObj(entry) && isText(entry.markup) && isKey(entry.parent) && isKey(entry.before),

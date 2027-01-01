@@ -11,7 +11,7 @@ import { run, tempDir } from './helpers'
 // a hand turns once in 4 s, a dot swings in 2 s with a rope to it, three lamps light in turn
 const SCRIPTED = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
 <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="240" y1="0" x2="260" y2="0"><stop offset="0" stop-color="#cc0000"/><stop offset="1" stop-color="#cc0001"/></linearGradient></defs>
-<rect id="hand" x="95" y="20" width="10" height="80" fill="#222222"/>
+<rect id="added-1" x="95" y="20" width="10" height="80" fill="#222222"/>
 <line id="rope" x1="250" y1="20" x2="250" y2="150" stroke="#0000cc" stroke-width="6"/>
 <circle id="dot" cx="250" cy="150" r="10" fill="url(#g)"/>
 <g id="lamps"/>
@@ -36,7 +36,7 @@ var lit = 0
 var start = performance.now()
 function draw(now) {
   var t = (now - start) / 1000
-  get('hand').setAttribute('transform', 'rotate(' + t * 90 + ' 100 100)')
+  get('added-1').setAttribute('transform', 'rotate(' + t * 90 + ' 100 100)')
   var x = 250 + 40 * Math.sin(t * Math.PI)
   get('dot').setAttribute('cx', x); get('rope').setAttribute('x2', x)
   requestAnimationFrame(draw)

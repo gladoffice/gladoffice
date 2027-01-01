@@ -122,12 +122,18 @@ export function spanOf(all: Series[]): Span {
       return values.some((value) => value !== values[0]) ? [values] : []
     }),
   )
-  let moved = -1
+  const differs = (a: number, b: number) => Math.abs(a - b) > 0.1
+  /** the frame from which on nothing moves, however slowly; 0: it never did */
+  let rest = 0
   for (const values of moving)
-    for (let k = last - 1; k > moved; k -= 1)
-      if (Math.abs(values[k + 1]! - values[k]!) > 0.1) moved = k
-  if (moved < 0) return { kind: 'still', frames: 0 }
-  if (moved + 1 <= last - STILL) return { kind: 'still', frames: moved + 1 }
+    for (let k = last - 1; k >= rest; k -= 1) if (differs(values[k]!, values[last]!)) rest = k + 1
+  if (rest === 0) return { kind: 'still', frames: 0 }
+  /** the first frame that is not as the start */
+  let begins = last
+  for (const values of moving) {
+    const first = values.findIndex((value) => differs(value, values[0]!))
+    if (first > 0) begins = Math.min(begins, first)
+  }
 
   /** how far the drawing is from itself `period` frames later; null when somewhere it differs */
   const distance = (period: number): number | null => {
@@ -145,7 +151,9 @@ export function spanOf(all: Series[]): Span {
   }
   let left = false
   let best: { period: number; off: number } | null = null
-  for (let k = PART; k / PART <= last / (1 + REPEATED); k += 1) {
+  // what is seen twice must hold some of the motion: a long rest repeats in any drawing
+  const longest = Math.min(last / (1 + REPEATED), last - begins - 1)
+  for (let k = PART; k / PART <= longest; k += 1) {
     const off = distance(k / PART)
     if (off === null) {
       if (best) break
@@ -153,5 +161,6 @@ export function spanOf(all: Series[]): Span {
     } else if (left && (!best || off < best.off)) best = { period: k / PART, off }
   }
   if (best) return { kind: 'loop', frames: best.period }
+  if (rest <= last - STILL) return { kind: 'still', frames: rest }
   return { kind: 'endless', frames: Math.min(last, ENDLESS) }
 }

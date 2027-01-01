@@ -893,7 +893,7 @@ export const OPS = {
   [SVG_INFO_OP]: SVG_INFO_DEF,
   importLottie: {
     group: 'document',
-    note: 'Replace the drawing with a Lottie (.json or .lottie) or a DragonBones 5.5+ skeleton (.json, or a .zip with its pictures), as File › Import Lottie does; read it again for its ids',
+    note: 'Replace the drawing with a Lottie (.json or .lottie) or a DragonBones 5.5+ skeleton (.json, or a .zip with its pictures); read it again for its ids',
     fields: {
       file: text('"attachment:<index>" in the app, a file path on the command line', {
         minLength: 1,
@@ -903,13 +903,13 @@ export const OPS = {
   },
   replaceMarkup: {
     group: 'document',
-    note: 'Replace the drawing with SVG markup, as Code mode’s Apply does; read it again for its ids',
+    note: 'Replace the drawing with SVG markup; read it again for its ids',
     fields: { markup: text('the whole SVG document', { minLength: 1 }) },
     required: ['markup'],
   },
   importVector: {
     group: 'document',
-    note: 'Replace the drawing with one page of an Illustrator (.ai) or PDF file, as File › Import Illustrator or PDF does; read it again for its ids',
+    note: 'Replace the drawing with one page of an Illustrator (.ai) or PDF file; read it again for its ids',
     fields: {
       file: text('"attachment:<index>" in the app, a file path on the command line', {
         minLength: 1,
@@ -921,7 +921,7 @@ export const OPS = {
   },
   recordScript: {
     group: 'document',
-    note: 'Run the drawing’s own script once, sandboxed, and keep its motion as keys; first in a batch',
+    note: 'The drawing’s script run once, sandboxed, its motion as keys; comes first',
     fields: {},
   },
 } satisfies Record<string, OpDef>
