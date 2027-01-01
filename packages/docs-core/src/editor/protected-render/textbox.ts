@@ -375,7 +375,8 @@ export function textSpanSpec(
   ]
     .filter(Boolean)
     .join(';')
-  const content = padSegments(run.text, autoSpace !== false, leadPad, neighbours)
+  const text = padSegments(run.text, autoSpace !== false, leadPad, neighbours)
+  const content = run.ruby ? [['ruby', { class: 'doc-ruby' }, ...text, ['rt', run.ruby.rt]]] : text
   // hyperlink runs keep the editable path's look (.doc-link) and, for an allowed
   // target only, a real href; App-level click handling prevents in-place
   // navigation (jump on mod+click). A refused target stays a link without href.
