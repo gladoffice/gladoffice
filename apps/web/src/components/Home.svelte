@@ -224,10 +224,11 @@
   $effect(() => {
     if (ui.homeLayout) layout = readHomeLayout()
   })
-  // a website opened or published since brings its card when Home is shown again (shell.md,
-  // Website content card)
+  // a website opened or published since brings its card when Home is shown again, one from another
+  // browser tab at once (shell.md, Website content card)
+  let elsewhere = $state(0)
   const pages = $derived.by(() => {
-    void [workspace.active, ui.page]
+    void [workspace.active, ui.page, elsewhere]
     return pageCards()
   })
   let pageCount = untrack(() => pages.length)
@@ -454,6 +455,8 @@
     button.focus()
   }
 </script>
+
+<svelte:window onstorage={() => (elsewhere += 1)} />
 
 {#snippet sectionTools(id: HomeSection)}
   <HomeSectionTools

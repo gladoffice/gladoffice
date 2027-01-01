@@ -64,6 +64,8 @@
     font-weight: 600;
   }
   .mark {
+    /* a run of its own: beside a Latin name in Arabic the gap stays between the two */
+    display: inline-block;
     margin-inline-start: var(--space-3);
     color: var(--accent);
     font-size: 12px;

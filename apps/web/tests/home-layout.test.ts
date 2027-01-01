@@ -3,7 +3,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { rememberSite } from '@gladoffice/platform/known-sites'
 import { removeLocalPref } from '@gladoffice/platform/local-pref'
-import { listHomeCards, readHomeLayout } from '../src/home-layout'
+import { homeLayoutKey, listHomeCards, readHomeLayout, writeHomeLayout } from '../src/home-layout'
 import { pageCards } from '../src/page-cards'
 
 const homeCards = listHomeCards()
@@ -12,8 +12,14 @@ afterEach(() => {
   removeLocalPref('gladoffice.content.sites')
 })
 
-const saved = (layout: unknown) =>
-  vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(layout), setItem: () => {} })
+const saved = (layout: unknown) => {
+  const store = new Map([[homeLayoutKey, JSON.stringify(layout)]])
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+    removeItem: (key: string) => void store.delete(key),
+  })
+}
 
 it('a layout saved before Batch convert gets it after Other viewers/editors', () => {
   // a layout moved Other viewers/editors to the front and hid it
@@ -59,11 +65,25 @@ it('a page card that needs a website is there once one is known, after Website &
   expect(href()).toBe('#/content')
 })
 
+it('with blocked storage a hidden card stays hidden when Website content comes in', () => {
+  vi.stubGlobal('localStorage', {
+    getItem() {
+      throw new Error('blocked')
+    },
+  })
+  writeHomeLayout({ ...readHomeLayout(), hidden: ['docs'] })
+  rememberSite({ repository: 'ada/bakery' })
+  const layout = readHomeLayout()
+  expect(layout.hidden).toEqual(['docs'])
+  expect(layout.cards).toContain('content')
+  removeLocalPref(homeLayoutKey)
+})
+
 it('a layout with its own order gets Website content after Website & App', () => {
   const sections = ['templates', 'music', 'recent']
   const moved = ['web', ...homeCards.filter((id) => id !== 'web')]
-  rememberSite({ repository: 'ada/bakery' })
   saved({ version: 1, hidden: ['web'], sections, cards: moved })
+  rememberSite({ repository: 'ada/bakery' })
   const withContent = ['web', 'content', ...moved.slice(1)]
   expect(readHomeLayout()).toMatchObject({ hidden: ['web'], cards: withContent })
 

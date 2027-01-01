@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // docs/spec/publish-site.md, 7: GitHub in the Publish dialog. The repository is the core's own fake.
 import { knownSites } from '@gladoffice/platform/known-sites'
+import { removeLocalPref } from '@gladoffice/platform/local-pref'
 import { fireEvent } from '@testing-library/svelte'
 import { unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
@@ -255,6 +256,19 @@ it('a new website with a project proposes it, and the dialog says where a reposi
   await type('repository', 'ada/bakery')
   flushSync()
   expect(part('new-repository')).toBeNull()
+}, 60_000)
+
+it('a website published as a Hugo project is known to the content manager', async () => {
+  removeLocalPref('gladoffice.content.sites')
+  await openPublish()
+  await shown('token')
+  await type('repository', 'ada/bakery')
+  await type('token', GITHUB_TOKEN)
+  part<HTMLDetailsElement>('options')!.open = true
+  publishAs('hugo')
+  press('go')
+  await shown('address')
+  expect(knownSites()).toMatchObject([{ repository: 'ada/bakery', branch: 'main' }])
 }, 60_000)
 
 it('a translated copy does not take the place of the first website', async () => {

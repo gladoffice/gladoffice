@@ -175,7 +175,7 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       return { failure }
     }
     this.show(answer.site)
-    if (answer.site.astro) rememberSite(answer.site)
+    if (frameworkOf(answer.site)) rememberSite(answer.site)
     this.worker = answer.worker
     this.keptArticles = answer.kept ?? 0
     await this.accepted()

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { listHomeCategories, type HomeCategory } from './file-kind'
-import { writeLocalPref } from '@gladoffice/platform/local-pref'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { currentKind } from './renamed-kinds'
 import { pageCards } from './page-cards'
 import { homeCardRegistry, homePageCards, type HomePageId } from './shell-registry'
@@ -40,7 +40,7 @@ export const listHomeCards = (
   return cards
 }
 /** read again with each layout: a page card can come in during a visit (page-cards.ts) */
-let cardIds = listHomeCards()
+let cardIds: HomeCard[] = []
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
 const laterCards: HomeCard[] = ['audio', 'svg', 'scene3d', 'movie', ...pageCardIds]
 const defaults = (): HomeLayout => ({
@@ -102,7 +102,7 @@ const withoutHidden = (ids: unknown) =>
 export function readHomeLayout(): HomeLayout {
   cardIds = listHomeCards()
   try {
-    const stored = JSON.parse(localStorage.getItem(homeLayoutKey) ?? 'null')
+    const stored = JSON.parse(readLocalPref(homeLayoutKey) ?? 'null')
     const saved = stored && {
       ...stored,
       hidden: withoutHidden(stored.hidden),

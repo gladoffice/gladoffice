@@ -37,6 +37,8 @@
   let selected = $state(0)
 
   const commands = $derived.by((): Command[] => {
+    // a website can have become known since the palette was last open, and no event says so
+    void open
     const tab = activeTab()
     return [
       // Home's create cards, so New Website and New Video are here too (docs/spec/shell.md,
@@ -52,7 +54,10 @@
         .map((card) => ({
           id: `page-${card.id}`,
           label: t(`label_${card.id}`),
-          run: () => openHomePage(card.id),
+          run: () => {
+            activate('home', false)
+            openHomePage(card.id)
+          },
         })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },

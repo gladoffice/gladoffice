@@ -2947,8 +2947,8 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   Website & App's green. No format bubbles, no template count; Hide and Move like the other cards.
 - **Only with a website.** The card is there only while this device knows a website
   (`knownSites()`); everybody else's Home stays as it is. It comes in when Home is shown again after a
-  website was opened or published, without a reload. Home hears nothing from other browser tabs: there
-  it is in at the next return to Home.
+  website was opened or published, without a reload, and at once after that happened in another browser
+  tab (the `storage` event).
 - **One website** opens at once, at its list (`contentRoute`); more open "Your websites".
 - **In the registry.** Its entry of `homePageCards` has `after: 'web'`, its place among the create
   cards, and `needs: 'website'`, its condition. `pageCards()` (`apps/web/src/page-cards.ts`) gives the
@@ -2958,8 +2958,10 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 - Tests: `a page card that needs a website is there once one is known, after Website & App`,
   `a layout with its own order gets Website content after Website & App`
   (`apps/web/tests/home-layout.test.ts`), `Website content comes in when Home is shown again after a
-website was connected` (`apps/web/tests/components/home.test.ts`), `the command palette offers Website
-content once a website is known` (`apps/web/tests/components/command-palette.test.ts`); E2E `Home has
+website was connected` and `Home shows a website that another browser tab connected`
+  (`apps/web/tests/components/home.test.ts`), `the command palette offers Website
+content once a website is known` (`apps/web/tests/components/command-palette.test.ts`), `palette Website
+content and Batch convert leave the editor for their page` (`command-palette-run.test.ts` there); E2E `Home has
 Website content once a website is known, and it opens its list` (`e2e/web/site-content.spec.ts`).
 
 ## Batch convert page (owner, 2026-11-16, Alpha)

@@ -66,6 +66,7 @@ import { install } from '../../src/lib/install.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 import { libraries } from '../../src/lib/libraries.svelte'
 
+const homeCards = listHomeCards()
 /** the categories with a Home card: the Subtitle editor is on the Other viewers/editors page */
 const homeCategories = allCategories.filter(({ id }) => homeCards.some((card) => card === id))
 
@@ -132,8 +133,6 @@ afterEach(async () => {
   vi.useRealTimers()
   await setLanguage('en')
 })
-
-const homeCards = listHomeCards()
 
 function showHome() {
   const target = document.createElement('div')
@@ -1269,6 +1268,22 @@ it('Website content comes in when Home is shown again after a website was connec
   expect([ui.page, ui.pageQuery]).toEqual(['content', 'repository=ada%2Fbakery'])
   expect(location.hash).toBe('#/content?repository=ada%2Fbakery')
   expect(createTab).not.toHaveBeenCalled()
+})
+
+it('Home shows a website that another browser tab connected', () => {
+  const target = showHome()
+  const href = () =>
+    target.querySelector('.create-card[data-kind="content"]')?.getAttribute('href')
+  const elsewhere = (repository: string) => {
+    rememberSite({ repository })
+    window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.content.sites' }))
+    flushSync()
+  }
+  expect(href()).toBeUndefined()
+  elsewhere('ada/bakery')
+  expect(href()).toBe('#/content?repository=ada%2Fbakery')
+  elsewhere('ada/shop')
+  expect(href()).toBe('#/content')
 })
 
 it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and Other viewers/editors last', () => {
