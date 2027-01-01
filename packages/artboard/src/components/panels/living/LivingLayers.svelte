@@ -116,7 +116,7 @@
             data-living-disclose={kind}
             onclick={() => (open = open === kind ? null : kind)}
           >
-            <Icon icon={open === kind ? ChevronDown : ChevronRight} size={14} />
+            <Icon icon={open === kind ? ChevronDown : ChevronRight} size={14} mirrors />
           </button>
         {/if}
       </div>

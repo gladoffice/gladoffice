@@ -22,6 +22,8 @@
     disabled?: boolean
     onclick?: (e: MouseEvent) => void
     class?: string
+    /** the paragraph's, for an arrow about the document (shell.md, Right to left) */
+    dir?: 'ltr' | 'rtl'
     children: Snippet
     /** `data-*` hooks for tests and the menus that open a toolbar popover */
     [hook: `data-${string}`]: string | boolean | undefined

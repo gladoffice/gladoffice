@@ -77,7 +77,7 @@
         <ul>
           {#each message.attachments as attachment, i (i)}
             <li data-email-attachment>
-              <span class="ve-file-name">{attachment.name}</span>
+              <span class="ve-file-name"><bdi>{attachment.name}</bdi></span>
               <span class="ve-file-size">{size(attachment.bytes.length)}</span>
               {#if onOpen && canOpen(attachment)}
                 <button

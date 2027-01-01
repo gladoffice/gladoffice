@@ -336,7 +336,7 @@
     top: 0;
     background-color: var(--color-surface);
     padding: 0.25rem;
-    text-align: left;
+    text-align: start;
     font-weight: 600;
     color: var(--color-ink-500);
   }

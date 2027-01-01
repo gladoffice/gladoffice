@@ -619,7 +619,7 @@
     {#key page.id}
       <div
         class="artboard-tr"
-        style:position="relative"
+        style="direction: ltr; position: relative"
         style:width="{doc.width * scale}px"
         style:height="{ph * scale}px"
         style:visibility={flyThroughPlanes && flyThroughMoving ? 'hidden' : undefined}
@@ -728,7 +728,7 @@
       disabled={prevIndex === index && !page.timeline}
       class="round-btn"
     >
-      <Icon icon={ChevronLeft} size={18} />
+      <Icon icon={ChevronLeft} size={18} mirrors />
     </button>
     <span class="page-count">
       {index + 1} / {count}
@@ -740,7 +740,7 @@
       disabled={nextIndex === index && !hasBuilds}
       class="round-btn"
     >
-      <Icon icon={ChevronRight} size={18} />
+      <Icon icon={ChevronRight} size={18} mirrors />
     </button>
     <span class="separator"></span>
     <ShowToolButtons {tools} button="round-btn" pressed="pressed" />
@@ -989,7 +989,7 @@
     padding: 7px 10px;
     font-size: 13px;
     line-height: normal;
-    text-align: left;
+    text-align: start;
   }
 
   @media (hover: hover) {

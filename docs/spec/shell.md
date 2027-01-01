@@ -4769,6 +4769,31 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 it shows, so the page around it dims` (`packages/ui/tests/modal.test.ts`), `an empty
 design's Choose a template opens the library over the whole window`
   (`e2e/web/editor-template-library.spec.ts`).
+- **Right to left.** In Arabic and Hebrew an icon that points back, on, or into a closed branch is
+  turned round (`mirrors` of `@gladoffice/ui/svelte/Icon.svelte`), rows and menu items start at the
+  right (`text-align: start`, never `left`, in the chrome), nested rows are indented from there, and
+  the left and right arrow keys follow what is on the screen. An arrow about the document (indent,
+  move in a row, merge or insert at a side) follows the document's direction, an arrow about the
+  interface (back, on, into a branch, the show's Next) the interface's; the key goes where its arrow
+  points (`an arrow about the document follows the document, whatever the interface`, `a closed
+group opens with the key its chevron points to`,
+  `packages/artboard/src/components/panels/right-to-left.test.ts`; `in a right-to-left interface Left
+is next, as its arrow points`, `packages/artboard/src/components/show/tools.test.ts`). A file name on a tab or in a list keeps
+  its own direction (`<bdi>`: "2026.docx", not "docx.2026"; `a tab’s file name keeps its own
+direction`, `apps/web/tests/components/tab-saving.test.ts`). The text arrows ‹ and › are turned by
+  the browser itself and need no rule (`a submenu’s › is turned by the browser alone, never a second
+time`). Keys ("Ctrl + ← ↑ → ↓") and the letters inside an icon stay left to right. Acceptance:
+  `an icon that points on is turned round right to left` (`packages/ui/tests/icon-mirrors.test.ts`),
+  `keys keep their order in a right-to-left language`,
+  `the letters inside a ribbon icon are placed from the left in every language`,
+  `rows of the chrome start at the side the language starts at`,
+  `a document’s printed page keeps its margins in a right-to-left interface`,
+  `a slide drawn smaller than it is keeps its place in a right-to-left interface`
+  (`packages/ui/tests/right-to-left-css.test.ts`),
+  `code runs left to right in every language, prose follows the interface`
+  (`apps/code/tests/mount.test.ts`),
+  `left and right change places right to left, the rows keep their order`
+  (`packages/ui/tests/color-palette.test.ts`).
 - **One UI font.** Every editor's chrome, the shell bar, the File row and tooltips use
   `var(--font-ui)`; no editor names its own stack ('Segoe UI' first, Inter first or Arial
   first). Form controls take `font: inherit`, so none falls back to the browser's Arial.

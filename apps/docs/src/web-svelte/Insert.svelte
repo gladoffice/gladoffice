@@ -8,7 +8,7 @@
   import type { Editor } from '@tiptap/core'
   import { closeHistory } from '@tiptap/pm/history'
   import type { HeaderFooter } from '@gladoffice/docx-engine'
-  import type { Lang } from '@gladoffice/i18n'
+  import { isRtlLang, type Lang } from '@gladoffice/i18n'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { hfHasPageField } from '@gladoffice/docs-core/editor/hf-dom'
   import {
@@ -354,12 +354,13 @@
       (event.key === 'ArrowDown' || event.key === 'ArrowUp')
         ? 10
         : 1
+    const onward = isRtlLang(props.lang) ? 'ArrowLeft' : 'ArrowRight'
     const next =
       event.key === 'Home'
         ? 0
         : event.key === 'End'
           ? buttons.length - 1
-          : event.key === 'ArrowDown' || event.key === 'ArrowRight'
+          : event.key === 'ArrowDown' || event.key === onward
             ? Math.min(index + step, buttons.length - 1)
             : Math.max(index - step, 0)
     event.preventDefault()

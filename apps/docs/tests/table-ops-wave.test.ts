@@ -327,6 +327,33 @@ describe('insertRowsOrColumns', () => {
   })
 })
 
+describe('a column beside the selection', () => {
+  it('left and right are the sides seen on the page, in a right-to-left table too', async () => {
+    const { editor } = await open(tableXml(1, 2))
+    const { node, pos } = tableAt(editor)
+    const words = () => grid(editor)[0]!.map((text) => text || '-')
+    const [first, second] = words()
+    for (const [bidiVisual, left, right] of [
+      [false, ['-', first, second], [first, '-', second]],
+      [true, [first, '-', second], ['-', first, second]],
+    ] as const) {
+      editor.view.dispatch(
+        editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, bidiVisual }),
+      )
+      for (const [side, want] of [
+        ['left', left],
+        ['right', right],
+      ] as const) {
+        const before = editor.state
+        caretIn(editor, 0, 0)
+        run(editor, insertRowsOrColumns(1, side, 600))
+        expect(words()).toEqual(want)
+        editor.view.updateState(before)
+      }
+    }
+  })
+})
+
 describe('inserted rows', () => {
   it('copy the neighbour row: cell fill and the trPr height / cantSplit', async () => {
     const { editor, parsed } = await open(

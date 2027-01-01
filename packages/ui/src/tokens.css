@@ -56,6 +56,18 @@ html {
   :where(button:disabled, [aria-disabled='true'])[aria-busy='true'] {
     cursor: wait !important;
   }
+  /* Keys keep their order in Arabic and Hebrew: "Ctrl + ← ↑ → ↓", "Ctrl++" */
+  :where(
+    kbd,
+    .gladoffice-file-menu-key,
+    .ui-screentip-kbd,
+    .ctx-key,
+    .shortcut,
+    .new-tab-shortcut
+  ) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
   /* One focus ring for every control (docs/spec/shell.md, UI consistency): 2 px of the
      kind colour, offset 2. Each editor sets --accent on its root; components do not
      redefine the ring, and a full-bleed surface draws the same ring inset. */

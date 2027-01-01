@@ -180,7 +180,7 @@
 
   .choice.stacked {
     padding-block: 6px;
-    text-align: left;
+    text-align: start;
   }
 
   .choice.primary {

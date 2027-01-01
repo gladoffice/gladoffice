@@ -390,6 +390,10 @@ export function distributeRowsEvenly(view: EditorView): boolean {
   return true
 }
 
+/** whether the column seen at `side` is the one before: in a right-to-left table, at the right */
+const isBefore = (table: PmNode, side: 'left' | 'right'): boolean =>
+  (side === 'left') !== (table.attrs.bidiVisual === true)
+
 /** Insert N rows above/below or N columns left/right of the selection; new columns
  *  take the neighbouring column's width and the grid is refitted to the content box */
 export function insertRowsOrColumns(
@@ -412,7 +416,7 @@ export function insertRowsOrColumns(
         return false
       }
     } else {
-      const left = where === 'left'
+      const left = isBefore(rect.table, where)
       insertColumns(tr, tablePos, left ? rect.left : rect.right - 1, left, n, maxWidthPx)
     }
     dispatch?.(tr)

@@ -297,7 +297,7 @@
           data-command="panel.design.item.{item}"
           onclick={() => toggle(item)}
         >
-          <Icon icon={expanded ? ChevronDown : ChevronRight} size={13} class="chevron" />
+          <Icon icon={expanded ? ChevronDown : ChevronRight} size={13} class="chevron" mirrors />
           <span class="item-head">
             <span class="item-title">{t(ITEM_LABELS[item])}</span>
             <span class="option" id="design-option-{item}" data-option
@@ -563,7 +563,7 @@
     align-items: center;
     gap: 0.5rem;
     padding-block: 0.5rem;
-    text-align: left;
+    text-align: start;
   }
 
   .item-toggle :global(.chevron) {
@@ -609,7 +609,7 @@
     border-width: 1px;
     border-color: var(--color-ink-100);
     padding: 0.25rem;
-    text-align: left;
+    text-align: start;
   }
 
   .design-option.current {

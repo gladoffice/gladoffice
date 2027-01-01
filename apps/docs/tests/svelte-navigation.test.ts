@@ -184,6 +184,31 @@ it('Docs Svelte navigation remembers width and survives unavailable storage', as
   await tick()
   expect(ui.target.querySelectorAll('[role=treeitem]')).toHaveLength(2)
 })
+it('Docs Svelte navigation grows towards the page in a right-to-left language', async () => {
+  const ui = setup()
+  ui.props.lang = 'ar'
+  await tick()
+  const pane = ui.target.querySelector<HTMLElement>('.nav-pane')!
+  const handle = ui.target.querySelector<HTMLElement>('.nav-pane-resizer')!
+  handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+  await tick()
+  expect(pane.style.width).toBe('242px')
+  Object.defineProperty(handle, 'setPointerCapture', { value: vi.fn() })
+  for (const [type, clientX] of [
+    ['pointerdown', 1000],
+    ['pointermove', 940],
+    ['pointerup', 940],
+  ] as const)
+    handle.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX, bubbles: true }))
+  await tick()
+  expect(pane.style.width).toBe('302px')
+  // only the arrow of a closed heading points on; an open one points down
+  const arrow = () => ui.row('First').querySelector('.nav-twisty svg')!
+  expect(arrow().matches('.mirrors')).toBe(false)
+  ui.row('First').querySelector('button')!.click()
+  await tick()
+  expect(arrow().matches('.mirrors')).toBe(true)
+})
 it('Docs Svelte navigation caps saved width on phones without replacing the desktop preference', async () => {
   vi.stubGlobal('innerWidth', 390)
   localStorage.setItem('gladoffice.docs.navWidth', '560')

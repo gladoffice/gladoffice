@@ -192,6 +192,10 @@
 .code-body.split {
   grid-template-columns: 1fr 1fr;
 }
+/* code runs left to right in every interface language; prose follows the interface */
+.code-ltr .cm-scroller {
+  direction: ltr;
+}
 .code-source {
   min-width: 0;
   min-height: 0;

@@ -2,9 +2,12 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
+import { ScrollBar } from '@univerjs/engine-render'
 import {
+  installRtlGridMirror,
   mirrorSpanX,
   RTL_BORDER_TYPE_SWAP,
+  rtlScenes,
   rtlFreezeLayout,
   rtlFreezeXSplit,
   rtlHorizontalScrollState,
@@ -128,6 +131,46 @@ describe('rtlMaxViewportScrollX', () => {
   })
 })
 
+describe('the vertical scrollbar', () => {
+  it('stands at the far left of a right-to-left sheet, off the numbers of its first column', () => {
+    installRtlGridMirror()
+    const scene = {}
+    const placed = (name: string) => ({
+      left: -1,
+      visible: true,
+      setProps() {},
+      transformByState(state: { left: number }) {
+        this.left = state.left
+      },
+      name,
+    })
+    const bar = Object.assign(Object.create(ScrollBar.prototype), {
+      _enableVertical: true,
+      _enableHorizontal: true,
+      _trackThickness: 10,
+      _trackBorderThickness: 1,
+      _vThumbMargin: 2,
+      _thumbLengthRatio: 1,
+      _minThumbSizeV: 17,
+      _viewportH: 400,
+      _viewportW: 800,
+      _contentH: 4000,
+      _viewport: { scene, scrollY: 0 },
+      verticalScrollTrack: placed('track'),
+      verticalThumbRect: placed('thumb'),
+    })
+    const place = () => {
+      bar._resizeVertical()
+      return [bar.verticalScrollTrack.left, bar.verticalThumbRect.left]
+    }
+    expect(place()).toEqual([790, 792])
+    rtlScenes.add(scene)
+    expect(place()).toEqual([0, 2])
+    rtlScenes.delete(scene)
+    expect(place()).toEqual([790, 792])
+  })
+})
+
 describe('rtlMainPaneCollapsed', () => {
   // Real geometry from a production RTL form: 22 used rows, ySplit=21 with
   // topLeftCell A22, headers hidden, 90% zoom, in a 703px-tall engine.
@@ -222,7 +265,17 @@ describe('rtlHorizontalScrollState', () => {
 })
 
 describe('rtlRevealScrollX', () => {
-  const view = { scrollX: 1000, paneWidth: 400 }
+  const view = { scrollX: 1000, paneWidth: 400, barWidth: 0 }
+
+  it('brings a column out from under the scrollbar at the left edge', () => {
+    const under = { ...view, barWidth: 10 }
+    expect(rtlRevealScrollX({ startX: 700, endX: 800 }, under)).toBe(690)
+    expect(rtlRevealScrollX({ startX: 1000, endX: 1100 }, under)).toBe(990)
+    expect(rtlRevealScrollX({ startX: 1010, endX: 1100 }, under)).toBeNull()
+    // the last column stands at the very edge
+    expect(rtlRevealScrollX({ startX: 0, endX: 100 }, under)).toBe(0)
+    expect(rtlRevealScrollX({ startX: 0, endX: 100 }, { ...under, scrollX: 0 })).toBeNull()
+  })
 
   it('leaves a fully visible column alone', () => {
     expect(rtlRevealScrollX({ startX: 1100, endX: 1200 }, view)).toBeNull()

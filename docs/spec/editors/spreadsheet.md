@@ -3659,6 +3659,10 @@ note`, `only remote IMAGE() sources are replaced`.
   Redo), the ribbon tabs including the contextual Chart Design tab, every ribbon
   menu, the status bar with its statistics menu and zoom, the Go To button in the
   formula bar, and the dialogs the ribbon and the keyboard open.
+- **Right-to-left sheets.** The vertical scrollbar
+  `stands at the far left of a right-to-left sheet, off the numbers of its first column`, and Go To
+  `brings a column out from under the scrollbar at the left edge`
+  (`apps/sheets/tests/rtl-grid-mirror.test.ts`).
 - **Saving.** Every save goes through the shell (`EditorHandle.save`), which owns
   Save, Save As and the recovery copy, as in Docs: there is no AutoSave pill and no
   editor-side recovery timer. A capture applies the whole edit journal to the

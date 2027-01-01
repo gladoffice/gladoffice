@@ -80,5 +80,12 @@ the CLI writes after such a paragraph or table, including after saving and reope
 `a table after a right-to-left paragraph begins at the right`
 (`packages/docs-core/tests/run-sides.test.ts`). At the very start of the document the block that
 stood there says: `a table that replaces a right-to-left paragraph at the start begins at the right`.
+A drag on a column border of such a table moves the border under the pointer:
+`a right-to-left table takes the border under the pointer, not the one beyond the cell`.
+Its left edge follows the pointer and the right edge stays; a new table width ends AutoFit Window:
+`the outer border of a right-to-left table moves its left edge, and the new width stays`. A nested
+table is no target: `a nested table’s border drags no column of the outer table`.
+Insert Left and Insert Right put the new column at the side seen on the page:
+`left and right are the sides seen on the page, in a right-to-left table too`.
 A table that is rewritten keeps its own side. Table Properties changes the side of an existing
 table (docs-table-tabs-ui.md).

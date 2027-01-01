@@ -305,8 +305,12 @@ it('Docs Paragraph shares alignment direction indentation and marks commands', a
   await tick()
   await v.click('ribbonDirRtlTip')
   expect(owner.getAttributes('docParagraph').bidi).toBe(true)
+  // the indent arrows show where the text goes: the paragraph's direction, not the interface's
+  const turned = () => !!v.button('ribbonIncreaseIndent').querySelector('.mirrored')
+  expect(turned()).toBe(true)
   await v.click('ribbonDirLtrTip')
   expect(owner.getAttributes('docParagraph').bidi).toBe(false)
+  expect(turned()).toBe(false)
   await v.click('ribbonShowMarks')
   expect(v.props.onShowMarks).toHaveBeenLastCalledWith(true)
 })

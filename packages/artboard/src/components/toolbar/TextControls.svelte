@@ -379,17 +379,19 @@
   label={t('Decrease list level')}
   data-command="toolbar.text.Decrease list level"
   disabled={!para.level}
+  dir={para.rtl ? 'rtl' : 'ltr'}
   onclick={() => indentText(ids, -1)}
 >
-  <Icon icon={IndentDecrease} size={15} />
+  <Icon icon={IndentDecrease} size={15} mirrors />
 </IconBtn>
 <IconBtn
   label={t('Increase list level')}
   data-command="toolbar.text.Increase list level"
   disabled={(para.level ?? 0) >= 8}
+  dir={para.rtl ? 'rtl' : 'ltr'}
   onclick={() => indentText(ids, 1)}
 >
-  <Icon icon={IndentIncrease} size={15} />
+  <Icon icon={IndentIncrease} size={15} mirrors />
 </IconBtn>
 
 {#if fixedHeight}
@@ -814,7 +816,7 @@
     border-color: var(--color-ink-100);
     padding-inline: 0.75rem;
     padding-block: 0.5rem;
-    text-align: left;
+    text-align: start;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     font-weight: 500;
@@ -847,7 +849,7 @@
     border-radius: 0.375rem;
     padding-inline: 0.625rem;
     padding-block: 0.375rem;
-    text-align: left;
+    text-align: start;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
   }

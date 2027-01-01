@@ -360,7 +360,7 @@
     border-width: 1px;
     padding-inline: 0.75rem;
     padding-block: 0.5rem;
-    text-align: left;
+    text-align: start;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
