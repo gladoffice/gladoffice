@@ -145,10 +145,64 @@ function LineChartFrame({
   )
 }
 
+/** Excel's lines from the highest series to the lowest, and its bars from the first to the last:
+ *  white where the value rose, dark where it fell. */
+function RangeMarks({
+  marks,
+  seriesList,
+  bounds,
+}: {
+  marks: NonNullable<ChartMetadata['rangeMarks']>
+  seriesList: readonly ChartSeries[]
+  bounds: ReturnType<typeof axisBounds>
+}): React.JSX.Element {
+  const count = seriesList[0]?.values.length ?? 0
+  const slot = 500 / Math.max(1, count - 1)
+  const y = (value: number): number =>
+    280 - Math.max(0, Math.min(1, (value - bounds.min) / (bounds.max - bounds.min || 1))) * 240
+  const barWidth = Math.min(40, slot * 0.4)
+  return (
+    <g stroke="#404040" strokeWidth="1">
+      {Array.from({ length: count }, (_, index) => {
+        const values = seriesList.flatMap((series) =>
+          series.blanks?.includes(index) ? [] : (series.values[index] ?? []),
+        )
+        const [first, last] = [values[0], values[values.length - 1]]
+        if (first === undefined || last === undefined) return null
+        const x = 60 + index * slot
+        return (
+          <g key={index}>
+            {marks.highLow && (
+              <line
+                className="chart-high-low"
+                x1={x}
+                x2={x}
+                y1={y(Math.max(...values))}
+                y2={y(Math.min(...values))}
+              />
+            )}
+            {marks.upDown && (
+              <rect
+                className="chart-up-down"
+                x={x - barWidth / 2}
+                width={barWidth}
+                y={Math.min(y(first), y(last))}
+                height={Math.abs(y(first) - y(last))}
+                fill={last < first ? '#404040' : '#ffffff'}
+              />
+            )}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
 export function LineChart(
   props: LineAreaChartProps & {
     readonly lineMarkers?: boolean | undefined
     readonly dispBlanksAs?: ChartMetadata['dispBlanksAs']
+    readonly rangeMarks?: ChartMetadata['rangeMarks']
   },
 ): React.JSX.Element {
   const date1904 = useContext(ChartDates1904)
@@ -232,6 +286,9 @@ export function LineChart(
   const { unit, extra, catFont, bottom } = layout
   return (
     <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>
+      {props.rangeMarks && !isStacked && (
+        <RangeMarks marks={props.rangeMarks} seriesList={seriesList} bounds={bounds} />
+      )}
       {seriesList.map((series, seriesIndex) => {
         const stroke = lineStroke(series, seriesIndex)
         if (stroke === null) return null

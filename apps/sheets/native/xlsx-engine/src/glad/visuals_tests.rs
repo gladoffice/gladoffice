@@ -65,6 +65,34 @@ fn imports_scatter_trendline_label_flags_from_excel_fixture() {
 }
 
 #[test]
+fn a_stock_chart_tells_its_kind_and_what_joins_its_series() {
+    let parse = |plot: &str, marks: &str| {
+        let xml = format!(
+            r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea><c:{plot}><c:ser><c:idx val="0"/><c:val><c:numLit><c:ptCount val="1"/><c:pt idx="0"><c:v>3</c:v></c:pt></c:numLit></c:val></c:ser>{marks}</c:{plot}></c:plotArea></c:chart></c:chartSpace>"#
+        );
+        serde_json::to_value(chart_metadata(
+            &Document::parse(&xml).unwrap(),
+            &ColorContext::default(),
+            &mut |_| None,
+        ))
+        .unwrap()
+    };
+    let stock = parse("stockChart", "<c:hiLowLines/><c:upDownBars/>");
+    assert_eq!(stock["chartTypes"], serde_json::json!(["stockChart"]));
+    assert_eq!(
+        stock["rangeMarks"],
+        serde_json::json!({ "highLow": true, "upDown": true })
+    );
+    assert!(stock["series"][0].get("plot").is_none());
+    let line = parse("lineChart", "<c:hiLowLines/>");
+    assert_eq!(
+        line["rangeMarks"],
+        serde_json::json!({ "highLow": true, "upDown": false })
+    );
+    assert!(parse("lineChart", "").get("rangeMarks").is_none());
+}
+
+#[test]
 fn chart_data_table_flags_are_read() {
     let bytes = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),

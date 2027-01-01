@@ -16,7 +16,9 @@ use zip::ZipArchive;
 use crate::SidecarError;
 use crate::glad::hidden_rows::RowExtent;
 use crate::glad::memory_files::File;
-use crate::glad::visuals::{ChartDataTable, data_table, picture_part, trendline_flag};
+use crate::glad::visuals::{
+    ChartDataTable, ChartRangeMarks, data_table, picture_part, range_marks, trendline_flag,
+};
 use crate::types::{ThreadInfo, ThreadReplyInfo};
 use crate::xml_util::{copy_entry_bounded, is_utf8_xml, xml_reader_from_buf};
 
@@ -485,6 +487,8 @@ pub struct ChartMetadata {
     pub data_label_style: Option<ChartTitleStyle>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub data_table: Option<ChartDataTable>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub range_marks: Option<ChartRangeMarks>,
     pub series: Vec<ChartSeries>,
 }
 

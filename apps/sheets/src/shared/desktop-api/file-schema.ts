@@ -730,6 +730,8 @@ export const visualObjectSchema = z
           })
           .strict()
           .optional(),
+        /// c:hiLowLines and c:upDownBars of a line or stock chart.
+        rangeMarks: z.object({ highLow: z.boolean(), upDown: z.boolean() }).strict().optional(),
       })
       .strict()
       .optional(),

@@ -5,7 +5,7 @@
 
 use super::*;
 
-pub(crate) const CHART_TYPE_NAMES: [&str; 7] = [
+pub(crate) const CHART_TYPE_NAMES: [&str; 8] = [
     "barChart",
     "lineChart",
     "pieChart",
@@ -13,11 +13,12 @@ pub(crate) const CHART_TYPE_NAMES: [&str; 7] = [
     "areaChart",
     "scatterChart",
     "radarChart",
+    "stockChart",
 ];
 
 /// 3D plot elements fold onto their flat pipeline at parse time (flat 2D
 /// projection of the right chart type); the wire only carries the 2D name.
-/// stockChart/surfaceChart stay unmapped.
+/// surfaceChart stays unmapped.
 pub(crate) const CHART_TYPE_3D_FOLDS: [(&str, &str); 4] = [
     ("bar3DChart", "barChart"),
     ("line3DChart", "lineChart"),
@@ -290,6 +291,7 @@ pub(crate) fn chart_metadata(
         plot_area_fill,
         data_label_style,
         data_table: data_table(chart_node),
+        range_marks: range_marks(document),
         series,
     }
 }
@@ -819,6 +821,8 @@ pub(crate) fn parse_chart_series(
     let plot = series
         .parent()
         .and_then(flat_plot_name)
+        // a series edit writes the plots it names, and none writes a stock one
+        .filter(|plot| *plot != "stockChart")
         .map(ToOwned::to_owned);
     let series_labels = direct_child(series, "dLbls");
     let data_labels = series_labels

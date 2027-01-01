@@ -50,6 +50,20 @@ pub(crate) fn data_table(chart: Option<Node<'_, '_>>) -> Option<ChartDataTable> 
     })
 }
 
+/// What a line or stock chart draws across its series at each category.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartRangeMarks {
+    pub high_low: bool,
+    pub up_down: bool,
+}
+
+pub(crate) fn range_marks(document: &Document<'_>) -> Option<ChartRangeMarks> {
+    let has = |name| document.descendants().any(|node| node.has_tag_name(name));
+    let (high_low, up_down) = (has("hiLowLines"), has("upDownBars"));
+    (high_low || up_down).then_some(ChartRangeMarks { high_low, up_down })
+}
+
 /// A flag of a series' trendline (`dispEq`, `dispRSqr`).
 pub(crate) fn trendline_flag(series: Node<'_, '_>, name: &str) -> Option<bool> {
     series

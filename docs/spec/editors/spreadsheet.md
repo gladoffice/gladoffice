@@ -1971,6 +1971,17 @@ the Excel 2007 beta`.
       a data table yet. Acceptance: Rust `chart_data_table_flags_are_read`; Sheets
       `a column chart draws its data table under the plot`
       (`chart-data-table.test.ts`).
+    - **Stock charts (2027-01-01):** `c:stockChart` is its own kind (`stockChart` in the chart's
+      types), drawn as the line chart it is, its lines and markers as the file has them, with
+      what joins its series: a line from the highest to the lowest value of each category
+      (`c:hiLowLines`) and a bar from the first series to the last (`c:upDownBars`), white where
+      the value rose and dark where it fell. Line charts that have them draw them too. A blank
+      leaves its category out; a change of type leaves the marks out, as the save does. Its
+      series take no edit of their own ranges, as before. A stock chart with columns of volume still
+      shows all series as columns; surface, bubble and bar-of-pie charts show as columns.
+      Acceptance: Rust `a_stock_chart_tells_its_kind_and_what_joins_its_series`; Sheets
+      `a stock chart draws each day from its highest to its lowest value, and its body from open to close`
+      (`chart-range-marks.test.ts`).
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge
