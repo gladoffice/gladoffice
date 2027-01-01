@@ -280,9 +280,12 @@ export function lazySheetScreenExtent(
   let { rowCount: rows, columnCount: columns } = file
   for (const { op, move } of historyOf(state.editJournal, sheetId, before)) {
     if (move.kind === 'insert' || move.kind === 'delete') {
-      const count = move.kind === 'insert' ? move.count : -move.count
-      if (move.axis === 'row') rows = Math.max(0, rows + count)
-      else columns = Math.max(0, columns + count)
+      const { kind, at, count } = move
+      // empty lines deleted past the last one take none of the file's
+      const after = (reach: number) =>
+        kind === 'insert' ? reach + count : Math.max(Math.min(reach, at), reach - count)
+      if (move.axis === 'row') rows = after(rows)
+      else columns = after(columns)
     } else if (move.kind === 'reorder') {
       if (Math.min(move.from, move.before) < rows)
         rows = Math.max(rows, move.before, move.from + move.count)

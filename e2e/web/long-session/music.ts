@@ -8,7 +8,11 @@ import type { At, Session } from './session'
 /** A note of the first systems chosen with a press on its head. */
 async function choose({ root, pick }: At) {
   const heads = root.locator('.music-system-svg').first().locator('.vf-notehead')
-  await heads.nth(pick(await heads.count())).click({ force: true })
+  const at = pick(1000) / 1000
+  // the edit before may still take notes away between the count and the press
+  await expect(async () => {
+    await heads.nth(Math.floor(at * (await heads.count()))).click({ force: true, timeout: 2_000 })
+  }).toPass({ timeout: 60_000 })
 }
 const key = (keys: string[]) => async (at: At) => {
   await choose(at)

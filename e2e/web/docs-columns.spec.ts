@@ -148,7 +148,7 @@ const PICTURE =
 /** How far right of column two the first line in it begins, and the last character of the cut
  *  paragraph. What stays behind a cut stands below column one, and leaves a hole in that line. */
 const inColumnTwo = (canvas: Locator) =>
-  canvas.evaluate((root) => {
+  canvas.evaluate((root: HTMLElement) => {
     const paper = root.getBoundingClientRect()
     const left = 96 + (4153 + 720) / 15
     const scale = paper.width / root.offsetWidth

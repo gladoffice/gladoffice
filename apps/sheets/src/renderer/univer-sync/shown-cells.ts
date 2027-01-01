@@ -4,7 +4,8 @@
 import { type IRange, Rectangle } from '@univerjs/core'
 import type { WorkbookFile } from '../../shared/desktop-api'
 import type { LazyWorkbookState } from '../univer-state'
-import { netAxisDelta, screenToFile } from '../view-transform'
+import { lazySheetScreenExtent } from '../file-cells'
+import { screenToFile } from '../view-transform'
 
 /// What the grid has of each sheet while a full preload runs, in the file's own lines:
 /// `loadedRanges` gets a sheet only at its end.
@@ -40,8 +41,8 @@ export function isCellStillLoading(
   // Beyond the file's used range every cell is genuinely empty, and nothing streams into the
   // lines inserted this session. Structural ops shift the data's extent.
   const ops = state.editJournal.structuralOps.get(sheet.id) ?? []
-  if (row >= sheet.rowCount + netAxisDelta(ops, 'row')) return false
-  if (column >= sheet.columnCount + netAxisDelta(ops, 'column')) return false
+  const extent = lazySheetScreenExtent(state, sheet.id, Infinity, sheet)!
+  if (row >= extent.rows || column >= extent.columns) return false
   const fileRow = screenToFile(ops, 'row', row)
   const fileColumn = screenToFile(ops, 'column', column)
   if (fileRow === null || fileColumn === null) return false
