@@ -3,7 +3,10 @@
   import { onDestroy } from 'svelte'
   import type { Lang, Params } from '@gladoffice/i18n'
   import { TRANSLATE_LANGUAGES } from '@gladoffice/i18n/translate-languages'
+  import { canAskAi, translatesHere } from '@gladoffice/platform/ai-mode'
   import { recordUncaughtError } from '@gladoffice/platform/error-report'
+  import { detectLanguage, deviceTranslator } from '@gladoffice/translate'
+  import { offlineModels, offlineTranslator } from '@gladoffice/translate/client'
   import { modal } from '@gladoffice/ui/modal'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { AskProviderError } from './ask-provider'
@@ -16,6 +19,7 @@
     type TranslateResult,
   } from './translate-document'
   import { stringsFor, text, translateDocumentEnglish } from './translate-document-strings'
+  import TranslateOnDevice, { type OnDevice } from './TranslateOnDevice.svelte'
 
   /** Translate document (docs/spec/translate-document.md): the one dialog of every editor. */
   let {
@@ -46,11 +50,19 @@
     text(strings, lang, key, params)
 
   // svelte-ignore state_referenced_locally
-  let choice = $state<TranslateChoice>({
-    lang,
-    terms: lastTerms(),
-    replace: !!host.handOver,
-  })
+  let choice = $state({ lang: lang as string, terms: lastTerms(), replace: false })
+  const askable = canAskAi()
+  let by = $state<'ai' | 'device'>(askable ? 'ai' : 'device')
+  // svelte-ignore state_referenced_locally
+  let from = $state<string>(detectLanguage(host.sample())?.lang ?? '')
+  let found = $state.raw<OnDevice | null>(null)
+  const handOver = $derived(by === 'ai' ? host.handOver : undefined)
+  const unusable = $derived(
+    by === 'ai'
+      ? !!handOver && !!host.replaceOff
+      : !found || ['choose', 'noRoute', 'missing'].includes(found.state),
+  )
+  let download = $state.raw<{ done: number; total: number } | null>(null)
   let running = $state.raw<AbortController | null>(null)
   let progress = $state.raw<{ done: number; total: number } | null>(null)
   let result = $state.raw<TranslateResult | null>(null)
@@ -62,6 +74,22 @@
     lang: value,
   }))
 
+  let models = $state.raw<readonly string[]>([])
+  $effect(() => {
+    // without the list every language is offered, and the pair's own look-up says what is wrong
+    if (by === 'device')
+      void offlineModels().then(
+        (listed) => (models = listed),
+        () => {},
+      )
+  })
+  const offered = (model: (lang: string) => string) =>
+    models.length
+      ? options.filter(({ value }) => value === 'en' || models.includes(model(value)))
+      : options
+  const sources = $derived(offered((each) => `${each}-en`))
+  const targets = $derived(by === 'device' ? offered((each) => `en-${each}`) : options)
+
   const close = () => {
     running?.abort()
     onClose()
@@ -71,15 +99,25 @@
   const start = async (event: SubmitEvent) => {
     event.preventDefault()
     if (running) return
-    const chosen = $state.snapshot(choice)
-    rememberTerms(chosen.terms)
-    if (host.handOver) {
-      host.handOver(prompt(chosen))
+    const chosen: TranslateChoice = $state.snapshot(choice)
+    if (by === 'ai') rememberTerms(chosen.terms)
+    else {
+      chosen.terms = ''
+      chosen.translate = deviceTranslator(offlineTranslator, from as Lang, (done, total) => {
+        // the last piece is followed by the models' opening
+        download = done < total ? { done, total } : null
+      })
+    }
+    if (handOver) {
+      handOver(prompt({ ...chosen, replace: true }))
       return onClose()
     }
     const controller = new AbortController()
     running = controller
     progress = null
+    download =
+      by === 'device' && found?.state === 'download' ? { done: 0, total: found.bytes } : null
+    const listed = by === 'ai' || found?.state !== 'failed'
     problem = ''
     try {
       const done = await host.run(chosen, {
@@ -104,6 +142,7 @@
       if (controller.signal.aborted) return
       if (error instanceof AskProviderError) problem = error.message
       else if (error instanceof DocumentChangedError) problem = t('changed')
+      else if (download || !listed) problem = t('downloadFailed')
       else {
         recordUncaughtError(error)
         problem = t('failed')
@@ -184,10 +223,34 @@
           id="{id}-lang"
           data-translate-language
           disabled={!!running}
-          {options}
+          options={targets}
           bind:value={choice.lang}
         />
-        {#if host.handOver}
+        {#if askable && translatesHere()}
+          <label for="{id}-by">{t('by')}</label>
+          <Select
+            id="{id}-by"
+            data-translate-by
+            disabled={!!running}
+            options={[
+              { value: 'ai', label: t('ai') },
+              { value: 'device', label: t('device') },
+            ]}
+            bind:value={by}
+          />
+        {/if}
+        {#if by === 'device'}
+          <TranslateOnDevice
+            {id}
+            {t}
+            languages={sources}
+            to={targets.some(({ value }) => value === choice.lang) ? choice.lang : ''}
+            disabled={!!running}
+            bind:from
+            bind:found
+          />
+        {/if}
+        {#if handOver}
           <p class="hint">{host.replaceOff ? '' : t('promptHint')}</p>
         {:else}
           <div role="radiogroup" aria-labelledby="{id}-result">
@@ -216,22 +279,31 @@
             {t(host.replaceOff === 'tracked' ? 'replaceTracked' : 'replaceLocked')}
           </p>
         {/if}
-        <label for="{id}-terms">{t('terms')}</label>
-        <textarea
-          id="{id}-terms"
-          rows="3"
-          dir="auto"
-          aria-describedby="{id}-hint"
-          bind:value={choice.terms}></textarea>
-        <p class="hint" id="{id}-hint">{t('termsHint')}</p>
+        {#if by === 'ai'}
+          <label for="{id}-terms">{t('terms')}</label>
+          <textarea
+            id="{id}-terms"
+            rows="3"
+            dir="auto"
+            aria-describedby="{id}-hint"
+            bind:value={choice.terms}></textarea>
+          <p class="hint" id="{id}-hint">{t('termsHint')}</p>
+        {/if}
       </fieldset>
       {#if running}
         <div class="running" role="status">
-          {progress ? t('progress', progress) : t('preparing')}
+          {download
+            ? t('downloading', {
+                done: Math.floor(download.done / 1e6),
+                total: Math.ceil(download.total / 1e6),
+              })
+            : progress
+              ? t('progress', progress)
+              : t('preparing')}
           <progress
             aria-label={t('title')}
-            value={progress ? progress.done : undefined}
-            max={progress?.total || 1}
+            value={(download ?? progress)?.done}
+            max={(download ?? progress)?.total || 1}
           ></progress>
         </div>
       {/if}
@@ -242,7 +314,7 @@
           type="submit"
           class="gladoffice-dialog-primary"
           data-translate-start
-          disabled={!!running || (!!host.handOver && !!host.replaceOff)}>{t('translate')}</button
+          disabled={!!running || unusable}>{t('translate')}</button
         >
       </div>
     </form>

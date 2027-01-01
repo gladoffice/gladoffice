@@ -12,6 +12,8 @@ export const OPTIONAL_FOLDERS = [
   'packages/tts/files/',
   // 259 MB; Transcribe says that it is not available
   'packages/stt/files/',
+  // 228 MB (docs/spec/translate-offline.md); Translate document then needs an AI provider
+  'packages/translate/files/',
   // no pack yet (Beta, docs/spec/image-editor.md, Colorize)
   'packages/cutout/colorize/',
   // 57 MB; the image editor hides Smart Denoise

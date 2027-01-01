@@ -90,6 +90,8 @@ packages/templates/.render/
 /packages/tts/files/
 # speech to text: the Whisper and VAD models and their data, packed the same way (docs/spec/stt.md, 3)
 /packages/stt/files/
+# translation on the device: the engine and its models, packed the same way (docs/spec/translate-offline.md)
+/packages/translate/files/
 # the picture editor's AI fill model, packed the same way (docs/spec/image-editor.md, AI mode)
 /packages/cutout/inpaint/
 # the picture editor's Colorize model, packed the same way (docs/spec/image-editor.md, Colorize)

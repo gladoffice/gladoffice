@@ -349,6 +349,17 @@
       "note": "no MCP tool of its own: the tool list is at its 96 KB budget (owner decision, 2026-12-03; docs/spec/stt.md, 5); MCP reaches a video's speech through design_apply transcribeCaptions"
     },
     {
+      "id": "cli.translate",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/translate-run.ts",
+      "tests": [
+        "packages/cli/tests/translate.test.ts › translate writes a copy in the other language",
+        "packages/cli/tests/translate.test.ts › translate says what it cannot do, and writes nothing"
+      ],
+      "status": "covered",
+      "note": "no MCP tool: an assistant translates itself with texts and writeTexts (docs/spec/translate-offline.md, CLI and MCP)"
+    },
+    {
       "id": "cli.bridge-host",
       "surface": "command",
       "defined": "packages/cli/src/commands/bridge-host.ts",
