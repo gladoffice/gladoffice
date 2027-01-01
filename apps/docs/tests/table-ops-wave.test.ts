@@ -346,6 +346,26 @@ describe('inserted rows', () => {
     expect(xml.match(/<w:cantSplit\/>/g)).toHaveLength(3)
     expect(xml.match(/w:fill="FFCC00"/g)).toHaveLength(3)
   })
+
+  it("write in the neighbour row's alignment, size and bold, and a new column in its column's", async () => {
+    const cell = '<w:tc><w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="40"/></w:pPr>'
+    const run9 = '<w:r><w:rPr><w:b/><w:sz w:val="18"/></w:rPr><w:t>1,204</w:t></w:r></w:p></w:tc>'
+    for (const where of ['below', 'right'] as const) {
+      const { editor, parsed } = await open(
+        `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr>${cell}${run9}</w:tr></w:tbl>`,
+      )
+      caretIn(editor, 0, 0)
+      run(editor, insertRowsOrColumns(1, where, 600))
+      if (where === 'below') caretIn(editor, 1, 0)
+      else caretIn(editor, 0, 1)
+      editor.view.dispatch(editor.state.tr.insertText('7'))
+      const xml = savedTableXml(editor, parsed)
+      const added = xml.slice(xml.lastIndexOf('<w:tc>'))
+      expect(added).toContain('<w:jc w:val="right"/>')
+      expect(added).toContain('w:after="40"')
+      expect(added).toMatch(/<w:b\/>.*<w:sz w:val="18"\/>.*<w:t[^>]*>7</)
+    }
+  })
 })
 
 describe('split every selected cell', () => {

@@ -18,14 +18,8 @@ import { mergeCells } from './merged-cells'
 import { alignAttrAt } from './direction'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n/locale'
-import {
-  columnWidthsPx,
-  copyCellFormatting,
-  insertColumnAt,
-  insertRowAt,
-  pctOf,
-  reflowColumns,
-} from '../ai/table-ops'
+import { copyCellFormatting } from '../ai/table-cells'
+import { columnWidthsPx, insertColumnAt, insertRowAt, pctOf, reflowColumns } from '../ai/table-ops'
 
 /** Word's Table menu operations that prosemirror-tables has no command for.
  *  Structural edits rebuild the whole table node from a placed-cell grid: a

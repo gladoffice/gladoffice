@@ -20,7 +20,9 @@ twips/unit parsing, all three AutoFit modes, row/column distribution, all nine
 alignments, three text directions, cell margins and repeating header rows.
 A new row or column looks like the one beside it, as in Word, whether the ribbon, the context menu,
 the dialog, the agent or Tab in the last cell adds it: each new cell takes its neighbour's own fill,
-lines and margins, a row also the height, and a wider table still fits the text column
+lines and margins and is written in its alignment, spacing and font (`write in the neighbour row's
+alignment, size and bold, and a new column in its column's`, `apps/docs/tests/table-ops-wave.test.ts`),
+a row also takes the height, and a wider table still fits the text column
 (`apps/docs/tests/svelte-table-tabs.test.ts`: `a new row or column has the fill and lines of the one
 beside it`).
 A merge starting in a leading grid gap creates a Word cell across the selected columns.

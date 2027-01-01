@@ -21,7 +21,7 @@ import {
 import { removeRow } from '../editor/revision-fields'
 import { blockNumber } from './block-numbers'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
-import { runCellCommand, setCellText } from './table-cells'
+import { copyCellFormatting, runCellCommand, setCellText } from './table-cells'
 export { describeTable, type TableSummary } from './table-cells'
 import { isEmptyCell, nameMerged } from '../editor/merged-cells'
 import { DEFAULT_TABLE_LOOK, setTableAutoFit } from '../editor/table-properties'
@@ -307,44 +307,6 @@ export function insertColumnAt(tr: Transaction, tablePos: number, col: number): 
       const pos = map.positionAt(row, col, table)
       tr.insert(tr.mapping.slice(mapStart).map(start + pos), type.createAndFill()!)
     }
-  }
-}
-
-const COPIED_CELL_ATTRS = [
-  'fill',
-  'borders',
-  'vAlign',
-  'cellMar',
-  'styleCellMar',
-  'textDirection',
-  'noWrap',
-  'align',
-] as const
-
-/** new rows/columns take the visual attrs of the neighbouring cell, like Word */
-export function copyCellFormatting(
-  tr: Transaction,
-  tablePos: number,
-  isNew: (rect: Rect) => boolean,
-  refOf: (rect: Rect) => [number, number],
-): void {
-  const table = tr.doc.nodeAt(tablePos)!
-  const map = TableMap.get(table)
-  const seen = new Set<number>()
-  for (let i = 0; i < map.map.length; i++) {
-    const pos = map.map[i]!
-    if (seen.has(pos)) continue
-    seen.add(pos)
-    const rect = map.findCell(pos)
-    if (!isNew(rect)) continue
-    const [refRow, refCol] = refOf(rect)
-    if (refRow < 0 || refRow >= map.height || refCol < 0 || refCol >= map.width) continue
-    const ref = table.nodeAt(map.map[refRow * map.width + refCol]!)!
-    const cell = table.nodeAt(pos)!
-    // a new cell has no raw tcPr: the copied direction / margins / noWrap only reach the file when written from the attrs
-    const patch: Record<string, unknown> = { tcPrEdited: true }
-    for (const k of COPIED_CELL_ATTRS) patch[k] = ref.attrs[k]
-    tr.setNodeMarkup(tablePos + 1 + pos, undefined, { ...cell.attrs, ...patch })
   }
 }
 
