@@ -25,7 +25,7 @@
     "@gladoffice/viewer-kit": "*",
     "gifenc": "1.0.3",
     "lucide": "^1.48.0",
-    "mediabunny": "1.61.6",
+    "mediabunny": "1.66.8",
     "svelte": "^5.61.1"
   },
   "devDependencies": {
