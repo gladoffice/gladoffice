@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 // The lines and markers of a chart's series (docs/spec/docs-word-fidelity.md, Charts, Lines)
 import type { ChartSeries } from '@gladoffice/docx-engine'
-import { PT_TO_PX } from './chart'
+import { PT_TO_PX, type ChartGeom } from './chart'
 import { svgEl } from './chart-axes'
 
 const at = ([x, y]: number[]): string => `${x},${y}`
@@ -24,6 +24,20 @@ function smoothPath(points: number[][]): string {
       (d, to, i) => `${d} C ${bow(p[i + 1], p[i], to)} ${bow(to, p[i + 3], p[i + 1])} ${at(to)}`,
       `M ${at(points[0])}`,
     )
+}
+
+/** where a line is drawn whose points do not all stand on the axes: it ends at the plot's edge */
+export function cutToPlot(svg: Element, geom: ChartGeom): Element {
+  const width = geom.width - geom.left - geom.right
+  const height = geom.height - geom.top - geom.bottom
+  return svgEl(svg, 'svg', {
+    x: String(geom.left),
+    y: String(geom.top),
+    width: String(width),
+    height: String(height),
+    viewBox: `${geom.left} ${geom.top} ${width} ${height}`,
+    overflow: 'hidden',
+  })
 }
 
 /** the line of a series through `points`, `closed` for a radar chart */

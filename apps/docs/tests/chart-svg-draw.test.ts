@@ -643,6 +643,44 @@ describe('chart geometry of Word', () => {
       points.series[0]!.xValues = [1, 2]
       points.categories = []
       expect(draw(points).querySelectorAll('polygon')).toHaveLength(1)
+      // an end inside the values cuts them off there; it is not given up for theirs
+      expect(ends(given({ max: 10 }, 12, 18))).toEqual([0, 1, 10])
+      expect(ends(given({ min: -10 }, -12, -18))).toEqual([-10, -9, 0])
+    })
+
+    it('a line to a value beyond the axis is cut at the edge of the plot, without a marker', () => {
+      const yAxis = { min: 0, max: 10 }
+      const markers = (dom: Element) => dom.querySelectorAll('circle').length
+      const line = chart({ kind: 'line', markers: true, yAxis }, [5, 15, 5])
+      line.series[0]!.symbol = 'circle'
+      const xy = chart({ kind: 'scatter', markers: true, yAxis }, [5, 15, 5])
+      Object.assign(xy.series[0]!, { xValues: [1, 2, 3], line: true, symbol: 'circle' })
+      xy.categories = []
+      for (const dom of [draw(line), draw(xy)]) {
+        expect(markers(dom)).toBe(2)
+        const drawn = dom.querySelector('svg svg polyline')!
+        const ys = drawn
+          .getAttribute('points')!
+          .split(' ')
+          .map((p) => Number(p.split(',')[1]))
+        const top = Number(drawn.parentElement!.getAttribute('y'))
+        // 15 is as far above the edge as 5 is below it
+        expect(top - ys[1]!).toBeCloseTo(ys[0]! - top)
+      }
+      // nothing is cut where every value is on the axis
+      expect(draw(chart({ kind: 'line', yAxis }, [5, 10])).querySelector('svg svg')).toBeNull()
+    })
+
+    it('a line over columns keeps the points beyond the last column', () => {
+      const dataTable = { keys: false, horz: true, vert: true, outline: true }
+      const dom = draw({
+        ...chart({ kind: 'bar', dataTable }, [1, 2]),
+        categories: [],
+        lines: [{ name: 'Rate', values: [3, 1, 2] }],
+      })
+      expect(dom.querySelector('polyline')!.getAttribute('points')!.split(' ')).toHaveLength(3)
+      const texts = [...dom.querySelectorAll('text')].map((l) => l.textContent)
+      expect(texts.slice(texts.lastIndexOf('Rate') + 1).slice(0, 3)).toEqual(['3', '1', '2'])
     })
 
     it('a plot with its own layout stands where the file says', () => {

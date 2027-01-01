@@ -17,8 +17,8 @@ import {
   formatAxisValue,
 } from './chart'
 import { plotDepth } from './chart-depth'
-import { drawMarker, drawSeriesLine } from './chart-lines'
-import { axisScale, places, stepsUp, tickEnds } from './chart-scale'
+import { cutToPlot, drawMarker, drawSeriesLine } from './chart-lines'
+import { axisScale, places, stepsUp, tickEnds, type AxisScale } from './chart-scale'
 
 /** axis lines: value axis at the plot edge, category axis on the zero line; `marks` are the places
  * of their tick marks, across and down */
@@ -80,10 +80,7 @@ export function drawDataTable(
   headW: number,
   textPx: (text: string, fontPx: number) => number,
 ): void {
-  const cols = maxNum(
-    chart.series.map((s) => s.values.length),
-    Math.max(chart.categories.length, 1),
-  )
+  const cols = columnCount(chart)
   const rowH = fontPx * 1.6
   const style = chartTextStyle(table.font?.fontPt, table.font?.color)
   const x1 = geom.left
@@ -236,7 +233,7 @@ export function yLabels(
 
 const columnCount = (chart: ChartDisplay): number =>
   maxNum(
-    chart.series.map((s) => s.values.length),
+    allSeries(chart).map((s) => s.values.length),
     Math.max(chart.categories.length, 1),
   )
 
@@ -267,8 +264,25 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, flat: ChartGeom):
   const edges = !!chart.midCat && chart.kind !== 'bar' && cols > 1
   const slotW = plotW / (edges ? cols - 1 : cols)
   const xAt = (c: number) => geom.left + slotW * (c + (edges ? 0 : 0.5))
-  const pointsOf = (ser: ChartSeries, y: (value: number, c: number) => number) =>
-    ser.values.slice(0, cols).flatMap((value, c) => (value === null ? [] : [[xAt(c), y(value, c)]]))
+  const drawLine = (
+    ser: ChartSeries,
+    s: number,
+    scale: AxisScale,
+    markers: boolean,
+    valueOf = (value: number, _c: number) => value,
+  ) => {
+    const points = ser.values.slice(0, cols).flatMap((value, c) => {
+      if (value === null) return []
+      const v = valueOf(value, c)
+      return [{ at: [xAt(c), geom.top + plotH * (1 - scale.beyond(v))], on: scale.has(v) }]
+    })
+    const color = seriesColor(chart, s)
+    const plot = points.every(({ on }) => on) ? svg : cutToPlot(svg, geom)
+    const line = points.map(({ at }) => at)
+    drawSeriesLine(plot, ser, line, color)
+    if (!markers) return
+    for (const { at, on } of points) if (on) drawMarker(svg, ser, s, at[0], at[1], color)
+  }
 
   // horizontal gridlines with value labels; a parsed value axis without
   // c:majorGridlines draws none, like Word
@@ -417,25 +431,22 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, flat: ChartGeom):
     // stacked lines climb on the running total of the series below
     const bases = new Array<number>(cols).fill(0)
     chart.series.forEach((ser, s) => {
-      const points = pointsOf(ser, (value, c) =>
-        yOf(stacked ? (bases[c] += norm(value, c)) : value),
-      )
-      const color = seriesColor(chart, s)
+      const points = ser.values
+        .slice(0, cols)
+        .flatMap((value, c) => (value === null ? [] : [[xAt(c), yOf(value)]]))
       if (chart.kind === 'area' && points.length > 1) {
         const [from, to] = [points[0][0], points[points.length - 1][0]]
         const outline = [[from, zeroY], ...points, [to, zeroY]]
-        svgEl(svg, 'polygon', { points: outline.join(' '), fill: color })
+        svgEl(svg, 'polygon', { points: outline.join(' '), fill: seriesColor(chart, s) })
         return
       }
-      drawSeriesLine(svg, ser, points, color)
-      if (chart.markers) for (const [x, y] of points) drawMarker(svg, ser, s, x, y, color)
+      drawLine(ser, s, first, !!chart.markers, (value, c) =>
+        stacked ? (bases[c] += norm(value, c)) : value,
+      )
     })
   }
 
-  chart.lines?.forEach((ser, i) => {
-    const s = chart.series.length + i
-    const points = pointsOf(ser, placeOn((ser.right && right) || left))
-    drawSeriesLine(svg, ser, points, seriesColor(chart, s))
-    for (const [x, y] of points) drawMarker(svg, ser, s, x, y, seriesColor(chart, s))
-  })
+  chart.lines?.forEach((ser, i) =>
+    drawLine(ser, chart.series.length + i, (ser.right && right) || left, true),
+  )
 }

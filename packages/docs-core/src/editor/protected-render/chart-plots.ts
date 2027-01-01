@@ -15,7 +15,7 @@ import {
 } from './chart'
 import { barPlaces, drawAxisLines, LABEL_GAP_EM, svgEl, stackSums } from './chart-axes'
 import { plotDepth } from './chart-depth'
-import { drawMarker, drawSeriesLine } from './chart-lines'
+import { cutToPlot, drawMarker, drawSeriesLine } from './chart-lines'
 import { axisScale, places, stepsAcross, stepsUp } from './chart-scale'
 
 /** radar: one spoke per category, polygon rings at the value steps, series as closed outlines (filled: opaque) */
@@ -245,9 +245,13 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
     const points = every.filter((p) => ax.has(p.x) && ay.has(p.y))
     const color = seriesColor(chart, s)
     const ser = chart.series[s]
-    if (ser?.line && points.length > 1) {
-      const places = points.map((p) => [xOf(p.x), yOf(p.y)])
-      drawSeriesLine(svg, ser, places, color)
+    if (ser?.line && every.length > 1) {
+      const places = every.map((p) => [
+        geom.left + ax.beyond(p.x) * plotW,
+        geom.top + (1 - ay.beyond(p.y)) * plotH,
+      ])
+      const plot = points.length < every.length ? cutToPlot(svg, geom) : svg
+      drawSeriesLine(plot, ser, places, color)
     }
     // scatterStyle "line"/"smooth" draws no point markers on lined series
     if (chart.kind === 'scatter' && !chart.markers && chart.series[s]?.line) return

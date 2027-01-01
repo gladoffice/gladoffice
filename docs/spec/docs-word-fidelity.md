@@ -711,7 +711,9 @@ shape`, `an outline takes the width of its line`
 - **Axes**, as Word scales a value axis the file gives no numbers for: 5 % of room beyond the values,
   then steps of 1, 2 or 5 (times ten), at most ten of them and no closer than `1.9 f` upright or
   `3.2 f` side by side. It starts at zero, unless the values differ by less than a sixth of the
-  largest. The ends and the step the file gives (`c:min`, `c:max`, `c:majorUnit`) are kept, and a
+  largest. The ends and the step the file gives (`c:min`, `c:max`, `c:majorUnit`) are kept, also when
+  values lie beyond them: a line to such a value is cut at the plot's edge and the value has no
+  marker (`a line to a value beyond the axis is cut at the edge of the plot, without a marker`). A
   plot with a manual layout of its own (`c:layoutTarget` inner) stands in that place. Major tick
   marks are 3.17pt long, outside unless the file says inside, across or none; on a category axis they stand between the categories. Where the value axis crosses at the
   categories (`midCat`), the first and last one of a line or area chart stand on the plot's edges.

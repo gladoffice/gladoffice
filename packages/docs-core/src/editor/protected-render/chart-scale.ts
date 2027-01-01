@@ -8,6 +8,8 @@ export interface AxisScale {
   marks: number[]
   /** how far along the axis a value stands, 0 to 1 */
   at: (v: number) => number
+  /** the same, past the ends for a value that is not on the axis */
+  beyond: (v: number) => number
   /** whether a value is on the axis at all: the ends the file gives can leave some out */
   has: (v: number) => boolean
   /** where the other axis crosses: at zero, or at the end next to it */
@@ -30,10 +32,10 @@ export function axisScale(
   const given = (v?: number) => (v === undefined ? undefined : percent ? v * 100 : v)
   let low = given(axis?.min)
   let high = given(axis?.max)
-  if (low !== undefined && low >= (high ?? hi)) low = undefined
-  if (high !== undefined && high <= (low ?? lo)) high = undefined
+  if (low !== undefined && low >= (high ?? Math.max(hi, 0))) low = undefined
+  if (high !== undefined && high <= (low ?? Math.min(lo, 0))) high = undefined
   // values that lie close together do not start at zero
-  const near = lo > 0 && hi > lo && hi - lo <= hi / 6
+  const near = lo > 0 && hi > lo && hi - lo <= hi / 6 && (high ?? hi) > lo
   const from = low ?? (near ? lo - (hi - lo) / 2 : Math.min(lo, 0))
   const to = high ?? Math.max(hi, 0)
   const head = (to - from) * room
@@ -46,12 +48,14 @@ export function axisScale(
       : niceStep((top - bottom || 1) / Math.max(1, most))
   // a step such as 0.1 divides its own multiples a little off
   const min = low ?? Math.floor(bottom / step + 1e-9) * step
-  const max = high ?? (Math.ceil(top / step - 1e-9) * step || step)
+  const max = high ?? Math.ceil(top / step - 1e-9) * step
   const span = max - min || step
   return {
     marks: Array.from({ length: Math.floor(span / step + 1e-6) + 1 }, (_, i) => min + step * i),
     at: (v) => Math.min(1, Math.max(0, (v - min) / span)),
-    has: (v) => v >= min && v <= min + span,
+    beyond: (v) => (v - min) / span,
+    // the shares of a whole add up to 100 a little off
+    has: (v) => Math.abs((v - min) / span - 0.5) <= 0.5 + 1e-9,
     zero: Math.min(min + span, Math.max(min, 0)),
   }
 }
