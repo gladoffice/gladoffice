@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The lines of a chart as the file formats them, and line plots drawn over its first plot
 // (docs/spec/docs-word-fidelity.md, Charts, Lines and Combined charts).
-import { chartSeriesOf, solidFillHex } from '../chart'
+import { boolFlag, chartSeriesOf, MAX_CHART_SERIES, solidFillHex } from '../chart'
 import type { ChartSeries, ThemeColors } from '../types'
 import { attrsOf, childrenOf, findChild, findChildren, nameOf, type XNode } from '../xml-utils'
 
@@ -21,7 +21,7 @@ export function seriesLook(ser: XNode, theme?: ThemeColors | null): Partial<Char
     ...(width >= 0 ? { linePt: width } : {}),
     ...(symbol && symbol !== 'auto' ? { symbol } : {}),
     ...(size > 0 ? { symbolPt: size } : {}),
-    ...(valOf(ser, 'c:smooth') === '1' ? { smooth: true as const } : {}),
+    ...(boolFlag(ser, 'c:smooth') ? { smooth: true as const } : {}),
   }
 }
 
@@ -54,12 +54,13 @@ export function linesOver(
   for (const plot of childrenOf(plotArea)) {
     if (plot === first || nameOf(plot) !== 'c:lineChart') continue
     for (const ser of findChildren(plot, 'c:ser')) {
+      if (lines.length >= MAX_CHART_SERIES) break
       const read = chartSeriesOf(ser, maxPoints)
       if (!read) continue
       lines.push({
         ...read,
         ...seriesNumber(ser, count + lines.length),
-        ...(valOf(plot, 'c:marker') === '1' ? {} : { symbol: 'none' }),
+        ...(boolFlag(plot, 'c:marker') ? {} : { symbol: 'none' }),
         ...seriesLook(ser, theme),
         ...(atRight(plot) ? { right: true } : {}),
       })

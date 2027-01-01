@@ -56,7 +56,7 @@ const MAX_CHART_CACHE_POINTS = 1_048_576
  * Largest series count honored: each one reads its own caches, so a part with
  * thousands of c:ser multiplied the point budget out to billions of slots.
  */
-const MAX_CHART_SERIES = 256
+export const MAX_CHART_SERIES = 256
 
 /**
  * Read the display model of a chart part (word/charts/chartN.xml). Only the
@@ -255,7 +255,7 @@ export function parseChartPartXml(
     ...(titleProps.bold === false ? { titleRegular: true as const } : {}),
     categories,
     series,
-    ...(over?.lines.length ? { lines: over.lines.slice(0, MAX_CHART_SERIES) } : {}),
+    ...(over?.lines.length ? { lines: over.lines } : {}),
     ...(palette ? { palette } : {}),
   }
 }
@@ -271,7 +271,7 @@ export function chartSeriesOf(ser: XNode, maxPoints: number): ChartSeries | unde
 }
 
 /** CT_Boolean child: absent = false, a val-less element or val="1"/"true" = true */
-function boolFlag(parent: XNode, tag: string): boolean {
+export function boolFlag(parent: XNode, tag: string): boolean {
   const node = findChild(parent, tag)
   if (!node) return false
   const val = attrsOf(node)['val']

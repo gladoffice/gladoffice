@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { MAX_CHART_SERIES } from '../src/chart'
+import { linesOver } from '../src/glad/chart-lines'
 import { parseChartPartXml } from '../src/index'
 import type { ThemeColors } from '../src/types'
+import { childrenOf, xmlParser, type XNode } from '../src/xml-utils'
 
 const THEME: ThemeColors = {
   dk1: '000000',
@@ -494,6 +497,28 @@ describe('parseChartPartXml presentation features', () => {
     expect(both.series[0]!.right).toBeUndefined()
     expect(both.lines).toEqual([{ name: 'Series 2', values: [30, 40], ...look, right: true }])
     expect(both.rightAxis).toBeDefined()
+
+    // true is the other spelling of 1, and a flag without a value is on
+    const smooth = (flag: string) =>
+      barSer(1, [30, 40]).replace('</c:ser>', `<c:smooth${flag}/></c:ser>`)
+    for (const flag of [' val="true"', '']) {
+      const over = lineChart(smooth(flag), ids(1, 2)).replace(
+        '<c:marker val="1"/>',
+        `<c:marker${flag}/>`,
+      )
+      const [drawn] = parseChartPartXml(chartSpace(bars + over + axes), 'p')!.lines!
+      expect(drawn).toEqual({ name: 'Series 2', values: [30, 40], smooth: true })
+    }
+  })
+
+  it('reads no more series over the columns than it keeps', () => {
+    const many = Array.from({ length: 300 }, (_, i) => barSer(i + 1, [1, 2])).join('')
+    const lines = `<c:lineChart>${many}</c:lineChart>`
+    const [plotArea] = xmlParser.parse(
+      `<c:plotArea><c:barChart/>${lines}${lines}</c:plotArea>`,
+    ) as XNode[]
+    const bars = childrenOf(plotArea!)[0]!
+    expect(linesOver(plotArea!, bars, 1, 2).lines).toHaveLength(MAX_CHART_SERIES)
   })
 
   it('reads the depth of 3-D bars with right-angle axes', () => {
