@@ -9,7 +9,7 @@
   import { readMetronome, readRecordGrid } from './metronome'
   import { openMidi, stepEntry, type Listener } from './midi-in'
   import type { Player } from './player.svelte'
-  import type { MusicMessage } from './strings'
+  import { renderFailed, type MusicMessage } from './strings'
 
   /**
    * The MIDI keyboard while its toggle is on (docs/spec/music/editor.md, MIDI keyboard and
@@ -115,7 +115,7 @@
     say(null)
     stopLoop()
     player.setMetronome({ on: true, countIn: readMetronome().countIn || 1 })
-    player.play(from).catch((error) => say({ key: 'editRefused', error }))
+    player.play(from).catch((error) => say(renderFailed(error)))
     player.recording = true
     return () => {
       const now = performance.now()

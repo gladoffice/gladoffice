@@ -912,6 +912,20 @@ describe('music editor interaction fixes', () => {
     expect(filled.play).toHaveBeenCalledOnce()
   })
 
+  it('a Play that fails says why, until the next Play', async () => {
+    const { key, play, host } = await open()
+    const said = () => host.querySelector('.music-message')?.textContent ?? ''
+    play.mockRejectedValueOnce(new Error('the browser opened no sound output'))
+    key(' ')
+    await vi.waitFor(() => {
+      flushSync()
+      expect(said()).toContain('the browser opened no sound output')
+    })
+    key(' ')
+    flushSync()
+    expect(said()).not.toContain('sound output')
+  })
+
   it('the issue count is a button that describes every issue, with note names', async () => {
     const doc = score()
     doc.sections[0]!.bars[0]!.notes.melody = [

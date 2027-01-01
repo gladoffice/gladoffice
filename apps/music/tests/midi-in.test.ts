@@ -212,6 +212,20 @@ describe('Record', () => {
     return { ...ui, player, keys, at, record, play, beat: 60 / bpm }
   }
 
+  it('ends and says so when the browser opens no sound output', async () => {
+    const { player, record, controller, status } = await take()
+    vi.mocked(player.play).mockImplementation(async () => {
+      player.playing = true
+      await Promise.resolve()
+      player.stop()
+      throw new Error('no sound output')
+    })
+    record()
+    await vi.waitFor(() => expect(status()).toContain('no sound output'))
+    expect(controller.recording).toBe(false)
+    player.dispose()
+  })
+
   it('counts in, writes the take as one undo step and restores the metronome', async () => {
     const { player, record, play, beat, notes, controller, key, button } = await take()
     record()

@@ -38,7 +38,7 @@ import { createLazyMusicAgentSurface, type LazyMusicAgentSurface } from './agent
 import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
-import { dropFinalStop, loadStrings, translate, type MusicMessage } from './strings'
+import { dropFinalStop, loadStrings, renderFailed, translate, type MusicMessage } from './strings'
 import { AUDIO_EXPORTS, EXPORT_FORMATS, SAVE_FORMATS, SCORE_IMPORT_EXTENSIONS } from './formats'
 import './music.css'
 import './chords.css'
@@ -658,11 +658,7 @@ export async function mountEditor(
         props.failure = { key: 'nothingToPlay' }
       else
         void player.play().catch((error: unknown) => {
-          player.error ??= {
-            key: 'renderFailed',
-            params: { reason: error instanceof Error ? error.message : String(error) },
-            error,
-          }
+          if (!player.error) props.failure = renderFailed(error)
         })
     },
     saved(file: OfficeFile, savedRev?: number) {

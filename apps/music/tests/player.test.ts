@@ -285,6 +285,33 @@ describe('music player cancellation', () => {
     expect(subject.waiting).toBe(false)
   })
 
+  it('music player says when the browser opens no sound output, and plays once it does', async () => {
+    // Firefox without an output device: resume() neither resolves nor rejects
+    resume = () => new Promise<void>(() => {})
+    const subject = player()
+    subject.render(score(), 0)
+    await vi.runOnlyPendingTimersAsync()
+    RenderWorker.latest.settle()
+    const playback = outcome(subject.play())
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(await playback).toContain('no sound output')
+    expect(subject.playing).toBe(false)
+    expect(subject.waiting).toBe(false)
+    resume = async () => {}
+    await subject.play()
+    expect(starts).toHaveBeenCalled()
+  })
+
+  it('a paused Play says nothing of a sound output that never opened', async () => {
+    resume = () => new Promise<void>(() => {})
+    const subject = player()
+    subject.render(score(), 0)
+    const playback = outcome(subject.play())
+    subject.pause()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(await playback).toBe('resolved')
+  })
+
   it('stop cancels Play waiting for its first render', async () => {
     const subject = player()
     subject.render(score(), 0)

@@ -746,6 +746,13 @@ export function translate(strings: MusicStrings, key: MusicKey, params?: Params)
   return format(strings[key] ?? en[key], params)
 }
 
+/** What the status line says when a render, Play or Record fails. */
+export const renderFailed = (error: unknown): MusicMessage => ({
+  key: 'renderFailed',
+  params: { reason: error instanceof Error ? error.message : String(error) },
+  error,
+})
+
 /**
  * A reason without its closing full stop, for a message that adds its own: the Latin stop
  * and those of other scripts (CJK and its full- and half-width forms, Devanagari, Urdu,

@@ -102,7 +102,8 @@
   import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
-  import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
+  import type { MusicKey, MusicMessage, MusicStrings } from './strings'
+  import { renderFailed, translate } from './strings'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
 
   let {
@@ -809,15 +810,12 @@
     if (player.playing) player.pause()
     else if (isSilent(controller.doc) && !controller.doc.reference)
       message = { key: 'nothingToPlay' }
-    else
+    else {
+      if (message?.key === 'renderFailed') message = null
       void player.play().catch((error) => {
-        if (!player.error)
-          message = {
-            key: 'renderFailed',
-            params: { reason: error instanceof Error ? error.message : String(error) },
-            error,
-          }
+        if (!player.error) message = renderFailed(error)
       })
+    }
   }
   /** Move playback (docs/spec/music.md, Seeking): playing on there, or where Play starts. */
   function seek(seconds: number): void {
