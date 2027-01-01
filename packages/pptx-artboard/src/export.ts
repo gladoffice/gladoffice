@@ -92,6 +92,7 @@ import { writeShowAnimation, writeShowLoop } from './show-props'
 import { inSlideSize } from './slide-size'
 import { emu, hexColor } from './units'
 import { lostOutlines, writeSmartArt } from './export-smartart'
+import { nodeTexts, textIntoShape } from './diagram-outline'
 import {
   EXTENSIONS,
   type ExportNotice,
@@ -240,8 +241,15 @@ export function linkTarget(pages: string[], link: ElementLink | undefined) {
 
 /** What each written element became: its pptx shape id (ids change on a reparse) and the
  * top-level artboard element it came from (a flattened group writes one shape per child, a real
- * one a shape of its own with those `inGroup`). */
-export type Written = Array<{ spid: number; el: CanvasElement; top: string; inGroup?: true }>
+ * one a shape of its own with those `inGroup`). `outline`: a diagram's group that keeps it; a node's
+ * text is in its shape then, and not in the list. */
+export type Written = Array<{
+  spid: number
+  el: CanvasElement
+  top: string
+  inGroup?: true
+  outline?: boolean
+}>
 
 /** Write artboard elements onto slide `index`, appended in this order. */
 export async function writeElements(
@@ -272,6 +280,7 @@ export async function writeElements(
     const real = isRealGroup(top) ? unpacked(top) : undefined
     const parts = real?.leaves ?? (top.type === 'group' ? flatten(top) : [top])
     const placed = parts.flatMap((el) => (isNumberField(el) ? flatten(numberInputGroup(el)) : [el]))
+    const inShape = nodeTexts(real?.groups ?? [])
     for (const each of placed) {
       // PowerPoint has no web content: an embed is a box naming it, linked to its address
       // (docs/spec/editors.md, Embeds)
@@ -280,6 +289,12 @@ export async function writeElements(
       // an empty placeholder has nothing to show (a layout's shows its prompt)
       if (el.type === 'text' && el.placeholder && !el.text && !ph) continue
       const slide = opened.deck.slides[index]!
+      const holder = inShape.get(el.id)
+      if (holder && el.type === 'text') {
+        text(opened, index, marksAsRuns(el), pages)
+        textIntoShape(slide, holder)
+        continue
+      }
       const zoomed = zoomName(el, written.length)
       const name = el.name ?? zoomed ?? el.id
       const count = slide.elements.length

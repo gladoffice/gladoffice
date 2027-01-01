@@ -395,7 +395,7 @@ export const ja = {
   appShapeInserted: '図形を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   appPictureNeedsFile: '先にXLSXファイルを開いてください。挿入した画像はファイルに書き込まれます。',
   appPictureTooLarge: '20MBを超える画像はサポートされていません。',
-  appPictureBadType: 'PNG、JPEG、GIFの画像のみサポートされています。',
+  appPictureBadType: 'PNG、JPEG、GIF、WebP、AVIFの画像のみサポートされています。',
   appPictureInserted: '画像を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   // Tables
   appSheetTooLargeForLines:
@@ -856,7 +856,7 @@ export const ja = {
   appRealExcelTable: '実際のExcelテーブル',
   appGroupIllustrations: '図',
   appPictures: '画像',
-  appPictureTypes: 'PNG、JPEG、GIF',
+  appPictureTypes: 'PNG、JPEG、GIF、WebP、AVIF',
   appShapes: '図形',
   appInsertShapeTitle: '現在の選択位置に図形を挿入',
   ribbonShapeGroupLines: '線',

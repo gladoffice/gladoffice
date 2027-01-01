@@ -13,6 +13,7 @@ import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from '../univer-sync'
 import type { LazyWorkbookState } from '../univer-state'
 import { lazySheetScreenExtent, sheetToRead } from '../file-cells'
+import { computedValue } from '../hidden-zeros'
 import type {
   FindCellsMatch,
   FindCellsOptions,
@@ -179,7 +180,7 @@ async function findInLazyWorkbook(
       // matches and errors_only see session-written formulas, like the demo path
       if (entry.formula && value === null) {
         try {
-          value = (worksheet.getRange(address).getValue() as CellScalar) ?? null
+          value = computedValue(worksheet.getRange(address))
         } catch {
           /* fail-open: match on the formula text alone */
         }

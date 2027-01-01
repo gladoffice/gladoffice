@@ -171,7 +171,8 @@
             title={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
             aria-expanded={!row.folded}
             onclick={() => enqueueLayer(ctx, () => setFolded(doc, layer, !row.folded), layer)}
-            data-pe-fold><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} /></button
+            data-pe-fold
+            ><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} mirrors /></button
           >
         {/if}
         <button
@@ -217,6 +218,8 @@
         {#if row.shape}
           <span
             class="pe-shape-badge"
+            role="img"
+            aria-label={lateText(ctx.lang ?? 'en', 'shapeLayer')}
             title={lateText(ctx.lang ?? 'en', 'shapeLayer')}
             data-pe-shape-badge><Icon icon={Shapes} size={12} /></span
           >

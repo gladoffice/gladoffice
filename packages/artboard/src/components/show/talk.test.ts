@@ -208,9 +208,13 @@ it('the pen and the laser are recorded on their slides', async () => {
 
 it('a microphone that goes away keeps what was recorded', async () => {
   await start()
+  // there before its words, or they are not read
+  const mark = await find('.present-mode [data-talk-mark] [role="status"]')
+  expect(mark.textContent).toBe('')
+  expect((await find('[data-talk-mark] .time')).getAttribute('role')).toBe('timer')
   now = 1500
   lose('audio')
-  const mark = await find('.present-mode [data-talk-mark] [role="status"]')
+  flushSync()
   expect(mark.textContent).toContain('What was recorded is kept')
   // the show goes on, the recording does not
   expect(ui.presenting).toBe(true)
@@ -297,6 +301,23 @@ it("the camera's picture is shown while recording and kept", async () => {
   ;(await find('[data-talk-remove-camera]')).click()
   expect(editor.doc.recording).not.toHaveProperty('camera')
   expect(editor.doc.recording!.voice).toHaveLength(2)
+})
+
+it('a talk recorded anew keeps the place of its own the camera picture had', async () => {
+  const look = { place: [0.5, 0.25] as [number, number], size: 'large' as const }
+  editor.mapDocument((d) => {
+    d.recording = {
+      duration: 1000,
+      slides: [{ page: 'a', at: 0 }],
+      camera: {
+        ...look,
+        hidden: ['a'],
+        clips: [{ src: 'data:video/webm;base64,AAAA', at: 0, duration: 1000 }],
+      },
+    }
+  })
+  await start({ camera: true })
+  expect(ui.talk!.camera!.look).toEqual(look)
 })
 
 it('a slide is recorded again', async () => {

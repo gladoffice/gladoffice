@@ -56,29 +56,30 @@ export async function liftText(
     const found = await lineFonts(reading, lines.indexOf(line), load, signal, (share) =>
       progress?.((i + share) / tried.length),
     )
-    // the SVG editor's text has no italic
-    const face = found?.matches.find((m) => !m.italic)
-    if (!face) continue
+    // the SVG editor's text has no italic; the second too, as letters drawn by Windows can put
+    // another font just before their own
+    const faces = found?.matches.filter((m) => !m.italic).slice(0, 2) ?? []
     const texts: TracedText[] = []
-    // the comparison tells fonts apart better than their weights
-    for (const weight of fontInfo(face.family)?.w ?? [face.weight]) {
-      if (Math.abs(weight - face.weight) > 300) continue
-      const placed = await (await load()).placeText(found!, line.text, { ...face, weight })
-      if (!placed) continue
-      const map = placed.turn ? compose(upTo, placed.turn) : upTo
-      const [x, y] = applied(map, placed.x, placed.baseline)
-      texts.push({
-        text: line.text,
-        family: face.family,
-        weight,
-        size: placed.size,
-        color: found!.color,
-        x,
-        y,
-        rotation: (Math.atan2(map[1], map[0]) * 180) / Math.PI,
-        outline: placed.outline.map((p) => p.map((v, k) => (k % 2 ? -v : v))),
-      })
-    }
+    for (const face of faces)
+      // the comparison tells fonts apart better than their weights
+      for (const weight of fontInfo(face.family)?.w ?? [face.weight]) {
+        if (Math.abs(weight - face.weight) > 300) continue
+        const placed = await (await load()).placeText(found!, line.text, { ...face, weight })
+        if (!placed) continue
+        const map = placed.turn ? compose(upTo, placed.turn) : upTo
+        const [x, y] = applied(map, placed.x, placed.baseline)
+        texts.push({
+          text: line.text,
+          family: face.family,
+          weight,
+          size: placed.size,
+          color: found!.color,
+          x,
+          y,
+          rotation: (Math.atan2(map[1], map[0]) * 180) / Math.PI,
+          outline: placed.outline.map((p) => p.map((v, k) => (k % 2 ? -v : v))),
+        })
+      }
     if (texts.length) candidates.push({ box: line.box, thickness: line.thickness, texts })
   }
   if (!candidates.length) return null

@@ -4,7 +4,8 @@ import { OpError } from '@gladoffice/platform/op-catalog'
 import { latexToMathML } from '@gladoffice/math-latex/parse'
 import type { ArtboardDocument, ImageElement } from '../types'
 import { createImage } from '../utils/factory'
-import { createQrImage, fitsQr, refreshGenerated } from '../utils/generated'
+import { fitsQr } from '@gladoffice/tools-core/qr'
+import { createQrImage, refreshGenerated } from '../utils/generated'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import {
   color,
@@ -36,7 +37,10 @@ const qrText = z
   .string()
   .min(1)
   .max(2000)
-  .refine(fitsQr, 'too long for a QR code: at most 2,331 bytes, 3 for a Chinese character')
+  .refine(
+    (text) => fitsQr(text),
+    'too long for a QR code: at most 2,331 bytes, 3 for a Chinese character',
+  )
 const newId = z.string().min(1).optional().describe("the new element's id (unique)")
 
 export const PICTURE_OP_SCHEMAS = {

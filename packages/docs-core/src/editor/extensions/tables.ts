@@ -5,7 +5,6 @@ import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, Plugin, type EditorState, type Transaction } from '@tiptap/pm/state'
 import {
   CellSelection,
-  addRowAfter,
   columnResizing,
   columnResizingPluginKey,
   deleteTable,
@@ -31,6 +30,7 @@ import {
 import { cellSpacingGridSharesTwips } from '../convert'
 import { countOpenText } from '../active-editor'
 import { cellTexts, withoutPictures } from '../convert/pm-table-model'
+import { insertRowsOrColumns } from '../table-ops'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
@@ -154,10 +154,10 @@ export const DocTable = Node.create({
     const attrs: Record<string, string> = { class: 'doc-table' }
     if (node.attrs.docxIndex !== null) attrs['data-idx'] = String(node.attrs.docxIndex)
     if (node.attrs.tblStyleId) attrs['data-tbl-style'] = String(node.attrs.tblStyleId)
+    if (node.attrs.tblLook?.firstRow === false) attrs['data-no-header-row'] = ''
     const autoFit = node.attrs.tblAutoFit as 'contents' | 'window' | 'fixed'
-    // Imported auto-layout tables may carry a display-only expanded width from
-    // the fidelity pass. Keep that measured grid until the user explicitly
-    // chooses AutoFit Contents (the command clears widthPx).
+    // an opened auto-layout table may be drawn at a measured width: it is kept until
+    // AutoFit Contents is chosen, which clears widthPx
     const displayAutoFit =
       (autoFit === 'contents' && node.attrs.widthPx) ||
       (node.attrs.tblDrawFixed && !node.attrs.tblAutoFitEdited)
@@ -941,7 +941,7 @@ export const NativeTableSupport = Extension.create({
         if (goToNextCell(1)(this.editor.state, view.dispatch)) return true
         // last cell: Word appends a row and moves into its first cell
         if (!isInTable(this.editor.state)) return false
-        if (!addRowAfter(this.editor.state, view.dispatch)) return false
+        if (!insertRowsOrColumns(1, 'below', 0)(this.editor.state, view.dispatch)) return false
         return goToNextCell(1)(this.editor.state, view.dispatch)
       },
       'Shift-Tab': () => goToNextCell(-1)(this.editor.state, this.editor.view.dispatch),

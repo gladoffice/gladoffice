@@ -59,11 +59,11 @@ describe('descriptions', () => {
     for (const lang of SITE_LANGS) {
       const s = stringsFor(lang)
       for (const text of [s.homeDescription, s.familyDescription]) {
-        const own = ['', 2, 3].map((n) =>
+        const own = [undefined, 2, 3].map((n) =>
           metaDescription(
             fill(text, { count: '1,134', name: 'N'.repeat(30) }),
             lang,
-            n && fill(s.pageOf, { n, total: 24 }),
+            n ? fill(s.pageOf, { n, total: 24 }) : undefined,
           ),
         )
         expect(new Set(own).size, `${lang}: ${own[1]}`).toBe(3)

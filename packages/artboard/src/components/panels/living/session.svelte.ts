@@ -11,17 +11,20 @@ import {
   packMasks,
   paint,
   unpackMasks,
+  type DepthHint,
   type MaskChannel,
   type Masks,
 } from '@gladoffice/living-photo/brush'
 import { presetLayers, type LivingPhoto } from '@gladoffice/living-photo'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { tick } from 'svelte'
 import { imageEditor } from '../../../host/capabilities'
 import { locale } from '../../../i18n'
 import type { ImageElement } from '../../../types'
 import { editor, findElement } from '../../../store/editorStore.svelte'
-import { editLiving } from './edit'
+import { boxToPhoto } from './coords'
+import { editLiving, livingPicture } from './edit'
 import { photoPixels, runDetect, type PhotoPixels } from './pixels'
 
 const anyIn = (masks: Masks, offset: number) => {
@@ -29,6 +32,12 @@ const anyIn = (masks: Masks, offset: number) => {
   return false
 }
 
+/** something painted: a mask's pixels or a near/far hint (any alpha but 255) */
+const painted = (masks: Masks) =>
+  [0, 1, 2].some((o) => anyIn(masks, o)) || masks.data.some((v, i) => i % 4 === 3 && v !== 255)
+
+/** what the brush paints into */
+export type BrushChannel = MaskChannel | DepthHint | 'erase'
 type LivingTool = 'brush' | 'fill' | 'sun' | null
 
 class LivingSession {
@@ -49,7 +58,7 @@ class LivingSession {
   dirty: [number, number, number, number] | null = null
   hasWater = $state(false)
   tool = $state<LivingTool>(null)
-  channel = $state<MaskChannel | 'erase'>('water')
+  channel = $state<BrushChannel>('water')
   /** brush diameter in px of the photo's long side at 1024 */
   size = $state(48)
   softness = $state(0.5)
@@ -106,6 +115,24 @@ class LivingSession {
     return ((this.size / 2) * Math.max(masks.w, masks.h)) / 1024
   }
 
+  /** the channel whose segment shows pressed: only while the brush or Fill is armed */
+  get armed() {
+    return (this.tool === 'brush' || this.tool === 'fill' ? this.channel : '') as BrushChannel
+  }
+
+  /** the tool down; near and far show only while armed, so the next action gets a mask again */
+  putDown() {
+    this.tool = null
+    if (this.channel === 'near' || this.channel === 'far') this.channel = 'water'
+  }
+
+  /** the brush on a channel; the armed one again puts it down. Fill stays Fill where it can */
+  pick(channel: BrushChannel) {
+    if (this.tool === 'brush' && this.channel === channel) return this.putDown()
+    this.channel = channel
+    this.tool = this.tool === 'fill' && channel !== 'erase' ? 'fill' : 'brush'
+  }
+
   /** one stroke segment at (x, y) mask px from the previous point */
   stroke(x: number, y: number, from?: [number, number]) {
     const masks = this.masks
@@ -130,8 +157,7 @@ class LivingSession {
     had = false,
   ) {
     if (!masks) return
-    const empty = ![0, 1, 2].some((o) => anyIn(masks, o))
-    const url = empty ? undefined : await packMasks(masks)
+    const url = painted(masks) ? await packMasks(masks) : undefined
     if (signal?.aborted) {
       // the masks in memory hold what the document does not: the next use loads them again
       if (masks === this.masks) this.#loading = null
@@ -302,10 +328,23 @@ class LivingSession {
     }
   }
 
+  /** Place sun: a pointer then clicks the picture. A key or a screen reader (a click without a
+   *  pointer has no detail) cannot point, so the sun goes to the middle of what the frame shows,
+   *  and its handle gets the focus for the arrows */
+  async placeSun(e: MouseEvent, id: string) {
+    if (e.detail) return void (this.tool = this.tool === 'sun' ? null : 'sun')
+    const el = livingPicture(id)
+    if (!el) return
+    this.putDown()
+    editLiving(id, (living) => void (living.sun = boxToPhoto(el, el.width / 2, el.height / 2)))
+    await tick()
+    document.querySelector<HTMLElement>('[data-living-sun]')?.focus()
+  }
+
   /** the panel closed: the tools go down, the preview and whatever is under way stop */
   close() {
     this.#work?.abort()
-    this.tool = null
+    this.putDown()
     this.preview = false
   }
 }

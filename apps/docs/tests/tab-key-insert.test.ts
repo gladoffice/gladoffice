@@ -103,12 +103,12 @@ describe('Tab key inserts a tab stop', () => {
     editor.destroy()
   })
 
-  it('still moves to the next table cell', async () => {
+  it('moves to the next table cell, and from the last one into a new row that looks like it', async () => {
     const source = await buildDocx({
       bodyXml:
         '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/></w:tblPr>' +
         '<w:tblGrid><w:gridCol w:w="4000"/><w:gridCol w:w="4000"/></w:tblGrid>' +
-        '<w:tr><w:tc><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc>' +
+        '<w:tr><w:tc><w:tcPr><w:shd w:val="clear" w:fill="FFCC00"/></w:tcPr><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc>' +
         '<w:tc><w:p><w:r><w:t>B</w:t></w:r></w:p></w:tc></w:tr></w:tbl>',
     })
     const parsed = await parseDocx(source)
@@ -128,6 +128,11 @@ describe('Tab key inserts a tab stop', () => {
     pressKey(editor, 'Tab')
     expect(editor.state.selection.from).toBeGreaterThan(from)
     expect(editor.state.doc.textContent).toBe('AB')
+    pressKey(editor, 'Tab')
+    const table = editor.state.doc.firstChild!
+    expect(table.childCount).toBe(2)
+    expect(editor.state.selection.$from.node(-1)).toBe(table.child(1).child(0))
+    expect(table.child(1).child(0).attrs.fill).toBe('FFCC00')
     editor.destroy()
   })
 

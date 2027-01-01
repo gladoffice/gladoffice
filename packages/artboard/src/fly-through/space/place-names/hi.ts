@@ -132,7 +132,7 @@ export default {
   Luxembourg: 'लग्ज़मबर्ग',
   Macau: 'मकाऊ',
   Madagascar: 'मेडागास्कर',
-  'Mainland China': 'मुख्यभूमि चीन',
+  'Mainland China': 'चीन की मुख्य भूमि',
   Malawi: 'मलावी',
   Malaysia: 'मलेशिया',
   Maldives: 'मालदीव',

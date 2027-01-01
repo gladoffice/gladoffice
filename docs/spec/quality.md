@@ -1237,6 +1237,11 @@ worker refuses shows the worker's reason when the page's parser cannot load`
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
+  - the checks and changes of the agent's text and table ops, in `docs-text` (2027-01-01,
+    14 KB). The ribbon's own ops and the editor's table commands open with the small parts they
+    share with them (`ai/ops/shape.ts`, `ai/ops/paragraph-runners.ts`, `editor/table-grid.ts` of
+    `@gladoffice/docs-core`). Acceptance (`apps/web/tests/shared-helpers.test.ts`): `the agent's
+table and text ops are in Docs' idle chunk, never in its first open`;
   - the ribbon tabs but Home, the dialogs, the side panels but Find and the ink layer (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
@@ -1458,7 +1463,8 @@ dialog stay out of the shell and the catalogue index`.
 - Image library (editors/design-styles.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
-  the `<shard>.text.json` sentence files, 2026-11-11, and the keyword shards `keywords-<n>.json`, 2026-11-30, each at most 24 KB), each
+  the `<shard>.text.json` sentence files, 2026-11-11, and the keyword shards `keywords-<n>.json`, 2026-11-30, each at most 24 KB, and
+  the pictures' texts `alt.<lang>.<n>.json`, 2027-01-01, one file read when a library picture is put in), each
   at most **48 KB gzip** (level 9),
   loaded only when Replace image is opened (its Suggested list; never the extra shards)
   or the image editor's library browser is opened (all shards; a sentence file at its
@@ -1627,6 +1633,16 @@ preview worker, within its gzip budget`.
   `a function, a plain literal or an allow comment with a reason is fine`,
   `only what a hook of ours always leaves idle is passed over`,
   `the counts of older uses may only fall`.
+- **Parts loaded with `{#await}`** (2027-01-01: a PDF dialog opened twice and showed nothing).
+  With Svelte 5.61, when the content of an `{#await}` block writes state in its `onMount` or
+  `$effect` as it mounts, and the block's expression reads that state, the block mounts the
+  content again, also when the expression reads it through a `$derived` whose value stays the
+  same. A write a moment later does not, nor does state the expression does not read: a plain
+  `{#await import('./Part.svelte')}` is safe, inside an `{#if}` on that state too. A part named
+  by a store that it writes to is held in a `$state.raw` of its own once loaded (PDF's
+  `Dialogs.svelte`). Acceptance (`packages/ui/tests/await-mount.test.ts`): `an await block whose
+expression reads nothing its content writes mounts it once`, `an await block that reads a store
+its content writes as it mounts mounts it again`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig
@@ -2368,7 +2384,7 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
      `Strict-Transport-Security`, `Permissions-Policy` (no location or payment; the
      microphone for the site itself, which Record in Audio and on a video's Voice lane asks
      for, and the camera, which a recorded talk's picture asks for; the editor frames are allowed the
-     microphone by `allow`, the Slides one the camera too), `no-cache` on the page; a hashed
+     microphone by `allow`, the Slides and Design ones the camera too), `no-cache` on the page; a hashed
      `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
    - `content-site-headers`: every page of the build's `dist-usercontent/` on the content
@@ -2387,7 +2403,9 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
    - `template-site`: the Presentation catalogue and its first template, public and
      `no-cache`.
    - `picture-sites`: one picture of each picture site, found through the templates
-     (`img<N>-` names are on site N), public, `nosniff`, an image type.
+     (`img<N>-` names are on site N), and one offline thumbnail of `img3`, which no template
+     names, from `packs.json`; public, `nosniff`, an image type
+     (`tools/tests/smoke-deploy.test.mjs`).
    - `converter`: `convert/manifest.json`, each module's `parts.json`, its first wasm
      and data pieces (immutable) and `runner.html`, `runner.js`, `soffice.js`.
    - `app-loads`: Home shows and the service worker becomes ready, with no CSP
@@ -2651,6 +2669,14 @@ most 20 seconds`). The copy of a new document nobody has edited is
   the next (`a slow copy of a new document nobody edited is followed by no pause`,
   `apps/web/tests/workspace-recovery.test.ts`). A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
+- **Before a file's own script** (`EditorContext.keepWork`, `lib/workspace/keep-work.ts`): a script
+  that hangs the page takes every tab with it. So the editor first asks the shell, which makes the
+  copies a hidden page would and answers once they and the session are stored. When one cannot be
+  stored, or its editor cannot answer now, a notice names the document and the editor does not run
+  the script (svg-editor.md, A script that never returns). Acceptance
+  (`apps/web/tests/keep-work.test.ts`): `keepWork answers once the unsaved work of every tab is in
+its recovery copy`, `keepWork during a copy waits for one more, with the edit made meanwhile`,
+  `keepWork says no, and why, each time the work could not be kept`.
 - **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
   copy never leads to less or something else being written over the file. A Docs .txt, .md or .html
   then has a .docx copy marked `asNew` (docs-markdown-ui.md), restored as a new document of that
@@ -2934,8 +2960,10 @@ both presets, the LCP target`.
   Home defers loading its template shelf while
   an editor is active and cancels pending idle loads; returning Home still loads its
   daily cards and opens previews normally. Visible cards start loading their template before the page-renderer
-  chunk, and mount live previews in separate tasks after a paint; offscreen cards keep
-  their fixed-size palette placeholders. PDF reserves its sidebar and stage while the
+  chunk, and mount live previews in separate tasks, each after a paint of the one before, so
+  that the first card's picture does not wait for the row and its fonts; offscreen cards keep
+  their fixed-size palette placeholders (`previews ready together are drawn one a frame, and a
+card out of view takes no frame`, `packages/artboard/src/gallery/TemplateCard.test.ts`). PDF reserves its sidebar and stage while the
   first document loads; its chrome gets a separate task before opening the file.
   The welcome screen is omitted during loading, so the page arrives without moving
   the workspace. A source that cannot open still shows its password/error dialog.

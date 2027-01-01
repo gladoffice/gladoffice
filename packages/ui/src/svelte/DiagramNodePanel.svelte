@@ -11,6 +11,7 @@
     ArrowUp,
     ChevronsDownUp,
     ChevronsUpDown,
+    CornerDownLeft,
     CornerDownRight,
     ImageOff,
     ImagePlus,
@@ -22,6 +23,7 @@
     canApplyAction,
     DIAGRAM_LAYOUT_NAMES,
     DIAGRAM_LAYOUTS,
+    growsLeft,
     isFlowchart,
     isGraphLayout,
     type Diagram,
@@ -60,15 +62,18 @@
     button: Snippet<[NodeButton]>
   } = $props()
 
-  const ACTIONS: { action: DiagramAction & string; label: string; icon: typeof Plus }[] = [
+  // the arrows point the way the node's branch runs, whatever the interface's language
+  const rtl = $derived(growsLeft(diagram, nodeId))
+  type Action = { action: DiagramAction & string; label: string; icon: typeof Plus }
+  const ACTIONS = $derived<Action[]>([
     { action: 'add', label: 'Add', icon: Plus },
-    { action: 'addChild', label: 'Add below', icon: CornerDownRight },
+    { action: 'addChild', label: 'Add below', icon: rtl ? CornerDownLeft : CornerDownRight },
     { action: 'remove', label: 'Remove node', icon: Trash2 },
-    { action: 'promote', label: 'Promote', icon: ArrowLeft },
-    { action: 'demote', label: 'Demote', icon: ArrowRight },
+    { action: 'promote', label: 'Promote', icon: rtl ? ArrowRight : ArrowLeft },
+    { action: 'demote', label: 'Demote', icon: rtl ? ArrowLeft : ArrowRight },
     { action: 'moveUp', label: 'Move up', icon: ArrowUp },
     { action: 'moveDown', label: 'Move down', icon: ArrowDown },
-  ]
+  ])
 
   const KINDS: { value: NodeKind; label: string }[] = [
     { value: 'step', label: 'Step' },
@@ -77,7 +82,7 @@
     { value: 'end', label: 'End' },
   ]
 
-  const FOLDS: typeof ACTIONS = [
+  const FOLDS: Action[] = [
     { action: 'collapse', label: 'Collapse branch', icon: ChevronsDownUp },
     { action: 'expand', label: 'Open branch', icon: ChevronsUpDown },
   ]

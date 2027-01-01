@@ -9,6 +9,7 @@ import type { ChromeSnapshot } from '../types'
 /** What a registry entry may read to decide its label, state and command. */
 export interface RibbonContext {
   readonly lang: Lang
+  readonly aiAvailable: boolean
   readonly s: ChromeSnapshot
   readonly t: Translate
   /// The ribbon's current font, fill and border colours (chrome-local, like Excel).
@@ -25,8 +26,9 @@ export type Command = string | ((c: RibbonContext, event?: MouseEvent) => string
 interface Common {
   /// Hidden from the registry's rendering when false (contextual controls).
   readonly when?: (c: RibbonContext) => boolean
-  /// Marks an AI control: hidden until a provider is configured.
-  readonly ai?: boolean
+  /// Marks an AI control: hidden until a provider is configured; `partly`: it does something
+  /// without one too, and its options leave out the rest.
+  readonly ai?: boolean | 'partly'
   /// The control's own command id (`controlId`) where its command repeats elsewhere in the
   /// ribbon or changes with the state (docs/spec/command-search.md).
   readonly id?: string

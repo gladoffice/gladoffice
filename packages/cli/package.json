@@ -51,6 +51,7 @@
     "@gladoffice/audio-core": "*",
     "@gladoffice/tts": "*",
     "@gladoffice/stt": "*",
+    "@gladoffice/translate": "*",
     "@gladoffice/bridge-protocol": "*",
     "@gladoffice/cloud-storage": "*",
     "@gladoffice/code": "*",

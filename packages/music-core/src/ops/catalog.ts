@@ -2,7 +2,7 @@
 // The music op catalog body, its groups and examples, and op parsing (../ops.ts).
 import { z } from 'zod'
 import {
-  didYouMean,
+  closestOp,
   normalizeOp,
   opAliasIndex,
   OpError,
@@ -81,7 +81,7 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   {
     name: 'tracks',
     summary:
-      'adding, deleting, copying, ordering and renaming tracks; freezing an auto track into notes',
+      'adding, deleting, copying, ordering and renaming tracks; freezing an auto track into notes. Two neighbouring tracks of one preset named "Right hand" and "Left hand" (or "Piano RH" and "Piano LH") are the two staves of one instrument, braced',
     ops: [
       'addTrack',
       'deleteTrack',
@@ -282,7 +282,7 @@ export const usageOf = (name: MusicOpName) => `Usage: ${name} ${signatureOf(opSc
 export function parseOp(raw: unknown): MusicOp {
   const name = (raw as { op?: unknown } | null)?.op
   if (typeof name !== 'string' || !(name in OP_SCHEMAS)) {
-    const guess = typeof name === 'string' ? didYouMean(name, MUSIC_OP_NAMES) : undefined
+    const guess = typeof name === 'string' ? closestOp(name, MUSIC_OP_NAMES) : undefined
     throw new OpError(
       `unknown op "${String(name)}". Supported ops: [${MUSIC_OP_NAMES.join(', ')}]`,
       'unknown_op',

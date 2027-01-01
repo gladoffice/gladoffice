@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { notifyCfStreamWindow } from '../cf-formula-fold'
 import { lazySheetScreenExtent } from '../file-cells'
 import { keepActiveSheet } from '../sheet-focus'
 import type { IRange, ICellData } from '@univerjs/core'
@@ -54,37 +55,96 @@ import {
 import { installDecorations } from './decorations'
 import { noteShownRange } from './shown-cells'
 
-/// Away from the frozen columns and rows the viewport range no longer covers them; fetch the
-/// part of each beside it, and their corner, separately (patched without eviction).
+/// More frozen rows and columns than these never fit on a screen.
+const FROZEN_ON_SCREEN = 200
+
+/// The frozen columns and rows the viewport range does not cover: the part of each beside it, and
+/// their corner, read separately and kept, as nothing evicts them.
 export async function loadFrozenStrips(
+  runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
   worksheet: UniverWorksheet,
   sheet: WorkbookFile['sheets'][number],
   viewportRange: IRange,
 ): Promise<void> {
   const state = lazyWorkbookRef.current
+  if (!state || state.flags.preloadComplete) return
   const { frozenColumns = 0, frozenRows = 0 } = sheet.freeze ?? {}
-  const beside =
-    frozenColumns > 0 && frozenColumns <= 8 && viewportRange.startColumn >= frozenColumns
-  const above = frozenRows > 0 && frozenRows <= 50 && viewportRange.startRow >= frozenRows
-  if (!state || state.flags.preloadComplete || (!beside && !above)) return
-  const sheetId = worksheet.getSheetId()
-  const columns = { startColumn: 0, endColumn: frozenColumns - 1 }
-  const rows = { startRow: 0, endRow: frozenRows - 1 }
+  const before = (frozen: number, start: number) => Math.min(frozen, start, FROZEN_ON_SCREEN) - 1
+  const columns = { startColumn: 0, endColumn: before(frozenColumns, viewportRange.startColumn) }
+  const rows = { startRow: 0, endRow: before(frozenRows, viewportRange.startRow) }
   const strips: IRange[] = [
-    ...(beside ? [{ ...viewportRange, ...columns }] : []),
-    ...(above ? [{ ...viewportRange, ...rows }] : []),
-    ...(beside && above ? [{ ...rows, ...columns }] : []),
-  ]
-  const stripKey = strips
-    .map((at) => `${at.startRow}:${at.endRow}:${at.startColumn}:${at.endColumn}`)
-    .join()
+    { ...viewportRange, ...columns },
+    { ...viewportRange, ...rows },
+    { ...rows, ...columns },
+  ].filter(({ endRow, endColumn }) => endRow >= 0 && endColumn >= 0)
+  if (strips.length === 0) return
+  const sheetId = worksheet.getSheetId()
+  // once more when the sheet is indexed: its merges come at the end of its part
+  const isIndexing = state.decorationsPendingSheets.has(sheetId)
+  const stripKey = JSON.stringify([strips, isIndexing])
   if (state.frozenStripKeys.get(sheetId) === stripKey) return
   state.frozenStripKeys.set(sheetId, stripKey)
-  for (const strip of strips) await loadFrozenStrip(lazyWorkbookRef, worksheet, sheet, strip)
+  for (const strip of strips)
+    await loadFrozenStrip(runtime, lazyWorkbookRef, worksheet, sheet, strip)
+}
+
+/// The cells of a read, which both the scrolled window and a part of the frozen panes install.
+function installCells(
+  worksheet: UniverWorksheet,
+  state: LazyWorkbookState,
+  sheet: WorkbookFile['sheets'][number],
+  { screen }: MappedRangeRead,
+  range: IRange,
+  previousRange?: IRange,
+): void {
+  const sheetId = worksheet.getSheetId()
+  if (state.formulaMode) recordCachedFormulaValues(state, sheetId, screen.cells)
+  recordRowStyleKeys(state, sheetId, screen.rows)
+  recordHiddenFileRows(state, sheetId, screen.rows, range)
+  patchWorksheetRange(
+    worksheet,
+    previousRange,
+    range,
+    state.formulaMode ? holdFormulas(state, sheet.name, screen.cells) : screen.cells,
+    state.file.styles,
+    screen.hyperlinks,
+    sheet.tables,
+    sheet.pivotTables,
+    sheet.freeze,
+    state.formulaMode,
+    state.editJournal,
+    state.closure.pinned.get(sheetId),
+    state.recalc.overlay.get(sheetId),
+    undefined,
+    sheetRowColStyleKeys(state, sheetId),
+    inheritedWrapLookup(state.file.styles, screen.rows, sheet.columnWidths),
+    hiddenRowsInfo(state, sheetId),
+  )
+}
+
+/// What a read brings beside its cells.
+function installRowsAndMerges(
+  runtime: UniverRuntime,
+  worksheet: UniverWorksheet,
+  state: LazyWorkbookState,
+  { raw, screen }: MappedRangeRead,
+): void {
+  const sheetId = worksheet.getSheetId()
+  // Every mode needs formulaText for the formula bar: formulaMode for
+  // cache-only (defined-name) cells, value mode because streamed cells
+  // carry no `f` in the grid at all — without the harvest a formula cell
+  // shows only its cached value.
+  storeFormulaText(state, sheetId, raw.cells)
+  recordHyperlinks(state, sheetId, screen.hyperlinks)
+  keepActiveSheet(worksheet, () => {
+    applyRowProperties(runtime, worksheet, state, sheetId, screen.rows)
+    applyMerges(worksheet, state, sheetId, screen.merges)
+  })
 }
 
 async function loadFrozenStrip(
+  runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
   worksheet: UniverWorksheet,
   sheet: WorkbookFile['sheets'][number],
@@ -109,31 +169,9 @@ async function loadFrozenStrip(
       state.frozenStripKeys.delete(sheetId)
       return
     }
-    if (state.formulaMode) recordCachedFormulaValues(state, sheetId, mapped.screen.cells)
     const stripPatchRange = { ...stripRange, endRow: availableEndRow }
-    recordRowStyleKeys(state, sheetId, mapped.screen.rows)
-    recordHiddenFileRows(state, sheetId, mapped.screen.rows, stripPatchRange)
-    patchWorksheetRange(
-      worksheet,
-      undefined,
-      stripPatchRange,
-      state.formulaMode
-        ? holdFormulas(state, sheet.name, mapped.screen.cells)
-        : mapped.screen.cells,
-      state.file.styles,
-      mapped.screen.hyperlinks,
-      sheet.tables,
-      sheet.pivotTables,
-      sheet.freeze,
-      state.formulaMode,
-      state.editJournal,
-      state.closure.pinned.get(sheetId),
-      state.recalc.overlay.get(sheetId),
-      undefined,
-      sheetRowColStyleKeys(state, sheetId),
-      inheritedWrapLookup(state.file.styles, mapped.screen.rows, sheet.columnWidths),
-      hiddenRowsInfo(state, sheetId),
-    )
+    installCells(worksheet, state, sheet, mapped, stripPatchRange)
+    installRowsAndMerges(runtime, worksheet, state, mapped)
     const stripQualifying = wrapAutoFitRows(
       mapped.screen.cells,
       state.file.styles,
@@ -457,6 +495,7 @@ export async function loadRange(
       // through the normal window patcher so the previous chunk is evicted:
       // otherwise a whole-column fill leaves every visited 20k-row strip
       // resident in Univer and can grow the renderer past 2 GiB.
+      notifyCfStreamWindow(sheetId, range.startRow, range.endRow)
       patchWorksheetRange(
         worksheet,
         ownsAllCells(state) ? undefined : loaded,
@@ -488,30 +527,11 @@ export async function loadRange(
       const availableRange = { ...range, endRow: availableEndRow }
       const alreadyLoaded = state.loadedRanges.get(sheetId)
       if (!alreadyLoaded || !containsRange(alreadyLoaded, availableRange)) {
-        if (state.formulaMode) recordCachedFormulaValues(state, sheetId, mapped.screen.cells)
-        recordRowStyleKeys(state, sheetId, mapped.screen.rows)
-        recordHiddenFileRows(state, sheetId, mapped.screen.rows, availableRange)
-        patchWorksheetRange(
-          worksheet,
-          ownsAllCells(state) ? undefined : alreadyLoaded,
-          availableRange,
-          state.formulaMode
-            ? holdFormulas(state, sheetMeta.name, mapped.screen.cells)
-            : mapped.screen.cells,
-          state.file.styles,
-          mapped.screen.hyperlinks,
-          sheetMeta.tables,
-          sheetMeta.pivotTables,
-          sheetMeta.freeze,
-          state.formulaMode,
-          state.editJournal,
-          state.closure.pinned.get(sheetId),
-          state.recalc.overlay.get(sheetId),
-          undefined,
-          sheetRowColStyleKeys(state, sheetId),
-          inheritedWrapLookup(state.file.styles, mapped.screen.rows, sheetMeta.columnWidths),
-          hiddenRowsInfo(state, sheetId),
-        )
+        // Before the patch, so that rules installed right after it see the window. Only the
+        // window scrolled to says it: cells read beside it would take the formats from the view.
+        notifyCfStreamWindow(sheetId, availableRange.startRow, availableRange.endRow)
+        const previous = ownsAllCells(state) ? undefined : alreadyLoaded
+        installCells(worksheet, state, sheetMeta, mapped, availableRange, previous)
         if (!ownsAllCells(state)) state.loadedRanges.set(sheetId, availableRange)
         else noteShownRange(state, sheetId, availableRange)
         patchedRange = availableRange
@@ -537,16 +557,7 @@ export async function loadRange(
       }
     }
     const result = mapped.raw
-    // Every mode needs formulaText for the formula bar: formulaMode for
-    // cache-only (defined-name) cells, value mode because streamed cells
-    // carry no `f` in the grid at all — without the harvest a formula cell
-    // shows only its cached value.
-    storeFormulaText(state, sheetId, result.cells)
-    recordHyperlinks(state, sheetId, mapped.screen.hyperlinks)
-    keepActiveSheet(worksheet, () => {
-      applyRowProperties(runtime, worksheet, state, sheetId, mapped.screen.rows)
-      applyMerges(worksheet, state, sheetId, mapped.screen.merges)
-    })
+    installRowsAndMerges(runtime, worksheet, state, mapped)
     // After merges (merged-only rows never auto-fit) and stored heights.
     // Bulk AI reads skip it: the measure is a real canvas text layout over
     // every wrap row × the full sheet width, and only non-final chunks load
@@ -670,7 +681,7 @@ export async function loadRange(
           if (lazyWorkbookRef.current !== state) return
           state.loadingKeys.delete(sheetId)
           void loadRange(runtime, lazyWorkbookRef, worksheet, range, setMessage, true).then(() =>
-            loadFrozenStrips(lazyWorkbookRef, worksheet, sheet, range),
+            loadFrozenStrips(runtime, lazyWorkbookRef, worksheet, sheet, range),
           )
         }, 250)
         state.retryTimers.set(sheetId, timer)

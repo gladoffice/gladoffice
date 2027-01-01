@@ -44,7 +44,7 @@ export function createLineRectsCache(): DomLineRectsFn {
 
 /** In normal flow inside el (no floated/absolutely-positioned ancestor): only such
  *  content forms text lines — overlays and wrap-floats don't consume flow height. */
-function inFlowWithin(node: Element, el: HTMLElement): boolean {
+export function inFlowWithin(node: Element, el: HTMLElement): boolean {
   for (let e: Element | null = node; e && e !== el; e = e.parentElement) {
     const cs = getComputedStyle(e)
     // jsdom leaves unset properties '' — treat as in flow

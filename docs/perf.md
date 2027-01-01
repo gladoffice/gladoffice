@@ -553,6 +553,15 @@ open.
   364 KB for a box of 267 × 178 px).
   Since 2026-12-26 they fetch card pictures (architecture.md, Card pictures): on that day's cards at
   1440 px, 1,500 KB of pictures became 80 KB (11 files each), at one and two device pixels alike.
+  Since 2027-01-01 the cards are drawn one after the other: all six had been drawn in one task, so
+  the first card's picture was painted only after the fonts and pictures of the whole row. Both
+  builds on one GitHub runner (run 53148081953, medians of five runs before and four after, whose
+  fifth recorded no trace): LCP 3.39 → 3.08 s, TBT 143 → 74 ms, score 79 → 83; 15 fonts before the
+  largest paint became 7 to 10 in three runs, and stayed 15 in one. On mobile the largest paint is
+  the heading, which this does not touch. What remains is the strip itself: the shelf, the
+  renderer, the template and only then the picture, about 1.8 MB in all. A score of 95 needs an
+  LCP of about 1 s, so on a day with such a first card it takes a picture of the card made at build
+  time instead of a live drawing.
 
 ## Lighthouse LCP of the style pages on the live site, dev.8 (2026-12-29)
 

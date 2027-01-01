@@ -5,6 +5,7 @@ import { isGradient } from './fills'
 import { allRuns } from '../text/runs'
 import { formatColor, parseColor } from '@gladoffice/ui/color'
 import { contrastRatio as contrastOf } from '@gladoffice/platform/contrast'
+import { colourfulness, lightness } from '@gladoffice/platform/palette-map'
 
 /** Collect distinct colors used across the document (for "document colors") */
 export function documentColors(doc: ArtboardDocument): string[] {
@@ -100,15 +101,13 @@ export function colorKey(input: string): string | null {
 /** Perceived lightness 0..1 */
 export function luminance(input: string): number {
   const c = parseColor(input)
-  if (!c) return 0
-  return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255
+  return c ? lightness([c.r, c.g, c.b]) : 0
 }
 
 /** Colorfulness 0..1 (max − min channel) — low values are neutrals */
 export function chroma(input: string): number {
   const c = parseColor(input)
-  if (!c) return 0
-  return (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255
+  return c ? colourfulness([c.r, c.g, c.b]) : 0
 }
 
 /** WCAG contrast ratio, 1..21 (alpha ignored) */

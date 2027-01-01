@@ -552,6 +552,7 @@ const DIRECT: readonly string[] = [
   'review.ribbonShowComments',
   'review.ribbonSpellcheckBtn',
   'review.ribbonTrackChanges',
+  'review.translate-document',
   'view.ribbonDarkMode',
   'view.ribbonGridlines',
   'view.ribbonNavPane',

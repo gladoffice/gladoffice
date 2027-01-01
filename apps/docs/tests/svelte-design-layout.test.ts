@@ -255,6 +255,13 @@ it('Svelte page palette preserves selected swatches, arrow focus and live labels
       translate(lang, 'ribbonThemeColorShadeTip', { r: 4, c: 5 }),
     )
   }
+  flushSync(() => {
+    view.props.lang = 'ar'
+  })
+  key(next, 'ArrowRight')
+  expect(document.activeElement).toBe(selected)
+  key(selected, 'ArrowLeft')
+  expect(document.activeElement).toBe(next)
   click(next)
   expect(view.props.onPick).toHaveBeenCalledWith('2E75B6')
   flushSync(() => {

@@ -5,12 +5,14 @@
 // accents, white text and outlines), and keep the user's own look through node ops.
 import {
   applyDiagramOp,
+  boxColors,
   DIAGRAM_COLORS,
   DIAGRAM_LAYOUT_NAMES,
   DIAGRAM_LAYOUTS,
   isGraphLayout,
   isRightToLeft,
   layoutDiagram,
+  OFFICE_PALETTE,
   type Diagram,
   type DiagramLayout,
   type DiagramOp,
@@ -25,9 +27,11 @@ import type {
   ShapeElement,
   TextElement,
 } from '../types'
+import { colorKey } from '../utils/color'
+import { isNeutral } from '../utils/recolor'
 import { uid } from '../utils/id'
 import { createImage, createLine, createShape, createText } from '../utils/factory'
-import { directed, replaceRange, setParagraphs, textParagraphs } from '../text/runs'
+import { directed, mirrored, replaceRange, setParagraphs, textParagraphs } from '../text/runs'
 import { safeImageSrc } from '../export/safe-image-src'
 import type { DiagramGroup } from './find'
 import { graphChildren, OFFICE_LOOK, written, type GraphLook } from './graph'
@@ -102,11 +106,9 @@ function retext(el: TextElement, text: string): void {
   replaceRange(el, start, was.length - end, text.slice(start, text.length - end))
 }
 
-const SWAPPED = { left: 'right', right: 'left' } as const
-
 /** gives a kept box its new text's direction; `turned`: the diagram runs the other way now */
 function redirect(el: TextElement, turned: boolean): void {
-  if (turned && el.align in SWAPPED) el.align = SWAPPED[el.align as keyof typeof SWAPPED]
+  if (turned) el.align = mirrored(el.align)
   // a text without letters says nothing: it stays as it was
   if (!firstStrongDir(el.text)) return
   const now = textParagraphs(el)
@@ -176,6 +178,28 @@ function graphParts(
   ]
 }
 
+/** a colour read from a file is in small letters, a theme's in capitals */
+const spelled = (value: unknown) => JSON.stringify(value)?.toLowerCase()
+
+/**
+ * The accents a new node is drawn with: `accents`, or after a recolour what it made of them
+ * (`drawn`: an accent and the colour a shape of it has now). One shape with an accent's own
+ * colour says that the others were coloured by hand, which a new node does not follow.
+ */
+function accentsNow(accents: readonly string[], drawn: [string, unknown][]): readonly string[] {
+  const usual = new Set(accents.map(spelled))
+  const now = new Map<string | undefined, string>()
+  for (const [accent, value] of drawn) {
+    const color = typeof value === 'string' ? colorKey(value) : null
+    // the recolour of the accents alone leaves a grey one
+    if (!color || (usual.has(spelled(color)) && !isNeutral(color))) return accents
+    if (!now.has(spelled(accent))) now.set(spelled(accent), color)
+  }
+  const moved = [...now.values()].filter((c) => !usual.has(spelled(c)))
+  if (!moved.length) return accents
+  return accents.map((a, i) => now.get(spelled(a)) ?? moved[i % moved.length]!)
+}
+
 /**
  * A mind map's or a flowchart's children (docs/spec/diagrams.md, Look): what the user changed
  * of a child, seen by drawing `was` (the diagram before the op) again, stays; without `was` the
@@ -197,6 +221,22 @@ function drawGraph(
   const given = new Map(
     was ? graphParts(was, width, height, look, idOf).map(({ el }) => [el.id, el] as const) : [],
   )
+  const pairs = [...previous.values()].flatMap(({ shape }): [string, unknown][] => {
+    const first = shape && given.get(shape.id)
+    return first?.type === 'shape' && first.stroke ? [[first.stroke, shape!.stroke]] : []
+  })
+  const accents = accentsNow(look.palette.accents, pairs)
+  const now = { ...look, palette: { ...look.palette, accents } }
+  const colors = new Map<string, object>(
+    accents === look.palette.accents
+      ? []
+      : graphParts(diagram, width, height, now, idOf).map(({ el, part }) => [
+          `${el.type} ${part}`,
+          Object.fromEntries(
+            Object.entries(el).filter(([key]) => ['fill', 'stroke', 'color'].includes(key)),
+          ),
+        ]),
+  )
   const parts: Record<string, string> = {}
   /** the widths the kept links have, by the layout's own for them */
   const widths = new Map<number, Set<number>>()
@@ -206,7 +246,7 @@ function drawGraph(
     const old = partOf(part, el.type)
     if (!old) {
       if (el.type === 'line') added.push(el)
-      return el
+      return Object.assign(el, colors.get(`${el.type} ${part}`))
     }
     const usual = el.type === 'line' ? el.strokeWidth : 0
     const first = given.get(old.id) as unknown as Record<string, unknown> | undefined
@@ -214,7 +254,7 @@ function drawGraph(
       PLACED.has(key)
         ? false
         : was
-          ? JSON.stringify(value) !== JSON.stringify(first?.[key])
+          ? spelled(value) !== spelled(first?.[key])
           : !LAYOUT_LOOK.has(key),
     )
     const next = Object.assign(el, Object.fromEntries(own)) as CanvasElement
@@ -223,6 +263,7 @@ function drawGraph(
       const { text } = next
       next.text = old.text
       retext(next, text)
+      if (text !== old.text) redirect(next, false)
     }
     if (next.type === 'line')
       widths.set(usual, (widths.get(usual) ?? new Set()).add(next.strokeWidth))
@@ -249,8 +290,16 @@ function draw(
   previous = new Map<string, Parts>(),
   restyle = false,
   turned = false,
+  was?: Diagram,
 ): { children: CanvasElement[]; parts: Record<string, string> } {
   const out = layoutDiagram(diagram, width, height)
+  const pairs = (was ? layoutDiagram(was, width, height).nodes : []).flatMap(
+    ({ nodeId, shape }): [string, unknown][] => {
+      const kept = previous.get(nodeId)?.shape
+      return shape && kept ? [[ACCENT[shape.accent % ACCENT.length]!, kept.fill]] : []
+    },
+  )
+  const accents = accentsNow(ACCENT, pairs)
   const nodes = new Map(diagram.nodes.map((n) => [n.id, n]))
   const children: CanvasElement[] = []
   const parts: Record<string, string> = {}
@@ -270,7 +319,7 @@ function draw(
           ? PENTAGON_ARROW
           : undefined
       const look = {
-        fill: ACCENT[s.accent % ACCENT.length]!,
+        fill: accents[s.accent % accents.length]!,
         stroke: WHITE,
         strokeWidth: 2,
       }
@@ -290,8 +339,13 @@ function draw(
       add(shape, item.nodeId)
     }
     const t = item.text
+    // Office writes white on all its accents; on another colour, what reads better
+    const onShape = (accent: number) =>
+      accents === ACCENT
+        ? WHITE
+        : boxColors({ accent, tone: 'solid' }, { ...OFFICE_PALETTE, accents }).text
     const defaults = {
-      color: t.dark || !s ? INK : WHITE,
+      color: t.dark || !s ? INK : onShape(s.accent),
       align: t.align,
       verticalAlign: s ? ('middle' as const) : ('top' as const),
       autoHeight: false,
@@ -349,7 +403,7 @@ function draw(
           width: length,
           height: 2,
           rotation: Math.round((Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI),
-          stroke: ACCENT[0]!,
+          stroke: accents[0]!,
           strokeWidth: 2,
         }),
       )
@@ -449,7 +503,7 @@ export function redrawDiagram(
   const turned = isRightToLeft(group.diagram) !== isRightToLeft(diagram)
   const { children, parts } = isGraphLayout(diagram.layout)
     ? drawGraph(diagram, width, height, look, previous, restyle ? undefined : was)
-    : draw(diagram, width, height, previous, restyle, turned)
+    : draw(diagram, width, height, previous, restyle, turned, restyle ? undefined : was)
   // without parts the children are a file's drawing, which ours takes the place of
   const drawn = group.diagramParts
   const first = group.children.findIndex((c) => drawn && Object.hasOwn(drawn, c.id))

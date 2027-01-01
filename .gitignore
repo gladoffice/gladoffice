@@ -90,6 +90,8 @@ packages/templates/.render/
 /packages/tts/files/
 # speech to text: the Whisper and VAD models and their data, packed the same way (docs/spec/stt.md, 3)
 /packages/stt/files/
+# translation on the device: the engine and its models, packed the same way (docs/spec/translate-offline.md)
+/packages/translate/files/
 # the picture editor's AI fill model, packed the same way (docs/spec/image-editor.md, AI mode)
 /packages/cutout/inpaint/
 # the picture editor's Colorize model, packed the same way (docs/spec/image-editor.md, Colorize)
@@ -125,6 +127,7 @@ packages/templates/.render/
 /apps/web/src/cloud/locales/zh-TW.ts
 /apps/web/src/open-api/locales/zh-TW.ts
 /apps/web/src/content/locales/zh-TW.ts
+/apps/web/src/tools/**/locales/zh-TW.ts
 /apps/web/src/convert/recipe-locales/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
 /apps/scene3d/src/locales/zh-TW.ts
@@ -173,7 +176,7 @@ packages/templates/.render/
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/music-library/src/sound/locales/zh-TW.ts
 /packages/artboard/src/publish/locales/zh-TW.ts
-/packages/artboard/src/fly-through/space/city-names/zh-TW.ts
+/packages/geo/src/city-names/zh-TW.ts
 /packages/artboard/src/fly-through/space/place-names/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
 /apps/sheets/src/chrome/shortcuts/locales/zh-TW.ts

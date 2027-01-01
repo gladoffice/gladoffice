@@ -614,11 +614,12 @@ function saveSession(): Promise<void> {
     )
 }
 
-export function scheduleSession(now = false): void {
+/** `now`: at once, and what it returns settles when the session is stored */
+export function scheduleSession(now = false): Promise<void> | void {
   if (!restoreFinished) return
   clearTimeout(sessionTimer)
-  if (now) void saveSession()
-  else sessionTimer = window.setTimeout(() => void saveSession(), 250)
+  if (now) return saveSession()
+  sessionTimer = window.setTimeout(() => void saveSession(), 250)
 }
 
 // Set once the reader has confirmed a reload and its recovery copies are written, so the

@@ -18,6 +18,7 @@ import {
   FileArchive,
   Film,
   Mail,
+  Newspaper,
   NotebookText,
   Type,
   Check,
@@ -41,6 +42,7 @@ import {
   Volume2,
   Settings,
   SquarePen,
+  Wrench,
   type IconNode,
 } from './vendor/lucide/icons'
 
@@ -191,26 +193,15 @@ function stroked(node: IconNode): string {
 
 // White glyphs centred on a rounded square in each editor's colour. Docs,
 // Sheets, Slides, Design, Code & Text, Music, Image, SVG, Video, Audio, the viewers and
-// Other viewers/editors use vendored Lucide glyphs (ISC, see vendor/lucide/LICENSE); Batch convert's
-// is our own (convertArcs). PDF is lettered from Poppins Bold (OFL) outlines,
-// the font bundled with Docs.
+// Other viewers/editors and Tools use vendored Lucide glyphs (ISC, see vendor/lucide/LICENSE). PDF is
+// lettered from Poppins Bold (OFL) outlines, the font bundled with Docs.
 const strokeGlyph = (node: IconNode) =>
   `<g transform="translate(3.6 3.6) scale(0.7)" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${stroked(node)}</g>`
-/**
- * Batch convert (shell.md, Kind colours): two semicircles of radius 8 about the centre with a
- * gap at each side, the upper one over to the right and pointing down, the lower one back to
- * the left and pointing up, each with its own arrowhead, so it never reads as a reload.
- */
-const convertArcs: IconNode = [
-  ['path', { d: 'M4.48 9.26a8 8 0 0 1 15.04 0' }],
-  ['path', { d: 'm15.9 7.57 3.62 1.69 1.69-3.62' }],
-  ['path', { d: 'M19.52 14.74a8 8 0 0 1-15.04 0' }],
-  ['path', { d: 'm8.1 16.43-3.62-1.69-1.69 3.62' }],
-]
 /** the page cards' glyphs by their registry `icon` (shell-registry.ts, homePageCards) */
 const pageCardGlyphs: Record<(typeof homePageCards)[number]['icon'], IconNode> = {
   eye: Eye,
-  convert: convertArcs,
+  wrench: Wrench,
+  newspaper: Newspaper,
 }
 type TileKind = EditorKind | 'web' | 'movie' | HomePageId
 const tileGlyphs: Record<TileKind, string> = {

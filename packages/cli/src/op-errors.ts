@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { closestField, unknownFieldOf } from '@gladoffice/platform/op-catalog'
+import { closestField, closestOp, unknownFieldOf } from '@gladoffice/platform/op-catalog'
 import type { ErrorReason, Needs } from './result'
 import { didYouMean } from './suggest'
 
@@ -33,6 +33,7 @@ export interface EngineFailure {
   op: string
   error: string
   reason: string
+  supported?: string[]
 }
 
 /**
@@ -42,8 +43,16 @@ export interface EngineFailure {
 export function opFailure(f: OpFailure | EngineFailure): OpFailure {
   if (!('error' in f) || typeof f.error !== 'string') return f as OpFailure
   const { error, reason, ...rest } = f as EngineFailure
-  return { ...rest, code: reason as ErrorReason, message: withoutExecutorProse(error) }
+  const message = withoutExecutorProse(error)
+  return {
+    ...rest,
+    code: reason as ErrorReason,
+    message: rest.supported ? withoutOpList(message) : message,
+  }
 }
+
+/** The list stands once in an answer, in `supported`: the message is repeated as the error's own. */
+const withoutOpList = (text: string) => text.replace(/\. Supported ops: \[[^\]]*\]\.?/, '')
 
 /**
  * The executors speak for an in-app transaction ("Nothing was applied (atomic) — fix this
@@ -51,30 +60,6 @@ export function opFailure(f: OpFailure | EngineFailure): OpFailure {
  */
 function withoutExecutorProse(text: string): string {
   return text.replace(/\s*Nothing was applied \(atomic\)[^\n]*/g, '')
-}
-
-/** verbs agents reach for, as the catalogues name them (docs/spec/agent-editors.md, unknown_op) */
-const VERB_ALIASES: Record<string, string> = {
-  remove: 'delete',
-  copy: 'duplicate',
-  new: 'add',
-  insert: 'add',
-  create: 'add',
-  change: 'set',
-  update: 'set',
-}
-
-/** an op of the same verb (or its catalogue synonym) and the same ending: addSlide → addBlankSlide */
-function sameVerbOp(op: string, supported: readonly string[]): string | undefined {
-  const m = /^([a-z]+)([A-Z]\w*)$/.exec(op)
-  if (!m) return undefined
-  const alias = VERB_ALIASES[m[1]!]
-  const verb = alias ?? m[1]!
-  // without an alias the name is the op itself, which the caller has already tried
-  return (
-    (alias ? didYouMean(verb + m[2], supported) : undefined) ??
-    supported.find((name) => name.startsWith(verb) && name.endsWith(m[2]!))
-  )
 }
 
 /** `sp_3 (e_31618e50)`: the durable id in parentheses; anything else as it is. */
@@ -85,7 +70,7 @@ const idOnly = (entry: string) => /\(([^()\s]+)\)\s*$/.exec(entry)?.[1] ?? entry
  * "e_9" on slide 2. Available: [e_2, e_3]." The same facts are lifted into
  * fields here so a program branches on `code` and reads the ids from
  * `available` instead of parsing the sentence. The message stays as written,
- * without the executor's transaction prose.
+ * without the executor's transaction prose and the op list `supported` has.
  */
 export function classifyOpError(index: number, op: string, raw: string): OpFailure {
   const error = withoutExecutorProse(raw)
@@ -114,10 +99,8 @@ export function classifyOpError(index: number, op: string, raw: string): OpFailu
     f.code = 'unknown_op'
     if (supported) {
       f.supported = supported
-      // a shortened name (setHeading) is a prefix of the real one (setHeadingLevel)
-      // a synonym verb comes before that: addSlide is addBlankSlide, not addSlideWithLayout
-      const guess =
-        didYouMean(op, supported) ?? sameVerbOp(op, supported) ?? closestField(op, supported)
+      f.message = withoutOpList(error)
+      const guess = closestOp(op, supported)
       if (guess) f.did_you_mean = guess
     }
   } else if (range) {

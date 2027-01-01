@@ -9,7 +9,8 @@
     ".": "./src/download.ts",
     "./ort": "./src/ort.ts",
     "./in-app": "./src/in-app.ts",
-    "./native-page": "./src/native-page.ts"
+    "./native-page": "./src/native-page.ts",
+    "./worker-client": "./src/worker-client.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

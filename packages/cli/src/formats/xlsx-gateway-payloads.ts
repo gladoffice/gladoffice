@@ -70,6 +70,21 @@ export const GATEWAY_DSL_OPS = [
   'setAltText',
 ] as const
 
+/** The fields of editChart the save takes as they are. */
+export const CHART_EDIT_FIELDS = [
+  'title',
+  'chartType',
+  'seriesColors',
+  'legend',
+  'dataLabels',
+  'grouping',
+  'axisTitles',
+  'valueAxis',
+  'seriesAxis',
+  'trendlines',
+  'errorBars',
+] as const
+
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */
 export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   refreshPivot: 'the pivot layout is computed by the editor',
@@ -143,6 +158,7 @@ export interface BakedCell {
   column: number
   value: string | number
   numberFormat?: string
+  horizontalAlign?: 'right'
 }
 
 /** An Excel table of the file (sheet apply's table ops address it by name). */

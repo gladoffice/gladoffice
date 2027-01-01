@@ -29,6 +29,7 @@ import {
 
 export {
   browserConvertPicture,
+  officePicture,
   pictureFit,
   pictureFormat,
   type ConvertPicture,

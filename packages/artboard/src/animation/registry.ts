@@ -92,6 +92,8 @@ export interface EffectContext {
   // the gallery effects (docs/spec/motion.md, 9.13)
   /** a group's children, their boxes relative to the group's (an effect on a group) */
   kids?: Kid[]
+  /** a shape with its text, whose parts a PowerPoint effect may play on (timeline-compile.ts) */
+  inside?: true
   /**
    * the element's outline as a CSS `clip-path` (a shape's outline, a picture's mask or
    * corner radius), for effects with `outline` (docs/spec/motion.md, 9.22)

@@ -206,11 +206,19 @@ export interface ChordInfo {
   bass: number
 }
 
+/** "No chord": the accompaniment rests from here, as the MusicXML and ABC imports write it. */
+const NO_CHORD = 'N.C.'
+
+/** Whether a score may hold `symbol`: a chord tonal knows, or "no chord". */
+export const isChordSymbol = (symbol: string): boolean =>
+  symbol === NO_CHORD || parseChord(symbol) !== undefined
+
 /**
  * A chord symbol with its root and slash bass in upper case, trimmed: "am" → "Am",
- * "bbm7/f" → "Bbm7/F" (docs/spec/music.md, Op catalog).
+ * "bbm7/f" → "Bbm7/F", "nc" → "N.C." (docs/spec/music.md, Op catalog).
  */
 export function normalizeChordSymbol(symbol: string): string {
+  if (/^n\.?c\.?$/i.test(symbol.trim())) return NO_CHORD
   return symbol
     .trim()
     .replace(/^[a-g]/, (root) => root.toUpperCase())

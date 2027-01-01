@@ -495,8 +495,8 @@ export {
   homePageCards,
   type HomeCardEntry,
   type HomePageId,
-  type ShellPageId,
   type NewFormat,
+  type PageId,
 } from './home-cards.ts'
 
 export const kindBuild = {

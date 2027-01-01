@@ -27,6 +27,8 @@ import { install } from '../../src/lib/install.svelte'
 import { createTab } from '../../src/lib/workspace.svelte'
 import { homeCategories } from '../../src/file-kind'
 import { en } from '../../src/i18n/en'
+import { rememberSite } from '@gladoffice/platform/known-sites'
+import { removeLocalPref } from '@gladoffice/platform/local-pref'
 
 let component: ReturnType<typeof mount> | undefined
 afterEach(async () => {
@@ -90,7 +92,31 @@ it('the command palette offers New for every Home card and New Website opens a w
   )
 })
 
-it('the command palette offers Batch convert', () => {
+it('the command palette offers Website content once a website is known', () => {
+  stubDialog()
+  component = mount(PaletteHarness, { target: document.body })
+  flushSync()
+  const view = within(document.body)
+  const ids = () => {
+    fireEvent.click(view.getByRole('button', { name: 'Open commands' }))
+    flushSync()
+    return view.getAllByRole('option').map((option) => option.id)
+  }
+  expect(ids()).not.toContain('command-page-content')
+  fireEvent.keyDown(view.getByRole('searchbox'), { key: 'Escape' })
+  document.querySelector('dialog')!.close()
+  flushSync()
+  rememberSite({ repository: 'ada/bakery' })
+  try {
+    const shown = ids()
+    expect(shown.indexOf('command-page-content')).toBe(homeCategories.length)
+    expect(shown.indexOf('command-page-tools')).toBe(homeCategories.length + 1)
+  } finally {
+    removeLocalPref('gladoffice.content.sites')
+  }
+})
+
+it('the command palette offers Tools, Batch convert, every tool and every shortcut', () => {
   stubDialog()
   component = mount(PaletteHarness, { target: document.body })
   flushSync()
@@ -99,7 +125,13 @@ it('the command palette offers Batch convert', () => {
   flushSync()
   // right after the New entries (docs/spec/shell.md, Command palette)
   const ids = view.getAllByRole('option').map((option) => option.id)
-  expect(ids.indexOf('command-page-convert')).toBe(homeCategories.length)
+  expect(ids.slice(homeCategories.length).slice(0, 14)).toEqual(
+    [
+      ...['page-tools', 'page-convert', 'tool-calculator', 'tool-qr', 'tool-zones', 'tool-timer'],
+      ...['tool-dates', 'tool-units', 'tool-text', 'tool-merge-pdf', 'tool-compress-pictures'],
+      ...['tool-remove-background', 'tool-picture-text', 'tool-recording-text'],
+    ].map((id) => `command-${id}`),
+  )
   expect(ids).not.toContain('command-page-viewers')
   const search = view.getByRole('searchbox', { name: 'Type a command' })
   fireEvent.input(search, { target: { value: 'Batch convert' } })

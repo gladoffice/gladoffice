@@ -225,7 +225,7 @@
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
         class={['node', selected?.join('.') === key && 'selected']}
-        style:padding-left={`${4 + depth * 14}px`}
+        style:padding-inline-start={`${4 + depth * 14}px`}
         onclick={() => {
           selected = pressed = path;
           if (b.pageIndex !== null) goToPage(b.pageIndex);
@@ -247,7 +247,7 @@
             if (isCollapsed) next.delete(key);
             else next.add(key);
             collapsed = next;
-          }}><Icon icon={isCollapsed ? ChevronRight : ChevronDown} size={12} /></button
+          }}><Icon icon={isCollapsed ? ChevronRight : ChevronDown} size={12} mirrors /></button
         >
         {#if editing && editing.path.join('.') === key}
           <input
@@ -318,7 +318,11 @@
           button.action();
         }}
         disabled={button.disabled}
-        class="tool"><Icon icon={button.icon} size={14} /></button
+        class="tool"><Icon
+            icon={button.icon}
+            size={14}
+            mirrors={button.icon === Indent || button.icon === Outdent}
+          /></button
       >
     {/each}
   </div>
@@ -338,7 +342,7 @@
     gap: 0.25rem;
     border-radius: 0.25rem;
     padding-block: 0.125rem;
-    padding-right: 0.25rem;
+    padding-inline-end: 0.25rem;
     font-size: 12px;
   }
 

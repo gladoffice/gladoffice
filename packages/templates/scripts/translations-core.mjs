@@ -6,6 +6,8 @@
  * tools/translations.mjs share it, so the tool checks exactly what the app shows.
  */
 
+import { hasLibraryAlt } from '../../artboard/src/template-rules/library-alt.mjs'
+import { describePictures } from '../../artboard/src/template-rules/picture-sources.mjs'
 import { detectTemplateLanguage } from './detect-lang.mjs'
 import { idHash } from './shards.mjs'
 import {
@@ -286,7 +288,7 @@ export function applyTranslation(template, translation, lang, families = {}) {
       continue
     }
     if (field === 'alt') {
-      if (typeof text === 'string') el.alt = text
+      if (typeof text === 'string' && !hasLibraryAlt(el)) el.alt = text
       continue
     }
     if (typeof text === 'string') {
@@ -300,6 +302,8 @@ export function applyTranslation(template, translation, lang, families = {}) {
     if (typeof fonts[key] === 'string') setFamily(el, fonts[key], families[fonts[key]]?.weights)
     if (typeof sizes[key] === 'number') el.fontSize = sizes[key]
   }
+  // the library's texts are those of this language or none, whatever the source has
+  describePictures(copy, (_name, key) => texts[key])
   // a post's words by page id (its day is a date, not text); a field the translation lacks
   // stays as written
   for (const page of copy.pages) {

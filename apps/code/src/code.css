@@ -192,6 +192,10 @@
 .code-body.split {
   grid-template-columns: 1fr 1fr;
 }
+/* code runs left to right in every interface language; prose follows the interface */
+.code-ltr .cm-scroller {
+  direction: ltr;
+}
 .code-source {
   min-width: 0;
   min-height: 0;
@@ -281,6 +285,13 @@ iframe.code-print {
 }
 .code-project button {
   cursor: pointer;
+}
+/* the browser's own dark button is too light for the text */
+.code-project-actions button,
+.code-project [data-project-action='save'] {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
 }
 .code-project-notice {
   color: var(--text-secondary);

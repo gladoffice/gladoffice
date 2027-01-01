@@ -8,7 +8,7 @@
   import type { Editor } from '@tiptap/core'
   import { closeHistory } from '@tiptap/pm/history'
   import type { HeaderFooter } from '@gladoffice/docx-engine'
-  import type { Lang } from '@gladoffice/i18n'
+  import { isRtlLang, type Lang } from '@gladoffice/i18n'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { hfHasPageField } from '@gladoffice/docs-core/editor/hf-dom'
   import {
@@ -76,6 +76,7 @@
     isProtected: boolean
     commentsAllowed: boolean
     onTableInserted: () => void
+    sectionContentWidthPx?: number
     pickImage: () => Promise<PickImageResult | null>
     /** an open header or footer takes Upload image (header-footer-ui.ts, picture) */
     hfEditing?: HfEditingInfo | null
@@ -297,7 +298,8 @@
   /** Insert › SmartArt: the layout's sample at the selection (docs/spec/smartart.md, Editing in Docs) */
   function insertSmartArt(layout: DiagramLayout) {
     command((editor) => {
-      const attrs = newSmartArtAttrs(sampleDiagram(layout, t('ribbonSmartArtText')), editor)
+      const sample = sampleDiagram(layout, t('ribbonSmartArtText'))
+      const attrs = newSmartArtAttrs(sample, editor, props.sectionContentWidthPx)
       insertTopLevelBlockAtSelection(editor, { type: 'docProtected', attrs })
     })
   }
@@ -354,12 +356,13 @@
       (event.key === 'ArrowDown' || event.key === 'ArrowUp')
         ? 10
         : 1
+    const onward = isRtlLang(props.lang) ? 'ArrowLeft' : 'ArrowRight'
     const next =
       event.key === 'Home'
         ? 0
         : event.key === 'End'
           ? buttons.length - 1
-          : event.key === 'ArrowDown' || event.key === 'ArrowRight'
+          : event.key === 'ArrowDown' || event.key === onward
             ? Math.min(index + step, buttons.length - 1)
             : Math.max(index - step, 0)
     event.preventDefault()

@@ -30,6 +30,7 @@
     actions,
     pageActions,
     onLink,
+    address,
     onTemplate,
     initialLang,
   }: {
@@ -51,6 +52,8 @@
     actions?: Snippet
     pageActions?: Snippet<[number]>
     onLink?: (filters: Partial<GalleryFilters>) => void
+    /** as TemplatePreview's */
+    address?: (href: string) => string
     /** the template as the preview shows it (null until it loads), and its language */
     onTemplate?: (template: Template | null, lang: string) => void
     /** where the Language list starts (a template the shell's preview sent in its language) */
@@ -199,6 +202,7 @@
     {stagePage}
     {stageSize}
     {onLink}
+    {address}
     {head}
     {actions}
     {pageActions}

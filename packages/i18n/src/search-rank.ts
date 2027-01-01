@@ -166,14 +166,14 @@ export function rankScore(query: string, wanted: readonly string[], fields: Rank
 
 /**
  * `items` that match `query`, best first (docs/spec/command-search.md, Ranking): tiers 1–4,
- * or, when none matched them, the partial matches. Ties: `first` (true first), the shorter
+ * or, when none matched them, the partial matches. Ties: `first` (true, or the higher number, first), the shorter
  * name, the given order.
  */
 export function rank<T>(
   items: readonly T[],
   query: string,
   fieldsOf: (item: T) => RankFields,
-  options: { lang?: string; first?: (item: T) => boolean } = {},
+  options: { lang?: string; first?: (item: T) => boolean | number } = {},
 ): T[] {
   const q = normalize(query)
   const wanted = queryWords(query, options.lang)

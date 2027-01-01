@@ -2162,6 +2162,8 @@ export default {
   'Remotion project (.zip)': 'Projekt Remotion (.zip)',
   'React code to render with Remotion': 'Kód React k vykreslení pomocí Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Připojit web…',
+  'Connect an existing website…': 'Připojit existující web…',
   'Publish…': 'Publikovat…',
   'The desktop app can publish the website straight to Cloudflare.':
     'Desktopová aplikace umí web publikovat přímo na Cloudflare.',
@@ -3482,6 +3484,8 @@ export default {
   'No problems found': 'Žádné problémy nenalezeny',
   'The design could not be checked': 'Návrh se nepodařilo zkontrolovat',
   Fix: 'Opravit',
+  Error: 'Chyba',
+  Warning: 'Varování',
   'Text does not fit its box': 'Text se nevejde do pole',
   'Letters are too far apart': 'Mezery mezi znaky jsou příliš velké',
   'Text runs off the page': 'Text přesahuje okraj stránky',

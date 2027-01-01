@@ -4,7 +4,8 @@
 
 The maps' data and maths (docs/spec/map-element.md): Natural Earth countries, states and
 places decoded from the geo pack, the two projections (Equal Earth, Mercator), offline place
-and country lookup, and great-circle routes. Environment-free core; no dependencies. It does
+and country lookup, great-circle routes, and the capitals and large cities with their names in
+the interface languages. Environment-free core; it needs only `@gladoffice/i18n`. It does
 not build map elements: that is `@gladoffice/artboard`'s `map/build.ts`.
 
 ## Public API
@@ -12,6 +13,8 @@ not build map elements: that is `@gladoffice/artboard`'s `map/build.ts`.
 - `.`: `project`, `wrapLon`, `worldEdge`, `greatCircle`, `splitAtSeam`, `PROJECTIONS`;
   `decodeCountries`, `decodeRegions`, `decodePlaces`, `findCountry`, `findPlace`,
   `normalizeName` and the file and data types.
+- `./cities`: `CITIES`, `findCity`, `searchCities`, `cityLabel`; `./city-names`: `loadCityNames(lang)`.
+  The globe's city stops and Tools' time zones use them.
 - `./files`: `geoFileUrl(file)`, the one place a build names the served `geo/` folder, and
   `GEO_FILES`.
 

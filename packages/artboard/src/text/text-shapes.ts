@@ -20,6 +20,7 @@ import { createGroup, createShape } from '../utils/factory'
 import { rectCenter, rotatePoint, unionRects, type Rect } from '../utils/geometry'
 import { fitted } from './autofit'
 import { runsLeft } from './keeps-text'
+import { keepsWords } from './korean'
 import { cased } from './warp'
 import {
   firstFamily,
@@ -80,6 +81,7 @@ export async function laidLines(
         text,
         font: cssFont(s),
         letterSpacing: s.letterSpacing * s.fontSize,
+        keepWords: keepsWords(el.text),
       })),
       el.wrap === false ? Infinity : Math.max(1, width),
     ).lines

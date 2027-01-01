@@ -38,6 +38,8 @@ import {
   saveDocument,
 } from '../formats/docx'
 import { designMdError, designMdSlidesTheme, readDesignMd } from '../formats/design-md'
+import { embedFontsFlag } from '../embed-fonts'
+import { embedFontsInto } from '../formats/font-embed'
 import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -99,8 +101,13 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   if (type === 'docx') {
     const r = await createDocx(args, ctx)
     if (designMd !== undefined) r.bytes = await themeDocx(r.bytes, designMd)
-    await writeChecked(output, r.bytes)
-    return { summary: `created ${basename(output)}`, outputPath: output, detail: r.detail }
+    const embedded = await withFonts(r.bytes, 'docx', args, ctx)
+    await writeChecked(output, embedded.bytes)
+    return {
+      summary: `created ${basename(output)}`,
+      outputPath: output,
+      detail: { ...r.detail, ...embedded.detail },
+    }
   }
   if (type === 'xlsx') {
     const r = await createXlsx(args, ctx, output)
@@ -115,8 +122,9 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       ? await createPptxFromSpec(args, ctx)
       : await createPptx(args, ctx)
   if (designMd !== undefined) result.bytes = await themeDeck(result.bytes, designMd)
-  await writeChecked(output, result.bytes)
-  const detail: Record<string, unknown> = { ...result.detail }
+  const embedded = await withFonts(result.bytes, 'pptx', args, ctx)
+  await writeChecked(output, embedded.bytes)
+  const detail: Record<string, unknown> = { ...result.detail, ...embedded.detail }
   // The deck is already on disk: an audit failure must not turn the
   // command into an error that hides outputPath.
   if (flagBool(args, 'audit')) {
@@ -134,6 +142,19 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     outputPath: output,
     detail,
   }
+}
+
+/** --embed-fonts: the chosen fonts go into the new file (docs/spec/font-embedding.md, 6) */
+async function withFonts(
+  bytes: Uint8Array,
+  target: 'docx' | 'pptx',
+  args: Parameters<CommandDef['run']>[0],
+  ctx: CommandContext,
+): Promise<{ bytes: Uint8Array; detail?: Record<string, unknown> }> {
+  const setting = embedFontsFlag(args)
+  if (!setting) return { bytes }
+  const made = await embedFontsInto(bytes, target, setting, ctx)
+  return { bytes: made.bytes, detail: { fonts: { embedded: made.embedded, kept: made.kept } } }
 }
 
 async function createPptx(

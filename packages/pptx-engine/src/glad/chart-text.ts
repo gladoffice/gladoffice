@@ -80,12 +80,32 @@ function writeChartText(
 export const buildChartSpaceXml = (opts: NewChartOptions): string =>
   withChartText(engine.buildChartSpaceXml(opts), opts)
 
+/**
+ * The scheme as each slice's own colour, by series and point: PowerPoint paints a whole pie in
+ * its series' colour. Undefined for other charts, whose series take the scheme. `switched`: the
+ * engine turns series and points round afterwards, so each series here is a slice there.
+ */
+function sliceColors<C>(
+  kind: string,
+  scheme: C[] | undefined,
+  categories: string[],
+  n: number,
+  switched = false,
+) {
+  if (!scheme?.length || !/^(?:pie|doughnut)/.test(kind)) return undefined
+  return Array.from({ length: n }, (_s, row) =>
+    categories.map((_c, i) => scheme[(switched ? row : i) % scheme.length]),
+  )
+}
+
 export function addChart(
   opened: engine.OpenedPptx,
   slideIndex: number,
   { defaultTextPt, defaultTextColor, fontFamily, ...opts }: NewChartOptions,
 ): ReturnType<typeof engine.addChart> {
-  const added = engine.addChart(opened, slideIndex, opts)
+  const { kind, colorScheme, categories, series } = opts
+  const pointColors = opts.pointColors ?? sliceColors(kind, colorScheme, categories, series.length)
+  const added = engine.addChart(opened, slideIndex, { ...opts, pointColors })
   const el = added && chartsOf(added.slide.elements).find((c) => c.id === added.elementId)
   if (!el) return added
   const text = { defaultTextPt, defaultTextColor, fontFamily }
@@ -219,6 +239,13 @@ export function editChartElement(
     (el.chart.kind !== 'scatter' || !!patch.categories) &&
     Object.values({ ...look, defaultTextPt, defaultTextColor, fontFamily }).every(
       (v) => v === undefined,
+    )
+  const kind = patch.kind ?? el.chart.kind
+  const { colorScheme, switchRowCol } = patch
+  const slices = sliceColors(kind, colorScheme, categories, series.length, switchRowCol)
+  if (slices)
+    patch.pointColors = Object.fromEntries(
+      slices.map((row, i) => [i, { ...row, ...patch.pointColors?.[i] }]),
     )
   const named = series.map((s) => ({ name: s.name ?? '', values: s.values }))
   if (was && dataOnly && setChartData(opened, was, { categories, series: named }) !== undefined) {

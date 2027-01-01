@@ -501,6 +501,16 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The grid uses the same rule for whole rows and columns (editors/spreadsheet-screen.md).
   The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
+- **Clearing cells of a PivotTable** (agent trial, 2027-01-01). `clearRange` and `clearCell` in the
+  CLI and MCP refuse any cell of one, also of one added earlier in the batch: cleared cells would
+  be back at the next refresh. The answer names Excel, since no op deletes a PivotTable, or a sheet
+  that has one, yet. Acceptance (`packages/cli/tests/xlsx-trial-ops.test.ts`): `clearing cells of a
+PivotTable is refused and names what can be done`, `clearing cells of a PivotTable added earlier in
+the batch is refused too`.
+- **Heads over numbers.** A new PivotTable's heads of its value columns are aligned right, over
+  their numbers, in the editor and the CLI (`placePivot().headsNumbers`; agent trial, 2027-01-01).
+  Editing its fields leaves the alignment as the user has it. Acceptance: `addPivot aligns the heads
+of its numbers right` (`packages/cli/tests/xlsx-trial-ops.test.ts`).
 - A save checks room for a growing PivotTable and writes its new extent after moving rows
   and columns, before writing the totals. A layout edit and the cells share the same list of
   number formats. An untouched PivotTable stays byte for byte
@@ -624,22 +634,29 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
   combo chart; "primary" moves it back into the first group of its type and drops the
   secondary group and axes once empty. Bar, column, line, area, scatter and radar series; the
   primary axis keeps at least one series.
-- **trendlines** `{"<index>": "linear" | "none"}` writes `<c:trendline>` (linear, no equation,
-  no R²) in the series before its data, or removes it. Bar, column, line and scatter series.
-- **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); the three
-  writers are GladOffice code in `@gladoffice/sheets-core/chart-axes`. The engine's hook is
+- **trendlines** `{"<index>": "linear" | {type, …} | "none"}` writes `<c:trendline>` in the series
+  before its data, in place of those it had, or removes it. `type` (2027-01-01) is `linear`,
+  `exponential`, `logarithmic`, `power`, `polynomial` with `order` (2–6), or `movingAverage` with
+  `period` (2–255); all but the last take `showEquation` and `showRSquared`. Bar, column, line and
+  scatter series. The chart on screen shows them at once; how they are drawn: spreadsheet.md,
+  Trendlines.
+- **errorBars** (2027-01-01) `{"<index>": {type, value?, direction?} | "none"}` puts error bars along
+  the value axis of a series, in place of those it had, or removes them: `standardError`,
+  `standardDeviation` (value = how many, 1), `percentage` (5) and `fixedValue` (1), `direction`
+  `both`, `plus` or `minus`. Column, bar, line, scatter and bubble series; the chart on screen shows
+  them at once, and a chart added this session is saved with them. Reader, writer and schema:
+  `xlsx-gateway/src/glad/chart-statistics.ts`; how they are drawn: spreadsheet.md, Error bars.
+- **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); trendlines and
+  error bars are written by its `glad/chart-statistics.ts`, the unit and the axes by
+  `@gladoffice/sheets-core/chart-axes`. The engine's hook for these is
   `setChartPartPatch` (`glad/chart-patch.ts`): `applyChartEdit` runs the installed patch
-  after its own edits when an edit carries one of the three fields, and fails closed without
+  after its own edits when an edit carries one of the two fields, and fails closed without
   one. The CLI (`xlsx-write.ts`) and the editor's save (`web/save-plan.ts`) install
   `chartAxesPatch`; the chart edit schema (`shared/edit-schemas.ts`) carries the fields, and
   the editor's journal merges them per series.
-- **Editor side, not in this round.** The editor saves these edits (from the dock) and keeps
-  them on later saves, but its chart model and renderer (`domain/chart-visual.ts`, engine) and
-  the file reader (the Rust sidecar's chart parser) do not read them yet, so the grid shows the
-  chart without a secondary axis, trendline or the unit, and the Format Chart pane has no
-  fields for them. Reading them back (sidecar parser, then a WASM build) and drawing them is the
-  next step; the model extension belongs in `sheets-core` with a minimal hook in
-  `chart-visual.ts`, as here.
+- **Editor side.** The editor saves these edits (from the dock) and keeps them on later saves. A
+  second axis or a unit set in this session shows once the file is opened again; the Format Chart
+  pane has no fields for any of them.
 
 Acceptance (test names):
 
@@ -647,8 +664,14 @@ Acceptance (test names):
 bounds`, `editChart sets the major unit, a secondary-axis series and a linear trendline`.
 - `packages/sheets-core/tests/chart-axes.test.ts › the major unit sits after crossBetween and
 null removes it`, `a series moves to a secondary axis of its own and back`, `a scatter chart
-takes the major unit on its vertical axis and a secondary pair of value axes`, `a linear
-trendline goes before the series data and none removes it`.
+takes the major unit on its vertical axis and a secondary pair of value axes`.
+- `packages/xlsx-gateway/tests/glad/chart-statistics.test.ts › error bars go before the series
+data, past labels with an extension of their own`, `a new chart is saved with the error bars its
+series have`, `the chart on screen takes the error bars of an edit, and a pie chart has none`.
+  Also `a trendline goes before the error bars and the data, and none removes it`, `a new chart is
+saved with the trendlines its series have`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › editChart puts error bars on a series`, `editChart
+puts a moving average and a polynomial trendline on a series`.
 
 ### Chart series
 
@@ -720,6 +743,8 @@ from formulas saw empty cells and was refused ("needs at least one numeric colum
 now gives every formula cell of the range without a result the engine's result, read from the
 file on disk with the batch's earlier cell edits applied (`chartOverFormulas`,
 `packages/cli/src/formats/xlsx-dsl-expand.ts`), before the data check and the chart's cache.
+With `columns`, only the cells of those columns are read (`addChart over formulas charts only the
+columns it names`).
 A batch that moves rows, columns or sheets before the chart, a workbook with array formulas
 and a formula error in the range are refused, naming the cells, never plotted as 0. The cells
 themselves keep no stored result: the coordinator decision of 2026-12-05 stands (no engine

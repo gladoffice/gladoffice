@@ -336,7 +336,7 @@ export const zh = {
   appShapeInserted: '图形已插入——保存时写入文件（⌘S）。',
   appPictureNeedsFile: '请先打开XLSX文件——插入的图片会写入文件。',
   appPictureTooLarge: '不支持超过20MB的图片。',
-  appPictureBadType: '只支持PNG、JPEG或GIF图片。',
+  appPictureBadType: '只支持PNG、JPEG、GIF、WebP或AVIF图片。',
   appPictureInserted: '图片已插入——保存时写入文件（⌘S）。',
   // Tables
   appSheetTooLargeForLines:
@@ -745,7 +745,7 @@ export const zh = {
   appRealExcelTable: '真实Excel表格',
   appGroupIllustrations: '插图',
   appPictures: '图片',
-  appPictureTypes: 'PNG、JPEG、GIF',
+  appPictureTypes: 'PNG、JPEG、GIF、WebP、AVIF',
   appShapes: '形状',
   appInsertShapeTitle: '在当前选区插入图形',
   ribbonShapeGroupLines: '线条',

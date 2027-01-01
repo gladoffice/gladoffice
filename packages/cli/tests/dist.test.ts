@@ -17,6 +17,7 @@ import { pathToFileURL } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { readWav } from '@gladoffice/audio-core/wav'
+import { assets } from '../build.mjs'
 import { buildGuideLexicon } from '../guide-lexicon.mjs'
 import { tempDir } from './helpers'
 
@@ -108,6 +109,8 @@ describe('the built package', () => {
       ),
     ).toEqual([])
     expect(big(/node_modules\/(node-fetch|lucide\/dist\/cjs)\//)).toEqual([])
+    // downloaded when a text needs it (rare-han-pin.ts)
+    expect((assets() as string[][]).filter(([, to]) => /rare/i.test(to!))).toEqual([])
     expect(readdirSync(dist).filter((name) => name.endsWith('.map'))).toEqual([])
   })
 

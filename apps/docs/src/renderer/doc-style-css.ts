@@ -713,19 +713,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
       }
       if (decls.length > 0) rules.push(`${sel} td, ${sel} th { ${decls.join(';')} }`)
     }
-    // band1 = first data row after the header → even nth-child when a header row exists
-    if (t.band1Fill) {
-      const bandSel = `${sel} tr:nth-child(even) td`
-      rules.push(`${bandSel} { background:#${t.band1Fill} }`)
-      darkTwin(bandSel, [`background:${darkPageColor(t.band1Fill)}`])
-      autoInk(bandSel, t.band1Fill, tableDark)
-    }
-    if (t.band2Fill) {
-      const bandSel = `${sel} tr:nth-child(odd):not(:first-child) td`
-      rules.push(`${bandSel} { background:#${t.band2Fill} }`)
-      darkTwin(bandSel, [`background:${darkPageColor(t.band2Fill)}`])
-      autoInk(bandSel, t.band2Fill, tableDark)
-    }
+    // the bands are on the cells themselves (table-look.ts): they go by the Table Style Options
     if (t.firstRow) {
       const decls: string[] = []
       const darkDecls: string[] = []
@@ -748,7 +736,8 @@ export function docStyleCss(parsed: ParsedDocFull): string {
       // Word extends header-row formatting over the leading w:tblHeader rows;
       // kept as a comma list because the ink helpers split on ','
       const headerTr = 'tr[data-repeat-header="1"]:not(tr:not([data-repeat-header="1"]) ~ tr)'
-      const firstRowSel = [`${sel} tr:first-child`, `${sel} ${headerTr}`]
+      const on = `${sel}:where(:not([data-no-header-row]))`
+      const firstRowSel = [`${on} tr:first-child`, `${on} ${headerTr}`]
         .flatMap((tr) => [`${tr} td`, `${tr} th`])
         .join(', ')
       if (decls.length > 0) rules.push(`${firstRowSel} { ${decls.join(';')} }`)

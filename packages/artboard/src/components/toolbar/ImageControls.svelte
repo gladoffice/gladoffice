@@ -4,7 +4,8 @@
   import { Crop, ImagePlus, SlidersHorizontal, Squircle } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { NEUTRAL_FILTERS, type ImageElement, type ImageFilters } from '../../types'
-  import { t } from '../../i18n'
+  import { locale, t } from '../../i18n'
+  import { documentLang } from '../../layout/direction'
   import { blobToDataUrl } from '../../export/images'
   import { replaceImageFromFile } from '../canvas/placeholders'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -81,7 +82,10 @@
       const response = await fetch(pictures!.url(choice.name))
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const src = await blobToDataUrl(await response.blob())
-      editor.apart(() => editor.setImageSource(targets, src, choice.aspect, choice.name))
+      const alt = await pictures!.describe?.(choice.name, documentLang(editor.doc, locale.current))
+      editor.apart(() =>
+        editor.setImageSource(targets, src, choice.aspect, choice.name, undefined, alt),
+      )
     } catch (error) {
       errorToast(t('Suggested images could not be loaded.'), error)
     }

@@ -92,7 +92,8 @@ and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes. A box
    (`setThemeColors saves pasted colours without surrounding spaces`).
 6. **Shapes with text become two elements.** An artboard `ShapeElement` has no text
    (A/types.ts:203). A pptx `sp` with both geometry and text imports as a group of the
-   shape and a text element. Export does not merge them back.
+   shape and a text element. Export does not merge them back, but for the nodes of a mind map or
+   flowchart (diagrams.md, Files).
    - The text's box is the preset's text rectangle (`a:rect` in ECMA-376's
      presetShapeDefinitions.xml, with the shape's size, adjustments and flips), as in PowerPoint.
      `shapeTextBox` is the one source, at opening, in the editor and at saving. A freeform's and a
@@ -709,15 +710,37 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   another colour than the gallery's is kept but not read: both play as their nearest effect and are
   listed, as is a theme colour in a deck whose theme cannot be read. A paragraph's plays as its nearest
   too: colour keyframes paint a whole element. Two colour effects on one shape each start from its own colour.
-- A Remotion project leaves an element still that changes its width or height alone (Stretch, Swivel) and
-  lists it, as it does every motion beyond opacity, position, scale and turn.
+- A Remotion project writes the effects that move, scale, turn and fade, a width or height that changes
+  alone (Stretch, Swivel) too, along the shape's own sides ([video.md](video.md), 13); an element with
+  any other motion stays still there and is listed.
 - **Letters** (2026-12-31, `src/preset-letters.ts`; size budget 350 source lines): on text, a preset
   whose node waits between letters (Drop, Flip, Whip, Shimmer, Wave with their exits, Grow With Color,
   Brush Color, Underline, Bold Reveal) plays on each letter, that much after the one before. Its run is
   the effect's length for each letter, so the step, and what follows it, last until the last letter is
   done. The letters are the segments the text effects already have (`Step.seg`, by grapheme), so the
-  show, the video, GIF and HTML exports play them as they play those. A preset set otherwise than the
-  gallery's (`#` in its key) plays its text whole, as its wait is not read.
+  show, the video, GIF and HTML exports play them as they play those. A text is cut once, by
+  `segmentText` over all of it: the timeline counts those segments, and the page and both project
+  exports take the spans of each from `Pieces.wrap`. A word in two styles is one segment of two spans;
+  a joiner (U+200D) keeps the joined forms of Arabic letters parted by them.
+- **The letters of a shape's text** (2027-01-01): a shape with its text where PowerPoint lays it out
+  (`textInShape`) is a group of the two (Decisions 6);
+  its shape plays the preset as one and its text by letters inside it, each on its own box, as the
+  children of a group play an effect (`MotionEffect.members`). The group's step lasts until the last
+  letter is done, so an exit takes nothing away before. Any other group moves whole, and so does a
+  shape that more than one entrance shows, or that comes back after an exit: its children would stay
+  hidden until their own entrance.
+- **Letters together** (2027-01-01): an effect whose node plays letter by letter without a wait, and that
+  turns, slants or changes the size of what it plays on (Swivel, Grow & Turn, Stretch), plays on every
+  letter at once, each about itself, in a text box and in a shape's text. One that only moves (Ascend,
+  Peek In) plays the text whole, as its letters would go together; it stays in the import report, as
+  each letter would start from its own place.
+- **Letters as the file sets them** (2027-01-01, `src/file-letters.ts`): Effect Options can animate the
+  text of any effect by letter or by word. The id of such an effect ("Kept as the file has them") begins
+  with what it says, `#l50x…` a letter every 50 ms and `#w37p5x…` a word every 37.5 ms, so the page plays
+  it so: a preset with its own frames, and Fade, Fly In, Zoom and the other effects of the page that are
+  plain keyframes with theirs, on each letter or word of a text box or of a shape's text. Played whole,
+  as before: letters from the last to the first, a motion path, an effect on a paragraph, warped text, a
+  colour change set otherwise than the gallery's, and an effect imported before this.
 - **Text styles**: three frame fields of a letter, `fs` (a factor on its size), `fw` (1 bold, −1
   regular, 0 its own) and `ul` (1 underlined), and its colour `fc`. Such letters stay inline
   (`SegmentPlan.i`), the space after each with it, so the browser lays the text out again as it grows,
@@ -725,19 +748,16 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   changed stays, under a later effect of the same text too; with less motion it is there at once.
   A shape without text has none to change and plays the nearest effect (Grow With Color its fill).
 - The video takes a picture of such text for each frame while it changes, and one of how it stays. A
-  Remotion project writes each letter's style; HyperFrames lists the text as left out, as it does every
-  effect by letters.
+  Remotion project writes each letter's style, and a HyperFrames composition each letter's keyframes.
 - A letter's own size and place, which Drop, Flip, Whip and Shimmer reckon with, are not known before
   the text is laid out: it counts as half its font size wide and 1.2 times as high, in the middle of its
   text box. A letter keeps the colour it has until its turn; then a run with a colour of its own takes
   the preset's from the text box's.
 - An automatic By Paragraph build is written with the letters' wait in the delay of each later paragraph,
   and read back as one build.
-- Known limits: a paragraph moves as if it stood where its text box does. PowerPoint moves a shape's
-  letters inside it, where the shape moves whole here. An effect with no wait (Swivel, Grow & Turn) may
-  turn each letter about itself. So an effect on a group or a paragraph, one of those on a text box, and
-  one set otherwise than the gallery's stay in the import report. The time nodes in the file are the
-  only reference: no recording of PowerPoint was compared.
+- Known limits: a paragraph moves as if it stood where its text box does. So an effect on a paragraph,
+  on a group other than a shape with text, and one set otherwise than the gallery's stay in the import
+  report. The time nodes in the file are the only reference: no recording of PowerPoint was compared.
 
 Acceptance (`packages/pptx-artboard/tests/preset-player.test.ts`): `before the player has loaded, and in
 a deck without such a preset, the nearest effect plays`, `every preset that moves, scales, turns and
@@ -757,18 +777,24 @@ paragraph, and a reveal of a flat line, play as their nearest`, `Peek slides a t
 sides, behind its own edge`, `a square Dissolve has shown stays`, `a theme that cannot be read lists the
 presets that name its colours`, `in a turned group a shape travels along the slide, not
 along the group`, `an emphasis waiting for its turn leaves the effect before it alone`, `an effect changed here, or given an easing or a loop,
-plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`,
-`a text box plays an effect without a wait whole, and is listed as PowerPoint may play its letters`;
+plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`;
 `tests/preset-letters.test.ts`: `%s plays the time nodes of the file on each letter, one after the
 other`, `a text style stays, under a later effect of the same text too, and at once with less motion`,
 `what follows a preset played by letters waits for its last letter`, `a By Paragraph build of letters
 keeps its paragraphs apart in the file, and comes back as one`, `a letter that waits keeps the colour it
 has: its run’s, or an earlier effect’s`, `what follows a text style on a shape with text waits for its
-last letter`, `a turned text moves its letters
+last letter`, `a shape with text plays as one shape, and its text letter by letter inside it`, `%s, which has no wait,
+turns each letter about itself, all together`, `a text whose letters would only move together plays whole`, `a turned text moves its letters
 along the slide, and warped text plays whole`, `a text style on a shape without text, on a group and on
 a paragraph`, `a preset of letters is saved as the file had it`;
+`tests/file-letters.test.ts`: `an effect of ours set to play by letter does, and keeps its XML in a slide
+written again`, `Appear by letter types the text`, `a preset waits between its letters, or its words, as
+the file says`, `a share of the duration between letters is not rounded`, `a shape and its text are wiped
+from the side the file says`, `what the page cannot play by letters plays whole: a path, letters from the last, a shape`;
 `packages/artboard/src/animation/text-looks-dom.test.ts`: `each is an inline span with the space after
-it, and waits for its turn`, `a space that begins a run goes with the letter before it`, `a later
+it, and waits for its turn`, `a space that begins a run goes with the letter before it`, `by word, each word changes at its own
+time, in whatever styles it is`, `a joined word in two styles is one segment, its letters keep their
+joined forms`, `a later
 effect of the text, by letters or whole, leaves them their look`, `letters that go back to their own look leave the text as it was`;
 `packages/artboard/src/export/video/text-looks.test.ts`: `one picture shows how they stay, and a later
 effect of the text plays on it`, `letters that go back to their own look leave the text at rest`;
@@ -1221,6 +1247,7 @@ slide with the elements of another by type and name, their content changed, is w
      (below). Its elements are written as in Export, except master graphics (`master`)
      that are the ones that layout draws: the new slide shows the master's, so they map
      to `decoration` as on import. They are its layout's when they equal (apart from ids,
+     those of the shapes a connector joins and of a diagram's parts too,
      and the number or date a slide-number or date box shows) the decorations of a slide
      of the original on the same layout that does not hide them (and that this save does
      not move to another layout); with no such slide, the shapes of the master and layout
@@ -1241,7 +1268,8 @@ layout leaves that layout its own graphics`, `a duplicated slide leaves master
 graphics to the master, save after save`, `a slide pasted with Keep Source Formatting
 keeps its own master graphics, save after save`, `a duplicated slide with hidden
 background graphics keeps them hidden`, `New Slide leaves the master and layout graphics
-to them, on a layout in use or not`, `a deck with no slides saves with the slides added to
+to them, on a layout in use or not`, `joined shapes put on a master are shown once on its
+slides, after a second save too` (and on a layout, and a flowchart), `a deck with no slides saves with the slides added to
 it`, `a macro-enabled deck with no slides keeps its VBA project when slides are added`.
   2. An unchanged page leaves its slide untouched.
   3. On a changed page, unchanged elements stay; changed and deleted ones are removed

@@ -138,6 +138,20 @@ export default {
   editSiteAbout:
     'Tulis artikel dan tukar gambar di sini. Apabila anda menerbitkan, tapak web anda dikemas kini sendiri.',
   addSite: 'Tambah tapak web',
+  howToAdd: 'Cara menambah tapak web',
+  haveSite: 'Saya sudah ada tapak web',
+  haveSiteAbout:
+    'Berfungsi dengan tapak Astro, Hugo, Jekyll dan tapak web lain yang dibuat daripada fail Markdown. GladOffice melengkapkan persediaan yang belum dibuat.',
+  newSite: 'Tapak web baharu',
+  newSiteAbout: 'Mulakan dengan templat atau halaman kosong.',
+  builtWith: 'Program yang membina tapak web',
+  recommended: 'Disyorkan',
+  astroAbout: 'Sesuai untuk hampir semua tapak web dan mudah dikembangkan kemudian.',
+  hugoAbout: 'Membina tapak web dengan sangat pantas, walaupun ada ribuan artikel.',
+  chooseTemplate: 'Pilih templat',
+  blankSite: 'Mulakan dengan halaman kosong',
+  newSiteNext:
+    'Apabila reka bentuk sudah siap, terbitkan tapak web daripada editor. Selepas itu, anda boleh menulis artikel untuk tapak web itu di sini.',
   stepSignIn: 'Sambung ke GitHub',
   signInAbout: 'GitHub menyimpan fail tapak web anda.',
   stepToken: 'Dapatkan token daripada GitHub',

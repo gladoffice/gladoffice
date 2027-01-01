@@ -8,6 +8,7 @@ import {
 } from '@gladoffice/diagram-core'
 import { editor } from '../store/editorStore.svelte'
 import { applyDesignOps } from '../agent/design-ops'
+import { checkDesign } from '../agent/validate'
 import { summarize } from '../agent/element-summary'
 import { findMatches, replaceAll } from '../find/find'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
@@ -19,7 +20,7 @@ import type {
   TextElement,
 } from '../types'
 import { connectionSites, connectorEnds, connectorPath, routeConnectors } from '../utils/connectors'
-import { doubleClick, firstChild, moveTargets } from '../utils/deep-select'
+import { clickTarget, doubleClick, firstChild, moveTargets } from '../utils/deep-select'
 import { createDocument } from '../utils/factory'
 import { OFFICE_THEME } from '../utils/theme'
 import { branchTarget } from '../components/canvas/flowMove.svelte'
@@ -241,6 +242,35 @@ describe('mind maps and flowcharts on a page', () => {
     ])
   })
 
+  it('Alt with the arrow away from the root moves a branch a level down, on either side', () => {
+    const key = (k: string) =>
+      diagramNode.key!(editor.selection[0]!, { key: k, altKey: true } as KeyboardEvent)
+    for (const [outline, first] of [
+      ['Plan\n  A\n    a\n    b\n  B\n    c\n    d', 'ArrowRight'],
+      ['الخطة\n  أ\n    ب\n    ت\n  ث\n    ج\n    ح', 'ArrowLeft'],
+    ] as const) {
+      editor.loadDoc(createDocument({ width: 1000, height: 800 }))
+      add('mind-map', outline)
+      const second = first === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft'
+      // n4 is under the first main branch, n7 under the one at the other side of the root
+      for (const [node, out] of [
+        ['n4', first],
+        ['n7', second],
+      ] as const) {
+        editor.select([text(node).id])
+        expect(shape(node).x < shape('n1').x).toBe(out === 'ArrowLeft')
+        const level = () => group().diagram!.nodes.find((n) => n.id === node)!.level
+        expect(key(out)).toBe(true)
+        expect(level()).toBe(3)
+        editor.undo()
+        editor.select([text(node).id])
+        expect(key(out === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft')).toBe(true)
+        expect(level()).toBe(1)
+        editor.undo()
+      }
+    }
+  })
+
   it('a branch is carried to another node by keyboard in one step', () => {
     add('mind-map', 'Root\n  A\n    a1\n  B\n  C')
     const steps = editor.past.length
@@ -290,6 +320,9 @@ describe('mind maps and flowcharts on a page', () => {
       kind: 'select',
       id: count,
     })
+    // one click is enough, where a click on a node selects the diagram
+    expect(clickTarget(editor.page, count, null)).toBe(count)
+    expect(clickTarget(editor.page, text('n2').id, null)).toBe(group().id)
     editor.select([count])
     expect(key({ key: 'x' })).toBe(true)
     expect(key({ key: 'Enter' })).toBe(true)
@@ -464,6 +497,38 @@ describe('mind maps and flowcharts on a page', () => {
     ])
     const after = edited.pages[0]!.elements[0] as GroupElement
     expect(outlineText(after.diagram!)).toBe('A\nB? -> [No] A\n  [OK] C\n(D)')
+  })
+
+  it('a node added after a recolour takes the colour its branch has now', () => {
+    const made = run(createDocument({ width: 1000, height: 800 }), [
+      { op: 'addSmartArt', page: 0, layout: 'mind-map', outline: 'Root\n  A\n  B' },
+      { op: 'recolorDesign', palette: ['#fbf7ef', '#1b4965', '#ca6702', '#62b6cb'] },
+    ])
+    const id = made.pages[0]!.elements[0]!.id
+    const edited = run(made, [
+      { op: 'editSmartArt', id, action: 'add', node: 'n2', child: true, text: 'a1' },
+      { op: 'editSmartArt', id, action: 'add', node: 'n1', child: true, text: 'C' },
+    ])
+    const g = edited.pages[0]!.elements[0] as DiagramGroup
+    const stroke = (said: string) => {
+      const { id: node } = g.diagram.nodes.find((n) => n.text === said)!
+      const box = g.children.find((c) => c.type === 'shape' && g.diagramParts![c.id] === node)
+      return (box as ShapeElement).stroke!.toLowerCase()
+    }
+    expect(stroke('a1')).toBe(stroke('A'))
+    expect([stroke('Root'), stroke('A'), stroke('B')]).toContain(stroke('C'))
+  })
+
+  it('the check finds no overflow in a mind map as it was made', () => {
+    const outline =
+      'Move to Lisbon\n  Flat\n    Budget 1,400 euros\n    Near a park\n    Viewings in March\n' +
+      '  Papers\n    Tax number\n    Health card\n  Goodbye\n    Party in May\n    Sell the car'
+    const made = run(createDocument({ width: 1920, height: 1080 }), [
+      { op: 'addSmartArt', page: 0, layout: 'mind-map', outline, width: 1760, height: 960 },
+    ])
+    expect(checkDesign(made).warnings.filter((w) => /overflows/.test(JSON.stringify(w)))).toEqual(
+      [],
+    )
   })
 
   it('right-to-left texts have the direction of their letters', () => {

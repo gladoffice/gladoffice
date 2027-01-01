@@ -62,6 +62,7 @@ const CORE = [
   'sheets-core',
   'site-content',
   'subtitles-core',
+  'tools-core',
   'cloud-storage',
   ...ENGINES,
 ]
@@ -112,6 +113,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/video-categories',
   '@gladoffice/platform/text',
   '@gladoffice/platform/contrast',
+  '@gladoffice/platform/chart-colors',
+  '@gladoffice/platform/palette-map',
   // what the accessibility checks judge alike: string code, no globals
   '@gladoffice/platform/accessibility',
   // numbers as a Region writes them: Intl and strings, no globals

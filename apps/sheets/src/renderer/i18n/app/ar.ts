@@ -364,7 +364,7 @@ export const ar = {
   appShapeInserted: 'تم إدراج الشكل — يُكتب في الملف عند الحفظ (⌘S).',
   appPictureNeedsFile: 'افتح ملف XLSX أولاً — تُكتب الصور المدرجة في الملف.',
   appPictureTooLarge: 'الصور الأكبر من 20 ميغابايت غير مدعومة.',
-  appPictureBadType: 'يتم دعم صور PNG أو JPEG أو GIF فقط.',
+  appPictureBadType: 'يتم دعم صور PNG أو JPEG أو GIF أو WebP أو AVIF فقط.',
   appPictureInserted: 'تم إدراج الصورة — تُكتب في الملف عند الحفظ (⌘S).',
   appSheetTooLargeForLines:
     'هذه الورقة أكبر من أن تُحفظ بعد إدراج صفوف أو أعمدة أو خلايا أو حذفها أو نقلها أو فرزها أو دمجها. يمكن حفظ تعديلات الخلايا. أجرِ هذا التغيير في Excel أو في ملف أصغر.',
@@ -781,7 +781,7 @@ export const ar = {
   appRealExcelTable: 'جدول Excel حقيقي',
   appGroupIllustrations: 'رسومات توضيحية',
   appPictures: 'صور',
-  appPictureTypes: 'PNG وJPEG وGIF',
+  appPictureTypes: 'PNG وJPEG وGIF وWebP وAVIF',
   appShapes: 'أشكال',
   appInsertShapeTitle: 'إدراج شكل في التحديد الحالي',
   ribbonShapeGroupLines: 'خطوط',

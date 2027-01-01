@@ -375,7 +375,7 @@ export const id = {
   appShapeInserted: 'Bentuk disisipkan — ditulis ke file saat disimpan (⌘S).',
   appPictureNeedsFile: 'Buka file XLSX dahulu — gambar yang disisipkan ditulis ke file.',
   appPictureTooLarge: 'Gambar lebih dari 20MB tidak didukung.',
-  appPictureBadType: 'Hanya gambar PNG, JPEG, atau GIF yang didukung.',
+  appPictureBadType: 'Hanya gambar PNG, JPEG, GIF, WebP, atau AVIF yang didukung.',
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
   appSheetTooLargeForLines:
     'Lembar ini terlalu besar untuk disimpan setelah baris, kolom, atau sel disisipkan, dihapus, dipindahkan, diurutkan, atau digabungkan. Editan sel dapat disimpan. Lakukan perubahan ini di Excel atau dalam file yang lebih kecil.',
@@ -820,7 +820,7 @@ export const id = {
   appRealExcelTable: 'Tabel Excel asli',
   appGroupIllustrations: 'Ilustrasi',
   appPictures: 'Gambar',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Bentuk',
   appInsertShapeTitle: 'Sisipkan bentuk pada pilihan',
   ribbonShapeGroupLines: 'Garis',

@@ -3,6 +3,7 @@
 import type JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { chartWorkbookParts, colLetter } from '@gladoffice/pptx-engine/chart-workbook'
+import { seriesFillXml } from './glad/chart-fills'
 import type {
   ChartAxis,
   ChartDisplay,
@@ -950,6 +951,7 @@ export function buildChartPartXml(chart: NewChart, externalDataRId?: string): st
       return (
         `<c:ser><c:idx val="${i}"/><c:order val="${i}"/>` +
         `<c:tx>${strCacheXml([ser.name], `Sheet1!$${col}$1`)}</c:tx>` +
+        seriesFillXml(chart.kind, ser) +
         `<c:cat>${strCacheXml(chart.categories, `Sheet1!$A$2:$A$${rows + 1}`)}</c:cat>` +
         `<c:val>${numCacheXml(ser.values.slice(0, rows), `Sheet1!$${col}$2:$${col}$${rows + 1}`)}</c:val>` +
         '</c:ser>'

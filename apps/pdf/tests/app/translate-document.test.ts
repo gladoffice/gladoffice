@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Translate document in the open PDF (docs/spec/translate-document.md, PDFs).
+import { PDFDocument, rgb } from 'pdf-lib';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
@@ -11,7 +12,7 @@ import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
 import { runDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
-import { translateOpenPdf } from '@/app/document/translate-document';
+import { firstWords, translateOpenPdf } from '@/app/document/translate-document';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -68,8 +69,10 @@ it('the button opens the dialog, and a protected PDF is only copied', async () =
   );
   flushSync();
   const button = document.querySelector<HTMLButtonElement>(
-    '.gladoffice-ai-direct [data-command="ribbon.review.translateDocument"]',
+    '[data-command="ribbon.review.translateDocument"]',
   )!;
+  // the device translates without a provider (docs/spec/translate-offline.md)
+  expect(button.closest('.gladoffice-ai')).toBeNull();
   expect(button.disabled).toBe(false);
   button.click();
   await vi.waitFor(
@@ -93,6 +96,49 @@ it('a copy opens translated, and the PDF stays', async () => {
   expect(isEncrypted(copy)).toBe(false);
   copy.dispose();
   expect(documentStore.getState().file!.bytes).toBe(bytes);
+});
+
+it('the device translates a PDF, from the language of its first pages', async () => {
+  await open();
+  expect(firstWords()).toMatch(/Page one\s+Page two/);
+  const device = vi.fn(async (texts: readonly { id: string; text: string }[]) => {
+    return new Map(texts.map(({ id, text }) => [id, text.toUpperCase()]));
+  });
+  const result = await translateOpenPdf(
+    'en',
+    { lang: 'fr', terms: '', replace: false, translate: device },
+    { signal: new AbortController().signal, onProgress() {} },
+    undefined,
+    () => Promise.reject(new Error('the provider was asked')),
+  );
+  expect(device).toHaveBeenCalled();
+  expect(result).toMatchObject({ count: 2, failed: [] });
+});
+
+it('the language of a PDF is that of the words it shows', async () => {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([400, 400]);
+  page.drawText('Bonjour tout le monde', { x: 50, y: 300, size: 12 });
+  page.drawRectangle({ x: 45, y: 295, width: 200, height: 20, color: rgb(1, 1, 1) });
+  page.drawText('Good morning', { x: 50, y: 300, size: 12 });
+  await open(await pdf.save());
+  expect(firstWords()).toBe('Good morning');
+});
+
+it('a paragraph that comes back unchanged is not written', async () => {
+  await open();
+  const same = async (texts: readonly { id: string; text: string }[]) =>
+    new Map(texts.map(({ id, text }) => [id, text === 'Page one' ? text : 'Deux']));
+  const run = (translate: typeof same) =>
+    translateOpenPdf(
+      'en',
+      { lang: 'fr', terms: '', replace: false, translate },
+      { signal: new AbortController().signal, onProgress() {} },
+    );
+  expect(await run(same)).toMatchObject({ count: 1, failed: [] });
+  const none = await run(async (texts) => new Map(texts.map(({ id, text }) => [id, text])));
+  expect(none).toMatchObject({ count: 0, failed: [] });
+  expect(none.open).toBeUndefined();
 });
 
 it('Replace is one undo step', async () => {

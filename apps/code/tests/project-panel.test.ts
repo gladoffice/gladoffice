@@ -38,7 +38,7 @@ function folder(files: Map<string, Uint8Array>) {
 let cleanup: (() => void) | undefined
 afterEach(() => cleanup?.())
 
-async function open(name: string, content: string) {
+async function open(name: string, content: string, show = true) {
   const files = new Map([[name, bytes(content)]])
   const confirm = vi.fn(async () => false)
   let host!: ProjectHost
@@ -65,7 +65,7 @@ async function open(name: string, content: string) {
     EditorView.findFromDOM(await element(`[data-project-text="${path}"] .cm-editor`))!
   const openFile = async () => (await element(`[data-project-path="${name}"]`)).click()
   ;(await element('.code-project-open')).click()
-  await openFile()
+  if (show) await openFile()
   return {
     confirm,
     element,
@@ -105,6 +105,69 @@ it('a save asks before it replaces a project file changed on disk', async () => 
   await project.save()
   await vi.waitFor(() => expect(project.text()).toBe('xone mine'))
   expect(project.confirm).toHaveBeenCalledTimes(2)
+})
+
+it('the project panel is worked with the keys, and the focus stays in it', async () => {
+  const project = await open('a.md', 'one')
+  await project.view()
+  const press = (target: Element, key: string, repeat = false) => {
+    const init = { key, repeat, bubbles: true, cancelable: true }
+    target.dispatchEvent(new KeyboardEvent('keydown', init))
+    flushSync()
+  }
+  const tab = await project.element('[role="tab"]')
+  // a tab list holds tabs only: Delete closes one (docs/spec/accessibility.md, Names, roles and states)
+  const close = await project.element('.code-project-close')
+  expect([close.ariaHidden, close.tabIndex]).toEqual(['true', -1])
+  const pane = await project.element('[role="tabpanel"]')
+  expect(pane.getAttribute('aria-labelledby')).toBe(tab.id)
+  const row = await project.element('[role="treeitem"]')
+  row.focus()
+  press(row, 'F2')
+  const field = await project.element('.code-project-name input')
+  press(field, 'Escape')
+  await vi.waitFor(() => expect(document.activeElement).toBe(row))
+  // who went on elsewhere while the folder was slow is left there
+  const refresh = await project.element('[data-project-action="refresh"]')
+  ;(await project.element('[data-project-action="new"]')).click()
+  const name = await project.element<HTMLInputElement>('.code-project-name input')
+  name.value = 'b.md'
+  name.dispatchEvent(new Event('input', { bubbles: true }))
+  name.form!.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
+  refresh.focus()
+  const second = await project.element('[data-project-tab="b.md"]')
+  await new Promise((done) => setTimeout(done))
+  expect(document.activeElement).toBe(refresh)
+  second.focus()
+  press(second, 'Delete')
+  await vi.waitFor(() => expect(document.activeElement).toBe(tab))
+  // the key is still held: neither the next tab nor a file goes
+  press(tab, 'Delete', true)
+  press(row, 'Delete', true)
+  await new Promise((done) => setTimeout(done))
+  expect(tab.isConnected).toBe(true)
+  expect(project.confirm).not.toHaveBeenCalled()
+  press(tab, 'Delete')
+  await vi.waitFor(() => expect(document.querySelector('[role="tab"]')).toBeNull())
+  await vi.waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('treeitem'))
+  row.focus()
+  press(row, 'Enter')
+  await project.view()
+  // the row that is left takes the focus of the one that is deleted
+  project.change('one')
+  project.confirm.mockResolvedValue(true)
+  row.focus()
+  press(row, 'Delete')
+  await vi.waitFor(() => expect(row.isConnected).toBe(false))
+  await vi.waitFor(() => expect(document.activeElement).not.toBe(document.body))
+})
+
+it('Enter opens the first project file when Tab went to it', async () => {
+  const project = await open('a.md', 'one', false)
+  const row = await project.element('[role="treeitem"]')
+  row.focus()
+  row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  await project.view()
 })
 
 it('an edited project file keeps its byte-order mark and CRLF', async () => {

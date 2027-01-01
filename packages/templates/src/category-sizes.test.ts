@@ -116,7 +116,7 @@ describe('the size a category allows', () => {
 
   it('a pending template may keep the size it has, and get no other wrong one', () => {
     const cat = loadCatalog()
-    const id = 'website-courtyard-game-nights-g8576'
+    const id = 'vertical-post-entre-rios-cloud-ronda-g11087'
     const t = JSON.parse(
       readFileSync(join(import.meta.dirname, '..', 'templates', `${id}.json`), 'utf8'),
     )
@@ -124,9 +124,9 @@ describe('the size a category allows', () => {
       validateTemplate({ ...t, width, height }, `${id}.json`, cat).filter((e: string) =>
         e.includes('allows'),
       )
-    expect(sizeErrors(1440, 4000)).toEqual([])
-    expect(sizeErrors(1440, 900)).toEqual([])
-    expect(sizeErrors(1280, 4000)).toHaveLength(1)
+    expect(sizeErrors(1296, 1728)).toEqual([])
+    expect(sizeErrors(1080, 1920)).toEqual([])
+    expect(sizeErrors(1296, 1920)).toHaveLength(1)
   })
 
   it('the validator refuses a template whose size its category does not allow', () => {

@@ -9,7 +9,7 @@ export interface LivingPhoto {
   seed: number
   /** at most one layer per kind; composited in LAYER_ORDER whatever their order here */
   layers: LivingLayer[]
-  /** data:image/png RGBA, long side ≤ 1024, uncropped photo coordinates: R water, G sky, B freeze */
+  /** data:image/png RGBA, long side ≤ 1024, uncropped photo coordinates: R water, G sky, B freeze, A near/far hints (brush.ts) */
   masks?: string
   /** 0–1 of the photo's height (uncropped); absent: 0.5 */
   horizon?: number
@@ -34,6 +34,7 @@ export type LivingLayer =
   | { kind: 'rays'; amount: number }
   | { kind: 'sparkle'; amount: number; count: number }
   | { kind: 'fog'; amount: number }
+  | { kind: 'depth'; amount: number }
   | { kind: 'push'; amount: number }
   | { kind: 'grade'; vignette: number; grain: number }
 
@@ -47,6 +48,7 @@ export const LAYER_ORDER: readonly LayerKind[] = [
   'rays',
   'sparkle',
   'fog',
+  'depth',
   'push',
   'grade',
 ]
@@ -59,6 +61,7 @@ export const DEFAULT_LAYERS: { readonly [K in LayerKind]: Extract<LivingLayer, {
   rays: { kind: 'rays', amount: 0.4 },
   sparkle: { kind: 'sparkle', amount: 0.5, count: 1200 },
   fog: { kind: 'fog', amount: 0.3 },
+  depth: { kind: 'depth', amount: 0.4 },
   push: { kind: 'push', amount: 0.4 },
   grade: { kind: 'grade', vignette: 0.3, grain: 0.15 },
 }

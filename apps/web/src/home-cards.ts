@@ -196,22 +196,34 @@ export const homeCardRegistry = [
 ] as const satisfies readonly HomeCardEntry[]
 
 /**
- * Home's page cards (docs/spec/shell.md, Batch convert page): the last create cards, each a
- * link to a page shown in Home's place. Home, its hidden items, the layout's card list
- * (home-layout.ts) and the command palette read this list; nothing else names them. Each has
- * `label_<id>` and `description_<id>`, and its tile is the glyph `icon` (icons.ts).
- * `palette`: the command palette offers it after the New entries.
+ * Home's page cards (docs/spec/shell.md, Tools card): each a link to a page shown in
+ * Home's place. Home, its hidden items, the layout's card list (home-layout.ts) and the
+ * command palette read this list through `pageCards` (page-cards.ts); nothing else names
+ * them. Each has `label_<id>` and `description_<id>`, and its tile is the glyph `icon`
+ * (icons.ts). `after`: the create card it follows, else it is one of the last. `needs`: it is
+ * there only once this device knows a website. `palette`: the command palette offers it after
+ * the New entries.
  */
 export const homePageCards = [
+  {
+    id: 'content',
+    route: '#/content',
+    icon: 'newspaper',
+    after: 'web',
+    needs: 'website',
+    palette: true,
+  },
   { id: 'viewers', route: '#/viewers', icon: 'eye' },
-  { id: 'convert', route: '#/convert', icon: 'convert', palette: true },
+  { id: 'tools', route: '#/tools', icon: 'wrench', palette: true },
 ] as const satisfies readonly {
   id: string
   route: `#/${string}`
   icon: string
+  after?: HomeCardEntry['id']
+  needs?: 'website'
   palette?: true
 }[]
 /** a page card's id, which is also its route's name */
 export type HomePageId = (typeof homePageCards)[number]['id']
-/** a page in Home's place; the content of websites has no card (docs/spec/site-content.md, 1) */
-export type ShellPageId = HomePageId | 'content'
+/** a page in Home's place: a card's, or Batch convert, which Tools leads to (tools.md) */
+export type PageId = HomePageId | 'convert'

@@ -7,6 +7,8 @@
 const RENAMED: Readonly<Record<string, string>> = {
   // the Image editor (image-editor.md; renamed 2026-11-14)
   picture: 'image',
+  // the Batch convert card, which became Tools (tools.md; 2027-01-01)
+  convert: 'tools',
 }
 
 /** the id as this version names it: a renamed id's new name, any other value as it is */

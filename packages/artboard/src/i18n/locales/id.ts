@@ -2176,6 +2176,8 @@ export default {
   'Remotion project (.zip)': 'Proyek Remotion (.zip)',
   'React code to render with Remotion': 'Kode React untuk dirender dengan Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Hubungkan situs web…',
+  'Connect an existing website…': 'Hubungkan situs web yang sudah ada…',
   'Publish…': 'Publikasikan…',
   'The desktop app can publish the website straight to Cloudflare.':
     'Aplikasi desktop dapat memublikasikan situs web langsung ke Cloudflare.',
@@ -3513,6 +3515,8 @@ export default {
   'No problems found': 'Tidak ada masalah',
   'The design could not be checked': 'Desain tidak dapat diperiksa',
   Fix: 'Perbaiki',
+  Error: 'Kesalahan',
+  Warning: 'Peringatan',
   'Text does not fit its box': 'Teks tidak muat di kotaknya',
   'Letters are too far apart': 'Spasi huruf terlalu lebar',
   'Text runs off the page': 'Teks melewati batas halaman',

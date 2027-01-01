@@ -5,7 +5,7 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { flagBool, parseArgs, type ParsedArgs } from './args'
+import { flagBool, parseArgs, watchFlags, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { withWrites } from './fs'
 import { failOnExit, failOnLevel } from './check'
@@ -27,6 +27,7 @@ import { audioCommand } from './commands/audio'
 import { subtitlesCommand } from './commands/subtitles'
 import { ttsCommand } from './commands/tts'
 import { transcribeCommand } from './commands/transcribe'
+import { translateCommand } from './commands/translate'
 import { imageCommand } from './commands/image'
 import { infoCommand } from './commands/info'
 import { mcpCommand } from './commands/mcp'
@@ -109,6 +110,7 @@ export function defaultRegistry(
     .register(audioCommand)
     .register(ttsCommand)
     .register(transcribeCommand)
+    .register(translateCommand)
     .register(subtitlesCommand)
     .register(imageCommand)
     .register(mergeCommand)
@@ -276,8 +278,16 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       cwd: ctx.cwd,
     })
   try {
+    const unread = watchFlags(args)
     const failOn = failOnLevel(args, tool)
     const run = await withWrites(() => withOpenScope(ctx, () => runFingerprinted(def, args, ctx)))
+    // --force is a permission: a command that overwrites nothing has no use for it
+    const ignored = unread().filter((f) => f !== 'force' && f !== 'json')
+    if (ignored.length) {
+      const message = `${ignored.map((f) => `--${f}`).join(', ')} had no effect on this ${tool}`
+      if (json) warnings.push({ code: 'option_ignored', message })
+      else io.stderr(`warning: ${message}`)
+    }
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run
@@ -407,7 +417,7 @@ function globalHelp(registry: CommandRegistry): string {
     '  --help     show help for a command',
     '  --version  print the version',
     '',
-    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed, 4 unavailable here (needs a browser, the app, a model or a library)',
+    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed, 4 unavailable here (needs a browser, the app, a model or a library), 5 a check with --fail-on found an issue',
     'Errors (--json): { status, tool, code, exit_code, message, suggestion?, detail? }; code is a stable string such as unknown_op or target_not_found',
     'Batches (<domain> apply --ops): --mode strict by default (a rejected op writes nothing); --mode best-effort writes what applied and answers status "partial" with detail.batch counts',
   ].join('\n')

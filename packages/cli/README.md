@@ -75,7 +75,8 @@ gladoffice content list me/my-site --collection posts --search "rye bread"
 gladoffice content read me/my-site posts/bread.md --json   # its values, text and sha
 gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --message "New title"
 gladoffice content write me/my-site --collection posts --values new.json --dry-run
-gladoffice content add me/my-site trip/*.docx notes.md --dry-run   # files as new articles
+gladoffice content add me/my-site trip/*.docx notes.md --dry-run   # files as new articles, drafts
+gladoffice content add me/my-site bread.docx --publish      # no draft
 gladoffice content init me/my-blog --dry-run               # a .pages.yml for a website that has none
 ```
 
@@ -248,6 +249,7 @@ gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3|m4a] [--bits 24] [--bitrate 128]
 gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), files from GLADOFFICE_TTS_DIR or a checkout (--voice robot, a machine's voice, needs none), word times in detail.words
 gladoffice transcribe talk.mp4 [--out talk.srt|vtt|ass|txt|json] [--lang auto|zh|en…] [--model base|small] [--traditional]   # speech to text on this device (Whisper), files from GLADOFFICE_STT_DIR or a checkout
+gladoffice translate report.docx --to fr [--from en] [--out rapport.docx]   # a translated copy of a .docx, .xlsx, .pptx or .glad, made on this device; files from GLADOFFICE_TRANSLATE_DIR or a checkout
 gladoffice subtitles read film.srt [--from 12] [--count 50] --json   # .srt, .vtt, .ass, .ssa, .sbv, .ttml, .lrc: cues with ids and times in seconds
 gladoffice subtitles apply film.srt --ops ops.json [--dry-run] [--out film.vtt]   # text and timing ops (`gladoffice guide subtitles`); then `subtitles check film.srt`
 gladoffice audio render talk.wav --out parts/talk.flac --labels   # one file per range label: "talk 01 Intro.flac"…
@@ -690,6 +692,15 @@ folder (`GLADOFFICE_CACHE_DIR`, else `~/.cache/gladoffice`, `~/Library/Caches/gl
 `%LOCALAPPDATA%\gladoffice\Cache`). Offline, set `GLADOFFICE_TESSDATA_DIR` to a folder
 holding the `<lang>.traineddata.gz` files; nothing is downloaded then.
 
+### Rare Chinese characters in a PDF
+
+`pdf apply` embeds the fonts its texts need from the package. For Chinese characters of Unicode's
+extensions B to F (such as 𠀀) it downloads one more font (18 MB) from gladoffice.com the first
+time, says so, checks it as the OCR data above and keeps it in the same cache folder. Without a
+connection the op that needs it is refused, and once downloaded it works offline, as every other
+text does. `GLADOFFICE_LIBRARY_SITE=off` (Libraries, below) allows no such download: the
+characters are drawn as □ and a `font_missing` warning names the font.
+
 ### Libraries
 
 The template and music libraries are not in the package. `design search`, a library id in
@@ -875,7 +886,8 @@ http and https to public hosts (no loopback, private or link-local address, ever
 checked again), at most 50 MB per picture (20 MB in a workbook) and 60 s per download, retries
 included (a host name's lookup keeps the system's own limit); a picture that cannot be downloaded rejects only its op. A web address in a
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
-language data from gladoffice.com (OCR, above), library templates and music from its sites when
+language data and the font for rare Chinese characters from gladoffice.com (OCR and Rare Chinese
+characters in a PDF, above), library templates and music from its sites when
 a command needs one (Libraries, above), the release list from GitHub and the site you name for
 `verify-site`, Cloudflare's or GitHub's sign-in for `login` and `logout`, their API for
 `publish`, GitHub's for `content`, and, in the MCP server's remote mode, the URLs a client

@@ -172,6 +172,44 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     await expect(offline.download('essentials')).rejects.toThrow(/offline/)
   })
 
+  it('the offline thumbnails of img3 count in the sizes, and a list without that site works as before', async () => {
+    const img3 = 'https://img3.gladoffice.com'
+    const without: OfflineList = {
+      version: 1,
+      pictures: ['https://img0.gladoffice.com'],
+      files: { 'https://img0.gladoffice.com/cat.webp': [FULL.length, sha(FULL)] },
+    }
+    const withSite: OfflineList = {
+      ...without,
+      pictures: [...without.pictures, img3],
+      files: { ...without.files, [`${img3}/thumb/cat.webp`]: [5, sha('thumb')] },
+    }
+    const open = (name: string, files: OfflineList) =>
+      new OfflineStore({
+        dir: join(base, name),
+        list: new Pins(pinBytes(files)),
+        fetcher: (async () => new Response('thumb')) as typeof fetch,
+      })
+    const cat = () => new Request('gladoffice-offline://img0.gladoffice.com/cat.webp')
+
+    const before = open('img3-without', without)
+    await before.setNoNetwork(true)
+    expect(before.status()).toMatchObject({
+      essentials: { bytes: 0 },
+      everything: { bytes: FULL.length },
+    })
+    expect((await before.serve(cat())).status).toBe(503)
+
+    const after = open('img3-with', withSite)
+    await after.download('essentials')
+    await after.setNoNetwork(true)
+    expect(after.status()).toMatchObject({
+      essentials: { bytes: 5, kept: 5 },
+      everything: { bytes: FULL.length + 5, kept: 5 },
+    })
+    expect(await (await after.serve(cat())).text()).toBe('thumb')
+  })
+
   it('Remove offline copy deletes only files named by a SHA-256', async () => {
     const dir = join(base, 'remove')
     mkdirSync(dir)

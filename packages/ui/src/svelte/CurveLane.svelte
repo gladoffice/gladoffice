@@ -17,6 +17,7 @@
     scale,
     label,
     text,
+    place,
     move,
     cursor,
     last = Infinity,
@@ -35,6 +36,8 @@
     scale: number
     label: string
     text: (value: number) => string
+    /** where a point is, in words: Left and Right change nothing else */
+    place: (at: number) => string
     /** what an arrow key moves a point by, in places */
     move: number
     /** where Enter on the lane adds a point */
@@ -207,7 +210,7 @@
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={point.value}
-        aria-valuetext={text(point.value)}
+        aria-valuetext="{place(point.at)}, {text(point.value)}"
         cx={x(point.at)}
         cy={y(point.value)}
         r="5"

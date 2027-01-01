@@ -395,6 +395,12 @@ export default {
   action_web: 'Neue Website',
   description_web: 'Websites und mobile Apps gestalten, Websites veröffentlichen',
   untitled_web: 'Unbenannte Website',
+  label_content: 'Website-Inhalte',
+  description_content:
+    'Artikel schreiben, Bilder austauschen, Word-Dateien importieren und auf Ihrer Website veröffentlichen',
+  label_tools: 'Werkzeuge',
+  description_tools:
+    'Stapelkonvertierung, Taschenrechner, QR-Codes, Kalender, Zeitfunktionen und mehr',
   label_movie: 'Video',
   action_movie: 'Neues Video',
   description_movie: 'Animierte Videos und Motion Graphics mit Zeitleiste und Ton',

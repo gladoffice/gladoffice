@@ -7,7 +7,12 @@
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { free, readF32, withAlloc, withUtf16, writeBytes } from './memory';
-import { fallbackFontFor, fallbackSegments, ensureFontsForText } from '../fonts/fallback';
+import {
+  ensureFontsForText,
+  fallbackFontFor,
+  fallbackSegments,
+  needsScriptFont,
+} from '../fonts/fallback';
 import { createBitmapImageObject, type DecodedImage } from '../text/pdfiumBitmapUtils';
 import { setCharcodesOn } from '../text/charcode/charcodeRegistry';
 
@@ -35,12 +40,6 @@ export interface TextStyle {
 }
 
 const FPDF_FONT_TRUETYPE = 2;
-
-/** Prepare subsets of the fallback programs for the supplied text. */
-export async function ensureFallbackFontBytes(text: string): Promise<Uint8Array | null> {
-  await ensureFontsForText(text);
-  return fallbackFontFor(text)?.bytes ?? null;
-}
 
 /** True when WinAnsi (base-14) can represent every character. */
 export function isLatin1(text: string): boolean {
@@ -165,31 +164,34 @@ export function createTextObject(
   }
   const alpha = Math.round(Math.max(0, Math.min(1, place.opacity ?? 1)) * (style.color.a ?? 255));
   m.FPDFPageObj_SetFillColor(obj, style.color.r, style.color.g, style.color.b, alpha);
-  // Measure at the origin, then place: shift so the requested anchor lands on
-  // the origin, rotate, translate to (x, y).
-  const b = objectBounds(doc, obj);
-  const width = b.right - b.left;
+  placeObjects(doc, [obj], place);
+  return obj;
+}
+
+/** Moves `objects`, drawn about a baseline at the origin, to where `place` wants them. */
+function placeObjects(doc: PdfDocument, objects: number[], place: TextPlacement): void {
+  const b = objectsBounds(doc, objects);
   const dx =
     place.anchor === 'center'
-      ? -(b.left + width / 2)
+      ? -(b.left + b.right) / 2
       : place.anchor === 'right'
         ? -b.right
         : -b.left;
-  const dy = place.vertical === 'middle' ? -(b.bottom + (b.top - b.bottom) / 2) : 0;
+  const dy = place.vertical === 'middle' ? -(b.bottom + b.top) / 2 : 0;
   const rad = ((place.rotation ?? 0) * Math.PI) / 180;
   const cos = Math.cos(rad);
   const sin = Math.sin(rad);
   // T = translate(x,y) · rotate · translate(dx,dy)  (applied to the object's own coordinates)
-  m.FPDFPageObj_Transform(
-    obj,
-    cos,
-    sin,
-    -sin,
-    cos,
-    place.x + dx * cos - dy * sin,
-    place.y + dx * sin + dy * cos,
-  );
-  return obj;
+  for (const obj of objects)
+    doc.m.FPDFPageObj_Transform(
+      obj,
+      cos,
+      sin,
+      -sin,
+      cos,
+      place.x + dx * cos - dy * sin,
+      place.y + dx * sin + dy * cos,
+    );
 }
 
 /** A text group with regional/rare-character fallback and a shared anchor. */
@@ -230,32 +232,45 @@ export function createTextObjects(
       );
       cursor += advance || objectBounds(doc, obj).right - cursor;
     }
-    const b = objectsBounds(doc, objects);
-    const dx =
-      place.anchor === 'center'
-        ? -(b.left + b.right) / 2
-        : place.anchor === 'right'
-          ? -b.right
-          : -b.left;
-    const dy = place.vertical === 'middle' ? -(b.bottom + b.top) / 2 : 0;
-    const rad = ((place.rotation ?? 0) * Math.PI) / 180;
-    const cos = Math.cos(rad),
-      sin = Math.sin(rad);
-    for (const obj of objects)
-      m.FPDFPageObj_Transform(
-        obj,
-        cos,
-        sin,
-        -sin,
-        cos,
-        place.x + dx * cos - dy * sin,
-        place.y + dx * sin + dy * cos,
-      );
+    placeObjects(doc, objects, place);
     return objects;
   } catch (error) {
     for (const obj of objects) m.FPDFPageObj_Destroy(obj);
     throw error;
   }
+}
+
+/** Draws the texts of one decoration on `doc`, as often as asked; `close` comes after the last. */
+export interface MarkTexts {
+  objects(text: string, place: Omit<TextPlacement, 'opacity'>): number[];
+  close(): void;
+}
+
+/** Prepares the fonts for `texts`, every one that will be drawn, in any script. */
+export async function markTexts(
+  doc: PdfDocument,
+  texts: string[],
+  style: TextStyle,
+  opacity = 1,
+): Promise<MarkTexts> {
+  const plain = texts.filter((text) => !isLatin1(text) && !needsScriptFont(text));
+  if (plain.length) await ensureFontsForText(plain.join(' '));
+  const others = [...new Set(texts.filter(needsScriptFont))];
+  const forms = others.length
+    ? await (await import('./script-marks')).scriptForms(doc, others, style, opacity)
+    : undefined;
+  return {
+    objects(text, place) {
+      const form = forms?.get(text);
+      if (!form) return createTextObjects(doc, text, style, { ...place, opacity });
+      const mark = doc.m.FPDF_NewFormObjectFromXObject(form);
+      if (!mark) throw new PdfError('INTERNAL', 'Cannot place the text of a mark');
+      doc.m.FPDFPageObj_Transform(mark, 1, 0, 0, 1, 0, -style.size);
+      placeObjects(doc, [mark], place);
+      return [mark];
+    },
+    close: () => forms?.forEach((form) => doc.m.FPDF_CloseXObject(form)),
+  };
 }
 
 interface RectStyle {

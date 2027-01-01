@@ -139,9 +139,9 @@ describe('findInDoc', () => {
     expect(texts(editor, 'HELLO')).toEqual(['Hello'])
   })
 
-  it('whole word respects CJK-adjacent and underscore boundaries', () => {
+  it('whole word respects underscore boundaries, and a CJK character beside a word is not part of it', () => {
     const editor = createEditor([para(`cat cats _cat ${CAT} cat${CAT} (cat)`)])
-    expect(texts(editor, 'cat', { wholeWord: true })).toHaveLength(2)
+    expect(texts(editor, 'cat', { wholeWord: true })).toHaveLength(3)
   })
 
   it('treats full-width text as half-width unless Match width is on', () => {
@@ -398,13 +398,13 @@ describe('regex find over characters outside the BMP', () => {
 
   it('ends when a whole-word match is rejected beside an emoji, and reads whole characters', () => {
     const editor = createEditor([para(`${EMOJI}x${EMOJI}xx ${EXT_B}x`)])
-    // the emoji is not a letter; the supplementary ideograph is
+    // neither the emoji nor the ideograph makes the letter beside it part of a longer word
     expect(texts(editor, '.x', { mode: 'regex', wholeWord: true })).toEqual([
       `${EMOJI}x`,
       'xx',
       `${EXT_B}x`,
     ])
-    expect(texts(editor, 'x', { mode: 'regex', wholeWord: true })).toEqual(['x'])
+    expect(texts(editor, 'x', { mode: 'regex', wholeWord: true })).toEqual(['x', 'x'])
   })
 
   it('still finds the emoji and ideograph themselves', () => {

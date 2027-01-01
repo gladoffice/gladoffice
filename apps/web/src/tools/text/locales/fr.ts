@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  views: 'Action à effectuer',
+  edit: 'Compter et modifier',
+  compare: 'Comparer',
+  text: 'Texte',
+  textHint: 'Saisissez ou collez un texte',
+  failed: 'L’opération a échoué : {error}',
+
+  words: 'Mots',
+  characters: 'Caractères',
+  charactersNoSpaces: 'Sans espaces',
+  sentences: 'Phrases',
+  paragraphs: 'Paragraphes',
+  lines: 'Lignes',
+  reading: 'Temps de lecture',
+
+  case: 'Casse',
+  upper: 'MAJUSCULES',
+  lower: 'minuscules',
+  title: 'Majuscule à chaque mot',
+  sentence: 'Majuscule en début de phrase',
+  sortUp: 'Trier de A à Z',
+  sortDown: 'Trier de Z à A',
+  duplicates: 'Supprimer les lignes en double',
+  empty: 'Supprimer les lignes vides',
+  trim: 'Retirer les espaces aux extrémités',
+  undo: 'Annuler',
+  noChange: 'Aucune modification à faire',
+
+  before: 'Avant',
+  after: 'Après',
+  compareHint: 'Saisissez un texte dans chaque champ pour voir les différences.',
+  same: 'Les deux textes sont identiques.',
+  differences: 'Différences',
+  linesChanged: 'Lignes modifiées : {count}',
+  linesRemoved: 'Lignes supprimées : {count}',
+  linesAdded: 'Lignes ajoutées : {count}',
+  removed: 'Supprimé',
+  added: 'Ajouté',
+  showUnchanged: 'Afficher les lignes inchangées ({count})',
+  showMore: 'Afficher plus',
+} satisfies Record<keyof typeof en, string>

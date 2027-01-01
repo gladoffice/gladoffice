@@ -268,6 +268,9 @@ export function chartAddFromVisual(chart: ChartVisualState): ChartAdd | null {
       ...(s.categoriesRef === undefined ? {} : { categoriesRef: s.categoriesRef }),
       ...(s.categoryFormat === undefined ? {} : { categoryFormat: s.categoryFormat }),
       ...(s.color === undefined ? {} : { color: s.color }),
+      ...(s.pointColors?.length
+        ? { pointColors: Object.fromEntries(s.pointColors.map((p) => [String(p.index), p.color])) }
+        : {}),
     })),
     ...(chart.legend === undefined ? {} : { legend: chart.legend }),
     ...(chart.dataLabels === undefined

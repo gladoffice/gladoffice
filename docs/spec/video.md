@@ -1376,7 +1376,9 @@ export is described (no licence text needed for a format).
     `data-volume`, `data-media-start`, fades; video elements as `<video muted>` clips, or
     `data-has-audio="true"` when their sound plays;
   - fonts as the HTML export writes them (embedded, our own files; no font request).
-  - What CSS keyframes cannot carry (text segments, generated pieces, masks drawn per
+  - Text played by letter or by word (2027-01-01) is split as in a Remotion project (13, Motion): a
+    `<span data-letter>` each, with keyframes of its own.
+  - What CSS keyframes cannot carry (text by lines or in clips, generated pieces, masks drawn per
     frame, count ups, strokes drawn along their length) is exported at its end state and
     listed in the notice. Music that would duck under the voice is named in a sentence of its
     own (`a HyperFrames export names the music that no longer ducks apart from the motion`).
@@ -1770,7 +1772,7 @@ keyframes.test.ts`, E2E `e2e/web/hyperframes.spec.ts`): `a two-scene video expor
 composition with root size and duration and a clip per scene`, `an element's time becomes
 a nested clip`, `motion is finite CSS keyframes local to its scene`, `audio clips export
 with volume, media start and fades`, `the export holds no script and no remote URL`,
-`what CSS cannot carry is listed`, `a composition with CSS animations imports as a scene
+`what CSS cannot carry is listed`, `text played by letter or by word has keyframes for each of them`, `a composition with CSS animations imports as a scene
 with timed elements and keyframes effects`, `scripts in an imported composition never
 run`, `a relative data-start resolves to the end of the clip it names`, `the keyframes
 effect samples its keyframes`, `an exported composition imports back with the same
@@ -3116,10 +3118,12 @@ needs a company licence otherwise; the generated README says so first.
   position (px or %), scale and rotation gets those as `interpolate(frame, [frames…],
 [values…], clamp)` on the scene's `useCurrentFrame()` (points on a straight line between
   their neighbours dropped), written as the same `opacity`, `translate`, `scale` and
-  `rotate` properties the keyframes write. Text played letter by letter (2026-12-31) whose letters
-  move only those, their own width and height, size, weight, underline or colour is written with a
-  `<span>` a letter, each with its own style (`export/remotion/letters.ts`). Anything else (clip paths,
-  filters, turns in perspective, squash, text by words or lines, pieces, parts, count ups) shows the element
+  `rotate` properties the keyframes write. A width or height that changes alone (`wh`) is a
+  `transform` after the element's own turn. Text played by letter (2026-12-31) or by word (2027-01-01)
+  whose letters move only those, their own width and height, size, weight, underline or colour is written
+  with a `<span>` each, with its own style (`export/remotion/letters.ts`); the effects by letters of one
+  text must all split it alike. Anything else (clip paths,
+  filters, turns in perspective, squash, text by lines or in clips, pieces, parts, count ups) shows the element
   statically for its window, as the markup draws it, and is listed as left out. A scene's
   transition is drawn as below.
 - **Transitions.** Without any transition the scenes chain as `<Sequence from
@@ -3220,7 +3224,8 @@ transition nothing draws cuts in over none() and is listed`, `click builds play 
 steps on the slide's frame`, `speaker notes become comments that no line of them can end`,
 `slides start on their own time's frame, as the sounds do`, `a deck's sounds play on the
 deck's clock`, `the deck's TSX type-checks and its tree matches the
-snapshot`; fly-through: `a fly-through's move becomes the slides' interpolated planes on the
+snapshot`; `letters.test.ts`: `by %s (inline: %s), %s is cut once`; `one-side.test.ts`: `a width or a height that changes alone is written along the
+sides of the shape, turned or not`; fly-through: `a fly-through's move becomes the slides' interpolated planes on the
 shared canvas`, `a stop without a board fills the frame at rest`, `a flat world is one layer
 under the slides, moved by the camera's inverse`, `zoom reveal fades the stop’s elements in
 as the camera arrives`, `a fly-through deck's world stills land in public/media`, `a flat

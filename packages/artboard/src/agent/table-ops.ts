@@ -9,6 +9,7 @@ import {
   createChart,
   has3D,
   setAxisTitle,
+  setChartColors,
   setChartPalette,
 } from '../chart/data'
 import { setParagraphs, setPlainText } from '../text/runs'
@@ -33,6 +34,7 @@ import {
   insertColumn,
   insertRow,
   mergeCells,
+  mergeWithRight,
   spanOwner,
   splitCell,
   TABLE_STYLES,
@@ -83,6 +85,10 @@ const series = z
   )
   .min(1)
   .max(LIMITS.chartSeries)
+const chartColors = z.union([
+  z.array(color).min(1).max(LIMITS.chartCategories),
+  z.record(z.string().regex(/^\d{1,3}$/), color),
+])
 const chartOptions = {
   title: label.nullable().optional().describe('null removes it'),
   legend: z.enum(['none', 'bottom', 'top', 'right', 'left']).optional(),
@@ -98,9 +104,12 @@ const chartOptions = {
     .optional()
     .describe('Chart elements › Axis titles; "" removes one'),
   palette: z
-    .enum(Object.keys(CHART_PALETTES) as [ChartPalette, ...ChartPalette[]])
+    .union([z.enum(Object.keys(CHART_PALETTES) as [ChartPalette, ...ChartPalette[]]), chartColors])
     .optional()
-    .describe('Chart colors: recolours every series (their own colours go)'),
+    .describe('Chart colors: recolours every series (their own colours go); a list as colors'),
+  colors: chartColors
+    .optional()
+    .describe('the series in order, repeated (a pie\'s slices), or single ones {"0":"#rrggbb"}'),
   // the style fields (docs/spec/editors.md, Charts › Style fields); null removes one
   lineWidth: z
     .number()
@@ -116,6 +125,13 @@ const chartOptions = {
     .nullable()
     .optional()
     .describe("corner radius as a fraction of a bar's thickness (0.5: round ends)"),
+  gapWidthPct: z
+    .number()
+    .min(CHART_STYLE_RANGES.gapWidthPct[0])
+    .max(CHART_STYLE_RANGES.gapWidthPct[1])
+    .nullable()
+    .optional()
+    .describe("gap between bars, % of a bar's thickness (150 without it; 50: thick bars)"),
   gridColor: color.nullable().optional().describe('the major gridlines (with gridlines on)'),
   fontSize: z
     .number()
@@ -129,6 +145,7 @@ const chartOptions = {
 const CHART_STYLE_FIELDS = [
   'lineWidth',
   'barRadius',
+  'gapWidthPct',
   'gridColor',
   'fontSize',
   'marker',
@@ -291,7 +308,9 @@ function chartData(
     data.grouping = op.grouping
   }
   if (op.style !== undefined) applyChartStyle(data, op.style)
-  if (op.palette !== undefined) setChartPalette(data, op.palette)
+  if (typeof op.palette === 'string') setChartPalette(data, op.palette)
+  const colors = op.colors ?? (typeof op.palette === 'string' ? undefined : op.palette)
+  if (colors) setChartColors(data, colors)
   for (const [axis, title] of Object.entries(op.axisTitles ?? {}))
     setAxisTitle(data, axis as 'category' | 'value', title)
   if (op.threeD && !has3D(data))
@@ -378,7 +397,7 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       if (op.kind.startsWith('delete') && count === 1)
         throw new OpError(`a table keeps at least one ${rows ? 'row' : 'column'}`)
       if (op.kind === 'insert-row') insertRow(t, op.index, op.before ? 'above' : 'below')
-      if (op.kind === 'insert-col') insertColumn(t, op.index, op.before ? 'left' : 'right')
+      if (op.kind === 'insert-col') insertColumn(t, op.index, op.before ? 'before' : 'after')
       if (op.kind === 'delete-row') deleteRow(t, op.index)
       if (op.kind === 'delete-col') deleteColumn(t, op.index)
       return { op: op.op, id: t.id }
@@ -388,7 +407,11 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       if (op.row >= t.rows.length || op.col >= t.columns.length)
         throw new OpError(`cell ${op.row},${op.col} is outside the table`, 'out_of_range')
       if (op.kind === 'split') splitCell(t, op.row, op.col)
-      else if (!mergeCells(t, op.row, op.col, op.kind === 'merge-right' ? 'right' : 'down'))
+      else if (
+        !(op.kind === 'merge-right'
+          ? mergeWithRight(t, op.row, op.col)
+          : mergeCells(t, op.row, op.col, 'down'))
+      )
         throw new OpError('only whole, unmerged neighbouring cells inside the table can merge')
       return { op: op.op, id: t.id }
     }
@@ -400,6 +423,9 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       // the Header row and Banded rows options, as Table Styles' checkboxes set them
       const look = { style: 'none' as const, header: false, banded: false, ...t.look }
       if (op.header !== undefined) look.header = op.header
+      // "none" draws no header row: the plain grid's shows that it is one
+      const filled = t.rows[0]?.cells.some((c) => c.fill)
+      if (op.header && look.style === 'none' && !op.style && !filled) look.style = 'light-grid'
       // a PowerPoint table's own option, which would win over the look
       if (op.header !== undefined && t.firstRow !== undefined) t.firstRow = op.header
       if (op.banded !== undefined) look.banded = op.banded

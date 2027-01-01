@@ -23,6 +23,7 @@
   } from '@gladoffice/site-content/list'
   import { isArticles, placesOf, takesFiles } from '@gladoffice/site-content/places'
   import { inView } from '@gladoffice/ui/in-view'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
@@ -333,6 +334,7 @@
 <div
   class="list"
   bind:this={element}
+  {@attach (node) => keepFocus(node)}
   ondragover={(event) =>
     takes && event.dataTransfer?.types.includes('Files') && event.preventDefault()}
   ondrop={(event) => {
@@ -419,9 +421,14 @@
       </div>
     </div>
   {/if}
-  {#if reading && read < files.length}
-    <p class="visually-hidden" role="status">{t('reading', { done: read, total: files.length })}</p>
-  {/if}
+  <!-- there before its words, or they are not read -->
+  <p class="visually-hidden" role="status">
+    {#if reading && read < files.length}
+      {t('reading', { done: read, total: files.length })}
+    {:else if !shown.length && (entries.length || fresh.length)}
+      {t('nothingFound')}
+    {/if}
+  </p>
 
   {#if table && shown.length}
     <table data-content-list>

@@ -2,19 +2,17 @@
 /**
  * The catalogue's setDocumentInfo op for a sound (docs/spec/audio.md, AI; docs/spec/
  * document-info.md, CLI and MCP): the project's tags, the common metadata and a sound's own
- * `album` and `date`, with the checks of every domain's setDocumentInfo. `./ops` merges it into
- * the catalogue; it commits with the rest of its batch as one undo step, so the editor, the
- * in-app agent, the live tab and the CLI set it the same way.
+ * `album` and `date`, with the checks of every domain's setDocumentInfo. It commits with the
+ * rest of its batch as one undo step, so the editor, the in-app agent, the live tab and the CLI
+ * set it the same way. `./ops` loads it with the batch that has the op: the editor's own
+ * commands never do, so its first open carries none of it (docs/spec/audio.md, Budgets).
  */
 import { METADATA_FIELDS, METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
-// the check alone: the editor's first open carries no catalog text (docs/spec/audio.md, Budgets)
-import { infoOpError } from '@gladoffice/gladformat/metadata-op-check'
+import { INFO_OP, infoOpError } from '@gladoffice/gladformat/metadata-op-check'
 import { OpError, type JsonSchema } from '@gladoffice/platform/op-catalog'
 import type { AudioDoc } from './model'
 import { LIMITS } from './project-fields'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
-
-export const META_OP = 'setDocumentInfo'
 
 /** a sound's own fields beside the common metadata */
 const OWN = {
@@ -22,7 +20,7 @@ const OWN = {
   date: 'the recording date as written, such as 2026-12-02',
 } as const
 
-const fields: Record<string, JsonSchema> = {
+export const INFO_FIELDS: Record<string, JsonSchema> = {
   ...Object.fromEntries(
     Object.entries(METADATA_JSON_SCHEMA.properties).map(([field, schema]) => {
       const { minLength: _, ...rest } = schema as JsonSchema & { minLength?: number }
@@ -45,13 +43,6 @@ const fields: Record<string, JsonSchema> = {
   ),
 }
 
-export const META_OPS = {
-  [META_OP]: {
-    group: 'info',
-    fields,
-  },
-}
-
 const NAMES = [...METADATA_FIELDS, ...Object.keys(OWN)]
 const INFO_OPTIONS = { extra: Object.keys(OWN) }
 
@@ -69,19 +60,19 @@ export function metaOpFault(op: Record<string, unknown>): string | undefined {
   // in UTF-16 units, as the common metadata's limits and the tag reader's cut count
   const long = Object.keys(OWN).find((f) => ((op[f] as string) ?? '').length > LIMITS.text)
   return long
-    ? `${META_OP}: ${long} is longer than ${LIMITS.text} UTF-16 units (a character outside the BMP counts two)`
+    ? `${INFO_OP}: ${long} is longer than ${LIMITS.text} UTF-16 units (a character outside the BMP counts two)`
     : undefined
 }
 
 /** One checked setDocumentInfo op on `doc`: its fields over the tags; the summary line. */
 export function applyMetaOp(doc: AudioDoc, op: Record<string, unknown>): string {
-  if (doc.infoLocked) throw new OpError(`${META_OP}: ${doc.infoLocked}`, 'op_rejected')
+  if (doc.infoLocked) throw new OpError(`${INFO_OP}: ${doc.infoLocked}`, 'op_rejected')
   const given = NAMES.filter((field) => op[field] !== undefined)
   const patch = Object.fromEntries(given.map((f) => [f, op[f]])) as ProjectMeta
   const meta = cleanProjectMeta({ ...doc.meta, ...patch })
   // the sound file takes all of it in place, or nothing is set (docs/spec/audio.md, Tags)
   const fault = doc.infoCheck?.(meta)
-  if (fault) throw new OpError(`${META_OP}: ${fault}`, 'op_rejected')
+  if (fault) throw new OpError(`${INFO_OP}: ${fault}`, 'op_rejected')
   doc.setMeta(meta)
   return `set the project's ${given.join(', ')}`
 }

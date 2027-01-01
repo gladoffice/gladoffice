@@ -179,7 +179,8 @@ the language menu's links and opens its submenus like the app`; (`e2e/web/site-p
   close button) fit inside it. The tab strip starts 2 px below the bar's top and reaches
   over the bar's 1 px bottom line, so a tab is the bar's height less 2 px: 43 px, 37 px, and
   44 px on touch screens. The logo is 22 px tall (20 px at 650 px and narrower; its mark
-  alone, where it shows only the mark, clipped at 18 px). The height is one variable on the
+  alone, where it shows only the mark, clipped at 18 px: from the left in right-to-left
+  languages too, as the logo itself is not mirrored). The height is one variable on the
   root, `--shell-bar-height` (`apps/web/src/topbar.css`), and everything under the bar reads
   it, never a number: the menus' max heights, the toast (One editor toast, below), the style
   site's `--bar-height` and the developer docs' sticky contents. The macOS traffic lights are
@@ -414,9 +415,10 @@ both themes` (`e2e/web/site-pages.spec.ts`).
   | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
   | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
-  | Batch convert | red / blue  | `#0369A1`     | `#075985`    | `#38BDF8`    | `#7DD3FC`   |
+  | Tools         | red / blue  | `#0369A1`     | `#075985`    | `#38BDF8`    | `#7DD3FC`   |
 
-  **Batch convert is the logo's red and blue** (owner, 2026-11-17): its tile is split
+  **Tools and Batch convert are the logo's red and blue** (owner, 2026-11-17; the card is Tools since
+  2027-01-01, the tokens keep the name `--kind-convert-*`): the tile is split
   diagonally into two triangles, a hard split and no blend, the logo's coral `#FF5A5F` in
   the top-left triangle and its sky `#0EA5E9` in the bottom-right one
   (`--kind-convert-tile`: `linear-gradient(135deg, var(--brand-coral) 50%,
@@ -427,10 +429,7 @@ var(--brand-sky) 50%)`). The tile takes the logo kit's own values (`--brand-cora
   colour is needed (the card's hover border, the accent) it takes the logo blue:
   `--kind-convert` is `--brand-sky` in both themes, and the accents in the table are the
   sky's family, a shade darker in light (`#0369A1`) and the logo's dark-theme ring
-  (`#38BDF8`) in dark, so they read as text. Its glyph is our own (icons.ts,
-  `convertArcs`): two semicircular arcs with a gap at each side, the upper one going over and
-  pointing forward (down on the right), the lower one coming back (up on the left), each
-  with its own arrowhead, so it does not read as a browser reload. Other viewers stays
+  (`#38BDF8`) in dark, so they read as text. Its glyph is a wrench (Lucide). Other viewers stays
   neutral. Test: `Batch convert is split diagonally into the logo red and blue, with a blue
 fallback in both themes`
   (`apps/web/tests/kind-colours.test.ts`).
@@ -2562,7 +2561,7 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   then leaves a drop to it only when every dropped file is of those types, and any other
   drop opens as before. Docs' page is such a zone for the pictures it inserts at the drop
   point (PNG, JPEG, GIF, WebP; editors.md, Docs); a document dropped on it still opens in
-  its own tab. The Sheets grid is one for PNG, JPEG and GIF, at the cell under the pointer,
+  its own tab. The Sheets grid is one for PNG, JPEG, GIF, WebP and AVIF, at the cell under the pointer,
   several pictures one row and column further each (each opened in a tab until 2026-12-24).
   Acceptance:
   `shell drop overlay lets a drop reach a file drop zone`
@@ -2665,7 +2664,10 @@ saved` (`e2e/web/stale-chunk.spec.ts`).
       for offline use like the likely parts, and follow every rule of the idle preload:
       unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
 preload fetches the on-use parts of open editors first`, `an editor's on-use files
-are prefetched for offline use and not part of its opening`).
+are prefetched for offline use and not part of its opening`). The player of PowerPoint's own
+      animations is such a part of Slides and Design (2027-01-01; `Slides and Design open without
+the player of PowerPoint's own animations, and keep it offline`,
+      `apps/web/tests/editor-preload.test.ts`).
     - A worker script is an emitted file that the build puts on every list whose code
       names it. One that an editor starts only on use is listed with its reason
       (`workersOnUse` in its `kindBuild` entry) and is one of its on-use parts, never part
@@ -2906,6 +2908,11 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   catalogue does not know, or a piece that cannot load, leaves Home with a notice
   (`musicPieceNotFound`). Test: `a music new link may name a library piece`
   (`apps/web/tests/new-links.test.ts`).
+- **A website with articles** (decision 2027-01-01). `#/new/site?project=astro` (or `hugo`) opens a
+  blank website with its standard pages on and that project set for Publish (site-content.md, 1);
+  the template gallery takes the same `project` (libraries.md, 1). Another value, or another type, is a
+  plain new document. Test: `a website new link may name the project it is published as`
+  (`apps/web/tests/new-links.test.ts`).
 - **Libraries** (owner, 2026-11-18): `#/new/image?library`, `#/new/svg?assets` and
   `#/new/audio?sounds` are rewritten to the library addresses `#/image-lib`, `#/svg-lib` and
   `#/sound-lib` (libraries.md, 1); the two items below describe them before that change.
@@ -2934,25 +2941,59 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
   `/new opens Home`, `a viewer's new link without a click opens the Other viewers/editors page`.
 
+## Website content card (decision 2027-01-01)
+
+- **The card.** "Website content" (`label_content`, `description_content` "Write articles, change
+  pictures, import Word files, publish to your website"), a link to the content manager
+  ([site-content.md](site-content.md), 1), directly after Website & App. Its glyph is a newspaper on
+  Website & App's green. No format bubbles, no template count; Hide and Move like the other cards.
+- **Only with a website.** The card is there only while this device knows a website
+  (`knownSites()`); everybody else's Home stays as it is. It comes in when Home is shown again after a
+  website was opened or published, without a reload, and at once after that happened in another browser
+  tab (the `storage` event).
+- **One website** opens at once, at its list (`contentRoute`); more open "Your websites".
+- **In the registry.** Its entry of `homePageCards` has `after: 'web'`, its place among the create
+  cards, and `needs: 'website'`, its condition. `pageCards()` (`apps/web/src/page-cards.ts`) gives the
+  page cards this device has now, each with the address it opens; Home, its hidden items, the
+  layout's card list and the command palette (after the New entries, before Tools) read that.
+  A saved layout keeps its order and gets the card after Website & App, wherever that stands.
+- Tests: `a page card that needs a website is there once one is known, after Website & App`,
+  `a layout with its own order gets Website content after Website & App`
+  (`apps/web/tests/home-layout.test.ts`), `Website content comes in when Home is shown again after a
+website was connected` and `Home shows a website that another browser tab connected`
+  (`apps/web/tests/components/home.test.ts`), `the command palette offers Website
+content once a website is known` (`apps/web/tests/components/command-palette.test.ts`), `palette Website
+content, Tools, Batch convert and a tool leave the editor for their page` (`command-palette-run.test.ts` there); E2E `Home has
+Website content once a website is known, and it opens its list` (`e2e/web/site-content.spec.ts`).
+
+## Tools card (decision 2027-01-01)
+
+- **The card.** The last create card, after Other viewers/editors: **Tools** (`label_tools`,
+  `description_tools` "Batch convert, calculator, QR codes, calendar, time tools, etc."; a card that
+  is too narrow cuts it off), a link to `#/tools` ([tools.md](tools.md)). Its tile is the **logo's red
+  and blue, split diagonally**, with a wrench (Kind colours, above). No format bubbles, no template
+  count; Hide and Move like the other cards.
+- **It was Batch convert** (until 2027-01-01): a saved layout that names `convert` has Tools in the same
+  place, hidden if Batch convert was (`renamed-kinds.ts`); a layout saved before either existed gets it
+  after Other viewers/editors.
+- **Page cards.** Other viewers/editors, Tools and Website content (above): each is one entry of
+  `homePageCards` in `apps/web/src/home-cards.ts` (`id`, `route`, `icon`), which Home, its hidden-items
+  list, the layout's card list (`home-layout.ts`) and the command palette read; nothing else names them
+  one by one.
+- Tests: `Home ends with Other viewers/editors and Tools, both page cards from the registry`
+  (`apps/web/tests/components/home.test.ts`), `the page cards are registry entries`
+  (`apps/web/tests/shell-registry.test.ts`), `a layout saved with Batch convert has Tools in its place,
+hidden if it was`, `a layout saved before Tools gets it after Other viewers/editors`
+  (`apps/web/tests/home-layout.test.ts`).
+
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
-- **Home card.** The last create card, after Other viewers/editors: **Batch convert** (`label_convert`,
-  `description_convert` "Convert many files at once: documents, sheets, images, sound and
-  more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
-  diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
-  colours below). No format
-  bubbles, no template count; Hide and Move like the other cards; a layout saved before it
-  existed gets it after Other viewers/editors. Other viewers/editors and Batch convert are the two **page
-  cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
-  `route`, `icon`), which Home, its hidden-items list, the layout's card list
-  (`home-layout.ts`) and the command palette read; nothing else names them one by one.
-- **Command palette.** "Batch convert" (`label_convert`) after the New entries goes to
-  `#/convert`. (The command palette list above gains it.)
+- **Reached** from the largest tile of Tools, files dropped there, and "Batch convert"
+  (`label_convert`) in the command palette; until 2027-01-01 it had a card of its own.
 - **The page** (`#/convert`; conversions.md, 10): shown in Home's place like the Other viewers
-  page, with a Back to Home link and the heading "Batch convert"; its component, runner and
-  data load the first time it opens. Its address follows the links-to-routes rule: the card
-  and the palette entry are `<a href="#/convert">` handled in-app only for an unmodified
-  primary click (`plainClick`).
+  page, with a link back to Tools and the heading "Batch convert"; its component, runner and
+  data load the first time it opens. Its address follows the links-to-routes rule: the tile is an
+  `<a href="#/convert">` handled in-app only for an unmodified primary click (`plainClick`).
 - **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
   `to` preselects One format for all with that target, `from` limits Add files. Help
   pages link to it.
@@ -2971,11 +3012,9 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   exact-path matching), the deploy check and the service worker's offline navigation do the
   same (`apps/web/STATIC-HOSTING.md`).
 - **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
-- Tests: `Home ends with Other viewers/editors and Batch convert, both page cards from the
-registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
-entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
-gets it after Other viewers/editors` (`apps/web/tests/home-layout.test.ts`), `the command palette
-offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
+- Tests: `the command palette offers Tools, Batch convert, every tool and every shortcut`
+  (`apps/web/tests/components/command-palette.test.ts`), `the page starts with the files dropped on the
+Tools page, once`, `the way back leads to Tools` (`apps/web/tests/components/convert-page.test.ts`), `the convert
 route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
   `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
 not` (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
@@ -4219,8 +4258,8 @@ keep their own controls in the top bar.
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Region** (owner decision, 2026-12-07): the shared Select, named by the section's
   heading, of every region `Intl.DisplayNames` names (the two-letter codes, less groupings
-  such as EU and UN), each by its name in the interface language and sorted by it, so we
-  translate no region name (`gladoffice.ui.region` = the code; `@gladoffice/platform/region`).
+  such as EU and UN), each by its name in the interface language and sorted by it
+  (i18n.md, Names of countries and regions; `gladoffice.ui.region` = the code; `@gladoffice/platform/region`).
   By default nothing is stored and the region follows the system: in the desktop app the
   operating system's regional format (the `system_region` command, read at startup:
   Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;
@@ -4317,7 +4356,8 @@ Region choice storage refused`.
     `settings.json` and the documents of the browser's storage, each as its bytes and a
     small JSON of its metadata: the recent files' copies (`documents/files/`) and the
     recovery copies of unsaved documents (`documents/recovery/`); never the file handles.
-    Its estimated size, of the stored copies only, shows beside the checkbox. A recent file
+    Its estimated size, of the stored copies only, shows beside the checkbox (`a choice of two
+lines stands beside its checkbox on a narrow screen`). A recent file
     kept on disk only (`away`) is read from there when the browser may do so without asking;
     after the export a notice that stays says how many were left out (`settingsExportLeftOut`)
     (moved, deleted, or not to be read without asking) and how to get them in. Only leave to
@@ -4768,6 +4808,31 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 it shows, so the page around it dims` (`packages/ui/tests/modal.test.ts`), `an empty
 design's Choose a template opens the library over the whole window`
   (`e2e/web/editor-template-library.spec.ts`).
+- **Right to left.** In Arabic and Hebrew an icon that points back, on, or into a closed branch is
+  turned round (`mirrors` of `@gladoffice/ui/svelte/Icon.svelte`), rows and menu items start at the
+  right (`text-align: start`, never `left`, in the chrome), nested rows are indented from there, and
+  the left and right arrow keys follow what is on the screen. An arrow about the document (indent,
+  move in a row, merge or insert at a side) follows the document's direction, an arrow about the
+  interface (back, on, into a branch, the show's Next) the interface's; the key goes where its arrow
+  points (`an arrow about the document follows the document, whatever the interface`, `a closed
+group opens with the key its chevron points to`,
+  `packages/artboard/src/components/panels/right-to-left.test.ts`; `in a right-to-left interface Left
+is next, as its arrow points`, `packages/artboard/src/components/show/tools.test.ts`). A file name on a tab or in a list keeps
+  its own direction (`<bdi>`: "2026.docx", not "docx.2026"; `a tab’s file name keeps its own
+direction`, `apps/web/tests/components/tab-saving.test.ts`). The text arrows ‹ and › are turned by
+  the browser itself and need no rule (`a submenu’s › is turned by the browser alone, never a second
+time`). Keys ("Ctrl + ← ↑ → ↓") and the letters inside an icon stay left to right. Acceptance:
+  `an icon that points on is turned round right to left` (`packages/ui/tests/icon-mirrors.test.ts`),
+  `keys keep their order in a right-to-left language`,
+  `the letters inside a ribbon icon are placed from the left in every language`,
+  `rows of the chrome start at the side the language starts at`,
+  `a document’s printed page keeps its margins in a right-to-left interface`,
+  `a slide drawn smaller than it is keeps its place in a right-to-left interface`
+  (`packages/ui/tests/right-to-left-css.test.ts`),
+  `code runs left to right in every language, prose follows the interface`
+  (`apps/code/tests/mount.test.ts`),
+  `left and right change places right to left, the rows keep their order`
+  (`packages/ui/tests/color-palette.test.ts`).
 - **One UI font.** Every editor's chrome, the shell bar, the File row and tooltips use
   `var(--font-ui)`; no editor names its own stack ('Segoe UI' first, Inter first or Arial
   first). Form controls take `font: inherit`, so none falls back to the browser's Arial.
@@ -5438,7 +5503,7 @@ command-search.md, which replaced the design editor's own Commands palette on 20
 the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards and for the Subtitle editor, in Home's order, with the
-card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
+card's name and action, then Website content where a website is known (Website content card, above), Tools, Batch convert, and each tool and shortcut of the Tools page ([tools.md](tools.md)) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language,
 and one AI entry, "Open AI assistant" or "Close AI assistant", which does what the AI button

@@ -21,6 +21,7 @@ import {
   type ChartStateEdit,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { chartColorEdit } from '@gladoffice/xlsx-gateway/glad/chart-colors'
 import { withCategoryFormat } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
 import { plotsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-plot'
@@ -50,6 +51,8 @@ import { findPivotAt, findPivotAtSelection, type PivotActionContext } from './pi
 import { replotted } from './pivot-chart-replot'
 import { pivotCaption, readPivotDefinition, sheetPivots, shownDefinition } from './sheet-pivots'
 import {
+  PICTURE_MAX_BYTES,
+  PICTURE_MEDIA_TYPES,
   pictureFileProblem,
   pictureMediaType,
   pointInRect,
@@ -68,7 +71,7 @@ import {
 import { activeSheetTarget, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
 import { clearVisualSelection } from './visual-state'
-import { blobToDataUrl } from '@gladoffice/platform/base64'
+import { blobToDataUrl, bytesToDataUrl, dataUrlBytes } from '@gladoffice/platform/base64'
 
 /** The App refs/state the visual-insert actions need; built fresh per call. */
 export interface VisualActionContext {
@@ -498,28 +501,36 @@ export async function buildAiChartEdit(
   workbook: ReturnType<UniverRuntime['univerAPI']['getActiveWorkbook']>,
   op: EditChartOperation,
 ): Promise<ChartEditData> {
-  const { op: _, chartPath, seriesData, switchRowColumn, ...edit } = op
-  if (!seriesData && !switchRowColumn) return edit
+  const { op: _, chartPath, seriesData, switchRowColumn, colors, ...edit } = op
+  if (!seriesData && !switchRowColumn && !colors) return edit
   const runtime = ctx.univerRef.current
   const visual = [...state.file.visuals, ...state.editJournal.visualAdds].find(
     (candidate) => candidate.chartPath === chartPath || candidate.id === chartPath,
   )!
   const chart = applyChartStateEdit(visual.chart!, state.editJournal.chartEdits.get(chartPath))
   // renames and repoints, or the whole set when a series is added or removed (sheets-core)
-  const seriesEdit = await seriesDataEdit(
-    chart.series,
-    op,
-    (range, sheetId) => {
-      const ref =
-        sheetId === undefined
-          ? range
-          : absRangeRef(workbook!.getSheetBySheetId(sheetId)!.getSheetName(), range)
-      // Sidecar-backed read: streamed-out cells read as empty from the grid.
-      return readChartRangeVector(state, runtime!, chartPath, ref)
-    },
-    (n) => t('appSeriesN', { n }),
-  )
-  return { ...edit, ...seriesEdit }
+  const seriesEdit: Partial<Awaited<ReturnType<typeof seriesDataEdit>>> =
+    seriesData || switchRowColumn
+      ? await seriesDataEdit(
+          chart.series,
+          op,
+          (range, sheetId) => {
+            const ref =
+              sheetId === undefined
+                ? range
+                : absRangeRef(workbook!.getSheetBySheetId(sheetId)!.getSheetName(), range)
+            // Sidecar-backed read: streamed-out cells read as empty from the grid.
+            return readChartRangeVector(state, runtime!, chartPath, ref)
+          },
+          (n) => t('appSeriesN', { n }),
+        )
+      : {}
+  const drawn = 'seriesSet' in seriesEdit ? applyChartStateEdit(chart, seriesEdit) : chart
+  return {
+    ...edit,
+    ...seriesEdit,
+    ...(colors && chartColorEdit(drawn, colors, op.chartType)),
+  }
 }
 
 /// AI add_image: same visual pipeline as the picker-based insert, sized
@@ -656,6 +667,7 @@ export async function insertAiChartVisual(
     chartType: op.chartType,
     dataRange: op.dataRange,
     columns: op.columns,
+    colors: op.colors,
     title: op.title,
     anchorCell: op.anchorCell,
     values,
@@ -753,7 +765,7 @@ export function handleInsertPicture(
   if (file) return read(file)
   const input = document.createElement('input')
   input.type = 'file'
-  input.accept = 'image/png,image/jpeg,image/gif'
+  input.accept = [...PICTURE_MEDIA_TYPES].join(',')
   input.onchange = () => {
     if (input.files?.length) read(input.files[0]!)
   }
@@ -765,10 +777,20 @@ export function handleInsertPicture(
       ctx.setMessage(t(problem === 'too-large' ? 'appPictureTooLarge' : 'appPictureBadType'))
       return
     }
-    const mediaType = pictureMediaType(file.type)
+    let mediaType = pictureMediaType(file.type)
     // an unreadable file inserts nothing
     void blobToDataUrl(file).then(
       async (read) => {
+        if (mediaType === 'image/webp' || mediaType === 'image/avif') {
+          // Excel files hold PNG or JPEG (docs/spec/architecture.md, Office compatibility on save)
+          const { officePicture } = await import('@gladoffice/ooxml-repair/pictures')
+          const drawn = await officePicture(dataUrlBytes(read), mediaType)
+          if (!drawn) return ctx.setMessage(t('appImageNotLoaded', { path: file.name }))
+          // a PNG is often many times its AVIF, and the save takes no larger picture
+          if (drawn.bytes.length > PICTURE_MAX_BYTES) return ctx.setMessage(t('appPictureTooLarge'))
+          mediaType = drawn.mime
+          read = bytesToDataUrl(drawn.bytes, mediaType)
+        }
         // without its camera data (docs/spec/office-hidden-data.md)
         const { stripPictureUrl } = await import('@gladoffice/ooxml-repair/picture')
         const dataUrl = stripPictureUrl(read)

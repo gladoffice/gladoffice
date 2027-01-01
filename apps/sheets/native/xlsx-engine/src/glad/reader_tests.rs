@@ -42,6 +42,23 @@ fn excel_fixture_cell_font_effects_reach_the_wire() {
 }
 
 #[test]
+fn a_sheet_tells_that_it_hides_zeros() {
+    let wire = |view: &str| {
+        let sheet = format!(
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews>{view}</sheetViews><sheetData/></worksheet>"#
+        );
+        let mut entries = rich_data_fixture_entries();
+        entries.retain(|(name, _)| *name != "xl/worksheets/sheet1.xml");
+        entries.push(("xl/worksheets/sheet1.xml", &sheet));
+        let (_dir, path) = open_fixture(&entries);
+        let book = WorkbookSessions::new().open(&path).unwrap();
+        serde_json::to_value(&book.sheets[0]).unwrap()["showZeros"].clone()
+    };
+    assert_eq!(wire(r#"<sheetView showZeros="0"/>"#), false);
+    assert!(wire("<sheetView/>").is_null());
+}
+
+#[test]
 fn a_sheet_tells_its_active_cell_and_where_its_view_starts() {
     let view = |views: &str, after: &str| {
         let sheet = format!(
@@ -77,6 +94,27 @@ fn a_sheet_tells_its_active_cell_and_where_its_view_starts() {
     assert_eq!(
         view(&format!("{scrolled}{second}"), ""),
         (Some((44, 11, 39, 9)), false)
+    );
+}
+
+#[test]
+fn a_workbook_with_two_windows_opens_on_the_sheet_of_the_first() {
+    let active = |windows: &str| {
+        let workbook = format!(
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews>{windows}</bookViews><sheets><sheet name="A" sheetId="1" r:id="rId1"/><sheet name="B" sheetId="2" r:id="rId1"/></sheets></workbook>"#
+        );
+        let mut entries = rich_data_fixture_entries();
+        entries.retain(|(name, _)| *name != "xl/workbook.xml");
+        entries.push(("xl/workbook.xml", &workbook));
+        let (_dir, path) = open_fixture(&entries);
+        WorkbookSessions::new().open(&path).unwrap().active_tab
+    };
+    assert_eq!(active(r#"<workbookView activeTab="1"/>"#), 1);
+    // a window on the first sheet does not name it
+    assert_eq!(active(r#"<workbookView/><workbookView activeTab="1"/>"#), 0);
+    assert_eq!(
+        active(r#"<workbookView activeTab="1"/><workbookView activeTab="0"/>"#),
+        1
     );
 }
 
@@ -410,6 +448,42 @@ fn imports_excel_above_average_attributes() {
     assert_eq!(averages[0]["stdDev"], 0);
     assert_eq!(averages[1]["aboveAverage"], false);
     assert_eq!(averages[1]["stdDev"], 1);
+}
+
+#[test]
+fn a_format_of_the_extension_list_alone_comes_after_those_of_the_sheet() {
+    let rules = conditional_rules_of(
+        r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>
+<conditionalFormatting sqref="B1"><cfRule type="dataBar" priority="1"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{1}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings>
+<x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" priority="1" id="{1}"><x14:dataBar/></x14:cfRule><xm:sqref>B1</xm:sqref></x14:conditionalFormatting>
+<x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="expression" priority="3" stopIfTrue="1" id="{2}"><xm:f>A1&lt;&gt;Data!B1</xm:f><x14:dxf><font><b/></font><fill><patternFill><bgColor theme="4"/></patternFill></fill></x14:dxf></x14:cfRule><xm:sqref>A1:A3 C1</xm:sqref></x14:conditionalFormatting>
+<x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="iconSet" priority="2" id="{3}"><x14:iconSet showValue="0" custom="1"><x14:cfvo type="percent"><xm:f>0</xm:f></x14:cfvo><x14:cfvo type="num" gte="0"><xm:f>5</xm:f></x14:cfvo><x14:cfvo type="formula"><xm:f>$D$1</xm:f></x14:cfvo><x14:cfIcon iconSet="3Flags" iconId="1"/></x14:iconSet></x14:cfRule><xm:sqref>D1:D3</xm:sqref></x14:conditionalFormatting>
+<x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="expression" priority="4" id="{4}"><xm:f>A1</xm:f></x14:cfRule><xm:sqref>A:A</xm:sqref></x14:conditionalFormatting>
+</x14:conditionalFormattings></ext></extLst></worksheet>"#,
+    );
+    let rules = rules
+        .iter()
+        .map(|rule| serde_json::to_value(rule).unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(rules.len(), 3);
+    assert!(rules[0].get("dxf").is_none() && rules[0].get("icons").is_none());
+    let (format, icons) = (&rules[1], &rules[2]);
+    assert_eq!(format["ranges"].as_array().unwrap().len(), 2);
+    assert_eq!(format["formulas"], serde_json::json!(["A1<>Data!B1"]));
+    assert_eq!(format["stopIfTrue"], true);
+    assert_eq!(format["dxf"]["bold"], true);
+    assert_eq!(format["dxf"]["fillColor"], "#4F81BD");
+    assert_eq!(icons["priority"], 2);
+    assert_eq!(icons["showValue"], false);
+    assert_eq!(
+        icons["cfvos"][1],
+        serde_json::json!({"kind": "num", "value": "5", "gte": false})
+    );
+    assert_eq!(
+        icons["icons"],
+        serde_json::json!([{"set": "3Flags", "id": 1}])
+    );
 }
 
 #[test]

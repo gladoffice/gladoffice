@@ -4,49 +4,49 @@
 
 ## Repository layout
 
-| Path                       | What                                                                                                                                                                                                                                         | License          |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest; the document kinds and Home cards are one data registry (`src/shell-registry.ts`, Shell registry); the build is composed from `config/*.ts`                                      | Apache-2.0       |
-| `apps/docs`                | Word editor UI (Svelte). Its core is `packages/docs-core`                                                                                                                                                                                    | Apache-2.0       |
-| `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`, with a Svelte chrome                                                                                                                                                        | Apache-2.0       |
-| `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                                                                                       | Apache-2.0       |
-| `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                                            | Apache-2.0       |
-| `apps/audio`               | Audio editor (Svelte 5) on `packages/audio-core` ([audio.md](audio.md))                                                                                                                                                                      | Apache-2.0       |
-| `apps/subtitles`           | Subtitle editor (Svelte 5): cues, timing, a linked video or sound ([subtitles.md](subtitles.md), 9), on `packages/subtitles-core`                                                                                                            | Apache-2.0       |
-| `apps/scene3d`             | 3D editor (Svelte 5), behind `FEATURE_3D`, on `packages/scene3d-core` and `packages/model-library` ([scene3d.md](scene3d.md))                                                                                                                | Apache-2.0       |
-| `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                                                                                 | Apache-2.0       |
-| `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                                                                                     | Apache-2.0       |
-| `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                             | Apache-2.0       |
-| `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                                             | Apache-2.0       |
-| `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                                             | Apache-2.0       |
-| `packages/gladformat`      | Package plumbing the git-friendly formats share (`.gladdoc`, `.gladsheet`): XML reader and canonical writer, deterministic ZIP, OPC relationships, stable JSON, conflict lines                                                               | Apache-2.0       |
-| `packages/gladdoc`         | The `.gladdoc` codec: a Word package as git-friendly text and back ([gladdoc.md](gladdoc.md))                                                                                                                                                | Apache-2.0       |
-| `packages/gladsheet`       | The `.gladsheet` codec and check: an Excel package as git-friendly text and back ([gladsheet.md](gladsheet.md))                                                                                                                              | Apache-2.0       |
-| `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas; one package in three layers (model, runtime, UI; Artboard layers) that reaches templates, PowerPoint, SVG and the image editor only through host capabilities | Apache-2.0       |
-| `packages/templates`       | The design editor's template library, validator (its rules live in the artboard model, `src/template-rules/`), search index, JSON Schema (`schema/template.json`)                                                                            | MIT              |
-| `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md))                           | Apache-2.0       |
-| `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary; `./mobile` holds share, persistent storage and background work for a phone shell ([mobile.md](mobile.md))                                                        | Apache-2.0       |
-| `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                                                                                    | Apache-2.0       |
-| `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                 | Apache-2.0       |
-| `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                          | Apache-2.0       |
-| `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                               | Apache-2.0       |
-| `packages/pdf-vector`      | The vector art of a PDF page or an Illustrator `.ai` as SVG the SVG editor imports as shapes, read with PDFium and pdf-lib                                                                                                                   | Apache-2.0       |
-| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognize text: the tesseract.js driver and its own-origin files, loaded on use                                                                                       | Apache-2.0       |
-| `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                     | Apache-2.0       |
-| `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                         | Apache-2.0       |
-| `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                             | Apache-2.0       |
-| `packages/cli`             | `gladoffice` npm package and the agent connector: Node CLI, MCP server and browser relay for outside agents ([agent-connector.md](agent-connector.md))                                                                                       | Apache-2.0 + MIT |
-| `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                                                                           | Apache-2.0       |
-| `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                                                                                     | Apache-2.0       |
-| Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is                                                           | Apache-2.0       |
-| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                                                                                     | Apache-2.0       |
-| `apps/desktop`             | Electron shell around the static build, its Rust through a napi-rs addon ([desktop-electron.md](desktop-electron.md))                                                                                                                        | Apache-2.0       |
-| `apps/mobile`              | The phone app's Tauri crate, on the desktop app's core crate ([mobile.md](mobile.md))                                                                                                                                                        | Apache-2.0       |
-| `apps/extension`           | GladOffice Bridge, the browser extension ([browser-bridge.md](browser-bridge.md))                                                                                                                                                            | Apache-2.0       |
-| `packages/image-editor`    | The image editor (Svelte 5), its codecs and the picture steps of Batch convert ([image-editor.md](image-editor.md))                                                                                                                          | Apache-2.0       |
-| `packages/pptx-artboard`   | PowerPoint files to and from the Slides editor's model ([pptx-mapping.md](pptx-mapping.md))                                                                                                                                                  | Apache-2.0       |
-| Viewers                    | `viewer-kit` (the frame) and `viewer-archive`, `-cad`, `-calendar`, `-email`, `-font`, `-hex`, `-model`, `-notebook`, `-paged`, `-video`; `ebook`; `djvu` (the decoder) ([viewers.md](viewers.md))                                           | Apache-2.0       |
-| Other packages             | `annotate`, `cloud-storage`, `cutout`, `diagram-core`, `geo`, `heavy-files`, `living-photo`, `math-latex`, `music-library`, `ooxml-repair`, `pipelines`, `site-content`, `stt`, `trace-wasm`, `tts`, `tts-ui`: each README says what it is   | Apache-2.0       |
+| Path                       | What                                                                                                                                                                                                                                                     | License          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest; the document kinds and Home cards are one data registry (`src/shell-registry.ts`, Shell registry); the build is composed from `config/*.ts`                                                  | Apache-2.0       |
+| `apps/docs`                | Word editor UI (Svelte). Its core is `packages/docs-core`                                                                                                                                                                                                | Apache-2.0       |
+| `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`, with a Svelte chrome                                                                                                                                                                    | Apache-2.0       |
+| `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                                                                                                   | Apache-2.0       |
+| `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                                                        | Apache-2.0       |
+| `apps/audio`               | Audio editor (Svelte 5) on `packages/audio-core` ([audio.md](audio.md))                                                                                                                                                                                  | Apache-2.0       |
+| `apps/subtitles`           | Subtitle editor (Svelte 5): cues, timing, a linked video or sound ([subtitles.md](subtitles.md), 9), on `packages/subtitles-core`                                                                                                                        | Apache-2.0       |
+| `apps/scene3d`             | 3D editor (Svelte 5), behind `FEATURE_3D`, on `packages/scene3d-core` and `packages/model-library` ([scene3d.md](scene3d.md))                                                                                                                            | Apache-2.0       |
+| `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                                                                                             | Apache-2.0       |
+| `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                                                                                                 | Apache-2.0       |
+| `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                                         | Apache-2.0       |
+| `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                                                         | Apache-2.0       |
+| `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                                                         | Apache-2.0       |
+| `packages/gladformat`      | Package plumbing the git-friendly formats share (`.gladdoc`, `.gladsheet`): XML reader and canonical writer, deterministic ZIP, OPC relationships, stable JSON, conflict lines                                                                           | Apache-2.0       |
+| `packages/gladdoc`         | The `.gladdoc` codec: a Word package as git-friendly text and back ([gladdoc.md](gladdoc.md))                                                                                                                                                            | Apache-2.0       |
+| `packages/gladsheet`       | The `.gladsheet` codec and check: an Excel package as git-friendly text and back ([gladsheet.md](gladsheet.md))                                                                                                                                          | Apache-2.0       |
+| `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas; one package in three layers (model, runtime, UI; Artboard layers) that reaches templates, PowerPoint, SVG and the image editor only through host capabilities             | Apache-2.0       |
+| `packages/templates`       | The design editor's template library, validator (its rules live in the artboard model, `src/template-rules/`), search index, JSON Schema (`schema/template.json`)                                                                                        | MIT              |
+| `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md))                                       | Apache-2.0       |
+| `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary; `./mobile` holds share, persistent storage and background work for a phone shell ([mobile.md](mobile.md))                                                                    | Apache-2.0       |
+| `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                                                                                                | Apache-2.0       |
+| `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                             | Apache-2.0       |
+| `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                                      | Apache-2.0       |
+| `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                                           | Apache-2.0       |
+| `packages/pdf-vector`      | The vector art of a PDF page or an Illustrator `.ai` as SVG the SVG editor imports as shapes, read with PDFium and pdf-lib                                                                                                                               | Apache-2.0       |
+| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognize text: the tesseract.js driver and its own-origin files, loaded on use                                                                                                   | Apache-2.0       |
+| `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                                 | Apache-2.0       |
+| `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                                     | Apache-2.0       |
+| `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                                         | Apache-2.0       |
+| `packages/cli`             | `gladoffice` npm package and the agent connector: Node CLI, MCP server and browser relay for outside agents ([agent-connector.md](agent-connector.md))                                                                                                   | Apache-2.0 + MIT |
+| `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                                                                                       | Apache-2.0       |
+| `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                                                                                                 | Apache-2.0       |
+| Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is                                                                       | Apache-2.0       |
+| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                                                                                                 | Apache-2.0       |
+| `apps/desktop`             | Electron shell around the static build, its Rust through a napi-rs addon ([desktop-electron.md](desktop-electron.md))                                                                                                                                    | Apache-2.0       |
+| `apps/mobile`              | The phone app's Tauri crate, on the desktop app's core crate ([mobile.md](mobile.md))                                                                                                                                                                    | Apache-2.0       |
+| `apps/extension`           | GladOffice Bridge, the browser extension ([browser-bridge.md](browser-bridge.md))                                                                                                                                                                        | Apache-2.0       |
+| `packages/image-editor`    | The image editor (Svelte 5), its codecs and the picture steps of Batch convert ([image-editor.md](image-editor.md))                                                                                                                                      | Apache-2.0       |
+| `packages/pptx-artboard`   | PowerPoint files to and from the Slides editor's model ([pptx-mapping.md](pptx-mapping.md))                                                                                                                                                              | Apache-2.0       |
+| Viewers                    | `viewer-kit` (the frame) and `viewer-archive`, `-cad`, `-calendar`, `-email`, `-font`, `-hex`, `-model`, `-notebook`, `-paged`, `-video`; `ebook`; `djvu` (the decoder) ([viewers.md](viewers.md))                                                       | Apache-2.0       |
+| Other packages             | `annotate`, `cloud-storage`, `cutout`, `diagram-core`, `geo`, `heavy-files`, `living-photo`, `math-latex`, `music-library`, `ooxml-repair`, `pipelines`, `site-content`, `stt`, `tools-core`, `trace-wasm`, `tts`, `tts-ui`: each README says what it is | Apache-2.0       |
 
 Removed:
 
@@ -677,8 +677,8 @@ characters, as Excel does with a repair message`.
     Without a decoder (no browser API, no local browser) the picture stays WebP and the
     CLI says so on stderr. Where a writer's own model holds only PNG, JPEG and GIF, the
     picture is converted as it comes in, with the same decoder: Docs Insert image, paste
-    and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
-    CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `addImage`,
+    and drop (`insertImageFromDataUrl`), Sheets Insert › Pictures, paste and drop
+    (`handleInsertPicture`), the Code editor's Word export of Markdown, and the CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `addImage`,
     Markdown images). A picture the Docs agent inserts (`insert_picture` and
     `insert_image`: the in-app agent, CLI `docs apply`, MCP `docs_apply`) that is wider or
     taller than twice its displayed size in pixels (96 per inch) is drawn at twice that
@@ -903,8 +903,8 @@ servers answer 404 and keep running when a page or _headers vanishes during a re
   (`tools/tests/serve-static.test.mjs`: `serve-static answers 404 and keeps running when a
 file or _headers is missing`).
 - **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `font1`, `img0`, `img1`,
-  `img2`, `thumb0`, `preview0`), each a free Pages project under 20,000 files; a site that
-  grows splits again (`img3`, `font2`, …). `check-web-build` fails a site over its limit and
+  `img2`, `img3`, `thumb0`, `preview0`), each a free Pages project under 20,000 files; a site
+  that grows splits again (`img4`, `font2`, …). `check-web-build` fails a site over its limit and
   warns at 90 % of it (`nearLimitWarnings`, `tools/check-web-build/sites.mjs`; 18,000 files on
   an asset site, 89,100 in a Worker's folder), the time to open the next site
   (`tools/tests/check-web-build.test.mjs`: `a site at 90 % of its file limit warns to open the
@@ -1279,7 +1279,8 @@ when the page finished loading before the call`). The desktop app registers none
       next use a download, the checked pieces still run (`packages/heavy-files/tests/download.test.ts`:
       `a verified download still runs when Cache Storage is full`).
       Speech to text's models (docs/spec/stt.md, 3) are listed there and kept the same way, their
-      content gzipped in the `stt` pack.
+      content gzipped in the `stt` pack; so are the offline translation's
+      (docs/spec/translate-offline.md), in the `translate` pack.
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.
@@ -1891,7 +1892,10 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
   - The main site imports only `src/index.json`, a summary of ids, categories and
     available text translations, and `src/shelf.json`, the Home strip's daily rotation
     pools for every interface language, reduced to what a card needs (shell.md, Home ›
-    Templates › Home strip). Full metadata
+    Templates › Home strip). Home alone reads the second (`@gladoffice/templates/shelf`): Slides
+    and Design wait for the library (`@gladoffice/templates`) when they open, so it is no part
+    of theirs (`the library that an editor opens with holds none of the Home strip`,
+    `packages/templates/src/shelf-core.test.ts`). Full metadata
     lives in `catalog/<category>.json`, with the names in Traditional Chinese, Spanish,
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
@@ -2166,7 +2170,9 @@ one` (`e2e/web/template-card-shapes.spec.ts`).
     and site. When `img2` nears 20,000 files, raise `NEW_PICTURE_SITE` to 4 and open `img4`
     the same way: `img3` (`OFFLINE_THUMB_SITE`) is kept for the desktop app's offline
     thumbnails (desktop.md, Offline mode), which the build writes from
-    `assets/img/offline-thumb/` to `thumb/` there once `GLADOFFICE_IMAGES_URL` lists it
+    `assets/img/offline-thumb/` to `thumb/` there once `GLADOFFICE_IMAGES_URL` lists it, as the
+    release and the apps do since 2027-01-01 (19,678 files with `_headers`, so the next 322
+    thumbnails fill it). A build without picture sites leaves them out of `img/`
     (`writes the offline thumbnails to their own site, once the build lists it`,
     `apps/web/tests/picture-site.test.ts`; `an offline thumbnail is checked on its own site, once
 the build lists it`, `tools/tests/check-web-build-packs.test.mjs`). Style pictures follow the same rule (2026-11-22; until then their names
@@ -2661,7 +2667,9 @@ TypeScript compiler and no OpenCC`.
     so a stack trace still says where; there are no source maps. The Docs and SVG Vector editors'
     dictionaries beside English are stubs that throw (the CLI speaks English), as is
     node-fetch; lucide's icons, all of which a drawing may name, are there once (its ES build),
-    not a second time as its CommonJS table.
+    not a second time as its CommonJS table. The font for Chinese characters of extensions B
+    to F (18 MB, a quarter of the tarball) is not in the package: the first text that needs it
+    downloads it from gladoffice.com ([fonts.md](fonts.md), PDF editor).
     `packages/cli/tests/dist.test.ts`: `the package carries nothing no command reads`;
     `packages/cli/tests/packed-commands.test.ts` runs every command from the packed tarball in
     an empty folder, and `no command is left out` of it.
@@ -3157,7 +3165,7 @@ The code shared by the web app, the desktop app, the npm packages and the CLI li
 
 - `agent-core`, `audio-core`, `bridge-protocol`, `diagram-core`, `docs-core`, `gladdoc`, `gladformat`, `gladsheet`, `i18n`, `markdown-docx`,
   `math-latex`, `geo`, `model-library`, `music-core`, `ooxml-repair`, `pdf-vector`, `pipelines`, `scene3d-core`, `sheets-core`,
-  `subtitles-core`, `cloud-storage`, `site-content`;
+  `subtitles-core`, `cloud-storage`, `site-content`, `tools-core`;
 - the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
   `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
 

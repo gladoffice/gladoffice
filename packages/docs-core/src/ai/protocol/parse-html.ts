@@ -295,6 +295,13 @@ function cellParas(
   return { paras: richParas.map((p) => p.runs.map((run) => run.text).join('')), richParas }
 }
 
+/** A cell's own alignment, from text-align in its style or HTML's align attribute */
+const cellAlign = (cell: Element | null) => {
+  const style = /(?:^|;)\s*text-align\s*:\s*([a-z]+)/i.exec(cell?.getAttribute('style') ?? '')?.[1]
+  const align = (style ?? cell?.getAttribute('align') ?? '').toLowerCase()
+  return /^(?:left|center|right|justify)$/.test(align) ? align : undefined
+}
+
 /**
  * <table> -> protected table block: display TableModel + generated w:tbl
  * fragment. Cell texts are patched into the fragment at save time via the
@@ -348,8 +355,21 @@ function parseTable(el: Element, originals?: KeptInline): PmNode | null {
   // (pmTableToModel): without colWidthsPct the table renders with no <colgroup>,
   // leaving the fixed-layout column grid to the browser — fragile against
   // spanning pagination widgets and different from what a save/reload shows
-  const table: TableModel = { rows, colWidthsPct: Array.from({ length: cols }, () => 100 / cols) }
+  const table: TableModel = {
+    rows,
+    colWidthsPct: Array.from({ length: cols }, () => 100 / cols),
+    // the page's text width, which the fixed grid's 6.5 in exceeds on A4
+    widthPct: 100,
+    autoFit: 'window',
+  }
   const result = tableModelToPmNode(table)
+  rawRows.forEach((cells, r) =>
+    cells.forEach((cell, c) => {
+      const align = cellAlign(cell)
+      if (align)
+        for (const p of result.content![r]!.content![c]!.content!) p.attrs = { ...p.attrs, align }
+    }),
+  )
   // Going through Word runs would discard picture attributes such as wrap distances.
   if (objects.length)
     for (const row of result.content!)

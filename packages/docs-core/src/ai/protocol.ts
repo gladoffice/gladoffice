@@ -17,7 +17,7 @@ import {
 import { serializeBlocks } from './protocol/serialize'
 import { withHeadingStyles } from './heading-style'
 import { withTrackRecorder } from '../editor/revisions'
-import { countWords } from '../word-count'
+import { countWords } from '@gladoffice/tools-core/word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
 import { moreOpRecipes } from './more-op-catalog'
@@ -79,6 +79,7 @@ const opsGuideLines = (): string[] => [
   '  containsText?: string        // block plain text contains this substring',
   '  matchCase?: boolean          // defaults to true',
   '  blockIndexes?: number[]      // indexes from the "document block list"',
+  '  cells?: { row, col, rowEnd?, colEnd? }  // setFont and setParagraphFormat on a table: only these cells (0-based)',
   "  scope?: 'selection' | 'document'  // selection = only blocks covered by the current selection; when part of a block is selected, setFont / setMatchedFont / findReplace act only on the selected characters (paragraph-level ops still apply to the whole block)",
   '}',
   '```',

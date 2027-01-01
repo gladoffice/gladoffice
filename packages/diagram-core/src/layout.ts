@@ -548,6 +548,17 @@ export function layoutGraph(diagram: Diagram, width: number, height: number): Gr
   )
 }
 
+/** whether the children of `nodeId` are drawn to its left: a mind map grows to both sides */
+export function growsLeft(diagram: Diagram, nodeId: string): boolean {
+  if (diagram.layout === 'mind-map') {
+    const { boxes } = layoutGraph(diagram, 1000, 1000)
+    const root = boxes[0]!
+    const own = boxes.find((b) => b.node.id === nodeId) ?? root
+    if (own !== root) return own.x < root.x
+  }
+  return isRightToLeft(diagram)
+}
+
 /** the mirror image of a layout in a box `width` wide */
 function mirrored({ nodes, connectors }: DiagramLayoutResult, width: number): DiagramLayoutResult {
   return {

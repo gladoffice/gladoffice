@@ -21,18 +21,19 @@ The app carries the web build (`dist/`, inside `app.asar`, served as `app://glad
 made by `node scripts/app-web.mjs --desktop` (`apps/desktop/scripts/app-web.mjs`), the same
 script the mobile app builds with:
 
-| Part                                                                                                                           | Where it comes from                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| The shell, every editor and viewer, their WASM engines and PDF data                                                            | in the app                                                                    |
-| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                          | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
-| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                          | in the app                                                                    |
-| Remove Background's model and the image editor's AI fill model, MI-GAN, and Smart Upscale & Enhance's, Real-ESRGAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
-| The image editor's Colorize model (DDColor tiny, 135 MB) and Smart Denoise model (NAFNet, 59 MB)                               | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
-| Speech to text's Whisper models (base 70 MB, small 191 MB; [stt.md](stt.md), 3)                                                | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
-| Speech's model, its twelve voices and the G2P data (`tts/`)                                                                    | in the app (when the `tts` pack was there at build)                           |
-| The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                         | in the app                                                                    |
-| Templates, their pictures, the image library                                                                                   | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
-| GladOffice fonts                                                                                                               | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
+| Part                                                                                                                               | Where it comes from                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| The shell, every editor and viewer, their WASM engines and PDF data                                                                | in the app                                                                    |
+| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                              | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
+| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                              | in the app                                                                    |
+| Remove Background's model and the image editor's AI fill model, MI-GAN, and Smart Upscale & Enhance's, Real-ESRGAN (`cutout/`)     | in the app (AI fill only when the `inpaint` pack was there at build)          |
+| The image editor's Colorize model (DDColor tiny, 135 MB) and Smart Denoise model (NAFNet, 59 MB)                                   | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
+| The offline translation's engine and models (27 to 65 MB a pair of languages; [translate-offline.md](translate-offline.md), Files) | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
+| Speech to text's Whisper models (base 70 MB, small 191 MB; [stt.md](stt.md), 3)                                                    | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
+| Speech's model, its twelve voices and the G2P data (`tts/`)                                                                        | in the app (when the `tts` pack was there at build)                           |
+| The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                             | in the app                                                                    |
+| Templates, their pictures, the image library                                                                                       | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
+| GladOffice fonts                                                                                                                   | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
 
 - **A release holds every pack** (decision 2026-12-23): after the app's web build,
   `desktop-release.yml` runs `node tools/check-web-build/packs.mjs dist`, the web release's pack
@@ -82,7 +83,7 @@ model piece the site does not answer at its size` (`tools/tests/check-app-models
   site serving the pieces through the offline store, `smart denoise downloads its model from our
 site in the app, checked and kept` (`e2e/desktop/denoise.spec.ts`).
 - **The sites.** `app-web.mjs` sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`
-  (`img0`, `img1`, then `img2`, as the deploy) and `GLADOFFICE_FONTS_URL` (`font0`, then
+  (`img0` to `img3` in order, as the deploy) and `GLADOFFICE_FONTS_URL` (`font0`, then
   `font1`) to our own sites unless
   the environment names others (a local test), so `dist` has no `templates/` and no
   `fonts/` folder. The build's `dist-tmpl`, `dist-img*` and `dist-font*` folders are not
@@ -120,7 +121,7 @@ require-corp`, as `_headers` does on the web; the picture, template and font sit
 ## Offline mode
 
 The desktop app can work with no network at all (owner decision, 2026-12-11, Alpha): every
-file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` and
+file the app takes from our sites (`tmpl0`, `img0`–`img3`, `font0`, `font1` and
 `gladoffice.com/models/`) is checked against a list pinned in the app and kept on disk.
 
 - **The pinned list.** The desktop build (`node scripts/app-web.mjs --desktop`) writes
@@ -151,8 +152,10 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   other large WebP pictures that templates use get one of at most 320 px a side from
   `node tools/offline-thumbs.mjs`, in `assets/img/offline-thumb/` of the picture pack, served as
   `thumb/<name>` by a picture site of their own, `img3`; a picture that only the picture library
-  has gets none. Until that pack and site are live, those pictures are missing offline until they
-  were used once.
+  has gets none. They are 19,677 files and 228 MB more in Essentials (decision 2027-01-01). In a
+  build that does not list the site (an earlier version, a local test), those pictures are
+  missing offline until they were used once (`the offline thumbnails of img3 count in the sizes,
+and a list without that site works as before`, `apps/desktop/electron/offline.test.ts`).
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing; a disk
   (or a user's quota) that fills up while it runs stops it with the same message instead of

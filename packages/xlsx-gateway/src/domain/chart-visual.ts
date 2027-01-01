@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { ChartColors } from '@gladoffice/platform/chart-colors'
 import * as numfmt from 'numfmt'
 
+import { chartColorEdit } from '../glad/chart-colors'
+import {
+  type SeriesStatistics,
+  type StatisticsEdit,
+  seriesStatistics,
+} from '../glad/chart-statistics'
 import {
   blanksOf,
   canTranspose,
@@ -39,7 +46,7 @@ export type ChartGridValue = string | number | boolean | null | undefined
 
 /// Full chart shape shared by the demo snapshot, the lazy journal, and the
 /// renderer's WorkbookVisualObject.chart (structurally identical).
-export interface ChartSeriesVisualState {
+export interface ChartSeriesVisualState extends SeriesStatistics {
   name: string
   /// `c:tx` cell reference for a linked name.
   nameRef?: string | undefined
@@ -53,6 +60,8 @@ export interface ChartSeriesVisualState {
   categoryFormat?: string | undefined
   color?: string | undefined
   trendline?: string | undefined
+  bubbles?:
+    { sizes: number[]; sizesRef?: string | undefined; scale: number; byWidth: boolean } | undefined
   valuesRef?: string | undefined
   categoriesRef?: string | undefined
   pointColors?: { index: number; color: string }[] | undefined
@@ -324,9 +333,8 @@ export function withDefaultBarLabels(chart: ChartVisualState): ChartVisualState 
 
 /// Mirrors WorkbookChartEdit sans chartPath, so charts that only live in
 /// memory (demo snapshot, session adds) take the same edits as file charts.
-export interface ChartStateEdit {
+export interface ChartStateEdit extends StatisticsEdit {
   title?: string | undefined
-  trendlines?: Record<string, 'linear' | 'none'> | undefined
   chartType?: 'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | undefined
   seriesColors?: Record<string, string> | undefined
   pointColors?: Record<string, Record<string, string>> | undefined
@@ -533,7 +541,9 @@ export function applyChartStateEdit(
   const valueAxis = mergeValueAxis(chart.valueAxis, edit.valueAxis)
   return {
     ...chart,
-    ...(edit.trendlines && Object.values(edit.trendlines).includes('linear')
+    ...([edit.trendlines, edit.errorBars].some((asked) =>
+      Object.values(asked ?? {}).some((one) => one !== 'none'),
+    )
       ? { seriesFixed: true }
       : {}),
     ...(derivedTypes === undefined ? {} : { chartTypes: derivedTypes }),
@@ -575,6 +585,7 @@ export function applyChartStateEdit(
         ...(typeOverride.chartTypes === undefined
           ? {}
           : { plot: undefined, secondaryAxis: undefined }),
+        ...seriesStatistics(edit, String(index)),
         ...(color === undefined ? {} : { color }),
         ...(pointColors === undefined ? {} : { pointColors }),
         ...(pointExplosions === undefined ? {} : { pointExplosions }),
@@ -876,6 +887,7 @@ export interface BuildChartVisualInput {
   readonly numberFormatAt?: NumberFormatAt | undefined
   /** the sheet's column widths (0-based column), so the chart keeps one width over any */
   readonly columnWidthPx?: ((column: number) => number) | undefined
+  readonly colors?: ChartColors | undefined
 }
 
 /// Seven default columns: Excel's new chart has one size whatever the columns under it
@@ -1010,5 +1022,7 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
     input.values,
     input.numberFormatAt,
   )
+  if (input.colors)
+    visual.chart = applyChartStateEdit(visual.chart, chartColorEdit(visual.chart, input.colors))
   return visual
 }

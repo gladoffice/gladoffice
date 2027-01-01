@@ -160,7 +160,6 @@ describe('docStyleCss dark twins', () => {
       type: 'table',
       tableDisplay: {
         fill: 'ffffff',
-        band1Fill: 'd9d9d9',
         firstRow: { fill: '4472c4', color: 'ffffff', bold: true },
       } as TableStyleDisplay,
     } as StyleInfo)
@@ -180,9 +179,6 @@ describe('docStyleCss dark twins', () => {
     )
     expect(dark).toContain(
       `.page-dark .doc-page table[data-tbl-style="Grid"] td${island}, .page-dark .doc-page table[data-tbl-style="Grid"] th${island} { background:${DARK_PAPER_HEX} }`,
-    )
-    expect(dark).toContain(
-      `tr:nth-child(even) td${island} { background:${darkPageColor('d9d9d9')} }`,
     )
     expect(dark).toContain(
       `tr[data-repeat-header="1"]:not(tr:not([data-repeat-header="1"]) ~ tr) th${island} { background:${darkPageColor('4472c4')};color:${DARK_PAPER_HEX} }`,

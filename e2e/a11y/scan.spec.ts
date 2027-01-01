@@ -8,7 +8,7 @@
 //
 // GLADOFFICE_A11Y_REPORT=<file.jsonl> (axe.ts) also gets the Tab walks, in <file>-tab.jsonl.
 import { resolve } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import {
   homeCardRegistry,
   homePageCards,
@@ -30,60 +30,9 @@ import {
 } from '../web/helpers'
 import { configureProvider } from '../web/agent-helpers'
 import { closeAiDock, openAiSettings } from '../web/bar-menu-helpers'
-import { pictographs } from '../web/label-in-name-helpers'
-import { report, scanFrame, summary, type Finding } from './axe'
+import { scan } from './app'
+import { report, summary } from './axe'
 import { tabWalk } from './focus'
-
-/**
- * What the scan judges: WCAG 2.1 A and AA. Contrast is left to ui-consistency.spec.ts, which
- * measures chrome text against its composed background in both themes on every push and leaves
- * document content out (docs/testing/ui-consistency.md).
- */
-const runOptions = {
-  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-  rules: { 'color-contrast': { enabled: false } },
-  iframes: false,
-  resultTypes: ['violations'],
-}
-
-/**
- * Document content is the user's, not the interface (docs/spec/accessibility.md, Scope): a
- * page's text, a slide, a canvas, a viewer's content. Each selector says what it holds.
- */
-const content = [
-  // Docs' pages and any other editable text surface
-  '[contenteditable="true"]',
-  // the drawing surfaces: artboard, PDF pages, image, SVG, 3D, video frames
-  'canvas',
-  // a sandboxed frame that shows the user's own content (e-book, mail, a site's preview)
-  'iframe[sandbox]',
-]
-
-/** the shell page and every same-origin frame of the active editor; `only` limits it */
-async function scan(page: Page, where: string, only?: string): Promise<Finding[]> {
-  await page.evaluate(() => document.fonts.ready)
-  const scope = { options: runOptions, exclude: content, only, pictographs }
-  const shell = await scanFrame(page.mainFrame(), `${where} (shell)`, scope)
-  let scanned = shell !== null
-  const found = shell ?? []
-  for (const frame of page.mainFrame().childFrames()) {
-    const element = await frame.frameElement()
-    const editorFrame = await element.evaluate(
-      (el: Element) =>
-        !!el.closest('.editor-panel:not([hidden])') &&
-        el.hasAttribute('data-editor-kind') &&
-        !el.hasAttribute('sandbox'),
-    )
-    if (!editorFrame) continue
-    const inFrame = await scanFrame(frame, `${where} (editor frame)`, scope)
-    if (inFrame) scanned = true
-    found.push(...(inFrame ?? []))
-  }
-  // a selector that matches nothing would pass without scanning anything
-  if (!scanned) throw new Error(`${where}: ${only} matched nothing`)
-  for (const finding of found) report('', finding)
-  return found
-}
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)

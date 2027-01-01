@@ -3,16 +3,9 @@ import type { Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { checkHex, normalizeHex, validateShape } from './ops/validate'
 import { markChanged, matchTarget } from './ops/targets'
-import {
-  checkRange,
-  parseMargin,
-  parseTableLength,
-  rectOf,
-  resolveTable,
-  type CellRange,
-  type TableOpHelpers,
-} from './table-ops'
+import { parseMargin, parseTableLength, resolveTable, type TableOpHelpers } from './table-ops'
 import { runCellCommand } from './table-cells'
+import { checkRange, rectOf, type CellRange } from '../editor/table-grid'
 import { deleteCells, setRowProps } from '../editor/table-ops'
 
 const helpers: TableOpHelpers = { validateShape, matchTarget, markChanged, normalizeHex, checkHex }

@@ -881,6 +881,7 @@
   "apps/sheets/src/renderer/i18n/app|appOoxmlPivot": ["vi"],
   "apps/sheets/src/renderer/i18n/app|appOrientationLabel": ["fr"],
   "apps/sheets/src/renderer/i18n/app|appOrientationTitle": ["fr"],
+  "apps/sheets/src/renderer/i18n/app|appPictureTypes": "*",
   "apps/sheets/src/renderer/i18n/app|appPageWatermark": ["fr"],
   "apps/sheets/src/renderer/i18n/app|appPaperExecutive": [
     "ko",
@@ -1955,6 +1956,7 @@
   "packages/ai-web/src/translate-document-locales|onPage": ["fr"],
   "packages/ai-web/src/translate-document-locales|onSlide": ["pt", "id"],
   "packages/ai-web/src/translate-document-locales|text": ["de", "cs"],
+  "packages/artboard/src/i18n/locales|Error": ["es"],
   "packages/artboard/src/i18n/locales|{count} pages": ["fr"],
   "packages/artboard/src/i18n/locales|{count} styles": ["fr"],
   "packages/artboard/src/i18n/locales|{language} (original)": ["es", "pt"],

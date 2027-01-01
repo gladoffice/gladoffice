@@ -9,6 +9,7 @@
 - `fontFamily`: font name (e.g. "Calibri", "微软雅黑") or null
 - `fontSize`: point size (1–409) or null
 - `fontColor` / `fillColor`: 6-digit hex ("#RRGGBB") or null
+- `fill`: {gradient:{angle?, stops:[{position:0..1, color}, …]}} — a gradient fill, only when the user asks for one; angle 0 = left to right, 90 = top to bottom; wins over fillColor
 - `numberFormat`: Excel format string (e.g. "0.00%", "#,##0.00", "yyyy-mm-dd") or null (restores General)
 - `horizontalAlign`: "left" | "center" | "right" | "justify" | "distributed" or null
 - `justifyLastLine`: boolean, Excel's "Justify distributed"; only together with `horizontalAlign: "distributed"`

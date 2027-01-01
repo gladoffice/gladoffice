@@ -60,7 +60,7 @@
     border-radius: 0.5rem;
     padding-inline: 0.75rem;
     padding-block: 0.5rem;
-    text-align: left;
+    text-align: start;
   }
 
   @media (hover: hover) {

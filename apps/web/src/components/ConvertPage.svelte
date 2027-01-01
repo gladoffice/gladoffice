@@ -26,8 +26,9 @@
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import '../i18n/en-late'
-  import { ui } from '../lib/ui.svelte'
-  import { activate, exportFromEditor } from '../lib/workspace.svelte'
+  import { takeFiles } from '../lib/handed-files'
+  import { openHomePage } from '../lib/ui.svelte'
+  import { exportFromEditor } from '../lib/workspace.svelte'
   import { parseConvertQuery } from '../convert-route'
   import { saveFormatLabel } from '../save-format-label'
   import {
@@ -343,17 +344,18 @@
     else if (category) typeChoices = { ...typeChoices, [category]: ext }
   }
 
-  function home(event: MouseEvent): void {
+  function tools(event: MouseEvent): void {
     if (!plainClick(event)) return
     event.preventDefault()
-    ui.page = undefined
-    activate('home')
+    openHomePage('tools')
   }
+  // what was dropped on the Tools page (tools.md)
+  void add(takeFiles())
 </script>
 
 <div class="convert-panel" data-file-drop ondragover={dragover} ondrop={drop} role="presentation">
   <section class="convert-page gladoffice-form" aria-labelledby="convert-page-title">
-    <a class="convert-back" href="#/home" onclick={home}>{t('backToHome')}</a>
+    <a class="convert-back" href="#/tools" onclick={tools}>{t('label_tools')}</a>
     <h1 id="convert-page-title">{t('label_convert')}</h1>
     <details
       class="convert-map-toggle"
@@ -388,7 +390,7 @@
       <ul class="convert-files" aria-label={t('convertFiles')} data-convert-files>
         {#each files as listed, index (listed)}
           <li class:cannot={!listed.category}>
-            <span class="convert-name">{listed.file.name}</span>
+            <span class="convert-name"><bdi>{listed.file.name}</bdi></span>
             <span class="convert-kind">{listed.category ? categoryName(listed.category) : ''}</span>
             <span class="convert-target">{fileTarget(listed)}</span>
             <button
@@ -713,7 +715,7 @@
         <ul class="convert-files">
           {#each skipped as entry, index (index)}
             <li>
-              <span class="convert-name">{entry.name}</span>
+              <span class="convert-name"><bdi>{entry.name}</bdi></span>
               <span class="convert-reason">{entry.reason}</span>
             </li>
           {/each}

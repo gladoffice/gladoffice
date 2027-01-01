@@ -29,6 +29,10 @@ it, not like the header`).
   - The table toolbar: insert a row above or below, a column left or right; delete a
     row or column; merge cells (the selected cell with its right or lower neighbour) and
     split; cell fill; borders (all, none, colour, width); cell vertical alignment.
+    Left and right are the sides seen on the page (`in a right-to-left table left and
+right are the sides seen on the page`), for the `tableMerge` op too, and a merged cell counts
+    whole (`a merged cell of a right-to-left table goes on merging to the right`, `a column beside
+a merged cell leaves it whole, on either side and in either direction`).
   - Resizing the table scales its columns and rows; dragging a column or row border
     resizes one.
   - Table style (gallery): No style, Light grid, Banded blue, Banded gray, Dark blue
@@ -193,6 +197,10 @@ round trip through PowerPoint. Shared by Slides, Design and Website & App.
   - `barRadius`: 0–0.5, the corner radius as a fraction of a bar's thickness (a column's
     width, a bar's height); 0.5 rounds the ends fully. Columns, bars and a combo's
     columns; not 3-D.
+  - `gapWidthPct`: 0–500, the gap between the bars of two categories in percent of a bar's
+    thickness (agent trial, 2027-01-01). Columns, bars and a combo's columns. Absent: 150,
+    PowerPoint's own, as before. The drawing and every export follow it; PowerPoint export
+    writes `c:gapWidth`, and import keeps a value other than 150.
   - `gridColor`: the major gridlines' colour, used only while `gridlines` is on. Absent:
     `#d9d9d9`.
   - `fontSize`: px of the document, 8–120: the chart's body text (axis labels, legend,

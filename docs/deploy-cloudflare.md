@@ -93,12 +93,12 @@ on GitHub (after the first push, with the Cloudflare account of step 1), before 
      when it lapses. If wrangler reports a missing permission on the first run, its error
      names it; add only that one.
    - `CLOUDFLARE_ACCOUNT_ID`: the account's ID (Workers & Pages overview, right-hand side).
-5. **The nine Pages projects exist** (step 6, 1), named after their subdomain with the prefix
+5. **The ten Pages projects exist** (step 6, 1), named after their subdomain with the prefix
    `gladoffice-`: `gladoffice-font0`, `gladoffice-font1`, `gladoffice-img0`,
-   `gladoffice-img1`, `gladoffice-img2`, `gladoffice-tmpl0`, `gladoffice-thumb0`,
-   `gladoffice-preview0` and `gladoffice-usercontent`, each Direct Upload with `main` as
-   its production branch, and with its custom domain. The workflow uploads to them and
-   creates nothing.
+   `gladoffice-img1`, `gladoffice-img2`, `gladoffice-img3`, `gladoffice-tmpl0`,
+   `gladoffice-thumb0`, `gladoffice-preview0` and `gladoffice-usercontent`, each Direct Upload
+   with `main` as its production branch, and with its custom domain. The workflow uploads to
+   them and creates nothing.
 
 What the job does and refuses is in [RELEASE.md](RELEASE.md), The web build's manifest and
 provenance. It runs wrangler 4.169.0, pinned in the workflow and in the root deploy scripts
@@ -124,7 +124,7 @@ clone), from a clean checkout of `main`:
 GLADOFFICE_SITE_URL=https://gladoffice.com/ \
 GLADOFFICE_USERCONTENT_URL=https://usercontent.gladoffice.com/ \
 GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/ \
-GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/ \
+GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/,https://img3.gladoffice.com/ \
 GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/,https://font1.gladoffice.com/ \
 GLADOFFICE_STYLES_THUMBS_URL=https://thumb0.gladoffice.com/ \
 GLADOFFICE_STYLES_PREVIEWS_URL=https://preview0.gladoffice.com/ \
@@ -149,6 +149,7 @@ one folder per site:
 | `dist-img/`            | img0.gladoffice.com                                           | Pages                                                             |
 | `dist-img1/`           | img1.gladoffice.com                                           | Pages                                                             |
 | `dist-img2/`           | img2.gladoffice.com (new pictures since 2026-11-19)           | Pages                                                             |
+| `dist-img3/`           | img3.gladoffice.com (the desktop app's offline thumbnails)    | Pages                                                             |
 | `dist-font/`           | font0.gladoffice.com                                          | Pages                                                             |
 | `dist-font1/`          | font1.gladoffice.com (new font families since 2026-11-19)     | Pages                                                             |
 | `dist-styles-thumb/`   | thumb0.gladoffice.com                                         | Pages                                                             |
@@ -165,13 +166,35 @@ route answers.
 ## 6. The asset sites (Pages, free)
 
 Deploy them in this order, because each site the main site points at must exist first:
-`font0` → `font1` → `img0` → `img1` → `img2` → `tmpl0` → `thumb0` → `preview0` →
+`font0` → `font1` → `img0` → `img1` → `img2` → `img3` → `tmpl0` → `thumb0` → `preview0` →
 `usercontent`.
 
-Create the Pages projects and custom domains for `img2` and `font1` before the first deploy
-that needs them. New pictures are named `img2-…` (`NEW_PICTURE_SITE`), so a template that
-uses one points at `img2.gladoffice.com`. Until a template does, `dist-img2/` holds only
-its `_headers`.
+New pictures are named `img2-…` (`NEW_PICTURE_SITE`), so a template that uses one points at
+`img2.gladoffice.com`.
+
+**`img3`** (decision 2027-01-01) holds only thumbnails, `thumb/<name>`, which the desktop app's
+offline mode takes (docs/spec/desktop.md, Offline mode); no web page asks for one. To open it,
+in this order, so that nothing is missing in between:
+
+1. Upload the pack `img-20270101offline-01.tar` to the assets repository before the commit that
+   pins it is pushed: a build stops at a pinned pack that it cannot fetch. The pack was made for
+   the templates pack of 2027-01-01, whose pin must be joined before this one or with it: with
+   the templates before it, six pictures have no thumbnail and 421 thumbnails are not used.
+2. Create the project and its domain (1 and 3 below) before the first tag whose
+   `release-web.yml` names it. Without the project the deploy stops at `img3`, before the
+   template site and the main site change; create it and run the failed job again. Until the
+   first upload the address answers 404 or an error, and nothing asks for it.
+3. The release deploys `dist-img3/` with the other sites. By hand, from the build of step 5:
+   `bun run wrangler pages deploy dist-img3 --project-name gladoffice-img3 --branch main`.
+4. Publish the desktop app last: its list of offline files names img3, and Essentials reports
+   each of them as failed while the site does not serve it.
+
+To take it back, remove `img3` from the lists (`GLADOFFICE_IMAGES_URL`, the workflow's sites and
+live check, `OWN_SITES`, `SITES`, the mobile CSP and the runbooks); the next desktop app then
+works as before, with those pictures missing offline until their first use. Unpin the thumbnails
+too, or leave them: a build that does not list the site does not write them. Keep the project
+online while anyone uses a desktop version that lists it. Running an older tag's deploy again
+does not touch it.
 
 Always upload the `dist-tmpl/` of the build in step 5, from the commit you deploy; never an
 older `dist-tmpl/` left on the machine. A stale one carries template text that the sources
@@ -179,7 +202,7 @@ have since fixed (the release audit of 2026-11-17 found internal names in a buil
 2026-11-06). If `tmpl0` was ever uploaded from an older build, upload it again.
 
 1. Create a Pages project with Direct Upload, named `gladoffice-` and the subdomain (for
-   example `gladoffice-font0`; the nine names are in step 4), with `main` as its production
+   example `gladoffice-font0`; the ten names are in step 4), with `main` as its production
    branch.
 2. Upload its folder from the table. The `_headers` file inside sets the caching and CORS
    headers.

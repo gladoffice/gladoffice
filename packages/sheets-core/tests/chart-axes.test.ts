@@ -46,7 +46,7 @@ it('a secondary bar keeps its axis and a point label or a trendline blocks repla
   expect(seriesReplaceable(chart)).toBe(true)
   await read(xml.replace('<c:cat>', '<c:dLbls><c:dLbl><c:idx val="1"/></c:dLbl></c:dLbls><c:cat>'))
   expect(seriesReplaceable(chart)).toBe(false)
-  await read(chartAxesPatch(xml, { trendlines: { '0': 'linear' } }))
+  await read(xml.replace('<c:cat>', '<c:trendline></c:trendline><c:cat>'))
   expect(seriesReplaceable(chart)).toBe(false)
 })
 
@@ -104,17 +104,5 @@ describe('chart axes writers', () => {
       /<c:valAx><c:axId val="900000101"\/><c:scaling><c:orientation val="minMax"\/><\/c:scaling><c:delete val="1"\/><c:axPos val="b"\/>[\s\S]*?<c:crossAx val="900000102"\/>[\s\S]*?<\/c:valAx>/,
     )
     expect(chartAxesPatch(secondary, { seriesAxis: { '1': 'primary' } })).toBe(scatter)
-  })
-
-  it('a linear trendline goes before the series data and none removes it', () => {
-    const withLine = chartAxesPatch(CHART, { trendlines: { '0': 'linear' } })
-    expect(withLine).toContain(
-      '<c:tx><c:v>S0</c:v></c:tx><c:trendline><c:trendlineType val="linear"/><c:dispRSqr val="0"/><c:dispEq val="0"/></c:trendline><c:cat>',
-    )
-    expect(chartAxesPatch(withLine, { trendlines: { '0': 'none' } })).toBe(CHART)
-    const pie =
-      '<c:plotArea><c:pieChart><c:varyColors val="1"/>' + ser(0) + '</c:pieChart></c:plotArea>'
-    expect(() => chartAxesPatch(pie, { trendlines: { '0': 'linear' } })).toThrow(/trendline/)
-    expect(() => chartAxesPatch(CHART, { trendlines: { '7': 'linear' } })).toThrow(/no series 7/)
   })
 })

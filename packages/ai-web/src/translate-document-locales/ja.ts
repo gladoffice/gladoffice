@@ -4,6 +4,20 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: '文書を翻訳',
   language: '翻訳先の言語',
+  by: '翻訳方法',
+  ai: 'AI',
+  device: 'このデバイス',
+  from: '翻訳元の言語',
+  deviceHint:
+    'オフラインで翻訳でき、テキストはこのデバイスから送信されません。AIのほうがよい結果になることが多いです。',
+  downloadFirst: '初回は{size} MBのデータをダウンロードします。',
+  downloading: 'ダウンロード中：{done} / {total} MB',
+  downloadFailed:
+    '言語ファイルをダウンロードできませんでした。接続を確認してから、もう一度お試しください。',
+  choose:
+    '翻訳元と翻訳先の言語を選んでください。このデバイスでは、一覧にある言語間でのみ翻訳できます。',
+  noRoute: 'このデバイスでは、この2つの言語間の翻訳に対応していません。',
+  missing: 'ここではデバイス上での翻訳は利用できません。',
   result: '出力先',
   copy: '新しいコピー',
   copyHint: '開いている文書は変更されません。',

@@ -2,6 +2,7 @@
 // A style page's contents and the narrow top bar (docs/spec/styles-site.md, Style page,
 // Contents; Top bar, Narrow screens).
 import { expect } from '@playwright/test'
+import { focusStop } from '../a11y/focus'
 import { test } from './guard'
 
 test('the contents sit beside a style page on a wide screen: Intro goes to the top and the section in view is current', async ({
@@ -54,6 +55,33 @@ test('the contents sit beside a style page on a wide screen: Intro goes to the t
   expect(Math.round(wide.width)).toBe(1248)
   expect(Math.round(wide.x)).toBe(240)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1728)
+})
+
+test('Tab shows every contents link, also from the foot of the page, where the list stands behind the bar', async ({
+  page,
+}) => {
+  // low enough for the list to scroll on its own
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await page.goto('/styles/woodcut')
+  const links = page.locator('#toc a')
+  await expect(links.first()).toBeVisible()
+  await page.locator('.site-footer a').first().focus()
+  for (let i = (await links.count()) - 1; i >= 0; i--) {
+    await page.keyboard.press('Shift+Tab')
+    await expect(links.nth(i)).toBeFocused()
+    // WebKit scrolls to it smoothly
+    await expect
+      .poll(async () => (await focusStop(page)).seen, `link ${i} of the contents is seen`)
+      .toBe(true)
+  }
+  // the section in view changes and the list stays with the focused link
+  const listTop = () => page.locator('#toc').evaluate((el) => el.scrollTop)
+  const before = await listTop()
+  await page.locator('#templates').evaluate((el) => el.scrollIntoView())
+  await page.locator('#similar').evaluate((el) => el.scrollIntoView())
+  await expect(page.locator('#toc a[href="#similar"]')).toHaveAttribute('aria-current', 'true')
+  await expect(links.first()).toBeFocused()
+  expect(await listTop()).toBe(before)
 })
 
 test('on a phone the contents button sits between the menu and the language button and opens the list', async ({

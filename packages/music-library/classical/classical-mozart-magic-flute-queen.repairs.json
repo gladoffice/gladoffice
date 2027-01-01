@@ -207,45 +207,6 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 49-94",
-        "value": 48,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 4,
-        "track": "midi-4-3",
-        "section": "score",
-        "bar": 46
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 49-94",
-        "value": 48,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 5,
-        "track": "midi-4-3",
-        "section": "score",
-        "bar": 46
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 49-94",
-        "value": 48,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 6,
-        "track": "midi-4-3",
-        "section": "score",
-        "bar": 46
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
         "message": "pitch 81 is outside frenchHorn's range 34-77",
         "value": 81,
         "min": 34,
@@ -324,19 +285,6 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 49-94",
-        "value": 48,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 3,
-        "track": "midi-4-3",
-        "section": "score",
-        "bar": 47
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
         "message": "pitch 79 is outside frenchHorn's range 34-77",
         "value": 79,
         "min": 34,
@@ -346,19 +294,6 @@
         "track": "midi-11-11",
         "section": "score",
         "bar": 47
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 49-94",
-        "value": 48,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 3,
-        "track": "midi-4-3",
-        "section": "score",
-        "bar": 48
       },
       {
         "severity": "warning",
@@ -402,32 +337,6 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 46 is outside clarinet's range 49-94",
-        "value": 46,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 3,
-        "track": "midi-4-3",
-        "section": "score",
-        "bar": 50
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 49-94",
-        "value": 48,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 4,
-        "track": "midi-4-3",
-        "section": "score",
-        "bar": 50
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
         "message": "pitch 81 is outside frenchHorn's range 34-77",
         "value": 81,
         "min": 34,
@@ -463,19 +372,6 @@
         "track": "midi-11-11",
         "section": "score",
         "bar": 50
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside clarinet's range 49-94",
-        "value": 41,
-        "min": 49,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 1,
-        "track": "midi-4-3",
-        "section": "score",
-        "bar": 51
       },
       {
         "severity": "warning",

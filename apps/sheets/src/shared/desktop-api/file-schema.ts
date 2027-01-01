@@ -2,7 +2,11 @@
 // Modified by GladOffice.
 /** The opened workbook as it crosses the bridge (desktop-api.ts). */
 import { z } from 'zod'
-import { drawingAnchorSchema } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import { seriesStatisticsShape } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
+import {
+  drawingAnchorSchema,
+  gradientFillSchema,
+} from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 export const MAX_RANGE_CELLS = 100_000
 export const cellScalarSchema = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
@@ -214,6 +218,7 @@ const worksheetMetadataSchema = z
     showGridLines: z.boolean(),
     /// sheetView/@showFormulas — the sheet opens in formula view.
     showFormulas: z.boolean().optional(),
+    showZeros: z.boolean().optional(),
     /// sheetView/@showRowColHeaders — false hides the heading strips.
     showRowColHeaders: z.boolean().optional(),
     /// sheetView/@rightToLeft — the grid is mirrored (column A at the right).
@@ -470,6 +475,14 @@ export const conditionalRuleSchema = z
     /// rules carry them; an older sidecar omits them.
     minLength: z.number().int().min(0).max(100).optional(),
     maxLength: z.number().int().min(0).max(100).optional(),
+    /// The style of a rule of the extension list, which has it beside it.
+    get dxf() {
+      return cellStyleSchema.optional()
+    },
+    /// The icons of a set somebody put together, the lowest first.
+    icons: z
+      .array(z.object({ set: z.string(), id: z.number().int().nonnegative() }).strict())
+      .optional(),
   })
   .strict()
 const borderEdgeSchema = z
@@ -495,6 +508,8 @@ export const cellStyleSchema = z
     justifyLastLine: z.boolean().optional(),
     fontColor: z.string().optional(),
     fillColor: z.string().optional(),
+    /// The gradient fillColor is the middle of.
+    fillGradient: gradientFillSchema.shape.gradient.optional(),
     /// Theme provenance (palette slot + tint) for theme-resolved colors, so
     /// the renderer can re-resolve them when the document theme changes.
     fontColorTheme: z.number().int().nonnegative().optional(),
@@ -590,8 +605,6 @@ export const visualObjectSchema = z
               categoryFormat: z.string().optional(),
               color: z.string().optional(),
               trendline: z.string().optional(),
-              trendlineShowEquation: z.boolean().optional(),
-              trendlineShowRSquared: z.boolean().optional(),
               /// `c:f` range references (groundwork for E5 data-range editing).
               valuesRef: z.string().optional(),
               categoriesRef: z.string().optional(),
@@ -628,11 +641,24 @@ export const visualObjectSchema = z
               /// Parent plot group (barChart, lineChart, ...) of the series.
               plot: z.string().optional(),
               secondaryAxis: z.boolean().optional(),
+              ...seriesStatisticsShape,
+              /// A bubble chart's sizes, `scale` in percent of Excel's usual size.
+              bubbles: z
+                .object({
+                  sizes: z.array(z.number().finite()),
+                  sizesRef: z.string().optional(),
+                  scale: z.number().finite(),
+                  byWidth: z.boolean(),
+                })
+                .strict()
+                .optional(),
               /// c:hiLowLines and c:upDownBars of the series' line or stock plot, and which plot.
               rangeMarks: z
                 .object({ highLow: z.boolean(), upDown: z.boolean(), plot: z.number().int() })
                 .strict()
                 .optional(),
+              /// The file has the series on `secondaryYAxis`; `secondaryAxis` is an edit's wish.
+              onSecondaryAxis: z.boolean().optional(),
               /// Label mode the series resolves to: its own `c:dLbls`, else
               /// the plot element's.
               dataLabels: z

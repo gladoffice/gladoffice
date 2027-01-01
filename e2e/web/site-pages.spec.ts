@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { SITE_DICTIONARIES } from '../../apps/web/site'
 import { gladofficeLogo } from '../../apps/web/src/logo'
-import { brandText, WORDMARK_HTML } from '../../apps/web/src/wordmark'
+import { brandText } from '../../apps/web/src/wordmark'
 import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 import {
   chooseProvider,
@@ -1246,20 +1246,38 @@ test("the brand wordmark matches the logo's wordmark in both themes", async ({ p
     await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
     await expect(page.locator('main h1 .gladoffice-wordmark')).toBeVisible()
     // the logo's word path and the wordmark span at the logo's size (78 units) on one baseline
-    await page.evaluate(
-      ({ word, html }) => {
-        const box = document.createElement('div')
-        box.id = 'wordmark-check'
-        box.style.cssText =
-          'position:fixed;left:0;top:0;width:420px;height:100px;z-index:99999;background:var(--surface)'
-        box.innerHTML = `<svg width="420" height="100" viewBox="0 0 420 100" style="position:absolute;left:0;top:0"><path transform="translate(10 77.53)" d="${word}" style="fill:var(--brand-wordmark)"/></svg><div style="position:absolute;left:10px;top:0;font-size:78px;line-height:1;white-space:nowrap">${html}<span class="probe" style="display:inline-block;width:0;height:0"></span></div>`
-        document.body.append(box)
-        const text = box.querySelector('div')!
-        const baseline = text.querySelector('.probe')!.getBoundingClientRect().bottom
-        text.style.top = `${77.53 - baseline}px`
-      },
-      { word, html: WORDMARK_HTML },
-    )
+    // node by node: the page's Trusted Types take no markup
+    await page.evaluate((word) => {
+      const styled = <T extends HTMLElement | SVGElement>(element: T, style: string): T => {
+        element.style.cssText = style
+        return element
+      }
+      const svgNode = (name: string, attributes: Record<string, string>) => {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', name)
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+        return node
+      }
+      const box = styled(
+        document.createElement('div'),
+        'position:fixed;left:0;top:0;width:420px;height:100px;z-index:99999;background:var(--surface)',
+      )
+      box.id = 'wordmark-check'
+      const svg = styled(
+        svgNode('svg', { width: '420', height: '100', viewBox: '0 0 420 100' }),
+        'position:absolute;left:0;top:0',
+      )
+      const path = svgNode('path', { transform: 'translate(10 77.53)', d: word })
+      svg.append(styled(path, 'fill:var(--brand-wordmark)'))
+      const text = styled(
+        document.createElement('div'),
+        'position:absolute;left:10px;top:0;font-size:78px;line-height:1;white-space:nowrap',
+      )
+      const probe = styled(document.createElement('span'), 'display:inline-block;width:0;height:0')
+      text.append(document.querySelector('main h1 .gladoffice-wordmark')!.cloneNode(true), probe)
+      box.append(svg, text)
+      document.body.append(box)
+      text.style.top = `${77.53 - probe.getBoundingClientRect().bottom}px`
+    }, word)
     await page.evaluate(() => document.fonts.ready)
     const shot = async (show: 'svg' | 'div') => {
       await page.evaluate((show) => {

@@ -20,8 +20,13 @@
   } from '../lib/workspace.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
+  import '../i18n/en-late'
   import { openHomePage } from '../lib/ui.svelte'
-  import { homePageCards } from '../shell-registry'
+  import { pageCards } from '../page-cards'
+  import type { PageId } from '../shell-registry'
+  import { tools } from '../tools/registry'
+  import { shortcuts } from '../tools/shortcuts'
+  import { t as toolsText } from '../tools/strings'
   import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
@@ -36,7 +41,19 @@
   let query = $state('')
   let selected = $state(0)
 
+  /** a page in Home's place, or `part` of it */
+  const page = (id: PageId, label: string, part?: string): Command => ({
+    id: part ? `tool-${part}` : `page-${id}`,
+    label,
+    run: () => {
+      activate('home', false)
+      openHomePage(id, part)
+    },
+  })
+
   const commands = $derived.by((): Command[] => {
+    // a website can have become known since the palette was last open, and no event says so
+    void open
     const tab = activeTab()
     return [
       // Home's create cards, so New Website and New Video are here too (docs/spec/shell.md,
@@ -46,14 +63,17 @@
         label: t(`action_${category.id}`),
         run: () => createNew(category),
       })),
-      // then Batch convert (docs/spec/shell.md, Batch convert page)
-      ...homePageCards
+      // then Website content and Tools, Batch convert and each tool (docs/spec/shell.md, Command palette)
+      ...pageCards()
         .filter((card) => 'palette' in card)
-        .map((card) => ({
-          id: `page-${card.id}`,
-          label: t(`label_${card.id}`),
-          run: () => openHomePage(card.id),
-        })),
+        .map((card) => page(card.id, t(`label_${card.id}`))),
+      page('convert', t('label_convert')),
+      ...tools.map(({ id }) => page('tools', toolsText(`tool_${id}`), id)),
+      ...shortcuts.map((shortcut) => ({
+        id: `tool-${shortcut.id}`,
+        label: toolsText(`short_${shortcut.id}`),
+        run: () => ('run' in shortcut ? void shortcut.run() : void (location.hash = shortcut.href)),
+      })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },
       ...(cloudHere

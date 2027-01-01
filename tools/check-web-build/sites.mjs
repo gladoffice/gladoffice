@@ -307,6 +307,14 @@ const URL_OF_MODULE = /new URL\(\s*(["'`])([^"'`$\\]+)\1\s*,\s*import\.meta\.url
  * (docs/spec/architecture.md, Generated build inputs). Only `assets/`, Vite's output:
  * libraries copied as they are elsewhere keep addresses of files they may never load.
  */
+/** The file `gladoffice pdf apply` downloads from the site (packages/cli/src/rare-han-pin.ts) is at its address. */
+export const cliDownloadErrors = (dist, path) =>
+  existsSync(resolve(dist, path))
+    ? []
+    : [
+        `dist/${path} is missing: the command line downloads the font for rare Chinese characters there. Put the built file's name in packages/cli/src/rare-han-pin.ts, and its SHA-256 when the font changed.`,
+      ]
+
 export function unbundledUrlErrors(dist, files) {
   const errors = []
   for (const { path } of files) {

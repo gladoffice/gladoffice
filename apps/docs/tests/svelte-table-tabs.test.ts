@@ -175,6 +175,8 @@ const rowTexts = (table: Editor['state']['doc']) =>
 
 it('Svelte Table Design retains styles, look toggles and previews', () => {
   const view = setup('design')
+  // an opened file sets it: the looks of the cells come from there
+  view.props.editor.storage.listNumbering.styles = new Map()
   flushSync(() => {
     view.props.styles = new Map([
       [
@@ -198,7 +200,7 @@ it('Svelte Table Design retains styles, look toggles and previews', () => {
   for (const preset of TABLE_PRESETS) {
     const before = view.props.editor.state.doc.toJSON()
     click(button(view.target, translate('en', preset.label)))
-    expect(attrs(view.props.editor).fill).toBe(preset.headerFill)
+    expect(attrs(view.props.editor).styleFill).toBe(preset.headerFill)
     flushSync(() => view.props.editor.commands.undo())
     expect(view.props.editor.state.doc.toJSON()).toEqual(before)
   }
@@ -245,6 +247,26 @@ it('Svelte Table Design retains shading and every border pen option', () => {
   select(editor, 1)
   click(view.target.querySelector('.table-split-main')!)
   expect(attrs(editor, 1).borders.bottom.color).toBe('FF0000')
+})
+
+it('a new row or column has the fill and lines of the one beside it', () => {
+  const design = setup('design'),
+    { editor } = design.props
+  click(button(design.target, translate('en', 'ribbonTablePresetBlueHeader')))
+  const layout = setup('layout', editor)
+  for (const [name, caret, added, like] of [
+    ['ribbonInsertAbove', 3, 3, 6],
+    ['ribbonInsertBelow', 0, 3, 0],
+    ['ribbonInsertLeft', 1, 1, 2],
+    ['ribbonInsertRight', 1, 2, 1],
+  ] as const) {
+    select(editor, caret)
+    click(button(layout.target, translate('en', name)))
+    const { fill, borders } = attrs(editor, like)
+    expect(borders.top, name).toBeTruthy()
+    expect(attrs(editor, added), name).toMatchObject({ fill, borders })
+    flushSync(() => editor.commands.undo())
+  }
 })
 
 it('Svelte Table Layout retains structure, selection and dialog commands', () => {

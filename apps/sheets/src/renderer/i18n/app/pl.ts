@@ -392,7 +392,7 @@ export const pl = {
   appShapeInserted: 'Wstawiono kształt — zostanie zapisany w pliku przy zapisywaniu (⌘S).',
   appPictureNeedsFile: 'Najpierw otwórz plik XLSX — wstawione obrazy są zapisywane w pliku.',
   appPictureTooLarge: 'Obrazy większe niż 20 MB nie są obsługiwane.',
-  appPictureBadType: 'Obsługiwane są tylko obrazy PNG, JPEG lub GIF.',
+  appPictureBadType: 'Obsługiwane są tylko obrazy PNG, JPEG, GIF, WebP lub AVIF.',
   appPictureInserted: 'Wstawiono obraz — zostanie zapisany w pliku przy zapisywaniu (⌘S).',
   appSheetTooLargeForLines:
     'Ten arkusz jest zbyt duży, aby go zapisać po wstawieniu, usunięciu, przeniesieniu, posortowaniu lub scaleniu wierszy, kolumn albo komórek. Zmiany w komórkach można zapisać. Wprowadź tę zmianę w programie Excel lub w mniejszym pliku.',
@@ -844,7 +844,7 @@ export const pl = {
   appRealExcelTable: 'Prawdziwa tabela programu Excel',
   appGroupIllustrations: 'Ilustracje',
   appPictures: 'Obrazy',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Kształty',
   appInsertShapeTitle: 'Wstaw kształt w miejscu zaznaczenia',
   ribbonShapeGroupLines: 'Linie',

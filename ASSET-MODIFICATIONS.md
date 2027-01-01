@@ -383,6 +383,11 @@ third-party asset. They are copied unchanged, byte for byte, as
 picture in `assets/manifest.json` with its generator and prompt. Source: the delivery, checked
 against its SHA256SUMS; its rows, measured here, are in the stimuli manifest.
 
+Four pictures of the wedding film g44041 (2027-01-01) are smaller WebP files of pictures the
+library already had, so that the film keeps under its size limit: `img2-g44041-olive-grove`,
+`-garden-arch`, `-ribbon-and-rings` and `-courtyard-table`. Each keeps its source's author,
+prompt and licence (CC0-1.0) and names it as `derivedFrom` in `assets/manifest.json`.
+
 ### Typical pictures (image library)
 
 The 492 typical pictures of Dot's package PX1 (2026-11-18; `packages/templates/IMAGES.md`,
@@ -961,6 +966,20 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   `tools/stt/zh-script.mjs`.
 - The pack holds every model and data file gzipped (`<name>.gz`, level 9); the build cuts them into
   pieces of at most 20 MiB under `models/<sha>/` (docs/spec/stt.md, 3).
+
+## Offline translation files (packages/translate/files, the `translate` pack)
+
+- `engine.wasm` and the eight folders `<from>-<to>/` (`model.bin`, `lex.bin`, `vocab.spm`, or
+  `srcvocab.spm` and `trgvocab.spm`): Mozilla's Bergamot engine v0.6.0 and its translation models
+  as Firefox downloads them, MPL-2.0 (`LICENSE-mozilla-translations.txt`, from
+  https://github.com/mozilla/translations), taken on 2026-12-31 from Mozilla's Remote Settings
+  collections `translations-wasm-v2` and `translations-models-v2`. The address, size and SHA-256 of
+  each file as unpacked are in `tools/translate/models.json`, against which
+  `tools/translate/fetch.mjs` checks them.
+- Unmodified but for the packing: Mozilla's Zstandard replaced by gzip (`<name>.gz`). The build cuts
+  them into pieces of at most 20 MiB under `models/<sha>/` (docs/spec/translate-offline.md, Files).
+- `packages/translate/src/vendor/bergamot/` (in git): the engine's script from Firefox, two lines
+  changed; its README has the source and the changes.
 
 ## Image editor AI fill model (the `inpaint` pack, packages/cutout/inpaint; licence in packages/cutout/assets/inpaint)
 
@@ -1674,6 +1693,19 @@ the globe's rule (Globe places, above): Somaliland's and Northern Cyprus's outli
 into Somalia and Cyprus (their states and places too), Siachen is kept as land of no country,
 and a country takes the globe's neutral short name where the globe has one ("Mainland China",
 "DR Congo", "United States" and others), Natural Earth's names kept as search names.
+
+## Public holidays (packages/tools-core/src/holidays/data)
+
+`tools/holidays.mjs` writes one file a country or region from the output of AHCal's generator (MIT)
+of 2027-01-01, which reads python-holidays 0.111 (MIT, https://github.com/vacanza/holidays), the
+holiday notices of China's State Council of 2008 to 2027 (gov.cn) and Unicode CLDR 47's English
+names of states (docs/spec/holidays.md). The generator adds Chinese names and computes lunar dates
+beyond python-holidays' tables. Changed here: only days off are kept (no observances), days and
+weekends that differ from a government's list are corrected (the tables in the script), each
+holiday's years are packed into one row, a state's differences are in its country's file,
+"Macao" is spelled "Macau", and Traditional Chinese names are made from the Simplified ones with
+OpenCC (the local ones for Hong Kong, Macau and Taiwan). Three territories without any public
+holiday are left out.
 
 ## Spelling dictionaries (packages/fonts/dict, the dict pack)
 

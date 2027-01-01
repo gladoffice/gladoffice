@@ -27,7 +27,7 @@ import {
 import { keptVoiceProblem, playedTrack } from './played-track'
 import { fallbackPreset, knownPreset } from './preset-compat'
 import { stringName, trackTab } from './tab'
-import { parseChord, parseKey } from './theory'
+import { isChordSymbol, parseKey } from './theory'
 
 /**
  * Where a real instrument's standard range reaches past its preset's sampled range, the range
@@ -46,6 +46,30 @@ const STANDARD_RANGES: Partial<Record<InstrumentPreset, [number, number]>> = {
   trombone: [34, 77],
   // the A clarinet's C♯3
   clarinet: [49, 94],
+}
+
+/**
+ * Standard sounding ranges of instruments that have no preset of their own, by part name: such
+ * a part plays with a relative's sound, whose range says nothing about it.
+ */
+const PART_RANGES = new Map<string, [number, number]>([
+  ['piccolo', [74, 108]],
+  ['oboe', [58, 93]],
+  ['english horn', [52, 84]],
+  ['bass clarinet', [34, 77]],
+  ['bassoon', [34, 77]],
+  ['contrabassoon', [22, 62]],
+  ['tenor tuba', [34, 77]],
+])
+/** The part numbers after a name: "Bassoon 2", "Bassoon I, II". */
+const PART_NUMBERS = /(?:,? (?:[IVX]+|\d+))+$/
+
+/** The range of the instrument a track's name says it is written for, when it borrows its sound. */
+function partRange({ name }: Track, preset: InstrumentPreset): [number, number] | undefined {
+  const part = name.replace(PART_NUMBERS, '').toLowerCase()
+  // a hand of a keyboard piece, given to the choir
+  if (preset === 'choir' && /^(?:left|right) hand$/.test(part)) return PRESETS.piano.range
+  return PART_RANGES.get(part)
 }
 
 export type IssueCode =
@@ -213,7 +237,7 @@ export function checkScore(doc: MusicDoc): Issue[] {
       if (bar.tempo !== undefined) range(bar.tempo, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
       if (bar.ramp) range(bar.ramp.bpm, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
       for (const chord of bar.chords ?? [])
-        if (!parseChord(chord.symbol))
+        if (!isChordSymbol(chord.symbol))
           issues.push({
             severity: 'error',
             code: 'unknown-chord',
@@ -263,18 +287,19 @@ export function checkScore(doc: MusicDoc): Issue[] {
             marks.push({ start: timed.start, event: timed.event, note: timed.index + 1, voice })
           if (!track) continue
           const preset = playedTrack(track).instrument.preset
-          const [low, high] = STANDARD_RANGES[preset] ?? PRESETS[preset].range
+          const written = partRange(track, preset)
+          const [low, high] = written ?? STANDARD_RANGES[preset] ?? PRESETS[preset].range
           own.forEach((e, n) => {
             const out = eventPitches(e).find((p) => p < low || p > high)
             if (out !== undefined)
               issues.push({
                 severity: 'warning',
                 code: 'out-of-range',
-                message: `pitch ${out} is outside ${track.instrument.preset}'s range ${low}-${high}`,
+                message: `pitch ${out} is outside ${written ? track.name : track.instrument.preset}'s range ${low}-${high}`,
                 value: out,
                 min: low,
                 max: high,
-                preset: track.instrument.preset,
+                ...(written ? {} : { preset: track.instrument.preset }),
                 note: n + 1,
                 ...where,
               })

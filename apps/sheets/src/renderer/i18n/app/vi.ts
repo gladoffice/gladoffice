@@ -374,7 +374,7 @@ export const vi = {
   appShapeInserted: 'Đã chèn hình dạng — sẽ ghi vào tệp khi lưu (⌘S).',
   appPictureNeedsFile: 'Trước tiên hãy mở tệp XLSX — các hình ảnh được chèn sẽ được ghi vào tệp.',
   appPictureTooLarge: 'Không hỗ trợ hình ảnh vượt quá 20MB.',
-  appPictureBadType: 'Chỉ hỗ trợ hình ảnh PNG, JPEG hoặc GIF.',
+  appPictureBadType: 'Chỉ hỗ trợ hình ảnh PNG, JPEG, GIF, WebP hoặc AVIF.',
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
   appSheetTooLargeForLines:
     'Trang tính này quá lớn để lưu sau khi chèn, xóa, di chuyển, sắp xếp hoặc hợp nhất hàng, cột hay ô. Vẫn lưu được các chỉnh sửa trong ô. Hãy thực hiện thay đổi này trong Excel hoặc trong tệp nhỏ hơn.',
@@ -810,7 +810,7 @@ export const vi = {
   appRealExcelTable: 'Bảng Excel chuẩn',
   appGroupIllustrations: 'Hình minh họa',
   appPictures: 'Hình ảnh',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Hình dạng',
   appInsertShapeTitle: 'Chèn một hình dạng tại vùng chọn',
   ribbonShapeGroupLines: 'Đường thẳng',

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Chart data (docs/spec/editors.md, Charts): palettes, a new chart and its edits.
+import { chartColorAt, type ChartColors } from '@gladoffice/platform/chart-colors'
 import type { ChartData, ChartElement, ChartPalette, ChartType } from '../types'
 import { uid } from '../utils/id'
 
@@ -107,6 +108,23 @@ export function setChartPalette(chart: ChartData, palette: ChartPalette): void {
     delete s.color
     delete s.pointColors
   }
+}
+
+/** `colors` of the chart ops: each series' own, or each slice's of a pie or doughnut */
+export function setChartColors(chart: ChartData, colors: ChartColors): void {
+  if (!isPie(chart.type)) {
+    chart.series.forEach((s, i) => {
+      const color = chartColorAt(colors, i)
+      if (!color) return
+      s.color = color
+      delete s.pointColors
+    })
+    return
+  }
+  const slices = chart.series[0]!
+  slices.pointColors = chart.categories.map(
+    (_, i) => chartColorAt(colors, i) ?? slices.pointColors?.[i] ?? null,
+  )
 }
 
 /** Resize the data grid to `rows` categories by `cols` series, keeping what fits. */

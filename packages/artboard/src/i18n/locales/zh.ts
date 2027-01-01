@@ -2095,6 +2095,8 @@ export default {
   'Remotion project (.zip)': 'Remotion项目（.zip）',
   'React code to render with Remotion': '用Remotion渲染的React代码',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': '连接网站…',
+  'Connect an existing website…': '连接现有网站…',
   'Publish…': '发布…',
   'The desktop app can publish the website straight to Cloudflare.':
     '桌面应用可以将网站直接发布到Cloudflare。',
@@ -3354,6 +3356,8 @@ export default {
   'No problems found': '未发现问题',
   'The design could not be checked': '无法检查设计',
   Fix: '修复',
+  Error: '错误',
+  Warning: '警告',
   'Text does not fit its box': '文字超出文本框',
   'Letters are too far apart': '字间距过大',
   'Text runs off the page': '文字超出页面',
@@ -3460,5 +3464,5 @@ export default {
   'No steady beat was heard in the music, so the photos change at even times.':
     '音乐中未检测到稳定的节拍，因此照片按均匀间隔切换。',
   'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
-    '此浏览器无法绘制视频中的部分模糊、阴影和颜色变化，因此这些效果缺失。Chrome、Edge 和 Firefox 可以。',
+    '此浏览器无法绘制视频中的部分模糊、阴影和颜色变化，因此这些效果缺失。Chrome、Edge和Firefox可以。',
 } satisfies Record<keyof typeof en, string>

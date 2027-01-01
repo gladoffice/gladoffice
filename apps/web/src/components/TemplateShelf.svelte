@@ -29,16 +29,14 @@
     type GalleryFilters,
     type TemplateMeta,
   } from '@gladoffice/artboard/gallery/home'
+  import { cardPage, templateLibrary, CATALOGUE_COUNTS } from '@gladoffice/templates'
   import {
-    cardPage,
-    templateLibrary,
-    CATALOGUE_COUNTS,
     FEATURED,
     SHELF_CANDIDATES,
     SHELF_CATEGORIES as shelfCategories,
     SHELF_POOL,
     withShelfVideo,
-  } from '@gladoffice/templates'
+  } from '@gladoffice/templates/shelf'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
   import { catalogCategories, categoryScope } from '@gladoffice/artboard/template-search'
   import { readHashRoute, templateRoute } from '../file-kind'
@@ -144,10 +142,10 @@
     if (!link) return
     untrack(() => {
       ui.templateLink = undefined
+      // a tab that is not open (a reload, a shared link) is dropped
+      const own = splitOrigin(link.params ?? '', (id) => !!findTab(id))
+      origin = own.origin
       if (!link.id) {
-        // a tab that is not open (a reload, a shared link) is dropped
-        const own = splitOrigin(link.params ?? '', (id) => !!findTab(id))
-        origin = own.origin
         const filters = knownFilters(own.params)
         // Back from a preview over the gallery: the same filters keep the gallery's place
         if (!galleryOpen) seeAll(filters)
@@ -226,6 +224,8 @@
   let templateSession = 0
   const left = () => {
     templateSession += 1
+    // what a preview without the gallery was opened for ends with it
+    if (!galleryOpen) origin = {}
   }
   /** each opening of the gallery or a preview: a choice holds only until the next one (review r6) */
   let templateOpenings = 0
@@ -255,7 +255,9 @@
     // Keep the current preview while the user acts on it.
     if (linked) return
     // its depth from the entry it is pushed over, once a pending Back has landed
-    historyPush(templateHref(meta.id), () => ({ templateDepth: templateDepth() + 1 }))
+    historyPush(withOrigin(templateHref(meta.id), origin), () => ({
+      templateDepth: templateDepth() + 1,
+    }))
     linked = meta
     templateOpenings += 1
   }
@@ -278,6 +280,7 @@
    */
   async function open(meta: TemplateMeta, lang: string): Promise<void> {
     let ownEntry = false
+    const { project } = origin
     // the choice's ticket: void once the user leaves the gallery or the preview (3)
     const session = templateSession
     const openings = templateOpenings
@@ -321,7 +324,7 @@
     // `show` false: unshown, to take an empty tab's place and entry (libraries.md, 3)
     const make = (show = true) => {
       // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
-      const tab = createTemplateTab(meta, show && !ownEntry, lang)
+      const tab = createTemplateTab(meta, show && !ownEntry, lang, project)
       if (ownEntry) {
         historyReplace(`#/${tab.id}`, null)
         activate(tab.id)
@@ -372,6 +375,7 @@
           library={galleryLibrary}
           onOpen={open}
           onClose={closePreview}
+          address={(href) => withOrigin(href, origin)}
           {stylePicker}
         />
       {/if}
@@ -443,7 +447,6 @@
     galleryOpen = false
     left()
     leaveLink()
-    origin = {}
   }}
 >
   <!-- the gallery's own heading names it -->

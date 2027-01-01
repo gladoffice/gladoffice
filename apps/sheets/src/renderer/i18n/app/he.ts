@@ -348,7 +348,7 @@ export const he = {
   appShapeInserted: 'צורה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appPictureNeedsFile: 'פתח תחילה קובץ XLSX — תמונות שהוספו נכתבות לקובץ.',
   appPictureTooLarge: 'תמונות מעל 20MB אינן נתמכות.',
-  appPictureBadType: 'נתמכות רק תמונות PNG, JPEG או GIF.',
+  appPictureBadType: 'נתמכות רק תמונות PNG, JPEG, GIF, WebP או AVIF.',
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appSheetTooLargeForLines:
     'הגיליון הזה גדול מדי לשמירה לאחר הוספה, מחיקה, העברה, מיון או מיזוג של שורות, עמודות או תאים. אפשר לשמור עריכות בתאים. יש לבצע את השינוי הזה ב-Excel או בקובץ קטן יותר.',
@@ -760,7 +760,7 @@ export const he = {
   appRealExcelTable: 'טבלת Excel אמיתית',
   appGroupIllustrations: 'איורים',
   appPictures: 'תמונות',
-  appPictureTypes: 'PNG,‏ JPEG,‏ GIF',
+  appPictureTypes: 'PNG,‏ JPEG,‏ GIF,‏ WebP,‏ AVIF',
   appShapes: 'צורות',
   appInsertShapeTitle: 'הוסף צורה במיקום הבחירה',
   ribbonShapeGroupLines: 'קווים',

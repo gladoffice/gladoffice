@@ -18,6 +18,7 @@ import {
 import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { CELL_STYLE_PRESETS } from './cell-styles'
+import { statisticsEditShape } from './chart-statistics'
 import { DV_LIST_MAX, isListChoice } from './dv-list'
 import { CELL_LIMIT_ERROR, fitsCell, fitsFormula, headerFooterFits } from './excel-limits'
 import { savedShowDataAs } from './pivot-show-as'
@@ -81,9 +82,23 @@ export const addSheetSchema = upstreams('add_sheet').extend({
     .describe('number of grid columns, default 20'),
 })
 
+/** a chart's colours, as in every other editor (docs/spec/agent-editors.md, Chart colours) */
+const chartColors = z
+  .union([
+    z.array(hexColorSchema).min(1).max(255),
+    z
+      .record(z.string().regex(/^[0-9]{1,3}$/), hexColorSchema)
+      .refine((colors) => Object.keys(colors).length > 0, 'colors names no colour'),
+  ])
+  .optional()
+  .describe('the series in order, repeated (on a pie or doughnut its slices), or {"0": "#RRGGBB"}')
+
+export const addChartSchema = upstreams('add_chart').extend({ colors: chartColors })
+
 const { seriesData: theirSeriesData, ...chartFields } = upstreams('edit_chart').shape
 export const editChartSchema = z.object({
   ...chartFields,
+  colors: chartColors,
   /** value-axis bounds and major unit (axis-based charts); null resets one to automatic */
   valueAxis: z
     .object({
@@ -96,8 +111,7 @@ export const editChartSchema = z.object({
   seriesAxis: z
     .record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['primary', 'secondary']))
     .optional(),
-  /** series index → a linear trendline, or "none" to remove it (bar, column, line, scatter) */
-  trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
+  ...statisticsEditShape,
   switchRowColumn: z.literal(true).optional(),
   /** an index at or past the series count adds one, remove drops one (sheets-core chart-series) */
   seriesData: z

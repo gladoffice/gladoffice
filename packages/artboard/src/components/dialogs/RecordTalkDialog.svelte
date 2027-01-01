@@ -4,8 +4,8 @@
   import { FEATURE_VIDEO } from '@gladoffice/platform/features'
   import { locale, t } from '../../i18n'
   import { editor } from '../../store/editorStore.svelte'
-  import { CameraChoice } from '../../talk/camera-choice.svelte'
-  import { CAMERA_MB_A_MINUTE, recordingBytes, talkLength } from '../../talk/camera'
+  import { CameraChoice } from '@gladoffice/ui/svelte/camera-choice'
+  import { CAMERA_MB_A_MINUTE, CAMERA_VIDEO, recordingBytes, talkLength } from '../../talk/camera'
   import { TalkRecorder } from '../../talk/recorder.svelte'
   import { shownAt, withRetake } from '../../talk/retake'
   import { SCENE_MIN, VIDEO_MAX } from '../../video/model'
@@ -37,7 +37,7 @@
   let asking = $state(false)
   let error = $state('')
 
-  const camera = new CameraChoice()
+  const camera = new CameraChoice(CAMERA_VIDEO)
   /** which opening of the dialog it is: a permission given after it closed starts nothing */
   let turn = 0
   // however the dialog closes the camera goes off; Record has taken it before
@@ -72,8 +72,8 @@
     // closed while the browser asked: the microphone goes off again at once
     if (mine !== turn || !open || gone) return releaseMicrophone(stream)
     const picture = camera.take()
-    const { corner, size, shape } = recording?.camera ?? {}
-    const look = { ...(corner && { corner }), ...(size && { size }), ...(shape && { shape }) }
+    const none = { clips: [], hidden: [] }
+    const { clips: _clips, hidden: _hidden, ...look } = recording?.camera ?? none
     close()
     ui.talk = new TalkRecorder(stream, {
       retake,

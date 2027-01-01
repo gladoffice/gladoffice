@@ -14,6 +14,7 @@ import { shiftIndex } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
   buildChartVisual,
+  chartCellLimitError,
   type ChartGridValue,
   type SheetVisual,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -700,8 +701,12 @@ export async function chartOverFormulas(
   const sheet = current.sheets.find((s) => s.id === op.sheetId)
   if (!sheet) return undefined
   const bounds = parseRange(op.dataRange)
-  if (rangeCellCount(bounds) > 2000) return undefined
-  const noResult = (a: string) => !!sheet.cells[a]?.formula && sheet.cells[a]?.value == null
+  if (chartCellLimitError(bounds, op.columns)) return undefined
+  const charted = op.columns?.map((letters) => letters.toUpperCase())
+  const noResult = (a: string) =>
+    !!sheet.cells[a]?.formula &&
+    sheet.cells[a]?.value == null &&
+    (!charted || charted.includes(a.replace(/\d+$/, '')))
   const pending = rangeAddresses(bounds).filter(noResult)
   if (!pending.length) return undefined
   // the engine reads the file on disk: its sheets and cells must still be where the batch found them
@@ -735,6 +740,8 @@ export async function chartOverFormulas(
       sheetName: sheet.name,
       chartType: op.chartType,
       dataRange: op.dataRange,
+      columns: op.columns,
+      colors: op.colors,
       title: op.title,
       anchorCell: op.anchorCell,
       values,

@@ -228,6 +228,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       if (!Array.isArray(ids) || ids.length !== 1) continue
       const live = findBySpid(opened, index, ids[0]!)
       if (live?.type !== 'group') continue
+      // a diagram's node holds its text, which is an element of its own here: all is written again
+      if (g.children.some((c) => !from!.children?.[c.id])) continue
       const { flipH, flipV } = live.transform
       // The frame patch below applies the editor's rotation, including non-quarter turns.
       live.transform.rot = 0

@@ -5,7 +5,7 @@
 // (app-window, arrow-left-right, arrow-up-right, volume-2, list, check, cloud-check, minus, square,
 // copy, book-open, file-archive, type, mail, calendar-days, notebook-text, film, box,
 // audio-lines, eye, pen-tool, clapperboard, binary, book-copy, drafting-compass, settings,
-// square-pen, captions) and lucide-static 1.41.0
+// square-pen, captions, newspaper, wrench) and lucide-static 1.41.0
 // (languages, palette, music), lucide 0.554.0 (key-round, bot); only these are vendored, not
 // the package. moon derives from Feather (MIT, also in ./LICENSE).
 
@@ -269,6 +269,15 @@ export const AudioLines: IconNode = [
   ['path', { d: 'M22 10v3' }],
 ]
 
+export const Wrench: IconNode = [
+  [
+    'path',
+    {
+      d: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z',
+    },
+  ],
+]
+
 export const Eye: IconNode = [
   [
     'path',
@@ -342,6 +351,18 @@ export const Settings: IconNode = [
     },
   ],
   ['circle', { cx: '12', cy: '12', r: '3' }],
+]
+
+export const Newspaper: IconNode = [
+  ['path', { d: 'M15 18h-5' }],
+  ['path', { d: 'M18 14h-8' }],
+  [
+    'path',
+    {
+      d: 'M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2',
+    },
+  ],
+  ['rect', { width: '8', height: '4', x: '10', y: '6', rx: '1' }],
 ]
 
 export const SquarePen: IconNode = [

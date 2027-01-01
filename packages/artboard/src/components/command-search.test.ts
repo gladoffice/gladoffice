@@ -75,6 +75,7 @@ const listed = new Set<string>()
  */
 const NOT_COMMANDS: GuardException[] = [
   { selector: '.save-state', reason: 'the save state is quick access’s Save' },
+  { selector: '.connect-site', reason: 'File › Connect a website… again, whose row is listed' },
   {
     selector: '[data-page-thumb], .pages-bar .page-actions, .pages-bar .section-head',
     reason: 'a page’s or slide’s own thumbnail and buttons: a row of the page strip’s list',
@@ -430,6 +431,16 @@ describe('Save as and export types', () => {
     )
     expect(site.find((command) => command.id === 'export.video')).toBeUndefined()
   }, 120_000)
+
+  it('Connect a website… is one entry, the File menu’s, though the top bar has its button too', async () => {
+    const search = await open('site', [], [])
+    const named = [...document.querySelectorAll<HTMLElement>('[data-command]')]
+      .map((control) => control.dataset.command!)
+      .filter((id) => /connect ?(a web)?site/i.test(id))
+    expect(named.sort()).toEqual(['file.connectSite', 'toolbar.top.Connect a website…'])
+    // the File menu's rows are the shared search's to list
+    expect((await search.commands()).filter((command) => named.includes(command.id))).toEqual([])
+  })
 
   it('the File menu’s rows carry their command ids, so the search finds them', async () => {
     await open('deck', [], [])

@@ -20,7 +20,7 @@ import type {
 } from '../types'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { elementAabb } from '../utils/geometry'
-import { createTable } from '../utils/table'
+import { cellBoxes, cellText, createTable } from '../utils/table'
 import { applyDesignOps, describeDesign, designOpCatalogBody } from './design-ops'
 import { showOrder } from '../utils/pages'
 import { fakeDesignService } from '../restyle/test-engine'
@@ -1497,6 +1497,29 @@ describe('design ops refuse what the editor would not make', () => {
     }
   })
 
+  it('chart ops take colours under every editor’s name, a list or by index, and the gap width', async () => {
+    const colors = ['#112233', '#445566']
+    const series = ['S', 'T', 'U'].map((name) => ({ name, values: [1, 2, 3] }))
+    const at = () => el<ChartElement>('ch').chart
+    const data = { op: 'setChartData', id: 'ch', type: 'column', categories: ['A', 'B', 'C'] }
+    for (const name of ['colors', 'colorScheme', 'seriesColors', 'palette']) {
+      const { result } = await apply(name, [{ ...data, series, [name]: colors, gapWidthPct: 40 }])
+      expect(result.isError, result.output).toBeFalsy()
+      expect(at().series.map((s) => s.color)).toEqual(['#112233', '#445566', '#112233'])
+      expect(at().gapWidthPct).toBe(40)
+    }
+    const last = { ...data, series, colors }
+    await apply('one', [last, { op: 'setChartData', id: 'ch', colors: { 1: '#abcdef' } }])
+    expect(at().series.map((s) => s.color)).toEqual(['#112233', '#abcdef', '#112233'])
+    // a pie's colours are its slices'
+    await apply('pie', [last, { op: 'setChartData', id: 'ch', type: 'pie', colors }])
+    expect(at().series[0]!.pointColors).toEqual(['#112233', '#445566', '#112233'])
+    const pie = { ...data, type: 'pie', series: [series[0]!], colors }
+    await apply('named', [pie, { op: 'setChartData', id: 'ch', palette: 'warm' }])
+    expect(at().palette).toBe('warm')
+    expect(at().series[0]!.pointColors).toBeUndefined()
+  })
+
   it('an op that removes the page on show shows the last one left', async () => {
     const { agent, value } = open(deck())
     editor.setPageIndex(2)
@@ -1711,6 +1734,25 @@ describe('ops that name an element and a page', () => {
       const { output } = await apply('ids', [op])
       expect((output.failure as { error: string }).error).toContain('"a" is on page 0, not page 1')
     }
+  })
+
+  it('setTableStyle header on a table without a style shows a header row, and takes it away', () => {
+    const made = (header: boolean, from: ArtboardDocument) => {
+      const r = applyDesignOps(from, [{ op: 'setTableStyle', id: 'tbl', header }])
+      if ('failure' in r) throw new Error(JSON.stringify(r.failure))
+      return r.doc
+    }
+    const plain = deck()
+    const first = (d: ArtboardDocument) => {
+      const t = d.pages[0]!.elements.find((e) => e.id === 'tbl') as TableElement
+      const box = cellBoxes(t)[0]!
+      return { fill: box.fill, weight: cellText(t, box).fontWeight }
+    }
+    delete (plain.pages[0]!.elements.find((e) => e.id === 'tbl') as TableElement).look
+    expect(first(plain)).toEqual({ fill: undefined, weight: 400 })
+    const on = made(true, plain)
+    expect(first(on)).toEqual({ fill: '#f2f2f2', weight: 700 })
+    expect(first(made(false, on))).toEqual({ fill: undefined, weight: 400 })
   })
 
   it('resizeDocument is refused on a website, which has no Resize', async () => {

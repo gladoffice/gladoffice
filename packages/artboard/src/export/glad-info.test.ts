@@ -61,9 +61,10 @@ describe('.glad Info', () => {
   })
 
   it('a .glad saved with the language en-USA opens with it', async () => {
-    const file = plain({ language: ['en-USA'] })
-    expect(validate(file)).toBe(true)
-    expect((await readGlad(packageOf(file))).info).toEqual({ language: ['en-USA'] })
+    const file = packageOf(plain({ language: ['en-USA'] }))
+    validate(json(file))
+    expect(validate.errors).toBeNull()
+    expect((await readGlad(file)).info).toEqual({ language: ['en-USA'] })
   })
 
   it('a malformed info is dropped', async () => {

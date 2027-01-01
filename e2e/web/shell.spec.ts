@@ -11,7 +11,7 @@ import {
   homeCardName,
 } from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
-import { homeCards } from '../../apps/web/src/home-layout'
+import { listHomeCards } from '../../apps/web/src/home-layout'
 import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { gladDocument } from './glad-file'
 import { tabKey } from './helpers/keyboard'
@@ -43,7 +43,7 @@ test('each create card names its file types in two bubbles, and the template edi
   await expect(page.locator('.card-formats[data-formats="savesAndExports"]')).toHaveCount(
     12 + cards3d,
   )
-  await expect(bubble('svg', 'opens')).toHaveAttribute('aria-label', /^\.svg \.lottie \.json /)
+  await expect(bubble('svg', 'opens')).toHaveAttribute('aria-label', /^\.svg \.ai \.lottie \.json /)
   // the exports first, then the saves (shell.md, Format bubbles); Optimized SVG makes .svg an
   // export too (alsoSaved), listed once, in Export's order
   await expect(bubble('svg', 'savesAndExports')).toHaveAttribute(
@@ -186,7 +186,9 @@ test('format bubble dots follow the last visible extension after resizing and in
 
 test('format bubbles show full lists on hover without leading icons', async ({ page }) => {
   await page.goto('/')
-  for (const category of homeCategories.filter(({ id }) => homeCards.some((card) => card === id))) {
+  for (const category of homeCategories.filter(({ id }) =>
+    listHomeCards().some((card) => card === id),
+  )) {
     for (const [type, lines] of [
       ['opens', [`Opens: ${category.opens.join(' ')}`]],
       [

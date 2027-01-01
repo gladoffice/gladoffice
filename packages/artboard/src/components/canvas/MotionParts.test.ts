@@ -207,6 +207,19 @@ describe('sheen on text (docs/spec/motion.md, 9.20)', () => {
   })
 })
 
+it('an effect of one paragraph has its block to play, as By Paragraph has and a slide with a timeline needs', async () => {
+  const { createText } = await import('../../utils/factory')
+  const { toTimeline } = await import('../../animation/slide-clicks')
+  const text = {
+    ...createText({ x: 0, y: 0, width: 600, height: 200, text: 'One\nTwo' }),
+    animation: { ...fx('fade', 'click'), byParagraph: true },
+  }
+  const page = { id: 'p', background: '#fff', elements: [text] }
+  toTimeline(page)
+  const blocks = (await drawn(page.elements)).querySelectorAll('[data-para-index]')
+  expect([...blocks].map((b) => b.textContent?.trim())).toEqual(['One', 'Two'])
+})
+
 /** the page's markup, as the canvas and every export draw it */
 async function drawn(elements: unknown[]) {
   const { createDocument } = await import('../../utils/factory')

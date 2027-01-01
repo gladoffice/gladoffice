@@ -19,6 +19,7 @@ import type { HostedFamily, SfntRefusal, SfntResult } from '@gladoffice/fonts';
 import manifest from '@gladoffice/fonts/hosted/manifest.json';
 import { deviceFonts, pickLocalFontFace } from '@gladoffice/fonts/device';
 import { metricCompatible } from '@gladoffice/fonts/metric-compatible';
+import { scriptRuns } from '@gladoffice/fonts/scripts';
 import type { Subsetter } from '@gladoffice/pdf-text/subset';
 import {
   getCjkRegion,
@@ -36,6 +37,16 @@ import {
 import { parseTrueTypeCmap } from '../text/charcode/CmapResolver';
 import { isBoldFamily, isItalicFamily, nearestStandardFont } from '../text/util/fontFamily';
 import { sha256Hex } from '@gladoffice/platform/sha256';
+
+/** Scripts that Noto Sans and the regional fonts draw; `scriptRuns` names the others' fonts. */
+export const DRAWN = ['japanese', 'greek', 'cyrillic'];
+
+/**
+ * Whether `text` is for `EmbeddedText`: one of its scripts has a font of its own, and most of
+ * those are joined, stacked or written from the right, also where Noto Sans has their letters.
+ */
+export const needsScriptFont = (text: string): boolean =>
+  scriptRuns(DRAWN, text).some((run) => run.fallback);
 
 /** The GladOffice families behind the regional CJK fallback. */
 const REGIONAL_FAMILIES = {
@@ -287,13 +298,21 @@ async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
+async function fetchProgram(url: string | undefined): Promise<Uint8Array | null> {
+  if (!url) return null;
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(60_000),
+    credentials: 'omit',
+  });
+  return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+}
+
 async function readProgram(source: FallbackFontSource): Promise<Uint8Array | null> {
   if (source.bytes?.length) return source.bytes;
-  if (!source.url) return null;
   const cache = source.cache;
   const validate = (bytes: Uint8Array) =>
     bytes.length > 0 && (!source.sha256 || sha256Hex(bytes) === source.sha256);
-  if (cache) {
+  if (cache && source.url) {
     try {
       const bytes = await cache.get(source.url);
       if (bytes) {
@@ -304,16 +323,12 @@ async function readProgram(source: FallbackFontSource): Promise<Uint8Array | nul
       /* A cache failure must not prevent a network load. */
     }
   }
-  const response = await fetch(source.url, {
-    signal: AbortSignal.timeout(60_000),
-    credentials: 'omit',
-  });
-  if (!response.ok) return null;
-  let bytes: Uint8Array = new Uint8Array(await response.arrayBuffer());
+  let bytes = await (source.load?.() ?? fetchProgram(source.url));
+  if (!bytes) return null;
   // Programs over the hosting size limit are served gzipped (RareHan.ttf.gz).
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = await gunzip(bytes);
   if (!validate(bytes)) return null;
-  if (cache) {
+  if (cache && source.url) {
     try {
       await cache.put(source.url, bytes);
     } catch {
@@ -341,23 +356,61 @@ export async function loadFontProgram(source: FallbackFontSource): Promise<Uint8
   return entry.pending;
 }
 
-const configured = (source: FallbackFontSource) => !!(source.family || source.bytes || source.url);
+const configured = (source: FallbackFontSource) =>
+  !!(source.family || source.bytes || source.url || source.load);
 
-function fallbackShelves(): Shelf[] {
-  return [
+/** The regional fallback's bold face, for text beside bold letters; it is a hosted family's alone. */
+function boldRegional(family: string): Shelf | undefined {
+  const regional = getRegionalFontSource(getCjkRegion()).family;
+  return regional && /bold|black|heavy/i.test(family) ? familyShelf(`${regional} Bold`) : undefined;
+}
+
+function fallbackShelves(beside = ''): Shelf[] {
+  const bold = boldRegional(beside);
+  const [latin = [], ...others] = [
     [getFallbackFontSource(), 'Noto Sans'] as const,
     [getRegionalFontSource(getCjkRegion()), REGIONAL_FAMILIES[getCjkRegion()]] as const,
     [getRareHanFontSource(), 'GladOffice Rare Han'] as const,
-  ].flatMap(([source, family]) => (configured(source) ? [programShelf(source, family)] : []));
+  ].map(([source, family]) => (configured(source) ? [programShelf(source, family)] : []));
+  return [...latin, ...(bold ? [bold] : []), ...others.flat()];
 }
 
-/** A prepared fallback program that draws the whole of `text`, never missing glyphs. */
-export function fallbackFontFor(text: string): FallbackFont | null {
-  for (const shelf of fallbackShelves()) {
+const BOX = '□';
+/** Draws the characters of an `optional` program that is not to be had, each as a box. */
+let boxes: FallbackFont | null = null;
+
+/** The characters drawn as boxes since the last reset. */
+export const boxedCharacters = () => String.fromCodePoint(...(boxes?.coverage.keys() ?? []));
+
+async function drawAsBoxes(chars: string): Promise<boolean> {
+  const region = getCjkRegion();
+  await prepare(programShelf(getRegionalFontSource(region), REGIONAL_FAMILIES[region]), BOX);
+  const font = fallbackFontFor(BOX);
+  if (!font) return false;
+  const glyph = font.coverage.get(BOX.codePointAt(0)!)!;
+  const coverage = new Map(boxes?.coverage);
+  for (const ch of chars) coverage.set(ch.codePointAt(0)!, glyph);
+  boxes = { ...font, id: `boxes#${++generation}`, coverage };
+  return true;
+}
+
+/**
+ * A prepared fallback program that draws the whole of `text`, never missing glyphs: a bold one
+ * beside a bold `family` where there is one.
+ */
+export function fallbackFontFor(text: string, family = ''): FallbackFont | null {
+  for (const shelf of fallbackShelves(family)) {
     const font = covering(shelf, text);
     if (font) return font;
   }
-  return null;
+  return boxes && fontCovers(boxes, text) ? boxes : null;
+}
+
+/** Whether `ch` has the fallback it gets beside `family`: the regular one may come before the bold. */
+export function fallbackReady(ch: string, family = ''): boolean {
+  const font = fallbackFontFor(ch, family);
+  const bold = boldRegional(family);
+  return !!font && (!bold || bold.asked.has(ch) || font === covering(fallbackShelves()[0], ch));
 }
 
 /** A prepared subset of `family` that draws the whole of `text`, or null. */
@@ -371,7 +424,7 @@ export function familyFontFor(family: string, text: string): FallbackFont | null
  */
 export function fallbackSegments(text: string, family?: string): string[] {
   const fontFor = (part: string) =>
-    (family ? familyFontFor(family, part) : null) ?? fallbackFontFor(part);
+    (family ? familyFontFor(family, part) : null) ?? fallbackFontFor(part, family);
   if (fontFor(text)) return [text];
   const chunks: { text: string; id: string | undefined }[] = [];
   for (const ch of text) {
@@ -383,15 +436,20 @@ export function fallbackSegments(text: string, family?: string): string[] {
   return chunks.map((part) => part.text);
 }
 
-/** Prepare the fallback programs `text` needs, or say why they cannot be had. */
-export async function ensureFontsForText(text: string): Promise<void> {
+/** Prepare the fallback programs `text` needs beside `family`, or say why they cannot be had. */
+export async function ensureFontsForText(text: string, family = ''): Promise<void> {
   if ([...text].every((ch) => ch.codePointAt(0)! < 128)) return;
-  const uncovered = () =>
-    [...new Set(text)].filter((ch) => !/\s/u.test(ch) && !fallbackFontFor(ch)).join('');
+  const without = (has: (ch: string) => boolean) =>
+    [...new Set(text)].filter((ch) => !/\s/u.test(ch) && !has(ch)).join('');
+  const uncovered = () => without((ch) => !!fallbackFontFor(ch, family));
   const latin = getFallbackFontSource();
   // a Latin face that could not load (offline) leaves Cyrillic or Greek to no font at all
   const latinFailed =
     configured(latin) && !!(await prepare(programShelf(latin, 'Noto Sans'), text));
+  // a bold face that cannot be had leaves its letters to the regular one
+  const bold = boldRegional(family);
+  const light = bold && without((ch) => fallbackReady(ch, family));
+  if (light) await prepare(bold, light);
   // it has symbols too, such as arrows and units
   if (uncovered()) {
     const region = getCjkRegion();
@@ -402,7 +460,10 @@ export async function ensureFontsForText(text: string): Promise<void> {
   if (!uncovered()) return;
   const rareHan = getRareHanFontSource();
   if (hasCjk(uncovered()) && configured(rareHan)) {
-    if (await prepare(programShelf(rareHan, 'GladOffice Rare Han'), uncovered()))
+    if (
+      (await prepare(programShelf(rareHan, 'GladOffice Rare Han'), uncovered())) &&
+      !(rareHan.optional && (await drawAsBoxes([...uncovered()].filter(hasCjk).join(''))))
+    )
       throw new FallbackFontError('download', uncovered());
   }
   const missing = uncovered();
@@ -462,4 +523,5 @@ export function warmFamilyFont(family: string, text: string): void {
 export function resetFallbackFonts(): void {
   familyShelves.clear();
   programShelves = new WeakMap();
+  boxes = null;
 }

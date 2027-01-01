@@ -401,7 +401,7 @@ export const pt = {
   appPictureNeedsFile:
     'Abra primeiro um arquivo XLSX — as imagens inseridas são gravadas no arquivo.',
   appPictureTooLarge: 'Imagens com mais de 20MB não são suportadas.',
-  appPictureBadType: 'Somente imagens PNG, JPEG ou GIF são suportadas.',
+  appPictureBadType: 'Somente imagens PNG, JPEG, GIF, WebP ou AVIF são suportadas.',
   appPictureInserted: 'Imagem inserida — gravada no arquivo ao salvar (⌘S).',
   appSheetTooLargeForLines:
     'Esta planilha é grande demais para ser salva depois que linhas, colunas ou células são inseridas, excluídas, movidas, classificadas ou mescladas. Edições de células podem ser salvas. Faça essa alteração no Excel ou em um arquivo menor.',
@@ -859,7 +859,7 @@ export const pt = {
   appRealExcelTable: 'Tabela real do Excel',
   appGroupIllustrations: 'Ilustrações',
   appPictures: 'Imagens',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Formas',
   appInsertShapeTitle: 'Inserir uma forma na seleção',
   ribbonShapeGroupLines: 'Linhas',

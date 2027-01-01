@@ -119,6 +119,8 @@ export interface SpecImage extends SpecBase {
 export type SpecElement = SpecShape | SpecText | SpecImage | SpecChart | SpecTable
 
 export interface PageSpec {
+  /** the text box that says it is written as the slide's title placeholder */
+  title?: string
   notes?: string
   background?: string
   elements: SpecElement[]
@@ -309,7 +311,8 @@ export function parsePageSpecObject(
       warnings.push(`element ${i}: outside the ${canvasW}x${canvasH} canvas, dropped`)
       continue
     }
-    const base = { x: cx, y: cy, w: cw, h: ch }
+    const name = typeof el.name === 'string' ? el.name.trim().slice(0, 200) : ''
+    const base = { x: cx, y: cy, w: cw, h: ch, ...(name ? { name } : {}) }
 
     if (type === 'image') {
       const url =
@@ -367,15 +370,18 @@ export function parsePageSpecObject(
         continue
       }
       const paragraphs = parseParagraphs(el.paragraphs)
+      const labelled = paragraphs.some((p) => p.runs.some((r) => r.text.trim()))
       const valign = el.valign
       keep(
         {
           type: 'shape',
           shape,
+          // a plain shape may bleed off the page; one with text stays where it can be read
           ...base,
+          ...(labelled ? {} : { x, y, w, h }),
           ...(fill ? { fill } : {}),
           ...(stroke ? { stroke } : {}),
-          ...(paragraphs.some((p) => p.runs.some((r) => r.text.trim())) ? { paragraphs } : {}),
+          ...(labelled ? { paragraphs } : {}),
           ...(valign === 'top' || valign === 'middle' || valign === 'bottom' ? { valign } : {}),
           ...(el.flipH === true ? { flipH: true } : {}),
           ...(el.flipV === true ? { flipV: true } : {}),
@@ -406,6 +412,7 @@ export function parsePageSpecObject(
   return {
     ok: true,
     spec: {
+      ...(typeof root.title === 'string' && root.title.trim() ? { title: root.title } : {}),
       ...(root.notes ? { notes: root.notes } : {}),
       ...(normColor(root.background) ? { background: normColor(root.background) } : {}),
       elements,
@@ -429,6 +436,21 @@ function rawElementText(el: unknown): string | null {
 /** Lower-cased text without spaces or punctuation, so "A · B" and "A（B）" compare equal. */
 function normalizeText(text: string): string {
   return text.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '')
+}
+
+/** The text box that says the page's title, alone or first among more words. */
+function titleElement({ title, elements }: PageSpec): SpecElement | undefined {
+  const wanted = normalizeText(title ?? '')
+  const words = (el: SpecElement) =>
+    el.type === 'text' ? el.paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join(' ') : ''
+  const said = (el: SpecElement) => normalizeText(words(el))
+  if (!wanted) return undefined
+  return (
+    // as written first: without their signs C++ and C are the same
+    elements.find((el) => words(el).trim() === title!.trim()) ??
+    elements.find((el) => said(el) === wanted) ??
+    elements.find((el) => said(el).startsWith(wanted))
+  )
 }
 
 const DUP_MIN_CHARS = 12
@@ -597,7 +619,11 @@ export async function buildPagePptx(
     })
   }
 
+  const title = titleElement(spec)
+  // where each element goes, by place: an op reparses the slide, and ids may change
+  const places: [SpecElement, number][] = []
   for (const el of spec.elements) {
+    places.push([el, slide.elements.length])
     const offset = {
       x: toEmu(el.x),
       y: toEmu(el.y),
@@ -633,12 +659,19 @@ export async function buildPagePptx(
       continue
     }
     if (el.type === 'text') {
-      addElement(slide, {
+      const paragraphs = toEngineParagraphs(el.paragraphs)
+      const added = addElement(slide, {
         kind: 'textbox',
         offset,
-        paragraphs: toEngineParagraphs(el.paragraphs),
+        // the title style of another deck's master, where the slide may go, is often centred
+        paragraphs: el === title ? paragraphs.map((p) => ({ align: 'left', ...p })) : paragraphs,
         bodyPr: { wrap: 'square', anchor: anchorOf(el.valign, 't'), insetsEmu: zeroInsets },
       })
+      if (el === title)
+        added.anchor.originalXml = added.anchor.originalXml.replace(
+          '<p:cNvSpPr txBox="1"/><p:nvPr/>',
+          '<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr>',
+        )
       continue
     }
     addElement(slide, {
@@ -662,6 +695,13 @@ export async function buildPagePptx(
     })
   }
 
+  for (const [k, [{ name }, at]] of places.entries()) {
+    const added = at < (places[k + 1]?.[1] ?? slide.elements.length) && slide.elements[at]
+    if (!name || !added || added.name === name) continue
+    const target = { slide: 0, el: added.id }
+    runPageOps(opened, [{ op: 'setElementName', target, name }], 'the name of an element')
+    slide = opened.deck.slides[0]!
+  }
   if (spec.notes)
     runPageOps(
       opened,

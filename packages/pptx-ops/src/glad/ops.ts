@@ -28,9 +28,10 @@ import {
   resolveSlide,
 } from '../ops/registry'
 import { resolveChart } from '../ops/table-ops'
-import { chartPatch, chartTextFields } from './chart-fields'
+import { chartPatch, chartTextFields, newChartColors } from './chart-fields'
 import { requireChoices } from './choices'
 import './layout-ops'
+import './recolor'
 import { refuseRepeatedIds } from './repeated-ids'
 
 declare module '../ops/registry' {
@@ -83,12 +84,14 @@ function chartCoordinates<T extends Record<string, unknown>>(fields: T, kind = f
 
 extend('addChart', (theirs) => ({
   validate(op, ctx) {
-    theirs.validate(withKind(op), ctx)
+    theirs.validate({ ...withKind(op), colorScheme: undefined }, ctx)
+    newChartColors(op)
     chartTextFields(op, 'addChart')
     refuseChartText('addChart', op, op.kind)
   },
   apply(op, ctx) {
-    return { ...theirs.apply(chartCoordinates(withKind(op)), ctx), op }
+    const drawn = { ...chartCoordinates(withKind(op)), colorScheme: newChartColors(op) }
+    return { ...theirs.apply(drawn, ctx), op }
   },
 }))
 
@@ -105,8 +108,9 @@ extend('setChart', (theirs) => ({
   apply(op, ctx) {
     const before = replacedChartWorkbooks(ctx.opened)
     const { el } = resolveChart(ctx, op)
-    const edit = chartPatch(op)
-    const patch = chartCoordinates(edit, edit.kind ?? (el.type === 'chart' && el.chart.kind))
+    const kind = el.type === 'chart' ? el.chart.kind : undefined
+    const edit = chartPatch(op, kind)
+    const patch = chartCoordinates(edit, edit.kind ?? kind)
     const record = { ...theirs.apply({ ...op, patch }, ctx), op, after: op.patch }
     return replacedChartWorkbooks(ctx.opened) > before
       ? { ...record, warning: WORKBOOK_REPLACED }

@@ -388,6 +388,11 @@ export default {
   action_web: 'Laman web baharu',
   description_web: 'Reka laman web dan apl mudah alih serta terbitkan laman web',
   untitled_web: 'Laman web tanpa tajuk',
+  label_content: 'Kandungan laman web',
+  description_content:
+    'Tulis artikel, tukar gambar, import fail Word dan terbitkan pada laman web anda',
+  label_tools: 'Alat',
+  description_tools: 'Tukar kelompok, kalkulator, kod QR, kalendar, alat masa dan lain-lain',
   label_movie: 'Video',
   action_movie: 'Video baharu',
   description_movie: 'Video animasi dan motion graphics dengan garis masa dan bunyi',

@@ -14,6 +14,12 @@ describe('the Word-style palette grid', () => {
     expect(swatchGridMove('ArrowUp', 0, 1, lengths)).toEqual([2, 1])
   })
 
+  it('left and right change places right to left, the rows keep their order', () => {
+    expect(swatchGridMove('ArrowLeft', 0, 3, lengths, true)).toEqual([0, 4])
+    expect(swatchGridMove('ArrowRight', 1, 0, lengths, true)).toEqual([0, 9])
+    expect(swatchGridMove('ArrowDown', 0, 1, lengths, true)).toEqual([1, 1])
+  })
+
   it('keeps the column inside a shorter row and goes to a row end with Home and End', () => {
     expect(swatchGridMove('ArrowDown', 1, 8, lengths)).toEqual([2, 3])
     expect(swatchGridMove('Home', 1, 5, lengths)).toEqual([1, 0])

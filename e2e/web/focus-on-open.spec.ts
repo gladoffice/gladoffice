@@ -128,8 +128,16 @@ for (const card of cards) {
   })
 }
 
-for (const { id, route } of homePageCards) {
+for (const { id, route, ...card } of homePageCards) {
   test(`${id} opens without a focus ring and Tab shows one`, async ({ page }) => {
+    // two websites: the card then opens the page itself and not the one website
+    if ('needs' in card)
+      await page.addInitScript(() =>
+        localStorage.setItem(
+          'gladoffice.content.sites',
+          JSON.stringify(['ada/bakery', 'ada/shop'].map((repository) => ({ repository, at: 1 }))),
+        ),
+      )
     await page.goto('./')
     await page.locator(`.create-card.${id}`).click()
     await expect(page).toHaveURL(new RegExp(`${route}$`))

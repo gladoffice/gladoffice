@@ -262,7 +262,8 @@ conservatively even where link-time optimization excludes portions. HarfBuzz's
 Unicode 17 tables also trigger inclusion of the original Unicode license
 (`licenses/unicode-license-v3.txt`), as does the Calendar viewer's
 `packages/viewer-calendar/src/windows-zones.json` (Unicode CLDR data,
-`tools/windows-zones.mjs`).
+`tools/windows-zones.mjs`) and Tools' `packages/tools-core/src/zones/places.json` (the same,
+`packages/tools-core/tools/zone-places.mjs`).
 A registered package with a new version fails closed until its supplements
 are reviewed, even if the new package still publishes a wrapper LICENSE.
 

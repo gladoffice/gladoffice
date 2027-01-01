@@ -5,7 +5,7 @@
 
 use super::*;
 
-pub(crate) const CHART_TYPE_NAMES: [&str; 8] = [
+pub(crate) const CHART_TYPE_NAMES: [&str; 9] = [
     "barChart",
     "lineChart",
     "pieChart",
@@ -14,6 +14,7 @@ pub(crate) const CHART_TYPE_NAMES: [&str; 8] = [
     "scatterChart",
     "radarChart",
     "stockChart",
+    "bubbleChart",
 ];
 
 /// 3D plot elements fold onto their flat pipeline at parse time (flat 2D
@@ -820,8 +821,8 @@ pub(crate) fn parse_chart_series(
     let plot = series
         .parent()
         .and_then(flat_plot_name)
-        // a series edit writes the plots it names, and none writes a stock one
-        .filter(|plot| *plot != "stockChart")
+        // a series edit writes the plots it names, and none writes these
+        .filter(|plot| !["stockChart", "bubbleChart"].contains(plot))
         .map(ToOwned::to_owned);
     let series_labels = direct_child(series, "dLbls");
     let data_labels = series_labels
@@ -840,8 +841,7 @@ pub(crate) fn parse_chart_series(
         category_format,
         color,
         trendline,
-        trendline_show_equation: trendline_flag(series, "dispEq"),
-        trendline_show_r_squared: trendline_flag(series, "dispRSqr"),
+        trendlines: trendlines(series, colors),
         values_ref,
         categories_ref,
         point_colors: (!point_colors.is_empty()).then_some(point_colors),
@@ -855,7 +855,10 @@ pub(crate) fn parse_chart_series(
         plot,
         data_labels,
         point_labels,
+        error_bars: error_bars(series, colors),
+        bubbles: bubbles(series),
         range_marks: range_marks(series),
+        on_secondary_axis: on_secondary_axis(series),
     }
 }
 

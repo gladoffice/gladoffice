@@ -10,6 +10,8 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { resolve } from 'node:path'
+import { readFamilies } from '@gladoffice/templates/build-translations'
+import { altReader, describeTemplate } from '@gladoffice/templates/picture-alts'
 import { buildSearchIndexFiles } from '@gladoffice/templates/search-index'
 import { TEMPLATE_FOLDER, templateShardOf, templateShards } from '@gladoffice/templates/shards'
 import { PUBLIC_SITE_HEADERS } from './static-headers'
@@ -30,11 +32,15 @@ export function templateSiteBase(url: string): string {
 
 /**
  * A template as a reader gets it: without the source hashes of its `i18n` entries, which
- * are for translators (docs/spec/template-semantics.md, Translations, Source hashes).
+ * are for translators (docs/spec/template-semantics.md, Translations, Source hashes), and with
+ * the texts of its pictures (docs/spec/document-accessibility.md, Part G).
  */
-function servedTemplate(text: string): unknown {
-  const json = JSON.parse(text) as { i18n?: Record<string, { source?: unknown }> }
+function servedTemplate(text: string, alts: ReturnType<typeof altReader>): unknown {
+  const json = JSON.parse(text) as Parameters<typeof describeTemplate>[0] & {
+    i18n?: Record<string, { source?: unknown }>
+  }
   for (const entry of Object.values(json.i18n ?? {})) delete entry.source
+  describeTemplate(json, alts, readFamilies())
   return json
 }
 
@@ -55,10 +61,14 @@ function writeTemplateShards(templates: string, outDir: string): number {
     }
   mkdirSync(resolve(outDir, TEMPLATE_FOLDER), { recursive: true })
   const shards = templateShards()
+  const alts = altReader(resolve(templates, '..', 'src', 'library'))
   for (const shard of shards) {
     const entries = (ids.get(shard) ?? [])
       .sort()
-      .map((id) => [id, servedTemplate(readFileSync(resolve(templates, `${id}.json`), 'utf8'))])
+      .map((id) => [
+        id,
+        servedTemplate(readFileSync(resolve(templates, `${id}.json`), 'utf8'), alts),
+      ])
     writeFileSync(
       resolve(outDir, TEMPLATE_FOLDER, `${shard}.json`),
       JSON.stringify(Object.fromEntries(entries)),
@@ -87,9 +97,11 @@ export function writeTemplateFiles(
   if (pictures) {
     // the pictures, and their thumbnails in img/thumb/ (architecture.md, Pictures site)
     const img = resolve(templatesPackage, 'assets', 'img')
-    mkdirSync(resolve(outDir, 'img'))
-    cpSync(img, resolve(outDir, 'img'), { recursive: true })
-    for (const entry of readdirSync(img, { withFileTypes: true, recursive: true }))
+    const to = resolve(outDir, 'img')
+    // the offline thumbnails are for a picture site of their own only (writePictureSites)
+    const offline = resolve(img, 'offline-thumb')
+    cpSync(img, to, { recursive: true, filter: (from) => resolve(from) !== offline })
+    for (const entry of readdirSync(to, { withFileTypes: true, recursive: true }))
       if (entry.isFile()) files++
   }
   const shards = resolve(templatesPackage, 'generated', 'translations')

@@ -3,7 +3,14 @@
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, GroupElement, Page, TextElement } from '../types'
 import { contrastRatio } from '../utils/color'
-import { createDocument, createGroup, createImage, createPage, createText } from '../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../utils/factory'
 import { createTable } from '../utils/table'
 import { deckSite } from './deck-site'
 
@@ -75,6 +82,22 @@ describe('a deck as a website', () => {
     const photo = createImage({ src: SRC, x: 100, y: 300, width: 800, height: 500 })
     const captioned = deckSite(deck(cover, slide([title('Quay'), photo, say('At dawn', 700)])))
     expect(all(captioned.pages[0]!.elements).filter((el) => el.type === 'image')).toHaveLength(1)
+    // the caption's box reaches into one picture of several
+    const at = (x: number, y: number) => createImage({ src: SRC, x, y, width: 460, height: 260 })
+    const label = (text: string, x: number, y: number) =>
+      say(text, y, { x, width: 460, height: 58 })
+    const grid = [
+      { ...at(115, 216), width: 260, height: 288 },
+      label('Ellipse', 115, 497),
+      at(705, 216),
+      label('Oval', 705, 497),
+      at(115, 590),
+      label('Star', 115, 871),
+      at(705, 590),
+      label('Heart', 705, 871),
+    ]
+    const four = deckSite(deck(cover, slide([title('Shapes'), ...grid])))
+    expect(all(four.pages[0]!.elements).filter((el) => el.type === 'image')).toHaveLength(4)
     const about = (name: string, x: number) =>
       createGroup({
         x,
@@ -86,6 +109,29 @@ describe('a deck as a website', () => {
     const pair = said(deckSite(deck(cover, slide([about('Paris', 100), about('London', 900)]))))
     for (const text of ['Paris', 'About Paris', 'London', 'About London'])
       expect(pair.filter((t) => t === text)).toHaveLength(1)
+  })
+
+  it('a card stays under its words and the picture that stands over its edge', () => {
+    const card = createShape({ x: 200, y: 400, width: 600, height: 400, fill: '#ddeeff' })
+    card.link = { url: 'https://example.com/ana' }
+    const portrait = createImage({ src: SRC, x: 400, y: 300, width: 200, height: 200 })
+    const words = say('Ana Silva, head of design', 600, { x: 260, width: 480 })
+    const site = deckSite(deck(cover, slide([title('Team'), card, portrait, words])))
+    const holder = holding(site, words.text)
+    expect(holder.children.find((el) => el.type === 'shape')).toMatchObject({
+      fill: '#ddeeff',
+      link: card.link,
+    })
+    expect(all(site.pages[0]!.elements).filter((el) => el.type === 'image')).toHaveLength(1)
+    // a portrait that reaches a little into the card beside its own
+    const at = (x: number) => createShape({ x, y: 400, width: 600, height: 400, fill: '#ddeeff' })
+    const face = createImage({ src: SRC, x: 680, y: 420, width: 200, height: 200 })
+    const ana = say('Ana Silva, head of design', 660, { x: 140, width: 500 })
+    const ben = say('Ben Okafor, engineer', 660, { x: 760, width: 500 })
+    const staff = deckSite(deck(cover, slide([title('Team'), at(100), at(720), face, ana, ben])))
+    const pictures = (text: string) =>
+      all([holding(staff, text)]).filter((el) => el.type === 'image')
+    expect([pictures(ana.text).length, pictures(ben.text).length]).toEqual([0, 1])
   })
 
   it('each line of an agenda leads to its section', () => {

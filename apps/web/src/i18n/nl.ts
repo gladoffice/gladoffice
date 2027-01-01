@@ -394,6 +394,11 @@ export default {
   action_web: 'Nieuwe website',
   description_web: 'Websites en mobiele apps ontwerpen en websites publiceren',
   untitled_web: 'Naamloze website',
+  label_content: 'Website-inhoud',
+  description_content:
+    'Artikelen schrijven, afbeeldingen vervangen, Word-bestanden importeren en op je website publiceren',
+  label_tools: 'Hulpmiddelen',
+  description_tools: 'Bulkconversie, rekenmachine, QR-codes, kalender, tijdhulpmiddelen enz.',
   label_movie: 'Video',
   action_movie: 'Nieuwe video',
   description_movie: 'Geanimeerde video’s en motion graphics, met tijdlijn en geluid',

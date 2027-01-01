@@ -19,6 +19,8 @@ export type Pick = (below: number) => number
 
 export interface Session {
   kind: Kind
+  /** its name here, where one editor has several kinds of document */
+  title?: string
   name: string
   bytes: () => Uint8Array | Promise<Uint8Array>
   /** ready for the next edit, with the focus in the document */
@@ -38,6 +40,35 @@ export interface At {
   root: EditorRoot
   pick: Pick
 }
+
+type Point = readonly [x: number, y: number]
+
+/** A press at `from`, moved to `to` as a hand does, and let go. */
+export async function drag(page: Page, from: Point, to: Point) {
+  await page.mouse.move(...from)
+  await page.mouse.down()
+  await page.mouse.move(...to, { steps: 5 })
+  await page.mouse.up()
+}
+
+/** What `read` gives once two readings are the same. */
+export async function still(read: () => Promise<string>): Promise<string> {
+  let last: string | undefined
+  await expect
+    .poll(
+      async () => {
+        const before = last
+        last = await read()
+        return last === before
+      },
+      { intervals: [100] },
+    )
+    .toBe(true)
+  return last!
+}
+
+// a website is read page by page, and on a busy machine one reading took over 15 s
+const READING = 120_000
 
 const undoButton = (root: EditorRoot) => root.getByRole('button', { name: /^Undo/ }).first()
 const redoButton = (root: EditorRoot) => root.getByRole('button', { name: /^Redo/ }).first()
@@ -79,6 +110,7 @@ export async function runSession(
   session: Session,
   { seed, edits, minutes, keep }: Options,
 ): Promise<Report> {
+  const { kind, name, title = kind } = session
   const random = rng(seed)
   const pick: Pick = (below) => Math.floor(random() * below)
   const report: Report = { edits: {}, saves: 0, faults: [], memory: [] }
@@ -89,14 +121,13 @@ export async function runSession(
   const fault = (what: string) => {
     const text = `after ${done} edits: ${what} (last edits: ${recent.slice(-8).join(', ')})`
     report.faults.push(text)
-    console.log(`FAULT ${session.kind} seed ${seed} ${text}`)
+    console.log(`FAULT ${title} seed ${seed} ${text}`)
   }
   // an editor that no longer answers fails the edit, not the whole job's time
   page.setDefaultTimeout(60_000)
   page.on('pageerror', (error) => fault(`uncaught ${error.stack ?? error.message}`))
   page.on('crash', () => fault('the page crashed'))
 
-  const { kind, name } = session
   const alike = session.alike ?? ((a, b) => a === b)
   const open = async (as: string, bytes: Uint8Array) => {
     await dropFile(page, as, bytes, '')
@@ -116,7 +147,7 @@ export async function runSession(
           last = now
           return same
         },
-        { intervals: [300] },
+        { intervals: [300], timeout: READING },
       )
       .toBeGreaterThan(1)
     return last
@@ -126,7 +157,7 @@ export async function runSession(
     try {
       await expect
         .poll(async () => alike((now = await session.shows(page, root)), expected), {
-          timeout: 15_000,
+          timeout: READING,
         })
         .toBe(true)
       return true
@@ -149,7 +180,7 @@ export async function runSession(
     report.edits[what] = (report.edits[what] ?? 0) + 1
     done++
     if (done % 100 === 0)
-      console.log(`${session.kind}: ${done} edits, ${Math.round((Date.now() - began) / 1000)} s`)
+      console.log(`${title}: ${done} edits, ${Math.round((Date.now() - began) / 1000)} s`)
   }
 
   const root = await open(name, await session.bytes())
@@ -216,25 +247,30 @@ export async function runSession(
   let last = before
   // a chosen edit may change nothing, such as Delete on an empty page; a panel that opens with it
   // can still have the page drawn at another zoom
-  for (let i = 0; i < 10 && alike(last, before); i++) {
+  // (ten were too few once every page was empty)
+  for (let i = 0; i < 100 && alike(last, before); i++) {
     await edit(root)
     last = await shown(root)
   }
   let copy = earlier
-  let still = 0
-  await expect
-    .poll(
-      async () => {
-        const now = await copyOf()
-        still = same(now, copy) && !same(now, earlier) ? still + 1 : 0
-        copy = now
-        return still
-      },
-      { timeout: 120_000, intervals: [5000] },
-    )
-    // a capture may follow within 15 s of the last edit (docs/spec/quality.md, Recovery copies)
-    .toBeGreaterThan(2)
-  await opensAs('the recovery copy', `recovery-${name}`, copy!, last)
+  let unchanged = 0
+  try {
+    await expect
+      .poll(
+        async () => {
+          const now = await copyOf()
+          unchanged = same(now, copy) && !same(now, earlier) ? unchanged + 1 : 0
+          copy = now
+          return unchanged
+        },
+        { timeout: 120_000, intervals: [5000] },
+      )
+      // a capture may follow within 15 s of the last edit (docs/spec/quality.md, Recovery copies)
+      .toBeGreaterThan(2)
+    await opensAs('the recovery copy', `recovery-${name}`, copy!, last)
+  } catch {
+    fault(`no recovery copy of the last edit, which changed: ${difference(before, last)}`)
+  }
   await measure(root)
   return report
 }

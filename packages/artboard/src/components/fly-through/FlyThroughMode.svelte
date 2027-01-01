@@ -309,7 +309,7 @@
     border-radius: 0.5rem;
     background-color: var(--color-surface);
     padding: 0.375rem;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     color: var(--color-ink-800);
   }

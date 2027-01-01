@@ -10,17 +10,18 @@ import type {
   TextRunStyle,
 } from '../types'
 import { isGradient } from './fills'
-import {
-  chroma,
-  colorKey,
-  contrastRatio,
-  formatColor,
-  luminance,
-  mixColors,
-  parseColor,
-} from './color'
+import { keepApart } from '@gladoffice/platform/palette-map'
+import { colorKey, contrastRatio, formatColor, parseColor } from './color'
 import { refreshGenerated } from './generated'
+import { forEachElement } from './pages'
 import { allRuns, mapRunColor, mapRunColors } from '../text/runs'
+
+export {
+  extendedPalette,
+  isNeutral,
+  paletteMapping,
+  wholePaletteMapping,
+} from '@gladoffice/platform/palette-map'
 
 /**
  * Whole-design color operations: list the palette a design uses, replace one
@@ -123,6 +124,31 @@ export function mapDocColors(doc: ArtboardDocument, fn: ColorFn) {
   for (const page of doc.pages) mapPageColors(page, fn)
 }
 
+/** Moves the design's colours by `map`, made from `palette`; a chart's series stay apart. */
+export function recolorDoc(doc: ArtboardDocument, map: Map<string, string>, palette: string[]) {
+  const fn = mappingFn(map)
+  const redo: (() => void)[] = []
+  for (const page of doc.pages)
+    forEachElement(page, (el) => {
+      if (el.type !== 'chart') return
+      const { series, background } = el.chart
+      const ground = fn(background ?? fillColor(page.background) ?? '#ffffff')
+      const colors = series
+        .flatMap((s) => [s.color, ...(s.pointColors ?? [])])
+        .flatMap((c) => (c && colorKey(c)) || [])
+      const apply = mappingFn(keepApart(colors, fn, [colorKey(ground) ?? '#ffffff'], palette))
+      const was = series.map((s) => [s.color, s.pointColors] as const)
+      redo.push(() =>
+        was.forEach(([color, points], i) => {
+          if (color) series[i]!.color = apply(color)
+          if (points) series[i]!.pointColors = points.map((p) => (p ? apply(p) : p))
+        }),
+      )
+    })
+  mapDocColors(doc, fn)
+  for (const again of redo) again()
+}
+
 /** Distinct opaque colors used by a design, most used first. */
 export function designPalette(doc: ArtboardDocument): string[] {
   const counts = new Map<string, number>()
@@ -217,78 +243,6 @@ export function replaceColorFn(fromKey: string, to: string): ColorFn {
     const src = parseColor(c)!
     return formatColor({ ...target, a: src.a * target.a })
   }
-}
-
-/**
- * Neutrals carry legibility and are never swapped: greys, plus tinted papers
- * (cream, ivory) and tinted inks (navy-black, forest-black).
- */
-export function isNeutral(c: string): boolean {
-  const ch = chroma(c)
-  const l = luminance(c)
-  return ch < 0.14 || (l > 0.84 && ch < 0.32) || (l < 0.16 && ch < 0.32)
-}
-
-/**
- * Map a design's accent colors onto a palette by lightness rank: the darkest
- * accent takes the darkest palette color and so on. Neutrals — the paper and
- * ink that carry legibility — are left alone.
- */
-export function paletteMapping(designColors: string[], palette: string[]): Map<string, string> {
-  const accents = designColors
-    .filter((c) => !isNeutral(c))
-    .sort((a, b) => luminance(a) - luminance(b))
-  const targets = [...palette].sort((a, b) => luminance(a) - luminance(b))
-  const map = new Map<string, string>()
-  if (!accents.length || !targets.length) return map
-  accents.forEach((c, i) => {
-    const t =
-      accents.length === 1
-        ? Math.floor(targets.length / 2)
-        : Math.round((i * (targets.length - 1)) / (accents.length - 1))
-    map.set(c, targets[t])
-  })
-  return map
-}
-
-/**
- * Whole-design mapping: every color — including the paper and ink neutrals and
- * page backgrounds — moves to the palette by lightness rank. The palette is
- * extended with a darker "ink" and a lighter "paper" so both ends still land
- * on believable text and background colors. Pair with `fixTextContrast`.
- */
-export function wholePaletteMapping(
-  designColors: string[],
-  palette: string[],
-): Map<string, string> {
-  const map = new Map<string, string>()
-  if (!designColors.length || !palette.length) return map
-  const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
-  const targets = [
-    mixColors(sorted[0], '#000000', 0.6),
-    ...sorted,
-    mixColors(sorted[sorted.length - 1], '#ffffff', 0.85),
-  ]
-  const colors = [...designColors].sort((a, b) => luminance(a) - luminance(b))
-  colors.forEach((c, i) => {
-    const t =
-      colors.length === 1
-        ? Math.floor(targets.length / 2)
-        : Math.round((i * (targets.length - 1)) / (colors.length - 1))
-    map.set(c, targets[t])
-  })
-  return map
-}
-
-/** the extended palette `wholePaletteMapping` uses (text contrast candidates) */
-export function extendedPalette(palette: string[]): string[] {
-  if (!palette.length) return []
-  const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
-  return [
-    mixColors(sorted[0], '#000000', 0.6),
-    ...sorted,
-    mixColors(sorted[sorted.length - 1], '#ffffff', 0.85),
-  ]
 }
 
 const MIN_TEXT_CONTRAST = 3

@@ -149,7 +149,7 @@
           disabled={current <= 0}
           onclick={() => (shown = current - 1)}
         >
-          <Icon icon={ChevronLeft} size={14} />
+          <Icon icon={ChevronLeft} size={14} mirrors />
         </IconBtn>
         <span data-print-count>
           {t('Page {n} of {count}', { n: sheets.length ? current + 1 : 0, count: sheets.length })}
@@ -160,7 +160,7 @@
           disabled={current >= sheets.length - 1}
           onclick={() => (shown = current + 1)}
         >
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={14} mirrors />
         </IconBtn>
       </div>
     </div>

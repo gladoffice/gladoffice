@@ -4,6 +4,18 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: 'Přeložit dokument',
   language: 'Přeložit do',
+  by: 'Způsob překladu',
+  ai: 'AI',
+  device: 'Toto zařízení',
+  from: 'Přeložit z',
+  deviceHint: 'Překlad funguje offline a text zůstává v tomto zařízení. AI často překládá lépe.',
+  downloadFirst: 'Při prvním použití se stáhne {size} MB dat.',
+  downloading: 'Stahování: {done} z {total} MB',
+  downloadFailed:
+    'Jazykové soubory se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.',
+  choose: 'Vyberte oba jazyky. Toto zařízení překládá jen mezi jazyky v seznamech.',
+  noRoute: 'Toto zařízení neumí překládat mezi těmito dvěma jazyky.',
+  missing: 'Překlad v zařízení tu není dostupný.',
   result: 'Výsledek',
   copy: 'Nová kopie',
   copyHint: 'Otevřený dokument zůstane beze změny.',

@@ -5,9 +5,9 @@
 /// sheet's effective page setup (print areas, repeated title rows, gridlines,
 /// headings, header/footer). The main process turns the HTML into a PDF.
 
-import { BorderStyleTypes, type IStyleData } from '@univerjs/core'
+import type { IStyleData } from '@univerjs/core'
 import { getFontStyleString } from '@univerjs/engine-render'
-import { htmlLang, type Lang } from '@gladoffice/i18n'
+import { htmlLang } from '@gladoffice/i18n'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
@@ -49,6 +49,18 @@ import {
   type PrintCellPicture,
 } from './print-cell-pictures'
 import { paperInches, printPaper } from './print-paper'
+import {
+  cellContentHtml,
+  cellCss,
+  horizontalAlign,
+  printCjkFonts,
+  runOnHtml,
+  textCss,
+  WRAP,
+  type PrintCellData,
+  type PrintCellStyle,
+  type PrintTextStyle,
+} from './print-cell-html'
 import { joinManualBreaks } from './univer-sync/wrap-autofit'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
@@ -67,6 +79,8 @@ export {
   type HeaderFooterPictureImage,
 } from './print-header-footer'
 
+export { printBorderWidthPt } from './print-cell-html'
+
 class PrintError extends Error {}
 
 /// Chromium lays the print body out with Calibri 11pt unless the cell says
@@ -78,25 +92,6 @@ const CELL_VERTICAL_PADDING_PT = 2
 const DEFAULT_FONT_SIZE_PT = 11
 /// The row/column heading strip (8.5pt text, padding, border).
 const HEADING_ROW_HEIGHT_PT = 14
-
-/**
- * UI-language CJK fallback for the print stack (mirrors the :lang() variables in styles.css),
- * then the subsets the grid appends to its canvas fonts (lazy-fonts.ts), which the print
- * frame carries (print-pages.ts, scriptFallbackRules)
- */
-function printCjkFonts(lang: Lang): string {
-  const scripts = "'Noto Sans CJK GO', 'Noto Sans Arabic'"
-  switch (lang) {
-    case 'ja':
-      return `'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', ${scripts}`
-    case 'ko':
-      return `'Apple SD Gothic Neo', 'Malgun Gothic', ${scripts}`
-    case 'zh-TW':
-      return `'PingFang TC', 'Microsoft JhengHei', ${scripts}`
-    default:
-      return `'PingFang SC', ${scripts}`
-  }
-}
 
 export const MAX_PRINT_CELLS = 50_000
 
@@ -135,69 +130,11 @@ export interface PrintWorksheet {
     column: number,
   ): { getCellStyleData(): PrintCellStyle | null; getCellData(): PrintCellData | null }
   /// Hidden and filtered lines; a sheet without it shows them all.
-  getSheet?(): { getRowVisible(row: number): boolean; getColVisible(column: number): boolean }
-}
-
-/// The text style of a rich-text run (Univer ITextStyle fields the layout reads).
-interface PrintTextStyle {
-  readonly bl?: number
-  readonly it?: number
-  readonly ul?: { s?: number; t?: number } | null
-  readonly st?: { s?: number } | null
-  readonly fs?: number
-  readonly ff?: string | null
-  readonly cl?: { rgb?: string | null } | null
-  /// BaselineOffset: 2 subscript, 3 superscript
-  readonly va?: number
-}
-
-/// The ICellData fields the layout reads: a rich-text cell's document.
-interface PrintCellData {
-  readonly custom?: Record<string, unknown> | null
-  readonly p?: {
-    readonly body?: {
-      readonly dataStream?: string
-      readonly textRuns?: readonly { st: number; ed: number; ts?: PrintTextStyle | null }[]
-    }
-  } | null
-}
-
-/// The IStyleData fields the layout reads (all optional in Univer).
-interface PrintCellStyle {
-  readonly bl?: number
-  readonly it?: number
-  readonly ul?: { s?: number; t?: number } | null
-  readonly st?: { s?: number } | null
-  readonly fs?: number
-  readonly ff?: string | null
-  readonly cl?: { rgb?: string | null } | null
-  readonly bg?: { rgb?: string | null } | null
-  readonly ht?: number
-  readonly vt?: number
-  readonly tb?: number
-  /// Indent: Univer keeps it as left padding in px (INDENT_STEP_PX a step).
-  readonly pd?: { l?: number } | null
-  readonly tr?: { a?: number; v?: number } | null
-  readonly bd?: Partial<
-    Record<'t' | 'b' | 'l' | 'r', { s?: number; cl?: { rgb?: string | null } | null } | null>
-  > | null
-}
-
-/// Print weight of a cell border by Univer BorderStyleTypes value: Excel
-/// prints thin at 0.75pt (1px @ 96dpi), medium at 1.5pt and thick at
-/// 2.25pt — the same 1 : 2 : 3 ladder the grid draws. Dash patterns keep
-/// printing solid (unchanged); only the weight is mapped here.
-export function printBorderWidthPt(style: number | undefined): number {
-  switch (style) {
-    case BorderStyleTypes.MEDIUM:
-    case BorderStyleTypes.MEDIUM_DASHED:
-    case BorderStyleTypes.MEDIUM_DASH_DOT:
-    case BorderStyleTypes.MEDIUM_DASH_DOT_DOT:
-      return 1.5
-    case BorderStyleTypes.THICK:
-      return 2.25
-    default:
-      return 0.75
+  getSheet?(): {
+    getRowVisible(row: number): boolean
+    getColVisible(column: number): boolean
+    /// 1: column A stands at the right, as the grid draws it (rtl-grid-mirror.ts)
+    getConfig?(): { rightToLeft?: number }
   }
 }
 
@@ -214,6 +151,7 @@ export function buildSheetPrintPayload(
   const pageSize = printPaper(setup.paperSize)
   const landscape = setup.orientation === 'landscape'
   const lines = shownLines(worksheet)
+  const rtl = worksheet.getSheet?.().getConfig?.().rightToLeft === 1
   const cellPictures = visuals.cellPictures ?? []
   const pictureIn = new Map(cellPictures.map((at) => [`${at.row}:${at.column}`, at.url ?? '']))
   const shownVisuals = options.chartSheet
@@ -230,6 +168,7 @@ export function buildSheetPrintPayload(
             usedArea(worksheet, shownVisuals, lines, cellPictures),
             lines,
             cellPictures,
+            rtl,
           ),
         ]
   const titles = setup.printTitles ? parseTitleRows(setup.printTitles) : null
@@ -394,13 +333,13 @@ export function buildSheetPrintPayload(
         const content = kind
           ? `<span style="display:block;border-bottom:${kind === 'doubleAccounting' ? '3px double' : '1px solid'} currentColor">${cellContentHtml(shown, data)}</span>`
           : cellContentHtml(shown, data)
-        const align = horizontalAlign(style, rawValue)
+        const align = horizontalAlign(style, rawValue, text)
         const picture = pictureIn.get(`${at.row}:${at.column}`)
         if (picture !== undefined) {
           const box = pictureBox(worksheet, lines, { row, column }, at)
           cells.push(
-            `<td${span} style="${cellCss(style, align, gridlines)};position:relative">` +
-              (picture && cellPictureHtml(picture, box)) +
+            `<td${span} style="${cellCss(style, align, gridlines, text, rtl)};position:relative">` +
+              (picture && cellPictureHtml(picture, box, rtl)) +
               `</td>`,
           )
           continue
@@ -419,7 +358,7 @@ export function buildSheetPrintPayload(
           }
           const lineAlign: LineAlign = distributed.align === 'general' ? align : distributed.align
           cells.push(
-            `<td${span} style="${cellCss(style, align, gridlines)};padding:0">` +
+            `<td${span} style="${cellCss(style, align, gridlines, text, rtl)};padding:0">` +
               distributedHtml(text, style, lineAlign, distributed, widthPt, heightPt) +
               `</td>`,
           )
@@ -427,15 +366,15 @@ export function buildSheetPrintPayload(
         }
         // Excel runs unwrapped text on into empty neighbours; numbers show in their cell
         const runsOn = !anchor && runsOnText(text, style, data, rawValue)
-        const freeLeftPt = runsOn && align !== 'left' ? freeWidthPt(row, column, -1) : 0
-        const freeRightPt = runsOn && align !== 'right' ? freeWidthPt(row, column, 1) : 0
+        const freeLeftPt = runsOn && align !== 'left' ? freeWidthPt(row, column, rtl ? 1 : -1) : 0
+        const freeRightPt = runsOn && align !== 'right' ? freeWidthPt(row, column, rtl ? -1 : 1) : 0
         const css =
-          cellCss(kind ? { ...style, ul: null } : style, align, gridlines) +
+          cellCss(kind ? { ...style, ul: null } : style, align, gridlines, text, rtl) +
           (fill ? ';padding:1pt 1.5pt' : '')
         if (freeLeftPt > 0 || freeRightPt > 0) {
           cells.push(
             `<td${span} style="${css};position:relative;overflow:visible">` +
-              runOnHtml(content, style, align, freeLeftPt, freeRightPt) +
+              runOnHtml(content, style, align, freeLeftPt, freeRightPt, text) +
               `</td>`,
           )
         } else cells.push(`<td${span} style="${css}">${content}</td>`)
@@ -501,7 +440,7 @@ export function buildSheetPrintPayload(
     const titlesInBody = inBody ? { from: titlesEnd, headPt } : undefined
     areaHeights.push({ repeatedHeightPt, rowHeightsPt, visualsPt, titlesInBody })
     const overlays = anchored.map((visual) =>
-      visualOverlayHtml(visual, area.startColumn, columnLeftPt, rowTopPt),
+      visualOverlayHtml(visual, area.startColumn, columnLeftPt, rowTopPt, rtl),
     )
 
     const colgroup = `<colgroup>${headings ? `<col class="hd" style="width:${rowHeaderPt}pt">` : ''}${areaColumns
@@ -513,7 +452,7 @@ export function buildSheetPrintPayload(
     // As wide as its columns: a fixed table never widens a column for its text.
     const tableWidthPt = rowHeaderPt + columnWidthsPt.reduce((total, width) => total + width, 0)
     tables.push(
-      `<div class="area"><table style="width:${round(tableWidthPt)}pt">${colgroup}<thead>${headParts.join('')}</thead><tbody>${bodyParts.join('')}</tbody></table>${overlays.join('')}</div>`,
+      `<div class="area"${rtl ? ' dir="rtl"' : ''}><table style="width:${round(tableWidthPt)}pt">${colgroup}<thead>${headParts.join('')}</thead><tbody>${bodyParts.join('')}</tbody></table>${overlays.join('')}</div>`,
     )
   }
   if (tables.length === 0 && !options.emptyAllowed) throw new PrintError(t('appPrintNothing'))
@@ -525,6 +464,7 @@ body { margin: 0; font-family: Calibri, 'Helvetica Neue', Arial, ${printCjkFonts
 table { border-collapse: collapse; table-layout: fixed; }
 .area { position: relative; }
 .area + .area { break-before: page; }
+.pv, .ov, td, th { direction: ltr; }
 .pv { position: absolute; overflow: hidden; break-inside: avoid; }
 .ov { position: absolute; top: 0; bottom: 0; overflow: hidden; }
 .ov > div { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; }
@@ -640,6 +580,7 @@ function runOnArea(
   area: PrintArea,
   shown: ShownLines,
   pictures: readonly PrintCellPicture[],
+  rtl: boolean,
 ): PrintArea {
   const columns = area.endColumn - area.startColumn + 1
   // too large to print anyway: the cell limit refuses it
@@ -669,11 +610,12 @@ function runOnArea(
     // justify and distributed wrap; rotated text is not measured along the row
     if ((style?.ht ?? 0) > 3 || style?.tr?.a || style?.tr?.v) continue
     if (distributedStyleOf(style as IStyleData | null)) continue
-    const align = horizontalAlign(style, raw[column])
-    if (align === 'right') continue
+    const align = horizontalAlign(style, raw[column], line[column]!)
+    // towards the columns after it: to the left on a right-to-left sheet
+    if (align === (rtl ? 'left' : 'right')) continue
     const textPx = textWidthPx(drawnText(line[column]!, style, data), style, data)
     const cellPx = widthPx(at)
-    // the text's right end, from the cell's left edge (padding 3pt = 4px)
+    // the text's far end, from the cell's near edge (padding 3pt = 4px)
     let reach =
       align === 'center'
         ? cellPx / 2 + textPx / 2
@@ -765,13 +707,14 @@ function visualOverlayHtml(
   startColumn: number,
   columnLeftPt: readonly number[],
   rowTopPt: ReadonlyMap<number, number>,
+  rtl: boolean,
 ): string {
   const left =
     (columnLeftPt[visual.fromColumn - startColumn] ?? 0) + finitePt(visual.offsetXPx, 0) * 0.75
   const top = (rowTopPt.get(visual.fromRow) ?? 0) + finitePt(visual.offsetYPx, 0) * 0.75
   const widthPx = finitePt(visual.widthPx, 1)
   const heightPx = finitePt(visual.heightPx, 1)
-  const style = `left:${round(left)}pt;top:${round(top)}pt;width:${round(widthPx * 0.75)}pt;height:${round(heightPx * 0.75)}pt`
+  const style = `${rtl ? 'right' : 'left'}:${round(left)}pt;top:${round(top)}pt;width:${round(widthPx * 0.75)}pt;height:${round(heightPx * 0.75)}pt`
   const drawn = visual.drawn ?? { widthPx, heightPx }
   const inner =
     `width:${round(drawn.widthPx)}px;height:${round(drawn.heightPx)}px` +
@@ -808,114 +751,6 @@ function cellDisplay(worksheet: PrintWorksheet, row: number, column: number): st
 /// A plain value's lines join on one line where the cell does not wrap, as in the grid.
 const drawnText = (text: string, style: PrintCellStyle | null, data: PrintCellData | null) =>
   data?.p || style?.tb === WRAP ? text : joinManualBreaks(text)
-
-type Align = 'left' | 'center' | 'right'
-
-/// Univer WrapStrategy.WRAP
-const WRAP = 3
-
-/// The cell's horizontal alignment; general aligns numbers right, booleans centre.
-function horizontalAlign(style: PrintCellStyle | null, rawValue: unknown): Align {
-  if (style?.ht === 1) return 'left'
-  if (style?.ht === 2) return 'center'
-  if (style?.ht === 3) return 'right'
-  if (typeof rawValue === 'number') return 'right'
-  if (typeof rawValue === 'boolean') return 'center'
-  return 'left'
-}
-
-/// The cell padding in pt: 1pt 3pt, plus the indent on the side the text is aligned to.
-function paddingCss(style: PrintCellStyle | null, align: Align): string {
-  const indentPt = Math.max(0, finitePt(style?.pd?.l ?? 0, 0) * 0.75)
-  const left = align === 'left' ? 3 + indentPt : 3
-  const right = align === 'right' ? 3 + indentPt : 3
-  return `padding:1pt ${round(right)}pt 1pt ${round(left)}pt`
-}
-
-function textCss(style: PrintTextStyle | PrintCellStyle | null | undefined): string[] {
-  const rules: string[] = []
-  if (style?.bl === 1) rules.push('font-weight:700')
-  if (style?.it === 1) rules.push('font-style:italic')
-  const decorations = [
-    style?.ul?.s === 1 ? 'underline' : '',
-    style?.st?.s === 1 ? 'line-through' : '',
-  ].filter(Boolean)
-  if (decorations.length > 0) rules.push(`text-decoration:${decorations.join(' ')}`)
-  if (style?.ul?.s === 1 && style.ul.t === 10) rules.push('text-decoration-style:double')
-  if (style?.fs) rules.push(`font-size:${round(style.fs)}pt`)
-  // a font name comes straight from styles.xml; anything outside the whitelist could
-  // close the style attribute and inject markup into the exported page
-  const family = style?.ff?.replace(/[^\p{L}\p{N} \-_.]/gu, '')
-  // fallbacks mirror the body stack: an uninstalled family (e.g. Aptos)
-  // must not drop to the browser's serif default in the exported page
-  if (family)
-    rules.push(
-      `font-family:'${family}',Calibri,'Helvetica Neue',Arial,${printCjkFonts(getLang())},sans-serif`,
-    )
-  if (style?.cl?.rgb) rules.push(`color:${cssColor(style.cl.rgb)}`)
-  return rules
-}
-
-/// The cell's text: its rich-text runs when it has them, else the display string.
-function cellContentHtml(text: string, data: PrintCellData | null): string {
-  const body = data?.p?.body
-  const runs = body?.textRuns
-  if (!runs?.length || body?.dataStream === undefined) return escapeMarkup(text)
-  // the document's text: \r is a paragraph break, the stream ends with \r\n
-  const stream = body.dataStream.replace(/\r?\n$/, '').replace(/\r$/, '')
-  if (stream.replace(/\r/g, '\n') !== text.replace(/\r\n?/g, '\n')) return escapeMarkup(text)
-  const piece = (from: number, to: number) =>
-    escapeMarkup(stream.slice(from, to).replace(/\r/g, '\n'))
-  let out = ''
-  let cursor = 0
-  for (const run of [...runs].sort((a, b) => a.st - b.st)) {
-    const start = Math.max(cursor, run.st)
-    const end = Math.min(stream.length, run.ed)
-    if (end <= start) continue
-    out += piece(cursor, start)
-    const rules = textCss(run.ts)
-    if (run.ts?.va === 2 || run.ts?.va === 3) {
-      rules.push(`vertical-align:${run.ts.va === 2 ? 'sub' : 'super'}`)
-      rules.push(`font-size:${run.ts.fs ? `${round(run.ts.fs * 0.75)}pt` : '0.75em'}`)
-    }
-    out += rules.length
-      ? `<span style="${rules.join(';')}">${piece(start, end)}</span>`
-      : piece(start, end)
-    cursor = end
-  }
-  return out + piece(cursor, stream.length)
-}
-
-/// The text's block on its line: text too long even for its neighbours is cut where
-/// Excel cuts it (a right-aligned text loses its start, a centred one both ends).
-const ALIGN_ITEMS: Record<Align, string> = {
-  left: 'flex-start',
-  center: 'center',
-  right: 'flex-end',
-}
-
-/// Text that runs on into `leftPt` / `rightPt` of empty neighbours: a box over the
-/// cell and those neighbours, clipped there (left-aligned text has no left run-on,
-/// right-aligned none on the right). Centred text stays centred on its cell: the inner
-/// box is as wide on both sides. The text is one block, so rich-text runs stay inline.
-function runOnHtml(
-  content: string,
-  style: PrintCellStyle | null,
-  align: Align,
-  leftPt: number,
-  rightPt: number,
-): string {
-  const justify = style?.vt === 1 ? 'flex-start' : style?.vt === 2 ? 'center' : 'flex-end'
-  const wing = align === 'center' ? Math.max(leftPt, rightPt) : 0
-  const inner =
-    `left:${round(leftPt - wing)}pt;right:${round(rightPt - wing)}pt;` +
-    `justify-content:${justify};align-items:${ALIGN_ITEMS[align]};` +
-    (align === 'center' ? 'padding:1pt 3pt' : paddingCss(style, align))
-  return (
-    `<div class="ov" style="left:${round(-leftPt)}pt;right:${round(-rightPt)}pt">` +
-    `<div style="${inner}"><span>${content}</span></div></div>`
-  )
-}
 
 /// A distributed cell's lines and units, placed as the grid places them: each unit
 /// is its own span, so the PDF text sits where the grid draws it.
@@ -961,37 +796,6 @@ function distributedHtml(
     `<div style="position:relative;overflow:hidden;width:${round(widthPt)}pt;` +
     `height:${round(heightPt)}pt">${spans.join('')}</div>`
   )
-}
-
-function cellCss(style: PrintCellStyle | null, align: Align, gridlines: boolean): string {
-  const rules = textCss(style)
-  if (style?.bg?.rgb) rules.push(`background:${cssColor(style.bg.rgb)}`)
-  rules.push(`text-align:${style?.ht === 4 ? 'justify' : align}`)
-  rules.push(paddingCss(style, align))
-  if (style?.vt === 1) rules.push('vertical-align:top')
-  else if (style?.vt === 2) rules.push('vertical-align:middle')
-  rules.push(style?.tb === 3 ? 'white-space:pre-wrap;word-break:break-word' : 'white-space:pre')
-  const defaultBorder = gridlines ? '0.5pt solid #c0c0c0' : 'none'
-  for (const [edge, css] of [
-    ['t', 'top'],
-    ['b', 'bottom'],
-    ['l', 'left'],
-    ['r', 'right'],
-  ]) {
-    const border = style?.bd?.[edge as 't' | 'b' | 'l' | 'r']
-    rules.push(
-      `border-${css}:${
-        border
-          ? `${printBorderWidthPt(border.s)}pt solid ${cssColor(border.cl?.rgb ?? '#000000')}`
-          : defaultBorder
-      }`,
-    )
-  }
-  return rules.join(';')
-}
-
-function cssColor(rgb: string): string {
-  return /^(#[0-9a-fA-F]{3,8}|rgba?\([\d ,.%]+\))$/.test(rgb) ? rgb : '#000'
 }
 
 function clamp(value: number, min: number, max: number): number {

@@ -293,6 +293,7 @@ describe('fetching', () => {
     assert.deepEqual(OPTIONAL_GROUPS, [
       'tts',
       'stt',
+      'translate',
       'colorize',
       'denoise',
       'larger',
@@ -478,6 +479,7 @@ describe('fetching', () => {
       'svg-library',
       'tts',
       'stt',
+      'translate',
       'inpaint',
       'colorize',
       'denoise',

@@ -268,7 +268,7 @@
     border-radius: 0.375rem;
     background: none;
     padding: 0.25rem 0.5rem;
-    text-align: left;
+    text-align: start;
     color: var(--color-ink-700);
     cursor: pointer;
   }

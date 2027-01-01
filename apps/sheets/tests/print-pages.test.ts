@@ -144,6 +144,58 @@ describe('pageStarts', () => {
   })
 })
 
+describe('a right-to-left sheet on paper', () => {
+  const rtlPages = (texts: string[], overrides: Partial<EffectivePageSetup> = {}) => {
+    const sheet = worksheet(1, [], texts.length)
+    const read = sheet.getRange
+    sheet.getRange = ((row: number, column: number, rows: number = 1, columns: number = 1) => ({
+      ...read(row, column, rows, columns),
+      getDisplayValues: () => [texts.slice(column, column + columns)],
+      getCellDatas: () => [texts.slice(column, column + columns).map((v) => ({ v }))],
+    })) as PrintWorksheet['getRange']
+    sheet.getSheet = () => ({
+      getRowVisible: () => true,
+      getColVisible: () => true,
+      getConfig: () => ({ rightToLeft: 1 }),
+    })
+    const at = { fromRow: 0, fromColumn: 1, toRow: 0, toColumn: 1, offsetXPx: 20, offsetYPx: 0 }
+    const visual = { id: 'c', ...at, widthPx: 40, heightPx: 10, html: 'chart' }
+    const request = buildSheetPrintPayload(sheet, setup(overrides), 'Book.pdf', 'Data', undefined, {
+      visuals: [visual],
+      css: '',
+    })
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    return pages(buildPrintPages(source, request, measure))
+  }
+  const row = ['one', 'two', 'three', 'four', 'five']
+
+  it('its columns, charts and headings stand from the right', () => {
+    const [page] = rtlPages(row, { printHeadings: true })
+    const area = page!.querySelector<HTMLElement>('.area')!
+    expect(area.dir).toBe('rtl')
+    expect(area.style.right).toBe('0px')
+    expect(area.querySelector('table')!.dir).toBe('rtl')
+    // row headings 24pt, column A 75pt, then 20 px into column B
+    expect(area.querySelector<HTMLElement>('.pv')!.style.right).toBe('114pt')
+  })
+
+  it('a page after the first shows the columns further left', () => {
+    const printed = rtlPages(row, { scale: 200 })
+    expect(printed.length).toBe(2)
+    const shift = printed[1]!.querySelector<HTMLElement>('.sheet-page-shift')!
+    expect(shift.style.marginRight).toBe('-300px')
+    expect(shift.style.marginLeft).toBe('')
+  })
+
+  it('text runs on into the next columns at its left, and Arabic text stands at the right', () => {
+    const [page] = rtlPages(['مرحبا 2026 بكم', '', 'three'])
+    const first = page!.querySelector('td')!
+    expect(first.style.textAlign).toBe('right')
+    expect(first.style.direction).toBe('rtl')
+    expect(first.querySelector<HTMLElement>('.ov')!.style.left).toBe('-75pt')
+  })
+})
+
 describe('buildPrintPages', () => {
   it('print pages repeat the title rows on every page', () => {
     // 20px rows; A4 portrait between 0.75in margins holds 978px: the title row and 47

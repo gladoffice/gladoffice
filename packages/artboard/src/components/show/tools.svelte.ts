@@ -2,7 +2,9 @@
 // Slide show tools (docs/spec/editors.md, Slide show tools): the pen, the highlighter,
 // the laser pointer
 // and a black or white screen, shared by Present, presenter view and the audience window.
+import { htmlDir } from '@gladoffice/i18n'
 import { letterKey } from '@gladoffice/ui/letter-key'
+import { locale } from '../../i18n'
 
 type ShowTool = 'arrow' | 'pen' | 'highlighter' | 'laser'
 /** SVG path data in page px, M and L only */
@@ -34,8 +36,12 @@ export const pressesButton = (e: KeyboardEvent): boolean =>
 export function showMove(e: KeyboardEvent): ShowMove | null {
   const { key } = e
   if (pressesButton(e)) return null
-  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(key)) return 'next'
-  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(key)) return 'previous'
+  // where the buttons' arrows point, which follow the interface
+  const rtl = htmlDir(locale.current) === 'rtl'
+  if (key === 'ArrowLeft' || key === 'ArrowRight')
+    return (key === 'ArrowLeft') === rtl ? 'next' : 'previous'
+  if (['ArrowDown', ' ', 'PageDown', 'Enter'].includes(key)) return 'next'
+  if (['ArrowUp', 'PageUp', 'Backspace'].includes(key)) return 'previous'
   const letter = !(e.ctrlKey || e.metaKey || e.altKey) && LETTERS[letterKey(e)]
   if (letter) return letter
   return key === 'Home' ? 'first' : key === 'End' ? 'last' : key === 'Escape' ? 'end' : null

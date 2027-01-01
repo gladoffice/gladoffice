@@ -4968,6 +4968,16 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Connect a website…",
+      "label": "Connect a website…",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › File › Connect a website… and its button are a website's alone and open the content manager"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.top.Website settings…",
       "label": "Website settings…",
       "surface": "toolbar",
@@ -9199,7 +9209,7 @@
       ],
       "status": "covered"
     },
-    {
+    {"id":"living.placeSun","label":"Place sun, in the panel","surface":"panel","defined":"packages/artboard/src/components/panels/living/LivingPanel.svelte","tests":["packages/artboard/src/components/panels/living/LivingPanel.test.ts › the keyboard places the sun, and the arrows move it and the horizon"],"status":"covered"},{"id":"living.layers.placeSun","label":"Place sun, in a layer","surface":"panel","defined":"packages/artboard/src/components/panels/living/LivingLayers.svelte","tests":["packages/artboard/src/components/panels/living/LivingPanel.test.ts › the keyboard places the sun, and the arrows move it and the horizon"],"status":"covered"},{"id":"living.overlay.onKey","label":"Horizon line and sun handles by the arrow keys","surface":"canvas","defined":"packages/artboard/src/components/panels/living/LivingOverlay.svelte","tests":["packages/artboard/src/components/panels/living/LivingPanel.test.ts › the keyboard places the sun, and the arrows move it and the horizon","packages/artboard/src/components/panels/living/coords.test.ts › an arrow key moves a handle that way on the screen, and its place is said as it is seen"],"status":"covered"},{
       "id": "living.overlay.down",
       "label": "On the picture: brush, Fill, place the sun",
       "surface": "canvas",

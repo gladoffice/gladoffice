@@ -397,7 +397,8 @@ class="<kind>">` with `aria-labelledby` its heading's id; a band with no heading
   carrying the meaning. A `deco` picture is always `alt=""`.
 - Templates: every `picture` has `alt` in the template's language, translated with its text
   (Translations; translators get it as one more string per picture). A picture in a link whose
-  link has no text: its alt names the destination.
+  link has no text: its alt names the destination. A library picture without one gets its text when
+  the template files are built (document-accessibility.md, Part G).
 - A user's own picture: the alt is what they write (How roles are set); empty means
   decorative. **Owner decision, 2026-11-27 (Alpha):** the HTML export dialog lists pictures
   without alt text as a notice, never blocking. Documents' accessibility checks stay Beta
@@ -978,6 +979,26 @@ computed in the browser from bundled data; nothing is sent anywhere.
   no today) keep the catalogue order. The Design editor's template library, in its "All"
   view without a query, takes the categories in turn, each in this ranked order (owner
   decision, 2026-12-05; editors/design.md, Template library in the editor).
+- **The introduction film first** (decision 2027-01-01). Where a person browses films without a
+  query, the film "GladOffice Introduction" is the first result: in the gallery's Video group or
+  one of its categories, with a kind of motion chosen (the Motion filter), and in the Video
+  editor's "All" view. The other filters apply to it as to any template, and it goes before the
+  reader's own language. With a query the order stays relevance, and the film is first only when
+  the query asks for it: the query names it (names first, editors/design.md) in any language the
+  catalogue has its name in, or has only words of its names and tags (translated ones too), at
+  least one of them from a name ("product introduction"); five letters or more that begin a word
+  of a name count as that word ("intro"), and a Chinese tag that holds a name's word counts whole
+  (the Chinese for "product introduction"). So a subject never puts it first, not even one of its own tags ("collage",
+  "app") or a word of its description. Every other list keeps
+  its order: "All" in Home's gallery, Home's strip, and what agents are given (`template_search`,
+  `design search`, the host's `templates`), since an agent takes the first hits as candidates for
+  the user's own video. The film is named once, in
+  `packages/artboard/src/gallery/introduction.ts`; a library without it lists as if the rule were
+  not there. Acceptance: `the introduction film is first where films are browsed, and nowhere
+else`, `a query puts the introduction film first only when it asks for it`, `a library without
+the introduction film keeps its order` (`packages/artboard/src/gallery/introduction.test.ts`),
+  `Video's library starts with the introduction film`
+  (`packages/artboard/src/components/library/scope.test.ts`).
 - **Occasion boost.** For an occasion with lead window `L` days and maximum boost `B`, let
   `d` be the whole days from the user's local today to the occasion's next start date:
   - `d > L`: 0;
@@ -2331,7 +2352,8 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   page is not finished: slots nothing took show the new template's samples, and a
   collection keeps its cards. On a finished page they go, as below. The element in the slot is
   the user's own: it keeps its id, role and layer name, so that the next template finds it again. A text
-  takes the slot's style and the first sample paragraph's spacing; a list keeps its
+  takes the slot's style and the first sample paragraph's spacing, and keeps its own direction: text that runs the other
+  way than the sample stands at the other edge, unless centred or justified; a list keeps its
   bullets or numbers. A collection repeats the template's item design for as many items as the
   content has (the template's own items first, then copies of the first), reflowed in
   the template's grid and scaled down when a row would leave the page: beside the

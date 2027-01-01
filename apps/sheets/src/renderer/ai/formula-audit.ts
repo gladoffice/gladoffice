@@ -13,6 +13,7 @@ import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { qualifierMatches } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { hasMovedCells, lazySheetScreenExtent, placeByLines, sheetToRead } from '../file-cells'
 import { containsUnresolvedNames, parseFormulaReferences } from '../formula-closure'
+import { computedValue } from '../hidden-zeros'
 import { readSheetRangeMapped } from '../univer-sync'
 import { placeCells } from '../view-transform'
 import type {
@@ -108,7 +109,7 @@ function backfillFormulaValue(
     const worksheet = ctx.univerRef.current?.univerAPI
       .getActiveWorkbook()
       ?.getSheetBySheetId(sheetId)
-    return (worksheet?.getRange(address).getValue() as CellScalar) ?? null
+    return worksheet ? computedValue(worksheet.getRange(address)) : null
   } catch {
     return value
   }

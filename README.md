@@ -61,6 +61,8 @@ DOCX).
 
 - **Batch convert** converts many files at once, to one format for all or a format per
   type, and can run a saved recipe of steps on each.
+- **Tools**: calculator, QR codes (make and read), time zones, timer and stopwatch, a calendar with
+  public holidays and date sums, units, and text tools.
 - **Version history**: every save keeps a local copy (the last 20 of each document); File ›
   Version history… previews or restores one, and in Document, PDF and Code & Text compares it with
   the current file.
@@ -115,7 +117,7 @@ pictures. Four ways to connect:
 All made for GladOffice or taken from CC0 and public-domain sources (see
 [Licence and credits](#licence-and-credits)):
 
-- about **12,300 templates**: presentations, websites, mobile apps, videos, posters,
+- about **13,000 templates**: presentations, websites, mobile apps, videos, posters,
   resumes, social posts and more, most with their text in English, French, Spanish,
   Chinese, Japanese and Korean; the ones for a coming holiday move up as it nears
 - more than **1,100 visual styles**, each with its own page on the

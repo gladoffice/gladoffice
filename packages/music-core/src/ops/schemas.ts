@@ -379,7 +379,9 @@ export const OP_SCHEMAS = {
         .string()
         .max(32)
         .nullable()
-        .describe('a chord symbol such as "Cmaj7/E"; null removes'),
+        .describe(
+          'a chord symbol such as "Cmaj7/E", or "N.C." (no chord: the accompaniment rests); null removes',
+        ),
     })
     .describe('Set or remove the chord symbol at a beat'),
   setBar: z

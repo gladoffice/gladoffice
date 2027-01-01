@@ -12,6 +12,7 @@ import type {
 } from './pagination-types'
 import { effectiveParaFlags } from './editor/para-flags'
 import { autoLineMultOf } from './line-metrics'
+import { inFlowWithin } from './pagination-lines/anchors'
 import { linesDown } from './upright-rects'
 
 /**
@@ -200,14 +201,8 @@ export function measureBlocks(
     let leadingCut = false
     // a column break with nothing before it moves the whole paragraph (its own
     // line included) to the next column top; a break-only paragraph likewise
-    let leadingColBreak = false
-    if (colBreakEls.length === 1) {
-      const r = document.createRange()
-      r.setStart(el, 0)
-      r.setEndBefore(colBreakEls[0])
-      leadingColBreak = !r.toString().trim()
-    }
-    // column breaks with text on both sides split the paragraph across the
+    const leadingColBreak = colBreakEls.length === 1 && !hasContent(el, 'before', colBreakEls[0])
+    // column breaks with content on both sides split the paragraph across the
     // column turn (Word keeps the text before in this column, tdf166553);
     // only a trailing one moves the next block (colBreakAfter)
     const innerColBreaks = midBreakYs(
@@ -217,7 +212,7 @@ export function measureBlocks(
       zoomFactor,
       gapInlinesByBlock.get(el) ?? [],
     )
-    const trailingColBreak = colBreakEls.some((b) => !textAfter(el, b))
+    const trailingColBreak = colBreakEls.some((b) => !hasContent(el, 'behind', b))
     // breaks with text on both sides split the paragraph across the page turn
     // (Word keeps the text before on this page); only a trailing break pushes
     // the next block. Y = the post-break line's ink top, element-relative and
@@ -643,15 +638,19 @@ export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
   return offsetsInBlock(el, middles, zoomFactor)
 }
 
-function textAfter(el: HTMLElement, b: Element): boolean {
+/** whether text or a picture in the line stands before, or behind, a column break */
+function hasContent(el: HTMLElement, side: 'before' | 'behind', b: Element): boolean {
   const r = document.createRange()
-  r.setStartAfter(b)
-  r.setEnd(el, el.childNodes.length)
-  return r.toString().trim() !== ''
+  r.selectNodeContents(el)
+  if (side === 'before') r.setEndBefore(b)
+  else r.setStartAfter(b)
+  if (r.toString().trim()) return true
+  const pictures = el.querySelectorAll('img:not(.ProseMirror-separator)')
+  return Array.from(pictures).some((img) => r.intersectsNode(img) && inFlowWithin(img, el))
 }
 
 /** element-relative Y (unzoomed) of the first line after each break that has
- *  text on both sides */
+ *  content on both sides */
 function midBreakYs(
   el: HTMLElement,
   breaks: Element[],
@@ -663,9 +662,7 @@ function midBreakYs(
   const out: number[] = []
   const r = document.createRange()
   for (const b of breaks) {
-    r.setStart(el, 0)
-    r.setEndBefore(b)
-    if (!r.toString().trim() || !textAfter(el, b)) continue
+    if (!hasContent(el, 'before', b) || !hasContent(el, 'behind', b)) continue
     r.setStartAfter(b)
     r.setEnd(el, el.childNodes.length)
     const line = Array.from(r.getClientRects?.() ?? []).find((c) => c.height > 0 && c.width > 0)

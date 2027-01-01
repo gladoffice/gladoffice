@@ -8,6 +8,7 @@ import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc
 import { dateRuleFormula } from '../glad/date-rule'
 import { joinLongTexts } from '../glad/excel-limits'
 import { formatInFile } from '../glad/format-origin'
+import { linkedIds } from '../glad/linked-ids'
 import { GLAD } from '../glad/switch'
 
 export class CfEditError extends Error {}
@@ -268,9 +269,7 @@ function cleanX14CfContent(content: string, deleted: readonly PreservedBlock[]):
   const ids = new Set<string>()
   const sqrefOnly = new Set<string>()
   for (const block of deleted) {
-    const blockIds = [...block.text.matchAll(/<x14:id>(.*?)<\/x14:id>/g)].map((m) =>
-      (m[1] ?? '').trim(),
-    )
+    const blockIds = linkedIds(block.text)
     if (blockIds.length === 0) sqrefOnly.add(normalizeSqref(block.sqref))
     else for (const id of blockIds) ids.add(id)
   }

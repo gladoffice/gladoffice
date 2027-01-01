@@ -598,7 +598,7 @@
     width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
-    text-align: left;
+    text-align: start;
   }
 
   @media (width >= 480px) {
@@ -786,14 +786,14 @@
 
   .lock-note {
     width: 100%;
-    padding-left: 3rem;
+    padding-inline-start: 3rem;
     font-size: 11px;
     color: var(--warning);
   }
 
   .range-note {
     width: 100%;
-    padding-left: 3rem;
+    padding-inline-start: 3rem;
     font-size: 11px;
     color: var(--danger);
   }

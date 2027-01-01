@@ -70,7 +70,7 @@ export function drawnKey(els: CanvasElement[]): string {
     els
       .map((el) =>
         JSON.stringify(el, (k, v: unknown) =>
-          k === 'id' || k === 'locked' || k === 'master' ? undefined : v,
+          ['id', 'locked', 'master', 'diagramParts'].includes(k) ? undefined : v,
         ),
       )
       .sort(),

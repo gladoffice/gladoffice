@@ -2100,6 +2100,15 @@
       "status": "covered"
     },
     {
+      "id": "slides-op.recolorDeck",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/glad/recolor.ts",
+      "tests": [
+        "packages/pptx-ops/tests/glad/recolor.test.ts › moves the theme and the colours of its own, in the saved file"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "slides-op.setThemeColors",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",

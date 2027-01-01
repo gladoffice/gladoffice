@@ -98,8 +98,8 @@ export const en = {
   label_viewers: 'Other viewers/editors',
   description_viewers:
     'Subtitles, e-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
-  label_convert: 'Batch convert',
-  description_convert: 'Convert many files at once: documents, sheets, images, sound and more',
+  label_tools: 'Tools',
+  description_tools: 'Batch convert, calculator, QR codes, calendar, time tools, etc.',
   musicLibrary: 'Music library',
   musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'Untitled document',
@@ -319,6 +319,9 @@ export const en = {
   action_web: 'New Website',
   description_web: 'Design websites & mobile apps, deploy websites',
   untitled_web: 'Untitled website',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'Video',
   action_movie: 'New Video',
   description_movie: 'Animated and motion-graphics videos, with a timeline and sound',

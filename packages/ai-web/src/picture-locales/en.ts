@@ -17,6 +17,7 @@ export const en = {
   generate: 'Generate',
   cancel: 'Cancel',
   close: 'Close',
+  started: 'Generating the picture…',
   working: 'Generating the picture… {seconds} s. {provider} may still charge you if you cancel.',
   refused: '{provider} refused this description under its content rules. Change it and try again.',
   noPicture:

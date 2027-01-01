@@ -106,6 +106,19 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   on the requested grid range of the batch document. A merged corner does not expand the range.
   Split Table cuts crossing merges above the requested row, keeping their text above. AutoFit and Distribute use the text width of
   the table's section. Distribute Rows measures rendered rows and is not offered.
+- Text in tables (agent trial, 2027-01-01). `setFont` and `setParagraphFormat` on a table reach
+  the text of all its cells, or of those in `target.cells {row, col, rowEnd?, colEnd?}` (0-based
+  grid, as the table ops' `range`; any slot of a merged cell names it), found in the tables the
+  target's other conditions leave (`target.cells reaches a merged cell from any slot, in the table
+the other conditions leave`). `setFont` and `setParagraphFormat` on a selection of
+  several cells are refused, as `findReplace` is. An unknown target field is refused. An inserted HTML table is
+  as wide as the text (`widthPct` 100, as the ribbon's) and takes a cell's `align` or
+  `text-align`; a Markdown table keeps its columns' alignment. Tests
+  (`packages/cli/tests/docx-table-text.test.ts`): `an inserted table is as wide as the text and
+keeps the alignment of its cells`, `setFont and setParagraphFormat on a table reach the cells the
+target names`, `a target field that does not exist, and cells no op takes, are refused`;
+  (`packages/markdown-docx/tests/markdown-docx.test.ts`): `a Markdown table keeps the alignment of
+its columns in Word`.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
   Azeri text (the run's `w:lang`, else its character style's, its paragraph style's or the
@@ -579,6 +592,9 @@ Matches are counted by one function (`liveMatches`) for `find_text`, `setLink` a
 - `a tracked move marks only the moved block, and its number goes with it`
 - `a tracked change keeps its id while others are accepted, a changed one is refused`
 - `find_text, setLink and add_comment count the same matches, without tracked deletions`
+- A comment's text that stands in another block: the refusal names the blocks that hold it
+  (`names the block that holds the text when the given one does not`,
+  `apps/docs/tests/ai-comment-tools.test.ts`).
 - `random steps of a person and an agent, run %i`
 - `a cited block is found after the user added one before it, a deleted one leaves the view`
 

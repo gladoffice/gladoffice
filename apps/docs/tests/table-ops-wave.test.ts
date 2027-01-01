@@ -29,6 +29,7 @@ import {
   splitTableAtSelection,
   distributeRowsEvenly,
 } from '@gladoffice/docs-core/editor/table-ops'
+import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
 import { updateSelectedTableAttrs } from '@gladoffice/docs-core/editor/table-properties'
 import { overlayLiveRowFlags } from '@gladoffice/docs-core/pagination-lines'
@@ -326,6 +327,33 @@ describe('insertRowsOrColumns', () => {
   })
 })
 
+describe('a column beside the selection', () => {
+  it('left and right are the sides seen on the page, in a right-to-left table too', async () => {
+    const { editor } = await open(tableXml(1, 2))
+    const { node, pos } = tableAt(editor)
+    const words = () => grid(editor)[0]!.map((text) => text || '-')
+    const [first, second] = words()
+    for (const [bidiVisual, left, right] of [
+      [false, ['-', first, second], [first, '-', second]],
+      [true, [first, '-', second], ['-', first, second]],
+    ] as const) {
+      editor.view.dispatch(
+        editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, bidiVisual }),
+      )
+      for (const [side, want] of [
+        ['left', left],
+        ['right', right],
+      ] as const) {
+        const before = editor.state
+        caretIn(editor, 0, 0)
+        run(editor, insertRowsOrColumns(1, side, 600))
+        expect(words()).toEqual(want)
+        editor.view.updateState(before)
+      }
+    }
+  })
+})
+
 describe('inserted rows', () => {
   it('copy the neighbour row: cell fill and the trPr height / cantSplit', async () => {
     const { editor, parsed } = await open(
@@ -345,6 +373,85 @@ describe('inserted rows', () => {
     const xml = savedTableXml(editor, parsed)
     expect(xml.match(/<w:cantSplit\/>/g)).toHaveLength(3)
     expect(xml.match(/w:fill="FFCC00"/g)).toHaveLength(3)
+  })
+
+  it("write in the neighbour row's alignment, size and bold, and a new column in its column's", async () => {
+    const cell = '<w:tc><w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="40"/></w:pPr>'
+    const run9 = '<w:r><w:rPr><w:b/><w:sz w:val="18"/></w:rPr><w:t>1,204</w:t></w:r></w:p></w:tc>'
+    for (const where of ['below', 'right'] as const) {
+      const { editor, parsed } = await open(
+        `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr>${cell}${run9}</w:tr></w:tbl>`,
+      )
+      caretIn(editor, 0, 0)
+      run(editor, insertRowsOrColumns(1, where, 600))
+      if (where === 'below') caretIn(editor, 1, 0)
+      else caretIn(editor, 0, 1)
+      editor.view.dispatch(editor.state.tr.insertText('7'))
+      const xml = savedTableXml(editor, parsed)
+      const added = xml.slice(xml.lastIndexOf('<w:tc>'))
+      expect(added).toContain('<w:jc w:val="right"/>')
+      expect(added).toContain('w:after="40"')
+      expect(added).toMatch(/<w:b\/>.*<w:sz w:val="18"\/>.*<w:t[^>]*>7</)
+    }
+  })
+
+  const target = { blockIndexes: [1] }
+  const bold9 = '<w:r><w:rPr><w:b/><w:sz w:val="18"/></w:rPr><w:t>1,204</w:t></w:r>'
+  const oneCell = (runs: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc><w:p>${runs}</w:p></w:tc></w:tr></w:tbl>`
+  const lastCell = (xml: string) => xml.slice(xml.lastIndexOf('<w:tc>'))
+
+  it('take the look of the first text that shows, not of hidden text before it', async () => {
+    const hidden = '<w:r><w:rPr><w:vanish/></w:rPr><w:t>Sum of the week</w:t></w:r>'
+    const { editor, parsed } = await open(oneCell(hidden + bold9))
+    caretIn(editor, 0, 0)
+    run(editor, insertRowsOrColumns(1, 'below', 600))
+    caretIn(editor, 1, 0)
+    editor.view.dispatch(editor.state.tr.insertText('7'))
+    const added = lastCell(savedTableXml(editor, parsed))
+    expect(added).not.toContain('<w:vanish')
+    expect(added).toMatch(/<w:b\/>.*<w:t[^>]*>7</)
+  })
+
+  it('keep the look through a row nothing was typed in', async () => {
+    const { editor, parsed } = await open(oneCell(bold9))
+    for (const row of [0, 1]) {
+      caretIn(editor, row, 0)
+      run(editor, insertRowsOrColumns(1, 'below', 600))
+    }
+    caretIn(editor, 2, 0)
+    editor.view.dispatch(editor.state.tr.insertText('7'))
+    expect(lastCell(savedTableXml(editor, parsed))).toMatch(
+      /<w:b\/>.*<w:sz w:val="18"\/>.*<w:t[^>]*>7</,
+    )
+  })
+
+  it("the agent's are the same: what it writes in them, the row height, the text width", async () => {
+    const { editor, parsed } = await open(oneCell(bold9))
+    const written = executeOps(editor, [
+      { op: 'insertTableRow', target, row: 0 },
+      { op: 'setTableCell', target, row: 1, col: 0, text: '7' },
+    ])
+    expect(written.ok, written.error).toBe(true)
+    expect(lastCell(savedTableXml(editor, parsed))).toMatch(
+      /<w:b\/>.*<w:sz w:val="18"\/>.*<w:t[^>]*>7</,
+    )
+
+    const exact = '<w:trPr><w:cantSplit/><w:trHeight w:val="720" w:hRule="exact"/></w:trPr>'
+    const wide = tableXml(1, 2, { trPr: { 0: exact } }).replaceAll('w:w="2000"', 'w:w="4500"')
+    const { editor: other } = await open(wide)
+    const grown = executeOps(other, [
+      { op: 'insertTableRow', target, row: 0 },
+      { op: 'insertTableColumn', target, col: 1 },
+    ])
+    expect(grown.ok, grown.error).toBe(true)
+    const table = tableAt(other).node
+    expect(table.child(1).attrs).toMatchObject({
+      heightTwips: 720,
+      heightRule: 'exact',
+      cantSplit: true,
+    })
+    table.child(1).forEach((cell) => expect(cell.attrs.colwidth).toEqual([208]))
   })
 })
 

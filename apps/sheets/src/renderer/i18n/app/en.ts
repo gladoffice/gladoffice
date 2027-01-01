@@ -379,7 +379,7 @@ export const en = {
   appShapeInserted: 'Shape inserted — written into the file on save (⌘S).',
   appPictureNeedsFile: 'Open an XLSX file first — inserted images are written into the file.',
   appPictureTooLarge: 'Images over 20MB are not supported.',
-  appPictureBadType: 'Only PNG, JPEG, or GIF images are supported.',
+  appPictureBadType: 'Only PNG, JPEG, GIF, WebP, or AVIF images are supported.',
   appPictureInserted: 'Image inserted — written into the file on save (⌘S).',
   appSheetTooLargeForLines:
     'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
@@ -831,7 +831,7 @@ export const en = {
   appRealExcelTable: 'Real Excel table',
   appGroupIllustrations: 'Illustrations',
   appPictures: 'Images',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Shapes',
   appInsertShapeTitle: 'Insert a shape at the selection',
   ribbonShapeGroupLines: 'Lines',

@@ -84,6 +84,10 @@ test('Shift-click chooses two layers and one drag moves both', async ({ page }) 
 
 test.describe('by touch', () => {
   test.use({ hasTouch: true })
+  test.skip(
+    ({ browserName }) => browserName !== 'chromium',
+    'a held touch needs the DevTools protocol',
+  )
   test('a held finger and a tap choose several layers', async ({ page }) => {
     await page.goto('/#/new/image')
     const root = await editor(page, 'image')

@@ -42,7 +42,9 @@ it.each([
 ] as const)(
   'Svelte context menu preserves every table structural command and undo: %s',
   async (id, rows, columns) => {
-    const editor = makeEditor([table(), para('After')])
+    const shaded = table()
+    for (const row of shaded.content!) for (const { attrs } of row.content!) attrs!.fill = 'FFCC00'
+    const editor = makeEditor([shaded, para('After')])
     editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 0)))
     const before = editor.state.doc.toJSON()
     const view = render(editor)
@@ -51,6 +53,8 @@ it.each([
     click(view.target, id)
     const result = editor.state.doc.firstChild!
     if (rows) {
+      // a new cell takes its neighbour's fill, as in Word
+      result.forEach((row) => row.forEach((cell) => expect(cell.attrs.fill).toBe('FFCC00')))
       expect(result.childCount).toBe(rows)
       expect(result.firstChild!.childCount).toBe(columns)
     } else expect(result.type.name).toBe('docParagraph')

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The look a table style gives a cell goes by the cell's place, after an edit as after opening the
 // saved file again (docs/spec/docs-ribbon-ui.md, Table styles).
-import { parseDocx, readSections } from '@gladoffice/docx-engine'
+import { parseDocx, readSections, TABLE_CARDS } from '@gladoffice/docx-engine'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/convert'
 import {
@@ -305,10 +305,77 @@ it('each table of a batch has a step of its own, within what the agent may edit'
 it('a preset takes the room of the old lines with them', () =>
   inEditor(
     (editor) => {
-      const preset = { headerFill: null, band1Fill: null, band2Fill: null, borderColor: '000000' }
-      at('r1c1', applyTablePreset(preset))(editor)
+      at('r1c1', applyTablePreset(TABLE_CARDS.grid))(editor)
       const insets = editor.state.doc.firstChild!.child(1).children.map((c) => c.attrs.collapsedBw)
       expect(insets).toEqual(Array(3).fill({ l: 1, r: 1 }))
     },
     TABLES.plain!.replace('Parts', 'Lines'),
   ))
+
+/** the fill a file's reader and the editor give the first column, row by row */
+const firstFills = (doc: PmNode) => fillsIn(doc).map(([fill]) => fill)
+const PRESET = 'GladBlueBanded'
+
+it('a preset follows the Table Style Options and new rows, also in the saved file', async () => {
+  const [head, band] = ['BDD7EE', 'DDEBF7']
+  const shown: unknown[] = []
+  const { xml, bytes, doc } = await edited(TABLES.plain!, (editor) => {
+    const edits = [
+      at('r1c1', applyTablePreset(TABLE_CARDS.blueBanded)),
+      at('r1c1', setTableLookOption('bandedRows', false)),
+      at('r1c1', setTableLookOption('bandedRows', true)),
+      at('r1c1', insertRowsOrColumns(1, 'below', 600)),
+      at('r1c1', setTableLookOption('firstRow', false)),
+    ]
+    for (const edit of edits) {
+      edit(editor)
+      shown.push(firstFills(editor.state.doc))
+    }
+  })
+  expect(shown).toEqual([
+    [head, band, null, band, null],
+    [head, null, null, null, null],
+    [head, band, null, band, null],
+    [head, band, null, band, null, band],
+    [band, null, band, null, band, null],
+  ])
+  expect(xml).toContain(`<w:tblStyle w:val="${PRESET}"/>`)
+  expect(xml).not.toMatch(/<w:tcPr>(?:(?!<\/w:tcPr>).)*<w:shd/)
+  const parsed = await parseDocx(bytes)
+  const json = blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed))
+  const again = doc.type.schema.nodeFromJSON(json)
+  expect(looksIn(again)).toEqual(looksIn(doc))
+  expect(again.firstChild!.attrs.tblLook).toMatchObject({ firstRow: false, bandedRows: true })
+  expect(parsed.styles.get(PRESET)).toMatchObject({ name: 'GladOffice Blue Banded', type: 'table' })
+})
+
+it("the agent's setTableStyle gives a table a card as the gallery does", async () => {
+  const byGallery = await edited(TABLES.plain!, (editor) =>
+    at('r1c1', applyTablePreset(TABLE_CARDS.blueBanded))(editor),
+  )
+  for (const styleId of [PRESET, 'gladoffice blue banded']) {
+    const byAgent = await edited(TABLES.plain!, (editor) => {
+      const op = { op: 'setTableStyle', target: { nodeType: 'table' }, styleId }
+      const done = executeOps(editor, [op])
+      expect(done.ok, done.error).toBe(true)
+    })
+    expect(byAgent.doc.toJSON()).toEqual(byGallery.doc.toJSON())
+    expect(byAgent.xml).toBe(byGallery.xml)
+    expect((await parseDocx(byAgent.bytes)).styles.get(PRESET)?.type).toBe('table')
+  }
+})
+
+it("a style of the file with a preset's id stays as it is", async () => {
+  const own = styleOf(PRESET, '123456').replace(`w:val="${PRESET}"`, 'w:val="Mine"')
+  const { bytes } = await editAndSave(
+    { bodyXml: TABLES.plain!, extraStylesXml: STYLES + own },
+    (editor, parsed) => {
+      editor.storage.listNumbering.styles = parsed.styles
+      at('r1c1', applyTablePreset(TABLE_CARDS.blueBanded))(editor)
+      expect(fillsIn(editor.state.doc)[0]![1]).toBe('123456')
+    },
+  ).then(saved)
+  const { styles } = await parseDocx(bytes)
+  expect(styles.get(PRESET)).toMatchObject({ name: 'Mine' })
+  expect([...styles.values()].filter(({ name }) => name.startsWith('GladOffice'))).toEqual([])
+})

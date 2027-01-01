@@ -3,7 +3,7 @@
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Command, EditorState, Transaction } from '@tiptap/pm/state'
 import { isInTable, selectedRect } from '@tiptap/pm/tables'
-import type { TableAutoFitMode, TableLook } from '@gladoffice/docx-engine'
+import type { TableAutoFitMode, TableCard, TableLook } from '@gladoffice/docx-engine'
 
 /** Word's Table Style Options where a table names none */
 export const DEFAULT_TABLE_LOOK: TableLook = {
@@ -175,45 +175,28 @@ export function setTableLookOption(key: keyof TableLook, value: boolean): Comman
   }
 }
 
-export interface TablePreset {
-  headerFill: string | null
-  band1Fill: string | null
-  band2Fill: string | null
-  borderColor: string
+/** Gives the cells of the table at `pos` a card's lines; its style's fills table-look.ts draws. */
+export function setCardCells(tr: Transaction, pos: number, table: PmNode, { line }: TableCard) {
+  const border = { style: 'single', szEighths: 4, color: line }
+  const borders = { top: border, right: border, bottom: border, left: border }
+  table.forEach((row, rowOffset) => {
+    row.forEach((cell, cellOffset) => {
+      tr.setNodeMarkup(pos + 1 + rowOffset + 1 + cellOffset, undefined, {
+        ...cell.attrs,
+        fill: null,
+        borders,
+      })
+    })
+  })
 }
 
-/** Apply a self-contained visual preset without depending on styles.xml. */
-export function applyTablePreset(preset: TablePreset): Command {
+export function applyTablePreset(card: TableCard): Command {
   return (state, dispatch) => {
     const selected = selectedTable(state)
     if (!selected) return false
-    const border = { style: 'single', szEighths: 4, color: preset.borderColor }
-    const borders = { top: border, right: border, bottom: border, left: border }
-    let tr = state.tr
-    selected.node.forEach((row, rowOffset, rowIndex) => {
-      row.forEach((cell, cellOffset) => {
-        const fill =
-          rowIndex === 0
-            ? preset.headerFill
-            : rowIndex % 2 === 0
-              ? preset.band2Fill
-              : preset.band1Fill
-        tr = tr.setNodeMarkup(selected.tableStart + rowOffset + 1 + cellOffset, undefined, {
-          ...cell.attrs,
-          fill,
-          borders,
-          styleFill: null,
-          styleBorders: null,
-          styleAlign: null,
-        })
-      })
-    })
-    tr = tr.setNodeMarkup(selected.pos, undefined, {
-      ...selected.node.attrs,
-      // Direct formatting is portable even when the source document has no
-      // matching table style definition.
-      tblStyleId: null,
-    })
+    const { tr } = state
+    setCardCells(tr, selected.pos, selected.node, card)
+    tr.setNodeMarkup(selected.pos, undefined, { ...selected.node.attrs, tblStyleId: card.styleId })
     dispatch?.(tr)
     return true
   }

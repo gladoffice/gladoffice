@@ -121,6 +121,16 @@ describe('audio labels', () => {
     expect(labelButtons().map((b) => b.textContent)).toEqual(['Intro'])
   })
 
+  it('Add label with the cursor past the end of the sound puts the label at the end', async () => {
+    await open(soundFile([ramp(1)]))
+    selectFrames(RATE * 2, RATE * 2)
+    press('b', { ctrlKey: true, metaKey: true })
+    await strip()
+    expect(ui.host.querySelector('[role="alert"]')).toBeNull()
+    key(ui.host.querySelector('.au-label-field')!, 'Enter')
+    expect(readWavLabels((await ui.handle!.save()).bytes)).toMatchObject([{ at: RATE, end: RATE }])
+  })
+
   it('Delete on a label keeps the keys: the focus goes to the next label, after the last to the editor', async () => {
     await open(soundFile([ramp(2), ramp(2)]))
     for (const at of [1000, 3000]) {

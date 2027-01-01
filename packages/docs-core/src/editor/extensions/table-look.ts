@@ -3,6 +3,7 @@
 import {
   bandsInRow,
   styledCell,
+  tableCardDisplay,
   type StyleInfo,
   type TableCell,
   type TableLook,
@@ -61,7 +62,7 @@ function changedTables(old: PmNode, doc: PmNode): [PmNode, number][] {
 /** what the style of `table` gives its cells, by their position in it, as the reader works it out */
 export function cellLooks(table: PmNode, styles: Map<string, StyleInfo>): Map<number, Look> {
   const { tblStyleId, tblLook, tblRowBandSize } = table.attrs
-  const style = styles.get(tblStyleId)?.tableDisplay
+  const style = styles.get(tblStyleId)?.tableDisplay ?? tableCardDisplay(tblStyleId)
   const ownSide = defaultParagraphStyle(styles)?.display?.align
   const { map, width, height } = TableMap.get(table)
   // 0 stands for a missing cell, until the table is mended

@@ -197,7 +197,7 @@ function stylePx(element: Element, property: string): number {
 
 /** Where a floating visual sits across the area. */
 function acrossSpan(visual: HTMLElement): Span {
-  const start = stylePx(visual, 'left')
+  const start = stylePx(visual, 'left') || stylePx(visual, 'right')
   return { start, end: start + stylePx(visual, 'width') }
 }
 
@@ -219,7 +219,11 @@ function areaPages(
   const strip = table.tHead?.cloneNode(true) as HTMLElement | undefined
   for (const row of strip?.querySelectorAll(`[${TITLE_ROW}]`) ?? []) row.remove()
   const tableStyle = table.getAttribute('style')
-  const tableOpen = tableStyle ? `<table style="${tableStyle}"` : '<table'
+  // a right-to-left sheet is measured and cut from the right, where its column A stands
+  const rtl = area.dir === 'rtl'
+  const near = rtl ? 'right' : 'left'
+  const dir = rtl ? ' dir="rtl"' : ''
+  const tableOpen = `<table${dir}${tableStyle ? ` style="${tableStyle}"` : ''}`
   const { headPx: fullHead, stripPx } = metrics
   const rowTop = (index: number) => metrics.rows[index]?.top ?? fullHead
   const rowEdges = metrics.rows.map((row) => row.top)
@@ -265,7 +269,7 @@ function areaPages(
     const height = round(head + sliceBottom - sliceTop)
     const content =
       `<div class="sheet-page-clip" style="height:${height}px">` +
-      `<div class="area" style="top:${round(-hidden)}px">${tableOpen}>${colgroup}${headHtml}` +
+      `<div class="area"${dir} style="${near}:0;top:${round(-hidden)}px">${tableOpen}>${colgroup}${headHtml}` +
       `<tbody>${body}</tbody></table>${placed.join('')}</div>` +
       // the title rows cover the rows slid up behind them
       (hidden > 0 && headHtml
@@ -279,16 +283,16 @@ function areaPages(
     const bodyLeft = headPx + (band.titles?.width ?? 0)
     const left = request.horizontalCentered ? Math.max(0, (widthPx - bodyLeft - band.width) / 2) : 0
     const top = request.verticalCentered ? Math.max(0, (capacityPx - height) / 2) : 0
-    const offset = `left:${round(left)}px;top:${round(top)}px`
+    const offset = `${near}:${round(left)}px;top:${round(top)}px`
     if (bands.length === 1)
       return left || top
         ? `<div class="sheet-page-band" style="${offset}">${content}</div>`
         : content
     // Two windows onto the same layout keep the repeated strip clear of the body.
     const window = (left: number, width: number, from: number) =>
-      `<div class="sheet-page-window" style="left:${round(left)}px;width:${round(width)}px">` +
+      `<div class="sheet-page-window" style="${near}:${round(left)}px;width:${round(width)}px">` +
       (from > 0
-        ? `<div class="sheet-page-shift" style="margin-left:${round(-from)}px">${content}</div>`
+        ? `<div class="sheet-page-shift" style="margin-${near}:${round(-from)}px">${content}</div>`
         : content) +
       `</div>`
     return (
@@ -343,8 +347,8 @@ html, body { margin:0; padding:0; background:#fff; }
 .sheet-page-body { position:absolute; overflow:hidden; }
 .sheet-page-content { transform-origin:0 0; }
 .sheet-page-clip { position:relative; overflow:hidden; }
-.sheet-page-clip > .area { position:absolute; left:0; }
-.sheet-page-head { position:absolute; left:0; top:0; background:#fff; }
+.sheet-page-clip > .area { position:absolute; }
+.sheet-page-head { position:absolute; inset-inline:0 auto; top:0; background:#fff; }
 .sheet-page-band { position:relative; }
 .sheet-page-window { position:absolute; top:0; height:100%; overflow:hidden; }`
   const lang = source.documentElement.getAttribute('lang')?.replace(/[^\w-]/g, '') ?? ''

@@ -179,6 +179,7 @@ import type { BlockRevisionMark } from './glad/block-revision-xml'
 import { withDrawingAlt, type DrawingAlt } from './glad/picture-alt'
 import { onPicture } from './glad/picture-runs'
 import { ownChart, type ChartEdit } from './glad/chart-copy'
+import { missingTableCards } from './glad/table-cards'
 import type { SizedDiagram } from './glad/diagram-parts'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
 import { writeCommentTimes } from './glad/comment-times'
@@ -1220,7 +1221,6 @@ export async function saveDocx(
   const hfUpserts = missingHfStyles(options, parsed.styles, options.styleUpserts).map((kind) =>
     builtInHfStyleUpsert(kind, defaultParagraphStyleId(parsed.styles)),
   )
-  const styleUpserts = [...(options.styleUpserts ?? []), ...headingUpserts, ...hfUpserts]
 
   // A rebuilt table or pasted numbering field can already own bookmark IDs
   // above the original document's. Reserve them before generating new bookmarks.
@@ -1231,6 +1231,12 @@ export async function saveDocx(
       return []
     })
     .join('')
+  const styleUpserts = [
+    ...(options.styleUpserts ?? []),
+    ...headingUpserts,
+    ...hfUpserts,
+    ...missingTableCards(preRenderedXml, parsed.styles),
+  ]
   const genCtx = {
     headingStyleIds,
     listParagraphStyleId: parsed.listParagraphStyleId,

@@ -734,6 +734,42 @@ it('Docs, Slides and Design keep the embedded-font code of their saves, outside 
     }
 })
 
+// docs/spec/shell.md, No editor before the first open
+it("Slides and Design open without the player of PowerPoint's own animations, and keep it offline", async () => {
+  const { editorSources } = await import('../config/build-env')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const part = (module: string) => {
+    const fileName = `assets/${module.replaceAll(/\W/g, '-')}.js`
+    const id = `/repo/packages/${module}.ts`
+    bundle[fileName] = {
+      type: 'chunk',
+      fileName,
+      facadeModuleId: id,
+      modules: { [id]: {} },
+      imports: [],
+      dynamicImports: [],
+      code: '',
+    } as unknown as OutputChunk
+    chunks.push(bundle[fileName] as OutputChunk)
+    for (const island of ['slides', 'design'])
+      (bundle[`assets/${island}.js`] as OutputChunk).dynamicImports.push(fileName)
+    return fileName
+  }
+  const player = part('pptx-artboard/src/preset-player')
+  const atOnce = ['artboard/src/mount', 'templates/src/index', 'pptx-artboard/src/open'].map(part)
+  const { source } = editorPreload(bundle, chunks, [], (message) => {
+    throw new Error(message)
+  })
+  const lists = JSON.parse(source) as Record<string, Record<string, string[]>>
+  for (const kind of ['slides', 'design']) {
+    expect(lists.opening![kind]).toEqual(expect.arrayContaining(atOnce))
+    expect(lists.opening![kind]).not.toContain(player)
+    expect(lists.onUse![kind]).toContain(player)
+    expect(lists.editors![kind]).toContain(player)
+  }
+})
+
 // docs/spec/editors/design-slide-tools.md, Record a talk, PowerPoint
 it('an offline .pptx save of Slides finds what writes a recorded talk, which no first edit fetches', async () => {
   vi.resetModules()

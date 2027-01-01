@@ -22,7 +22,7 @@ import { isPdfError } from '../engine/errors';
 import { COMPRESS_PRESETS } from '../app/document/compress-presets';
 import { compressDocument, type JpegEncoder } from '../engine/pdfium/compress';
 import { createBlankDocument } from '../engine/pdfium/create';
-import { FallbackFontError, resetFallbackFonts } from '../engine/fonts/fallback';
+import { boxedCharacters, FallbackFontError, resetFallbackFonts } from '../engine/fonts/fallback';
 import type { PdfDocument } from '../engine/pdfium/document';
 import { openToWrite } from '../engine/text/pdfdoc/prepareForEditing';
 import { drawUndrawnText } from '../engine/pdfium/undrawn-text';
@@ -659,6 +659,12 @@ async function applyOps(
     const places = await findTextPlaces(state.doc, state.redacted);
     if (places.length)
       out.warnings.push({ code: 'redacted_text_elsewhere', message: placesNote(places) });
+    const boxed = boxedCharacters();
+    if (boxed)
+      out.warnings.push({
+        code: 'font_missing',
+        message: `GladOffice Rare Han, the font for rare Chinese characters, is not on this computer and may not be downloaded: ${boxed} drawn as □`,
+      });
     if (state.edited && isSigned(state.doc))
       out.warnings.push({ code: 'save_notice', message: en['app.signedSaveKeeps'] });
     return {

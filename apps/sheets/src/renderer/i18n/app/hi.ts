@@ -378,7 +378,7 @@ export const hi = {
   appShapeInserted: 'आकृति सम्मिलित की गई — सहेजने पर फ़ाइल में लिखी जाती है (⌘S)।',
   appPictureNeedsFile: 'पहले एक XLSX फ़ाइल खोलें — सम्मिलित इमेज फ़ाइल में लिखी जाती हैं।',
   appPictureTooLarge: '20MB से बड़ी इमेज समर्थित नहीं हैं।',
-  appPictureBadType: 'केवल PNG, JPEG या GIF इमेज समर्थित हैं।',
+  appPictureBadType: 'केवल PNG, JPEG, GIF, WebP या AVIF इमेज समर्थित हैं।',
   appPictureInserted: 'इमेज सम्मिलित की गई — सहेजने पर फ़ाइल में लिखी जाती है (⌘S)।',
   appSheetTooLargeForLines:
     'पंक्तियाँ, कॉलम या सेल डालने, हटाने, खिसकाने, क्रमित करने या मर्ज करने के बाद यह शीट सहेजने के लिए बहुत बड़ी है। सेल के संपादन सहेजे जा सकते हैं। यह बदलाव Excel में या किसी छोटी फ़ाइल में करें।',
@@ -821,7 +821,7 @@ export const hi = {
   appRealExcelTable: 'वास्तविक Excel तालिका',
   appGroupIllustrations: 'चित्रांकन',
   appPictures: 'इमेज',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'आकृतियाँ',
   appInsertShapeTitle: 'चयन पर एक आकृति सम्मिलित करें',
   ribbonShapeGroupLines: 'रेखाएँ',

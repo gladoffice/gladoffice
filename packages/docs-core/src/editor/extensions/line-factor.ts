@@ -224,10 +224,11 @@ function pushDisplayMath(node: PmNode, pos: number, decos: Decoration[]): void {
 }
 
 /** A column break first or last in its paragraph adds no line; CSS cannot tell, as text before
- *  or behind an element does not count for :first-child and :last-child */
+ *  or behind an element does not count for :first-child and :last-child. Alone it keeps its line:
+ *  a paragraph without height would not be measured, and the break with it. */
 function pushColumnBreakEnds(node: PmNode, pos: number, decos: Decoration[]): void {
   const { firstChild, lastChild } = node
-  if (firstChild?.attrs.colBreak)
+  if (firstChild?.attrs.colBreak && node.childCount > 1)
     decos.push(Decoration.node(pos + 1, pos + 2, { class: 'doc-col-br-first' }))
   const end = pos + node.nodeSize - 1
   if (lastChild?.attrs.colBreak)

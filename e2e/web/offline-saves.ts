@@ -386,6 +386,11 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
   audio: {
     // its label brings the label strip with the opening
     sample(format) {
+      // written only while the document is one such sound (sound-effects.md, .gladsound documents)
+      if (format === 'gladsound') {
+        const layers = [{ recipe: 'tone', params: { freq: 700 } }]
+        return text('blip.gladsound', JSON.stringify({ format: 'gladsound', schema: 1, layers }))
+      }
       const bytes = withWavLabels(writeWav([new Float32Array(88_200).fill(0.1)], 44_100), [
         { id: 'l1', at: 11_025, end: 11_025, text: 'Verse' },
       ])
@@ -393,7 +398,14 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
       return from('audio', { name: 'talk.wav', bytes }, format === 'opus' ? 'ogg' : format)
     },
     // the second half is deleted, which every format keeps, then a label is added
-    async edit(page, root) {
+    async edit(page, root, format) {
+      if (format === 'gladsound') {
+        const pitch = root.locator('[data-command="layer.freq"]')
+        await expect(pitch).toHaveValue('700')
+        await pitch.fill('900')
+        await pitch.press('Enter')
+        return
+      }
       await expect(root.locator('.au-labels')).toContainText('Verse')
       const wave = await measure(root.locator('canvas.au-wave'))
       await page.mouse.move(wave.x + wave.width * 0.5, wave.y + wave.height / 2)
@@ -408,9 +420,11 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
       await root.locator('.au-label-field').fill(words)
       await root.locator('.au-label-field').press('Enter')
     },
-    holds: hasWords,
+    holds: (bytes) => hasWords(bytes) || /"freq":\s*900\b/.test(textOf(bytes)),
     async saved(page, { name, bytes }) {
       const root = await reopened(page, 'audio', name, bytes)
+      if (name.endsWith('.gladsound'))
+        return expect(root.locator('[data-command="layer.freq"]')).toHaveValue('900')
       // an encoder may pad the end
       const length = root.getByRole('toolbar', { name: 'Playback' })
       await expect(length).toContainText(/Length 0:01\.[01]/)

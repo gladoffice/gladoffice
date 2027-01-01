@@ -165,6 +165,15 @@ test('the interface autospaces CJK and Latin; document content does not', async 
   // browsers without the property report nothing; Chromium supports it
   test.skip((await autospace('html')) === '', 'text-autospace is not supported here')
   expect(await autospace('html')).toBe('normal')
+  const code = await page.evaluate(() =>
+    ['pre', 'code', 'kbd', 'samp'].map((tag) => {
+      const element = document.body.appendChild(document.createElement(tag))
+      const value = getComputedStyle(element).getPropertyValue('text-autospace')
+      element.remove()
+      return value
+    }),
+  )
+  expect(new Set(code)).toEqual(new Set(['no-autospace']))
   await page.locator('.create-card.slides').click()
   const frame = page.frameLocator('iframe[data-editor-kind="slides"]').last()
   const slide = frame.locator('[data-artboard-page]:not([data-page-thumb] *)').first()

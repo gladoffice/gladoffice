@@ -703,6 +703,17 @@ page's CJK and Arabic fallbacks`).
     for every character the Latin fallback lacks, as it has symbols too (→, ㎡, ①).
     `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay, since no GladOffice family covers
     them; they too are embedded only as subsets (HarfBuzz, as `sfntBytes` does).
+    The command line's package carries the Noto Sans alone (decision 2027-01-01). Rare Han is
+    downloaded the first time a text has a character only it draws, from the address the web
+    build gives it (`packages/cli/src/rare-han-pin.ts`), with a line in the log, checked
+    against its pinned SHA-256 and kept in the cache folder, as the OCR language data is
+    ([pdf-agent.md](pdf-agent.md), OCR without the app). Without a connection that op is
+    refused and says why; with `GLADOFFICE_LIBRARY_SITE=off` and no kept copy the characters
+    are drawn as □ and the warning `font_missing` names the font. A checkout reads its own
+    file. `packages/cli/tests/rare-han.test.ts`: `the font for rare Chinese characters is
+downloaded once from our own site and checked`, `a PDF text downloads it only for a rare
+character, and is refused without it`; `packages/cli/tests/packed-commands.test.ts`: `PDF
+files, with the font for rare Chinese characters kept and, downloads off, missing`. `node tools/check-web-build.mjs` fails a web build without the file.
     Historical comparison on 2026-10-14, before the static CJK slice refresh above
     (the fonts' cmaps at weight 400, read with fontTools):
     - The bundled Noto Sans, the Latin fallback, maps 3,094 code points. The GladOffice
@@ -749,6 +760,9 @@ page's CJK and Arabic fallbacks`).
     font lacks are drawn bold, from the bold face of a GladOffice or Office family too. An
     italic run's come from the italic face, or from the upright one of a family that has none
     here (the faces for Calibri and the other Office families), never from a standard PDF font.
+    Chinese and Japanese letters added to a bold run come from the bold face of the regional
+    fallback, or from its regular one when the bold cannot be had (`Chinese added to bold text is
+bold`, `familyFonts.test.ts`).
   - A device font that cannot be read (Local Font Access not granted) or whose license
     forbids embedding is drawn in the nearest standard PDF font, and a notice names it;
     an Office family with a metric-compatible face embeds that face instead (above).

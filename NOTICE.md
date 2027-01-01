@@ -508,6 +508,16 @@ contributors, with the Alliance for Open Media Patent License 1.0), unmodified C
 listed with their full licences in the desktop's native notices
 (`docs/spec/desktop-native-notices.md`).
 
+### QR codes
+
+The QR code tool and the Design editor make QR codes (`packages/tools-core`) with
+qrcode-generator 1.5.2 (https://github.com/kazuhikoarase/qrcode-generator, MIT, Copyright (c)
+2009 Kazuhiko Arase). The tool reads them with zxing-wasm 3.1.9
+(https://github.com/Sec-ant/zxing-wasm, MIT, Copyright (c) 2023 Ze-Zheng Wu), a WebAssembly
+build of ZXing-C++ 3.2.2 (https://github.com/zxing-cpp/zxing-cpp, Apache License 2.0) with
+stb_image (https://github.com/nothings/stb, MIT or public domain), unmodified, served from our
+own origin and loaded only when a code is read.
+
 ### SVG editor boolean operations
 
 The SVG editor (`apps/svg`) combines shapes (union, subtract, intersect, exclude) with
@@ -647,6 +657,26 @@ transcripts made by an earlier Whisper; the data is not published. Chinese resul
 with character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache License 2.0). The
 models are downloaded from our own site on first use.
 
+### Offline translation engine and models
+
+Translate document on the device and `gladoffice translate` (`packages/translate`) run the Bergamot
+translation engine and the Firefox Translations models by Mozilla
+(https://github.com/mozilla/translations, Mozilla Public License 2.0, where the source is),
+unmodified but for the packing (`ASSET-MODIFICATIONS.md`), with the engine's script from Firefox
+(https://github.com/mozilla-firefox/firefox, MPL-2.0), of which two lines are changed; the changed
+file is in our repository (`packages/translate/src/vendor/bergamot`). The engine builds on Marian
+(https://github.com/marian-nmt/marian-dev, MIT) and Google's SentencePiece (Apache License 2.0).
+The models are downloaded from our own site on first use.
+
+Mozilla trained the models on public collections of translated text, most of them from OPUS
+(https://opus.nlpl.eu), which it names in its training configurations: NLLB, ParaCrawl,
+MultiUN, WikiMatrix, Wikimedia, XLEnt, TED talks and others for all of them, UNPC for all but
+German, and CCAligned, OpenSubtitles, Europarl, EuroPat, DGT and others for French, German and
+Spanish; and on monolingual texts of HPLT and of news crawls. Each collection
+has its own terms, and many gather text from the web. The model from English to Chinese was also
+tuned on English sentences translated by a language model: Qwen3-235B-A22B (Apache License 2.0) by
+what Mozilla's public data store holds for this pair; Mozilla does not say so of the released file.
+
 ### Desktop AI inference
 
 The desktop app (`apps/desktop`) runs the same models natively with ONNX Runtime 1.28.3
@@ -732,6 +762,16 @@ in the third-party notices.
 
 ## Data
 
+### Public holidays
+
+The Dates tool's public holidays (`packages/tools-core/src/holidays/data`) are made from
+python-holidays 0.111 (https://github.com/vacanza/holidays), Copyright (c) Vacanza Team and
+individual contributors, dr-prodigy and ryanss, under the MIT License, by the generator of AHCal,
+Copyright (c) 2026 AHCal contributors, also under the MIT License. Mainland China's days off and
+make-up working days are those of the notices of the General Office of the State Council. English
+names of states and provinces are from Unicode CLDR 47, under the Unicode License V3. The full
+texts are in the third-party notices. What was changed: ASSET-MODIFICATIONS.md.
+
 ### Windows time zone names
 
 The Calendar viewer (`packages/viewer-calendar/src/windows-zones.json`) maps Windows time zone
@@ -741,6 +781,15 @@ Copyright © 1991-2013 Unicode, Inc., under the Unicode License V3, whose full t
 third-party notices. `tools/windows-zones.mjs` extracts the rows; the names are unchanged.
 Other components under the Unicode License, such as the Unicode Character Database tables
 inside HarfBuzz, are listed with it in the third-party notices.
+
+### Time zones and their cities
+
+Tools › Time zones (`packages/tools-core/src/zones/places.json` and `cities/*.json`) names the time
+zones, their countries and their cities in the interface languages with data taken from Unicode
+CLDR 49.1 (https://github.com/unicode-org/cldr-json, the packages `cldr-bcp47`, `cldr-core` and
+`cldr-dates-full`), Copyright © 2001–2026 Unicode, Inc., under the Unicode License V3, whose full
+text is in the third-party notices. `packages/tools-core/tools/zone-places.mjs` extracts them; the
+names are unchanged.
 
 ### Microsoft PowerPoint built-in table style XML
 

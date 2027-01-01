@@ -24,6 +24,28 @@ async function roundTrip(doc: ArtboardDocument) {
   return { bytes, back }
 }
 
+it('Korean text is tagged as Korean, so that PowerPoint keeps its words whole', async () => {
+  const doc = createDocument({ width: 1920, height: 1080, name: 'Korean' })
+  doc.pages[0]!.elements.push(
+    createText({ text: '새로운 계절의 시작' }),
+    createText({ text: '新的季节', y: 300 }),
+    // one run, which the script fallback splits
+    createText({ text: '한국어 안내 English', fontFamily: 'Inter', y: 500 }),
+  )
+  const { bytes } = await roundTrip(doc)
+  const [korean = '', chinese = '', mixed = ''] = slideXml(bytes).split('</p:sp>')
+  const english = mixed.split('<a:r>').find((run) => run.includes('English'))
+  expect(mixed).toContain(' lang="ko-KR"')
+  expect(english).toBeDefined()
+  expect(english).not.toContain('lang=')
+  const tags = (xml: string) => xml.match(/ lang="[^"]*"/g) ?? []
+  const spoken = korean.split('<a:r>').filter((run) => /[가-힣]/.test(run))
+  expect(spoken.length).toBeGreaterThan(0)
+  for (const run of spoken) expect(tags(run)).toEqual([' lang="ko-KR"'])
+  expect(chinese).toContain('新的季节')
+  expect(tags(chinese)).toEqual([])
+})
+
 describe('text box options', () => {
   it('shrink autofit round-trips through PowerPoint with nominal sizes', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Shrink' })

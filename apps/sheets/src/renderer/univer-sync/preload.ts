@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { notifyCfStreamWindow } from '../cf-formula-fold'
 import { keepActiveSheet } from '../sheet-focus'
 import type { IRange } from '@univerjs/core'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -80,6 +81,8 @@ const isComputed = (text: string) =>
  *  says the same as the rule. */
 const computes = ({ cells, conditionalRules, dataValidations }: WorkbookRangeResult) =>
   cells.some(({ formula }) => formula) ||
+  // a rule with its style beside it is in the extension list because it reads another sheet
+  conditionalRules.some(({ dxf }) => dxf) ||
   [
     ...conditionalRules.flatMap(({ ruleType, formulas, cfvos }) => [
       ...(/^(expression|cellIs)$/.test(ruleType) ? formulas : []),
@@ -184,6 +187,7 @@ async function preloadEntireWorkbookInner(
       if (state.formulaMode) collectArrayFollowers(arrayFollowers, installable, ops)
       recordRowStyleKeys(state, sheetId, screen.rows)
       recordHiddenFileRows(state, sheetId, screen.rows, screenRange)
+      notifyCfStreamWindow(sheetId, screenRange.startRow, screenRange.endRow)
       patchWorksheetRange(
         worksheet,
         undefined,

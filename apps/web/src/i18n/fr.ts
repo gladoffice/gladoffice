@@ -393,6 +393,12 @@ export default {
   action_web: 'Nouveau site web',
   description_web: 'Concevoir des sites web et des applis mobiles, publier des sites web',
   untitled_web: 'Site web sans titre',
+  label_content: 'Contenu du site web',
+  description_content:
+    'Écrire des articles, remplacer des images, importer des fichiers Word et publier sur votre site web',
+  label_tools: 'Outils',
+  description_tools:
+    'Conversion par lot, calculatrice, codes QR, calendrier, outils de gestion du temps et plus encore',
   label_movie: 'Vidéo',
   action_movie: 'Nouvelle vidéo',
   description_movie: 'Vidéos animées et motion design, avec chronologie et son',

@@ -9,7 +9,6 @@ import { blocksToPmDoc, pmTableToModel, type PmNode } from '@gladoffice/docs-cor
 import { applyTableValue, tableValueOf } from '../src/renderer/table-dialog-values'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
-  applyTablePreset,
   repeatHeaderState,
   setTableAutoFit,
   setTableLookOption,
@@ -185,29 +184,6 @@ describe('editable table properties', () => {
     const model = pmTableToModel(editor.getJSON().content![0] as unknown as PmNode)
     expect(model.floatSide).toBe('right')
     expect(model.floatPos).toMatchObject({ xTwips: 4800, yTwips: 240 })
-    editor.destroy()
-  })
-
-  it('applies portable built-in shading and border presets', async () => {
-    const editor = await openTable()
-    expect(
-      applyTablePreset({
-        headerFill: 'BDD7EE',
-        band1Fill: 'DDEBF7',
-        band2Fill: 'FFFFFF',
-        borderColor: '9DC3E6',
-      })(editor.state, editor.view.dispatch),
-    ).toBe(true)
-    const table = editor.getJSON().content![0] as unknown as PmNode
-    expect(table.attrs?.tblStyleId).toBeNull()
-    expect(table.content![0].content![0].attrs).toMatchObject({
-      fill: 'BDD7EE',
-      borders: { top: { style: 'single', color: '9DC3E6' } },
-    })
-    expect(table.content![1].content![0].attrs?.fill).toBe('DDEBF7')
-    const model = pmTableToModel(table)
-    expect(model.rows[0][0].fill).toBe('BDD7EE')
-    expect(model.rows[1][0].borders?.left?.color).toBe('9DC3E6')
     editor.destroy()
   })
 

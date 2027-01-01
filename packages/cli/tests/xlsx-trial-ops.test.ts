@@ -98,6 +98,40 @@ describe('sheet apply: the trial ops', () => {
     )
   })
 
+  it('addPivot aligns the heads of its numbers right', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const range = ['--sheet', 'Summary', '--range', 'A15:D16', '--formats', '--json']
+    const read = (await run(['sheet', 'read', out, ...range])).json()
+    const aligned = JSON.stringify(read.detail).match(/"horizontalAlign(?:ment)?":"right"/g)
+    expect(aligned?.length, JSON.stringify(read.detail)).toBeGreaterThan(0)
+  })
+
+  it('clearing cells of a PivotTable is refused and names what can be done', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    for (const op of [
+      { op: 'clearRange', range: 'A1:D30' },
+      { op: 'clearCell', address: 'B16' },
+    ]) {
+      const r = await apply(out, [{ ...op, sheet: 'Summary' }])
+      expect(r.code).toBe(1)
+      expect(r.json().message).toMatch(/"ExpensesByMonth" stands at A14:D18 .*deleted in Excel/)
+    }
+    expect((await apply(out, [{ op: 'clearRange', sheet: 'Summary', range: 'F1:G9' }])).code).toBe(
+      0,
+    )
+  })
+
+  it('clearing cells of a PivotTable added earlier in the batch is refused too', async () => {
+    const out = await budget()
+    const clear = { op: 'clearRange', sheet: 'Summary', range: 'A14:D17' }
+    const r = await apply(out, [PIVOT, clear])
+    expect(r.code).toBe(1)
+    expect(r.json().message).toMatch(/"ExpensesByMonth" stands at A14:D18/)
+    expect((await apply(out, [clear, PIVOT, { ...clear, range: 'F1:G9' }])).code).toBe(0)
+  })
+
   it('addPivot puts its report filters above the body', async () => {
     const out = await budget()
     const { columnField: _, ...plain } = PIVOT
@@ -385,6 +419,7 @@ describe('sheet apply: the trial ops', () => {
         { op: 'setCell', sheet: 'Expense', address: 'A1', value: 'x' },
         { op: 'setHeading', sheet: 'Summary', range: 'A1' },
         { op: 'setNumberFormat', sheet: 'Summary', range: 'A1', format: '0.00' },
+        { op: 'removeSheet', sheet: 'Summary' },
       ],
       ['--mode', 'best-effort'],
     )
@@ -401,6 +436,7 @@ describe('sheet apply: the trial ops', () => {
       did_you_mean: 'applyCellStyle',
     })
     expect(failures[2]).toMatchObject({ index: 2, code: 'unknown_op', did_you_mean: 'formatRange' })
+    expect(failures[3]).toMatchObject({ index: 3, code: 'unknown_op', did_you_mean: 'deleteSheet' })
   })
 
   it('a failure names the op the caller sent', async () => {

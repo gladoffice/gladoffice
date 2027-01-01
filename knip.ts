@@ -240,6 +240,10 @@ const config: KnipConfig = {
       // started with new Worker(new URL(…)) by src/client.ts
       entry: ['src/worker.ts'],
     },
+    'packages/translate': {
+      // started with new Worker(new URL(…)) by src/client.ts
+      entry: ['src/worker.ts'],
+    },
     'packages/tts-ui': {
       // Loaded with import.meta.glob (src/i18n.ts).
       entry: ['src/locales/*.ts'],
@@ -270,6 +274,8 @@ const config: KnipConfig = {
     // docs/spec/fonts.md, Bundled metric-compatible faces
     'packages/fonts': { entry: ['tools/*.mjs'] },
     'packages/stylepick': { entry: ['tools/**/*.ts'] },
+    // the generators of the places and holidays (docs/spec/tools.md), run by hand
+    'packages/tools-core': { entry: ['tools/*.mjs'] },
     // docs/spec/image-editor.md, Content-aware fill: the fill's quality bench; Brush engine:
     // the brush media generator (package.json `brush-media`)
     'packages/image-editor': { entry: ['bench/*.ts', 'scripts/*.ts'] },

@@ -13,12 +13,28 @@ const PPTX = join(REPO, 'packages/pptx-engine/tests/fixtures/01_standard_busines
 describe('gladoffice cli', () => {
   it('prints help and usage errors with the documented exit codes', async () => {
     expect((await run([])).code).toBe(1)
-    expect((await run(['--help'])).code).toBe(0)
+    const help = await run(['--help'])
+    expect(help.code).toBe(0)
+    expect(help.stdout).toContain('5 a check with --fail-on found an issue')
     expect((await run(['help', 'convert'])).stdout).toContain('Usage: gladoffice convert')
     const unknown = await run(['frobnicate', '--json'])
     expect(unknown.code).toBe(1)
     expect(unknown.json()).toMatchObject({ status: 'error', exit_code: 1, tool: 'frobnicate' })
     expect((await run(['--version'])).stdout).toMatch(/^gladoffice \d/)
+  })
+
+  it('option_ignored names the options the call had no use for', async () => {
+    const out = join(tempDir(), 'x.txt')
+    const convert = ['convert', DOCX, '--to', 'txt', '--out', out, '--force', '--fps', '30']
+    const ignored = async (args: string[]) =>
+      ((await run([...args, '--json'])).json().warnings as { code: string; message: string }[])
+        .filter((w) => w.code === 'option_ignored')
+        .map((w) => w.message)
+    expect(await ignored(convert)).toEqual(['--fps had no effect on this convert'])
+    expect((await run(convert)).stderr).toContain('warning: --fps had no effect on this convert')
+    expect(await ignored(convert.slice(0, -2))).toEqual([])
+    // the front door hands the same flags on
+    expect(await ignored(['export', ...convert.slice(1)])).toHaveLength(1)
   })
 
   it('reports a missing file as exit code 2', async () => {

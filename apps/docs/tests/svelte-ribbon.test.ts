@@ -432,6 +432,14 @@ it('hides AI without a provider and cancels stale actions after removal in every
     if (tab !== 'home') await view.select(tab)
     expect(view.target.querySelector('.gladoffice-ai, .ai-entry')).toBeNull()
   }
+  // the device translates a document without one (docs/spec/translate-offline.md)
+  await view.select('review')
+  view.button('ribbonTranslate').click()
+  await settle()
+  const commands = [...view.target.querySelectorAll<HTMLElement>('[data-rb-panel] button')]
+  expect(commands.map((button) => button.dataset.command)).toEqual(['review.translate-document'])
+  view.button('ribbonTranslate').click()
+  await settle()
   view.props.aiAvailable = true
   // the panel opens from the shell's AI button and its chips carry Summarize, Polish and
   // Format: Home and View have no AI control of their own (docs/spec/editors.md, Docs)
@@ -450,6 +458,19 @@ it('hides AI without a provider and cancels stale actions after removal in every
   expect(view.target.querySelector('[data-rb-panel]')).toBeNull()
   expect(onAiPreset).toHaveBeenCalledTimes(before)
   expect(view.target.querySelector('.gladoffice-ai')).toBeNull()
+})
+it('Translate waits for a provider in a build without the translate pack', async () => {
+  vi.stubGlobal('__GLADOFFICE_TRANSLATE__', 'off')
+  const view = ui()
+  await view.select('review')
+  expect(view.target.querySelector('[data-command="review.translate"]')).toBeNull()
+  view.props.aiAvailable = true
+  await settle()
+  view.button('ribbonTranslate').click()
+  await settle()
+  const item = view.target.querySelector('[data-command="review.translate-document"]')!
+  expect(item.classList.contains('gladoffice-ai-direct')).toBe(true)
+  vi.unstubAllGlobals()
 })
 it('uses injected Insert image and View window capabilities without desktop globals', async () => {
   vi.stubGlobal('desktop', undefined)

@@ -28,6 +28,7 @@ import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
   cacheLessRefs,
+  gridRefs,
   hasPendingFormulaCells,
   unionBounds,
   type ChartGridValue,
@@ -245,9 +246,8 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
     for (const [index, series] of chart.series.entries()) {
       const wantValues = touched(series.valuesRef)
       const wantCategories = touched(series.categoriesRef)
-      if (!wantValues && !wantCategories) continue
       if (cacheLessRefs(series, touched).length > 0) staleHydration = true
-      if (unchanged) continue
+      if (unchanged || (!wantValues && !wantCategories)) continue
       const entry: NonNullable<ChartEditData['series']>[number] = { index }
       if (wantValues && series.valuesRef && series.values.length > 0) {
         const read = await readValues(series.valuesRef)
@@ -329,7 +329,7 @@ function queueChartRefResync(
   )
   const found = liveCharts(ctx).find(({ editKey, visualId }) => editKey === key || visualId === key)
   for (const series of found?.chart.series ?? []) {
-    for (const ref of [series.valuesRef, series.categoriesRef]) {
+    for (const ref of [series.valuesRef, series.categoriesRef, ...gridRefs(series)]) {
       if (ref === undefined) continue
       const split = splitSheetRef(ref)
       const sheetId = split ? sheetIdByName.get(split.sheetName) : undefined
@@ -510,12 +510,14 @@ export function applyShapeEdit(
   }
   if (changes.intoCell) {
     const { url, ...cell } = changes.intoCell
-    if (isCellPicture(url))
-      return placeInCell(runtime, state, cell, url, () =>
-        applyShapeEdit(ctx, visualId, { remove: true }),
-      )
-    ctx.setMessage(t('appPictureBadType'))
-    return false
+    const readable = isCellPicture(url)
+    const placed =
+      readable &&
+      placeInCell(runtime, state, cell, url, () => applyShapeEdit(ctx, visualId, { remove: true }))
+    // leaving its place over the cells has just been reported as a deletion
+    if (placed) ctx.setMessage(t('appPictureInserted'))
+    else if (!readable) ctx.setMessage(t('appPictureBadType'))
+    return placed
   }
   const chartPath = state.file.visuals.find((candidate) => candidate.id === visualId)?.chartPath
   const before = captureVisualJournal(state, visualId, chartPath)

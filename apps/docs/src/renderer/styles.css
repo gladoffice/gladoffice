@@ -632,7 +632,7 @@ body {
   border-radius: 3px;
   padding: 3px 8px;
   font-size: 12px;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   cursor: pointer;
   color: var(--text);
@@ -700,8 +700,7 @@ body {
 /* the combobox inputs and their carets render as one bordered control, Word-style */
 .rb-font-size,
 .rb-font-family {
-  border-right: none;
-  border-radius: 3px 0 0 3px;
+  border-inline-end: none;
 }
 
 /* double class beats the base .rb-caret rules defined further down */
@@ -709,8 +708,8 @@ body {
   width: 18px;
   height: 28px;
   border: 1px solid var(--border-strong);
-  border-left: none;
-  border-radius: 0 3px 3px 0;
+  border-inline-start: none;
+  border-radius: 3px;
   background: var(--surface);
 }
 
@@ -1026,7 +1025,7 @@ body {
   width: 100%;
   border: none;
   background: none;
-  text-align: left;
+  text-align: start;
   padding: 6px 12px;
   font-size: 13px;
   border-radius: 4px;
@@ -1150,7 +1149,7 @@ body {
   background: none;
   color: var(--text);
   font-size: 13px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -1194,7 +1193,7 @@ body {
   background: none;
   color: var(--text);
   font-size: 12px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -1445,7 +1444,7 @@ body {
   border-top: 1px solid var(--border-strong);
   background: none;
   padding: 8px 6px;
-  text-align: left;
+  text-align: start;
   font-size: 12px;
   cursor: pointer;
   color: var(--text);
@@ -1968,7 +1967,7 @@ th.cell-rev-del {
   min-height: 34px;
   padding: 5px 8px;
   gap: 8px;
-  text-align: left;
+  text-align: start;
 }
 
 .style-pane-card .style-card-preview {
@@ -2702,7 +2701,7 @@ th.cell-rev-del {
 .nav-pane {
   position: relative;
   flex: none;
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   background: var(--surface);
   display: flex;
   flex-direction: column;
@@ -2712,7 +2711,7 @@ th.cell-rev-del {
 .nav-pane-resizer {
   position: absolute;
   top: 0;
-  right: -3px;
+  inset-inline-end: -3px;
   bottom: 0;
   width: 7px;
   cursor: col-resize;
@@ -2903,7 +2902,7 @@ th.cell-rev-del {
 .nav-result {
   border: none;
   background: none;
-  text-align: left;
+  text-align: start;
   padding: 5px 8px;
   border-radius: 4px;
   font-size: 12px;
@@ -3373,7 +3372,7 @@ th.cell-rev-del {
 .comment-card {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
@@ -4972,7 +4971,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 .column-resize-handle {
   position: absolute;
   top: 0;
-  right: -2px;
+  inset-inline-end: -2px;
   bottom: -2px;
   width: 4px;
   pointer-events: none;
@@ -5066,7 +5065,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 .table-style-options button {
   min-height: 22px;
   padding: 1px 5px;
-  text-align: left;
+  text-align: start;
 }
 
 .table-option-toggle {
@@ -5138,7 +5137,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
-  text-align: left;
+  text-align: start;
 }
 
 .table-command-copy > span,
@@ -5169,7 +5168,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   align-items: center;
   gap: 7px;
   border-radius: 6px;
-  text-align: left;
+  text-align: start;
 }
 
 .layout-menu.table-autofit-menu button > span {
@@ -5242,7 +5241,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   padding: 2px 7px;
   align-items: center;
   gap: 6px;
-  text-align: left;
+  text-align: start;
 }
 
 .table-tool-group .table-command-row-caret {
@@ -6751,7 +6750,7 @@ body.docs-crop-active
 
 .recent {
   margin-top: 44px;
-  text-align: left;
+  text-align: start;
 }
 
 .recent-title {
@@ -6766,7 +6765,7 @@ body.docs-crop-active
   align-items: center;
   gap: 10px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 9px 12px;
   margin-bottom: 3px;
   border: none;
@@ -7674,7 +7673,7 @@ body.docs-crop-active
 .find-result {
   border: none;
   background: none;
-  text-align: left;
+  text-align: start;
   padding: 3px 6px;
   border-radius: 3px;
   font-size: 12px;
@@ -8425,7 +8424,7 @@ ruby.doc-ruby rt {
   font-size: 13px;
   color: var(--text);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -9090,7 +9089,7 @@ tr > .page-gap-cut {
   padding: 6px 8px;
   font-size: 13px;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -9152,7 +9151,7 @@ tr > .page-gap-cut {
 
 .list-gallery-preview-prefix {
   min-width: 16px;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -9189,7 +9188,7 @@ tr > .page-gap-cut {
   padding: 6px 8px;
   font-size: 12px;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .list-gallery .list-gallery-define:hover {
@@ -9447,7 +9446,7 @@ tr > .page-gap-cut {
   background: none;
   color: var(--text);
   font-size: 12px;
-  text-align: left;
+  text-align: start;
   padding: 4px 6px;
   cursor: pointer;
 }
@@ -9770,7 +9769,7 @@ tr > .page-gap-cut {
   font-size: 12px;
   color: var(--text-dim);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .comments-resolved-toggle:hover {
@@ -9969,7 +9968,7 @@ tr > .page-gap-cut {
   background: none;
   color: var(--text);
   font-size: 13px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 

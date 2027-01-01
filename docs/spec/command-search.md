@@ -189,9 +189,11 @@ Export dialog already show, so "word", "markdown" or "folder" finds its type.
   `with the Export dialog open from File › Export…, a search lists each tab once, and the dialog
 opens on its default tab even when a search left a tab unread`
   (`apps/svg/src/command-search.test.ts`). The artboard's other File rows (Export design or
-  video, Print…, Resize, Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
+  video, Connect a website…, Print…, Resize, Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
   `file.print`, `file.resize`, `file.siteSettings`, `file.bulk`, `file.saveAsTemplate`) and
-  are found as every File row is.
+  are found as every File row is. The top bar's Connect a website button does the same as its File
+  row, so only the row is listed (`Connect a website… is one entry, the File menu’s, though the top
+bar has its button too`).
 
 **The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
 their own command list is merged into this search. Ctrl/⌘K opens the same search as the
@@ -503,6 +505,9 @@ limit? }` answers the ranked matches of the tab's index (id, name in the interfa
   right-click menu", "Not available here right now"). Neither ever runs a command: Run is not
   offered to an agent; the assistant explains the steps by the names shown, or does the work
   with the editor's own tools.
+- **The shell may press one.** `showControl` takes `run: true` from the shell's own code: it presses the
+  control where it lives instead of pointing at it, and answers `unavailable` while it is disabled. The
+  shortcuts of the Tools page use it ([tools.md](tools.md), 2); `show_control` never passes it on.
 - **Reaching the editor's index.** `QuickAccess` keeps its `search` provider, its interface
   language and the loader of the assistant's entry on the group it draws
   (`.gladoffice-quick-access`, `CommandSearchHost` in `command-search/types.ts`): a property,
@@ -538,7 +543,8 @@ finds Settings in the bar Menu and shows its row`, `e2e/web/ai-assistant-where.s
 Tests: `the assistant finds a control by the command search's ranking, with its names, path
 and place`, `the assistant shows a control as a row does: it is revealed and spotlit, and
 nothing runs`, `the assistant hears the note of a shortcut-only, a context-only and an
-unavailable command`, `an editor without quick access has no controls index`
+unavailable command`, `a control that is asked to run is pressed once where it lives, and says when it
+is not there`, `an editor without quick access has no controls index`
 (`packages/ui/tests/command-search-assistant.test.ts`); `find_control and show_control reach
 the tab's editor and the shell's controls`, `the assistant guide sends where and how questions
 to find_control and show_control` (`apps/web/tests/control.test.ts`); `on a French Home the

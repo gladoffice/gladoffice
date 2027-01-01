@@ -339,7 +339,7 @@ function rowText(row: PmNode): string {
   return (row.content ?? []).map(cellText).join('\u0001')
 }
 
-/** inheritable marks of the run carrying the most live characters */
+/** inheritable marks of the run carrying the most live characters, else those kept for typing */
 export function dominantCellMarks(para: ProseMirrorNode): PmMark[] {
   const buckets = new Map<string, { marks: PmMark[]; chars: number }>()
   para.forEach((child) => {
@@ -357,7 +357,7 @@ export function dominantCellMarks(para: ProseMirrorNode): PmMark[] {
   })
   let best: { marks: PmMark[]; chars: number } | null = null
   for (const bucket of buckets.values()) if (!best || bucket.chars > best.chars) best = bucket
-  return best?.marks ?? []
+  return best?.marks ?? JSON.parse((para.attrs.caretMarks as string | null) ?? '[]')
 }
 
 /**

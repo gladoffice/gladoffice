@@ -1,17 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
-// View › Record script as animation, and the app's own page for a recording: a hidden frame on
-// the content origin (docs/spec/svg-record.md).
+// The drawing's own script in a frame on the content origin: View › Run script preview, and View ›
+// Record script as animation in a hidden one (docs/spec/svg-record.md).
 import { CONTENT_SANDBOX, contentUrl, sendWhenReady } from '@gladoffice/ui/content-frame'
 import { msg } from '../i18n'
+import '../i18n/en-late'
+import { guardLoops } from '../io/loop-guard'
+import { scriptPreviewHtml } from '../io/svg-script'
 import type { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
-import { ReplaceProjectCommand } from '../utils/file-operations'
+import { previewContent, ReplaceProjectCommand } from '../utils/file-operations'
 import { RECORD_WAIT, RECORDED } from './protocol'
 import { recordScript, type ScriptRunner } from './record'
 
+export const previewScript = async (editor: Editor): Promise<void> =>
+  previewContent(editor, 'svg-run', editor.t('menu.view.runScriptPreview'), {
+    html: await guardLoops(scriptPreviewHtml(editor.document.project)),
+  })
+
 export const frameRunner =
-  (signal?: AbortSignal): ScriptRunner =>
-  (svg) => {
+  (editor: Editor, signal?: AbortSignal): ScriptRunner =>
+  async (drawing) => {
+    const svg = await guardLoops(drawing)
+    if ((await editor.host.keepWork?.()) === false)
+      throw new Error('the unsaved work could not be kept first')
+    signal?.throwIfAborted()
     const frame = document.createElement('iframe')
     frame.setAttribute('sandbox', CONTENT_SANDBOX['svg-record'])
     frame.setAttribute('aria-hidden', 'true')
@@ -47,7 +59,7 @@ export async function recordOwnScript(editor: Editor): Promise<void> {
   editor.showToast(msg('record.running'))
   try {
     const { project } = editor.document
-    const made = await recordScript(project, frameRunner(), () => editor.document.project)
+    const made = await recordScript(project, frameRunner(editor), () => editor.document.project)
     if (made.project) editor.document.execute(ReplaceProjectCommand(made.project, 'Record script'))
     if (made.moves) enterMode(editor, 'animate')
     editor.showToasts(made.messages)

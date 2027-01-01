@@ -8,6 +8,8 @@ export interface ParsedArgs {
   flags: Record<string, string | true>
   /** every value a repeated flag got, in order (`--to a --to b`); `flags` keeps the last */
   lists?: Record<string, string[]>
+  /** set by `translate`: the ops themselves, in place of the file that --ops names */
+  opsText?: string
   /** set by a batch: every file it reads, and its recipe, read once */
   batch?: { sources: string[]; recipe?: Recipe | undefined }
 }
@@ -82,6 +84,33 @@ export function parseArgs(
     }
   }
   return { positionals, flags, lists }
+}
+
+/** The warning codes the run of any command gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const ARGS_WARNING_CODES = ['option_ignored'] as const
+
+/**
+ * Watches which flags a command reads: the answer names the given ones nothing read, which
+ * therefore changed nothing (docs/spec/agent-connector.md, Options without effect). A copy of
+ * the flags reads them all, so a command that copies them names none.
+ */
+export function watchFlags(args: ParsedArgs): () => string[] {
+  const unread = new Set(Object.keys(args.flags))
+  for (const [name, given] of Object.entries(args.flags)) {
+    let value = given
+    Object.defineProperty(args.flags, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        unread.delete(name)
+        return value
+      },
+      set(next: string | true) {
+        value = next
+      },
+    })
+  }
+  return () => [...unread]
 }
 
 /**

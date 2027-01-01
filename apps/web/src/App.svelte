@@ -25,8 +25,8 @@
   import { anyOpen, dialogs } from './lib/dialogs.svelte'
   import { agentDock as dockState, closeAgentDock } from './lib/agent-dock.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
-  import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
-  import type { ShellPageId } from './shell-registry'
+  import { followDialogRoute, homePageRoute, showPage, ui } from './lib/ui.svelte'
+  import type { PageId } from './shell-registry'
   import { addressWithoutConvertQuery, convertQuery } from './convert-route'
   import {
     followMusicLibraryRoute,
@@ -116,18 +116,20 @@
   )
 
   // A page in Home's place loads the first time it opens (docs/spec/viewers.md, Shell; shell.md,
-  // Batch convert page; site-content.md, 1).
-  const pageLoaders: Record<ShellPageId, () => Promise<{ default: unknown }>> = {
+  // Batch convert page; site-content.md, 1; tools.md).
+  type Page = Component<{ query?: string; part?: string }>
+  const pageLoaders: Record<PageId, () => Promise<{ default: unknown }>> = {
     viewers: () => import('./components/ViewersPage.svelte'),
     convert: () => import('./components/ConvertPage.svelte'),
     content: () => import('./content/ContentPage.svelte'),
+    tools: () => import('./tools/ToolsPage.svelte'),
   }
-  let pages = $state<Partial<Record<ShellPageId, Component<{ query?: string }>>>>({})
+  let pages = $state<Partial<Record<PageId, Page>>>({})
   $effect(() => {
     const id = ui.page
     if (!id || pages[id]) return
     pageLoaders[id]()
-      .then((module) => (pages[id] = module.default as Component<{ query?: string }>))
+      .then((module) => (pages[id] = module.default as Page))
       .catch((error) => {
         ui.page = undefined
         notify(() => t('openFailed', { error: messageForError(error) }), true)
@@ -178,7 +180,9 @@
     // "Report.docx · GladOffice Document" (docs/spec/shell.md, Page title and tooltip)
     document.title = tab
       ? pageTitle(tab.title, tab.dirty, t(kindKey(tab.kind, tab.docKind)))
-      : t('pageTitle')
+      : ui.page && ui.pageTitle
+        ? `${ui.pageTitle} · GladOffice`
+        : t('pageTitle')
   })
   // Editors follow the shell live; untrack keeps a new tab from re-sending to the others.
   // They get the theme in effect, not 'system': a cross-origin isolated frame cannot be
@@ -236,8 +240,7 @@
     const page = homePageRoute(route)
     if (page) {
       activate('home', false)
-      ui.page = page
-      ui.pageQuery = convertQuery(location.hash, location.search)
+      showPage(page, route, convertQuery(location.hash, location.search))
       const plain = addressWithoutConvertQuery(location.href)
       if (plain !== undefined) history.replaceState(history.state, '', plain)
       return
@@ -298,7 +301,10 @@
   <main id="panels">
     <!-- docs/spec/quality.md, Bug reports: a broken Home never takes the editors with it -->
     <CrashBoundary hidden={workspace.active !== 'home'}><Home staged /></CrashBoundary>
-    {#if HomePage && workspace.active === 'home'}<HomePage query={ui.pageQuery} />{/if}
+    {#if HomePage && workspace.active === 'home'}<HomePage
+        query={ui.pageQuery}
+        part={ui.pagePart}
+      />{/if}
     <!-- in the order tabs were opened: a moved frame would reload its editor -->
     {#each panelOrder() as tab (tab.id)}
       <EditorPanel {tab} />

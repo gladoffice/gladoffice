@@ -317,7 +317,7 @@
     border-radius: 0.375rem;
     padding-inline: 0.5rem;
     padding-block: 0.25rem;
-    text-align: left;
+    text-align: start;
   }
 
   .current {

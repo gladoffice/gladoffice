@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { FontRun } from '../keep/fit'
 import type { StyleRules } from './style-never'
 
 export type Severity = 'error' | 'warn' | 'info'
@@ -24,6 +25,7 @@ export const CRITIC_CHECKS = [
   'upscaled',
   'empty-frame',
   'unlinked-page',
+  'not-responsive',
   'form-unsent',
   'cta-no-target',
   'style',
@@ -54,21 +56,12 @@ export interface CriticIssue {
   ops?: FixOp[]
 }
 
-/** a run as a canvas measures it */
-export interface LayoutRun {
-  text: string
-  /** CSS font shorthand */
-  font: string
-  /** px */
-  letterSpacing: number
-}
-
 /**
  * One paragraph's lines at a width: the text of each line, the widest line's width and, where
  * the layouter knows them, each line's own width (its glyphs, without trailing spaces).
  */
 export interface TextLayouter {
-  layout(runs: LayoutRun[], maxWidth: number): { lines: string[]; width: number; widths?: number[] }
+  layout(runs: FontRun[], maxWidth: number): { lines: string[]; width: number; widths?: number[] }
 }
 
 /** the ground behind a text, measured on the page drawn without its text (relative luminance) */

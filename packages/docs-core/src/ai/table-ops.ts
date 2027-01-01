@@ -2,17 +2,11 @@
 // Modified by GladOffice.
 import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
+import { TableMap, removeColumn, type Rect, type TableRect } from '@tiptap/pm/tables'
 import {
-  TableMap,
-  addColSpan,
-  removeColumn,
-  rowIsHeader,
-  tableNodeTypes,
-  type Rect,
-  type TableRect,
-} from '@tiptap/pm/tables'
-import {
+  findTableCard,
   LINE_BORDER_VALS,
+  TABLE_CARD_IDS,
   type CellBorder,
   type CellBorders,
   type StyleInfo,
@@ -23,8 +17,21 @@ import { blockNumber } from './block-numbers'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { runCellCommand, setCellText } from './table-cells'
 export { describeTable, type TableSummary } from './table-cells'
+import {
+  DEFAULT_BODY_TWIPS,
+  cellsInRect,
+  checkRange,
+  columnWidthsPx,
+  insertColumns,
+  insertRows,
+  isInt,
+  pctOf,
+  rectOf,
+  reflowColumns,
+  type CellRange,
+} from '../editor/table-grid'
 import { isEmptyCell, nameMerged } from '../editor/merged-cells'
-import { DEFAULT_TABLE_LOOK, setTableAutoFit } from '../editor/table-properties'
+import { DEFAULT_TABLE_LOOK, setCardCells, setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
 import {
   setCellProps,
@@ -50,13 +57,6 @@ export interface TableOpHelpers {
   checkHex(value: unknown, where: string, field: string): string | null
 }
 
-export interface CellRange {
-  row: number
-  col: number
-  rowEnd?: number
-  colEnd?: number
-}
-
 interface BorderInput {
   style?: string
   /** points */
@@ -77,8 +77,6 @@ const LOOK_KEYS: (keyof TableLook)[] = [
 ]
 const TWIPS_PER: Record<string, number> = { twip: 1, pt: 20, px: 15, in: 1440, cm: 567, mm: 56.7 }
 const LENGTH = /^\s*(\d+(?:\.\d+)?)\s*(twip|pt|px|in|cm|mm)\s*$/i
-/** Word's default body width (Letter, 1in margins); only used for tables without any width */
-const DEFAULT_BODY_TWIPS = 9360
 
 /** Largest table length honored (~35in in twips): uncapped AI lengths
  *  break layout, mirroring the parseEmu/parseTwips budget. */
@@ -126,8 +124,6 @@ export function resolveTable(op: Op, env: RunEnv, helpers: TableOpHelpers): Tabl
   return { node, pos, map: TableMap.get(node), index }
 }
 
-const isInt = (v: unknown): v is number => Number.isInteger(v) && Number(v) >= 0
-
 function checkIndex(op: Op, where: string, key: string): string | null {
   return isInt(op[key]) ? null : `${where}: ${key} must be a non-negative integer (0-based)`
 }
@@ -144,43 +140,6 @@ function checkPosition(op: Op, where: string): string | null {
   return `${where}: position must be "before" or "after"`
 }
 
-export function checkRange(value: unknown, where: string, key: string): string | null {
-  if (!value || typeof value !== 'object')
-    return `${where}: ${key} must be { row, col, rowEnd?, colEnd? }`
-  const r = value as Record<string, unknown>
-  for (const k of ['row', 'col']) {
-    if (!isInt(r[k])) return `${where}: ${key}.${k} must be a non-negative integer (0-based)`
-  }
-  for (const k of ['rowEnd', 'colEnd']) {
-    if (r[k] !== undefined && !isInt(r[k])) {
-      return `${where}: ${key}.${k} must be a non-negative integer (0-based)`
-    }
-  }
-  if (r.rowEnd !== undefined && Number(r.rowEnd) < Number(r.row)) {
-    return `${where}: ${key}.rowEnd must be >= row`
-  }
-  if (r.colEnd !== undefined && Number(r.colEnd) < Number(r.col)) {
-    return `${where}: ${key}.colEnd must be >= col`
-  }
-  return null
-}
-
-export function rectOf(range: CellRange | undefined, map: TableMap, op: string): Rect {
-  if (!range) return { left: 0, top: 0, right: map.width, bottom: map.height }
-  const top = range.row
-  const left = range.col
-  const bottom = (range.rowEnd ?? range.row) + 1
-  const right = (range.colEnd ?? range.col) + 1
-  if (bottom > map.height) {
-    throw new Error(`${op}: row ${bottom - 1} out of range (0-${map.height - 1})`)
-  }
-  if (right > map.width) {
-    throw new Error(`${op}: col ${right - 1} out of range (0-${map.width - 1})`)
-  }
-  return { left, top, right, bottom }
-}
-
-/** cell positions (relative to the table start) covering a rect, each once */
 /** First row in [rowFrom, rowTo) that keeps no cell of its own once cols [colFrom, colTo) go away, or -1. */
 function rowLeftEmpty(
   map: TableMap,
@@ -200,30 +159,6 @@ function rowLeftEmpty(
   return -1
 }
 
-function cellsInRect(map: TableMap, rect: Rect): number[] {
-  const seen = new Set<number>()
-  for (let row = rect.top; row < rect.bottom; row++) {
-    for (let col = rect.left; col < rect.right; col++) {
-      seen.add(map.map[row * map.width + col]!)
-    }
-  }
-  return [...seen]
-}
-
-/** px per grid column when the table carries absolute widths */
-export function columnWidthsPx(table: PmNode, map: TableMap): number[] | null {
-  const widths: number[] = []
-  const first = table.firstChild
-  if (!first) return null
-  for (let i = 0; i < first.childCount; i++) {
-    const cw = first.child(i).attrs.colwidth as number[] | null
-    if (!cw?.length) return null
-    widths.push(...cw)
-  }
-  if (widths.length !== map.width || widths.some((w) => !(w > 0))) return null
-  return widths
-}
-
 /** widths to fall back to when a table has no px grid: its pct share of the page body */
 function derivedWidthsPx(table: PmNode, map: TableMap): number[] {
   const pct = table.attrs.colWidthsPct as number[] | null
@@ -233,151 +168,6 @@ function derivedWidthsPx(table: PmNode, map: TableMap): number[] {
     return pct.map((p) => Math.max(1, Math.round((Math.max(0, p) / total) * bodyPx)))
   }
   return Array.from({ length: map.width }, () => Math.round(bodyPx / map.width))
-}
-
-/**
- * Re-derive every cell's colwidth and the table's width attrs from one widths
- * array (px per grid column). `widths === null` keeps the table percentage
- * based: cells lose their px widths and colWidthsPct is renormalized.
- */
-export function reflowColumns(
-  tr: Transaction,
-  tablePos: number,
-  widths: number[] | null,
-  pct: number[],
-): void {
-  const table = tr.doc.nodeAt(tablePos)!
-  const map = TableMap.get(table)
-  const start = tablePos + 1
-  const seen = new Set<number>()
-  for (let i = 0; i < map.map.length; i++) {
-    const pos = map.map[i]!
-    if (seen.has(pos)) continue
-    seen.add(pos)
-    const cell = table.nodeAt(pos)!
-    const rect = map.findCell(pos)
-    const colwidth = widths ? widths.slice(rect.left, rect.right) : null
-    if (JSON.stringify(colwidth) === JSON.stringify(cell.attrs.colwidth)) continue
-    tr.setNodeMarkup(start + pos, undefined, { ...cell.attrs, colwidth })
-  }
-  const total = pct.reduce((s, p) => s + p, 0) || 1
-  tr.setNodeMarkup(tablePos, undefined, {
-    ...table.attrs,
-    colWidthsPct: pct.map((p) => (p / total) * 100),
-    widthPx:
-      widths && table.attrs.widthPx != null
-        ? widths.reduce((s, w) => s + w, 0)
-        : table.attrs.widthPx,
-  })
-}
-
-export function pctOf(table: PmNode, map: TableMap, widths: number[] | null): number[] {
-  if (widths) {
-    const total = widths.reduce((s, w) => s + w, 0) || 1
-    return widths.map((w) => (w / total) * 100)
-  }
-  const pct = table.attrs.colWidthsPct as number[] | null
-  return pct?.length === map.width
-    ? [...pct]
-    : Array.from({ length: map.width }, () => 100 / map.width)
-}
-
-/** prosemirror-tables' addColumn maps through the whole transaction; this one only through its own steps */
-export function insertColumnAt(tr: Transaction, tablePos: number, col: number): void {
-  const table = tr.doc.nodeAt(tablePos)!
-  const map = TableMap.get(table)
-  const start = tablePos + 1
-  const mapStart = tr.mapping.maps.length
-  const refColumn = col > 0 ? -1 : 0
-  const cellType = tableNodeTypes(table.type.schema).cell
-  for (let row = 0; row < map.height; row++) {
-    const index = row * map.width + col
-    if (col > 0 && col < map.width && map.map[index - 1] === map.map[index]) {
-      const pos = map.map[index]!
-      const cell = table.nodeAt(pos)!
-      tr.setNodeMarkup(
-        tr.mapping.slice(mapStart).map(start + pos),
-        undefined,
-        addColSpan(cell.attrs as Parameters<typeof addColSpan>[0], col - map.colCount(pos)),
-      )
-      row += Number(cell.attrs.rowspan) - 1
-    } else {
-      const refPos = map.map[index + refColumn]
-      const type = refPos === undefined ? cellType : table.nodeAt(refPos)!.type
-      const pos = map.positionAt(row, col, table)
-      tr.insert(tr.mapping.slice(mapStart).map(start + pos), type.createAndFill()!)
-    }
-  }
-}
-
-const COPIED_CELL_ATTRS = [
-  'fill',
-  'borders',
-  'vAlign',
-  'cellMar',
-  'styleCellMar',
-  'textDirection',
-  'noWrap',
-  'align',
-] as const
-
-/** new rows/columns take the visual attrs of the neighbouring cell, like Word */
-export function copyCellFormatting(
-  tr: Transaction,
-  tablePos: number,
-  isNew: (rect: Rect) => boolean,
-  refOf: (rect: Rect) => [number, number],
-): void {
-  const table = tr.doc.nodeAt(tablePos)!
-  const map = TableMap.get(table)
-  const seen = new Set<number>()
-  for (let i = 0; i < map.map.length; i++) {
-    const pos = map.map[i]!
-    if (seen.has(pos)) continue
-    seen.add(pos)
-    const rect = map.findCell(pos)
-    if (!isNew(rect)) continue
-    const [refRow, refCol] = refOf(rect)
-    if (refRow < 0 || refRow >= map.height || refCol < 0 || refCol >= map.width) continue
-    const ref = table.nodeAt(map.map[refRow * map.width + refCol]!)!
-    const cell = table.nodeAt(pos)!
-    // a new cell has no raw tcPr: the copied direction / margins / noWrap only reach the file when written from the attrs
-    const patch: Record<string, unknown> = { tcPrEdited: true }
-    for (const k of COPIED_CELL_ATTRS) patch[k] = ref.attrs[k]
-    tr.setNodeMarkup(tablePos + 1 + pos, undefined, { ...cell.attrs, ...patch })
-  }
-}
-
-/** prosemirror-tables' addRow, but positions are read from the current doc, not mapped through earlier batch steps */
-export function insertRowAt(tr: Transaction, tablePos: number, row: number): void {
-  const table = tr.doc.nodeAt(tablePos)!
-  const map = TableMap.get(table)
-  const start = tablePos + 1
-  let rowPos = start
-  for (let i = 0; i < row; i++) rowPos += table.child(i).nodeSize
-  const cells: PmNode[] = []
-  let refRow: number | null = row > 0 ? -1 : 0
-  if (rowIsHeader(map, table, row + refRow)) refRow = row === 0 || row === map.height ? null : 0
-  const types = tableNodeTypes(table.type.schema)
-  for (let col = 0; col < map.width; col++) {
-    const index = map.width * row + col
-    if (row > 0 && row < map.height && map.map[index] === map.map[index - map.width]) {
-      const pos = map.map[index]!
-      const attrs = table.nodeAt(pos)!.attrs
-      tr.setNodeMarkup(start + pos, undefined, { ...attrs, rowspan: Number(attrs.rowspan) + 1 })
-      col += Number(attrs.colspan) - 1
-    } else {
-      const ref = refRow === null ? undefined : map.map[index + refRow * map.width]
-      const type = ref === undefined ? types.cell : table.nodeAt(ref)!.type
-      cells.push(type.createAndFill()!)
-    }
-  }
-  if (cells.length === 0) {
-    throw new Error(
-      `insertTableRow: every column at row ${row} is covered by vertically merged cells, so no new cell can be placed there; insert outside the merged rows or splitTableCell first`,
-    )
-  }
-  tr.insert(rowPos, types.row.create(null, cells))
 }
 
 /** prosemirror-tables' row/column helpers take the whole table as their rect */
@@ -421,19 +211,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     if (row >= map.height)
       throw new Error(`${op.op}: row ${row} out of range (0-${map.height - 1})`)
     const count = Number(op.count ?? 1)
-    const at = op.position === 'before' ? row : row + 1
-    const widths = columnWidthsPx(hit.node, map)
-    const pct = pctOf(hit.node, map, widths)
-    for (let i = 0; i < count; i++) {
-      insertRowAt(env.tr, pos, at)
-    }
-    copyCellFormatting(
-      env.tr,
-      pos,
-      (rect) => rect.top >= at && rect.top < at + count && rect.bottom === rect.top + 1,
-      (rect) => [op.position === 'before' ? at + count : at - 1, rect.left],
-    )
-    reflowColumns(env.tr, pos, widths, pct)
+    insertRows(env.tr, pos, row, op.position === 'before', count)
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, count)
   }
@@ -462,28 +240,12 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
   function runInsertColumn(op: Op, env: RunEnv): OpResult {
     const hit = tableTarget(op, env)
     if (!hit) return noMatch(op.op)
-    const { map, pos } = hit
+    const { map, pos, index } = hit
     const col = Number(op.col)
     if (col >= map.width) throw new Error(`${op.op}: col ${col} out of range (0-${map.width - 1})`)
     const count = Number(op.count ?? 1)
-    const at = op.position === 'before' ? col : col + 1
-    const widths = columnWidthsPx(hit.node, map)
-    const pct = pctOf(hit.node, map, widths)
-    const refIdx = op.position === 'before' ? col : col
-    const newWidths = widths ? [...widths] : null
-    const newPct = [...pct]
-    for (let i = 0; i < count; i++) {
-      insertColumnAt(env.tr, pos, at + i)
-      newWidths?.splice(at + i, 0, widths![refIdx]!)
-      newPct.splice(at + i, 0, pct[refIdx]!)
-    }
-    copyCellFormatting(
-      env.tr,
-      pos,
-      (rect) => rect.left >= at && rect.left < at + count && rect.right === rect.left + 1,
-      (rect) => [rect.top, op.position === 'before' ? at + count : at - 1],
-    )
-    reflowColumns(env.tr, pos, newWidths, newPct)
+    const width = contentWidthPx(env, index)
+    insertColumns(env.tr, pos, col, op.position === 'before', count, width)
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, count)
   }
@@ -722,12 +484,15 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
         const match =
           styles.find((s) => s.styleId === id) ??
           styles.find((s) => s.name.toLowerCase() === id.toLowerCase())
-        if (!match) {
+        const card = findTableCard(match?.styleId ?? id)
+        if (card) setCardCells(env.tr, pos, table, card)
+        else if (!match) {
+          const known = new Set([...styles.map((s) => s.styleId), ...TABLE_CARD_IDS])
           throw new Error(
-            `${op.op}: no table style "${id}" in this document. Available: [${styles.map((s) => s.styleId).join(', ')}]`,
+            `${op.op}: no table style "${id}" in this document. Available: [${[...known].join(', ')}]`,
           )
         }
-        patch.tblStyleId = match.styleId
+        patch.tblStyleId = (match ?? card)!.styleId
       }
     }
     if (op.look !== undefined) {
@@ -918,7 +683,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableStyle',
       signature:
-        '{ op: "setTableStyle", target, styleId?: string|null, look?: { firstRow?, lastRow?, firstColumn?, lastColumn?, bandedRows?, bandedColumns?: boolean } }  // styleId must be a table style defined in this document (docs read lists them as tableStyles); null removes the style; look toggles Word\'s Table Style Options',
+        '{ op: "setTableStyle", target, styleId?: string|null, look?: { firstRow?, lastRow?, firstColumn?, lastColumn?, bandedRows?, bandedColumns?: boolean } }  // styleId: a table style of this document (docs read lists them as tableStyles), or in any document GladGrid, GladBlueHeader, GladBlueBanded, GladGrayBanded or GladGreenHeader; null removes the style; look toggles Word\'s Table Style Options',
       keys: ['styleId', 'look'],
       target: 'required',
       validate(op, where) {

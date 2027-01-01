@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // New documents: Home's New buttons and the File menu's New (links open in open-link.ts).
-import type { OfficeFile } from '@gladoffice/platform'
+import type { DesignBlank, OfficeFile } from '@gladoffice/platform'
 import { homeCategories, isViewer, messageForError, SCENE_LIST, tileKind } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import { notify } from './notices.svelte'
@@ -10,9 +10,13 @@ import { createTab, type Tab } from './workspace.svelte'
 type Category = (typeof homeCategories)[number]
 
 /** A new, unsaved document of a Home card's kind. */
-export function createNew({ id, kind, blank }: Category): void {
+export function createNew({ id, kind, blank }: Category, project?: DesignBlank['project']): void {
   if (blank)
-    createTab(kind, undefined, undefined, true, undefined, { ...blank, name: t(`untitled_${id}`) })
+    createTab(kind, undefined, undefined, true, undefined, {
+      ...blank,
+      name: t(`untitled_${id}`),
+      ...(project ? { project } : {}),
+    })
   else createTab(kind)
 }
 

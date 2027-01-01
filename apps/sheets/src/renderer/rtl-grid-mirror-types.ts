@@ -131,6 +131,15 @@ export interface DocsRenderFontCtxLike {
   spreadsheetSkeleton: SpreadsheetSkeleton
 }
 
+/** The private parts of Univer's ScrollBar that place the vertical bar. */
+export interface VerticalBarLike {
+  _viewport: { scene: object }
+  _vThumbMargin: number
+  verticalScrollTrack?: Nullable<{ transformByState(state: { left: number }): unknown }>
+  verticalThumbRect?: Nullable<{ transformByState(state: { left: number }): unknown }>
+  _resizeVertical(): void
+}
+
 /** Univer types Font.getDocuments() as any; the members used here. */
 export interface DocumentsLike {
   resize(width: number, height: number): unknown

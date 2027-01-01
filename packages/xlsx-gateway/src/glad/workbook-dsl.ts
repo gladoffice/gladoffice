@@ -33,6 +33,7 @@ const ours = [
   schemas.insertColsSchema,
   schemas.deleteColsSchema,
   schemas.addSheetSchema,
+  schemas.addChartSchema,
   schemas.editChartSchema,
   schemas.addImageSchema,
   schemas.addTableRowSchema,
@@ -150,6 +151,7 @@ export type SetRangeOperation = z.infer<typeof schemas.setRangeSchema>
 export type FormatRangeOperation = z.infer<typeof schemas.formatRangeSchema>
 export type CellFormatPatch = z.infer<typeof schemas.formatPatchSchema>
 export type BorderPatch = z.infer<typeof schemas.borderPatchSchema>
+export type AddChartOperation = z.infer<typeof schemas.addChartSchema>
 export type EditChartOperation = z.infer<typeof schemas.editChartSchema>
 export type AddImageOperation = z.infer<typeof schemas.addImageSchema>
 export type AddTableRowOperation = z.infer<typeof schemas.addTableRowSchema>

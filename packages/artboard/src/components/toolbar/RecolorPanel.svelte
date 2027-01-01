@@ -12,6 +12,7 @@
     paletteMapping,
     PRESET_PALETTES,
     isNeutral,
+    recolorDoc,
     replaceColorFn,
     wholePaletteMapping,
   } from '../../utils/recolor'
@@ -42,7 +43,7 @@
         : wholePaletteMapping(colorsNow, palette)
     if (!map.size) return
     editor.mapDocument((d) => {
-      mapDocColors(d, mappingFn(map))
+      recolorDoc(d, map, palette)
       // a deck's theme accents follow, so new slides and the PPTX theme match
       mapThemeColors(d, mappingFn(map), ACCENT_SLOTS)
       if (mode === 'whole') fixTextContrast(d, extendedPalette(palette))
@@ -211,7 +212,7 @@
     border-width: 1px;
     border-color: var(--color-ink-100);
     padding: 0.375rem;
-    text-align: left;
+    text-align: start;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);

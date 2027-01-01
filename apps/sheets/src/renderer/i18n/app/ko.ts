@@ -379,7 +379,7 @@ export const ko = {
   appShapeInserted: '도형을 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   appPictureNeedsFile: '먼저 XLSX 파일을 여십시오. 삽입한 이미지는 파일에 기록됩니다.',
   appPictureTooLarge: '20MB를 초과하는 이미지는 지원되지 않습니다.',
-  appPictureBadType: 'PNG, JPEG, GIF 이미지만 지원됩니다.',
+  appPictureBadType: 'PNG, JPEG, GIF, WebP, AVIF 이미지만 지원됩니다.',
   appPictureInserted: '이미지를 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   // Tables
   appSheetTooLargeForLines:
@@ -833,7 +833,7 @@ export const ko = {
   appRealExcelTable: '실제 Excel 표',
   appGroupIllustrations: '일러스트레이션',
   appPictures: '이미지',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: '도형',
   appInsertShapeTitle: '현재 선택 영역에 도형 삽입',
   ribbonShapeGroupLines: '선',

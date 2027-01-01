@@ -4,7 +4,7 @@ import { Fragment, useContext } from 'react'
 import { valueAxisScale } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from '../i18n/locale'
 import { CHAR_EM, type ChartAxisText } from '../chart-text-scale'
-import { ChartDates1904, formatAxisValue, formatLabelValue, withRegionMarks } from './chart-numbers'
+import { ChartDates1904, formatAxisValue, formatLabelValue } from './chart-numbers'
 import { type SeriesLike, seriesColor } from './install'
 import type { ChartMetadata, ChartSeries } from './chart-visual'
 import { truncateLabel } from './scatter-pie'
@@ -137,77 +137,20 @@ export function DataTable({
   )
 }
 
-/// Least-squares regression over numeric X, or category indices by default.
-export function TrendLine({
-  values,
-  minimum = 0,
-  maximum,
-  color,
-  xFor,
-  xValues,
-  showEquation,
-  showRSquared,
-}: {
-  readonly values: readonly number[]
-  readonly minimum?: number
-  readonly maximum: number
-  readonly color: string
-  readonly xFor: (index: number) => number
-  readonly xValues?: readonly number[]
-  readonly showEquation?: boolean | undefined
-  readonly showRSquared?: boolean | undefined
-}): React.JSX.Element | null {
-  const count = values.length
-  if (count < 2) return null
-  const xs = xValues ?? values.map((_, index) => index)
-  const meanX = xs.reduce((sum, x) => sum + x, 0) / count
-  const meanY = values.reduce((sum, value) => sum + value, 0) / count
-  let numerator = 0
-  let denominator = 0
-  for (let index = 0; index < count; index += 1) {
-    numerator += (xs[index]! - meanX) * ((values[index] ?? 0) - meanY)
-    denominator += (xs[index]! - meanX) ** 2
-  }
-  if (xValues && denominator === 0) return null
-  const slope = denominator === 0 ? 0 : numerator / denominator
-  const intercept = meanY - slope * meanX
-  const firstX = Math.min(...xs)
-  const lastX = Math.max(...xs)
-  const rSquared =
-    numerator ** 2 / (denominator * values.reduce((sum, y) => sum + (y - meanY) ** 2, 0) || 1)
-  const digits = (value: number): string => withRegionMarks(String(Number(value.toFixed(4))))
-  const span = maximum - minimum || 1
-  const yFor = (index: number): number =>
-    280 - Math.max(0, Math.min(1, (intercept + slope * index - minimum) / span)) * 240
-  return (
-    <>
-      <line
-        x1={xFor(firstX)}
-        y1={yFor(firstX)}
-        x2={xFor(lastX)}
-        y2={yFor(lastX)}
-        stroke={color}
-        strokeWidth="2"
-        strokeDasharray={xValues ? undefined : '6 4'}
-        opacity="0.85"
-      />
-      {showEquation && (
-        <text x={xFor((firstX + lastX) / 2)} y="65" textAnchor="middle" className="data-label">
-          {`y = ${digits(slope)}x ${intercept < 0 ? '-' : '+'} ${digits(Math.abs(intercept))}`}
-        </text>
-      )}
-      {showRSquared && (
-        <text
-          x={xFor((firstX + lastX) / 2)}
-          y={showEquation ? 85 : 65}
-          textAnchor="middle"
-          className="data-label"
-        >
-          {`R² = ${digits(rSquared)}`}
-        </text>
-      )}
-    </>
-  )
+/// prstDash → dash/gap units in multiples of the line width (DrawingML's
+/// preset patterns); "solid" and unknown values fall through to a solid
+/// stroke.
+export const LINE_DASH_PATTERNS: Record<string, readonly number[]> = {
+  dash: [4, 3],
+  dashDot: [4, 3, 1, 3],
+  dot: [1, 3],
+  lgDash: [8, 3],
+  lgDashDot: [8, 3, 1, 3],
+  lgDashDotDot: [8, 3, 1, 3, 1, 3],
+  sysDash: [3, 1],
+  sysDashDot: [3, 1, 1, 1],
+  sysDashDotDot: [3, 1, 1, 1, 1, 1],
+  sysDot: [1, 1],
 }
 
 /// Cubic segments share a tangent at each marker (one blank-separated run).
@@ -611,6 +554,39 @@ export function VerticalAxis({
         )
       })}
     </g>
+  )
+}
+
+/** The values of the second value axis, at the right edge of the plot. */
+export function SecondaryAxisLabels({
+  axis,
+  bounds: { min, max, ticks },
+  numberFormat,
+}: {
+  readonly axis: ChartValueAxis
+  readonly bounds: ReturnType<typeof axisBounds>
+  readonly numberFormat: string | undefined
+}): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
+  if (!axis || axis.hidden) return <></>
+  return (
+    <>
+      {ticks.map((tick, index) => (
+        <text
+          key={index}
+          x="596"
+          y={284 - ((tick - min) / (max - min || 1)) * 240}
+          textAnchor="end"
+          className="axis-label"
+        >
+          {formatAxisValue(
+            axis.displayUnit ? tick / axis.displayUnit : tick,
+            axis.numFmt ?? numberFormat,
+            date1904,
+          )}
+        </text>
+      ))}
+    </>
   )
 }
 

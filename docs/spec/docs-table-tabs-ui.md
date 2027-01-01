@@ -13,11 +13,33 @@ cell shading, all twelve border modes, all eight line styles, five line weights,
 pen color, and the remembered border split-button action. Border pen preferences
 survive switching contextual tabs. Content colors stay independent of chrome.
 
+Each of the five presets is a table style: its fills follow the Table Style Options and the rows put
+in later, as those of a style of the file do, and only its lines are written on the cells. The style
+(`packages/docx-engine/src/glad/table-cards.ts`) is added to the file when a table is saved that names
+it, unless the file defines a style of that id, which is used as it is. Tests
+(`apps/docs/tests/table-style-place.test.ts`): `a preset follows the Table Style Options and new rows,
+also in the saved file`, `a style of the file with a preset's id stays as it is`. The agent, the CLI
+and MCP give a table a preset with `setTableStyle` by its style's id (`GladGrid`, `GladBlueHeader`,
+`GladBlueBanded`, `GladGrayBanded`, `GladGreenHeader`) or name, as the document's own table styles
+(`the agent's setTableStyle gives a table a card as the gallery does`). The page's style sheet leaves the bands to the cells and the header
+row out where the table has it off (`apps/docs/tests/table-style.test.ts`: `the page shows no header
+row and no bands of a style where the table has them off`).
+
 Table Layout retains Select Cell/Column/Row/Table, screen-only gridlines, Properties,
 Delete Cells/Columns/Rows/Table, four insertion directions and Insert Cells,
 Merge Cells, Split Cells and Split Table, row height and column width with exact
 twips/unit parsing, all three AutoFit modes, row/column distribution, all nine
 alignments, three text directions, cell margins and repeating header rows.
+A new row or column looks like the one beside it, as in Word, whether the ribbon, the context menu,
+the dialog, the agent or Tab in the last cell adds it: each new cell takes its neighbour's own fill,
+lines and margins and is written in its alignment, spacing and font (`write in the neighbour row's
+alignment, size and bold, and a new column in its column's`, `apps/docs/tests/table-ops-wave.test.ts`),
+a row also takes the height and the splitting, and a wider table still fits the text column. That
+font is the one of the neighbour's first text that shows, else the one its empty line keeps for
+typing. `insertRows` and `insertColumns` (`packages/docs-core/src/editor/table-grid.ts`) do it for all of
+them (`the agent's are the same: what it writes in them, the row height, the text width`;
+`apps/docs/tests/svelte-table-tabs.test.ts`: `a new row or column has the fill and lines of the one
+beside it`).
 A merge starting in a leading grid gap creates a Word cell across the selected columns.
 Its text survives saving and reopening, including through `mergeTableCells`
 (`packages/docs-core/tests/table-properties-op.test.ts`: `merging across a leading grid gap keeps the text after reopening`).

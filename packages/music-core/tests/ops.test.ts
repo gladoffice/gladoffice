@@ -4,6 +4,8 @@ import {
   applyMusicOps,
   arrange,
   barTicks,
+  checkScore,
+  chordSpans,
   exportMidi,
   importMidi,
   durationTicks,
@@ -34,6 +36,23 @@ const melody = (doc: MusicDoc, section: string, bar: number) =>
   doc.sections.find((s) => s.id === section)!.bars[bar - 1]!.notes.melody!
 
 describe('music ops', () => {
+  it('music ops keep the bars a batch leaves as they were, and never write into the score given', () => {
+    const doc = sample()
+    const text = JSON.stringify(doc)
+    const after = ok(doc, [
+      { op: 'transpose', section: 'a', bar: 2, toBar: 2, track: 'melody', steps: 1 },
+      { op: 'addBar', section: 'a', at: 1 },
+    ])
+    const [was, is] = [doc, after].map((d) => d.sections.find((s) => s.id === 'a')!.bars)
+    expect(is!.map((bar) => was!.indexOf(bar))).toEqual([
+      -1,
+      0,
+      -1,
+      ...was!.slice(2).map((_, i) => i + 2),
+    ])
+    expect(JSON.stringify(doc)).toBe(text)
+  })
+
   it('music ops keep every bar exactly full', () => {
     let doc = sample()
     // lengthen the first quarter to a half: it consumes the two eighths
@@ -150,6 +169,17 @@ describe('music ops', () => {
     ])
   })
 
+  it('N.C. is a chord symbol: setChord writes it, the check passes it, the accompaniment rests', () => {
+    for (const symbol of ['N.C.', 'n.c.', 'NC']) {
+      const set = ok(sample(), [{ op: 'setChord', section: 'a', bar: 1, symbol }])
+      expect(set.sections[1]!.bars[0]!.chords?.[0]).toEqual({ beat: 1, symbol: 'N.C.' })
+      expect(checkScore(set).filter((i) => i.code === 'unknown-chord')).toEqual([])
+      const { bars } = arrange(set)
+      const bar = bars.find((b) => b.section.id === 'a')!
+      expect(chordSpans(set, bars).find((s) => s.start === bar.start)?.chord).toBeNull()
+    }
+  })
+
   it('setChord writes the root and the bass in upper case', () => {
     const set = ok(sample(), [
       { op: 'setChord', section: 'a', bar: 2, beat: 3, symbol: 'am' },
@@ -176,6 +206,9 @@ describe('music ops', () => {
     expect(JSON.stringify(doc)).toBe(before)
     const typo = applyMusicOps(doc, [{ op: 'set_nte' }])
     expect('failure' in typo && typo.failure.did_you_mean).toBe('setNote')
+    // a synonym of the verb comes before a name spelt alike (moveTrack)
+    const synonym = applyMusicOps(doc, [{ op: 'removeTrack' }])
+    expect('failure' in synonym && synonym.failure.did_you_mean).toBe('deleteTrack')
     const section = applyMusicOps(doc, [{ op: 'deleteBar', section: 'B', bar: 1 }])
     expect('failure' in section && section.failure.did_you_mean).toBe('b')
   })

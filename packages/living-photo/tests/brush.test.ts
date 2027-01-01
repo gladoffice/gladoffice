@@ -44,6 +44,23 @@ describe('brush', () => {
     expect(at(m, 50, 70)).toEqual([255, 255, 255, 255])
   })
 
+  it('near and far are hints of their own: they leave the masks, replace each other, and erase clears them', () => {
+    const m = emptyMasks(100, 100)
+    paint(m, 'water', 50, 50, 30, 0)
+    paint(m, 'near', 50, 50, 20, 0)
+    expect(at(m, 50, 50)).toEqual([255, 0, 0, 254])
+    paint(m, 'far', 50, 50, 10, 0.5)
+    expect(at(m, 50, 50)).toEqual([255, 0, 0, 253])
+    expect(at(m, 65, 50)).toEqual([255, 0, 0, 254])
+    paint(m, 'erase', 50, 50, 12, 0)
+    expect(at(m, 50, 50)).toEqual([0, 0, 0, 255])
+    const row = emptyMasks(3, 1)
+    fill(row, 'near', [255, 0, 0], false)
+    fill(row, 'far', [0, 200, 20], false)
+    fill(row, 'near', [0, 0, 255], false)
+    expect([3, 7, 11].map((i) => row.data[i])).toEqual([255, 253, 254])
+  })
+
   it('a fill replaces the channel, or adds to it with shift', () => {
     const m = emptyMasks(4, 1)
     fill(m, 'water', [255, 0, 0, 0], false)

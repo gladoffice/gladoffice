@@ -62,6 +62,7 @@ function ui() {
     commentsAllowed: false,
     onTableInserted: vi.fn(),
     pickImage: vi.fn(async () => null),
+    sectionContentWidthPx: 624,
   })
   const target = document.body.appendChild(document.createElement('div'))
   const component = mount(Insert, { target, props })
@@ -723,6 +724,19 @@ it('Docs Svelte Insert navigates the table grid by keyboard and returns from men
   expect(view.target.querySelector('.table-picker-title')!.textContent).toBe(
     translate('en', 'ribbonTableSize', { r: 2, c: 1 }),
   )
+  // in a right-to-left language the grid runs to the left
+  view.props.lang = 'ar'
+  await tick()
+  for (const [key, at] of [
+    ['ArrowLeft', 11],
+    ['ArrowRight', 10],
+  ] as const) {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+    await tick()
+    expect(document.activeElement).toBe(cells[at])
+  }
   cells[10]!.click()
   await tick()
   expect(view.props.onTableInserted).toHaveBeenCalledOnce()
@@ -783,6 +797,23 @@ it('Docs Svelte Insert retains structural commands in the main document', async 
   })
   expect(chartTypes).toEqual(['bar'])
 })
+it('Docs Svelte Insert fits a new SmartArt in the text column', async () => {
+  const view = ui()
+  view.props.sectionContentWidthPx = 601.6
+  for (const layout of ['basic-process', 'org-chart']) {
+    await view.click('ribbonSmartArt')
+    const choice = `[data-smartart="${layout}"]`
+    await vi.waitFor(() => expect(view.target.querySelector(choice)).not.toBeNull())
+    view.target.querySelector<HTMLElement>(choice)!.click()
+    await vi.waitFor(() => expect(view.props.editor.view.dom.innerHTML).toContain('doc-diagram'))
+  }
+  const sizes: unknown[] = []
+  view.props.editor.state.doc.forEach(({ attrs }: ProseMirrorNode) => {
+    if (attrs.diagramDisplay) sizes.push(attrs.diagramDisplay)
+  })
+  expect(sizes).toMatchObject(Array(2).fill({ widthPx: 601, heightPx: 347 }))
+})
+
 it('Docs Svelte Insert disables unsupported subeditor insertions without falling back', async () => {
   const view = ui()
   const sub = new Editor({

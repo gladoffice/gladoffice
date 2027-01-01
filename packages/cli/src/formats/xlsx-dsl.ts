@@ -7,6 +7,7 @@ import {
   parseRange,
   rangeAddresses,
   rangeCellCount,
+  type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -35,10 +36,12 @@ import {
   toEngineSheetOp,
   type SheetOperation,
 } from '@gladoffice/sheets-core/op-catalog'
+import { closestOp } from '@gladoffice/platform/op-catalog'
 import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
-import { didYouMean, sheetNotFoundHints } from '../suggest'
+import { sheetNotFoundHints } from '../suggest'
+import { clearsPivot } from './xlsx-pivots'
 import { computedValues, fileVisuals, type FileVisual } from './xlsx'
 import { fileTables, findFileVisual, rowColumnOp, TABLE_OPS } from './xlsx-file-objects'
 import {
@@ -132,7 +135,7 @@ const OP_HINTS: Record<string, string> = {
 export function closestSheetOp(op: string): string | undefined {
   const key = op.toLowerCase()
   return (
-    (Object.hasOwn(OP_HINTS, key) ? OP_HINTS[key] : undefined) ?? didYouMean(op, SUPPORTED_DSL_OPS)
+    (Object.hasOwn(OP_HINTS, key) ? OP_HINTS[key] : undefined) ?? closestOp(op, SUPPORTED_DSL_OPS)
   )
 }
 export function unknownOpSuggestion(op: string): string {
@@ -413,6 +416,8 @@ export async function runWorkbookDsl(
     }
     // convertToValues expands into several ops that all pin the caller's index
     let expanded: NormalizedOp[] = []
+    const pivotNow = (area: RangeBounds) =>
+      shiftBounds(area, shiftsAfter(ops, -1, normalized.sheetId))
     if (TABLE_OPS.has(normalized.op)) {
       try {
         expanded = tables.expand(normalized, adapter.getSnapshot().sheets)
@@ -444,6 +449,8 @@ export async function runWorkbookDsl(
     setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
+      const held = clearsPivot(op, meta.sheets.get(sheetName)?.pivots, pivotNow)
+      if (held) rejected(index, normalized.op, held)
       if (isGrown(op)) {
         const plan = growPlan(adapter.getSnapshot(), op)
         adapter.apply(plan)
@@ -918,16 +925,14 @@ export async function runWorkbookDsl(
   for (const { sheetName, ops: hiddenOps } of gateway.hiddenOps) {
     for (const op of hiddenOps) push(sheetName, op)
   }
-  for (const cell of gateway.bakedCells) {
-    edits.set(`${cell.sheetName}|${cell.row}|${cell.column}`, {
-      sheetName: cell.sheetName,
-      row: cell.row,
-      column: cell.column,
+  for (const { sheetName, row, column, value, ...format } of gateway.bakedCells) {
+    edits.set(`${sheetName}|${row}|${column}`, {
+      sheetName,
+      row,
+      column,
       writeValue: true,
-      cell: { value: cell.value },
-      ...(cell.numberFormat === undefined
-        ? {}
-        : { style: patchToStyleEdit({ numberFormat: cell.numberFormat }) }),
+      cell: { value },
+      ...(Object.keys(format).length > 0 ? { style: patchToStyleEdit(format) } : {}),
     })
   }
 

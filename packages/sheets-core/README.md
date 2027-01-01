@@ -16,7 +16,8 @@ The entries that matter; `package.json` lists them all.
 Part E) is the accessibility check of a workbook; `workbook-texts`, `workbook-compares` and
 `formula-reads` ([translate-document.md](../../docs/spec/translate-document.md), Workbooks) give the texts a translation
 changes and those it must leave; `region-formats` and `region-input`
-([spreadsheet.md](../../docs/spec/editors/spreadsheet.md), Region formats) follow the Region; `chart-series`
+([spreadsheet.md](../../docs/spec/editors/spreadsheet.md), Region formats) follow the Region;
+`typed-formula` reads a formula typed with full-width signs; `chart-series`
 and `data-validation` are those two ops.
 
 `@gladoffice/sheets-core/op-catalog` defines Sheets op names and their aliases for the CLI
@@ -50,8 +51,7 @@ from, to)`, `SUBTOTAL_FUNCTION`: where Data › Subtotal puts its total rows and
 
 `@gladoffice/sheets-core/chart-axes` ([sheets-agent.md](../../docs/spec/sheets-agent.md), Chart
 axes): chart-part writers outside the engine. `chartAxesPatch(chartXml, edit)` applies an
-edit's `valueAxis.majorUnit`, `seriesAxis` and `trendlines` (`setMajorUnit`, `setSeriesAxis`,
-`setTrendline`); the CLI and the editor's save install it with the engine's
+edit's `valueAxis.majorUnit` and `seriesAxis` (`setMajorUnit`, `setSeriesAxis`); the CLI and the editor's save install it with the engine's
 `setChartPartPatch` (`xlsx-gateway/src/glad/chart-patch.ts`). Errors are `ChartAxesError`.
 
 `@gladoffice/sheets-core/json-table` (docs/spec/conversions.md, 6): `jsonTableCsv(text)` reads a

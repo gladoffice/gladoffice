@@ -4,6 +4,18 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: 'Przetłumacz dokument',
   language: 'Język docelowy',
+  by: 'Sposób tłumaczenia',
+  ai: 'AI',
+  device: 'To urządzenie',
+  from: 'Język źródłowy',
+  deviceHint:
+    'Tłumaczenie działa offline i tekst pozostaje na tym urządzeniu. AI często tłumaczy lepiej.',
+  downloadFirst: 'Przy pierwszym użyciu aplikacja pobierze {size} MB danych.',
+  downloading: 'Pobieranie: {done} z {total} MB',
+  downloadFailed: 'Nie udało się pobrać plików językowych. Sprawdź połączenie i spróbuj ponownie.',
+  choose: 'Wybierz oba języki. To urządzenie tłumaczy tylko między językami z listy.',
+  noRoute: 'To urządzenie nie może tłumaczyć między tymi dwoma językami.',
+  missing: 'Tłumaczenie na urządzeniu jest tutaj niedostępne.',
   result: 'Wynik',
   copy: 'Nowa kopia',
   copyHint: 'Otwarty dokument pozostanie bez zmian.',

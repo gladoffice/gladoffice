@@ -282,7 +282,7 @@ test('interface words leave template text alone', () => {
 })
 
 test("city names get Taiwan's names, other dictionaries keep OpenCC's", () => {
-  const cities = 'packages/artboard/src/fly-through/space/city-names/zh.ts'
+  const cities = 'packages/geo/src/city-names/zh.ts'
   const board = 'packages/artboard/src/i18n/locales/zh.ts'
   for (const [zh, tw] of [
     ['悉尼', '雪梨'],

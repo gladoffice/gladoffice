@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Breakpoints of websites (docs/spec/auto-layout.md, Breakpoints): desktop is the stored
 // design; tablet and phone override only what changes, and cascade desktop → tablet → phone.
-import type {
-  Breakpoint,
-  CanvasElement,
-  LayoutOverride,
-  Page,
-  Responsive,
-} from '../types'
+import type { Breakpoint, CanvasElement, LayoutOverride, Page, Responsive } from '../types'
 
 export type Width = 'desktop' | Breakpoint
 
@@ -22,13 +16,19 @@ export const BREAKPOINTS = {
  * Apps (docs/spec/auto-layout.md, Apps): the design is the phone and the base; `tablet`
  * applies from 600 px up to the desktop width, where the app is a phone-wide column again.
  */
-export const APP = { tabletFrom: 600, desktopFrom: 1024, maxWidth: 480, tabletContent: 720 } as const
+export const APP = {
+  tabletFrom: 600,
+  desktopFrom: 1024,
+  maxWidth: 480,
+  tabletContent: 720,
+} as const
 
 export type LayoutKind = 'site' | 'app'
 
 /** the breakpoint a viewport width is in (the base is `desktop`: an app's phone design) */
 export function breakpointAt(width: number, kind: LayoutKind = 'site'): Width {
-  if (kind === 'app') return width >= APP.tabletFrom && width < APP.desktopFrom ? 'tablet' : 'desktop'
+  if (kind === 'app')
+    return width >= APP.tabletFrom && width < APP.desktopFrom ? 'tablet' : 'desktop'
   if (width < BREAKPOINTS.phone.below) return 'phone'
   if (width < BREAKPOINTS.tablet.below) return 'tablet'
   return 'desktop'
@@ -56,7 +56,9 @@ export function overrideAt(r: Responsive | undefined, bp: Width): LayoutOverride
       ...out,
       ...o,
       ...(o.layout || out.layout ? { layout: merge(out.layout, o.layout) } : {}),
-      ...(o.autoLayout || out.autoLayout ? { autoLayout: merge(out.autoLayout, o.autoLayout) } : {}),
+      ...(o.autoLayout || out.autoLayout
+        ? { autoLayout: merge(out.autoLayout, o.autoLayout) }
+        : {}),
     }
   }
   return out
@@ -102,7 +104,12 @@ export function minFontSize(n: number): number {
  * breakpoint's size; on desktop, display type (over 22 px) shrinks with the viewport below
  * the design width, never under its tablet size (or its minimum).
  */
-export function fontSizeAt(el: CanvasElement, width: number, designWidth: number, kind: LayoutKind = 'site'): number {
+export function fontSizeAt(
+  el: CanvasElement,
+  width: number,
+  designWidth: number,
+  kind: LayoutKind = 'site',
+): number {
   if (el.type !== 'text') return 0
   const bp = breakpointAt(width, kind)
   if (kind === 'app') return (effectiveElement(el, bp) as typeof el).fontSize
@@ -128,7 +135,8 @@ export const isRunning = (el: CanvasElement) =>
  * The offsets of a text's soft line breaks (docs/spec/auto-layout.md, Soft line breaks): in
  * running text (its role, or no role at body size), a break after a line of 20 or more
  * characters that does not end a sentence or a clause list (. ! ? : ; and their wide forms),
- * before a line that is not a list item. Below desktop they are spaces.
+ * before a line that is not a list item nor, in a footer, starts with a capital or a digit.
+ * Below desktop they are spaces.
  */
 export function softBreaks(el: CanvasElement): number[] {
   if (el.type !== 'text' || !el.text.includes('\n') || !isRunning(el)) return []
@@ -143,6 +151,8 @@ export function softBreaks(el: CanvasElement): number[] {
       line.trim().length >= 20 &&
       !/[.!?:;\u3002\uff01\uff1f\uff1a\uff1b]\s*$/.test(line) &&
       next.trim() &&
+      // an address and the opening hours under it are two facts, not one wrapped sentence
+      !(el.role === 'footer' && /^\s*[\p{Lu}\d]/u.test(next)) &&
       !/^\s*([-\u2022*\u2013]|\d+[.)])\s/.test(next)
     )
       out.push(at)
@@ -183,7 +193,10 @@ export function setOverride<T extends CanvasElement | Page>(
     'elements' in el
       ? { autoLayout: effectivePage(el as Page, below).autoLayout }
       : (() => {
-          const e = effectiveElement(el as CanvasElement, below) as unknown as Record<string, unknown>
+          const e = effectiveElement(el as CanvasElement, below) as unknown as Record<
+            string,
+            unknown
+          >
           return { ...e, ...overrideAt((el as CanvasElement).responsive, below) }
         })()
   const base = inherited as Record<string, unknown>
