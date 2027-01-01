@@ -15,6 +15,7 @@ import { decodeDataUrl, extractAssets, fileExt } from '../html/assets'
 import { embedCards } from '../embed-cards'
 import { cssAddresses, keepToContract } from './contract'
 import { sceneMotion, seconds, transitionCss, type ElementWindow, type Lossy } from './motion'
+import { letteredTexts, splitLetters } from '../remotion/letters'
 import { compositionSounds, mediaWindow, soundFiles, stepStarts } from './sounds'
 import { captionClips, captionsVtt, cueClips } from './captions'
 import type { LineMeasurer } from '../../keep/fit'
@@ -74,7 +75,7 @@ function outsetIds(page: Page): Set<string> {
   return out
 }
 
-function turnsOf(page: Page): Map<string, number> {
+export function turnsOf(page: Page): Map<string, number> {
   const out = new Map<string, number>()
   forEachElement(page, (el) => {
     if (el.rotation) out.set(el.id, el.rotation)
@@ -151,6 +152,7 @@ function sceneMarkup(
   const media = new Map<string, CanvasElement>()
   forEachElement(page, (el) => media.set(el.id, el))
   embedCards(tpl.content, media)
+  splitLetters(tpl.content, letteredTexts(p.timeline))
   /** the element clips that hold a video: inline compositions (lint video_nested_in_timed_element) */
   const hosts = new Set<Element>()
   let v = 0
@@ -258,6 +260,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
       texts: pageTexts(page),
       boxed: outsetIds(page),
       turns: turnsOf(page),
+      lettered: letteredTexts(p.timeline),
       sceneWindow: { start: 0, duration: clip },
       windowOf: (id) => {
         const owner = owners.get(id)

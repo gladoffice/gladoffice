@@ -5,6 +5,7 @@
 import type { AnimationEffect, CanvasElement, ElementAnimation, Page, ShapeElement } from '../types'
 import { splitSubpaths } from '../utils/pathCommands'
 import { dashedDraw } from '../utils/outline'
+import { textInShape } from '../utils/shape-text'
 import { comboLayout } from '../chart/data'
 import { isPlainColor, textParagraphs } from '../text/runs'
 import {
@@ -18,6 +19,7 @@ import {
 } from './easing'
 import { filled, frameAt, withEnds, type MotionFrame, type MotionKeyframe } from './frame'
 import type { EffectContext, Kid, Member, MotionEffect, RuntimePlan } from './registry'
+import { animationKind, effectsOf } from './effects'
 import { effectOf } from './effects/index'
 import { presetEffect, type SlidePlace } from './preset-player'
 import { seedOf } from './random'
@@ -37,6 +39,19 @@ const bareOf = (el: CompileInput[1] | CanvasElement): { bare?: true } =>
   el.type === 'shape' && 'strokeWidth' in el && el.strokeWidth === 0 ? { bare: true } : {}
 
 type CompileInput = Parameters<typeof compileEffect>
+
+/**
+ * Whether an effect may play on the shape and the text of a group. Not when the group is shown
+ * twice, or again after it left: its parts would stay hidden until their own entrance.
+ */
+function playsInside(el: CanvasElement): boolean {
+  if (!textInShape(el)) return false
+  const kinds = effectsOf(el)
+    .sort((a, b) => a.order - b.order)
+    .map((a) => animationKind(a.effect))
+    .filter((k) => k === 'entrance' || k === 'exit')
+  return kinds.lastIndexOf('entrance') <= 0
+}
 
 /** what an effect is computed from for one target (registry.ts EffectContext) */
 function effectContext(
@@ -72,6 +87,7 @@ function effectContext(
     ...(a.easing ? { easing: a.easing } : {}),
     ...(extra.chart ? { chart: extra.chart } : {}),
     ...(extra.kids ? { kids: extra.kids } : {}),
+    ...(a.pptxPreset && playsInside(el as CanvasElement) ? { inside: true as const } : {}),
     ...(extra.band ? { band: extra.band } : {}),
     // the compiled element is whole (the narrower type is what the rest reads)
     ...(effect.outline ? outlineClip(el as CanvasElement) : {}),
@@ -139,12 +155,14 @@ export function memberSteps(
   a: ElementAnimation,
   step: Step,
   ctx: TimelineContext,
-  effect: MotionEffect = presetEffect(a) ?? effectOf(a.effect),
+  given?: MotionEffect,
 ): { step: Step; el: CanvasElement; a: ElementAnimation }[] {
+  const preset = given ? undefined : presetEffect(a)
+  const effect = given ?? preset ?? effectOf(a.effect)
   const kids = kidsOf(group)
   if (!effect.members || !kids?.length || group.type !== 'group') return []
   const list: Member[] = effect.members(effectContext(a, group, ctx, { kids }))
-  return list.flatMap((m) => {
+  const steps = list.flatMap((m) => {
     const child = group.children.find((c) => c.id === kids[m.index]?.id)
     if (!child) return []
     const id = m.effect ?? a.effect
@@ -156,7 +174,8 @@ export function memberSteps(
       ...(m.params ? { params: m.params } : {}),
       ...(m.easing ? { easing: m.easing as ElementAnimation['easing'] } : {}),
     }
-    if (!m.params) delete own.params
+    // a preset's options (a side, an amount) are those of each part
+    if (!m.params && !preset) delete own.params
     delete own.sync
     delete own.byParagraph
     return [
@@ -164,7 +183,7 @@ export function memberSteps(
         step: {
           id: child.id,
           effect: own.effect,
-          duration: own.duration,
+          duration: presetEffect(own)?.lasts(textOf(child)) ?? own.duration,
           delay: Math.max(0, Math.round(m.at)),
           ...(step.index !== undefined ? { index: step.index } : {}),
           member: true as const,
@@ -174,6 +193,10 @@ export function memberSteps(
       },
     ]
   })
+  // a preset's exit takes the group away only when the last letter in it has gone
+  if (preset)
+    step.duration = Math.max(step.duration, ...steps.map((s) => s.step.delay + s.step.duration))
+  return steps
 }
 
 /**
