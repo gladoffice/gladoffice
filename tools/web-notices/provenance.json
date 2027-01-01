@@ -291,7 +291,7 @@
         "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
       }
     ],
-    "@jsquash/avif@2.1.1": [
+    "@jsquash/avif@3.0.0": [
       {
         "file": "licenses/libavif-LICENSE.txt",
         "source": "https://github.com/AOMediaCodec/libavif/blob/v1.0.1/LICENSE (libavif v1.0.1, the version jSquash's AVIF encoder README names)",

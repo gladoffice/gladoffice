@@ -224,7 +224,7 @@ describe('formats', () => {
     const avif = await avifBytes(p, 100, wasm('enc/avif_enc.wasm'))
     expect(String.fromCharCode(...avif.subarray(4, 12))).toBe('ftypavif')
     const { default: decode, init } = await import('@jsquash/avif/decode.js')
-    await init({ wasmBinary: wasm('dec/avif_dec.wasm') })
+    await init({ module: await WebAssembly.compile(wasm('dec/avif_dec.wasm')) })
     const back = await decode(avif.buffer as ArrayBuffer)
     expect([back!.width, back!.height]).toEqual([16, 12])
     // lossy, but close
@@ -245,7 +245,7 @@ describe('formats', () => {
     for (let y = 0; y < 48; y++) chart.data.set([255, 0, 0, 255, 0, 130, 0, 255], (y * 64 + 30) * 4)
     const avif = await avifBytes(chart, 90, wasm('enc/avif_enc.wasm'))
     const { default: decode, init } = await import('@jsquash/avif/decode.js')
-    await init({ wasmBinary: wasm('dec/avif_dec.wasm') })
+    await init({ module: await WebAssembly.compile(wasm('dec/avif_dec.wasm')) })
     const back = (await decode(avif.buffer as ArrayBuffer))!.data
     const at = (24 * 64 + 30) * 4
     expect(back[at]! - back[at + 1]!, 'the red line').toBeGreaterThan(150)

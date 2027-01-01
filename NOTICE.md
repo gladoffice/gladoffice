@@ -493,7 +493,7 @@ Zlib), PSD with ag-psd 34.4.6 (https://github.com/Agamnentzar/ag-psd, MIT, Copyr
 Agamnentzar, with pako (MIT AND Zlib) and base64-js (MIT)), animated GIF with gifenc 1.0.3,
 the frames of an animated GIF with gifuct-js 2.1.2 (https://github.com/matt-way/gifuct-js,
 MIT, Copyright (c) 2015 Matt Way, with js-binary-schema-parser 2.0.3, MIT, by the same
-author), and AVIF with the encoder of jSquash 2.1.1 (https://github.com/jamsinclair/jSquash,
+author), and AVIF with the encoder of jSquash 3.0.0 (https://github.com/jamsinclair/jSquash,
 Apache License 2.0), a WebAssembly build of libavif 1.0.1 (BSD-2-Clause) and libaom 3.7.0
 (BSD-2-Clause, with the Alliance for Open Media Patent License 1.0). A page of a PDF is drawn
 by the PDF editor's PDFium build (@embedpdf/pdfium 2.15.1,

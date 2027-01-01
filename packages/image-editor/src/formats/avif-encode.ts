@@ -13,18 +13,30 @@ const YUV444 = 3
 
 let module: Promise<AVIFModule | undefined> | undefined
 
+async function loadEncoder(wasmBinary?: Uint8Array): Promise<AVIFModule> {
+  if (!wasmBinary) return factory({ noInitialRun: true })
+  // compiled first: a failure inside instantiateWasm would leave the factory waiting for ever
+  const compiled = await WebAssembly.compile(wasmBinary as BufferSource)
+  return factory({
+    noInitialRun: true,
+    instantiateWasm: (imports, done) => {
+      const instance = new WebAssembly.Instance(compiled, imports)
+      done(instance, compiled)
+      return instance.exports
+    },
+  })
+}
+
 /** AVIF bytes of `p` at `quality` (0–100); `wasmBinary` where it cannot be fetched (tests) */
 export async function avifBytes(
   p: Pixels,
   quality = 80,
   wasmBinary?: Uint8Array,
 ): Promise<Uint8Array> {
-  module ??= factory({ noInitialRun: true, ...(wasmBinary ? { wasmBinary } : {}) }).catch(
-    (error: unknown) => {
-      module = undefined // a failed download is tried again at the next export
-      throw error
-    },
-  )
+  module ??= loadEncoder(wasmBinary).catch((error: unknown) => {
+    module = undefined // a failed download is tried again at the next export
+    throw error
+  })
   const encoder = await module
   if (!encoder) throw new Error('the AVIF encoder did not load')
   const out = encoder.encode(

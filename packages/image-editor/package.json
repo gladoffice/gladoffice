@@ -77,7 +77,7 @@
     "@gladoffice/platform": "*",
     "@gladoffice/templates": "*",
     "@gladoffice/ui": "*",
-    "@jsquash/avif": "2.1.1",
+    "@jsquash/avif": "3.0.0",
     "ag-psd": "34.4.6",
     "fflate": "^0.8.3",
     "gifenc": "1.0.3",
