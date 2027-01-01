@@ -123,6 +123,7 @@ import {
   installInvalidDataMarkerSuppression,
   installStopAlertTitle,
 } from '../data-validation-marker'
+import { installHiddenZeros } from '../hidden-zeros'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
 import { installTypedWidth } from '../typed-width'
@@ -416,6 +417,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     runtime,
     () => lazyWorkbookRef.current?.file.date1904 === true,
   )
+  const hiddenZerosDisposable = installHiddenZeros(runtime, lazyWorkbookRef)
   const date1904 = () => lazyWorkbookRef.current?.file.date1904 === true
   const regionTypingDisposable = installRegionTyping(runtime, date1904)
   const typedWidthDisposable = installTypedWidth(runtime, date1904)
@@ -833,6 +835,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     untouchedEditDisposable.dispose()
     functionCompletionDisposable.dispose()
     numberFormatFixDisposable.dispose()
+    hiddenZerosDisposable.dispose()
     regionTypingDisposable.dispose()
     typedWidthDisposable.dispose()
     validationDatesDisposable.dispose()

@@ -215,6 +215,7 @@ const worksheetMetadataSchema = z
     showGridLines: z.boolean(),
     /// sheetView/@showFormulas — the sheet opens in formula view.
     showFormulas: z.boolean().optional(),
+    showZeros: z.boolean().optional(),
     /// sheetView/@showRowColHeaders — false hides the heading strips.
     showRowColHeaders: z.boolean().optional(),
     /// sheetView/@rightToLeft — the grid is mirrored (column A at the right).

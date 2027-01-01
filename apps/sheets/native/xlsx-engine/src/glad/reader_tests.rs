@@ -42,6 +42,23 @@ fn excel_fixture_cell_font_effects_reach_the_wire() {
 }
 
 #[test]
+fn a_sheet_tells_that_it_hides_zeros() {
+    let wire = |view: &str| {
+        let sheet = format!(
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews>{view}</sheetViews><sheetData/></worksheet>"#
+        );
+        let mut entries = rich_data_fixture_entries();
+        entries.retain(|(name, _)| *name != "xl/worksheets/sheet1.xml");
+        entries.push(("xl/worksheets/sheet1.xml", &sheet));
+        let (_dir, path) = open_fixture(&entries);
+        let book = WorkbookSessions::new().open(&path).unwrap();
+        serde_json::to_value(&book.sheets[0]).unwrap()["showZeros"].clone()
+    };
+    assert_eq!(wire(r#"<sheetView showZeros="0"/>"#), false);
+    assert!(wire("<sheetView/>").is_null());
+}
+
+#[test]
 fn a_sheet_tells_its_active_cell_and_where_its_view_starts() {
     let view = |views: &str, after: &str| {
         let sheet = format!(

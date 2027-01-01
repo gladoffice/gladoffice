@@ -810,7 +810,7 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
 - `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`: the cell and the place a workbook was saved at
-  (`src/glad/saved_view.rs`), and its first window's sheet; `src/visuals.rs`, `src/visuals/charts.rs`:
+  (`src/glad/saved_view.rs`), its first window's sheet, and the sheets that hide zeros; `src/visuals.rs`, `src/visuals/charts.rs`:
   high-low lines, up-down bars, error bars and which series the second value axis measures.
   Tests: reader tests, `src/glad/visuals_tests.rs`.
 - `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the

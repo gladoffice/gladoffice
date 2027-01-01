@@ -3571,6 +3571,15 @@ one cell, by its column in place`, `sorts every selected row where the first is 
   `patches/@univerjs%2Fcore@0.25.1.patch`. Acceptance (`undo-depth.test.ts`): `Undo goes back 100
 steps, not further`, `of steps that write many cells, the newest 20 stay and older ones while
 they are small`.
+- **Zeros a sheet hides (2027-01-01):** a sheet with Excel's "Show a zero in cells that have zero
+  value" off (`sheetView/@showZeros="0"`) shows every number that is 0 as a blank cell, whatever
+  its number format, in the grid, in print and in a PDF; the cell keeps its 0 for the formula bar,
+  formulas and charts, and the sheet and its copies keep the setting in the file. There is no
+  control for it, so the assistant and the CLI have no op either; the sheet report tells it
+  (`showZeros: false`). `hidden-zeros.ts`. Tests: `apps/sheets/tests/hidden-zeros.test.ts` (`a
+sheet that hides zeros shows their cells blank in the grid and in print`, `other sheets show their
+zeros`, `a copy of a sheet that hides zeros hides them too`), Rust
+  `a_sheet_tells_that_it_hides_zeros`.
 - **Open where the file was saved (2027-01-01):** a workbook opens as Excel opens it: on its
   active sheet, with every sheet's saved active cell selected and its view scrolled to where it
   was left. The reader gives both as the sheet's `savedView`, left out at A1
