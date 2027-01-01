@@ -669,7 +669,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-    margin: 0 0 var(--space-5) -14px;
+    margin-block: 0 var(--space-5);
+    margin-inline-start: -14px;
   }
   .tabs .button[aria-current] {
     background: var(--bg-selected);
@@ -716,7 +717,8 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    margin: -8px 0 -8px -4px;
+    margin-block: -8px;
+    margin-inline-start: -4px;
     padding: 8px 0;
     font-weight: 600;
     list-style: none;
@@ -791,7 +793,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: var(--space-4) var(--space-4) 0 var(--space-6);
+      padding-block: var(--space-4) 0;
+      padding-inline: var(--space-6) var(--space-4);
     }
     .grip + .part {
       padding-top: var(--space-4);

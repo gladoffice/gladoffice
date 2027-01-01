@@ -147,6 +147,8 @@
   let element = $state<HTMLElement>()
   /** from the heading back to the row that was left, unless the person is elsewhere already */
   async function toLeft() {
+    // the list itself was left while it loaded
+    if (!element) return
     const { left } = site
     site.left = undefined
     if (!left || !document.activeElement?.matches('h1, body')) return
@@ -556,7 +558,8 @@
   }
   th,
   table td {
-    padding: 6px var(--space-4) 6px 0;
+    padding-block: 6px;
+    padding-inline: 0 var(--space-4);
     border-bottom: 1px solid var(--border);
     text-align: start;
     overflow-wrap: anywhere;

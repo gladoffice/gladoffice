@@ -260,6 +260,21 @@ it('the media library lists, takes and deletes files', async () => {
   await vi.waitFor(() => expect(site!.github.files()).not.toHaveProperty(['public/assets/a.png']))
 })
 
+it('from an article to the pictures and on to all websites nothing fails', async () => {
+  const errors: unknown[] = []
+  const failed = (event: ErrorEvent) => errors.push(event.error?.stack ?? event.message)
+  addEventListener('error', failed)
+  const { go } = await open(ONE)
+  type(await input('title'), 'Mine')
+  go('#/content?repository=ada/bakery&at=media:0')
+  await find('[data-content-media]')
+  go('#/content')
+  await find('[data-content-known]')
+  removeEventListener('error', failed)
+  expect(errors).toEqual([])
+  expect(await drafts()).toHaveLength(1)
+})
+
 it('a draft opens again, and Discard brings the file back', async () => {
   const { go } = await open(ONE)
   type(await input('title'), 'Typed')
