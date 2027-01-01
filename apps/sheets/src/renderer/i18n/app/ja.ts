@@ -1099,6 +1099,7 @@ export const ja = {
   appWatchValue: '値',
   appWatchFormula: '数式',
   appGroupCalculation: '計算方法',
+  appCalculating: '計算中…',
   appCalculationOptions: '計算方法の設定',
   appCalculationOptionsTitle: '自動または手動で再計算',
   appCalcAuto: '自動',

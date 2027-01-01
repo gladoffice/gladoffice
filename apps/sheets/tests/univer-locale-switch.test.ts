@@ -69,11 +69,11 @@ describe('Univer language follows the app', () => {
     const keys = [...new Set(source.match(/sheets-formula\.progress\.[\w-]+/g))]
     expect(keys).toHaveLength(5)
     const { rt, locale } = runtime(await englishLocales())
-    for (const key of keys) expect(locale.t(key)).toBe('Calculation')
+    for (const key of keys) expect(locale.t(key)).toBe('Calculating…')
     for (const lang of LANGS) {
       await applyUniverLocale(rt, lang)
       for (const key of keys)
-        expect(locale.t(key), lang).toBe(translateSheets(lang, 'appGroupCalculation'))
+        expect(locale.t(key), lang).toBe(translateSheets(lang, 'appCalculating'))
     }
   })
 

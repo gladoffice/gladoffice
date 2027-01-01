@@ -1060,6 +1060,7 @@ export const ms = {
   appWatchValue: 'Nilai',
   appWatchFormula: 'Formula',
   appGroupCalculation: 'Pengiraan',
+  appCalculating: 'Mengira…',
   appCalculationOptions: 'Opsyen Pengiraan',
   appCalculationOptionsTitle: 'Pengiraan semula automatik atau manual',
   appCalcAuto: 'Automatik',

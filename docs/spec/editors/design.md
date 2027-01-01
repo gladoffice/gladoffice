@@ -1263,8 +1263,15 @@ never the browser print`
 ### Steps and sessions
 
 What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`); Undo
-goes back 100 steps (`HISTORY_LIMIT`):
+goes back 100 steps (`HISTORY_LIMIT`), or fewer where they hold more than 256 MB, as in the SVG
+editor (svg-editor.md, Undo history):
 
+- **What a step holds** (`store/history-size.ts`) is what the document before it has and the one
+  after it does not: about nothing for a large picture that is moved, grouped or copied, the whole
+  old data of one replaced (each Save of a linked Image tab replaces it). Beyond 256 MB the oldest
+  steps go; the newest two always stay. Acceptance (`store/history-size.test.ts`): `a picture
+replaced again and again leaves the oldest steps behind, never the newest two`, `a large picture
+that is only moved, grouped or copied costs the history nothing`, `small steps end at 100`.
 - **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A
   change with no gesture open is a step of its own: a click on a swatch, a typed HEX value, the
   eyedropper.

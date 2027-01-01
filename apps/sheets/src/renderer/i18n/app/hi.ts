@@ -1062,6 +1062,7 @@ export const hi = {
   appWatchValue: 'मान',
   appWatchFormula: 'सूत्र',
   appGroupCalculation: 'गणना',
+  appCalculating: 'गणना हो रही है…',
   appCalculationOptions: 'गणना विकल्प',
   appCalculationOptionsTitle: 'स्वचालित या मैन्युअल पुनर्गणना',
   appCalcAuto: 'स्वचालित',
