@@ -278,7 +278,12 @@ export class IndexedDbStorage implements PlatformStorage {
   async write(mutations: StorageMutation[]): Promise<void> {
     if (!mutations.length) return
     const stores = mutations.map((entry) => entry.store)
-    return this.transact(stores, (tx) => apply(tx, mutations))
+    const whole = mutations.every(asksOnce)
+    return this.transact(stores, (tx) => {
+      apply(tx, mutations)
+      // a page that goes before it hears of its requests loses a write that was not committed
+      if (whole) tx.commit?.()
+    })
   }
 
   async update<T>(
@@ -360,6 +365,13 @@ export class IndexedDbStorage implements PlatformStorage {
     this.database = undefined
     if (database) (await database).close()
   }
+}
+
+/** whether all its requests are made at once: none waits for the answer of another */
+function asksOnce({ value, delete: gone, ifFileEquals }: StorageMutation): boolean {
+  if (gone) return !ifFileEquals
+  const bytes = bytesIn(value as Holder)
+  return !(bytes instanceof Uint8Array) || bytes.length <= PART
 }
 
 /** queue `mutations` in `tx`; a store outside its scope throws, which aborts it */

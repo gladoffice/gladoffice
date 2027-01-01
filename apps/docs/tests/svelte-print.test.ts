@@ -114,11 +114,19 @@ it('Docs Svelte print fits source pages and validates all current and custom ran
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(436)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(536)
   const ui = await setup()
-  expect(ui.target.querySelector<HTMLElement>('.print-preview-zoom')!.style.zoom).toBe('0.5')
+  // drawn smaller, not laid out again smaller: its lines break where the printed page's do
+  const shown = () => {
+    const box = ui.target.querySelector<HTMLElement>('.print-preview-zoom')!
+    const { transform, zoom } = (box.firstElementChild as HTMLElement).style
+    return [box.style.width, box.style.height, transform, box.style.zoom || zoom || '']
+  }
+  // right to left, the page would stand left of the pane
+  expect(ui.target.querySelector<HTMLElement>('.print-preview-zoom')!.dir).toBe('ltr')
+  expect(shown()).toEqual(['400px', '500px', 'scale(0.5)', ''])
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(836)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(1036)
   resize()
-  expect(ui.target.querySelector<HTMLElement>('.print-preview-zoom')!.style.zoom).toBe('1')
+  expect(shown()).toEqual(['800px', '1000px', 'scale(1)', ''])
   expect(ui.target.querySelector('.print-preview-zoom')!.textContent).toBe('Sheet 1')
   expect(ui.target.querySelector('.print-preview-zoom .pv-pageno')).toBeNull()
   expect(ui.button('appPrintTitle').disabled).toBe(false)

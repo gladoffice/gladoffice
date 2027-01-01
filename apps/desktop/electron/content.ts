@@ -38,7 +38,7 @@ const SHA = /^[0-9a-f]{40}$/
 
 export class ContentEditor {
   private readonly stores = new Map<number, ContentStore>()
-  private readonly agreed = new Set<string>()
+  private readonly agreed = new Set<string | number>()
   private opened = 0
   private running = 0
   /** ends what runs now */
@@ -150,7 +150,9 @@ export class ContentEditor {
     if (at !== body.length) throw new Error('Refused: body is not valid.')
     const { noNetwork, confirm, language } = this.options
     if (noNetwork()) return { failed: 'offline' }
-    if (!this.agreed.has(store.repository)) {
+    // another repository may take the name of one that was agreed to
+    const agreement = store.number ?? store.repository
+    if (!this.agreed.has(agreement)) {
       const word = words(language())
       const agreed = await confirm({
         title: word('contentTitle'),
@@ -160,7 +162,7 @@ export class ContentEditor {
       })
       // closed meanwhile: its page is gone
       if (!agreed || this.stores.get(id) !== store) return { failed: 'cancelled' }
-      this.agreed.add(store.repository)
+      this.agreed.add(agreement)
     }
     return this.served(async () => {
       const { files, commit } = await store.save(changes, message)

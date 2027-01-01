@@ -49,7 +49,7 @@
               aria-label={t('foundName')}
               disabled={working}
             />
-            <span class="count">
+            <span class="amount">
               {type === 'file' ? t('foundData') : t('foundCount', { count })}
             </span>
           </div>
@@ -130,7 +130,7 @@
     flex: 1;
     min-width: 0;
   }
-  .count {
+  .amount {
     flex: none;
     color: var(--text-secondary);
   }

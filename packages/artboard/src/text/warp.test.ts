@@ -64,6 +64,20 @@ describe('WordArt warp', () => {
     expect(warpGlyphs({ ...el, warp: { preset: 'textArchUp' } })).toBeNull()
   })
 
+  it('Hebrew in an envelope reads from the right, its numbers from the left', () => {
+    // ten glyphs of 40 px; a space draws nothing and leaves its place empty
+    const drawn = (text: string) => {
+      const at = Array.from({ length: 10 }, () => '_')
+      const el = { ...createText({ text }), ...box('textInflate') }
+      for (const g of warpGlyphs(el, () => 20)!) at[Math.round(g.matrix[4] / 40)] = g.char
+      return at.join('')
+    }
+    expect(drawn('אבגד הו 12')).toBe('12_וה_דגבא')
+    expect(drawn('ab אבגד cd')).toBe('ab_דגבא_cd')
+    expect(drawn('عام ١٢٣ سن')).toBe('نس_١٢٣_ماع')
+    expect(drawn('١٢٣ عام سن')).toBe('نس_ماع_١٢٣')
+  })
+
   it('the button sets its paragraphs on its three lines', () => {
     const el = createText({
       text: 'AAA\nBBB\nCCC',

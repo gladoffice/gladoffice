@@ -29,8 +29,11 @@ interface Simple {
   yp: number
   scale: number
   rotate: number
+  /** factors along the element's own sides (frame.ts `wh`) */
+  w: number
+  h: number
 }
-const AT_REST: Omit<Simple, 'opacity'> = { x: 0, y: 0, xp: 0, yp: 0, scale: 1, rotate: 0 }
+const AT_REST = { ...{ x: 0, y: 0, xp: 0, yp: 0 }, ...{ scale: 1, rotate: 0, w: 1, h: 1 } }
 const SIMPLE_REST: Simple = { opacity: 1, ...AT_REST }
 
 /**
@@ -47,8 +50,11 @@ export function seriesExpr(values: number[], offset = 0): string {
   return `interpolate(frame, [${input.join(', ')}], [${keep.map((i) => v[i]).join(', ')}], CLAMP)`
 }
 
-/** the style expressions of simple series: only what moves or is not at rest */
-export function simpleStyle(series: Simple[]): Record<string, string> {
+/**
+ * The style expressions of simple series: only what moves or is not at rest. `turn`: the
+ * element's own rotation, which the `transform` written here replaces
+ */
+export function simpleStyle(series: Simple[], turn = 0): Record<string, string> {
   const out: Record<string, string> = {}
   const col = (k: keyof Simple) => series.map((s) => s[k])
   const still = (k: keyof Simple, rest: number) => col(k).every((x) => r(x) === rest)
@@ -63,6 +69,8 @@ export function simpleStyle(series: Simple[]): Record<string, string> {
     out.translate = `\`${len('x', 'xp')} ${len('y', 'yp')}\``
   if (!still('scale', 1)) out.scale = `\`${part(expr('scale'))}\``
   if (!still('rotate', 0)) out.rotate = `\`${part(expr('rotate'))}deg\``
+  if (!still('w', 1) || !still('h', 1))
+    out.transform = `\`${turn ? `rotate(${turn}deg) ` : ''}scale(${part(expr('w'))}, ${part(expr('h'))})\``
   return out
 }
 
@@ -86,6 +94,8 @@ export function simpleOf(st: ElementState | undefined, base: number): Simple {
     yp: st.yp ?? 0,
     scale: st.scale ?? 1,
     rotate: st.rotate ?? 0,
+    w: st.wh?.[0] ?? 1,
+    h: st.wh?.[1] ?? 1,
   }
 }
 
@@ -112,6 +122,8 @@ export function sceneStyles(
     windowOf?: (id: string) => { from: number; to: number } | undefined
     /** the texts written letter by letter (letters.ts) */
     lettered?: ReadonlyMap<string, unknown>
+    /** the turned elements' own rotation, by id */
+    turns?: ReadonlyMap<string, number>
   },
 ): SceneStyles {
   const states = Array.from({ length: opts.length + 1 }, (_, f) =>
@@ -136,7 +148,7 @@ export function sceneStyles(
     for (let f = 0; f < states.length && !loss; f++) {
       let st = at(f)
       if (!st) continue
-      if (opts.lettered?.has(key)) st = { ...st, segments: undefined }
+      st = { ...st, wh: undefined, ...(opts.lettered?.has(key) && { segments: undefined }) }
       // colour keyframes are not written as interpolate() calls (custom-motion-extras.md 12.9)
       loss = lossOf(key, st) ?? (complex(stateCss(st)) || st.fc || st.sc ? 'other' : null)
     }
@@ -145,7 +157,8 @@ export function sceneStyles(
       continue
     }
     const base = opacityBase(timeline, id)
-    const style = simpleStyle(states.map((_, f) => simpleOf(at(f), base)))
+    const series = states.map((_, f) => simpleOf(at(f), base))
+    const style = simpleStyle(series, opts.turns?.get(key))
     if (Object.keys(style).length) styles.set(key, style)
     if (opts.lettered?.has(key))
       letters.set(
@@ -183,6 +196,8 @@ export function transitionStyle(tr: {
       yp: fr.yp ?? 0,
       scale: fr.scale ?? 1,
       rotate: fr.rotate ?? 0,
+      w: 1,
+      h: 1,
     })
   }
   const style = simpleStyle(series)

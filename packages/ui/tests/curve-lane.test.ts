@@ -41,6 +41,7 @@ function render(points: { at: number; value: number }[]) {
       scale: 0.5,
       label: 'Volume',
       text: (v: number) => `${v} dB`,
+      place: (at: number) => `${at / 100} s`,
       move: 10,
       cursor: 150,
       last: 300,
@@ -92,7 +93,8 @@ it('a press on a point alone changes nothing; a double-click removes it', () => 
 
 it('the keyboard adds, moves and removes points', () => {
   const { onchange, key, circles } = render([A, B])
-  expect(circles()[0]!.getAttribute('aria-valuetext')).toBe('60 dB')
+  // the place too: Left and Right change only that
+  expect(circles()[0]!.getAttribute('aria-valuetext')).toBe('1.2 s, 60 dB')
   key('Enter')
   expect(onchange).toHaveBeenLastCalledWith([A, { at: 150, value: 37.5 }, B])
   key('ArrowUp', circles()[1])

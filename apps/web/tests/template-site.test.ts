@@ -25,6 +25,7 @@ import {
   writeTemplateFiles,
   writeTemplateSite,
 } from '../config/template-site'
+import { altFiles } from '@gladoffice/templates/picture-alts'
 import { TEMPLATE_SHARDS, templateShardFile } from '@gladoffice/templates/shards'
 
 /** a new folder in the OS temp dir, removed when the test ends (a site build writes thousands of files) */
@@ -315,6 +316,48 @@ describe('template site build', () => {
     // only i18n entries lose them
     expect(a.pages[0].source).toEqual({ name: '0123abcd' })
     expect(served(out, 'b')).toEqual(JSON.parse(plain))
+  })
+
+  // docs/spec/document-accessibility.md, Part G
+  it("a template's pictures get the texts of its language", () => {
+    const root = tempDir('gladoffice-template-site-')
+    const pkg = join(root, 'templates')
+    for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library', 'assets/img'])
+      mkdirSync(join(pkg, folder), { recursive: true })
+    const { langs, files } = altFiles(
+      { 'a.webp': { subjectSentence: 'a red kite' } },
+      { fr: { 'a.webp': 'Un cerf-volant rouge' } },
+    )
+    for (const [name, texts] of Object.entries({ 'index.json': { altLangs: langs }, ...files }))
+      writeFileSync(join(pkg, 'src', 'library', name), JSON.stringify(texts))
+    const picture = { type: 'image', role: 'picture', src: 'asset:a.webp' }
+    const elements = [
+      { ...picture, id: 'plain' },
+      { ...picture, id: 'own', alt: 'Ours' },
+      { ...picture, id: 'quiet', alt: '' },
+      { ...picture, id: 'decoration', role: undefined },
+      { id: 'group', type: 'group', children: [{ ...picture, id: 'inner' }] },
+      { id: 'deco', type: 'group', deco: 'frame', children: [{ ...picture, id: 'in-deco' }] },
+    ]
+    for (const lang of ['en', 'fr', 'de'])
+      writeFileSync(
+        join(pkg, 'templates', `t-${lang}.json`),
+        JSON.stringify({ id: `t-${lang}`, lang, pages: [{ id: 'p', elements }] }),
+      )
+    const out = join(root, 'dist', 'templates')
+    writeTemplateFiles(pkg, out)
+    const alts = (id: string) =>
+      (served(out, id).pages[0].elements as { alt?: string; children?: { alt?: string }[] }[]).map(
+        (el) => (el.children ? el.children[0]!.alt : el.alt),
+      )
+    const none = undefined
+    expect(alts('t-en')).toEqual(['A red kite', 'Ours', '', none, 'A red kite', none])
+    expect(alts('t-fr')[0]).toBe('Un cerf-volant rouge')
+    // only the library's own text is marked as such
+    const marks = served(out, 't-en').pages[0].elements.map((el: object) => 'extensions' in el)
+    expect(marks.slice(0, 3)).toEqual([true, false, false])
+    // no text rather than one in another language
+    expect(alts('t-de')[0]).toBeUndefined()
   })
 
   it('a new template adds no file to the template files', () => {

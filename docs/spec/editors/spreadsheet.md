@@ -478,7 +478,7 @@ functions that need arguments`.
   - ISOWEEKNUM follows Excel weekdays before March 1900 (`excel_scalar_week`).
   - DOLLAR intersects a range with the formula cell (`excel_scalar_currency`).
   - IronCalc still answers `#REF!` for `INDIRECT`
-    of a defined name and for a quoted reference to another workbook (the file's
+    of a table's column (`INDIRECT("Items[Cost]")`) and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0); each is in
     `ironcalc_base`. It lacks `FORECAST.ETS` and its family, `GETPIVOTDATA`,
     `GROUPBY` and the outside-source functions; a CLI `sheet read` or `sheet apply` that
@@ -532,8 +532,8 @@ first month`.
     vendor README lists every change. The added functions live in
     `src/functions/gladoffice.rs`; their names are looked up after the bitcode language
     tables, so the tables stay as upstream ships them and formulas use the English names (as
-    xlsx files store them). The native sidecar crate's own `cargo test` still resolves the
-    registry crate, as for the vendored `ironcalc`; `bun run --filter @gladoffice/xlsx-wasm
+    xlsx files store them). The native sidecar crate applies the same patches, so its own
+    `cargo test` runs the vendored crates too; `bun run --filter @gladoffice/xlsx-wasm
 test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do too.
   - **Not computed rather than wrong.** Where the headless engine is not sure it matches
     Excel it answers "not computed": `#NAME?`, which the save's formula results, the
@@ -861,13 +861,25 @@ last column (XFD) are LET names, not a column range`.
   digits, ten thousand and hundred million between them, one zero for a run of zeros, `-` and the
   decimal point kept, decimals digit by digit). `[$-404]`, `[$-C04]` and `[$-1404]` give
   the Traditional forms; a Japanese or Korean locale tag, `[DBNum3]`,
-  digit placeholders (`0`, `#`) and dates keep Arabic digits. Display only: the
+  digit placeholders (`0`, `#`) and years of two digits keep Arabic digits. Dates and times read
+  as the Chinese entries of Excel's Format Cells show them (2027-01-01; before, they kept Arabic
+  digits): the year and a leading zero digit by digit, months, days and hours as numbers, ten
+  without a one before it; the Chinese marker for morning and afternoon (U+4E0A U+5348 `/`
+  U+4E0B U+5348) makes a 12-hour clock as `AM/PM` does. In `TEXT`, `[DBNum2]` alone is General, and it
+  knows the names Excel gives General in Chinese, Japanese and Korean (`TEXT writes an amount in
+words from [DBNum2] alone and from the Chinese name of General`). Display only: the
   formula bar, copies and the file keep the number. Acceptance (unit,
   `packages/sheets-core/tests/numfmt-dbnum.test.ts`):
   `[DBNum2] General reads a number out in financial numerals`,
   `[DBNum1] General reads a number out in ordinary numerals`,
   `zeros, decimals and signs read as Excel shows them`,
   `Traditional locales use Traditional numerals`,
+  `the section that shows the value alone gives the numerals and the locale`,
+  `quoted and escaped digits stay as written`,
+  `named locales: the Chinese ones have their numerals, any other keeps Arabic digits`,
+  `dates and times read as the Chinese formats of Excel’s Format Cells show them`,
+  `shows the Chinese marker for morning and afternoon on a 12-hour clock`
+  (`number-format.test.ts`),
   `formats without General or with a non-Chinese locale are left alone`.
 - **One number formatter for the grid and the text (2026-11-24, from the Sheets fidelity
   harness, `tools/sheets-fidelity`):** the grid (`numfmt-fix.ts`) and `displayText` (the CLI's
@@ -961,7 +973,7 @@ keeps the computer's order after a conversion's region and after a DOM`;
     years are 1930–2029. Typing and CSV accept the short date's literal word after the year
     with or without a space (`9.3.2016 г.` in Bulgaria). The cell takes the unchanged short date
     (format 14). A typed date may
-    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`) or the day (`1/2024`:
+    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`, in Chinese, Japanese and Korean regions the month and day in words) or the day (`1/2024`:
     the first of the month, format `m/yyyy`), and may end in a
     24-hour time (`9.3.2016 14:30`) or a 12-hour time (`9.3.2016 2:30 PM`, hours 1–12,
     English or regional AM/PM after a space, including no-break and narrow no-break spaces).
@@ -969,7 +981,12 @@ keeps the computer's order after a conversion's region and after a DOM`;
     format 22;
   - typed (Univer reads none of them) and in a CSV, in every region, en-US too: an amount with a
     currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
-    its format, `#,##0.00 "€"`), a number in brackets as a negative one (`(1,234)`, shown in
+    its format, `#,##0.00 "€"`), full-width digits and marks as their half-width forms, and a
+    date in words where the region writes it so (China, Taiwan, Hong Kong and Japan: year, month
+    and day, year and month or month and day with U+5E74, U+6708 and U+65E5; Korea with its own
+    words), both only when typed (`a typed date in Chinese, Japanese or Korean is a date in its
+region`, `typed full-width digits and marks are read as their half-width forms, in every region`);
+    a number in brackets as a negative one (`(1,234)`, shown in
     brackets), the two as an accounting format draws them (`$ (1,234.50)`, `-   5,50 €`), and
     hours over 24 (`25:30`, `25:30:15`: format `[h]:mm`, `[h]:mm:ss`). Letters count as a sign only when they are a currency's (`CHF`, `kr`, `zł`).
 
@@ -1006,7 +1023,9 @@ keeps the computer's order after a conversion's region and after a DOM`;
     too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
     `sdnum` with `@`) comes along as Excel's does. A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
-    Undo restores everything. Cells copied inside GladOffice keep their values and types;
+    Undo restores everything. Cells copied inside GladOffice keep their values and types, also into
+    another workbook: a text that would be read as something else is copied with Google Sheets' mark
+    (`a text copied into another workbook stays text, whatever it looks like`, `table-paste.test.ts`);
   - the fields of Text to Columns, on the ribbon and in the agent's op;
   - a text that Find and Replace leaves, in loaded and unloaded cells (these by the format of
     this session, else the file's, else the row's or column's); a number stays a number;
@@ -1971,6 +1990,18 @@ the Excel 2007 beta`.
       a data table yet. Acceptance: Rust `chart_data_table_flags_are_read`; Sheets
       `a column chart draws its data table under the plot`
       (`chart-data-table.test.ts`).
+    - **Stock charts (2027-01-01):** `c:stockChart` is its own kind (`stockChart` in the chart's
+      types), drawn as the line chart it is, its lines and markers as the file has them, with
+      what joins its series: a line from the highest to the lowest value of each category
+      (`c:hiLowLines`) and a bar from the first series to the last (`c:upDownBars`), white where
+      the value rose and dark where it fell. Line charts that have them draw them too, each plot
+      across its own series only. A category whose first or last series is blank has no bar, one
+      with no value no line (a chart that plots blanks as zero has both); a change of type leaves the marks out, as the save does. Its
+      series take no edit of their own ranges, as before. A stock chart with columns of volume still
+      shows all series as columns; surface, bubble and bar-of-pie charts show as columns.
+      Acceptance: Rust `a_stock_chart_tells_its_kind_and_what_joins_its_series`; Sheets
+      `a stock chart draws each day from its highest to its lowest value, and its body from open to close`
+      (`chart-range-marks.test.ts`), `a day without its opening price has no body`, `the marks of one plot pass over the series of another`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge
@@ -2369,7 +2400,10 @@ user's reach the print, but not with fit to pages`.
       Charts and PivotCharts also stop if the workbook closes during the data read
       (`a chart read that outlives its workbook adds nothing`,
       `a PivotChart read that outlives its workbook adds nothing`).
-      Unit: `a pasted picture keeps its sheet and cell while decoding`,
+      A WebP or AVIF becomes a PNG or JPEG on its way in (architecture.md, Office compatibility
+      on save, pictures).
+      Unit: `a WebP picture goes into the workbook as a PNG, and one that cannot be drawn is refused`,
+      `a pasted picture keeps its sheet and cell while decoding`,
       `a screenshot keeps the cell chosen before capture`.
   - Acceptance (E2E, `e2e/web/sheets-output.spec.ts`):
     `File › Export CSV saves the active sheet as <stem>.csv`,
@@ -3416,6 +3450,8 @@ it where the cell is` in `undo-delete-save.test.ts`.
   sheet shows those of its source and reads its own cells, including sparklines added before
   the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
   Acceptance: `a copied sheet reads its added sparklines from its own cells`.
+  A click on such a drawing is a click on its cell (`leaves the clicks on a picture to its cell`,
+  `cell-image-placement.test.ts`).
   A person puts a picture in a cell and takes it out again with the names Excel has: Place in Cell in
   the picture's menu, into the cell under its upper left corner in place of that cell's content, and
   Place over Cells in the menu of a cell with a picture, there only then. Each is one step for Undo.
@@ -3516,6 +3552,19 @@ one cell, by its column in place`, `sorts every selected row where the first is 
   `patches/@univerjs%2Fcore@0.25.1.patch`. Acceptance (`undo-depth.test.ts`): `Undo goes back 100
 steps, not further`, `of steps that write many cells, the newest 20 stay and older ones while
 they are small`.
+- **Open where the file was saved (2027-01-01):** a workbook opens as Excel opens it: on its
+  active sheet, with every sheet's saved active cell selected and its view scrolled to where it
+  was left. The reader gives both as the sheet's `savedView`, left out at A1
+  (`native/xlsx-engine/src/glad/saved_view.rs`): the active cell is the one of the active pane,
+  the place is the frozen pane's `topLeftCell`, else the view's own; a saved custom view says
+  nothing about them, nor about frozen panes, and of a sheet open in two windows the first
+  window's view counts. Frozen rows and columns away from the place are read on their own, for
+  the columns and rows it shows
+  (`a view far from the frozen panes reads the part of each that it shows`). Only the active cell is selected, not a saved range
+  around it, so that Delete right after opening clears one cell. A right-to-left sheet gets its
+  cell, not its place, and a cell outside the grid is passed over. A save without a move of the
+  person's leaves the file's selection (`a_sheet_tells_its_active_cell_and_where_its_view_starts`,
+  `saved-view.test.ts`: `every sheet opens at the cell and the place it was saved at`).
 - **Hidden rows without an element (2026-12-26):** a sheet whose unused rows are hidden to its
   end has `<sheetFormatPr zeroHeight="1">`: every row without a `<row>` is hidden. The reader
   gives those rows as runs in the sheet's metadata (`hiddenRowRuns`,
@@ -4255,9 +4304,14 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
   rules of that kind on both sheets. It omits the original of a transferred format so the
   cut cannot send it again (`table-paste.test.ts`,
   `a cut after a copy saves each part once and drops a format reading the old sheet`).
-  - What the grid cannot show stays without a list of kinds: date rules, "contains" without its
-    text, the rules of the extension list. The dialog does not name them, and "Clear rules" leaves
-    them.
+  - What the grid cannot show stays without a list of kinds: "contains" without its text, the rules
+    of the extension list. The dialog does not name them, and "Clear rules" leaves them.
+  - A date rule ("last week", `timePeriod`) is shown by the formula Excel writes beside it, and the
+    dialog has it as a formula; unedited it stays the file's
+    (`a date rule is shown by its own formula and saved as it was`). Over more than 20,000 cells
+    the grid's own date rule shows it, since a formula for each cell would slow the sheet
+    (`a date rule over many cells is the grid’s own, which needs no formula for each`); edited, it
+    is saved with Excel's formula for the period.
   - When the file's rules cannot be told apart for sure (the reader counted them otherwise), all of
     them stay.
   - An edited rule keeps the style of the file, with the borders and number format the grid does

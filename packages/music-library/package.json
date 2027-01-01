@@ -12,7 +12,8 @@
     "./preview": "./src/preview.svelte.ts",
     "./composers": "./src/load-composers.ts",
     "./instrument-names": "./scripts/instrument-names.ts",
-    "./sort": "./src/sort.ts"
+    "./sort": "./src/sort.ts",
+    "./sound/label-names": "./src/sound/label-names.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

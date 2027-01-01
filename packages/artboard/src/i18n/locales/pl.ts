@@ -3514,6 +3514,8 @@ export default {
   'No problems found': 'Nie znaleziono problemów',
   'The design could not be checked': 'Nie udało się sprawdzić projektu',
   Fix: 'Napraw',
+  Error: 'Błąd',
+  Warning: 'Ostrzeżenie',
   'Text does not fit its box': 'Tekst nie mieści się w polu',
   'Letters are too far apart': 'Za duże odstępy między znakami',
   'Text runs off the page': 'Tekst wychodzi poza stronę',
@@ -3627,4 +3629,6 @@ export default {
   'Choose at most {count} photos at a time.': 'Wybierz jednocześnie najwyżej {count} zdjęć.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'W muzyce nie usłyszano równego rytmu, więc zdjęcia zmieniają się w równych odstępach.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'Ta przeglądarka nie potrafi narysować niektórych rozmyć, cieni i zmian kolorów w filmie, więc ich brakuje. Chrome, Edge i Firefox to potrafią.',
 } satisfies Record<keyof typeof en, string>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Chinese numerals for [DBNum1]/[DBNum2] General formats (docs/spec/editors.md, Chinese
+// Chinese numerals for [DBNum1]/[DBNum2] General and date formats (docs/spec/editors.md, Chinese
 // numerals). numfmt parses the token and ignores it, so the formatted text keeps Arabic
 // digits; Excel reads a General number out in the financial numerals (12345 under
 // [DBNum2][$-804]General: one ten-thousand, two thousand, three hundred, four ten, five).
@@ -22,33 +22,60 @@ const TRADITIONAL: Record<1 | 2, Numerals> = {
   2: { digits: '零壹貳參肆伍陸柒捌玖', units: ['拾', '佰', '仟'], groups: ['萬', '億'] },
 }
 
-/** Chinese LCIDs: zh-CN, zh-Hans, zh-SG; zh-TW, zh-HK, zh-MO, zh-Hant. */
-const SIMPLIFIED_LCIDS = new Set([0x804, 0x4, 0x1004])
-const TRADITIONAL_LCIDS = new Set([0x404, 0xc04, 0x1404, 0x7c04])
+/** The Chinese locales of a `[$-…]` tag, by LCID and by name. */
+const SIMPLIFIED_LOCALES = new Set<number | string>([
+  ...[0x804, 0x4, 0x1004],
+  ...['zh-cn', 'zh-hans', 'zh-sg'],
+])
+const TRADITIONAL_LOCALES = new Set<number | string>([
+  ...[0x404, 0xc04, 0x1404, 0x7c04],
+  ...['zh-tw', 'zh-hk', 'zh-mo', 'zh-hant'],
+])
+
+const LITERAL = /"[^"]*"|\\./g
+const LITERAL_DIGIT = 0xe000
+
+/** The pattern with the digits of its literals as private-use characters, which no numeral replaces. */
+export function hideLiteralDigits(pattern: string): string {
+  return pattern.replace(LITERAL, (literal) =>
+    literal.replace(/\d/g, (digit) => String.fromCharCode(LITERAL_DIGIT + Number(digit))),
+  )
+}
+
+export function showLiteralDigits(text: string): string {
+  return text.replace(/[\ue000-\ue009]/g, (mark) => String(mark.charCodeAt(0) - LITERAL_DIGIT))
+}
 
 /** The pattern with quoted literals and `\x` escapes removed. */
 export function bareFormat(pattern: string): string {
-  return pattern.replace(/"[^"]*"|\\./g, '')
+  return pattern.replace(LITERAL, '')
 }
 
-function numeralsFor(pattern: string): Numerals | null {
-  const code = bareFormat(pattern)
+function numeralsFor(section: string): (Numerals & { readonly date: boolean }) | null {
+  const code = bareFormat(section)
   const kind = /\[DBNum([12])\]/i.exec(code)?.[1]
   if (kind === undefined) return null
-  // every section General, with no digit placeholders or date codes beside it
-  const sections = code.split(';').map((section) => section.replace(/\[[^\]]*\]/g, ''))
-  if (!sections.every((section) => /general/i.test(section))) return null
-  if (sections.some((section) => /[0#?ymdhs]/i.test(section.replace(/general/gi, '')))) {
-    return null
-  }
-  const locale = /\[\$[^\]-]*-([0-9a-f]+)\]/i.exec(code)?.[1]
-  const lcid = locale === undefined ? 0x804 : parseInt(locale, 16) & 0xffff
-  const table = SIMPLIFIED_LCIDS.has(lcid)
+  // General or a date, with no digit placeholders beside it
+  const general = /general/i.test(code)
+  const rest = code.replace(/\[[^\]]*\]|general/gi, '')
+  const date = /[ymdhs]/i.test(rest)
+  // a year of two digits is read digit by digit, which the text alone does not tell
+  if (general === date || /[0#?]|(?<!y)yy?(?!y)/i.test(rest)) return null
+  const tag = /\[\$[^\]-]*-([^\]]*)\]/.exec(code)?.[1]?.toLowerCase() ?? '804'
+  const locale = /^[0-9a-f]+$/.test(tag) ? parseInt(tag, 16) & 0xffff : tag
+  const table = SIMPLIFIED_LOCALES.has(locale)
     ? SIMPLIFIED
-    : TRADITIONAL_LCIDS.has(lcid)
+    : TRADITIONAL_LOCALES.has(locale)
       ? TRADITIONAL
       : null
-  return table ? table[kind === '1' ? 1 : 2] : null
+  return table ? { ...table[kind === '1' ? 1 : 2], date } : null
+}
+
+/** A number of a date: a year and a leading zero digit by digit, and twelve with no "one" before the ten. */
+function readDatePart(digits: string, numerals: Numerals): string {
+  if (digits.length > 2 || (digits.length === 2 && digits[0] === '0'))
+    return [...digits].map((digit) => numerals.digits[Number(digit)]).join('')
+  return readInteger(digits, numerals).replace(/^一十/, '十')
 }
 
 /** An integer's digits read out: units within each four digits, the ten-thousand and hundred-million units between them. */
@@ -82,14 +109,14 @@ function readInteger(digits: string, numerals: Numerals): string {
 }
 
 /**
- * The text Excel shows for `formatted` (numfmt's output of `pattern`) when the pattern
- * is a Chinese [DBNum1]/[DBNum2] General format; null when it is not one, so the caller
- * keeps the formatted text.
+ * The text Excel shows for `formatted` (numfmt's output under `section`) when that section
+ * is a Chinese [DBNum1]/[DBNum2] General or date format; null when it is not one, so the
+ * caller keeps the formatted text.
  */
-export function chineseNumerals(pattern: string, formatted: string): string | null {
-  if (!/dbnum/i.test(pattern)) return null
-  const numerals = numeralsFor(pattern)
-  if (numerals === null || /e/i.test(formatted.replace(/[^\dEe.+-]/g, ''))) return null
+export function chineseNumerals(section: string, formatted: string): string | null {
+  const numerals = numeralsFor(section)
+  if (numerals?.date) return formatted.replace(/\d+/g, (part) => readDatePart(part, numerals))
+  if (numerals === null || /\de[+-]?\d/i.test(formatted)) return null
   return formatted.replace(
     /(\d+)(?:\.(\d+))?/g,
     (_, whole: string, decimals: string | undefined) =>

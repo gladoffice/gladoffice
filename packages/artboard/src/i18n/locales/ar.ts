@@ -3424,6 +3424,8 @@ export default {
   'No problems found': 'لم يُعثر على مشكلات',
   'The design could not be checked': 'تعذّر فحص التصميم',
   Fix: 'إصلاح',
+  Error: 'خطأ',
+  Warning: 'تحذير',
   'Text does not fit its box': 'مربع النص لا يتسع للنص',
   'Letters are too far apart': 'تباعد الأحرف كبير جدًا',
   'Text runs off the page': 'النص يتجاوز حدود الصفحة',
@@ -3532,4 +3534,6 @@ export default {
   'Choose at most {count} photos at a time.': 'الحد الأقصى للصور في المرة الواحدة: {count}.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'لم يُلتقط إيقاع منتظم في الموسيقى، لذا تتبدّل الصور على فترات متساوية.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'لا يستطيع هذا المتصفح رسم بعض تأثيرات التمويه والظلال وتغييرات الألوان في الفيديو، لذا فهي مفقودة. يستطيع Chrome وEdge وFirefox ذلك.',
 } satisfies Record<keyof typeof en, string>

@@ -30,7 +30,9 @@ interface Drawn {
 /** `el` shows the picture, with the mark; alt text from its description, or kept for a change. */
 export function takeGenerated(el: ImageElement, picture: Drawn): void {
   const { src, aspect, prompt, changed, by, model } = picture
+  const { alt } = el
   takePicture(el, src, aspect)
+  if (changed && alt) el.alt = alt
   if (!changed) {
     const letters = [...prompt.replace(/\s+/g, ' ').trim()]
     while (letters.join('').length > ALT_LENGTH) letters.pop()

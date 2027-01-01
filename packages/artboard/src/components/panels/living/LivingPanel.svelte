@@ -179,6 +179,7 @@
     <section class="row" data-living-masks>
       <h3 class="label">{t('Masks')}</h3>
       <Segmented
+        label={t('Masks')}
         value={(session.tool === 'sun' || !session.tool ? '' : session.channel) as MaskChannel}
         onChange={pickChannel}
         options={CHANNELS.map((c) => ({
@@ -265,8 +266,7 @@
           class="btn"
           data-living-place-sun="row"
           aria-pressed={session.tool === 'sun'}
-          onclick={() => (session.tool = session.tool === 'sun' ? null : 'sun')}
-          >{t('Place sun')}</button
+          onclick={(e) => void session.placeSun(e, id)}>{t('Place sun')}</button
         >
       {/if}
     </section>

@@ -20,7 +20,9 @@ test('Clef from here changes the staff that was right-clicked, from that bar on'
   await openFile(page, path)
   const music = await editor(page, 'music')
   const system = music.locator('.music-system-svg').first()
-  const heads = system.locator('[data-track="cello"] .vf-notehead')
+  // a head's press target, one staff space high around its line: the glyph's own box is the
+  // music font's, four staves tall, and Firefox places that a few pixels off
+  const heads = system.locator('[data-track="cello"] .vf-notehead + rect')
   await expect(heads).toHaveCount(3, { timeout: 60_000 })
   await expect(system.locator('.vf-clef')).toHaveCount(2)
   const place = async (bar: number) => (await heads.nth(bar).boundingBox())!
@@ -33,7 +35,7 @@ test('Clef from here changes the staff that was right-clicked, from that bar on'
   await music.getByRole('menuitemradio', { name: 'Tenor clef' }).click()
   await expect(system.locator('.vf-clef')).toHaveCount(3)
   // the B stands on the middle line in the treble clef and eight steps, a staff's height, higher
-  // in the tenor clef; a note head's own box is the music font's, four staves tall; within half a step
+  // in the tenor clef; within half a step
   const [first, moved, after] = [await place(0), await place(1), await place(2)]
   const staff = (await system.locator('.vf-stave').first().boundingBox())!
   expect(Math.abs(first.y - moved.y - staff.height)).toBeLessThan(staff.height / 16)

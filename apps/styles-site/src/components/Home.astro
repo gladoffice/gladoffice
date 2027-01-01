@@ -23,6 +23,7 @@ import {
   type SiteLang,
 } from '../lib/data'
 import { pageOf, type Subcategory } from '../lib/browse'
+import { withNote } from '../lib/meta-description'
 import { fill, occasionStrings, plural, stringsFor } from '../lib/strings'
 import { breadcrumbJsonLd, collectionJsonLd } from '../lib/seo'
 import { listCard } from '../lib/share.mjs'
@@ -84,9 +85,8 @@ const title = favourites
     : page > 1
       ? `${s.homeTitle} · ${pageLabel} · GladOffice`
       : `${s.homeTitle} · GladOffice`
-/** a further page's own sentence, with the full stop the description's language writes */
-const ofPages = (text: string) =>
-  page === 1 ? text : text.endsWith('。') ? `${text}${pageLabel}。` : `${text} ${pageLabel}${text.endsWith('।') ? '।' : '.'}`
+/** a further page's own sentence, after its description */
+const pageNote = page > 1 ? pageLabel : ''
 const description = favourites
   ? s.favouritesDescription
   : sub
@@ -96,13 +96,13 @@ const description = favourites
       family: family!.name,
     })
   : familyId
-    ? ofPages(fill(s.familyDescription, { count: listed.length.toLocaleString(lang), name: family!.name }))
-    : ofPages(fill(s.homeDescription, { count }))
+    ? fill(s.familyDescription, { count: listed.length.toLocaleString(lang), name: family!.name })
+    : fill(s.homeDescription, { count })
 const familyHref = family && familyLink(lang, family.id)
 const jsonLd = favourites ? [] : [
   ...collectionJsonLd({
     name: title,
-    description,
+    description: withNote(description, pageNote),
     url: absolute(pathIn(lang)),
     lang,
     site: absolute('/'),
@@ -135,6 +135,7 @@ const share = favourites ? undefined : shareImage(
   pathIn={pathIn}
   title={title}
   description={description}
+  descriptionNote={pageNote}
   bodyClass="home"
   home
   noindex={favourites}

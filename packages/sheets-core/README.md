@@ -13,8 +13,8 @@ here rather than in the upstream engine `packages/xlsx-gateway`, which it builds
 The entries that matter; `package.json` lists them all.
 
 `@gladoffice/sheets-core/accessibility` ([document-accessibility.md](../../docs/spec/document-accessibility.md),
-Part E) is the accessibility check of a workbook; `workbook-texts` and `workbook-compares`
-([translate-document.md](../../docs/spec/translate-document.md), Workbooks) give the texts a translation
+Part E) is the accessibility check of a workbook; `workbook-texts`, `workbook-compares` and
+`formula-reads` ([translate-document.md](../../docs/spec/translate-document.md), Workbooks) give the texts a translation
 changes and those it must leave; `region-formats` and `region-input`
 ([spreadsheet.md](../../docs/spec/editors/spreadsheet.md), Region formats) follow the Region; `chart-series`
 and `data-validation` are those two ops.
@@ -32,11 +32,6 @@ Icon sets and thresholds):
 - `iconSetConfigs(iconType, ascending, reverse)`: the editor's best-first icon chain from a
   file's ascending thresholds; the file reader and `cfScaleRule` both use it.
 - `defaultIconThresholds(iconSet)`: Excel's even percent split.
-
-`@gladoffice/sheets-core/accessibility` is the workbook checker
-([document-accessibility.md](../../docs/spec/document-accessibility.md), Part E). `./workbook-texts`,
-`./workbook-compares` and `./formula-reads` are what Translate document reads and writes of a
-workbook ([translate-document.md](../../docs/spec/translate-document.md), Workbooks).
 
 `@gladoffice/sheets-core/film-table` ([data-film.md](../../docs/spec/data-film.md), The table):
 `filmTable(grid, options)` reads cells as names, periods and a value for each pair, for a chart

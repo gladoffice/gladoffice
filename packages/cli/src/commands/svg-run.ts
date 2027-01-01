@@ -32,6 +32,7 @@ import { inPlaceOutput } from '../in-place-output'
 import { svgAssetLibrary, type SvgAssetFiles } from '../resources'
 import { findBrowser } from '../formats/diagrams'
 import { pictureBrowser } from '../formats/image-browser'
+import { svgScriptRunner } from '../formats/svg-record'
 import { svgTracer } from '../formats/svg-trace'
 import { opFailure, opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
@@ -240,6 +241,7 @@ async function apply(
           inlineImportFiles(inlinePictureSources(some, ctx, null, 'href'), ctx),
           tracer,
           readVectorPages,
+          svgScriptRunner(ctx),
         )
       } catch (err) {
         if (!(err instanceof PictureSourceError || err instanceof ImportFileError)) throw err
@@ -496,13 +498,17 @@ export async function exportFile(
       import('../formats/svg-export'),
       import('../formats/svg-fonts'),
     ])
-    const { text, missing } = await svgText(project, flagString(args, 'text'), ctx.env)
+    const {
+      project: written,
+      text,
+      missing,
+    } = await svgText(project, flagString(args, 'text'), ctx.env)
     if (missing.length)
       ctx.warn({
         code: 'fonts_not_embedded',
         message: `kept as font names, so other devices may show another font: ${missing.join(', ')}`,
       })
-    const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd, text)
+    const bytes = await optimizedFile(written, flagString(args, 'svgo'), ctx.cwd, text)
     await write(output, bytes)
     return {
       summary: `exported ${basename(path)} as an optimized SVG to ${basename(output)} (${bytes.length} bytes)`,
@@ -537,7 +543,9 @@ export async function exportFile(
       },
     )
   const size = exportSize(project, { width, height, scale })
-  const svg = await frameMarkup(project, time, background)
+  const { withEmbeddedFonts } = await import('../formats/svg-fonts')
+  const drawn = await withEmbeddedFonts(project, ctx.env)
+  const svg = await frameMarkup(drawn.project, time, background, drawn.fontCss)
   // with a cap a WebP steps its quality down, then tries lossless (Samples, (e))
   const qualities =
     format === 'webp' && maxBytes !== undefined ? [...WEBP_QUALITY_STEPS] : [WEBP_QUALITY]

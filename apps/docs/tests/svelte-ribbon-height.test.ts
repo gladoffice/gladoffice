@@ -105,6 +105,17 @@ it.each(['manual', 'automatic'] as const)(
   },
 )
 
+it('draws the letters of its icons where they belong in a right-to-left interface', async () => {
+  view = mountNativeRibbon(editor, 'ar')
+  view.container.dir = 'rtl'
+  view.container.querySelector<HTMLButtonElement>('[data-ribbon-tab="insert"]')!.click()
+  await settle()
+  const pi = [...view.container.querySelectorAll('svg text')].find(
+    (letter) => letter.textContent?.trim() === 'π',
+  )!
+  expect(getComputedStyle(pi).direction).toBe('ltr')
+})
+
 it('keeps wrapped Home fold launchers in a content-sized band and restores their commands', async () => {
   const onFind = vi.fn()
   view = mountNativeRibbon(editor, 'en', { onFind })

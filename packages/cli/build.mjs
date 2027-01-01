@@ -35,7 +35,12 @@ import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { carriedPackages, requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
-import { bundleCodePage, bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
+import {
+  bundleCodePage,
+  bundleDesignPage,
+  bundleSiteRuntime,
+  bundleSvgRecordPage,
+} from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
 import { PDF_FALLBACK_FAMILIES } from './src/bundled-font-families.mjs'
 
@@ -101,6 +106,41 @@ const noZhTw = {
           : `${NOT_IN_CLI}\nexport const Converter = missing`,
       loader: 'js',
     }))
+  },
+}
+
+/**
+ * Modules the chunks would carry and no command runs (docs/spec/architecture.md, The
+ * gladoffice npm package; tests/dist.test.ts):
+ * - the Docs and SVG Vector editors' dictionaries beside English: the CLI speaks English. The
+ *   stub throws, which both editors' loaders take for a failed download;
+ * - node-fetch, tesseract.js's fallback for a Node without fetch.
+ */
+const EDITOR_DICTIONARY =
+  /[\\/](docs-core[\\/]src[\\/]i18n[\\/](ai|app|editor|ribbon|table)|apps[\\/]svg[\\/]src[\\/]i18n)[\\/][a-z][a-z](-TW)?\.ts$/
+const notRun = {
+  name: 'not-run',
+  setup(b) {
+    b.onLoad({ filter: EDITOR_DICTIONARY }, (args) =>
+      basename(args.path) === 'en.ts'
+        ? undefined
+        : { contents: "throw new Error('the gladoffice CLI speaks English')", loader: 'js' },
+    )
+    b.onResolve({ filter: /^node-fetch$/ }, () => ({ path: 'node-fetch', namespace: 'not-run' }))
+    b.onLoad({ filter: /.*/, namespace: 'not-run' }, () => ({
+      contents: "throw new Error('Node has fetch')",
+      loader: 'js',
+    }))
+  },
+}
+
+// lucide's `main` is a CommonJS table of every icon, held beside the ES icons the drawings'
+// catalogue imports: one build for both. Not an alias: that would take lucide's subpaths too.
+const LUCIDE = join(repo, 'node_modules/lucide/dist/esm/lucide.mjs')
+const lucideOnce = {
+  name: 'lucide-once',
+  setup(b) {
+    b.onResolve({ filter: /^lucide$/ }, () => ({ path: LUCIDE, sideEffects: false }))
   },
 }
 
@@ -361,6 +401,11 @@ export function esbuildOptions() {
     },
     banner: { js: CHUNK_BANNER },
     jsx: 'automatic',
+    // names stay: a stack trace in a bug report still says where
+    minifyWhitespace: true,
+    minifySyntax: true,
+    // Node reads a module as UTF-8: a Chinese character stays 3 bytes, not a 6-byte escape
+    charset: 'utf8',
     // third-party licenses go to THIRD-PARTY-LICENSES.txt (below), not into the bundle
     legalComments: 'none',
     metafile: true,
@@ -390,7 +435,7 @@ export function esbuildOptions() {
       // the image editor's dialogs, which the adjustments load in the app only
       '.svelte': 'empty',
     },
-    plugins: [rawText, assetUrl, eagerGlobs, noZhTw, jszipOnUse],
+    plugins: [rawText, assetUrl, eagerGlobs, noZhTw, notRun, lucideOnce, jszipOnUse],
   }
 }
 
@@ -483,6 +528,8 @@ async function bundle() {
   writeFileSync(join(dist, 'design-page.js'), designPage.code)
   // the code layer's page, which that page frames for --run-code (src/code-page.ts)
   writeFileSync(join(dist, 'code-page.js'), await bundleCodePage())
+  // the page that runs a drawing's own script for svg apply's recordScript (same file)
+  writeFileSync(join(dist, 'svg-record-page.js'), await bundleSvgRecordPage())
   // the website runtimes that page names: the fly-through runtimes and the 3D model viewer, one
   // self-contained module each, which the HTML export writes into a site (src/resources.ts)
   const runtimes = join(dist, 'site-runtimes')

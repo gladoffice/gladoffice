@@ -166,7 +166,9 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       }))
     }
     if (!WRITTEN.has(node.type!)) {
-      const words = node.attrs?.text ?? node.attrs?.base
+      const { text, base, rt } = node.attrs ?? {}
+      // a phonetic guide as Word writes it in plain text: the reading in brackets after its text
+      const words = text ?? (rt ? `${base}(${rt})` : base)
       const out = words
         ? [{ type: 'text', text: String(words), marks: node.marks }]
         : written(node.content ?? []).flatMap((each) => each.out)

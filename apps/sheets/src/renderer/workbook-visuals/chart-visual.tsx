@@ -250,7 +250,8 @@ export function ChartVisual({
     : populatedIdx
   const isArea = types.includes('areaChart') && !types.includes('barChart')
   const isLine =
-    (types.includes('lineChart') && !types.includes('barChart')) ||
+    ((types.includes('lineChart') || types.includes('stockChart')) &&
+      !types.includes('barChart')) ||
     (isCombo && comboBars.length === 0)
   const isRadar = types.includes('radarChart') && !types.includes('barChart')
   // General says that the file's categories are numbers, which take the Region's marks; a range
@@ -434,6 +435,8 @@ export function ChartVisual({
             categoryHidden={categoryAxisHidden}
             lineMarkers={chart.lineMarkers}
             dispBlanksAs={chart.dispBlanksAs}
+            // a change of type writes a plot without them
+            rangeMarks={!pendingEdit?.chartType}
             textBox={textBox}
             categoryAxis={categoryAxisText}
             plotAreaFill={plotAreaFill}

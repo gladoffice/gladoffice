@@ -8,7 +8,7 @@ import type { HostedFace } from './hosted'
  */
 export function fontFaceRule(
   family: string,
-  face: HostedFace,
+  face: Omit<HostedFace, 'file' | 'sha256'>,
   ranges: string[],
   src: string,
 ): string {

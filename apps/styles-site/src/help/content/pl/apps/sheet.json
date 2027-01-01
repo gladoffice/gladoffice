@@ -117,7 +117,7 @@
           "text": "Drukuj i Eksportuj PDF obejmują do 50,000 komórek naraz; dla większych arkuszy ustaw Obszar wydruku."
         },
         {
-          "text": "Plik tekstowy mający ponad 250 000 komórek zapisuje wpisane wartości oraz wstawione lub usunięte wiersze i kolumny. Po dodaniu formuły, wypełnieniu zakresu lub przeniesieniu komórek zapisz go jako `.xlsx`."
+          "text": "Sortowanie, przenoszenie komórek i usuwanie duplikatów w skoroszycie mającym ponad 50 000 komórek wymaga wczytania go w całości, co aplikacja proponuje do 250 000 komórek. Skoroszytu tej wielkości z formułami nie można w ten sposób przestawiać i aplikacja o tym informuje. Plik tekstowy mający ponad 250 000 komórek zapisuje wpisane wartości, wypełnione obszary, wyniki formuł, komórki przeniesione w obrębie arkusza oraz wstawione lub usunięte wiersze i kolumny. Po wycięciu do innego arkusza lub z niego albo przy formule, która wypełnia kilka komórek lub czyta całe kolumny, zapisz go jako `.xlsx`."
         },
         {
           "text": "W arkuszu, którego dane po rozpakowaniu są większe niż 64 MiB, nie można zapisać wstawiania, usuwania ani sortowania wierszy. Aplikacja informuje o tym i zostawia plik bez zmian."

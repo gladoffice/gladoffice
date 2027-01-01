@@ -64,18 +64,19 @@ async function saves(played: string, ...steps: (string[] | ((list: TextElement) 
   }
   const bytes = zipSync(zip)
   const { doc, source } = await importPptx(bytes)
-  let base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+  const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+  let last: Uint8Array = bytes
   const list = doc.pages[0]!.elements.at(-1) as TextElement
   expect(list.text).toBe('One\nTwo\nThree')
   let said: string[] = []
   for (const step of steps) if (!Array.isArray(step)) step(list)
   for (const lines of texts) {
     list.text = lines.join('\n')
-    const { notice, ...saved } = await savePptxOnto(doc, base)
-    said = notice.map((n) => `${n.kind} ${n.element}`)
-    base = { ...saved, snapshot: structuredClone(doc) }
+    const saved = await savePptxOnto(structuredClone(doc), base)
+    said = saved.notice.map((n) => `${n.kind} ${n.element}`)
+    last = saved.bytes
   }
-  const parts = unzipSync(base.bytes)
+  const parts = unzipSync(last)
   const slide = strFromU8(parts[SLIDE]!)
   const lines = texts.at(-1)!
   expect([...slide.matchAll(/<a:t>(\w+)<\/a:t>/g)].map((m) => m[1]).slice(-lines.length)).toEqual(
@@ -112,10 +113,14 @@ it('a paragraph added to a list that builds by paragraph leaves the timing as it
   expect(said).toEqual(['animation-effect paragraph'])
 })
 
-it('a paragraph brought back after a save without it has no effect, and the save says so', async () => {
-  const { timing, said } = await saves(TIMING, ['One', 'Two'], ['One', 'Two', 'Three'])
-  expect(timing).toBe(TIMING.replace(THIRD, ''))
-  expect(said).toEqual(['animation-effect paragraph'])
+it.each([
+  ['one of several effects', TIMING],
+  ['the only effect', LAST],
+])('a paragraph brought back after a save without it has %s again', async (_what, played) => {
+  // the first paragraph typed anew, so the shape is another than the file's
+  const { timing, said } = await saves(played, ['Uno', 'Two'], ['Uno', 'Two', 'Three'])
+  expect(timing).toBe(played)
+  expect(said).toEqual([])
 })
 
 it('an effect goes with its paragraph as a whole: what it does to the whole shape after, its sound, and in a click sequence', async () => {
@@ -136,12 +141,6 @@ it('an effect goes with its paragraph as a whole: what it does to the whole shap
   expect(saved.timing).toBe(played('', first))
   expect(saved.parts[SOUND]).toBeUndefined()
   expect(strFromU8(saved.parts[RELS]!)).not.toContain('rId90')
-})
-
-it('a list that lost its only effect with a paragraph says so when the paragraph is back', async () => {
-  const { timing, said } = await saves(LAST, ['One', 'Two'], ['One', 'Two', 'Three'])
-  expect(timing).toBeUndefined()
-  expect(said).toEqual(['animation-effect paragraph'])
 })
 
 it('the main sequence goes with its only effect when a sound keeps the timing', async () => {

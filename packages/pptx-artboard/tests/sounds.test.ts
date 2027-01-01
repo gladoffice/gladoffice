@@ -202,9 +202,11 @@ describe('sounds in PowerPoint files', () => {
     const { doc, source } = await importPptx(bytes)
     const snapshot = structuredClone(doc)
     delete doc.pages[0]!.transitionSound
-    const first = await savePptxOnto(doc, { bytes, source, snapshot })
-    expect(wavs(first.bytes)).toEqual([])
-    const saved = await savePptxOnto(snapshot, { ...first, snapshot: doc })
+    const base = { bytes, source, snapshot }
+    expect(wavs((await savePptxOnto(doc, base)).bytes)).toEqual([])
+    const back = structuredClone(snapshot)
+    back.pages[0]!.transition = { effect: 'push', duration: 500 }
+    const saved = await savePptxOnto(back, base)
     expect((await slides(saved.bytes))[0]).toContain('<p:stSnd loop="1">')
     expect(files(saved.bytes)[wavs(saved.bytes)[0]!]).toEqual(bell)
   })

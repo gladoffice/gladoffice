@@ -57,6 +57,10 @@ its line`
   beside a SET field is edited like any other; the field stays with the value it sets.
   So is a paragraph of form fields nobody filled in (`tdf149507`): `form fields nobody filled in are
 an empty line, not a chip` in `packages/docx-engine/tests/field-display.test.ts`.
+  So is a custom or built-in property without a value (`DOCPROPERTY`; `same_as_previous_numbering`,
+  `DOCPROP_builtin`): `a document property without a value is an empty line, not a chip` there. The
+  text "Error! Unknown document property name." in Word's PDF is Word updating a header's fields as it
+  prints; the result stored in the file is shown.
 - A Phonetic Guide written as an EQ field, as the older formats do (`EQ \* jc0 \* hps16 \o(\s\up
 19(reading),text)`), shows its reading over its text and keeps its field (`tdf138779`): `a phonetic
 guide written as an EQ field is one run that keeps its field` in
@@ -834,7 +838,10 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - A paragraph whose mark is deleted but whose text stays joins the next paragraph in the final
   views: its text and the next paragraph's text run on in one line (`22-accept-across`:
   "Four.Five eight.", `CZ002-Multi-Paragraphs-Mod`: "Video.When.You.To."). List items keep their
-  own lines. One whose text is all deleted as well leaves no trace (`RP045`).
+  own lines. One whose text is all deleted as well leaves no trace (`RP045`), and between two such
+  paragraphs it carries the join on (`tdf141660`): `deleted paragraphs between two joined ones carry
+the join on` in `packages/docs-core/tests/word-fidelity-render.test.ts`, `a paragraph whose mark is
+deleted runs on into the next one in the final views` in `apps/docs/tests/track-changes-views-css.test.ts`.
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
 - **Paragraph marks.** Word tracks a paragraph's mark, which is its **end**, apart from its text:
@@ -1546,6 +1553,25 @@ cell has no frame`, `a paragraph's frame fills in from its style`, `a frame plac
 the margin takes its Y from the pagination`, `paragraphs in a row with the same frame are one frame,
 and the text clears the lowest`, `a changed paragraph keeps its own w:framePr, without its style's`,
 `typing keeps the decorations as they are; new markup of the paragraph makes them anew`.
+
+## 19. Pictures of the page background
+
+`w:background` with a `v:fill` of type `tile` (a texture) or `frame` (a picture) draws that picture
+over the page colour on every page, margins included (`glad/page-picture.ts`). Word repeats both from
+the page's top left corner. A texture has its own size in inches: a 128 px JPEG at 75 dpi is a tile of
+163.8 px (`background_-_texture`); without a resolution in the file the pixels are the size. A
+picture is drawn one pixel to a pixel of the device, whatever its resolution: in Word's PDF, made at
+600 dpi, 1384 px are 221 px at 96 dpi (inferred from `a3711f93`, the one such file). Ours takes the screen's 96 dpi everywhere, so the
+preview and the PDF show what the page shows, and its motif is larger than in Word's PDF. The
+canvas, the page thumbnails, the print preview and the PDF show it. On the canvas the pages are one
+sheet, so a tile goes on over the gap between two pages; the preview and the PDF start each page
+anew. A pattern fill is not drawn. Choosing a page colour takes the picture away, and Undo brings it
+back; any other edit keeps it in the file.
+
+Tests: `packages/docx-engine/tests/page-picture.test.ts`: `the picture of the page background is
+read, a pattern is not`, `a page colour takes the place of the picture, and an edit keeps it`, `a tile
+is as wide as the picture at its own resolution`; `apps/docs/tests/svelte-pagination-preview.test.ts`:
+`Docs preview draws the page picture on every page at its own size`.
 
 ## Harness results
 

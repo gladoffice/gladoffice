@@ -101,7 +101,10 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
     extensions: [
       ...extensions.map((extension) => {
         if (extension.name === 'starterKit')
-          return extension.configure({ document: false, link: { openOnClick: false } })
+          return extension.configure({
+            document: false,
+            link: { openOnClick: false, defaultProtocol: 'https' },
+          })
         // drawn by the browser, without KaTeX's own styles and fonts
         if (/^(?:block|inline)Math$/.test(extension.name))
           return extension.configure({ katexOptions: { output: 'mathml', throwOnError: false } })

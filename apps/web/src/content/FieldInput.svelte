@@ -68,9 +68,10 @@
   )
   let word = $state('')
   function addWord() {
-    const text = word.trim()
+    // several at once when they were pasted, or typed with a comma of another script
+    const added = word.split(/[,，،、]/).flatMap((each) => each.trim() || [])
     word = ''
-    if (text) onchange([...items, text])
+    if (added.length) onchange([...items, ...added])
   }
   // what stands in the box is a word too for a save
   const flushWord = async () => addWord()
@@ -137,6 +138,18 @@
     next.splice(i + by, 0, ...next.splice(i, 1))
     onchange(next)
   }
+  /** the items stay where they are and get each other's values: the focus goes with the value */
+  async function moveItem(i: number, by: -1 | 1, button: HTMLElement) {
+    move(i, by)
+    await tick()
+    const item = button.closest('.item')
+    const moved = by < 0 ? item?.previousElementSibling : item?.nextElementSibling
+    const [up, down] = moved?.querySelectorAll<HTMLButtonElement>(':scope > .tools button') ?? []
+    ;(by < 0 ? [up, down] : [down, up]).find((each) => each?.disabled === false)?.focus()
+  }
+  /** a held Enter presses again and again, and at the end the focus is on the way back */
+  const onePress = (event: KeyboardEvent) =>
+    event.repeat && event.key === 'Enter' && event.preventDefault()
   const empty = () =>
     newValues([{ ...single, name: 'one' }], localNow()).one ??
     (field.type === 'boolean' ? false : '')
@@ -355,14 +368,19 @@
           onchange={(next) => onchange(items.map((each, k) => (k === i ? next : each)))}
         />
         <div class="tools">
-          <button type="button" class="button" disabled={i === 0} onclick={() => move(i, -1)}
-            >{t('moveUp')}</button
+          <button
+            type="button"
+            class="button"
+            disabled={i === 0}
+            onkeydown={onePress}
+            onclick={(event) => void moveItem(i, -1, event.currentTarget)}>{t('moveUp')}</button
           >
           <button
             type="button"
             class="button"
             disabled={i === items.length - 1}
-            onclick={() => move(i, 1)}>{t('moveDown')}</button
+            onkeydown={onePress}
+            onclick={(event) => void moveItem(i, 1, event.currentTarget)}>{t('moveDown')}</button
           >
           <button
             type="button"
@@ -691,6 +709,7 @@
   }
   .tools > input[type='text'] {
     flex: 1;
+    min-width: 0;
   }
   textarea {
     field-sizing: content;

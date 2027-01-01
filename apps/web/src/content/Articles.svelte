@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { inputFiles } from '@gladoffice/platform/browser'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import type { Collection } from '@gladoffice/site-content/config'
   import type { Draft } from '@gladoffice/site-content/drafts'
@@ -20,17 +21,18 @@
     sortRows,
     type Row,
   } from '@gladoffice/site-content/list'
-  import { isArticles, placesOf } from '@gladoffice/site-content/places'
+  import { isArticles, placesOf, takesFiles } from '@gladoffice/site-content/places'
   import { inView } from '@gladoffice/ui/in-view'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
-  import { Ellipsis, Plus, Rows3, Search, Table2 } from 'lucide'
+  import { Ellipsis, FileUp, Plus, Rows3, Search, Table2 } from 'lucide'
   import { tick, untrack } from 'svelte'
   import { currentLang } from '../i18n/runtime.svelte'
   import { askConfirm, askText } from '../lib/dialogs.svelte'
   import { notify } from '../lib/notices.svelte'
-  import { addressOf, draftPlace, sayFailure, type Site } from './site.svelte'
+  import { addressOf, ARTICLE_FILES, draftPlace, sayFailure, type Site } from './site.svelte'
   import { stateNames, t, type EntryState } from './strings'
   import Thumbnail from './Thumbnail.svelte'
 
@@ -46,12 +48,18 @@
     writeLocalPref(TABLE, String(asTable))
   }
 
-  let query = $state('')
-  let only = $state<'all' | 'live' | 'draft' | 'changed'>('all')
-  let by = $state(untrack(() => collection.view.by))
-  let descending = $state(untrack(() => collection.view.descending))
+  // Back from an article finds the list as it was
+  const was = untrack(() => (site.list?.name === collection.name ? site.list : undefined))
+  let query = $state(was?.query ?? '')
+  let only = $state<'all' | 'live' | 'draft' | 'changed'>(was?.only ?? 'all')
+  let by = $state(untrack(() => (was ?? collection.view).by))
+  let descending = $state(untrack(() => (was ?? collection.view).descending))
+  $effect(() => {
+    site.list = { name: collection.name, query, only, by, descending }
+  })
 
   const places = $derived(placesOf(collection))
+  const takes = $derived(takesFiles(collection))
   const articles = $derived(isArticles(collection))
   const columns = $derived(columnsOf(collection).filter((path) => path !== places.draft?.name))
   const entries = $derived(entriesIn(collection, site.content.paths()))
@@ -153,9 +161,15 @@
     site.left = undefined
     if (!left || !document.activeElement?.matches('h1, body')) return
     drawn = Math.max(drawn, shown.findIndex(({ href }) => href === address(left)) + 1)
+    await focusRow(address(left))
+  }
+  /** a row that is there, where the focus went with what had it */
+  async function focusRow(href: string | undefined) {
     await tick()
+    if (!document.activeElement?.matches('h1, body')) return
     const links = [...(element?.querySelectorAll<HTMLElement>('[data-content-row]') ?? [])]
-    links.find((each) => each.getAttribute('href') === address(left))?.focus()
+    const link = links.find((each) => each.getAttribute('href') === href)
+    ;(link ?? element?.querySelector('h1'))?.focus()
   }
 
   function address(entry: string, more: { from?: string | undefined; draft?: string } = {}) {
@@ -198,20 +212,23 @@
     descending = value === 'new'
   }
 
+  const seen = (path: string) => ({ path, base: site.content.shaOf(path) })
   async function remove(row: Row) {
+    // the files that were seen, whatever comes while the question stands
+    const own = Object.values(row.locales)
+    const changes = (own.length ? own : [row.path]).map(seen)
     const message = t('removeAsk', { title: row.title })
     if (!(await askConfirm({ message, confirm: t('removeConfirm') }))) return
-    const own = Object.values(row.locales)
+    const at = shown.findIndex(({ path }) => path === row.path)
+    const next = shown[at + 1] ?? shown[at - 1]
     try {
-      await site.save(
-        (own.length ? own : [row.path]).map((path) => ({ path, base: site.content.shaOf(path) })),
-        `Delete ${row.path}`,
-      )
+      await site.save(changes, `Delete ${row.path}`)
       for (const draft of ownPaths(row.path).flatMap((path) => site.draftsFor(path)))
         site.forget(draft)
       notify(() => t('removed', { title: row.title }), false)
+      await focusRow(next?.href)
     } catch (error) {
-      sayFailure(error)
+      sayFailure(error, row.title)
     }
   }
 
@@ -220,6 +237,10 @@
       row.path.slice(0, row.path.lastIndexOf('/') + 1),
       row.path.split('/').pop()!,
     ]
+    const languages = Object.entries(row.locales)
+    const olds = (languages.length ? languages : [['', row.path]]).map(
+      ([code, path]) => [code!, seen(path!)] as const,
+    )
     const stem = file.replace(/\.[^.]*$/, '')
     const name = await askText({
       title: t('renameTitle'),
@@ -235,25 +256,27 @@
       const made = localeOf(newEntryPath(collection, row.values, '', paths, name), collection).path
       const to = folder + made.split('/').pop()!
       if (to === row.path) return
-      const moves = Object.entries(row.locales).map(([code, path]) => [
-        path,
-        pathInLocale(to, code, collection),
-      ])
-      if (!moves.length) moves.push([row.path, to])
-      const changes = moves.map(async ([from, into]) => {
-        const was = (await site.content.read(from!))!
-        return [
-          { path: from!, base: was.sha },
-          { path: into!, content: was.text },
-        ]
+      const changes = olds.map(async ([code, old]) => {
+        const path = code ? pathInLocale(to, code, collection) : to
+        // one that is gone is a conflict of `old`
+        return [old, { path, content: (await site.content.read(old.path))?.text ?? '' }]
       })
       await site.save((await Promise.all(changes)).flat(), `Rename ${row.path} to ${to}`)
       const now = ownPaths(to)
       for (const [i, from] of ownPaths(row.path).entries()) await site.rename(from, now[i]!)
+      await focusRow(shown.find(({ path }) => path === to)?.href)
     } catch (error) {
-      sayFailure(error)
+      sayFailure(error, row.title)
     }
   }
+
+  function addFiles(files: File[]) {
+    if (!files.length) return
+    site.chosen = files
+    location.hash = addressOf({ ...site.place, at: collection.name, add: '1' })
+  }
+  const chooseFiles = async () =>
+    addFiles(await inputFiles({ accept: ARTICLE_FILES, multiple: true }))
 
   const newOne = (from?: string) => address('', { from, draft: crypto.randomUUID() })
   function actions(row: Shown) {
@@ -307,13 +330,36 @@
   />
 {/snippet}
 
-<div class="list" bind:this={element}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="list"
+  bind:this={element}
+  {@attach (node) => keepFocus(node)}
+  ondragover={(event) =>
+    takes && event.dataTransfer?.types.includes('Files') && event.preventDefault()}
+  ondrop={(event) => {
+    const files = [...(event.dataTransfer?.files ?? [])]
+    if (!takes || !files.length) return
+    event.preventDefault()
+    addFiles(files)
+  }}
+>
   <header>
     <h1 tabindex="-1">{collection.label}</h1>
     {#if collection.may.create}
-      <a class="button primary" href={newOne()} data-content-new
-        ><Icon icon={Plus} size={18} />{t(articles ? 'newArticle' : 'add')}</a
-      >
+      <div class="make">
+        {#if takes}
+          <button
+            type="button"
+            class="button"
+            onclick={() => void chooseFiles()}
+            data-content-add-files><Icon icon={FileUp} size={18} />{t('addFromFiles')}</button
+          >
+        {/if}
+        <a class="button primary" href={newOne()} data-content-new
+          ><Icon icon={Plus} size={18} />{t(articles ? 'newArticle' : 'add')}</a
+        >
+      </div>
     {/if}
   </header>
 
@@ -375,9 +421,14 @@
       </div>
     </div>
   {/if}
-  {#if reading && read < files.length}
-    <p class="visually-hidden" role="status">{t('reading', { done: read, total: files.length })}</p>
-  {/if}
+  <!-- there before its words, or they are not read -->
+  <p class="visually-hidden" role="status">
+    {#if reading && read < files.length}
+      {t('reading', { done: read, total: files.length })}
+    {:else if !shown.length && (entries.length || fresh.length)}
+      {t('nothingFound')}
+    {/if}
+  </p>
 
   {#if table && shown.length}
     <table data-content-list>
@@ -473,6 +524,11 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
+  }
+  .make {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
   .tools {
     display: flex;

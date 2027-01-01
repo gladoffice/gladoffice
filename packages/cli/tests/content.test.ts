@@ -68,6 +68,10 @@ it('gladoffice content lists, reads and writes entries', async () => {
   expect(found.detail.entries).toEqual([
     { path: 'posts/bread.md', title: 'Bread', values: { date: '2026-01-02' } },
   ])
+  // a search that nothing looks through is not passed over
+  const nowhere = await content('list', '--search', 'bre')
+  expect(nowhere.code).toBe(1)
+  expect(nowhere.stderr).toContain('--collection')
 
   expect(`${(await content('read', 'posts/bread.md')).stdout}\n`).toBe(bread)
   const read = (await content('read', 'posts/bread.md', '--json')).json().detail
@@ -172,6 +176,62 @@ it('what cannot be written is refused, and nothing is committed', async () => {
   const said = await content('write', 'posts/bread.md', '--values', values({ title: '' }))
   expect(said.stderr).toContain('title')
   expect(site.github.commits.size).toBe(commits)
+})
+
+it('a field inside a group is changed alone, and what cannot be changed stays at every depth', async () => {
+  const config = `i18n: { default: en, locales: [en, fr] }
+content:
+  - name: page
+    type: file
+    path: page.json
+    i18n: { scheme: fields }
+    fields:
+      - { name: title, type: string, localized: true }
+      - name: seo
+        type: object
+        fields:
+          - { name: label, type: string }
+          - { name: id, type: number, readonly: true }
+          - { name: more, type: object, fields: [{ name: a, type: string }, { name: b, type: string }] }
+      - name: links
+        type: object
+        list: true
+        fields: [{ name: url, type: string }, { name: id, type: number, readonly: true }]
+`
+  const page = {
+    title: { en: 'Bread', fr: 'Pain' },
+    seo: { label: 'old', id: 123, more: { a: '1', b: '2' }, own: true },
+    links: [
+      { url: '/a', id: 1 },
+      { url: '/b', id: 2, own: true },
+    ],
+  }
+  site.github.push({ '.pages.yml': config, 'page.json': JSON.stringify(page) })
+  const write = async (data: unknown) => {
+    const said = await content('write', 'page.json', '--values', values(data), '--json')
+    return { code: said.json().code, now: JSON.parse(site.github.files()['page.json']!) }
+  }
+  const change = { title: { en: 'Rye' }, seo: { label: 'new', more: { a: null } } }
+  const now = {
+    ...page,
+    title: { en: 'Rye', fr: 'Pain' },
+    seo: { ...page.seo, label: 'new', more: { b: '2' } },
+  }
+  expect((await write(change)).now).toEqual(now)
+  for (const [data, code] of [
+    [{ seo: { id: 5 } }, 'unsupported'],
+    [{ seo: { id: null } }, 'unsupported'],
+    [{ seo: null }, 'unsupported'],
+    [{ seo: { lable: 'x' } }, 'unknown_field'],
+    [{ title: { de: 'Brot' } }, 'unknown_field'],
+    [{ links: [{ url: '/new' }, now.links[1]] }, 'unsupported'],
+    [{ links: [{ url: '/a', id: 9 }, now.links[1]] }, 'unsupported'],
+  ] as const)
+    expect(await write(data), JSON.stringify(data)).toEqual({ code, now })
+  // a list as it was read: one item changed, moved, taken away and added
+  const [a, b] = now.links
+  for (const links of [[b, { ...a, url: '/c' }], [b], [{ url: '/new' }, b]])
+    expect((await write({ links })).now).toEqual({ ...now, links })
 })
 
 it('init shows what it found, writes it once, and never over a .pages.yml', async () => {

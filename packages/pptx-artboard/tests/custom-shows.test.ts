@@ -50,9 +50,14 @@ describe('custom slide shows', () => {
     const { doc, source } = await importPptx(bytes)
     const snapshot = structuredClone(doc)
     delete doc.customShows
-    const first = await savePptxOnto(doc, { bytes, source, snapshot })
+    const base = { bytes, source, snapshot }
+    const first = await savePptxOnto(doc, base)
     expect(readShowSetup(await openPptx(first.bytes)).customShow).toBeNull()
-    const saved = await savePptxOnto(snapshot, { ...first, snapshot: doc })
+    // another slide, so the shows are written again
+    const saved = await savePptxOnto(
+      { ...snapshot, pages: [...snapshot.pages, createPage()] },
+      base,
+    )
     expect(readShowSetup(await openPptx(saved.bytes))).toMatchObject({ customShow: 0, loop: true })
   })
 

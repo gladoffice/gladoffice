@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Download it",
-          "text": "Press **Download & storage** in the top bar. The desktop column offers an installer for Windows and two downloads for Linux, a `.deb` for Debian and Ubuntu and an AppImage for other systems, your own system first.",
+          "text": "Press **Download & storage** in the top bar. The desktop column offers an installer for Windows, a disk image for Macs with Apple silicon and two downloads for Linux, a `.deb` for Debian and Ubuntu and an AppImage for other systems, your own system first.",
           "src": [
             "docs/spec/shell.md › Install (Desktop downloads)",
             "apps/web/src/install-offer.ts DESKTOP_DOWNLOADS",
@@ -35,7 +35,7 @@
         },
         {
           "title": "On macOS",
-          "text": "The macOS app is a test build for Macs with Apple silicon and macOS 13 or later. Download `GladOffice-macos-arm64.dmg` from GladOffice’s releases on GitHub, open it and drag GladOffice to Applications. The app is not signed or notarized by Apple yet, so macOS blocks it the first time: open it once and close the warning with **Done**, not **Move to Trash**. Then, within about an hour, go to System Settings › Privacy & Security, choose **Open Anyway** and confirm.",
+          "text": "The macOS app is a test build for Macs with Apple silicon and macOS 13 or later. Open the downloaded `GladOffice-macos-arm64.dmg` and drag GladOffice to Applications. The app is not signed or notarized by Apple yet, so macOS blocks it the first time: open it once and close the warning with **Done**, not **Move to Trash**. Then, within about an hour, go to System Settings › Privacy & Security, choose **Open Anyway** and confirm.",
           "src": [
             "docs/spec/desktop.md › Unsigned macOS app",
             "docs/spec/shell.md › Install (Desktop downloads)"
@@ -61,10 +61,11 @@
           "src": ["docs/spec/desktop.md › What the app carries, Web-only features"]
         },
         {
-          "text": "The image editor’s **Smart Denoise** and speech recognition (**Transcribe speech…**, **Dictate**) do download their model from GladOffice’s site, the first time you use them.",
+          "text": "The image editor’s **Smart Denoise** and speech recognition (**Transcribe speech…**, **Dictate**) do download their model from GladOffice’s site, the first time you use them. For text recognition and speech recognition, the app offers a larger model that makes fewer mistakes, on a computer with enough free memory. The tool shows its size and downloads nothing until you agree; you can remove it again in Settings.",
           "src": [
-            "docs/spec/desktop.md › What the app carries (Two models on first use)",
-            "docs/spec/stt.md › Models"
+            "docs/spec/desktop.md › What the app carries (Two models on first use), Larger AI models",
+            "docs/spec/stt.md › Models",
+            "packages/cutout/src/larger.ts LARGER_MODELS"
           ]
         },
         {

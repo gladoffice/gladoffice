@@ -18,6 +18,7 @@ export default {
   generate: 'יצירה',
   cancel: 'ביטול',
   close: 'סגירה',
+  started: 'יוצר את התמונה…',
   working: 'יוצר את התמונה… {seconds} שנ׳. {provider} עשוי לחייב אותך גם אם תבטלו.',
   refused: '{provider} דחה את התיאור הזה לפי כללי התוכן שלו. שנו אותו ונסו שוב.',
   noPicture: '{provider} לא שלח תמונה. ייתכן שדחה את התיאור: שנו אותו ונסו שוב.',

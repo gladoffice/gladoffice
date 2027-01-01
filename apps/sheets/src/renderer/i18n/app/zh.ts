@@ -745,7 +745,7 @@ export const zh = {
   appRealExcelTable: '真实Excel表格',
   appGroupIllustrations: '插图',
   appPictures: '图片',
-  appPictureTypes: 'PNG、JPEG、GIF',
+  appPictureTypes: 'PNG、JPEG、GIF、WebP、AVIF',
   appShapes: '形状',
   appInsertShapeTitle: '在当前选区插入图形',
   ribbonShapeGroupLines: '线条',

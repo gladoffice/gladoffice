@@ -3,6 +3,7 @@
 // onto the original): it keeps the file as it was opened, and asks the page for the
 // pictures it needs (the page can draw SVG; a worker cannot).
 import { setRegionMark } from '@gladoffice/platform/region'
+import { unpackStrings } from '@gladoffice/platform/shared-strings'
 import type { FromSaver, Picture, ToSaver } from '@gladoffice/artboard/pptx-saver'
 import { slideObjects } from './carried'
 import { saverOnto } from './deck-saver'
@@ -42,7 +43,8 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
     }
   }
 
-  return (message: ToSaver) => {
+  return (received: ToSaver) => {
+    const message = unpackStrings(received)
     // the page's base is the one this package's import made (artboard holds it opaque)
     if (message.kind === 'open') open(message.base as PptxBase)
     else if (message.kind === 'loaded') {

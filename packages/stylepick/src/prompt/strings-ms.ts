@@ -346,6 +346,38 @@ export const PROMPT_MS: PromptStrings = {
       profession: 'satu alat atau produk pekerjaan itu',
       'world-contemporary': 'satu objek dari jalanan dan skrin budaya itu',
     },
+    craft: {
+      photo:
+        'Biarkan lensa yang bergerak: tolak masuk perlahan, meluncur melepasi benda dekat yang di luar fokus, alihkan fokus dari dekat ke jauh. Foto yang sekadar membesar nampak seperti slaid: pisahkan subjek daripada latar dan gerakkan kedua-duanya pada kelajuan berbeza. Bunyi: tempat itu sendiri (angin, jalan, bilik), tangan pada benda, paling banyak satu klik pengatup.',
+      print:
+        'Bina gambar seperti mesin cetak: satu dakwat rata setiap kali, tersasar sedikit daripada daftar, kemudian ditekan; helaian terangkat, terbalik dan bertindan di bawah kamera yang tegak lurus dengan kertas. Bayang lembut dan sinaran menukar dakwat menjadi cahaya: tinggalkannya, biar warna muncul penuh. Bunyi: penggelek, dentum mesin tekan, kertas menggelongsor dan koyak.',
+      'east-asian':
+        'Biarkan bahagian kosong gambar berlakon: kamera menyusurinya seperti tangan membuka gulungan lukisan, dan kabus, air atau latar polos menyambung dua tempat. Hiasan dari tepi ke tepi tidak memberi mata arah: gerakkan satu benda sahaja di ruang terbuka dan biarkan ia tenang sebelum potongan. Bunyi: satu petikan tali atau ketukan kayu dikelilingi sunyi, air, kertas.',
+      painting:
+        'Biarkan cat membuat perubahan: satu sapuan meletakkan bentuk, lapisan cair merebak, satu warna menyelinap ke bawah jirannya; kamera menghampiri permukaan, sama ada anyaman, rabung atau kilat. Tekstur yang merayap pada bentuk bergerak nampak seperti penapis: tetapkan butiran pada latar dan sapuan pada objeknya. Bunyi: bulu berus, air, kain pada permukaan.',
+      drawing:
+        'Biarkan coretan muncul seperti tangan membuatnya (garis, titik, gosokan, tompokan), bentuk utama sebelum butiran, kamera dekat tempat ia jatuh. Lukisan yang terlakar di mana-mana serentak nampak buatan mesin: biar satu tempat mendahului. Garisan makhluk hidup boleh menggeletar dari lukisan ke lukisan; kertasnya diam. Bunyi: alat pada permukaannya.',
+      craft:
+        'Gerakkan cebisan seperti jari: gelongsor, lipat, putar pada engsel, letakkan, dengan rehat singkat apabila tangan melepaskan; kamera rendah dan dekat. Cebisan yang meluncur tanpa berat nampak ditampal: kekalkan satu lampu tetap, di depan atau belakang, yang membalas setiap gerakan, dan biar kertas berkedut, benang tegang, tanah liat kemek. Bunyi: bahan disentuh, dilipat, diketuk.',
+      digital:
+        'Bergeraklah mengikut peraturan yang membina gambar: piksel melompat satu sel penuh, aksara bertukar di tempatnya, garis luar melentur pada titiknya, bongkah berputar di bawah satu cahaya tetap. Piksel atau aksara yang berputar atau berskala lancar merosakkan grid: lukis semula pada setiap langkah dan pan mengikut sel penuh; di tempat lain kamera boleh meluncur. Bunyi: nada pendek jernih, klik kekunci, dengung rendah.',
+      'art-movement':
+        'Gerakkan idea aliran itu sendiri: satah melintasi satu sama lain, titik berkumpul menjadi bentuk, susuk bervolum berpusing dalam satu cahaya serong. Lukisan terkenal dengan zum perlahan ialah slaid muzium: bina babak baharu daripada jenis bentuknya dan biar ia beraksi satu demi satu. Bunyi: alat pada permukaannya, serta satu alat muzik atau bunyi zaman itu.',
+      'world-folk':
+        'Biarkan corak dibuat di depan mata: ia tumbuh mengikut urutan ditenun, disulam, diukir atau dicat, kamera mengikut bingkai lalu berundur ke keseluruhan. Motif yang dibengkokkan atau dicampur dengan wilayah lain hilang maknanya: gerakkannya utuh dan kekalkan simetri. Bunyi: alat tenun, jarum, pahat atau berus sedang bekerja, halaman rumah di belakang.',
+      design:
+        'Bergeraklah secara binaan: bahagian meluncur pada paksi susun atur, terkunci, terbelah, berputar pada pangsi sebenar; kamera bergerak lurus di sepanjang tepi atau menaiki dinding. Apabila semua bergerak, susunan hilang: gerakkan satu, biar yang lain menyambut, dan tamatkan syot pada bingkai yang layak jadi poster. Bunyi: klik kering, selak, kayu, kaca atau keluli.',
+      animation:
+        'Bergerak dari pose ke pose: ancang kecil, perubahan pantas, kemudian rehat ketika hanya mata, rambut atau kain bergerak, sementara latar meluncur pada rentaknya sendiri. Watak yang dilicinkan sama rata nampak terapung: biar berat mendahului dan bahagian longgar menyusul. Tanpa watak, tanda melompat dan berubah dari bingkai ke bingkai. Bunyi: langkah, kain, satu hentakan tepat setiap sentuhan.',
+      genre:
+        'Biarkan cahaya membina suasana sebelum sebarang objek: ia menyapu, berkilau, berkelip atau padam, dan subjek menyambutnya; kamera menemui benda dari balik penjuru atau menyusuri jejak. Semua prop genre serentak ialah kedai kostum: beri setiap syot satu petunjuk, yang lain di luar bingkai. Bunyi: bilik atau cuaca, kemudian satu bunyi yang belum dijelaskan.',
+      literature:
+        'Ceritakan melalui apa yang ditinggalkan orang: pintu renggang, wap di atas cawan, lampu yang padam; kamera bergerak dari butiran kecil ke maknanya, dan potongan menjawab soalan atau menangguhkannya. Gambar yang mengulang perkataan di sebelahnya tidak menambah apa-apa: tunjukkan detik sebelum atau selepasnya. Bunyi: muka surat, pena, tapak kaki di bilik sebelah, lalu sunyi.',
+      profession:
+        'Tunjukkan kerja mengikut urutan sebenar: alat mencengkam, melakukan satu perkara tepat, dan hasilnya kekal kelihatan; kamera dari meja kerja ke titik sentuh dan kembali. Jabat tangan dan ikon terapung sesuai untuk mana-mana bidang: rakam satu gerak yang hanya dibuat bidang ini, dalam cahaya tempat kerjanya. Bunyi: alat itu pada bahannya, bilik yang sedang bekerja.',
+      'world-contemporary':
+        'Bergeraklah seperti tempat itu: papan tanda menyala sebahagian demi sebahagian, panel berlukis bergolek lalu, pintu gulung diangkat, label ditepek; kamera berjalan pada paras mata dan berhenti pada satu benda. Longgokan simbol negara ialah gerai cenderamata: pilih satu objek harian, biar warna dan hausnya memberitahu tempat. Bunyi: trafik, suara orang, radio di dalam rumah.',
+    },
   },
   check: {
     strongest:

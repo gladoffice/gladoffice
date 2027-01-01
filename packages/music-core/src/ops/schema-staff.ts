@@ -56,7 +56,9 @@ export const setTrackTabSchema = z
     op: z.literal('setTrackTab'),
     track: z.string().min(1),
     strings: z
-      .union([z.enum(TAB_TUNING_NAMES), tabSchema.shape.strings])
+      .union([z.enum(TAB_TUNING_NAMES), tabSchema.shape.strings], {
+        error: `neither a tuning's name (${TAB_TUNING_NAMES.join(', ')}) nor the strings' MIDI pitches`,
+      })
       .nullable()
       .describe(
         "a tuning's name, or the open strings' MIDI pitches from string 1 (the top line, the thinnest) down; null removes the tablature",

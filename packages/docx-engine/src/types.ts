@@ -6,6 +6,7 @@ import type { DocumentProperties } from './doc-properties'
 import type { EffectivePPr, EffectiveRPr } from './resolve-props'
 import type { MathPr } from './math-pr'
 import type { DrawingRelSize } from './relative-size'
+import type { PagePicture } from './glad/page-picture'
 
 /** Picture watermark found in a header part (VML picture frame behind the body). */
 export interface PictureWatermarkInfo {
@@ -3442,6 +3443,8 @@ export interface ParsedDoc {
   watermarkText?: string | null
   /** picture watermark (VML picture frame) in the default header, null when none */
   watermarkPicture?: PictureWatermarkInfo | null
+  /** picture or texture behind every page, until a page colour replaces it */
+  pagePicture?: PagePicture
   /** plain text of the default page footer (PAGE fields appear as PAGE_MARK) */
   footerText?: string | null
   /** the default footer contains an automatic page number field */

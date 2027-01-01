@@ -486,7 +486,8 @@ in another program after a slide pastes in the rail as text, not the slide`
   setting `bulletColor` on the box (`updateElement`) recolours these markers too, so the
   model's "orange bullets" are orange (`a palette restyle maps the colour of a paragraph’s
 own marker`, `updateElement bulletColor recolours the paragraphs’ own markers`; 2026-11-05).
-- **Wingdings bullets** (l, n, q, u, v, §, Ø, ü, also as U+F0xx) draw as the Unicode symbols
+- **Wingdings bullets** (l, n, q, u, v, §, Ø, ü and the small dots and square 9E, 9F, A8; five of
+  Wingdings 2 that Office's themes use; also as U+F0xx) draw as the Unicode symbols
   Docs draws for them, on the canvas and in exports of the drawing (SVG, PDF, pictures), as the
   font is missing on most systems. The document and the saved file keep the font and its code
   (`Wingdings bullets draw as the symbols Docs draws, and stay Wingdings in the document`).
@@ -1242,7 +1243,8 @@ once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
   others keep their result, unless the page size changed.
 
 - Acceptance (`packages/artboard/src/components/panels/CheckPanel.test.ts`): `Check design lists
-the findings and a press selects the element`, `Fix is one undo step and the finding goes`,
+the findings and a press selects the element`, `a finding says whether it is an error or a warning, and
+Fix says what it fixes` (the dot is round or square, and the word is spoken), `Fix is one undo step and the finding goes`,
   `an edit checks only its page again`, `another page size checks every page again`; E2E (`check-design.spec.ts`): `Check design finds a text
 off the slide, shows it and fixes it in one undo step`.
 

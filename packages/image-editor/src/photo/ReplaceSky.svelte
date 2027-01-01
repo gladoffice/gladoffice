@@ -129,11 +129,12 @@
     justify-content: start;
     gap: 4px;
   }
-  .pe-sky {
+  /* under .pe-skies, or the editor's rule for every button of a dialog wins and a tile is 28 px high */
+  .pe-skies .pe-sky {
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: 2px;
+    height: auto;
     padding: 4px;
     font-size: 12px;
     cursor: pointer;
@@ -141,10 +142,10 @@
     border: 2px solid transparent;
     border-radius: var(--radius-sm);
   }
-  .pe-sky:hover {
+  .pe-skies .pe-sky:hover {
     background: var(--bg-hover);
   }
-  .pe-sky[aria-pressed='true'] {
+  .pe-skies .pe-sky[aria-pressed='true'] {
     border-color: var(--accent);
     background: var(--bg-selected);
   }

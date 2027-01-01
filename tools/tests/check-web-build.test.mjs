@@ -371,9 +371,9 @@ test("Audio's offline copy holds no 3D, artboard export or canvas, or image edit
     },
   })
   assert.deepEqual(audioOfflineErrors(preload, report('packages/audio-core/src/flac.ts')), [])
-  // the sounds' names Audio shares with the artboard
+  // the artboard's module in the chunk of the sounds' names
   assert.deepEqual(
-    audioOfflineErrors(preload, report('packages/artboard/src/sound/label-names.ts')),
+    audioOfflineErrors(preload, report('packages/artboard/src/i18n/strings-in.ts')),
     [],
   )
   for (const module of [

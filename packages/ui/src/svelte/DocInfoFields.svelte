@@ -8,7 +8,7 @@
   import {
     AUTHOR_ROLES,
     METADATA_LIMITS,
-    isLanguageTag,
+    isStrictLanguageTag,
     isSpdxExpression,
     joinList,
     splitKeywords,
@@ -87,7 +87,7 @@
   )
   // full-width separators are a typist's; one read from a file may be part of a keyword
   const keywordList = $derived(splitKeywords(text.keywords.replace(/[，；、]/g, ';')))
-  const languageError = $derived(!tags.every(isLanguageTag) || overLimit(tags))
+  const languageError = $derived(!tags.every(isStrictLanguageTag) || overLimit(tags))
   const keywordsError = $derived(text.keywords !== openedKeywords && overLimit(keywordList))
   const licenseError = $derived(
     !!text.license.trim() &&
@@ -248,7 +248,7 @@
     />
     {#if languageError}
       <p id="{uid}-language-error" class="doc-info-error" role="alert">
-        {t(tags.every(isLanguageTag) ? 'limitError' : 'languageError')}
+        {t(tags.every(isStrictLanguageTag) ? 'limitError' : 'languageError')}
       </p>
     {/if}
   </div>

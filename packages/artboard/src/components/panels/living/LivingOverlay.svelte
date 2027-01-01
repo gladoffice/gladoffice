@@ -6,7 +6,7 @@
   import { pagePlacement } from '../../../utils/transform'
   import { ui } from '../../uiState.svelte'
   import { errorToast } from '../../overlays.svelte'
-  import { boxToPhoto, clientToBox, photoRect, photoToBox } from './coords'
+  import { arrowToPhoto, boxToPhoto, clientToBox, photoRect, photoToBox, spokenAt } from './coords'
   import { editLiving, livingPicture } from './edit'
   import { session } from './session.svelte'
 
@@ -159,6 +159,23 @@
     })
   }
 
+  /** an arrow moves the handle that way on the page, by 1 % of the frame, 10 % with Shift */
+  function onKey(e: KeyboardEvent, what: 'horizon' | 'sun') {
+    // the canvas would take Tab to select the next element
+    if (e.key === 'Tab') e.stopPropagation()
+    if (!el || !place || !e.key.startsWith('Arrow')) return
+    e.preventDefault()
+    e.stopPropagation()
+    const from: [number, number] = what === 'sun' ? sunAt! : [el.width / 2, horizonY!]
+    const by = e.shiftKey ? 0.1 : 0.01
+    const to = arrowToPhoto(el, from, e.key, by, place.rotation, what === 'horizon')
+    if (!to) return
+    editLiving(el.id, (living) => {
+      if (what === 'horizon') living.horizon = unit(to[1])
+      else living.sun = [unit(to[0]), unit(to[1])]
+    })
+  }
+
   // phones: the panel's sheet covers the lower canvas, so the picture moves (and shrinks if
   // need be) into the part above it, for each picture and when the sheet's size changes: its
   // rows load after it and make it taller
@@ -217,36 +234,50 @@
         style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
       ></canvas>
     </div>
-    {#if horizonY !== null && horizonY >= 0 && horizonY <= el.height}
+    <!-- at the frame's edge the sums of a crop end a hair outside it -->
+    {#if horizonY !== null && horizonY >= -0.01 && horizonY <= el.height + 0.01}
       <div
         class="horizon"
         role="slider"
-        tabindex="-1"
+        tabindex="0"
         aria-label={t('Horizon')}
+        aria-orientation="vertical"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round((el.living?.horizon ?? 0.5) * 100)}
+        aria-valuenow={spokenAt(el, [0, horizonY])[1]}
         data-living-horizon
         style:top="{horizonY * zoom}px"
         onpointerdown={(e) => drag(e, 'horizon')}
+        onkeydown={(e) => onKey(e, 'horizon')}
       ></div>
     {/if}
     {#if sunAt}
+      {@const [across, down] = spokenAt(el, sunAt)}
       <div
         class="sun"
-        role="button"
-        tabindex="-1"
+        role="slider"
+        tabindex="0"
         aria-label={t('Sun|Living Photo')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={across}
+        aria-valuetext="{across}%, {down}%"
         data-living-sun
         style:left="{sunAt[0] * zoom}px"
         style:top="{sunAt[1] * zoom}px"
         onpointerdown={(e) => drag(e, 'sun')}
+        onkeydown={(e) => onKey(e, 'sun')}
       ></div>
     {/if}
   </div>
 {/if}
 
 <style>
+  [role='slider']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .living-overlay {
     position: absolute;
     z-index: 6;

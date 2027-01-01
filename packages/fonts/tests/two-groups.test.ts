@@ -102,6 +102,13 @@ describe('two groups', () => {
       await fireEvent.click(document.querySelector(`[data-font-family="${family}"]`)!)
       expect(picked).toHaveBeenLastCalledWith(family)
     }
+    // Enter that ends an input method's composition is not a choice
+    picked.mockClear()
+    await fireEvent.keyDown(search, { key: 'ArrowDown' })
+    await fireEvent.keyDown(search, { key: 'Enter', isComposing: true })
+    expect(picked).not.toHaveBeenCalled()
+    await fireEvent.keyDown(search, { key: 'Enter' })
+    expect(picked).toHaveBeenCalledOnce()
   })
 
   it("every editor's font picker lists device fonts and GladOffice fonts in the same groups", async () => {

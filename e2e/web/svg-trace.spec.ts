@@ -59,7 +59,7 @@ async function logo(page: Page): Promise<string> {
   })
 }
 
-/** compressed bytes the dialog may fetch: its code, strings, worker and tracer */
+/** bytes the dialog may fetch, its text files unpacked: its code, strings, worker and tracer */
 const BUDGET = 260_000
 
 function drawing(href: string, width: number, height: number) {
@@ -150,7 +150,9 @@ test('Trace image turns the picture into one group per colour, as one undo step'
     .poll(() => loaded.slice(before).some((r) => isTrace(r.url) && /\.wasm/.test(r.url)))
     .toBe(true)
   const opened = loaded.slice(before)
-  const bytes = opened.reduce((sum, r) => sum + r.bytes, 0)
+  // each file once: WebKit reports a preloaded module again as the import takes it from memory
+  const sizes = new Map(opened.map((r) => [r.url, r.bytes]))
+  const bytes = [...sizes.values()].reduce((sum, size) => sum + size, 0)
   testInfo.annotations.push({ type: 'trace bytes', description: String(bytes) })
   // the dev server serves every module on its own: the budget is the build's
   if (!opened.some((r) => r.url.includes('/@fs/'))) expect(bytes).toBeLessThan(BUDGET)

@@ -236,7 +236,7 @@ export async function bundleDesignPage() {
   return { code: outputFiles[0].text, metafile, runtimes }
 }
 
-/** one module of ours as a classic script defining `gladofficeCode` */
+/** one module of ours as a classic script defining `gladofficeCode`, or `extra`'s name */
 async function codeScript(entry, extra = {}) {
   const { outputFiles } = await build({
     entryPoints: [entry],
@@ -268,3 +268,7 @@ export async function bundleCodePage() {
     define: { GLADOFFICE_CODE_WORKER: JSON.stringify(worker) },
   })
 }
+
+/** The recorder of a drawing's own script (docs/spec/svg-record.md): dist/svg-record-page.js. */
+export const bundleSvgRecordPage = () =>
+  codeScript('@gladoffice/svg/record/page', { globalName: 'gladofficeRecord' })

@@ -117,7 +117,7 @@
           "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou; pro větší listy nastavte Oblast tisku."
         },
         {
-          "text": "Textový soubor s více než 250 000 buňkami uloží zadané hodnoty a vložené či odstraněné řádky a sloupce. Po zadání vzorce, vyplnění oblasti nebo přesunutí buněk ho uložte jako `.xlsx`."
+          "text": "Řazení, přesouvání buněk a odstraňování duplicit v sešitu s více než 50 000 buňkami vyžaduje, aby byl načten celý, což aplikace nabízí do 250 000 buněk. Takto velký sešit se vzorci tímto způsobem přeskupit nelze a aplikace to oznámí. Textový soubor s více než 250 000 buňkami uloží zadané hodnoty, vyplněné oblasti, výsledky vzorců, buňky přesunuté v rámci listu a vložené či odstraněné řádky a sloupce. Po vyjmutí na jiný list nebo z jiného listu, nebo se vzorcem, který vyplňuje více buněk či čte celé sloupce, ho uložte jako `.xlsx`."
         },
         {
           "text": "Vložení, odstranění ani seřazení řádků nelze uložit v listu, jehož data mají po rozbalení víc než 64 MiB. Aplikace to oznámí a soubor ponechá tak, jak byl."

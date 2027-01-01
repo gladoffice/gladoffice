@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Nahrávání obrazovky",
-      "text": "Prvky › Video a zvuk › **Nahrát obrazovku** nahraje obrazovku, okno nebo kartu po dobu až 10 minut jako samostatnou scénu, s mikrofonem a kamerou, pokud je zvolíte. **Přibližovat tam, kde se něco děje** přidá přiblížení na rušná místa, která můžete na časové ose přesunout nebo odstranit."
+      "text": "Prvky › Video a zvuk › **Nahrát obrazovku** nahraje obrazovku, okno nebo kartu jako samostatnou scénu, s mikrofonem a kamerou, pokud je zvolíte. Po každých 10 minutách pokračuje v nové scéně, až do 30 minut videa. **Přibližovat tam, kde se něco děje** přidá přiblížení na rušná místa, která můžete na časové ose přesunout nebo odstranit; u nahrávky obrazovky pořízené jinde je tato volba v nabídce jejího klipu."
     },
     {
       "glyph": "chart-column",

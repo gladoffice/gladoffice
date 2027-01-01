@@ -13,6 +13,9 @@ import {
   createText,
 } from '../../utils/factory'
 import { createMedia } from '../../media/media'
+import type { SegmentPlan } from '../../animation/pieces'
+import { loadPresetPlayer } from '../../animation/preset-player'
+import { registerArtboardCapabilities } from '../../host/capabilities'
 import { renderPageMarkup } from '../html/render'
 import { keyframesParam } from '../../animation/effects/keyframes'
 import { writeComposition, zipComposition } from './write'
@@ -233,6 +236,74 @@ describe('the HyperFrames export', () => {
     const { lossy } = write(doc)
     expect(lossy.map((l) => l.name)).toEqual(['Headline'])
     expect(lossy[0]!.what).toBe('segments')
+  })
+
+  it('text played by letter or by word has keyframes for each of them', async () => {
+    const doc = video([
+      page(
+        [
+          {
+            ...createText({
+              // one word in two styles
+              paragraphs: [
+                { runs: [{ text: 'Up w' }, { text: 'e', fontWeight: 700 }, { text: ' go' }] },
+              ],
+              text: 'Up we go',
+            }),
+            id: 'words',
+            animation: fx({ effect: 'pulse', duration: 500, delay: 1000, pptxPreset: 'emph:18:0' }),
+          },
+        ],
+        { advanceAfter: 3000 },
+      ),
+    ])
+    let seg: SegmentPlan
+    registerArtboardCapabilities({
+      pptxPlayer: async () => ({
+        presetMotion: () => ({
+          plays: () => true,
+          holds: () => true,
+          lasts: () => 1000,
+          keyframes: () => [],
+          runtime: () => ({ seg }),
+        }),
+      }),
+    })
+    await loadPresetPlayer(doc.pages)
+    const lines = (plan: Partial<SegmentPlan>) => {
+      seg = { by: 'grapheme', n: 6, st: 100, d: 500, ...plan }
+      const { html, lossy } = write(doc)
+      const spans = [...parse(html).querySelectorAll('[data-letter]')]
+      const named = new Map<string, string>()
+      for (const s of spans) {
+        const key = s.getAttribute('data-letter')!
+        named.set(key, (named.get(key) ?? '') + s.textContent)
+        // each is played by keyframes of its own
+        const rule = html.split(`[data-letter="${key}"]{animation:`)
+        expect(rule).toHaveLength(2)
+        expect(html).toContain(`@keyframes ${rule[1]!.split(' ')[0]}{`)
+      }
+      return { html, lossy, units: [...named.values()].map((t) => t.trim()) }
+    }
+    const looks = lines({
+      i: true,
+      kf: [
+        { o: 0, fs: 1, ul: 0, fc: [0, 0, 0, 1] },
+        { o: 1, fs: 1.5, ul: 1, fc: [255, 0, 0, 1] },
+      ],
+    })
+    expect(looks.lossy).toEqual([])
+    expect(looks.units).toEqual(['U', 'p', 'w', 'e', 'g', 'o'])
+    expect(looks.html).toMatch(/100%\{[^}]*font-size:1.5em[^}]*text-decoration-line:underline/)
+    const kf = [
+      { o: 0, y: 0 },
+      { o: 1, y: 9 },
+    ]
+    const words = lines({ by: 'word', n: 3, kf })
+    expect(words.lossy).toEqual([])
+    expect(words.units).toEqual(['Up', 'we', 'go'])
+    expect(words.html).toMatch(/100%\{translate:0px 9px\}/)
+    expect(lines({ kf, c: true }).lossy.map((l) => l.what)).toEqual(['segments'])
   })
 
   it('colour keyframes become CSS fill and color tracks', () => {

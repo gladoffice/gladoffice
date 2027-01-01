@@ -15,6 +15,38 @@ const MONTH_YEAR = /^(\d{1,2})\/(\d{4})$/
 const HOURS = /^(\d{1,4}):([0-5]\d)(?::([0-5]\d))?$/
 const DAY_MS = 86_400_000
 const EPOCH = Date.UTC(1899, 11, 30)
+/** a date in words, and the spaces between them, by the region's language */
+type WordDate = { text: RegExp; words: string[]; space: string }
+const WORD_DATE: Record<string, WordDate | undefined> = {
+  zh: { text: /^(?:(\d{4})年)?(\d\d?)月(?:(\d\d?)[日号])?$/, words: ['年', '月', '日'], space: '' },
+  ja: { text: /^(?:(\d{4})年)?(\d\d?)月(?:(\d\d?)日)?$/, words: ['年', '月', '日'], space: '' },
+  ko: {
+    text: /^(?:(\d{4})년 ?)?(\d\d?)월(?: ?(\d\d?)일)?$/,
+    words: ['년', '월', '일'],
+    space: ' ',
+  },
+}
+
+/** The serial of a day that exists, from 1900 on. */
+function serialOf(year: number, month: number, day: number): number | null {
+  const time = Date.UTC(year, month - 1, day)
+  const check = new Date(time)
+  if (year < 1900 || check.getUTCDate() !== day || check.getUTCMonth() !== month - 1) return null
+  const serial = (time - EPOCH) / DAY_MS
+  // Excel counts 29 February 1900, which never was
+  return serial < 61 ? serial - 1 : serial
+}
+
+function wordDate(text: string, { locale }: RegionFormats): RegionValue | null {
+  const form = WORD_DATE[locale.slice(0, 2)]
+  const [, year, month, day] = form?.text.exec(text) ?? []
+  if (!form || !month || (!year && !day)) return null
+  const v = serialOf(year ? +year : new Date().getFullYear(), +month, day ? +day : 1)
+  return v === null ? null : { v, z: wordCode(form, [year && 'yyyy', 'm', day && 'd']) }
+}
+
+const wordCode = (form: WordDate, codes: (string | undefined)[]) =>
+  codes.flatMap((code, i) => (code ? [`${code}"${form.words[i]}"`] : [])).join(form.space)
 
 /** Money, a negative in brackets, and times from `hoursFrom` on; typing leaves the grid the rest. */
 function typedAmount(text: string, formats: RegionFormats, hoursFrom = 24): RegionValue | null {
@@ -49,14 +81,18 @@ export function csvAmount(text: string, formats: RegionFormats): RegionValue | n
  * The text as the Region (or `formats`, a CSV's decimal chosen by hand) reads it: a number or
  * a date; null for anything else, for en-US's own dates and for its typed plain numbers.
  * `typed` also reads a percent, a date without its year and `typedAmount`'s forms, as typing
- * in Excel does.
+ * in Excel does, a date in Chinese, Japanese or Korean words in their regions, and full-width
+ * digits and marks.
  */
 export function regionValue(
   text: string,
   typed = false,
   formats = regionFormats(),
 ): RegionValue | null {
-  const amount = typed ? typedAmount(text, formats) : null
+  const half = typed ? text.replace(/[！-～]/g, (mark) => mark.normalize('NFKC')) : text
+  // the grid's own reader does not know these, so en-US's plain numbers are read here too
+  if (half !== text) return regionValue(half, true, formats) ?? readNumber(half, true, formats)
+  const amount = typed ? (typedAmount(text, formats) ?? wordDate(text, formats)) : null
   if (amount || (typed && ownUs(formats))) return amount
   const timed = typed ? TIMED.exec(text) : null
   if (timed) {
@@ -96,14 +132,12 @@ export function regionValue(
   else [day, month, year] = dayFirst ? [a, b, c] : [b, a, c]
   let y = year === undefined ? new Date().getFullYear() : Number(year)
   if (year?.length === 2) y += y < 30 ? 2000 : 1900
-  const time = Date.UTC(y, Number(month) - 1, Number(day))
-  const check = new Date(time)
-  if (y < 1900 || check.getUTCDate() !== Number(day) || check.getUTCMonth() !== Number(month) - 1)
-    return null
-  const serial = (time - EPOCH) / DAY_MS
-  // Excel counts 29 February 1900, which never was
+  const v = serialOf(y, Number(month), Number(day))
+  if (v === null) return null
+  const words = WORD_DATE[formats.locale.slice(0, 2)]
+  const dayMonth = words ? wordCode(words, [undefined, 'm', 'd']) : 'd-mmm'
   return {
-    v: serial < 61 ? serial - 1 : serial,
-    z: monthYear ? 'm/yyyy' : year === undefined ? 'd-mmm' : regionFormats().shortDate,
+    v,
+    z: monthYear ? 'm/yyyy' : year === undefined ? dayMonth : regionFormats().shortDate,
   }
 }

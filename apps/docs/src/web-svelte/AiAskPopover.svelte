@@ -163,6 +163,8 @@
     scroller?.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     window.addEventListener(AI_QUEUE_ANCHOR_CLICK, onAnchorClick)
+    // this module loads on its own: words can be selected before it is there
+    update()
     return () => {
       editor.off('selectionUpdate', update)
       editor.off('focus', update)

@@ -395,7 +395,15 @@
       min-height: 44px;
       box-sizing: border-box;
     }
-    .cms :global(:is(.button, input:not([type='checkbox']), [role='combobox'])) {
+    .cms
+      :global(
+        :is(
+          .button,
+          input:not([type='checkbox'], [type='radio']),
+          label:has(> [type='radio']),
+          [role='combobox']
+        )
+      ) {
       min-height: 44px;
     }
     .cms :global(.button.icon) {

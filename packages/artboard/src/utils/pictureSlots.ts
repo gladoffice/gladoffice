@@ -4,6 +4,7 @@
 // the pictures the library chose put in. Pure, no DOM.
 import type { PictureChoice, PictureSlot, PictureSlotText } from '../host/catalog-types'
 import { coverCrop } from '../keep/fill'
+import { setLibraryAlt } from '../template-rules/library-alt.mjs'
 import type { CanvasElement, ImageElement, Page } from '../types'
 
 /** a slot of a document: its page, its image's id and what the library sees */
@@ -223,6 +224,7 @@ export function fillPictureSlots<T extends { pages: Page[] }>(
     const choice = choices[i]
     const el = choice && findImage(copy.pages[ref.page]!.elements, ref.id)
     if (!choice || !el) return
+    setLibraryAlt(el)
     el.pictureOrigin = originOf(el)
     el.src = src(choice.name)
     el.picture = choice.name

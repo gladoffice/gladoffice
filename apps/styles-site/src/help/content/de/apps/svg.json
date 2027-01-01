@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Bilder platzieren",
-      "text": "Datei › Bild platzieren…, ein hineingezogenes oder eingefügtes Bild ergänzt ein PNG-, JPEG-, WebP-, GIF- oder SVG-Bild. Es bleibt in der Zeichnung eingebettet, sodass die Datei eine einzige Datei bleibt."
+      "text": "Datei › Bild platzieren…, ein hineingezogenes oder eingefügtes Bild ergänzt ein PNG-, JPEG-, WebP-, GIF- oder SVG-Bild. Es bleibt in der Zeichnung eingebettet, sodass die Datei eine einzige Datei bleibt. Bearbeiten › **Bild nachzeichnen …** verwandelt ein platziertes Bild in Formen, eine Gruppe je Farbe, und kann darin enthaltenen Text als Text in einer passenden Schrift behalten."
     },
     {
       "glyph": "layout-grid",

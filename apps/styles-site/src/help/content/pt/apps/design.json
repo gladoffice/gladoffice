@@ -115,7 +115,7 @@
     {
       "h2": "Salvar e exportar",
       "paragraphs": [
-        "Cada página vira uma página do PDF, dimensionada a 96 pixels por polegada, para que um design A4 ou US Letter gere uma página com as dimensões reais de A4 ou Letter. O texto pode ser selecionado, a menos que outro elemento o cubra ou sua fonte não possa ser incorporada. O aviso identifica as fontes que faltam. Os links continuam clicáveis.",
+        "Cada página vira uma página do PDF, dimensionada a 96 pixels por polegada, para que um design A4 ou US Letter gere uma página com as dimensões reais de A4 ou Letter. O texto pode ser selecionado, a menos que outro elemento o cubra ou sua fonte não possa ser incorporada. O aviso identifica as fontes que faltam. Os links continuam clicáveis, e o PDF tem as tags, o idioma e o texto alternativo de que um leitor de tela precisa.",
         "As exportações HTML e SVG incorporam as fontes que podem e informam os nomes das demais."
       ]
     },

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
-import { cloneParagraphLineSlot as cloneSlot } from '@/engine/text/model/TextRun';
 import { fallbackFontIdFor } from '@/engine/text/util/fontCapability';
-import { onPageAdvanceEm, warmOnPageAdvances } from './editTextHelpers';
+import { UnwritableText } from './editTextHelpers';
+import { onPageAdvanceEm, warmOnPageAdvances } from './pageAdvances';
 import {
   diffSpan,
   measureWhitespaceAdvancePt,
@@ -150,8 +151,7 @@ export class LineObjects {
 /**
  * The first half of an edit that changes how many lines `run` has: every object goes to the line it
  * is in from now on, with its font and colour (docs/spec/pdf-reading-ui.md). The plan then turns
- * the text of these lines into `nextLines`, as in an edit within a line. `lettersLost` says that an
- * object a break goes through could not be cut.
+ * the text of these lines into `nextLines`, as in an edit within a line.
  */
 export function relayLines(
   doc: EditorDocument,
@@ -161,7 +161,7 @@ export function relayLines(
   nextLines: string[],
   lineHeight: number,
   fallbackFamily: string,
-): { plan: ParagraphEditPlan; lettersLost: boolean } {
+): ParagraphEditPlan {
   const m = doc.module;
   const slots = run.paragraphLineSlots;
   const leftX = slots[0]?.matrixE ?? run.matrix.e;
@@ -169,7 +169,6 @@ export function relayLines(
   const match = lineLCS(prevLines, nextLines);
   const baselines = keptLeadingBaselines(nextLines.length, match, slots, top, lineHeight);
   const objects = new LineObjects(doc, page, run, fallbackFamily);
-  let lettersLost = false;
 
   /** The old lines from `first` to before `end` as one, a space between them. */
   const join = (first: number, end: number, y: number): Line => {
@@ -199,8 +198,8 @@ export function relayLines(
         const span = diffSpan(lines[next]!.text, nextLines.slice(next, nextEnd).join('\n'));
         const x = slots[last]?.matrixE ?? leftX;
         const halves = objects.breakAt(lines[next]!, span.prevEnd, x, baselines[last]!);
-        if (halves) [lines[next], lines[last]] = halves;
-        else lettersLost = true;
+        if (!halves) throw new UnwritableText('An object at the line break cannot be cut');
+        [lines[next], lines[last]] = halves;
       }
     } else if (lines[nextEnd]) {
       // below lines that Enter made
@@ -230,10 +229,9 @@ export function relayLines(
         : [{ slotIdx: i, plan: planLine(run, slot, text, nextLine), nextLine }];
     }),
     nextLines,
-    prevSlots: slots.map(cloneSlot),
   };
   run.paragraphLineSlots = lines.map(({ slot }) => slot);
-  return { plan, lettersLost };
+  return plan;
 }
 
 /**

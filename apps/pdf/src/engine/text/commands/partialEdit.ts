@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
@@ -11,30 +12,12 @@ import {
   inkFromRun,
   isVerifiedPerCharPtr,
   measureObjRightEdgePt,
-  onPageAdvanceEm,
-  warmOnPageAdvances,
   isSubstituteFont,
 } from '@/engine/text/commands/editTextHelpers';
+import { onPageAdvanceEm, warmOnPageAdvances } from '@/engine/text/commands/pageAdvances';
 import { fallbackFamilyFor, fallbackFontIdFor } from '@/engine/text/util/fontCapability';
-import { writeUtf16 } from '@/engine/text/pdfiumShim';
 import { transformObject } from '@/engine/text/util/objectTransform';
-
-/** Set the text of an EXISTING PDFium text object, preserving its font. */
-export function setObjText(
-  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
-  ptr: number,
-  text: string,
-): void {
-  if (!ptr) return;
-  const buf = writeUtf16(m, text);
-  try {
-    m.FPDFText_SetText(ptr, buf);
-  } catch {
-    /* best-effort */
-  } finally {
-    m.pdfium.wasmExports.free(buf);
-  }
-}
+import { lettersOf } from './splitObject';
 
 /**
  * What an edit did to the page's EXISTING objects, so undo can put them back exactly: removed
@@ -83,17 +66,18 @@ export function removeOriginal(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   pagePtr: number,
   ptr: number,
-): void {
+): boolean {
   const index = journal ? pageObjectIndex(m, pagePtr, ptr) : -1;
   try {
-    if (!m.FPDFPage_RemoveObject(pagePtr, ptr)) return;
+    if (!m.FPDFPage_RemoveObject(pagePtr, ptr)) return false;
   } catch {
-    return;
+    return false;
   }
   if (journal) {
     if (index >= 0) journal.removed.push({ ptr, index });
     else journal.complete = false;
   }
+  return true;
 }
 
 /** Translate an original object, recording it for undo. */
@@ -312,14 +296,13 @@ function surrogatePairsSurviveTogether(
 
 /** Diff-driven partial editing. */
 export interface PartialEditOp {
-  type: 'keep' | 'insert' | 'modify';
-  /** keep / modify: sub-run index in run.mergedFromPtrs */
+  type: 'keep' | 'insert';
+  /** keep: sub-run index in run.mergedFromPtrs */
   subRunIdx?: number;
-  /** insert: text to emit in fallback font. modify: surviving chars to
-   * SetText onto the existing object (keeps its embedded font). */
+  /** insert: text to emit */
   text?: string;
   // insert only: the original sub-run this insert is replacing (came from a
-  // "mixed" sub-run whose kept chars need a new emit).
+  // partly deleted one whose kept chars need a new emit).
   anchorSubRunIdx?: number;
   /** insert only: the FOLLOWING kept sub-run this insert is a prefix of. */
   anchorBeforeSubRunIdx?: number;
@@ -334,7 +317,7 @@ export interface PartialEditPlan {
   removePtrs: Array<{ ptr: number; containerPtr: number }>;
   ops: PartialEditOp[];
   /** Per-sub-run status (parallel to prevMergedFromPtrs). */
-  subRunStatus: Array<'all-kept' | 'all-deleted' | 'mixed'>;
+  subRunStatus: Array<'all-kept' | 'all-deleted'>;
   /** Snapshot of current model arrays for revert. */
   prevMergedFromPtrs: number[];
   prevMergedFromTexts: string[];
@@ -492,10 +475,7 @@ export function planPartialEdit(
 
   // Classify sub-runs by counting how many of their own chars (the
   // tracked range, not ghost gaps) survived the LCS.
-  const subRunStatus: Array<'all-kept' | 'all-deleted' | 'mixed'> = [];
-  const mixedSubRuns = new Set<number>();
-  // For each mixed sub-run, the surviving chars (in original order).
-  const mixedSurviving = new Map<number, string>();
+  const subRunStatus: Array<'all-kept' | 'all-deleted'> = [];
   for (let i = 0; i < run.mergedFromTexts.length; i++) {
     const range = subRunRanges[i];
     if (!range) {
@@ -534,9 +514,6 @@ export function planPartialEdit(
   let lastEmittedBIdx = -1;
   // Ghost whitespace chars sitting right before the pending insert.
   let insertLeadingGhosts = 0;
-  // Mixed sub-runs we've already emitted a single "modify" op for, so a
-  // later surviving char from the same sub-run doesn't emit a second.
-  const modifiedSubRuns = new Set<number>();
   function flushInsert(anchorBeforeSubRunIdx?: number): void {
     if (insertBuf.length === 0) return;
     ops.push({
@@ -599,8 +576,6 @@ export function planPartialEdit(
       if (keptMax.get(sr)! - keptMin.get(sr)! + 1 === cnt) continue;
       if (!options.rebuildInterior) return null;
       subRunStatus[sr] = 'all-deleted';
-      mixedSubRuns.delete(sr);
-      mixedSurviving.delete(sr);
     }
   }
 
@@ -623,22 +598,6 @@ export function planPartialEdit(
       if (subRunStatus[subRunIdx] === 'all-deleted') {
         if (insertBuf.length === 0) startInsert(b);
         insertBuf += nextText[b];
-        lastEmittedBIdx = b;
-        continue;
-      }
-      // Surviving chars of a mixed sub-run keep their ORIGINAL embedded font:
-      // we SetText the surviving substring back onto the existing.
-      if (mixedSubRuns.has(subRunIdx)) {
-        flushInsert();
-        if (!modifiedSubRuns.has(subRunIdx)) {
-          ops.push({
-            type: 'modify',
-            subRunIdx,
-            text: mixedSurviving.get(subRunIdx) ?? '',
-            startBIdx: b,
-          });
-          modifiedSubRuns.add(subRunIdx);
-        }
         lastEmittedBIdx = b;
         continue;
       }
@@ -790,7 +749,6 @@ interface PartialEditApplyResult {
   newMergedFromBounds: Array<{ x: number; right: number }>;
   /** Per-sub-run char-start positions in the NEW run.text (post-edit). */
   newMergedFromCharStarts: number[];
-  insertedPtrs: number[];
   newBoundsX: number;
   newBoundsWidth: number;
 }
@@ -802,14 +760,10 @@ export function applyPartialEditPlan(
   plan: PartialEditPlan,
   /** Override the baseline used for emitted inserts. */
   baselineY?: number,
-  // Override the left edge used for the FIRST unanchored insert (before any
-  // keep op has set the cursor).
-  defaultX?: number,
 ): PartialEditApplyResult {
   const m = doc.module;
   const formMod = m as unknown as FormRemovalModule;
   const emitY = baselineY ?? run.matrix.f;
-  const startX = defaultX ?? run.bounds.x;
   // Glyph advances are measured off the page: take them before the removals
   // below take away the only object that shows a glyph (a one-object line).
   warmOnPageAdvances(m, page.pagePtr);
@@ -841,7 +795,6 @@ export function applyPartialEditPlan(
   const newMergedFromTexts: string[] = [];
   const newMergedFromBounds: Array<{ x: number; right: number }> = [];
   const newMergedFromCharStarts: number[] = [];
-  const insertedPtrs: number[] = [];
 
   // Font-borrow strategy for inserted text: Embedded CID fonts have no reliable
   // Unicode→CID reverse lookup (ToUnicode CMaps are one-way by design).
@@ -874,8 +827,6 @@ export function applyPartialEditPlan(
   }
 
   // Strategy: walk ops in order.
-  let firstX = startX;
-  let lastEnd = startX;
   let offset = 0;
   // Tracks the highest sub-run index we've already accounted for in `offset`.
   let processedUpTo = -1;
@@ -904,6 +855,10 @@ export function applyPartialEditPlan(
       plan.prevMergedFromBounds[i]?.x ??
       0,
   );
+  // Spaces left at the start of a line, when its first word was deleted, are no objects: the line
+  // still begins before them.
+  let firstX = origins.length ? origins[0]! - (starts?.[0] ?? 0) * spaceAdv : run.bounds.x;
+  let lastEnd = firstX;
   /**
    * Advance of sub-run i: exact when the next sub-run starts right after it; else the
    * sum of its glyphs' on-page advances; else ink width plus trailing spaces.
@@ -920,11 +875,30 @@ export function applyPartialEditPlan(
       origins[i + 1]! > origins[i]!
     )
       return origins[i + 1]! - origins[i]!;
+    const drawn = [...text.trim()].length > 1 ? drawnAdvanceOf(i, text) : null;
+    if (drawn != null) return drawn;
     const ink = b.right - Math.min(b.x, origins[i]!) + trailingWs(text) * spaceAdv;
     const advance = textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ?? ink;
     // ink where justified or of another size; but a full-width comma inks only a corner of its square
     const blank = /[\u3001-\u303f\uff01-\uff60]$/.test(text) ? 1 : 1 / 4;
     return ink - advance > run.fontSize / 4 || advance - ink > run.fontSize * blank ? ink : advance;
+  }
+  /**
+   * To the end of the last letter the page draws of sub-run i: a justified or kerned line is as
+   * wide as its letters stand, not as their widths add up to. Null for an object not on the page.
+   */
+  function drawnAdvanceOf(i: number, text: string): number | null {
+    const ptr = plan.prevMergedFromPtrs[i]!;
+    const start = onPage.has(ptr) ? objOriginX(m, ptr) : null;
+    if (start == null) return null;
+    const letters = lettersOf(m, page.pagePtr).filter((it) => it.ptr === ptr && it.text.trim());
+    if (!letters.length) return null;
+    // the last one read stands at the left in Hebrew and Arabic
+    const last = letters.reduce((a, b) => (b.x > a.x ? b : a));
+    // the letters of one glyph, as of a Hindi syllable, stand at one place: none of them tells its width
+    if (letters.filter(({ x }) => x === last.x).length > 1) return null;
+    const own = textAdvance(last.text + text.slice(text.trimEnd().length), objFontPtr(m, ptr));
+    return own == null ? null : last.x + own - start;
   }
   /** Pen advance of `text` in `font` from on-page glyph advances (null if a glyph is unknown). */
   function textAdvance(text: string, font: number): number | null {
@@ -983,97 +957,6 @@ export function applyPartialEditPlan(
       newMergedFromBounds.push({ x: newX, right: newRight });
       newMergedFromCharStarts.push(op.startBIdx);
       lastEnd = origins[op.subRunIdx]! + offset + advanceOf(op.subRunIdx);
-    } else if (op.type === 'modify' && op.subRunIdx !== undefined && op.text !== undefined) {
-      // Edit a mixed sub-run's EXISTING object in place: SetText the surviving
-      // chars so the embedded font is kept.
-      absorbDeletesBefore(op.subRunIdx);
-      const ptr = plan.prevMergedFromPtrs[op.subRunIdx];
-      const origBounds = plan.prevMergedFromBounds[op.subRunIdx];
-      const origWidth = origBounds.right - origBounds.x;
-      const modText = op.text;
-      // Read the object's own font BEFORE we touch it, so a fallback re-emit
-      // can reuse the same embedded font via the charcode/backend path.
-      const modFontPtr = objFontPtr(m, ptr);
-      setObjText(m, ptr, modText);
-      if (Math.abs(offset) > 0.05) {
-        try {
-          transformObject(m, ptr, 1, 0, 0, 1, offset, 0);
-        } catch {
-          /* best-effort */
-        }
-      }
-      const newX = origBounds.x + offset;
-      const measuredRight = measureObjRightEdgePt(m, ptr);
-      // Validate the in-place SetText the SAME way inserts are validated.
-      const modNonWs = modText.replace(/\s+/g, '').length;
-      const modMinExpected = modNonWs * run.fontSize * 0.15;
-      if (modNonWs > 0 && measuredRight - newX < modMinExpected) {
-        try {
-          m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-        } catch {
-          /* best-effort */
-        }
-        const reptrs = emitTextLine({
-          doc,
-          page,
-          text: modText,
-          x: newX,
-          y: emitY,
-          fontSize: run.fontSize,
-          fill: run.fill,
-          ...inkFromRun(run),
-          originalFontPtr: modFontPtr,
-          originalFontSubset: run.fontSubset,
-          charSpacingPt: run.charSpacingPt,
-          fallbackFamily,
-        });
-        let reRight = newX;
-        for (const rp of reptrs) {
-          const r = measureObjRightEdgePt(m, rp);
-          if (r > reRight) reRight = r;
-        }
-        if (reptrs.length === 0) {
-          // Nothing representable emitted - treat like a deletion: the sub-run's
-          // width collapses and following sub-runs shift left to close the gap.
-          offset -= advanceOf(op.subRunIdx);
-        } else {
-          // Slice modText across the re-emitted ptrs so each stored text is
-          // contiguous and the next edit's char-range sanity check still tiles.
-          const total = reRight - newX;
-          const per = Math.max(1, Math.floor(modText.length / reptrs.length));
-          let cur = newX;
-          let charCursor = 0;
-          for (let i = 0; i < reptrs.length; i++) {
-            const isLast = i === reptrs.length - 1;
-            const slice = isLast
-              ? modText.slice(charCursor)
-              : modText.slice(charCursor, toCodePointBoundary(modText, charCursor + per));
-            const w = total / reptrs.length;
-            newMergedFromPtrs.push(reptrs[i]);
-            newMergedFromTexts.push(slice);
-            newMergedFromBounds.push({ x: cur, right: cur + w });
-            newMergedFromCharStarts.push(op.startBIdx + charCursor);
-            insertedPtrs.push(reptrs[i]);
-            cur += w;
-            charCursor += slice.length;
-          }
-          const reAdvance = reRight - newX + trailingWs(modText) * spaceAdv;
-          lastEnd = origins[op.subRunIdx]! + offset + reAdvance;
-          offset += reAdvance - advanceOf(op.subRunIdx);
-        }
-      } else {
-        const newRight = measuredRight > newX ? measuredRight : newX + origWidth;
-        newMergedFromPtrs.push(ptr);
-        newMergedFromTexts.push(modText);
-        newMergedFromBounds.push({ x: newX, right: newRight });
-        newMergedFromCharStarts.push(op.startBIdx);
-        // Subsequent sub-runs shift by the ADVANCE delta: removing "a "'s space
-        // (joining two words) must close the gap, which the ink width never saw.
-        const newAdvance =
-          textAdvance(modText, modFontPtr) ?? newRight - newX + trailingWs(modText) * spaceAdv;
-        lastEnd = origins[op.subRunIdx]! + offset + newAdvance;
-        offset += newAdvance - advanceOf(op.subRunIdx);
-      }
     } else if (op.type === 'insert' && op.text) {
       const insertText = op.text;
       const anchorIdx = op.anchorSubRunIdx;
@@ -1246,7 +1129,6 @@ export function applyPartialEditPlan(
           newMergedFromTexts.push(piece);
           newMergedFromBounds.push({ x: bnds.x, right: bnds.right });
           newMergedFromCharStarts.push(op.startBIdx + start);
-          insertedPtrs.push(ptrs[i]);
         }
       } else if (ptrs.length === insertWords.length) {
         for (let i = 0; i < ptrs.length; i++) {
@@ -1264,7 +1146,6 @@ export function applyPartialEditPlan(
           newMergedFromTexts.push(word.text);
           newMergedFromBounds.push({ x: bnds.x, right: bnds.right });
           newMergedFromCharStarts.push(op.startBIdx + word.start);
-          insertedPtrs.push(ptrs[i]);
         }
       } else {
         // Per-char (or mismatched) emit: slice the insert text across ptrs.
@@ -1287,7 +1168,6 @@ export function applyPartialEditPlan(
             right: runningCursor + sliceWidth,
           });
           newMergedFromCharStarts.push(op.startBIdx + charCursor);
-          insertedPtrs.push(ptrs[i]);
           runningCursor += sliceWidth;
           charCursor += sliceText.length;
         }
@@ -1326,7 +1206,6 @@ export function applyPartialEditPlan(
     newMergedFromTexts,
     newMergedFromBounds,
     newMergedFromCharStarts,
-    insertedPtrs,
     newBoundsX: firstX,
     newBoundsWidth: lastEnd - firstX,
   };
@@ -1342,8 +1221,6 @@ export interface ParagraphEditPlan {
   }>;
   /** Per-VISUAL-line next text, parallel to `run.paragraphLineSlots`. */
   nextLines: string[];
-  /** Snapshot of the rep's slots for revert. */
-  prevSlots: ParagraphLineSlot[];
 }
 
 /** Count occurrences of a single char in a string. */
@@ -1351,11 +1228,6 @@ function countChar(s: string, ch: string): number {
   let n = 0;
   for (let i = 0; i < s.length; i++) if (s[i] === ch) n++;
   return n;
-}
-
-/** True when a plan would SetText whitespace in place via a "modify" op. */
-export function planModifiesWhitespace(plan: PartialEditPlan): boolean {
-  return plan.ops.some((op) => op.type === 'modify' && !!op.text && /\s/.test(op.text));
 }
 
 /** Text origin x (matrix translation) of a page-level object, or null. */
@@ -1482,9 +1354,7 @@ export function planLine(
   // e.g. an empty line the user just typed the first character into
   if (slot.mergedFromPtrs.length === 0) return null;
   const slotView = makeSlotView(run, slot, prevLine);
-  const plan = planPartialEdit(slotView, prevLine, nextLine, { rebuildInterior: true });
-  // An in-place "modify" op re-SetTexts a sub-run's surviving chars.
-  return plan && !planModifiesWhitespace(plan) ? plan : null;
+  return planPartialEdit(slotView, prevLine, nextLine, { rebuildInterior: true });
 }
 
 export function planParagraphEdit(
@@ -1545,13 +1415,11 @@ export function planParagraphEdit(
   return {
     perSlot: [{ slotIdx: hitSlot, plan: planLine(run, hit, prevLine, nextLine), nextLine }],
     nextLines,
-    prevSlots: slots.map((s) => cloneSlot(s)),
   };
 }
 
 interface ParagraphEditApplyResult {
   newSlots: ParagraphLineSlot[];
-  insertedPtrs: number[];
   newBoundsX: number;
   newBoundsWidth: number;
 }
@@ -1575,7 +1443,6 @@ export function applyParagraphEditPlan(
     });
   }
 
-  const allInsertedPtrs: number[] = [];
   let minX = Infinity;
   let maxRight = -Infinity;
 
@@ -1638,7 +1505,6 @@ export function applyParagraphEditPlan(
           slot.fontSubset = false;
         }
         slot.containerPtr = 0;
-        allInsertedPtrs.push(...ptrs);
         for (const b of built.bounds) {
           if (b.x < minX) minX = b.x;
           if (b.right > maxRight) maxRight = b.right;
@@ -1656,19 +1522,11 @@ export function applyParagraphEditPlan(
     // Run the existing applyPartialEditPlan against the slot, emitting
     // at the slot's own baseline and starting from the slot's left x.
     const slotView = makeSlotView(run, slot, '');
-    const result = applyPartialEditPlan(
-      doc,
-      page,
-      slotView,
-      planEntry.plan,
-      slot.baselineY,
-      slot.mergedFromBounds[0]?.x ?? slot.matrixE,
-    );
+    const result = applyPartialEditPlan(doc, page, slotView, planEntry.plan, slot.baselineY);
     slot.mergedFromPtrs = result.newMergedFromPtrs;
     slot.mergedFromTexts = result.newMergedFromTexts;
     slot.mergedFromBounds = result.newMergedFromBounds;
     slot.mergedFromCharStarts = result.newMergedFromCharStarts;
-    allInsertedPtrs.push(...result.insertedPtrs);
     if (result.newBoundsX < minX) minX = result.newBoundsX;
     if (result.newBoundsX + result.newBoundsWidth > maxRight) {
       maxRight = result.newBoundsX + result.newBoundsWidth;
@@ -1702,7 +1560,6 @@ export function applyParagraphEditPlan(
 
   return {
     newSlots,
-    insertedPtrs: allInsertedPtrs,
     newBoundsX: isFinite(minX) ? minX : run.bounds.x,
     newBoundsWidth: isFinite(maxRight)
       ? maxRight - (isFinite(minX) ? minX : run.bounds.x)

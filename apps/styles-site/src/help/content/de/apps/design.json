@@ -115,7 +115,7 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Jede Seite wird zu einer PDF-Seite mit 96 Pixeln pro Zoll, sodass ein Design in A4 oder US Letter eine echte Seite in A4 oder Letter ergibt. Text ist auswählbar, sofern ihn kein anderes Element überdeckt und sich seine Schrift einbetten lässt. Der Hinweis nennt fehlende Schriften. Links bleiben anklickbar.",
+        "Jede Seite wird zu einer PDF-Seite mit 96 Pixeln pro Zoll, sodass ein Design in A4 oder US Letter eine echte Seite in A4 oder Letter ergibt. Text ist auswählbar, sofern ihn kein anderes Element überdeckt und sich seine Schrift einbetten lässt. Der Hinweis nennt fehlende Schriften. Links bleiben anklickbar, und das PDF enthält die Tags, die Sprache und die Alternativtexte, die ein Screenreader braucht.",
         "HTML- und SVG-Exporte betten die Schriften ein, bei denen das möglich ist, und nennen die übrigen."
       ]
     },

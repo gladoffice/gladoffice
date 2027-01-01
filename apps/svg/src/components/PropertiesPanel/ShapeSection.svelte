@@ -118,7 +118,7 @@
 {#if rects.length > 0}
   <section class="property-section shape-property-section">
     <h2>{t('props.rectangle')}</h2>
-    <div class="property-grid property-grid-wide-labels">
+    <div class="property-grid property-grid-single transform-rows">
       <NumericProperty
         fieldKey="rect-rx"
         label={t('props.radiusX')}
@@ -159,7 +159,7 @@
 {:else}
   <section class="property-section shape-property-section">
     <h2>{t('props.ellipse')}</h2>
-    <div class="property-grid property-grid-wide-labels">
+    <div class="property-grid property-grid-single transform-rows">
       <NumericProperty
         fieldKey="ellipse-rx"
         label={t('props.radiusX')}

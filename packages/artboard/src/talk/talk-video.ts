@@ -157,7 +157,7 @@ function pictures(
   const { camera } = talk
   if (!camera || camera.hidden?.includes(id)) return []
   const slide = { width: doc.width, height: pageHeight(doc, page) }
-  const clips = cameraClips(talk)
+  const clips = cameraClips(doc, talk)
   return clips.flatMap(({ src, at, duration, offset, cut }, k) => {
     // its last picture stands until the next clip's first: no flicker between them
     const next = clips[k + 1]?.at ?? Infinity

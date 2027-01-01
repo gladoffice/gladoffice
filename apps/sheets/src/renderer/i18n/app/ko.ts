@@ -833,7 +833,7 @@ export const ko = {
   appRealExcelTable: '실제 Excel 표',
   appGroupIllustrations: '일러스트레이션',
   appPictures: '이미지',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: '도형',
   appInsertShapeTitle: '현재 선택 영역에 도형 삽입',
   ribbonShapeGroupLines: '선',

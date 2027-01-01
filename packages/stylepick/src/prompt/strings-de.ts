@@ -352,6 +352,38 @@ export const PROMPT_DE: PromptStrings = {
       profession: 'ein Werkzeug oder Erzeugnis des Berufs',
       'world-contemporary': 'ein Gegenstand von den Straßen und Bildschirmen dieser Kultur',
     },
+    craft: {
+      photo:
+        'Das Objektiv bewegt: langsame Zufahrt, Vorbeigleiten an Unscharfem im Vordergrund, Schärfenverlagerung von nah nach fern. Ein Foto, das nur größer wird, wirkt wie ein Dia: Motiv vom Hintergrund trennen und beide verschieden schnell bewegen. Ton: der Ort selbst (Wind, Straße, Raum), Hände an Dingen, höchstens ein Auslöserklicken.',
+      print:
+        'Das Bild wie eine Presse aufbauen: eine flache Farbe nach der anderen, leicht aus dem Passer, dann angedrückt; Bögen heben, wenden und stapeln sich unter einer senkrecht blickenden Kamera. Weiche Schatten und Leuchten machen Farbe zu Licht: weglassen und jede Farbe als Ganzes kommen lassen. Ton: Walze, Schlag der Presse, gleitendes und reißendes Papier.',
+      'east-asian':
+        'Die Leere spielen lassen: Die Kamera fährt an ihr entlang, wie eine Hand eine Bildrolle entrollt; Nebel, Wasser oder blanker Grund verbinden zwei Orte. Ornament bis zum Rand lässt dem Auge keinen Weg: nur eines im Freien bewegen und vor dem Schnitt zur Ruhe kommen lassen. Ton: ein gezupfter Ton oder Holzschlag in Stille, Wasser, Papier.',
+      painting:
+        'Die Farbe verändert: Ein Strich legt eine Form an, eine Lasur breitet sich aus, eine Farbe kriecht unter die Nachbarfarbe; die Kamera rückt an die Oberfläche, Gewebe, Grat oder Glanz. Textur, die über eine bewegte Form kriecht, wirkt wie ein Filter: Korn am Grund, Striche am Gegenstand festhalten. Ton: Borsten, Wasser, ein Tuch auf der Fläche.',
+      drawing:
+        'Die Zeichen entstehen, wie die Hand sie setzt (Linie, Punkt, Wischen, Klecks), Hauptform vor Details, die Kamera nah am Ansatz. Eine Zeichnung, die überall zugleich entsteht, wirkt maschinell: eine Stelle führt. Die Linie eines Lebewesens darf von Bild zu Bild zittern; das Blatt bleibt ruhig. Ton: das Werkzeug auf seinem Grund.',
+      craft:
+        'Teile bewegen, wie Finger es tun: schieben, falten, klappen, absetzen, mit kurzer Ruhe beim Loslassen; Kamera tief und nah. Ein schwereloses Teil wirkt aufgeklebt: eine feste Lampe davor oder dahinter, die auf jede Bewegung antwortet; Papier knittert, Faden spannt, Ton dellt ein. Ton: das Material, berührt, gefaltet, angetippt.',
+      digital:
+        'Nach der Regel bewegen, die das Bild baut: Pixel springen ganze Zellen, Zeichen wechseln an Ort und Stelle, Umrisse biegen an ihren Punkten, Körper drehen unter festem Licht. Weich gedrehte oder skalierte Pixel und Zeichen brechen das Raster: jeden Schritt neu zeichnen, in ganzen Zellen schwenken; sonst darf die Kamera gleiten. Ton: kurze klare Töne, Tastenklicks, leises Brummen.',
+      'art-movement':
+        'Die Idee der Strömung selbst bewegen: Flächen schieben sich aneinander vorbei, Punkte sammeln sich zur Form, eine plastische Figur dreht sich im Streiflicht. Ein bekanntes Gemälde unter langsamem Zoom ist ein Museumsdia: aus seinen Formen eine neue Szene bauen und sie nacheinander handeln lassen. Ton: Werkzeug auf Grund, ein Instrument oder Geräusch der Epoche.',
+      'world-folk':
+        'Das Muster vor unseren Augen entstehen lassen: Es wächst in der Reihenfolge, in der es gewebt, gestickt, geschnitzt oder gemalt wird; die Kamera folgt einer Bordüre und zieht dann aufs Ganze auf. Verzerrt oder mit dem einer anderen Region gemischt verliert ein Motiv seinen Sinn: als Ganzes bewegen, Symmetrie wahren. Ton: Webstuhl, Nadel, Meißel oder Pinsel, dahinter ein Hof.',
+      design:
+        'Konstruktiv bewegen: Teile gleiten auf den Achsen des Layouts, rasten ein, teilen sich, drehen um einen echten Drehpunkt; die Kamera fährt gerade eine Kante entlang oder eine Wand hinauf. Bewegt sich alles, geht die Ordnung verloren: eines bewegen, die anderen antworten, die Einstellung auf einem plakatreifen Bild beenden. Ton: trockene Klicks, Riegel, Holz, Glas, Stahl.',
+      animation:
+        'Von Pose zu Pose: kurzes Ausholen, schneller Wechsel, dann Ruhe, in der nur Augen, Haar oder Stoff noch gehen, während der Hintergrund im eigenen Tempo zieht. Eine überall gleich geglättete Figur scheint zu schweben: Gewicht führt, lose Teile folgen. Ohne Figur springen und wechseln die Zeichen Bild für Bild. Ton: Schritte, Stoff, ein präziser Schlag je Berührung.',
+      genre:
+        'Erst setzt das Licht die Stimmung, dann die Dinge: Es streift, blitzt, flackert oder versagt, und das Motiv reagiert; die Kamera findet Dinge hinter einer Kante oder entlang einer Spur. Alle Genre-Requisiten zugleich sind ein Kostümverleih: je Einstellung ein Hinweis, der Rest bleibt außerhalb. Ton: Raum oder Wetter, dann ein noch unerklärtes Geräusch.',
+      literature:
+        'Durch das erzählen, was Menschen zurücklassen: eine angelehnte Tür, Dampf über einer Tasse, eine verlöschende Lampe; die Kamera geht vom Detail zu seiner Bedeutung, ein Schnitt beantwortet oder vertagt eine Frage. Ein Bild, das die Worte daneben wiederholt, bringt nichts: den Moment davor oder danach zeigen. Ton: eine Seite, eine Feder, Schritte nebenan, dann Stille.',
+      profession:
+        'Die Arbeit in wahrer Reihenfolge zeigen: Ein Werkzeug greift an, tut eine genaue Sache, das Ergebnis bleibt im Bild; die Kamera geht von der Werkbank zum Berührungspunkt und zurück. Handschläge und schwebende Icons passen zu jedem Gewerbe: die eine Geste nur dieses Berufs filmen, im Licht seines Arbeitsplatzes. Ton: Werkzeug am Material, der Raum bei der Arbeit.',
+      'world-contemporary':
+        'Bewegen wie der Ort: Ein Schild leuchtet Teil für Teil auf, eine bemalte Tafel rollt vorbei, ein Rollladen hebt sich, ein Etikett wird aufgeklatscht; die Kamera geht auf Augenhöhe vorbei und hält bei einer Sache. Ein Haufen Nationalsymbole ist ein Souvenirstand: einen Alltagsgegenstand wählen, Farben und Abnutzung erzählen den Ort. Ton: Verkehr, Stimmen, drinnen ein Radio.',
+    },
   },
   check: {
     strongest:

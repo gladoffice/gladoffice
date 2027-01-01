@@ -72,6 +72,49 @@ describe('SmartArt', () => {
     })
   })
 
+  it("a SmartArt's own background is drawn under its shapes, and its parts are saved as they were", async () => {
+    const zip = unzipSync(
+      new Uint8Array(
+        readFileSync(resolve(import.meta.dirname, '../../../fixtures/slides/06-smartart.pptx')),
+      ),
+    )
+    const part = 'ppt/diagrams/data1.xml'
+    const fill = '<a:solidFill><a:srgbClr val="FFEECC"/></a:solidFill>'
+    const xml = strFromU8(zip[part]!)
+    zip[part] = strToU8(
+      xml.replace(/<dgm:bg\s*\/>|<dgm:bg>.*?<\/dgm:bg>/s, `<dgm:bg>${fill}</dgm:bg>`),
+    )
+    expect(strFromU8(zip[part]!)).toContain(fill)
+    const bytes = zipSync(zip)
+    const { doc, source } = await importPptx(bytes)
+    const groups = doc.pages.flatMap((p) => p.elements.filter((e) => e.type === 'group'))
+    const filled = groups.filter(
+      (g) => g.children[0]!.type === 'shape' && g.children[0]!.fill === '#ffeecc',
+    )
+    expect(filled).toHaveLength(1)
+    const { width, height } = filled[0]!
+    expect(filled[0]!.children[0]).toMatchObject({ x: 0, y: 0, width, height })
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot: structuredClone(doc) })
+    const back = unzipSync(saved.bytes)
+    for (const name of Object.keys(zip).filter((n) => n.startsWith('ppt/diagrams/')))
+      expect(strFromU8(back[name]!), name).toBe(strFromU8(zip[name]!))
+  })
+
+  it("a SmartArt's background picture is the diagram's own, never the slide's of the same id", async () => {
+    const pictures = async (owner: 'data' | 'slide') => {
+      const zip = unzipSync(pictureNodeDeck('rId9', owner).bytes)
+      const part = 'ppt/diagrams/data1.xml'
+      const xml = strFromU8(zip[part]!)
+      const fill = /<a:blipFill>.*?<\/a:blipFill>/s.exec(xml)![0]
+      zip[part] = strToU8(xml.replace('<dgm:bg/>', `<dgm:bg>${fill}</dgm:bg>`))
+      const { doc } = await importPptx(zipSync(zip))
+      return flat(doc.pages[0]!.elements).filter((e) => e.type === 'shape' && e.fillImage).length
+    }
+    // the background and the node
+    expect(await pictures('data')).toBe(2)
+    expect(await pictures('slide')).toBe(0)
+  })
+
   it('SmartArt child bullets are markers, saved as PowerPoint bullets', async () => {
     const bytes = new Uint8Array(
       readFileSync(resolve(import.meta.dirname, '../../../fixtures/slides/06-smartart.pptx')),

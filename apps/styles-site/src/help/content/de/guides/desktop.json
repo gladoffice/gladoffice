@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Herunterladen",
-          "text": "Klicken Sie in der oberen Leiste auf **Download und Speicher**. Die Desktop-Spalte bietet ein Installationsprogramm für Windows und zwei Downloads für Linux, ein `.deb` für Debian und Ubuntu und ein AppImage für andere Systeme, wobei Ihr eigenes System zuerst steht."
+          "text": "Klicken Sie in der oberen Leiste auf **Download und Speicher**. Die Desktop-Spalte bietet ein Installationsprogramm für Windows, ein Disk-Image für Macs mit Apple-Chip und zwei Downloads für Linux, ein `.deb` für Debian und Ubuntu und ein AppImage für andere Systeme, wobei Ihr eigenes System zuerst steht."
         },
         {
           "title": "Unter Windows",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Unter macOS",
-          "text": "Die macOS-App ist eine Testversion für Macs mit Apple-Chip und macOS 13 oder neuer. Laden Sie `GladOffice-macos-arm64.dmg` aus den Releases von GladOffice auf GitHub herunter, öffnen Sie die Datei und ziehen Sie GladOffice in den Ordner „Programme“. Die App ist noch nicht von Apple signiert und notarisiert, deshalb blockiert macOS sie beim ersten Mal: Öffnen Sie sie einmal und schließen Sie die Warnung mit **Fertig**, nicht mit **In den Papierkorb bewegen**. Gehen Sie dann innerhalb von etwa einer Stunde zu Systemeinstellungen › Datenschutz und Sicherheit, wählen Sie **Dennoch öffnen** und bestätigen Sie."
+          "text": "Die macOS-App ist eine Testversion für Macs mit Apple-Chip und macOS 13 oder neuer. Öffnen Sie die heruntergeladene Datei `GladOffice-macos-arm64.dmg` und ziehen Sie GladOffice in den Ordner „Programme“. Die App ist noch nicht von Apple signiert und notarisiert, deshalb blockiert macOS sie beim ersten Mal: Öffnen Sie sie einmal und schließen Sie die Warnung mit **Fertig**, nicht mit **In den Papierkorb bewegen**. Gehen Sie dann innerhalb von etwa einer Stunde zu Systemeinstellungen › Datenschutz und Sicherheit, wählen Sie **Dennoch öffnen** und bestätigen Sie."
         }
       ],
       "list": [
@@ -39,7 +39,7 @@
           "text": "Alles, was zum Öffnen, Konvertieren und Speichern eines Dokuments nötig ist, steckt in der App: der Dokumentkonverter, die Texterkennung in allen 21 Sprachen und **Hintergrund entfernen**. Nichts davon wird erst beim ersten Gebrauch heruntergeladen."
         },
         {
-          "text": "**Intelligent entrauschen** im Bildeditor und die Spracherkennung (**Sprache transkribieren…**, **Diktieren**) laden ihr Modell dagegen bei der ersten Verwendung von der GladOffice-Website herunter."
+          "text": "**Intelligent entrauschen** im Bildeditor und die Spracherkennung (**Sprache transkribieren…**, **Diktieren**) laden ihr Modell dagegen bei der ersten Verwendung von der GladOffice-Website herunter. Für die Texterkennung und die Spracherkennung bietet die App auf einem Computer mit genügend freiem Arbeitsspeicher ein größeres Modell an, das weniger Fehler macht. Das Werkzeug zeigt dessen Größe an und lädt nichts herunter, bevor Sie zustimmen; in den Einstellungen können Sie es wieder entfernen."
         },
         {
           "text": "Vorlagen, Bilder aus der Bibliothek und GladOffice-Schriften kommen weiterhin bei der ersten Verwendung von den GladOffice-Websites und bleiben im Zwischenspeicher der App. Ein Dokument, das nur die Schriften Ihres Systems und keine Bibliotheksbilder verwendet, funktioniert vollständig ohne Verbindung."

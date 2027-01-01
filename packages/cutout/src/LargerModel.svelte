@@ -27,6 +27,8 @@
   let later = $state(false)
   let percent = $state<number | null>(null)
   let failed = $state(false)
+  /** the end alone is announced: each percent would never stop */
+  let said = $state('')
   let job: AbortController | undefined
 
   const look = async () => (model = await largerState(id))
@@ -50,9 +52,13 @@
   async function download() {
     const { signal } = (job = new AbortController())
     failed = false
+    said = ''
     percent = 0
     await downloadLarger(id, (n, total) => (percent = Math.floor((n / total) * 100)), signal).then(
-      () => onReady?.(),
+      () => {
+        said = t('downloading', { percent: 100 })
+        onReady?.()
+      },
       () => (failed = !signal.aborted),
     )
     percent = null
@@ -60,15 +66,16 @@
   }
 </script>
 
+<p class="said" role="status">{said}</p>
 {#if manage ? model.state !== 'none' : model.state === 'offer' && !later}
-  <div class="larger" data-larger-model={id} aria-live="polite">
+  <div class="larger" data-larger-model={id}>
     <p>{label}</p>
     {#if percent !== null}
       <progress max="100" value={percent} aria-label={label}></progress>
       <p>{t('downloading', { percent })}</p>
       <button type="button" onclick={() => job?.abort()}>{t('cancel')}</button>
     {:else if model.state === 'offer'}
-      {#if failed}<p>{t('upscaleDownloadFailed')}</p>{/if}
+      {#if failed}<p role="alert">{t('upscaleDownloadFailed')}</p>{/if}
       <button type="button" data-larger-download onclick={download}
         >{t(failed ? 'retry' : 'largerDownload')}</button
       >
@@ -82,12 +89,26 @@
         >
       {/if}
     {:else}
-      <button type="button" onclick={() => removeLarger(id).then(look)}>{t('largerRemove')}</button>
+      <button
+        type="button"
+        data-larger-remove
+        onclick={() => {
+          said = ''
+          void removeLarger(id).then(look)
+        }}>{t('largerRemove')}</button
+      >
     {/if}
   </div>
 {/if}
 
 <style>
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .larger {
     display: flex;
     flex-wrap: wrap;

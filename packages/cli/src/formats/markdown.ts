@@ -97,7 +97,23 @@ export async function inlineLocalImages(
 }
 
 async function loadLocalImage(src: string, images?: MarkdownImageSource) {
-  if (!images || !src) return null
+  const path = images && localPicture(src, images)
+  if (!path) return null
+  // without its camera data (docs/spec/office-hidden-data.md)
+  const bytes = await officePicture(stripPictureMetadata(new Uint8Array(readFileSync(path))))
+  const size = imageSize(bytes)
+  if (!size) return null
+  return {
+    base64: Buffer.from(bytes).toString('base64'),
+    mime: size.mime,
+    widthPx: size.width,
+    heightPx: size.height,
+  }
+}
+
+/** the file of a picture that a Markdown file names, inside the allowed roots */
+export function localPicture(src: string, images: MarkdownImageSource): string | null {
+  if (!src) return null
   // only real URL schemes are remote; a Windows drive letter (C:\...) is a path
   if (/^(https?|data|blob):/i.test(src)) return null
   const local = src.startsWith('file:') ? fileURLToPath(src) : src
@@ -110,21 +126,12 @@ async function loadLocalImage(src: string, images?: MarkdownImageSource) {
   }
   // a Mac writes names with their accents apart (NFD), which a copied folder or text keeps;
   // only candidates inside the roots are looked at: nothing outside them is probed
-  const path = candidates
-    .flatMap((c) => [c, c.normalize('NFC'), c.normalize('NFD')])
-    .map((c) => (isAbsolute(c) ? c : resolve(dirname(images.file), c)))
-    .find((c) => isAllowed(c, images.ctx.env) && existsSync(c))
-  if (!path) return null
-  // without its camera data (docs/spec/office-hidden-data.md)
-  const bytes = await officePicture(stripPictureMetadata(new Uint8Array(readFileSync(path))))
-  const size = imageSize(bytes)
-  if (!size) return null
-  return {
-    base64: Buffer.from(bytes).toString('base64'),
-    mime: size.mime,
-    widthPx: size.width,
-    heightPx: size.height,
-  }
+  return (
+    candidates
+      .flatMap((c) => [c, c.normalize('NFC'), c.normalize('NFD')])
+      .map((c) => (isAbsolute(c) ? c : resolve(dirname(images.file), c)))
+      .find((c) => isAllowed(c, images.ctx.env) && existsSync(c)) ?? null
+  )
 }
 
 /** HTML (the docs editor's restricted subset or a plain page body) → GFM. */

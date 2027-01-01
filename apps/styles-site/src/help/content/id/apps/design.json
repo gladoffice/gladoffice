@@ -115,7 +115,7 @@
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "Setiap halaman menjadi satu halaman PDF, dengan skala 96 piksel per inci, sehingga desain A4 atau US Letter menjadi halaman dengan ukuran A4 atau Letter yang sebenarnya. Teks dapat dipilih kecuali jika tertutup elemen lain atau font-nya tidak dapat disematkan. Pemberitahuan menyebut font yang tidak tersedia. Tautan tetap dapat diklik.",
+        "Setiap halaman menjadi satu halaman PDF, dengan skala 96 piksel per inci, sehingga desain A4 atau US Letter menjadi halaman dengan ukuran A4 atau Letter yang sebenarnya. Teks dapat dipilih kecuali jika tertutup elemen lain atau font-nya tidak dapat disematkan. Pemberitahuan menyebut font yang tidak tersedia. Tautan tetap dapat diklik, dan PDF memiliki tag, bahasa, serta teks alternatif yang dibutuhkan pembaca layar.",
         "Ekspor HTML dan SVG menyematkan font yang bisa disematkan dan menyebutkan nama font lainnya."
       ]
     },

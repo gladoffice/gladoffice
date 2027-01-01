@@ -92,7 +92,8 @@ and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes. A box
    (`setThemeColors saves pasted colours without surrounding spaces`).
 6. **Shapes with text become two elements.** An artboard `ShapeElement` has no text
    (A/types.ts:203). A pptx `sp` with both geometry and text imports as a group of the
-   shape and a text element. Export does not merge them back.
+   shape and a text element. Export does not merge them back, but for the nodes of a mind map or
+   flowchart (diagrams.md, Files).
    - The text's box is the preset's text rectangle (`a:rect` in ECMA-376's
      presetShapeDefinitions.xml, with the shape's size, adjustments and flips), as in PowerPoint.
      `shapeTextBox` is the one source, at opening, in the editor and at saving. A freeform's and a
@@ -199,7 +200,7 @@ That drops overrides equal to the base and merges runs.
 | Size                         | `fontSize` pt                                                                      | `fontSize` px (`pt * 2`)               | (a)                                                                                                                                                      |
 | Colour                       | `color` (resolved, may carry alpha)                                                | `color`                                | (a). `gradient` text fill gives the mid-stop colour (approx).                                                                                            |
 | Latin and East Asian font    | `fontFamily` (resolved), `latinFamily`, `latinFont`, `eaFont` (E/types.ts:206-227) | `fontFamily` (one family)              | (a) for one family. Use `fontFamily`, which the engine already picked by script. A second family (Latin vs ea) is lost (approx, reported once per deck). |
-| Letter spacing               | `letterSpacing` pt                                                                 | `letterSpacing` em (`pt / fontSizePt`) | (a)                                                                                                                                                      |
+| Letter spacing               | `letterSpacing` pt, else `letterSpacingInherited`                                  | `letterSpacing` em (`pt / fontSizePt`) | (a) `text takes the letter spacing of its list style`                                                                                                    |
 | Super- and subscript         | `baseline` % (E/types.ts:248)                                                      | `baseline`                             | (b). Without it: (c) approx, plain text.                                                                                                                 |
 | Caps                         | `cap` `'all'`, `'small'`                                                           | `textTransform: 'uppercase'`           | (a), on the box or on its runs like any run style (`all caps on part of the text round-trips as cap="all" on those runs`). Small caps are approx.        |
 | Highlight                    | `highlight`                                                                        | run `highlight`                        | (a)                                                                                                                                                      |
@@ -292,7 +293,9 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 
 The Office fixture `03-shapes-fills-lines.pptx` keeps its EMU line widths and
 compound outlines. Import retains each preset's dash lengths and arrow-end type and
-size; SVG drawing and PPTX saving use those values. Axis-aligned connectors use a
+size; SVG drawing and PPTX saving use those values. A line under 2 pt gets the arrow ends of a
+2 pt one, as in PowerPoint (2027-01-01; `a thin line of a file has the arrow ends of a 2 pt
+line`, `packages/artboard/src/utils/connectors.test.ts`). Axis-aligned connectors use a
 nonzero SVG viewport without moving their endpoints. A freeform keeps
 all its paths; one that PowerPoint only draws (`fill="none"`) stands in the shape's one path there
 and back (`thereAndBack`), so a fill, the file's or one given here, leaves it empty. What a shape's own `a:ln` does not say (its colour, width, dash, corners)
@@ -340,7 +343,9 @@ kept when it is replaced or its slide is duplicated`). Charts and groups have it
   fill (`p:sp` with `a:blipFill`, how LibreOffice writes every graphic of a converted Visio or
   Publisher drawing) is rasterised the same way into the shape's `fillImage`; without the
   callback the fill is lost and reported (`fill.picture`). Acceptance (`fills.test.ts`):
-  `a metafile picture fill is rasterized`.
+  `a metafile picture fill is rasterized`. The CLI's render and its exports that run in the
+  local browser draw these pictures there, with the same function, once the fonts are declared;
+  acceptance (`packages/cli/tests/render.test.ts`): `render draws a metafile picture of a deck`.
 - **Crop:** the artboard model is cover-fit (A/utils/crop.ts:6-20). With
   `srcRect = {l, t, r, b}`, `visW = 1 - l - r`, `visH = 1 - t - b` and
   `a = naturalAspect * visW / visH`, the crop is exact only when `a` is within 1 % of
@@ -653,7 +658,7 @@ one preset stay apart`).
 - **Kept as the file has them** (`src/file-effects.ts`): an effect that no preset says whole, one of
   PowerPoint 97 to 2003 (Crawl In, Flash Once, Thread) or one set otherwise than the gallery's (a repeat,
   Auto-reverse, letters one by one, another amount). The import gives it an id, a digest of the effect,
-  after a `#` in `pptxPreset`, and remembers under it (`PptxSource.effects`, handed on by every save) the
+  after a `#` in `pptxPreset`, and remembers under it (`PptxSource.effects`) the
   effect and the animation it was read as. An animation with that id that does what it was read as is
   written as the file had it, wherever and whenever it plays now; one that does something else is
   written as its preset or effect, and the first save to do so names it. So does the first save of one
@@ -705,15 +710,37 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   another colour than the gallery's is kept but not read: both play as their nearest effect and are
   listed, as is a theme colour in a deck whose theme cannot be read. A paragraph's plays as its nearest
   too: colour keyframes paint a whole element. Two colour effects on one shape each start from its own colour.
-- A Remotion project leaves an element still that changes its width or height alone (Stretch, Swivel) and
-  lists it, as it does every motion beyond opacity, position, scale and turn.
+- A Remotion project writes the effects that move, scale, turn and fade, a width or height that changes
+  alone (Stretch, Swivel) too, along the shape's own sides ([video.md](video.md), 13); an element with
+  any other motion stays still there and is listed.
 - **Letters** (2026-12-31, `src/preset-letters.ts`; size budget 350 source lines): on text, a preset
   whose node waits between letters (Drop, Flip, Whip, Shimmer, Wave with their exits, Grow With Color,
   Brush Color, Underline, Bold Reveal) plays on each letter, that much after the one before. Its run is
   the effect's length for each letter, so the step, and what follows it, last until the last letter is
   done. The letters are the segments the text effects already have (`Step.seg`, by grapheme), so the
-  show, the video, GIF and HTML exports play them as they play those. A preset set otherwise than the
-  gallery's (`#` in its key) plays its text whole, as its wait is not read.
+  show, the video, GIF and HTML exports play them as they play those. A text is cut once, by
+  `segmentText` over all of it: the timeline counts those segments, and the page and both project
+  exports take the spans of each from `Pieces.wrap`. A word in two styles is one segment of two spans;
+  a joiner (U+200D) keeps the joined forms of Arabic letters parted by them.
+- **The letters of a shape's text** (2027-01-01): a shape with its text where PowerPoint lays it out
+  (`textInShape`) is a group of the two (Decisions 6);
+  its shape plays the preset as one and its text by letters inside it, each on its own box, as the
+  children of a group play an effect (`MotionEffect.members`). The group's step lasts until the last
+  letter is done, so an exit takes nothing away before. Any other group moves whole, and so does a
+  shape that more than one entrance shows, or that comes back after an exit: its children would stay
+  hidden until their own entrance.
+- **Letters together** (2027-01-01): an effect whose node plays letter by letter without a wait, and that
+  turns, slants or changes the size of what it plays on (Swivel, Grow & Turn, Stretch), plays on every
+  letter at once, each about itself, in a text box and in a shape's text. One that only moves (Ascend,
+  Peek In) plays the text whole, as its letters would go together; it stays in the import report, as
+  each letter would start from its own place.
+- **Letters as the file sets them** (2027-01-01, `src/file-letters.ts`): Effect Options can animate the
+  text of any effect by letter or by word. The id of such an effect ("Kept as the file has them") begins
+  with what it says, `#l50x…` a letter every 50 ms and `#w37p5x…` a word every 37.5 ms, so the page plays
+  it so: a preset with its own frames, and Fade, Fly In, Zoom and the other effects of the page that are
+  plain keyframes with theirs, on each letter or word of a text box or of a shape's text. Played whole,
+  as before: letters from the last to the first, a motion path, an effect on a paragraph, warped text, a
+  colour change set otherwise than the gallery's, and an effect imported before this.
 - **Text styles**: three frame fields of a letter, `fs` (a factor on its size), `fw` (1 bold, −1
   regular, 0 its own) and `ul` (1 underlined), and its colour `fc`. Such letters stay inline
   (`SegmentPlan.i`), the space after each with it, so the browser lays the text out again as it grows,
@@ -721,19 +748,16 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   changed stays, under a later effect of the same text too; with less motion it is there at once.
   A shape without text has none to change and plays the nearest effect (Grow With Color its fill).
 - The video takes a picture of such text for each frame while it changes, and one of how it stays. A
-  Remotion project writes each letter's style; HyperFrames lists the text as left out, as it does every
-  effect by letters.
+  Remotion project writes each letter's style, and a HyperFrames composition each letter's keyframes.
 - A letter's own size and place, which Drop, Flip, Whip and Shimmer reckon with, are not known before
   the text is laid out: it counts as half its font size wide and 1.2 times as high, in the middle of its
   text box. A letter keeps the colour it has until its turn; then a run with a colour of its own takes
   the preset's from the text box's.
 - An automatic By Paragraph build is written with the letters' wait in the delay of each later paragraph,
   and read back as one build.
-- Known limits: a paragraph moves as if it stood where its text box does. PowerPoint moves a shape's
-  letters inside it, where the shape moves whole here. An effect with no wait (Swivel, Grow & Turn) may
-  turn each letter about itself. So an effect on a group or a paragraph, one of those on a text box, and
-  one set otherwise than the gallery's stay in the import report. The time nodes in the file are the
-  only reference: no recording of PowerPoint was compared.
+- Known limits: a paragraph moves as if it stood where its text box does. So an effect on a paragraph,
+  on a group other than a shape with text, and one set otherwise than the gallery's stay in the import
+  report. The time nodes in the file are the only reference: no recording of PowerPoint was compared.
 
 Acceptance (`packages/pptx-artboard/tests/preset-player.test.ts`): `before the player has loaded, and in
 a deck without such a preset, the nearest effect plays`, `every preset that moves, scales, turns and
@@ -753,18 +777,24 @@ paragraph, and a reveal of a flat line, play as their nearest`, `Peek slides a t
 sides, behind its own edge`, `a square Dissolve has shown stays`, `a theme that cannot be read lists the
 presets that name its colours`, `in a turned group a shape travels along the slide, not
 along the group`, `an emphasis waiting for its turn leaves the effect before it alone`, `an effect changed here, or given an easing or a loop,
-plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`,
-`a text box plays an effect without a wait whole, and is listed as PowerPoint may play its letters`;
+plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`;
 `tests/preset-letters.test.ts`: `%s plays the time nodes of the file on each letter, one after the
 other`, `a text style stays, under a later effect of the same text too, and at once with less motion`,
 `what follows a preset played by letters waits for its last letter`, `a By Paragraph build of letters
 keeps its paragraphs apart in the file, and comes back as one`, `a letter that waits keeps the colour it
 has: its run’s, or an earlier effect’s`, `what follows a text style on a shape with text waits for its
-last letter`, `a turned text moves its letters
+last letter`, `a shape with text plays as one shape, and its text letter by letter inside it`, `%s, which has no wait,
+turns each letter about itself, all together`, `a text whose letters would only move together plays whole`, `a turned text moves its letters
 along the slide, and warped text plays whole`, `a text style on a shape without text, on a group and on
 a paragraph`, `a preset of letters is saved as the file had it`;
+`tests/file-letters.test.ts`: `an effect of ours set to play by letter does, and keeps its XML in a slide
+written again`, `Appear by letter types the text`, `a preset waits between its letters, or its words, as
+the file says`, `a share of the duration between letters is not rounded`, `a shape and its text are wiped
+from the side the file says`, `what the page cannot play by letters plays whole: a path, letters from the last, a shape`;
 `packages/artboard/src/animation/text-looks-dom.test.ts`: `each is an inline span with the space after
-it, and waits for its turn`, `a space that begins a run goes with the letter before it`, `a later
+it, and waits for its turn`, `a space that begins a run goes with the letter before it`, `by word, each word changes at its own
+time, in whatever styles it is`, `a joined word in two styles is one segment, its letters keep their
+joined forms`, `a later
 effect of the text, by letters or whole, leaves them their look`, `letters that go back to their own look leave the text as it was`;
 `packages/artboard/src/export/video/text-looks.test.ts`: `one picture shows how they stay, and a later
 effect of the text plays on it`, `letters that go back to their own look leave the text at rest`;
@@ -876,7 +906,7 @@ refuse to answer, resolve or delete them, and `slides read --full`, `design read
 list them with `readOnly: true`. Likes, tasks and formats are not shown.
 
 A save leaves the part as it is, and it goes only with its slide. A page that comes without the part (a
-new file, or a deleted slide brought back after a save) has them written as classic comments, as
+new file, or a slide pasted from another deck) has them written as classic comments, as
 replies are. In a `.glad` they are ordinary comments. Acceptance: `threads of PowerPoint 365 open
 read-only, and a save keeps their part`, `a slide brought back after a save has its own thread, not that of
 one that looks like it` (`packages/pptx-artboard/tests/comments.test.ts`), `a thread of
@@ -953,22 +983,18 @@ view; one that is no copy goes under the first), that master's
 relationship and `p:sldLayoutId` (the next free id of the range master and layout ids
 share) and a content type override. A layout copied from one of the file's (its
 `copyOf`, which `addLayout` with `copy` records, the first one's for a copy of a copy; also when
-that one is deleted in the same save or was taken out by an earlier one) is a copy of
-that part instead, and one an earlier save took out, back by an undo, is that part again, kept in
-the source map (`removed`) with the parts it used: date, footer and slide number boxes, a content
-placeholder's kind and whatever else the deck does not hold stay. Only what the deck changed is
+that one is deleted in the same save) is a copy of
+that part instead: date, footer and slide number boxes, a content
+placeholder's kind and whatever else the deck does not hold stay. A deleted layout back by an undo
+is its part in the file as it was opened (One base). Only what the deck changed is
 written into it: the name, the background, moved, deleted, changed and new shapes and placeholders;
 the stacking order; a changed date, footer or slide number box is only moved, and is in the export
-notice as a text left out. A layout without `copyOf`, or whose source is neither in the file nor
-in the source map, is written anew: nothing is guessed, and its date, footer and slide number boxes
-are in the notice. From there on the save goes by the part: each layout
-id that is not its part's path (`custom-<n>`) is read as that part, on this save and on
-every later one (the source map keys the part to the layout page, whose id no other added
-layout ever has; the deck as saved and the deck now are each read by their own layout
-pages, so a `custom-<n>` removed and one added since are two parts). A slide moved onto the
+notice as a text left out. A layout without `copyOf`, or whose source is not in the file, is
+written anew: nothing is guessed, and its date, footer and slide number boxes
+are in the notice. From there on the save goes by the part: each added layout's
+id (`custom-<n>`) is read as the part it was written as. A slide moved onto the
 new layout shows its shapes from the layout, as a new slide does, without a copy of its
-own, unless it hides the master's shapes (the user hid them, or an earlier save wrote them as
-the slide's own): then it writes the shown ones as its own, on every later Change Layout or undo too
+own, unless it hides the master's shapes: then it writes the shown ones as its own
 (`Change Layout, saved and undone, keeps the master shapes over the next save`). A layout the agent
 deleted (`removeLayout`) takes no slide on this save, not even a new page that follows a
 slide on it (that page goes on the first layout), and leaves the package with its
@@ -991,8 +1017,8 @@ added layout's picture leaves the file with it, and an undo after the save write
 again`, `a deleted layout undone after the save has its part again, date, footer and content boxes
 included`, `a copied layout has every placeholder of its original, and the changes made to the
 copy`, `every layout copied and recoloured keeps its placeholders, its source deleted in the same
-save or not`, `a copy of a copy keeps the placeholders of the file, in the same save and after
-one`, `a copied layout has its shapes in the order the deck has them`, `a date, footer or number box
+save or not`, `a copy of a copy keeps the placeholders of the file, the copy between
+there or not`, `a copied layout has its shapes in the order the deck has them`, `a date, footer or number box
 a layout cannot keep, or whose change it cannot take, is in the notice`.
 
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
@@ -1039,8 +1065,8 @@ refused, with the id of each`).
     next to the others when those are empty; the cells of removed ones are emptied; the table
     around the data follows. The stored results of the workbook's formulas are removed, and
     Excel works them out when it opens; a text no cell shows any more goes too.
-  - Each save puts the data into the workbook as it was before the first save that changed them
-    (`PptxSource.firstCharts`, for as long as the file is open), so Undo after a save brings back what
+  - Each save puts the data into the workbook as it was when the file was opened (One base), so Undo
+    after a save brings back what
     a value was written over, a formula, an emptied cell or a replaced workbook. After a reopen
     there is nothing to undo, and a value written over a formula stays a value.
   - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
@@ -1086,7 +1112,8 @@ keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`t
   `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `after %s, a save and
 Undo, a chart has the workbook of the file again`, `a workbook that new data replaced is back when they
 are undone, and is said to be lost once`, `Undo brings a formula back in a copied chart, a deleted one,
-and one pasted into a new deck`, `new values and
+and one pasted into a new deck`, `undoing a slide deletion after a save keeps the workbook of each
+of two charts alike`, `new values and
 names leave all else of a chart as the file has it, with its workbook or without`, `cleared %s of a
 chart stay cleared, and typed again keep its look`, `whatever is moved,
 grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so
@@ -1176,8 +1203,7 @@ out of the file, and no other`); slides that cannot be put in order stop the sav
      (`deleting a slide others link to leaves no link to it, and keeps the text that was
 linked`; engine: `removes what pointed at the slide elsewhere, and keeps its text, shapes and
 pictures`, `removes the links to the slide from SmartArt and its place in the outline view`).
-     So a link counts as part of the snapshot only when the snapshot has its page: a slide
-     deleted, saved and brought back by Undo has its links written again (`a slide deleted,
+     A slide deleted, saved and brought back by Undo has them all (`a slide deleted,
 saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
      same deck) starts as a copy of that slide. The editor asks `duplicateSlide` to leave
      notes and classic comments to the page saver. The engine copies threaded comments with the slide.
@@ -1575,11 +1601,10 @@ a table cell changes only that cell`, `a wider column and a filled cell leave th
 keeps the rest`).
 - Its shape id stays, so its animations, those of the other shapes and the glue of connectors do
   too, and an edit that is undone writes the bytes that were opened (`an edit that is undone saves
-the slide as it was opened`). A paragraph added to a list that builds by paragraph has no effect, also
-  one brought back after a save without it; the notice counts it among the effects left out (`a paragraph added to a list that builds by
-paragraph leaves the timing as it was, and the save says it is not in the build`, `a paragraph brought back
-after a save without it has no effect, and the save says so`, `a list that lost its only effect with a
-paragraph says so when the paragraph is back`, `a paragraph added to a list a kept click sequence builds
+the slide as it was opened`). A paragraph added to a list that builds by paragraph has no effect; one of
+  the file brought back after a save without it has its own again (`a paragraph brought back after a
+save without it has %s again`). The notice counts an added one among the effects left out (`a paragraph added to a list that builds by
+paragraph leaves the timing as it was, and the save says it is not in the build`, `a paragraph added to a list a kept click sequence builds
 is named also when the rest is written again`).
   An effect follows its paragraph, known by its words, else by its place among the others (`paragraphs in
 another order or typed again keep their effects`). When paragraphs went and others were typed anew, only the place
@@ -1726,10 +1751,9 @@ next edit, after a reopen or an undo, starts from the same state.
   it, else written anew in its place; new ones are added, deleted ones go, and the stacking order
   follows. Of placeholders and of date, footer and slide number boxes only the place, a deletion and
   hiding are written: their text and its look reach PowerPoint through the slides.
-- **A deleted shape** is remembered in the source map as its XML was, so undoing the deletion after
-  a save puts that XML back, with another number when a shape made since has its own. One that names
-  other parts (a picture) is written from the page instead.
-- **Slides.** When a layout draws other shapes than at the last save, a slide whose background
+- **A deleted shape** undone after a save is in the file as it was opened, with its XML and parts
+  (One base).
+- **Slides.** When a layout draws other shapes than in the file as opened, a slide whose background
   graphics are those shapes keeps none of its own: it shows the layout's. A slide that hides them
   stays `showMasterSp="0"`, without copies. Where a shape cannot be written (a picture that does not
   load, or that was never shown), the part keeps the old one, at the page's place for it, and the save

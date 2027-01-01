@@ -2,7 +2,7 @@
 // Text played letter by letter in a Remotion project (docs/spec/video.md, 13): a `<span>` a
 // letter, split as the player splits it, each with its own style on the scene's frame.
 import type { MotionFrame } from '../../animation/frame'
-import { artboardPieces } from '../../animation/pieces'
+import { artboardPieces, type SegmentPlan } from '../../animation/pieces'
 import { segmentText } from '../../animation/segment'
 import type { Step, Timeline } from '../../animation/timeline'
 import { seriesExpr, simpleOf, simpleStyle } from './motion'
@@ -13,33 +13,38 @@ const FIELDS = new Set(
 
 const plain = ({ seg }: Step): boolean =>
   !!seg?.kf &&
-  seg.by === 'grapheme' &&
+  (seg.by === 'grapheme' || seg.by === 'word') &&
   !(seg.c || seg.o || seg.per || seg.caret || seg.dot || seg.sw || seg.co) &&
   seg.kf.every((f) => Object.keys(f).every((k) => FIELDS.has(k)))
 
+/** how a text is split: by letter or word, and whether its letters stay in their line */
+type Split = Pick<SegmentPlan, 'by' | 'i'>
+
 /**
- * The texts (`id`, `id#n`) whose letters a project can write, all their effects by letters
- * being plain ones; true: the letters stay in their line
+ * The texts (`id`, `id#n`) whose letters or words an export can write, all their effects by
+ * letters being plain ones that split it alike
  */
-export function letteredTexts(timeline: Timeline): Map<string, boolean> {
-  const out = new Map<string, boolean>()
+export function letteredTexts(timeline: Timeline): Map<string, Split> {
+  const out = new Map<string, Split>()
   const steps = [...timeline.auto, ...timeline.clicks.flat(), ...(timeline.loops ?? [])]
   const lost = new Set<string>()
   for (const s of steps) {
     if (!s.seg) continue
     const key = s.paragraph === undefined ? s.id : `${s.id}#${s.paragraph}`
-    if (plain(s)) out.set(key, (out.get(key) ?? true) && !!s.seg.i)
+    const { by, i } = s.seg
+    const was = out.get(key) ?? { by, i }
+    if (plain(s) && was.by === by) out.set(key, { by, i: was.i && i })
     else lost.add(key)
   }
   for (const key of lost) out.delete(key)
   return out
 }
 
-/** splits the texts of `inline` in the markup; each letter names itself in `data-letter` */
-export function splitLetters(root: DocumentFragment, inline: Map<string, boolean>): void {
+/** splits `texts` in the markup; each letter or word names itself in `data-letter` */
+export function splitLetters(root: DocumentFragment, texts: Map<string, Split>): void {
   const pieces = artboardPieces({ css: () => ({}), paused: () => true }, null, segmentText)
   const all = Array.from(root.querySelectorAll<HTMLElement>('[data-el-id]'))
-  for (const [key, i] of inline) {
+  for (const [key, split] of texts) {
     const [id, para] = key.split('#')
     const own = all.find((n) => n.getAttribute('data-el-id') === id)
     const el =
@@ -47,15 +52,9 @@ export function splitLetters(root: DocumentFragment, inline: Map<string, boolean
         ? own
         : own?.querySelector<HTMLElement>(`[data-para-index="${Number(para)}"]`)
     if (!el) continue
-    const before = new Set(el.querySelectorAll('span'))
-    pieces.mount(el, { duration: 1, seg: { by: 'grapheme', ...(i && { i }) } }, 0)
-    let k = -1
-    for (const n of el.querySelectorAll('span')) {
-      if (before.has(n) || n.childElementCount) continue
-      // a space that begins a run goes with the letter before it
-      if (/\S/.test(n.textContent ?? '')) k += 1
-      if (k >= 0) n.setAttribute('data-letter', `${key}~${k}`)
-    }
+    pieces.wrap(el, split.by, false, [], split.i).forEach((spans, k) => {
+      for (const n of spans) n.setAttribute('data-letter', `${key}~${k}`)
+    })
   }
 }
 
@@ -69,10 +68,6 @@ function inTurn(list: string[]): string {
 function letterStyle(list: MotionFrame[]): Record<string, string> {
   const out = simpleStyle(list.map((f) => simpleOf({ ...f, visible: true, base: 1 }, 1)))
   const has = (k: keyof MotionFrame) => list.some((f) => f[k] !== undefined)
-  if (has('wh')) {
-    const [w, h] = [0, 1].map((i) => seriesExpr(list.map((f) => f.wh?.[i] ?? 1)))
-    out.transform = `\`scale(\${${w}}, \${${h}})\``
-  }
   if (has('fs')) out.fontSize = `\`\${${seriesExpr(list.map((f) => f.fs ?? 1))}}em\``
   if (has('fw'))
     out.fontWeight = inTurn(list.map(({ fw = 0 }) => (fw ? (fw > 0 ? '700' : '400') : "'inherit'")))

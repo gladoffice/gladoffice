@@ -118,6 +118,45 @@ it('a typed date may end in a time', () => {
   expect(regionValue('9.3.2016 14:30')).toBeNull()
 })
 
+it('a typed date in Chinese, Japanese or Korean is a date in its region', () => {
+  useRegionFormats('CN')
+  expect(regionValue('2016年3月9日', true)).toEqual({ v: 42438, z: 'yyyy"年"m"月"d"日"' })
+  expect(regionValue('2016年3月', true)).toEqual({ v: 42430, z: 'yyyy"年"m"月"' })
+  const thisYear = regionValue('3月9日', true)!
+  expect(thisYear.z).toBe('m"月"d"日"')
+  expect(regionValue('3/9', true)).toEqual(thisYear)
+  expect(displayText(thisYear.v, 'yyyy-mm-dd', false)).toBe(`${new Date().getFullYear()}-03-09`)
+  for (const text of [
+    '2016年13月1日',
+    '2016年2月30日',
+    '16年3月9日',
+    '2016年',
+    '3月',
+    '2016년 3월 9일',
+  ])
+    expect(regionValue(text, true), text).toBeNull()
+  // a CSV field is read as the engine reads it
+  expect(regionValue('2016年3月9日')).toBeNull()
+  useRegionFormats('JP')
+  expect(regionValue('２０１６年３月９日', true)?.v).toBe(42438)
+  useRegionFormats('KR')
+  expect(regionValue('2016년 3월 9일', true)).toEqual({ v: 42438, z: 'yyyy"년" m"월" d"일"' })
+  useRegionFormats('GB')
+  expect(regionValue('2016年3月9日', true)).toBeNull()
+})
+
+it('typed full-width digits and marks are read as their half-width forms, in every region', () => {
+  for (const region of ['JP', undefined]) {
+    useRegionFormats(region)
+    expect(regionValue('２０２６', true)).toEqual({ v: 2026 })
+    expect(regionValue('－１，２３４．５', true)).toEqual({ v: -1234.5, z: '#,##0.00' })
+    expect(regionValue('５０％', true)).toEqual({ v: 0.5, z: '0%' })
+    expect(regionValue('（５）', true)?.v).toBe(-5)
+    for (const text of ['第１', 'ＡＢＣ', '００７'])
+      expect(regionValue(text, true), text).toBeNull()
+  }
+})
+
 it('a typed amount of money is a number', () => {
   useRegionFormats('GB')
   expect(regionValue('£5.50', true)).toEqual({ v: 5.5, z: '"£"#,##0.00' })

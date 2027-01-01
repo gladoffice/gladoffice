@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { differencesOf } from '../../src/content/differences'
 import { Publishing } from '../../src/content/publishing.svelte'
 import type { Site } from '../../src/content/site.svelte'
-import Steps from '../../src/content/Steps.svelte'
+import Steps, { stepWords } from '../../src/content/Steps.svelte'
 
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => void vi.useRealTimers())
@@ -81,6 +81,29 @@ it('the panel closes by itself once all is said, but not while it is used', asyn
   flushSync()
   await vi.advanceTimersByTimeAsync(6000)
   expect(onclose).toHaveBeenCalledOnce()
+  void unmount(panel)
+})
+
+it('the step the article is at is marked and said, and not the whole panel again', async () => {
+  const { publishing } = follow([{ state: 'building' }, { state: 'live' }])
+  const panel = mount(Steps, {
+    target: document.body,
+    props: { publishing, address: undefined, onclose: () => {} },
+  })
+  flushSync()
+  expect(document.querySelector('[role="status"]')).toBeNull()
+  const now = document.querySelector('[aria-current="step"]')!
+  const saved = stepWords(publishing)
+  // the build is not there yet: what is said is what has happened
+  expect(now.textContent!.trim()).not.toBe(saved)
+  await vi.advanceTimersByTimeAsync(3000)
+  flushSync()
+  const building = stepWords(publishing)
+  expect(building).toBe(now.textContent!.trim())
+  await vi.advanceTimersByTimeAsync(10_000)
+  flushSync()
+  expect([saved, building]).not.toContain(stepWords(publishing))
+  expect(document.querySelector('[aria-current="step"]')).toBeNull()
   void unmount(panel)
 })
 

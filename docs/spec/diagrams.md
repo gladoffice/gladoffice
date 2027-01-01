@@ -25,8 +25,8 @@ Moving a branch, collapsing one, a link's own look and Mermaid text are added to
 a field of the outline, ops and one more reader and writer in diagram-core; no new element, editor
 or dependency. Size budget: 950 source lines, of them 450 in diagram-core. It took 1,060, of them
 620 there: a Mermaid flowchart is a graph, and an outline that draws all its links needs more
-than a parser. The outline in `.pptx` and a node's text inside its PowerPoint shape were planned
-with these and wait for a budget of their own.
+than a parser. The outline in `.pptx` and a node's text inside its PowerPoint shape came after these
+(2027-01-01), with a budget of their own of 350 source lines (Files, PowerPoint).
 
 ## Model
 
@@ -185,9 +185,27 @@ list show kinds, labels and links.
   the outside). Label boxes are named in `diagramParts` as `label:<node>` and
   `link:<node>><target>`, the number of hidden nodes as `more:<node>`, the lines as `line:<node>` (the link into that
   node) and `line:<node>><target>`.
-- **PowerPoint:** a group of shapes, each with its text box over it as in a SmartArt's drawing,
-  and PowerPoint connectors joined to the shapes (`stCxn`, `endCxn`; `bend` is `adj1`). PowerPoint has no such SmartArt, so the outline is not
-  in the file, the export says so (`smartart-shapes`), and the file opens here as a group of shapes.
+- **PowerPoint:** a group of shapes and PowerPoint connectors joined to them (`stCxn`, `endCxn`;
+  `bend` is `adj1`), since PowerPoint has no such SmartArt.
+  - **Text:** a node's text is its shape's own (`p:txBody`), its insets the way from the preset's
+    text rectangle to the node's text box, never below 0. A text with a look only a box of its own can
+    have (insets, a shadow, a warp, a link, another direction), whose shape is turned, flipped or
+    drawn by hand, or that is wider than that rectangle (a decision's long text), stays a text box
+    over the shape.
+  - **Outline:** in a PowerPoint tag part of the group (`p:custDataLst`, tag `GLADOFFICE_DIAGRAM`):
+    the diagram as JSON, for each child its shape id, kind and part name (`diagramParts`), and as
+    `drawn` what a node edit would lay out again: each part's place among the others, turn and text
+    sizes, and the shapes a link joins. It has no text and no picture: those are read from the shapes,
+    so that what is changed or deleted in PowerPoint does not stay in the file.
+  - **Opening:** a drawing changed in PowerPoint wins over the outline. The outline counts only while
+    the group has exactly those shape ids, each of its kind and as in `drawn`, and is not flipped.
+    Else, without a tag, and on a master or layout, the group is plain shapes. Typed text is the
+    node's; new colours, another order and the whole group moved or stretched keep the outline, as node
+    edits keep them.
+  - **Saving onto the file:** a diagram that only moved keeps its XML; any other change writes the
+    group and its tag part anew.
+  - **Without the outline**, with the export note `smartart-shapes`: a diagram that is written as loose
+    shapes (half clear, or with links or animations on it or in it), or with a hand-drawn shape in it.
 - **Word:** as every diagram: SmartArt parts with our drawing. A link is written in presets, which
   Docs reads again: `line` segments with a `triangle` as head, a mind map's curve as
   `curvedConnector3`. The data part names the nearest
@@ -197,8 +215,7 @@ list show kinds, labels and links.
 
 ## Not in this version
 
-Notes and icons on nodes, swimlanes, free
-places, an outline kept in `.pptx`, a node's text inside its PowerPoint shape.
+Notes and icons on nodes, swimlanes, free places.
 
 ## Acceptance
 
@@ -236,7 +253,16 @@ keys on a node move the diagram`, `a branch is carried to another node by keyboa
 save and open`, `the design ops make and edit a flowchart`.
 
 packages/pptx-artboard/tests/graph-diagram.test.ts: `a flowchart is shapes with text and joined
-connectors in PowerPoint`, `a bent connector keeps its bend through PowerPoint`.
+connectors in PowerPoint`, `a bent connector keeps its bend through PowerPoint`, `a diagram comes back
+from PowerPoint with its outline, parts, pictures and collapsed branches`, `a reopened diagram goes on
+being edited`, `text typed in PowerPoint is the node’s`, `a diagram whose shapes no longer fit its
+outline opens as its shapes`, `a diagram moved and stretched as a whole keeps its outline`, `a node
+turned, moved, resized, rejoined or of another text size in PowerPoint makes the diagram shapes`, `the
+tag part has no word of the diagram`, `a decision’s text too wide for its shape’s text rectangle stays
+a box over it`, `a reopened node given a right-to-left text runs that way`, `a file without our tag opens as its shapes`, `a text with a look of its
+own stays a box over its shape`, `a save keeps a moved diagram and writes an edited one with one tag
+part`, `an ungrouped diagram has each text once`, `a copied slide and a diagram in a group keep their
+outline`, `a diagram on a master is saved whole`.
 packages/docs-core/tests/smartart-docs.test.ts: `a flowchart in Docs is drawn, edited and saved as
 Word SmartArt`, `a flowchart in Docs takes the document’s theme colours, on the page and in the saved
 file`, `the links of a flowchart and a mind map keep their shape through a Word file`;

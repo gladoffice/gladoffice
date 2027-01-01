@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Grave a tela",
-      "text": "Elementos › Vídeo e áudio › **Gravação de tela** grava uma tela, uma janela ou uma guia por até 10 minutos como uma cena própria, com o seu microfone e a sua câmera se você os escolher. **Aplicar zoom onde algo acontece** adiciona zooms nos trechos movimentados, que você pode mover ou excluir na linha do tempo."
+      "text": "Elementos › Vídeo e áudio › **Gravação de tela** grava uma tela, uma janela ou uma guia como uma cena própria, com o seu microfone e a sua câmera se você os escolher. A cada 10 minutos, a gravação continua em uma nova cena, até os 30 minutos do vídeo. **Aplicar zoom onde algo acontece** adiciona zooms nos trechos movimentados, que você pode mover ou excluir na linha do tempo; em uma gravação de tela feita em outro lugar, a opção fica no menu do clipe."
     },
     {
       "glyph": "chart-column",

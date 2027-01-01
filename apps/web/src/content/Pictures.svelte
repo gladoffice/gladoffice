@@ -2,9 +2,10 @@
 <script lang="ts">
   import { copyText } from '@gladoffice/platform/error-report'
   import type { Media } from '@gladoffice/site-content/config'
-  import { entriesIn, mediaAddress } from '@gladoffice/site-content/files'
+  import { entriesIn, mediaAddress, shownIn } from '@gladoffice/site-content/files'
   import { listedFile, rowsOf } from '@gladoffice/site-content/list'
   import { inView } from '@gladoffice/ui/in-view'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import { Ellipsis, Search, Upload, X } from 'lucide'
@@ -32,6 +33,10 @@
     onpick?: (address: string) => void
   } = $props()
 
+  // the list begins anew after another page
+  untrack(() => {
+    if (!onpick) site.list = undefined
+  })
   let query = $state('')
   let drawn = $state(60)
   let working = $state(false)
@@ -58,13 +63,22 @@
   /** the one that is shown large */
   const chosen = $derived(files.find((path) => path === asked))
   let size = $state('')
-  const large = $derived(chosen ? site.picture(addressIn(chosen)) : undefined)
+  const revision = $derived(chosen && site.content.shaOf(chosen))
+  const large = $derived(chosen && revision ? site.picture(addressIn(chosen)) : undefined)
   // it reads the articles itself: what comes in is no reason to ask again
   const users = $derived(chosen ? untrack(() => usersOf(chosen)) : undefined)
   function choose(path: string) {
     if (onpick) return onpick(addressIn(path))
     size = ''
     asked = asked === path ? undefined : path
+  }
+
+  let grid = $state<HTMLElement>()
+  let aside = $state<HTMLElement>()
+  function close() {
+    if (aside?.contains(document.activeElement))
+      grid?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus()
+    asked = undefined
   }
 
   async function upload(given: (File | undefined)[]) {
@@ -78,7 +92,6 @@
 
   /** the entries that show a file */
   async function usersOf(path: string): Promise<{ title: string; href: string }[]> {
-    const address = addressIn(path)
     const all = site.contents.flatMap((each) => {
       const at = { ...site.place, at: each.name }
       if (each.type === 'file')
@@ -94,13 +107,15 @@
       .filter((each) =>
         each.files.some((file) => {
           const text = site.content.textAt(file)
-          return text?.includes(address) || text?.includes(encodeURI(address))
+          return !!text && shownIn(text, [{ path }], [media]).length > 0
         }),
       )
       .map(({ title, view }) => ({ title: title(), href: addressOf(view) }))
   }
 
   async function remove(path: string) {
+    // the picture that was seen, whatever comes while the question stands
+    const base = site.content.shaOf(path)
     try {
       const count = (await usersOf(path)).length
       const message = [
@@ -108,7 +123,7 @@
         ...(count ? [t('usedBy', { count })] : []),
       ]
       if (!(await askConfirm({ message: message.join(' '), confirm: t('removeConfirm') }))) return
-      await site.save([{ path, base: site.content.shaOf(path) }], `Delete ${path}`)
+      await site.save([{ path, base }], `Delete ${path}`)
       notify(() => t('removed', { title: nameOf(path) }), false)
     } catch (error) {
       sayFailure(error)
@@ -124,7 +139,7 @@
 
 <svelte:window
   onkeydown={(event) => {
-    if (event.key === 'Escape' && !event.defaultPrevented) asked = undefined
+    if (event.key === 'Escape' && !event.defaultPrevented) close()
   }}
 />
 
@@ -133,6 +148,7 @@
   class="media"
   class:chosen
   class:picker={onpick}
+  {@attach (node) => keepFocus(node)}
   onclick={(event) => event.target === event.currentTarget && (asked = undefined)}
   ondragover={(event) => event.dataTransfer?.types.includes('Files') && event.preventDefault()}
   ondrop={(event) => {
@@ -142,7 +158,7 @@
     void upload(given)
   }}
 >
-  <div class="grid">
+  <div class="grid" bind:this={grid}>
     <header>
       <h1 tabindex="-1">{media.label}</h1>
       <button
@@ -166,7 +182,9 @@
       </label>
       <p class="note">{t('dropHere')}</p>
     </div>
-    {#if !files.length}<p>{t('nothingFound')}</p>{/if}
+    <div role="status">
+      {#if !files.length}<p>{t('nothingFound')}</p>{/if}
+    </div>
     <ul data-content-media>
       {#each files.slice(0, drawn) as path (path)}
         <li>
@@ -186,7 +204,7 @@
     {/if}
   </div>
   {#if chosen}
-    <aside aria-label={nameOf(chosen)} data-content-chosen>
+    <aside bind:this={aside} aria-label={nameOf(chosen)} data-content-chosen>
       <div class="top">
         <h2>{nameOf(chosen)}</h2>
         <MenuButton
@@ -200,7 +218,7 @@
           class="button quiet icon"
           aria-label={t('close')}
           title={t('close')}
-          onclick={() => (asked = undefined)}><Icon icon={X} size={18} /></button
+          onclick={close}><Icon icon={X} size={18} /></button
         >
       </div>
       {#await large then source}

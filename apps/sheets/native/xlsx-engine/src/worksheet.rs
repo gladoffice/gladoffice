@@ -1249,7 +1249,12 @@ pub(crate) fn parse_cf_rule<R: std::io::BufRead>(
     Ok(ConditionalRule {
         ranges: ranges.to_vec(),
         rule_type: attribute_value(reader, element, "type")?.unwrap_or_else(|| "unknown".into()),
-        operator: attribute_value(reader, element, "operator")?,
+        // a date rule has its period ("lastWeek") in place of an operator
+        operator: attribute_value(reader, element, "operator")?.or(attribute_value(
+            reader,
+            element,
+            "timePeriod",
+        )?),
         formulas: Vec::new(),
         text: attribute_value(reader, element, "text")?,
         dxf_index: attribute_value(reader, element, "dxfId")?

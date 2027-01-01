@@ -117,7 +117,7 @@
           "text": "Imprimer et Exporter en PDF traitent jusqu’à 50,000 cellules à la fois ; définissez une Zone d’impression pour les feuilles plus grandes."
         },
         {
-          "text": "Un fichier texte de plus de 250 000 cellules enregistre les valeurs que vous avez saisies et les lignes et colonnes insérées ou supprimées. Après une formule, une plage remplie ou des cellules déplacées, enregistrez-le au format `.xlsx`."
+          "text": "Trier, déplacer des cellules et supprimer les doublons dans un classeur de plus de 50 000 cellules exige de le charger en entier, ce que l’application propose jusqu’à 250 000 cellules. Un classeur de cette taille qui contient des formules ne peut pas être réorganisé ainsi, et l’application le signale. Un fichier texte de plus de 250 000 cellules enregistre les valeurs saisies, les plages remplies, les résultats des formules, les cellules déplacées dans la feuille et les lignes et colonnes insérées ou supprimées. Après un couper-coller depuis ou vers une autre feuille, ou avec une formule qui remplit plusieurs cellules ou lit des colonnes entières, enregistrez-le au format `.xlsx`."
         },
         {
           "text": "L’insertion, la suppression ou le tri de lignes ne peut pas être enregistré dans une feuille dont les données dépassent 64 Mio une fois décompressées. L’application le signale et laisse le fichier tel quel."

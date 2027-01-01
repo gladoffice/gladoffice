@@ -32,7 +32,7 @@ import type {
   TextRunStyle,
 } from '../types'
 import { cellBoxes, cellText } from '../utils/table'
-import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
+import { laidParagraphs, resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import { SCRIPT_SIZE } from '../text/dom'
 import { withPageNumber } from '../text/field'
 import { BEVEL_LIGHT, gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
@@ -44,7 +44,7 @@ import { pageShot } from '../fly-through/shot'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './picture-metadata'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
-import { connectorSvg, lineCapSvg } from '../utils/connectors'
+import { capPx, connectorSvg, lineCapSvg } from '../utils/connectors'
 import { scalePath } from '../utils/pathCommands'
 import { strokeFadeOf } from '../utils/stroke-fade'
 import { fadeMaskSvg } from '../utils/fade-cuts'
@@ -452,10 +452,10 @@ function lineSvg(el: LineElement, defs: Defs): string {
       atStart ? 0 : w,
       y,
       atStart ? -1 : 1,
-      dimensions ? dimensions.length * sw : s,
+      dimensions ? capPx(dimensions.length, sw) : s,
       sw,
       stroke,
-      dimensions ? dimensions.width * sw : undefined,
+      dimensions ? capPx(dimensions.width, sw) : undefined,
     )
   }
   const inset = (kind: string) => (kind === 'none' ? 0 : s * 0.55)
@@ -507,7 +507,7 @@ function lineSvg(el: LineElement, defs: Defs): string {
 function simpleLines(el: TextElement): TextLine[] {
   const lh = el.fontSize * el.lineHeight
   let item = 0
-  const paragraphs = textParagraphs(el)
+  const paragraphs = laidParagraphs(el)
   const own = paragraphMarkers(paragraphs)
   const content = paragraphs.reduce(
     (h, p) => h + lh + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0),

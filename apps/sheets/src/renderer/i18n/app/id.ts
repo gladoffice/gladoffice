@@ -820,7 +820,7 @@ export const id = {
   appRealExcelTable: 'Tabel Excel asli',
   appGroupIllustrations: 'Ilustrasi',
   appPictures: 'Gambar',
-  appPictureTypes: 'PNG, JPEG, GIF',
+  appPictureTypes: 'PNG, JPEG, GIF, WebP, AVIF',
   appShapes: 'Bentuk',
   appInsertShapeTitle: 'Sisipkan bentuk pada pilihan',
   ribbonShapeGroupLines: 'Garis',

@@ -107,7 +107,7 @@
       "h2": "Omezení",
       "paragraphs": [
         "MP3, WAV a další zvukové soubory se otevírají v [aplikaci Zvuk](apps/audio). V aplikaci Hudba a noty použijte Přidat referenční nahrávku…, abyste mohli hrát s ní, nebo Nahrát melodii či Melodie ze zvukového souboru…, abyste melodii převedli na noty.",
-        "Text písně se zachová a vytiskne, ale hlasy jej nezpívají. Soubor MuseScore musí pocházet z MuseScore 3 nebo 4; starší v něm otevřete a znovu uložte. GladOffice soubory MuseScore nezapisuje, takže pro cestu zpět exportujte MusicXML."
+        "Text písně se zachová a vytiskne a zpívají jej jen nástroje **Robotický zpěv** a **Robotický zpěv, vysoký**, hlasem, který má znít jako stroj. Soubor MuseScore musí pocházet z MuseScore 3 nebo 4; starší v něm otevřete a znovu uložte. GladOffice soubory MuseScore nezapisuje, takže pro cestu zpět exportujte MusicXML."
       ]
     }
   ],

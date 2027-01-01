@@ -1738,6 +1738,15 @@
       "status": "covered"
     },
     {
+      "id": "editor-command.publish-article",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/workspace-versions.test.ts › Publish as article hands the open document of Docs to the content manager"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-command.leave-editor",
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",

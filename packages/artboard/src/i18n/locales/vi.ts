@@ -3475,6 +3475,8 @@ export default {
   'No problems found': 'Không phát hiện vấn đề',
   'The design could not be checked': 'Không thể kiểm tra thiết kế',
   Fix: 'Sửa',
+  Error: 'Lỗi',
+  Warning: 'Cảnh báo',
   'Text does not fit its box': 'Văn bản không vừa hộp',
   'Letters are too far apart': 'Khoảng cách giữa các chữ quá lớn',
   'Text runs off the page': 'Văn bản tràn ra ngoài trang',
@@ -3585,4 +3587,6 @@ export default {
   'Choose at most {count} photos at a time.': 'Chọn tối đa {count} ảnh mỗi lần.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'Không nghe thấy nhịp đều trong nhạc, nên ảnh đổi theo khoảng thời gian bằng nhau.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'Trình duyệt này không thể vẽ một số hiệu ứng làm mờ, bóng và thay đổi màu trong video nên chúng bị thiếu. Chrome, Edge và Firefox thì được.',
 } satisfies Record<keyof typeof en, string>

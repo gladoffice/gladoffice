@@ -257,6 +257,10 @@ export function checkEditor(
   })
 }
 
+/** Whether a PDF of the document may carry the PDF/UA mark, which has no rule for these two findings. */
+export const meetsPdfUa = (found: readonly AccessibilityFinding[]): boolean =>
+  found.every(({ rule }) => rule === 'low_contrast' || rule === 'link_text')
+
 /** Selects a finding's place and shows it; its positions must be of the document as it is now. */
 export function selectFinding({ state, view }: Editor, { from, to }: AccessibilityFinding): void {
   if (from === undefined || to === undefined) return

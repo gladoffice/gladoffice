@@ -9,6 +9,10 @@ import { dialogs } from '../../src/lib/dialogs.svelte'
 import { notices } from '../../src/lib/notices.svelte'
 import { find, harness, POSTS, signIn, type } from './content-harness.svelte'
 
+// jsdom has no layout; the editor scrolls to its caret when it gets the focus
+Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
+Range.prototype.getBoundingClientRect ??= () => new DOMRect()
+
 const storage = vi.hoisted(() => ({ value: undefined as unknown }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<typeof import('@gladoffice/platform')>()),
@@ -329,6 +333,25 @@ content:
   await vi.waitFor(() => expect(github.files()['posts/a.fr.md']).toBe('---\ntitle: Pain\n---\n'))
 })
 
+it('a save without a connection is said once, offers no report, and is unsaid by the next one', async () => {
+  await open(ONE)
+  type(await input('title'), 'Uno')
+  const { fetch } = globalThis
+  let tried = 0
+  vi.stubGlobal('fetch', () => (tried++, Promise.reject(new TypeError('Failed to fetch'))))
+  for (const times of [1, 2]) {
+    await press('[data-content-save]')
+    await vi.waitFor(() => expect(tried).toBe(times))
+    await vi.waitFor(() => expect(state()).toBe('Changes not published'))
+    expect(notices).toHaveLength(1)
+    expect(notices[0]!.report).toBe(false)
+  }
+  vi.stubGlobal('fetch', fetch)
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+  expect(notices).toHaveLength(0)
+})
+
 it('“Create it” says that GitHub could not be reached', async () => {
   const languages = `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
 content:
@@ -436,6 +459,31 @@ it('a text the visual editor cannot write is not saved, and Markdown is offered'
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()[ONE]).toContain('Late First **text**.'))
   expect(state()).toBe('Published')
+})
+
+it('a link goes to the website or the mailbox that was typed, and without marked words its address is the text', async () => {
+  const { github } = await open(ONE)
+  const editor = await editorOf()
+  const body = async (act: () => unknown, address: string) => {
+    act()
+    await press('button[aria-label="Link"]')
+    await vi.waitFor(() => expect(dialogs.confirm?.field).toBeTruthy())
+    dialogs.confirm!.field!.value = address
+    dialogs.confirm!.answer(true)
+    await settled()
+    await vi.waitFor(() => expect(state()).toBe('Changes not published'))
+    await press('[data-content-save]')
+    await vi.waitFor(() => expect(state()).toBe('Published'))
+    return github.files()[ONE]!.split('---\n')[2]
+  }
+  const first = () => editor.commands.setTextSelection({ from: 1, to: 6 })
+  expect(await body(first, 'bakery.example')).toBe('[First](https://bakery.example) **text**.\n')
+  expect(await body(first, 'ada@bakery.example')).toContain('[First](mailto:ada@bakery.example)')
+  // a place on the own website stays as it is
+  for (const own of ['/about', '#top', 'two.md', '../prices.html'])
+    expect(await body(first, own)).toContain(`[First](${own})`)
+  const end = () => editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+  expect(await body(end, 'shop.example')).toContain('**text**.[shop.example](https://shop.example)')
 })
 
 it('a block kept as source is not wrapped into a quote or a list', async () => {
@@ -777,6 +825,65 @@ it('a new entry takes the next name when another person has its own', async () =
   expect(document.querySelector('[data-content-conflict]')).toBeNull()
 })
 
+it('the next name gets what was published, not what was typed since', async () => {
+  const { github } = await open('')
+  type(await input('title'), 'Fresh')
+  const today = new Date().toLocaleDateString('sv')
+  const end = await saveSlowly()
+  type(await input('title'), 'Private notes')
+  github.push({ [`posts/${today}-fresh.md`]: 'Theirs' })
+  end()
+  const own = `posts/${today}-fresh-2.md`
+  await vi.waitFor(() => expect(github.files()).toHaveProperty([own]))
+  expect(github.files()[own]).toContain('title: Fresh\n')
+  expect(JSON.stringify(github.files())).not.toContain('Private')
+  await vi.waitFor(() => expect(state()).toBe('Changes not published'))
+  expect((await input('title')).value).toBe('Private notes')
+})
+
+it('a picture that was replaced by one with a longer name is not saved', async () => {
+  const { github } = await open(ONE)
+  const editor = await editorOf()
+  // jsdom has no places
+  editor.view.posAtCoords = () => ({ pos: 0, inside: -1 })
+  editor.view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 })
+  for (const name of ['photo.jpg', 'photo.jpg.webp']) {
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    const files = [new File([name], name, { type: 'image/png' })]
+    Object.assign(drop, { dataTransfer: { files, getData: () => '', types: ['Files'] } })
+    editor.view.dom.dispatchEvent(drop)
+    await vi.waitFor(() => expect(editor.getHTML()).toContain(name))
+  }
+  await settled()
+  type(await asMarkdown(), '![](/assets/photo.jpg.webp)\n')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+  expect(github.files()).toHaveProperty(['public/assets/photo.jpg.webp'])
+  expect(github.files()).not.toHaveProperty(['public/assets/photo.jpg'])
+})
+
+it('a text that should be in several languages in one file is shown and not changed', async () => {
+  const { github } = await open(ONE, undefined, {
+    ...POSTS,
+    '.pages.yml': `i18n: { locales: [en, fr], default: en }
+content:
+  - name: posts
+    type: collection
+    path: posts
+    i18n: { scheme: fields }
+    fields: [{ name: title, type: string }, { name: body, type: rich-text, localized: true }]
+`,
+  })
+  await vi.waitFor(() =>
+    expect(document.body.textContent).toContain('This field cannot be changed here.'),
+  )
+  expect(document.querySelector('[data-at^="body"] output')!.textContent).toContain('First')
+  expect(document.querySelector('.ProseMirror')).toBeNull()
+  type(await input('title'), 'Uno')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toBe(POSTS[ONE]!.replace('One', 'Uno')))
+})
+
 it('a text file keeps its Windows line ends', async () => {
   const text = 'one\r\ntwo\r\nthree\r\n'
   const { github } = await open('robots.txt', '&at=robots', {
@@ -805,8 +912,13 @@ it('Save draft, Publish, Update and Take off set the draft field, and nothing ch
 
   const publish = await find<HTMLButtonElement>('[data-content-save]')
   expect(publish.textContent).toBe('Publish')
+  // there before its words, or they are not read
+  const said = await find('[data-content-step-said]')
+  expect(said.textContent!.trim()).toBe('')
   publish.click()
   await vi.waitFor(() => expect(state()).toBe('Published'))
+  expect(said.isConnected).toBe(true)
+  expect(said.textContent!.trim()).toBe('Saved')
   expect(file()).toContain('draft: false')
   expect((await find('[data-content-steps]')).dataset.contentSteps).toBe('saved')
   expect(publish.textContent).toBe('Update')
@@ -855,6 +967,10 @@ it('words of a list are written in one field, moved with the arrow keys, and sav
   key(box, 'Backspace')
   key(document.querySelector('[data-at="tags[1]"] button')!, 'ArrowLeft')
   expect(words()).toEqual(['oat', 'rye'])
+  // several that were pasted
+  type(box, ' white bread, buns，烘焙、')
+  key(box, 'Enter')
+  expect(words()).toEqual(['oat', 'rye', 'white bread', 'buns', '烘焙'])
   // still in the box when the entry is saved
   type(box, 'spelt')
   await press('[data-content-save]')
@@ -915,6 +1031,36 @@ it('a draft another tab wrote meanwhile stays when this tab only looked', async 
   await find('[data-content-list]')
   await settled()
   expect(await memory.all('settings', key)).toEqual([value])
+})
+
+it('a save leaves the newer draft another tab wrote of the same article', async () => {
+  const memory = storage.value as MemoryStorage
+  const { github, go } = await open(ONE)
+  type(await input('title'), 'Mine')
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
+  const key = PLACE + ONE
+  const [mine] = await memory.all<{ at: number; values: object }>('settings', key)
+  const values = { ...mine!.values, title: 'Of the other tab' }
+  const value = { ...mine, at: mine!.at + 1, values }
+  await memory.write([{ store: 'settings', key, value }] as never)
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
+  go(LIST)
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-content-row-state="changed"]')).not.toBeNull(),
+  )
+  expect(await memory.all('settings', key)).toEqual([value])
+})
+
+it('a save to a repository that took the name of the open one is refused, and nothing typed is lost', async () => {
+  const { github } = await open(ONE)
+  type(await input('title'), 'Mine')
+  github.state.id = 8
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(notices).toHaveLength(1))
+  expect(github.files()[ONE]).toBe(POSTS[ONE])
+  expect((await input('title')).value).toBe('Mine')
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
 })
 
 it('a file that is a list stays one, whatever its fields are called', async () => {
