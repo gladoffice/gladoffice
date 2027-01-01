@@ -1097,9 +1097,8 @@ chunk goes wherever its worker goes, its lazy parts too`.
       frame. Rollup 4.62.2 grouped so on 2026-12-24 (Docs' picture tools, the document
       library and Export in Design loaded the shell): it noted an import() only for the first
       importer it met, so a part several editors load kept the promise "already loaded" after
-      another importer had broken it, and joined modules of the shell alone.
-      `patches/rollup@4.62.2.patch` notes every importer; a new Rollup version needs the patch
-      again unless its `analyzeModuleGraph` does so itself. `shellInEditorErrors` in
+      another importer had broken it, and joined modules of the shell alone. Rollup 4.71.1,
+      the version used now, notes every importer itself. `shellInEditorErrors` in
       `tools/check-web-build/graph.mjs` fails a build that breaks the rule and prints the
       chain. Acceptance (`tools/tests/check-web-build.test.mjs`):
       `no chunk an editor can reach loads the shell's start`.
