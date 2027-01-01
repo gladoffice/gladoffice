@@ -367,6 +367,7 @@ import {
   type BlockRevisionMark,
 } from './glad/block-revision-xml'
 import { readCommentTimes } from './glad/comment-times'
+import { pagePictureFill, pagePictureOf } from './glad/page-picture'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { changesOutsideBody } from './glad/changes-outside'
 import { inlineComputedFieldResults } from './glad/computed-fields'
@@ -930,8 +931,14 @@ export async function parseDocx(
     }
   }
 
+  const pageFill = pagePictureFill(documentXml)
+  const pagePicture =
+    pageFill &&
+    pagePictureOf(await mediaDataUrl(zip, rels, pageFill.rId, docPath), pageFill.texture)
+
   return {
     blocks,
+    ...(pagePicture ? { pagePicture } : {}),
     zoteroDocumentData,
     ...(keyCustomizations ? { keyCustomizations } : {}),
     properties,

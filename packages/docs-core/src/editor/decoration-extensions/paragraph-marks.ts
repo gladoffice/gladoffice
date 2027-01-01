@@ -519,7 +519,8 @@ const paraMarkDelPluginKey = new PluginKey('paraMarkDel')
  * deleted leaves no trace in Word's balloon and final views; collapse it so
  * pagination matches. A paragraph that keeps visible text joins the next one in
  * the final views (Simple and No Markup), which the stylesheet lays out inline.
- * Original shows an inserted mark and inserted text the same way.
+ * Original shows an inserted mark and inserted text the same way. A collapsed
+ * paragraph between the two carries the join on (`-through`).
  */
 export const ParaMarkDelExtension = Extension.create({
   name: 'paraMarkDel',
@@ -529,7 +530,9 @@ export const ParaMarkDelExtension = Extension.create({
         key: paraMarkDelPluginKey,
         build(doc) {
           const decos: Decoration[] = []
-          doc.descendants((node, offset) => {
+          // the block the text before it runs on into
+          const joined: Record<'ins' | 'del', ProseMirrorNode | null> = { ins: null, del: null }
+          doc.descendants((node, offset, parent, index) => {
             // a whole table, picture or equation inserted or deleted: the views show or hide
             // it like text (docs-word-fidelity.md, 10)
             const block = (node.attrs?.blockRevision as { kind?: string } | null)?.kind
@@ -544,10 +547,18 @@ export const ParaMarkDelExtension = Extension.create({
               const visible = node.children.some(
                 (child) => !child.marks.some((m) => m.type.name === kind),
               )
+              const through = !visible && joined[kind] === node
+              if (through || (visible && node.type.name !== 'docListItem'))
+                joined[kind] = parent?.maybeChild(index + 1) ?? null
               const name = `doc-para-mark-${kind}`
+              const collapse = `${name} doc-para-${kind}-collapse`
               decos.push(
                 Decoration.node(offset, offset + node.nodeSize, {
-                  class: visible ? name : `${name} doc-para-${kind}-collapse`,
+                  class: visible
+                    ? name
+                    : through
+                      ? `${collapse} doc-para-${kind}-through`
+                      : collapse,
                 }),
               )
             }
