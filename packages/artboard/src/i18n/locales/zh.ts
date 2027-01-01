@@ -2095,8 +2095,8 @@ export default {
   'Remotion project (.zip)': 'Remotion项目（.zip）',
   'React code to render with Remotion': '用Remotion渲染的React代码',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
-  'Connect a website…': 'Connect a website…',
-  'Connect an existing website…': 'Connect an existing website…',
+  'Connect a website…': '连接网站…',
+  'Connect an existing website…': '连接现有网站…',
   'Publish…': '发布…',
   'The desktop app can publish the website straight to Cloudflare.':
     '桌面应用可以将网站直接发布到Cloudflare。',

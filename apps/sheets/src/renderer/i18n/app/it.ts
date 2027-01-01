@@ -401,7 +401,7 @@ export const it = {
   appShapeInserted: 'Forma inserita — scritta nel file al salvataggio (⌘S).',
   appPictureNeedsFile: 'Apri prima un file XLSX — le immagini inserite vengono scritte nel file.',
   appPictureTooLarge: 'Le immagini oltre 20MB non sono supportate.',
-  appPictureBadType: 'Sono supportate solo immagini PNG, JPEG o GIF.',
+  appPictureBadType: 'Sono supportate solo immagini PNG, JPEG, GIF, WebP o AVIF.',
   appPictureInserted: 'Immagine inserita — scritta nel file al salvataggio (⌘S).',
   appSheetTooLargeForLines:
     'Questo foglio è troppo grande per essere salvato dopo che sono state inserite, eliminate, spostate, ordinate o unite righe, colonne o celle. Le modifiche alle celle si possono salvare. Apporta questa modifica in Excel o in un file più piccolo.',

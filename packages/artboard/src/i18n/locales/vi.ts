@@ -2151,8 +2151,8 @@ export default {
   'Remotion project (.zip)': 'Dự án Remotion (.zip)',
   'React code to render with Remotion': 'Mã React để kết xuất bằng Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
-  'Connect a website…': 'Connect a website…',
-  'Connect an existing website…': 'Connect an existing website…',
+  'Connect a website…': 'Kết nối trang web…',
+  'Connect an existing website…': 'Kết nối trang web có sẵn…',
   'Publish…': 'Xuất bản…',
   'The desktop app can publish the website straight to Cloudflare.':
     'Ứng dụng máy tính có thể xuất bản trang web thẳng lên Cloudflare.',

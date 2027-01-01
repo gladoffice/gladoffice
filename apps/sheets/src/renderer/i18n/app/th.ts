@@ -359,7 +359,7 @@ export const th = {
   appShapeInserted: 'แทรกรูปร่างแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
   appPictureNeedsFile: 'เปิดไฟล์ XLSX ก่อน — รูปภาพที่แทรกจะถูกเขียนลงไฟล์',
   appPictureTooLarge: 'ไม่รองรับรูปภาพที่ใหญ่กว่า 20MB',
-  appPictureBadType: 'รองรับเฉพาะรูปภาพ PNG, JPEG หรือ GIF',
+  appPictureBadType: 'รองรับเฉพาะรูปภาพ PNG, JPEG, GIF, WebP หรือ AVIF',
   appPictureInserted: 'แทรกรูปภาพแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
   appSheetTooLargeForLines:
     'แผ่นงานนี้ใหญ่เกินกว่าจะบันทึกได้หลังจากแทรก ลบ ย้าย เรียงลำดับ หรือผสานแถว คอลัมน์ หรือเซลล์ การแก้ไขในเซลล์ยังบันทึกได้ โปรดทำการเปลี่ยนแปลงนี้ใน Excel หรือในไฟล์ที่เล็กกว่า',

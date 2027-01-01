@@ -386,9 +386,8 @@ export default {
   action_web: 'Trang web mới',
   description_web: 'Thiết kế trang web và ứng dụng di động, xuất bản trang web',
   untitled_web: 'Trang web chưa đặt tên',
-  label_content: 'Website content',
-  description_content:
-    'Write articles, change pictures, import Word files, publish to your website',
+  label_content: 'Nội dung trang web',
+  description_content: 'Viết bài, đổi hình ảnh, nhập tệp Word và xuất bản lên trang web của bạn',
   label_movie: 'Video',
   action_movie: 'Video mới',
   description_movie: 'Video hoạt hình và đồ họa chuyển động, với dòng thời gian và âm thanh',
