@@ -109,6 +109,16 @@ export interface Failure {
 export const isTokenFailure = (error: unknown): error is PublishError =>
   error instanceof PublishError && /^(?:token|permission|signed-out)$/.test(error.reason)
 
+/** whether a text has an address as a whole, not as the start or the end of another file's */
+export function mentions(text: string, address: string): boolean {
+  const own = [address, encodeURI(address)].map((each) =>
+    each.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&'),
+  )
+  const before = String.raw`(?:(?<=://[^\s/]+)|(?<![\p{L}\p{N}_%~-]))`
+  const after = String.raw`(?![.-]*[\p{L}\p{N}_%~+@$/])`
+  return new RegExp(`${before}(?:${own.join('|')})${after}`, 'u').test(text)
+}
+
 /** what the drafts that were set aside in a conflict are called, before their time; no path has a line end */
 export const asideOf = (entry: string) => `aside\n${entry}\n`
 
@@ -169,8 +179,11 @@ export class Site {
     readonly config: SiteConfig,
     readonly website: Website,
     readonly token: string | undefined,
-    /** the name it was opened by: GitHub answers a renamed repository's old one too */
-    readonly asked: string,
+    /**
+     * what it was opened by: GitHub answers a renamed repository's old name too, and has a branch of
+     * its own choice for none
+     */
+    readonly asked: Place,
   ) {
     this.drafts = draftsOf(
       new IndexedDbStorage('gladoffice-content-v1'),
@@ -317,9 +330,9 @@ let opened: Site | undefined
 export function siteAt({ repository, branch }: Place): Site | undefined {
   if (!opened || opened.token !== githubToken()) return undefined
   const { place, asked } = opened
-  const names = [place.repository, asked].map((name) => name.toLowerCase())
+  const names = [place, asked].map((each) => each.repository.toLowerCase())
   const same = names.includes(repository.toLowerCase())
-  return same && (!branch || branch === place.branch) ? opened : undefined
+  return same && [place.branch, asked.branch].includes(branch) ? opened : undefined
 }
 
 /** what is kept for GitHub: here, or by the desktop app's main process, which never shows it */
@@ -370,7 +383,7 @@ export async function openSite({ repository, branch }: Place): Promise<Site | Un
     if (!config) return undefined
     const website = await websiteOf(store, contentsOf(config.items))
     const token = desktop ? undefined : githubToken()
-    opened = new Site(store, config, website, token, repository)
+    opened = new Site(store, config, website, token, { repository, branch })
     rememberSite({ ...opened.place, name: website.name, address: website.address })
     return opened
   }

@@ -2,6 +2,7 @@
 // The content of a repository as its .pages.yml describes it (docs/spec/site-content.md, 2). The
 // format is Pages CMS's (https://pagescms.org/docs/configuration/).
 import { isData, type Data } from './data'
+import { BODY } from './entry'
 import { DataError, readData } from './yaml-edit'
 
 export const CONFIG_FILE = '.pages.yml'
@@ -306,8 +307,19 @@ export function readConfig(source: string): SiteConfig {
       strange || (raw.delimiters != null && raw.delimiters !== '---')
         ? 'other'
         : formatOf(raw.format, path, fields.length > 0)
+    const shapeFor = (path: string) => {
+      const format = formatFor(path)
+      // below the front matter there is room for one language
+      const one = /front-matter$/.test(format) && locales?.scheme === 'fields'
+      const shaped = fields.map((field) =>
+        one && field.name === BODY && field.localized
+          ? { ...field, type: 'other' as const, localized: false }
+          : field,
+      )
+      return { format, fields: shaped }
+    }
     if (raw.type === 'file')
-      return { type: 'file', ...shared, format: formatFor(path), list: raw.list === true }
+      return { type: 'file', ...shared, ...shapeFor(path), list: raw.list === true }
 
     const named = isData(raw.filename) ? raw.filename : { template: raw.filename }
     const extension =
@@ -318,7 +330,7 @@ export function readConfig(source: string): SiteConfig {
     return {
       type: 'collection',
       ...shared,
-      format: formatFor(template),
+      ...shapeFor(template),
       filename: {
         template,
         field: named.field === 'create' || named.field === true ? named.field : false,

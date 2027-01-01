@@ -14,7 +14,7 @@
   import { askConfirm } from '../lib/dialogs.svelte'
   import { notify } from '../lib/notices.svelte'
   import type { EntryForm } from './entry.svelte'
-  import { addressOf, sayFailure, type Site } from './site.svelte'
+  import { addressOf, mentions, sayFailure, type Site } from './site.svelte'
   import { t } from './strings'
   import Thumbnail from './Thumbnail.svelte'
 
@@ -62,7 +62,8 @@
   /** the one that is shown large */
   const chosen = $derived(files.find((path) => path === asked))
   let size = $state('')
-  const large = $derived(chosen ? site.picture(addressIn(chosen)) : undefined)
+  const revision = $derived(chosen && site.content.shaOf(chosen))
+  const large = $derived(chosen && revision ? site.picture(addressIn(chosen)) : undefined)
   // it reads the articles itself: what comes in is no reason to ask again
   const users = $derived(chosen ? untrack(() => usersOf(chosen)) : undefined)
   function choose(path: string) {
@@ -98,13 +99,15 @@
       .filter((each) =>
         each.files.some((file) => {
           const text = site.content.textAt(file)
-          return text?.includes(address) || text?.includes(encodeURI(address))
+          return text !== undefined && mentions(text, address)
         }),
       )
       .map(({ title, view }) => ({ title: title(), href: addressOf(view) }))
   }
 
   async function remove(path: string) {
+    // the picture that was seen, whatever comes while the question stands
+    const base = site.content.shaOf(path)
     try {
       const count = (await usersOf(path)).length
       const message = [
@@ -112,7 +115,7 @@
         ...(count ? [t('usedBy', { count })] : []),
       ]
       if (!(await askConfirm({ message: message.join(' '), confirm: t('removeConfirm') }))) return
-      await site.save([{ path, base: site.content.shaOf(path) }], `Delete ${path}`)
+      await site.save([{ path, base }], `Delete ${path}`)
       notify(() => t('removed', { title: nameOf(path) }), false)
     } catch (error) {
       sayFailure(error)

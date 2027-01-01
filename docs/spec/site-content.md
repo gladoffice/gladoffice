@@ -37,7 +37,7 @@ the command 70.
 **Where it is opened.** One entry, in the Publish dialog of a website for GitHub: **Edit articles…**,
 shown once the document was published as an Astro or a Hugo project (`site.publish.github.astro`, `hugo`), also right after
 publishing. And one address of its own, `#/content?repository=<owner/name>&branch=<name>`, which can be
-kept as a bookmark; without a repository it asks for one. No Home card, no menu entry.
+kept as a bookmark; without a repository it asks for one, and without a branch it is the repository's default one, whichever was open. No Home card, no menu entry.
 
 It is a page of the shell in Home's place, as Batch convert is, loaded on first use
 (`apps/web/src/content/`). It has four views, each with its own address, so the browser's Back returns to the
@@ -199,7 +199,8 @@ what the form is compared with moves on (the file's text and git's name of it), 
 typed or added meanwhile is "Changes not published" and goes with the next save. This is the same when the entry
 was left: its draft goes, or stays with what is newer, and only an entry that is still open changes the
 address. A new entry keeps its form and the focus after its first save. An entry that is opened again while
-its save runs waits for it; a new one is then the saved one. A new entry whose name another person took meanwhile gets the next free one.
+its save runs waits for it; a new one is then the saved one. A new entry whose name another person took meanwhile gets the next free one,
+with what was in the form when Save was pressed. A picture that was added goes with a save when its whole address stands in the text.
 
 A text the visual editor cannot write as Markdown is never saved as an empty or an older one: the save is refused
 with "This text cannot be written as Markdown. Undo the last step, or switch to Markdown, which has the text from
@@ -246,7 +247,7 @@ entry of another project has no link: the address of that website is not read.
 | upload `type`, `size`        | "This library does not take {extension} files." / "The file is larger than {size}."     |
 | no connection                | "GitHub could not be reached. Your draft is kept on this device."                       |
 
-A delete or a rename of an entry another person changed meanwhile is not done: "Somebody else changed “{title}”". What
+A delete or a rename of an entry another person changed meanwhile is not done, nor that of a picture, also when the change came in while the question stood: "Somebody else changed “{title}”". What
 a person can mend or wait for offers no "Report on GitHub". The notice of a save without a connection stands once, and
 goes with the next save that arrives.
 
@@ -279,7 +280,7 @@ every target is 44 px high, as on any touch screen. Preview takes the place of t
 
 Formats: `yaml-frontmatter`, `toml-frontmatter`, `yaml`, `json`, and files without fields as plain text. A field or format of
 another kind is `other`: shown, never changed, and saved as it was. So is a file whose whole content is
-`localized`.
+`localized`, and a `localized` `body` below front matter in one file for all languages, which has room for one.
 
 Not read: `actions`, `settings`, `icon`, `commit`, `large`, `view.layout`. A part with a mistake is left out
 and named in `problems`; the rest works. A path that leaves the repository is a mistake.
@@ -427,7 +428,7 @@ works over a `ContentStore` (`store.ts`): in the web app and the CLI `githubStor
 values as text in the markup of the export's post page, the Markdown as HTML through the sanitiser of the
 Email viewer (`@gladoffice/viewer-email/sanitize`), and the repository's `tokens.css`, `site.css` and
 `article.css` as text without what they load. Its policy loads nothing. Pictures come from the repository as
-`data:` addresses, once each; one that was just added comes from the draft, and one of another site is left
+`data:` addresses, once each until the file is another one; one that was just added comes from the draft, and one of another site is left
 out. The site's fonts are not loaded: a font this device does not have is replaced.
 
 It is offered where the project of the collection (`projectAt`) has `src/styles/article.css` (Astro) or
@@ -717,6 +718,10 @@ served`.
 - `Back from an article far down goes to its row`
 - `Back from an article finds the search, the filter and the order as they were`
 - `an entry another person changed is not deleted, and its title says so`
+- `what another person changed while a question is open is neither deleted nor renamed`
+- `a picture another person replaced is shown anew, and not deleted unseen`
+- `an address without a branch opens the default one, not the one that was open`
+- `a file is used where its whole address stands`
 - `a link goes to the website or the mailbox that was typed, and without marked words its address is the text`
 - `a save without a connection is said once, offers no report, and is unsaid by the next one`
 - `a draft another tab wrote meanwhile stays when this tab only looked`
@@ -757,6 +762,9 @@ served`.
 - `the drafts are there again after the repository was renamed on GitHub`
 - `a duplicate and a new entry have drafts of their own`
 - `a new entry takes the next name when another person has its own`
+- `the next name gets what was published, not what was typed since`
+- `a picture that was replaced by one with a longer name is not saved`
+- `a text that should be in several languages in one file is shown and not changed`
 - `a text file keeps its Windows line ends`
 - `a token that may not write is asked for anew, and what was typed is there again`
 - `a repository that was renamed on GitHub opens once`

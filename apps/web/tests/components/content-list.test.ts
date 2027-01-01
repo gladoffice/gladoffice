@@ -6,7 +6,7 @@ import { fakeElectron, removeFakeElectron } from '../../../../packages/platform/
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
 import { dialogs } from '../../src/lib/dialogs.svelte'
 import { notices } from '../../src/lib/notices.svelte'
-import { addressOf, viewIn } from '../../src/content/site.svelte'
+import { addressOf, mentions, viewIn } from '../../src/content/site.svelte'
 import { find, GITHUB_TOKEN, harness, POSTS, signIn, type } from './content-harness.svelte'
 
 const storage = vi.hoisted(() => ({ value: undefined as unknown }))
@@ -398,6 +398,83 @@ it('an entry another person changed is not deleted, and its title says so', asyn
   expect(notices[0]).toMatchObject({ message: 'Somebody else changed “Two”', report: false })
   expect(site.github.files()).toHaveProperty([two])
   await vi.waitFor(() => expect(titles()).toContain('Three'))
+})
+
+it('what another person changed while a question is open is neither deleted nor renamed', async () => {
+  const two = 'posts/2026-02-02-two.md'
+  for (const label of ['Delete…', 'Rename…']) {
+    site = harness()
+    site.go(LIST)
+    await signIn()
+    await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+    site.go('#/content?repository=ada/bakery&at=about&entry=about.json')
+    await find('[data-at="motto"]')
+    site.github.push({ [two]: '---\ntitle: Three\ndate: 2026-02-02\n---\n' })
+    const look = site.slowly(async () => site!.go(LIST))
+    await look.asked
+    await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+    await action(0, label)
+    await look.end()
+    await vi.waitFor(() => expect(titles()).toEqual(['Three', 'One']))
+    if (dialogs.confirm!.field) dialogs.confirm!.field.value = 'Other'
+    dialogs.confirm!.answer(true)
+    await vi.waitFor(() => expect(notices).toHaveLength(1))
+    expect(notices[0]!.message).toBe('Somebody else changed “Two”')
+    expect(site.github.files()).toHaveProperty([two])
+    await site.stop()
+  }
+  site = undefined
+})
+
+it('a picture another person replaced is shown anew, and not deleted unseen', async () => {
+  site = harness()
+  site.go(LIST)
+  await signIn()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  site.go('#/content?repository=ada/bakery&at=about&entry=about.json')
+  await find('[data-at="motto"]')
+  site.github.push({ 'public/assets/a.png': 'NEW' })
+  const look = site.slowly(async () => site!.go(LIST))
+  await look.asked
+  site.go('#/content?repository=ada/bakery&at=media:0')
+  ;(await find('[data-content-media] button')).click()
+  const shown = () => document.querySelector<HTMLImageElement>('[data-content-chosen] img')?.src
+  await vi.waitFor(() => expect(shown()).toContain(btoa('PNG')))
+  document.querySelector<HTMLButtonElement>('[data-content-chosen] [aria-haspopup]')!.click()
+  ;(await find('[data-content-delete]')).click()
+  await vi.waitFor(() => expect(dialogs.confirm).toBeTruthy())
+  await look.end()
+  await vi.waitFor(() => expect(shown()).toContain(btoa('NEW')))
+  dialogs.confirm!.answer(true)
+  await vi.waitFor(() => expect(notices[0]?.message).toBe('Somebody else changed “a.png”'))
+  expect(site.github.files()).toHaveProperty(['public/assets/a.png'])
+})
+
+it('an address without a branch opens the default one, not the one that was open', async () => {
+  site = harness()
+  site.github.push({ ...POSTS, 'posts/2026-01-01-one.md': '---\ntitle: Staged\n---\n' }, 'staging')
+  site.go(`${LIST}&branch=staging`)
+  await signIn()
+  await vi.waitFor(() => expect(titles()).toContain('Staged'))
+  site.go(LIST)
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+})
+
+it('a file is used where its whole address stands', () => {
+  const uses = (text: string) => mentions(text, '/assets/my photo.jpg')
+  for (const text of [
+    '![](/assets/my%20photo.jpg)',
+    'image: /assets/my photo.jpg',
+    '<img src="https://ada.example/assets/my%20photo.jpg?w=2">',
+    '../assets/my photo.jpg.',
+  ])
+    expect(uses(text), text).toBe(true)
+  for (const text of [
+    '![](/assets/my%20photo.jpg.webp)',
+    '/assets/my photo.jpg-old',
+    '/old/assets/my photo.jpg',
+  ])
+    expect(uses(text), text).toBe(false)
 })
 
 it('an entry is deleted after a question, and renamed with its text', async () => {

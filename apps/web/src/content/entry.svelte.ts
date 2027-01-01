@@ -23,7 +23,7 @@ import { problemsIn, type Problem } from '@gladoffice/site-content/validate'
 import { SvelteSet } from 'svelte/reactivity'
 import { messageForError } from '../lib/error-message'
 import { notify, dismiss } from '../lib/notices.svelte'
-import { asideOf, blame, failureText, sayFailure, type Site } from './site.svelte'
+import { asideOf, blame, failureText, mentions, sayFailure, type Site } from './site.svelte'
 import { t, type EntryState } from './strings'
 
 /** the notice of a save that did not reach GitHub, until one does */
@@ -286,25 +286,28 @@ export class EntryForm {
       else if (content.format !== 'other') readEntry(said, content)
       if (this.problems.length) return undefined
       const text = this.written()
-      const path =
-        this.path ||
-        newEntryPath(
-          content as Collection,
-          values,
-          localNow(),
-          site.content.paths(),
-          this.name.trim() || undefined,
-        )
       const used = this.files.filter((each) =>
         site.config.media.some((media) => {
           const address = mediaAddress(each.path, media)
-          return address && [address, encodeURI(address)].some((form) => text.includes(form))
+          return address && mentions(text, address)
         }),
       )
-      this.saved = await site.save(
-        [...used, { path, base: file?.sha, content: text }],
-        `${file ? 'Update' : 'Add'} ${path}`,
-      )
+      const name = this.name.trim() || undefined
+      const send = async (): Promise<string> => {
+        const taken = site.content.paths()
+        const path =
+          this.path || newEntryPath(content as Collection, values, localNow(), taken, name)
+        const entry = { path, base: file?.sha, content: text }
+        try {
+          this.saved = await site.save([...used, entry], `${file ? 'Update' : 'Add'} ${path}`)
+          return path
+        } catch (error) {
+          // another person's new entry has the name: what Save was pressed for takes the next
+          if (!this.path && error instanceof ContentConflict && error.path === path) return send()
+          throw error
+        }
+      }
+      const path = await send()
       dismiss(OFFLINE)
       this.file = await site.content.read(path)
       this.started = values
@@ -316,10 +319,7 @@ export class EntryForm {
       this.keepDraft()
       return path
     } catch (error) {
-      const its = error instanceof ContentConflict && this.files.every((f) => f.path !== error.path)
-      // another person's new entry has the name: this one takes the next
-      if (its && !this.path) return this.commit()
-      if (its) this.conflict = error
+      if (error instanceof ContentConflict && error.path === this.path) this.conflict = error
       else if (error instanceof DataError) this.mistake = error.message
       else if (error instanceof PublishError && error.reason === 'offline')
         notify(`${failureText(error)} ${t('keptDraft')}`, blame(error), [], { key: OFFLINE })

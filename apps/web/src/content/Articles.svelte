@@ -209,17 +209,17 @@
     descending = value === 'new'
   }
 
+  const seen = (path: string) => ({ path, base: site.content.shaOf(path) })
   async function remove(row: Row) {
+    // the files that were seen, whatever comes while the question stands
+    const own = Object.values(row.locales)
+    const changes = (own.length ? own : [row.path]).map(seen)
     const message = t('removeAsk', { title: row.title })
     if (!(await askConfirm({ message, confirm: t('removeConfirm') }))) return
-    const own = Object.values(row.locales)
     const at = shown.findIndex(({ path }) => path === row.path)
     const next = shown[at + 1] ?? shown[at - 1]
     try {
-      await site.save(
-        (own.length ? own : [row.path]).map((path) => ({ path, base: site.content.shaOf(path) })),
-        `Delete ${row.path}`,
-      )
+      await site.save(changes, `Delete ${row.path}`)
       for (const draft of ownPaths(row.path).flatMap((path) => site.draftsFor(path)))
         site.forget(draft)
       notify(() => t('removed', { title: row.title }), false)
@@ -234,6 +234,10 @@
       row.path.slice(0, row.path.lastIndexOf('/') + 1),
       row.path.split('/').pop()!,
     ]
+    const languages = Object.entries(row.locales)
+    const olds = (languages.length ? languages : [['', row.path]]).map(
+      ([code, path]) => [code!, seen(path!)] as const,
+    )
     const stem = file.replace(/\.[^.]*$/, '')
     const name = await askText({
       title: t('renameTitle'),
@@ -249,17 +253,10 @@
       const made = localeOf(newEntryPath(collection, row.values, '', paths, name), collection).path
       const to = folder + made.split('/').pop()!
       if (to === row.path) return
-      const moves = Object.entries(row.locales).map(([code, path]) => [
-        path,
-        pathInLocale(to, code, collection),
-      ])
-      if (!moves.length) moves.push([row.path, to])
-      const changes = moves.map(async ([from, into]) => {
-        const was = (await site.content.read(from!))!
-        return [
-          { path: from!, base: was.sha },
-          { path: into!, content: was.text },
-        ]
+      const changes = olds.map(async ([code, old]) => {
+        const path = code ? pathInLocale(to, code, collection) : to
+        // one that is gone is a conflict of `old`
+        return [old, { path, content: (await site.content.read(old.path))?.text ?? '' }]
       })
       await site.save((await Promise.all(changes)).flat(), `Rename ${row.path} to ${to}`)
       const now = ownPaths(to)

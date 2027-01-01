@@ -825,6 +825,65 @@ it('a new entry takes the next name when another person has its own', async () =
   expect(document.querySelector('[data-content-conflict]')).toBeNull()
 })
 
+it('the next name gets what was published, not what was typed since', async () => {
+  const { github } = await open('')
+  type(await input('title'), 'Fresh')
+  const today = new Date().toLocaleDateString('sv')
+  const end = await saveSlowly()
+  type(await input('title'), 'Private notes')
+  github.push({ [`posts/${today}-fresh.md`]: 'Theirs' })
+  end()
+  const own = `posts/${today}-fresh-2.md`
+  await vi.waitFor(() => expect(github.files()).toHaveProperty([own]))
+  expect(github.files()[own]).toContain('title: Fresh\n')
+  expect(JSON.stringify(github.files())).not.toContain('Private')
+  await vi.waitFor(() => expect(state()).toBe('Changes not published'))
+  expect((await input('title')).value).toBe('Private notes')
+})
+
+it('a picture that was replaced by one with a longer name is not saved', async () => {
+  const { github } = await open(ONE)
+  const editor = await editorOf()
+  // jsdom has no places
+  editor.view.posAtCoords = () => ({ pos: 0, inside: -1 })
+  editor.view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 })
+  for (const name of ['photo.jpg', 'photo.jpg.webp']) {
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    const files = [new File([name], name, { type: 'image/png' })]
+    Object.assign(drop, { dataTransfer: { files, getData: () => '', types: ['Files'] } })
+    editor.view.dom.dispatchEvent(drop)
+    await vi.waitFor(() => expect(editor.getHTML()).toContain(name))
+  }
+  await settled()
+  type(await asMarkdown(), '![](/assets/photo.jpg.webp)\n')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+  expect(github.files()).toHaveProperty(['public/assets/photo.jpg.webp'])
+  expect(github.files()).not.toHaveProperty(['public/assets/photo.jpg'])
+})
+
+it('a text that should be in several languages in one file is shown and not changed', async () => {
+  const { github } = await open(ONE, undefined, {
+    ...POSTS,
+    '.pages.yml': `i18n: { locales: [en, fr], default: en }
+content:
+  - name: posts
+    type: collection
+    path: posts
+    i18n: { scheme: fields }
+    fields: [{ name: title, type: string }, { name: body, type: rich-text, localized: true }]
+`,
+  })
+  await vi.waitFor(() =>
+    expect(document.body.textContent).toContain('This field cannot be changed here.'),
+  )
+  expect(document.querySelector('[data-at^="body"] output')!.textContent).toContain('First')
+  expect(document.querySelector('.ProseMirror')).toBeNull()
+  type(await input('title'), 'Uno')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toBe(POSTS[ONE]!.replace('One', 'Uno')))
+})
+
 it('a text file keeps its Windows line ends', async () => {
   const text = 'one\r\ntwo\r\nthree\r\n'
   const { github } = await open('robots.txt', '&at=robots', {
