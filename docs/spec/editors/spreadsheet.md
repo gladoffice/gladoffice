@@ -4381,8 +4381,23 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
   rules of that kind on both sheets. It omits the original of a transferred format so the
   cut cannot send it again (`table-paste.test.ts`,
   `a cut after a copy saves each part once and drops a format reading the old sheet`).
-  - What the grid cannot show stays without a list of kinds: "contains" without its text, the rules
-    of the extension list. The dialog does not name them, and "Clear rules" leaves them.
+  - What the grid cannot show stays without a list of kinds: "contains" without its text, a data bar
+    of the extension list that no rule names. The dialog does not name them, and "Clear rules"
+    leaves them.
+  - **Rules of the extension list alone (2027-01-01):** Excel writes a rule that reads another
+    sheet, an icon set newer than 2007's (stars, triangles, boxes) and one with icons put together
+    by hand only there. The engine reads each one no `cfRule` names (`glad/cf_extension.rs`), after
+    the sheet's own, with the style it has beside it (`dxf`) and its `icons`; the save counts them
+    in the same order. They are shown and listed in the dialog and by the CLI's and MCP's `read`, stay in
+    the list when nobody edits them, and leave it when deleted; the last one takes the list along.
+    An edited one becomes an ordinary rule, without the borders and number format of its style; an
+    icon set Excel's 2007 form has no name for keeps what the file had and is named in the notice.
+    Acceptance: Rust `a_format_of_the_extension_list_alone_comes_after_those_of_the_sheet`;
+    Sheets (`format-extension.test.ts`)
+    `is shown with the style it has beside it, and a set of icons with its own`,
+    `stays as the file has it beside a new one and inserted rows`,
+    `goes out of the list when it is deleted, and the last one takes the list along`,
+    `is an ordinary one in its place once it is edited`.
   - A date rule ("last week", `timePeriod`) is shown by the formula Excel writes beside it, and the
     dialog has it as a formula; unedited it stays the file's
     (`a date rule is shown by its own formula and saved as it was`). Over more than 20,000 cells

@@ -816,6 +816,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   Tests: reader tests, `src/glad/visuals_tests.rs`.
 - `src/visuals.rs`, `src/visuals/styles.rs`: a cell style also carries its gradient fill
   (`src/glad/gradients.rs`, with its test).
+- `src/worksheet.rs`, `src/types.rs`: the conditional formats of the extension list alone come after
+  the sheet's own (`src/glad/cf_extension.rs`). Test: `src/glad/reader_tests.rs`.
 - `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
   patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:
   `src/glad/recalc_tests.rs`. The vendored importer preserves literal line breaks in table titles

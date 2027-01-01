@@ -475,6 +475,14 @@ export const conditionalRuleSchema = z
     /// rules carry them; an older sidecar omits them.
     minLength: z.number().int().min(0).max(100).optional(),
     maxLength: z.number().int().min(0).max(100).optional(),
+    /// The style of a rule of the extension list, which has it beside it.
+    get dxf() {
+      return cellStyleSchema.optional()
+    },
+    /// The icons of a set somebody put together, the lowest first.
+    icons: z
+      .array(z.object({ set: z.string(), id: z.number().int().nonnegative() }).strict())
+      .optional(),
   })
   .strict()
 const borderEdgeSchema = z

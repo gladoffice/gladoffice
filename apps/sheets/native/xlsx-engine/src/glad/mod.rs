@@ -2,6 +2,7 @@
 //! GladOffice's part of the engine. Upstream has no such folder, so an update cannot
 //! conflict with it (UPSTREAM.md, Where a change of ours goes).
 pub mod browser;
+pub mod cf_extension;
 pub(crate) mod chart_sheets;
 pub mod convert;
 pub(crate) mod convert_formula;
