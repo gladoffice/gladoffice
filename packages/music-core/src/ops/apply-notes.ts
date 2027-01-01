@@ -20,10 +20,10 @@ import {
   type VoiceNo,
 } from '../model'
 import {
+  isChordSymbol,
   ornamentNeighbor,
   keyName,
   normalizeChordSymbol,
-  parseChord,
   parseKey,
   pitchName,
 } from '../theory'
@@ -481,7 +481,7 @@ export function applyNoteOp(
       const chords = (bar.chords ?? []).filter((c) => c.beat !== beat)
       if (op.symbol !== null) {
         const symbol = normalizeChordSymbol(op.symbol)
-        if (!parseChord(symbol))
+        if (!isChordSymbol(symbol))
           throw rejected(
             `unknown chord symbol "${op.symbol}" (write it as a root and a type, such as "D", "F#m", "G/B", "Cmaj7", "Bdim", "Asus4")`,
             op.op,

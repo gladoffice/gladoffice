@@ -27,7 +27,7 @@ import {
 import { keptVoiceProblem, playedTrack } from './played-track'
 import { fallbackPreset, knownPreset } from './preset-compat'
 import { stringName, trackTab } from './tab'
-import { parseChord, parseKey } from './theory'
+import { isChordSymbol, parseKey } from './theory'
 
 /**
  * Where a real instrument's standard range reaches past its preset's sampled range, the range
@@ -213,7 +213,7 @@ export function checkScore(doc: MusicDoc): Issue[] {
       if (bar.tempo !== undefined) range(bar.tempo, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
       if (bar.ramp) range(bar.ramp.bpm, BPM_RANGE, 'tempo', { ...at, scope: 'tempo' })
       for (const chord of bar.chords ?? [])
-        if (!parseChord(chord.symbol))
+        if (!isChordSymbol(chord.symbol))
           issues.push({
             severity: 'error',
             code: 'unknown-chord',
