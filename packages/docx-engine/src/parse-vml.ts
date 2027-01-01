@@ -110,12 +110,16 @@ export function vmlFloatAnchor(
   out: Pick<HfImage, 'posH' | 'posV' | 'posXPx' | 'posYPx' | 'posHRel' | 'posVRel'>,
 ): void {
   out.posHRel = anchorRelH(vmlStyleProp(style, 'mso-position-horizontal-relative'))
-  out.posVRel = anchorRelV(vmlStyleProp(style, 'mso-position-vertical-relative'))
   const posH = vmlStyleProp(style, 'mso-position-horizontal')
   const posV = vmlStyleProp(style, 'mso-position-vertical')
+  const aligned = posV === 'top' || posV === 'center' || posV === 'bottom'
+  // an offset that names nothing counts from the paragraph
+  out.posVRel = anchorRelV(
+    vmlStyleProp(style, 'mso-position-vertical-relative') ?? (aligned ? undefined : 'text'),
+  )
   if (posH === 'left' || posH === 'center' || posH === 'right') out.posH = posH
   else out.posXPx = Math.round(vmlLengthPx(vmlStyleProp(style, 'margin-left')) ?? 0)
-  if (posV === 'top' || posV === 'center' || posV === 'bottom') out.posV = posV
+  if (aligned) out.posV = posV
   else out.posYPx = Math.round(vmlLengthPx(vmlStyleProp(style, 'margin-top')) ?? 0)
 }
 

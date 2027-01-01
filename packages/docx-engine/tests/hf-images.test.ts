@@ -728,6 +728,8 @@ describe('header/footer VML shapes and watermarks', () => {
     )
     expect(connector.widthPx).toBe(601)
     expect(connector.posYPx).toBeCloseTo(11.5)
+    // its style does not say from where: from its paragraph, as of any VML shape
+    expect(connector.posVRel).toBe('paragraph')
   })
 
   it('VML groups, gradients and text-bearing shapes stay undrawn rather than partially drawn', async () => {
