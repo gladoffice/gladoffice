@@ -26054,6 +26054,23 @@
         },
         "group": "data"
       },
+      "deletePivot": {
+        "aliases": [
+          "delete_pivot"
+        ],
+        "fields": {
+          "cell": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sheet": {
+            "type": "string"
+          }
+        },
+        "group": "data"
+      },
       "deleteRows": {
         "aliases": [
           "delete_rows"
@@ -26256,6 +26273,9 @@
               "category-percent"
             ],
             "type": "string"
+          },
+          "errorBars": {
+            "type": "object"
           },
           "grouping": {
             "enum": [

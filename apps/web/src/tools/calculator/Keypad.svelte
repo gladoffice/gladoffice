@@ -111,7 +111,7 @@
   function oninput(event: Event) {
     done = false
     said = ''
-    if (isComposing(event)) return
+    if (isComposing(event as InputEvent)) return
     // one character for one, so the caret stays where it is
     const caret = input.selectionStart
     const pretty = text.replace(/[*xX/-]/g, (sign) => SIGNS[sign]!)

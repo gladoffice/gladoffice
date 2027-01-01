@@ -42,6 +42,7 @@ const ours = [
   schemas.deleteTableColumnSchema,
   schemas.addPivotSchema,
   schemas.editPivotSchema,
+  schemas.deletePivotSchema,
   schemas.setRowsHiddenSchema,
   schemas.setColsHiddenSchema,
   schemas.protectSheetSchema,
@@ -100,6 +101,7 @@ const FOLLOWS: Readonly<Record<string, string>> = {
   autofit_row_height: 'set_col_width',
   autofit_col_width: 'set_col_width',
   edit_pivot: 'add_pivot',
+  delete_pivot: 'add_pivot',
   reapply_filter: 'clear_filter',
   set_alt_text: 'add_image',
 }
@@ -185,6 +187,7 @@ export type LayoutOperation =
       | 'autofit_row_height'
       | 'autofit_col_width'
       | 'edit_pivot'
+      | 'delete_pivot'
       | 'reapply_filter'
       | 'group_rows'
       | 'group_cols'

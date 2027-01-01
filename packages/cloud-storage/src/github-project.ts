@@ -95,7 +95,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-${steps}      - run: npx --yes wrangler@4.169.0 deploy
+${steps}      - run: npx --yes wrangler@4.177.0 deploy
         env:
           CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

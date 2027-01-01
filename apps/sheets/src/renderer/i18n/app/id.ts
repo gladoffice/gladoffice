@@ -1062,6 +1062,7 @@ export const id = {
   appWatchValue: 'Nilai',
   appWatchFormula: 'Rumus',
   appGroupCalculation: 'Penghitungan',
+  appCalculating: 'Menghitung…',
   appCalculationOptions: 'Opsi Penghitungan',
   appCalculationOptionsTitle: 'Hitung ulang otomatis atau manual',
   appCalcAuto: 'Otomatis',

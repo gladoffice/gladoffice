@@ -51,8 +51,7 @@ from, to)`, `SUBTOTAL_FUNCTION`: where Data › Subtotal puts its total rows and
 
 `@gladoffice/sheets-core/chart-axes` ([sheets-agent.md](../../docs/spec/sheets-agent.md), Chart
 axes): chart-part writers outside the engine. `chartAxesPatch(chartXml, edit)` applies an
-edit's `valueAxis.majorUnit`, `seriesAxis` and `trendlines` (`setMajorUnit`, `setSeriesAxis`,
-`setTrendline`); the CLI and the editor's save install it with the engine's
+edit's `valueAxis.majorUnit` and `seriesAxis` (`setMajorUnit`, `setSeriesAxis`); the CLI and the editor's save install it with the engine's
 `setChartPartPatch` (`xlsx-gateway/src/glad/chart-patch.ts`). Errors are `ChartAxesError`.
 
 `@gladoffice/sheets-core/json-table` (docs/spec/conversions.md, 6): `jsonTableCsv(text)` reads a

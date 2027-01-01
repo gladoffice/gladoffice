@@ -82,6 +82,7 @@ export const CHART_EDIT_FIELDS = [
   'valueAxis',
   'seriesAxis',
   'trendlines',
+  'errorBars',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */
@@ -114,6 +115,8 @@ export type FileFilter = SheetFilter & { columns: { colId: number; file: string 
 export interface PivotOnSheet {
   name: string
   range: RangeBounds
+  /** one of the file: its part and the cells it fills */
+  stored?: { path: string; cells: RangeBounds[] }
   /** what it reads in this workbook: its cells or its table, its fields and those it uses */
   source?: {
     sheet: string
@@ -215,6 +218,7 @@ export interface GatewayPayloads {
   hiddenOps: SheetStructuralOps[]
   tabs: SheetTabOps
   pivotAdditions: SheetPivotAddition[]
+  pivotRemovals: string[]
   bakedCells: BakedCell[]
   sparklineAdditions: SheetSparklineAddition[]
   warnings: string[]
@@ -239,6 +243,7 @@ export const EMPTY_PAYLOADS: GatewayPayloads = {
   hiddenOps: [],
   tabs: { moves: [], hidden: [], duplicates: [] },
   pivotAdditions: [],
+  pivotRemovals: [],
   bakedCells: [],
   sparklineAdditions: [],
   warnings: [],
@@ -264,6 +269,7 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
       p.tabs.hidden.length +
       p.tabs.duplicates.length +
       p.pivotAdditions.length +
+      p.pivotRemovals.length +
       p.sparklineAdditions.length >
       0 ||
     p.definedNamesState !== null ||

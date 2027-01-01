@@ -113,7 +113,9 @@ export function safeDownloadName(name: string): string {
 }
 
 /** A successful click only starts a download. It does not prove the user saved the file. */
-export async function downloadFile(file: OfficeFile): Promise<void> {
+export async function downloadFile(
+  file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
+): Promise<void> {
   if (typeof document === 'undefined' || !URL.createObjectURL)
     throw new UnsupportedCapabilityError('File download')
   const bytes = new Uint8Array(file.bytes)

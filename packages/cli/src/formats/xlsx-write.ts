@@ -29,7 +29,7 @@ import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 import { withChartResults } from './xlsx-chart-results'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
 
-// editChart's major unit, secondary axes and trendlines (docs/spec/sheets-agent.md, Chart axes)
+// editChart's major unit and secondary axes (docs/spec/sheets-agent.md, Chart axes)
 setChartPartPatch(chartAxesPatch)
 import {
   workbookStyleEditSchema,
@@ -431,6 +431,7 @@ export async function writeWorkbook(
       null,
       [],
       gateway.tableEdits,
+      gateway.pivotRemovals,
     )
   } catch (err) {
     // a part the save cannot rewrite safely: the file, not the ops (spreadsheet.md,

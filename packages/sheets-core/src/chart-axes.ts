@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /// Chart-part writers GladOffice adds outside the upstream engine (docs/spec/sheets-agent.md,
-/// Chart axes): the value axis's major unit, a series on the secondary axis and a linear
-/// trendline. `chartAxesPatch` runs after the engine's own chart edit (`xlsx-chart.ts`
+/// Chart axes): the value axis's major unit and a series on the secondary axis.
+/// `chartAxesPatch` runs after the engine's own chart edit (`xlsx-chart.ts`
 /// `setChartPartPatch`), on the chart part's XML (DrawingML chart, `c:` prefix).
 import {
   isComboChartTypes,
@@ -17,8 +17,6 @@ export interface ChartAxesEdit {
   readonly valueAxis?: { readonly majorUnit?: number | null | undefined } | undefined
   /// series index → the value axis it plots on
   readonly seriesAxis?: Readonly<Record<string, 'primary' | 'secondary'>> | undefined
-  /// series index → its trendline ('none' removes it)
-  readonly trendlines?: Readonly<Record<string, 'linear' | 'none'>> | undefined
 }
 
 export function chartAxesPatch(chartXml: string, edit: ChartAxesEdit): string {
@@ -27,17 +25,12 @@ export function chartAxesPatch(chartXml: string, edit: ChartAxesEdit): string {
   for (const [index, axis] of Object.entries(edit.seriesAxis ?? {})) {
     xml = setSeriesAxis(xml, Number(index), axis)
   }
-  for (const [index, kind] of Object.entries(edit.trendlines ?? {})) {
-    xml = setTrendline(xml, Number(index), kind)
-  }
   return xml
 }
 
 const VAL_AX = /<c:valAx>([\s\S]*?)<\/c:valAx>/
 /// Plot groups that take axes and series of their own.
 const AXIS_GROUPS = ['barChart', 'lineChart', 'areaChart', 'scatterChart', 'radarChart']
-/// Plot groups whose series Excel allows a trendline on.
-const TRENDLINE_GROUPS = new Set(['barChart', 'lineChart', 'scatterChart', 'bubbleChart'])
 
 /// CT_ValAx order: … crossBetween, majorUnit, minorUnit, dispUnits, extLst. Null removes it
 /// (automatic). Applies to the first vertical value axis: a scatter chart's first valAx is
@@ -242,25 +235,4 @@ export function setSeriesAxis(
     }
   }
   return xml
-}
-
-/// A linear trendline on series `index` ('none' removes every trendline of the series).
-/// CT_*Ser order puts trendline after dLbls and before errBars, cat/val or xVal/yVal.
-export function setTrendline(chartXml: string, index: number, kind: 'linear' | 'none'): string {
-  const { group, ser } = findSeries(chartXml, index)
-  if (kind === 'linear' && !TRENDLINE_GROUPS.has(group.name)) {
-    throw new ChartAxesError(`A ${group.name} series cannot have a trendline.`)
-  }
-  let next = ser.replace(/<c:trendline>[\s\S]*?<\/c:trendline>/g, '')
-  if (kind === 'linear') {
-    const trendline =
-      '<c:trendline><c:trendlineType val="linear"/><c:dispRSqr val="0"/><c:dispEq val="0"/></c:trendline>'
-    const before =
-      /<c:errBars\b|<c:cat\b|<c:val\b|<c:xVal\b|<c:yVal\b|<c:smooth\b|<c:extLst\b|<\/c:ser>/.exec(
-        next,
-      )!
-    next = next.slice(0, before.index) + trendline + next.slice(before.index)
-  }
-  const at = chartXml.indexOf(ser, group.start)
-  return replaceAt(chartXml, at, at + ser.length, next)
 }

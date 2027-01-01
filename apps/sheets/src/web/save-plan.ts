@@ -13,7 +13,7 @@ import { REMOVED_SHEET, sheetsOf } from '@gladoffice/xlsx-gateway/glad/sheet-pos
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 
-// Chart edits' major unit, secondary axes and trendlines (docs/spec/sheets-agent.md, Chart axes)
+// Chart edits' major unit and secondary axes (docs/spec/sheets-agent.md, Chart axes)
 setChartPartPatch(chartAxesPatch)
 
 export async function planWorkbookChanges(
@@ -228,6 +228,7 @@ export async function planWorkbookChanges(
     request.bulkConstantFills?.length ||
     request.filterStates.length ||
     request.pivotAdditions.length ||
+    request.pivotRemovals?.length ||
     request.pivotRefreshUpdates.length ||
     request.tableGrowth?.length ||
     request.tableAdditions.length
@@ -283,6 +284,7 @@ export async function planWorkbookChanges(
       ...growth,
       sheetName: resolveSheetName(sheetId),
     })),
+    request.pivotRemovals,
   )
   return source.finishPlan?.(plan) ?? plan
 }

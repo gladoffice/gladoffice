@@ -94,7 +94,7 @@
       </p>
       <div class="rows" bind:this={list} tabindex="-1" role="group" aria-label={t('differences')}>
         {#each shown.slice(0, limit) as item (item.at)}
-          {#if item.hidden}
+          {#if item.hidden !== undefined}
             <button type="button" class="fold" onclick={() => unfold(item.at)}
               >{t('showUnchanged', { count: number.format(item.hidden) })}</button
             >

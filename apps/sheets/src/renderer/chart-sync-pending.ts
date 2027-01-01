@@ -81,6 +81,9 @@ interface ChartSeriesRefsLike {
   readonly categoriesRef?: string | undefined
   readonly values: readonly unknown[]
   readonly categories: readonly unknown[]
+  readonly errorBars?:
+    readonly { plusRef?: string | undefined; minusRef?: string | undefined }[] | undefined
+  readonly bubbles?: { sizesRef?: string | undefined } | undefined
 }
 
 /// Touched refs whose file vector is empty (no strCache/numCache): the
@@ -96,8 +99,15 @@ export function cacheLessRefs(
   if (series.categoriesRef && series.categories.length === 0 && touched(series.categoriesRef)) {
     refs.push(series.categoriesRef)
   }
+  for (const ref of gridRefs(series)) if (ref && touched(ref)) refs.push(ref)
   return refs
 }
+
+/// The amounts of error bars and the sizes of bubbles, which always come from the grid.
+export const gridRefs = (series: Pick<ChartSeriesRefsLike, 'errorBars' | 'bubbles'>) => [
+  ...(series.errorBars ?? []).flatMap((bars) => [bars.plusRef, bars.minusRef]),
+  series.bubbles?.sizesRef,
+]
 
 export function unionBounds(a: CellBounds | undefined, b: CellBounds): CellBounds {
   if (!a) return b

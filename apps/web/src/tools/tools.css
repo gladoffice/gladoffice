@@ -168,10 +168,6 @@
   width: var(--control-height);
   padding: 0;
 }
-.tool-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 
 @media (max-width: 600px) {
   .tool {

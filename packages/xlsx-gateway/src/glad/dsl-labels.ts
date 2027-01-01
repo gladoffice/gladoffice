@@ -112,6 +112,8 @@ export function layoutOpLabel(op: LayoutOperation): string {
         `values: ${op.values.map((value) => `${value.agg} ${value.field}`).join(', ')})`
       )
     }
+    case 'delete_pivot':
+      return op.name ? `Delete PivotTable "${op.name}"` : `Delete the PivotTable at ${op.cell}`
     case 'clear_filter':
       if (!op.tableName) break
       return `Clear the filter of table "${op.tableName}"`
@@ -180,9 +182,17 @@ function editChartLabel(op: EditChartOperation): string {
   for (const [index, axis] of Object.entries(op.seriesAxis ?? {})) {
     parts.push(`series ${index} on the ${axis} axis`)
   }
-  for (const [index, kind] of Object.entries(op.trendlines ?? {})) {
+  for (const [index, line] of Object.entries(op.trendlines ?? {})) {
+    const kind = typeof line === 'string' ? line : line.type
     parts.push(
       kind === 'none' ? `remove series ${index} trendline` : `series ${index} ${kind} trendline`,
+    )
+  }
+  for (const [index, bars] of Object.entries(op.errorBars ?? {})) {
+    parts.push(
+      bars === 'none'
+        ? `remove series ${index} error bars`
+        : `series ${index} ${bars.type}${bars.value === undefined ? '' : ` ${bars.value}`} error bars`,
     )
   }
   if (op.colors) parts.push(`colors ${Object.values(op.colors).join(', ')}`)

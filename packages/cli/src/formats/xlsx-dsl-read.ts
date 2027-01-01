@@ -33,7 +33,7 @@ import {
   usedSourceFields,
 } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
-import { pivotBlock } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import { pageGrid, pivotBlock, pivotCells } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   pivotCacheReadsFromTable,
   sourcesOnSheet,
@@ -234,6 +234,7 @@ async function readPivots(file: PartFile, sheetPath: string): Promise<PivotOnShe
       out.push({
         name: unescapeXml(name),
         range: pivotBlock(ref, xml),
+        stored: { path, cells: pivotCells(parseRange(ref), pageGrid(xml)) },
         source: await readPivotSource(file, path, xml),
       })
   }

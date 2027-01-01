@@ -704,12 +704,15 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
   ) =>
     group(
       'music-pedal',
-      () =>
-        new PedalMarking([anchor as StaveNote])
+      () => {
+        const mark = new PedalMarking([anchor as StaveNote])
           .setCustomText(pedal === 'down' ? 'Ped.' : pedal === 'up' ? '*' : '* Ped.')
           .setLine(2)
-          .setContext(context)
-          .draw(),
+        // else VexFlow looks for the notes of the anchor's voice, which a mark inside an event
+        // has none of, and moves the mark away from the room that the lyrics leave for it
+        mark.setLayoutBaseline(anchor.checkStave().getYForBottomText(5))
+        mark.setContext(context).draw()
+      },
       data,
     )
   /**

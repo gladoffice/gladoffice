@@ -72,6 +72,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'deleteTableColumn',
     'deleteTable',
     'addPivot',
+    'deletePivot',
     'subtotal',
   ],
   visuals: [
@@ -132,6 +133,8 @@ const NOTES: Record<string, string> = {
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
   addPivot:
     'sourceRange first row = field names; the output is written as cells at targetCell (must be empty) plus a native pivot Excel can refresh; targetSheet must already exist in the file; not in a batch with sheet or row/column ops',
+  deletePivot:
+    'by cell or name; its cells are cleared with it (clearRange over a pivot is refused) and its charts stay as ordinary charts',
   addSparkline:
     'one sparkline per row of dataRange (at most 200 rows per op), in the column right of it unless targetCell; type line|column|stacked',
   convertToValues:
@@ -145,7 +148,7 @@ const NOTES: Record<string, string> = {
   addChart:
     'header row and a leading category column are detected; columns ["A","D"] charts only those of dataRange instead, the labels first, then a series each; the chart lands two columns right of the data unless anchorCell',
   editChart:
-    'chartPath: a chart id from sheet read (features.charts, v1-2) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange), following the previous plot and axis in a bar and line combo; switchRowColumn: true swaps series and categories (1–24) in a separate edit using current values without range links; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
+    'chartPath: a chart id from sheet read (features.charts, v1-2) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange), following the previous plot and axis in a bar and line combo; switchRowColumn: true swaps series and categories (1–24) in a separate edit using current values without range links; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"}, trendlines {"0": "linear"|{type: "linear"|"exponential"|"logarithmic"|"power"|"polynomial"|"movingAverage", order? (polynomial, 2–6), period? (movingAverage), showEquation?, showRSquared?}|"none"} and errorBars {"0": {type: "standardError"|"standardDeviation"|"percentage"|"fixedValue", value?, direction?: "both"|"plus"|"minus"}|"none"} are keyed by series index',
   addImage:
     'path is a local file (absolute or relative) or an https URL, or a picture the workbook had before the batch: visual:<id> (features.visuals), cell:<address> of the same sheet (features.cellPictures); placement inCell makes the picture the content of anchorCell; to move one, follow with deleteVisual or clearCell',
   addShape: 'shapeType "textbox" for a text box',

@@ -34,7 +34,7 @@
     "utif2": "^4.1.0",
     "@gladoffice/agent-core": "*",
     "@gladoffice/platform": "*",
-    "@noble/hashes": "^2.0.1"
+    "@noble/hashes": "^2.5.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

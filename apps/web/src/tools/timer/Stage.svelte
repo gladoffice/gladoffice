@@ -105,17 +105,6 @@
   }
   .over .digits {
     color: var(--accent);
-    animation: over 1s ease-in-out 5;
-  }
-  @keyframes over {
-    50% {
-      opacity: 0.35;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .over .digits {
-      animation: none;
-    }
   }
   .full {
     justify-content: center;

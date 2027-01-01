@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { PIVOT_AGGREGATIONS } from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
+import { seriesStatisticsShape } from '@gladoffice/xlsx-gateway/glad/chart-statistics'
 import { savedShowDataAs } from '@gladoffice/xlsx-gateway/glad/pivot-show-as'
 import { CELL_TEXT_MAX, CHART_GRID_CELLS } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import {
@@ -425,6 +426,7 @@ export const workbookVisualAddSchema = z
                 color: hexColorSchema.optional(),
                 plot: z.enum(['barChart', 'lineChart']).optional(),
                 secondaryAxis: z.boolean().optional(),
+                ...seriesStatisticsShape,
                 /// Per-point fills (`c:dPt`), keyed by 0-based point index.
                 pointColors: z.record(z.string().regex(/^[0-9]{1,3}$/), hexColorSchema).optional(),
                 explosionPct: z.number().int().min(0).max(400).optional(),
@@ -758,6 +760,8 @@ export const workbookSaveRequestSchema = z
       )
       .optional(),
     pivotAdditions: z.array(workbookPivotAddSchema),
+    /// The parts of the file's PivotTables that go.
+    pivotRemovals: z.array(z.string().min(1)).optional(),
     sheetOps: z.array(workbookSheetOpSchema),
     /// Final tab order (Univer sheet ids); required with any sheet op.
     sheetOrder: z.array(z.string().min(1)),
@@ -923,6 +927,7 @@ export const workbookSaveRequestSchema = z
       request.visualAdditions.length > 0 ||
       request.tableAdditions.length > 0 ||
       request.pivotAdditions.length > 0 ||
+      (request.pivotRemovals?.length ?? 0) > 0 ||
       request.sparklineAdditions.length > 0,
     { message: 'A save needs at least one edit.' },
   )

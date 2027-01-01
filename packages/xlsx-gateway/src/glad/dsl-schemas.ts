@@ -18,6 +18,7 @@ import {
 import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { CELL_STYLE_PRESETS } from './cell-styles'
+import { statisticsEditShape } from './chart-statistics'
 import { DV_LIST_MAX, isListChoice } from './dv-list'
 import { CELL_LIMIT_ERROR, fitsCell, fitsFormula, headerFooterFits } from './excel-limits'
 import { savedShowDataAs } from './pivot-show-as'
@@ -110,8 +111,7 @@ export const editChartSchema = z.object({
   seriesAxis: z
     .record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['primary', 'secondary']))
     .optional(),
-  /** series index → a linear trendline, or "none" to remove it (bar, column, line, scatter) */
-  trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
+  ...statisticsEditShape,
   switchRowColumn: z.literal(true).optional(),
   /** an index at or past the series count adds one, remove drops one (sheets-core chart-series) */
   seriesData: z
@@ -226,6 +226,17 @@ export const editPivotSchema = z.object({
   op: z.literal('edit_pivot'),
   cell: cellAddressSchema,
 })
+export const deletePivotSchema = z
+  .object({
+    op: z.literal('delete_pivot'),
+    sheetId,
+    cell: cellAddressSchema.optional().describe('any of its cells'),
+    name: z.string().min(1).max(255).optional(),
+  })
+  .refine(
+    ({ cell, name }) => (cell === undefined) !== (name === undefined),
+    'Give "cell", any cell of the PivotTable, or its "name".',
+  )
 
 export const setRowsHiddenSchema = upstreams('set_rows_hidden').safeExtend({
   count: z.number().int().min(1).max(10000).default(1).describe('number of rows, default 1'),

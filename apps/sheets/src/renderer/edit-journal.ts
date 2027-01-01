@@ -249,6 +249,8 @@ export interface EditJournal {
   /// Pivots created this session; the baked cells ride the normal cell
   /// journal, the save additionally writes native pivot parts.
   readonly pivotAdds: WorkbookPivotAdd[]
+  /// The parts of the file's PivotTables that were deleted.
+  readonly pivotRemovals: Set<string>
   /// Sparkline groups created this session (x14 extLst on save).
   readonly sparklineAdds: SparklineAddEntry[]
   /// Whether a picture was placed in a cell this session.
@@ -382,6 +384,7 @@ export function createEditJournal(): EditJournal {
     tableAdds: [],
     tableGrowth: new Map(),
     pivotAdds: [],
+    pivotRemovals: new Set(),
     sparklineAdds: [],
     sheets: {
       added: new Map(),

@@ -98,6 +98,7 @@ const JOSEPH = ["Saint Joseph's Day", '圣约瑟节', 'San José']
  * { remove: [[day or null for any, English name]], add: [[day, names]] }, the official page]`.
  * An entry whose day to remove is gone, or whose day to add is there, stops the script: the source
  * has been put right, so delete the entry.
+ * @type {[string, number, number, { remove?: [number | null, string][], add?: [number, string[]][] }, string][]}
  */
 const DAYS = [
   // the celebration, since 1977 on a Sunday, is no public holiday, nor is 4 November since 2024:
@@ -274,7 +275,7 @@ function corrected(place, raw, national) {
     }
     for (const [day, name] of remove) {
       let found = 0
-      for (const year of Object.keys(list).filter((year) => year >= from && year <= to)) {
+      for (const year of Object.keys(list).filter((year) => +year >= from && +year <= to)) {
         const kept = []
         for (let i = 0; i < list[year].length; i += 3) {
           const record = list[year].slice(i, i + 3)

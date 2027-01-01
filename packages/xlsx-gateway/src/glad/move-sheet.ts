@@ -33,6 +33,7 @@ import {
 } from './move-references'
 import { sameSheetName } from './sheet-references'
 import { listBars } from './data-bar'
+import { LINKED_ID } from './linked-ids'
 import { reconcileX14DataValidations } from '../gateway/xlsx-dv'
 import { placeSheetChild, sheetChildren } from './sheet-children'
 import { moveOf, moveExactRanges, type CellMoveOp } from './sheet-positions'
@@ -601,12 +602,12 @@ function rulesAfter(
  * the second of each with one id belong together, and get one of their own.
  */
 function ownIds(xml: string): string {
-  const ids = /(<x14:id>|<x14:cfRule\b[^>]*?\sid=")([^<"]*)/g
+  const ids = new RegExp(String.raw`(${LINKED_ID}|<x14:cfRule\b[^>]*?\sid=")([^<"]*)`, 'g')
   const used = new Set([...xml.matchAll(ids)].map(([, , id]) => id!))
   const given = new Map<string, string>()
   const seen = new Map<string, number>()
   return xml.replace(ids, (text, open: string, id: string) => {
-    const half = `${open === '<x14:id>'} ${id}`
+    const half = `${open.startsWith('<x14:cfRule')} ${id}`
     const turn = seen.get(half) ?? 0
     seen.set(half, turn + 1)
     if (turn === 0) return text

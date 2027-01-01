@@ -46,7 +46,7 @@
 </script>
 
 <div>
-  <div class="tool-tabs" role="tablist" {@attach tabList}>
+  <div class="tool-tabs" role="tablist" aria-labelledby="tool-title" {@attach tabList}>
     {#each tabs as each (each)}
       <button
         type="button"
