@@ -75,7 +75,8 @@ gladoffice content list me/my-site --collection posts --search "rye bread"
 gladoffice content read me/my-site posts/bread.md --json   # its values, text and sha
 gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --message "New title"
 gladoffice content write me/my-site --collection posts --values new.json --dry-run
-gladoffice content add me/my-site trip/*.docx notes.md --dry-run   # files as new articles
+gladoffice content add me/my-site trip/*.docx notes.md --dry-run   # files as new articles, drafts
+gladoffice content add me/my-site bread.docx --publish      # no draft
 gladoffice content init me/my-blog --dry-run               # a .pages.yml for a website that has none
 ```
 

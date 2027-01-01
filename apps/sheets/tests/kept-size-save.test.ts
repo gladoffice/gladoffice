@@ -99,6 +99,8 @@ async function open(bytes: Uint8Array) {
   applyRowProperties(runtime, sheet, state, meta.id, read.rows)
   await settle()
   state.editJournal.cells.clear()
+  // first, as its facade puts the real addFloatDomToRange on the prototype
+  const { installWorkbookVisuals } = await loadWorkbookVisuals()
   Object.assign(sheet.constructor.prototype, { addFloatDomToRange: () => null })
   Object.assign(runtime.univerAPI, { registerComponent: () => ({ dispose() {} }) })
   const id = file.visuals[0]!.id
@@ -111,7 +113,6 @@ async function open(bytes: Uint8Array) {
   }
   /** Its height on screen in px and on paper. */
   const height = async () => {
-    const { installWorkbookVisuals } = await loadWorkbookVisuals()
     const requestVisualInstall = () =>
       void installWorkbookVisuals(runtime, file, meta.id, undefined, undefined, measurable)
     const { html } = await sheetPrintPayload({ requestVisualInstall }, sheet as never, state)

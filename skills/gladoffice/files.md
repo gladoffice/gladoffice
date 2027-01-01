@@ -22,6 +22,7 @@ The CLI also accepts `gladoffice guide --query "<words>"`.
 - `gladoffice merge <template.docx|pptx|xlsx> --data <values.json | inline JSON> --out <path> [--split] [--labels] [--force] [--on-missing keep|error] [--password <pw>]`: Fill `{{key}}` placeholders (and Word's MERGEFIELDs; `--labels`: the first table is a sheet of labels, a record per cell) in a Word, PowerPoint or Excel template from a JSON object (nested objects flatten to dotted keys `a.b`). `detail.used_keys`, `detail.unused_keys` and `detail.unresolved_placeholders[]` (`{placeholder, key, cause: no_key | split_placeholder | unreachable_nested, location}`) tell what happened; unresolved placeholders stay with a `unresolved_placeholder` warning unless `--on-missing error` makes them an error. `--password` opens an encrypted template and encrypts the filled files with it. For a design, use the `fillFields` op
 - `gladoffice inspect <file.docx|xlsx|pptx|pdf> [--password <pw>]`: Hidden data and personal information by category (properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros) with counts and items. For PDFs, inspect lists what `clean --remove all` drops when rebuilding the drawing. Invisible text stays.
 - `gladoffice clean <file> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]`: Removes those categories: tracked changes are accepted, hidden sheets, slides and text deleted, every other part kept; ask the user which categories go first
+- `gladoffice translate <file.docx|xlsx|xlsm|pptx|glad> --to <language> [--from <language>] [--out <file>] [--force]`: A translated copy made on this device, its formatting kept, between English, Simplified Chinese, French, German and Spanish; the models come from `GLADOFFICE_TRANSLATE_DIR` or a checkout. Your own translation reads better: `read --texts`, then the op `writeTexts`. Use this one when the user wants it offline or has very much text
 
 ## Which command
 
@@ -63,10 +64,11 @@ Take figures and wording from that material; never `cat` or `unzip` the Office f
 2. `gladoffice content read me/my-site posts/bread.md --json` gives `values`, `text` and `sha`.
 3. `gladoffice content write me/my-site posts/bread.md --values values.json --base <sha> --dry-run` prints the file. The JSON holds only the fields to change (`null` takes one away, `body` is the text). Without a path, `--collection posts` makes a new entry.
 4. The same without `--dry-run`, with `--message "New title"`, is a commit, and the website shows it after its next build: show the user the file first. `stale` means that someone changed it since: read again.
+5. `gladoffice content add me/my-site trip/*.docx notes.md --dry-run` lists the articles that Word, HTML and Markdown files would become, with what Markdown cannot hold (`left`) and the files left out (`skipped`, with the reason). Without `--dry-run` it is one commit, their pictures included: drafts where the website has them, unless `--publish`. An article that is there stays, unless `--replace`.
 
 A repository without `.pages.yml`: `gladoffice content init me/my-blog --dry-run` prints one made from its folders of articles (`--json` lists what was `found`, and `skipped` with the reason; `--collection posts,authors` chooses). Show it to the user, then run it without `--dry-run`. It never writes over a `.pages.yml`.
 
-It deletes, renames and uploads nothing, and there is no MCP tool for it.
+It deletes and renames nothing, and there is no MCP tool for it.
 
 ## Document Info
 

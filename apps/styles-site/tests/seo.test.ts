@@ -59,7 +59,7 @@ describe('descriptions', () => {
     for (const lang of SITE_LANGS) {
       const s = stringsFor(lang)
       for (const text of [s.homeDescription, s.familyDescription]) {
-        const own = ['', 2, 3].map((n) =>
+        const own = [undefined, 2, 3].map((n) =>
           metaDescription(
             fill(text, { count: '1,134', name: 'N'.repeat(30) }),
             lang,

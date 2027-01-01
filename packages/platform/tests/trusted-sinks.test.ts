@@ -25,6 +25,10 @@ const NOT_SINKS: Record<string, string> = {
   // frame is the only sink (docs/spec/code-layer.md, 7, Websites)
   'packages/artboard/src/code/site.ts': 'runs in the exported site, not in our app page',
   'packages/artboard/src/code/site.gen.js': 'the bundle of site.ts written into exported sites',
+  // script text of the content origin's guarded pages, which have a Trusted Types policy of their
+  // own; the frame is sandboxed without allow-same-origin (docs/spec/architecture.md, A file's
+  // own script)
+  'packages/artboard/src/code/page-policy.mjs': 'runs in the content page, not in our app page',
 }
 
 /** Sinks whose value must start with `trustedHtml(`: the text right after each match. */

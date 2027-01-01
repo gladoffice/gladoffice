@@ -249,13 +249,15 @@ describe('music new notes tracks', () => {
   })
 })
 
-/** A button's icon as drawn: no text, only the icon's elements and their attributes */
+/** A button's icon as drawn: no text, only the icon's elements and their attributes, without Svelte's scope class */
 function drawn(button: HTMLButtonElement) {
   expect(button.textContent?.trim()).toBe('')
   const svg = button.querySelector('svg[aria-hidden="true"]')!
   return [...svg.children].map((el) => [
     el.tagName,
-    Object.fromEntries([...el.attributes].map((a) => [a.name, a.value])),
+    Object.fromEntries(
+      [...el.attributes].filter((a) => a.name !== 'class').map((a) => [a.name, a.value]),
+    ),
   ])
 }
 const drawing = (icon: IconNode) =>
