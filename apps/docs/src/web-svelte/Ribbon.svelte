@@ -873,6 +873,7 @@
           readOnly={props.readMode}
           {dropdown}
           {setDropdown}
+          {sectionContentWidthPx}
           onTableInserted={() => chooseTab('tableDesign')}
           onNewComment={opening(props.onNewComment)}
         />

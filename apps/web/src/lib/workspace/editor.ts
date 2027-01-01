@@ -41,6 +41,7 @@ import {
   saveTab,
   unsavedEdit,
 } from './save'
+import { keepWork } from './keep-work'
 import { openFromCloud, saveToCloud } from '../../cloud/commands'
 import { fontEmbeddingAnswer, replacedFontsAgreed } from './fonts'
 import {
@@ -725,6 +726,7 @@ export async function mountInPage(
       onNewerFormat: (newer) => receiveMounted({ type: 'newer-format', newer }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
+      keepWork,
       // a derived or example document opens in its own tab, as from an island
       openNew: (file, options) =>
         receiveMounted({

@@ -266,6 +266,15 @@ whose code cannot load says so and creates nothing`.
       - Every mark is an `/Artifact`, as a tagged file needs, and a background covers what is seen of a
         turned or cropped page.
       - Pages of one size and turn share the drawing of a watermark or a background, and its picture.
+      - **In any script.** A text with Arabic, Hebrew, Thai, Hindi or Korean in it, which PDFium
+        cannot join, stack or order, or has no font for, is laid out as a field's is (Text in any
+        script) and drawn as a form (`script-marks.ts`); any other text stays a PDFium text object.
+        All texts of one decoration share one set of fonts, so a file whose pages each have their
+        own number keeps each font program once. A character no font has is refused, as before.
+        Tests: `apps/pdf/tests/engine/decoration-scripts.test.ts` (`a watermark in … is drawn in the
+middle and read back`, `headers, footers, page numbers and Bates numbers take the same scripts`,
+        `letters that join are no darker where they meet`, `pdftotext reads a watermark in … in its
+order`). Poppler may read a space beside a letter whose dots are a glyph of their own.
       - A group is taken out of the contents by its marks (`cutMarks`), also where PDFium wrote them.
         The fonts and pictures that nothing draws with any more then go by the rule of every deletion
         (`dropUndrawn` in `scrub.ts`), from a table that pages inherit too; what a form without
