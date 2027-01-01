@@ -235,10 +235,10 @@ Languages in Latin letters without rules of their own (Danish, Norwegian, Finnis
 as in Portugal, kanji without a reading in the file, the particle は (sung "ha"), heteronyms ("I read"),
 choosing another verse or version than the score shows, and phonemes written by hand.
 
-Imported words that name no language (`und`) are read as English. So are 922 of the library's pieces
-with words, nearly all it has; by their common words over 700 of those are German, French, Latin or
-Italian (a rough count, 2027-01-01), and their rules are not used until the pieces name their language. The app does not
-tell which words are sung on "la".
+Imported words that name no language (`und`) are read as English. The library's
+pieces name theirs (2027-01-01), but for six without real words. About 90 of its songs have verse 2 in
+another language than verse 1, in one version that names verse 1's, so verse 2 is read by the wrong
+rules. The app does not tell which words are sung on "la".
 
 ## Acceptance
 

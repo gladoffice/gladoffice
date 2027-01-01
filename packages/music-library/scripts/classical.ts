@@ -241,14 +241,28 @@ export function classicalStyles(styles: LibraryStyle[], metas: ClassicalMeta[]):
   return sortStyles([...originals, ...periods])
 }
 
+/** Piece id → the language the library gives words whose source names none. */
+export function lyricLanguages(library = join(PACKAGE, 'library')): Map<string, string> {
+  const folder = join(library, 'pieces')
+  const languages = new Map<string, string>()
+  for (const file of existsSync(folder) ? readdirSync(folder) : []) {
+    const { lyrics } = JSON.parse(readFileSync(join(folder, file), 'utf8')) as MusicDoc
+    const lang = lyrics?.versions.und?.lang
+    if (lang) languages.set(file.replace('.gladmusic', ''), lang)
+  }
+  return languages
+}
+
 /**
  * Adds every classical piece to `library`, or only the ids in `only` (every other piece,
  * classical or not, keeps its file and entry); throws, writing nothing, when one fails the gate.
+ * `languages` is given by a caller that has emptied the pieces' folder.
  */
 export function addClassical(
   source = CLASSICAL_SOURCE,
   library = join(PACKAGE, 'library'),
   only?: readonly string[],
+  languages = lyricLanguages(library),
 ): string[] {
   requireEditable(library)
   const all = classicalMetas()
@@ -278,6 +292,8 @@ export function addClassical(
     if (!existsSync(recordFile)) throw new Error(`${meta.id}: no repair record`)
     const record = JSON.parse(readFileSync(recordFile, 'utf8'))
     const original = readOutsideScore(readFileSync(join(source, meta.from)), meta.lyrics)
+    const words = original.lyrics?.versions.und
+    if (words?.lang === 'und') words.lang = languages.get(meta.id) ?? 'und'
     const print = aiPrint(meta, record)
     const doc = renameTracks(
       {
