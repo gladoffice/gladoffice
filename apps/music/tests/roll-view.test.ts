@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
-import { newScore } from '@gladoffice/music-core'
+import { newScore, TICKS_PER_WHOLE } from '@gladoffice/music-core'
 import { playedNotes } from '@gladoffice/music-core/played-notes'
 import { en } from '../src/strings'
 import { Player } from '../src/player.svelte'
@@ -337,4 +337,13 @@ it('the lane under the roll shapes any track, accompaniment too, in the bar the 
   for (let i = 1; i < 16; i++) key(lane().querySelector('circle')!, 'ArrowRight')
   expect(said()).toBe('Bar 2 · beat 1, -1 dB')
   expect([curves(1), curves(2)]).toEqual([undefined, { pad: { volume: [{ at: 0, value: -1 }] } }])
+  // a 64th after beat 4 is 4.06, without the tail of a binary fraction
+  const { id } = controller.doc.sections[0]!
+  const points = [{ at: (3 + 1 / 16) * (TICKS_PER_WHOLE / 4), value: -1 }]
+  flushSync(() =>
+    controller.apply([
+      { op: 'setTrackCurve', track: 'pad', param: 'volume', section: id, bar: 2, points },
+    ]),
+  )
+  expect(said()).toBe('Bar 2 · beat 4.06, -1 dB')
 })

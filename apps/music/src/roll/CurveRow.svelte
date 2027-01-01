@@ -46,7 +46,7 @@
   const points = $derived(rollCurve(doc, model, track.id, param))
   const place = (at: number) => {
     const bar = model.bars[model.indexAt(at)]!
-    const beat = Math.round(((at - bar.start) / bar.beat) * 100) / 100 + 1
+    const beat = Math.round(((at - bar.start) / bar.beat + 1) * 100) / 100
     return t('seekDestination', { bar: bar.index + 1, beat })
   }
 </script>
