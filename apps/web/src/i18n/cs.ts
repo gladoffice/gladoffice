@@ -395,7 +395,7 @@ export default {
     'Psaní článků, výměna obrázků, import souborů Word a publikování na vašem webu',
   label_tools: 'Nástroje',
   description_tools: 'Hromadný převod, kalkulačka, QR kódy, kalendář, práce s časem a další',
-  label_movie:'Video',
+  label_movie: 'Video',
   action_movie: 'Nové video',
   description_movie: 'Animovaná videa a motion graphics s časovou osou a zvukem',
   untitled_movie: 'Video bez názvu',

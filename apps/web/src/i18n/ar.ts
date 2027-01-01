@@ -384,7 +384,7 @@ export default {
   description_content: 'كتابة المقالات وتغيير الصور واستيراد ملفات Word والنشر على موقعك',
   label_tools: 'أدوات',
   description_tools: 'تحويل دفعي، وآلة حاسبة، ورموز QR، وتقويم، وأدوات للوقت، وغيرها',
-  label_movie:'فيديو',
+  label_movie: 'فيديو',
   action_movie: 'فيديو جديد',
   description_movie: 'فيديوهات متحركة وموشن جرافيك مع خط زمني وصوت',
   untitled_movie: 'فيديو بلا عنوان',

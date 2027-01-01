@@ -401,7 +401,7 @@ export default {
   label_tools: 'Werkzeuge',
   description_tools:
     'Stapelkonvertierung, Taschenrechner, QR-Codes, Kalender, Zeitfunktionen und mehr',
-  label_movie:'Video',
+  label_movie: 'Video',
   action_movie: 'Neues Video',
   description_movie: 'Animierte Videos und Motion Graphics mit Zeitleiste und Ton',
   untitled_movie: 'Unbenanntes Video',

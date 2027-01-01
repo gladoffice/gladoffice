@@ -394,7 +394,7 @@ export default {
   label_tools: 'Alat',
   description_tools:
     'Konversi massal, kalkulator, kode QR, kalender, alat pengelola waktu, dan lainnya',
-  label_movie:'Video',
+  label_movie: 'Video',
   action_movie: 'Video baru',
   description_movie: 'Video animasi dan motion graphic dengan lini masa dan suara',
   untitled_movie: 'Video tanpa judul',

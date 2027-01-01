@@ -394,7 +394,7 @@ export default {
   label_tools: 'Strumenti',
   description_tools:
     'Conversione batch, calcolatrice, codici QR, calendario, fusi orari, timer e altro',
-  label_movie:'Video',
+  label_movie: 'Video',
   action_movie: 'Nuovo video',
   description_movie: 'Video animati e motion graphics, con timeline e audio',
   untitled_movie: 'Video senza titolo',

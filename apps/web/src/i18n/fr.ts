@@ -399,7 +399,7 @@ export default {
   label_tools: 'Outils',
   description_tools:
     'Conversion par lot, calculatrice, codes QR, calendrier, outils de gestion du temps et plus encore',
-  label_movie:'Vidéo',
+  label_movie: 'Vidéo',
   action_movie: 'Nouvelle vidéo',
   description_movie: 'Vidéos animées et motion design, avec chronologie et son',
   untitled_movie: 'Vidéo sans titre',
