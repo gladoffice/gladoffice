@@ -990,6 +990,13 @@ region`, `typed full-width digits and marks are read as their half-width forms, 
     brackets), the two as an accounting format draws them (`$ (1,234.50)`, `-   5,50 €`), and
     hours over 24 (`25:30`, `25:30:15`: format `[h]:mm`, `[h]:mm:ss`). Letters count as a sign only when they are a currency's (`CHF`, `kr`, `zł`).
 
+  A formula typed with an input method's full-width signs, digits and letters is read in every
+  region and language as its half-width form (`halfWidthFormula`,
+  `@gladoffice/sheets-core/typed-formula`), as Excel does; texts in quotes, sheet names in quotes,
+  table columns and names that are not all full-width Latin stay as typed, and a text the formula
+  reader refuses (a line of full-width equals signs) stays a text (`a formula typed with full-width signs is a
+formula, a line of them a text`).
+
   Typing (`apps/sheets/src/renderer/region-typing.ts`; in en-US only the amounts above, the
   rest stays Univer's own reading): the cell editor and the formula bar show a number with the
   region's decimal separator (`1,5`, a percent `150,5%`), and Enter reads the text with
