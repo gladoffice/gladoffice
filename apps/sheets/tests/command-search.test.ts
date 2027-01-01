@@ -180,6 +180,10 @@ describe('command search in Sheets', () => {
     const off = (await search.commands()).map((command) => command.id)
     // the device translates a workbook without one (docs/spec/translate-offline.md)
     expect(off).toContain('ribbon.menu:appTranslate')
+    header.querySelector<HTMLButtonElement>('[data-command="tab.Review"]')!.click()
+    flushSync()
+    expect(header.querySelector('[data-tip="Translate document…"]')).toBeTruthy()
+    expect(header.querySelector('[data-tip="Translate the selection with AI"]')).toBeNull()
   })
 
   it('Translate waits for a provider in a build without the translate pack', async () => {

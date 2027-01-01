@@ -444,7 +444,7 @@ export const REVIEW: RibbonTab = {
         largeMenu(
           'appTranslate',
           '文',
-          'appTranslateTitle',
+          ({ t, aiAvailable }) => t(aiAvailable ? 'appTranslateTitle' : 'appTranslateDocument'),
           ({ t, aiAvailable }) => [
             ...(aiAvailable ? SHEETS_TRANSLATE_LANGUAGES : []).map((language) => ({
               value: language,
