@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { platformShortcuts } from '@gladoffice/i18n'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 import {
   CLIP_MIME,
   MUSICXML_CLIP_MIME,
@@ -915,12 +916,17 @@ describe('music editor interaction fixes', () => {
   it('a Play that fails says why, until the next Play', async () => {
     const { key, play, host } = await open()
     const said = () => host.querySelector('.music-message')?.textContent ?? ''
-    play.mockRejectedValueOnce(new Error('the browser opened no sound output'))
+    const says = (words: string) =>
+      vi.waitFor(() => {
+        flushSync()
+        expect(said()).toContain(words)
+      })
+    play.mockRejectedValueOnce(new Error('the clock broke'))
     key(' ')
-    await vi.waitFor(() => {
-      flushSync()
-      expect(said()).toContain('the browser opened no sound output')
-    })
+    await says('Could not render the music: the clock broke')
+    play.mockRejectedValueOnce(new SoundOutputError())
+    key(' ')
+    await says('Connect speakers or headphones')
     key(' ')
     flushSync()
     expect(said()).not.toContain('sound output')

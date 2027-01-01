@@ -20,6 +20,7 @@ import {
 import type { MusicRenderer } from '@gladoffice/music-core/engine'
 import { clicksIn, type MetronomeSettings } from './metronome'
 import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
+import { openSound } from '@gladoffice/platform/sound-output'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { samePlace, wrapPosition } from './loop'
 import type { RenderReply, WorkerRequest } from './render-worker'
@@ -37,8 +38,6 @@ const SCHEDULE_AHEAD = 0.03
 /** the metronome schedules its clicks this far ahead, every CLICK_TICK ms */
 const CLICK_AHEAD = 0.25
 const CLICK_TICK = 50
-/** ms an output may take to open: a Bluetooth speaker needs some seconds to wake */
-const OUTPUT_WAIT = 5000
 
 /** The samples of one render, filled chunk by chunk. */
 interface Track {
@@ -903,22 +902,6 @@ export class Player {
     waiters.forEach(({ reject }) => reject(new Error('The music player is closed.')))
     this.worker?.terminate()
     void this.context?.close()
-  }
-}
-
-/**
- * Resumes a context, or fails when its clock has not started after `OUTPUT_WAIT`: Firefox
- * without an output device leaves `resume()` pending for good.
- */
-export async function openSound(context: AudioContext): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('the browser opened no sound output')), OUTPUT_WAIT)
-  })
-  try {
-    await Promise.race([context.resume(), late])
-  } finally {
-    clearTimeout(timer)
   }
 }
 

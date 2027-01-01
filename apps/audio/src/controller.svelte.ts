@@ -27,6 +27,7 @@ import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { inSlices } from '@gladoffice/platform/slices'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { soundOutputText } from '@gladoffice/ui/sound-output'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
@@ -102,6 +103,8 @@ export class AudioController {
   openLinked: EditorContext['openLinked']
   /** plays a sound effect's preview, apart from the transport */
   #audition = new Player()
+  /** what the line says of a missing sound output, until the next Play */
+  #unheard = ''
   #recording: Recording | undefined
   /** aborted when the editor closes: a microphone request still pending then never records */
   #closed = new AbortController()
@@ -131,6 +134,12 @@ export class AudioController {
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
     // the sound ended where it was to stop, in front or behind (the playhead may rest there)
     this.player.onEnded = () => this.#ended(this.#playEnd)
+    this.player.onSilent = this.#audition.onSilent = (error) => {
+      this.pause()
+      void soundOutputText(error, this.lang).then((text) => {
+        if (!this.playing) this.message = this.#unheard = text
+      })
+    }
   }
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
@@ -682,6 +691,7 @@ export class AudioController {
     // one animation loop at a time, whatever starts the next playback
     cancelAnimationFrame(this.#frame)
     this.pending = undefined
+    if (this.#unheard && this.message === this.#unheard) this.message = ''
     this.#playEnd = until !== undefined && until > from ? until : (channels[0]?.length ?? 0)
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return

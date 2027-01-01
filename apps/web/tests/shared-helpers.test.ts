@@ -179,6 +179,13 @@ describe("the editors' shared helpers", () => {
     const beat = 'packages/platform/src/with-beat.ts'
     expect(sharedLibraryChunk(`/repo/${beat}`)).toBe('playback')
     expect(readFileSync(resolve(repo, beat), 'utf8')).not.toMatch(/^\s*import\s/m)
+    // the sound output Music, Audio and the music library open, and its failure's words on use
+    for (const pkg of ['platform', 'ui']) {
+      const output = `packages/${pkg}/src/sound-output.ts`
+      expect(sharedLibraryChunk(`/repo/${output}`)).toBe('playback')
+      expect(readFileSync(resolve(repo, output), 'utf8')).not.toMatch(/^\s*import\s(?!type\s)/m)
+    }
+    expect(sharedLibraryChunk('/repo/packages/ui/src/sound-output/strings.ts')).not.toBe('playback')
     // the platform's errors and text decoding, out of its entry chunk: the viewers, the image
     // editor and the SVG editor open with them alone; they import nothing but each other
     for (const file of [

@@ -261,6 +261,15 @@ export const SETS = [
       tail: ' satisfies Record<keyof typeof en, string>\n',
     },
   },
+  // no sound output, for Music, its library and the Audio editor (music/editor.md, Transport)
+  {
+    en: 'packages/ui/src/sound-output/en.ts',
+    dir: 'packages/ui/src/sound-output',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
   { en: 'apps/audio/src/locales/en.ts', dir: 'apps/audio/src/locales' },
   {
     en: 'apps/audio/src/sound-library/locales/en.ts',

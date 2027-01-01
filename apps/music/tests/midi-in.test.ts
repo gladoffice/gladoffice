@@ -2,6 +2,7 @@
 import { flushSync } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import { newScore } from '@gladoffice/music-core'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 import { Player } from '../src/player.svelte'
 import { open, setupEditor, unmountAll } from './editor-open'
 import { pick } from './select-helpers'
@@ -218,10 +219,10 @@ describe('Record', () => {
       player.playing = true
       await Promise.resolve()
       player.stop()
-      throw new Error('no sound output')
+      throw new SoundOutputError()
     })
     record()
-    await vi.waitFor(() => expect(status()).toContain('no sound output'))
+    await vi.waitFor(() => expect(status()).toContain('Connect speakers or headphones'))
     expect(controller.recording).toBe(false)
     player.dispose()
   })

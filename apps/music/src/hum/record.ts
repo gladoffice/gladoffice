@@ -7,7 +7,7 @@
 import { clickBeats, clickSamples, type TimeSig } from '@gladoffice/music-core'
 import { writableTimeSig } from '@gladoffice/music-core/hum'
 import { openMicrophone, releaseMicrophone } from '@gladoffice/platform/microphone'
-import { openSound } from '../player.svelte'
+import { openSound } from '@gladoffice/platform/sound-output'
 
 interface HumSetting {
   /** quarter notes per minute */

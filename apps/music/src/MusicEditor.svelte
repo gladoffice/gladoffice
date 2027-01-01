@@ -103,7 +103,7 @@
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
   import type { MusicKey, MusicMessage, MusicStrings } from './strings'
-  import { renderFailed, translate } from './strings'
+  import { playFailed, translate } from './strings'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
 
   let {
@@ -812,8 +812,8 @@
       message = { key: 'nothingToPlay' }
     else {
       if (message?.key === 'renderFailed') message = null
-      void player.play().catch((error) => {
-        if (!player.error) message = renderFailed(error)
+      void player.play().catch(async (error) => {
+        if (!player.error) message = await playFailed(error, lang)
       })
     }
   }
@@ -1427,6 +1427,7 @@
     <MidiInput
       {controller}
       {player}
+      {lang}
       voice={inputVoice}
       {currentBar}
       takeName={t('recordTake')}
@@ -1464,7 +1465,8 @@
     <!-- eslint-disable svelte/no-useless-mustaches -- {' '} keeps the space before the percentage, which Svelte trims at the start of an {#if} block -->
     <span class="music-live" role="status">
       {#if statusMessage}<span class="music-message" class:music-busy={statusMessage === busy}
-          >{t(statusMessage.key, statusMessage.params)}{#if statusMessage.progress !== undefined}
+          >{statusMessage.text ??
+            t(statusMessage.key, statusMessage.params)}{#if statusMessage.progress !== undefined}
             {' '}<span class="music-percent">{percent(statusMessage.progress)}</span
             >{/if}{#if statusMessage.error !== undefined && canCopyEditorError(statusMessage.error)}
             {@const failed = statusMessage}<button

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { newScore, serialize } from '@gladoffice/music-core'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 import type { EditorContext } from '@gladoffice/platform'
 import { mountEditor } from '../src'
 import HumRecord from '../src/hum/HumRecord.svelte'
@@ -509,6 +510,14 @@ it('Record melody says when the microphone is refused', async () => {
   )
   expect(controller.canUndo).toBe(false)
   unmount(again)
+  startHumTake.mockRejectedValue(new SoundOutputError())
+  const silent = open(controller)
+  await vi.waitFor(() =>
+    expect(document.querySelector('.music-hum [role="alert"]')?.textContent).toMatch(
+      /^\s*The browser could not open a sound output/,
+    ),
+  )
+  unmount(silent)
 })
 
 /** Record melody in an editor root, with the shell's controls outside it */
