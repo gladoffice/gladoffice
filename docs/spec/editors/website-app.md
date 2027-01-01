@@ -888,7 +888,7 @@ back (a generated page copies the home page's footer as it is).
   page is an ordinary page and shows regardless of the switches. A website begun under "New website"
   on the Website content page has both on and its project, Astro or Hugo, set for Publish
   (`DesignBlank.project`; [../site-content.md](../site-content.md), 1); test: `a new website with a
-project has its standard pages on and the project set` (`packages/artboard/src/mount.test.ts`).
+project has its standard pages on and the project set` (`packages/artboard/src/open-design.test.ts`).
 - **Template-defined wins.** A template with a page of role `article` (or `archive`, or
   `not-found`) uses that page's design for every page of that type; nothing is generated for
   it. A `not-found` page is exported as `404.html` whatever the switches. Otherwise the
