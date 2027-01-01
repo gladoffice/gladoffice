@@ -502,6 +502,7 @@ export function App({
         refreshLazyVisuals,
         closeSaveRef,
         visualContext,
+        pivotContext,
         selectionDragRef,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the mount effect runs once per workbook: the deps object is read when the original closure read it (docs/spec/architecture.md, Dependency rules)

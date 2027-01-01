@@ -760,6 +760,8 @@ export const workbookSaveRequestSchema = z
       )
       .optional(),
     pivotAdditions: z.array(workbookPivotAddSchema),
+    /// The parts of the file's PivotTables that go.
+    pivotRemovals: z.array(z.string().min(1)).optional(),
     sheetOps: z.array(workbookSheetOpSchema),
     /// Final tab order (Univer sheet ids); required with any sheet op.
     sheetOrder: z.array(z.string().min(1)),
@@ -925,6 +927,7 @@ export const workbookSaveRequestSchema = z
       request.visualAdditions.length > 0 ||
       request.tableAdditions.length > 0 ||
       request.pivotAdditions.length > 0 ||
+      (request.pivotRemovals?.length ?? 0) > 0 ||
       request.sparklineAdditions.length > 0,
     { message: 'A save needs at least one edit.' },
   )

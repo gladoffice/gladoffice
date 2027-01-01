@@ -548,7 +548,7 @@ function featureCounts(g: GatewayPayloads): Record<string, number> {
     sheet_tabs: g.tabs.moves.length + g.tabs.hidden.length + g.tabs.duplicates.length,
     protections: g.sheetProtections.length,
     defined_names: g.definedNamesState?.names.length ?? 0,
-    pivots: g.pivotAdditions.length,
+    pivots: g.pivotAdditions.length + g.pivotRemovals.length,
     sparklines: g.sparklineAdditions.reduce((n, s) => n + s.cells.length, 0),
   }
   return Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0))

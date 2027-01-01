@@ -228,6 +228,7 @@ export async function planWorkbookChanges(
     request.bulkConstantFills?.length ||
     request.filterStates.length ||
     request.pivotAdditions.length ||
+    request.pivotRemovals?.length ||
     request.pivotRefreshUpdates.length ||
     request.tableGrowth?.length ||
     request.tableAdditions.length
@@ -283,6 +284,7 @@ export async function planWorkbookChanges(
       ...growth,
       sheetName: resolveSheetName(sheetId),
     })),
+    request.pivotRemovals,
   )
   return source.finishPlan?.(plan) ?? plan
 }

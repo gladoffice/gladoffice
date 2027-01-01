@@ -29,6 +29,7 @@ const opNames = {
   delete_cells: 'deleteCells',
   delete_cols: 'deleteCols',
   delete_defined_name: 'deleteDefinedName',
+  delete_pivot: 'deletePivot',
   delete_rows: 'deleteRows',
   delete_sheet: 'deleteSheet',
   delete_table: 'deleteTable',

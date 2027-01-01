@@ -18,6 +18,7 @@ import type { WorkbookVisualObject } from '../shared/desktop-api'
 import { recordChartEdit } from './edit-journal-visuals'
 import type { PivotActionContext } from './pivot-actions'
 import { pivotCaption, sheetPivots, shownDefinition } from './sheet-pivots'
+import type { LazyWorkbookState } from './univer-state'
 import { pushVisualUndo } from './univer-sync'
 
 type Plotted = Pick<
@@ -64,6 +65,20 @@ export function replotted(
   return { seriesSet: now.map((one) => ({ ...one, color: colors.get(one.name) })) }
 }
 
+/** What a chart of the file says it plots, in lower case: the sheet has its name from the opening. */
+export const filePivotSource = ({ file }: LazyWorkbookState, sheetId: string, pivot = '') =>
+  `${file.sheets.find(({ id }) => id === sheetId)?.name}!${pivot}`.toLowerCase()
+
+/** Changes charts, and puts them back (`was`) with Undo. */
+export function chartStep(ctx: PivotActionContext, put: (was: boolean) => void): void {
+  const show = (was: boolean) => () => {
+    put(was)
+    ctx.refreshLazyVisuals(ctx.lazyWorkbookRef.current!)
+  }
+  show(false)()
+  pushVisualUndo(ctx.univerRef.current!, { undo: show(true), redo: show(false) })
+}
+
 export function replotPivotCharts(ctx: PivotActionContext, sheetId: string, path: string): void {
   const [runtime, state] = [ctx.univerRef.current!, ctx.lazyWorkbookRef.current!]
   const sheet = runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId(sheetId)!
@@ -79,14 +94,7 @@ export function replotPivotCharts(ctx: PivotActionContext, sheetId: string, path
     pivotCaption(state),
   )
   if (data.series.length === 0) return
-  const step = (put: (was: boolean) => void) => {
-    const show = (was: boolean) => () => {
-      put(was)
-      ctx.refreshLazyVisuals(state)
-    }
-    show(false)()
-    pushVisualUndo(runtime, { undo: show(true), redo: show(false) })
-  }
+  const step = (put: (was: boolean) => void) => chartStep(ctx, put)
   for (const before of [...visualAdds]) {
     const { chart, id } = before
     if (before.sheetId !== sheetId || !chart || chart.pivotTable !== pivot.name) continue
@@ -102,11 +110,10 @@ export function replotPivotCharts(ctx: PivotActionContext, sheetId: string, path
       if (at >= 0) visualAdds[at] = was ? before : after
     })
   }
-  // the file names the sheet as it was when opened
-  const source = `${state.file.sheets.find(({ id }) => id === sheetId)?.name}!${pivot.name}`
+  const source = filePivotSource(state, sheetId, pivot.name)
   for (const { id, chart, chartPath } of state.file.visuals) {
     if (!chartPath || !chart || visualEdits.get(id)?.remove) continue
-    if (chart.pivotSource?.toLowerCase() !== source.toLowerCase()) continue
+    if (chart.pivotSource?.toLowerCase() !== source) continue
     const before = chartEdits.get(chartPath)
     const edit = replotted(applyChartStateEdit(chart, before), data)
     if (!edit) continue

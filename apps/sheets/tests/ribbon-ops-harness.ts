@@ -148,6 +148,7 @@ export function ribbonOpsFixture(
       lazyWorkbookRef: f.refs.lazyWorkbookRef,
       setMessage: (message) => messages.push(String(message)),
       chrome,
+      pivotContext: () => ribbon.pivotContext(),
     }),
   ]
   const applied: (readonly WorkbookOperation[])[] = []

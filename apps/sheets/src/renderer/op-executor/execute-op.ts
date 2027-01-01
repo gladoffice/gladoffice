@@ -57,6 +57,7 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { panelsAfterPivotEdit, refreshPivotTables } from '../pivot-actions'
+import { deletePivots, pivotToDelete } from '../pivot-delete'
 import { replotPivotCharts } from '../pivot-chart-replot'
 import { bringFilter, filtersOn, tableAround } from '../univer-sync/grid-filters'
 import { refuseTakenDefinedName } from '../workbook-names'
@@ -185,7 +186,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     if (lost.length > 0)
       throw new Error(
         `delete_cols: ${lost.map(({ pivot, fields }) => `PivotTable "${pivot}" uses ${fields.join(', ')}`).join('; ')}. ` +
-          'Take the field out with edit_pivot first, or delete the PivotTable.',
+          'Take the field out with edit_pivot first, or delete the PivotTable with delete_pivot.',
       )
   }
   if (gate) throw new Error(run.userFacing && gate.messageKey ? t(gate.messageKey) : gate.reason)
@@ -505,6 +506,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         ySplit: op.rows,
       })
     }
+  } else if (op.op === 'delete_pivot') {
+    const pivot = pivotToDelete(state, op)
+    if ('error' in pivot) throw new Error(pivot.error)
+    deletePivots(ctx.pivotContext(), op.sheetId, [pivot])
   } else if (op.op === 'refresh_pivot') {
     refreshPivotTables(ctx.pivotContext(), op.sheetId)
   } else if (op.op === 'clear_range') {

@@ -8,6 +8,7 @@ import type { IFindReplaceService } from '@univerjs/find-replace'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CrossHighlightHandle } from '../cross-highlight'
 import type { SelectionAskAnchor, Point } from '../ai/selection-ask'
+import type { PivotActionContext } from '../pivot-actions'
 import type { VisualActionContext } from '../visual-actions'
 import type { StatusBarStatsFilter, StatusBarFunc } from '../status-bar-stats'
 import type { VisualSyncContext } from '../visual-edit-sync'
@@ -53,6 +54,7 @@ export interface UniverMountDeps extends Pick<
   readonly refreshLazyVisuals: (state: LazyWorkbookState) => void
   readonly closeSaveRef: RefObject<(background: boolean) => Promise<void>>
   readonly visualContext: () => VisualActionContext
+  readonly pivotContext: () => PivotActionContext
   readonly selectionDragRef: RefObject<{
     start: Point
     initialRangeKey: string | null
