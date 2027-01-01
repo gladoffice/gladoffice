@@ -13,7 +13,7 @@ interface Sky {
   clouds?: { cover: number; soft: number; light: Rgb; dark: Rgb; stretch: number; layer: number }
 }
 
-export const SKIES = {
+const SKIES = {
   clear: {
     air: [
       [0, [205, 224, 238]],
