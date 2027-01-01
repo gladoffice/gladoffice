@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import type { Params } from '@gladoffice/i18n'
   import { CURVE_RANGES, type CurveName, type MusicDoc } from '@gladoffice/music-core'
   import { Spline } from 'lucide'
   import CurveLane from '@gladoffice/ui/svelte/CurveLane.svelte'
@@ -28,7 +29,7 @@
     /** the roll's track, the first one shown */
     edited: string
     strings: MusicStrings
-    t: (key: MusicKey) => string
+    t: (key: MusicKey, params?: Params) => string
     left: number
     width: number
     px: number
@@ -43,6 +44,11 @@
   let param = $state<CurveName>('volume')
   const track = $derived(doc.tracks.find((x) => x.id === (picked ?? edited)) ?? doc.tracks[0]!)
   const points = $derived(rollCurve(doc, model, track.id, param))
+  const place = (at: number) => {
+    const bar = model.bars[model.indexAt(at)]!
+    const beat = Math.round(((at - bar.start) / bar.beat) * 100) / 100 + 1
+    return t('seekDestination', { bar: bar.index + 1, beat })
+  }
 </script>
 
 <div class="roll-curve" style:width={open ? `calc(var(--keys) + ${width}px)` : 'var(--keys)'}>
@@ -91,6 +97,7 @@
         snap={(at) => snapInBar(model, at, step)}
         label={t(param === 'volume' ? 'gain' : 'pan')}
         text={(value) => (param === 'volume' ? `${value} dB` : String(value))}
+        {place}
         onchange={(next) => apply(curveOps(track.id, param, points, next, model))}
       />
     </div>

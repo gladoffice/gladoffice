@@ -6,6 +6,7 @@
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Track } from '@gladoffice/audio-core'
   import type { AudioController } from './controller.svelte'
+  import { clock } from './view'
 
   /** A track's volume or pan over time, under its waveform (docs/spec/audio.md, Curves). */
   let { controller, track, width }: { controller: AudioController; track: Track; width: number } =
@@ -38,6 +39,7 @@
       cursor={controller.selection.start}
       label={controller.t(param)}
       text={(value) => (param === 'volume' ? `${value} dB` : String(value))}
+      place={(at) => clock(at / controller.doc.sampleRate)}
       onchange={(points) =>
         controller.trackOp(
           {

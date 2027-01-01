@@ -331,6 +331,10 @@ it('the lane under the roll shapes any track, accompaniment too, in the bar the 
   key(lane().querySelector('circle')!, 'ArrowDown')
   const curves = (bar: number) => controller.doc.sections[0]!.bars[bar - 1]!.curves
   expect(curves(1)).toEqual({ pad: { volume: [{ at: 0, value: -1 }] } })
-  for (let i = 0; i < 16; i++) key(lane().querySelector('circle')!, 'ArrowRight')
+  const said = () => lane().querySelector('circle')!.getAttribute('aria-valuetext')
+  key(lane().querySelector('circle')!, 'ArrowRight')
+  expect(said()).toBe('Bar 1 · beat 1.25, -1 dB')
+  for (let i = 1; i < 16; i++) key(lane().querySelector('circle')!, 'ArrowRight')
+  expect(said()).toBe('Bar 2 · beat 1, -1 dB')
   expect([curves(1), curves(2)]).toEqual([undefined, { pad: { volume: [{ at: 0, value: -1 }] } }])
 })
