@@ -139,7 +139,7 @@ const EXAMPLES: Record<string, string[]> = {
   ],
   setFont: [
     '{"op":"setFont","target":{"nodeType":"heading"},"color":"#1F4E79","fontSize":20}',
-    '{"op":"setFont","target":{"nodeType":"table","cells":{"row":0,"col":0,"colEnd":3}},"bold":true,"color":"#FFFFFF"}',
+    '{"op":"setFont","target":{"nodeType":"table","cells":{"row":0,"col":0,"colEnd":1}},"bold":true,"color":"#FFFFFF"}',
   ],
   insertTableRow: ['{"op":"insertTableRow","target":{"nodeType":"table"},"row":0,"count":2}'],
   setTableCell: [
