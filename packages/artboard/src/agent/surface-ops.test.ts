@@ -20,7 +20,7 @@ import type {
 } from '../types'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { elementAabb } from '../utils/geometry'
-import { createTable } from '../utils/table'
+import { cellBoxes, cellText, createTable } from '../utils/table'
 import { applyDesignOps, describeDesign, designOpCatalogBody } from './design-ops'
 import { showOrder } from '../utils/pages'
 import { fakeDesignService } from '../restyle/test-engine'
@@ -1711,6 +1711,25 @@ describe('ops that name an element and a page', () => {
       const { output } = await apply('ids', [op])
       expect((output.failure as { error: string }).error).toContain('"a" is on page 0, not page 1')
     }
+  })
+
+  it('setTableStyle header on a table without a style shows a header row, and takes it away', () => {
+    const made = (header: boolean, from: ArtboardDocument) => {
+      const r = applyDesignOps(from, [{ op: 'setTableStyle', id: 'tbl', header }])
+      if ('failure' in r) throw new Error(JSON.stringify(r.failure))
+      return r.doc
+    }
+    const plain = deck()
+    const first = (d: ArtboardDocument) => {
+      const t = d.pages[0]!.elements.find((e) => e.id === 'tbl') as TableElement
+      const box = cellBoxes(t)[0]!
+      return { fill: box.fill, weight: cellText(t, box).fontWeight }
+    }
+    delete (plain.pages[0]!.elements.find((e) => e.id === 'tbl') as TableElement).look
+    expect(first(plain)).toEqual({ fill: undefined, weight: 400 })
+    const on = made(true, plain)
+    expect(first(on)).toEqual({ fill: '#f2f2f2', weight: 700 })
+    expect(first(made(false, on))).toEqual({ fill: undefined, weight: 400 })
   })
 
   it('resizeDocument is refused on a website, which has no Resize', async () => {

@@ -400,6 +400,9 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       // the Header row and Banded rows options, as Table Styles' checkboxes set them
       const look = { style: 'none' as const, header: false, banded: false, ...t.look }
       if (op.header !== undefined) look.header = op.header
+      // "none" draws no header row: the plain grid's shows that it is one
+      const filled = t.rows[0]?.cells.some((c) => c.fill)
+      if (op.header && look.style === 'none' && !op.style && !filled) look.style = 'light-grid'
       // a PowerPoint table's own option, which would win over the look
       if (op.header !== undefined && t.firstRow !== undefined) t.firstRow = op.header
       if (op.banded !== undefined) look.banded = op.banded

@@ -1463,7 +1463,9 @@ slide step`).
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
     Table's size, centred, optional cell text and style), `setTableCell`,
-    `tableStructure`, `tableMerge`, `setTableStyle`, `tableToInfographic`
+    `tableStructure`, `tableMerge`, `setTableStyle` (`header: true` on a table without a
+    style or fills of its own takes the light grid's header row: `setTableStyle header on a
+table without a style shows a header row, and takes it away`), `tableToInfographic`
     (design-objects.md, A table as an infographic), `addChart` (Insert › Chart's
     size, the data given), `setChartData`. Both chart ops take the chart style fields
     (`lineWidth` 0.5–24, `barRadius` 0–0.5, `gridColor`, `fontSize` 8–120, `marker`;
