@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tabulky, grafy, SmartArt a rovnice",
-      "text": "Vkládejte tabulky a grafy, diagramy SmartArt jako Základní proces a Organizační diagram, myšlenkové mapy, vývojové diagramy a rovnice psané v LaTeX. Tlačítko **Vytvořit infografiku** u vybrané tabulky ji bez AI nahradí grafem, velkými čísly, časovou osou nebo kartami. Myšlenková mapa nebo vývojový diagram může vzniknout i z textu Mermaid vloženého do okna **Osnova…**."
+      "text": "Vkládejte tabulky, grafy, diagramy SmartArt, například Základní proces a Organizační diagram, myšlenkové mapy, vývojové diagramy a rovnice psané v LaTeX. Tlačítko **Vytvořit infografiku** u vybrané tabulky ji bez AI nahradí grafem, velkými čísly, časovou osou nebo kartami. Myšlenková mapa nebo vývojový diagram může vzniknout také vložením textu Mermaid do okna **Osnova…**. Do PowerPointu se diagram uloží jako tvary propojené spojnicemi. Pokud jeho uspořádání v PowerPointu nezměníte, v GladOffice se znovu otevře jako diagram."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistent AI a překlad",
-      "text": "Po připojení vlastního poskytovatele AI asistent připravuje a upravuje snímky a **Přeložit dokument…** udělá kopii prezentace v jiném jazyce i s rozložením, poznámkami a grafy. **Vygenerovat obrázek…** v panelu Prvky si vyžádá obrázek od OpenAI, Google Gemini nebo OpenRouter; tento poskytovatel dostane váš popis a účtuje vám to."
+      "text": "Po připojení vlastního poskytovatele AI asistent připravuje a upravuje snímky. Příkaz **Přeložit dokument…** vytvoří kopii prezentace v jiném jazyce se zachováním rozložení, poznámek a grafů. Je dostupný i bez poskytovatele a v takovém případě překládá přímo ve vašem zařízení. Příkaz **Vygenerovat obrázek…** v panelu Prvky požádá o obrázek službu OpenAI, Google Gemini nebo OpenRouter. Poskytovatel dostane váš popis a vytvoření obrázku vám naúčtuje."
     }
   ],
   "sections": [

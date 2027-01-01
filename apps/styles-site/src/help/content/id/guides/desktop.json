@@ -39,13 +39,13 @@
           "text": "Semua yang diperlukan dokumen untuk dibuka, dikonversi, dan disimpan ada di dalam aplikasi: pengonversi dokumen, pengenalan teks dalam seluruh 21 bahasa, dan **Hapus latar belakang**. Tidak satu pun diunduh saat pertama kali dipakai."
         },
         {
-          "text": "**Pengurangan derau cerdas** di editor gambar dan pengenalan ucapan (**Transkripsikan ucapan…**, **Dikte**) memang mengunduh modelnya dari situs GladOffice saat pertama kali Anda memakainya. Untuk pengenalan teks dan pengenalan ucapan, pada komputer dengan memori bebas yang cukup, aplikasi menawarkan model yang lebih besar dengan lebih sedikit kesalahan. Alat itu menampilkan ukurannya dan tidak mengunduh apa pun sebelum Anda menyetujuinya; Anda dapat menghapusnya lagi di Pengaturan."
+          "text": "**Pengurangan derau cerdas** di editor gambar, pengenalan ucapan (**Transkripsikan ucapan…**, **Dikte**), dan penerjemahan dokumen tanpa penyedia AI mengunduh model dari situs GladOffice saat pertama kali digunakan. Untuk pengenalan teks dan pengenalan ucapan, aplikasi menawarkan model yang lebih besar dengan lebih sedikit kesalahan jika komputer punya cukup memori bebas. Alat itu menampilkan ukuran model dan baru mengunduhnya setelah Anda setuju. Anda dapat menghapusnya lagi di Pengaturan."
         },
         {
           "text": "Templat, gambar pustaka, dan font GladOffice tetap diambil dari situs GladOffice saat pertama kali dipakai, lalu disimpan di cache aplikasi. Dokumen yang hanya memakai font sistem Anda dan tanpa gambar pustaka berfungsi penuh tanpa koneksi."
         },
         {
-          "text": "Di **Pengaturan**, **Penggunaan luring** mengunduh templat, gambar, dan font lebih dulu. **Bekerja sepenuhnya luring (tanpa jaringan)** menghentikan semua permintaan ke internet, termasuk pemeriksaan pembaruan."
+          "text": "Di **Pengaturan**, **Penggunaan luring** mengunduh templat, gambar, dan font lebih dulu. Pilihan Berkas penting menghemat ruang dengan melewatkan gambar berukuran besar. Saat tidak ada koneksi, versi kecilnya tampil sebagai pengganti. **Bekerja sepenuhnya luring (tanpa jaringan)** menghentikan semua permintaan ke internet, termasuk pemeriksaan pembaruan."
         },
         {
           "text": "Buka dan Simpan memakai dialog sistem Anda, dan Simpan menulis ke file yang Anda buka. Aplikasi hanya membaca dan menulis file serta folder yang Anda pilih."

@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Selepas itu, setiap penerbitan mengemas kini laman web.",
-        "Sebagai ganti langkah 5, anda boleh menghidupkan Pilihan › **Terbitkan dengan GitHub Actions** dan menambah rahsia `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` pada repositori. Token kemudiannya turut memerlukan kebenaran Workflows, Read and write. Pilihan › **Terbitkan sebagai** menentukan apa yang dimasukkan ke dalam repositori: fail tapak web, projek Astro atau projek Hugo. Dengan projek, Cloudflare membina laman web menggunakan arahan binaan yang ditunjukkan oleh dialog (`npm run build` atau `hugo`), dan anda boleh menyunting artikel: **Sunting artikel…** dalam dialog Terbitkan membukanya dalam GladOffice, dan setiap simpanan masuk ke repositori. Jika anda bertukar daripada satu projek kepada yang lain, artikel anda turut dipindahkan."
+        "Sebagai ganti langkah 5, anda boleh menghidupkan Pilihan › **Terbitkan dengan GitHub Actions** dan menambah rahsia `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` pada repositori. Token kemudiannya turut memerlukan kebenaran Workflows, Read and write. Pilihan › **Terbitkan sebagai** menentukan apa yang dimasukkan ke dalam repositori: fail laman web, projek Astro atau projek Hugo. Jika anda memilih projek, Cloudflare membina laman web menggunakan arahan binaan yang ditunjukkan dalam dialog (`npm run build` atau `hugo`). Untuk menyunting artikel, tekan **Sunting artikel…** dalam dialog Terbitkan. Artikel dibuka dalam GladOffice dan setiap simpanan dihantar ke repositori, seperti yang diterangkan dalam [Tulis artikel laman web](guides/website-content). Jika anda bertukar daripada satu projek kepada yang lain, artikel anda turut dipindahkan."
       ]
     }
   ],

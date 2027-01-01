@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tablas, gráficos, SmartArt y ecuaciones",
-      "text": "Inserta tablas y gráficos, diagramas SmartArt como Proceso básico y Organigrama, mapas mentales, diagramas de flujo y ecuaciones escritas en LaTeX. El botón **Crear una infografía** de una tabla seleccionada pone en su lugar un gráfico, cifras grandes, una cronología o tarjetas, sin IA. Un mapa mental o un diagrama de flujo también puede partir de texto de Mermaid pegado en su **Esquema…**."
+      "text": "Inserta tablas y gráficos, diagramas SmartArt como Proceso básico y Organigrama, mapas mentales, diagramas de flujo y ecuaciones escritas en LaTeX. El botón **Crear una infografía** de una tabla seleccionada pone en su lugar un gráfico, cifras grandes, una cronología o tarjetas, sin IA. Un mapa mental o un diagrama de flujo también puede partir de texto de Mermaid pegado en su **Esquema…**. En PowerPoint, el mapa mental o el diagrama de flujo se guarda como formas unidas por conectores. Si mantienen la disposición en PowerPoint, al volver a abrirlo aquí se muestra como diagrama."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistente de IA y traducción",
-      "text": "Con tu propio proveedor de IA conectado, el asistente redacta y edita diapositivas, y **Traducir documento…** hace una copia de la presentación en otro idioma, con su diseño, notas y gráficos. **Generar imagen**, en el panel Elementos, pide una imagen a OpenAI, Google Gemini u OpenRouter; ese proveedor recibe tu descripción y te la cobra."
+      "text": "Tras conectar su proveedor de IA, el asistente redacta y edita diapositivas. **Traducir documento…** hace una copia de la presentación en otro idioma, con su diseño, notas y gráficos. El comando sigue disponible sin proveedor y la traducción se realiza en su dispositivo. **Generar imagen…**, en el panel Elementos, pide una imagen a OpenAI, Google Gemini u OpenRouter; ese proveedor recibe su descripción y les cobra por la imagen."
     }
   ],
   "sections": [

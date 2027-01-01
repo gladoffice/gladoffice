@@ -39,13 +39,13 @@
           "text": "Tout ce qu’il faut pour ouvrir, convertir et enregistrer un document est dans l’application\u00a0: le convertisseur de documents, la reconnaissance de texte dans les 21 langues et **Supprimer l’arrière-plan**. Rien de cela n’est téléchargé à la première utilisation."
         },
         {
-          "text": "Le **Débruitage intelligent** de l’éditeur d’images et la reconnaissance vocale (**Transcrire la parole…**, **Dicter**) téléchargent en revanche leur modèle depuis le site de GladOffice, à leur première utilisation. Pour la reconnaissance de texte et la reconnaissance vocale, l’application propose, sur un ordinateur disposant d’assez de mémoire libre, un modèle plus grand qui fait moins d’erreurs. L’outil affiche sa taille et ne télécharge rien avant votre accord ; vous pouvez le supprimer ensuite dans les Paramètres."
+          "text": "Le **Débruitage intelligent** de l’éditeur d’images et la reconnaissance vocale (**Transcrire la parole…**, **Dicter**) téléchargent en revanche leur modèle depuis le site de GladOffice, à leur première utilisation. Il en va de même pour la traduction d’un document sans fournisseur d’IA. Pour la reconnaissance de texte et la reconnaissance vocale, l’application propose, sur un ordinateur disposant d’assez de mémoire libre, un modèle plus grand qui fait moins d’erreurs. L’outil affiche sa taille et ne télécharge rien avant votre accord ; vous pouvez le supprimer ensuite dans les Paramètres."
         },
         {
           "text": "Les modèles de documents, les images de la bibliothèque et les polices GladOffice viennent toujours des sites de GladOffice à la première utilisation, puis restent dans le cache de l’application. Un document qui n’utilise que les polices de votre système et aucune image de la bibliothèque fonctionne entièrement sans connexion."
         },
         {
-          "text": "Dans les **Paramètres**, **Utilisation hors ligne** télécharge à l’avance les modèles de documents, les images et les polices. **Travailler entièrement hors ligne (sans réseau)** bloque toute requête vers Internet, y compris la recherche de mises à jour."
+          "text": "Dans les **Paramètres**, **Utilisation hors ligne** télécharge à l’avance les modèles de documents, les images et les polices. L’option « Fichiers essentiels » laisse de côté les grandes images. Hors connexion, de petites versions les remplacent. **Travailler entièrement hors ligne (sans réseau)** bloque toute requête vers Internet, y compris la recherche de mises à jour."
         },
         {
           "text": "Ouvrir et Enregistrer utilisent les boîtes de dialogue de votre système, et Enregistrer écrit dans le fichier que vous avez ouvert. L’application ne lit et ne modifie que les fichiers et dossiers que vous avez choisis."

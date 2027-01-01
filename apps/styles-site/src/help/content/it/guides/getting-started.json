@@ -18,10 +18,10 @@
           "text": "Apri un file con Ctrl+O (⌘O su Mac) oppure trascinalo in qualsiasi punto della finestra; si apre in una scheda separata nell’app corrispondente alla sua estensione. Puoi aprire un file anche dal menu **+** dopo le schede."
         },
         {
-          "text": "Ctrl+K (⌘K) apre **Comandi**: puoi creare un documento di qualsiasi tipo, usare Converti in serie, aprire, salvare, cambiare scheda, tema o lingua. Nelle app Documento e Foglio di calcolo, Ctrl+K inserisce un link. In Design apre i comandi di Design."
+          "text": "Ctrl+K (⌘K) apre **Comandi**: puoi creare un documento di qualsiasi tipo, usare Conversione batch e gli altri [Strumenti](guides/tools), aprire, salvare, cambiare scheda, tema o lingua. Nelle app Documento e Foglio di calcolo, Ctrl+K inserisce un link. In Design apre i comandi di Design."
         },
         {
-          "text": "**Conversione batch**, l’ultima scheda della Home, converte più file in una volta, in un solo formato per tutti o in un formato per ogni tipo. **Usa una ricetta** esegue invece su di essi un tuo elenco di passaggi: riconoscere il testo, comprimere, aggiungere filigrane o ripulire PDF; ridimensionare, aggiungere filigrane, comprimere o ripulire immagini; oppure sostituire testo, comprimere le immagini e rimuovere i dati personali nei file Word, Excel e PowerPoint, e aggiungere filigrane ai file Word. Una ricetta accetta uno di questi tipi di file."
+          "text": "La funzione **Conversione batch** nella scheda **Strumenti** (l’ultima della Home) converte più file in una volta, in un solo formato per tutti o in un formato per ogni tipo. **Usa una ricetta** esegue invece su di essi un tuo elenco di passaggi: riconoscere il testo, comprimere, aggiungere filigrane o ripulire PDF; ridimensionare, aggiungere filigrane, comprimere o ripulire immagini; oppure sostituire testo, comprimere le immagini e rimuovere i dati personali nei file Word, Excel e PowerPoint, e aggiungere filigrane ai file Word. Una ricetta accetta uno di questi tipi di file."
         },
         {
           "text": "La filigrana di una ricetta è un testo o il tuo logo. Su PDF e immagini sta in una di nove posizioni o si ripete ovunque, con le dimensioni, l’angolo e l’opacità che imposti. In un file Word sostituisce la filigrana presente. I file Excel e PowerPoint non possono averne una."

@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tabellen, grafieken, SmartArt en vergelijkingen",
-      "text": "Voeg tabellen en grafieken in, SmartArt-diagrammen zoals Eenvoudig proces en Organigram, mindmaps, stroomdiagrammen en vergelijkingen getypt in LaTeX. Met de knop **Infographic maken** van een geselecteerde tabel komen er zonder AI een grafiek, grote cijfers, een tijdlijn of kaarten voor in de plaats. Een mindmap of stroomdiagram kan ook uit Mermaid-tekst komen, geplakt in het **Overzicht…** ervan."
+      "text": "Voeg tabellen en grafieken in, SmartArt-diagrammen zoals Eenvoudig proces en Organigram, mindmaps, stroomdiagrammen en vergelijkingen getypt in LaTeX. Met de knop **Infographic maken** van een geselecteerde tabel komen er zonder AI een grafiek, grote cijfers, een tijdlijn of kaarten voor in de plaats. Een mindmap of stroomdiagram kan ook uit Mermaid-tekst komen, geplakt in het **Overzicht…** ervan. In PowerPoint wordt de mindmap of het stroomdiagram opgeslagen als vormen met verbindingslijnen. Zolang je de indeling daar niet wijzigt, opent het hier weer als diagram."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "AI-assistent en vertalen",
-      "text": "Met je eigen AI-aanbieder verbonden stelt de assistent dia's op en bewerkt hij ze, en **Document vertalen…** maakt een kopie van de presentatie in een andere taal, met haar indeling, notities en grafieken. **Afbeelding genereren…** in het paneel Elementen vraagt OpenAI, Google Gemini of OpenRouter om een afbeelding; die aanbieder ontvangt je beschrijving en rekent ervoor."
+      "text": "Met je eigen AI-aanbieder verbonden stelt de assistent dia's op en bewerkt hij ze. **Document vertalen…** maakt een kopie van de presentatie in een andere taal, met haar indeling, notities en grafieken. De opdracht is ook beschikbaar zonder aanbieder. Dan vertaalt je apparaat. **Afbeelding genereren…** in het paneel Elementen vraagt OpenAI, Google Gemini of OpenRouter om een afbeelding; die aanbieder ontvangt je beschrijving en rekent ervoor."
     }
   ],
   "sections": [

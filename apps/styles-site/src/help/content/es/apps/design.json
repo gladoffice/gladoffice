@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Asistente de IA e imágenes generadas",
-      "text": "Cuando conectas tu propio proveedor de IA, el asistente puede crear y modificar un diseño, y **Traducir documento…** hace una copia en otro idioma. **Generar imagen** dibuja una imagen a partir de tu descripción con OpenAI, Google Gemini u OpenRouter, o cambia la imagen del marco seleccionado, que entonces también se envía. El cuadro de diálogo indica quién la recibe y advierte que el proveedor cobra por ello."
+      "text": "Cuando conectan su proveedor de IA, el asistente puede crear y modificar un diseño. **Traducir documento…**, junto a los controles de página, hace una copia en otro idioma con su proveedor o directamente en su dispositivo. **Generar imagen…** dibuja una imagen a partir de su descripción con OpenAI, Google Gemini u OpenRouter, o cambia la imagen del marco seleccionado, que entonces también se envía. El cuadro de diálogo indica quién la recibe y advierte que el proveedor cobra por ello."
     },
     {
       "glyph": "camera",
       "title": "Foto animada",
-      "text": "Selecciona una foto y elige **Foto animada** para que se mueva en bucle: el agua ondea, las nubes pasan, el sol brilla y el sujeto principal permanece quieto. Pinta dónde están el agua y el cielo, deja que **Detectar** los busque en tu dispositivo o usa **Seleccionar en el editor de imágenes…** para marcarlos con sus herramientas de selección. El movimiento se reproduce en una presentación y en un vídeo o sitio web exportado, y PowerPoint lo recibe como un vídeo en bucle; un PNG, JPG o PDF lleva la foto fija."
+      "text": "Seleccionen una foto y elijan **Foto animada** para que se mueva en bucle: el agua ondea, las nubes pasan, el sol brilla y el sujeto principal permanece quieto. Pinten las zonas de agua y cielo, dejen que **Detectar** las busque en su dispositivo o usen **Seleccionar en el editor de imágenes…** para marcarlas con sus herramientas de selección. Activen **Profundidad** para que los elementos cercanos se muevan un poco más que los lejanos. Los modos **Cerca** y **Lejos** del pincel permiten corregir qué zonas se consideran cercanas. El movimiento se reproduce en una presentación y en un vídeo o sitio web exportado, y PowerPoint lo recibe como un vídeo en bucle; un PNG, JPG o PDF lleva la foto fija."
     }
   ],
   "sections": [

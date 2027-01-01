@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Dịch cả tệp PDF",
-      "text": "Khi đã kết nối nhà cung cấp AI của riêng bạn, Xem lại › **Dịch tài liệu…** viết văn bản bằng ngôn ngữ khác vào đúng các vị trí cũ, trong bản sao mới hoặc trong tệp đang mở. Hộp thoại liệt kê những gì phải giữ nguyên. Văn bản được gửi đến nhà cung cấp của bạn."
+      "text": "Xem lại › **Dịch tài liệu…** đặt văn bản đã dịch vào đúng vị trí cũ trong một bản sao mới hoặc ngay trong tệp đang mở. Hộp thoại liệt kê những phần phải giữ nguyên. Nếu đặt **Dịch bằng** thành AI, ứng dụng gửi văn bản đến nhà cung cấp của bạn. Nếu bạn chọn **Thiết bị này** hoặc chưa có nhà cung cấp AI, văn bản vẫn ở trên máy tính. Xem danh sách ngôn ngữ thiết bị có thể dịch trong [Thiết lập AI](guides/ai)."
     }
   ],
   "sections": [

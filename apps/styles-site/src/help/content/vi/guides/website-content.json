@@ -1,0 +1,99 @@
+{
+  "title": "Viết và sửa bài cho trang web của bạn trên GitHub | GladOffice",
+  "description": "Sửa bài viết và hình ảnh của trang web lưu trên GitHub, dù được dựng bằng GladOffice, Astro, Hugo hay Jekyll, và chuyển tệp Word hoặc Markdown thành bài viết.",
+  "h1": "Viết bài cho trang web",
+  "lead": "**Nội dung trang web** cho phép sửa bài viết và hình ảnh của trang web có tệp lưu trong kho GitHub của bạn, kể cả khi bạn thiết kế trang web bằng công cụ khác. Để đưa một thiết kế lên mạng lần đầu, xem [Xuất bản trang web](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Kết nối trang web bạn đã có",
+      "steps": [
+        {
+          "title": "Mở Nội dung trang web",
+          "text": "Trong ứng dụng [Trang web và ứng dụng](apps/site), chọn Tệp › **Kết nối trang web…**, rồi chọn **Tôi đã có trang web**."
+        },
+        {
+          "title": "Kết nối với GitHub",
+          "text": "Trong ứng dụng web, bấm **Mở GitHub**, tạo token cho kho lưu trữ của trang web rồi dán token vào. Trong ứng dụng máy tính, bấm **Đăng nhập bằng GitHub**."
+        },
+        {
+          "title": "Chọn trang web của bạn",
+          "text": "Chọn trang web trong danh sách. Nếu không thấy, bấm **Không có trong danh sách** rồi nhập tên theo dạng `owner/name`."
+        },
+        {
+          "title": "Xác nhận các bài viết tìm được",
+          "text": "Nếu trang web chưa được thiết lập, GladOffice liệt kê những bài viết tìm được. Bỏ chọn những mục bạn không muốn sửa rồi bấm **Dùng những mục này**. Lựa chọn của bạn được lưu trong tệp `.pages.yml` ở kho lưu trữ. Các tệp khác được giữ nguyên."
+        }
+      ],
+      "list": [
+        {
+          "text": "Công cụ hỗ trợ các trang web dựng từ tệp Markdown, chẳng hạn bằng Astro, Hugo hay Jekyll. `.pages.yml` là định dạng của [Pages CMS](https://pagescms.org), nên cả hai công cụ đều có thể sửa cùng một trang web."
+        },
+        {
+          "text": "Sau khi bạn kết nối một trang web trên thiết bị này, thẻ **Nội dung trang web** xuất hiện ngay sau Trang web và ứng dụng trên Trang chủ để bạn mở lại trang đó."
+        }
+      ]
+    },
+    {
+      "h2": "Tạo trang web mới có bài viết",
+      "paragraphs": [
+        "Trên cùng trang đó, chọn **Trang web mới**, chọn chương trình dựng trang web là Astro hoặc Hugo rồi bấm **Chọn mẫu** hoặc **Bắt đầu từ trang trống**. Trang web mở trong ứng dụng Trang web và ứng dụng. Khi thiết kế đã sẵn sàng, hãy xuất bản vào kho GitHub của bạn. Sau đó, bạn có thể mở các bài viết bằng **Sửa bài viết…** trong hộp thoại Xuất bản hoặc bằng thẻ trên Trang chủ."
+      ]
+    },
+    {
+      "h2": "Viết và xuất bản bài viết",
+      "list": [
+        {
+          "text": "**Bài viết mới** mở một trang để bạn nhập tiêu đề, thêm ảnh bìa và viết nội dung. Ngày, phần tóm tắt và địa chỉ nằm bên cạnh trong mục **Cài đặt**."
+        },
+        {
+          "text": "**Xuất bản** đưa bài lên trang web, **Cập nhật** đưa các thay đổi sau đó lên trang web, còn **Lưu bản nháp** lưu bài để viết tiếp trước khi đăng. Cả ba thao tác đều lưu vào kho của bạn. Trang web hiển thị thay đổi sau lần dựng tiếp theo, thường mất vài phút."
+        },
+        {
+          "text": "Nội dung bạn nhập được tự động giữ trên thiết bị và đánh dấu là **Thay đổi chưa xuất bản**. Nội dung chỉ được đưa vào kho lưu trữ khi bạn lưu. Nếu kho lưu trữ công khai, bất kỳ ai cũng có thể đọc bản nháp đã lưu."
+        },
+        {
+          "text": "Với trang web tạo bằng GladOffice, **Xem trước** hiển thị bài viết theo đúng thiết kế của trang web ngay khi bạn nhập."
+        },
+        {
+          "text": "**Phương tiện** chứa hình ảnh của trang web. Bạn có thể tải ảnh mới lên đó hoặc thả hay dán ảnh trực tiếp vào nội dung bài viết."
+        },
+        {
+          "text": "Nếu người khác sửa bài trong lúc bạn đang làm việc, bạn sẽ thấy hai phiên bản cạnh nhau để chọn. Ứng dụng đợi bạn chọn rồi mới ghi đè."
+        },
+        {
+          "text": "**Gỡ khỏi trang web** trong menu của bài viết đưa bài đã đăng về dạng bản nháp. **Các phiên bản trước** trong mục Địa chỉ và tệp mở lịch sử của bài viết trên GitHub. Nếu trang web không có cách đánh dấu bản nháp, bạn chỉ có thể Xuất bản và Cập nhật."
+        }
+      ]
+    },
+    {
+      "h2": "Chuyển tệp thành bài viết",
+      "list": [
+        {
+          "text": "**Thêm từ tệp…** tạo một bài viết từ mỗi tệp Word, `.odt`, `.rtf`, HTML hoặc Markdown mà bạn chọn. Tiêu đề, ngày, mô tả và hình ảnh được lấy từ tệp."
+        },
+        {
+          "text": "Trước khi lưu, ứng dụng cho biết mỗi tệp có những gì bài viết không hỗ trợ, chẳng hạn nhận xét, màu chữ hoặc bố cục nhiều cột. Sau đó, bạn có thể lưu tất cả dưới dạng bản nháp hoặc xuất bản cùng lúc."
+        },
+        {
+          "text": "Trong [ứng dụng Tài liệu](apps/doc), Tệp › **Xuất bản thành bài viết…** chuyển tài liệu đang mở thành bài viết, dù tài liệu đã lưu hay chưa. Tài liệu gốc được giữ nguyên."
+        }
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Bạn có thể sửa bài viết, hình ảnh và tệp dữ liệu tại đây. Để đổi thiết kế đã tạo bằng GladOffice, hãy chỉnh sửa trong ứng dụng Trang web và ứng dụng rồi xuất bản lại. Các bài viết của bạn sẽ được giữ nguyên."
+        },
+        {
+          "text": "Công cụ này chưa hỗ trợ sửa bài viết ở định dạng AsciiDoc, Org hoặc reStructuredText."
+        },
+        {
+          "text": "Để mời người khác cùng sửa, hãy cấp cho họ quyền truy cập kho lưu trữ trên GitHub."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

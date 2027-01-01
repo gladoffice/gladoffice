@@ -39,13 +39,13 @@
           "text": "Todo lo que un documento necesita para abrirse, convertirse y guardarse está dentro de la aplicación: el conversor de documentos, el reconocimiento de texto en los 21 idiomas y **Eliminar fondo**. Nada de ello se descarga al usarlo por primera vez."
         },
         {
-          "text": "La **Reducción de ruido inteligente** del editor de imágenes y el reconocimiento de voz (**Transcribir voz…**, **Dictar**) sí descargan su modelo del sitio de GladOffice la primera vez que se usan. Para el reconocimiento de texto y el de voz, la aplicación ofrece, en un equipo con suficiente memoria libre, un modelo más grande que comete menos errores. La herramienta muestra su tamaño y no descarga nada hasta que se acepta; después se puede quitar en Configuración."
+          "text": "La **Reducción de ruido inteligente** del editor de imágenes y el reconocimiento de voz (**Transcribir voz…**, **Dictar**) sí descargan su modelo del sitio de GladOffice la primera vez que se usan. Lo mismo ocurre al traducir un documento sin proveedor de IA. Para el reconocimiento de texto y el de voz, la aplicación ofrece, en un equipo con suficiente memoria libre, un modelo más grande que comete menos errores. La herramienta muestra su tamaño y no descarga nada hasta que se acepta; después se puede quitar en Configuración."
         },
         {
           "text": "Las plantillas, las imágenes de la biblioteca y las fuentes de GladOffice siguen llegando de los sitios de GladOffice la primera vez que se usan, y quedan en la caché de la aplicación. Un documento que solo usa las fuentes de su sistema y ninguna imagen de la biblioteca funciona por completo sin conexión."
         },
         {
-          "text": "En **Configuración**, **Uso sin conexión** descarga de antemano plantillas, imágenes y fuentes. **Trabajar totalmente sin conexión (sin red)** detiene toda petición a internet, incluida la búsqueda de actualizaciones."
+          "text": "En **Configuración**, **Uso sin conexión** descarga de antemano plantillas, imágenes y fuentes. La opción «Archivos esenciales» omite las imágenes grandes. Sin conexión se muestran versiones pequeñas en su lugar. **Trabajar totalmente sin conexión (sin red)** detiene toda petición a internet, incluida la búsqueda de actualizaciones."
         },
         {
           "text": "Abrir y Guardar usan los cuadros de diálogo de su sistema, y Guardar escribe en el archivo que abrieron. La aplicación solo lee y escribe los archivos y carpetas que ustedes eligieron."

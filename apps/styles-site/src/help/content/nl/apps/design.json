@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "AI-assistent en gegenereerde afbeeldingen",
-      "text": "Zodra je je eigen AI-aanbieder verbindt, kan de assistent een ontwerp opbouwen en wijzigen, en **Document vertalen…** maakt een kopie in een andere taal. **Afbeelding genereren…** tekent met OpenAI, Google Gemini of OpenRouter een afbeelding op basis van je beschrijving, of wijzigt de afbeelding in het geselecteerde kader, die dan ook wordt verstuurd. Het dialoogvenster noemt wie ze ontvangt en zegt dat de aanbieder ervoor rekent."
+      "text": "Zodra je je eigen AI-aanbieder verbindt, kan de assistent een ontwerp opbouwen en wijzigen. **Document vertalen…**, naast de paginabediening, maakt een kopie in een andere taal via je aanbieder of rechtstreeks op je apparaat. **Afbeelding genereren…** tekent met OpenAI, Google Gemini of OpenRouter een afbeelding op basis van je beschrijving, of wijzigt de afbeelding in het geselecteerde kader, die dan ook wordt verstuurd. Het dialoogvenster noemt wie ze ontvangt en zegt dat de aanbieder ervoor rekent."
     },
     {
       "glyph": "camera",
       "title": "Levende foto",
-      "text": "Selecteer een foto en kies **Levende foto** om die in een lus te laten bewegen: water golft, wolken drijven, de zon gloeit en het hoofdonderwerp blijft stil. Schilder waar het water en de lucht zijn, laat **Detecteren** ze op je apparaat zoeken of gebruik **Selecteren in de afbeeldingseditor…** om ze met de selectiegereedschappen daar te markeren. De beweging speelt in een voorstelling en in een geëxporteerde video of website, en PowerPoint krijgt haar als herhalende video; een PNG, JPG of PDF heeft de stilstaande foto."
+      "text": "Selecteer een foto en kies **Levende foto** om die in een lus te laten bewegen: water golft, wolken drijven, de zon gloeit en het hoofdonderwerp blijft stil. Schilder waar het water en de lucht zijn, laat **Detecteren** ze op je apparaat zoeken of gebruik **Selecteren in de afbeeldingseditor…** om ze met de selectiegereedschappen daar te markeren. Schakel **Diepte** in om voorwerpen dichtbij iets meer te laten bewegen dan voorwerpen verder weg. Met de penseelstanden **Dichtbij** en **Ver weg** corrigeer je welke delen dichtbij zijn. De beweging speelt in een voorstelling en in een geëxporteerde video of website, en PowerPoint krijgt haar als herhalende video; een PNG, JPG of PDF heeft de stilstaande foto."
     }
   ],
   "sections": [

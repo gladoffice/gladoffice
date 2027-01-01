@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Dès lors, chaque publication met le site web à jour.",
-        "Au lieu de l’étape 5, vous pouvez activer Options › **Publier avec GitHub Actions** et ajouter au dépôt les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le jeton a alors aussi besoin de l’autorisation Workflows, Read and write. Options › **Publier sous forme de** détermine ce qui est placé dans le dépôt : les fichiers du site, un projet Astro ou un projet Hugo. Avec un projet, Cloudflare génère le site avec la commande de build qu’affiche la boîte de dialogue (`npm run build` ou `hugo`), et vous pouvez modifier les articles : **Modifier les articles…** dans la boîte de dialogue de publication les ouvre dans GladOffice, et chaque enregistrement va dans le dépôt. Si vous passez d’un projet à l’autre, vos articles suivent."
+        "Au lieu de l’étape 5, vous pouvez activer Options › **Publier avec GitHub Actions** et ajouter au dépôt les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le jeton a alors aussi besoin de l’autorisation Workflows, Read and write. Options › **Publier sous forme de** détermine ce qui est placé dans le dépôt : les fichiers du site, un projet Astro ou un projet Hugo. Avec un projet, Cloudflare génère le site avec la commande de build qu’affiche la boîte de dialogue (`npm run build` ou `hugo`), et vous pouvez modifier les articles : **Modifier les articles…** dans la boîte de dialogue de publication les ouvre dans GladOffice, et chaque enregistrement va dans le dépôt, comme l’explique [Rédiger les articles d’un site web](guides/website-content). Si vous passez d’un projet à l’autre, vos articles suivent."
       ]
     }
   ],

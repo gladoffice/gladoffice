@@ -1,0 +1,143 @@
+{
+  "title": "Taschenrechner, QR-Codes, Zeitzonen und Feiertage | GladOffice",
+  "description": "Die Werkzeugseite von GladOffice bietet einen Taschenrechner, QR-Codes, Zeitzonen, einen Timer, Feiertage und Datumsrechner, Einheiten- und Textwerkzeuge sowie Schnellzugriffe für PDFs und Bilder.",
+  "h1": "Werkzeuge",
+  "lead": "Auf der Seite „Werkzeuge“ finden Sie sieben kleine Helfer für den Alltag, die Stapelkonvertierung und Schnellzugriffe auf Dateifunktionen der Editoren.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Werkzeuge finden",
+      "list": [
+        {
+          "text": "**Werkzeuge** ist die letzte Kachel auf der Startseite. Unter **Befehle** (Strg+K, ⌘K auf dem Mac) finden Sie jedes Werkzeug auch über seinen Namen."
+        },
+        {
+          "text": "Für jedes Werkzeug gibt es eine Adresse, die Sie als Lesezeichen speichern können, etwa `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "Ihre Eingaben bleiben verfügbar, solange GladOffice geöffnet ist. Sie werden nicht gespeichert. Ihr Gerät merkt sich jedoch die Timer, hinzugefügte Städte, zuletzt verwendete Einheiten und das ausgewählte Land oder die ausgewählte Region."
+        }
+      ]
+    },
+    {
+      "h2": "Mit Dateien arbeiten",
+      "list": [
+        {
+          "text": "**Stapelkonvertierung** ist die größte Kachel. Unter [Erste Schritte](guides/getting-started) erfahren Sie, wie sie funktioniert. Dateien, die Sie irgendwo auf der Werkzeugseite ablegen, kommen in ihre Liste."
+        },
+        {
+          "text": "Bei **PDFs zusammenführen** wählen Sie PDF-Dateien aus. Daraus entsteht ein neues PDF, das sich in der [PDF-App](apps/pdf) öffnet."
+        },
+        {
+          "text": "**Bilder komprimieren** öffnet die Stapelkonvertierung mit der Voreinstellung, Bilder in WebP umzuwandeln."
+        },
+        {
+          "text": "Bei **Hintergrund entfernen** und **Text aus einem Bild** wählen Sie ein Bild aus. Es öffnet sich in der [Bild-App](apps/image), wo die jeweilige Funktion startet."
+        },
+        {
+          "text": "Bei **Text aus einer Aufnahme** wählen Sie eine Audiodatei aus. Sie öffnet sich in der [Audio-App](apps/audio), und **Sprache transkribieren…** startet."
+        }
+      ]
+    },
+    {
+      "h2": "Taschenrechner",
+      "list": [
+        {
+          "text": "Im Tab **Taschenrechner** werden Ausdrücke mit Klammern und Prozenten schon beim Tippen ausgewertet. Die Rechnung ist exakt: 0,1 + 0,2 ergibt 0,3. Nach + oder − bezieht sich die Prozentangabe auf den vorhergehenden Betrag. 200 + 10 % ergibt also 220."
+        },
+        {
+          "text": "Drücken Sie = oder die Eingabetaste, um ein Ergebnis zu übernehmen. **Letzte Ergebnisse** listet die letzten 20 Ergebnisse auf. Klicken Sie auf eines, um es wiederzuverwenden."
+        },
+        {
+          "text": "**Prozentrechnung** berechnet einen prozentualen Anteil an einem Betrag, den prozentualen Anteil einer Zahl an einer anderen, die prozentuale Änderung zwischen zwei Werten und den Preis nach Abzug eines Rabatts."
+        },
+        {
+          "text": "**Kredit** berechnet aus dem Kreditbetrag die Monatsrate oder aus der Monatsrate den Kreditbetrag und ermittelt die gesamten Zinsen. Die Rechnung geht von gleichen Raten am Monatsende und von keinen Gebühren aus. Das Ergebnis einer Bank kann daher leicht abweichen."
+        }
+      ]
+    },
+    {
+      "h2": "QR-Code",
+      "list": [
+        {
+          "text": "**Erstellen** erstellt schon bei der Eingabe einen Code für Text, eine Webadresse, ein WLAN oder einen Kontakt. Speichern Sie ihn als PNG oder SVG oder kopieren Sie das Bild."
+        },
+        {
+          "text": "Ein WLAN-Code enthält das Passwort. Wer den Code scannt, kann es lesen."
+        },
+        {
+          "text": "**Fehlerkorrektur** legt fest, wie viel vom Code verschmutzt oder verdeckt sein darf, von 7 % bis 30 %. Je höher der Wert, desto dichter ist der Code."
+        },
+        {
+          "text": "**Lesen** erkennt Codes in einem Bild, das Sie auswählen, hineinziehen oder einfügen. Mit **Kamera verwenden** können Sie einen Code auch mit der Kamera lesen. Das Kamerabild bleibt auf Ihrem Gerät."
+        },
+        {
+          "text": "Eine Webadresse in einem Code öffnet sich nie von selbst. Das Werkzeug zeigt zunächst in großer Schrift, zu welcher Website sie tatsächlich führt."
+        }
+      ]
+    },
+    {
+      "h2": "Zeitzonen",
+      "list": [
+        {
+          "text": "**Zeitzonen** zeigt die Uhrzeiten zum selben Zeitpunkt in mehreren Städten, Ihre Stadt zuerst. Weitere Städte fügen Sie hinzu, indem Sie einen Ortsnamen, ein Land oder eine Region eingeben."
+        },
+        {
+          "text": "Die Uhrzeiten laufen mit, bis Sie ein Datum oder eine Uhrzeit auswählen oder den Schieberegler bewegen. **Jetzt** kehrt zur aktuellen Uhrzeit zurück. Liegt in einer Stadt die Zeitumstellung höchstens zwei Wochen vor oder nach dem gewählten Datum, wird dies angezeigt."
+        },
+        {
+          "text": "Zeiten, die in allen Städten in die Arbeitszeit (9:00 bis 18:00 Uhr) fallen, sind hervorgehoben. So finden Sie leichter einen Termin für einen Anruf. **Uhrzeit für alle Städte kopieren** kopiert die Uhrzeiten als Text."
+        }
+      ]
+    },
+    {
+      "h2": "Timer",
+      "list": [
+        {
+          "text": "**Countdown** lässt mehrere Timer gleichzeitig laufen, jeweils bis zu 99:59:59. Sie zeigen auch nach dem Ruhezustand des Computers oder dem Neuladen der Seite die richtige Restzeit an."
+        },
+        {
+          "text": "Beim Ablauf ertönt ein Signal, sofern **Ton bei Ablauf** eingeschaltet ist. **Benachrichtigung bei Ablauf** meldet den Ablauf auch dann, wenn GladOffice gerade nicht sichtbar ist. Ihr Browser fragt vorher nach Ihrer Erlaubnis. Für beides muss GladOffice geöffnet bleiben."
+        },
+        {
+          "text": "Die **Stoppuhr** misst auf die Hundertstelsekunde und listet Rundenzeiten auf. **Vollbild** zeigt einen Countdown oder die Stoppuhr so groß wie möglich und lässt den Bildschirm währenddessen eingeschaltet."
+        }
+      ]
+    },
+    {
+      "h2": "Datum und Feiertage",
+      "list": [
+        {
+          "text": "Der **Kalender** zeigt einen Monat oder ein Jahr mit den Feiertagen für das unter **Land oder Region** gewählte Gebiet. Zur Auswahl stehen 247 Länder und Regionen. Eigene Feiertage eines Bundeslands oder Gebiets werden ebenfalls angezeigt."
+        },
+        {
+          "text": "Für Festlandchina markiert er auch die bereits angekündigten Ausgleichsarbeitstage. Feiertage, deren Datum vom Mond abhängt, sind als ungefähr gekennzeichnet, weil sie sich noch um etwa einen Tag verschieben können."
+        },
+        {
+          "text": "**Tage zählen** ermittelt den Abstand zwischen zwei Daten auch in Wochen, Monaten oder Arbeitstagen. Bei Arbeitstagen zählen Wochenenden und Feiertage nicht mit."
+        },
+        {
+          "text": "**Datum verschieben** berechnet, welches Datum eine bestimmte Anzahl von Jahren, Monaten, Wochen, Tagen oder Arbeitstagen vor oder nach einem anderen liegt. **Alter** zeigt das Alter an einem beliebigen Tag sowie den nächsten Geburtstag an."
+        }
+      ]
+    },
+    {
+      "h2": "Einheiten",
+      "paragraphs": [
+        "**Einheiten** rechnet Längen, Gewichte, Temperaturen, Flächen, Volumen, Geschwindigkeiten und Datenmengen um. Geben Sie auf einer beliebigen Seite einen Wert ein. Darunter erscheint derselbe Wert in allen anderen Einheiten dieser Art. Gleichnamige US-amerikanische und britische Maße wie Pint und Gallone gelten als getrennte Einheiten."
+      ]
+    },
+    {
+      "h2": "Text",
+      "list": [
+        {
+          "text": "**Zählen und ändern** zählt Wörter, Zeichen, Sätze, Absätze und Zeilen und schätzt die Lesezeit. Über die Schaltflächen ändern Sie die Groß- und Kleinschreibung, sortieren Zeilen, entfernen doppelte oder leere Zeilen und entfernen überflüssige Leerzeichen. **Rückgängig** nimmt jede Änderung zurück."
+        },
+        {
+          "text": "**Vergleichen** stellt zwei Texte Zeile für Zeile gegenüber und markiert abweichende Zeilen und Wörter. Für Word-Dokumente verwenden Sie „Vergleichen“ in der [Dokument-App](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

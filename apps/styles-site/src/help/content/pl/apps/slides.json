@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tabele, wykresy, SmartArt i równania",
-      "text": "Wstawiaj tabele i wykresy, diagramy SmartArt, np. Proces podstawowy i Schemat organizacyjny, mapy myśli, schematy blokowe oraz równania wpisane w LaTeX. Przycisk **Utwórz infografikę** zaznaczonej tabeli wstawia w jej miejsce wykres, duże liczby, oś czasu lub karty, bez AI. Mapa myśli lub schemat blokowy mogą też powstać z tekstu Mermaid wklejonego w ich **Konspekt…**."
+      "text": "Wstawiaj tabele i wykresy, diagramy SmartArt, np. Proces podstawowy i Schemat organizacyjny, mapy myśli, schematy blokowe oraz równania wpisane w LaTeX. Dla zaznaczonej tabeli przycisk **Utwórz infografikę** wstawia w jej miejsce wykres, liczby w dużym formacie, oś czasu lub karty, bez pomocy AI. Mapę myśli lub schemat blokowy możesz też utworzyć z tekstu Mermaid, wklejając go w oknie **Konspekt…**. W PowerPoincie taki diagram ma postać kształtów połączonych łącznikami. Jeśli nie zmienisz tam ich układu, w GladOffice ponownie otworzy się jako diagram."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Asystent AI i tłumaczenie",
-      "text": "Po podłączeniu własnego dostawcy AI asystent szkicuje i edytuje slajdy, a **Przetłumacz dokument…** tworzy kopię prezentacji w innym języku, z układem, notatkami i wykresami. **Wygeneruj obraz…** w panelu Elementy prosi OpenAI, Google Gemini lub OpenRouter o obraz; dostawca otrzymuje twój opis i pobiera za to opłatę."
+      "text": "Po podłączeniu własnego dostawcy AI asystent tworzy i edytuje slajdy. Polecenie **Przetłumacz dokument…** tworzy kopię prezentacji w innym języku, zachowując układ, notatki i wykresy. Działa także bez dostawcy AI, na twoim urządzeniu. Polecenie **Wygeneruj obraz…** w panelu Elementy wysyła twój opis do OpenAI, Google Gemini lub OpenRouter. Wybrany dostawca tworzy obraz i pobiera za to opłatę."
     }
   ],
   "sections": [

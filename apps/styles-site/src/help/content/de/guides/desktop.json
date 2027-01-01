@@ -39,13 +39,13 @@
           "text": "Alles, was zum Öffnen, Konvertieren und Speichern eines Dokuments nötig ist, steckt in der App: der Dokumentkonverter, die Texterkennung in allen 21 Sprachen und **Hintergrund entfernen**. Nichts davon wird erst beim ersten Gebrauch heruntergeladen."
         },
         {
-          "text": "**Intelligent entrauschen** im Bildeditor und die Spracherkennung (**Sprache transkribieren…**, **Diktieren**) laden ihr Modell dagegen bei der ersten Verwendung von der GladOffice-Website herunter. Für die Texterkennung und die Spracherkennung bietet die App auf einem Computer mit genügend freiem Arbeitsspeicher ein größeres Modell an, das weniger Fehler macht. Das Werkzeug zeigt dessen Größe an und lädt nichts herunter, bevor Sie zustimmen; in den Einstellungen können Sie es wieder entfernen."
+          "text": "**Intelligent entrauschen** im Bildeditor und die Spracherkennung (**Sprache transkribieren…**, **Diktieren**) laden ihr Modell dagegen bei der ersten Verwendung von der GladOffice-Website herunter. Das gilt auch für die Dokumentübersetzung ohne KI-Anbieter. Für die Texterkennung und die Spracherkennung bietet die App auf einem Computer mit genügend freiem Arbeitsspeicher ein größeres Modell an, das weniger Fehler macht. Das Werkzeug zeigt dessen Größe an und lädt nichts herunter, bevor Sie zustimmen; in den Einstellungen können Sie es wieder entfernen."
         },
         {
           "text": "Vorlagen, Bilder aus der Bibliothek und GladOffice-Schriften kommen weiterhin bei der ersten Verwendung von den GladOffice-Websites und bleiben im Zwischenspeicher der App. Ein Dokument, das nur die Schriften Ihres Systems und keine Bibliotheksbilder verwendet, funktioniert vollständig ohne Verbindung."
         },
         {
-          "text": "In den **Einstellungen** lädt **Offline-Nutzung** Vorlagen, Bilder und Schriften im Voraus herunter. **Vollständig offline arbeiten (ohne Netzwerk)** unterbindet jede Anfrage ins Internet, auch die Suche nach Updates."
+          "text": "In den **Einstellungen** lädt **Offline-Nutzung** Vorlagen, Bilder und Schriften im Voraus herunter. Die Option „Grundausstattung“ lässt die großen Bilder aus. Ohne Internetverbindung werden kleinere Versionen angezeigt. **Vollständig offline arbeiten (ohne Netzwerk)** unterbindet jede Anfrage ins Internet, auch die Suche nach Updates."
         },
         {
           "text": "Öffnen und Speichern nutzen die Dialoge Ihres Systems, und Speichern schreibt in die Datei, die Sie geöffnet haben. Die App liest und schreibt nur die Dateien und Ordner, die Sie ausgewählt haben."

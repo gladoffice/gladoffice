@@ -69,7 +69,7 @@
           "text": "Jede Änderung der KI ist eine normale Bearbeitung und lässt sich mit Rückgängig zurücknehmen. **Durchlauf rückgängig machen** nimmt einen ganzen Durchlauf zurück, solange er die letzte Änderung ist. Bevor größere Mengen an Inhalt gelöscht oder überschrieben werden, fragt das Panel mit **Einmal zulassen** und **Ablehnen** nach."
         },
         {
-          "text": "**Dokument übersetzen…** in Dokument, Tabellenkalkulation, Präsentation, Design und PDF sendet die Texte der ganzen Datei."
+          "text": "**Dokument übersetzen…** in Dokument, Tabellenkalkulation, Präsentation, Design und PDF sendet den Text der ganzen Datei, sofern Sie unter **Übersetzen mit** nicht **Dieses Gerät** wählen."
         },
         {
           "text": "**Bild generieren…** und **Generatives Füllen…** funktionieren mit OpenAI und Google Gemini, das erste auch mit OpenRouter. Der Anbieter erhält Ihre Beschreibung, beim Füllen auch den Bildteil rund um die Auswahl und das Bild selbst, wenn Sie es ändern lassen. Er berechnet jedes Bild, und nichts verlässt Ihr Gerät, bevor Sie **Generieren** drücken. Wenn der Assistent ein Bild möchte, fragt er Sie zuerst."
@@ -109,7 +109,7 @@
           "text": "Im Web benötigt ein lokaler Agent die Browsererweiterung GladOffice und den Konnektor. Die Desktop-App benötigt nur den Konnektor. Die KI-Einstellungen zeigen den Einrichtungsbefehl `npx gladoffice setup` an. Die mobile App bietet keine lokalen Agenten."
         },
         {
-          "text": "„Rechtschreibung prüfen“, „Folie übersetzen“, „Dokument übersetzen“ und „Bild generieren“ kontaktieren einen Anbieter direkt. Ist ein lokaler Agent als Anbieter eingestellt, werden diese Befehle ausgeblendet."
+          "text": "„Rechtschreibung prüfen“, „Folie übersetzen“ und „Bild generieren“ kontaktieren direkt einen Anbieter. Ist ein lokaler Agent als Anbieter eingestellt, werden diese Befehle ausgeblendet. Die Dokumentübersetzung bleibt verfügbar. Ihr Gerät übernimmt dann die Übersetzung."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "h2": "Integrierte KI-Modelle",
       "paragraphs": [
-        "Einige Werkzeuge führen ein KI-Modell auf Ihrem Gerät aus. Im Browser wird jedes Modell bei der ersten Verwendung des zugehörigen Werkzeugs einmalig von der GladOffice-Website heruntergeladen. Danach funktioniert es offline. Die Desktop-App bringt die Modelle bereits mit, außer „Intelligent entrauschen“ und der Spracherkennung, die sie auf dieselbe Weise herunterlädt. Sie brauchen keinen KI-Anbieter und sind vom KI-Assistenten getrennt."
+        "Einige Werkzeuge führen ein KI-Modell auf Ihrem Gerät aus. Im Browser wird jedes Modell bei der ersten Verwendung des zugehörigen Werkzeugs einmalig von der GladOffice-Website heruntergeladen. Danach funktioniert es offline. Die Desktop-App bringt die Modelle bereits mit, außer den Modellen für intelligentes Entrauschen, Spracherkennung und Übersetzung, die sie auf dieselbe Weise herunterlädt. Sie brauchen keinen KI-Anbieter und sind vom KI-Assistenten getrennt."
       ],
       "list": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "text": "**Intelligent vergrößern und verbessern…** und **Intelligent entrauschen** in der [Bild-App](apps/image) vergrößern ein Bild oder entfernen sein Rauschen."
+        },
+        {
+          "text": "**Dokument übersetzen…** in den Apps Dokument, Tabellenkalkulation, Präsentation, Design und PDF übersetzt eine ganze Datei zwischen Englisch, vereinfachtem Chinesisch, Französisch, Deutsch und Spanisch. Pro Sprachpaar werden einmalig 27 bis 65 MB heruntergeladen. Der Text bleibt auf Ihrem Gerät. Zwischen zwei anderen Sprachen läuft die Übersetzung über Englisch, was die Qualität etwas mindert. Begriffslisten und weitere Sprachen erfordern einen KI-Anbieter."
         }
       ]
     }

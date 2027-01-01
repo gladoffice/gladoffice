@@ -1,0 +1,143 @@
+{
+  "title": "Kalkulator, kode QR, zona waktu, dan hari libur | GladOffice",
+  "description": "Halaman Alat GladOffice menyediakan kalkulator, kode QR, zona waktu, pewaktu, kalender hari libur, perhitungan tanggal, konversi satuan, alat teks, dan pintasan untuk PDF dan gambar.",
+  "h1": "Alat",
+  "lead": "Halaman Alat menyediakan tujuh alat untuk keperluan sehari-hari, Konversi massal, dan pintasan untuk mengolah file di editor.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Temukan alat",
+      "list": [
+        {
+          "text": "**Alat** adalah kartu terakhir di Beranda. Anda juga dapat mencari setiap alat berdasarkan namanya di **Perintah** (Ctrl+K, ⌘K di Mac)."
+        },
+        {
+          "text": "Setiap alat punya alamat yang bisa Anda tandai, misalnya `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "Teks yang Anda ketik di alat hanya bertahan selama GladOffice terbuka. Perangkat Anda mengingat pewaktu, kota yang Anda tambahkan, satuan terakhir yang dipakai, dan negara atau wilayah yang Anda pilih."
+        }
+      ]
+    },
+    {
+      "h2": "Olah file",
+      "list": [
+        {
+          "text": "**Konversi massal** adalah kotak terbesar di halaman Alat. Baca [Memulai](guides/getting-started) untuk mengetahui kegunaannya. File yang Anda seret dan lepaskan di mana saja pada halaman Alat masuk ke daftar konversi."
+        },
+        {
+          "text": "**Gabungkan PDF** meminta Anda memilih file PDF, lalu menggabungkannya menjadi satu PDF baru dan membukanya di [aplikasi PDF](apps/pdf)."
+        },
+        {
+          "text": "**Kompres gambar** membuka Konversi massal dengan pengaturan untuk mengubah gambar menjadi WebP."
+        },
+        {
+          "text": "**Hapus latar belakang** dan **Teks dari gambar** meminta Anda memilih gambar, membukanya di [aplikasi Gambar](apps/image), lalu menjalankan fungsi yang dipilih."
+        },
+        {
+          "text": "**Teks dari rekaman** meminta Anda memilih file suara, membukanya di [aplikasi Audio](apps/audio), lalu menjalankan **Transkripsikan ucapan…**."
+        }
+      ]
+    },
+    {
+      "h2": "Kalkulator",
+      "list": [
+        {
+          "text": "Tab **Kalkulator** menghitung ekspresi dengan tanda kurung dan persen, lalu menampilkan hasilnya saat Anda mengetik. Hasilnya tepat, misalnya 0,1 + 0,2 = 0,3. Persentase setelah tanda + atau − dihitung dari angka sebelumnya, jadi 200 + 10 % = 220."
+        },
+        {
+          "text": "Tekan = atau Enter untuk menyimpan hasil. **Hasil terakhir** menampilkan 20 hasil terbaru. Klik salah satu untuk menggunakannya lagi."
+        },
+        {
+          "text": "**Persen** menghitung persentase dari suatu jumlah, persentase suatu angka terhadap angka lain, persentase perubahan antara dua nilai, dan harga setelah diskon."
+        },
+        {
+          "text": "**Pinjaman** menghitung cicilan bulanan dari jumlah pinjaman, atau sebaliknya, serta total bunga. Perhitungan mengasumsikan cicilan tetap pada akhir setiap bulan tanpa biaya tambahan, sehingga hasil dari bank bisa sedikit berbeda."
+        }
+      ]
+    },
+    {
+      "h2": "Kode QR",
+      "list": [
+        {
+          "text": "**Buat** menghasilkan kode untuk teks, alamat web, jaringan Wi-Fi, atau kontak saat Anda mengetik. Simpan sebagai PNG atau SVG, atau salin gambarnya."
+        },
+        {
+          "text": "Kode Wi-Fi memuat kata sandi yang bisa dibaca oleh siapa pun yang memindainya."
+        },
+        {
+          "text": "**Koreksi kesalahan** menentukan seberapa banyak bagian yang boleh kotor atau tertutup, dari 7% hingga 30%. Makin tinggi persentasenya, makin rapat kodenya."
+        },
+        {
+          "text": "**Pindai** menemukan kode pada gambar yang Anda pilih, seret, atau tempel. Tekan **Gunakan kamera** untuk memindai lewat kamera. Gambar dari kamera tetap di perangkat Anda."
+        },
+        {
+          "text": "Alamat web dalam kode hanya terbuka jika Anda memilih untuk membukanya. Alat ini terlebih dahulu menampilkan situs tujuan sebenarnya dengan teks berukuran besar."
+        }
+      ]
+    },
+    {
+      "h2": "Zona waktu",
+      "list": [
+        {
+          "text": "**Zona waktu** menampilkan waktu pada saat yang sama di beberapa kota, dengan kota Anda di urutan pertama. Untuk menambah kota, ketik nama kota, negara, atau wilayah."
+        },
+        {
+          "text": "Waktu terus mengikuti jam saat ini sampai Anda memilih tanggal atau waktu, atau menggeser penggeser. Tekan **Sekarang** untuk kembali ke waktu saat ini. Perubahan jam di suatu kota ditandai jika terjadi dalam dua minggu sebelum atau sesudah tanggal yang dipilih."
+        },
+        {
+          "text": "Waktu yang termasuk jam kerja (09.00 hingga 18.00) di semua kota ditandai agar Anda lebih mudah menentukan waktu untuk menelepon. **Salin waktu ini untuk semua kota** menyalin daftar waktu sebagai teks."
+        }
+      ]
+    },
+    {
+      "h2": "Pewaktu",
+      "list": [
+        {
+          "text": "**Hitung mundur** menjalankan beberapa pewaktu sekaligus, masing-masing hingga 99:59:59. Waktunya tetap akurat saat komputer dalam mode tidur atau halaman dimuat ulang."
+        },
+        {
+          "text": "Jika **Bunyi saat waktu habis** aktif, pewaktu berbunyi saat selesai. **Notifikasi saat waktu habis** memberi tahu Anda meskipun GladOffice sedang tidak terlihat, setelah browser meminta izin. GladOffice harus tetap terbuka agar bunyi atau notifikasi berfungsi."
+        },
+        {
+          "text": "**Stopwatch** mengukur hingga seperseratus detik dan mencatat waktu tiap putaran. **Layar penuh** menampilkan hitung mundur atau stopwatch sebesar mungkin dan menjaga layar tetap menyala selama pewaktu berjalan."
+        }
+      ]
+    },
+    {
+      "h2": "Tanggal dan hari libur resmi",
+      "list": [
+        {
+          "text": "**Kalender** menampilkan satu bulan atau satu tahun beserta hari libur resmi untuk **Negara atau wilayah** yang Anda pilih dari 247 pilihan, termasuk hari libur tersendiri di negara bagian atau daerah."
+        },
+        {
+          "text": "Untuk Tiongkok Daratan, kalender juga menandai hari kerja pengganti yang sudah diumumkan. Hari libur yang tanggalnya bergantung pada fase bulan ditandai sebagai perkiraan karena bisa bergeser sekitar satu hari."
+        },
+        {
+          "text": "**Selisih hari** menghitung jumlah hari antara dua tanggal. Hasilnya juga ditampilkan dalam minggu, bulan, dan hari kerja di luar akhir pekan dan hari libur resmi."
+        },
+        {
+          "text": "**Tambah atau kurangi** mencari tanggal yang jatuh beberapa tahun, bulan, minggu, hari, atau hari kerja sebelum atau sesudah tanggal awal. **Usia** menghitung usia pada tanggal tertentu dan memberi tahu kapan ulang tahun berikutnya."
+        }
+      ]
+    },
+    {
+      "h2": "Satuan",
+      "paragraphs": [
+        "**Satuan** mengonversi satuan panjang, berat, suhu, luas, volume, kecepatan, dan data. Ketik di salah satu kolom untuk melihat jumlah yang sama dalam semua satuan sejenis di bawahnya. Satuan AS dan Inggris yang namanya sama, seperti pint dan galon, dihitung sebagai satuan yang berbeda."
+      ]
+    },
+    {
+      "h2": "Teks",
+      "list": [
+        {
+          "text": "**Hitung dan ubah** menghitung kata, karakter, kalimat, paragraf, dan baris serta memperkirakan waktu baca. Tombolnya mengubah huruf besar dan kecil, mengurutkan baris, menghapus baris duplikat atau kosong, dan memangkas spasi. **Urungkan** membatalkan perubahan satu per satu."
+        },
+        {
+          "text": "**Bandingkan** membandingkan dua teks baris demi baris dan menandai baris serta kata yang berbeda. Untuk membandingkan dokumen Word, gunakan Bandingkan di [aplikasi Dokumen](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

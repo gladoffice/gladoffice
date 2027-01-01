@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Asistent AI a generované obrázky",
-      "text": "Po připojení vlastního poskytovatele AI může asistent návrh vytvořit a měnit a **Přeložit dokument…** udělá kopii v jiném jazyce. **Vygenerovat obrázek…** nakreslí obrázek podle vašeho popisu pomocí OpenAI, Google Gemini nebo OpenRouter, nebo změní obrázek ve vybraném rámečku, který se pak také odešle. Dialog uvádí, kdo ho dostane, a že si poskytovatel účtuje poplatek."
+      "text": "Po připojení vlastního poskytovatele AI může asistent vytvářet a upravovat návrhy. Příkaz **Přeložit dokument…** vedle ovládacích prvků stránky vytvoří kopii v jiném jazyce s pomocí vašeho poskytovatele nebo přímo ve vašem zařízení. Příkaz **Vygenerovat obrázek…** vytvoří obrázek podle vašeho popisu pomocí OpenAI, Google Gemini nebo OpenRouter. Může také upravit obrázek ve vybraném rámečku. V takovém případě odešle i tento obrázek. V dialogu uvidíte, kdo data dostane a že si poskytovatel za vytvoření obrázku účtuje poplatek."
     },
     {
       "glyph": "camera",
       "title": "Živá fotografie",
-      "text": "Vyberte fotografii a zvolte **Živá fotografie**, aby se začala pohybovat ve smyčce: voda se vlní, mraky plynou, slunce září a hlavní motiv zůstane nehybný. Namalujte, kde je voda a obloha, nechte je najít na svém zařízení tlačítkem **Rozpoznat**, nebo je pomocí **Vybrat v editoru obrázků…** označte jeho nástroji pro výběr. Pohyb se přehraje při promítání a v exportovaném videu i webu a PowerPoint ho dostane jako video ve smyčce; PNG, JPG nebo PDF obsahují statickou fotografii."
+      "text": "Vyberte fotografii a zvolte **Živá fotografie**. Voda se bude vlnit, mraky poplynou a slunce bude zářit, zatímco hlavní motiv zůstane nehybný. Vyznačte štětcem vodu a oblohu, nechte je vyhledat ve svém zařízení tlačítkem **Rozpoznat** nebo použijte **Vybrat v editoru obrázků…** a označte je nástroji pro výběr. Zapněte volbu **Hloubka**, aby se blízké objekty hýbaly o něco víc než vzdálené. Štětcem v režimu **Blízko** nebo **Daleko** můžete upřesnit, co je blízko. Pohyb se přehrává ve smyčce při promítání, v exportovaném videu i na exportovaném webu. PowerPoint dostane video ve smyčce, zatímco PNG, JPG nebo PDF obsahuje statickou fotografii."
     }
   ],
   "sections": [

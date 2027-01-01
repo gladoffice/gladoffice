@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Skripty zůstávají vypnuté",
-      "text": "Skript na nejvyšší úrovni souboru SVG se uchová s kresbou, ale v editoru se nikdy nespustí. Při ukládání nebo exportu vás na to editor upozorní. **Zobrazení › Spustit náhled se skriptem** přehraje kresbu i se skriptem v dialogovém okně. Tento náhled se stejně jako náhled původní animace načítá z odděleného webu GladOffice. Nemá přístup ke stránce editoru ani k síti a obrázky a písma načítá jen přímo ze souboru. Při otevření kresby editor odstraní obslužné rutiny událostí i skripty na jiných místech kresby a upozorní vás na to."
+      "text": "Skript na nejvyšší úrovni souboru SVG se uchová s kresbou, ale v editoru se nikdy nespustí. Při ukládání nebo exportu vás na to editor upozorní. **Zobrazení › Spustit náhled se skriptem** přehraje kresbu i se skriptem v dialogovém okně. Stejně jako u příkazu Náhled původní animace se i tento náhled načítá z odděleného webu GladOffice. Nemá přístup ke stránce editoru ani k síti a obrázky a písma načítá jen ze souboru. **Zobrazení › Nahrát skript jako animaci** tam skript jednou spustí a převede pohyblivé části na vrstvy s klíčovými snímky. Kresba se pak pohybuje bez skriptu. U pohybu, který se neopakuje, se uchová prvních 10 sekund. Při otevření kresby editor odstraní obslužné rutiny událostí i skripty na jiných místech kresby a upozorní vás na to."
     },
     {
       "glyph": "file-code",

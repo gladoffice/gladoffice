@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Skripte bleiben deaktiviert",
-      "text": "Ein Skript auf der obersten Ebene einer SVG-Datei bleibt mit der Zeichnung erhalten, wird im Editor aber nie ausgeführt, und beim Speichern oder Exportieren wird darauf hingewiesen. **Ansicht › Skriptvorschau ausführen** spielt die Zeichnung samt Skript in einem Dialog ab. Wie die Vorschau der Originalanimation stammt diese Vorschau von einer separaten GladOffice-Website: Sie hat weder Zugriff auf die Editorseite noch auf das Netzwerk und lädt Bilder und Schriften nur aus der Datei selbst. Ereignishandler und Skripte an anderen Stellen einer Zeichnung werden beim Öffnen entfernt, und der Editor weist darauf hin."
+      "text": "Ein Skript auf der obersten Ebene einer SVG-Datei bleibt mit der Zeichnung erhalten, wird im Editor aber nie ausgeführt, und beim Speichern oder Exportieren wird darauf hingewiesen. **Ansicht › Skriptvorschau ausführen** spielt die Zeichnung samt Skript in einem Dialog ab. Wie die Vorschau der Originalanimation stammt diese Vorschau von einer separaten GladOffice-Website: Sie hat weder Zugriff auf die Editorseite noch auf das Netzwerk und lädt Bilder und Schriften nur aus der Datei selbst. **Ansicht › Skript als Animation aufzeichnen** führt das Skript dort einmal aus und wandelt bewegte Elemente in Ebenen mit Schlüsselbildern um. So läuft die Animation auch ohne Skript. Von Bewegungen, die sich nie wiederholen, bleiben die ersten 10 Sekunden erhalten. Ereignishandler und Skripte an anderen Stellen einer Zeichnung werden beim Öffnen entfernt, und der Editor weist darauf hin."
     },
     {
       "glyph": "file-code",

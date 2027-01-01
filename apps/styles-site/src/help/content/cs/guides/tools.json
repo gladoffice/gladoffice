@@ -1,0 +1,143 @@
+{
+  "title": "Kalkulačka, QR kódy, časová pásma a svátky | GladOffice",
+  "description": "Stránka Nástroje v GladOffice nabízí kalkulačku, QR kódy, časová pásma, časovač, svátky a výpočty s daty, převod jednotek, práci s textem a zkratky pro PDF a obrázky.",
+  "h1": "Nástroje",
+  "lead": "Na stránce Nástroje najdete sedm pomůcek pro každý den, hromadný převod a zkratky k funkcím, které editory umějí se souborem provést.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Kde nástroje najdete",
+      "list": [
+        {
+          "text": "**Nástroje** jsou poslední kartou na domovské stránce. Nabídka **Příkazy** (Ctrl+K, na Macu ⌘K) najde každý nástroj i podle názvu."
+        },
+        {
+          "text": "Každý nástroj má vlastní adresu, kterou si můžete uložit do záložek, například `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "To, co do nástroje zadáte, zůstane k dispozici, dokud je GladOffice otevřený, a neukládá se. Zařízení si ale pamatuje časovače, přidaná města, naposledy použité jednotky a vybranou zemi nebo oblast."
+        }
+      ]
+    },
+    {
+      "h2": "Práce se soubory",
+      "list": [
+        {
+          "text": "**Hromadný převod** je největší dlaždice. Co umí, se dozvíte v průvodci [První kroky](guides/getting-started). Soubory přetažené kamkoli na stránku Nástroje se zařadí do jeho seznamu."
+        },
+        {
+          "text": "**Sloučit PDF** vás požádá o soubory PDF, spojí je do jednoho souboru a ten otevře v [aplikaci PDF](apps/pdf)."
+        },
+        {
+          "text": "**Komprimovat obrázky** otevře hromadný převod s nastavením pro převod obrázků do formátu WebP."
+        },
+        {
+          "text": "**Odstranit pozadí** a **Text z obrázku** vás požádají o obrázek, otevřou ho v [aplikaci Obrázek](apps/image) a spustí v ní příslušnou funkci."
+        },
+        {
+          "text": "**Text z nahrávky** vás požádá o zvukový soubor, otevře ho v [aplikaci Zvuk](apps/audio) a spustí příkaz **Přepsat řeč…**."
+        }
+      ]
+    },
+    {
+      "h2": "Kalkulačka",
+      "list": [
+        {
+          "text": "Karta **Kalkulačka** počítá výrazy se závorkami a procenty a ukazuje výsledek už při psaní. Počítá přesně, takže 0,1 + 0,2 vyjde 0,3. Procenta po znaménku + nebo − se počítají z předchozí hodnoty, takže 200 + 10 % vyjde 220."
+        },
+        {
+          "text": "Výsledek uložíte stisknutím = nebo Enter. **Poslední výsledky** obsahují 20 nejnovějších výsledků. Kliknutím na výsledek ho můžete znovu použít."
+        },
+        {
+          "text": "**Procenta** vypočítají procentní část z hodnoty, kolik procent tvoří jedno číslo z druhého, procentní změnu hodnoty i cenu po slevě."
+        },
+        {
+          "text": "**Úvěr** vypočítá z výše úvěru měsíční splátku nebo ze splátky výši úvěru a k tomu celkové úroky. Počítá se stejnou splátkou na konci každého měsíce a bez poplatků, takže výsledek banky se může trochu lišit."
+        }
+      ]
+    },
+    {
+      "h2": "QR kód",
+      "list": [
+        {
+          "text": "Na kartě **Vytvořit** se při zadávání vytváří kód pro text, webovou adresu, síť Wi-Fi nebo kontakt. Kód můžete uložit jako PNG nebo SVG nebo zkopírovat jako obrázek."
+        },
+        {
+          "text": "Kód pro Wi-Fi obsahuje heslo a přečte ho každý, kdo kód naskenuje."
+        },
+        {
+          "text": "**Oprava chyb** určuje, jak velká část kódu může být znečištěná nebo zakrytá, od 7 % do 30 %. S vyšší hodnotou je kód hustší."
+        },
+        {
+          "text": "Karta **Načíst** najde kódy na obrázku, který vyberete, přetáhnete nebo vložíte. Po stisknutí tlačítka **Zapnout kameru** načte kód kamerou. Obraz z kamery zůstává ve vašem zařízení."
+        },
+        {
+          "text": "Webová adresa se z kódu nikdy neotevře sama. Nástroj nejdřív velkým písmem ukáže, na který web skutečně vede."
+        }
+      ]
+    },
+    {
+      "h2": "Časová pásma",
+      "list": [
+        {
+          "text": "**Časová pásma** ukazují stejný okamžik v několika městech, s vaším městem na prvním místě. Další města přidáte zadáním města, země nebo oblasti."
+        },
+        {
+          "text": "Časy se průběžně aktualizují, dokud nezvolíte datum či čas nebo nepřetáhnete posuvník. Na aktuální čas se vrátíte tlačítkem **Teď**. U města se zobrazí upozornění, pokud se v něm do dvou týdnů od zvoleného data posouvají hodiny."
+        },
+        {
+          "text": "Nástroj vyznačí hodiny, které spadají do pracovní doby (9:00 až 18:00) ve všech městech. Snáz tak najdete čas na hovor. Tlačítko **Kopírovat čas ve všech městech** zkopíruje časy jako text."
+        }
+      ]
+    },
+    {
+      "h2": "Časovač",
+      "list": [
+        {
+          "text": "**Odpočet** spustí několik časovačů souběžně, každý až na 99:59:59. Správný čas ukazují i po uspání počítače nebo opětovném načtení stránky."
+        },
+        {
+          "text": "Po vypršení zazní zvuk, pokud není vypnutá volba **Zvuk při vypršení**. Volba **Oznámení při vypršení** vás upozorní, i když máte GladOffice mimo zobrazení. Prohlížeč vás nejdřív požádá o povolení. V obou případech musí GladOffice zůstat otevřený."
+        },
+        {
+          "text": "**Stopky** měří na setiny sekundy a zobrazují časy jednotlivých kol. **Celá obrazovka** zobrazí odpočet nebo stopky v největší možné velikosti a po dobu měření udržuje obrazovku zapnutou."
+        }
+      ]
+    },
+    {
+      "h2": "Data a svátky",
+      "list": [
+        {
+          "text": "**Kalendář** zobrazuje měsíc nebo rok se svátky. V nabídce **Země nebo oblast** si vyberte z 247 možností. Pokud mají jednotlivé státy či oblasti vlastní svátky, zobrazí se také."
+        },
+        {
+          "text": "Pro pevninskou Čínu kalendář vyznačuje také náhradní pracovní dny v rozsahu, v jakém už byly oznámeny. Svátky, jejichž datum závisí na Měsíci, jsou označené jako přibližné, protože se ještě mohou o den posunout."
+        },
+        {
+          "text": "**Počet dní** spočítá dny mezi dvěma daty. Rozdíl ukáže i v týdnech, měsících nebo pracovních dnech bez víkendů a svátků."
+        },
+        {
+          "text": "**Posun data** vypočítá datum o zadaný počet let, měsíců, týdnů, dní nebo pracovních dní dříve či později. **Věk** ukáže věk k libovolnému datu a datum příštích narozenin."
+        }
+      ]
+    },
+    {
+      "h2": "Převod jednotek",
+      "paragraphs": [
+        "**Převod jednotek** převádí délku, hmotnost, teplotu, plochu, objem, rychlost a množství dat. Zadejte hodnotu na kterékoli straně a dole uvidíte stejnou hodnotu ve všech ostatních jednotkách stejného druhu. Americké a britské jednotky se stejným názvem, jako jsou pinty a galony, se uvádějí zvlášť."
+      ]
+    },
+    {
+      "h2": "Text",
+      "list": [
+        {
+          "text": "**Počítat a upravit** počítá slova, znaky, věty, odstavce a řádky a odhaduje dobu čtení. Tlačítky můžete měnit velikost písmen, řadit řádky, odstraňovat duplicitní a prázdné řádky nebo ořezávat mezery. Tlačítko **Zpět** vrací jednotlivé změny."
+        },
+        {
+          "text": "**Porovnat** zobrazí dva texty po řádcích a vyznačí rozdílné řádky i slova. Dokumenty Word můžete porovnat příkazem Porovnat v [aplikaci Dokument](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

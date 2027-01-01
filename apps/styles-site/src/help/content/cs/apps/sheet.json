@@ -27,17 +27,17 @@
     {
       "glyph": "chart-column",
       "title": "Grafy a minigrafy",
-      "text": "Vložte sloupcový, pruhový, spojnicový, plošný, výsečový, bodový, paprskový, prstencový či kombinovaný graf, nebo použijte doporučené grafy pro výběr. Karta Návrh grafu mění typ, rozložení a barvy. **Podokno formátu** nastavuje legendu, popisky dat, mřížku a minimum i maximum osy hodnot. Minigraf zobrazí v buňce malý spojnicový nebo sloupcový graf či graf výher a proher."
+      "text": "Vložte sloupcový, pruhový, spojnicový, plošný, výsečový, bodový, paprskový, prstencový nebo kombinovaný graf, případně použijte doporučené grafy pro vybraná data. Na kartě Návrh grafu změníte typ, rozložení a barvy. **Podokno formátu** umožňuje nastavit legendu, popisky dat, mřížku a minimum i maximum osy hodnot. Grafy ze souboru Excel se zobrazí včetně spojnic trendu a chybových úseček. Minigraf zobrazí v buňce malý spojnicový nebo sloupcový graf či graf výher a proher."
     },
     {
       "glyph": "table",
       "title": "Tabulky a kontingenční tabulky",
-      "text": "Naformátujte oblast jako tabulku Excel, vytvořte z výběru kontingenční tabulku či graf a filtrujte je průřezy a časovými osami. Aktualizace přinese nové řádky a položky a překreslí kontingenční grafy; před odstraněním sloupce, který kontingenční tabulka používá, se aplikace zeptá."
+      "text": "Naformátujte oblast jako tabulku Excel, vytvořte z výběru kontingenční tabulku nebo graf a filtrujte je průřezy a časovými osami. Aktualizace načte nové řádky a položky a překreslí kontingenční grafy. Před odstraněním sloupce, který používá kontingenční tabulka, se aplikace zeptá. Chcete-li kontingenční tabulku odstranit, vyberte ji celou a stiskněte Delete. Její kontingenční grafy zůstanou jako běžné grafy."
     },
     {
       "glyph": "paintbrush",
       "title": "Formátování jako v Excelu",
-      "text": "Formáty čísel, styly buněk, ohraničení, výplně, sloučené buňky, kopírování formátu a podmíněné formátování s datovými pruhy, barevnými škálami a sadami ikon. Formát buněk má stejné karty jako Excel: Číslo, Zarovnání, Písmo, Ohraničení, Výplň a Zámek."
+      "text": "K dispozici jsou formáty čísel, styly buněk, ohraničení, výplně, slučování buněk, kopírování formátu a podmíněné formátování s datovými pruhy, barevnými škálami a sadami ikon. Dialog Formát buněk má stejné karty jako Excel (Číslo, Zarovnání, Písmo, Ohraničení, Výplň a Zámek). Výplně s lineárním přechodem ze souboru Excel se zobrazují, tisknou a ukládají."
     },
     {
       "glyph": "funnel",
@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistent AI",
-      "text": "Po přidání klíče vlastního poskytovatele AI otevřete tlačítkem AI na horní liště asistenta. Nabízí příkazy Kontrola pomocí AI a Analýza pomocí AI. Příkaz Přeložit najdete na kartě Revize, pro výběr, nebo pomocí **Přeložit dokument…** pro celý sešit. Texty, se kterými porovnává vzorec, filtr nebo rozevírací seznam, zůstanou beze změny a jsou vyjmenovány. Asistent nebo agent připojený přes MCP či příkazový řádek může také nastavit krok osy grafu, přesunout řadu na vedlejší osu nebo přidat lineární spojnici trendu."
+      "text": "Po přidání klíče vlastního poskytovatele AI otevřete tlačítkem AI na horní liště asistenta, který nabízí příkazy Kontrola AI a Analýza AI. Příkaz Přeložit na kartě Revize funguje i pro výběr. Příkaz **Přeložit dokument…** na stejné kartě přeloží celý sešit s vaším poskytovatelem nebo přímo ve vašem zařízení, pokud poskytovatele nemáte. Aplikace vypíše texty, se kterými porovnává vzorec, filtr nebo rozevírací seznam, a ponechá je beze změny. Asistent nebo agent připojený přes MCP či příkazový řádek může také nastavit krok osy grafu, přesunout řadu na vedlejší osu nebo přidat spojnice trendu a chybové úsečky."
     },
     {
       "glyph": "image-off",

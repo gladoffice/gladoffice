@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tableaux, graphiques, SmartArt et équations",
-      "text": "Insérez tableaux et graphiques, diagrammes SmartArt comme Processus de base et Organigramme, cartes mentales, organigrammes et équations saisies en LaTeX. Le bouton **Créer une infographie** d’un tableau sélectionné le remplace par un graphique, de grands chiffres, une chronologie ou des cartes, sans IA. Une carte mentale ou un organigramme peut aussi venir d’un texte Mermaid collé dans son **Plan…**."
+      "text": "Insérez tableaux et graphiques, diagrammes SmartArt comme Processus de base et Organigramme, cartes mentales, organigrammes et équations saisies en LaTeX. Le bouton **Créer une infographie** d’un tableau sélectionné le remplace par un graphique, de grands chiffres, une chronologie ou des cartes, sans IA. Une carte mentale ou un organigramme peut aussi venir d’un texte Mermaid collé dans son **Plan…**. Dans PowerPoint, la carte mentale ou l’organigramme se compose de formes reliées par des connecteurs. Si vous en conservez la disposition dans PowerPoint, le diagramme reste modifiable ici."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistant IA et traduction",
-      "text": "Avec votre propre fournisseur d’IA connecté, l’assistant rédige et modifie des diapositives, et **Traduire le document…** crée une copie de la présentation dans une autre langue, avec sa disposition, ses notes et ses graphiques. **Générer une image…**, dans le panneau Éléments, demande une image à OpenAI, Google Gemini ou OpenRouter\u00a0; ce fournisseur reçoit votre description et vous facture ce service."
+      "text": "Avec votre propre fournisseur d’IA connecté, l’assistant rédige et modifie des diapositives. **Traduire le document…** crée une copie de la présentation dans une autre langue, avec sa disposition, ses notes et ses graphiques. Cette commande reste disponible sans fournisseur et la traduction s’effectue sur votre appareil. **Générer une image…**, dans le panneau Éléments, demande une image à OpenAI, Google Gemini ou OpenRouter ; ce fournisseur reçoit votre description et vous facture ce service."
     }
   ],
   "sections": [

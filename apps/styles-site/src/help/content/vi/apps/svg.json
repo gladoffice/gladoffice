@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Trình chỉnh sửa không chạy script",
-      "text": "Script ở đầu tệp SVG được giữ lại cùng bản vẽ nhưng không bao giờ chạy trong trình chỉnh sửa. Bạn sẽ thấy thông báo về việc này khi lưu hoặc xuất. **Xem › Chạy bản xem trước với script** phát bản vẽ cùng script trong một hộp thoại. Cũng như Xem trước hoạt ảnh gốc, bản xem trước đến từ một trang GladOffice riêng: nó không thể truy cập trang của trình chỉnh sửa hay truy cập mạng, và chỉ tải hình ảnh và phông chữ có sẵn trong tệp. Khi mở bản vẽ, trình chỉnh sửa loại bỏ các trình xử lý sự kiện và các script nằm ở vị trí khác rồi thông báo cho bạn."
+      "text": "Script ở đầu tệp SVG được giữ lại cùng bản vẽ nhưng không bao giờ chạy trong trình chỉnh sửa. Bạn sẽ thấy thông báo về việc này khi lưu hoặc xuất. **Xem › Chạy bản xem trước với script** phát bản vẽ cùng script trong một hộp thoại. Cũng như Xem trước hoạt ảnh gốc, bản xem trước đến từ một trang GladOffice riêng: nó không thể truy cập trang của trình chỉnh sửa hay truy cập mạng, và chỉ tải hình ảnh và phông chữ có sẵn trong tệp. **Xem › Ghi script thành hoạt ảnh** chạy script một lần trong môi trường xem trước và chuyển các phần chuyển động thành các lớp có khung hình chính. Nhờ vậy, bản vẽ chuyển động được khi không chạy script. Với chuyển động không lặp, ứng dụng giữ lại 10 giây đầu. Khi mở bản vẽ, trình chỉnh sửa loại bỏ các trình xử lý sự kiện và các script nằm ở vị trí khác rồi thông báo cho bạn."
     },
     {
       "glyph": "file-code",

@@ -12,7 +12,7 @@
           "text": "Własne pliki: aplikacje z gladoffice.com oraz czcionki, szablony, obrazy i muzykę z bibliotek we własnych serwisach GladOffice działających w domenie gladoffice.com. Każdy element jest pobierany przy pierwszym użyciu."
         },
         {
-          "text": "Konwerter dokumentów, dane do rozpoznawania tekstu, modele do usuwania tła i obiektów, powiększania, odszumiania i rozpoznawania mowy oraz głosy do syntezy mowy są pobierane z własnej witryny GladOffice, gdy używasz ich po raz pierwszy. Nie są pobierane, jeśli pełna aplikacja internetowa lub aplikacja komputerowa już je ma. To, na czym pracują, zostaje na twoim urządzeniu."
+          "text": "Konwerter dokumentów, dane do rozpoznawania tekstu, modele do usuwania tła i obiektów, powiększania, odszumiania, rozpoznawania mowy i tłumaczenia oraz głosy do syntezy mowy są pobierane z witryny GladOffice, gdy używasz ich po raz pierwszy. Nie są pobierane, jeśli pełna aplikacja internetowa lub aplikacja komputerowa już je ma. Przetwarzane pliki i teksty pozostają na twoim urządzeniu."
         },
         {
           "text": "Połączenie z twoim dostawcą AI odbywa się tylko zgodnie z opisem w przewodniku [Konfigurowanie AI](guides/ai)."
@@ -42,10 +42,10 @@
           "text": "**Telefon jako pilot** podczas pokazu slajdów, w aplikacji komputerowej, wysyła slajdy i twoje notatki do telefonu przez twoją sieć, bez szyfrowania, dopóki nie zamkniesz jego panelu lub nie zakończysz pokazu. Używaj go tylko w zaufanej sieci."
         },
         {
-          "text": "Publikowanie witryny wysyła jej pliki i Twój token dostępu lub dane logowania do Cloudflare lub GitHub, gdy klikniesz **Opublikuj**, jak opisuje [Publikowanie witryny](guides/publish-website). Z tą usługą łączą się też logowanie oraz otwieranie i zapisywanie artykułów opublikowanej witryny."
+          "text": "Gdy klikniesz **Opublikuj**, pliki witryny oraz twój token dostępu lub dane logowania trafiają do Cloudflare albo GitHub. Więcej szczegółów znajdziesz w przewodniku [Publikowanie witryny](guides/publish-website). Z wybraną usługą aplikacja łączy się także podczas logowania, otwierania i zapisywania artykułów witryny."
         },
         {
-          "text": "Kamera, mikrofon i ekran są odczytywane tylko podczas nagrywania lub dyktowania, po zapytaniu cię o zgodę przez przeglądarkę lub system. Nagranie trafia do twojego dokumentu i nigdzie indziej. Z dyktowania trafiają tam tylko słowa; dźwięk nie jest przechowywany."
+          "text": "Aplikacja korzysta z kamery, mikrofonu lub ekranu tylko podczas nagrywania, dyktowania lub skanowania kodu QR kamerą, po uzyskaniu twojej zgody w przeglądarce lub systemie. Nagranie trafia wyłącznie do twojego dokumentu. Podczas dyktowania do dokumentu trafia tylko tekst, a dźwięk nie jest zapisywany."
         }
       ]
     },

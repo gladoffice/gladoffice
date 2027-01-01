@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Assistente AI e immagini generate",
-      "text": "Quando colleghi il tuo fornitore di AI, l’assistente può creare e modificare un design, e **Traduci documento…** ne crea una copia in un’altra lingua. **Genera un’immagine…** disegna un’immagine dalla tua descrizione con OpenAI, Google Gemini o OpenRouter, oppure modifica l’immagine nella cornice selezionata, che in questo caso viene inviata anch’essa. La finestra di dialogo indica chi riceve i dati e avverte che il fornitore addebita il servizio."
+      "text": "Quando colleghi il tuo fornitore di AI, l’assistente può creare e modificare un design. **Traduci documento…**, accanto ai comandi della pagina, ne crea una copia in un’altra lingua con il tuo fornitore o direttamente sul tuo dispositivo. **Genera un’immagine…** disegna un’immagine dalla tua descrizione con OpenAI, Google Gemini o OpenRouter, oppure modifica l’immagine nella cornice selezionata, che in questo caso viene inviata anch’essa. La finestra di dialogo indica chi riceve i dati e avverte che il fornitore addebita il servizio."
     },
     {
       "glyph": "camera",
       "title": "Foto animata",
-      "text": "Seleziona una foto e scegli **Foto animata** per farla muovere in ciclo: l’acqua si increspa, le nuvole scorrono, il sole brilla e il soggetto principale resta fermo. Dipingi dove si trovano l’acqua e il cielo, lascia che **Rileva** li cerchi sul tuo dispositivo oppure usa **Seleziona nell’editor di immagini…** per indicarli con i suoi strumenti di selezione. Il movimento si vede nella presentazione e in un video o sito web esportato, e PowerPoint lo riceve come video in ciclo; un PNG, JPG o PDF contiene la foto ferma."
+      "text": "Seleziona una foto e scegli **Foto animata** per farla muovere in ciclo: l’acqua si increspa, le nuvole scorrono, il sole brilla e il soggetto principale resta fermo. Dipingi dove si trovano l’acqua e il cielo, lascia che **Rileva** li cerchi sul tuo dispositivo oppure usa **Seleziona nell’editor di immagini…** per indicarli con i suoi strumenti di selezione. Attiva **Profondità** per far muovere gli elementi vicini un po’ più di quelli lontani. Le modalità **Vicino** e **Lontano** del pennello servono a correggere quali zone sono in primo piano. Il movimento si vede nella presentazione e in un video o sito web esportato, e PowerPoint lo riceve come video in ciclo; un PNG, JPG o PDF contiene la foto ferma."
     }
   ],
   "sections": [

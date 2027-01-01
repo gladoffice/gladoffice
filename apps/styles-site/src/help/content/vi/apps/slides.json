@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Bảng, biểu đồ, SmartArt và phương trình",
-      "text": "Chèn bảng và biểu đồ, sơ đồ SmartArt như Quy trình cơ bản và Sơ đồ tổ chức, sơ đồ tư duy, lưu đồ và phương trình gõ bằng LaTeX. Nút **Tạo đồ họa thông tin** của bảng đang chọn đặt vào chỗ đó một biểu đồ, số liệu cỡ lớn, dòng thời gian hoặc thẻ, không dùng AI. Sơ đồ tư duy hoặc lưu đồ cũng có thể tạo từ văn bản Mermaid dán vào **Dàn ý…** của nó."
+      "text": "Chèn bảng và biểu đồ, sơ đồ SmartArt như Quy trình cơ bản và Sơ đồ tổ chức, sơ đồ tư duy, lưu đồ và phương trình gõ bằng LaTeX. Nút **Tạo đồ họa thông tin** của bảng đang chọn đặt vào chỗ đó một biểu đồ, số liệu cỡ lớn, dòng thời gian hoặc thẻ, không dùng AI. Sơ đồ tư duy hoặc lưu đồ cũng có thể tạo từ văn bản Mermaid dán vào **Dàn ý…** của nó. PowerPoint nhận sơ đồ dưới dạng các hình nối với nhau bằng đường kết nối. Nếu bạn giữ nguyên cách sắp xếp trong PowerPoint, khi mở lại trong GladOffice, sơ đồ vẫn chỉnh sửa được dưới dạng sơ đồ."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Trợ lý AI và dịch thuật",
-      "text": "Khi đã kết nối nhà cung cấp AI của riêng bạn, trợ lý soạn và sửa trang chiếu, và **Dịch tài liệu…** tạo một bản sao của bản trình bày bằng ngôn ngữ khác, giữ bố cục, ghi chú và biểu đồ. **Tạo ảnh…** trong bảng Phần tử yêu cầu OpenAI, Google Gemini hoặc OpenRouter tạo một bức ảnh; nhà cung cấp đó nhận mô tả của bạn và tính phí cho bạn."
+      "text": "Khi đã kết nối nhà cung cấp AI của riêng bạn, trợ lý soạn và sửa trang chiếu. Lệnh **Dịch tài liệu…** tạo một bản sao của bản trình bày bằng ngôn ngữ khác, giữ bố cục, ghi chú và biểu đồ. Khi chưa có nhà cung cấp AI, lệnh vẫn dịch được ngay trên thiết bị. **Tạo ảnh…** trong bảng Phần tử yêu cầu OpenAI, Google Gemini hoặc OpenRouter tạo một bức ảnh; nhà cung cấp đó nhận mô tả của bạn và tính phí cho bạn."
     }
   ],
   "sections": [

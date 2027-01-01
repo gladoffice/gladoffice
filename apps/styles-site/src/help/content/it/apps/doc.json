@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabelle, immagini, forme ed equazioni",
-      "text": "La scheda **Inserisci** aggiunge tabelle, immagini, grafici, diagrammi SmartArt, mappe mentali, diagrammi di flusso, forme, WordArt, caselle di testo, capilettera, copertine, simboli, collegamenti, segnalibri e riferimenti incrociati. Dalla libreria **Risorse SVG** puoi aggiungere disegni e icone. Le equazioni si scrivono in LaTeX e si visualizzano in Cambria Math, se installato sul tuo dispositivo; altrimenti si usa STIX Two Math, un carattere per formule distribuito da GladOffice. La **Struttura…** di una mappa mentale o di un diagramma di flusso accetta testo Mermaid, e lì **Copia come Mermaid** ti dà il diagramma in quella forma."
+      "text": "La scheda **Inserisci** aggiunge tabelle, immagini, grafici, diagrammi SmartArt, mappe mentali, diagrammi di flusso, forme, WordArt, caselle di testo, capilettera, copertine, simboli, collegamenti, segnalibri e riferimenti incrociati. Dalla **Libreria di risorse SVG** puoi aggiungere disegni e icone. La scheda Progettazione tabella offre cinque stili pronti che rispettano le **Opzioni stile tabella** e formattano anche le righe aggiunte in seguito. Le equazioni si scrivono in LaTeX e si visualizzano in Cambria Math, se installato sul tuo dispositivo; altrimenti si usa STIX Two Math, un carattere per formule distribuito da GladOffice. La **Struttura…** di una mappa mentale o di un diagramma di flusso accetta testo Mermaid, e lì **Copia come Mermaid** ti dà il diagramma in quella forma."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistente AI",
-      "text": "Quando aggiungi la chiave del tuo fornitore di AI, compare l’assistente: può scrivere, tradurre, risolvere commenti e riassumere le revisioni. Le sue modifiche si annullano come le tue. Revisione › Traduci › **Traduci documento…** traduce l’intero documento in una nuova copia o nello stesso file, mantenendo layout e formattazione e usando il tuo elenco di termini. Anche un agente che esegui tu, come Claude Code o Codex, può lavorare sul documento aperto tramite MCP o la riga di comando. Rimuovi sfondo non richiede né l’assistente né un agente: il modello è integrato nell’app."
+      "text": "Quando aggiungi la chiave del tuo fornitore di AI, compare l’assistente: può scrivere, tradurre, risolvere commenti e riassumere le revisioni. Le sue modifiche si annullano come le tue. Revisione › Traduci › **Traduci documento…** traduce l’intero documento in una nuova copia o nello stesso file, mantenendo layout e formattazione. Con l’AI, la traduzione segue il tuo elenco di termini. Senza un fornitore di AI, il tuo dispositivo traduce tra le lingue indicate in [Configurare l’IA](guides/ai). Anche un agente che esegui tu, come Claude Code o Codex, può lavorare sul documento aperto tramite MCP o la riga di comando. Rimuovi sfondo non richiede né l’assistente né un agente: il modello è integrato nell’app."
     },
     {
       "glyph": "contact",
@@ -112,7 +112,7 @@
     {
       "h2": "Uso con altre app",
       "paragraphs": [
-        "Fai clic destro su un’immagine e scegli **Modifica immagine in una nuova scheda** per lavorarci in una scheda separata dell’[app Immagine](apps/image). Quando salvi, l’immagine aggiornata viene reinserita nel documento. Per le immagini SVG è disponibile anche **Modifica nell’editor Grafica vettoriale SVG**, che apre il disegno allo stesso modo nell’[app SVG](apps/svg)."
+        "Fai clic destro su un’immagine e scegli **Modifica immagine in una nuova scheda** per lavorarci in una scheda separata dell’[app Immagine](apps/image). Quando salvi, l’immagine aggiornata viene reinserita nel documento. Per le immagini SVG è disponibile anche **Modifica nell’editor Grafica vettoriale SVG**, che apre il disegno allo stesso modo nell’[app SVG](apps/svg). Nel menu File, **Pubblica come articolo…** pubblica il documento come articolo sul tuo sito. Vedi [Scrivere gli articoli di un sito web](guides/website-content)."
       ]
     },
     {

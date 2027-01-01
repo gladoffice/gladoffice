@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Scripts blijven uitgeschakeld",
-      "text": "Een script op het hoogste niveau van een SVG-bestand wordt bij de tekening bewaard, maar nooit in de editor uitgevoerd, en bij opslaan of exporteren wordt dat gemeld. **Weergave › Voorbeeld met script uitvoeren** speelt de tekening met het script af in een dialoogvenster. Net als het voorbeeld van de originele animatie komt dit voorbeeld van een aparte GladOffice-site: het kan niet bij de editorpagina of het netwerk en laadt afbeeldingen en lettertypen alleen uit het bestand zelf. Gebeurtenishandlers en scripts elders in een tekening worden bij het openen verwijderd, en de editor meldt dat."
+      "text": "Een script op het hoogste niveau van een SVG-bestand wordt bij de tekening bewaard, maar nooit in de editor uitgevoerd, en bij opslaan of exporteren wordt dat gemeld. **Weergave › Voorbeeld met script uitvoeren** speelt de tekening met het script af in een dialoogvenster. Net als het voorbeeld van de originele animatie komt dit voorbeeld van een aparte GladOffice-site: het kan niet bij de editorpagina of het netwerk en laadt afbeeldingen en lettertypen alleen uit het bestand zelf. **Weergave › Script als animatie opnemen** voert het script daar één keer uit en zet bewegende onderdelen om in lagen met sleutelframes. Zo beweegt de tekening ook zonder script. Van beweging die zich niet herhaalt, blijven de eerste 10 seconden behouden. Gebeurtenishandlers en scripts elders in een tekening worden bij het openen verwijderd, en de editor meldt dat."
     },
     {
       "glyph": "file-code",

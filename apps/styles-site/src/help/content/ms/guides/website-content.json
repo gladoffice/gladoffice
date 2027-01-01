@@ -1,0 +1,99 @@
+{
+  "title": "Tulis dan sunting artikel laman web anda di GitHub | GladOffice",
+  "description": "Sunting artikel dan gambar bagi laman web yang disimpan di GitHub dan dibina dengan GladOffice, Astro, Hugo atau Jekyll. Anda juga boleh menukar fail Word dan Markdown kepada artikel.",
+  "h1": "Tulis artikel laman web",
+  "lead": "Dengan **Kandungan tapak web**, anda boleh menyunting artikel dan gambar bagi mana-mana laman web yang failnya disimpan dalam repositori GitHub anda, termasuk laman yang direka dalam GladOffice. Untuk menerbitkan reka bentuk di web, lihat [Terbitkan laman web](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Sambungkan laman web sedia ada",
+      "steps": [
+        {
+          "title": "Buka Kandungan tapak web",
+          "text": "Dalam aplikasi [Laman Web & Apl](apps/site), pilih Fail › **Sambungkan tapak web…**, kemudian **Saya sudah ada tapak web**."
+        },
+        {
+          "title": "Sambung ke GitHub",
+          "text": "Dalam aplikasi web, tekan **Buka GitHub**, cipta token untuk repositori laman web ini dan tampalkan token itu. Dalam aplikasi desktop, tekan **Daftar masuk dengan GitHub**."
+        },
+        {
+          "title": "Pilih laman web anda",
+          "text": "Pilih laman web anda daripada senarai. Jika tiada, tekan **Tiada dalam senarai** dan masukkan namanya dalam format `owner/name`."
+        },
+        {
+          "title": "Sahkan artikel yang ditemui",
+          "text": "Bagi laman web yang belum disediakan, GladOffice menyenaraikan artikel yang ditemuinya. Buang tanda pada artikel yang anda tidak mahu sunting, kemudian tekan **Guna yang ini**. Pilihan anda disimpan sebagai `.pages.yml` dalam repositori. Fail lain kekal seperti sedia ada."
+        }
+      ],
+      "list": [
+        {
+          "text": "Ciri ini berfungsi dengan laman web yang menggunakan fail Markdown, seperti laman Astro, Hugo dan Jekyll. `.pages.yml` ialah format [Pages CMS](https://pagescms.org), jadi kedua-dua aplikasi boleh menyunting laman web yang sama."
+        },
+        {
+          "text": "Selepas laman web disambungkan pada peranti anda, kad **Kandungan laman web** muncul selepas Laman Web & Apl di Laman Utama. Klik kad itu untuk membukanya."
+        }
+      ]
+    },
+    {
+      "h2": "Mulakan laman web baharu dengan artikel",
+      "paragraphs": [
+        "Pada halaman yang sama, pilih **Tapak web baharu**, kemudian pilih Astro atau Hugo sebagai program untuk membina laman web. Seterusnya, pilih **Pilih templat** atau **Mulakan dengan halaman kosong**. Laman web dibuka dalam aplikasi Laman Web & Apl. Apabila reka bentuk sudah siap, terbitkannya ke repositori GitHub anda. Selepas itu, **Sunting artikel…** dalam dialog Terbitkan dan kad di Laman Utama akan membuka senarai artikelnya."
+      ]
+    },
+    {
+      "h2": "Tulis dan terbitkan artikel",
+      "list": [
+        {
+          "text": "**Artikel baharu** membuka halaman untuk mengisi tajuk, gambar muka depan dan teks. Tarikh, ringkasan dan alamat ada di sebelahnya, di bawah **Tetapan**."
+        },
+        {
+          "text": "**Terbitkan** menyiarkan artikel di laman web, **Kemas kini** menerbitkan perubahan selepas itu dan **Simpan draf** menyimpan artikel tanpa menerbitkannya. Setiap tindakan menyimpan perubahan dalam repositori anda. Perubahan muncul di laman web selepas laman dibina semula, biasanya dalam beberapa minit."
+        },
+        {
+          "text": "Apa yang anda taip disimpan secara automatik pada peranti anda dan ditandakan **Perubahan belum diterbitkan**. Teks itu hanya masuk ke dalam repositori apabila anda menyimpan. Dalam repositori awam, sesiapa sahaja boleh membaca draf yang disimpan."
+        },
+        {
+          "text": "Untuk laman web yang dibuat dengan GladOffice, **Pratonton** menunjukkan artikel dengan reka bentuk laman web itu semasa anda menaip."
+        },
+        {
+          "text": "**Media** menyimpan gambar laman web. Muat naik gambar baharu di situ, atau seret dan lepaskan atau tampal gambar ke dalam teks artikel."
+        },
+        {
+          "text": "Jika orang lain mengubah artikel itu sementara anda menyuntingnya, kedua-dua versi dipaparkan bersebelahan supaya anda boleh memilih satu. Artikel hanya ditulis ganti selepas anda membuat pilihan."
+        },
+        {
+          "text": "**Turunkan daripada tapak web** dalam menu artikel mengembalikan artikel yang diterbitkan kepada draf. **Versi terdahulu**, di bawah Alamat dan fail, membuka sejarah artikel di GitHub. Jika laman web tiada penanda draf, hanya Terbitkan dan Kemas kini tersedia."
+        }
+      ]
+    },
+    {
+      "h2": "Tukar fail kepada artikel",
+      "list": [
+        {
+          "text": "**Tambah daripada fail…** menjadikan setiap fail Word, `.odt`, `.rtf`, HTML atau Markdown yang anda pilih sebagai satu artikel. Tajuk, tarikh, perihalan dan gambar diambil daripada fail asal."
+        },
+        {
+          "text": "Sebelum menyimpan apa-apa, GladOffice menyenaraikan bagi setiap fail unsur yang tidak dapat dimasukkan ke dalam artikel, seperti komen, warna teks atau lajur. Selepas menyemak senarai itu, anda boleh menyimpan semua artikel sebagai draf atau menerbitkannya serentak."
+        },
+        {
+          "text": "Dalam [aplikasi Dokumen](apps/doc), Fail › **Terbitkan sebagai artikel…** melakukan perkara yang sama dengan dokumen yang terbuka, walaupun dokumen itu belum disimpan. Dokumen asal kekal seperti sedia ada."
+        }
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Di sini anda hanya boleh menyunting artikel, gambar dan fail data. Untuk mengubah reka bentuk yang dibuat dengan GladOffice, sunting dalam aplikasi Laman Web & Apl dan terbitkannya semula. Artikel anda akan kekal."
+        },
+        {
+          "text": "Artikel dalam AsciiDoc, Org atau reStructuredText tidak boleh disunting di sini."
+        },
+        {
+          "text": "GladOffice tidak boleh menghantar jemputan. Untuk menjemput orang lain, beri mereka akses kepada repositori di GitHub."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

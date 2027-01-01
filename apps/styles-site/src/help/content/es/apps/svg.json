@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Los scripts permanecen desactivados",
-      "text": "Un script situado en la raíz de un archivo SVG se conserva con el dibujo, pero nunca se ejecuta en el editor. Un aviso te lo recuerda al guardar o exportar. **Vista › Ejecutar vista previa del script** reproduce el dibujo con su script en un cuadro de diálogo. Al igual que la vista previa de la animación original, esta vista previa procede de otro sitio de GladOffice: no tiene acceso a la página del editor ni a la red y solo carga imágenes y fuentes incluidas en el propio archivo. Los controladores de eventos y los scripts situados en otras partes del dibujo se eliminan al abrirlo, y el editor te avisa."
+      "text": "Un script situado en la raíz de un archivo SVG se conserva con el dibujo, pero nunca se ejecuta en el editor. Un aviso lo recuerda al guardar o exportar. **Vista › Ejecutar vista previa del script** reproduce el dibujo con su script en un cuadro de diálogo. Al igual que la vista previa de la animación original, esta vista previa procede de otro sitio de GladOffice: no tiene acceso a la página del editor ni a la red y solo carga imágenes y fuentes incluidas en el propio archivo. **Ver › Grabar el script como animación** ejecuta el script una vez en esa vista previa y convierte los elementos que se mueven en capas con fotogramas clave. Así, el dibujo se anima sin el script. Si un movimiento no se repite, se conservan sus primeros 10 segundos. Los controladores de eventos y los scripts situados en otras partes del dibujo se eliminan al abrirlo, y el editor lo indica."
     },
     {
       "glyph": "file-code",

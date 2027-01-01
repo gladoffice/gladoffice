@@ -1,0 +1,99 @@
+{
+  "title": "Escreva e edite os artigos do seu site no GitHub | GladOffice",
+  "description": "Edite os artigos e as imagens de um site guardado no GitHub, criado com GladOffice, Astro, Hugo ou Jekyll, e transforme arquivos Word e Markdown em artigos.",
+  "h1": "Escrever os artigos de um site",
+  "lead": "**Conteúdo do site** permite editar artigos e imagens de um site cujos arquivos ficam no seu repositório do GitHub, mesmo que o design tenha sido feito fora do GladOffice. Para colocar um design no ar, consulte [Publicar um site](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Conectar um site existente",
+      "steps": [
+        {
+          "title": "Abrir Conteúdo do site",
+          "text": "No aplicativo [Site e aplicativo](apps/site), escolha Arquivo ` **Conectar um site…** e depois **Já tenho um site**."
+        },
+        {
+          "title": "Conectar ao GitHub",
+          "text": "No aplicativo web, clique em **Abrir o GitHub**, crie um token para o repositório do site e cole-o. No aplicativo para computador, clique em **Entrar com GitHub**."
+        },
+        {
+          "title": "Escolher seu site",
+          "text": "Escolha o site na lista. Se ele não aparecer, clique em **Não está na lista** e digite o nome no formato `owner/name`."
+        },
+        {
+          "title": "Confirmar os artigos encontrados",
+          "text": "Se o site ainda não tiver sido configurado, o GladOffice lista os artigos que encontrou. Desmarque os que você não quer editar e clique em **Usar estes**. A seleção é salva no repositório como `.pages.yml`. O restante fica como está."
+        }
+      ],
+      "list": [
+        {
+          "text": "A ferramenta aceita sites feitos de arquivos Markdown, como os de Astro, Hugo e Jekyll. O arquivo `.pages.yml` usa o formato do [Pages CMS](https://pagescms.org), então as duas ferramentas podem editar o mesmo site."
+        },
+        {
+          "text": "Quando o dispositivo já conhece um site, o cartão **Conteúdo do site** aparece na tela inicial depois de Site e aplicativo e permite abri-lo."
+        }
+      ]
+    },
+    {
+      "h2": "Criar um site com artigos",
+      "paragraphs": [
+        "Na mesma página, escolha **Novo site**, depois Astro ou Hugo para gerar o site, e **Escolher um modelo** ou **Começar com uma página em branco**. O site abre em Site e aplicativo. Quando o design estiver pronto, publique-o no seu repositório do GitHub. A partir daí, você pode abrir os artigos com **Editar artigos…** na caixa de diálogo de publicação ou pelo cartão na tela inicial."
+      ]
+    },
+    {
+      "h2": "Escrever e publicar um artigo",
+      "list": [
+        {
+          "text": "**Novo artigo** abre uma página para o título, a imagem de capa e o texto. Ao lado, em **Configurações**, ficam a data, o resumo e o endereço."
+        },
+        {
+          "text": "**Publicar** coloca o artigo no ar, **Atualizar** publica as alterações posteriores e **Salvar rascunho** salva o artigo sem publicá-lo. As três opções salvam no seu repositório. A alteração aparece assim que o site é gerado novamente, em geral após alguns minutos."
+        },
+        {
+          "text": "O que você digita é guardado automaticamente no seu dispositivo e marcado como **Alterações não publicadas**. Só entra no repositório quando você salva. Em um repositório público, qualquer pessoa pode ler os rascunhos salvos."
+        },
+        {
+          "text": "Em um site feito com GladOffice, **Visualizar** mostra o artigo com o design do site enquanto você digita."
+        },
+        {
+          "text": "**Mídia** reúne as imagens do site. Envie imagens novas por ali ou solte ou cole uma imagem no texto do artigo."
+        },
+        {
+          "text": "Se outra pessoa alterar o artigo nesse meio-tempo, as duas versões aparecem lado a lado para você escolher uma. Até lá, nada é sobrescrito."
+        },
+        {
+          "text": "**Tirar do site**, no menu do artigo, transforma um artigo publicado em rascunho. **Versões anteriores**, em Endereço e arquivo, abre o histórico no GitHub. Se o site não tiver um marcador de rascunho, só aparecem Publicar e Atualizar."
+        }
+      ]
+    },
+    {
+      "h2": "Transformar arquivos em artigos",
+      "list": [
+        {
+          "text": "**Adicionar de arquivos…** cria um artigo para cada arquivo escolhido: Word, `.odt`, `.rtf`, HTML ou Markdown. O título, a data, a descrição e as imagens vêm do arquivo."
+        },
+        {
+          "text": "Antes de salvar, você vê, para cada arquivo, o que o artigo não pode manter, como comentários, cores de texto ou colunas. Em seguida, salve todos como rascunhos ou publique-os juntos."
+        },
+        {
+          "text": "No [aplicativo Documento](apps/doc), Arquivo ` **Publicar como artigo…** faz o mesmo com o documento aberto, mesmo que você ainda não tenha salvado. O documento permanece como está."
+        }
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Você pode editar artigos, imagens e arquivos de dados. Para alterar um design criado no GladOffice, use Site e aplicativo e publique novamente. Seus artigos são preservados."
+        },
+        {
+          "text": "Artigos em AsciiDoc, Org ou reStructuredText não podem ser editados aqui."
+        },
+        {
+          "text": "Para convidar outras pessoas, dê acesso ao repositório no GitHub."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

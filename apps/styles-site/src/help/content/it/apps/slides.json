@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tabelle, grafici, SmartArt ed equazioni",
-      "text": "Inserisci tabelle e grafici, diagrammi SmartArt come Processo di base e Organigramma, mappe mentali, diagrammi di flusso ed equazioni digitate in LaTeX. Il pulsante **Crea un’infografica** di una tabella selezionata mette al suo posto un grafico, grandi cifre, una linea del tempo o delle schede, senza AI. Una mappa mentale o un diagramma di flusso può anche nascere da testo Mermaid, incollato nella sua **Struttura…**."
+      "text": "Inserisci tabelle e grafici, diagrammi SmartArt come Processo di base e Organigramma, mappe mentali, diagrammi di flusso ed equazioni digitate in LaTeX. Il pulsante **Crea un’infografica** di una tabella selezionata mette al suo posto un grafico, grandi cifre, una linea del tempo o delle schede, senza AI. Una mappa mentale o un diagramma di flusso può anche nascere da testo Mermaid, incollato nella sua **Struttura…**. In PowerPoint, la mappa mentale o il diagramma di flusso diventa un insieme di forme collegate da connettori. Se non ne cambi la disposizione in PowerPoint, qui si riapre come diagramma."
     },
     {
       "glyph": "layout-template",
@@ -107,7 +107,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistente AI e traduzione",
-      "text": "Con il tuo fornitore di AI collegato, l’assistente scrive bozze e modifica diapositive, e **Traduci documento…** crea una copia della presentazione in un’altra lingua, con layout, note e grafici. **Genera un’immagine…** nel pannello Elementi chiede un’immagine a OpenAI, Google Gemini o OpenRouter; quel fornitore riceve la tua descrizione e ti addebita il servizio."
+      "text": "Con il tuo fornitore di AI collegato, l’assistente scrive bozze e modifica diapositive. **Traduci documento…** crea una copia della presentazione in un’altra lingua, con layout, note e grafici. Il comando è disponibile anche senza un fornitore e in quel caso il tuo dispositivo esegue la traduzione. **Genera un’immagine…** nel pannello Elementi chiede un’immagine a OpenAI, Google Gemini o OpenRouter; quel fornitore riceve la tua descrizione e ti addebita il servizio."
     }
   ],
   "sections": [

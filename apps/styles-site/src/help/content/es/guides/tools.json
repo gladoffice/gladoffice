@@ -1,0 +1,143 @@
+{
+  "title": "Calculadora, códigos QR, husos horarios y festivos | GladOffice",
+  "description": "La página Herramientas de GladOffice reúne una calculadora, códigos QR, husos horarios, un temporizador, festivos y cálculo de fechas, herramientas de unidades y texto, y accesos directos para PDF e imágenes.",
+  "h1": "Herramientas",
+  "lead": "La página Herramientas ofrece siete utilidades para el día a día, conversión por lotes y accesos directos a las funciones de los editores para trabajar con archivos.",
+  "glyph": "layout-grid",
+  "sections": [
+    {
+      "h2": "Dónde encontrar las herramientas",
+      "list": [
+        {
+          "text": "**Herramientas** es la última tarjeta de Inicio. También pueden buscar cada herramienta por su nombre en **Comandos** (Ctrl+K, ⌘K en Mac)."
+        },
+        {
+          "text": "Cada herramienta tiene una dirección que pueden guardar como marcador, por ejemplo `gladoffice.com/#/tools/calculator`."
+        },
+        {
+          "text": "Lo que escriben en una herramienta se conserva mientras GladOffice sigue abierto, sin guardarse. Su dispositivo sí recuerda los temporizadores, las ciudades añadidas, las últimas unidades y el país o región que eligieron."
+        }
+      ]
+    },
+    {
+      "h2": "Trabajar con archivos",
+      "list": [
+        {
+          "text": "**Conversión por lotes** es la tarjeta más grande. En [Primeros pasos](guides/getting-started) se explica cómo funciona. Los archivos que suelten en cualquier lugar de la página Herramientas se añaden a su lista."
+        },
+        {
+          "text": "**Combinar PDF** les pide elegir archivos PDF y los reúne en un nuevo documento en la [aplicación PDF](apps/pdf)."
+        },
+        {
+          "text": "**Comprimir imágenes** abre Conversión por lotes con la conversión de imágenes a WebP ya seleccionada."
+        },
+        {
+          "text": "**Quitar fondo** y **Extraer texto de una imagen** les piden una imagen, la abren en la [aplicación Imagen](apps/image) y ejecutan allí la función."
+        },
+        {
+          "text": "**Transcribir una grabación** les pide un archivo de sonido, lo abre en la [aplicación Audio](apps/audio) y ejecuta **Transcribir voz…**."
+        }
+      ]
+    },
+    {
+      "h2": "Calculadora",
+      "list": [
+        {
+          "text": "La pestaña **Calculadora** calcula expresiones con paréntesis y porcentajes y muestra el resultado a medida que escriben. El cálculo es exacto: 0,1 + 0,2 da 0,3. Después de + o −, el porcentaje se calcula sobre la cantidad anterior, así que 200 + 10 % da 220."
+        },
+        {
+          "text": "Pulsen = o Entrar para conservar un resultado. **Últimos resultados** muestra los 20 más recientes. Hagan clic en uno para volver a usarlo."
+        },
+        {
+          "text": "**Porcentajes** calcula el porcentaje de una cantidad, qué porcentaje representa un número respecto de otro, la variación porcentual entre dos valores y el precio con un descuento aplicado."
+        },
+        {
+          "text": "**Préstamo** calcula la cuota mensual a partir del importe del préstamo, o el importe a partir de la cuota, y el total de intereses. Supone cuotas iguales al final de cada mes y sin comisiones. El cálculo de un banco puede variar un poco."
+        }
+      ]
+    },
+    {
+      "h2": "Código QR",
+      "list": [
+        {
+          "text": "**Crear** genera un código a medida que escriben un texto, una dirección web, los datos de una red Wi-Fi o un contacto. Guárdenlo como PNG o SVG, o copien la imagen."
+        },
+        {
+          "text": "Un código de Wi-Fi contiene la contraseña y cualquiera que escanee el código puede leerla."
+        },
+        {
+          "text": "**Corrección de errores** determina qué parte del código puede estar sucia o tapada, del 7 % al 30 %. Cuanto mayor sea el porcentaje, más denso será el código."
+        },
+        {
+          "text": "**Leer** detecta los códigos de una imagen que elijan, suelten o peguen. También puede leer uno con la cámara tras pulsar **Usar cámara**. La imagen de la cámara se queda en su dispositivo."
+        },
+        {
+          "text": "Las direcciones web de los códigos nunca se abren solas. La herramienta muestra primero, en letra grande, a qué sitio conducen realmente."
+        }
+      ]
+    },
+    {
+      "h2": "Husos horarios",
+      "list": [
+        {
+          "text": "**Husos horarios** muestra la hora de un mismo momento en varias ciudades, empezando por la suya. Para añadir otras, escriban una ciudad, un país o una región."
+        },
+        {
+          "text": "La hora se actualiza hasta que eligen una fecha u hora o mueven el control deslizante. **Ahora** vuelve a la hora actual. Si en una ciudad hay un cambio de hora en las dos semanas anteriores o posteriores a esa fecha, se indica."
+        },
+        {
+          "text": "Se destacan las horas que coinciden con la jornada laboral de todas las ciudades (de 9:00 a 18:00), para facilitar la búsqueda de una hora para una llamada. **Copiar la hora mostrada para cada ciudad** copia las horas como texto."
+        }
+      ]
+    },
+    {
+      "h2": "Temporizador",
+      "list": [
+        {
+          "text": "**Cuenta atrás** ejecuta varios temporizadores a la vez, hasta 99:59:59 cada uno. Mantienen el tiempo correcto si el equipo entra en suspensión o se recarga la página."
+        },
+        {
+          "text": "Al terminar suena una alerta, salvo si desactivan **Sonido al terminar**. **Notificación al terminar** avisa aunque GladOffice esté fuera de la vista. El navegador pide permiso primero. GladOffice debe seguir abierto en ambos casos."
+        },
+        {
+          "text": "**Cronómetro** mide hasta la centésima de segundo y muestra los tiempos de vuelta. **Pantalla completa** amplía al máximo la cuenta atrás o el cronómetro y mantiene la pantalla encendida mientras está en marcha."
+        }
+      ]
+    },
+    {
+      "h2": "Fechas y festivos",
+      "list": [
+        {
+          "text": "**Calendario** muestra un mes o un año con los festivos del **País o región** que elijan entre 247, además de los festivos propios de un estado o zona, cuando los haya."
+        },
+        {
+          "text": "En China continental, también indica los días laborables compensatorios que ya se hayan anunciado. Los festivos que dependen de la luna se marcan como aproximados, ya que la fecha aún puede variar alrededor de un día."
+        },
+        {
+          "text": "**Días entre fechas** calcula la diferencia entre dos fechas también en semanas, meses o días laborables, sin contar fines de semana ni festivos."
+        },
+        {
+          "text": "**Sumar o restar** indica la fecha que cae un número determinado de años, meses, semanas, días o días laborables antes o después de otra. **Edad** indica la edad en cualquier fecha y el próximo cumpleaños."
+        }
+      ]
+    },
+    {
+      "h2": "Unidades",
+      "paragraphs": [
+        "**Unidades** convierte longitudes, pesos, temperaturas, superficies, volúmenes, velocidades y cantidades de datos. Escriban en cualquiera de los dos lados y verán debajo la cantidad en todas las demás unidades del mismo tipo. Las medidas estadounidenses y británicas con el mismo nombre, como pintas o galones, se tratan como unidades distintas."
+      ]
+    },
+    {
+      "h2": "Texto",
+      "list": [
+        {
+          "text": "**Contar y editar** cuenta palabras, caracteres, oraciones, párrafos y líneas, y estima el tiempo de lectura. Sus botones cambian entre mayúsculas y minúsculas, ordenan las líneas, eliminan líneas vacías o duplicadas y recortan espacios sobrantes. **Deshacer** revierte cada cambio."
+        },
+        {
+          "text": "**Comparar** muestra dos textos línea por línea y marca las líneas y las palabras que difieren. Para comparar documentos de Word, usen Comparar en la [aplicación Documento](apps/doc)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/shortcuts", "guides/desktop"]
+}

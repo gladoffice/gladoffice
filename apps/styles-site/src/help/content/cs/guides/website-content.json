@@ -1,0 +1,99 @@
+{
+  "title": "Psaní a úpravy článků pro web na GitHubu | GladOffice",
+  "description": "Upravujte články a obrázky webu na GitHubu vytvořeného v GladOffice, Astro, Hugo nebo Jekyllu. Vytvářejte články ze souborů Word a Markdown.",
+  "h1": "Psaní článků pro web",
+  "lead": "V části **Obsah webu** můžete upravovat články a obrázky webu, jehož soubory máte v repozitáři na GitHubu, ať už jste web navrhli v GladOffice, nebo jinde. Pokud chcete návrh poprvé zveřejnit, podívejte se do průvodce [Publikování webu](guides/publish-website).",
+  "glyph": "pen-line",
+  "sections": [
+    {
+      "h2": "Připojení existujícího webu",
+      "steps": [
+        {
+          "title": "Otevřete obsah webu",
+          "text": "V aplikaci [Web a aplikace](apps/site) zvolte Soubor › **Připojit web…** a potom **Mám web**."
+        },
+        {
+          "title": "Připojte se ke GitHubu",
+          "text": "Ve webové aplikaci stiskněte **Otevřít GitHub**, vytvořte token pro repozitář tohoto webu a vložte ho. V počítačové aplikaci použijte tlačítko **Přihlásit se přes GitHub**."
+        },
+        {
+          "title": "Vyberte web",
+          "text": "Vyberte web ze seznamu. Pokud v něm chybí, stiskněte **V seznamu není** a zadejte název repozitáře ve tvaru `owner/name`."
+        },
+        {
+          "title": "Potvrďte nalezené články",
+          "text": "U dosud nenastaveného webu zobrazí GladOffice seznam nalezených článků. Zrušte zaškrtnutí těch, které nechcete upravovat, a stiskněte **Použít tyto**. Výběr se uloží do repozitáře jako `.pages.yml`. Nic dalšího se nezmění."
+        }
+      ],
+      "list": [
+        {
+          "text": "Tímto způsobem lze upravovat weby ze souborů Markdown, například vytvořené v Astro, Hugo nebo Jekyllu. Soubor `.pages.yml` používá [Pages CMS](https://pagescms.org), takže stejný web lze upravovat v obou programech."
+        },
+        {
+          "text": "Jakmile zařízení web zná, za kartou Web a aplikace se na domovské stránce objeví karta **Obsah webu**, která web otevře."
+        }
+      ]
+    },
+    {
+      "h2": "Vytvoření nového webu s články",
+      "paragraphs": [
+        "Na stejné stránce zvolte **Nový web**, jako nástroj pro sestavení webu vyberte Astro nebo Hugo a pak stiskněte **Vybrat šablonu** nebo **Začít s prázdnou stránkou**. Web se otevře v aplikaci Web a aplikace. Až bude návrh hotový, publikujte ho do svého repozitáře na GitHubu. K článkům se potom dostanete příkazem **Upravit články…** v dialogu publikování nebo kartou na domovské stránce."
+      ]
+    },
+    {
+      "h2": "Psaní a publikování článku",
+      "list": [
+        {
+          "text": "**Nový článek** otevře stránku pro název, titulní obrázek a text. Datum, shrnutí a adresu najdete vedle v části **Nastavení**."
+        },
+        {
+          "text": "**Publikovat** zveřejní článek na webu, **Aktualizovat** zveřejní pozdější změny a **Uložit koncept** článek ponechá mimo web. Všechny tři příkazy ukládají do repozitáře. Na webu se změna projeví po dalším sestavení, obvykle za několik minut."
+        },
+        {
+          "text": "Rozepsaný text se automaticky uchovává ve vašem zařízení a je označený jako **Nepublikované změny**. Do repozitáře se dostane až po uložení. Uložený koncept si ve veřejném repozitáři může přečíst kdokoli."
+        },
+        {
+          "text": "U webu vytvořeného v GladOffice zobrazuje **Náhled** článek ve vzhledu daného webu už během psaní."
+        },
+        {
+          "text": "V části **Média** najdete obrázky webu a můžete tam nahrávat nové. Obrázek můžete také přetáhnout nebo vložit přímo do textu článku."
+        },
+        {
+          "text": "Pokud mezitím článek změnil někdo jiný, uvidíte obě verze vedle sebe a jednu vyberete. Do té doby se nic nepřepíše."
+        },
+        {
+          "text": "Příkaz **Stáhnout z webu** v nabídce článku změní publikovaný článek zpět na koncept. Příkaz **Dřívější verze** v části Adresa a soubor otevře historii článku na GitHubu. U webů bez označení konceptu jsou k dispozici jen příkazy Publikovat a Aktualizovat."
+        }
+      ]
+    },
+    {
+      "h2": "Vytváření článků ze souborů",
+      "list": [
+        {
+          "text": "**Přidat ze souborů…** vytvoří článek z každého vybraného souboru Word, `.odt`, `.rtf`, HTML nebo Markdown. Název, datum, popis a obrázky převezme ze souboru."
+        },
+        {
+          "text": "Před uložením se u každého souboru zobrazí, co nelze do článku přenést, například komentáře, barvy textu nebo sloupce. Pak můžete všechny soubory uložit jako koncepty nebo je najednou publikovat."
+        },
+        {
+          "text": "V [aplikaci Dokument](apps/doc) totéž udělá příkaz Soubor › **Publikovat jako článek…** s otevřeným dokumentem, i když ještě není uložený. Dokument zůstane beze změny."
+        }
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "V části Obsah webu upravujete články, obrázky a datové soubory. Návrh webu vytvořený v GladOffice upravte v aplikaci Web a aplikace a znovu ho publikujte. Články zůstanou beze změny."
+        },
+        {
+          "text": "Články ve formátech AsciiDoc, Org a reStructuredText zde upravovat nelze."
+        },
+        {
+          "text": "Další uživatele z GladOffice pozvat nelze. Přístup k repozitáři jim udělte na GitHubu."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/publish-website", "guides/privacy", "guides/desktop"]
+}

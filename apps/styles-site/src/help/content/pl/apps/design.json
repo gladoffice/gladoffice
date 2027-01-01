@@ -103,12 +103,12 @@
     {
       "glyph": "sparkles",
       "title": "Asystent AI i generowane obrazy",
-      "text": "Gdy podłączysz własnego dostawcę AI, asystent może tworzyć i zmieniać projekt, a **Przetłumacz dokument…** robi kopię w innym języku. **Wygeneruj obraz…** rysuje obraz według twojego opisu za pomocą OpenAI, Google Gemini lub OpenRouter albo zmienia obraz w zaznaczonej ramce, który jest wtedy też wysyłany. Okno dialogowe podaje odbiorcę i informuje, że dostawca pobiera za to opłatę."
+      "text": "Gdy podłączysz własnego dostawcę AI, asystent może tworzyć i zmieniać projekt. Polecenie **Przetłumacz dokument…** obok elementów sterujących stroną tworzy kopię w innym języku. Tłumaczenie wykonuje twój dostawca lub samo urządzenie. Polecenie **Wygeneruj obraz…** tworzy obraz według twojego opisu za pomocą OpenAI, Google Gemini lub OpenRouter albo zmienia obraz w zaznaczonej ramce, który jest wtedy również wysyłany. Okno dialogowe podaje odbiorcę i informuje o opłacie pobieranej przez dostawcę."
     },
     {
       "glyph": "camera",
       "title": "Animowane zdjęcie",
-      "text": "Zaznacz zdjęcie i wybierz **Animowane zdjęcie**, aby poruszało się w pętli: woda faluje, chmury płyną, słońce świeci, a główny obiekt pozostaje nieruchomy. Zamaluj miejsca z wodą i niebem, pozwól, by poszukało ich polecenie **Wykryj** na twoim urządzeniu, albo użyj **Zaznacz w edytorze obrazów…**, aby oznaczyć je jego narzędziami zaznaczania. Ruch odtwarza się w pokazie oraz w wyeksportowanym wideo lub witrynie, a PowerPoint dostaje go jako zapętlone wideo; PNG, JPG i PDF zawierają nieruchome zdjęcie."
+      "text": "Zaznacz zdjęcie i wybierz **Animowane zdjęcie**, aby poruszało się w pętli: woda faluje, chmury płyną, słońce świeci, a główny obiekt pozostaje nieruchomy. Zamaluj obszary z wodą i niebem, użyj polecenia **Wykryj**, aby znaleźć je na twoim urządzeniu, lub użyj polecenia **Zaznacz w edytorze obrazów…**, aby oznaczyć je narzędziami zaznaczania. Włącz opcję **Głębokość**, aby obiekty na pierwszym planie poruszały się odrobinę bardziej niż te w oddali. Tryby pędzla **Blisko** i **Daleko** pozwalają poprawić wskazanie bliższych obszarów. Efekt widać podczas pokazu oraz w wyeksportowanym filmie lub witrynie. W PowerPoincie pojawia się jako zapętlony film. Pliki PNG, JPG i PDF zawierają nieruchome zdjęcie."
     }
   ],
   "sections": [

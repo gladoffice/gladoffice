@@ -92,7 +92,7 @@
     {
       "glyph": "languages",
       "title": "Tłumaczenie całego pliku PDF",
-      "text": "Po podłączeniu własnego dostawcy AI polecenie Recenzja › **Przetłumacz dokument…** wpisuje tekst w innym języku w te same miejsca, w nowej kopii lub w otwartym pliku. Okno dialogowe wymienia, co trzeba było zostawić bez zmian. Tekst trafia do twojego dostawcy."
+      "text": "Polecenie Recenzja › **Przetłumacz dokument…** umieszcza tekst w innym języku w tych samych miejscach, w nowej kopii lub w otwartym pliku. Okno dialogowe wskazuje, które elementy pozostały bez zmian. Jeśli w polu **Sposób tłumaczenia** wybierzesz AI, tekst trafi do twojego dostawcy. Jeśli wybierzesz **To urządzenie** lub nie masz dostawcy, tekst pozostanie na twoim komputerze. Języki obsługiwane przez tłumaczenie na urządzeniu wymieniono w przewodniku [Konfigurowanie AI](guides/ai)."
     }
   ],
   "sections": [
