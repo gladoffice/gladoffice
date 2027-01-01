@@ -99,6 +99,8 @@ export default {
   label_convert: 'Konversi massal',
   description_convert:
     'Konversi banyak file sekaligus: dokumen, spreadsheet, gambar, suara, dan lainnya',
+  convertCompress:
+    'Kompres gambar untuk memperkecil ukuran file. Atur kualitas dan ukuran di bawah, lalu simpan salinan yang sudah dikompres. File asli tetap seperti semula.',
   convertAddFiles: 'Tambah file…',
   convertFiles: 'File yang akan dikonversi',
   convertRemove: 'Hapus {name}',

@@ -98,6 +98,8 @@ export default {
   label_convert: 'Conversion par lot',
   description_convert:
     'Convertir plusieurs fichiers à la fois : documents, feuilles de calcul, images, son et plus encore',
+  convertCompress:
+    'Pour réduire le poids de vos images, réglez le paramètre « Qualité » et les dimensions ci-dessous, puis enregistrez des copies compressées. Vos fichiers d’origine restent intacts.',
   convertAddFiles: 'Ajouter des fichiers…',
   convertFiles: 'Fichiers à convertir',
   convertRemove: 'Retirer {name}',

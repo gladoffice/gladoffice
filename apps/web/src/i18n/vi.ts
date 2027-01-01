@@ -98,6 +98,8 @@ export default {
   label_convert: 'Chuyển đổi hàng loạt',
   description_convert:
     'Chuyển đổi nhiều tệp cùng lúc: tài liệu, bảng tính, hình ảnh, âm thanh và hơn thế nữa',
+  convertCompress:
+    'Giảm dung lượng hình ảnh. Đặt chất lượng và kích thước bên dưới, rồi lưu bản sao đã nén. Các tệp gốc được giữ nguyên.',
   convertAddFiles: 'Thêm tệp…',
   convertFiles: 'Các tệp cần chuyển đổi',
   convertRemove: 'Xóa {name}',

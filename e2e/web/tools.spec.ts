@@ -51,6 +51,62 @@ for (const [id, name] of Object.entries(tools))
     await expect(body).toBeVisible()
   })
 
+for (const lang of ['en', 'ar'])
+  test(`the rows of Files are full at every width (${lang})`, async ({ page }) => {
+    await page.goto(`/?lang=${lang}#/tools`)
+    const list = page.locator('ul.files')
+    await expect(list).toBeVisible()
+    for (const [width, columns] of [
+      [1440, 4],
+      [1000, 3],
+      [860, 3],
+      [640, 2],
+      [390, 1],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      const shape = await list.evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        const style = getComputedStyle(element)
+        const gap = Number.parseFloat(style.columnGap)
+        const tiles = [...element.children].map((tile) => tile.getBoundingClientRect())
+        return {
+          columns: style.gridTemplateColumns.split(' ').length,
+          // no hole: the tiles, each with the gap after it, cover the whole grid
+          empty: Math.round(
+            (box.width + gap) * (box.height + gap) -
+              tiles.reduce((sum, tile) => sum + (tile.width + gap) * (tile.height + gap), 0),
+          ),
+        }
+      })
+      expect(shape.columns, `${width} px`).toBe(columns)
+      expect(Math.abs(shape.empty), `${width} px`).toBeLessThan(200)
+    }
+  })
+
+test('Batch convert has the frame of the tools', async ({ page }) => {
+  const look = async (address: string) => {
+    await page.goto(`/?again#/${address}`)
+    const heading = page.locator('.tool > h1')
+    await expect(heading).toBeVisible()
+    return heading.evaluate((h1) => {
+      const frame = h1.parentElement!
+      const back = frame.querySelector('.tool-back')!
+      const { fontSize, fontWeight } = getComputedStyle(h1)
+      return {
+        fontSize,
+        fontWeight,
+        width: frame.clientWidth,
+        top: h1.getBoundingClientRect().top,
+        background: getComputedStyle(frame.parentElement!).backgroundColor,
+        back: [back.textContent, back.getAttribute('href'), back.getBoundingClientRect().top],
+      }
+    })
+  }
+  const tool = await look('tools/units')
+  await page.goto('about:blank')
+  expect(await look('convert')).toEqual(tool)
+})
+
 test("files dropped on the Tools page are in Batch convert's list", async ({ page }) => {
   await page.goto('/#/tools')
   // beside the tiles too, on a wide screen

@@ -97,6 +97,8 @@ export default {
   viewersOpenAsHex: 'فتح ملف بالنظام السداسي عشري',
   label_convert: 'تحويل دفعي',
   description_convert: 'تحويل ملفات كثيرة دفعة واحدة: مستندات وجداول بيانات وصور وصوت وغير ذلك',
+  convertCompress:
+    'لتقليل حجم الصور، اضبط الجودة والأبعاد أدناه ثم احفظ نسخًا مضغوطة. تبقى ملفاتك الأصلية كما هي.',
   convertAddFiles: 'إضافة ملفات…',
   convertFiles: 'الملفات المراد تحويلها',
   convertRemove: 'إزالة {name}',

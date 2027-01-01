@@ -96,6 +96,8 @@ export default {
   viewersOpenAsHex: 'เปิดไฟล์เป็นเลขฐานสิบหก',
   label_convert: 'แปลงเป็นชุด',
   description_convert: 'แปลงหลายไฟล์พร้อมกัน: เอกสาร สเปรดชีต รูปภาพ เสียง และอื่น ๆ',
+  convertCompress:
+    'บีบอัดรูปภาพให้มีขนาดเล็กลง ตั้งค่าคุณภาพและขนาดด้านล่าง แล้วบันทึกสำเนาที่บีบอัดแล้ว ไฟล์ต้นฉบับจะยังคงเดิม',
   convertAddFiles: 'เพิ่มไฟล์…',
   convertFiles: 'ไฟล์ที่จะแปลง',
   convertRemove: 'ลบ {name}',

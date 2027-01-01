@@ -97,6 +97,8 @@ export default {
   viewersOpenAsHex: 'Otevřít soubor jako hex',
   label_convert: 'Hromadný převod',
   description_convert: 'Převod mnoha souborů najednou: dokumenty, tabulky, obrázky, zvuk a další',
+  convertCompress:
+    'Pomocí voleb „Kvalita“ a „Změnit velikost“ níže zmenšete obrázky a uložte komprimované kopie. Původní soubory zůstanou beze změny.',
   convertAddFiles: 'Přidat soubory…',
   convertFiles: 'Soubory k převodu',
   convertRemove: 'Odebrat {name}',

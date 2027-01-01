@@ -247,7 +247,7 @@
     width: fit-content;
     margin: 0 0 6px;
     padding-inline: 2px;
-    background: var(--gladoffice-home);
+    background: var(--surface);
     color: var(--text-secondary);
     font-size: 12px;
     font-weight: 600;

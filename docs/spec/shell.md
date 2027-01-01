@@ -2990,13 +2990,13 @@ hidden if it was`, `a layout saved before Tools gets it after Other viewers/edit
 
 - **Reached** from the largest tile of Tools, files dropped there, and "Batch convert"
   (`label_convert`) in the command palette; until 2027-01-01 it had a card of its own.
-- **The page** (`#/convert`; conversions.md, 10): shown in Home's place like the Other viewers
-  page, with a link back to Tools and the heading "Batch convert"; its component, runner and
+- **The page** (`#/convert`; conversions.md, 10): shown in Home's place, in the frame of the tools
+  (tools.md, 1) with the heading "Batch convert"; its component, runner and
   data load the first time it opens. Its address follows the links-to-routes rule: the tile is an
   `<a href="#/convert">` handled in-app only for an unmodified primary click (`plainClick`).
 - **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
   `to` preselects One format for all with that target, `from` limits Add files. Help
-  pages link to it.
+  pages link to it. With `&quality=` it is Compress pictures (tools.md, 2).
 - **Recipes.** Use a recipe, the third choice under Convert to, and `#/convert?recipe=…`
   (conversions.md, 10.9).
 - **Path redirects on the main site** (as New links; owner, 2026-11-16): the exact path
@@ -3012,8 +3012,8 @@ hidden if it was`, `a layout saved before Tools gets it after Other viewers/edit
   exact-path matching), the deploy check and the service worker's offline navigation do the
   same (`apps/web/STATIC-HOSTING.md`).
 - **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
-- Tests: `the command palette offers Tools, Batch convert, every tool and every shortcut`
-  (`apps/web/tests/components/command-palette.test.ts`), `the page starts with the files dropped on the
+- Tests: `the command palette offers Tools, Batch convert, every tool and every shortcut` and `the command palette
+finds the tools by what people type, best first` (`apps/web/tests/components/command-palette.test.ts`), `the page starts with the files dropped on the
 Tools page, once`, `the way back leads to Tools` (`apps/web/tests/components/convert-page.test.ts`), `the convert
 route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
   `/convert and /viewers redirect to their hash routes with the query, /convert/ files do

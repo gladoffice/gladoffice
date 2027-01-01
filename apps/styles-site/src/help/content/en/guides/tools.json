@@ -9,7 +9,7 @@
       "h2": "Find the tools",
       "list": [
         {
-          "text": "**Tools** is the last card on Home. **Commands** (Ctrl+K, ⌘K on a Mac) also finds each tool by its name.",
+          "text": "**Tools** is the last card on Home. **Commands** (Ctrl+K, ⌘K on a Mac) also finds each tool, by its name or by what you need, such as “stopwatch” or “loan”.",
           "src": ["docs/spec/shell.md › Tools card", "docs/spec/tools.md › 1. The page (Commands)"]
         },
         {
@@ -43,7 +43,7 @@
           "src": ["docs/spec/tools.md › 2. Shortcuts", "apps/web/src/tools/shortcuts.ts mergePdfs"]
         },
         {
-          "text": "**Compress pictures** opens Batch convert, set to turn pictures into WebP.",
+          "text": "**Compress pictures** opens Batch convert, set to save smaller copies of your pictures as WebP. Set **Quality** and **Resize**, then add the pictures.",
           "src": ["docs/spec/tools.md › 2. Shortcuts", "apps/web/src/tools/shortcuts.ts shortcuts"]
         },
         {

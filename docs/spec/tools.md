@@ -15,14 +15,17 @@ tools.
   tool itself writes there leaves it as it is.
 - **Home's card** is in [shell.md](shell.md), Tools card.
 - **Files:** Batch convert as the largest tile, then the shortcuts (2). Files dropped anywhere on the
-  page go to Batch convert's list (`lib/handed-files.ts`).
+  page go to Batch convert's list (`lib/handed-files.ts`). The rows are full at every width (decision 2027-01-01): of
+  four columns Batch convert takes three with a shortcut beside it; of three, two columns and two rows; of two it has a
+  row to itself, and so has the last shortcut.
 - **Everyday:** Calculator, QR code, Time zones, Timer, Dates, Units, Text, in the order of
   `apps/web/src/tools/registry.ts`, each with a line of what it does.
 - **Tiles are links** with their address; only a plain click is handled in the app.
 - **A tool** stands in the same frame (`ToolFrame.svelte`): the way back to Tools, its name as the heading,
   then the tool. Its name is the browser tab's title. Opened from its tile it has the focus on its heading,
   the calculator on its line, to type at once;
-  the way back gives the tile the focus. A tool that fails to load says so in the frame.
+  the way back gives the tile the focus. A tool that fails to load says so in the frame. Batch convert stands in the
+  same frame and has its width, background, heading and way back (decision 2027-01-01).
 - **What is typed stays** for as long as the page is open: a look at a document, another tool or another tab of a tool
   loses nothing, in Text not even what can be taken back. It is kept in memory alone, never stored (`kept.svelte.ts`).
   Typed numbers change their form with the interface language, never their value: `1.234` of English is `1,234` in
@@ -32,6 +35,12 @@ tools.
 - **Commands.** The command palette ([shell.md](shell.md), Command palette) has Tools, Batch convert, every
   tool and every shortcut. The shell fetches the palette on every visit, so the tools' names load when it
   opens (`apps/web/tests/shell-first-load.test.ts`).
+- **Search words.** The palette finds each of them, Batch convert too, by what people type: "stopwatch", "holiday",
+  "percent", "world clock" (decision 2027-01-01). `words_<id>` in `apps/web/src/tools/locales/` is one list a tool,
+  separated by commas and never shown. In each language it holds what its speakers type for the tool, not a translation
+  of the English list. With the names the palette loads the ranking of every search
+  ([command-search.md](command-search.md), Ranking), so a name goes before a search word, a whole search word before a
+  part of some other name ("age" gives Dates, not the languages), and equals stay in the palette's order.
 - **One look.** `tools.css` has the classes all tools are made of (fields, rows, panels, results, notes,
   buttons, tabs): 15 px text, controls of 40 px, 44 px for a finger, a page of 688 px or, for Time zones,
   Dates and Text, 1,088 px.
@@ -45,11 +54,14 @@ Not in it (decision 2027-01-01): a password generator, a Pomodoro timer, currenc
 | Tile                  | What it does                                                                   |
 | --------------------- | ------------------------------------------------------------------------------ |
 | Merge PDFs            | asks for PDF files and opens one new PDF of them in the PDF editor             |
-| Compress pictures     | Batch convert, to WebP, for pictures                                           |
+| Compress pictures     | Batch convert, to WebP at quality 80, for pictures                             |
 | Remove background     | asks for a picture, opens it in the Image editor and presses Remove background |
 | Text from a picture   | asks for a picture, opens it in the Image editor and presses Recognise text    |
 | Text from a recording | asks for a sound file, opens it in the Audio editor and presses Transcribe     |
 
+- Compress pictures is Batch convert with a quality in its address ([conversions.md](conversions.md), 10.4): the page says
+  that it makes pictures smaller and shows Quality and Resize before a file is there. 80 makes about half of a photo's
+  JPEG, where the 90 that Batch convert starts with saves a quarter to a third.
 - The function is pressed through the editor's command search once the editor offers it
   ([command-search.md](command-search.md), The shell may press one), for up to a minute; a tab that is
   closed or left before that is left alone, and so is everything when the file picker is closed.
@@ -340,4 +352,5 @@ whose picker is closed leaves the editor in front alone`.
 
 `e2e/web/tools.spec.ts`: `Home's Tools card opens the page, and the way back leads Home`; `every tool opens from its
 tile and from its address`; `files dropped on the Tools page are in Batch convert's list`; `Merge PDFs opens one PDF of
-the picked files`; `Remove background opens the picture with its background tool`.
+the picked files`; `Remove background opens the picture with its background tool`; `the rows of Files are full at every
+width` (also right to left); `Batch convert has the frame of the tools`.

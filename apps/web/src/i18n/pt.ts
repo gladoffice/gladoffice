@@ -98,6 +98,8 @@ export default {
   label_convert: 'Conversão em lote',
   description_convert:
     'Converta muitos arquivos de uma só vez: documentos, planilhas, imagens, áudio e mais',
+  convertCompress:
+    'Para reduzir o tamanho das imagens, ajuste a opção “Qualidade” e as dimensões abaixo e salve cópias compactadas. Os arquivos originais são preservados.',
   convertAddFiles: 'Adicionar arquivos…',
   convertFiles: 'Arquivos a converter',
   convertRemove: 'Remover {name}',

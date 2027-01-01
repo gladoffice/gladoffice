@@ -7,7 +7,7 @@
   import { cloudHere } from '../cloud/here'
   import { homeCategories } from '../file-kind'
   import { nativeLanguageNames } from '../language'
-  import { t } from '../i18n/runtime.svelte'
+  import { currentLang, t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
   import { theme, toggleTheme } from '../lib/theme.svelte'
   import {
@@ -30,6 +30,8 @@
   interface Command {
     id: string
     label: string
+    /** what people type for it, separated by commas */
+    words?: string
     run(): void
   }
 
@@ -68,11 +70,15 @@
       ...pageCards()
         .filter((card) => 'palette' in card)
         .map((card) => page(card.id, t(`label_${card.id}`))),
-      page('convert', t('label_convert')),
-      ...(everyday?.tools ?? []).map(({ id }) => page('tools', everyday!.t(`tool_${id}`), id)),
+      { ...page('convert', t('label_convert')), words: everyday?.t('words_convert') },
+      ...(everyday?.tools ?? []).map(({ id }) => ({
+        ...page('tools', everyday!.t(`tool_${id}`), id),
+        words: everyday!.t(`words_${id}`),
+      })),
       ...(everyday?.shortcuts ?? []).map((shortcut) => ({
         id: `tool-${shortcut.id}`,
         label: everyday!.t(`short_${shortcut.id}`),
+        words: everyday!.t(`words_${shortcut.id}`),
         run: () => ('run' in shortcut ? void shortcut.run() : void (location.hash = shortcut.href)),
       })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
@@ -138,6 +144,7 @@
   })
   const matches = $derived.by(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    if (words.length && everyday) return everyday.findCommands(commands, query, currentLang())
     return commands.filter((command) =>
       words.every((word) => command.label.toLowerCase().includes(word)),
     )

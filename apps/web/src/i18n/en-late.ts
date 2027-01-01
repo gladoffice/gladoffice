@@ -9,6 +9,8 @@ import { en, type ShellStrings } from './en'
 export const enLate = {
   backToHome: 'Back to Home',
   viewersOpenAsHex: 'Open a file as hex',
+  convertCompress:
+    'Makes pictures smaller: set the quality and the size below, and save compressed copies. Your original files stay as they are.',
   convertAddFiles: 'Add files…',
   convertFiles: 'Files to convert',
   convertRemove: 'Remove {name}',

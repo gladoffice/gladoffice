@@ -3,27 +3,24 @@
   import '@gladoffice/ui/form-controls.css'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ArrowLeft } from 'lucide'
-  import { messageForError } from '../file-kind'
-  import type { Tool } from './registry'
+  import type { Snippet } from 'svelte'
   import { t } from './strings'
   import './tools.css'
 
-  /** What every tool stands in: the way back, its name, and the tool itself (docs/spec/tools.md) */
-  let { tool }: { tool: Tool } = $props()
-
-  const loaded = $derived(tool.load())
+  /**
+   * What every tool and Batch convert stand in: the way back, the name, and the tool itself
+   * (docs/spec/tools.md). It stands in a `.tools-page`, which scrolls.
+   */
+  let {
+    id,
+    name,
+    wide = false,
+    children,
+  }: { id: string; name: string; wide?: boolean; children: Snippet } = $props()
 </script>
 
-<section
-  class={['tool', 'gladoffice-form', 'wide' in tool && 'wide']}
-  aria-labelledby="tool-title"
-  data-tool={tool.id}
->
+<section class={['tool', 'gladoffice-form', { wide }]} aria-labelledby="tool-title" data-tool={id}>
   <a class="tool-back" href="#/tools"><Icon icon={ArrowLeft} size={16} mirrors />{t('title')}</a>
-  <h1 id="tool-title" tabindex="-1">{t(`tool_${tool.id}`)}</h1>
-  {#await loaded then { default: Body }}
-    <Body />
-  {:catch error}
-    <p class="tool-failure" role="alert">{t('failed', { error: messageForError(error) })}</p>
-  {/await}
+  <h1 id="tool-title" tabindex="-1">{name}</h1>
+  {@render children()}
 </section>

@@ -96,6 +96,8 @@ export default {
   viewersOpenAsHex: 'פתיחת קובץ בהקסדצימלי',
   label_convert: 'המרה בכמות',
   description_convert: 'המרת קבצים רבים בבת אחת: מסמכים, גיליונות, תמונות, אודיו ועוד',
+  convertCompress:
+    'כדי להקטין את התמונות, הגדירו את האיכות ואת הגודל למטה ושמרו עותקים דחוסים. הקבצים המקוריים יישארו כפי שהם.',
   convertAddFiles: 'הוספת קבצים…',
   convertFiles: 'קבצים להמרה',
   convertRemove: 'הסרת {name}',

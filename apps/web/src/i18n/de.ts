@@ -98,6 +98,8 @@ export default {
   label_convert: 'Stapelkonvertierung',
   description_convert:
     'Viele Dateien auf einmal konvertieren: Dokumente, Tabellen, Bilder, Audio und mehr',
+  convertCompress:
+    'Komprimieren Sie Bilder, um die Dateigröße zu verringern. Passen Sie unten die Einstellungen „Qualität“ und „Größe ändern“ an und speichern Sie komprimierte Kopien. Die Originaldateien bleiben unverändert.',
   convertAddFiles: 'Dateien hinzufügen…',
   convertFiles: 'Zu konvertierende Dateien',
   convertRemove: '{name} entfernen',

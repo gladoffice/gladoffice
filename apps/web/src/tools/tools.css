@@ -2,6 +2,12 @@
 /* The one look of all tools (docs/spec/tools.md, Look). A tool takes these classes first and adds
    its own styles only for what is its own. */
 
+/* what the Tools page, a tool and Batch convert scroll in */
+.tools-page {
+  height: 100%;
+  overflow: auto;
+  background: var(--surface);
+}
 .tool {
   --accent: var(--kind-convert-accent);
   --accent-dark: var(--kind-convert-accent-hover);
