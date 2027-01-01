@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { CITIES } from '@gladoffice/geo/cities'
 import { findPlaces, isZone, loadPlaces, offsetAt } from '../../src/zones'
 import { CITY_ZONES } from '../../src/zones/city-zones'
-import { CAPITALS, LARGEST, WITHOUT_NAMES } from './large-cities'
+import { CAPITALS, EXPECTED, LARGEST } from './large-cities'
 
 /** a partial match, such as Salvador's San Salvador, is another city */
 const findsByName = (city: string, typed: string) =>
@@ -72,12 +72,12 @@ describe('the cities of our table', () => {
 })
 
 describe('the search', () => {
-  it('finds every capital and the hundred largest cities, but those without names', async () => {
+  it('finds every capital, the hundred largest cities and others a person expects, by name and first', async () => {
     const places = await loadPlaces('en')
-    const missing = [...CAPITALS, ...LARGEST].filter(
-      (name) => !findPlaces(places, name).some((place) => findsByName(place.city, name)),
+    const missing = [...CAPITALS, ...LARGEST, ...EXPECTED].filter(
+      (name) => !findsByName(findPlaces(places, name)[0]?.city ?? '', name),
     )
-    expect(missing).toEqual(WITHOUT_NAMES)
+    expect(missing).toEqual([])
   })
 
   const first = async (lang: Lang, typed: string, count = 1) =>
@@ -91,7 +91,7 @@ describe('the search', () => {
     expect(await first('de', 'japan')).toEqual(['Asia/Tokyo'])
     expect(await first('ar', 'باريس')).toEqual(['Europe/Paris'])
     expect(await first('pt', 'sao paulo')).toEqual(['America/Sao_Paulo'])
-    expect(await first('en', 'harbin')).toEqual(['Asia/Shanghai'])
+    expect(await first('en', 'harbin')).toEqual(['Harbin'])
     expect(await first('zh', '北京')).toEqual(['Beijing'])
     expect(await first('zh', '旧金山')).toEqual(['San Francisco'])
     expect(await first('ru', 'мумбаи')).toEqual(['Mumbai'])
@@ -116,7 +116,7 @@ describe('the search', () => {
   ] as const)(
     'finds Mainland China, Hong Kong, Macau and Taiwan in %s by %s',
     async (lang, typed) => {
-      const zones = await first(lang, typed, 20)
+      const zones = await first(lang, typed, 6)
       expect(zones[0]).toBe('Beijing')
       for (const zone of ['Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei'])
         expect(zones).toContain(zone)

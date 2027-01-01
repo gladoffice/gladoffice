@@ -1414,7 +1414,7 @@ a CLI video shows the planets` (`packages/cli/tests/design-page-maps.test.ts`).
 - **City stops.** A stop's `globe` puts the camera over the first Earth at `lat`, `lon`,
   `alt` units above the surface (absent `0.6 × radius`), looking at the point, north up.
   `name` is the label the ops and the panel show. The city table (`packages/geo/src/cities.ts`,
-  about 250 capitals and large cities: English name, aliases, lat, lon; data from public
+  about 320 capitals and large cities: English name, aliases, lat, lon; data from public
   domain sources) is used by the panel's search and the ops, never by a runtime. The
   document keeps the stable English `name`; the panel lists, searches and shows a city by
   its name in the interface language (a set of its own, `packages/geo/src/city-names/`, one

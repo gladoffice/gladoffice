@@ -22,8 +22,8 @@ export interface Place {
 
 interface Entry extends Place {
   fields: RankFields
-  /** before the others of its country or region, when that is what was typed */
-  leads: boolean
+  /** how far before the others of its country or region, when that is what was typed */
+  leads: number
 }
 
 export interface Places {
@@ -79,7 +79,8 @@ export async function loadPlaces(lang: Lang): Promise<Places> {
   const zones = rows.map(([ids, code, main], at) => ({
     names: String(ids).split(' '),
     code: String(code),
-    main: !!main,
+    // a place with one zone is known by it, whatever CLDR says of it (Macau)
+    main: !!main || rows.filter((row) => row[1] === code).length === 1,
     city: names[at]!,
     english: inEnglish[at]!,
   }))
@@ -88,7 +89,7 @@ export async function loadPlaces(lang: Lang): Promise<Places> {
     code: string,
     inEnglish: string,
     others: readonly string[],
-    leads: boolean,
+    leads: number,
   ): Entry => {
     const region = code && regionName(code, lang)
     const en = normalize(inEnglish)
@@ -128,7 +129,7 @@ export async function loadPlaces(lang: Lang): Promise<Places> {
         code,
         name,
         city === own ? [...aliases, ...others] : aliases,
-        FIRST[code] ? FIRST[code] === name : city === own && zone.main,
+        FIRST[code] === name ? 2 : Number(city === own && zone.main),
       )
       if (city === own) named = place
       all.push(place)
@@ -140,7 +141,7 @@ export async function loadPlaces(lang: Lang): Promise<Places> {
         zone.code,
         zone.english,
         others,
-        zone.main && !FIRST[zone.code],
+        Number(zone.main),
       )
       all.push(named)
     }
@@ -158,5 +159,5 @@ export async function loadPlaces(lang: Lang): Promise<Places> {
 export const findPlaces = (places: Places, typed: string): Place[] =>
   rank(places.all, typed, ({ fields }) => fields, {
     lang: places.lang,
-    first: ({ leads, region }) => leads && normalize(region).includes(normalize(typed)),
+    first: ({ leads, fields }) => (fields.context?.includes(normalize(typed)) ? leads : 0),
   })

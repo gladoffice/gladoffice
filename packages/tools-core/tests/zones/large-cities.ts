@@ -32,9 +32,10 @@ export const LARGEST = (
   'Busan|San Francisco|Johannesburg|Berlin|Algiers'
 ).split('|')
 
-/** those that neither our table nor CLDR names in all languages: their country finds their time */
-export const WITHOUT_NAMES = (
-  'Wuhan|Tianjin|Hyderabad|Amaravati|Belo Horizonte|Philadelphia|Ahmedabad|Howrah|Dallas|Shenyang|Pune|Chattogram|' +
-  'Dongguan|Atlanta|Houston|Guadalajara|Chengdu|Xi’an|Porto Alegre|New Taipei|Surat|Hechi|Yokohama|Nanjing|Guiyang|' +
-  'Harbin|Zhangzhou|Salvador'
+/** others a person expects at once */
+export const EXPECTED = (
+  'Hangzhou|Suzhou|Qingdao|Changsha|Zhengzhou|Jinan|Dalian|Xiamen|Kunming|Kaohsiung|Taichung|Kobe|Nagoya|Fukuoka|' +
+  'Sapporo|San Diego|Austin|Las Vegas|Minneapolis|Portland|Edmonton|Calgary|Birmingham|Manchester|Edinburgh|Lyon|' +
+  'Marseille|Cologne|Stuttgart|Turin|Naples|Valencia|Seville|Porto|Gothenburg|Krakow|Kazan|Novosibirsk|Izmir|Brisbane|' +
+  'Perth|Adelaide'
 ).split('|')
