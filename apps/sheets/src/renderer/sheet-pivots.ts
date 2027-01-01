@@ -58,17 +58,21 @@ export const sheetPivots = (state: LazyWorkbookState, sheetId: string): SheetPiv
   })),
 ]
 
-/** The cells of the sheet that are a PivotTable's, which only the PivotTable changes. */
-export function pivotAreas(state: LazyWorkbookState, sheetId: string): FileSheet['pivotRanges'] {
-  const sheet = sheetOf(state, sheetId)
-  const gone = (sheet?.pivotTables ?? [])
-    .filter(({ path }) => state.editJournal.pivotRemovals.has(path))
-    .map(({ outputRef }) => outputRef)
-  return [
-    ...(sheet?.pivotRanges ?? []).filter((area) => !gone.includes(areaText(area))),
-    ...newPivots(state, sheetId).map(({ location }) => location),
-  ]
+/** The areas of the file's PivotTables but those deleted, which stay where they were for Undo. */
+function fileAreas(state: LazyWorkbookState, sheet: FileSheet | undefined) {
+  const left = new Set(filePivots(state, sheet).map(({ outputRef }) => outputRef))
+  const gone = new Set((sheet?.pivotTables ?? []).map(({ outputRef }) => outputRef))
+  return (sheet?.pivotRanges ?? []).filter((area) => {
+    const ref = areaText(area)
+    return left.has(ref) || !gone.has(ref)
+  })
 }
+
+/** The cells of the sheet that are a PivotTable's, which only the PivotTable changes. */
+export const pivotAreas = (state: LazyWorkbookState, sheetId: string): FileSheet['pivotRanges'] => [
+  ...fileAreas(state, sheetOf(state, sheetId)),
+  ...newPivots(state, sheetId).map(({ location }) => location),
+]
 
 /** Whether a command clears or sorts cells of a PivotTable. As in Excel, a whole one can be cleared. */
 export function changesPivotCells(
@@ -249,8 +253,8 @@ export function movePivotSources(
   changePivotAdds(state, moved)
   const sheet = sheetOf(state, sheetId)
   if (!sheet) return
-  for (const range of sheet.pivotRanges) Object.assign(range, shift(range))
-  for (const pivot of sheet.pivotTables) {
+  for (const range of fileAreas(state, sheet)) Object.assign(range, shift(range))
+  for (const pivot of filePivots(state, sheet)) {
     const outputRef = areaText(shift(parseRange(pivot.outputRef)))
     pivot.outputRef = outputRef
     const definition = state.pivotDefinitions.get(pivot.path)

@@ -239,12 +239,12 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         .finally(() => (fieldsMayGo = false))
       return
     }
-    if (changesPivotCells(runtime, state, event)) {
+    const cleared = pivotsCleared(runtime, state, event)
+    if (cleared.held || changesPivotCells(runtime, state, event)) {
       event.cancel = true
       setMessage(t('appPivotCellNoEdit'))
       return
     }
-    const cleared = pivotsCleared(runtime, state, event)
     if (cleared.pivots.length > 0) {
       // once they are out, the command finds only cells
       event.cancel = true

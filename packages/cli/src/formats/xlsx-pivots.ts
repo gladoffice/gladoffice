@@ -34,13 +34,13 @@ export function takePivot(
     )
   }
   const [pivot] = pivots.splice(at, 1)
-  const area = now(pivot!.range)
-  return {
-    removed: { sheetId, name: pivot!.name },
-    clear: area
-      ? [{ op: 'clearRange', sheetId, range: areaText(area), __index: op.__index as number }]
-      : [],
-  }
+  const { path, cells } = pivot!.stored!
+  const clear = cells.flatMap((cell) => {
+    const area = now(cell)
+    if (!area) return []
+    return { op: 'clearRange', sheetId, range: areaText(area), __index: op.__index as number }
+  })
+  return { path, name: pivot!.name, clear }
 }
 
 /** Why an op may not clear these cells: they are a PivotTable's. */

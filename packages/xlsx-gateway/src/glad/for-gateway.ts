@@ -52,5 +52,5 @@ export {
   type CanonicalSource,
 } from './save-hooks'
 export { PartNames, removePartOverrides } from './xlsx-part-names'
-export { removePivots, type SheetPivotRemoval } from './pivot-remove'
+export { withoutPivots } from './pivot-remove'
 export { applyTableGrowth, type SheetTableGrowth } from './table-growth'

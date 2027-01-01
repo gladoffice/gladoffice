@@ -325,7 +325,7 @@ export async function runWorkbookDsl(
   const copies = new Map<object, ReturnType<typeof tableRowCopies>>()
   const tables = fileTables(meta.tables, idByName)
   const noops: DslOutcome['noops'] = []
-  const pivotRemovals: ReturnType<typeof takePivot>['removed'][] = []
+  const pivotRemovals: string[] = []
   const rejected = (index: number, op: string, err: unknown): never => {
     const message = describeError(err)
     throw new CliError(
@@ -423,10 +423,10 @@ export async function runWorkbookDsl(
       shiftBounds(area, shiftsAfter(ops, -1, normalized.sheetId))
     if (normalized.op === 'deletePivot') {
       try {
-        const { removed, clear } = takePivot(normalized, sheetName, meta.sheets, pivotNow)
-        pivotRemovals.push(removed)
+        const { path, name, clear } = takePivot(normalized, sheetName, meta.sheets, pivotNow)
+        pivotRemovals.push(path)
         expanded = clear
-        labels.push(`delete PivotTable "${removed.name}"`)
+        labels.push(`delete PivotTable "${name}"`)
       } catch (err) {
         rejected(index, normalized.op, err)
       }
@@ -934,10 +934,7 @@ export async function runWorkbookDsl(
         true,
       ),
   })
-  // a sheet the batch deletes takes its PivotTables along
-  gateway.pivotRemovals = pivotRemovals.flatMap(({ sheetId, name }) =>
-    namesById.has(sheetId) ? [{ sheetName: namesById.get(sheetId)!, name }] : [],
-  )
+  gateway.pivotRemovals = pivotRemovals
   for (const { sheetName, ops: hiddenOps } of gateway.hiddenOps) {
     for (const op of hiddenOps) push(sheetName, op)
   }

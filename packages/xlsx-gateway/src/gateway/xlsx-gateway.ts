@@ -116,7 +116,6 @@ import type {
   CfKeptRule,
   ShownCfRules,
   CanonicalSource,
-  SheetPivotRemoval,
   SheetTableGrowth,
 } from '../glad/for-gateway'
 import { GLAD } from '../glad/switch'
@@ -1159,7 +1158,8 @@ export async function planCellEditsToXlsx(
   // GladOffice: rows and columns a table gains at its edges, and a table made a plain range
   // while its sheet's rows move (glad/table-growth.ts)
   tableGrowth: readonly SheetTableGrowth[] = [],
-  pivotRemovals: readonly SheetPivotRemoval[] = [],
+  /** the parts of the PivotTables that go */
+  pivotRemovals: readonly string[] = [],
 ): Promise<MutationPlan> {
   // A pending pivot pins final coordinates for its source and output; shifts
   // on either sheet, and sheet renames (worksheetSource@sheet), would desync
@@ -1265,7 +1265,9 @@ export async function planCellEditsToXlsx(
     brokenLinks: externalLinkOps?.broken ?? [],
     tableGrowth,
   }
-  const given = source
+  // the rest of the save never sees the PivotTables it deletes (glad/pivot-remove.ts)
+  const cut = await ours.withoutPivots(source, pivotRemovals, (from) => new PackageEditor(from))
+  const given = cut.source
   source = await ours.requestedSource(given, request)
   // the renames run first, in beforeSave, and all below names sheets by final names
   if (sheetPlan !== undefined) sheetPlan = { ...sheetPlan, renames: [] }
@@ -1300,7 +1302,6 @@ export async function planCellEditsToXlsx(
   const pkg = new PackageEditor(source)
   const touchedEntries = new Set<string>()
   await ours.beforeSave(pkg, request, touchedEntries)
-  await ours.removePivots(pkg, pivotRemovals, touchedEntries)
 
   // Added sheets get their parts up front so cell edits, structural ops, and
   // the cross-sheet scan below all see them. Duplicates are seeded from the
@@ -1896,6 +1897,8 @@ export async function planCellEditsToXlsx(
   // Recomputed pivots: their output cells were saved as ordinary edits above;
   // flag the caches so Excel rebuilds them from the same source on open.
   for (const cachePath of pivotCacheRefreshPaths) {
+    // refreshed, and then deleted with its PivotTable
+    if (!(await pkg.has(cachePath))) continue
     const cacheXml = await pkg.readText(cachePath)
     pkg.write(cachePath, setPivotRefreshOnLoad(cacheXml))
     touchedEntries.add(cachePath)
@@ -2161,7 +2164,9 @@ export async function planCellEditsToXlsx(
     await applyExternalLinkOps(pkg, externalLinkOps, touchedEntries)
   }
 
-  return ours.afterSave(pkg, before, pivotCacheRefreshPaths, structuralOps, touchedEntries)
+  return cut.joined(
+    await ours.afterSave(pkg, before, pivotCacheRefreshPaths, structuralOps, touchedEntries),
+  )
 }
 
 /// Assigns non-colliding part paths, sheetId attributes, and relationship

@@ -284,10 +284,7 @@ export async function planWorkbookChanges(
       ...growth,
       sheetName: resolveSheetName(sheetId),
     })),
-    request.pivotRemovals?.map(({ sheetId, name }) => ({
-      sheetName: resolveSheetName(sheetId),
-      name,
-    })),
+    request.pivotRemovals,
   )
   return source.finishPlan?.(plan) ?? plan
 }

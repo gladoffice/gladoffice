@@ -142,11 +142,7 @@ export async function handleSave(
     const header = sheet.getRange(startRow, startColumn, 1, endColumn - startColumn + 1)
     return { ...pivot, sourceColumns: sourceColumns(pivot.fieldNames, header.getValues()[0]!) }
   })
-  const pivotRemovals = state.file.sheets.flatMap(({ id, pivotTables = [] }) =>
-    pivotTables.flatMap(({ path, name }) =>
-      name && state.editJournal.pivotRemovals.has(path) ? [{ sheetId: id, name }] : [],
-    ),
-  )
+  const pivotRemovals = [...state.editJournal.pivotRemovals]
   const sparklineAdditions = toSaveSparklineAdds(state.editJournal)
   const sheetOps = toSaveSheetOps(state.editJournal)
   const hyperlinkEdits = toSaveHyperlinkEdits(state.editJournal)

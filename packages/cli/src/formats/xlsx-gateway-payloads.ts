@@ -21,7 +21,6 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
-import type { SheetPivotRemoval } from '@gladoffice/xlsx-gateway/glad/pivot-remove'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
@@ -116,6 +115,8 @@ export type FileFilter = SheetFilter & { columns: { colId: number; file: string 
 export interface PivotOnSheet {
   name: string
   range: RangeBounds
+  /** one of the file: its part and the cells it fills */
+  stored?: { path: string; cells: RangeBounds[] }
   /** what it reads in this workbook: its cells or its table, its fields and those it uses */
   source?: {
     sheet: string
@@ -217,7 +218,7 @@ export interface GatewayPayloads {
   hiddenOps: SheetStructuralOps[]
   tabs: SheetTabOps
   pivotAdditions: SheetPivotAddition[]
-  pivotRemovals: SheetPivotRemoval[]
+  pivotRemovals: string[]
   bakedCells: BakedCell[]
   sparklineAdditions: SheetSparklineAddition[]
   warnings: string[]
