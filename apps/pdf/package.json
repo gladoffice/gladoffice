@@ -46,7 +46,7 @@
     "@gladoffice/svg": "*",
     "@gladoffice/ui": "*",
     "asn1js": "^3.0.10",
-    "dompurify": "3.5.2",
+    "dompurify": "3.5.3",
     "fflate": "^0.8.3",
     "html2canvas": "1.4.1",
     "lucide": "^1.48.0",
