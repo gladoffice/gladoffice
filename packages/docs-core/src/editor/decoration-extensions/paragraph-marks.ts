@@ -526,7 +526,17 @@ function paraEnd(node: ProseMirrorNode, kind: 'ins' | 'del'): '' | 'mark' | 'col
 /** all that the decorations read of a node */
 function paraMarkup(node: ProseMirrorNode): string {
   const block = (node.attrs.blockRevision as { kind?: string } | null)?.kind ?? ''
-  return block + paraEnd(node, 'ins') + (paraEnd(node, 'del') && `-${paraEnd(node, 'del')}`)
+  const on = node.attrs.runsOn ? 'on' : ''
+  return block + on + paraEnd(node, 'ins') + (paraEnd(node, 'del') && `-${paraEnd(node, 'del')}`)
+}
+
+/** the next paragraph goes on in the line of `node`, whose mark is hidden; not the second half of
+ * `node` itself when Enter parts it, which has its number still */
+function runsOnInto(node: ProseMirrorNode, next: ProseMirrorNode | null): boolean {
+  const { runsOn, sectionBreak, docxIndex } = node.attrs
+  if (!runsOn || sectionBreak || node.type.name === 'docListItem') return false
+  if (!next || !['docParagraph', 'docHeading'].includes(next.type.name)) return false
+  return !next.attrs.frame && !next.attrs.pageBreakBefore && next.attrs.docxIndex !== docxIndex
 }
 
 /**
@@ -557,12 +567,18 @@ export const ParaMarkDelExtension = Extension.create({
               )
               return false
             }
+            const next = parent?.maybeChild(index + 1) ?? null
+            if (runsOnInto(node, next)) {
+              const end = offset + node.nodeSize
+              decos.push(Decoration.node(offset, end, { class: 'doc-para-runs-on' }))
+              decos.push(Decoration.node(end, end + next!.nodeSize, { class: 'doc-para-run-in' }))
+            }
             for (const kind of ['ins', 'del'] as const) {
               const end = paraEnd(node, kind)
               if (!end) continue
               const through = end === 'collapse' && joined[kind] === node
               if (through || (end === 'mark' && node.type.name !== 'docListItem'))
-                joined[kind] = parent?.maybeChild(index + 1) ?? null
+                joined[kind] = next
               const names = [end !== 'empty' && `doc-para-mark-${kind}`]
               if (end !== 'mark') names.push(`doc-para-${kind}-${end}`)
               if (through) names.push(`doc-para-${kind}-through`)

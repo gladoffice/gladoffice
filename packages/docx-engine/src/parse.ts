@@ -431,6 +431,7 @@ import { holdsNoteMark, ownNoteMark } from './glad/note-marks'
 import { directIndent, separatorIds, withLeftOut, withRaise } from './glad/notes'
 import {
   cellParaControls,
+  marksRunOn,
   paraMarkChanges,
   runPieces,
   tracksEquations,
@@ -3249,6 +3250,7 @@ function buildTextParagraph(
     ...(paraMarkDel ? { paraMarkDel } : {}),
     ...(paraMarkIns ? { paraMarkIns } : {}),
     ...(paraMarkRPrChange ? { paraMarkRPrChange } : {}),
+    ...marksRunOn(pPr, eff0.mark.vanish, xml),
     ...(numberingChange ? { numberingChange } : {}),
     ...(sectPrChange ? { sectPrChange } : {}),
   }

@@ -2,6 +2,7 @@
 // What the reader asks of a paragraph besides its text (docs/spec/docs-source-roundtrip.md).
 import { IMAGE_RUN_CHILDREN } from '../parse-props'
 import { vmlShapeSvg } from '../parse-vml'
+import { onOffOf } from '../parse-xml-text'
 import type { RevisionInfo, Run, TableParagraph } from '../types'
 import { attrsOf, childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
 import { controlLock, lockedAmong, type ControlLock } from './control-locks'
@@ -13,6 +14,14 @@ export function tracksEquations(xml: string): boolean {
   const around = xml.replace(/<m:oMath(?=[\s>])[\s\S]*?<\/m:oMath>/g, '')
   // a paragraph mark's own w:ins or w:del is empty
   return /<w:(?:ins|del|moveFrom|moveTo)\s(?:[^>]*[^/>])?>/.test(around)
+}
+
+/** The mark of a paragraph is hidden, by itself (a style separator among these) or by its style.
+ *  Word 2024 does not join one that holds a drawing to the next paragraph (tdf119800). */
+export function marksRunOn(pPr: XNode | undefined, hiddenByStyle: boolean, xml: string) {
+  const rPr = pPr && findChild(pPr, 'w:rPr')
+  const hidden = (rPr && onOffOf(rPr, 'w:vanish')) ?? hiddenByStyle
+  return hidden && !/<w:(?:drawing|pict|object)\b/.test(xml) ? { runsOn: true as const } : {}
 }
 
 /** The tracked insertion and deletion of a paragraph's mark, a move among them. */

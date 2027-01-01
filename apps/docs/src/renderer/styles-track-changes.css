@@ -73,8 +73,15 @@
    for the caret, which would end the line (tdf141660) */
 .rev-display-original .doc-para-mark-ins > .ProseMirror-trailingBreak,
 .rev-display-none .doc-para-mark-del > .ProseMirror-trailingBreak,
-.rev-display-simple .doc-para-mark-del > .ProseMirror-trailingBreak {
+.rev-display-simple .doc-para-mark-del > .ProseMirror-trailingBreak,
+.doc-para-runs-on > .ProseMirror-trailingBreak {
   display: none;
+}
+
+/* a paragraph with a hidden mark (a style separator) and the next one, in every view (21) */
+.doc-para-runs-on,
+.doc-para-run-in {
+  display: inline;
 }
 
 /* a paragraph whose mark is deleted joins the next paragraph in the final views, and one

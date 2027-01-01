@@ -1727,6 +1727,21 @@ of the text`, `a side reset to none gives up
 the room its style kept for it`), `apps/docs/tests/doc-style-css-borders.test.ts` (`a style's side lines
 and fill stand outside the text, whatever indent the paragraph has`).
 
+## 21. Style separators and hidden paragraph marks
+
+A paragraph whose mark is hidden (`w:vanish`, with `w:specVanish` for a style separator) but whose
+text shows shares its line with the next paragraph, as a run-in heading does. Both stay paragraphs
+of their own in the editor and in the file; the stylesheet lays them out inline, as it does for a
+deleted mark (section 10), with the same approximation of the spacing. Enter in the first one parts
+the two. Word leaves the two on lines of their own when the first holds a drawing (`tdf119800`) or
+the next stands in a frame (`tdf164901`).
+
+Not yet: numbered paragraphs, whose marker needs a line of its own; paragraphs of a table cell.
+
+Tests: `packages/docx-engine/tests/run-vanish.test.ts` (`a hidden mark, as of a style separator, lets
+the next paragraph run on`), `packages/docs-core/tests/word-fidelity-render.test.ts` (`a paragraph
+with a hidden mark and the next one share a line, until Enter parts it`).
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the

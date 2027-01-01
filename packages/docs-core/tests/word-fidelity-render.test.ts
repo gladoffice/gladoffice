@@ -188,6 +188,27 @@ it('deleted and inserted paragraph marks are marked for the Markup views', () =>
   ])
 })
 
+it('a paragraph with a hidden mark and the next one share a line, until Enter parts it', () => {
+  const para = (docxIndex: number, text: string, extra: object = {}) =>
+    ({ type: 'paragraph', docxIndex, runs: [{ text }], ...extra }) as Block
+  const dom = render([
+    para(0, 'Apple', { type: 'heading', level: 2, runsOn: true }),
+    para(1, ' shall mean a fruit;', { runsOn: true }),
+    para(2, ' and no more.'),
+    para(3, 'Before a frame', { runsOn: true }),
+    para(4, 'Framed', { format: { frame: { xTwips: 0, yTwips: 0 } } }),
+  ])
+  const classes = () =>
+    [...dom.querySelectorAll('h2, p')].map(
+      (p) => p.className.match(/doc-para-run[\w-]+/g)?.join(' ') ?? '',
+    )
+  const [on, into] = ['doc-para-runs-on', 'doc-para-run-in']
+  expect(classes()).toEqual([on, `${into} ${on}`, into, '', ''])
+  const { view } = editors[0]
+  view.dispatch(view.state.tr.split(3))
+  expect(classes()[0]).toBe('')
+})
+
 it('deleted paragraphs between two joined ones carry the join on', () => {
   const by = { author: 'A' }
   const para = (docxIndex: number, text: string, gone: boolean, mark: boolean) =>

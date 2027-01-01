@@ -135,7 +135,7 @@ const LOOK =
   'styleId kind numId ilvl pPrChange bookmarks hiddenBookmarks commentStarts commentEnds'.split(' ')
 /** those the file has nothing of, and the comment ends: the save takes out a deleted comment's */
 const UNWRITTEN =
-  'docxIndex sectionBreak cellSource cellBefore aiChanged caretMarks markHidden bidiInferred shadingDisplay shadingClear borderReset commentStarts commentEnds'
+  'docxIndex sectionBreak cellSource cellBefore aiChanged caretMarks markHidden runsOn bidiInferred shadingDisplay shadingClear borderReset commentStarts commentEnds'
 const IN_PLACE = new Set(`${PATCHED} ${UNWRITTEN}`.split(' '))
 
 /** every other attribute, also one that is not known here: a change of it rebuilds the row */

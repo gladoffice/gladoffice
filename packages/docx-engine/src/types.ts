@@ -2676,6 +2676,8 @@ export interface Block {
   paraMarkIns?: RevisionInfo
   /** Tracked formatting change of the paragraph mark (w:pPr/w:rPr/w:rPrChange). */
   paraMarkRPrChange?: { author: string; date?: string; dateUtc?: string; id?: string }
+  /** The mark is hidden (a style separator): the next paragraph goes on in its line. Display only. */
+  runsOn?: true
   /** Tracked numbering change (w:pPr/w:numPr/w:numberingChange); the record lives in rawPPr. */
   numberingChange?: PropChangeInfo
   /** Tracked section-property change (w:sectPr/w:sectPrChange) of a section-break paragraph or the trailing hidden sectPr block. */

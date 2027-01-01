@@ -39,6 +39,7 @@ const trackedAttrs = (block: Block | TableParagraph) => {
     pPrChange: 'pPrChange' in block ? block.pPrChange : json((block as Block).pPrChangeInfo),
     paraMarkIns: json(block.paraMarkIns),
     paraMarkDel: json(block.paraMarkDel),
+    ...('runsOn' in block && { runsOn: true }),
   }
 }
 

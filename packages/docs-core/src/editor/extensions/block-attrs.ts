@@ -122,6 +122,8 @@ export const anchorAttrs = {
   markSize: { default: null as number | null },
   /** last paragraph of a w:hideMark cell: its mark does not size the line (display-only) */
   markHidden: { default: false, keepOnSplit: false },
+  /** a hidden mark (style separator): the next paragraph goes on in its line (display-only) */
+  runsOn: { default: null as true | null, keepOnSplit: false },
   /** subset of "tblr": which sides have a single-line border */
   borders: { default: null as string | null },
   /** JSON per-side {color?,szPt?} for `borders` (w:pBdr declared look) */
