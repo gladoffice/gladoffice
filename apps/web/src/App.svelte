@@ -346,13 +346,14 @@
     border: 2px solid var(--accent);
     background: var(--surface);
     color: var(--text);
-    box-shadow: var(--shadow-menu);
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     transform: translateY(calc(-100% - 16px));
   }
   .skip-link:focus-visible {
+    /* only here: above the page, its shadow would still reach into it */
+    box-shadow: var(--shadow-menu);
     transform: none;
   }
 </style>
