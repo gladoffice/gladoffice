@@ -63,8 +63,12 @@ it('the code is shown large with Copy and the way to GitHub, then who is signed 
   expect(find('field')).toBeNull()
   press('sign-in-token')
   expect(find('field')).toBeTruthy()
+  // one region that is there from the start, so its words are read
+  const said = document.querySelector('[role="status"]')!
+  expect(said.textContent!.trim()).toBe('')
   press('sign-in="offered"')
   await shown('sign-in-code')
+  expect(said.textContent).toContain('WDJB-MJHT')
   expect(find('sign-in-code')!.textContent).toBe('WDJB-MJHT')
   expect(find('sign-in-copy')).toBeTruthy()
   const open = find<HTMLAnchorElement>('sign-in-open')!
@@ -72,6 +76,7 @@ it('the code is shown large with Copy and the way to GitHub, then who is signed 
   end({ as: 'ada' })
   await shown('sign-out')
   expect(find('sign-in-name')!.textContent).toBe('Signed in as ada')
+  expect(said.isConnected && said.textContent!.trim()).toBe('Signed in as ada')
   press('sign-out')
   await shown('sign-in="offered"')
 })
