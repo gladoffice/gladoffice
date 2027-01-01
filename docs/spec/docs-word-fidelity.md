@@ -650,8 +650,8 @@ shape`, `an outline takes the width of its line`
   wide and its text starts `0.81 f` after the key's left edge.
 - **Room.** The size of a chart, title included, is what the file says: a resize in one direction
   keeps the other. The plot keeps at least a quarter of it each way. The title takes at most 0.55 of
-  the height, in whole lines; then category labels, data table, legend and axis titles are asked in
-  that order, and one that finds no room is left out. A side legend sets its entries closer, then
+  the height, in whole lines; then the data table or, without one, the category labels, the legend and
+  the axis titles are asked in that order, and one that finds no room is left out. A side legend sets its entries closer, then
   leaves out the last; a name too long for its place is cut with an ellipsis; a pie shrinks for the
   labels beside it. Tests: `apps/docs/tests/chart-room.test.ts`.
 - **Bars.** With `n` series, a bar is `1 / (n - (n - 1) overlap + gap)` of its slot, from

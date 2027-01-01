@@ -91,7 +91,6 @@ export function drawChartSvg(dom: HTMLElement, chart: ChartDisplay | null): void
   const cartesian = !isPie && !isRadar
   const down = roomAround(chartHeight(chart))
   down.take(titleRowPx + 2 * edgeY)
-  const catLabelPx = cartesian && !chart.xAxis?.deleted ? down.take(1.48 * labelPx) : 0
   const tablePx = (chart.dataTable?.font?.fontPt ?? 10) * PT_TO_PX
   const tableH =
     chart.dataTable &&
@@ -102,6 +101,9 @@ export function drawChartSvg(dom: HTMLElement, chart: ChartDisplay | null): void
       ? down.take((series.length + 1) * tablePx * 1.6)
       : 0
   const dataTable = tableH ? chart.dataTable : undefined
+  // the table's first row holds the categories
+  const catLabelPx =
+    cartesian && !dataTable && !chart.xAxis?.deleted ? down.take(1.48 * labelPx) : 0
   // l/r/tr legends stack vertically in a side gutter, like Word; other
   // positions (and legacy models without legendPos) keep the bottom row
   const beside = chart.legendPos === 'l' || chart.legendPos === 'r' || chart.legendPos === 'tr'
