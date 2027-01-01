@@ -577,7 +577,7 @@ describe('the panel and the canvas tools', () => {
 
   it('Place sun puts the sun where the picture is clicked; the handles drag the sun and the horizon', async () => {
     const { frame, at } = await openTools({ living: { ...sea(), horizon: 0.5 } })
-    await fireEvent.click(document.querySelector('[data-living-place-sun="row"]')!)
+    await fireEvent.click(document.querySelector('[data-living-place-sun="row"]')!, { detail: 1 })
     expect(session.tool).toBe('sun')
     await fireEvent.pointerDown(frame, { button: 0, ...at(0.25, 0.25) })
     flushSync()
@@ -609,24 +609,48 @@ describe('the panel and the canvas tools', () => {
       const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
       target.dispatchEvent(event)
       await settled()
-      return event.defaultPrevented
     }
-    expect(await keydown(document.querySelector('[data-living-place-sun="row"]')!, 'Enter')).toBe(
-      true,
-    )
+    // the click of a key or of a screen reader: no pointer, no detail
+    await fireEvent.click(document.querySelector('[data-living-place-sun="row"]')!)
+    await settled()
     expect([living()!.sun, session.tool]).toEqual([[0.5, 0.5], null])
     const sun = document.querySelector<HTMLElement>('[data-living-sun]')!
     expect([document.activeElement, sun.tabIndex]).toEqual([sun, 0])
     await keydown(sun, 'ArrowUp')
     await keydown(sun, 'ArrowRight')
-    expect(living()!.sun).toEqual([0.51, 0.49])
+    expect(living()!.sun![0]).toBeCloseTo(0.51, 9)
+    expect(living()!.sun![1]).toBeCloseTo(0.49, 9)
     expect(sun.getAttribute('aria-valuetext')).toBe('51%, 49%')
+    // Tab is the browser's here: the canvas selects the next element with it
+    const canvas = vi.fn()
+    window.addEventListener('keydown', canvas)
+    await keydown(sun, 'Tab')
+    window.removeEventListener('keydown', canvas)
+    expect(canvas).not.toHaveBeenCalled()
     const horizon = document.querySelector<HTMLElement>('[data-living-horizon]')!
     expect(horizon.tabIndex).toBe(0)
     await keydown(horizon, 'ArrowDown')
-    expect(living()!.horizon).toBe(0.51)
+    expect(living()!.horizon).toBeCloseTo(0.51, 9)
     editor.undo()
     expect(living()!.horizon).toBe(0.5)
+  })
+
+  it('the horizon moved to the edge of a cropped, flipped picture stays there, and is heard as seen', async () => {
+    await openTools({
+      living: { ...sea(), horizon: 0.5 },
+      naturalAspect: 1,
+      cropScale: 3,
+      flipV: true,
+    })
+    const horizon = document.querySelector<HTMLElement>('[data-living-horizon]')!
+    horizon.focus()
+    for (let i = 0; i < 6; i++) {
+      const init = { key: 'ArrowUp', shiftKey: true, bubbles: true, cancelable: true }
+      horizon.dispatchEvent(new KeyboardEvent('keydown', init))
+      await settled()
+    }
+    expect(document.activeElement).toBe(horizon)
+    expect(horizon.getAttribute('aria-valuenow')).toBe('0')
   })
 })
 

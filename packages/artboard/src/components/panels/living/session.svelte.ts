@@ -304,12 +304,13 @@ class LivingSession {
     }
   }
 
-  /** Enter or Space on Place sun: keys cannot point, so the sun goes to the middle of what the
-   *  frame shows, and its handle gets the focus for the arrows */
-  async placeSun(e: KeyboardEvent, id: string) {
+  /** Place sun: a pointer then clicks the picture. A key or a screen reader (a click without a
+   *  pointer has no detail) cannot point, so the sun goes to the middle of what the frame shows,
+   *  and its handle gets the focus for the arrows */
+  async placeSun(e: MouseEvent, id: string) {
+    if (e.detail) return void (this.tool = this.tool === 'sun' ? null : 'sun')
     const el = livingPicture(id)
-    if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat || !el) return
-    e.preventDefault()
+    if (!el) return
     this.tool = null
     editLiving(id, (living) => void (living.sun = boxToPhoto(el, el.width / 2, el.height / 2)))
     await tick()

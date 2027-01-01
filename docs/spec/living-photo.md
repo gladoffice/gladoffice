@@ -331,7 +331,7 @@ Photo. Rows, top to bottom:
 - **Horizon** (dragged on the canvas) and **Sun** (click to place, drag to move). Both are Tab
   stops that the arrow keys move by 1 % of the frame, 10 % with Shift; Enter on Place sun puts
   the sun in the middle and the focus on it (`the keyboard places the sun, and the arrows move
-  it and the horizon`).
+it and the horizon`).
 - **Loop:** length (select 8, 10, 15, 20, 30 s; default 15), seed (number and **Shuffle**).
 - **Export as video or animation…** and **Remove Living Photo** (removes `living` and the
   step in one undo step).
