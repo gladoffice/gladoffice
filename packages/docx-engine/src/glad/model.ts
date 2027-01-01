@@ -271,6 +271,8 @@ declare module '../types' {
 
   interface ImageEffects {
     shadow?: ShapeShadow
+    /** the radius of round corners over the shorter side, or a picture cut to an ellipse */
+    corners?: number | 'ellipse'
   }
 
   interface TextboxDisplay {

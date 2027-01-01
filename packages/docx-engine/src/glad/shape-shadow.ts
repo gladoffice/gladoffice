@@ -39,6 +39,16 @@ export function pictureShadow(xml: string, theme?: ThemeColors | null): ShapeSha
   return shapeShadow((xmlParser.parse(spPr) as XNode[])[0]!, theme)
 }
 
+/** the shape a picture is cut to, of those with round corners */
+export function pictureCorners(xml: string): number | 'ellipse' | undefined {
+  const spPr = /<pic:spPr[^>]*>[\s\S]*?<\/pic:spPr>/.exec(xml)?.[0] ?? ''
+  const geom = /<a:prstGeom\b[^>]*\bprst="(roundRect|ellipse)"[\s\S]*/.exec(spPr)
+  if (geom?.[1] === 'ellipse') return 'ellipse'
+  if (!geom) return undefined
+  const adj = Number(/\bfmla="val (\d+)"/.exec(geom[0])?.[1] ?? 16667)
+  return Math.min(adj, 50000) / 100000 || undefined
+}
+
 /** v:shadow, which a shape has only where `on` says so */
 export function vmlShapeShadow(shape: XNode): ShapeShadow | undefined {
   const a = attrsOf(findChild(shape, 'v:shadow') ?? {})

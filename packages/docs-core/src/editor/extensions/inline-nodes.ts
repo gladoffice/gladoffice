@@ -76,7 +76,7 @@ import {
   paraLineFactor,
 } from './block-attrs'
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
-import { persistableImage, EMU_PER_PX, floatZIndex, pictureFilterCss } from './pictures'
+import { persistableImage, EMU_PER_PX, floatZIndex, pictureLookCss } from './pictures'
 import {
   BAND_SHIFT_CSS,
   PAGE_BAND_FLOAT_CSS,
@@ -407,8 +407,8 @@ export const DocInlineImage = Node.create({
         `border:${((ib.widthPt * 96) / 72).toFixed(1)}px solid #${String(ib.color).replace(/[^0-9A-Fa-f]/g, '')}`,
       )
     }
-    const filterCss = pictureFilterCss(node.attrs.effects, Number(node.attrs.rotDeg ?? 0))
-    if (filterCss) styles.push(filterCss)
+    const look = pictureLookCss(node.attrs.effects, Number(node.attrs.rotDeg ?? 0), w, h)
+    if (look) styles.push(look)
     const xf = pictureTransformFns(node.attrs.rotDeg, node.attrs.flipH, node.attrs.flipV)
     const px = (v: number) => `${v.toFixed(1)}px`
     const wrap = node.attrs.wrap as string | null

@@ -385,7 +385,7 @@ import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-para
 import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
 import { shapeGradient, vmlShapeFill } from './glad/shape-gradient'
-import { pictureShadow, shapeShadow, vmlShapeShadow } from './glad/shape-shadow'
+import { pictureCorners, pictureShadow, shapeShadow, vmlShapeShadow } from './glad/shape-shadow'
 import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
@@ -9665,6 +9665,8 @@ function blipEffectsOf(xml: string, theme?: ThemeColors | null): ImageEffects | 
   const out: ImageEffects = {}
   const shadow = pictureShadow(xml, theme)
   if (shadow) out.shadow = shadow
+  const corners = pictureCorners(xml)
+  if (corners) out.corners = corners
   const lum = /<a:lum\b[^>]*\/?>/.exec(blip)?.[0]
   if (lum) {
     const bright = rectFrac(lum, 'bright')

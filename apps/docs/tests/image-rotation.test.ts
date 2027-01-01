@@ -69,6 +69,26 @@ it('a picture in a line of text shows only what its crop leaves', async () => {
   expect(await view('l="0"')).toBeUndefined()
 })
 
+it('the round corners of a picture are those of its crop window, else its own', async () => {
+  const round = (crop: string) =>
+    INLINE_ROTATED.replace('</pic:blipFill>', `${crop}</pic:blipFill>`).replace(
+      'prst="rect"',
+      'prst="roundRect"',
+    )
+  const radius = async (body: string, selector: string) => {
+    const editor = await open(`<w:p>${body}</w:p>`)
+    const out = editor.view.dom.querySelector<HTMLElement>(selector)?.style.borderRadius
+    editor.destroy()
+    return out
+  }
+  expect(await radius(round(''), '.doc-protected-img')).toBe('16.7px')
+  const cropped = round('<a:srcRect l="10000"/>')
+  expect(await radius(cropped, '.doc-img-crop-viewport')).toBe('16.7px')
+  expect(await radius(cropped, '.doc-protected-img')).toBe('')
+  const inLine = `<w:r><w:t>Text</w:t></w:r>${round('')}`
+  expect(await radius(inLine, '.doc-inline-img')).toBe('16.7px')
+})
+
 describe('quarterTurnInsetPx', () => {
   it('is half the side difference for quarter turns only', () => {
     expect(quarterTurnInsetPx(200, 100, 90)).toBe(50)

@@ -557,7 +557,8 @@ their VML twins, as Word draws them.
 - **Pictures in a line of text** show their colours (`a:lum`, `a:grayscl`, `a:biLevel`) and only what
   their crop leaves (`a:srcRect`), like a picture with a paragraph of its own. The crop is drawn with
   `object-view-box`, which Chromium has: Firefox and Safari show the whole picture squeezed, as
-  before. A picture's outline may have a theme colour.
+  before. A picture's outline may have a theme colour, and a picture cut to a `roundRect` or an
+  `ellipse` has round corners; the other shapes a picture can be cut to are not drawn.
 - **Preset adjustments.** A preset shape is drawn with its own `a:avLst` values (the point of a
   `homePlate`, the corners of a `roundRect`, the depth of a star).
 - **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
@@ -599,7 +600,9 @@ adjustments`; in `apps/docs/tests/shape-svg.test.ts` `a gradient is painted unti
 another colour`, `a clear fill lets what is behind it show`, `a shadow falls the same way beside a
 turned shape, a picture or a preset`, `a preset is drawn with its own adjustments`
 - `apps/docs/tests/image-rotation.test.ts`: `a picture in a line of text shows only what its crop
-leaves`
+leaves`, `the round corners of a picture are those of its crop window, else its own`
+- `packages/docx-engine/tests/image-wrap.test.ts`: `reads the round corners and the shadow of a
+picture`
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `apps/docs/tests/image-page-relative.test.ts`: `a top-and-bottom picture sits at its
 page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor

@@ -37,6 +37,7 @@ import { lineDecls, spaceDecls, type DomSpec } from './block-attrs'
 import { strayLineCss, strayTabCss, anchorLineSpec } from './list-numbering'
 import {
   pictureFilterCss,
+  pictureLookCss,
   imageMetaJson,
   EMU_PER_PX,
   floatZIndex,
@@ -558,7 +559,13 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       alt: alt?.text ?? '',
     }
     const fx = node.attrs.imageEffects as ImageEffects | null
-    const filterCss = pictureFilterCss(fx, Number(imageRotDeg ?? 0))
+    const look = (effects: ImageEffects | null) =>
+      pictureLookCss(
+        effects,
+        Number(imageRotDeg ?? 0),
+        Number(imageWidthPx ?? 0),
+        Number(imageHeightPx ?? 0),
+      )
     if (imageWidthPx) {
       imgAttrs['style'] =
         `width:${Number(imageWidthPx)}px;` +
@@ -601,6 +608,8 @@ export function protectedDomSpec(node: PmNode): DomSpec {
         dx = rect.l * W
         dy = rect.t * H
       }
+      const filterCss = pictureFilterCss(fx && { ...fx, shadow: undefined })
+      const windowLook = look(fx && { shadow: fx.shadow, corners: fx.corners })
       imgAttrs['style'] =
         `position:absolute;left:${dx.toFixed(1)}px;top:${dy.toFixed(1)}px;` +
         `width:${sw.toFixed(1)}px;height:${sh.toFixed(1)}px;max-width:none${filterCss ? `;${filterCss}` : ''}`
@@ -633,7 +642,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
             'span',
             {
               class: 'doc-img-crop-viewport',
-              style: 'position:absolute;inset:0;overflow:hidden',
+              style: `position:absolute;inset:0;overflow:hidden${windowLook ? `;${windowLook}` : ''}`,
             },
             ['img', imgAttrs],
           ],
@@ -645,8 +654,9 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       imgAttrs['style'] =
         `${imgAttrs['style'] ? `${imgAttrs['style']};` : ''}transform:${xf.join(' ')}`
     }
-    if (filterCss) {
-      imgAttrs['style'] = `${imgAttrs['style'] ? `${imgAttrs['style']};` : ''}${filterCss}`
+    const lookCss = look(fx)
+    if (lookCss) {
+      imgAttrs['style'] = `${imgAttrs['style'] ? `${imgAttrs['style']};` : ''}${lookCss}`
     }
     if (borderCss) {
       imgAttrs['style'] = `${imgAttrs['style'] ? `${imgAttrs['style']};` : ''}${borderCss}`

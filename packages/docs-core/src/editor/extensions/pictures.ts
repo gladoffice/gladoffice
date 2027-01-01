@@ -84,6 +84,24 @@ function affineFilterCss(slope: number, offset: number): string[] {
   return [`brightness(${(1 / (1 - 2 * offset)).toFixed(4)})`, `contrast(${k.toFixed(4)})`]
 }
 
+/** the round corners of a picture as it stands, before a turn ('' when none) */
+function cornersCss(fx: ImageEffects, width: number, height: number): string {
+  if (fx.corners === 'ellipse') return 'border-radius:50%'
+  const radius = (fx.corners ?? 0) * Math.min(width, height)
+  return radius > 0 ? `border-radius:${radius.toFixed(1)}px` : ''
+}
+
+/** everything a picture's effects say about its look, for the element that is as large as it */
+export function pictureLookCss(
+  fx: ImageEffects | null | undefined,
+  turnDeg: number,
+  width: number,
+  height: number,
+): string {
+  if (!fx) return ''
+  return [pictureFilterCss(fx, turnDeg), cornersCss(fx, width, height)].filter(Boolean).join(';')
+}
+
 /** a:lum / a:grayscl / a:biLevel and the shadow → `filter:` declaration ('' when none) */
 export function pictureFilterCss(fx: ImageEffects | null | undefined, turnDeg = 0): string {
   if (!fx) return ''
