@@ -4,7 +4,9 @@ import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { TableMap, removeColumn, type Rect, type TableRect } from '@tiptap/pm/tables'
 import {
+  findTableCard,
   LINE_BORDER_VALS,
+  TABLE_CARD_IDS,
   type CellBorder,
   type CellBorders,
   type StyleInfo,
@@ -29,7 +31,7 @@ import {
   type CellRange,
 } from '../editor/table-grid'
 import { isEmptyCell, nameMerged } from '../editor/merged-cells'
-import { DEFAULT_TABLE_LOOK, setTableAutoFit } from '../editor/table-properties'
+import { DEFAULT_TABLE_LOOK, setCardCells, setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
 import {
   setCellProps,
@@ -482,12 +484,15 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
         const match =
           styles.find((s) => s.styleId === id) ??
           styles.find((s) => s.name.toLowerCase() === id.toLowerCase())
-        if (!match) {
+        const card = findTableCard(match?.styleId ?? id)
+        if (card) setCardCells(env.tr, pos, table, card)
+        else if (!match) {
+          const known = new Set([...styles.map((s) => s.styleId), ...TABLE_CARD_IDS])
           throw new Error(
-            `${op.op}: no table style "${id}" in this document. Available: [${styles.map((s) => s.styleId).join(', ')}]`,
+            `${op.op}: no table style "${id}" in this document. Available: [${[...known].join(', ')}]`,
           )
         }
-        patch.tblStyleId = match.styleId
+        patch.tblStyleId = (match ?? card)!.styleId
       }
     }
     if (op.look !== undefined) {
@@ -678,7 +683,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableStyle',
       signature:
-        '{ op: "setTableStyle", target, styleId?: string|null, look?: { firstRow?, lastRow?, firstColumn?, lastColumn?, bandedRows?, bandedColumns?: boolean } }  // styleId must be a table style defined in this document (docs read lists them as tableStyles); null removes the style; look toggles Word\'s Table Style Options',
+        '{ op: "setTableStyle", target, styleId?: string|null, look?: { firstRow?, lastRow?, firstColumn?, lastColumn?, bandedRows?, bandedColumns?: boolean } }  // styleId: a table style of this document (docs read lists them as tableStyles), or in any document GladGrid, GladBlueHeader, GladBlueBanded, GladGrayBanded or GladGreenHeader; null removes the style; look toggles Word\'s Table Style Options',
       keys: ['styleId', 'look'],
       target: 'required',
       validate(op, where) {
