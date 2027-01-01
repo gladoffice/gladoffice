@@ -534,7 +534,7 @@ export const ParaMarkDelExtension = Extension.create({
         build(doc) {
           const decos: Decoration[] = []
           // the block the text before it runs on into
-          const joined: Record<'ins' | 'del', PmNode | null> = { ins: null, del: null }
+          const joined: Record<'ins' | 'del', ProseMirrorNode | null> = { ins: null, del: null }
           doc.descendants((node, offset, parent, index) => {
             // a whole table, picture or equation inserted or deleted: the views show or hide
             // it like text (docs-word-fidelity.md, 10)
