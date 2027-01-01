@@ -106,6 +106,12 @@ describe('whole-design palette', () => {
     expect(luminance(accent)).toBeGreaterThan(luminance(ink))
     expect(bg).not.toBe('#faf6ee')
   })
+  it('a palette with its own dark and light ends gives exactly its colours', () => {
+    const palette = ['#dff0ea', '#10302a', '#2f8f83']
+    const design = ['#ffffff', '#ffd0a0', '#808080', '#c0392b', '#000000']
+    const given = new Set(wholePaletteMapping(design, palette).values())
+    expect([...given].sort()).toEqual([...palette].sort())
+  })
   it('handles a single design color and a single palette color', () => {
     expect(wholePaletteMapping(['#ffffff'], ['#ff0000']).size).toBe(1)
   })

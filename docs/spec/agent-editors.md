@@ -1513,7 +1513,9 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     diagrams.md), `editSmartArt` (a node op on a diagram; smartart.md,
     Agent, CLI and MCP), `recolorDesign {palette, mode?, font?}` (the Recolor panel: the palette
     and font half of the in-app `restyle_design`, `restyle` in `agent/generate.ts`, so an
-    outside agent can recolour a design; parity recount, 2026-12-09). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
+    outside agent can recolour a design; parity recount, 2026-12-09; an ink and a paper colour
+    are made only for a palette without a dark or a light one: `a palette with its own dark and
+light ends gives exactly its colours`). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
     rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a
     `design read` paragraph writes back as it is; text boxes `autofit` (`none`, `shrink`,
     `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`, `dataLabelFmt`, `valAxisFmt`
