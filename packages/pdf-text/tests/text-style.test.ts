@@ -172,9 +172,10 @@ describe('Export PDF text styles', () => {
         [[0, 0, 10]],
         [[10, 0, 10]],
         [[20, 0, 10]],
-        [[30, 0, 5]],
-        [[35, 0, 3.3]],
-        [[38, 0, 5]],
+        // half a square as Chromium rounds it at 11 pt
+        [[30, 0, 5.6]],
+        [[36, 0, 3.3]],
+        [[39, 0, 5]],
       ],
     })
     document.body.innerHTML = `<p id="line" style="${text}">说“好”“a</p>`
