@@ -99,11 +99,15 @@ export function cacheLessRefs(
   if (series.categoriesRef && series.categories.length === 0 && touched(series.categoriesRef)) {
     refs.push(series.categoriesRef)
   }
-  // the amounts of error bars and the sizes of bubbles always come from the grid
-  const live = (series.errorBars ?? []).flatMap((bars) => [bars.plusRef, bars.minusRef])
-  for (const ref of [...live, series.bubbles?.sizesRef]) if (ref && touched(ref)) refs.push(ref)
+  for (const ref of gridRefs(series)) if (ref && touched(ref)) refs.push(ref)
   return refs
 }
+
+/// The amounts of error bars and the sizes of bubbles, which always come from the grid.
+export const gridRefs = (series: Pick<ChartSeriesRefsLike, 'errorBars' | 'bubbles'>) => [
+  ...(series.errorBars ?? []).flatMap((bars) => [bars.plusRef, bars.minusRef]),
+  series.bubbles?.sizesRef,
+]
 
 export function unionBounds(a: CellBounds | undefined, b: CellBounds): CellBounds {
   if (!a) return b
