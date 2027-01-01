@@ -1628,6 +1628,16 @@ preview worker, within its gzip budget`.
   `a function, a plain literal or an allow comment with a reason is fine`,
   `only what a hook of ours always leaves idle is passed over`,
   `the counts of older uses may only fall`.
+- **Parts loaded with `{#await}`** (2027-01-01: a PDF dialog opened twice and showed nothing).
+  With Svelte 5.61, when the content of an `{#await}` block writes state in its `onMount` or
+  `$effect` as it mounts, and the block's expression reads that state, the block mounts the
+  content again, also when the expression reads it through a `$derived` whose value stays the
+  same. A write a moment later does not, nor does state the expression does not read: a plain
+  `{#await import('./Part.svelte')}` is safe, inside an `{#if}` on that state too. A part named
+  by a store that it writes to is held in a `$state.raw` of its own once loaded (PDF's
+  `Dialogs.svelte`). Acceptance (`packages/ui/tests/await-mount.test.ts`): `an await block whose
+expression reads nothing its content writes mounts it once`, `an await block that reads a store
+its content writes as it mounts mounts it again`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig
