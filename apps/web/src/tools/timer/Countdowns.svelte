@@ -11,6 +11,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { X } from 'lucide'
   import { currentLang } from '../../i18n/runtime.svelte'
+  import { kept } from '../kept.svelte'
   import Stage from './Stage.svelte'
   import { t } from './strings'
   import {
@@ -36,7 +37,7 @@
   const clock = $derived(new Intl.DateTimeFormat(lang, { timeStyle: 'short' }))
 
   const parts = ['hours', 'minutes', 'seconds'] as const
-  let typed = $state({ hours: '0', minutes: '5', seconds: '0' })
+  const typed = kept('timer', { hours: '0', minutes: '5', seconds: '0' })
   const number = (text: string) => {
     const digits = asciiDigits(text).trim()
     return /^\d*$/.test(digits) ? Number(digits) : NaN

@@ -6,12 +6,15 @@
   import DateField from '@gladoffice/ui/svelte/DateField.svelte'
   import { currentLang } from '../../i18n/runtime.svelte'
   import CopyButton from '../CopyButton.svelte'
+  import { kept } from '../kept.svelte'
   import { t } from './strings'
   import { dateFieldLabels, dateText, spanText } from './words'
 
   const today = isoDate(new Date())
-  let born = $state('')
-  let on = $state(today)
+  // the second only once it was chosen: today is another day tomorrow
+  const own = kept<{ born: string; on?: string }>('age', { born: '' })
+  const born = $derived(own.born)
+  const on = $derived(own.on ?? today)
 
   const lang = $derived(currentLang())
   const labels = $derived(dateFieldLabels())
@@ -23,11 +26,17 @@
   <div class="tool-row">
     <div class="tool-field date">
       <label for="dates-born">{t('born')}</label>
-      <DateField id="dates-born" {lang} {labels} label={t('born')} bind:value={born} />
+      <DateField id="dates-born" {lang} {labels} label={t('born')} bind:value={own.born} />
     </div>
     <div class="tool-field date">
       <label for="dates-on">{t('on')}</label>
-      <DateField id="dates-on" {lang} {labels} label={t('on')} bind:value={on} />
+      <DateField
+        id="dates-on"
+        {lang}
+        {labels}
+        label={t('on')}
+        bind:value={() => on, (date) => (own.on = date)}
+      />
     </div>
   </div>
   <div class="answer" aria-live="polite">

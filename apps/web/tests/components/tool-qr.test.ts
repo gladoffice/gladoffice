@@ -27,6 +27,7 @@ vi.mock('@gladoffice/platform/browser', async (original) => ({
   inputFiles: picked,
 }))
 
+import { forgetKept } from '../../src/tools/kept.svelte'
 import Tool from '../../src/tools/qr/Tool.svelte'
 
 let component: ReturnType<typeof mount> | undefined
@@ -35,6 +36,7 @@ let hidden = false
 const ask = vi.fn<(asked: MediaStreamConstraints) => Promise<MediaStream>>()
 
 beforeEach(() => {
+  forgetKept()
   found.value = []
   stopped = 0
   hidden = false

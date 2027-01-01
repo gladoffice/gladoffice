@@ -4,6 +4,7 @@
   import type { ComparedLine, ComparedRow } from '@gladoffice/tools-core/text'
   import { messageForError } from '../../file-kind'
   import { currentLang } from '../../i18n/runtime.svelte'
+  import { kept } from '../kept.svelte'
   import { folded, type Shown } from './folded'
   import { t } from './strings'
   import { latest, type TextWork } from './work'
@@ -13,7 +14,7 @@
   /** rows drawn at once; a page of ten thousand lines would hold the window */
   const PAGE = 400
   const uid = $props.id()
-  let texts = $state({ before: '', after: '' })
+  const texts = kept('compare', { before: '', after: '' })
   let rows = $state.raw<ComparedRow[]>()
   let opened = $state.raw<ReadonlySet<number>>(new Set())
   let limit = $state(PAGE)

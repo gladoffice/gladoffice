@@ -7,6 +7,7 @@
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { currentLang } from '../../i18n/runtime.svelte'
   import CopyButton from '../CopyButton.svelte'
+  import { kept } from '../kept.svelte'
   import type { Place } from './place.svelte'
   import PlacePicker from './PlacePicker.svelte'
   import { t } from './strings'
@@ -21,12 +22,20 @@
     ['days', 'fieldDays'],
   ] as const
 
-  let start = $state(isoDate(new Date()))
-  let sign = $state<1 | -1>(1)
-  const time = $state({ years: 0, months: 0, weeks: 0, days: 30 })
-  let working = $state(10)
+  const today = isoDate(new Date())
+  interface Own {
+    /** only once it was chosen: today is another day tomorrow */
+    start?: string
+    sign: 1 | -1
+    working: number
+  }
+  const own = kept<Own>('shift', { sign: 1, working: 10 })
+  const time = kept('shift time', { years: 0, months: 0, weeks: 0, days: 30 })
 
   const lang = $derived(currentLang())
+  const start = $derived(own.start ?? today)
+  const sign = $derived(own.sign)
+  const working = $derived(own.working)
   const result = $derived(
     start &&
       shiftDate(start, {
@@ -55,7 +64,7 @@
         {lang}
         labels={dateFieldLabels()}
         label={t('start')}
-        bind:value={start}
+        bind:value={() => start, (date) => (own.start = date)}
       />
     </div>
     <div class="signs" role="group" aria-label={t('direction')}>
@@ -64,7 +73,7 @@
           type="button"
           class="tool-button"
           aria-pressed={sign === value}
-          onclick={() => (sign = value)}>{t(key)}</button
+          onclick={() => (own.sign = value)}>{t(key)}</button
         >
       {/each}
     </div>
@@ -114,8 +123,8 @@
           max={99_999}
           decimals={0}
           label={t('workingDays')}
-          oninput={(value) => (working = Math.round(value))}
-          onCommit={(value) => (working = Math.round(value ?? 0))}
+          oninput={(value) => (own.working = Math.round(value))}
+          onCommit={(value) => (own.working = Math.round(value ?? 0))}
         />
       </div>
     </div>

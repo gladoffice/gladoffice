@@ -6,6 +6,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/dom'
 import { mount, tick, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import Tool from '../../src/tools/dates/Tool.svelte'
+import { forgetKept } from '../../src/tools/kept.svelte'
 
 const KEY = 'gladoffice.tools.holidays'
 const DATA = resolve(import.meta.dirname, '../../../../packages/tools-core/src/holidays/data')
@@ -14,6 +15,7 @@ let close: (() => Promise<void>) | undefined
 const load = vi.fn<(url: string) => Promise<Response>>()
 
 beforeEach(() => {
+  forgetKept()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime('2027-01-01T12:00:00')
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US'])

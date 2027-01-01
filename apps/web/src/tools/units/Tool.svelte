@@ -18,6 +18,7 @@
   import { currentLang } from '../../i18n/runtime.svelte'
   import { readQuery, writeQuery } from '../address'
   import CopyButton from '../CopyButton.svelte'
+  import { kept, keptNumbers } from '../kept.svelte'
   import { keepPairs, readPairs } from './pairs'
   import { t, unitLabel } from './strings'
 
@@ -27,10 +28,12 @@
   let kind = $state(start.kind)
   const pairs = $state(start.pairs)
   /** the side typed in; the other one follows */
-  let side = $state<0 | 1>(0)
-  let typed = $state('1')
+  const last = kept<{ side: 0 | 1 }>('units', { side: 0 })
+  const number = keptNumbers('units', { typed: '1' })
 
   const lang = $derived(currentLang())
+  const side = $derived(last.side)
+  const typed = $derived(number.typed)
   const pair = $derived(pairs[kind])
   const value = $derived(readNumber(typed, lang))
   const problem = $derived(
@@ -63,8 +66,8 @@
   const shownOn = (at: 0 | 1) => (at === side ? typed : inUnit(pair[at], false))
 
   function type(at: 0 | 1, text: string) {
-    side = at
-    typed = text
+    last.side = at
+    number.typed = text
   }
 
   function keep() {

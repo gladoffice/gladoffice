@@ -15,6 +15,7 @@
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { HTMLInputAttributes } from 'svelte/elements'
   import { notify } from '../../lib/notices.svelte'
+  import { kept } from '../kept.svelte'
   import { pngOf } from './picture'
   import { t } from './strings'
 
@@ -29,22 +30,27 @@
     ['website', { type: 'url' }],
   ]
 
-  let kind = $state<(typeof kinds)[number]>('text')
-  let text = $state('')
-  let wifi = $state<Wifi>({ name: '', password: '', security: 'WPA', hidden: false })
-  let contact = $state<Contact>({
-    firstName: '',
-    lastName: '',
-    phone: '',
-    email: '',
-    organization: '',
-    website: '',
+  interface Own {
+    kind: (typeof kinds)[number]
+    text: string
+    wifi: Wifi
+    contact: Contact
+    level: QrLevel
+  }
+  const own = kept<Own>('qr', {
+    kind: 'text',
+    text: '',
+    wifi: { name: '', password: '', security: 'WPA', hidden: false },
+    contact: { firstName: '', lastName: '', phone: '', email: '', organization: '', website: '' },
+    level: 'M',
   })
-  let level = $state<QrLevel>('M')
+  const { wifi, contact } = own
+  const kind = $derived(own.kind)
+  const level = $derived(own.level)
 
   /** the text of the code; empty while something it needs is missing */
   const contents = $derived.by(() => {
-    if (kind === 'text') return text.trim()
+    if (kind === 'text') return own.text.trim()
     if (kind === 'contact')
       return Object.values(contact).some((value) => value.trim()) ? contactText(contact) : ''
     return wifi.name && (wifi.password || wifi.security === 'nopass') ? wifiText(wifi) : ''
@@ -72,7 +78,7 @@
 
 <div class="kinds" role="radiogroup" aria-label={t('contents')}>
   {#each kinds as id (id)}
-    <label><input type="radio" value={id} bind:group={kind} />{t(`kind_${id}`)}</label>
+    <label><input type="radio" value={id} bind:group={own.kind} />{t(`kind_${id}`)}</label>
   {/each}
 </div>
 <div class="make">
@@ -80,7 +86,8 @@
     {#if kind === 'text'}
       <div class="tool-field">
         <label for="qr-text">{t('text')}</label>
-        <textarea id="qr-text" rows="5" dir="auto" spellcheck="false" bind:value={text}></textarea>
+        <textarea id="qr-text" rows="5" dir="auto" spellcheck="false" bind:value={own.text}
+        ></textarea>
       </div>
     {:else if kind === 'wifi'}
       <div class="fields long">
@@ -143,7 +150,7 @@
       <Select
         id="qr-level"
         aria-describedby="qr-level-note"
-        bind:value={level}
+        bind:value={own.level}
         options={qrLevels.map((value) => ({ value, label: t(`level_${value}`) }))}
       />
       <p id="qr-level-note" class="tool-note">{t('levelNote')}</p>

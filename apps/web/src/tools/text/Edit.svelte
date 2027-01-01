@@ -7,6 +7,7 @@
   import { messageForError } from '../../file-kind'
   import { currentLang } from '../../i18n/runtime.svelte'
   import CopyButton from '../CopyButton.svelte'
+  import { kept } from '../kept.svelte'
   import type { Change } from './job'
   import { canUndo, noSteps, redone, stepped, undone, untyped, type Steps } from './steps'
   import { t } from './strings'
@@ -15,11 +16,12 @@
   let { work }: { work: TextWork } = $props()
 
   const uid = $props.id()
-  let text = $state.raw('')
+  const own = kept('text', { text: '', steps: noSteps })
+  const text = $derived(own.text)
   let counts = $state.raw<TextCounts>()
   let said = $state('')
   let failure = $state('')
-  let steps = $state.raw(noSteps)
+  const steps = $derived(own.steps)
 
   const failed = (error: unknown) => (failure = t('failed', { error: messageForError(error) }))
   const count = latest(async (text: string) => {
@@ -59,8 +61,8 @@
   }
   function go(next: Steps) {
     said = failure = ''
-    steps = next
-    text = next.texts[next.at]!
+    own.steps = next
+    own.text = next.texts[next.at]!
   }
   /** the keys of undo and redo, where a button's change is next; elsewhere they are the browser's */
   function keys(event: KeyboardEvent) {
@@ -108,7 +110,7 @@
       spellcheck="false"
       autocomplete="off"
       placeholder={t('textHint')}
-      bind:value={text}
+      bind:value={own.text}
       onkeydown={keys}
       oninput={() => (said = failure = '')}></textarea>
   </div>

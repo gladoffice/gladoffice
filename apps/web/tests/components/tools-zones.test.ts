@@ -7,6 +7,7 @@ vi.hoisted(() => {
   process.env.TZ = 'Europe/Paris'
 })
 import { cleanup, click, input, keyDown, show } from './tools-harness'
+import { forgetKept } from '../../src/tools/kept.svelte'
 import Tool from '../../src/tools/zones/Tool.svelte'
 
 const KEY = 'gladoffice.tools.zones'
@@ -15,6 +16,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
   vi.setSystemTime('2027-03-20T13:02:30Z')
   localStorage.clear()
+  forgetKept()
   location.hash = '#/tools/zones'
 })
 afterEach(async () => {

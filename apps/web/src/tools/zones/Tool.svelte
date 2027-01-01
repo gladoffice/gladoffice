@@ -28,6 +28,7 @@
   import { readQuery, writeQuery } from '../address'
   import { t as tools } from '../strings'
   import CopyButton from '../CopyButton.svelte'
+  import { kept } from '../kept.svelte'
   import CityPicker from './CityPicker.svelte'
   import { t } from './strings'
 
@@ -65,18 +66,18 @@
     writeQuery({ with: ids.join(SEPARATOR) || undefined })
   }
 
-  let at = $state(thisMinute())
-  /** the clock goes on until another moment is chosen */
-  let live = $state(true)
+  /** the moment follows the clock until another is chosen */
+  const chosen = kept<{ moment?: number }>('zones', {})
+  let clock = $state(thisMinute())
+  const at = $derived(chosen.moment ?? clock)
+  const live = $derived(chosen.moment === undefined)
   $effect(() => {
     if (!live) return
-    const timer = setInterval(() => (at = thisMinute()), 1000)
+    clock = thisMinute()
+    const timer = setInterval(() => (clock = thisMinute()), 1000)
     return () => clearInterval(timer)
   })
-  function choose(moment: number) {
-    live = false
-    at = moment
-  }
+  const choose = (moment: number) => (chosen.moment = moment)
 
   const here = $derived(clockAt(home, at))
   const day = $derived(here.day)
@@ -217,10 +218,7 @@
         type="button"
         class="tool-button"
         disabled={live}
-        onclick={() => {
-          at = thisMinute()
-          live = true
-        }}>{t('now')}</button
+        onclick={() => (chosen.moment = undefined)}>{t('now')}</button
       >
       <CopyButton text={momentText(shown, at, lang)} label={t('copy')} />
       <CityPicker {places} {at} taken={shown.map(({ id }) => id)} {time} {add} />

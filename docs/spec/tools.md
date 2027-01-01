@@ -21,6 +21,10 @@ tools.
 - **A tool** stands in the same frame (`ToolFrame.svelte`): the way back to Tools, its name as the heading,
   then the tool. Its name is the browser tab's title. Opened from its tile it has the focus on its heading;
   the way back gives the tile the focus. A tool that fails to load says so in the frame.
+- **What is typed stays** for as long as the page is open: a look at a document, another tool or another tab of a tool
+  loses nothing, in Text not even what can be taken back. It is kept in memory alone, never stored (`kept.svelte.ts`).
+  Typed numbers change their form with the interface language, never their value: `1.234` of English is `1,234` in
+  German. A day or a moment that nobody chose is that of the visit.
 - **Loading.** Nothing of Tools but the card is in the shell's first load. The page loads on first use,
   each tool with its texts when it is opened.
 - **Commands.** The command palette ([shell.md](shell.md), Command palette) has Tools, Batch convert, every

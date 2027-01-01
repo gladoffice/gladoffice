@@ -11,24 +11,27 @@
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { currentLang } from '../../i18n/runtime.svelte'
   import CopyButton from '../CopyButton.svelte'
+  import { kept, keptNumbers } from '../kept.svelte'
   import NumberField from './NumberField.svelte'
   import { t } from './strings'
 
-  /** what is asked; the other one is given */
-  let wanted = $state<'payment' | 'amount'>('payment')
-  let given = $state({ payment: '', amount: '' })
-  let rate = $state('')
-  let term = $state('')
-  let unit = $state<'years' | 'months'>('years')
+  interface Asked {
+    /** what is asked; the other one is given */
+    wanted: 'payment' | 'amount'
+    unit: 'years' | 'months'
+  }
+  const asked = kept<Asked>('loan', { wanted: 'payment', unit: 'years' })
+  const typed = keptNumbers('loan', { payment: '', amount: '', rate: '', term: '' })
 
   const lang = $derived(currentLang())
+  const wanted = $derived(asked.wanted)
   const known = $derived(wanted === 'payment' ? 'amount' : 'payment')
   const months = $derived.by(() => {
-    const value = readNumber(term, lang)
-    return value && termInMonths(value, unit)
+    const value = readNumber(typed.term, lang)
+    return value && termInMonths(value, asked.unit)
   })
-  const yearly = $derived(readNumber(rate, lang))
-  const money = $derived(readNumber(given[known], lang))
+  const yearly = $derived(readNumber(typed.rate, lang))
+  const money = $derived(readNumber(typed[known], lang))
   const loan = $derived(
     money && yearly && months
       ? (known === 'amount' ? loanFromAmount : loanFromPayment)(money, yearly, months)
@@ -45,7 +48,7 @@
       <label for="loan-wanted">{t('workOut')}</label>
       <Select
         id="loan-wanted"
-        bind:value={wanted}
+        bind:value={asked.wanted}
         options={[
           { value: 'payment', label: t('monthlyPayment') },
           { value: 'amount', label: t('loanAmount') },
@@ -55,26 +58,26 @@
     <NumberField
       label={t(names[known])}
       example={known === 'amount' ? '200000' : '1000'}
-      bind:value={given[known]}
+      bind:value={typed[known]}
       problem={money && money.n < 0n ? t('notANumber') : ''}
     />
     <NumberField
       label={t('yearlyRate')}
       example="4"
-      bind:value={rate}
+      bind:value={typed.rate}
       problem={money && yearly && months && !loan ? t('rateRange') : ''}
     />
     <div class="term">
       <NumberField
         label={t('term')}
         example="25"
-        bind:value={term}
-        problem={readNumber(term, lang) && !months ? t('termRange') : ''}
+        bind:value={typed.term}
+        problem={readNumber(typed.term, lang) && !months ? t('termRange') : ''}
       />
       <div class="unit">
         <Select
           label={t('termUnit')}
-          bind:value={unit}
+          bind:value={asked.unit}
           options={[
             { value: 'years', label: t('years') },
             { value: 'months', label: t('months') },

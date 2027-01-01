@@ -4,6 +4,7 @@ import { unitIds, unitName } from '@gladoffice/tools-core/units'
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
+import { forgetKept } from '../../src/tools/kept.svelte'
 import { en } from '../../src/tools/units/locales/en'
 import { unitLabel } from '../../src/tools/units/strings'
 import Units from '../../src/tools/units/Tool.svelte'
@@ -16,7 +17,10 @@ async function open(query = '') {
   app = mount(Units, { target: document.body })
   flushSync()
 }
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  forgetKept()
+})
 afterEach(async () => {
   if (app) await unmount(app)
   app = undefined

@@ -3,6 +3,7 @@
 import type { ComparedRow } from '@gladoffice/tools-core/text'
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetKept } from '../../src/tools/kept.svelte'
 import { folded } from '../../src/tools/text/folded'
 import Tool from '../../src/tools/text/Tool.svelte'
 import { latest } from '../../src/tools/text/work'
@@ -10,6 +11,7 @@ import { latest } from '../../src/tools/text/work'
 let tool: Record<string, unknown> | undefined
 beforeEach(() => {
   location.hash = '#/tools/text'
+  forgetKept()
 })
 afterEach(async () => {
   if (tool) await unmount(tool)

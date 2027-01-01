@@ -69,13 +69,7 @@
   {#if tool}
     {#key tool}<ToolFrame {tool} />{/key}
   {:else}
-    <section
-      class="tool wide"
-      aria-labelledby="tools-title"
-      data-file-drop
-      data-tools
-      {...drop}
-    >
+    <section class="tool wide" aria-labelledby="tools-title" data-file-drop data-tools {...drop}>
       <a class="tool-back" href="#/home">{shellText('backToHome')}</a>
       <h1 id="tools-title" tabindex="-1">{t('title')}</h1>
 

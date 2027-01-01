@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { results } from '../../src/tools/calculator/results.svelte'
 import Calculator from '../../src/tools/calculator/Tool.svelte'
+import { forgetKept } from '../../src/tools/kept.svelte'
 
 let app: Record<string, unknown> | undefined
 
@@ -13,7 +14,10 @@ function open(query = '') {
   app = mount(Calculator, { target: document.body })
   flushSync()
 }
-beforeEach(() => results.clear())
+beforeEach(() => {
+  results.clear()
+  forgetKept()
+})
 afterEach(async () => {
   if (app) await unmount(app)
   app = undefined

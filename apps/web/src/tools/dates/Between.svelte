@@ -7,6 +7,7 @@
   import DateField from '@gladoffice/ui/svelte/DateField.svelte'
   import { currentLang } from '../../i18n/runtime.svelte'
   import CopyButton from '../CopyButton.svelte'
+  import { kept } from '../kept.svelte'
   import type { Place } from './place.svelte'
   import PlacePicker from './PlacePicker.svelte'
   import { t } from './strings'
@@ -15,8 +16,10 @@
   let { place, chosen }: { place: Place; chosen: () => void } = $props()
 
   const today = isoDate(new Date())
-  let from = $state(today)
-  let to = $state(`${today.slice(0, 4)}-12-31`)
+  // only what was chosen is kept: today is another day tomorrow
+  const own = kept<{ from?: string; to?: string }>('between', {})
+  const from = $derived(own.from ?? today)
+  const to = $derived(own.to ?? `${today.slice(0, 4)}-12-31`)
 
   const lang = $derived(currentLang())
   const labels = $derived(dateFieldLabels())
@@ -36,10 +39,7 @@
           {lang}
           {labels}
           label={t(end)}
-          bind:value={
-            () => (end === 'from' ? from : to),
-            (date) => (end === 'from' ? (from = date) : (to = date))
-          }
+          bind:value={() => (end === 'from' ? from : to), (date) => (own[end] = date)}
         />
       </div>
     {/each}

@@ -16,6 +16,7 @@
   import { onMount, tick } from 'svelte'
   import { currentLang } from '../../i18n/runtime.svelte'
   import CopyButton from '../CopyButton.svelte'
+  import { keptNumbers } from '../kept.svelte'
   import { results } from './results.svelte'
   import { t, type CalculatorKey } from './strings'
 
@@ -25,7 +26,8 @@
   const KEPT = 32
   const LONG = 16
 
-  let text = $state('')
+  const typed = keptNumbers('calculator', { text: '' })
+  const text = $derived(typed.text)
   /** said after Enter only: every number typed would be too much to listen to */
   let said = $state('')
   let input: HTMLInputElement
@@ -48,7 +50,7 @@
   async function change(next: string, caret = next.length) {
     done = false
     said = ''
-    text = next
+    typed.text = next
     await tick()
     input.setSelectionRange(caret, caret)
     input.scrollLeft = caret === next.length ? input.scrollWidth : input.scrollLeft
@@ -80,7 +82,7 @@
     }
     if (!done) results.add(text.trim(), all.value)
     said = t('resultIs', { result: shown })
-    text = plain(all.value)
+    typed.text = plain(all.value)
     await tick()
     input.select()
     done = true
@@ -116,7 +118,7 @@
     if (pretty === text) return
     input.value = pretty
     input.setSelectionRange(caret, caret)
-    text = pretty
+    typed.text = pretty
   }
 
   interface Key {
@@ -160,7 +162,7 @@
       placeholder="0"
       aria-label={t('calculation')}
       aria-describedby="calculator-problem"
-      bind:value={text}
+      bind:value={typed.text}
       bind:this={input}
       {onkeydown}
       {oninput}

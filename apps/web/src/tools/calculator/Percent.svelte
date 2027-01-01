@@ -12,6 +12,7 @@
   } from '@gladoffice/tools-core/calc'
   import { currentLang } from '../../i18n/runtime.svelte'
   import CopyButton from '../CopyButton.svelte'
+  import { keptNumbers } from '../kept.svelte'
   import NumberField from './NumberField.svelte'
   import { t, type CalculatorKey } from './strings'
 
@@ -58,11 +59,12 @@
     },
   ]
 
-  const typed = $state(questions.map(() => ['', ''] as [string, string]))
+  /** the two numbers of each question, in order */
+  const typed = keptNumbers('percent', { ...questions.flatMap(() => ['', '']) })
 
-  function answered({ answer, unit, note }: Question, [a, b]: [string, string]) {
-    const first = readNumber(a, lang)
-    const second = readNumber(b, lang)
+  function answered({ answer, unit, note }: Question, at: number) {
+    const first = readNumber(typed[2 * at]!, lang)
+    const second = readNumber(typed[2 * at + 1]!, lang)
     if (!first || !second) return null
     const value = answer(first, second)
     if (!value) return { problem: t('noPercentOfZero') }
@@ -82,7 +84,7 @@
 
 <div class="tool-stack">
   {#each questions as question, at (question.title)}
-    {@const result = answered(question, typed[at]!)}
+    {@const result = answered(question, at)}
     <section class="tool-panel" aria-labelledby="percent-{question.title}">
       <h2 id="percent-{question.title}">{t(question.title)}</h2>
       <div class="row">
@@ -90,7 +92,7 @@
           <NumberField
             label={t(question.fields[n])}
             example={question.examples[n]}
-            bind:value={typed[at]![n]}
+            bind:value={typed[2 * at + n]!}
           />
         {/each}
         <div class="answer">
