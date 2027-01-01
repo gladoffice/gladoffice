@@ -77,7 +77,7 @@ it('every document kind is one registry entry read by the routes, Home and the b
   expect(listHomeCards(true, true, true)).toEqual([
     ...ids.filter((id) => id !== 'subtitles'),
     'viewers',
-    'convert',
+    'tools',
   ])
   const words = en as Record<string, string>
   for (const card of homeCardRegistry) {
@@ -110,11 +110,11 @@ it('every document kind is one registry entry read by the routes, Home and the b
 })
 
 it('the page cards are registry entries', async () => {
-  // docs/spec/shell.md, Batch convert page: Other viewers/editors, then Batch convert
+  // docs/spec/shell.md, Tools card: Other viewers/editors, then Tools
   expect(homePageCards.map(({ id, route, icon }) => [id, route, icon])).toEqual([
     ['content', '#/content', 'newspaper'],
     ['viewers', '#/viewers', 'eye'],
-    ['convert', '#/convert', 'convert'],
+    ['tools', '#/tools', 'wrench'],
   ])
   const words = en as Record<string, string>
   for (const card of homePageCards) {

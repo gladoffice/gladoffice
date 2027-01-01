@@ -34,7 +34,7 @@ import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage, storeLanguage } from './language'
 import { addressWithoutDeepLink, readDeepLink } from './deep-links'
 import { notify } from './lib/notices.svelte'
-import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
+import { followDialogRoute, homePageRoute, showPage, ui } from './lib/ui.svelte'
 import { addressWithoutConvertQuery, convertQuery } from './convert-route'
 import { followMusicLibraryRoute } from './lib/music-library.svelte'
 import { followLibraryRoute } from './lib/libraries.svelte'
@@ -362,10 +362,7 @@ else {
   if (startupLink) ui.templateLink = startupLink
   if (startupMusicLibrary) followMusicLibraryRoute(location.hash)
   if (startupLibrary) followLibraryRoute(location.hash)
-  if (startupPage) {
-    ui.page = startupPage
-    ui.pageQuery = startupPageQuery
-  }
+  if (startupPage) showPage(startupPage, startupRoute, startupPageQuery)
   void restoreSession(
     startupDialog ||
       startupLink ||

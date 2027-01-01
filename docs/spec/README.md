@@ -26,6 +26,7 @@ linked from another spec, so look for the name in this folder. For people who ta
 | [phone-remote.md](phone-remote.md)             | A phone as the remote of a slide show (desktop app)                                                               |
 | [publish-site.md](publish-site.md)             | A website published to the user's own Cloudflare account (desktop app, CLI) or GitHub repository                  |
 | [publish-sign-in.md](publish-sign-in.md)       | Signing in with GitHub and Cloudflare in place of an access token, in the desktop app and the CLI                 |
+| [tools.md](tools.md)                           | The Tools page: Batch convert, shortcuts into the editors, and the seven everyday tools                           |
 | [site-content.md](site-content.md)             | The articles of a published website, edited in the user's repository: `.pages.yml`, entries, drafts, conflicts    |
 | [native-compute.md](native-compute.md)         | What the desktop app runs natively instead of in WebAssembly                                                      |
 | [generated-pictures.md](generated-pictures.md) | Generate a picture and Generative fill by the user's own AI provider: endpoints, CORS, what is stored             |
@@ -373,7 +374,7 @@ One line each; the details are in the spec named, and the open questions are in
   `packages/templates`; Image is `packages/image-editor`. The viewers are `packages/viewer-*`.
 - **Home categories, in order:** Document, Spreadsheet, Presentation, Design, Website & App,
   Video, PDF, Image, SVG Vector, Code & Text, Music & Scores, Audio, 3D, then Other
-  viewers/editors (with the Subtitle editor) and Batch convert.
+  viewers/editors (with the Subtitle editor) and Tools (with Batch convert; [tools.md](tools.md)).
 - **Storage model.** Every editor works on files.
   - Design, Website & App and Slides documents are saved as `.glad` (an artboard JSON
     project) or exported.
