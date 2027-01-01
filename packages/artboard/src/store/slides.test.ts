@@ -77,8 +77,8 @@ describe('a slide cut and pasted in its deck is the same slide', () => {
     doc.pages[0]!.elements.push(createText({ link: { page: 'b', element: 'box' } }))
     doc.pages[1]!.elements.push(createShape({ id: 'box' }), createText({ link: { page: 'c' } }))
     doc.pages[1]!.comments = [
-      { id: 'said', x: 1, y: 1, text: 'Why?', author: 'A', at: 1 },
-      { id: 'reply', parent: 'said', x: 1, y: 1, text: 'So', author: 'B', at: 2 },
+      { id: 'said', x: 1, y: 1, text: 'Why?', author: 'A', at: '2027-01-01T10:00:00Z' },
+      { id: 'reply', parent: 'said', x: 1, y: 1, text: 'So', author: 'B', at: '2027-01-01' },
     ]
     return doc
   }
