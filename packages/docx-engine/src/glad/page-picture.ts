@@ -1,24 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture or texture behind every page (docs/spec/docs-word-fidelity.md, 19). Word tiles both
-// from the page's corner at the picture's own size in inches, whatever the fill's type says.
+// from the page's corner: a texture at its own size in inches, a picture a device pixel a pixel.
 
 export interface PagePicture {
   src: string
-  /** width of one tile; absent when the file states no resolution and the pixels are the size */
+  /** width of one tile; absent when the pixels are the size */
   widthPx?: number
 }
 
-/** the relationship id of the page background's picture; a pattern is not a picture to tile */
-export function pagePictureRid(documentXml: string): string | null {
-  const background = /<w:background\b[^>]*[^/]>([\s\S]*?)<\/w:background>/.exec(documentXml)?.[1]
-  const fill = background && /<v:fill\b[^>]*>/.exec(background)?.[0]
-  if (!fill || !/\btype="(?:tile|frame)"/.test(fill)) return null
-  return /\br:id="([^"]+)"/.exec(fill)?.[1] ?? null
+export interface PagePictureFill {
+  rId: string
+  texture: boolean
 }
 
-export function pagePictureOf(src: string | null): PagePicture | undefined {
+/** the picture of the page background; a pattern is not a picture to tile */
+export function pagePictureFill(documentXml: string): PagePictureFill | null {
+  const background = /<w:background\b[^>]*[^/]>([\s\S]*?)<\/w:background>/.exec(documentXml)?.[1]
+  const fill = (background && /<v:fill\b[^>]*>/.exec(background)?.[0]) || ''
+  const type = /\btype="(tile|frame)"/.exec(fill)?.[1]
+  const rId = /\br:id="([^"]+)"/.exec(fill)?.[1]
+  return type && rId ? { rId, texture: type === 'tile' } : null
+}
+
+export function pagePictureOf(src: string | null, texture: boolean): PagePicture | undefined {
   const base64 = /^data:image\/[\w.+-]+;base64,(.+)$/.exec(src ?? '')?.[1]
   if (!src || !base64) return undefined
+  if (!texture) return { src }
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
   const widthPx = inchesWide(new DataView(bytes.buffer)) * 96
   return widthPx >= 1 && Number.isFinite(widthPx)

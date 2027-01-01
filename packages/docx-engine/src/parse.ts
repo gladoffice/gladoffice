@@ -367,7 +367,7 @@ import {
   type BlockRevisionMark,
 } from './glad/block-revision-xml'
 import { readCommentTimes } from './glad/comment-times'
-import { pagePictureOf, pagePictureRid } from './glad/page-picture'
+import { pagePictureFill, pagePictureOf } from './glad/page-picture'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { changesOutsideBody } from './glad/changes-outside'
 import { inlineComputedFieldResults } from './glad/computed-fields'
@@ -931,8 +931,10 @@ export async function parseDocx(
     }
   }
 
-  const pageRid = pagePictureRid(documentXml)
-  const pagePicture = pageRid && pagePictureOf(await mediaDataUrl(zip, rels, pageRid, docPath))
+  const pageFill = pagePictureFill(documentXml)
+  const pagePicture =
+    pageFill &&
+    pagePictureOf(await mediaDataUrl(zip, rels, pageFill.rId, docPath), pageFill.texture)
 
   return {
     blocks,

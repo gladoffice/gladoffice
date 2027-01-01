@@ -1573,8 +1573,11 @@ and the text clears the lowest`, `a changed paragraph keeps its own w:framePr, w
 
 `w:background` with a `v:fill` of type `tile` (a texture) or `frame` (a picture) draws that picture
 over the page colour on every page, margins included (`glad/page-picture.ts`). Word repeats both from
-the page's top left corner at the picture's own size in inches: a 128 px JPEG at 75 dpi is a tile of
-163.8 px (`background_-_texture`). Without a resolution in the file the pixels are the size. The
+the page's top left corner. A texture has its own size in inches: a 128 px JPEG at 75 dpi is a tile of
+163.8 px (`background_-_texture`); without a resolution in the file the pixels are the size. A
+picture is drawn one pixel to a pixel of the device, whatever its resolution: in Word's PDF, made at
+600 dpi, 1384 px are 221 px at 96 dpi (inferred from `a3711f93`, the one such file). Ours takes the screen's 96 dpi everywhere, so the
+preview and the PDF show what the page shows, and its motif is larger than in Word's PDF. The
 canvas, the page thumbnails, the print preview and the PDF show it. On the canvas the pages are one
 sheet, so a tile goes on over the gap between two pages; the preview and the PDF start each page
 anew. A pattern fill is not drawn. Choosing a page colour takes the picture away, and Undo brings it

@@ -58,7 +58,10 @@ it('a tile is as wide as the picture at its own resolution', () => {
   wide.writeUInt32BE(128, 16)
   const url = (bytes: Buffer, type: string) =>
     `data:image/${type};base64,${bytes.toString('base64')}`
-  expect(pagePictureOf(url(wide, 'png'))?.widthPx).toBeCloseTo(163.8, 1)
+  const texture = (src: string) => pagePictureOf(src, true)
+  expect(texture(url(wide, 'png'))?.widthPx).toBeCloseTo(163.8, 1)
+  // a picture is drawn a pixel a pixel
+  expect(pagePictureOf(url(wide, 'png'), false)).toEqual({ src: url(wide, 'png') })
 
   // JFIF at 75 dpi, a quantisation table, then the frame header: 64 high, 128 wide
   const jpeg = (unit: number) =>
@@ -68,9 +71,9 @@ it('a tile is as wide as the picture at its own resolution', () => {
         'ffc0000b080040008001011100ffd9',
       'hex',
     )
-  expect(pagePictureOf(url(jpeg(1), 'jpeg'))?.widthPx).toBeCloseTo(163.84, 2)
-  expect(pagePictureOf(url(jpeg(0), 'jpeg'))).toEqual({ src: url(jpeg(0), 'jpeg') })
+  expect(texture(url(jpeg(1), 'jpeg'))?.widthPx).toBeCloseTo(163.84, 2)
+  expect(texture(url(jpeg(0), 'jpeg'))).toEqual({ src: url(jpeg(0), 'jpeg') })
   // a file cut short is only a picture without a size
-  expect(pagePictureOf(url(jpeg(1).subarray(0, 22), 'jpeg'))?.widthPx).toBeUndefined()
-  expect(pagePictureOf(null)).toBeUndefined()
+  expect(texture(url(jpeg(1).subarray(0, 22), 'jpeg'))?.widthPx).toBeUndefined()
+  expect(pagePictureOf(null, true)).toBeUndefined()
 })
