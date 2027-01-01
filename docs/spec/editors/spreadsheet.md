@@ -188,6 +188,12 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     out-of-sheet ADDRESS coordinates give #VALUE! and PERMUTATIONA(0,2) gives #NUM!.
     The headless engine by itself holds unions in AREAS (Reference operators below), binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
+  - ASC, DBCS, LENB, LEFTB, RIGHTB, MIDB, REPLACEB, FINDB and SEARCHB answer alike in both engines,
+    a letter past U+00FF as two bytes (`packages/sheets-core/tests/east-asian-text.json`,
+    `east_asian_text`). The headless engine holds what the grid may answer otherwise than Excel
+    (`east_asian_text_held`): a count that ends inside a letter, a start behind full-width letters,
+    katakana in ASC and DBCS. It also holds NUMBERSTRING, whose numerals follow the language of
+    the Excel that wrote the file, and PHONETIC.
   - In live recalculation ROWS and COLUMNS count every line of a whole column or row, SUMPRODUCT of
     areas of different shapes is #VALUE!, and VALUE reads `(5)` as -5 (`whole columns, unequal areas
 and numbers in brackets count as in Excel`). The headless engine has not been compared on these.
@@ -989,6 +995,13 @@ region`, `typed full-width digits and marks are read as their half-width forms, 
     a number in brackets as a negative one (`(1,234)`, shown in
     brackets), the two as an accounting format draws them (`$ (1,234.50)`, `-   5,50 €`), and
     hours over 24 (`25:30`, `25:30:15`: format `[h]:mm`, `[h]:mm:ss`). Letters count as a sign only when they are a currency's (`CHF`, `kr`, `zł`).
+
+  A formula typed with an input method's full-width signs, digits and letters is read in every
+  region and language as its half-width form (`halfWidthFormula`,
+  `@gladoffice/sheets-core/typed-formula`), as Excel does; texts in quotes, sheet names in quotes,
+  table columns and names that are not all full-width Latin stay as typed, and a text the formula
+  reader refuses (a line of full-width equals signs) stays a text (`a formula typed with full-width signs is a
+formula, a line of them a text`).
 
   Typing (`apps/sheets/src/renderer/region-typing.ts`; in en-US only the amounts above, the
   rest stays Univer's own reading): the cell editor and the formula bar show a number with the
@@ -2133,7 +2146,11 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       margins, or both. Each print area starts a new page (the same
       rule as the fit-to-page scale, `pageStarts` in `print-scale.ts`), and the header
       and footer are filled in per page, with the first-page and even-page variants and
-      the page number and count. In Print and Export PDF, `&F` includes the source file extension
+      the page number and count. A right-to-left sheet is laid out and cut from the right, as
+      the grid shows it: column A, the row headings and charts stand from the right edge, and
+      text runs on into the next columns at its left (`a right-to-left sheet on paper`,
+      `print-pages.test.ts`); Export HTML has it too. On every sheet a cell reads from the
+      side of its first letter, and general text stands there, as in the grid. In Print and Export PDF, `&F` includes the source file extension
       (`ribbon-layout-page-setup.test.ts`, `&F prints the workbook name including its extension in headers and footers`).
       The path code `&Z` prints nothing, as a web page is never told a folder. The Header & Footer
       dialog shows field codes, `&Z` with them, but no formatting codes; a section whose text is
@@ -3938,7 +3955,10 @@ saves its drawing and undoes`;
   (their Univer UI is otherwise English): the clipboard permission note ("Please allow
   GladOffice to access your clipboard."), the Name Manager panel title (the en pack
   says "Manager named") and the data validation panel's "Advanced options" (the en pack
-  says "Advance options"). Acceptance (`univer-locale-switch.test.ts`):
+  says "Advance options"). The bar of a calculation longer than a second is labelled Calculation:
+  no pack of Univer 0.25 has its labels, in any language, so it showed
+  `sheets-formula.progress.done` (`the progress of a long calculation has a label in every
+language`). Acceptance (`univer-locale-switch.test.ts`):
   `no Univer string names Univer in any language`,
   `Univer's clipboard note, Name Manager title and Advanced options come from the Sheets dictionaries`.
 - **Existing settings.** Accepting a dialog without editing a file's settings leaves the

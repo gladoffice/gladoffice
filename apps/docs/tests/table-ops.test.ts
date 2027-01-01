@@ -6,7 +6,7 @@ import { deleteCells, deleteRow } from '@gladoffice/docs-core/editor/table-ops'
 import { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { executeOps } from '@gladoffice/docs-core/ai/ops'
+import { executeOps, opCatalog } from '@gladoffice/docs-core/ai/ops'
 import { describeTable, parseTableLength } from '@gladoffice/docs-core/ai/table-ops'
 import {
   blocksToPmDoc,
@@ -14,7 +14,7 @@ import {
   pmTableToModel,
   type PmNode as JsonPmNode,
 } from '@gladoffice/docs-core/editor/convert'
-import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { parseDocx, saveDocx, TABLE_CARD_IDS } from '@gladoffice/docx-engine'
 import { strFromU8, unzipSync } from 'fflate'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
@@ -561,7 +561,10 @@ describe('table structure ops', () => {
     const missing = executeOps(editor, [{ op: 'setTableStyle', target, styleId: 'Fancy' }])
     expect(missing.ok).toBe(false)
     expect(missing.error).toContain('no table style "Fancy"')
-    expect(missing.error).toContain('Available: [TableGrid, GridTable4]')
+    expect(missing.error).toContain('Available: [TableGrid, GridTable4, GladGrid, GladBlueHeader,')
+    // the op's text names every style that any document has
+    const { signature } = opCatalog().find(({ name }) => name === 'setTableStyle')!
+    for (const id of TABLE_CARD_IDS) expect(signature).toContain(id)
     const r = executeOps(editor, [
       {
         op: 'setTableStyle',

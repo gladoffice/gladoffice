@@ -166,7 +166,7 @@ function emitInFont(
   return fp;
 }
 
-// Emit ONE text object for `text` in the Unicode fallback subset that draws it.
+// Emit ONE text object for `text` in the Unicode fallback subset that draws it beside `family`.
 export function emitFallbackTextObject(
   doc: EditorDocument,
   page: Page,
@@ -175,8 +175,9 @@ export function emitFallbackTextObject(
   fill: RGBA,
   x: number,
   y: number,
+  family = '',
 ): number {
-  return emitInFont(doc, page, fallbackFontFor(text), text, size, fill, x, y);
+  return emitInFont(doc, page, fallbackFontFor(text, family), text, size, fill, x, y);
 }
 
 // Emit ONE text object for `text` in a prepared subset of `family`'s own face.

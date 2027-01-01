@@ -495,6 +495,21 @@ its animation`), `never runs an expression and never loads a remote picture`
 nothing from another site`, `Run script preview plays the drawing's script on the content
 origin only`, `Preview original animation plays the Lottie on the content origin`
     (`e2e/web/outside-content.spec.ts`).
+  - **A script that never returns** hangs the app where the browser runs the content frame in the
+    app's process (WebKit). So before Run script preview, Record script as animation (its op too)
+    and Preview original animation the shell writes every tab's unsaved work to its recovery copy
+    (quality.md, Before a file's own script); while one cannot be kept, the shell says so and the
+    script does not run. And the loops of a drawing's script end: `io/loop-guard.ts` reads each
+    script with the JavaScript parser Code & Text uses and puts a call to `__gladLoop` (the page's
+    guard, `page-policy.mjs`) first in every `for`, `while` and `do` body, on the same lines. Once
+    the script has held the page for 5 s without a pause, each call throws, past the script's own
+    `catch` too, until the page has had a turn. A script without loops, or one the parser cannot
+    read, runs as it is. Not ended: a Lottie's expressions, a slow regular expression, endless
+    promises; the recovery copy is what those leave. Acceptance (`io/loop-guard.test.ts`): `a loop
+that never returns`, `a script with loops does what it did, and as long as it returns it may run
+again and again`, `a script without loops, one the parser cannot read and the rest of the drawing
+stay as they are`; (`record/keep-work.test.ts`): `Run script preview frames the script only once
+the unsaved work is kept`, `a script does not run when the unsaved work could not be kept`.
 - **Library assets:** an SVG with `<gladoffice:asset>` metadata and no editor metadata
   opens rigged (bones, IK, swatches; svg-asset-library.md, 11); the model keeps the
   optional `swatches` and `asset` fields, and the Bones panel offers the rig's motions.
@@ -623,6 +638,16 @@ that added or removed layers selects what was selected before it`). Redo restore
   (`hooks/node-tool.test.ts`: `undo and redo drop the selected points of a path whose points
 changed`, `undo with the Node tool makes no step, so Redo brings every layer back`). A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
+- **Undo history** (`store/history-size.ts`): at most 256 MB, as the picture editor's, counted by
+  what each step alone keeps alive: what the drawing before it has that the one after it does not
+  share (about 1 KB for a moved layer, 4 KB in a drawing of 200; a removed picture's whole data).
+  A step keeps the two drawings, never its command. Beyond the limit the oldest
+  steps go; the newest two always stay, whatever they weigh. There is no limit in steps. An
+  assistant's run whose first step has gone is not undone in part (`gone`). Acceptance
+  (`store/history-size.test.ts`): `a step counts what it alone keeps: a removed picture, not one
+that only moved`, `heavy steps leave the history, the step just made can be undone and the drawing
+stays unsaved`, `thousands of small steps all stay`; (`agent/surface.test.ts`): `a run whose first
+step left the undo history is not undone in part`.
 - **Shape handles** (owner decision, 2026-12-04; Inkscape's rectangle and ellipse handles):
   when exactly one rectangle or ellipse is selected, with the Select tool and with the Node
   tool, its own handles show on the shape, in the shape's own (rotated, scaled) coordinates

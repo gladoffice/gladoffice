@@ -64,7 +64,7 @@ Never guess op names or fields: the guide is generated from the validator `apply
 | Subtitles: .srt, .vtt, .ass, .ttml, .lrc…                      | [subtitles.md](subtitles.md) |
 | Plain text, source and config files                            | [text.md](text.md)           |
 | E-books, email, notebooks, calendars, archives, fonts          | [viewers.md](viewers.md)     |
-| `guide`, convert, export, render, merge, inspect, clean        | [files.md](files.md)         |
+| `guide`, convert, translate, export, render, merge, clean      | [files.md](files.md)         |
 | Articles of a website on GitHub: `gladoffice content`          | [files.md](files.md)         |
 | The open app (`live`), the MCP server, `setup`, `skill`        | [live.md](live.md)           |
 | Results, error codes, warnings, API stability                  | [errors.md](errors.md)       |

@@ -7,11 +7,20 @@ import { configureFonts } from '@/web/fonts';
 import {
   canEmbedFamily,
   ensureFamilyFont,
+  ensureFontsForText,
+  fallbackFontFor,
+  fallbackReady,
   familyFontFor,
   familyNeeds,
   fallbackSegments,
   resetFallbackFonts,
 } from '@/engine/fonts/fallback';
+import { openForEditing, readPage } from '@/engine/text/session';
+import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
+import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
+import { SetFontFamilyCommand } from '@/engine/text/commands/SetFontFamilyCommand';
+import { collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
+import { makeFixture } from '../../engine/helpers/fixtures';
 
 // The chosen family's subsets (docs/spec/fonts.md, PDF editor): prepared before an
 // edit, grown file by file, never read from a device without the user's grant.
@@ -96,6 +105,30 @@ describe('family subsets', { timeout: 30_000 }, () => {
     expect(await ensureFamilyFont('Inter', 'Жук')).toBeNull();
     expect(familyFontFor('Inter', 'Hi')!.id).toBe(latin.id);
     expect(familyFontFor('Inter', 'ПриветЖук')!.id).not.toBe(cyrillic.id);
+  });
+
+  it('Chinese added to bold text is bold', async () => {
+    configureFonts();
+    const session = await openForEditing(await makeFixture('text'));
+    readPage(session.store, 0);
+    const insert = new InsertTextCommand({ pageIndex: 0, x: 50, y: 500, text: 'Total' });
+    session.store.dispatch(insert);
+    const at = { pageIndex: 0, runId: insert.insertedRunId! };
+    session.store.dispatch(new SetFontFamilyCommand({ ...at, nextFamily: 'Helvetica-Bold' }));
+    // the regular one is there already, from text typed elsewhere
+    await ensureFontsForText('合计');
+    expect(fallbackReady('合', 'Helvetica-Bold')).toBe(false);
+    await ensureFontsForText('合计', 'Helvetica-Bold');
+    expect(fallbackReady('合', 'Helvetica-Bold')).toBe(true);
+    session.store.dispatch(new EditTextCommand({ ...at, nextText: 'Total 合计' }));
+    const bold = fallbackFontFor('合', 'Helvetica-Bold')!;
+    expect(bold.family).toBe('Noto Sans SC Bold');
+    expect(fallbackFontFor('合')!.family).toBe('Noto Sans SC');
+    const run = session.doc.page(0).runs.find((r) => r.id === at.runId)!;
+    const fonts = collectMemberPtrs(run).map((ptr) => session.doc.module.FPDFTextObj_GetFont(ptr));
+    expect(fonts).toContain(session.doc.ownedFont(bold.id)!.pointer);
+    session.store.clearDocument();
+    session.pdf.dispose();
   });
 
   it('the PDF editor embeds the metric-compatible face for an Office family the device does not give', async () => {

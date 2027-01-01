@@ -203,7 +203,26 @@ export function applyMusicOps(
       // once more with a read after each op, which refuses the op that broke a bar
       return runOps(doc, rawOps, ops.length, imported, true)
     }
-  return { doc: result.doc, summary: result.summary, retired: result.retired }
+  return {
+    doc: withKeptBars(doc, result.doc, result.before),
+    summary: result.summary,
+    retired: result.retired,
+  }
+}
+
+/**
+ * A bar the batch left as it was is the very bar of `doc`: what was worked out from it still
+ * holds, and the undo steps of a long score share it (format-ops.md, Op catalog).
+ */
+function withKeptBars(doc: MusicDoc, result: MusicDoc, before: Map<Bar, string>): MusicDoc {
+  // `before` has the copies in the order of the bars they are of
+  const copies = [...before.keys()]
+  const were = new Map(doc.sections.flatMap((s) => s.bars).map((bar, i) => [copies[i]!, bar]))
+  for (const section of result.sections)
+    section.bars = section.bars.map((bar) =>
+      before.get(bar) === JSON.stringify(bar) ? were.get(bar)! : bar,
+    )
+  return result
 }
 
 /** The batch's ops one by one on a copy; `before`: the copy's bars as they were. */
@@ -216,10 +235,17 @@ function runOps(
 ):
   | { doc: MusicDoc; summary: string[]; retired: string[]; before: Map<Bar, string> }
   | { failure: OpFailure } {
-  const copy = clone(doc)
-  const before = new Map(
-    copy.sections.flatMap((s) => s.bars.map((bar) => [bar, JSON.stringify(bar)] as const)),
-  )
+  const before = new Map<Bar, string>()
+  const copy = clone({ ...doc, sections: doc.sections.map((s) => ({ ...s, bars: [] as Bar[] })) })
+  // the text is needed anyway, and reading it back copies a long score in a third of the time
+  doc.sections.forEach(({ bars }, i) => {
+    copy.sections[i]!.bars = bars.map((bar) => {
+      const text = JSON.stringify(bar)
+      const own = JSON.parse(text) as Bar
+      before.set(own, text)
+      return own
+    })
+  })
   const summary: string[] = []
   // whether the song keeps its sounds: as before the batch, unless setMaster says otherwise
   let keep = keepsSounds(copy)

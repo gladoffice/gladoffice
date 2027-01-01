@@ -10,6 +10,7 @@ import { scriptRuns } from '@gladoffice/fonts/scripts';
 import type { Direction, GlyphCodes } from '@gladoffice/pdf-text/shaping';
 import { sha256Hex } from '@gladoffice/platform/sha256';
 import {
+  DRAWN,
   ensureFamilyFont,
   ensureFontsForText,
   fallbackFontFor,
@@ -27,8 +28,6 @@ export const HELVETICA = /^[\x20-\x7e\xa0-\xff]*$/;
 
 /** Needs joining, mark positions or right-to-left order, which only `shaping` gives. */
 const SHAPED = /[\p{scx=Arabic}\p{scx=Hebrew}\p{scx=Thai}\p{scx=Devanagari}]/u;
-/** Scripts that Noto Sans and the regional fonts draw; `scriptRuns` names the others' fonts. */
-const DRAWN = ['japanese', 'greek', 'cyrillic'];
 const IGNORABLE = /\p{Default_Ignorable_Code_Point}/gu;
 
 type Shaping = typeof import('@gladoffice/pdf-text/shaping');

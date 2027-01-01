@@ -3,8 +3,7 @@
 import type { PdfDocument } from './document';
 import type { PageNumberPosition } from './decorations';
 import { placeMarks, type MarkTarget } from './decoration-groups';
-import { createTextObjects, objectsFitPage, type TextStyle } from './objects';
-import { ensureFontsForText } from '../fonts/fallback';
+import { markTexts, objectsFitPage, type TextStyle } from './objects';
 import { displayToPageMatrix } from './coords';
 
 export interface BatesOptions {
@@ -59,34 +58,42 @@ export async function addBatesNumbers(
   )
     throw new Error('Invalid Bates page selection');
   const labels = options.pages.map((_, offset) => batesLabel(options, offset));
-  await ensureFontsForText(labels.join(''));
   const [vertical, anchor] = options.position.split('-') as [
     'top' | 'bottom',
     'left' | 'center' | 'right',
   ];
   if (!['top', 'bottom'].includes(vertical) || !['left', 'center', 'right'].includes(anchor))
     throw new Error('Invalid Bates position');
-  for (let i = 0; i < options.pages.length; i++) {
-    const page = options.pages[i]!;
-    if (to.takes?.(page) === false) continue;
-    const info = doc.pageInfo(page);
-    const x =
-      anchor === 'left'
-        ? options.margin
-        : anchor === 'right'
-          ? info.width - options.margin
-          : info.width / 2;
-    const y =
-      vertical === 'top' ? info.height - options.margin - options.style.size : options.margin;
-    const ink = to.sheet?.doc ?? doc;
-    const objects = createTextObjects(ink, labels[i]!, options.style, { x, y, anchor });
-    if (!objectsFitPage(doc, objects, info)) {
-      for (const obj of objects) doc.m.FPDFPageObj_Destroy(obj);
-      throw new Error('Bates label does not fit on the page');
+  const taken = options.pages.flatMap((page, i) =>
+    to.takes?.(page) === false ? [] : [{ page, label: labels[i]! }],
+  );
+  const texts = await markTexts(
+    to.sheet?.doc ?? doc,
+    taken.map(({ label }) => label),
+    options.style,
+  );
+  try {
+    for (const { page, label } of taken) {
+      const info = doc.pageInfo(page);
+      const x =
+        anchor === 'left'
+          ? options.margin
+          : anchor === 'right'
+            ? info.width - options.margin
+            : info.width / 2;
+      const y =
+        vertical === 'top' ? info.height - options.margin - options.style.size : options.margin;
+      const objects = texts.objects(label, { x, y, anchor });
+      if (!objectsFitPage(doc, objects, info)) {
+        for (const obj of objects) doc.m.FPDFPageObj_Destroy(obj);
+        throw new Error('Bates label does not fit on the page');
+      }
+      const transform = displayToPageMatrix(doc, page);
+      for (const obj of objects) doc.m.FPDFPageObj_Transform(obj, ...transform);
+      placeMarks(doc, page, objects, to);
     }
-    const transform = displayToPageMatrix(doc, page);
-    for (const obj of objects) doc.m.FPDFPageObj_Transform(obj, ...transform);
-    placeMarks(doc, page, objects, to);
+  } finally {
+    texts.close();
   }
   return options.start + options.pages.length;
 }

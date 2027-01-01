@@ -33,6 +33,11 @@ describe('TEXT in the CLI', () => {
       for (const input of Object.keys(fixedDollar)) {
         edits.push({ sheet: 'S', row: edits.length, column: 0, input })
       }
+      // the whole table runs in the engine's own tests (east_asian_text)
+      const wide = { '=LENB("中文ab")': '6', '=ASC("ＡＢ　１")': 'AB 1' }
+      for (const input of Object.keys(wide)) {
+        edits.push({ sheet: 'S', row: edits.length, column: 0, input })
+      }
       const range = { startRow: 0, endRow: edits.length - 1, startColumn: 0, endColumn: 0 }
       const result = (await client.recalcCells({
         path,
@@ -42,7 +47,11 @@ describe('TEXT in the CLI', () => {
         cells: { row: number; formatted: string }[]
       }
       const answers = result.cells.map((cell) => cell.formatted)
-      expect(answers).toEqual([...all.map((c) => c.expected), ...Object.values(fixedDollar)])
+      expect(answers).toEqual([
+        ...all.map((c) => c.expected),
+        ...Object.values(fixedDollar),
+        ...Object.values(wide),
+      ])
     } finally {
       client.stop()
     }

@@ -94,12 +94,12 @@
   <h3 id="settings-backup">{s('settingsBackup')}</h3>
   {#if browserDocuments}
     <label class="settings-choice"
-      ><input type="checkbox" id="settings-export-documents" bind:checked={withDocuments} />{s(
-        'settingsExportDocuments',
-      )}{#if withDocuments && documentBytes !== undefined}<span
-          class="settings-size"
-          id="settings-export-size">{s('settingsExportSize', { size: size(documentBytes) })}</span
-        >{/if}</label
+      ><input type="checkbox" id="settings-export-documents" bind:checked={withDocuments} /><span
+        >{s('settingsExportDocuments')}{#if withDocuments && documentBytes !== undefined}{' '}<span
+            class="settings-size"
+            id="settings-export-size">{s('settingsExportSize', { size: size(documentBytes) })}</span
+          >{/if}</span
+      ></label
     >
   {/if}
   <div class="settings-buttons">
@@ -183,8 +183,7 @@
   .settings-choice {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 10px;
+    gap: 10px;
     min-height: 32px;
     font-size: 13px;
     color: var(--text-secondary);

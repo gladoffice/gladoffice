@@ -349,6 +349,22 @@ it('a preset follows the Table Style Options and new rows, also in the saved fil
   expect(parsed.styles.get(PRESET)).toMatchObject({ name: 'GladOffice Blue Banded', type: 'table' })
 })
 
+it("the agent's setTableStyle gives a table a card as the gallery does", async () => {
+  const byGallery = await edited(TABLES.plain!, (editor) =>
+    at('r1c1', applyTablePreset(TABLE_CARDS.blueBanded))(editor),
+  )
+  for (const styleId of [PRESET, 'gladoffice blue banded']) {
+    const byAgent = await edited(TABLES.plain!, (editor) => {
+      const op = { op: 'setTableStyle', target: { nodeType: 'table' }, styleId }
+      const done = executeOps(editor, [op])
+      expect(done.ok, done.error).toBe(true)
+    })
+    expect(byAgent.doc.toJSON()).toEqual(byGallery.doc.toJSON())
+    expect(byAgent.xml).toBe(byGallery.xml)
+    expect((await parseDocx(byAgent.bytes)).styles.get(PRESET)?.type).toBe('table')
+  }
+})
+
 it("a style of the file with a preset's id stays as it is", async () => {
   const own = styleOf(PRESET, '123456').replace(`w:val="${PRESET}"`, 'w:val="Mine"')
   const { bytes } = await editAndSave(

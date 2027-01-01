@@ -95,6 +95,13 @@ import {
 
 const READ_MAX_CHARS = 24_000
 
+/** the width between the margins of the section that holds the block */
+function contentWidthPx(pageSetup: AiPageSetupAccess, blockIndex: number): number | null {
+  const sections = pageSetup.list()
+  const s = sections[sectionIndexOfBlock(sections, blockIndex)]
+  return s ? (s.width - s.margins.left - s.margins.right - s.margins.gutter) / 15 : null
+}
+
 export function executeSyncTool(
   editor: Editor,
   call: AgentToolCall,
@@ -385,7 +392,9 @@ export function executeSyncTool(
 
     case 'insert_smart_art':
     case 'edit_smart_art':
-      return runSmartArtTool(editor, call, getCursorBlockIndex(editor, scope))
+      return runSmartArtTool(editor, call, getCursorBlockIndex(editor, scope), (blockIndex) =>
+        pageSetup ? (contentWidthPx(pageSetup, blockIndex) ?? undefined) : undefined,
+      )
 
     case 'read_revisions':
       return {
@@ -864,13 +873,7 @@ export function executeSyncTool(
         paraIdOf: extras?.paraIdOf,
         ...(pageSetup
           ? {
-              contentWidthPx: (blockIndex: number) => {
-                const sections = pageSetup.list()
-                const s = sections[sectionIndexOfBlock(sections, blockIndex)]
-                return s
-                  ? (s.width - s.margins.left - s.margins.right - s.margins.gutter) / 15
-                  : null
-              },
+              contentWidthPx: (blockIndex: number) => contentWidthPx(pageSetup, blockIndex),
               lineUnitTwips: (blockIndex: number) => {
                 const sections = pageSetup.list()
                 return sections[sectionIndexOfBlock(sections, blockIndex)]?.lineUnit ?? null
