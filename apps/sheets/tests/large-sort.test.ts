@@ -8,11 +8,13 @@ import type { Component } from 'svelte'
 import InsertDeleteCellsDialog from '../src/chrome/dialogs/InsertDeleteCellsDialog.svelte'
 import SortDialog from '../src/chrome/dialogs/SortDialog.svelte'
 import SubtotalDialog from '../src/chrome/dialogs/SubtotalDialog.svelte'
-import { fileFormulaAt } from '../src/renderer/file-cells'
+import { activeSheetCsvRequest } from '../src/renderer/csv-export'
+import { fileCellFinder, lazySheetScreenExtent } from '../src/renderer/file-cells'
 import { t } from '../src/renderer/i18n/locale'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import { lazyGateFailure } from '../src/renderer/plan-operations/gates'
 import { preloadEntireWorkbook } from '../src/renderer/univer-sync'
+import { isCellStillLoading } from '../src/renderer/univer-sync/shown-cells'
 import { textRequest } from '../src/web/text-save'
 import { click, mountChromePart } from './chrome-harness'
 import { formatBook } from './helpers/format-grid'
@@ -115,9 +117,12 @@ it('a large CSV is sorted after Load all, by numbers, dates and texts, and saved
   expectLines(await file.lines(), by(word).reverse())
   expect(file.dialogs).toHaveLength(1)
   // asked for every cell the grid draws: with a look through the sort for each, the page hung
-  const start = performance.now()
-  for (let row = 0; row < ROWS; row++) fileFormulaAt(file.state(), file.ids.subUnitId, row, 0)
-  expect(performance.now() - start).toBeLessThan(2000)
+  const finder = () => fileCellFinder(file.state().editJournal, file.ids.subUnitId)
+  const sorted = finder()
+  expect(finder()).toBe(sorted)
+  await file.run('univer.command.undo')
+  await file.settle()
+  expect(finder()).not.toBe(sorted)
 })
 
 it('cells of a large CSV are dragged, inserted and deleted, and rows moved, after Load all', async () => {
@@ -288,7 +293,65 @@ it('a dragged number is saved in full where it lands, and a merge leaves one val
     await file.lines(),
     rows.map((row) => row.join(',')),
   )
+  const refs = {
+    univerRef: { current: file.runtime },
+    lazyWorkbookRef: { current: file.state() },
+  }
+  for (const format of ['csv', 'tsv'] as const) {
+    const { content } = (await activeSheetCsvRequest(refs, format)) as { content: string }
+    const lastFields = content.split('\r\n').map((text) => text.split(/[,\t]/)[4])
+    expect([1, 2, 8000, 8999, 9000].map((row) => lastFields[row])).toEqual([
+      '1.5',
+      '',
+      '',
+      '',
+      '1.5',
+    ])
+  }
 })
+
+it('empty rows and columns deleted beside the cells of the file take none of them', async () => {
+  const file = await openedCsv()
+  const reach = () => lazySheetScreenExtent(file.state(), file.ids.subUnitId)
+  file.grid.deleteColumns(7, 5)
+  // from the last column of the file on, which a new one before it had moved
+  file.grid.insertColumnsBefore(4, 1)
+  file.grid.deleteColumns(6, 2)
+  file.grid.deleteColumns(4, 1)
+  file.grid.insertRowsAfter(ROWS - 1, 3)
+  file.grid.deleteRows(ROWS, 3)
+  await file.settle()
+  expect(reach()).toEqual({ rows: ROWS, columns: 5 })
+  const last = [file.grid.getSheet(), ROWS - 1, 4] as const
+  expect(last[0].getCellRaw(last[1], last[2])?.v ?? null).toBe(null)
+  const [meta] = file.state().file.sheets
+  expect(isCellStillLoading(file.state(), meta!, last[1], last[2])).toBe(true)
+  await file.load()
+  expectLines(await file.lines(), numbers.map(line))
+})
+
+it.each(['the sheet', 'the row'])(
+  '%s of a formula deleted before Load all computes again after Undo',
+  async (what) => {
+    const file = await opened(await workbook('', formula), 'book.xlsx')
+    if (what === 'the row') file.grid.deleteRows(0, 1)
+    else {
+      file.book.insertSheet('Other')
+      file.book.deleteSheet(file.grid)
+    }
+    await file.settle()
+    await file.load()
+    await file.run('univer.command.undo')
+    await file.loaded()
+    const sheet = file.book.getSheetBySheetId(file.ids.subUnitId)!
+    file.book.setActiveSheet(sheet)
+    sheet.getRange('A1').setValue(12_000)
+    await file.settle()
+    // computed in the grid, or else closed to sorting
+    if (file.state().formulaMode) expect(sheet.getRange('E1').getValue()).toBe(24_000)
+    else expect(await file.sort(0)).toBe(false)
+  },
+)
 
 it('a load that fails is offered again', async () => {
   const file = await openedCsv()

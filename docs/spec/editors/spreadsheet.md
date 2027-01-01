@@ -1382,11 +1382,13 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     (`FULL_LOAD_MAX_CELLS`). Loaded, a workbook in which nothing computes (no formula in a cell, a
     defined name, a conditional format or a validation) is one like a small one: `formulaMode`
     turns on at the end of the load (`preload.ts`), and these commands, PivotTables and Goal Seek
-    work. One with formulas stays closed to them and says so, without an offer to load where its
-    formulas are known. The assistant meets the same gates (`wholeGridFailure`) and is told how the
-    person loads the workbook. After a load that failed they offer it again.
+    work. One with formulas, or with a sheet deleted before the load (Undo may bring formulas
+    back), stays closed to them and says so, without an offer to load where its formulas are known.
+    The assistant meets the same gates (`wholeGridFailure`) and is told how the person loads the
+    workbook. After a load that failed they offer it again.
     Load all reads every place of the sheet as it stands, rows and columns inserted since the
-    opening too, by the mapping the scrolled view uses (`readSheetRangeMapped`).
+    opening too, by the mapping the scrolled view uses (`readSheetRangeMapped`). Empty rows and
+    columns deleted past the file's last ones take none of its own (`lazySheetScreenExtent`).
     One rule for Undo and Redo, whatever they change, in a workbook of any size: a step made while
     the grid had a part of the workbook knows only that part. So an Undo or Redo of one in the
     whole grid, and of any step while a load runs, has Load all read the file again
@@ -1401,7 +1403,10 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
 all, by numbers, dates and texts, and saved with its own fields`, `cells of a large CSV are dragged,
 inserted and deleted, and rows moved, after Load all`, `rows and columns deleted before Load all come
 back whole with Undo after it`, `Undo and Redo of what came before or during a full load never leave
-cells blank`, `a sheet deleted before Load all comes back whole with Undo after it`, `Load all fills inserted first rows and columns with what was cut into them`, `a
+cells blank`, `a sheet deleted before Load all comes back whole with Undo after it` (and `the sheet of
+a formula deleted before Load all computes again after Undo`), `empty rows and columns deleted
+beside the cells of the file take none of them`, `Load all fills inserted first rows and columns
+with what was cut into them`, `a
 dragged number is saved in full where it lands, and a merge leaves one value`, `a load that fails is
 offered again`, `a sort of a large CSV with a filter keeps every line whole`, `the
 assistant sorts a large CSV once it is loaded, and is told how before`, `a large workbook without
@@ -1456,7 +1461,8 @@ large to load in full says so, and loads nothing`.
       sorts, drags, cells cut, inserted and deleted) gives the field to compare with
       (`fileCellFinder` in `file-cells.ts`). The list only chooses that field, so a move it lacks,
       the assistant's sort, costs the spelling (`1.50` becomes `1.5`), never the value. Of merged
-      cells only the first is written: a CSV has no merges, so what the others had is gone.
+      cells only the first is written, by an export too: the text has no merges, so what the others
+      had is gone.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. A number entered over a field, still in the format that field

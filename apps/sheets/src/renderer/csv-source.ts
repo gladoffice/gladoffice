@@ -8,7 +8,7 @@ import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionCsvFormats, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookFile } from '../shared/desktop-api'
-import { cellField, coveredIn, withoutFormulaView, type DelimitedFormat } from './csv-export'
+import { cellField, withoutFormulaView, type DelimitedFormat } from './csv-export'
 import type { EditJournal, JournalEntry, StructuralJournalOp } from './edit-journal'
 import { fileCellFinder } from './file-cells'
 import { formulaViewSheets } from './formula-view'
@@ -276,11 +276,10 @@ export function editedCsv(
       ),
     )
   }
-  const merges = sheet.getSheet().getMergeData()
+  const grid = sheet.getSheet()
   const lines = rows.map((fields, row) => {
-    const isCovered = coveredIn(merges, row)
     const left = fields.map((text, column) =>
-      isCovered(column) ? form.field(row, column, '') : text,
+      grid.getCellInfoInMergeData(row, column).isMerged ? form.field(row, column, '') : text,
     )
     return form.line(row, left)
   })

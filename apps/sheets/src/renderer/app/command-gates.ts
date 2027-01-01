@@ -59,7 +59,7 @@ import { holdsArrayResults } from '../held-formulas'
 import { commandLines, partedTable, tableMoveRefusal } from '../line-moves'
 import { t } from '../i18n/locale'
 import { watchKeptState } from '../undo-batch'
-import { netAxisDelta } from '../view-transform'
+import { lazySheetScreenExtent } from '../file-cells'
 import { runningCommand } from './running-command'
 
 interface StructuralListenerDeps {
@@ -339,12 +339,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
-      const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
       const loaded = subUnitId === undefined ? undefined : state.loadedRanges.get(subUnitId)
-      const ops =
-        subUnitId === undefined ? [] : (state.editJournal.structuralOps.get(subUnitId) ?? [])
-      const beyondRow = sheet === undefined ? 0 : sheet.rowCount + netAxisDelta(ops, 'row')
-      const beyondColumn = sheet === undefined ? 0 : sheet.columnCount + netAxisDelta(ops, 'column')
+      const extent = subUnitId === undefined ? null : lazySheetScreenExtent(state, subUnitId)
+      const beyondRow = extent?.rows ?? 0
+      const beyondColumn = extent?.columns ?? 0
       const covered =
         target !== undefined &&
         (target.startRow >= beyondRow ||

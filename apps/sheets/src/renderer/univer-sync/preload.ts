@@ -139,6 +139,8 @@ async function preloadEntireWorkbookInner(
       (raw.indexedThroughRow ?? -1) >= fileEndRow)
   for (const sheet of state.file.sheets) {
     const worksheet = workbook.getSheetBySheetId(sheet.id)
+    // an Undo may bring the sheet back, and nobody has looked for its formulas
+    isPlain &&= !!worksheet
     if (!worksheet) continue
     const sheetId = sheet.id
     const extent = lazySheetScreenExtent(state, sheetId)!
