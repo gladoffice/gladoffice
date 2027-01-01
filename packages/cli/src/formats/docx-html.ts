@@ -41,6 +41,8 @@ export function documentHtml(
     images?: boolean
     /** `COVER_END_HTML` after the cover page (a book) */
     cover?: boolean
+    /** for Markdown: Chinese list numbers as text */
+    labelsAsText?: boolean
   } = {},
 ): ExportHtml {
   const source = doc.editor.getJSON()
@@ -57,7 +59,7 @@ export function documentHtml(
       message: `${charts} chart(s) are not drawn here: only the title of each is kept`,
     })
   const { numbering: defs, styles } = doc.parsed
-  const document = withNumberedHeadings(exported.document, { defs, styles })
+  const document = withNumberedHeadings(exported.document, { defs, styles }, opts.labelsAsText)
   if (hidden) warnHiddenText(warn)
   const skipped = { images: 0, fields: 0 }
   let formulasAsText = 0

@@ -253,7 +253,9 @@ word is the run of letters the browser laid out on one line in reading order: a 
 wrapped in the middle is two words. East Asian letters keep their shape where the browser
 fitted them into the line: a full-width mark it trimmed to half its square is drawn whole,
 its blank half over its neighbour (`a full-width mark the browser trimmed to half its square
-keeps its shape`), and the room of a justified line goes between the letters (`justified
+keeps its shape`), a curly quote the page shows a whole or half square wide stands at its side
+of the square also when a Latin face draws it (`a Latin quote for a full-width one stands where
+the page shows its ink`), and the room of a justified line goes between the letters (`justified
 Chinese has its room between the letters, not in wider letters`; until 2027-01-01 both were
 squeezed or widened). Emphasis marks are no text: they stay in the page picture (`the picture
 keeps the emphasis marks of text it hides`). RTL runs are bidi-resolved and shaped before

@@ -6,6 +6,8 @@ use super::{CalcResult, CellReferenceIndex, Error, Function, Model, Node};
 mod everyday;
 #[path = "bonds.rs"]
 mod bonds;
+#[path = "east_asian.rs"]
+mod east_asian;
 
 impl Model<'_> {
     // Resolve only at evaluation: replacing the name when parsing also changes the saved formula.
@@ -25,6 +27,12 @@ impl Model<'_> {
                 return match result {
                     CalcResult::Error { error: Error::NIMPL, .. } => super::not_computed(cell, key),
                     _ => result,
+                };
+            }
+            _ if east_asian::NAMES.contains(&key) => {
+                return match self.east_asian(key, args, cell).unwrap_or_else(|e| e) {
+                    CalcResult::Error { error: Error::NIMPL, .. } => super::not_computed(cell, key),
+                    result => result,
                 };
             }
             "FIXED" | "DOLLAR" => return self.rounded_text(key, args, cell).unwrap_or_else(|e| e),

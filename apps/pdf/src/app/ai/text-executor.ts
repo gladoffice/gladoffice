@@ -6,6 +6,7 @@ import { onPages } from '@/app/document/edits';
 import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
+import { familyOf } from '@/engine/text/util/fontFamily';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { runRedaction } from '@/app/protect/redaction';
@@ -125,8 +126,6 @@ async function replaceText(
   assertCurrent: () => void,
 ): Promise<Uint8Array> {
   const pairs = linePairs(operation);
-  await ensureFontsForText(operation.replacement);
-  assertCurrent();
   const session = await openForEditing(bytes, password);
   try {
     assertCurrent();
@@ -143,6 +142,8 @@ async function replaceText(
         );
       const nextText = run.text.replace(find, () => replacement);
       if (nextText === run.text) continue;
+      await ensureFontsForText(replacement, familyOf(run.fontId));
+      assertCurrent();
       session.store.dispatch(
         new EditTextCommand({ pageIndex: operation.index, runId: run.id, nextText }),
       );

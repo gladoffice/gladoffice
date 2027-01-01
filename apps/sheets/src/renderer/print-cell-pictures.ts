@@ -67,8 +67,14 @@ export function pictureBox(
 
 /// A picture in its cell as the grid shows it (.xlsx-cell-image in styles.css): in the middle,
 /// smaller to fit but never larger than it is.
-export function cellPictureHtml(url: string, box: ReturnType<typeof pictureBox>): string {
-  const place = Object.entries(box).map(([side, size]) => `${side}:${round(size)}pt`)
+export function cellPictureHtml(
+  url: string,
+  box: ReturnType<typeof pictureBox>,
+  rtl = false,
+): string {
+  const place = Object.entries(box).map(
+    ([side, size]) => `${rtl && side === 'left' ? 'right' : side}:${round(size)}pt`,
+  )
   return (
     `<div style="position:absolute;${place.join(';')};display:flex;align-items:center;justify-content:center">` +
     `<img src="${escapeMarkup(url)}" alt="" style="max-width:100%;max-height:100%;object-fit:contain"></div>`

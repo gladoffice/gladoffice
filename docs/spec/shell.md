@@ -4348,7 +4348,8 @@ Region choice storage refused`.
     `settings.json` and the documents of the browser's storage, each as its bytes and a
     small JSON of its metadata: the recent files' copies (`documents/files/`) and the
     recovery copies of unsaved documents (`documents/recovery/`); never the file handles.
-    Its estimated size, of the stored copies only, shows beside the checkbox. A recent file
+    Its estimated size, of the stored copies only, shows beside the checkbox (`a choice of two
+lines stands beside its checkbox on a narrow screen`). A recent file
     kept on disk only (`away`) is read from there when the browser may do so without asking;
     after the export a notice that stays says how many were left out (`settingsExportLeftOut`)
     (moved, deleted, or not to be read without asking) and how to get them in. Only leave to
