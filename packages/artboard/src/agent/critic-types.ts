@@ -61,6 +61,8 @@ export interface LayoutRun {
   font: string
   /** px */
   letterSpacing: number
+  /** the box breaks between words only (text/korean.ts); the same for all its runs */
+  keepWords?: boolean
 }
 
 /**

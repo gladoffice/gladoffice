@@ -2802,6 +2802,24 @@ which boxes do not carry: not used. Exports that do not draw with the browser
 (PowerPoint) keep their own line breaking (`CJK text draws with strict line breaks
 and pretty wrapping` in `packages/artboard/src/components/canvas/bridge.test.ts`).
 
+**Korean keeps its words whole** (decision 2027-01-01). A text box with more Hangul than
+kana and Han characters breaks between words only (`word-break: keep-all`), and inside a
+word only when the word is wider than the box (`overflow-wrap: anywhere`).
+`keepsWords` (`packages/artboard/src/text/korean.ts`) decides it from the box's text, so a
+document stores nothing new. The page drawing takes it, and with it the PDF, picture, SVG,
+video and HTML exports, which draw or read that page; the measurers take it too (Pretext in
+the app, the estimates and the font-file layouter of the CLI). The PowerPoint export tags
+such text `lang="ko-KR"`: PowerPoint keeps Hangul words whole only in text with that tag.
+What changes in stored documents: a Korean text whose line broke inside a word breaks
+before that word instead, and can take a line more (about 9 % more lines over 47 box
+widths in Chromium, where Pretext counted the same lines at every width); a box that grows
+with its text grows with it, and one that shrinks its text measures again when it is drawn.
+Chinese, Japanese and all other text keeps its lines. Tests: `Korean text breaks between
+words, Chinese and Japanese between characters` (`bridge.test.ts`), `the estimates keep
+Korean words whole` (`packages/artboard/src/text/korean.test.ts`), `Korean text is tagged as
+Korean, so that PowerPoint keeps its words whole`
+(`packages/pptx-artboard/tests/textbox.test.ts`).
+
 ## Acceptance
 
 - `the MCP server lists the same tools as the in-app catalog`

@@ -2,6 +2,7 @@
 import { clipOutset } from '../animation/clip-shape'
 import { cssFont } from '../keep/fit'
 import { fitted } from '../text/autofit'
+import { keepsWords } from '../text/korean'
 import { navInk } from '../text/nav-state'
 import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, DocKind, Fill, Page, TextElement } from '../types'
@@ -304,6 +305,7 @@ export function layoutText(
   const f = fitted(el)
   const ins = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const list = !!el.listStyle && el.listStyle !== 'none'
+  const keepWords = keepsWords(el.text)
   let height = ins.t + ins.b
   const paras: Para[] = []
   const sizes: number[] = []
@@ -335,7 +337,12 @@ export function layoutText(
     const size = Math.max(f.fontSize, ...runs.map((r) => r.size))
     const indent = ((list ? 1 : 0) + (p.level ?? 0)) * 1.4 * f.fontSize
     const room = Math.max(1, el.width - ins.l - ins.r - indent)
-    const layoutRuns = runs.map(({ text, font, letterSpacing }) => ({ text, font, letterSpacing }))
+    const layoutRuns = runs.map(({ text, font, letterSpacing }) => ({
+      text,
+      font,
+      letterSpacing,
+      keepWords,
+    }))
     const text = layoutRuns.map((r) => r.text).join('')
     const laid = !runs.length
       ? { lines: [''], width: 0, widths: [0] }

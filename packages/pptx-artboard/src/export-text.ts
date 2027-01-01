@@ -2,6 +2,7 @@
 // PPTX export: text boxes and their paragraphs (export.ts).
 import {
   hrefLink,
+  keepsWords,
   LIST_INDENT,
   withPageNumber,
   resolveStyle,
@@ -138,6 +139,8 @@ function writtenParagraph(
       const highlight = hexColor(style.highlight || el.backgroundColor || '')
       const written: TextRun = {
         text: run.text,
+        // PowerPoint keeps Korean words whole only in text tagged as Korean
+        ...(keepsWords(el.text) ? { lang: 'ko-KR' } : {}),
         // all caps is a run property in PowerPoint: the letters stay as typed
         ...(style.textTransform === 'uppercase' ? { capExplicit: 'all' } : {}),
         fontSize: pt,

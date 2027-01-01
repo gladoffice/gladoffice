@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fontWidth } from '../keep/fit'
+import { fontWidth, WORD_PIECES } from '../keep/fit'
 import { CJK_RE, NO_LINE_END, NO_LINE_START } from './critic-base'
 import type { TextLayouter } from './critic-types'
 
@@ -34,7 +34,7 @@ export function advanceLayouter(measure?: Advance): TextLayouter {
           (measure?.(ch, r.font, size) ??
             (CJK_RE.test(ch) || /[\u3000-\u303f]/.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : other) *
               size) + r.letterSpacing
-        for (const piece of r.text.match(PIECES) ?? []) {
+        for (const piece of r.text.match(r.keepWords ? WORD_PIECES : PIECES) ?? []) {
           let width = 0
           for (const ch of piece) width += advance(ch)
           const ink = width - (piece.length - piece.trimEnd().length) * advance(' ')

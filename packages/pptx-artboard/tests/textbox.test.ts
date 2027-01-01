@@ -22,6 +22,21 @@ async function roundTrip(doc: ArtboardDocument) {
   return { bytes, back }
 }
 
+it('Korean text is tagged as Korean, so that PowerPoint keeps its words whole', async () => {
+  const doc = createDocument({ width: 1920, height: 1080, name: 'Korean' })
+  doc.pages[0]!.elements.push(
+    createText({ text: '새로운 계절의 시작' }),
+    createText({ text: '新的季节', y: 300 }),
+  )
+  const { bytes } = await roundTrip(doc)
+  const [korean = '', chinese = ''] = slideXml(bytes).split('</p:sp>')
+  const tags = (xml: string) => xml.match(/ lang="[^"]*"/g) ?? []
+  expect(tags(korean)).toHaveLength(korean.split('<a:r>').length - 1)
+  expect(new Set(tags(korean))).toEqual(new Set([' lang="ko-KR"']))
+  expect(chinese).toContain('新的季节')
+  expect(tags(chinese)).toEqual([])
+})
+
 describe('text box options', () => {
   it('shrink autofit round-trips through PowerPoint with nominal sizes', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Shrink' })
