@@ -50,6 +50,7 @@
     "@gladoffice/fonts": "*",
     "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/image-editor": "*",
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf-vector": "*",
     "@gladoffice/pdf2docx": "*",

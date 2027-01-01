@@ -215,13 +215,13 @@
       "min": 1
     },
     {
-      "id": "photo-layer-ops",
+      "id": "replace-sky-op",
       "files": [
-        "packages/image-editor/src/agent/photo-layers.ts"
+        "packages/image-editor/src/agent/replace-sky.ts"
       ],
       "pattern": "op: '(\\w+)'",
       "prefix": "op.",
-      "min": 2
+      "min": 1
     },
     {
       "id": "retouch-ops",
@@ -301,7 +301,8 @@
         "packages/image-editor/src/filters/halftone.ts",
         "packages/image-editor/src/filters/glitch.ts",
         "packages/image-editor/src/filters/pencil-sketch.ts",
-        "packages/image-editor/src/filters/comic.ts"
+        "packages/image-editor/src/filters/comic.ts",
+        "packages/image-editor/src/filters/smooth-skin.ts"
       ],
       "pattern": "^  name: '(\\w+)'",
       "flags": "m",
@@ -984,7 +985,7 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
-        "packages/image-editor/tests/retouch-photo.test.ts › Smooth Skin adds a layer with the skin as its mask, as the preview shows it, in one step"
+        "packages/image-editor/tests/retouch-photo.test.ts › Smooth Skin changes the layer’s own pixels in one step"
       ],
       "status": "covered"
     },
@@ -994,7 +995,7 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
-        "packages/image-editor/tests/retouch-photo.test.ts › Replace Sky adds a group with the land’s tone and the masked sky, in one step",
+        "packages/image-editor/tests/retouch-photo.test.ts › Replace Sky puts the sky in and tones the land in the layer’s own pixels in one step, as the op does",
         "packages/image-editor/tests/retouch-photo.test.ts › Replace Sky without a sky says so, opens nothing and changes nothing"
       ],
       "status": "covered"
@@ -4090,9 +4091,9 @@
       "id": "op.smoothSkin",
       "label": "smoothSkin",
       "surface": "ai-op",
-      "defined": "packages/image-editor/src/agent/photo-layers.ts",
+      "defined": "packages/image-editor/src/filters/smooth-skin.ts",
       "tests": [
-        "packages/image-editor/tests/retouch-photo.test.ts › smoothSkin and replaceSky are ops that add the same layers, and replaceSky is rejected without a sky",
+        "packages/image-editor/tests/retouch-photo.test.ts › smoothSkin and replaceSky are ops inside the selection, and replaceSky is rejected without a sky",
         "packages/cli/tests/image-photo-fixes.test.ts › image apply replaces a sky and smooths skin"
       ],
       "status": "covered"
@@ -4101,9 +4102,9 @@
       "id": "op.replaceSky",
       "label": "replaceSky",
       "surface": "ai-op",
-      "defined": "packages/image-editor/src/agent/photo-layers.ts",
+      "defined": "packages/image-editor/src/agent/replace-sky.ts",
       "tests": [
-        "packages/image-editor/tests/retouch-photo.test.ts › smoothSkin and replaceSky are ops that add the same layers, and replaceSky is rejected without a sky",
+        "packages/image-editor/tests/retouch-photo.test.ts › smoothSkin and replaceSky are ops inside the selection, and replaceSky is rejected without a sky",
         "packages/cli/tests/image-photo-fixes.test.ts › image apply replaces a sky and smooths skin"
       ],
       "status": "covered"

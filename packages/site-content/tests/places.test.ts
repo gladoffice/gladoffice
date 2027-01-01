@@ -74,7 +74,8 @@ it('an article of a Hugo project has its own address', async () => {
     'web/hugo.toml': 'baseURL = "https://ada.example/shop/"\ntitle = "x"\n',
     'web/assets/blog.json': '{ "site": "Ada’s Bakery" }',
     'web/layouts/blog/page.html': '',
-    'web/content/blog/index_.md': '---\ntitle: Index\nurl: /blog/index/\n---\nurl: /no/\n',
+    'web/content/blog/index_.md': '---\ntitle: Index\n---\nurl: /no/\n',
+    'web/content/blog/own.md': '---\nurl: /news/own/\n---\nurl: /no/\n',
     'web/content/blog/broken.md': '---\ntitle: "\n---\n',
     // of a theme, for its own example
     'exampleSite/hugo.toml': 'baseURL = "https://example.com/"\n',
@@ -87,12 +88,13 @@ it('an article of a Hugo project has its own address', async () => {
   expect(at('面包.md')).toBe(`${blog}%E9%9D%A2%E5%8C%85/`)
   // as Hugo makes an address of a file's name
   expect(at('2026/Rye Bread.md')).toBe(`${blog}2026/rye-bread/`)
-  await content.load(['web/content/blog/index_.md', 'web/content/blog/broken.md'])
+  await content.load(['index_', 'own', 'broken'].map((name) => `web/content/blog/${name}.md`))
   expect(at('index_.md')).toBe(`${blog}index/`)
+  expect(at('own.md')).toBe('https://ada.example/shop/news/own/')
   expect(at('broken.md')).toBe(`${blog}broken/`)
   // the address stays on the website, whatever the file says
-  github.push({ 'web/content/blog/index_.md': '---\nurl: //evil.example/\\evil.example\n---\n' })
+  github.push({ 'web/content/blog/own.md': '---\nurl: //evil.example/\\evil.example\n---\n' })
   await content.refresh()
-  await content.load(['web/content/blog/index_.md'])
-  expect(new URL(at('index_.md')!).host).toBe('ada.example')
+  await content.load(['web/content/blog/own.md'])
+  expect(new URL(at('own.md')!).host).toBe('ada.example')
 })

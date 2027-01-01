@@ -22,6 +22,26 @@ export function headingStyleIdFor(editor: Editor, level: number): string | null 
 export const headingLevelIn = (editor: Editor, node: PmNode): number | undefined =>
   headingLevelOf(node.type.name, node.attrs, editor.storage.listNumbering?.styles)
 
+/**
+ * A numbered heading's attributes at another level: a number of its own stays, one its style gives
+ * becomes the new style's. Null when it is no numbered heading, or its new style gives no number.
+ */
+export function numberedHeadingAt(editor: Editor, node: PmNode, level: number) {
+  if (node.type.name !== 'docListItem' || !headingLevelIn(editor, node)) return null
+  const { styles } = editor.storage.listNumbering
+  const styleId = headingStyleIdFor(editor, level)
+  if (!styleId) return { ...node.attrs, outlineLevel: level }
+  const numberOf = (id: string) => {
+    const numPr = styles?.get(id)?.numPr
+    return numPr && numPr !== 'none' ? numPr : null
+  }
+  const { numId, ilvl } = node.attrs
+  const given = numberOf(String(node.attrs.styleId))
+  const own = given?.numId !== numId || given?.ilvl !== ilvl
+  const number = own ? { numId, ilvl } : numberOf(styleId)
+  return number && { ...node.attrs, ...number, styleId, outlineLevel: null }
+}
+
 interface JsonBlock {
   type: string
   attrs?: Record<string, unknown>

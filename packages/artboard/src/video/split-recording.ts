@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A recording longer than a scene as files of its own for each scene (docs/spec/video.md, 15,
 // Longer than a scene): the packets are copied, nothing is encoded again.
-import { blobOf, bytesToDataUrl } from '@gladoffice/platform/base64'
+import { blobOf, blobToDataUrl } from '@gladoffice/platform/base64'
 import {
   BlobSource,
   BufferTarget,
@@ -12,35 +12,45 @@ import {
   MATROSKA,
   MP4,
   Mp4OutputFormat,
+  OGG,
+  OggOutputFormat,
   Output,
   WEBM,
   WebMOutputFormat,
   type AudioCodec,
-  type EncodedPacket,
   type InputAudioTrack,
   type InputVideoTrack,
   type VideoCodec,
 } from 'mediabunny'
-import type { TalkClip } from '../types-show'
+import type { ArtboardDocument, MediaElement } from '../types'
+import type { TalkClip, TalkRecording } from '../types-show'
 import type { RecordedClip, RecordedPart } from './screen-scene'
-import { SCENE_MAX, SCENE_MIN, TIME_MIN } from './model'
+import { SCENE_MAX, SCENE_MIN, TIME_MIN, elementWindow, sceneLength } from './model'
 
-/** s of sound before a cut, trimmed by the clip: a decoder needs it to come to its level */
+/** s of sound before a cut, at least, trimmed by the clip: a decoder needs it to come to its level */
 const LEAD = 0.2
 /** s: Opus gives its first 6.5 ms away, so the packet that ends at a cut ends too soon */
 const TAIL = 0.02
 /** s: files count in ms, more or less */
 const NEAR = 0.0006
 
+interface Packet {
+  timestamp: number
+  key: boolean
+}
+
 async function readTracks(blob: Blob) {
-  const input = new Input({ source: new BlobSource(blob), formats: [WEBM, MATROSKA, MP4] })
+  const input = new Input({ source: new BlobSource(blob), formats: [WEBM, MATROSKA, MP4, OGG] })
   const tracks = await Promise.all(
     (await input.getTracks()).map(async (track) => {
       const sink = new EncodedPacketSink(track)
-      const packets: EncodedPacket[] = []
+      // a packet kept would keep the part of the file it was read from in memory
+      const packets: Packet[] = []
       // in a file without an index the sink's own search misses key packets
       for await (const p of sink.packets(undefined, undefined, { metadataOnly: true }))
-        packets.push(p)
+        packets.push({ timestamp: p.timestamp, key: p.type === 'key' })
+      // they come in the order they are decoded
+      packets.sort((a, b) => a.timestamp - b.timestamp)
       return { track: track as InputVideoTrack | InputAudioTrack, sink, packets }
     }),
   )
@@ -49,10 +59,10 @@ async function readTracks(blob: Blob) {
 type Tracks = Awaited<ReturnType<typeof readTracks>>['tracks']
 
 /** the picture shown at `at` (s) and the key packet it is decoded from */
-function pictureAt(packets: readonly EncodedPacket[], at: number) {
+function pictureAt(packets: readonly Packet[], at: number) {
   const before = packets.filter((p) => p.timestamp <= at + NEAR)
   const shown = before.at(-1) ?? packets[0]
-  const key = before.filter((p) => p.type === 'key').at(-1) ?? packets[0]
+  const key = before.filter((p) => p.key).at(-1) ?? packets[0]
   return { key, still: key === shown }
 }
 
@@ -74,22 +84,21 @@ function sceneCuts(tracks: Tracks, length: number): number[] {
 /** `from` to `to` (ms) as a file, and the ms at its start that belong to the scene before */
 async function cutOut(tracks: Tracks, type: string, from: number, to: number) {
   const [start, end] = [from / 1000, to / 1000]
-  let lead = 0
+  // where the file begins: some players leave out a silence before its first packet
+  let zero = start
   const starts = tracks.map(({ track, packets }) => {
-    if (track.isVideoTrack()) {
-      const { key, still } = pictureAt(packets, start)
-      if (key && !still) lead = Math.max(lead, start - key.timestamp)
-      return key
-    }
-    if (start) lead = Math.max(lead, LEAD)
-    return packets.find((p) => p.timestamp >= start - LEAD)
+    const { key, still } = pictureAt(packets, track.isVideoTrack() ? start : start - LEAD)
+    if (start && key && !(track.isVideoTrack() && still)) zero = Math.min(zero, key.timestamp)
+    return key
   })
-  const offset = Math.round(Math.min(lead, start) * 1000)
-  const zero = start - offset / 1000
+  const offset = Math.round((start - zero) * 1000)
   const target = new BufferTarget()
-  const mp4 = type.endsWith('mp4')
   const output = new Output({
-    format: mp4 ? new Mp4OutputFormat() : new WebMOutputFormat(),
+    format: type.endsWith('mp4')
+      ? new Mp4OutputFormat()
+      : type.endsWith('ogg')
+        ? new OggOutputFormat()
+        : new WebMOutputFormat(),
     target,
   })
   const copies = tracks.flatMap(({ track, sink }, k) => {
@@ -105,7 +114,11 @@ async function cutOut(tracks: Tracks, type: string, from: number, to: number) {
     return async () => {
       const decoderConfig = (await track.getDecoderConfig()) as never
       for await (const p of sink.packets((await sink.getPacket(first.timestamp))!)) {
-        if (p.timestamp > until) break
+        // pictures made from a later one come after it, but never after the next key packet
+        if (p.timestamp > until) {
+          if (p.type === 'key') break
+          continue
+        }
         // a player that knows no offset shows the picture at once, too
         const at = video && p.timestamp === first.timestamp ? 0 : Math.max(0, p.timestamp - zero)
         await source.add(p.clone({ timestamp: at }), { decoderConfig })
@@ -130,12 +143,45 @@ async function clipParts(clips: readonly TalkClip[], cuts: readonly number[]) {
       const end = Math.min(clip.at + clip.duration, cuts[k + 1]!)
       if (end - at < TIME_MIN) continue
       const { file, offset } = await cutOut(tracks, blob.type, at - clip.at, end - clip.at)
-      const src = bytesToDataUrl(new Uint8Array(await file.arrayBuffer()), blob.type)
-      part.push({ src, at, duration: end - at, offset })
+      part.push({ src: await blobToDataUrl(file), at, duration: end - at, offset })
     }
     input.dispose()
   }
   return parts
+}
+
+/**
+ * Gives each scene of `video`, made of `talk` (talk/talk-video.ts), files of its own of the voice
+ * and the camera, so that what was recorded on a deleted scene leaves the document with it. A
+ * clip that cannot be read or cut stays whole.
+ */
+export async function cutAtScenes(video: ArtboardDocument, talk: TalkRecording): Promise<void> {
+  for (const { src, duration } of [...(talk.voice ?? []), ...(talk.camera?.clips ?? [])]) {
+    const plays = video.pages.flatMap((page) =>
+      page.elements.flatMap((el) => {
+        if (el.type !== 'media' || el.src !== src) return []
+        const { start, end } = elementWindow(el, sceneLength(page))
+        const from = el.clip?.offset ?? 0
+        return [{ el, from, to: from + end - start }]
+      }),
+    )
+    const cuts = plays.filter(({ from, to }) => from > 0 || to < duration)
+    if (!cuts.length) continue
+    try {
+      const blob = await blobOf(src)
+      const { input, tracks } = await readTracks(blob)
+      const made: Partial<MediaElement>[] = []
+      for (const { el, from, to } of cuts) {
+        const { file, offset } = await cutOut(tracks, blob.type, from, to)
+        const clip = { ...el.clip, offset }
+        made.push({ src: await blobToDataUrl(file), duration: offset + to - from, clip })
+      }
+      input.dispose()
+      cuts.forEach(({ el }, k) => Object.assign(el, made[k]))
+    } catch {
+      // it plays all the same
+    }
+  }
 }
 
 /** The scenes of a recording `length` ms long; rejects when it cannot be read or cut. */

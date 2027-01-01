@@ -46,11 +46,17 @@ export function htmlToMarkdown(html: string): Promise<string> {
 }
 
 /** Markdown, or a document of the shared schema, → an HTML page. */
-export function markdownToHtml(source: string | JSONContent, title: string): Promise<string> {
+export function markdownToHtml(
+  source: string | JSONContent,
+  title: string,
+  /** the language of its text, as far as it can be told */
+  languageOf: (text: string) => string = () => '',
+): Promise<string> {
   return withEditor(source, typeof source === 'string' ? 'markdown' : 'html', (editor) => {
     const body = editor.getHTML()
+    const lang = languageOf(editor.getText())
     return (
-      '<!doctype html>\n<html><head><meta charset="utf-8">' +
+      `<!doctype html>\n<html${lang && ` lang="${escapeMarkup(lang)}"`}><head><meta charset="utf-8">` +
       `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
     )
   })

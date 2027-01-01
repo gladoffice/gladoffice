@@ -60,5 +60,9 @@ export default {
   'trace.decimals': 'المنازل العشرية',
   'trace.nodeWarning': 'تحذير عند تجاوز عدد العُقد',
   'trace.keepOriginal': 'إبقاء الصورة الأصلية ظاهرة',
+  'trace.keepText': 'إبقاء النص نصًا',
+  'trace.readingText': 'جارٍ قراءة النص… {percent}',
+  'trace.noText': 'لا يوجد هنا نص يطابق أحد خطوط GladOffice مطابقة كافية. ستتحول الحروف إلى أشكال.',
+  'trace.textFailed': 'تعذّرت قراءة النص. تحقّق من الاتصال ثم اختر «إبقاء النص نصًا» مرة أخرى.',
   'trace.groupName': 'الصورة المتتبَّعة',
 } satisfies Record<TraceKey, string>

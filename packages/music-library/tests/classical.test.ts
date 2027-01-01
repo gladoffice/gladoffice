@@ -11,6 +11,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
@@ -37,6 +38,7 @@ import {
   classicalProblems,
   classicalStyles,
   checkVerification,
+  lyricLanguages,
   renameTracks,
   VERIFICATIONS,
 } from '../scripts/classical'
@@ -459,23 +461,56 @@ describe('classical pieces', () => {
     // every piece file is parsed: about 1,600
   }, 300_000)
 
+  /** In `dir`, the library's index without the piece files, and `id`'s own file as its source. */
+  function toAddAgain(dir: string, id: string) {
+    const library = join(dir, 'library')
+    cpSync(join(PACKAGE, 'library'), library, {
+      recursive: true,
+      filter: (path) => !path.includes(`${sep}pieces${sep}`),
+    })
+    const meta = classicalMetas().find((m) => m.id === id)!
+    const source = join(dir, 'source')
+    const score = join(source, meta.from)
+    mkdirSync(dirname(score), { recursive: true })
+    copyFileSync(join(PACKAGE, 'library', pieceFile(id)), score)
+    // files placed from a pack are read-only, and a copy keeps the mode
+    for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true }))
+      if (entry.isFile()) chmodSync(join(entry.parentPath, entry.name), 0o644)
+    return { library, meta, source, score }
+  }
+
+  it('a classical piece added again keeps the language the library gave its words', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'classical-'))
+    try {
+      const id = 'classical-araujo-salve-regina'
+      const { library, source, score } = toAddAgain(dir, id)
+      const inLang = (lang: string) =>
+        readFileSync(score, 'utf8').replace(
+          /"und": \{"lang": "[^"]+"\}/,
+          `"und": {"lang": "${lang}"}`,
+        )
+      const file = join(library, pieceFile(id))
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, inLang('la'))
+      writeFileSync(score, inLang('und'))
+      const lang = () => parseMusicFile(readFileSync(file)).lyrics!.versions.und!.lang
+      addClassical(source, library, [id])
+      expect(lang()).toBe('la')
+      // the full import empties the folder first
+      const languages = lyricLanguages(library)
+      rmSync(file)
+      addClassical(source, library, [id], languages)
+      expect(lang()).toBe('la')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }, 300_000)
+
   it('a classical piece added again keeps the tags and uses its labels gave it', () => {
     const dir = mkdtempSync(join(tmpdir(), 'classical-'))
     try {
       const id = 'classical-hill-happy-birthday'
-      // the index without the piece files; the piece's own file is its source
-      const library = join(dir, 'library')
-      cpSync(join(PACKAGE, 'library'), library, {
-        recursive: true,
-        filter: (path) => !path.includes(`${sep}pieces${sep}`),
-      })
-      // files placed from a pack are read-only, and a copy keeps the mode
-      for (const entry of readdirSync(library, { recursive: true, withFileTypes: true }))
-        if (entry.isFile()) chmodSync(join(entry.parentPath, entry.name), 0o644)
-      const meta = classicalMetas().find((m) => m.id === id)!
-      const source = join(dir, 'source')
-      mkdirSync(dirname(join(source, meta.from)), { recursive: true })
-      copyFileSync(join(PACKAGE, 'library', pieceFile(id)), join(source, meta.from))
+      const { library, meta, source } = toAddAgain(dir, id)
       const { catalog, descriptions } = readIndex(library)
       const pieces = catalog.pieces.map((piece) =>
         piece.id === id ? labelled(piece, { id, tags: ['wedding'], addUses: ['ad'] }) : piece,

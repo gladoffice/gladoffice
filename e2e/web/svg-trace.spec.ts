@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Trace image (docs/spec/svg-editor.md, Trace image): the image's right-click menu opens the
 // dialog, which traces in a worker and inserts one group per colour.
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import {
@@ -11,6 +12,7 @@ import {
   featureSvg,
   featureSvgOff,
   openFile,
+  repoRoot,
 } from './helpers'
 
 test.skip(!featureSvg, featureSvgOff)
@@ -185,6 +187,64 @@ test('Trace image turns the picture into one group per colour, as one undo step'
         (!url.startsWith(origin) || /trace/i.test(url)),
     ),
   ).toEqual([])
+})
+
+test('Keep text as text turns a line into a text layer, as one undo step', async ({
+  page,
+}, testInfo) => {
+  const lato = resolve(repoRoot, 'packages/fonts/hosted/lato')
+  const { faces } = JSON.parse(await readFile(resolve(lato, 'faces.json'), 'utf8')) as {
+    faces: { weight: [number, number]; file: string }[]
+  }
+  // the regular's files, one a part of the alphabet: a letter is drawn from the one that has it
+  const files = faces.filter((f) => f.weight[0] === 400).map((f) => resolve(lato, f.file))
+  const fonts = await Promise.all(files.map(async (f) => (await readFile(f)).toString('base64')))
+  await page.goto('/')
+  const href = await page.evaluate(async (fonts) => {
+    const names = fonts.map((_, i) => `Sign${i}`)
+    for (const [i, font] of fonts.entries()) {
+      const bytes = Uint8Array.from(atob(font), (c) => c.charCodeAt(0))
+      document.fonts.add(await new FontFace(names[i]!, bytes).load())
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = 400
+    canvas.height = 200
+    const c = canvas.getContext('2d')!
+    c.fillStyle = '#faf5e6'
+    c.fillRect(0, 0, 400, 200)
+    c.fillStyle = '#142878'
+    c.font = `48px ${names.join(', ')}`
+    c.fillText('Garden Party', 40, 110)
+    return canvas.toDataURL('image/png')
+  }, fonts)
+  const svg = await openDrawing(page, testInfo.outputPath('sign.svg'), drawing(href, 400, 200))
+  await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(1)
+  const origin = new URL(page.url()).origin
+  const requests: string[] = []
+  page.on('request', (request) => requests.push(request.url()))
+  const dialog = await openTrace(svg)
+  await traced(dialog)
+  expect(requests.filter((url) => /tess|traineddata/i.test(url))).toEqual([])
+
+  const choice = dialog.locator('[data-trace-text]')
+  await expect(choice).not.toBeChecked()
+  await choice.click()
+  await expect(dialog.locator('[data-trace-apply]')).toBeDisabled()
+  await expect(dialog.locator('[data-trace-apply]')).toBeEnabled({ timeout: 120_000 })
+  await expect(choice).toBeChecked()
+  expect(requests.some((url) => /traineddata/i.test(url))).toBe(true)
+  // our own origin, and our font site where the build has one
+  const own = [origin, ...(process.env.GLADOFFICE_TEST_FONTS_URL?.split(',') ?? [])]
+  expect(
+    requests.filter((url) => /^https?:/.test(url) && !own.some((site) => url.startsWith(site))),
+  ).toEqual([])
+  await dialog.locator('[data-trace-apply]').click()
+  await expect(dialog).toBeHidden()
+  const text = svg.locator('.artboard text', { hasText: 'Garden Party' })
+  await expect(text).toHaveAttribute('font-family', 'Lato')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(text).toHaveCount(0)
+  await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(1)
 })
 
 test('a traced picture never exceeds the node warning limit without saying so', async ({

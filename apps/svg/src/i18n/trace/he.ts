@@ -60,5 +60,10 @@ export default {
   'trace.decimals': 'ספרות אחרי הנקודה',
   'trace.nodeWarning': 'סף אזהרה (מספר צמתים)',
   'trace.keepOriginal': 'השארת תמונת המקור גלויה',
+  'trace.keepText': 'השארת הטקסט כטקסט',
+  'trace.readingText': 'הטקסט נקרא… {percent}',
+  'trace.noText': 'אין כאן טקסט שדומה מספיק לאחד הגופנים של GladOffice. האותיות יהפכו לצורות.',
+  'trace.textFailed':
+    'לא ניתן היה לקרוא את הטקסט. בדקו את החיבור ואז בחרו שוב ב“השארת הטקסט כטקסט”.',
   'trace.groupName': 'תמונה וקטורית',
 } satisfies Record<TraceKey, string>

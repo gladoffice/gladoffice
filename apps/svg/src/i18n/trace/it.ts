@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'Cifre decimali',
   'trace.nodeWarning': 'Soglia di avviso (nodi)',
   'trace.keepOriginal': 'Mantieni visibile l’originale',
+  'trace.keepText': 'Mantieni il testo come testo',
+  'trace.readingText': 'Lettura del testo… {percent}',
+  'trace.noText':
+    'Nessun testo qui è abbastanza simile a un font di GladOffice. Le lettere diventano forme.',
+  'trace.textFailed':
+    'Impossibile leggere il testo. Controlla la connessione, quindi scegli di nuovo “Mantieni il testo come testo”.',
   'trace.groupName': 'Immagine ricalcata',
 } satisfies Record<TraceKey, string>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { navFill } from '../text/nav-state'
 import { LEVELS, texturePalette } from '../textures/tile'
-import type { ShapeElement, TextureSpec } from '../types'
+import type { TextureSpec } from '../types'
 import { clipPoly, polyArea } from '../utils/polygon'
 import {
   area,
@@ -76,15 +76,15 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
     // a turned fill by its turned outline; under text turned with it (a card and its text in
     // a tilted group) by its own box
     const deg = it.turned && it.frame !== t.item.frame ? tilt(it, t.item.angle) : 0
-    const own = !deg && el.type === 'shape' && !!el.path
-    if (
-      deg
-        ? polyArea(clipPoly(turnedPoly(it, deg, true), t.ink)) < 0.5 * area(t.ink)
-        : own
-          ? pathShare(pathPolys(el as ShapeElement, it.box), t.ink) < 0.5
-          : !covered(paintedCore(it))
-    )
-      continue
+    if (deg) {
+      if (polyArea(clipPoly(turnedPoly(it, deg, true), t.ink)) < 0.5 * area(t.ink)) continue
+    } else {
+      const outlines = el.type === 'shape' ? pathPolys(el, it.box) : []
+      // one outline says where the shape paints; several may overlap, which even-odd takes for
+      // a hole, so a preset's middle counts too
+      const exact = el.type === 'shape' && (!!el.path || outlines.length === 1)
+      if ((exact || !covered(paintedCore(it))) && pathShare(outlines, t.ink) < 0.5) continue
+    }
     let paint: { rgb: Rgb; a: number } | undefined
     let picture = false
     if (el.type === 'shape') {

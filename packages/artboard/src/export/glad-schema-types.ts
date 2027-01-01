@@ -427,6 +427,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
           fadeIn: posInt,
           fadeOut: posInt,
           still: yes,
+          voice: yes,
         },
         [],
         true,

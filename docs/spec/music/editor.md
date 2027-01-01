@@ -235,7 +235,8 @@ composer field edits the composer authors and keeps the others`; key, time signa
   (measured 2027-01-01: `resume()` stays pending). Record of the MIDI keyboard ends its take with
   the same words, and Record melody says them in its dialog and releases the
   microphone. Tests: `music player says when the browser opens no sound output, and plays once
-it does`, `a paused Play says nothing of a sound output that never opened`
+it does`, `a paused Play says nothing of a sound output that never opened`, `a failed Play's late
+words are dropped once another Play was pressed`
   (`apps/music/tests/player.test.ts`), `a Play that fails says why, until the next Play`
   (`editor.test.ts`), `ends and says so when the browser opens no sound output`
   (`midi-in.test.ts`), `Record melody says when the browser opens no sound output, and releases

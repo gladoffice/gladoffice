@@ -20,7 +20,13 @@ import {
   writeEntry,
   type Data,
 } from '@gladoffice/site-content/entry'
-import { entriesIn, localeOf, newEntryPath, shownValue } from '@gladoffice/site-content/files'
+import {
+  entriesIn,
+  localeOf,
+  newEntryPath,
+  shownValue,
+  unhidden,
+} from '@gladoffice/site-content/files'
 import { columnsOf, listedFile, rowsOf, searchRows, sortRows } from '@gladoffice/site-content/list'
 import {
   ContentConflict,
@@ -219,6 +225,14 @@ async function write(call: Call): Promise<CommandResult> {
   const isNew = text === undefined
   if (isNew && content.type === 'collection' && !content.may.create)
     throw refused('unsupported', `${content.name} takes no new entries`)
+  const article = asked && isNew && content.type === 'collection'
+  const free = article ? unhidden(asked, content, site.paths()) : asked
+  if (free !== asked)
+    throw refused(
+      'invalid_argument',
+      `Hugo would take ${asked} for the whole folder or a page of its list`,
+      `use ${free}`,
+    )
 
   const now = localNow()
   const was = isNew ? undefined : readEntry(text, content)

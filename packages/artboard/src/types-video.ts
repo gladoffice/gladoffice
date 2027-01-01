@@ -23,6 +23,8 @@ export interface MediaClip {
    * (a recorded talk's camera picture)
    */
   still?: true
+  /** a recorded voice (docs/spec/video.md, 15): as on the Voice lane, music ducks under it */
+  voice?: true
 }
 
 /** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */

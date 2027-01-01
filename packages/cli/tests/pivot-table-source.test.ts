@@ -53,7 +53,8 @@ it('a pivot over a table names it, and one over a part of it does not', async ()
 
 it('addTableRow lengthens the source of a file’s pivot', async () => {
   const out = await book()
-  await apply(out, [pivot('A1:B4', 'F1')])
+  // below the table: the new row is one of the whole sheet, and none goes into a PivotTable
+  await apply(out, [pivot('A1:B4', 'F7')])
   const files = unzipSync(readFileSync(out))
   const area = '<worksheetSource ref="A1:B4" sheet="sales"/>'
   const cache = strFromU8(files[CACHE]!).replace(/<worksheetSource\b[^>]*>/, area)

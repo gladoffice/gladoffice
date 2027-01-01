@@ -301,6 +301,19 @@ describe('a heading numbered through its style', () => {
     expect(types(editor)[0]).toBe('docListItem')
   })
 
+  it('takes the number of its new style when setHeadingLevel moves it', async () => {
+    const editor = await open()
+    // the fixture's own unnumbered style of that level would be taken first
+    editor.storage.listNumbering.styles!.delete('Heading2')
+    run(editor, { op: 'setHeadingLevel', target: { blockIndexes: [2] }, level: 2 })
+    expect(editor.state.doc.child(2).type.name).toBe('docListItem')
+    expect(editor.state.doc.child(2).attrs).toMatchObject({
+      styleId: 'Kapitel2',
+      numId: '7',
+      ilvl: 1,
+    })
+  })
+
   it('is an entry of a new table of contents', async () => {
     const editor = await open()
     expect(run(editor, { op: 'insertToc', afterBlockIndex: -1 }).ok).toBe(true)

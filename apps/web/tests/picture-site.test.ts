@@ -79,6 +79,17 @@ describe('picture site build', () => {
     expect(headers['Cache-Control']).toBe('no-cache')
   })
 
+  it('writes the offline thumbnails to their own site, once the build lists it', () => {
+    const root = tempDir('gladoffice-picture-site-')
+    const dir = pictures(root, ['sea.webp', 'img1-dune.webp'])
+    mkdirSync(join(dir, 'offline-thumb'))
+    writeFileSync(join(dir, 'offline-thumb', 'img1-dune.webp'), 'small dune')
+    const sites = [0, 1, 2, 3].map((n) => join(root, `dist-img${n}`))
+    expect(writePictureSites(dir, sites.slice(0, 3))).toEqual([2, 2, 1])
+    expect(writePictureSites(dir, sites)).toEqual([2, 2, 1, 2])
+    expect(readFileSync(join(sites[3]!, 'thumb', 'img1-dune.webp'), 'utf8')).toBe('small dune')
+  })
+
   it("allows the picture site in the main site's CSP", () => {
     const csp =
       "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: https:; font-src 'self'"

@@ -71,6 +71,12 @@ it('AREAS of a union counts each part', () => {
   expect(read('=AREAS((A1:B2,D4))')).toBe('=(AREAS(A1:B2)+AREAS(D4))')
   expect(read("=2*areas(( A1, ('b c'!B2,C3) ))")).toBe("=2*(AREAS(A1)+AREAS('b c'!B2)+AREAS(C3))")
   expect(read('=AREAS((A1:B2 B2,D4))')).toBe('=(AREAS(B2)+AREAS(D4))')
+  expect(read('=AREAS ( (A1,B2) )')).toBe('=(AREAS(A1)+AREAS(B2))')
+  const fixed = withoutReferenceOperators(
+    '=AREAS((B2:B5 $B$3,C3))',
+    (a, b) => `CROSS.REF(${a},${b})`,
+  )
+  expect(fixed).toBe('=(AREAS(CROSS.REF(B2:B5,$B$3))+AREAS(C3))')
   expect(read('="AREAS((A1,B2))"')).toBe('="AREAS((A1,B2))"')
   expect(read('=MYAREAS((A1,B2))')).toBe('=MYAREAS((A1,B2))')
   expect(read('=AREAS((A1,2))')).toBe('=AREAS((A1,2))')

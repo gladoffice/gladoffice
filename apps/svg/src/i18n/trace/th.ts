@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'จำนวนตำแหน่งทศนิยม',
   'trace.nodeWarning': 'เตือนเมื่อโหนดเกินจำนวนที่กำหนด',
   'trace.keepOriginal': 'แสดงภาพต้นฉบับไว้',
+  'trace.keepText': 'คงข้อความไว้เป็นข้อความ',
+  'trace.readingText': 'กำลังอ่านข้อความ… {percent}',
+  'trace.noText':
+    'ไม่มีข้อความใดในภาพนี้ที่ใกล้เคียงกับแบบอักษรของ GladOffice มากพอ ตัวอักษรจะกลายเป็นรูปร่าง',
+  'trace.textFailed':
+    'อ่านข้อความไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วเลือก “คงข้อความไว้เป็นข้อความ” อีกครั้ง',
   'trace.groupName': 'ภาพที่แปลงเป็นเวกเตอร์',
 } satisfies Record<TraceKey, string>

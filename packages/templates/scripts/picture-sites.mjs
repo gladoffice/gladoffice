@@ -20,6 +20,13 @@ export function pictureSite(name) {
 export const NEW_PICTURE_SITE = 2
 
 /**
+ * The site of the thumbnails only the desktop app's offline copy uses, `img3`, whatever their
+ * pictures' sites, which have no room for them (docs/spec/desktop.md, Offline mode). It takes no
+ * pictures: after `img2` they go to `img4`.
+ */
+export const OFFLINE_THUMB_SITE = 3
+
+/**
  * `name` as a new picture's name: on `NEW_PICTURE_SITE` (`img2-<name>`) unless it already
  * names that site or a later one. A name prefixed for a closed site (`img1-…`) gets the new
  * prefix in place of the old one.

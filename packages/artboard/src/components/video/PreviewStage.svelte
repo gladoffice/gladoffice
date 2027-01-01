@@ -21,6 +21,7 @@
   import { editor, VIDEO_FIT_MARGIN } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
+  import { sceneVoices } from '../../video/duck'
   import { elementShown, isVideo } from '../../video/model'
   import { previewAudio } from '../../video/preview-audio'
   import { filmCss, filmOf, hasLook, previewGrainFrame } from '../../video/film'
@@ -224,7 +225,7 @@
   const currentScene = $derived(moment?.current)
 
   // ── sound: the audio clips from the playhead; each scene's effect and transition sounds
-  const audio = previewAudio()
+  const audio = previewAudio(() => sceneVoices(doc))
   /** a template's music still on its way: it plays from its stream as it renders (video.md, 1) */
   const waiting = $derived(played ? [] : waitingClips(editor.doc, editor.past))
   const clips = () => [...(doc.audio ?? []), ...waiting]

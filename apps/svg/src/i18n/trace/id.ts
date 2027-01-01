@@ -60,5 +60,11 @@ export default {
   'trace.decimals': 'Angka desimal',
   'trace.nodeWarning': 'Ambang peringatan (jumlah node)',
   'trace.keepOriginal': 'Tetap tampilkan gambar asli',
+  'trace.keepText': 'Pertahankan teks sebagai teks',
+  'trace.readingText': 'Membaca teks… {percent}',
+  'trace.noText':
+    'Tidak ada teks di sini yang cukup mirip dengan font GladOffice. Huruf-hurufnya menjadi bentuk.',
+  'trace.textFailed':
+    'Teks tidak dapat dibaca. Periksa koneksi, lalu pilih “Pertahankan teks sebagai teks” lagi.',
   'trace.groupName': 'Gambar hasil jiplakan',
 } satisfies Record<TraceKey, string>

@@ -1843,6 +1843,39 @@ its colours with Gradients on`).
 - **Picture:** a placed SVG picture is drawn to pixels first (through an `<img>`, which runs
   none of its scripts), at its box's size on screen, the long edge at most High quality's;
   a raster picture goes to the worker as it is.
+- **Keep text as text** (off; 2027-01-01): the lines of the picture that text in one of our fonts
+  can stand for, looking as they did, become text layers in that font, at the measured size,
+  place, turn and colour, above the colour groups; their ink is taken out of the picture first
+  and the rest is traced. All other letters are traced as before.
+  - It is the Image editor's Recognize text core (image-editor.md, Recognize text; fonts.md,
+    Identify a font), `liftText` in `@gladoffice/image-editor/ocr-lift`, used by the dialog, the
+    op and the command line. The ground is repaired by Content-aware fill's patch search (never by
+    the AI model), or stays transparent where the picture is.
+  - **The proof** (`takeOut` in `ocr/take-out.ts`, in a worker in the app): each line's text is drawn
+    over the repaired ground, in its font, colour, size and place, and compared with the picture's
+    own pixels, alpha included. The difference is taken where it is largest, in a stretch of half
+    the line's height, as a share of the ink there; over 0.25 the line stays shapes. The best
+    upright font is drawn in each of its weights within 300 of the one found, and the nearest counts.
+  - Measured on 52 lines (2027-01-01). Right ones: eight of our fonts at 22 and 48 px in a JPEG at
+    quality 60 give 0.131 to 0.213; clean, turned by 4°, over a gradient, white on dark and
+    see-through ones at 32 to 60 px 0.023 to 0.150. Wrong ones: "Garden Panty" read for "Party"
+    0.276, a second word in another dark colour 0.311 and in a far colour 0.806, half-transparent
+    letters 0.607, one letter misread 0.639 to 1.013, a number drawn backwards in Hebrew 0.826,
+    letters set apart 0.832, a full stop not read 0.974, ten fonts we do not serve 0.364 to 0.974.
+    A right line that is lost: 14 px letters (0.288, in the wrong font).
+  - So a line in two colours, half-transparent letters, italics (the editor's text has none) and
+    fonts that are not ours stay shapes. A line read less surely than the op's `replace` asks is not
+    tried, and at most 30 lines are, the tallest.
+  - The recognizer, its language file and the fonts load when it is first chosen, from our own
+    origin. The language is the one last chosen in an OCR dialog, else the interface's, with
+    English. The status line shows the share done; turning it off, or Cancel, stops the reading.
+    The text is read once, at High quality's size; other settings then re-trace only.
+  - With no such line, or when the reading fails (no connection, no language data), the choice goes
+    off again and a note says why; the op and the command line trace on without the text
+    and say why in the warning `no_text_kept`.
+  - In Black & white a text is black or white, with a strict palette it takes the one of its
+    colours the tracer would give it. The preview draws the text as its outlines, since an image
+    loads no fonts.
 - **Trace** stays off while a re-trace is pending or after one failed, so it never inserts a
   result of older settings.
 - **Result:** one group "Traced image" over the picture as its box draws it (SVG's
@@ -1967,6 +2000,21 @@ figures as they were.
 - `a trace lies over its picture as the image box draws it: one scale, centred`
 - `a placed SVG picture is drawn to pixels at its box size before it is traced`
 - `Trace never inserts a result of older settings: it waits for the re-trace, and a failed one blocks it`
+- `Keep text as text reads the text once, traces the picture without it and hands the text on`
+- `Keep text as text goes off again and says why when there is no text to keep or it cannot be read`
+- `Keep text as text turned off while the text is read stops the reading`
+- `a line kept as text is a text layer above the colours, at its size, place, turn and colour`
+- `kept text is scaled to the size the picture was traced at and previewed as its outline`,
+  `kept text takes only the colours the trace may use`, `text that cannot be read leaves the trace
+to go on, and a stop ends it` (`packages/trace-wasm/tests/texts.test.ts`)
+- `a line is lifted out with its font, weight, size, place and colour, its ground repaired`,
+  `a line stays in the picture when its text would not look as it did`, `text on a transparent
+ground leaves it transparent, and half-transparent letters stay`, `slanted letters and those read
+unsurely stay in the picture`, `a picture read turned gives its text turned`, `the work on the
+pixels is done in a worker, and a stop ends it`, `a picture without text gives nothing and loads no
+font` (`packages/image-editor/tests/ocr-lift.test.ts`)
+- `Keep text as text turns a line into a text layer, as one undo step` (E2E): only our own origin
+  is asked, and nothing of the recognizer before the choice
 - `a strict palette keeps its first 254 colours` (the dialog; the engine: `a strict palette keeps its first 254 colours, so no colour becomes a hole`; the op schema refuses more)
 - `a full heap or a trap fails the trace, and the next trace starts a fresh tracer`
 - `a stopped run stops its trace: the tracer gets the run signal and ends its worker`
@@ -2478,7 +2526,9 @@ Apply does`, `replaceMarkup rejects markup that does not parse`).
     runs in the app's dialog only), `draw`, `perfectShapes`, `gradients`, `quality` (the
     long edge the picture is opened at), `palette {colors, strict?}` and `decimals`
     (2026-12-07, parity audit S4; `traceImage passes the dialog's settings over the preset,
-its palette as channels`). `svg_trace`'s input is the op's fields. The answer is
+its palette as channels`). `keepText: true` is Keep text as text, in `language` (a Tesseract
+    code; by default the dialog's, on the command line English); a trace that kept no text has the
+    warning `no_text_kept`, which says why. `svg_trace`'s input is the op's fields. The answer is
     `svg_apply`'s, the new group in `created`.
   - `svg_asset_search {query, limit?, style?, category?}` and `svg_asset_insert {asset}` are the design
     agent's tools (SVG assets below): the same search (names and tags in the reader's
@@ -2549,6 +2599,11 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   `svg_apply traceImage inserts one group per colour above the image and hides it`,
   `traceImage refuses a layer that is not an image before the batch and a picture it cannot read`,
   `svg apply traceImage traces an embedded picture into one group per colour`,
+  `keepText reaches the tracer with its language, and a trace that kept no text says so`,
+  `svg_trace keepText reads in the interface's language unless one is named`,
+  `svg apply traceImage keepText turns a line into text in its font and traces the rest`,
+  `traceImage keepText traces on without the language data and says why`,
+  `a trace without keepText is of the whole picture, scaled down once`,
   `svg_asset_search finds the same assets as the design agent`,
   `svg_asset_insert inserts an asset as one group, undone with the run`,
   `svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless`,

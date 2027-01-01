@@ -8,6 +8,7 @@ import {
   type OpCatalogBody,
 } from '@gladoffice/platform/op-catalog'
 import type { AnimatableProperty, EasingPresetName } from '../model/types'
+import { OCR_LANGUAGE_CODES } from '@gladoffice/i18n/ocr-languages'
 import { MAX_PALETTE_COLORS, TRACE_PRESETS } from '@gladoffice/trace-wasm'
 import { ARC_TYPES } from '../model/arc'
 import { BLEND_MODES } from '../model/effects'
@@ -683,6 +684,13 @@ export const OPS = {
         additionalProperties: false,
       },
       decimals: int('count of decimal places, 0 to 4, default 2', { minimum: 0, maximum: 4 }),
+      keepText: bool(
+        'lines read surely (OCR) in a font close to a GladOffice one become text layers in it, at their size, place and colour; other letters stay shapes. Some seconds a line; default off',
+      ),
+      language: {
+        enum: [...OCR_LANGUAGE_CODES],
+        description: "keepText: the text's main language, a Tesseract code (English is read too)",
+      },
     },
     required: ['image'],
     examples: ['{"op":"traceImage","image":"photo","preset":"flat"}'],

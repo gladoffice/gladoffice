@@ -13,7 +13,7 @@ const list: OfflineList = {
   files: {
     'https://tmpl0.gladoffice.com/svg/library/star.svg': [6, sha(1)],
     'https://tmpl0.gladoffice.com/svg/library/star-copy.svg': [6, sha(1)],
-    'https://img0.gladoffice.com/cat.webp': [12, sha(2)],
+    'https://img0.gladoffice.com/cat.webp': [90_000, sha(2)],
     'https://img2.gladoffice.com/thumb/cat.webp': [5, sha(3)],
     'https://font0.gladoffice.com/bangers/font.css': [12, sha(4)],
   },
@@ -52,7 +52,7 @@ describe('the pinned list off the main process (docs/spec/desktop.md, Offline mo
       ]),
     )
     const i = pins.find('https://img0.gladoffice.com/cat.webp')
-    expect([pins.size(i), pins.sha(i), pins.essential(i)]).toEqual([12, sha(2), false])
+    expect([pins.size(i), pins.sha(i), pins.essential(i)]).toEqual([90_000, sha(2), false])
     // one kept file serves both keys that have its SHA-256
     const { first, kept, stale } = pins.bytes
     for (const key of ['star.svg', 'star-copy.svg'])

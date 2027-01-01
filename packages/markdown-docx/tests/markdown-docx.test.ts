@@ -278,6 +278,9 @@ describe('markdown pipeline', () => {
     expect((await serializeMarkdown(await parseMarkdown(`[a](${base}?a=1&b=2_(c))`))).trim()).toBe(
       `[a](${base}?a=1&b=2_(c))`,
     )
+    // a tag in one would read as HTML, which Docs refuses to open
+    const tags = '![a &lt;main&gt;](p.png "b &lt;i&gt;")'
+    expect(await serializeMarkdown(await parseMarkdown(tags))).not.toContain('<')
   })
 
   it('text that starts like a block saves with an escape and stays a paragraph', async () => {
