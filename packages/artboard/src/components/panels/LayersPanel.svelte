@@ -167,6 +167,9 @@
     const row = rows[i]
     if (!row || e.target !== e.currentTarget) return
     const mod = e.ctrlKey || e.metaKey
+    // into a group is where its chevron points
+    const rtl = getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl'
+    const [inward, outward] = rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft']
     let handled = true
     if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       // one place up or down among its siblings
@@ -179,10 +182,10 @@
     else if (e.key === 'ArrowUp' && rows[i - 1]) void focusRow(rows[i - 1]!.el.id)
     else if (e.key === 'Home' && rows.length) void focusRow(rows[0]!.el.id)
     else if (e.key === 'End' && rows.length) void focusRow(rows[rows.length - 1]!.el.id)
-    else if (e.key === 'ArrowRight') {
+    else if (e.key === inward) {
       if (row.branch && !row.expanded) setExpanded(row.el.id, true)
       else if (row.expanded && rows[i + 1]) void focusRow(rows[i + 1]!.el.id)
-    } else if (e.key === 'ArrowLeft') {
+    } else if (e.key === outward) {
       if (row.expanded) setExpanded(row.el.id, false)
       else if (row.parentId) void focusRow(row.parentId)
     } else if (e.key === 'Enter') pick(row.el.id, { range: e.shiftKey, toggle: mod })

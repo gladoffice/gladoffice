@@ -629,7 +629,8 @@
     {#if parentAuto && !eff.layout?.absolute}
       <div class="field-row">
         {@render label(t('Order'), 'order')}
-        <span class="order-buttons">
+        <!-- the document's direction: the arrows show where the element goes on the page -->
+        <span class="order-buttons" dir={rtl ? 'rtl' : 'ltr'}>
           <button
             type="button"
             class="toggle"

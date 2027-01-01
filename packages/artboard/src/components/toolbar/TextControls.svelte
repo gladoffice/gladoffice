@@ -379,6 +379,7 @@
   label={t('Decrease list level')}
   data-command="toolbar.text.Decrease list level"
   disabled={!para.level}
+  dir={para.rtl ? 'rtl' : 'ltr'}
   onclick={() => indentText(ids, -1)}
 >
   <Icon icon={IndentDecrease} size={15} mirrors />
@@ -387,6 +388,7 @@
   label={t('Increase list level')}
   data-command="toolbar.text.Increase list level"
   disabled={(para.level ?? 0) >= 8}
+  dir={para.rtl ? 'rtl' : 'ltr'}
   onclick={() => indentText(ids, 1)}
 >
   <Icon icon={IndentIncrease} size={15} mirrors />

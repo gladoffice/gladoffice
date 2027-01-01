@@ -4771,7 +4771,13 @@ design's Choose a template opens the library over the whole window`
 - **Right to left.** In Arabic and Hebrew an icon that points back, on, or into a closed branch is
   turned round (`mirrors` of `@gladoffice/ui/svelte/Icon.svelte`), rows and menu items start at the
   right (`text-align: start`, never `left`, in the chrome), nested rows are indented from there, and
-  the left and right arrow keys follow what is on the screen. A file name on a tab or in a list keeps
+  the left and right arrow keys follow what is on the screen. An arrow about the document (indent,
+  move in a row, merge or insert at a side) follows the document's direction, an arrow about the
+  interface (back, on, into a branch, the show's Next) the interface's; the key goes where its arrow
+  points (`an arrow about the document follows the document, whatever the interface`, `a closed
+group opens with the key its chevron points to`,
+  `packages/artboard/src/components/panels/right-to-left.test.ts`; `in a right-to-left interface Left
+is next, as its arrow points`, `packages/artboard/src/components/show/tools.test.ts`). A file name on a tab or in a list keeps
   its own direction (`<bdi>`: "2026.docx", not "docx.2026"; `a tab’s file name keeps its own
 direction`, `apps/web/tests/components/tab-saving.test.ts`). The text arrows ‹ and › are turned by
   the browser itself and need no rule (`a submenu’s › is turned by the browser alone, never a second
