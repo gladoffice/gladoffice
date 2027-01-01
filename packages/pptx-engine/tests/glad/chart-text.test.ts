@@ -53,6 +53,29 @@ describe('chart text options', () => {
     })
   })
 
+  it.each(['pie', 'doughnut'] as const)(
+    'the scheme colours of a %s are its slices, and a later scheme recolours them',
+    async (kind) => {
+      const opened = await openPptx(await createBlankPptx())
+      const { elementId } = addChart(opened, 0, {
+        kind,
+        categories: ['A', 'B', 'C'],
+        series: [{ name: 'S', values: [1, 2, 3] }],
+        offset: { x: 0, y: 0, cx: 914400, cy: 914400 },
+        colorScheme: ['#112233', '#445566'],
+      })!
+      const slices = async () => {
+        const el = (await openPptx(await savePptx(opened))).deck.slides[0]!.elements.at(-1)!
+        if (el.type !== 'chart') throw new Error(el.type)
+        return el.chart.series[0]!.pointColors
+      }
+      expect(await slices()).toEqual(['#112233', '#445566', '#112233'])
+      const recolour = { colorScheme: ['#AA0000'], pointColors: { 0: { 1: '#00BB00' } } }
+      expect(editChartElement(opened, 0, elementId, recolour)).toBe(true)
+      expect(await slices()).toEqual(['#AA0000', '#00BB00', '#AA0000'])
+    },
+  )
+
   it.each([
     { title: 'T' },
     { kind: 'line' as const },

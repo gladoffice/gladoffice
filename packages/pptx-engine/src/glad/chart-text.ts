@@ -80,12 +80,24 @@ function writeChartText(
 export const buildChartSpaceXml = (opts: NewChartOptions): string =>
   withChartText(engine.buildChartSpaceXml(opts), opts)
 
+/**
+ * The scheme as each slice's own colour, by series and point: PowerPoint paints a whole pie in
+ * its series' colour. Undefined for other charts, whose series take the scheme.
+ */
+function sliceColors(kind: string, scheme: string[] | undefined, categories: string[], n: number) {
+  if (!scheme?.length || !/^(?:pie|doughnut)/.test(kind)) return undefined
+  const slices = categories.map((_, i) => scheme[i % scheme.length])
+  return Array.from({ length: n }, () => slices)
+}
+
 export function addChart(
   opened: engine.OpenedPptx,
   slideIndex: number,
   { defaultTextPt, defaultTextColor, fontFamily, ...opts }: NewChartOptions,
 ): ReturnType<typeof engine.addChart> {
-  const added = engine.addChart(opened, slideIndex, opts)
+  const { kind, colorScheme, categories, series } = opts
+  const pointColors = opts.pointColors ?? sliceColors(kind, colorScheme, categories, series.length)
+  const added = engine.addChart(opened, slideIndex, { ...opts, pointColors })
   const el = added && chartsOf(added.slide.elements).find((c) => c.id === added.elementId)
   if (!el) return added
   const text = { defaultTextPt, defaultTextColor, fontFamily }
@@ -221,6 +233,12 @@ export function editChartElement(
     (el.chart.kind !== 'scatter' || !!patch.categories) &&
     Object.values({ ...look, defaultTextPt, defaultTextColor, fontFamily }).every(
       (v) => v === undefined,
+    )
+  const kind = patch.kind ?? el.chart.kind
+  const slices = sliceColors(kind, patch.colorScheme, categories, series.length)
+  if (slices)
+    patch.pointColors = Object.fromEntries(
+      slices.map((row, i) => [i, { ...row, ...patch.pointColors?.[i] }]),
     )
   const named = series.map((s) => ({ name: s.name ?? '', values: s.values }))
   if (was && dataOnly && setChartData(opened, was, { categories, series: named }) !== undefined) {

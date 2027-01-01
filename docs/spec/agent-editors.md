@@ -1995,7 +1995,8 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
     false), `sizePt` (chart text size, pt, 6 to 72, default 14; the spec's text size name,
     where the ops say `fontSize`), `color` (chart text
     colour, default the theme's), `font`, `colors` (series colours, `#RRGGBB`, cycled;
-    a pie or doughnut colours its slices) and `holeSizePct` (doughnut, 10 to 90, default 50).
+    a pie or doughnut colours its slices, as `colorScheme` does in the ops: `the scheme colours
+of a pie are its slices, and a later scheme recolours them`) and `holeSizePct` (doughnut, 10 to 90, default 50).
   - `table`: `rows` (1 to 50 rows of 1 to 20 cells, strings or numbers, every row the same
     length), `header` (default true: the first row is bold in `headerColor` on
     `headerFill`), `colWidths` (px, one per column, scaled to fill `w`; default equal),
