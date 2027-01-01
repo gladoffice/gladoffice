@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': 'Animationsmodus',
   'menu.view.snap': 'Einrasten',
   'menu.view.runScriptPreview': 'Skriptvorschau ausführen',
+  'menu.view.recordScript': 'Skript als Animation aufzeichnen',
   'preview.close': 'Vorschau schließen',
   'menu.assets': 'Grafikelemente',
   'menu.assetsTip': 'Aus SVG-Asset-Bibliothek einfügen',
@@ -917,4 +918,18 @@ export default {
   'artboards.make': 'Zeichenflächen anlegen',
   'artboards.artboard': 'Zeichenfläche',
   'artboards.hint': 'Ein Teil der Zeichnung, der als eigene Datei exportiert wird.',
+  'record.running': 'Aufzeichnen, was das Skript macht …',
+  'record.loop': 'Das Skript ist jetzt eine Animation, die sich alle {seconds} s wiederholt.',
+  'record.still': 'Das Skript ist jetzt eine Animation von {seconds} s, die einmal abläuft.',
+  'record.endless':
+    'Die Bewegung wiederholt sich nie, daher sind ihre ersten {seconds} s jetzt eine Animation.',
+  'record.static': 'Das Skript bewegt nichts. Was es gezeichnet hat, ist jetzt Teil der Zeichnung.',
+  'record.nothing': 'Das Skript hat nichts geändert, das sich aufzeichnen lässt.',
+  'record.failed': 'Das Skript konnte nicht aufgezeichnet werden.',
+  'record.lost.pointer': 'Reaktionen auf Klicks, Tasten oder den Zeiger werden nicht übernommen.',
+  'record.lost.random': 'Es verwendet Zufallszahlen: Dies ist ein einzelner Durchlauf.',
+  'record.lost.other':
+    'Änderungen, für die es hier keine Keyframes gibt, etwa an Text, Verläufen oder Neigung, werden nicht übernommen.',
+  'record.lost.many': 'Nur die ersten {count} hinzugefügten Elemente bleiben erhalten.',
+  'record.lost.error': 'Beim Ausführen hat es einen Fehler gemeldet.',
 } satisfies Record<EnglishKey, string>
