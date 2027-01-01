@@ -14,7 +14,7 @@ const NOTES: [RegExp, NoteKey][] = [
   [/image/, 'appFormatNotePictures'],
   [/link|anchor/, 'appFormatNoteLinks'],
   [/script$|macros|active-content/, 'appFormatNoteScripts'],
-  [/hidden-(?:text|section)/, 'appFormatNoteHidden'],
+  [/hidden-text/, 'appFormatNoteHidden'],
   [
     /unsupported-(?:source-)?mark|formatting|styling|normalization|flattened/,
     'appFormatNoteFormatting',

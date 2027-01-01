@@ -460,12 +460,14 @@ test('Export video: every option shows its focus, and the focus stays in the dia
   await expect(file).toBeFocused()
 })
 
-test('Resize design: the check box shows its focus', async ({ page }) => {
+test('Resize design: a check box shows its focus', async ({ page }) => {
   await page.goto('./')
   await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
   await fileMenuItem(page, /^Resize design$/)
-  const box = frame.getByRole('dialog', { name: 'Resize design' }).getByRole('checkbox')
+  const box = frame
+    .getByRole('dialog', { name: 'Resize design' })
+    .getByRole('checkbox', { name: 'Scale the content to fit', exact: true })
   // by Tab, as a person gets there: Firefox shows no ring for a focus set by script
   await expect(box).toBeVisible()
   const isFocused = () => box.evaluate((el) => el === el.ownerDocument.activeElement)
