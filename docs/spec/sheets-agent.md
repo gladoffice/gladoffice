@@ -503,7 +503,7 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
 - **Clearing cells of a PivotTable** (agent trial, 2027-01-01). `clearRange` and `clearCell` in the
   CLI and MCP refuse any cell of one: cleared cells would be back at the next refresh. The answer
-  names `deleteSheet` and Excel, since no op deletes a PivotTable alone yet. Acceptance
+  names Excel, since no op deletes a PivotTable, or a sheet that has one, yet. Acceptance
   (`packages/cli/tests/xlsx-trial-ops.test.ts`): `clearing cells of a PivotTable is refused and
 names what can be done`.
 - **Heads over numbers.** A new PivotTable's heads of its value columns are aligned right, over

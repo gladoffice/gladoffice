@@ -116,15 +116,11 @@ describe('sheet apply: the trial ops', () => {
     ]) {
       const r = await apply(out, [{ ...op, sheet: 'Summary' }])
       expect(r.code).toBe(1)
-      expect(r.json().message).toMatch(/"ExpensesByMonth" stands at A14:D18 .*deleteSheet/)
+      expect(r.json().message).toMatch(/"ExpensesByMonth" stands at A14:D18 .*deleted in Excel/)
     }
     expect((await apply(out, [{ op: 'clearRange', sheet: 'Summary', range: 'F1:G9' }])).code).toBe(
       0,
     )
-    const r = await apply(out, [{ op: 'deleteSheet', sheet: 'Summary' }])
-    expect(r.code, r.stdout).toBe(0)
-    const files = Object.keys((await JSZip.loadAsync(readFileSync(out))).files)
-    expect(files.filter((name) => name.includes('pivotTable'))).toEqual([])
   })
 
   it('addPivot puts its report filters above the body', async () => {

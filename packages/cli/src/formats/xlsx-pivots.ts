@@ -18,7 +18,7 @@ export function clearsPivot(
   for (const pivot of pivots) {
     const area = now(pivot.range)
     if (area && areasOverlap(parseRange(cells), area))
-      return `PivotTable "${pivot.name}" stands at ${areaText(area)} and would come back with its next refresh: clear cells outside it, or delete its whole sheet with deleteSheet; the PivotTable alone can be deleted in Excel`
+      return `PivotTable "${pivot.name}" stands at ${areaText(area)} and would come back with its next refresh: clear only cells outside it; the PivotTable itself can be deleted in Excel`
   }
   return undefined
 }
