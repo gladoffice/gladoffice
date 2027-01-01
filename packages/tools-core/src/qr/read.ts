@@ -16,11 +16,17 @@ export type ReadQr = (picture: Picture) => Promise<string[]>
  * alone, the library would fetch it from a CDN.
  */
 export async function qrReader(wasm: string | ArrayBuffer): Promise<ReadQr> {
-  const { prepareZXingModule, readBarcodes } = await import('zxing-wasm/reader')
-  await prepareZXingModule({
-    overrides: typeof wasm === 'string' ? { locateFile: () => wasm } : { wasmBinary: wasm },
-    fireImmediately: true,
-  })
+  const { prepareZXingModule, purgeZXingModule, readBarcodes } = await import('zxing-wasm/reader')
+  try {
+    await prepareZXingModule({
+      overrides: typeof wasm === 'string' ? { locateFile: () => wasm } : { wasmBinary: wasm },
+      fireImmediately: true,
+    })
+  } catch (error) {
+    // it keeps the failed load, and the next call would get that one
+    purgeZXingModule()
+    throw error
+  }
   const read = async (picture: Picture) => {
     const found = await readBarcodes(picture as ImageData, {
       formats: ['QRCode'],
