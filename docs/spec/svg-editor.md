@@ -281,6 +281,17 @@ exports carry the Dublin Core block and the optimized one follows Remove metadat
 itself, directly or through its descendants (review 2026-12-05)`
   (`io/project-file.test.ts`), `a saved model whose group contains itself is refused, and
 opening it ends (review 2026-12-05)` (`io/svg-file.test.ts`).
+- **Recovery copy off the page** (2027-01-01): the recovery copy has the bytes a Save writes, made
+  in a worker of its own (`io/svg-copy.ts`, `io/svg-copy-worker.ts`; quality.md, Saves and opens
+  off the page), as writing 30,000 paths takes half a second and more. The drawing is the one of the
+  moment the copy is asked for: an edit makes a new project and leaves that one as it is. The page
+  sends it without its layers, then 1,000 layers a task, so no task grows with their number. A Save
+  stops the copy (`stopRecoveryCopy`), as does closing the tab. A hidden page writes the copy itself
+  at once, as it may be gone the next moment; so does a page whose worker fails. Save writes on the
+  page. Acceptance (`mount-recovery.test.ts`): `a recovery copy is made in a worker, in parts, with
+the bytes of a Save`, `an edit made during a recovery copy is not in it, and is in the next`, `a Save
+stops the recovery copy being made`, `a hidden page, and one whose worker fails, makes the recovery
+copy itself`.
 - **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
   the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
   `io/svg-pretty.ts`, `@gladoffice/platform/json-lines`):

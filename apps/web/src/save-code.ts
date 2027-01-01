@@ -273,7 +273,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
   },
   svg: {
     formats: ['svg', 'recovery'],
-    starts: ['apps/svg/src/mount.ts'],
+    starts: ['apps/svg/src/mount.ts', 'apps/svg/src/io/svg-copy-worker.ts'],
     leaves: {
       'packages/ui/src/svelte/ToastHost.svelte': 'a notice, tried again with the next one',
       'apps/svg/src/io/headless-export.ts': export_,
