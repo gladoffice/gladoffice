@@ -15,7 +15,7 @@ import {
 import { previewChars } from '../preview'
 import { reviewDetail } from '../review'
 import { assertOfficeOut } from '../in-place-output'
-import { resolveInput, resolveInputPath, resolveOutput, writeChecked } from '../fs'
+import { assertAllowed, resolveInput, resolveInputPath, resolveOutput, writeChecked } from '../fs'
 import { officePackage } from '../formats/docx-password'
 import {
   auditDeckBytes,
@@ -396,10 +396,11 @@ async function checkFolder(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const below = join(folder, 'pages')
-  const own = listPageFiles(folder)
-  const pages = own.length || !existsSync(below) ? own : listPageFiles(below)
+  assertAllowed(below, ctx.env, 'read')
+  const pages = [folder, ...(existsSync(below) ? [below] : [])].flatMap(listPageFiles)
   const outline = join(folder, 'outline.json')
   const all = [...(existsSync(outline) ? [outline] : []), ...pages]
+  for (const path of all) assertAllowed(path, ctx.env, 'read')
   if (!all.length)
     throw new CliError(EXIT.usage, `${folder}: no outline.json and no page files`, undefined, {
       reason: 'invalid_argument',
@@ -409,8 +410,19 @@ async function checkFolder(
   const each = { ...args, flags }
   const counts = { error: 0, warning: 0 }
   const files: Record<string, unknown>[] = []
+  let failed: CliError | undefined
   for (const path of all) {
-    const r = await check(path, each, ctx)
+    const file = relative(folder, path)
+    let r: CommandResult
+    try {
+      r = await check(path, each, ctx)
+    } catch (error) {
+      if (!(error instanceof CliError)) throw error
+      failed ??= error
+      counts.error++
+      files.push({ file, error: error.message })
+      continue
+    }
     const {
       counts: found,
       notes: _,
@@ -423,13 +435,13 @@ async function checkFolder(
     counts.error += found.error
     counts.warning += found.warning
     const clean = found.error + found.warning === 0
-    files.push({ file: relative(folder, path), ...(clean ? { clean } : detail) })
+    files.push({ file, ...(clean ? { clean } : detail) })
   }
   const bad = files.filter((f) => !f.clean).length
-  return {
-    summary: `${basename(folder)}: ${all.length} file(s), ${bad ? `${counts.error} error(s) and ${counts.warning} warning(s) in ${bad}` : 'no findings'}`,
-    detail: { kind: 'folder', files, counts },
-  }
+  const summary = `${basename(folder)}: ${all.length} file(s), ${bad ? `${counts.error} error(s) and ${counts.warning} warning(s) in ${bad}` : 'no findings'}`
+  const detail = { kind: 'folder', files, counts }
+  if (failed) throw new CliError(failed.exitCode, summary, detail, { reason: failed.reason })
+  return { summary, detail }
 }
 
 function pageFlagValue(args: Parameters<CommandDef['run']>[0]): number | undefined {

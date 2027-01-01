@@ -92,11 +92,18 @@ export type SheetOperation = WithCanonicalName<WorkbookOperation>
 const pairs = Object.entries(opNames)
 const engineNames = new Map<string, string>(pairs.map(([engine, op]) => [op, engine]))
 
+// editChart's own seriesColors is a series' colour, on a pie too
+const { seriesColors: _, ...EDIT_CHART_ALIASES } = CHART_COLOR_ALIASES
+const fieldAliases: Partial<Record<string, Record<string, string>>> = {
+  addChart: CHART_COLOR_ALIASES,
+  editChart: EDIT_CHART_ALIASES,
+}
+
 /** The same entries supply aliases to the CLI catalogue and the in-app agent. */
 export const sheetOpEntries = pairs.map(([engine, op]) => ({
   op,
   ...(op === engine ? {} : { aliases: [engine] }),
-  ...(op === 'addChart' || op === 'editChart' ? { fieldAliases: CHART_COLOR_ALIASES } : {}),
+  ...(fieldAliases[op] ? { fieldAliases: fieldAliases[op] } : {}),
 }))
 
 export function sheetOpName(engine: string): string {

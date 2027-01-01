@@ -93,16 +93,17 @@ function distance(a: string, b: string): number {
 
 /**
  * Colours that stand side by side (a chart's series, a theme's accents) stay apart: one that
- * would come out like another, or like the ground, takes the palette's colour that stands out
- * most from those taken, and a tint once the palette has no more.
+ * would come out like another, or like one of `fixed` (the ground, a neighbour that follows the
+ * theme), takes the palette's colour that stands out most from those taken, and a tint once the
+ * palette has no more.
  */
 export function keepApart(
   colors: readonly string[],
   to: (color: string) => string,
-  ground: string,
+  fixed: readonly string[],
   palette: readonly string[],
 ): Map<string, string> {
-  const taken = [ground]
+  const taken = [...fixed]
   const own = new Map<string, string>()
   for (const color of colors) {
     if (own.has(color)) continue

@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // recolorDeck (docs/spec/agent-editors.md, Recolour a deck).
-import { createBlankPptx, openPptx, savePptx, type OpenedPptx } from '@gladoffice/pptx-engine'
+import {
+  addPicture,
+  createBlankPptx,
+  openPptx,
+  savePptx,
+  solidPng,
+  type OpenedPptx,
+} from '@gladoffice/pptx-engine'
 import { contrastRatio } from '@gladoffice/platform/contrast'
 import { beforeEach, expect, describe, it } from 'vitest'
 import { runTxn, type Op } from '../../src/ops'
@@ -73,6 +80,66 @@ describe('recolorDeck', () => {
       .match(/<c:ser>[\s\S]*?<\/c:ser>/g)!
       .map((ser) => srgb(ser)[0])
     expect(new Set(fills).size).toBe(3)
+  })
+
+  it("keeps a series apart from one in the theme's colour", () => {
+    run({
+      op: 'addChart',
+      target,
+      offset: { x: 0, y: 0, cx: 4572000, cy: 4572000 },
+      kind: 'lineMarkers',
+      categories: ['A', 'B'],
+      series: [
+        { name: 'S', values: [1, 2] },
+        { name: 'T', values: [2, 3] },
+      ],
+      colors: ['#123456', '#FF0000'],
+    })
+    const path = [...opened.archive.entries.keys()].find((p) => /charts\/chart\d+\.xml$/.test(p))!
+    const themed = part(path).replaceAll(
+      /<a:srgbClr val="123456"\s*\/>/g,
+      '<a:schemeClr val="accent1"/>',
+    )
+    opened.archive.entries.set(path, Buffer.from(themed))
+    run({ op: 'recolorDeck', palette: ['#000080', '#EE0000'], mode: 'accents' })
+    const accent1 = /<a:accent1>[\s\S]*?<\/a:accent1>/.exec(part('ppt/theme/theme1.xml'))![0]
+    const series = part(path).match(/<c:ser>[\s\S]*?<\/c:ser>/g)!
+    expect(series[0]).toContain('schemeClr val="accent1"')
+    expect(srgb(series[1]!)[0]).not.toBe(srgb(accent1)[0])
+  })
+
+  it('leaves the colours inside a picture', () => {
+    const { path } = opened.deck.slides[0]!
+    const duotone =
+      '<a:duotone><a:srgbClr val="000000"/><a:srgbClr val="FFFFFF"/></a:duotone></a:blip>'
+    const picture =
+      '<p:pic><p:nvPicPr><p:cNvPr id="90" name="P"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill>' +
+      `<a:blip r:embed="rId90">${duotone}<a:stretch/></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/>` +
+      '<a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"/></p:spPr></p:pic>'
+    const xml = part(path).replace('</p:spTree>', `${picture}</p:spTree>`)
+    opened.archive.entries.set(path, Buffer.from(xml))
+    expect(run({ op: 'recolorDeck', palette: ['#000080', '#EE0000'] }).applied).toBe(true)
+    expect(part(path)).toContain(duotone)
+  })
+
+  it('a text over a picture or a blank slide keeps its colour', () => {
+    const paragraphs = [{ runs: [{ text: 'Over', color: '#777777' }] }]
+    const over = { op: 'addElement', target, kind: 'textbox', offset: box(0), paragraphs }
+    const texts = (mode: string) => {
+      const done = run({ op: 'recolorDeck', palette: PALETTE, mode })
+      expect(done.failures).toBeUndefined()
+      return (done.records![0]!.after as { texts: number }).texts
+    }
+    expect(run(over).applied).toBe(true)
+    expect(texts('accents')).toBe(0)
+    opened.deck.slides[0]!.elements.length = 0
+    addPicture(opened, opened.deck.slides[0]!, {
+      bytes: solidPng(2, 2, [1, 2, 3]),
+      ext: 'png',
+      offset: box(0),
+    })
+    run(over)
+    expect(texts('whole')).toBe(0)
   })
 
   it('a text that would be hard to read takes the colour that reads best', async () => {

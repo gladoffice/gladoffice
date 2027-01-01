@@ -757,7 +757,9 @@ Docs answers (trial 2026-12-11):
 - `insertChart` takes `colors` (Chart colours below) and `width` and `height` (lengths as for
   a picture; one alone keeps the default 6 by 3.5 in proportions). `editChart` changes data only
   (`takes colours and a size, which the saved chart has`, `apps/docs/tests/ai-chart-tools.test.ts`;
-  `a new chart keeps the own colours of its series and slices`, `chart-insert.test.ts`).
+  `a new chart keeps the own colours of its series and slices`, `chart-insert.test.ts`). A series
+  read from a file has its stroke's colour in a line and an unfilled radar chart, its fill's
+  elsewhere (`a line has the colour of its stroke, a filled shape that of its fill`, same file).
 
 ## Op batches (every `*_apply`)
 
@@ -879,13 +881,15 @@ The first aliases (API review, 2026-11-19):
 `recolorDesign` is for a design, with the same mapping (`packages/platform/src/palette-map.ts`):
 by lightness rank, `whole` or `accents`. It moves the slots of every theme part and every
 `srgbClr` of the slides, layouts, masters, charts and diagrams; what refers to the theme follows.
-A theme's six accents and a chart's series stay apart. A text of a shape or text box below 3:1
+A theme's six accents and a chart's series stay apart, a series in a theme colour among them.
+What stands inside a picture (its duotone, its transparent colour) stays. A text of a shape or text box below 3:1
 on its shape, the shape under it or the slide's plain background takes the palette's colour that
 reads best; over a picture or a gradient, and in a table, it is left to `slides check`. The answer
 counts `colors` and `texts`. Acceptance (`packages/pptx-ops/tests/glad/recolor.test.ts`): `moves
 the theme and the colours of its own, in the saved file`, `"accents" leaves blacks, whites and
-greys`, `keeps the series of a chart apart`, `a text that would be hard to read takes the colour
-that reads best`.
+greys`, `keeps the series of a chart apart`, `keeps a series apart from one in the theme's
+colour`, `leaves the colours inside a picture`, `a text over a picture or a blank slide keeps its
+colour`, `a text that would be hard to read takes the colour that reads best`.
 
 **Chart colours** (agent trial, 2027-01-01). A chart's colours are `colors` in every op and spec:
 slides `addChart` and `setChart.patch`, the deck spec's `chart`, sheets `addChart` and
@@ -893,10 +897,12 @@ slides `addChart` and `setChart.patch`, the deck spec's `chart`, sheets `addChar
 when it is shorter; on a pie or doughnut, the slices. `{"<index>": "#RRGGBB"}` colours single ones
 by 0-based index and leaves the others. The older names stay and mean the same everywhere:
 `colorScheme`, `palette` and `seriesColors` (in design a `palette` that is a word is still the
-named palette, and `setChart.patch.seriesColors` is still a series' colour on a pie). Slides and
-the deck spec also read a series' own `color`, as design does. One module reads the field,
-`packages/platform/src/chart-colors.ts`. Acceptance: `chart colours go by one name, and the older
-names mean the same` (`packages/pptx-ops/tests/glad/ops.test.ts`), `addChart and editChart take
+named palette, and the `seriesColors` of `setChart.patch` and of sheets `editChart` is still a
+series' colour on a pie). In `setChart` the indices count the series the patch leaves, new ones
+included. Slides and the deck spec also read a series' own `color`, as design does. One module
+reads the field, `packages/platform/src/chart-colors.ts`. Acceptance: `chart colours go by one name, and the older
+names mean the same` and `setChart colours a series it adds`
+(`packages/pptx-ops/tests/glad/ops.test.ts`), `addChart and editChart take
 colors, and the older names mean the same`, `a pie's colors are its slices'`
 (`packages/cli/tests/xlsx-chart-series.test.ts`), `chart ops take colours under every editor's
 name, a list or by index, and the gap width` (`packages/artboard/src/agent/surface-ops.test.ts`).
@@ -2033,9 +2039,14 @@ box that bleeds off the page, one with text is clamped`.
   x values. Acceptance: `scatter coordinates survive the chart and workbook`,
   `scatter refuses a nonnumeric coordinate`, `full reads return editable chart kinds and categories`.
 - **A folder of page specs.** `slides check <folder>` checks the outline in it and every page
-  file, in the folder itself or in its `pages`, as one by one; a file without findings is
-  `{file, clean: true}` (agent trial, 2027-01-01). Acceptance: `a folder is checked whole: its
-outline and every page, the clean ones in a word` (`packages/cli/tests/slides-spec.test.ts`).
+  file, in the folder itself and in its `pages`, as one by one; a file without findings is
+  `{file, clean: true}` (agent trial, 2027-01-01). A file that cannot be checked is `{file, error}`
+  and an error in the counts; the others are still reported, and the command fails. The allowed
+  roots are checked for both folders before they are listed and for every file before one is read.
+  Acceptance (`packages/cli/tests/slides-spec.test.ts`): `a folder is checked whole: its
+outline and every page, the clean ones in a word`, `a folder check reports every page, in the
+folder and in pages, and fails if one cannot be read`, `a folder check lists nothing outside the
+allowed roots`.
 - **Native elements in the deck spec.** A page spec (`create --type pptx --spec`,
   `slides check`, `slides replace`, `deck_page`, `deck_build`, `deck_replace`) takes two more
   element types, built by running the slides ops `addChart`, `addTable`, `setTableStyle` and

@@ -502,10 +502,11 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   The grid uses the same rule for whole rows and columns (editors/spreadsheet-screen.md).
   The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
 - **Clearing cells of a PivotTable** (agent trial, 2027-01-01). `clearRange` and `clearCell` in the
-  CLI and MCP refuse any cell of one: cleared cells would be back at the next refresh. The answer
-  names Excel, since no op deletes a PivotTable, or a sheet that has one, yet. Acceptance
-  (`packages/cli/tests/xlsx-trial-ops.test.ts`): `clearing cells of a PivotTable is refused and
-names what can be done`.
+  CLI and MCP refuse any cell of one, also of one added earlier in the batch: cleared cells would
+  be back at the next refresh. The answer names Excel, since no op deletes a PivotTable, or a sheet
+  that has one, yet. Acceptance (`packages/cli/tests/xlsx-trial-ops.test.ts`): `clearing cells of a
+PivotTable is refused and names what can be done`, `clearing cells of a PivotTable added earlier in
+the batch is refused too`.
 - **Heads over numbers.** A new PivotTable's heads of its value columns are aligned right, over
   their numbers, in the editor and the CLI (`placePivot().headsNumbers`; agent trial, 2027-01-01).
   Editing its fields leaves the alignment as the user has it. Acceptance: `addPivot aligns the heads

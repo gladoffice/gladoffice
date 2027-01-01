@@ -136,7 +136,7 @@ export function recolorDoc(doc: ArtboardDocument, map: Map<string, string>, pale
       const colors = series
         .flatMap((s) => [s.color, ...(s.pointColors ?? [])])
         .flatMap((c) => (c && colorKey(c)) || [])
-      const apply = mappingFn(keepApart(colors, fn, colorKey(ground) ?? '#ffffff', palette))
+      const apply = mappingFn(keepApart(colors, fn, [colorKey(ground) ?? '#ffffff'], palette))
       const was = series.map((s) => [s.color, s.pointColors] as const)
       redo.push(() =>
         was.forEach(([color, points], i) => {
