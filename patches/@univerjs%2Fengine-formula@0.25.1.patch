@@ -21,7 +21,17 @@ index 74cbd12be37f46790162692ff304b20783b9eab2..afd99958cbadc1a78cd72cc68af903a4
  					deleteFormulaIdMap.set(formulaId, {
  						r,
  						c,
-@@ -11242,7 +11250,11 @@ var ReferenceNode = class extends BaseAstNode {
+@@ -9153,7 +9161,8 @@ function filterSameValueObjectResult(array, range, criteria) {
+ 	return array.mapValue((valueObject, r, c) => {
+ 		const rangeValueObject = range.get(r, c);
+ 		if (rangeValueObject && isSameValueObjectType(rangeValueObject, criteriaObject)) return valueObject;
+-		if ((rangeValueObject === null || rangeValueObject === void 0 ? void 0 : rangeValueObject.isError()) && criteriaObject.isError() && rangeValueObject.getValue() === criteriaObject.getValue()) return BooleanValueObject.create(true);
++		// Modified by GladOffice: the criterion "<>#N/A" counted the cells with #N/A too.
++		if ((rangeValueObject === null || rangeValueObject === void 0 ? void 0 : rangeValueObject.isError()) && criteriaObject.isError() && rangeValueObject.getValue() === criteriaObject.getValue()) return BooleanValueObject.create(operator === "=");
+ 		/**
+ 		* If the operator is '=' or '<>', we can compare numbers and strings directly in COUNTIF, COUNTIFS, SUMIF, SUMIFS, etc.
+ 		* Other operators require both valueObjects to be of the same type.
+@@ -11242,7 +11251,11 @@ var ReferenceNode = class extends BaseAstNode {
  		referenceObject.setCurrentRowAndColumn(currentRow, currentCol);
  		const { x, y } = this.getRefOffset();
  		referenceObject.setRefOffset(x, y);
@@ -34,7 +44,7 @@ index 74cbd12be37f46790162692ff304b20783b9eab2..afd99958cbadc1a78cd72cc68af903a4
  		else this.setValue(referenceObject);
  	}
  	setRefOffset(x = 0, y = 0) {
-@@ -12944,6 +12956,8 @@ let FormulaDependencyGenerator = class FormulaDependencyGenerator extends Dispos
+@@ -12944,6 +12957,8 @@ let FormulaDependencyGenerator = class FormulaDependencyGenerator extends Dispos
  					console.error("Dependency tree not found for treeId:", parentTreeId);
  					continue;
  				}
