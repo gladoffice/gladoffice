@@ -13,11 +13,16 @@
     "./timer": "./src/timer/index.ts",
     "./dates": "./src/dates/index.ts",
     "./holidays": "./src/holidays/index.ts",
-    "./text": "./src/text/index.ts"
+    "./text": "./src/text/index.ts",
+    "./word-count": "./src/text/word-count.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
