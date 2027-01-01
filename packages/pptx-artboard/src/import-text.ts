@@ -53,6 +53,7 @@ const STYLE_KEYS = [
 export function runStyle(run: PptxRun, fallbackFamily: string, pageIds: string[] = []): RunStyle {
   // nominal sizes: a shrinking box keeps PowerPoint's scale apart (`fontScale`)
   const pt = run.fontSize ?? 18
+  const spacing = run.letterSpacing ?? run.letterSpacingInherited ?? 0
   return {
     fontFamily: run.fontFamily ?? fallbackFamily,
     fontSize: round(pt * 2),
@@ -61,7 +62,7 @@ export function runStyle(run: PptxRun, fallbackFamily: string, pageIds: string[]
     underline: !!run.underline,
     strike: !!run.strike,
     color: css(run.color),
-    letterSpacing: run.letterSpacing ? round((run.letterSpacing / pt) * 1000) / 1000 : 0,
+    letterSpacing: round((spacing / pt) * 1000) / 1000,
     baseline: run.baseline ? (run.baseline > 0 ? 'super' : 'sub') : 'none',
     textTransform: run.cap === 'all' ? 'uppercase' : 'none',
     href: runHref(run.hyperlink, pageIds),
@@ -101,21 +102,33 @@ function inheritedStyle(p: Paragraph, fallback: string) {
   return values
 }
 
+/**
+ * What PowerPoint's AutoCorrect makes of `-->`, `<--`, `==>`, `<==`, `<=>`, `:)`, `:|` and `:(`:
+ * Wingdings characters, a font few systems but Windows have.
+ */
+const AUTOCORRECTED: Record<string, string> = {
+  '\uf0e0': '→',
+  '\uf0df': '←',
+  '\uf0e8': '➔',
+  '\uf0e7': '⬅',
+  '\uf0f3': '⇔',
+  '\uf04a': '☺',
+  '\uf04b': '😐',
+  '\uf04c': '☹',
+}
+const autocorrected = (run: PptxRun): PptxRun => {
+  const text = [...run.text].map((c) => AUTOCORRECTED[c] ?? c).join('')
+  const font = run.fontFamily ?? ''
+  if (text === run.text || /^(webdings|symbol|wingdings \d)/i.test(font)) return run
+  // in the run's own font when `a:sym` names Wingdings, else in the box's
+  return { ...run, text, ...(font === 'Wingdings' ? { fontFamily: undefined } : {}) }
+}
+
 /** artboard paragraphs from engine paragraphs; `\n` (a soft break) starts a new one */
-function textRuns(
-  body: TextBody,
-  placeholder: boolean,
-  layout: RenderTextLayout | undefined,
-  pageIds: string[] = [],
-) {
+function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds: string[] = []) {
   const fallback =
     layout?.lines.flatMap((l) => l.runs).find((r) => !r.isBullet)?.fontFamily ?? 'Calibri'
-  const look = (run: PptxRun) => {
-    const style = runStyle(run, fallback, pageIds)
-    if (placeholder && run.letterSpacingInherited)
-      style.letterSpacing = run.letterSpacingInherited / (run.fontSize ?? 18)
-    return style
-  }
+  const look = (run: PptxRun) => runStyle(run, fallback, pageIds)
   const paragraphs: Array<Array<TextRun & RunStyle>> = []
   const source: Paragraph[] = []
   /** whether each artboard paragraph starts or ends its pptx paragraph (soft breaks split one) */
@@ -124,8 +137,9 @@ function textRuns(
     let first = true
     let line: Array<TextRun & RunStyle> = []
     const mark = p.runs.find((r) => r.paraMark) ?? p.runs[0]
-    for (const run of p.runs) {
-      if (run.paraMark) continue
+    for (const own of p.runs) {
+      if (own.paraMark) continue
+      const run = autocorrected(own)
       const style = look(run)
       const parts = run.text.split('\n')
       parts.forEach((part, i) => {
@@ -206,7 +220,7 @@ export function textElement(
           ? 'stacked'
           : undefined
   const columns = Math.min(16, Math.max(1, Math.round(body.numCol ?? 1)))
-  const { paragraphs, source, edges } = textRuns(body, empty, layout, ctx.pageIds)
+  const { paragraphs, source, edges } = textRuns(body, layout, ctx.pageIds)
   const all = paragraphs.flat()
   // links and highlights belong to runs (or the whole element), never to the box's base style
   const { href: _href, highlight: _highlight, textTransform, ...base } = commonStyle(all)

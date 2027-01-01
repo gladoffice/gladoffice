@@ -9,7 +9,7 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { addElement, createBlankPptx, openPptx, savePptx } from '@gladoffice/pptx-engine'
-import { exportPptx, importPptx } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 const slideXml = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
 
@@ -54,6 +54,36 @@ describe('text box options', () => {
     expect(slideXml(plain.bytes)).toContain('<a:normAutofit/>')
     expect(plain.back[0]).toMatchObject({ autofit: 'shrink', fontSize: 80 })
     expect(plain.back[0]!.fontScale).toBeUndefined()
+  })
+
+  it('text takes the letter spacing of its list style', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Spacing' })
+    doc.pages[0]!.elements.push(createText({ text: 'Spaced', fontSize: 40 }))
+    const zip = unzipSync((await exportPptx(doc)).bytes)
+    const xml = strFromU8(zip['ppt/slides/slide1.xml']!)
+    const style = '<a:lstStyle><a:lvl1pPr><a:defRPr spc="-100"/></a:lvl1pPr></a:lstStyle>'
+    const styled = xml.replace(/<a:lstStyle\/>(?=(?:(?!<a:lstStyle\/>)[\s\S])*Spaced)/, style)
+    expect(styled).not.toBe(xml)
+    zip['ppt/slides/slide1.xml'] = strToU8(styled)
+    const [text] = (await importPptx(zipSync(zip))).doc.pages[0]!.elements as TextElement[]
+    expect(text!.letterSpacing).toBe(-0.05)
+  })
+
+  it("AutoCorrect's arrows open as arrows, and an unedited file keeps its own", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Arrows' })
+    doc.pages[0]!.elements.push(createText({ text: 'In \uf0e0 out', fontSize: 40 }))
+    const zip = unzipSync((await exportPptx(doc)).bytes)
+    const xml = strFromU8(zip['ppt/slides/slide1.xml']!)
+    const symbol = '<a:sym typeface="Wingdings" pitchFamily="2" charset="2"/></a:rPr>'
+    zip['ppt/slides/slide1.xml'] = strToU8(xml.replace('</a:rPr>', symbol))
+    const bytes = zipSync(zip)
+    const opened = await importPptx(bytes)
+    const text = opened.doc.pages[0]!.elements[0] as TextElement
+    expect(text.text).toBe('In → out')
+    expect(text.fontFamily).not.toBe('Wingdings')
+    const base = { bytes, source: opened.source, snapshot: structuredClone(opened.doc) }
+    const saved = await savePptxOnto(opened.doc, base)
+    expect(slideXml(saved.bytes)).toContain('In \uf0e0 out')
   })
 
   it('internal margins and wrap round-trip through PowerPoint', async () => {
