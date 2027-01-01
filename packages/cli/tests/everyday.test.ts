@@ -6,6 +6,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { qrSvg } from '@gladoffice/tools-core/qr'
+import { loadPlaces } from '@gladoffice/tools-core/zones'
 import { redactArgv } from '../src/cli'
 import { EVERYDAY, EVERYDAY_NAMES } from '../src/commands/everyday'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
@@ -140,6 +142,36 @@ describe('gladoffice everyday', () => {
     )
   })
 
+  it('zones refuses a name that stands for places with different clocks, with one of each', async () => {
+    for (const [name, choices] of [
+      ['Portugal', ['Lisbon', 'Atlantic/Azores']],
+      ['New Zealand', ['Auckland', 'Pacific/Chatham']],
+      ['NZ', ['Auckland', 'Pacific/Chatham']],
+      ['China', ['Beijing', 'Asia/Urumqi', 'Taipei']],
+      ['Antarctica', ['Antarctica/Casey', 'Antarctica/Davis']],
+    ] as const) {
+      const refused = await everyday('zones', '--to', name)
+      expect(refused.code, name).toBe('invalid_argument')
+      const places = await loadPlaces('en')
+      const zones = (ids: readonly string[]) => ids.map((id) => places.of(id)!.zone)
+      expect(zones(refused.detail.supported), name).toEqual(expect.arrayContaining(zones(choices)))
+      expect(new Set(zones(refused.detail.supported)).size).toBe(refused.detail.supported.length)
+    }
+    const usa = await everyday('zones', '--to', 'United States')
+    expect(usa.detail.supported.length).toBeGreaterThan(20)
+    // one clock, whatever the name
+    const one = await detail('zones', '--from', 'Europe/Lisbon', '--to', 'Japan,JP,Cuba,Lisbon')
+    expect(one.clocks.map((c: any) => c.zone).slice(1)).toEqual([
+      ...['Asia/Tokyo', 'Asia/Tokyo', 'America/Havana', 'Europe/Lisbon'],
+    ])
+  })
+
+  it('zones calls Macau so', async () => {
+    const answer = await everyday('zones', '--from', 'Macao', '--to', 'Macau')
+    expect(JSON.stringify(answer)).not.toContain('Macao')
+    expect(answer.detail.clocks[0]).toMatchObject({ place: 'Macau', region: 'Macau' })
+  })
+
   it('dates counts, shifts and tells an age', async () => {
     expect(await detail('dates', '--from', '2027-01-01')).toEqual({
       date: '2027-01-01',
@@ -266,6 +298,36 @@ describe('gladoffice everyday', () => {
     writeFileSync(path, '{')
     expect((await everyday('units', '--input', path)).code).toBe('invalid_json')
   })
+
+  it('takes a JSON number as that number, and refuses one JSON may have rounded', async () => {
+    const path = join(tempDir(), 'input.json')
+    const given = (name: string, json: string) => {
+      writeFileSync(path, json)
+      return everyday(name, '--input', path)
+    }
+    expect((await given('calc', '{"expression":1.234,"locale":"de"}')).detail).toEqual({
+      result: '1.234',
+      exact: true,
+      written: '1,234',
+    })
+    expect((await given('calc', '{"expression":1e-7}')).detail.result).toBe('0.0000001')
+    expect((await given('percent', '{"percent":-12.5,"whole":80}')).detail.result).toBe('-10')
+    for (const [name, json] of [
+      ['percent', '{"percent":100,"whole":9007199254740993}'],
+      ['percent', '{"percent":100,"whole":0.12345678901234567}'],
+      ['percent', '{"percent":100,"whole":100000000000000000000001}'],
+      ['percent', '{"percent":100,"whole":1e999}'],
+      ['calc', '{"expression":9007199254740993}'],
+      ['qr_make', '{"text":9007199254740993}'],
+    ] as const) {
+      const refused = await given(name, json)
+      expect(refused, json).toMatchObject({ code: 'invalid_argument' })
+      expect(refused.suggestion, json).toMatch(/string/)
+    }
+    expect(
+      (await given('percent', '{"percent":"100","whole":"9007199254740993"}')).detail,
+    ).toMatchObject({ result: '9007199254740993', exact: true })
+  })
 })
 
 describe('QR codes', () => {
@@ -339,6 +401,45 @@ describe('QR codes', () => {
     await detail('qr_make', '--text', 'a', '--out', out)
     const read = ['everyday', 'qr_read', '--file', out, '--json']
     expect((await run(read, { env })).json().code).toBe('outside_allowed_roots')
+  })
+
+  it('qr_make encodes what it is given, and only blank text is none', async () => {
+    const svg = async (...argv: string[]) => (await detail('qr_make', ...argv)).svg
+    expect(await svg('--text', '  ABC\n')).toBe(qrSvg('  ABC\n', { level: 'M' }))
+    const contact = { firstName: ' Ana', phone: '1 ' }
+    expect(await svg('--contact', JSON.stringify(contact))).toBe(
+      qrSvg(
+        'BEGIN:VCARD\r\nVERSION:3.0\r\nN:; Ana;;;\r\nFN: Ana\r\nTEL;TYPE=CELL:1 \r\nEND:VCARD',
+        { level: 'M' },
+      ),
+    )
+    for (const blank of [
+      ['--text', ' \n'],
+      ['--contact', '{"phone":"  "}'],
+      ['--wifi', '{"name":" "}'],
+      ['--wifi', '{"name":"x","security":"WPA","password":"  "}'],
+    ])
+      expect((await everyday('qr_make', ...blank)).status, blank.join(' ')).toBe('error')
+  })
+
+  it('an error about a network or a contact never says what was given', async () => {
+    const path = join(tempDir(), 'input.json')
+    writeFileSync(path, '{"wifi":{"name":"Cafe","password":espresso}}')
+    for (const argv of [
+      ['--input', path],
+      ['--wifi', '{"name":"Cafe","password":espresso}'],
+      ['--contact', '{"phone":espresso}'],
+      ['--wifi', '"espresso"'],
+      ['--wifi', '{"name":"Cafe","espresso":1}'],
+      ['--wifi', '{"name":"Cafe","security":"espresso"}'],
+      ['--wifi', '{"name":"Cafe","password":["espresso"]}'],
+      // a shell cuts JSON without quotes around it at its spaces
+      ['--wifi', '{name:Cafe,', 'password:espresso}'],
+    ]) {
+      const refused = await everyday('qr_make', ...argv)
+      expect(refused.status).toBe('error')
+      expect(JSON.stringify(refused), argv.join(' ')).not.toContain('espresso')
+    }
   })
 
   it('a network password given as a flag is not in the audit log', () => {

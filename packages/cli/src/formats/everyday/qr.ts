@@ -22,15 +22,22 @@ import type { CommandResult } from '../../result'
 import { pictureBrowser } from '../image-browser'
 import { loadPicture } from '../image-file'
 import { resvg } from '../resvg'
-import { checkFields, has, needed, text, wrong, type Input } from './input'
+import { asGiven, guess, has, needed, text, unknownField, wrong, type Input } from './input'
 
-/** an object field, each of its own fields known */
+/** an object field, each of its own fields known. No error here says what was given: it may be a password. */
 function object(input: Input, field: string, fields: readonly string[]): Input {
   const value = input[field]
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw wrong(`\`${field}\` must be an object`, `its fields: ${fields.join(', ')}`, fields)
   const given = Object.fromEntries(Object.entries(value).filter(([, each]) => each !== null))
-  checkFields(given, fields, `\`${field}\``)
+  const unknown = unknownField(given, fields)
+  if (unknown !== undefined)
+    throw wrong(
+      `\`${field}\` has a field that it does not take`,
+      guess(unknown, fields) ?? `its fields: ${fields.join(', ')}`,
+      fields,
+      'unknown_field',
+    )
   return given
 }
 
@@ -40,20 +47,16 @@ const SECURITY = ['WPA', 'WEP', 'nopass'] as const satisfies readonly WifiSecuri
 function wifi(input: Input): string {
   const given = object(input, 'wifi', WIFI)
   const { hidden, name, password = '' } = given
-  // spaces at either end are part of a name or password
-  if (typeof name !== 'string' || !name) throw wrong('`name` of the network must be text')
+  if (typeof name !== 'string' || !name.trim())
+    throw wrong('`name` of the network must be text, and not empty')
   if (typeof password !== 'string') throw wrong('`password` must be text')
   if (hidden !== undefined && typeof hidden !== 'boolean') throw wrong('`hidden` is true or false')
   const typed = text(given, 'security') ?? (password ? 'WPA' : 'nopass')
   const security = SECURITY.find((each) => each.toLowerCase() === typed.toLowerCase())
   if (!security)
-    throw wrong(
-      `\`security\` is no kind of network: ${typed.slice(0, 60)}`,
-      'WPA stands for WPA2 and WPA3 too',
-      SECURITY,
-    )
+    throw wrong('`security` is no kind of network', 'WPA stands for WPA2 and WPA3 too', SECURITY)
   if (security === 'nopass' && password) throw wrong('a network without security has no `password`')
-  if (security !== 'nopass' && !password)
+  if (security !== 'nopass' && !password.trim())
     throw wrong(`a ${security} network needs its \`password\``)
   return wifiText({ name, password, security, hidden: !!hidden })
 }
@@ -64,7 +67,7 @@ function contact(input: Input): string {
   const given = object(input, 'contact', CONTACT)
   if (!CONTACT.some((field) => has(given, field)))
     throw wrong('`contact` is empty', `its fields: ${CONTACT.join(', ')}`, CONTACT)
-  const field = (name: (typeof CONTACT)[number]) => text(given, name) ?? ''
+  const field = (name: (typeof CONTACT)[number]) => asGiven(given, name) ?? ''
   return contactText({
     firstName: field('firstName'),
     lastName: field('lastName'),
@@ -76,7 +79,7 @@ function contact(input: Input): string {
 }
 
 const MAKE = {
-  text: { what: 'the text', of: (input: Input) => needed(input, 'text') },
+  text: { what: 'the text', of: (input: Input) => asGiven(input, 'text')! },
   wifi: { what: 'the network', of: wifi },
   contact: { what: 'the contact', of: contact },
 }

@@ -110,6 +110,12 @@ export const EVERYDAY = {
 export type EverydayName = keyof typeof EVERYDAY
 export const EVERYDAY_NAMES = Object.keys(EVERYDAY) as EverydayName[]
 
+/** the fields of a function; undefined when there is none of that name */
+export const fieldsOf = (name: unknown): string[] | undefined =>
+  Object.hasOwn(EVERYDAY, String(name))
+    ? Object.keys(EVERYDAY[String(name) as EverydayName].fields)
+    : undefined
+
 /** fields that are switches, and as flags take no value */
 const SWITCHES = new Set(['working'])
 /** fields that are objects, and as flags JSON */
@@ -161,7 +167,7 @@ function commandLine(name: string, input: object): string {
 export function everydayGuide(): string {
   return [
     '<!-- mcp -->everyday {name, input, out?, force?}: input holds the fields of the function; out, for qr_make, is an .svg or .png file (without it the result has the SVG).<!-- /mcp --><!-- cli -->gladoffice everyday <name>: each field is a flag, or all are a JSON object in --input <file|->; --out, for qr_make, is an .svg or .png file (without it the result has the SVG).<!-- /cli -->',
-    'Numbers in results are text with every digit; `exact` is false where one was rounded. An unknown name or field is refused with the supported ones.',
+    'Numbers in results are text with every digit; `exact` is false where one was rounded. Send a number of more than 15 digits as a string: JSON may round it. An unknown name or field is refused with the supported ones.',
     ...EVERYDAY_NAMES.flatMap((name) => {
       const { does, fields, examples }: Everyday = EVERYDAY[name]
       return [

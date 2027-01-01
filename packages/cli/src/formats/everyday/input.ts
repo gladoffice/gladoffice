@@ -23,26 +23,35 @@ export function guess(typed: string, names: readonly string[]): string | undefin
   return near && `did you mean ${near}?`
 }
 
-/** refuses a field that `what` does not have */
-export function checkFields(input: Input, fields: readonly string[], what: string): void {
-  const unknown = Object.keys(input).find((field) => !fields.includes(field))
-  if (unknown !== undefined)
+export const unknownField = (input: Input, fields: readonly string[]): string | undefined =>
+  Object.keys(input).find((field) => !fields.includes(field))
+
+/**
+ * A JSON number in digits. A double holds 15 of them for certain: a longer one may have been
+ * another number before it was read, which no answer may call exact.
+ */
+function digitsOf(value: number, field: string): string {
+  const typed = String(value)
+  const digits = typed.replace(/e.*/, '').replace(/\D/g, '').replace(/^0+/, '')
+  if (!(Math.abs(value) < 1e15) || digits.length > 15)
     throw wrong(
-      `${what} has no field ${unknown.slice(0, 60)}`,
-      guess(unknown, fields) ?? `use ${fields.join(', ')}`,
-      fields,
-      'unknown_field',
+      `\`${field}\` has more digits than a JSON number keeps`,
+      `give it as a string: "${field}": "…"`,
     )
+  return typed
 }
 
-/** a field's text, a number's too; undefined when it is not given */
-export function text(input: Input, field: string): string | undefined {
+/** a field's text as it is given, a number's too; undefined when it is not given */
+export function asGiven(input: Input, field: string): string | undefined {
   const value = input[field]
   if (value === undefined) return undefined
-  if (typeof value === 'number' || (typeof value === 'string' && value.trim()))
-    return String(value).trim()
+  if (typeof value === 'number') return digitsOf(value, field)
+  if (typeof value === 'string' && value.trim()) return value
   throw wrong(`\`${field}\` must be text or a number, and not empty`)
 }
+
+export const text = (input: Input, field: string): string | undefined =>
+  asGiven(input, field)?.trim()
 
 export function needed(input: Input, field: string): string {
   const value = text(input, field)
@@ -53,6 +62,7 @@ export function needed(input: Input, field: string): string {
 
 export function number(input: Input, field: string): Exact {
   const value = needed(input, field)
+  if (typeof input[field] === 'number') return exact(value)
   // a longer one is no number somebody means, and would only take time
   const read = value.length <= 200 ? readNumber(value, 'en') : null
   if (!read)

@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { dates, holidays, zones } from '../formats/everyday/days'
-import { checkFields, guess, wrong, type Answer, type Input } from '../formats/everyday/input'
+import { guess, unknownField, wrong, type Answer, type Input } from '../formats/everyday/input'
 import { calc, loan, percent, units } from '../formats/everyday/sums'
 import { readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import { EVERYDAY, EVERYDAY_NAMES, everydayCommand, OBJECTS, type EverydayName } from './everyday'
+import {
+  EVERYDAY,
+  EVERYDAY_NAMES,
+  everydayCommand,
+  fieldsOf,
+  OBJECTS,
+  type EverydayName,
+} from './everyday'
 
 const qr = () => import('../formats/everyday/qr')
 const RUN: Record<
@@ -29,10 +36,11 @@ const OPTIONS = ['input', 'out', 'force']
 function parsed(json: string, option: string): unknown {
   try {
     return JSON.parse(json)
-  } catch (err) {
+  } catch {
+    // the parser's own message quotes the text, which may hold a network's password
     throw wrong(
-      `--${option} is no JSON: ${(err as Error).message}`,
-      undefined,
+      `--${option} is no JSON`,
+      'write an object such as {"name":"Cafe"}, in single quotes on a command line',
       undefined,
       'invalid_json',
     )
@@ -72,12 +80,21 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     )
   if (extra !== undefined)
     throw wrong(
-      `everyday ${name} takes its fields as flags, not ${extra.slice(0, 60)}`,
+      // not said which: it may be a piece of --wifi that the shell has cut
+      `everyday ${name} takes its fields as flags only`,
       'quote a value that has spaces',
       Object.keys(EVERYDAY[name].fields).map((field) => `--${field}`),
     )
   const input = inputOf(args, ctx)
-  checkFields(input, Object.keys(EVERYDAY[name].fields), `everyday ${name}`)
+  const fields = fieldsOf(name)!
+  const unknown = unknownField(input, fields)
+  if (unknown !== undefined)
+    throw wrong(
+      `everyday ${name} has no field ${unknown.slice(0, 60)}`,
+      guess(unknown, fields) ?? `use ${fields.join(', ')}`,
+      fields,
+      'unknown_field',
+    )
   const out = flagString(args, 'out')
   if (out !== undefined && name !== 'qr_make') throw wrong('--out is for qr_make only')
   return { ...(await RUN[name](input, ctx, out, flagBool(args, 'force'))), summaryOnly: true }

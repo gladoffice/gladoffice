@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `everyday zones`, `dates` and `holidays` (docs/spec/tools.md, Command line and MCP). Cities and
 // holidays come from the package's own data, the holidays of one country or region at a time.
-import { isoParts } from '@gladoffice/i18n/calendar'
+import { isoDate, isoParts } from '@gladoffice/i18n/calendar'
 import { regionAliases, regionName } from '@gladoffice/i18n/region-name'
 import { normalize } from '@gladoffice/i18n/search-rank'
 import {
@@ -44,33 +44,51 @@ import { has, needed, text, wrong, type Input } from './input'
 const WEEKDAYS = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' })
 const weekdayOf = (day: string) => WEEKDAYS.format(Date.parse(`${day}T00:00:00Z`))
 
+/** the first place of each time zone, to choose from */
+const choices = (some: readonly Place[]) =>
+  some
+    .filter(({ zone }, at) => some.findIndex((each) => each.zone === zone) === at)
+    .map(({ id }) => id)
+
+function oneZone(typed: string, fitting: readonly Place[]): void {
+  if (fitting.some(({ zone }) => zone !== fitting[0]!.zone))
+    throw wrong(
+      `${typed.slice(0, 60)} has more than one time zone`,
+      'give one of detail.supported',
+      choices(fitting),
+    )
+}
+
 function placeOf(places: Places, typed: string): Place {
+  const name = normalize(typed)
+  // the name of a country or region goes first: for some, as Portugal, one of its zones has it too
+  const regions = new Set(
+    holidayCodes()
+      .filter((code) => regionAliases(code, 'en').some((alias) => normalize(alias) === name))
+      .map((code) => regionName(code, 'en')),
+  )
+  // the holidays have no Antarctica, which has many zones
+  const within = places.all.filter(
+    ({ region }) => region && (regions.has(region) || normalize(region) === name),
+  )
+  oneZone(typed, within)
   const own = places.of(typed)
   if (own) return own
   const found = findPlaces(places, typed)
-  const name = normalize(typed)
   const named = new Set<Place>(
     places.all.filter(({ fields }) => fields.name === name || fields.others?.includes(name)),
   )
   const cities = found.filter((place) => named.has(place))
   // a country or region with one time zone is as good as its city
-  const fitting = cities.length
-    ? cities
-    : found.filter(({ region }) => region && normalize(region) === name)
-  const ids = (some: readonly Place[]) => [...new Set(some.map(({ id }) => id))].slice(0, 20)
+  const fitting = cities.length ? cities : within
   if (!fitting.length)
     throw wrong(
       `no city or time zone is called ${typed.slice(0, 60)}`,
       'give a large city in English, or a time zone such as Europe/Paris',
-      found.length ? ids(found) : undefined,
+      found.length ? choices(found).slice(0, 20) : undefined,
       'target_not_found',
     )
-  if (fitting.some(({ zone }) => zone !== fitting[0]!.zone))
-    throw wrong(
-      `${typed.slice(0, 60)} has more than one time zone`,
-      'give one of detail.supported',
-      ids(fitting),
-    )
+  oneZone(typed, fitting)
   return fitting[0]!
 }
 
@@ -281,16 +299,9 @@ export function holidays(input: Input): CommandResult {
   }
 }
 
-/** the day on this computer */
-function today(): string {
-  const now = new Date()
-  const noon = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12))
-  return noon.toISOString().slice(0, 10)
-}
-
 function dayOf(input: Input, field: string): string {
   const typed = needed(input, field)
-  if (typed.toLowerCase() === 'today') return today()
+  if (typed.toLowerCase() === 'today') return isoDate(new Date())
   if (!isoParts(typed))
     throw wrong(`\`${field}\` is no day: ${typed.slice(0, 60)}`, 'write 2027-03-15, or today')
   return typed
@@ -405,7 +416,7 @@ export function dates(input: Input): CommandResult {
     if (has(input, 'from') || has(input, 'add') || working)
       throw wrong('with `birth`, dates takes `to` only: the day to tell the age on')
     const birth = dayOf(input, 'birth')
-    const on = has(input, 'to') ? dayOf(input, 'to') : today()
+    const on = has(input, 'to') ? dayOf(input, 'to') : isoDate(new Date())
     const age = ageOn(birth, on)
     if (!age) throw wrong(`${birth} is after ${on}`, undefined, undefined, 'out_of_range')
     const { total, next, ...span } = age

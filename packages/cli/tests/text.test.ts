@@ -275,6 +275,23 @@ describe('gladoffice text', () => {
     expect(readFileSync(log, 'utf8')).toBe('a\nz 1%\rz 2%\n')
   })
 
+  it('the line ops say the lines and the final newline that the file then has', async () => {
+    for (const [before, op, after] of [
+      ['\nalpha', { op: 'sortLines', descending: true }, '\nalpha'],
+      ['alpha\n\nbeta', { op: 'sortLines', descending: true }, '\nbeta\nalpha'],
+      ['\n5', { op: 'sortLines' }, '\n5'],
+      ['b\na\n\n', { op: 'sortLines' }, '\na\nb\n'],
+      ['a\n  ', { op: 'trimLines' }, 'a\n'],
+      ['b\na', { op: 'sortLines' }, 'a\nb'],
+    ] as const) {
+      const path = file(before)
+      const r = await apply(path, [op])
+      expect(readFileSync(path, 'utf8'), JSON.stringify(before)).toBe(after)
+      const now = (await run(['text', 'read', path, '--json'])).json().detail
+      expect(r.json().detail.records[0].lines, JSON.stringify(before)).toBe(now.lines)
+    }
+  })
+
   it('the line ops refuse a wrong range, case and language', async () => {
     const path = file('a\nb\n')
     const failure = async (op: object) => (await apply(path, [op])).json().detail.failures[0]

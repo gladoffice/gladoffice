@@ -2,6 +2,7 @@
 // `everyday calc`, `percent`, `loan` and `units` (docs/spec/tools.md, Command line and MCP).
 import {
   calculate,
+  exact,
   loanFromAmount,
   loanFromPayment,
   percentChange,
@@ -43,7 +44,11 @@ export function calc(input: Input): CommandResult {
   } catch {
     throw wrong(`\`locale\` is no language: ${locale}`, 'give a language tag such as en or de-CH')
   }
-  const found = calculate(expression, locale)
+  // a JSON number has a decimal point in every language
+  const found =
+    typeof input.expression === 'number'
+      ? { ok: true as const, value: exact(expression) }
+      : calculate(expression, locale)
   if (!found.ok)
     throw wrong(
       `${WHY[found.error]}: ${expression.slice(0, 200)}`,

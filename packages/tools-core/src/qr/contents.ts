@@ -39,13 +39,10 @@ export function wifiText({ name, password, security, hidden }: Wifi): string {
 
 const EAST_ASIAN = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}ー々]+$/u
 
-/** a contact as vCard 3.0, which iPhones and Android phones both read; empty fields are left out */
+/** a contact as vCard 3.0, which iPhones and Android phones both read; blank fields are left out */
 export function contactText(contact: Contact): string {
   const escaped = (value: string) =>
-    value
-      .trim()
-      .replace(/[\\;,]/g, '\\$&')
-      .replace(/\r?\n/g, '\\n')
+    value.trim() && value.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n')
   const [first, last] = [escaped(contact.firstName), escaped(contact.lastName)]
   const full = EAST_ASIAN.test(last + first)
     ? last + first
@@ -57,7 +54,7 @@ export function contactText(contact: Contact): string {
     ['ORG', escaped(contact.organization)],
     ['TEL;TYPE=CELL', escaped(contact.phone)],
     ['EMAIL', escaped(contact.email)],
-    ['URL', contact.website.trim()],
+    ['URL', contact.website.trim() && contact.website],
   ]
   return [
     'BEGIN:VCARD',

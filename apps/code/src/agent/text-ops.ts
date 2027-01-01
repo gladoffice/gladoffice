@@ -357,6 +357,12 @@ function changeRange(
     before.length - after.length || after.filter((text, i) => text !== before[i]).length
   file.lines = [...file.lines.slice(0, from - 1), ...after, ...file.lines.slice(to)]
   if (kept) file.ends = [...file.ends!.slice(0, from - 1), ...kept, ...file.ends!.slice(to)]
+  // an empty last line without a line break is, once written, the line break of the one before
+  if (!file.finalNewline && file.lines.at(-1) === '') {
+    file.lines.pop()
+    file.ends?.pop()
+    file.finalNewline = file.lines.length > 0
+  }
   return { op: op.op, lines: file.lines.length, changed }
 }
 

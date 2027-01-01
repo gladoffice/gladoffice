@@ -106,6 +106,15 @@ describe('the lines of a text', () => {
     expect(sortLines('a\r\nc\r\nb', 'en', true)).toBe('c\r\nb\r\na')
   })
 
+  it('compares numbers of any length, and keeps blank lines first in both directions', () => {
+    expect(sortLines('9007199254740993\n9007199254740992\n1e3', 'en')).toBe(
+      '1e3\n9007199254740992\n9007199254740993',
+    )
+    expect(sortLines('0.10000000000000000001\n0.1', 'en')).toBe('0.1\n0.10000000000000000001')
+    expect(sortLines('a\n\n5\nb', 'en')).toBe('\n5\na\nb')
+    expect(sortLines('a\n\n5\nb', 'en', true)).toBe('\nb\na\n5')
+  })
+
   it('removes what is there twice, what is empty and the spaces around', () => {
     expect(removeDuplicateLines('b\na\n\nb\n\na')).toBe('b\na\n\n')
     expect(removeEmptyLines('a\n\n  \nb\n')).toBe('a\nb\n')

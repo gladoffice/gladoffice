@@ -259,8 +259,8 @@ Tests: `packages/tools-core/tests/qr/qr.test.ts`, `apps/web/tests/components/too
 - **Case** by the interface language: Turkish i and İ, the IJ of Dutch; ß becomes SS and a Greek sigma at the end
   of its word its own form in any language. An English title leaves articles, conjunctions and prepositions of up
   to three letters small; NASA and iPhone stay as they are written. A line break begins a sentence.
-- **Lines:** sorted by the interface language, numbers in them by their value, lines that are only a number first;
-  equal lines keep their order. Remove duplicate lines keeps the first of each, and empty lines. Trim spaces takes
+- **Lines:** sorted by the interface language, numbers in them by their value; blank lines first, in both
+  directions, and lines that are only a number before the others; equal lines keep their order. Remove duplicate lines keeps the first of each, and empty lines. Trim spaces takes
   those at both ends of each line.
 - **Undo** takes back one button's change after another, and what was typed since as one step of its own; Ctrl+Z
   and Ctrl+Y (⌘Z, ⇧⌘Z) do it in the field. The steps are the tool's own: the browser's command that would put a
@@ -292,6 +292,9 @@ working?, country?, state?}` or `{birth, to?}`, `holidays {country, state?, year
   - Input from agents is often wrong: an unknown name or field is refused with the supported ones, an unknown unit with
     those of its kind, a city or country with the nearest. Nothing is guessed: a place with several time zones, and
     "China", which may be any of four lists, are refused with the choices; a year without data is `out_of_range`.
+    The name or code of a country or region goes before a time zone of the same name (`Portugal`).
+  - A JSON number is that number, whatever the `locale`. One of more than 15 digits, which JSON may have rounded
+    before it arrives, is refused with the advice to send it as a string.
   - Numbers in `detail` are text with all digits; `exact` is false where one was rounded. Countries and regions are
     named by `regionName`. `notes` say what the page says: a state to choose, days not announced, years not complete.
   - Nothing asks a server. The package carries the holiday files compressed (`dist/holidays`, 0.4 MB instead of
@@ -300,7 +303,10 @@ working?, country?, state?}` or `{birth, to?}`, `holidays {country, state?, year
     1,024 px, whole px a module, drawn by resvg without a browser). `qr_read {file}` reads every picture `image read`
     does, on white, with the WebAssembly file of the package (`dist/zxing_reader.wasm`). An address is returned with
     the host it leads to and never opened. Both paths pass the checks of every command (`GLADOFFICE_ALLOWED_ROOTS`, no
-    overwriting without `force`), and the audit log leaves out `--wifi`, which holds a password.
+    overwriting without `force`), and the audit log leaves out `--wifi`, which holds a password. What is
+    encoded is what was given, with the spaces at its ends; only blank text counts as none. No error about a network or
+    a contact says what was given. Over HTTP `file` may be an address, fetched only for a function that has a `file`
+    and when all fields are known.
   - The timer is left out: a process that waits helps no agent, which has the clock of its own computer.
   - The app's assistant has no such tool for now (decision 2027-01-01).
 - **Text** is in the `text` command, its MCP tools and, for the ops, the Code editor's assistant.
@@ -310,6 +316,7 @@ working?, country?, state?}` or `{birth, to?}`, `holidays {country, state?, year
   - The ops `changeCase {case, language?}`, `sortLines {language?, descending?}`, `removeDuplicateLines`,
     `removeEmptyLines` and `trimLines` take all lines, or those of `from` and `to`. The language is `en` unless given.
     Lines that stay keep their own line ending; after sorting, each place keeps its own.
+    Sorting leaves a file without a line break at its end so.
   - `text diff` stays a unified diff, which agents read best.
 
 Tests: `packages/cli/tests/everyday.test.ts` (a test a function, `refuses an unknown name or field with the supported

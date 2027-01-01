@@ -52,7 +52,17 @@
   const contents = $derived.by(() => {
     if (kind === 'text') return own.text.trim()
     if (kind === 'contact')
-      return Object.values(contact).some((value) => value.trim()) ? contactText(contact) : ''
+      return Object.values(contact).some((value) => value.trim())
+        ? // a phone's keyboard puts a space after what it completes
+          contactText({
+            firstName: contact.firstName.trim(),
+            lastName: contact.lastName.trim(),
+            phone: contact.phone.trim(),
+            email: contact.email.trim(),
+            organization: contact.organization.trim(),
+            website: contact.website.trim(),
+          })
+        : ''
     return wifi.name && (wifi.password || wifi.security === 'nopass') ? wifiText(wifi) : ''
   })
   const fits = $derived(fitsQr(contents, level))
