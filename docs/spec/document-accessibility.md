@@ -38,7 +38,7 @@ after them. The rules' names are the CLI's issue codes.
 
 Hidden text and text deleted with Track Changes are not checked, and no fix holds them. A file's language, here and in
 every export, is told from what the file shows: `exportedText` in Docs, `documentLang` over the exported pages in a design's PDF.
-A new level changes only the level: a heading with a number of its own keeps it, one numbered by its style takes the new style's number. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text, or has a picture in that row, has none.
+A new level, given by a fix or by Promote and Demote in the navigation pane, changes only the level: a heading with a number of its own keeps it, one numbered by its style takes the number of the same list's style of that level. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text, or has a picture in that row, has none.
 Two columns are as often a form of labels and values (Client, Address, Date): there the first row must also be
 bold or filled where the next is not, or name a column of numbers. Docs and Slides share this rule, and all three
 checkers the one for file names (`@gladoffice/platform/accessibility`).

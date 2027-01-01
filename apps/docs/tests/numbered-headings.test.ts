@@ -302,16 +302,21 @@ describe('a heading numbered through its style', () => {
   })
 
   it('takes the number of its new style when setHeadingLevel moves it', async () => {
+    const moved = { styleId: 'Kapitel2', numId: '7', ilvl: 1 }
     const editor = await open()
-    // the fixture's own unnumbered style of that level would be taken first
-    editor.storage.listNumbering.styles!.delete('Heading2')
     run(editor, { op: 'setHeadingLevel', target: { blockIndexes: [2] }, level: 2 })
-    expect(editor.state.doc.child(2).type.name).toBe('docListItem')
-    expect(editor.state.doc.child(2).attrs).toMatchObject({
-      styleId: 'Kapitel2',
-      numId: '7',
-      ilvl: 1,
-    })
+    expect(types(editor)[2]).toBe('docListItem')
+    expect(editor.state.doc.child(2).attrs).toMatchObject(moved)
+    // so do Promote and Demote, and a number of its own stays
+    const demoted = (own: object) => {
+      const { tr, schema, doc } = editor.state
+      tr.setNodeMarkup(0, undefined, { ...doc.child(0).attrs, ...own })
+      setHeadingLevel(tr, schema, 0, 2, editor.storage.listNumbering.styles)
+      return tr.doc.child(0)
+    }
+    expect(demoted({}).type.name).toBe('docListItem')
+    expect(demoted({}).attrs).toMatchObject(moved)
+    expect(demoted({ numId: '2' }).attrs).toMatchObject({ numId: '2', ilvl: 0, outlineLevel: null })
   })
 
   it('is an entry of a new table of contents', async () => {

@@ -8,6 +8,7 @@
 import type { Schema } from '@tiptap/pm/model'
 import { TextSelection, type Transaction } from '@tiptap/pm/state'
 import type { StyleInfo } from '@gladoffice/docx-engine'
+import { numberedHeadingAt } from '../ai/heading-style'
 import type { HeadingRef } from './headings'
 import { matchContext, type FindMatch } from './find'
 
@@ -168,7 +169,7 @@ export function setHeadingLevel(
   schema: Schema,
   pos: number,
   level: number,
-  styles?: ReadonlyMap<string, Pick<StyleInfo, 'headingLevel' | 'headingOutlineOff'>>,
+  styles?: ReadonlyMap<string, Pick<StyleInfo, 'headingLevel' | 'headingOutlineOff' | 'numPr'>>,
 ): boolean {
   const clamped = Math.min(Math.max(level, 1), MAX_HEADING_LEVEL)
   const node = tr.doc.nodeAt(pos)
@@ -178,17 +179,23 @@ export function setHeadingLevel(
     tr.setNodeMarkup(pos, undefined, { ...node.attrs, level: clamped })
     return true
   }
-  if (styles) {
-    for (const [styleId, style] of styles) {
-      if (style.headingLevel === clamped && !style.headingOutlineOff) {
-        tr.setNodeMarkup(pos, undefined, { ...node.attrs, styleId, outlineLevel: null })
-        return true
-      }
-    }
+  const numbered = numberedHeadingAt(styles, node, clamped)
+  if (numbered) {
+    tr.setNodeMarkup(pos, undefined, numbered)
+    return true
+  }
+  const styleId =
+    [...(styles ?? [])].find(
+      ([, style]) => style.headingLevel === clamped && !style.headingOutlineOff,
+    )?.[0] ?? null
+  // a list item here had its number from the style it leaves
+  if (styleId && node.type.name !== 'docListItem') {
+    tr.setNodeMarkup(pos, undefined, { ...node.attrs, styleId, outlineLevel: null })
+    return true
   }
   const heading = schema.nodes.docHeading
   if (!heading) return false
-  tr.setNodeMarkup(pos, heading, { ...node.attrs, styleId: null, level: clamped })
+  tr.setNodeMarkup(pos, heading, { ...node.attrs, styleId, level: clamped })
   return true
 }
 
