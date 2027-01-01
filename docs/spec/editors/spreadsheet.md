@@ -3566,7 +3566,8 @@ they are small`.
   into a sheet in the background leave the selection of the one in view, so that the formula bar
   shows its cell (`background-sheet-selection.test.ts`). Only the active cell is selected, not a saved range
   around it, so that Delete right after opening clears one cell. A right-to-left sheet gets its
-  cell, not its place, and a cell outside the grid is passed over. A save without a move of the
+  cell, not its place, and a cell outside the grid is passed over. The first file opens before the
+  grid can scroll: the cells are selected at once, the places follow when it can. A save without a move of the
   person's leaves the file's selection (`a_sheet_tells_its_active_cell_and_where_its_view_starts`,
   `saved-view.test.ts`: `every sheet opens at the cell and the place it was saved at`).
 - **Hidden rows without an element (2026-12-26):** a sheet whose unused rows are hidden to its

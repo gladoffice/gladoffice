@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Open where the file was saved
-import { LogLevel, Univer } from '@univerjs/core'
+import { LifecycleService, LifecycleStages, LogLevel, Univer } from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { IRenderManagerService } from '@univerjs/engine-render'
 import { SheetsSelectionsService, UniverSheetsPlugin } from '@univerjs/sheets'
@@ -14,12 +14,19 @@ import type { WorkbookFile } from '../src/shared/desktop-api'
 it('every sheet opens at the cell and the place it was saved at', async () => {
   const univer = new Univer({ logLevel: LogLevel.SILENT })
   const places = vi.fn()
-  univer.__getInjector().add([
-    IRenderManagerService,
-    {
-      useValue: { getRenderById: () => ({ with: () => ({ setValidScrollState: places }) }) },
-    } as never,
-  ])
+  const scrollToCell = vi.fn()
+  const lifecycle = univer.__getInjector().get(LifecycleService)
+  // the first file opens before the grid has the services that scroll
+  const services = () => {
+    if (lifecycle.stage < LifecycleStages.Rendered) throw new Error('not registered yet')
+    return { setValidScrollState: places, scrollToCell }
+  }
+  univer
+    .__getInjector()
+    .add([
+      IRenderManagerService,
+      { useValue: { getRenderById: () => ({ with: services }) } } as never,
+    ])
   univer.registerPlugin(UniverSheetsPlugin)
   const univerAPI = FUniver.newAPI(univer)
   const sheet = (id: string, freeze?: object) => ({
@@ -68,6 +75,8 @@ it('every sheet opens at the cell and the place it was saved at', async () => {
     [7, 3],
     undefined,
   ])
+  lifecycle.stage = LifecycleStages.Rendered
+  await vi.waitFor(() => expect(scrollToCell.mock.calls).toEqual([[39, 9]]))
   expect(
     places.mock.calls.map(([at]) => [at.sheetId, at.sheetViewStartRow, at.sheetViewStartColumn]),
   ).toEqual([

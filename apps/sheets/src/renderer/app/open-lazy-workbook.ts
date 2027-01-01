@@ -350,17 +350,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
           chartVectorRef,
           shapeEditRef,
         )
-        let start: { row: number; column: number } | undefined
-        try {
-          start = restoreSavedViews(runtime, workbook, selected)
-          worksheet.scrollToCell(start?.row ?? 0, start?.column ?? 0)
-        } catch {
-          // A workbook opened during startup (the shell's queued-open nudge)
-          // can land before Univer's Rendered lifecycle registers the scroll
-          // render controller, and the facade then throws a redi
-          // QuantityCheckError. The fresh view is already at the origin, so
-          // skipping the reset is harmless.
-        }
+        const start = restoreSavedViews(runtime, workbook, selected)
         // the scroll above may have asked for these cells already
         void loadVisibleRange(runtime, lazyWorkbookRef, worksheet, setMessage, start, true)
           .then(
