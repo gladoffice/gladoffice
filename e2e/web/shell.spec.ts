@@ -43,7 +43,7 @@ test('each create card names its file types in two bubbles, and the template edi
   await expect(page.locator('.card-formats[data-formats="savesAndExports"]')).toHaveCount(
     12 + cards3d,
   )
-  await expect(bubble('svg', 'opens')).toHaveAttribute('aria-label', /^\.svg \.lottie \.json /)
+  await expect(bubble('svg', 'opens')).toHaveAttribute('aria-label', /^\.svg \.ai \.lottie \.json /)
   // the exports first, then the saves (shell.md, Format bubbles); Optimized SVG makes .svg an
   // export too (alsoSaved), listed once, in Export's order
   await expect(bubble('svg', 'savesAndExports')).toHaveAttribute(

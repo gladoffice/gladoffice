@@ -742,13 +742,13 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
       expect(columns, label).toBe(balancedColumns(shown, room))
     }
   }
-  // room 2: rows of two for fifteen with 3D off, the last row one (sixteen with 3D on)
+  // room 2: rows of two, and with 3D on a last row of one (fifteen cards; fourteen with 3D off)
   await page.evaluate((key) => localStorage.removeItem(key), hiddenKey)
   await page.reload()
   await page.setViewportSize({ width: 600, height: 900 })
   await expect
     .poll(() => createRows(page))
-    .toEqual(feature3d ? Array(8).fill(2) : [...Array(7).fill(2), 1])
+    .toEqual(feature3d ? [...Array(7).fill(2), 1] : Array(7).fill(2))
 })
 
 test('thirteen cards make 5 + 4 + 4 where six columns fit', async ({ page }) => {
