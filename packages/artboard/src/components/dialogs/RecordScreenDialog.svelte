@@ -3,7 +3,8 @@
   import { untrack } from 'svelte'
   import { t } from '../../i18n'
   import { openScreen } from '../../media/screenRecording'
-  import { CameraChoice } from '../../talk/camera-choice.svelte'
+  import { CAMERA_VIDEO } from '../../talk/camera'
+  import { CameraChoice } from '@gladoffice/ui/svelte/camera-choice'
   import { getEditorConfig } from '../config'
   import Choice from '../ui/Choice.svelte'
   import Modal from '../ui/Modal.svelte'
@@ -19,7 +20,7 @@
   let zoom = $state(true)
   let asking = $state(false)
   let error = $state('')
-  const camera = new CameraChoice()
+  const camera = new CameraChoice(CAMERA_VIDEO)
 
   /** which opening of the dialog it is: a permission given after it closed starts nothing */
   let turn = 0
