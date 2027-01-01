@@ -159,6 +159,10 @@
   "t": 15000,
   "source": "auto"
  },
+ "mobile-video-last-bowl-in-the-rain-g41302": {
+  "t": 16500,
+  "source": "checked"
+ },
  "mobile-video-lehrlinge-gesucht-maler-graz-g44101": {
   "t": 24500,
   "source": "auto"
@@ -320,7 +324,7 @@
   "source": "auto"
  },
  "mobile-video-salt-tongue-storm-jacket-g7270": {
-  "t": 13000,
+  "t": 14400,
   "source": "checked"
  },
  "mobile-video-schulanfang-zuckertuete-g44216": {
@@ -492,7 +496,7 @@
   "source": "checked"
  },
  "story-camper-van-weekend-hire-g35084": {
-  "t": 2500,
+  "t": 9300,
   "source": "checked"
  },
  "story-cena-in-cortile-g43021": {
@@ -624,7 +628,7 @@
   "source": "auto"
  },
  "story-merri-flats-team-table-g5205": {
-  "t": 2000,
+  "t": 2300,
   "source": "checked"
  },
  "story-midsummer-supper-club-g35059": {
@@ -644,7 +648,7 @@
   "source": "auto"
  },
  "story-northstar-cool-horizon-g9024": {
-  "t": 9500,
+  "t": 31500,
   "source": "checked"
  },
  "story-note-on-the-bill-g43010": {
@@ -907,6 +911,10 @@
   "t": 31000,
   "source": "auto"
  },
+ "video-can-machines-think-g42101": {
+  "t": 70000,
+  "source": "checked"
+ },
  "video-cargo-bike-share-howto-g35002": {
   "t": 17000,
   "source": "auto"
@@ -1150,6 +1158,10 @@
  "video-food-web-pond-net-g44158": {
   "t": 22000,
   "source": "auto"
+ },
+ "video-forty-minutes-to-get-out-g41304": {
+  "t": 3000,
+  "source": "checked"
  },
  "video-forty-years-sand-anniversary-g41502": {
   "t": 7500,
@@ -1500,7 +1512,7 @@
   "source": "auto"
  },
  "video-kit-repair-open-day-g8495": {
-  "t": 6500,
+  "t": 6200,
   "source": "checked"
  },
  "video-kitchen-before-and-after-g35281": {
@@ -1923,6 +1935,10 @@
   "t": 51500,
   "source": "auto"
  },
+ "video-room-for-one-more-g41301": {
+  "t": 22000,
+  "source": "checked"
+ },
  "video-rosh-hashanah-honey-year-g44207": {
   "t": 19500,
   "source": "auto"
@@ -2146,6 +2162,10 @@
  "video-the-water-cycle-g35361": {
   "t": 34200,
   "source": "plan"
+ },
+ "video-the-window-sings-g41303": {
+  "t": 5600,
+  "source": "checked"
  },
  "video-thermo-set-it-once-g35283": {
   "t": 31500,
