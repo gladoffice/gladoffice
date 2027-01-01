@@ -3,7 +3,7 @@
 // letter, split as the player splits it, each with its own style on the scene's frame.
 import type { MotionFrame } from '../../animation/frame'
 import { artboardPieces, type SegmentPlan } from '../../animation/pieces'
-import { animatedSegments, segmentText } from '../../animation/segment'
+import { segmentText } from '../../animation/segment'
 import type { Step, Timeline } from '../../animation/timeline'
 import { seriesExpr, simpleOf, simpleStyle } from './motion'
 
@@ -40,16 +40,6 @@ export function letteredTexts(timeline: Timeline): Map<string, Split> {
   return out
 }
 
-/** whether two neighbours are parts of one word, whose style changes inside it */
-function sameWord(a: Element, b: Element): boolean {
-  const block = (n: Element) => n.closest('[data-para-index]')
-  if (block(a) !== block(b)) return false
-  const range = document.createRange()
-  range.setStartBefore(a)
-  range.setEndAfter(b)
-  return animatedSegments(range.toString(), 'word').length === 1
-}
-
 /** splits `texts` in the markup; each letter or word names itself in `data-letter` */
 export function splitLetters(root: DocumentFragment, texts: Map<string, Split>): void {
   const pieces = artboardPieces({ css: () => ({}), paused: () => true }, null, segmentText)
@@ -62,18 +52,9 @@ export function splitLetters(root: DocumentFragment, texts: Map<string, Split>):
         ? own
         : own?.querySelector<HTMLElement>(`[data-para-index="${Number(para)}"]`)
     if (!el) continue
-    const before = new Set(el.querySelectorAll('span'))
-    pieces.mount(el, { duration: 1, seg: split }, 0)
-    let k = -1
-    let last: Element | undefined
-    for (const n of el.querySelectorAll('span')) {
-      if (before.has(n) || n.childElementCount) continue
-      // a space that begins a run goes with the letter before it
-      const more = split.by === 'word' && last && sameWord(last, n)
-      if (/\S/.test(n.textContent ?? '') && !more) k += 1
-      if (k >= 0) n.setAttribute('data-letter', `${key}~${k}`)
-      last = n
-    }
+    pieces.wrap(el, split.by, false, [], split.i).forEach((spans, k) => {
+      for (const n of spans) n.setAttribute('data-letter', `${key}~${k}`)
+    })
   }
 }
 

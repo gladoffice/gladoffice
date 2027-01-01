@@ -713,13 +713,17 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   Brush Color, Underline, Bold Reveal) plays on each letter, that much after the one before. Its run is
   the effect's length for each letter, so the step, and what follows it, last until the last letter is
   done. The letters are the segments the text effects already have (`Step.seg`, by grapheme), so the
-  show, the video, GIF and HTML exports play them as they play those. A preset set otherwise than the
-  gallery's (`#` in its key) plays its text whole, as its wait is not read.
-- **The letters of a shape's text** (2027-01-01): a shape with text is a group of the two (Decisions 6);
+  show, the video, GIF and HTML exports play them as they play those. A text is cut once, by
+  `segmentText` over all of it: the timeline counts those segments, and the page and both project
+  exports take the spans of each from `Pieces.wrap`. A word in two styles is one segment of two spans;
+  a joiner (U+200D) keeps the joined forms of Arabic letters parted by them.
+- **The letters of a shape's text** (2027-01-01): a shape with its text where PowerPoint lays it out
+  (`textInShape`) is a group of the two (Decisions 6);
   its shape plays the preset as one and its text by letters inside it, each on its own box, as the
   children of a group play an effect (`MotionEffect.members`). The group's step lasts until the last
   letter is done, so an exit takes nothing away before. Any other group moves whole, and so does a
-  shape that is shown again after it has left: its children would stay hidden.
+  shape that more than one entrance shows, or that comes back after an exit: its children would stay
+  hidden until their own entrance.
 - **Letters together** (2027-01-01): an effect whose node plays letter by letter without a wait, and that
   turns, slants or changes the size of what it plays on (Swivel, Grow & Turn, Stretch), plays on every
   letter at once, each about itself, in a text box and in a shape's text. One that only moves (Ascend,
@@ -727,7 +731,7 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   each letter would start from its own place.
 - **Letters as the file sets them** (2027-01-01, `src/file-letters.ts`): Effect Options can animate the
   text of any effect by letter or by word. The id of such an effect ("Kept as the file has them") begins
-  with what it says, `#l50x…` a letter every 50 ms and `#w300x…` a word every 300 ms, so the page plays
+  with what it says, `#l50x…` a letter every 50 ms and `#w37p5x…` a word every 37.5 ms, so the page plays
   it so: a preset with its own frames, and Fade, Fly In, Zoom and the other effects of the page that are
   plain keyframes with theirs, on each letter or word of a text box or of a shape's text. Played whole,
   as before: letters from the last to the first, a motion path, an effect on a paragraph, warped text, a
@@ -780,9 +784,12 @@ along the slide, and warped text plays whole`, `a text style on a shape without 
 a paragraph`, `a preset of letters is saved as the file had it`;
 `tests/file-letters.test.ts`: `an effect of ours set to play by letter does, and keeps its XML in a slide
 written again`, `Appear by letter types the text`, `a preset waits between its letters, or its words, as
-the file says`, `what the page cannot play by letters plays whole: a path, letters from the last, a shape`;
+the file says`, `a share of the duration between letters is not rounded`, `a shape and its text are wiped
+from the side the file says`, `what the page cannot play by letters plays whole: a path, letters from the last, a shape`;
 `packages/artboard/src/animation/text-looks-dom.test.ts`: `each is an inline span with the space after
-it, and waits for its turn`, `a space that begins a run goes with the letter before it`, `a later
+it, and waits for its turn`, `a space that begins a run goes with the letter before it`, `by word, each word changes at its own
+time, in whatever styles it is`, `a joined word in two styles is one segment, its letters keep their
+joined forms`, `a later
 effect of the text, by letters or whole, leaves them their look`, `letters that go back to their own look leave the text as it was`;
 `packages/artboard/src/export/video/text-looks.test.ts`: `one picture shows how they stay, and a later
 effect of the text plays on it`, `letters that go back to their own look leave the text at rest`;

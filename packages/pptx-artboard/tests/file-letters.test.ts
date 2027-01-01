@@ -111,6 +111,31 @@ it('a preset waits between its letters, or its words, as the file says', async (
   expect(seen(words.doc, 200)).toEqual([true, false])
 })
 
+it('a share of the duration between letters is not rounded', async () => {
+  const pct = 'type="lt"><p:tmPct val="5000"/>'
+  const { doc } = await open('fade', pct, text(), { durationMs: 750 })
+  expect(timelineOf(doc).clicks[0]![0]).toMatchObject({ duration: 937.5, seg: { st: 37.5 } })
+})
+
+it('a shape and its text are wiped from the side the file says', async () => {
+  const word = 'type="wd"><p:tmAbs val="100"/>'
+  const from = async (direction: 'top' | 'left') => {
+    const { doc } = await open('wipe', word, shaped(), { direction })
+    const own = doc.pages[0]!.elements[0]!
+    const [body, label] = own.type === 'group' ? own.children : []
+    const now = sampleTimeline(timelineOf(doc), 200, { clicks: [0] })
+    return [now.get(body!.id)!.inset, now.get(label!.id)!.segments![0]!.inset]
+  }
+  const [top, left] = [await from('top'), await from('left')]
+  for (const k of [0, 1]) {
+    // what is still covered: the bottom, and the right
+    expect(top[k]![2]).toBeGreaterThan(0)
+    expect(top[k]![1]).toBe(0)
+    expect(left[k]![1]).toBeGreaterThan(0)
+    expect(left[k]![2]).toBe(0)
+  }
+})
+
 it('what the page cannot play by letters plays whole: a path, letters from the last, a shape', async () => {
   const from = (iterate: string) => open('fade', iterate)
   const last = (await from('type="lt" backwards="1"><p:tmAbs val="50"/>')).doc

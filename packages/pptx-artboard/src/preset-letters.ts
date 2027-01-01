@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // PowerPoint's presets on text: played letter by letter, and those that change the look of
 // the letters (docs/spec/pptx-mapping.md, Animation presets, Letters and Text styles).
-import type { CanvasElement } from '@gladoffice/artboard/model'
+import { textInShape, type CanvasElement } from '@gladoffice/artboard/model'
 import type { EffectContext } from '@gladoffice/artboard/animation/registry'
 import { animatedSegments } from '@gladoffice/artboard/animation/segment'
 import { textOf } from '@gladoffice/artboard/animation/timeline-compile'
@@ -46,10 +46,6 @@ export const letterCount = (text: string | undefined, by = 'grapheme') =>
 export const lettersWait = (wait: number | undefined, text: string | undefined, by?: string) =>
   (wait ?? 0) * Math.max(0, letterCount(text, by) - 1)
 
-/** whether a group's children are a shape and its text (Decisions 6), whose letters play inside it */
-export const isShapeText = (kids: readonly { type: string }[]) =>
-  kids.length === 2 && kids[0]!.type === 'shape' && kids[1]!.type === 'text'
-
 /** ms the letters of an element's text, or of one paragraph, wait for one another */
 export function textWait(
   el: CanvasElement,
@@ -57,7 +53,7 @@ export function textWait(
   wait: number | undefined,
   paragraph?: number,
 ): number {
-  const inside = el.type === 'group' && (inLine(program) || isShapeText(el.children))
+  const inside = el.type === 'group' && (inLine(program) || textInShape(el))
   const texts = el.type !== 'group' ? [el] : inside ? el.children : []
   return Math.max(
     0,

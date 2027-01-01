@@ -263,6 +263,19 @@ describe('PowerPoint presets on text (docs/spec/pptx-mapping.md, Animation prese
     if (el.type === 'group') el.children.push({ ...shape, id: 'more' })
     delete el.animations
     expect(timelineOf(back.doc).clicks[0]).toHaveLength(1)
+    // shown by an effect before it: its parts would wait hidden for their own
+    const twice = await importPptx(
+      await deck(
+        [{ effect: 'fade' }, { effect: 'drop' }],
+        group(label({ x: 0, y: 0, width: 192 })),
+      ),
+    )
+    expect(timelineOf(twice.doc).clicks.map((c) => c.length)).toEqual([1, 1])
+    // a caption beside the shape is no text of it
+    const beside = await importPptx(
+      await deck([{ effect: 'drop' }], group(label({ x: 220, y: 0, width: 100 }))),
+    )
+    expect(timelineOf(beside.doc).clicks[0]).toHaveLength(1)
   })
 
   it.each(['swivel', 'growTurn', 'fadedZoomOut'] as const)(

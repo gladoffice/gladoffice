@@ -20,7 +20,6 @@ import { lettersOf, ownLetters } from './file-letters'
 import { tint, tinted, tinting } from './preset-colours'
 import {
   inLine,
-  isShapeText,
   letterContext,
   letterCount,
   lettersWait,
@@ -235,8 +234,7 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
   }
   // a shape with text is a group here: the shape plays as one and its text by letters, and a
   // colour change is of all a group holds
-  const inside = ({ kids = [], returns }: EffectContext) =>
-    wait !== undefined && !inLine(program) && !returns && isShapeText(kids)
+  const inside = (ctx: EffectContext) => wait !== undefined && !inLine(program) && ctx.inside
   const members = (ctx: EffectContext) =>
     (ctx.kids ?? []).flatMap(({ type }, index) =>
       inside(ctx) ||

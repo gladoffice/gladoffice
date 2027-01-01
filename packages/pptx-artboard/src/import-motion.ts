@@ -3,7 +3,7 @@
 import { paintable } from '@gladoffice/artboard/animation/effects/keyframes-colour'
 import { partsRun } from '@gladoffice/artboard/animation/chart-parts'
 import { playsPreset } from '@gladoffice/artboard/animation/preset-player'
-import { paragraphBuild } from '@gladoffice/artboard/model'
+import { paragraphBuild, textInShape } from '@gladoffice/artboard/model'
 import type {
   TransitionEffect,
   CanvasElement,
@@ -25,7 +25,7 @@ import { effectStarts, readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
 import { movedPath, pagePath, pathEnd, playedAs, type Point } from './anim-presets'
 import { tinting } from './preset-colours'
-import { inLine, isShapeText, letterWait, styling, textWait } from './preset-letters'
+import { inLine, letterWait, styling, textWait } from './preset-letters'
 import { uncovers } from './preset-masks'
 import { remember } from './file-effects'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
@@ -64,7 +64,7 @@ function playsWhole(
 ): boolean {
   if (paragraph != null) return false
   const program = presetProgram(effect, variant)!
-  const [, inside] = el.type === 'group' && isShapeText(el.children) ? el.children : []
+  const [, inside] = el.type === 'group' && textInShape(el) ? el.children : []
   if (el.type === 'group' && (!inside || inLine(program))) return false
   const text = inside ?? el
   if (text.type === 'text') {
