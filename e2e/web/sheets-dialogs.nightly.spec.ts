@@ -131,11 +131,19 @@ test('Sheets Cmd adds a range with the mouse, on the grid and in a formula', asy
   await page.mouse.click(first.x, first.y)
   await expect.poll(() => ranges(frame)).toEqual(['A1'])
   await page.keyboard.type('=SUM(')
-  // the function's help shows once the editor has read the formula
+  // the function's help shows once the editor has read the formula, over the cells below A1
   await expect(frame.getByText('SUM(', { exact: false }).first()).toBeVisible()
-  await drag(page, frame, 1, 4, 5)
+  await drag(page, frame, 6, 9, 10)
+  await expect
+    .poll(() =>
+      api<string>(
+        frame,
+        "return api.getUniverDoc('__INTERNAL_EDITOR__DOCS_NORMAL').getSnapshot().body.dataStream",
+      ),
+    )
+    .toContain('G10:G11')
   await page.keyboard.down('Meta')
-  await drag(page, frame, 4, 7, 8)
+  await drag(page, frame, 8, 9, 10)
   await page.keyboard.up('Meta')
   await page.keyboard.type(')')
   await page.keyboard.press('Enter')
@@ -143,7 +151,7 @@ test('Sheets Cmd adds a range with the mouse, on the grid and in a formula', asy
     .poll(() =>
       api(frame, "return api.getActiveWorkbook().getActiveSheet().getRange('A1').getFormula()"),
     )
-    .toBe('=SUM(B5:B6,E8:E9)')
+    .toBe('=SUM(G10:G11,I10:I11)')
 })
 
 // docs/spec/editors/spreadsheet.md, Formats of several ranges
