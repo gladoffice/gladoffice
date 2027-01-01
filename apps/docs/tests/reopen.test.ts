@@ -178,7 +178,7 @@ it('a new table keeps its heading, column width, alignment and cell settings', a
     vAlign: 'center',
     textDirection: 'tbRl',
     colwidth: [180],
-    fill: 'BDD7EE',
+    styleFill: 'BDD7EE',
     borders: { top, left },
   })
   expect(row.textContent).toBe('Total')
