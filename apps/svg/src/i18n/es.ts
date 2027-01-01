@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': 'Modo animación',
   'menu.view.snap': 'Ajuste',
   'menu.view.runScriptPreview': 'Ejecutar vista previa del script',
+  'menu.view.recordScript': 'Grabar el script como animación',
   'preview.close': 'Cerrar la vista previa',
   'menu.assets': 'Recursos',
   'menu.assetsTip': 'Insertar desde la biblioteca de recursos SVG',
@@ -905,4 +906,18 @@ export default {
   'artboards.make': 'Crear mesas de trabajo',
   'artboards.artboard': 'Mesa de trabajo',
   'artboards.hint': 'Una parte del dibujo que se exporta como archivo independiente.',
+  'record.running': 'Grabando lo que hace el script…',
+  'record.loop': 'El script es ahora una animación que se repite cada {seconds} s.',
+  'record.still': 'El script es ahora una animación de {seconds} s que se reproduce una vez.',
+  'record.endless':
+    'El movimiento nunca se repite, así que sus primeros {seconds} s son ahora una animación.',
+  'record.static': 'El script no mueve nada. Lo que ha dibujado ahora forma parte del dibujo.',
+  'record.nothing': 'El script no ha cambiado nada que se pueda grabar.',
+  'record.failed': 'No se ha podido grabar el script.',
+  'record.lost.pointer': 'Se omite lo que hace al recibir un clic, una tecla o el puntero.',
+  'record.lost.random': 'Usa números aleatorios: esta es solo una de sus ejecuciones.',
+  'record.lost.other':
+    'Se omiten los cambios que aquí no tienen fotogramas clave, como texto, degradados o sesgado.',
+  'record.lost.many': 'Solo se conservan los primeros {count} elementos que ha añadido.',
+  'record.lost.error': 'Ha informado de un error durante la ejecución.',
 } satisfies Record<EnglishKey, string>
