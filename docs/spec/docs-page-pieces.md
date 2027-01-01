@@ -153,11 +153,16 @@ run that holds it (2027-01-01).
   settling and block numbers would each have to put them together again).
 - **What stays a locked block** (`docProtected` with `strayRuns`): several boxes or a group, a box placed
   from the page or the margins, a picture or WordArt as the box, tracked changes or comments in the box, a
-  page break in the paragraph, and a box that text runs round but that does not stand before the words.
-  Of 169 such paragraphs in 103 files of the corpus 47 are read as text.
+  box that is itself inserted or deleted with Track Changes, a page break in the paragraph, and a box
+  that text runs round but that does not stand before the words. In the corpus 62 boxes in 46 files are
+  read among their words.
 - **Saving.** An opened paragraph that is not changed keeps its bytes. An edit of the words leaves the
   box's run as it is. An edit of the box (text, size, fill, outline, wrap, rank, place) is written into
-  its drawing by the same patches as a locked block's (`convert/box-xml.ts`), and into nothing else.
+  its drawing by the same patches as a locked block's (`convert/box-xml.ts`), and into nothing else:
+  rank, clearance and side stay as they are in the file unless they were changed. That happens where
+  any paragraph becomes runs, so in a table cell too, and a box that text runs round is written first.
+- **Track Changes** records the words and a box put in or taken out. A change of the box or of its text
+  is not recorded, as on a locked block: a box that changed twice would be two drawings.
 - **Drawing.** In front of or behind the text it takes no room, a square one floats at its side, a
   top-and-bottom one is a band across the column. It does not take the paragraph's indents or format.
 - **Pages.** A paragraph whose text runs round its box, or above and below it, is not cut at a page or
@@ -180,6 +185,12 @@ the lines above it left behind: about 90 lines, not built (decision 2027-01-01).
 - `an edit of the text in the box changes only that text`
 - `a new picture in the box is saved with its bytes`
 - `wrap, fill, size and place of the box are saved`
+- `an edit in the box with Track Changes on is one box with its new text`
+- `an edited box cut and pasted into a table cell keeps its edit`
+- `only what was changed of the box changes in its drawing`
+- `a box put on the other side is there when the file is opened again`
+- `words typed before a box that text runs round stay editable`
+- `arranging the selected words leaves a box outside the selection alone`
 - `a letter typed while the box is selected goes behind it`
 - `a page end does not cut the words that run round a box`
 - `two boxes, and a box placed from the page, stay a locked block`
