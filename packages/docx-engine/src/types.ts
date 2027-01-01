@@ -1805,6 +1805,8 @@ export interface ChartAxis {
   line?: string
   /** c:delete: the axis (labels and line) is not drawn */
   deleted?: boolean
+  /** c:majorTickMark, `out` when the file does not say; absent = none */
+  ticks?: 'out' | 'in' | 'cross'
   /** tick-label size in pt (c:txPr sz); absent = renderer default */
   fontPt?: number
   /** tick-label color (c:txPr solid fill), hex without '#'; absent = renderer default */
@@ -1895,6 +1897,8 @@ export interface ChartDisplay {
   /** bottom (x) and left (y) axes as classified by c:axPos; absent = not in the part */
   xAxis?: ChartAxis
   yAxis?: ChartAxis
+  /** c:crossBetween="midCat": the first and last category stand on the edges of the plot */
+  midCat?: true
   /** c:dTable: data table under the plot (showKeys puts legend keys in the row header) */
   dataTable?: {
     keys: boolean

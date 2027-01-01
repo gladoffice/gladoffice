@@ -14,6 +14,7 @@ import {
   formatAxisValue,
 } from './chart'
 import { barPlaces, drawAxisLines, drawMarker, LABEL_GAP_EM, svgEl, stackSums } from './chart-axes'
+import { axisScale, places, stepsAcross, stepsUp } from './chart-scale'
 
 /** radar: one spoke per category, polygon rings at the value steps, series as closed outlines (filled: opaque) */
 export function drawRadar(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
@@ -161,23 +162,20 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
   )
   const all = pts.flat()
   if (all.length === 0) return
-  const axis = (vals: number[]) => {
-    let rawMax = maxNum(vals, -Infinity)
-    let rawMin = minNum(vals, Infinity)
-    // Excel-style auto minimum: anchor at 0 unless the data sits far above it
-    // (date-serial x values must not squash the points against the right edge)
-    if (rawMin > 0 && rawMin <= rawMax - rawMin) rawMin = 0
-    if (rawMax < 0) rawMax = 0
-    const step = niceStep((rawMax - rawMin) / 5 || 1)
-    const min = Math.floor(rawMin / step) * step
-    let max = Math.ceil(rawMax / step) * step || step
-    if (rawMax > 0 && max <= rawMax + 1e-9) max += step
-    return { min, max, step, span: max - min || 1 }
-  }
-  const ax = axis(all.map((p) => p.x))
-  const ay = axis(all.map((p) => p.y))
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
+  const axis = (vals: number[], most: (hi: number) => number) => {
+    const hi = maxNum(vals, -Infinity)
+    return axisScale(minNum(vals, Infinity), hi, most(hi))
+  }
+  const ax = axis(
+    all.map((p) => p.x),
+    (hi) => stepsAcross(plotW, geom.labelPx, hi),
+  )
+  const ay = axis(
+    all.map((p) => p.y),
+    () => stepsUp(plotH, geom.labelPx),
+  )
   const xOf = (v: number) => geom.left + ((v - ax.min) / ax.span) * plotW
   const yOf = (v: number) => geom.top + plotH - ((v - ay.min) / ay.span) * plotH
 
@@ -207,7 +205,11 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
       formatAxisValue(v),
     )
   }
-  drawAxisLines(svg, chart, geom, yOf(Math.max(ay.min, 0)), xOf(Math.max(ax.min, 0)))
+  const xSteps = Math.max(1, Math.round(ax.span / ax.step))
+  drawAxisLines(svg, chart, geom, yOf(Math.max(ay.min, 0)), xOf(Math.max(ax.min, 0)), {
+    x: places(geom.left, geom.left + plotW, xSteps + 1),
+    y: places(geom.top + plotH, geom.top, ySteps + 1),
+  })
 
   // x labels: date/text categories sit under their own data points (Word puts
   // the cached texts along the axis); numeric x gets plain scale ticks
@@ -219,7 +221,6 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
   if (chart.xAxis?.deleted || geom.noCatLabels) {
     // no labels
   } else if (catNumeric) {
-    const xSteps = Math.max(1, Math.round(ax.span / ax.step))
     for (let i = 0; i <= xSteps; i++) {
       const v = ax.min + ax.step * i
       svgEl(
@@ -311,16 +312,14 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
   const values = stacked
     ? [...sums!.pos.map(norm), ...sums!.neg.map(norm)]
     : chart.series.flatMap((s) => s.values).filter((v): v is number => v !== null)
-  const rawMax = maxNum(values, 0)
-  const rawMin = minNum(values, 0)
-  const step = niceStep((rawMax - rawMin) / 5 || 1)
-  const min = Math.floor(rawMin / step) * step
-  let max = Math.ceil(rawMax / step) * step || step
-  if (!pct && rawMax > 0 && max <= rawMax + 1e-9) max += step
-  const span = max - min || 1
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
+  const lo = stacked ? minNum(values, 0) : minNum(values, Infinity)
+  const hi = maxNum(values, -Infinity)
+  const most = stepsAcross(plotW, geom.labelPx, hi, pct ? '%' : '')
+  const { min, step, span } = axisScale(lo, hi, most, pct)
   const xOf = (v: number) => geom.left + ((v - min) / span) * plotW
+  const zeroX = xOf(Math.max(min, 0))
   const slotH = plotH / rows
 
   // vertical gridlines with value labels along the bottom
@@ -349,7 +348,10 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
       formatAxisValue(v) + (pct ? '%' : ''),
     )
   }
-  drawAxisLines(svg, chart, geom, geom.height - geom.bottom, xOf(0))
+  drawAxisLines(svg, chart, geom, geom.height - geom.bottom, zeroX, {
+    x: places(geom.left, geom.left + plotW, steps + 1),
+    y: places(geom.top + plotH, geom.top, rows + 1),
+  })
 
   chart.categories.forEach((cat, c) => {
     if (c >= rows || chart.yAxis?.deleted) return
@@ -398,7 +400,7 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
     ser.values.forEach((value, c) => {
       if (value === null) return
       const y = geom.top + plotH - slotH * (c + bar.at(s) + bar.width)
-      const x0 = xOf(0)
+      const x0 = zeroX
       const x1 = xOf(value)
       svgEl(svg, 'rect', {
         x: String(Math.min(x0, x1)),

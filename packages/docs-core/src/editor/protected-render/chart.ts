@@ -275,6 +275,8 @@ export function formatDataLabel(value: number, fmt?: string): string {
 }
 
 export function formatAxisValue(v: number): string {
-  const rounded = Math.round(v * 100) / 100
+  // small values need more places; the sums of steps are a little off zero
+  const small = Number(v.toFixed(12))
+  const rounded = Math.abs(v) < 0.1 ? Number(small.toPrecision(3)) : Math.round(v * 100) / 100
   return Math.abs(rounded) >= 1000 ? String(Math.round(rounded)) : String(rounded)
 }

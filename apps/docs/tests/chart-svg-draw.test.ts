@@ -108,10 +108,10 @@ describe('chart svg drawing', () => {
     const polygons = [...dom.querySelectorAll('polygon')]
     expect(polygons.length).toBe(2)
     // the top series' upper edge sits on the 100% line at both categories
-    const topLine = dom.querySelectorAll('polyline')[1]
-    const ys = topLine
+    const ys = polygons[1]
       .getAttribute('points')!
       .split(' ')
+      .slice(0, 2)
       .map((p) => Number(p.split(',')[1]))
     expect(ys[0]).toBeCloseTo(ys[1], 3)
     const hundred = [...dom.querySelectorAll('.doc-chart-axis-label')].find(
@@ -536,6 +536,81 @@ describe('chart geometry of Word', () => {
     const x = (i: number) => Number(bars[i].getAttribute('x'))
     expect(Number(bars[0].getAttribute('width')) / slot).toBeCloseTo(1 / 5.73, 3)
     expect((x(4) - x(0)) / slot).toBeCloseTo(1.27 / 5.73, 3)
+  })
+
+  describe('axes', () => {
+    const axes = {
+      xAxis: { line: '868686', ticks: 'out' },
+      yAxis: { line: '868686', ticks: 'out' },
+    }
+    const chart = (extra: Partial<ChartDisplay>, ...values: (number | null)[][]): ChartDisplay => ({
+      partPath: 'word/charts/chart1.xml',
+      kind: 'line',
+      noLegend: true,
+      widthPx: 576,
+      heightPx: 336,
+      categories: values[0]!.map((_, i) => `Q${i + 1}`),
+      series: values.map((v) => ({ values: v })),
+      ...(axes as Pick<ChartDisplay, 'xAxis' | 'yAxis'>),
+      ...extra,
+    })
+    const scale = (dom: HTMLElement, anchor = 'end') =>
+      [...dom.querySelectorAll(`.doc-chart-axis-label[text-anchor="${anchor}"]`)].map((l) =>
+        parseFloat(l.textContent!),
+      )
+    /** the first two values and the last of the value axis */
+    const ends = (values: number[]) => [values[0], values[1], values.at(-1)]
+
+    it('a value axis has the steps of Word', () => {
+      // CU005, testAreaChartLoad, stacked-column, UpDownBars, tdf130380, bar-chart-labels
+      expect(ends(scale(draw(chart({}, [320, 310, 180, 330]))))).toEqual([0, 50, 350])
+      expect(ends(scale(draw(chart({ kind: 'area' }, [32, 28, 12]))))).toEqual([0, 5, 35])
+      const stacked = { kind: 'bar', grouping: 'stacked' } as const
+      expect(ends(scale(draw(chart(stacked, [4.3, 6], [8, 2]))))).toEqual([0, 2, 14])
+      const percent = { grouping: 'percentStacked' } as const
+      expect(ends(scale(draw(chart(percent, [1, 2], [3, 1]))))).toEqual([0, 10, 100])
+      expect(ends(scale(draw(chart({ kind: 'area' }, [5, 6]))))).toEqual([4.4, 4.6, 6.2])
+      const across = { ...percent, kind: 'bar', horizontal: true, widthPx: 480 } as const
+      expect(ends(scale(draw(chart(across, [1, 2], [3, 1])), 'middle'))).toEqual([0, 20, 100])
+      // chart-Line: a low chart has fewer
+      const low = { heightPx: 201, grouping: 'stacked' } as const
+      expect(ends(scale(draw(chart(low, [4.3, 6.3], [8, 8]))))).toEqual([0, 5, 20])
+      expect(ends(scale(draw(chart({}, [-0.5, 4.4]))))).toEqual([-1, 0, 5])
+      expect(scale(draw(chart({}, [null, null]))).every(Number.isFinite)).toBe(true)
+    })
+
+    it('tick marks stand on the axis lines, between the categories', () => {
+      const ticks = (c: ChartDisplay) =>
+        [...draw(c).querySelectorAll('.doc-chart-tick')].map((l) =>
+          ['x1', 'y1', 'x2', 'y2'].map((a) => Number(l.getAttribute(a))),
+        )
+      const both = ticks(chart({ kind: 'bar' }, [3, 4, 5, 6]))
+      const down = both.filter(([x1, , x2]) => x1 === x2)
+      // five places around four categories, 0 to 7 on the other axis
+      expect([down.length, both.length]).toEqual([5, 13])
+      expect(down.every(([, y1, , y2]) => Math.abs(y1! - y2! - 4.23) < 0.01)).toBe(true)
+      const yAxis = { line: '868686', ticks: 'cross' } as const
+      const cross = ticks(chart({ xAxis: {}, yAxis }, [3, 4]))
+      expect(cross.every(([x1, , x2]) => Math.abs(x2! - x1! - 8.45) < 0.01)).toBe(true)
+      expect(ticks(chart({ xAxis: { line: '868686' }, yAxis: { ticks: 'out' } }, [3]))).toEqual([])
+    })
+
+    it('an area with its categories on the edges fills the plot', () => {
+      const dom = draw(chart({ kind: 'area', midCat: true }, [32, 28, 12]))
+      const grid = dom.querySelector('.doc-chart-tick')!.parentElement!
+      const area = grid.querySelector('polygon')!
+      const xs = area
+        .getAttribute('points')!
+        .split(' ')
+        .map((p) => Number(p.split(',')[0]))
+      const marks = [...dom.querySelectorAll('.doc-chart-tick')]
+        .filter((l) => l.getAttribute('x1') === l.getAttribute('x2'))
+        .map((l) => Number(l.getAttribute('x1')))
+      expect(marks).toHaveLength(3)
+      expect([Math.min(...xs), Math.max(...xs)]).toEqual([marks[0], marks[2]])
+      expect(area.getAttribute('fill-opacity')).toBeNull()
+      expect(dom.querySelector('polyline')).toBeNull()
+    })
   })
 
   it('draws a title regular only when the file says so', () => {

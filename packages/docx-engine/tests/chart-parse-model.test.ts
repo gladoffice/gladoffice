@@ -398,9 +398,9 @@ describe('parseChartPartXml presentation features', () => {
   it('classifies axes by position with placeholder titles and automatic lines', () => {
     const xml = chartSpace(`<c:lineChart>${lineSer(0, [1, 2, 3])}</c:lineChart>${axes}`)
     const display = parseChartPartXml(xml, 'p', THEME)!
-    expect(display.xAxis).toEqual({ line: '404040' })
+    expect(display.xAxis).toEqual({ line: '404040', ticks: 'out' })
     // an empty c:title shows Word's placeholder text
-    expect(display.yAxis).toEqual({ title: 'Axis Title', line: '404040' })
+    expect(display.yAxis).toEqual({ title: 'Axis Title', line: '404040', ticks: 'out' })
     const titled = xml.replace(
       '<c:title/>',
       '<c:title><c:tx><c:rich><a:p><a:r><a:t>Units</a:t></a:r></a:p></c:rich></c:tx></c:title>',
@@ -410,7 +410,17 @@ describe('parseChartPartXml presentation features', () => {
       '<c:axPos val="b"/>',
       '<c:axPos val="b"/><c:delete val="1"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>',
     )
-    expect(parseChartPartXml(hidden, 'p')!.xAxis).toEqual({ deleted: true })
+    expect(parseChartPartXml(hidden, 'p')!.xAxis).toEqual({ deleted: true, ticks: 'out' })
+    const marked = xml
+      .replace(
+        '<c:axPos val="b"/>',
+        '<c:axPos val="b"/><c:majorTickMark val="none"/><c:crossBetween val="midCat"/>',
+      )
+      .replace('<c:axPos val="l"/>', '<c:axPos val="l"/><c:majorTickMark val="cross"/>')
+    const axesOf = parseChartPartXml(marked, 'p')!
+    expect(axesOf.xAxis!.ticks).toBeUndefined()
+    expect(axesOf.yAxis!.ticks).toBe('cross')
+    expect([display.midCat, axesOf.midCat]).toEqual([undefined, true])
   })
 
   it('reads the data table flags', () => {

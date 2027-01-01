@@ -153,7 +153,9 @@ export function drawChartSvg(dom: HTMLElement, chart: ChartDisplay | null): void
         : 6.5 * PT_TO_PX +
             LABEL_GAP_EM * labelPx +
             maxNum(
-              yLabels(chart).map((s) => textPx(s, labelPx)),
+              yLabels(chart, height - 2 * edgeY - catLabelPx - tableH - legendRowsPx, labelPx).map(
+                (s) => textPx(s, labelPx),
+              ),
               0,
             ),
     ),

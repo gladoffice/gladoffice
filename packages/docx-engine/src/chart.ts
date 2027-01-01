@@ -329,8 +329,8 @@ function axesOf(
   plotArea: XNode,
   theme?: ThemeColors | null,
   base: ChartFont = {},
-): Pick<ChartDisplay, 'xAxis' | 'yAxis'> {
-  const out: Pick<ChartDisplay, 'xAxis' | 'yAxis'> = {}
+): Pick<ChartDisplay, 'xAxis' | 'yAxis' | 'midCat'> {
+  const out: Pick<ChartDisplay, 'xAxis' | 'yAxis' | 'midCat'> = {}
   const autoLine = autoLineHex(theme)
   for (const ax of childrenOf(plotArea)) {
     const name = nameOf(ax)
@@ -350,6 +350,9 @@ function axesOf(
     const line = lineHex(findChild(ax, 'c:spPr'), theme, autoLine)
     if (line) axis.line = line
     if (boolFlag(ax, 'c:delete')) axis.deleted = true
+    const ticks = attrsOf(findChild(ax, 'c:majorTickMark') ?? {})['val']
+    if (ticks !== 'none') axis.ticks = ticks === 'in' || ticks === 'cross' ? ticks : 'out'
+    if (attrsOf(findChild(ax, 'c:crossBetween') ?? {})['val'] === 'midCat') out.midCat = true
     const text = { ...base, ...textProps(findChild(ax, 'c:txPr'), theme) }
     if (text.fontPt !== undefined) axis.fontPt = text.fontPt
     if (text.color) axis.color = text.color
