@@ -62,7 +62,6 @@ export const SAVE_OPERATIONS = {
   'add-table': 'value',
   'edit-table': 'value',
   'add-pivot': 'value',
-  'delete-pivot': 'value',
   'refresh-pivot': 'value',
   filter: 'value',
   hyperlink: 'value',

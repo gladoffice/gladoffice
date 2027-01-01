@@ -41,7 +41,7 @@ import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
 import { sheetNotFoundHints } from '../suggest'
-import { clearsPivot, takePivot } from './xlsx-pivots'
+import { clearsPivot } from './xlsx-pivots'
 import { computedValues, fileVisuals, type FileVisual } from './xlsx'
 import { fileTables, findFileVisual, rowColumnOp, TABLE_OPS } from './xlsx-file-objects'
 import {
@@ -193,8 +193,6 @@ const ADAPTER_DSL_OPS = [
   'deleteTableRow',
   'deleteTableColumn',
   'deleteTable',
-  // a clearRange, and the save takes the PivotTable out (xlsx-pivots.ts)
-  'deletePivot',
 ] as const
 
 export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as const
@@ -325,7 +323,6 @@ export async function runWorkbookDsl(
   const copies = new Map<object, ReturnType<typeof tableRowCopies>>()
   const tables = fileTables(meta.tables, idByName)
   const noops: DslOutcome['noops'] = []
-  const pivotRemovals: ReturnType<typeof takePivot>['removed'][] = []
   const rejected = (index: number, op: string, err: unknown): never => {
     const message = describeError(err)
     throw new CliError(
@@ -421,16 +418,7 @@ export async function runWorkbookDsl(
     let expanded: NormalizedOp[] = []
     const pivotNow = (area: RangeBounds) =>
       shiftBounds(area, shiftsAfter(ops, -1, normalized.sheetId))
-    if (normalized.op === 'deletePivot') {
-      try {
-        const { removed, clear } = takePivot(normalized, sheetName, meta.sheets, pivotNow)
-        pivotRemovals.push(removed)
-        expanded = clear
-        labels.push(`delete PivotTable "${removed.name}"`)
-      } catch (err) {
-        rejected(index, normalized.op, err)
-      }
-    } else if (TABLE_OPS.has(normalized.op)) {
+    if (TABLE_OPS.has(normalized.op)) {
       try {
         expanded = tables.expand(normalized, adapter.getSnapshot().sheets)
       } catch (err) {
@@ -934,10 +922,6 @@ export async function runWorkbookDsl(
         true,
       ),
   })
-  // a sheet the batch deletes takes its PivotTables along
-  gateway.pivotRemovals = pivotRemovals.flatMap(({ sheetId, name }) =>
-    namesById.has(sheetId) ? [{ sheetName: namesById.get(sheetId)!, name }] : [],
-  )
   for (const { sheetName, ops: hiddenOps } of gateway.hiddenOps) {
     for (const op of hiddenOps) push(sheetName, op)
   }

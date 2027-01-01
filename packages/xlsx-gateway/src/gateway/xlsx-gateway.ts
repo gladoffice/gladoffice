@@ -116,7 +116,6 @@ import type {
   CfKeptRule,
   ShownCfRules,
   CanonicalSource,
-  SheetPivotRemoval,
   SheetTableGrowth,
 } from '../glad/for-gateway'
 import { GLAD } from '../glad/switch'
@@ -1159,7 +1158,6 @@ export async function planCellEditsToXlsx(
   // GladOffice: rows and columns a table gains at its edges, and a table made a plain range
   // while its sheet's rows move (glad/table-growth.ts)
   tableGrowth: readonly SheetTableGrowth[] = [],
-  pivotRemovals: readonly SheetPivotRemoval[] = [],
 ): Promise<MutationPlan> {
   // A pending pivot pins final coordinates for its source and output; shifts
   // on either sheet, and sheet renames (worksheetSource@sheet), would desync
@@ -1254,7 +1252,6 @@ export async function planCellEditsToXlsx(
     definedNamesState,
     tableAdditions,
     pivotAdditions,
-    pivotRemovals,
     pivotCacheRefreshPaths,
     pivotRefreshUpdates,
     formulaValues,
@@ -2074,9 +2071,6 @@ export async function planCellEditsToXlsx(
   if (printAreas.length > 0) {
     workbookXml = applyPrintAreas(workbookXml, printAreas)
   }
-
-  if (pivotRemovals.length > 0)
-    workbookXml = await ours.removePivots(pkg, pivotRemovals, workbookXml, touchedEntries)
 
   // New pivots run last: their worksheet rels ride the package overlay, and
   // the <pivotCaches> entry lands on the final workbook XML string.

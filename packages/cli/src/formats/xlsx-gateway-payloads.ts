@@ -21,7 +21,6 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
-import type { SheetPivotRemoval } from '@gladoffice/xlsx-gateway/glad/pivot-remove'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
@@ -216,7 +215,6 @@ export interface GatewayPayloads {
   hiddenOps: SheetStructuralOps[]
   tabs: SheetTabOps
   pivotAdditions: SheetPivotAddition[]
-  pivotRemovals: SheetPivotRemoval[]
   bakedCells: BakedCell[]
   sparklineAdditions: SheetSparklineAddition[]
   warnings: string[]
@@ -241,7 +239,6 @@ export const EMPTY_PAYLOADS: GatewayPayloads = {
   hiddenOps: [],
   tabs: { moves: [], hidden: [], duplicates: [] },
   pivotAdditions: [],
-  pivotRemovals: [],
   bakedCells: [],
   sparklineAdditions: [],
   warnings: [],
@@ -267,7 +264,6 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
       p.tabs.hidden.length +
       p.tabs.duplicates.length +
       p.pivotAdditions.length +
-      p.pivotRemovals.length +
       p.sparklineAdditions.length >
       0 ||
     p.definedNamesState !== null ||

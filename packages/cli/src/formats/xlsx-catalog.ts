@@ -14,7 +14,6 @@ import {
   type OpEntry,
 } from '../op-catalog'
 import { REFUSED_DSL_OPS } from './xlsx-gateway-ops'
-import { deletePivotSchema } from './xlsx-pivots'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { TEXTS_OP, writeTextsEntry } from './office-texts'
 
@@ -73,7 +72,6 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'deleteTableColumn',
     'deleteTable',
     'addPivot',
-    'deletePivot',
     'subtotal',
   ],
   visuals: [
@@ -134,8 +132,6 @@ const NOTES: Record<string, string> = {
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
   addPivot:
     'sourceRange first row = field names; the output is written as cells at targetCell (must be empty) plus a native pivot Excel can refresh; targetSheet must already exist in the file; not in a batch with sheet or row/column ops',
-  deletePivot:
-    'by cell or name; its cells are cleared with it (clearRange over a pivot is refused) and its charts stay as ordinary charts',
   addSparkline:
     'one sparkline per row of dataRange (at most 200 rows per op), in the column right of it unless targetCell; type line|column|stacked',
   convertToValues:
@@ -253,7 +249,7 @@ function opSchemas(): Map<string, JsonSchema> {
     io: 'input',
     unrepresentable: 'any',
   }) as JsonSchema
-  const out = new Map<string, JsonSchema>([['deletePivot', deletePivotSchema]])
+  const out = new Map<string, JsonSchema>()
   for (const variant of json.oneOf ?? json.anyOf ?? []) {
     const name = variant.properties?.op?.const
     if (typeof name === 'string') out.set(sheetOpName(name), cliSurface(variant))
