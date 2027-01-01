@@ -113,6 +113,14 @@ describe('parsePageSpec', () => {
     ])
   })
 
+  it('says where the words and the size of an element go', () => {
+    const label = { type: 'text', x: 0, y: 0, w: 100, h: 50, width: 100, text: 'Hello' }
+    const r = parsePageSpec(JSON.stringify({ elements: [label, textSpec('Body')] }))
+    const said = r.ok ? r.warnings.join('\n') : r.error
+    expect(said).toContain('"text" ignored (the spec calls it paragraphs: [{ runs: [{ text }] }])')
+    expect(said).toContain('"width" ignored (the spec calls it w)')
+  })
+
   it('writes the text box that says the page title as the title placeholder', async () => {
     const r = parsePageSpec(
       JSON.stringify({

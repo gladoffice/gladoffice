@@ -1980,7 +1980,8 @@ errors sent agents to an `edit_chart` tool the CLI and MCP do not have, and that
 ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026-11-18):
 
 - A page's optional `notes` string becomes speaker notes. Unknown page and element fields
-  are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`.
+  are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`,
+  `says where the words and the size of an element go`.
 - The text box that says the page's `title` is the slide's title placeholder (agent trial,
   2027-01-01: every built slide was reported without a title). Acceptance: `writes the text box
 that says the page title as the title placeholder`.
