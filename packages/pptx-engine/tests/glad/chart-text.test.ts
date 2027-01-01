@@ -76,6 +76,25 @@ describe('chart text options', () => {
     },
   )
 
+  it('a scheme given with switched rows and columns colours the slices of the new rings', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const { elementId } = addChart(opened, 0, {
+      kind: 'doughnut',
+      categories: ['A', 'B', 'C'],
+      series: [
+        { name: 'S', values: [1, 2, 3] },
+        { name: 'T', values: [4, 5, 6] },
+      ],
+      offset: { x: 0, y: 0, cx: 914400, cy: 914400 },
+    })!
+    const look = { colorScheme: ['#AA0000', '#0000AA'], switchRowCol: true }
+    expect(editChartElement(opened, 0, elementId, look)).toBe(true)
+    const el = (await openPptx(await savePptx(opened))).deck.slides[0]!.elements.at(-1)!
+    if (el.type !== 'chart') throw new Error(el.type)
+    const ring = ['#AA0000', '#0000AA']
+    expect(el.chart.series.map((s) => s.pointColors)).toEqual([ring, ring, ring])
+  })
+
   it.each([
     { title: 'T' },
     { kind: 'line' as const },

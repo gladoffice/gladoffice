@@ -82,12 +82,20 @@ export const buildChartSpaceXml = (opts: NewChartOptions): string =>
 
 /**
  * The scheme as each slice's own colour, by series and point: PowerPoint paints a whole pie in
- * its series' colour. Undefined for other charts, whose series take the scheme.
+ * its series' colour. Undefined for other charts, whose series take the scheme. `switched`: the
+ * engine turns series and points round afterwards, so each series here is a slice there.
  */
-function sliceColors(kind: string, scheme: string[] | undefined, categories: string[], n: number) {
+function sliceColors<C>(
+  kind: string,
+  scheme: C[] | undefined,
+  categories: string[],
+  n: number,
+  switched = false,
+) {
   if (!scheme?.length || !/^(?:pie|doughnut)/.test(kind)) return undefined
-  const slices = categories.map((_, i) => scheme[i % scheme.length])
-  return Array.from({ length: n }, () => slices)
+  return Array.from({ length: n }, (_s, row) =>
+    categories.map((_c, i) => scheme[(switched ? row : i) % scheme.length]),
+  )
 }
 
 export function addChart(
@@ -235,7 +243,8 @@ export function editChartElement(
       (v) => v === undefined,
     )
   const kind = patch.kind ?? el.chart.kind
-  const slices = sliceColors(kind, patch.colorScheme, categories, series.length)
+  const { colorScheme, switchRowCol } = patch
+  const slices = sliceColors(kind, colorScheme, categories, series.length, switchRowCol)
   if (slices)
     patch.pointColors = Object.fromEntries(
       slices.map((row, i) => [i, { ...row, ...patch.pointColors?.[i] }]),
