@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'Menyiapkan file…',
   '{done} of {total} files sent': '{done} dari {total} file terkirim',
   'Forget token': 'Lupakan token',
+  'The token could not be removed: {error}': 'Token tidak dapat dihapus: {error}',
   'Your website is online.': 'Situs web Anda sudah online.',
   'A new address can take a minute to answer.':
     'Alamat baru mungkin perlu satu menit untuk merespons.',

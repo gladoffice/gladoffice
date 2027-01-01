@@ -45,12 +45,27 @@ function folderFiles(dir: string): Map<string, Uint8Array> {
   return out
 }
 
-/** Each picture the pages of a project name is there; the content of all its `assets/`. */
-function checkPictures(files: Record<string, Uint8Array>, pages: string, served: string) {
+/** the pictures `markup` names */
+const picturesIn = (markup: Uint8Array): string[] =>
+  strFromU8(markup).match(/\bassets\/[\w-]+\.\w+/g) ?? []
+
+/**
+ * Each picture the pages of a project name is there, and as many as the website folder's own
+ * pages name: none for a template whose pictures this build has not. The content of all its `assets/`.
+ */
+function checkPictures(
+  files: Record<string, Uint8Array>,
+  pages: string,
+  served: string,
+  folder: Map<string, Uint8Array>,
+) {
   const named = Object.keys(files)
     .filter((path) => path.startsWith(pages))
-    .flatMap((path) => strFromU8(files[path]!).match(/\bassets\/[\w-]+\.\w+/g) ?? [])
-  expect(named.length).toBeGreaterThan(0)
+    .flatMap((path) => picturesIn(files[path]!))
+  const own = [...folder].flatMap(([path, bytes]) =>
+    path.endsWith('.html') ? picturesIn(bytes) : [],
+  )
+  expect(named).toHaveLength(own.length)
   for (const path of named) expect(files[served + path], path).toBeDefined()
   const assets = Object.keys(files).filter((path) => path.startsWith(`${served}assets/`))
   return new Set(assets.map((path) => Buffer.from(files[path]!).toString('base64')))
@@ -87,7 +102,7 @@ async function checkAstro(page: Page, testInfo: TestInfo, template: string) {
   }
   expect(Object.keys(astro).filter((p) => p.endsWith('.html'))).toEqual([])
   // every other file of the folder sits unchanged in public/, those of assets/ named after their content
-  const kept = checkPictures(astro, 'src/pages/', 'public/')
+  const kept = checkPictures(astro, 'src/pages/', 'public/', folder)
   for (const [path, bytes] of folder) {
     if (path.startsWith('assets/')) {
       expect(kept.has(Buffer.from(bytes).toString('base64')), path).toBe(true)
@@ -114,7 +129,7 @@ test('a fly-through website exports as an Astro project', async ({ page }, testI
   expect(home).toMatch(/<script [^>]*src="js\/fly-through-[a-z0-9-]+\.js"[^>]*is:inline/)
   expect(home).toMatch(/id="gladoffice-fly-through"/)
   expect([...folder.keys()].some((p) => /^assets\/fly-through-1-1\.\w+$/.test(p))).toBe(true)
-  checkPictures(await exportProject(page, frame, testInfo, 'Hugo'), 'layouts/', 'static/')
+  checkPictures(await exportProject(page, frame, testInfo, 'Hugo'), 'layouts/', 'static/', folder)
 })
 
 test('a plain website exports as an Astro project', async ({ page }, testInfo) => {

@@ -210,14 +210,17 @@ export async function runFrames(
 ): Promise<void> {
   const ctx = canvas.getContext('2d') as Ctx2D
   const scratches = new Map<string, { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Ctx2D }>()
-  const scratch: Scratch = (name) => {
+  const scratch: Scratch = (name, w = 0, h = 0) => {
     let s = scratches.get(name)
     if (!s) {
-      const small = name.endsWith('-small')
+      const small = name.endsWith('-small') || name.startsWith('group-')
       const c = small ? makeCanvas(SMALL, SMALL) : makeCanvas(job.width, job.height)
       s = { canvas: c, ctx: c.getContext('2d') as Ctx2D }
       scratches.set(name, s)
     }
+    // in steps: a group that grows would have a new canvas every frame
+    if (s.canvas.width < w) s.canvas.width = Math.ceil(w / 128) * 128
+    if (s.canvas.height < h) s.canvas.height = Math.ceil(h / 128) * 128
     return s
   }
   type Loaded = {

@@ -4,10 +4,12 @@
 // footnotes and floats, the first page's floats, cut anchors and TOC page numbers
 // (moved out of mountPagination's remeasure pass, pagination-controller.ts).
 import type { Editor } from '@tiptap/core'
+import type { Node } from '@tiptap/pm/model'
 import type { HeaderFooter, HfImage, SectionInfo, SectionSettings } from '@gladoffice/docx-engine'
 import {
   anchorElement,
   breakLineAnchor,
+  isOnLine,
   lineStartAnchor,
   nextLineAnchor,
   type LineAnchor,
@@ -17,6 +19,7 @@ import {
   type DomLineRectsFn,
   type FloatSplitPatch,
   columnLayoutSpecs,
+  splitIndent,
   columnPlaces,
   firstColumnDx,
   sectionVertical,
@@ -371,7 +374,16 @@ export function buildPrintPageGaps(
       breakLineAnchor(el, cut, factor) ??
       lineStartAnchor(el, cut, factor, lineRectsOf) ??
       nextLineAnchor(el, cut, factor, lineRectsOf)
-    return anchor ? posFromAnchor(editor.view, anchor) : undefined
+    let pos = anchor ? posFromAnchor(editor.view, anchor) : undefined
+    // the pictures and note marks before the line's first text
+    while (pos !== undefined) {
+      const before: Node | null = editor.state.doc.resolve(pos).nodeBefore
+      if (!before?.isAtom || before.isText || before.type.name === 'hardBreak') break
+      const mark = editor.view.nodeDOM(pos - before.nodeSize)
+      if (!(mark instanceof Element) || !isOnLine(mark, anchor!, el)) break
+      pos -= before.nodeSize
+    }
+    return pos
   }
   let bandCuts = 0
   /** the lines a paragraph has in the later columns of a page */
@@ -383,7 +395,8 @@ export function buildPrintPageGaps(
       const pos = cutPosition(b.el!, start - b.top - (b.spaceBeforePx ?? 0))
       if (pos == null) continue
       const pageDy = tails.get(b.el!)?.dy ?? -placed.dy
-      const tail = { pos, dx: dx - placed.dx, dy: pageDy + dy }
+      const indent = splitIndent(placed.split, 'tail')
+      const tail = { pos, dx: dx - placed.dx - indent, dy: pageDy + dy }
       gaps.push({ after: b.el!, bandOnly: true, tail, metrics: NO_GAP, raisePx: 0, joinPx: 0 })
       bandCuts++
     }
@@ -878,7 +891,9 @@ export function buildPrintPageGaps(
       const marginBottom = notesMetrics.marginBottom + pad
       const turn = marginBottom + GAP_BAND + metrics.marginTop - pullUp
       const from = tails.get(b.el) ?? {
-        dx: placed ? firstColumnDx(secList![slice.section]) - placed.dx : 0,
+        dx: placed
+          ? firstColumnDx(secList![slice.section]) - placed.dx - splitIndent(placed.split, 'tail')
+          : 0,
         dy: placed ? -placed.dy : 0,
       }
       const tail = { dx: from.dx, dy: from.dy + turn }

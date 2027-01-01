@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'กำลังเตรียมไฟล์…',
   '{done} of {total} files sent': 'ส่งแล้ว {done} จาก {total} ไฟล์',
   'Forget token': 'ลืมโทเค็น',
+  'The token could not be removed: {error}': 'ลบโทเค็นไม่ได้: {error}',
   'Your website is online.': 'เว็บไซต์ของคุณออนไลน์แล้ว',
   'A new address can take a minute to answer.': 'ที่อยู่ใหม่อาจใช้เวลาหนึ่งนาทีกว่าจะตอบสนอง',
   Open: 'เปิด',

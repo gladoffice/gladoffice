@@ -15,6 +15,9 @@ runs in the browser, Workers and Node, with no DOM and no Web Audio. The editor 
   helpers `byline`, `composersText`, `withComposers`, `freeLicenseOf`, `fromSourceRecord` and
   `soundTags` (`src/file-meta.ts`).
 - `./file-text`: `readMusicText` and `writeMusicText` without the zod gate (the file's grammar).
+- `./practice` (the score at a slower speed), `./record-take` (a take from a MIDI keyboard onto the
+  grid), `./played-notes` (tied events as one note), `./sound-file` (`.gladsound` documents read,
+  written and rendered).
 - `./engine`: the synthesizer engine. `./data`: loading its data files on demand.
 - `./stems`: `scoreStems(doc, options)`, each track of a score rendered alone, one at a time. `./stem-files`: `writeStems`, the loop that hands every stem to a writer, for the editor and the CLI.
 - `./conform`: film timing, `conformPlan(anchors, options)` (a bar plan and its ops from a film's

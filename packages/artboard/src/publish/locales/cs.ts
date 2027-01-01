@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'Připravují se soubory…',
   '{done} of {total} files sent': 'Odeslané soubory: {done} z {total}',
   'Forget token': 'Zapomenout token',
+  'The token could not be removed: {error}': 'Token se nepodařilo odstranit: {error}',
   'Your website is online.': 'Váš web je online.',
   'A new address can take a minute to answer.': 'Nová adresa může začít odpovídat až za minutu.',
   Open: 'Otevřít',

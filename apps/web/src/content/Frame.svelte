@@ -381,22 +381,25 @@
       grid-column: 1 / -1;
       padding-block: var(--space-3);
     }
-    li a {
-      min-height: 44px;
-      box-sizing: border-box;
-    }
     .view {
       flex: none;
       overflow: visible;
+    }
+    .cms :global(h1) {
+      font-size: 24px;
+    }
+  }
+  /* a finger needs 44 px, on a tablet too */
+  @media (max-width: 760px), (pointer: coarse) {
+    li a {
+      min-height: 44px;
+      box-sizing: border-box;
     }
     .cms :global(:is(.button, input:not([type='checkbox']), [role='combobox'])) {
       min-height: 44px;
     }
     .cms :global(.button.icon) {
       width: 44px;
-    }
-    .cms :global(h1) {
-      font-size: 24px;
     }
   }
 </style>

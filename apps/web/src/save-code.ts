@@ -230,7 +230,8 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     formats: ['gladmusic', 'recovery'],
     starts: ['apps/music/src/mount.svelte.ts'],
     leaves: {
-      'apps/music/src/import-score.ts': opening,
+      'apps/music/src/import-score.ts':
+        "a file's opening, and the check of a long score's recovery copy, which the page makes without it",
       'packages/music-core/src/interchange/mscx.ts': opening,
       'apps/music/src/reference/recording.ts': 'a reference recording',
       'apps/music/src/score-export.ts': export_,

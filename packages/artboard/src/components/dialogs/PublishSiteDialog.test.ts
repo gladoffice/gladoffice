@@ -112,6 +112,20 @@ it('a kept token asks for none, and Forget token brings the field back', async (
   await shown('token')
 }, 60_000)
 
+it('a token that could not be removed is said as that', async () => {
+  const main = desktop({ token: true })
+  const { answer } = main.fake
+  main.fake.answer = (command, args, body) => {
+    if (command === 'publish_forget_token') throw new Error('locked')
+    return answer(command, args, body)
+  }
+  await openPublish()
+  press('forget')
+  await shown('failure')
+  expect(part('failure')!.textContent).toBe('The token could not be removed: locked')
+  expect(part('forget')).toBeTruthy()
+}, 60_000)
+
 it('a failure is said and the fields stay', async () => {
   const main = desktop({ token: true })
   await openPublish()

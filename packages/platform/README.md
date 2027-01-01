@@ -99,6 +99,21 @@ searches, `picture_search` (`pictureSearchTool(then)`) and `svg_asset_search`
 load on the first call (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and
 PDF).
 
+## Publishing and cloud files
+
+What a page says to the parts that publish a website or keep a file in a cloud account; the
+requests themselves are `@gladoffice/cloud-storage`. `./publish-site` and `./sign-in`: the Publish
+dialog's and the content manager's way to the desktop app's main process (docs/spec/publish-site.md,
+docs/spec/publish-sign-in.md), with `./github-place`, `./github-token`, `./known-sites`,
+`./site-place`, `./site-handle`, `./site-worker` and `./web-file-type` for what is kept and shown of a
+published site (docs/spec/site-content.md). `./cloud-build`, `./cloud-file` and `./cloud-handle`: a
+Drive file as a file handle (docs/spec/cloud-storage.md; not switched on).
+
+## Accessibility
+
+`./accessibility` and `./contrast`: what the accessibility checkers of the editors and the CLI share
+(docs/spec/document-accessibility.md).
+
 ## Conversions and format categories
 
 `./conversions` reads the generated conversion table (docs/spec/conversions.md, 10.1).

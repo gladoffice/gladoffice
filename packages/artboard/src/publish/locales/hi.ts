@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'फ़ाइलें तैयार हो रही हैं…',
   '{done} of {total} files sent': '{total} में से {done} फ़ाइलें भेजी गईं',
   'Forget token': 'टोकन भूलें',
+  'The token could not be removed: {error}': 'टोकन हटाया नहीं जा सका: {error}',
   'Your website is online.': 'आपकी वेबसाइट ऑनलाइन है।',
   'A new address can take a minute to answer.': 'नए पते से जवाब मिलने में एक मिनट लग सकता है।',
   Open: 'खोलें',

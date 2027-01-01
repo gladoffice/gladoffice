@@ -123,10 +123,13 @@ for (const [kind, name, bytes, mime] of files)
     else await expect(frame.locator('.editor-panel:not([hidden]) dd a')).toHaveCount(1)
 
     // an e-book's page ignores a link for 100 ms after it was laid out: press until it opens
+    // (in WebKit the viewer follows a press up to 300 ms later: a second one opens a second tab)
     await expect(async () => {
-      if (context.pages().length === 1) await frame.getByText(web).click({ timeout: 2_000 })
-      expect(context.pages()).toHaveLength(2)
+      if (context.pages().length > 1) return
+      const opened = context.waitForEvent('page', { timeout: 5_000 })
+      await Promise.all([opened, frame.getByText(web).click({ timeout: 2_000 })])
     }).toPass({ timeout: 30_000 })
+    expect(context.pages()).toHaveLength(2)
     const tab = context.pages()[1]!
     await expect(tab).toHaveURL(`${remote}/link`)
     await expect(tab).toHaveTitle('Elsewhere')

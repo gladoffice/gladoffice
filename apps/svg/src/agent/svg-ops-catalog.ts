@@ -616,7 +616,7 @@ export const OPS = {
   },
   joinPath: {
     group: 'path',
-    note: 'Join two end anchors of open subpaths: one subpath’s two ends close it, else a line joins them',
+    note: 'Join two end anchors: a subpath’s own two close it, others get a line between',
     fields: {
       id: ref('path'),
       from: {
@@ -636,7 +636,7 @@ export const OPS = {
   },
   offsetPath: {
     group: 'path',
-    note: 'Grow paths’ filled area by distance px (negative shrinks), round, bevel or miter corners; curves are flattened within 0.1 px',
+    note: 'Grow paths’ filled area by distance px (negative shrinks); flattens curves within 0.1 px',
     fields: {
       ids: refs('path'),
       distance: num('px, own units', { minimum: -1000, maximum: 1000 }),
@@ -654,12 +654,12 @@ export const OPS = {
   },
   traceImage: {
     group: 'path',
-    note: 'Trace an image layer into vector shapes, as Edit › Trace image does: one group per colour just above it, the image hidden unless keepOriginal. The image must be in the drawing before the batch',
+    note: 'Trace an image layer (there before the batch) into shapes, a group per colour above it, and hide it',
     fields: {
       image: ref('image layer'),
       preset: {
         enum: [...TRACE_PRESETS],
-        description: 'auto (default) picks the settings for the picture',
+        description: 'default auto',
       },
       colors: int('a fixed colour count, 2 to 32', { minimum: 2, maximum: 32 }),
       keepOriginal: bool('keep the image visible'),
@@ -684,12 +684,10 @@ export const OPS = {
         additionalProperties: false,
       },
       decimals: int('count of decimal places, 0 to 4, default 2', { minimum: 0, maximum: 4 }),
-      keepText: bool(
-        'lines read surely (OCR) in a font close to a GladOffice one become text layers in it, at their size, place and colour; other letters stay shapes. Some seconds a line; default off',
-      ),
+      keepText: bool('lines read surely become text layers; slow'),
       language: {
         enum: [...OCR_LANGUAGE_CODES],
-        description: "keepText: the text's main language, a Tesseract code (English is read too)",
+        description: 'of keepText, beside English',
       },
     },
     required: ['image'],

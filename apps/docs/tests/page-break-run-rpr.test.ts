@@ -32,26 +32,36 @@ async function openDoc() {
   return { bytes, parsed, editor }
 }
 
+/** an editor on a page with the stylesheet's rules for column breaks */
+function onPage(blocks: Parameters<typeof blocksToPmDoc>[0]) {
+  const host = document.body.appendChild(document.createElement('div'))
+  const editor = new Editor({
+    element: host,
+    extensions: editorExtensions,
+    content: blocksToPmDoc(blocks) as never,
+  })
+  editor.view.dom.classList.add('doc-page')
+  const style = document.head.appendChild(document.createElement('style'))
+  // Only column-break rules are needed; unrelated modern stylesheet syntax
+  // is outside jsdom's CSS parser.
+  const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
+  style.textContent = [...css.matchAll(/([^{}]*\.doc-page[^{}]*br\.doc-col-br[^{}]*)\{([^}]*)\}/g)]
+    .map((m) => `${m[1]}{${m[2]}}`)
+    .join('\n')
+  const close = () => {
+    style.remove()
+    editor.destroy()
+    host.remove()
+  }
+  return { editor, close }
+}
+
 describe('break-only runs keep their rPr', () => {
   it('10-columns starts the manual sidebar without a blank first line', async () => {
     const parsed = await parseDocx(
       new Uint8Array(readFileSync(join(__dirname, '../../../fixtures/docs/10-columns.docx'))),
     )
-    const editor = new Editor({
-      element: document.body.appendChild(document.createElement('div')),
-      extensions: editorExtensions,
-      content: blocksToPmDoc(parsed.blocks) as never,
-    })
-    editor.view.dom.classList.add('doc-page')
-    const style = document.head.appendChild(document.createElement('style'))
-    // Only column-break rules are needed; unrelated modern stylesheet syntax
-    // is outside jsdom's CSS parser.
-    const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
-    style.textContent = [
-      ...css.matchAll(/([^{}]*\.doc-page[^{}]*br\.doc-col-br[^{}]*)\{([^}]*)\}/g),
-    ]
-      .map((m) => `${m[1]}{${m[2]}}`)
-      .join('\n')
+    const { editor, close } = onPage(parsed.blocks)
     try {
       const br = editor.view.dom.querySelector<HTMLElement>('br.doc-col-br')!
       expect(br.parentElement!.textContent).toBe('Sidebar column')
@@ -63,10 +73,38 @@ describe('break-only runs keep their rPr', () => {
         ),
       ).toBe(true)
     } finally {
-      style.remove()
-      const host = editor.options.element as HTMLElement
-      editor.destroy()
-      host.remove()
+      close()
+    }
+  })
+
+  it('a column break is hidden where it would add a line, and ends the line of text before it', async () => {
+    const run = (content: string, rPr = '') =>
+      `<w:r>${rPr && `<w:rPr>${rPr}</w:rPr>`}${content}</w:r>`
+    const br = '<w:br w:type="column"/>'
+    const sized = '<w:sz w:val="32"/>'
+    const cases: [string, string][] = [
+      [run(`${br}<w:t>first</w:t>`), 'none'],
+      [run(br, '<w:b/>') + run('<w:t>first in a run of its own</w:t>'), 'none'],
+      [run(`<w:t>text</w:t>${br}<w:t>more</w:t>`), 'inline'],
+      [run(`<w:t>text</w:t>${br}`, sized) + run('<w:t>more</w:t>'), 'inline'],
+      [run(`<w:t>text</w:t>${br}`, sized), 'none'],
+    ]
+    const cell = run(`<w:t>in a table</w:t>${br}`, sized) + run('<w:t>more</w:t>')
+    const bodyXml =
+      cases.map(([runs]) => `<w:p>${runs}</w:p>`).join('') +
+      `<w:tbl><w:tr><w:tc><w:p>${cell}</w:p></w:tc></w:tr></w:tbl>`
+    cases.push([cell, 'none'])
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const { editor, close } = onPage(parsed.blocks)
+    try {
+      const shown = [...editor.view.dom.querySelectorAll('br.doc-col-br')].map(
+        (el) => getComputedStyle(el).display,
+      )
+      expect(shown.map((display) => (display === 'none' ? 'none' : 'inline'))).toEqual(
+        cases.map(([, display]) => display),
+      )
+    } finally {
+      close()
     }
   })
 

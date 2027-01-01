@@ -18,6 +18,14 @@ videos, pictures, SVG drawings, code and text, music, sound and subtitles, and v
 files. The same program is the web app and PWA at <https://gladoffice.com>, the desktop app for
 Linux, Windows and macOS, and, for its cores, the `gladoffice` command line and MCP server.
 
+Beyond editing files: a website is published to the user's own Cloudflare account or GitHub
+repository, signed in or with a token, and its articles are edited there afterwards
+(`docs/spec/publish-site.md`, `publish-sign-in.md`, `site-content.md`); it also exports as an Astro or
+Hugo project. Docs, Slides, Sheets and PDF check accessibility, and Docs, Slides and Design write
+tagged PDF (`document-accessibility.md`). A deck can be recorded as a talk
+(`editors/design-slide-tools.md`), a photo made to move as a Living Photo (`living-photo.md`), and the
+desktop app offers larger AI models to download (`desktop.md`).
+
 - **Repository.** Public at <https://github.com/gladoffice/gladoffice> since 2026-12-19, from a
   rewritten history: commit ids from before that do not match the public ones. Work lands on
   `next`; `main` is fast-forwarded to it after every update.

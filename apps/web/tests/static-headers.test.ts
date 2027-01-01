@@ -87,11 +87,14 @@ describe('shipped static headers', () => {
   it('each page entry installs the default Trusted Types policy before anything else runs', () => {
     // a worker started by an earlier import would meet no default policy (architecture.md,
     // Trusted Types step 4)
-    // and a worker that starts workers of its own (the PDF office converter: OCR, raster)
+    // and a worker that starts workers of its own (the PDF office converter: OCR, raster; the
+    // video ones: Mediabunny's, for a clip with transparency)
     for (const entry of [
       'src/main.ts',
       'src/editor-runtime.ts',
       '../pdf/src/engine/convert/office.worker.ts',
+      '../../packages/artboard/src/export/video/video.worker.ts',
+      '../../packages/artboard/src/video/watch.worker.ts',
     ]) {
       const first = /^import\s+['"]([^'"]+)['"]/m.exec(
         readFileSync(resolve(entry), 'utf8')

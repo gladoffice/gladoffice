@@ -48,10 +48,7 @@
   const dismiss = () => {
     if (!working) ui.dialog = null
   }
-  const failed = (error: unknown) =>
-    (failure = t('Publishing failed: {error}', {
-      error: error instanceof Error ? error.message : String(error),
-    }))
+  const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
   /** it is no edit: undoing one does not take the site off the web */
   function remember(id: string, record: PublishedSites) {
@@ -104,7 +101,7 @@
         )
     } catch (error) {
       console.error(error)
-      failed(error)
+      failure = t('Publishing failed: {error}', { error: messageOf(error) })
     } finally {
       working = false
     }
@@ -117,7 +114,9 @@
 
   async function forget() {
     failure = null
-    await target?.forget().catch(failed)
+    await target?.forget().catch((error: unknown) => {
+      failure = t('The token could not be removed: {error}', { error: messageOf(error) })
+    })
   }
 </script>
 

@@ -355,9 +355,17 @@ whole piece before the first sample played. Now:
   the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
   join sample for sample). The finished render of a piece of at most a minute plays from one
   buffer. A longer one plays in nodes of at most 30 s: when one ends, the next is scheduled
-  up to a minute ahead, so a background tab or a busy page does not interrupt it. A loop is one
-  node over the loop's own sound, silent where the loop goes on past the piece's last sound.
-  Tests (`apps/music/tests/player-progressive.test.ts`): `a loop of a piece of 635 s from 664 to
+  up to a minute ahead, so a background tab or a busy page does not interrupt it. A loop of at
+  most a minute is one looped node over the loop's own sound, silent where the loop goes on past
+  the piece's last sound. A longer loop plays in the same parts as a long piece, round after round:
+  a part ends on the loop's last sample and the next begins on its first. It holds at most a
+  minute and a half of sound beside the piece (2027-01-01; one node for the whole of a 24-minute
+  piece held 512 MB). While a new render of the whole piece is made, such a loop goes on from the
+  old one, which is kept beside it until then.
+  Tests (`apps/music/tests/player-progressive.test.ts`): `a long loop`, with `of a piece of 300 s,
+from 20.00003 to 170.5 s, plays from parts that join sample by sample, round after round`, `keeps
+the sound it has until a new render of the whole is there` and `goes on in the loop after a page
+that slept through its parts`; `a loop of a piece of 635 s from 664 to
 672 s is silent past its end`, `a long count-in leaves no gap after the first node, and a node
 copies its samples once`, `an edit that keeps the length of the sound takes the new speed`, `music
 player schedules at most a minute of a piece of 1500 seconds ahead`, `music player puts an edit
@@ -1495,15 +1503,21 @@ name stands clear of the chord symbols in every system`);
     staves never overlap. The system's height follows (`SystemSpec.staffTops` and
     `height`, which print spacing already uses). Print spacing (Score PDF and image) keeps
     its measured second drawing; the editor's estimate is its first drawing.
-- **Long scores**: systems are drawn one per frame, and a score of more than 60 keeps the
-  drawings of those within 1,500 px of the view only, made again as they come near. Their
-  places stay, so the cursor, the selection and the bar numbers work in the whole score. With
-  every drawing kept, the 242 systems of Beethoven's Ninth (fourth movement) make about a
-  million elements; now about 10,000 are there at a time (`apps/music/tests/near-systems.test.ts`:
-  `a long score keeps the drawing of the systems near the view only`, `a shorter score keeps
-every system drawn`). A system keeps what it is drawn from, not the layout of the whole score,
-  which each edit makes anew (`near-systems-memory.test.ts`: `an edit of a long score does not
-keep the layout it was drawn from`). A score is laid out once as it opens, at its fit zoom.
+- **Long scores**: systems are drawn one per frame, and a score of more than 60 draws only
+  those within 1,500 px of the view, as they come near, and takes the drawing away as they
+  leave. The others have their height, bars and staff lines from the layout, without notes or
+  staff names, so the page's length, the bar numbers, the chord symbols, the selection of bars
+  and the view that follows the music work in the whole score; a selected note's system is
+  scrolled to, drawn, and then shows it. Clicks wait for the drawing. Print and the exports draw
+  for themselves. With every system drawn once, the 242 of Beethoven's Ninth (fourth movement)
+  made a million elements, 24 s of long tasks and 2.5 GB in the first minute; now 1.2 s and up
+  to 1.5 GB (development server, 2027-01-01). Tests (`apps/music/tests/near-systems.test.ts`): `a
+long score draws the systems near the view only, and places the bars of all`, `an edit of a long
+score draws what is near, one system a frame`, `a shorter score keeps every system drawn`;
+  (`near-systems-view.test.ts`) `bar numbers, the selection and the cursor reach the systems of a
+long score not drawn yet`. The layout of the whole score, which each edit makes anew, is not
+  kept (`near-systems-memory.test.ts`: `an edit of a long score does not keep the layout it was
+drawn from`). A score is laid out once as it opens, at its fit zoom.
 - **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS
   `zoom` on the page, so the notation, its overlays and the lyrics field scale together
   and pointer positions are divided by the zoom) and lays the systems out again for the

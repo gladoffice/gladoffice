@@ -972,7 +972,9 @@ another drawing with their pattern`.
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
   menu (Duplicate, Delete, Group, Ungroup, Make artboards, the four stacking commands, the bone entries); a
   shape is selected first unless it is already part of the selection. The menu stays inside
-  the window.
+  the window. An entry pressed gives the focus back to the canvas, so Ctrl/Cmd+Z right after it
+  (or after Trace image's dialog, which it opened) undoes it. Acceptance (`mount.test.ts`):
+  `after an entry of the right-click menu the keys are still the drawing’s`.
 - **Align** with two or more layers aligns them to each other; with one layer it aligns it
   to the artboard. Distribute horizontally and vertically show beside Align with two or
   more layers and act from three; with two they are disabled.

@@ -88,6 +88,37 @@ it('a source block is edited, moved, added and deleted like any other', async ()
   ).toBe(`${text}\n<hr>\n`)
 })
 
+it('a block with a brace outside of code is a source', async () => {
+  const kind = async (text: string) => (await readRichText(text)).document.content![0]!.type
+  for (const text of [
+    'In stock {qty > 0}.\n',
+    'Hi {format({user: {id: 1}}, user_name)}.\n',
+    '{[1].map((n) => n)} here\n',
+    '- one\n- two {user_name}\n',
+    '| a |\n| - |\n| {x} |\n',
+    '## Title {#my_id}\n',
+    'Text\n{: .lead}\n',
+    // written again it would be an expression
+    'Not one: \\{a}.\n',
+    'No code: \\`{a_b}\\`.\n',
+  ])
+    expect(await kind(text), text).toBe(SOURCE)
+  for (const text of ['Write `{user_name}` here.\n', 'A ``{a ` b}`` too.\n'])
+    expect(await kind(text), text).toBe('paragraph')
+  expect(await kind('- Write `{a}`\n\n  ```js\n  f({ a })\n  ```\n')).toBe('bulletList')
+})
+
+it('a text that is one source ends as it did', async () => {
+  const text = 'By {user_name}.  \n\nNext.\n'
+  for (const end of ['', '\n', '\n\n'])
+    expect(
+      await edited(text.trimEnd() + end, (blocks) => {
+        const attrs = blocks[0]!.attrs!
+        attrs.text = attrs.text.replace('By', 'From')
+      }),
+    ).toBe(text.trimEnd().replace('By', 'From') + end)
+})
+
 it('a source inside of another block is refused, never written as an empty text', async () => {
   const wrap = (blocks: JSONContent[]) =>
     blocks.splice(0, 2, { type: 'blockquote', content: [...blocks.slice(0, 2)] })

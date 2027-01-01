@@ -140,7 +140,7 @@ export function sameGaps(a: DecorationSet, b: DecorationSet): boolean {
   const bf = b.find()
   return (
     af.length === bf.length &&
-    af.every((d, i) => d.from === bf[i].from && keyOf(d) === keyOf(bf[i]))
+    af.every((d, i) => d.from === bf[i].from && d.to === bf[i].to && keyOf(d) === keyOf(bf[i]))
   )
 }
 

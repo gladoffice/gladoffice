@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Text columns on the canvas stand as in print: every word on the same page, at the same place
 // (docs/spec/docs-columns.md, Canvas).
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
@@ -47,6 +47,10 @@ const CASES: Record<string, () => [body: string, cuts: number]> = {
     section(paras(SHORT, '<w:bidi/>', '<w:rtl/>'), `${uneven(5600, 2706)}<w:bidi/>`),
     1,
   ],
+  'right-to-left text in left-to-right columns, the first narrow': () => [
+    section(paras(SHORT, '<w:bidi/>', '<w:rtl/>'), uneven(2706, 5600)),
+    1,
+  ],
   'balanced columns above and below text over the whole width': () => [
     section(paras([40]), '<w:cols w:space="720"/>') +
       section(paras([150, 190, 110]), TWO, CONTINUOUS) +
@@ -58,7 +62,7 @@ const CASES: Record<string, () => [body: string, cuts: number]> = {
       paras(LONG.slice(0, 3)) +
         TABLE +
         paras([170, 150], '<w:keepLines/>') +
-        `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${text(8)}</w:t></w:r><w:r><w:br w:type="column"/><w:t>${text(120)}</w:t></w:r></w:p>` +
+        `<w:p><w:r><w:t>${text(8)}</w:t><w:br w:type="column"/><w:t>${text(120)}</w:t></w:r></w:p>` +
         paras(LONG),
       TWO,
     ),
@@ -83,9 +87,27 @@ const onCanvas = (root: Element) => {
       range.setEnd(node, index + word.length)
       const r = range.getBoundingClientRect()
       const page = tops.filter((top) => r.top >= top - 1).length - 1
-      out[word] = [page, Math.round(r.left - paper.left), Math.round(r.top - tops[page]!)]
+      const at = [r.left - paper.left, r.top - tops[page]!, r.width].map(Math.round)
+      out[word] = [page, ...at]
     }
   return out
+}
+/** the words outside the margins or over another word */
+const misplaced = (shown: Record<string, number[]>) => {
+  const all = Object.entries(shown)
+  return all.filter(
+    ([word, [page, x, y, w]]) =>
+      x! < 94 ||
+      x! + w! > 700 ||
+      all.some(
+        ([other, [p, left, top, width]]) =>
+          other !== word &&
+          p === page &&
+          Math.abs(top! - y!) < 6 &&
+          left! < x! + w! - 1 &&
+          x! < left! + width! - 1,
+      ),
+  )
 }
 const inPrint = (body: Element) => {
   const out: Record<string, number[]> = {}
@@ -114,10 +136,79 @@ const inPrint = (body: Element) => {
   return out
 }
 
+const PICTURE =
+  '<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="952500" cy="114300"/>' +
+  '<wp:docPr id="1" name="Dot"/><a:graphic>' +
+  '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr>' +
+  '<pic:cNvPr id="1" name="dot.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/>' +
+  '<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/>' +
+  '<a:ext cx="952500" cy="114300"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+  '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>'
+
+/** How far right of column two the first line in it begins, and the last character of the cut
+ *  paragraph. What stays behind a cut stands below column one, and leaves a hole in that line. */
+const inColumnTwo = (canvas: Locator) =>
+  canvas.evaluate((root) => {
+    const paper = root.getBoundingClientRect()
+    const left = 96 + (4153 + 720) / 15
+    const scale = paper.width / root.offsetWidth
+    const boxes: DOMRect[] = []
+    const range = document.createRange()
+    const walker = document.createTreeWalker(root.querySelector('p')!)
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      if (node instanceof HTMLImageElement && node.className !== 'ProseMirror-separator')
+        boxes.push(node.getBoundingClientRect())
+      else if (node instanceof Text)
+        for (let i = 0; i < node.length; i++) {
+          range.setStart(node, i)
+          range.setEnd(node, i + 1)
+          const box = range.getBoundingClientRect()
+          if (box.width) boxes.push(box)
+        }
+    const from = (box: DOMRect) => Math.round((box.left - paper.left) / scale - left)
+    const there = boxes.filter((box) => from(box) > -20)
+    const top = there.reduce((a, b) => (b.bottom < a.bottom ? b : a))
+    const line = there.filter((box) => box.top < top.bottom && box.bottom > top.top)
+    return { first: Math.min(...line.map(from)), lastIsThere: from(boxes.at(-1)!) >= 0 }
+  })
+const WHOLE = { first: 0, lastIsThere: true }
+
+test('what is typed in a paragraph cut by a column stands in the columns', async ({ page }) => {
+  words = 0
+  const cjk = `<w:p><w:r><w:t>${'永'.repeat(1000)}</w:t></w:r></w:p>`
+  const { docs, canvas } = await open(page, section(cjk, TWO))
+  await expect(canvas.locator('.page-gap-tail').first()).toBeVisible()
+  await expect.poll(() => inColumnTwo(canvas)).toEqual(WHOLE)
+  const settled = async () => {
+    await expect(docs.locator('.editor-scroll[data-layout-pending]')).toHaveCount(0)
+    return inColumnTwo(canvas)
+  }
+  const cut = canvas.locator('p').first()
+  await cut.click()
+  await page.keyboard.press('ControlOrMeta+Home')
+  // one more character, and as many lines as before
+  await page.keyboard.insertText('一')
+  await expect(cut).toContainText('一永')
+  await expect.poll(settled).toEqual(WHOLE)
+  await cut.evaluate((p) => getSelection()!.collapse(p, p.childNodes.length))
+  await page.keyboard.press('End')
+  await page.keyboard.insertText('中')
+  await expect(cut).toContainText('永中')
+  await expect.poll(settled).toEqual(WHOLE)
+})
+
+test('a picture that begins the first line of a later column goes with it', async ({ page }) => {
+  // 100 px wide, so a line of 277 px holds two with their letters, and the next begins with one
+  const body = `<w:p>${`<w:r>${PICTURE}<w:t>x</w:t></w:r>`.repeat(119)}</w:p>`
+  const { canvas } = await open(page, section(body, TWO))
+  await expect(canvas.locator('.page-gap-tail').first()).toBeAttached()
+  await expect.poll(() => inColumnTwo(canvas)).toEqual(WHOLE)
+})
+
 async function open(page: Page, bodyXml: string) {
   await fallbackFileApis(page)
   await page.goto('/')
-  const bytes = await buildDocx({ bodyXml })
+  const bytes = await buildDocx({ bodyXml, withImage: true })
   await dropFile(
     page,
     'Columns.docx',
@@ -196,6 +287,7 @@ for (const [name, make] of Object.entries(CASES))
     words = 0
     const [body, cuts] = make()
     const { docs, canvas } = await open(page, body)
+    await expect(canvas).toContainText(`w${words}`)
     await expect.poll(() => canvas.locator('.page-gap-tail').count()).toBeGreaterThanOrEqual(cuts)
     let shown = await canvas.evaluate(onCanvas)
     await expect
@@ -207,6 +299,7 @@ for (const [name, make] of Object.entries(CASES))
       })
       .toBe(true)
     expect(Object.keys(shown)).toHaveLength(words)
+    expect(misplaced(shown)).toEqual([])
     await canvas.press('ControlOrMeta+p')
     await expect(docs.locator('.pv-page').first()).toBeAttached()
     const off = async () => {

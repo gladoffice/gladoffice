@@ -16,8 +16,13 @@ afterEach(() => {
 })
 
 /** 36 characters, ten in a line; the lines from the third on stand in the second column */
-function press(key: string, from: number, { shiftKey = false, rtl = false } = {}) {
-  const text = (rtl ? 'א' : 'a').repeat(36)
+function press(
+  key: string,
+  from: number,
+  { shiftKey = false, rtl = false, space = -1, hidden = [0, 0] } = {},
+) {
+  const letters = (rtl ? 'א' : 'a').repeat(36)
+  const text = space < 0 ? letters : `${letters.slice(0, space)} ${letters.slice(space + 1)}`
   const editor = new Editor({ extensions: editorExtensions, content: `<p>${text}</p>` })
   const { view } = editor
   try {
@@ -32,7 +37,9 @@ function press(key: string, from: number, { shiftKey = false, rtl = false } = {}
       },
     ])
     Range.prototype.getBoundingClientRect = function () {
-      const i = view.posAtDOM(this.startContainer, this.startOffset) - 1
+      const at = view.posAtDOM(this.startContainer, this.startOffset) - 1
+      if (at >= hidden[0]! && at < hidden[1]!) return new DOMRect()
+      const i = at < hidden[1]! ? at : at - (hidden[1]! - hidden[0]!)
       const column = i % PER_LINE
       const x = (rtl ? PER_LINE - 1 - column : column) * CHAR + (i >= CUT ? 200 : 0)
       return new DOMRect(x, Math.floor(i / PER_LINE) * LINE - (i >= CUT ? 32 : 0), CHAR, LINE)
@@ -60,6 +67,16 @@ describe('Up and Down across a column cut', () => {
     const shiftKey = true
     expect(press('ArrowDown', 13, { shiftKey })).toMatchObject({ head: 23, anchor: 13 })
     expect(press('ArrowUp', 23, { shiftKey })).toMatchObject({ head: 13, anchor: 23 })
+  })
+
+  it('pass over hidden text', () => {
+    expect(press('ArrowDown', 17, { hidden: [22, 26] }).head).toBe(31)
+    expect(press('ArrowDown', 13, { hidden: [20, 22] }).head).toBe(25)
+  })
+
+  it('count a space among right-to-left letters with them', () => {
+    expect(press('ArrowDown', 17, { rtl: true, space: 17 }).head).toBe(27)
+    expect(press('ArrowDown', 17, { rtl: true, space: 27 }).head).toBe(27)
   })
 
   it('leave the lines away from the cut to the browser', () => {

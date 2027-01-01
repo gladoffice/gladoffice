@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'ファイルを準備中…',
   '{done} of {total} files sent': '{total}個中{done}個のファイルを送信済み',
   'Forget token': 'トークンを削除',
+  'The token could not be removed: {error}': 'トークンを削除できませんでした：{error}',
   'Your website is online.': 'ウェブサイトが公開されました。',
   'A new address can take a minute to answer.':
     '新しいアドレスは、応答するまで1分ほどかかる場合があります。',

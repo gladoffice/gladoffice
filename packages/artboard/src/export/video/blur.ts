@@ -14,6 +14,7 @@ import {
   type Mat,
   type PageDraw,
 } from './scene'
+import { shared } from './nest'
 
 /** under this many output px of travel a layer is not blurred */
 const MIN_TRAVEL = 2
@@ -151,7 +152,8 @@ export function blurScene(
     /** the op's move across the shutter, or null: not blurred (drawn as it is) */
     const moveOf = (op: DrawOp): Move | null => {
       if (op.sample !== undefined || op.deep !== undefined) return null
-      if (op.blend || layers.still(draw.page, op.layer)) return null
+      if (op.blend || op.groups?.some((g) => g.blend)) return null
+      if (layers.still(draw.page, op.layer)) return null
       const rect = layers.rect(draw.page, op.layer)
       const m = op.matrix
       if (!rect || Math.abs(m[0] * m[3] - m[1] * m[2]) < 1e-6) return null
@@ -178,13 +180,17 @@ export function blurScene(
       // the ops after it that move the same way (within 1 output px at both ends) join it
       let j = i + 1
       let most = px
+      // (a run that starts inside a group drawn as one ends with it: draw.ts)
+      const within = shared(ops[i - 1], ops[i])
       for (; j < ops.length; j++) {
         const m = moveOf(ops[j]!)
-        if (!m) break
+        if (!m || shared(ops[i], ops[j]) < within) break
         const off = Math.max(apart(m.open, first.open, m.pts), apart(m.close, first.close, m.pts))
         if (off * scale >= 1) break
         most = Math.max(most, apart(m.open, m.close, m.pts) * scale)
       }
+      // and one that started before a group takes all of it or none
+      while (shared(ops[j - 1], ops[j]) > shared(ops[i], ops[j - 1])) j--
       let area = 0
       if (!slides(first.open) || !slides(first.close)) {
         // the copies are resampled: the run's box counts

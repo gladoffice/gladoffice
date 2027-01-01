@@ -32,7 +32,8 @@ const FOREIGN =
 
 const reader = new Marked()
 
-function hasHtml(token: Token): boolean {
+/** HTML, or a brace outside of code: in an expression of MDX the writer would escape signs */
+function hasMarkup(token: Token): boolean {
   if (token.type === 'html') return true
   const inner = [
     ...(('tokens' in token && token.tokens) || []),
@@ -41,12 +42,13 @@ function hasHtml(token: Token): boolean {
       ? [...token.header, ...token.rows.flat()].flatMap((cell) => cell.tokens as Token[])
       : []),
   ]
-  return inner.some(hasHtml)
+  if (inner.length) return inner.some(hasMarkup)
+  return !token.type.startsWith('code') && token.raw.includes('{')
 }
 
 const isSource = (token: Token) =>
   token.type !== 'code' && token.type !== 'space' && token.type !== 'def'
-    ? hasHtml(token) || FOREIGN.test(token.raw)
+    ? hasMarkup(token) || FOREIGN.test(token.raw)
     : token.type === 'def' && token.raw.startsWith('[^')
 
 const BLANK: JSONContent = { type: 'doc', content: [{ type: 'paragraph' }] }
@@ -125,9 +127,10 @@ export async function writeRichText(document: JSONContent, { was }: RichText): P
   if (JSON.stringify(content).includes(`"type":"${SOURCE}"`))
     throw new Error('A source inside of another block has no Markdown.')
   const written = await serializeMarkdown({ ...document, content }, was.blocks)
-  const whole = was.blocks ? written : `${written.trimEnd()}\n`
-  const text = whole.replace(STAND_INS, (_, i: string) => sources[Number(i)] ?? '')
+  const filled = written.replace(STAND_INS, (_, i: string) => sources[Number(i)] ?? '')
   const old = was.text.replace(/\r\n?/g, '\n')
+  const end = old.trim() ? old.slice(old.trimEnd().length) : '\n'
+  const text = was.blocks ? filled : filled.trimEnd() + end
   // a text that was made empty is none, also for a field that is required
   return text.trimEnd() === old.trimEnd() ? was.text : text.trim() && text
 }

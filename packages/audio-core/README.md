@@ -15,6 +15,8 @@ The entries that matter; `package.json` lists them all.
 - `.`: `AudioDoc`, `renderClips`, the effects, `mix`, `peaks`, `resample`, `readWav`,
   `writeWav`, `isWav`, `sniffCodec` and the other sniffers.
 - `./ops`: `AUDIO_OP_NAMES`, `audioOpCatalogBody`, `parseAudioOp`, `applyAudioOps`, `applyAudioOpsSync`.
+- `./score-source`: a `.gladmusic` as a clip's sound (docs/spec/audio.md, Score tracks), with
+  `./score-bytes` (is it a score or a `.gladsound`) and `./recorded` (does a track play as recorded).
 - `./score-sound`: `scoreMeter` and `measureScore`, the sound of a rendered score in figures
   (for `music_check`).
 - `./inspect`: `describeAudio` (for `audio_read`) and `checkAudio` (for `audio_check`).

@@ -671,6 +671,12 @@ takes off all that only a note carries`). The command line reads
   its background recovery copy (once per state: a score already read back is not read
   again, so a Save after a recovery copy costs no second read); a refused recovery copy
   leaves the last one in place (the shell keeps the previous copy when a capture fails).
+  A recovery copy of 100 KB or more is read back in the import Worker (2027-01-01), as reading
+  the fourth movement of Beethoven's Ninth (1.5 MB) back held the page 0.2 to 0.4 s. It is still
+  written on the page (about 0.1 s there): sending the score to a Worker takes as long. A shorter
+  score, a hidden page, which may be gone the next moment, and a page whose Worker fails read it
+  back themselves (`apps/music/tests/import-export.test.ts`: `the recovery copy of a long score is
+read back in the Worker, a short one on the page`).
   A refused Save says "The score was not saved: it would not open again. Undo the last
   change, then save again." (`scoreNotSaved`). Tests
   (`packages/music-core/tests/bar-length-tempo.test.ts`): `music ops a bar length change

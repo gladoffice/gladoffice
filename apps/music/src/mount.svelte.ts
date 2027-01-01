@@ -16,7 +16,6 @@ import {
   parseMusicFile,
   openMusicFile,
   serialize,
-  serializeReadable,
   soundTags,
   type MusicDoc,
 } from '@gladoffice/music-core'
@@ -59,6 +58,17 @@ const FORMAT_NAMES: Record<string, string> = { musicxml: 'MusicXML', mid: 'MIDI'
  * Malformed files).
  */
 const LONG_SCORE = 100 * 1024
+const isLong = (bytes: Uint8Array) => bytes.length >= LONG_SCORE && typeof Worker !== 'undefined'
+
+/** False too where the Worker itself fails: the page then finds out. */
+async function opensInWorker(bytes: Uint8Array): Promise<boolean> {
+  try {
+    await (await import('./import-score')).checkInWorker(bytes)
+    return true
+  } catch {
+    return false
+  }
+}
 
 /** A file name from a score's title, for a score not yet saved. */
 function nameFor(title: string, fallback: string): string {
@@ -120,7 +130,7 @@ export async function mountEditor(
         // a package with samples, and the check of kept sounds, load on use (format-ops.md,
         // Kept instrument sounds)
         packaged = isMusicPackage(original.bytes)
-        const away = original.bytes.length >= LONG_SCORE && typeof Worker !== 'undefined'
+        const away = isLong(original.bytes)
         const opened = packaged
           ? (await import('@gladoffice/music-core/package')).readMusicPackage(original.bytes)
           : away
@@ -627,16 +637,17 @@ export async function mountEditor(
       // leaves the shell's last one in place (format-ops.md, setBar)
       const doc = controller.doc
       let bytes: Uint8Array
-      if (readBack.has(doc)) bytes = serialize(doc)
-      else
-        try {
-          // a song whose sounds were kept in this session never loaded the check on open
-          if (keepsSounds(doc)) await loadVoiceCheck()
-          bytes = serializeReadable(doc)
+      try {
+        bytes = serialize(doc)
+        if (!readBack.has(doc)) {
+          // a hidden page may be gone the next moment, and nobody waits for it
+          const away = options?.background && !document.hidden && isLong(bytes)
+          if (!(away && (await opensInWorker(bytes)))) await openMusicFile(bytes)
           readBack.add(doc)
-        } catch (error) {
-          throw new Error(translate(props.strings, 'scoreNotSaved'), { cause: error })
         }
+      } catch (error) {
+        throw new Error(translate(props.strings, 'scoreNotSaved'), { cause: error })
+      }
       return {
         id: original?.id ?? untitledId,
         name,

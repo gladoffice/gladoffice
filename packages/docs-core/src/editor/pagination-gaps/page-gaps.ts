@@ -238,7 +238,12 @@ export function setPageGaps(
             ),
           )
         decos.push(
-          Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style, dx, dy }),
+          Decoration.inline(
+            from,
+            to,
+            { class: 'page-gap-tail', style },
+            { key: style, dx, dy, inclusiveEnd: isLast },
+          ),
         )
       }
       if (gap.bandOnly) continue

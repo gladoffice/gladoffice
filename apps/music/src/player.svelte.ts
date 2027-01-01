@@ -22,7 +22,7 @@ import { clicksIn, type MetronomeSettings } from './metronome'
 import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
 import { openSound } from '@gladoffice/platform/sound-output'
 import { untilAborted } from '@gladoffice/platform/worker-task'
-import { samePlace, wrapPosition } from './loop'
+import { longLoop, samePlace, wrapPosition, wrapSample, type SampleLoop } from './loop'
 import { PackedSound } from './packed-sound'
 import type { RenderReply, WorkerRequest } from './render-worker'
 import { renderFailed, type MusicMessage } from './strings'
@@ -76,10 +76,11 @@ interface Playback {
   /** the sample the first node starts at, and when (context time) */
   from: number
   at: number
-  /** the sample the scheduled audio ends at */
+  /** the sample the scheduled audio ends at; in a long loop it counts on, round after round */
   end: number
-  /** the loop one looped node goes round */
   loop: LoopRange | null
+  /** set where `loop` plays in parts, as a long piece does, not in one looped node */
+  long: SampleLoop | null
   /** the score shown since `moveTo`: the one that sounds, and the other's time for its own */
   moved?: { from: MusicDoc; place: (seconds: number) => number }
 }
@@ -390,8 +391,9 @@ export class Player {
       const { length, long } = reply
       const channel = () => (long ? new PackedSound(length) : new Float32Array(length))
       // a render as long as the last one is written over it, not beside it: what still plays
-      // is scheduled already, or goes on in the new sound
-      const last = this.track?.left.length === length ? this.track : null
+      // is scheduled already, or goes on in the new sound; but a long loop plays on from the
+      // old one until all of the new is there
+      const last = this.track?.left.length === length && !this.playback?.long ? this.track : null
       this.track = {
         id: reply.id,
         left: last?.left ?? channel(),
@@ -674,28 +676,29 @@ export class Player {
     const inside = !loop || (seconds >= loop.start && seconds < loop.end)
     // empty bars at the end have no samples: a loop over them goes on past the render's
     const loopEnd = loop ? Math.ceil(loop.end * rate) + 1 : 0
-    const last = Math.max(total, loopEnd)
+    const long = longLoop(loop, rate, ONE_BUFFER * track.sampleRate)
+    const last = long ? long.first + long.length - 1 : Math.max(total, loopEnd)
     const from = Math.max(0, Math.min(Math.round((inside ? seconds : loop!.start) * rate), last))
-    // the piece's samples in the first node: all of a short piece, a loop, or the next part
+    // the piece's samples in the first node: all of a short piece, a short loop, or the next part
     let first = 0
     let end = total
-    if (loop && (!oneBuffer(track) || loop.end * rate > total)) {
+    if (long || (!loop && !(track.complete && oneBuffer(track)))) {
+      first = from
+      end = Math.max(from, this.nextEnd(track, from, long))
+    } else if (loop && (!oneBuffer(track) || loop.end * rate > total)) {
       first = Math.floor(loop.start * rate)
       end = loopEnd
-    } else if (!loop && !(track.complete && oneBuffer(track))) {
-      first = from
-      end = Math.max(from, this.nextEnd(track, from))
     }
     const buffer = this.audioBuffer(track, first, end)
     const node = this.node(buffer)
     const skipped = first / track.sampleRate
-    if (loop) {
+    if (loop && !long) {
       node.loop = true
       node.loopStart = loop.start / track.speed - skipped
       node.loopEnd = Math.min(loop.end / track.speed - skipped, buffer.duration)
     }
     node.start(at, (from - first) / track.sampleRate)
-    const playback: Playback = { track, nodes: [node], from, at, end: loop ? total : end, loop }
+    const playback: Playback = { track, nodes: [node], from, at, end, loop, long }
     this.playback = playback
     this.pace = track.speed
     this.watch(playback, node)
@@ -710,8 +713,15 @@ export class Player {
     this.extend(playback)
   }
 
-  /** Where a node from the sample `from` ends: what is ready, a part of a longer piece at most. */
-  private nextEnd(track: Track, from: number): number {
+  /**
+   * Where a node from the sample `from` ends: what is ready, a part of a longer piece at most.
+   * All of a loop is ready before it starts (`canPlay`).
+   */
+  private nextEnd(track: Track, from: number, long: SampleLoop | null): number {
+    if (long) {
+      const left = long.first + long.length - wrapSample(from, long)
+      return from + Math.min(left, PART * track.sampleRate)
+    }
     const ready = this.readyEnd(track, from)
     return oneBuffer(track) ? ready : Math.min(ready, from + PART * track.sampleRate)
   }
@@ -719,18 +729,21 @@ export class Player {
   /** Schedule what is ready after the playback's end right after it, up to `AHEAD` seconds. */
   private extend(playback: Playback): void {
     const now = this.context!.currentTime
-    const { track, from, at, loop } = playback
+    const { track, from, at, loop, long } = playback
+    // one looped node goes on by itself
+    if (loop && !long) return
     for (;;) {
-      const end = this.nextEnd(track, playback.end)
+      const end = this.nextEnd(track, playback.end, long)
       const when = at + (playback.end - from) / track.sampleRate
       // (a count-in comes before `at`)
-      if (loop || end <= playback.end || when > Math.max(now, at) + AHEAD) return
+      if (end <= playback.end || when > Math.max(now, at) + AHEAD) return
       if (when < now + 0.005) {
         // too late to join on: start again from where the audio ran out
-        if (track === this.track) this.start(playback.end / rateOf(track))
+        if (track === this.track) this.start(wrapPosition(playback.end / rateOf(track), loop))
         return
       }
-      const node = this.node(this.audioBuffer(track, playback.end, end))
+      const first = long ? wrapSample(playback.end, long) : playback.end
+      const node = this.node(this.audioBuffer(track, first, first + end - playback.end))
       node.start(when)
       playback.nodes.push(node)
       playback.end = end
@@ -749,7 +762,7 @@ export class Player {
       this.follower?.stop()
       this.stopClicks()
       const total = playback.track.left.length
-      if (playback.end >= total) {
+      if (!playback.loop && playback.end >= total) {
         // the piece ended
         this.playing = false
         this.waiting = false
@@ -758,7 +771,7 @@ export class Player {
         return
       }
       // the audio ran out before the render: wait there, and go on when it arrives
-      const end = playback.end / rateOf(playback.track)
+      const end = wrapPosition(playback.end / rateOf(playback.track), playback.loop)
       this.at = playback.moved ? playback.moved.place(end) : end
       this.playback = null
       this.waiting = true

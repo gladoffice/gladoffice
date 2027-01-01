@@ -279,6 +279,61 @@ it('a long .gladmusic file is checked in the Worker, a short one on the page', a
   }
 })
 
+it('the recovery copy of a long score is read back in the Worker, a short one on the page', async () => {
+  const worker = fakeImportWorker()
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
+  /** an import, as its first recovery copy is written and not the file it came from */
+  const imported = async (long: boolean, spoil?: (doc: ReturnType<typeof score>) => void) => {
+    const doc = score()
+    if (long) doc.extensions = { test: { note: 'long '.repeat(25_000) } }
+    spoil?.(doc)
+    converters.importMidi.mockReturnValue({ doc, report: [], mix: [] })
+    const { handle } = await editor(file('Piece.mid'))
+    worker.urls.length = 0
+    return handle
+  }
+  try {
+    const short = await imported(false)
+    await short.save({ background: true })
+    expect(worker.urls).toEqual([])
+
+    const long = await imported(true)
+    const copy = await long.save({ background: true })
+    expect(worker.urls).toHaveLength(1)
+    expect(copy.bytes).toEqual((await long.save()).bytes)
+    // once for each state of the score
+    await long.save({ background: true })
+    expect(worker.urls).toHaveLength(1)
+
+    // a hidden page may be gone the next moment
+    const behind = await imported(true)
+    hidden.mockReturnValue(true)
+    await behind.save({ background: true })
+    expect(worker.urls).toEqual([])
+    hidden.mockReturnValue(false)
+
+    const spoilt = await imported(true, (doc) => {
+      doc.sections[0]!.bars[0]!.tempoAt = [{ at: 9999, bpm: 90 }]
+    })
+    await expect(spoilt.save({ background: true })).rejects.toThrow(en.scoreNotSaved)
+    expect(worker.urls).toHaveLength(1)
+
+    const alone = await imported(true)
+    vi.stubGlobal(
+      'Worker',
+      class {
+        constructor() {
+          throw new Error('no such file')
+        }
+      },
+    )
+    expect((await alone.save({ background: true })).bytes).toEqual(copy.bytes)
+  } finally {
+    hidden.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})
+
 it('a score opened from .midi exports MIDI as .midi', async () => {
   const { importMidi, exportMidi } =
     await vi.importActual<typeof import('@gladoffice/music-core')>('@gladoffice/music-core')

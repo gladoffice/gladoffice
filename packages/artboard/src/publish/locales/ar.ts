@@ -13,6 +13,7 @@ export default {
   'Preparing the files…': 'جارٍ تحضير الملفات…',
   '{done} of {total} files sent': 'تم إرسال {done} من {total} من الملفات',
   'Forget token': 'نسيان الرمز المميز',
+  'The token could not be removed: {error}': 'تعذّرت إزالة الرمز المميز: {error}',
   'Your website is online.': 'موقعك متاح الآن على الإنترنت.',
   'A new address can take a minute to answer.': 'قد يستغرق العنوان الجديد دقيقة حتى يستجيب.',
   Open: 'فتح',

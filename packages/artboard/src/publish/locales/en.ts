@@ -12,6 +12,7 @@ export const en = {
   'Preparing the files…': 'Preparing the files…',
   '{done} of {total} files sent': '{done} of {total} files sent',
   'Forget token': 'Forget token',
+  'The token could not be removed: {error}': 'The token could not be removed: {error}',
   'Your website is online.': 'Your website is online.',
   'A new address can take a minute to answer.': 'A new address can take a minute to answer.',
   Open: 'Open',
