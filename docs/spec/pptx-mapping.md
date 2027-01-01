@@ -199,7 +199,7 @@ That drops overrides equal to the base and merges runs.
 | Size                         | `fontSize` pt                                                                      | `fontSize` px (`pt * 2`)               | (a)                                                                                                                                                      |
 | Colour                       | `color` (resolved, may carry alpha)                                                | `color`                                | (a). `gradient` text fill gives the mid-stop colour (approx).                                                                                            |
 | Latin and East Asian font    | `fontFamily` (resolved), `latinFamily`, `latinFont`, `eaFont` (E/types.ts:206-227) | `fontFamily` (one family)              | (a) for one family. Use `fontFamily`, which the engine already picked by script. A second family (Latin vs ea) is lost (approx, reported once per deck). |
-| Letter spacing               | `letterSpacing` pt                                                                 | `letterSpacing` em (`pt / fontSizePt`) | (a)                                                                                                                                                      |
+| Letter spacing               | `letterSpacing` pt, else `letterSpacingInherited`                                  | `letterSpacing` em (`pt / fontSizePt`) | (a) `text takes the letter spacing of its list style`                                                                                                    |
 | Super- and subscript         | `baseline` % (E/types.ts:248)                                                      | `baseline`                             | (b). Without it: (c) approx, plain text.                                                                                                                 |
 | Caps                         | `cap` `'all'`, `'small'`                                                           | `textTransform: 'uppercase'`           | (a), on the box or on its runs like any run style (`all caps on part of the text round-trips as cap="all" on those runs`). Small caps are approx.        |
 | Highlight                    | `highlight`                                                                        | run `highlight`                        | (a)                                                                                                                                                      |
@@ -230,6 +230,11 @@ remains in the saved file, and a field in a box saved in place keeps its cached 
 renews when it opens the file. Acceptance: `a moved time field shows and saves its time format`,
 `a date field shows its own format in the Region's language`.
 The format meanings follow the [DrawingML field documentation](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.field).
+
+The arrows and faces PowerPoint's AutoCorrect makes of `-->`, `<=>` or `:)` are Wingdings
+characters (U+F0E0 …). They open as the Unicode ones (→ ⇔ ☺) in the text's font, as most systems
+have no Wingdings; an unedited paragraph is saved with the file's own (`AutoCorrect's arrows open
+as arrows`, 2027-01-01).
 
 **Paragraphs** (`Paragraph`, E/types.ts:299). Schema 3 gives `TextParagraph` its own `align`, `spaceBefore`, `spaceAfter` and `level`, so these import and export per paragraph; the box takes the most common alignment. A soft break keeps the spacing on the outer ends of its pptx paragraph. Line spacing stays per box. First slice: element-level values come from
 paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) fields on
@@ -292,7 +297,9 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 
 The Office fixture `03-shapes-fills-lines.pptx` keeps its EMU line widths and
 compound outlines. Import retains each preset's dash lengths and arrow-end type and
-size; SVG drawing and PPTX saving use those values. Axis-aligned connectors use a
+size; SVG drawing and PPTX saving use those values. A line under 2 pt gets the arrow ends of a
+2 pt one, as in PowerPoint (2027-01-01; `a thin line of a file has the arrow ends of a 2 pt
+line`, `packages/artboard/src/utils/connectors.test.ts`). Axis-aligned connectors use a
 nonzero SVG viewport without moving their endpoints. A freeform keeps
 all its paths; one that PowerPoint only draws (`fill="none"`) stands in the shape's one path there
 and back (`thereAndBack`), so a fill, the file's or one given here, leaves it empty. What a shape's own `a:ln` does not say (its colour, width, dash, corners)
@@ -340,7 +347,9 @@ kept when it is replaced or its slide is duplicated`). Charts and groups have it
   fill (`p:sp` with `a:blipFill`, how LibreOffice writes every graphic of a converted Visio or
   Publisher drawing) is rasterised the same way into the shape's `fillImage`; without the
   callback the fill is lost and reported (`fill.picture`). Acceptance (`fills.test.ts`):
-  `a metafile picture fill is rasterized`.
+  `a metafile picture fill is rasterized`. The CLI's render and its exports that run in the
+  local browser draw these pictures there, with the same function, once the fonts are declared;
+  acceptance (`packages/cli/tests/render.test.ts`): `render draws a metafile picture of a deck`.
 - **Crop:** the artboard model is cover-fit (A/utils/crop.ts:6-20). With
   `srcRect = {l, t, r, b}`, `visW = 1 - l - r`, `visH = 1 - t - b` and
   `a = naturalAspect * visW / visH`, the crop is exact only when `a` is within 1 % of
@@ -521,6 +530,14 @@ existing SVG picture path. Acceptance in `packages/pptx-artboard/tests/chart.tes
 `Office pie labels keep categories, percent format and the authored separator`,
 `Office combo keeps the secondary percent axis`, and
 `Office line markers and fixed column maximum survive import`.
+An editable chart of a file is drawn with the look the file gives it (2027-01-01): title and
+label sizes and weights, hidden axes and axis lines, gap widths, a plot placed by hand. The
+element's `extensions` hold it beside the chart's mark, as the engine's model without its
+data. It holds while the chart's own fields are as imported but for names and values, as the
+save then puts only those into the file's part; after any other change the save writes the
+part anew from the fields, and the chart is drawn from them too. A chart that names no font is
+in the theme's body font. Acceptance: `an imported chart keeps the look of its file until its
+own look changes`.
 The legend follows PowerPoint (2026-11-06): a linear trendline is listed after the series,
 under its own `c:name` or as "Linear (series name)", with a sample of its line; a series
 drawn as markers only shows its marker colour; a top or bottom legend too wide for one row
