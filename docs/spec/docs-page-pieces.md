@@ -175,6 +175,10 @@ the paragraph's first lines and puts the box at the top of the next column
 with such a box beside words. The slicer would have to place the box as a piece that is not cut, with
 the lines above it left behind: about 90 lines, not built (decision 2027-01-01).
 
+**Open, before this is released: the format of the box's text.** In a heading the text of the box takes the
+heading's size and colour (corpus file `6e88c0f7f95b`), which the locked block did not. The box has to
+start from the document's own format again, for every paragraph style, or such paragraphs stay locked.
+
 `apps/docs/tests/box-among-words.test.ts`:
 
 - `a paragraph with a %s text box that is only opened and saved keeps its bytes`
