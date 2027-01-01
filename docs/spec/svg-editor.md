@@ -1044,8 +1044,11 @@ artboard into the view`.
 - **Properties layout:** the Transform section is two equal columns, X and Y, then W and
   H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
   collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
-  never symbols or cut words.
-- **Several layers selected:** an edit changes the one value edited on each layer and
+  never symbols or cut words. In every section a field with a word for its label is a row of its
+  own (a shadow's, a stroke's, a rectangle's and an ellipse's too): two beside each other left no
+  room for the label and the number in most languages.
+- **Several layers selected:** in the Layers list a Shift-click or a Ctrl- or ⌘-click adds a
+  layer to the selection or takes it out. An edit changes the one value edited on each layer and
   keeps each layer's others: a shadow field leaves the other shadow fields, a stroke width,
   dash, cap or join changes only the layers with a stroke (leaving Dash without typing
   sends nothing: `PropertiesPanel.multi.test.ts`, `tabbing out of Dash edits nothing`), and Add shadow or Add stroke
