@@ -244,6 +244,13 @@ reads from the right: one Backspace took the whole phrase off the page. Undo of 
 objects too, also in turned text. Tests: `a letter deleted in a Hebrew word of … takes no other letter with it`,
 `a letter that the page would not have afterwards refuses the edit: …` (the same file).
 
+A letter that the line already has can always be typed again: when neither the font of the text round it nor a
+font at hand has the letter, it is written in the font it stands in on that line, with that font's width, and read
+back like any other (`lineFonts.ts`, 2027-01-01). Only a font with its program in the file is taken. Tests: `a letter
+the line has in a font of the file is typed again in that font, with its width`
+(`apps/pdf/tests/engine/text/undrawable-letters.test.ts`), `letters the line already has stay when a font cannot be
+had` (`apps/pdf/tests/app/typing-while-font-loads.test.ts`).
+
 A letter typed at the end of a line stands where the pen is after the one before it: a full-width
 comma, stop or bracket takes its whole square, not only its ink (`a full-width stop typed into a line
 takes its whole square, not only its ink`, `apps/pdf/tests/engine/cjk.test.ts`).

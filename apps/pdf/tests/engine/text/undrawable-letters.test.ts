@@ -3,7 +3,8 @@
 // (docs/spec/pdf-reading-ui.md).
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { resetFallbackFonts } from '@/engine/fonts/fallback';
+import { ensureFontsForText, resetFallbackFonts } from '@/engine/fonts/fallback';
+import { setFallbackFontSource } from '@/engine/text/config';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { objectsOf } from '@/engine/text/commands/splitObject';
 import { close, open, reopen, runs } from './cov-obj-helpers';
@@ -125,6 +126,34 @@ it.each([
     close(s);
   },
 );
+
+it('a letter the line has in a font of the file is typed again in that font, with its width', async () => {
+  const typed = async (fontAtHand: boolean) => {
+    resetFallbackFonts();
+    setFallbackFontSource({
+      bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
+    });
+    await ensureFontsForText('ś');
+    const first = await open(new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')));
+    const type = (s: typeof first, letters: string) => {
+      const [run] = runs(s);
+      const nextText = `${run!.text}${letters}`;
+      const command = new EditTextCommand({ pageIndex: 0, runId: run!.id, nextText });
+      s.store.dispatch(command);
+      expect(command.refused()).toBe(false);
+    };
+    type(first, 'ś');
+    const s = await reopen(first);
+    close(first);
+    if (!fontAtHand) resetFallbackFonts();
+    type(s, 'xśz');
+    expect(await savedText(s)).toContain('dog.śxśz');
+    const { bounds } = runs(s)[0]!;
+    close(s);
+    return bounds.x + bounds.width;
+  };
+  expect(await typed(false)).toBeCloseTo(await typed(true), 1);
+});
 
 it('Enter in a Hebrew line keeps every letter', async () => {
   const { s, run } = await paragraph();

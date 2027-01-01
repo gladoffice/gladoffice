@@ -323,6 +323,9 @@ it('letters the line already has stay when a font cannot be had', async () => {
   type(focus(0), 'xłśz');
   await answer(null);
   expect(line(0).text).toBe(`${before}xśz`);
+  expect(errorText()).toContain('left out: ł');
+  expect(errorText()).not.toContain('ł ś');
+  expect((await savedText()).replaceAll('\r\n', '\n')).toContain(`${before}xśz`);
 });
 
 it('a box left before the font fails goes back to the text of the document with the message', async () => {

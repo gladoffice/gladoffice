@@ -22,12 +22,14 @@ import {
   planLineOrigins,
   emitRunLines,
 } from '@/engine/text/commands/editTextHelpers';
+import { withLineFonts } from '@/engine/text/commands/lineFonts';
 import { warmOnPageAdvances } from '@/engine/text/commands/pageAdvances';
 import {
   bestFontPtrForText,
   applyParagraphEditPlan,
   applyPartialEditPlan,
   objBoundsLR,
+  objFontPtr,
   planParagraphEdit,
   planPartialEdit,
   recordEdits,
@@ -128,7 +130,8 @@ export class EditTextCommand implements Command {
     let failure: unknown;
     const { journal } = recordEdits(() => {
       try {
-        this.make(doc, page, run);
+        const fonts = present.map((ptr) => objFontPtr(m, ptr)).filter(Boolean);
+        withLineFonts(fonts, () => this.make(doc, page, run));
       } catch (error) {
         failure = error;
       }
