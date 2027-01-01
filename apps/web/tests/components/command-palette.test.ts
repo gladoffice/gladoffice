@@ -110,13 +110,13 @@ it('the command palette offers Website content once a website is known', () => {
   try {
     const shown = ids()
     expect(shown.indexOf('command-page-content')).toBe(homeCategories.length)
-    expect(shown.indexOf('command-page-convert')).toBe(homeCategories.length + 1)
+    expect(shown.indexOf('command-page-tools')).toBe(homeCategories.length + 1)
   } finally {
     removeLocalPref('gladoffice.content.sites')
   }
 })
 
-it('the command palette offers Batch convert', () => {
+it('the command palette offers Tools, Batch convert, every tool and every shortcut', () => {
   stubDialog()
   component = mount(PaletteHarness, { target: document.body })
   flushSync()
@@ -125,7 +125,13 @@ it('the command palette offers Batch convert', () => {
   flushSync()
   // right after the New entries (docs/spec/shell.md, Command palette)
   const ids = view.getAllByRole('option').map((option) => option.id)
-  expect(ids.indexOf('command-page-convert')).toBe(homeCategories.length)
+  expect(ids.slice(homeCategories.length).slice(0, 14)).toEqual(
+    [
+      ...['page-tools', 'page-convert', 'tool-calculator', 'tool-qr', 'tool-zones', 'tool-timer'],
+      ...['tool-dates', 'tool-units', 'tool-text', 'tool-merge-pdf', 'tool-compress-pictures'],
+      ...['tool-remove-background', 'tool-picture-text', 'tool-recording-text'],
+    ].map((id) => `command-${id}`),
+  )
   expect(ids).not.toContain('command-page-viewers')
   const search = view.getByRole('searchbox', { name: 'Type a command' })
   fireEvent.input(search, { target: { value: 'Batch convert' } })

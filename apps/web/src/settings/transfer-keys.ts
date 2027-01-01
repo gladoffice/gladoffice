@@ -32,6 +32,10 @@ export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Ke
     'gladoffice.ui.motion',
     'gladoffice.gitFolder.askNote',
     'gladoffice.content.table',
+    // the Tools page: the units used last, the chosen zones, the timer's sound and notice
+    'gladoffice.tools.units',
+    'gladoffice.tools.zones',
+    'gladoffice.tools.timerOptions',
   ],
   home: ['gladoffice.home.layout'],
   appearance: ['gladoffice.ui.theme', 'gladoffice.ui.language'],
@@ -132,6 +136,9 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'gladoffice.sheets.findHistory',
   'gladoffice.sheets.replaceHistory',
   'shell.starred',
+  // this browser's running timers (tools.md)
+  'gladoffice.tools.countdowns',
+  'gladoffice.tools.stopwatch',
   // caches, the session and one tab's state
   'gladoffice.shell.editorUse',
   'gladoffice-stale-build-reload',
