@@ -341,6 +341,38 @@ export const PROMPT_PL: PromptStrings = {
       profession: 'jedno narzędzie lub jeden produkt danego zawodu',
       'world-contemporary': 'jeden przedmiot z ulic i ekranów tej kultury',
     },
+    craft: {
+      photo:
+        'Niech rusza się obiektyw: powolny najazd, przejazd obok czegoś bliskiego i nieostrego, przeostrzenie z bliży w dal. Zdjęcie, które tylko rośnie, wygląda jak slajd: oddziel motyw od tła i poruszaj nimi z różną prędkością. Dźwięk: samo miejsce (wiatr, ulica, pokój), dłonie na przedmiotach, najwyżej jeden trzask migawki.',
+      print:
+        'Buduj obraz jak prasa: po jednej płaskiej farbie, o włos poza pasowaniem, potem dociśniętej; arkusze unoszą się, obracają i układają w stos pod kamerą patrzącą prosto na papier. Miękkie cienie i poświaty zmieniają farbę w światło: pomiń je, niech kolor pojawia się w całości. Dźwięk: wałek, łupnięcie prasy, szelest i darcie papieru.',
+      'east-asian':
+        'Niech gra pustka: kamera wędruje po niej, jak dłoń rozwija zwój, a mgła, woda lub goły grunt łączą dwa miejsca. Ornament od krawędzi do krawędzi nie daje oku drogi: poruszaj jedną rzeczą na wolnej przestrzeni i niech osiądzie przed cięciem. Dźwięk: jedno szarpnięcie struny lub stuk drewna w ciszy, woda, papier.',
+      painting:
+        'Niech zmianę robi farba: pociągnięcie kładzie kształt, laserunek się rozlewa, jeden kolor wpełza pod sąsiedni; kamera zbliża się do powierzchni, splotu, grzbietu czy połysku. Faktura pełzająca po ruchomym kształcie wygląda jak filtr: przypnij ziarno do podłoża, a pociągnięcia do ich przedmiotu. Dźwięk: włosie, woda, szmatka po powierzchni.',
+      drawing:
+        'Niech znaki powstają tak, jak stawia je ręka (linia, kropka, roztarcie, kleks), główna forma przed szczegółami, kamera blisko miejsca, gdzie padają. Rysunek rysujący się wszędzie naraz wygląda maszynowo: niech prowadzi jedno miejsce. Linia istoty żywej może drżeć z rysunku na rysunek; kartka stoi. Dźwięk: narzędzie na podłożu.',
+      craft:
+        'Przesuwaj elementy jak palcami: suń, składaj, obracaj na zawiasie, odkładaj, z krótką pauzą po puszczeniu; kamera nisko i blisko. Element sunący bez ciężaru wygląda na wklejony: zostaw jedną stałą lampę, z przodu lub z tyłu, która odpowiada na każdy ruch, i niech papier się gniecie, nić napina, glina ugina. Dźwięk: dotykany, składany, stukany materiał.',
+      digital:
+        'Poruszaj według reguły, która buduje obraz: piksele skaczą o całe komórki, znaki zmieniają się w miejscu, kontury wyginają się w punktach, bryły obracają się w jednym stałym świetle. Płynnie obracane lub skalowane piksele i znaki łamią siatkę: rysuj je od nowa w każdym kroku i panoramuj o całe komórki; gdzie indziej kamera może płynąć. Dźwięk: krótkie czyste tony, klik klawiszy, niski szum.',
+      'art-movement':
+        'Wpraw w ruch samą ideę kierunku: płaszczyzny mijają się, kropki zbierają się w formę, wymodelowana postać obraca się w jednym bocznym świetle. Znany obraz pod powolnym zoomem to slajd z muzeum: zbuduj nową scenę z jego rodzaju kształtów i niech działają po kolei. Dźwięk: narzędzie na podłożu oraz jeden instrument lub odgłos epoki.',
+      'world-folk':
+        'Niech wzór powstaje na naszych oczach: rośnie w kolejności tkania, haftu, rzeźbienia lub malowania, kamera idzie po bordiurze, potem odjeżdża na całość. Motyw zniekształcony lub zmieszany z motywem innego regionu traci sens: przesuwaj go w całości i zachowaj symetrię. Dźwięk: krosno, igła, dłuto lub pędzel przy pracy, w tle podwórze.',
+      design:
+        'Poruszaj przez konstrukcję: części suną po osiach układu, zatrzaskują się, dzielą, obracają na prawdziwym przegubie; kamera biegnie prosto wzdłuż krawędzi lub w górę ściany. Gdy rusza się wszystko, ginie porządek: porusz jedną, niech reszta odpowie, i zakończ ujęcie kadrem godnym plakatu. Dźwięk: suche kliknięcia, zasuwka, drewno, szkło lub stal.',
+      animation:
+        'Przechodź z pozy w pozę: mały zamach, szybka zmiana, potem spoczynek, w którym ruszają się tylko oczy, włosy lub tkanina, a tło sunie własnym tempem. Postać wygładzona wszędzie jednakowo jakby unosi się: niech prowadzi ciężar, a luźne części się wloką. Bez postaci znaki skaczą i zmieniają się z klatki na klatkę. Dźwięk: kroki, tkanina, jedno celne uderzenie na kontakt.',
+      genre:
+        'Niech światło buduje nastrój przed przedmiotami: omiata, błyska, migocze lub gaśnie, a motyw odpowiada; kamera odkrywa rzeczy zza krawędzi lub wzdłuż śladu. Wszystkie rekwizyty gatunku naraz to wypożyczalnia kostiumów: jedno ujęcie, jeden trop, reszta poza kadrem. Dźwięk: pokój lub pogoda, potem jeden niewyjaśniony jeszcze odgłos.',
+      literature:
+        'Opowiadaj przez to, co ludzie zostawiają: uchylone drzwi, parę nad filiżanką, gasnącą lampę; kamera idzie od drobnego szczegółu do jego sensu, a cięcie odpowiada na pytanie lub je odwleka. Obraz powtarzający słowa obok nic nie dodaje: pokaż chwilę przed nimi lub po nich. Dźwięk: kartka, pióro, kroki w sąsiednim pokoju, potem cisza.',
+      profession:
+        'Pokaż pracę w prawdziwej kolejności: narzędzie chwyta, robi jedną dokładną rzecz, a efekt zostaje w kadrze; kamera idzie od warsztatu do punktu styku i z powrotem. Uściski dłoni i latające ikony pasują do każdej branży: filmuj gest właściwy tylko temu zawodowi, w świetle jego miejsca pracy. Dźwięk: to narzędzie na materiale, pracujące pomieszczenie.',
+      'world-contemporary':
+        'Poruszaj się jak to miejsce: szyld zapala się po kawałku, malowana tablica przejeżdża, roleta idzie w górę, ktoś przykleja z klapsem etykietę; kamera przechodzi na wysokości oczu i zatrzymuje się przy jednej rzeczy. Stos symboli narodowych to stoisko z pamiątkami: wybierz codzienny przedmiot, niech barwy i zużycie mówią o miejscu. Dźwięk: ruch uliczny, głosy, radio w środku.',
+    },
   },
   check: {
     strongest:

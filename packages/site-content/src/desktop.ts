@@ -62,7 +62,10 @@ export async function desktopStore(
       return await ask<T>(command, { id, ...args }, body)
     } catch (error) {
       if (!/this repository is not open/.test(String(error))) throw error
-      id = (await ask<OpenedContent>('content_open', { repository, branch })).id
+      const again = await ask<OpenedContent>('content_open', { repository, branch })
+      // another repository has the name by now
+      if (again.number !== number) throw new PublishError('repository')
+      id = again.id
       return ask<T>(command, { id, ...args }, body)
     }
   }

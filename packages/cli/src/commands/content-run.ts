@@ -11,7 +11,6 @@ import {
   type SiteConfig,
 } from '@gladoffice/site-content/config'
 import {
-  BODY,
   DataError,
   localNow,
   newValues,
@@ -27,6 +26,7 @@ import {
   shownValue,
   unhidden,
 } from '@gladoffice/site-content/files'
+import { NotChangeable, withGiven } from '@gladoffice/site-content/given'
 import { columnsOf, listedFile, rowsOf, searchRows, sortRows } from '@gladoffice/site-content/list'
 import {
   ContentConflict,
@@ -187,21 +187,20 @@ async function read(call: Call): Promise<CommandResult> {
 }
 
 /** `given` over what the file has; a field that cannot be changed here is refused */
-function merged(given: Data, was: Data, { fields }: Content): Data {
-  const known = new Map(fields.map((field) => [field.name, field]))
-  for (const name of Object.keys(given)) {
-    const field = known.get(name)
-    if (!field && !(name === BODY && !fields.length))
-      throw refused(
-        'unknown_field',
-        `there is no field ${name}`,
-        `use: ${[...known.keys()].join(', ') || BODY}`,
-      )
-    if (field?.readonly || field?.type === 'other')
-      throw refused('unsupported', `the field ${name} cannot be changed here`)
+function merged<T extends Data | unknown[]>(given: T, was: unknown, content: Content): T | Data {
+  try {
+    return withGiven(given, was, content)
+  } catch (error) {
+    if (!(error instanceof NotChangeable)) throw error
+    const { at, known } = error
+    throw known
+      ? refused('unknown_field', `there is no field ${at}`, `use: ${known.join(', ')}`)
+      : refused(
+          'unsupported',
+          `the field ${at} cannot be changed here`,
+          'leave it out; in an item of a list give it as `content read --json` shows it',
+        )
   }
-  const all: Data = { ...was, ...given }
-  return BODY in all ? { ...all, [BODY]: all[BODY] ?? '' } : all
 }
 
 async function write(call: Call): Promise<CommandResult> {
@@ -247,6 +246,7 @@ async function write(call: Call): Promise<CommandResult> {
   if (content.type === 'file' && content.list) {
     if (!Array.isArray(given)) throw usage('--values is not a list, as the file is')
     const before: unknown[] = Array.isArray(was) ? was : []
+    merged(given, before, content)
     problems = given.flatMap((item, i) =>
       problemsIn(content.fields, item, before[i], content.locales).map((each) => ({
         ...each,
@@ -256,7 +256,7 @@ async function write(call: Call): Promise<CommandResult> {
   } else {
     if (!isObject(given)) throw usage('--values is not a JSON object')
     const old = was as Data | undefined
-    const all = merged(given, old ?? newValues(content.fields, now), content)
+    const all: Data = merged(given, old ?? newValues(content.fields, now), content)
     problems = problemsIn(content.fields, all, old, content.locales)
     values = withoutEmpty(all, old, content.fields)
   }

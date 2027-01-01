@@ -10,8 +10,8 @@ writing are `@gladoffice/docx-engine`'s.
 
 ## API
 
-Exports `.`, `./diagrams`, `./off-thread`, `./html-code`, `./line-starts`, `./math-syntax`,
-`./math-tokens`:
+Exports `.`, `./diagrams`, `./off-thread`, `./html-code`, `./markdown-escape`, `./line-starts`,
+`./math-syntax`, `./math-tokens`, `./editor`:
 
 - `markdownToDocx`, `markdownToHtml`, `htmlToMarkdown`, `parseMarkdown`, `serializeMarkdown`,
   `renderMathInHtml` (MathML into the equations of an HTML file).

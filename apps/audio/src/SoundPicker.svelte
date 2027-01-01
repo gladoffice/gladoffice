@@ -7,7 +7,7 @@
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { COMMON_SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
   import { sfxInfo } from '@gladoffice/music-core/sfx-list'
-  import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
+  import { soundLabelsIn } from '@gladoffice/music-library/sound/label-names'
   import type { AudioController } from './controller.svelte'
 
   /**

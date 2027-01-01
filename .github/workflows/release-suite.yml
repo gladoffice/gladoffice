@@ -775,22 +775,26 @@ jobs:
           retention-days: 90
           if-no-files-found: error
           overwrite: true
-      # the built-site tests skip without a build; here they must run (docs/testing/ci.md)
-      - name: Built style site tests
-        env:
-          GLADOFFICE_STYLES_SITE_BUILT: '1'
-        working-directory: apps/styles-site
-        run: bunx vitest run tests/build.test.ts
-      # the fonts from the site's own origin, the links to pages not written yet as text
+      # the three builds come before every test: a red test must not leave a later one without
+      # its site. The fonts from the site's own origin, the links to pages not written yet as text
       # (e2e/styles-site/help.config.ts)
       - name: Build the Help site
         env:
           GLADOFFICE_HELP_ALLOW_MISSING: '1'
         run: node apps/styles-site/scripts/build-help.mjs --local-assets
       - name: Build the developer docs
+        id: built
         run: node apps/styles-site/scripts/build-docs.mjs
+      # the built-site tests skip without a build; here they must run (docs/testing/ci.md)
+      - name: Built style site tests
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        env:
+          GLADOFFICE_STYLES_SITE_BUILT: '1'
+        working-directory: apps/styles-site
+        run: bunx vitest run tests/build.test.ts
       # each config serves its folder itself: dist-styles/ on 4263, dist-help/ on 4900
       - name: Style site round trips
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-styles
           PLAYWRIGHT_HTML_OPEN: never
@@ -798,7 +802,7 @@ jobs:
           bunx playwright test -c e2e/styles-site/playwright.config.ts --reporter=list,html
           --global-timeout=3600000
       - name: Help site round trips
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-help
           PLAYWRIGHT_HTML_OPEN: never
@@ -807,14 +811,14 @@ jobs:
           --global-timeout=1800000
       # axe-core, the keyboard and 320 px on one page of every type (docs/spec/accessibility.md, The sites)
       - name: Accessibility of the sites
-        if: ${{ !cancelled() && inputs.level != 'lite' }}
+        if: ${{ !cancelled() && steps.built.outcome == 'success' && inputs.level != 'lite' }}
         env:
           GLADOFFICE_A11Y_REPORT: ${{ github.workspace }}/a11y-sites.json
         run: >-
           bun run check:a11y-sites --project=styles --project=help --project=docs
           --global-timeout=5400000
       - name: Lighthouse on the site pages
-        if: ${{ !cancelled() && inputs.level != 'lite' }}
+        if: ${{ !cancelled() && steps.built.outcome == 'success' && inputs.level != 'lite' }}
         shell: bash
         run: |
           node tools/serve-static.mjs dist-styles 4263 --pages > servers.log 2>&1 &

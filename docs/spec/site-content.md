@@ -382,13 +382,13 @@ and needs the token always. A folder of 500 posts costs:
 | 500 texts, a hundred at a time (GraphQL) | 5        |
 | **the list with its titles**             | **10**   |
 | an entry that is opened                  | 0        |
-| a save (3 to read again, 3 to commit)    | 6        |
+| a save (4 to read again, 3 to commit)    | 7        |
 | each new picture of a save               | 1        |
 | the repositories a token opens           | 1        |
 | a look at the build of a save            | 1 or 2   |
 
 GitHub allows 5,000 REST requests an hour, and 5,000 points of GraphQL counted apart. Texts are kept by
-git's name of their content. A list reads the files' names again each time it opens (3 requests more, the first time too), and asks only
+git's name of their content. A list reads the files' names again each time it opens (4 requests more, the first time too), and asks only
 for the texts that changed. The titles come in parts of a hundred; until then a row is a grey shape.
 
 - GitHub cuts long texts in GraphQL and mends broken ones. A text counts only when git's hash of it is the
@@ -400,6 +400,13 @@ for the texts that changed. The titles come in parts of a hundred; until then a 
 **A save** is one commit with the entry, its pictures and, for a rename, the old file's removal. The branch
 is read again first. Commits of others stay. If one of them touched a file of this save, nothing is sent,
 and `ContentConflict` has the text that is there now; the person decides (1). A branch is never forced.
+A save whose answer was lost may be sent again: a file that is there as it should be is no conflict, and one
+that should go and is gone is none only when everything else of the save is there too. Else another person
+took it away or renamed it.
+
+An opened repository is that of GitHub's number. The number is asked for again with each later look at the branch, so before each save
+(one request); when another repository has the name by now, nothing is read or saved (`repository`), and what was typed stays. In the
+desktop app the agreement to save goes by the number too.
 
 **The token** is Publish's: in the web app memory, or with Remember the browser's storage.
 
@@ -447,6 +454,10 @@ now, not the one the draft began from.
 The repository goes by GitHub's number of it (`id`), which stays when it is renamed or moves to another account; by
 its name only where GitHub gives none.
 
+Two tabs may have the same entry open, and the draft is that of the tab that wrote last. A save, Discard and a rename
+remove only what their own tab wrote or opened last (`removeOwn`): a newer draft of another tab stays, and
+opens as a conflict.
+
 A rename takes along the drafts of the entry, those of a language that has no file yet, and those of new entries that
 are a copy of it. The list marks the first two, and has every other draft of the collection as a row of its own: those of new entries,
 which their address names (`draft`), and those whose file is gone.
@@ -472,6 +483,10 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
   whole list. Without a path, `--collection` names the new entry. It is checked as in 3, and a
   field no one knows, a read-only one or one of another kind is refused. `--base <sha>` refuses a file that
   changed since it was read (`stale`), `--message` is the commit's, `--dry-run` prints the file only.
+  All of this holds at every depth (`withGiven`, `given.ts`): a field of a group and a language of a field are
+  changed alone, and a read-only value inside a group stays or is refused. A list is given as a whole: its items
+  have their read-only values as `read --json` shows them, in any order, and an item that leaves them out while
+  they are in no other item is refused. A value that is as in the file is never refused.
 
 - `init <owner/name>`: the proposal of 11 for a repository without `.pages.yml`, and the commit of it.
   `--collection posts,authors` names what is taken, else what the screen has ticked; `--dry-run` prints the
@@ -528,7 +543,8 @@ the choice.
 would otherwise take out the keys that are not named. `{{ }}` and `{% %}` are named in `options.preserve` for its editor.
 
 **Media**: the pictures the samples name are looked for among the files; the pair of folder and address that most
-of them have is `input` and `output` (`src/assets` and `../../assets` too). Without any, a folder such as `images` in
+of them have is `input` and `output` (`src/assets` and `../../assets` too). Where the repository has several Astro or
+Hugo projects, an article's pictures are looked for in its own (`projectAt`) alone; of two that fit as well, the one nearer to the article counts. Without any such picture, a folder such as `images` in
 `public`, `static` or the root.
 
 **The names of new files** follow most of the old ones: a date before the name, a folder with `index.md`, folders
@@ -598,6 +614,7 @@ they brought. Each article was read and written back the same, and with one fiel
 - `MDX with components and HTML are edited as text`
 - `what cannot be edited is named with the reason`
 - `the media folder is found from the addresses in the articles`
+- `the media folder is that of the articles’ own project among several`
 - `one request for at most 40 texts`
 - `the file is read back without a problem, and has the chosen names`
 
@@ -629,6 +646,7 @@ they brought. Each article was read and written back the same, and with one fiel
 - `no new article of a Hugo project is called index or a number alone`
 - `a path that would hide other articles of a Hugo project gets another name`
 - `a translation lies where the configuration says, and is read back`
+- `languages in folders beside the entry are found in a collection at the root too`
 - `a picture’s address and its file are found from each other`
 - `a new picture gets a free name, and one the library does not take is refused`
 - `a name keeps the letters of its script and fits a file system`
@@ -648,6 +666,8 @@ they brought. Each article was read and written back the same, and with one fiel
 - `a rename is one commit, and a deleted entry is gone`
 - `another person’s change of another entry stays, and of the same one stops the save`
 - `an entry deleted meanwhile, and a new one whose name was taken, are conflicts too`
+- `a rename of an entry another person renamed meanwhile is a conflict, and one sent twice is none`
+- `a repository that took the name of the opened one gets nothing`
 - `a slow look at the repository during a save hides no change of another person`
 - `a list that is read again during a save does not forget what was saved`
 - `a file that is no text is not taken for a missing one`
@@ -657,6 +677,7 @@ they brought. Each article was read and written back the same, and with one fiel
 
 - `a draft survives closing the tab, and a save removes it`
 - `closing the page writes what still waits, and a save forgets it`
+- `a save leaves the newer draft of another tab, and removes what its own tab wrote`
 - `each branch and repository has its own drafts`
 - `a draft that cannot be kept is said`
 
@@ -677,6 +698,7 @@ they brought. Each article was read and written back the same, and with one fiel
 
 - `the desktop app saves through its main process, and the page never gets the token`
 - `a person agrees to the first save to a repository, once until the app closes`
+- `a repository that took the name of an agreed one is asked about, and gets nothing of the open one`
 - `a conflict reaches the page with the text that is there`
 - `a new .pages.yml is saved, and one that is there is never written over`
 - `what the page may not ask is refused, and offline nothing leaves`
@@ -694,6 +716,7 @@ served`.
 - `a path that Hugo takes for the whole folder is refused, with the one to use`
 - `--dry-run shows the file and commits nothing`
 - `what cannot be written is refused, and nothing is committed`
+- `a field inside a group is changed alone, and what cannot be changed stays at every depth`
 - `a repository without .pages.yml, and no token, are named`
 - `init shows what it found, writes it once, and never over a .pages.yml`
 
@@ -725,6 +748,7 @@ served`.
 - `a link goes to the website or the mailbox that was typed, and without marked words its address is the text`
 - `a save without a connection is said once, offers no report, and is unsaid by the next one`
 - `a draft another tab wrote meanwhile stays when this tab only looked`
+- `a save to a repository that took the name of the open one is refused, and nothing typed is lost`
 - `a file that is a list stays one, whatever its fields are called`
 - `a new entry keeps the file name that was typed, and opens as the saved one while its save runs`
 - `a draft mark that is required is said for an article that is published at once`

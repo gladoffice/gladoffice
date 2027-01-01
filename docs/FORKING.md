@@ -39,7 +39,7 @@ that pull in the most others: if nothing you keep imports it any more, those go 
 
 | Part                       | Other packages | What brings the most                                | Data and built files                                                                                                           |
 | -------------------------- | -------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/audio`               | 44             | artboard (+24), ai-web (+4), apps/scene3d (+2)      | fonts, models, tts, stt, inpaint, colorize, denoise, larger, music-scores, geo, dict, xlsx-wasm                                |
+| `apps/audio`               | 19             | ui (+4)                                             | tts, stt, inpaint, colorize, denoise, larger, music-scores                                                                     |
 | `apps/code`                | 19             | markdown-docx (+3)                                  | fonts, dict                                                                                                                    |
 | `apps/desktop`             | 73             | apps/web (+51), apps/svg (+2), ai-web (+2)          | img, fonts, models, svg-library, tts, stt, inpaint, colorize, denoise, larger, motion, music-scores, geo, dict, pdf, xlsx-wasm |
 | `apps/docs`                | 55             | artboard (+9), apps/svg (+3), ai-web (+3)           | img, fonts, models, svg-library, tts, stt, inpaint, colorize, denoise, larger, motion, music-scores, geo, dict, xlsx-wasm      |

@@ -530,7 +530,7 @@ export function audioEffectOpeningErrors(preload) {
  * (config/shared-helpers.ts, oggOpus and audioFlac; audio.md, Budgets).
  */
 export function audioOfflineErrors(preload, report) {
-  // the artboard's sound labels are Audio's too (artboard/src/sound)
+  // the artboard's strings-in shares the chunk of the sounds' names (config/shared-helpers.ts)
   const foreign =
     /(?:^|\/)(?:node_modules\/three\/|packages\/image-editor\/|packages\/artboard\/src\/(?:export|components)\/)/
   return (preload.editors?.audio ?? []).flatMap((file) => {

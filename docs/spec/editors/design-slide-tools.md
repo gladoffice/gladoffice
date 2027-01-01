@@ -474,6 +474,7 @@ the Video editor's work: no second timeline, no talk editor.
   - Only what is played changes, never the recording: Undo brings the slide back with its words, and they stay in the
     .glad file until the talk is recorded again or deleted.
   - Words belong to the slide on show while they were said: a sentence that ran on over the change is cut there.
+    The camera's last picture of a deleted slide does not stand on the next one until its own begins.
   - A hidden slide is not deleted: what was said on it is played in the video, and PowerPoint skips it with its slide.
   - A slide moved keeps its words. One cut and pasted is a new slide with an id of its own, as a copy is, so its
     words do not come back with it; Undo of the cut does bring them.
@@ -536,7 +537,7 @@ they were clicked on, and stand still between`, `a click that jumped to the paus
 came before it at once`, `come back to, it stands at its end`, (`components/show/slide-clock.test.ts`)
   `a talk hears each stop and each start once, whatever is gone back to`, `a build never clicked in is not there`, `a slide
 come back to stands finished`, (a slide deleted since goes with what was said on it) `in the middle`, `the first, shown twice`,
-  `the last`, `all but one`, `none is left`, `Undo brings the words back; a slide cut and pasted is a new one, without them`, `a very
+  `the last`, `all but one`, `none is left`, `its last camera picture does not stand on the next slide`, `Undo brings the words back; a slide cut and pasted is a new one, without them`, `a very
 short visit is skipped and a very long one is split`, `the pen draws as it was drawn and goes
 when it was erased`, `the laser's dot is where it pointed`; (`export/glad-files.test.ts`) `a recorded
 talk survives a save and a malformed one is dropped`; (`components/show/talk.test.ts`) `the show's

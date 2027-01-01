@@ -17,7 +17,8 @@ The entries that matter; `package.json` lists them all (each format's reader and
   `{ blob, width, height }` on Apply, `null` on Cancel, Escape or abort.
 - `./shell`: the Image kind's `mountEditor` (the editor contract of `@gladoffice/platform`).
 - `./codec`: the codecs without the editor (`decode`, `encodeAs`, `resizePixels`, `PICTURE_FORMATS`).
-- `./batch`: `openBatch`, batch convert opened from the Other viewers page. `./batch/recipe` and
+- `./batch`: `convertPictures`, `BATCH_TARGETS`, `plannedSize`: the pictures of Home's Convert
+  page, converted, resized and compressed. `./batch/recipe` and
   `./batch/recipe-file`: the picture steps of a batch recipe, for the page and the CLI.
 - `./ocr-read`, `./ocr-engine`, `./ocr-area`, `./ocr-lines`, `./ocr-fonts`, `./agent/ocr`: Recognize
   text (docs/spec/image-editor.md, Recognize text), for the editor, its agent and the CLI.

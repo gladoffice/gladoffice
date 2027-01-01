@@ -43,7 +43,7 @@ export function localeOf(path: string, content: Placed): { path: string; code?: 
       bare = folder + stem.slice(0, -(separator + code).length) + extension
     else if (at === 'prefix' && stem.startsWith(code + separator))
       bare = folder + stem.slice((code + separator).length) + extension
-    else if (at === 'parent' && folder.endsWith(`/${code}/`))
+    else if (at === 'parent' && `/${folder}`.endsWith(`/${code}/`))
       bare = folder.slice(0, -code.length - 1) + stem + extension
     else if (at === 'root' || at === 'collection' || at === 'custom') {
       const before = at === 'root' ? '' : at === 'custom' ? after : content.path

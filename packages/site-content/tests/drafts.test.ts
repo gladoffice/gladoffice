@@ -48,6 +48,29 @@ it('closing the page writes what still waits, and a save forgets it', async () =
   expect(await drafts.all()).toEqual([])
 })
 
+it('a save leaves the newer draft of another tab, and removes what its own tab wrote', async () => {
+  const storage = new MemoryStorage()
+  const [a, b] = ['', ''].map(() => draftsOf(storage, 'ada/bakery', 'main')) as [
+    ReturnType<typeof draftsOf>,
+    ReturnType<typeof draftsOf>,
+  ]
+  a.keep(draft({ at: 1 }), never)
+  await a.flush()
+  b.keep(draft({ at: 2, values: { title: 'Newer' } }), never)
+  await b.flush()
+  // also when A typed once more and that was not written yet
+  a.keep(draft({ at: 3 }), never)
+  expect(await a.removeOwn('posts/a.md')).toBe(false)
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(await a.all()).toEqual([draft({ at: 2, values: { title: 'Newer' } })])
+  // what a form was opened with is its own, and so is the older one below what still waits
+  expect(await a.get('posts/a.md')).toMatchObject({ at: 2 })
+  a.keep(draft({ at: 4 }), never)
+  expect(await a.removeOwn('posts/a.md')).toBe(true)
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(await a.all()).toEqual([])
+})
+
 it('each branch and repository has its own drafts', async () => {
   const storage = new MemoryStorage()
   const main = draftsOf(storage, 'ada/bakery', 'main')

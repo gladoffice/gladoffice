@@ -11,18 +11,43 @@ export const textWidth = (text: string) =>
 /** about what a results page shows of a description before it cuts it */
 export const SHOWN_WIDTH = 170
 
-/** The sentences of `text` that a results page shows whole, at least the first. */
-export function metaDescription(text: string, lang: string): string {
-  let out = ''
+/** the site's languages that write an ordinal with a full stop ("des 19. Jahrhunderts"), which
+ * the segmenter takes for a sentence's end before a capital */
+const DOTTED_ORDINALS = ['de', 'cs', 'pl']
+const ENDS_IN_ORDINAL = /(?<!\d)\d{1,2}\.\s+$/
+
+function sentences(text: string, lang: string): string[] {
+  const out: string[] = []
   for (const { segment } of new Intl.Segmenter(lang, { granularity: 'sentence' }).segment(text)) {
-    if (out && textWidth((out + segment).trim()) > SHOWN_WIDTH) break
-    out += segment
+    if (DOTTED_ORDINALS.includes(lang) && ENDS_IN_ORDINAL.test(out.at(-1) ?? ''))
+      out[out.length - 1] += segment
+    else out.push(segment)
   }
+  return out
+}
+
+/** `text` and `note` as a sentence after it, with the full stop the text's language writes */
+export function withNote(text: string, note: string): string {
+  if (!note) return text
+  if (text.endsWith('。')) return `${text}${note}。`
+  return `${text} ${note}${text.endsWith('।') ? '।' : '.'}`
+}
+
+/** The sentences of `text` that a results page shows whole, at least the first, then `note`
+ * (a list's page number), which is never cut: without it a list's pages read alike. */
+export function metaDescription(text: string, lang: string, note = ''): string {
+  const width = (part: string) => textWidth(withNote(part.trim(), note))
+  let out = ''
+  for (const sentence of sentences(text, lang)) {
+    if (out && width(out + sentence) > SHOWN_WIDTH) break
+    out += sentence
+  }
+  out = out.trim()
   // Thai writes no full stop, so a whole text may be one sentence: cut at its phrases' spaces
-  if (lang === 'th' && textWidth(out.trim()) > SHOWN_WIDTH) {
-    const phrases = out.trim().split(/\s+/)
-    while (phrases.length > 1 && textWidth(phrases.join(' ')) >= SHOWN_WIDTH) phrases.pop()
-    return `${phrases.join(' ')}…`
+  if (lang === 'th' && width(out) > SHOWN_WIDTH) {
+    const phrases = out.split(/\s+/)
+    while (phrases.length > 1 && width(phrases.join(' ')) >= SHOWN_WIDTH) phrases.pop()
+    out = `${phrases.join(' ')}…`
   }
-  return out.trim()
+  return withNote(out, note)
 }

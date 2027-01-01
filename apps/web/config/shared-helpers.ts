@@ -188,7 +188,11 @@ export function editorControlChunk(path: string): string | undefined {
     return 'shape-path'
   // The Design editor's strings for another editor (svg-editor.md, Basic shapes) stay in the
   // chunk of their first user, Audio's sound names, as one chunk before they were shared.
-  if (/\/packages\/artboard\/src\/(?:i18n\/strings-in|sound\/label-names)\.ts$/.test(path))
+  if (
+    /\/packages\/(?:artboard\/src\/i18n\/strings-in|music-library\/src\/sound\/label-names)\.ts$/.test(
+      path,
+    )
+  )
     return 'label-names'
   // The passphrase dialog of a sealed AI key (ai.md, Encrypt the API key with a passphrase,
   // about 2.4 KB) joins the settings chunk that loads it on use, not a chunk of its own.
