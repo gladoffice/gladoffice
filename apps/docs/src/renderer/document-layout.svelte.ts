@@ -44,6 +44,7 @@ import {
   sectionFirstPages,
   type SliceOutputs,
   sliceWithLineSplit,
+  foldSectionLeads,
   sectionGeoms,
   markPagesBefore,
   pageNumbers,
@@ -636,6 +637,7 @@ export function createDocumentLayout(
         const live = hf.hfSections
         const ends = hf.sectionEnds(live.length)
         const { blocks, totalHeight } = measureBlocks(pm, origin, factor, ends)
+        foldSectionLeads(blocks, live)
         let s: PageSlice[]
         // same row-split mode as the canvas pass, or TOC page numbers drift
         const splitOut: SliceOutputs = { rowSplits: [] }

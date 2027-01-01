@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_SECTION, type SectionInfo } from '@gladoffice/docx-engine'
 import {
   anchorBoxLift,
   computeSectionedSlicesF2,
+  foldSectionLeads,
   measureBlocks,
 } from '@gladoffice/docs-core/pagination'
 import { hoistWindow, pinnedCloneCss } from '../src/renderer/pagination-preview-model'
@@ -167,6 +169,31 @@ describe('anchorBoxLift', () => {
     expect(anchorBoxLift(1200, 2300, 1000, 1900)).toBe(-200)
   })
 })
+
+it.each(['nextPage', 'continuous'] as const)(
+  'the space before a paragraph that begins a page with its section is its own (%s)',
+  (startType) => {
+    const pm = document.createElement('div')
+    document.body.append(pm)
+    for (const [top, margin] of [
+      [0, 0],
+      [45, 15],
+    ]) {
+      const el = pm.appendChild(document.createElement('p'))
+      el.textContent = 'text'
+      el.style.marginTop = `${margin}px`
+      el.getBoundingClientRect = () => rectOf(top!, 20)
+    }
+    const { blocks } = measureBlocks(pm, 0, 1, new Set([pm.firstChild]))
+    const section = { startType, settings: DEFAULT_SECTION, sectPrXml: '' } as SectionInfo
+    foldSectionLeads(blocks, [section, section])
+    const own = startType === 'nextPage'
+    expect(blocks[0]).toMatchObject({ height: own ? 30 : 45, spaceAfterPx: own ? 10 : 25 })
+    expect(blocks[1]).toMatchObject({ top: own ? 30 : 45, height: own ? 35 : 20 })
+    expect(blocks[1]!.spaceBeforePx ?? 0).toBe(own ? 15 : 0)
+    pm.remove()
+  },
+)
 
 describe('measureBlocks — first-block lead fold', () => {
   it('records the folded lead so the slot top can be recovered', () => {
