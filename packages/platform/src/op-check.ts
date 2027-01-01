@@ -122,6 +122,35 @@ export function closestField(key: string, allowed: readonly string[]): string | 
   )
 }
 
+/** verbs agents reach for, as the catalogues name them (docs/spec/agent-editors.md, unknown_op) */
+const VERB_ALIASES: Record<string, string> = {
+  remove: 'delete',
+  copy: 'duplicate',
+  new: 'add',
+  insert: 'add',
+  create: 'add',
+  change: 'set',
+  update: 'set',
+}
+
+/** The op an unknown name stands for: `removeTrack` → `deleteTrack`, `addSlide` → `addBlankSlide`. */
+export function closestOp(op: string, supported: readonly string[]): string | undefined {
+  const [, verb = '', rest = ''] = /^([a-z]+)([A-Z]\w*)$/.exec(op) ?? []
+  const synonym = VERB_ALIASES[verb] ? VERB_ALIASES[verb] + rest : undefined
+  // before the spelling: removeTrack is two letters from moveTrack
+  if (synonym && supported.includes(synonym)) return synonym
+  return (
+    didYouMean(op, supported) ??
+    (synonym ? didYouMean(synonym, supported) : undefined) ??
+    (verb
+      ? supported.find((n) => n.startsWith(VERB_ALIASES[verb] ?? verb) && n.endsWith(rest))
+      : undefined) ??
+    // a shortened name (setHeading) is a prefix of the real one (setHeadingLevel); last, or
+    // addSlide would be addSlideWithLayout
+    closestField(op, supported)
+  )
+}
+
 /** The one wording of an unknown field in every domain; `path` is the nested field's parent. */
 export function unknownFieldMessage(field: string, allowed: readonly string[], path = ''): string {
   const at = path ? `${path}.` : ''

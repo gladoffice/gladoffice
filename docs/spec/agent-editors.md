@@ -268,7 +268,9 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
   The CLI validates every op server-side as before: an unknown op name is the structured
   `unknown_op` failure with `did_you_mean` and the supported names, never a client-side
-  schema refusal. Where spelling distance finds nothing, a verb synonym (`remove` →
+  schema refusal. An op that the verb's synonym names exactly comes first (`removeTrack` →
+  `deleteTrack`, not `moveTrack`: `closestOp`, in every domain; agent trial, 2027-01-01). Where
+  spelling distance finds nothing, a verb synonym (`remove` →
   `delete`, `copy` → `duplicate`, `new`, `insert` and `create` → `add`, `change` and
   `update` → `set`) and then an op with that verb and the same ending are tried (`addSlide` →
   `addBlankSlide`; second trial, 2026-12-11; `unknown_op suggests an op of the same verb
