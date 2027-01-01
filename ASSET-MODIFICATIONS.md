@@ -1700,7 +1700,8 @@ and a country takes the globe's neutral short name where the globe has one ("Mai
 of 2027-01-01, which reads python-holidays 0.111 (MIT, https://github.com/vacanza/holidays), the
 holiday notices of China's State Council of 2008 to 2027 (gov.cn) and Unicode CLDR 47's English
 names of states (docs/spec/holidays.md). The generator adds Chinese names and computes lunar dates
-beyond python-holidays' tables. Changed here: only days off are kept (no observances), each
+beyond python-holidays' tables. Changed here: only days off are kept (no observances), days and
+weekends that differ from a government's list are corrected (the tables in the script), each
 holiday's years are packed into one row, a state's differences are in its country's file,
 "Macao" is spelled "Macau", and Traditional Chinese names are made from the Simplified ones with
 OpenCC (the local ones for Hong Kong, Macau and Taiwan). Three territories without any public

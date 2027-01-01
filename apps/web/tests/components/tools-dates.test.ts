@@ -84,6 +84,7 @@ it('finds the four by "China"', async () => {
   open()
   await type(screen.getByRole('combobox', { name: 'Country or region' }), 'china')
   const codes = screen.getAllByRole('option').map((each) => each.dataset.place)
+  expect(codes[0]).toBe('CN')
   expect(codes.sort()).toEqual(['CN', 'HK', 'MO', 'TW'])
 })
 

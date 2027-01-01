@@ -71,7 +71,7 @@
   </div>
   <div class="tool-row">
     {#each units as [unit, key] (unit)}
-      <div class="tool-field count">
+      <div class="tool-field amount">
         <span class="label" aria-hidden="true">{t(key)}</span>
         <UnitField
           value={time[unit]}
@@ -105,7 +105,7 @@
     <h2 id="dates-working">{t('workingDays')}</h2>
     <div><PlacePicker {place} {chosen} /></div>
     <div class="tool-row">
-      <div class="tool-field count">
+      <div class="tool-field amount">
         <span class="label" aria-hidden="true">{t('workingDays')}</span>
         <UnitField
           value={working}
@@ -139,8 +139,12 @@
   .date {
     flex: 0 1 220px;
   }
-  .count {
+  .amount {
     flex: 0 1 120px;
+  }
+  .amount :global(input) {
+    width: 100%;
+    font: inherit;
   }
   .signs {
     display: flex;
@@ -172,7 +176,7 @@
     margin: var(--space-2) 0 0;
   }
   @media (max-width: 600px) {
-    .count {
+    .amount {
       flex: 1 1 40%;
     }
   }
