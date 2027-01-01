@@ -22,24 +22,33 @@ export function headingStyleIdFor(editor: Editor, level: number): string | null 
 export const headingLevelIn = (editor: Editor, node: PmNode): number | undefined =>
   headingLevelOf(node.type.name, node.attrs, editor.storage.listNumbering?.styles)
 
+type NumberedStyles = ReadonlyMap<
+  string,
+  Pick<StyleInfo, 'headingLevel' | 'headingOutlineOff' | 'numPr'>
+>
+
 /**
  * A numbered heading's attributes at another level: a number of its own stays, one its style gives
- * becomes the new style's. Null when it is no numbered heading, or its new style gives no number.
+ * becomes that of the same list's style. Null when it is no numbered heading, or no style of the
+ * level gives a number.
  */
-export function numberedHeadingAt(editor: Editor, node: PmNode, level: number) {
-  if (node.type.name !== 'docListItem' || !headingLevelIn(editor, node)) return null
-  const { styles } = editor.storage.listNumbering
-  const styleId = headingStyleIdFor(editor, level)
-  if (!styleId) return { ...node.attrs, outlineLevel: level }
-  const numberOf = (id: string) => {
-    const numPr = styles?.get(id)?.numPr
-    return numPr && numPr !== 'none' ? numPr : null
-  }
-  const { numId, ilvl } = node.attrs
-  const given = numberOf(String(node.attrs.styleId))
-  const own = given?.numId !== numId || given?.ilvl !== ilvl
-  const number = own ? { numId, ilvl } : numberOf(styleId)
-  return number && { ...node.attrs, ...number, styleId, outlineLevel: null }
+export function numberedHeadingAt(
+  styles: NumberedStyles | undefined,
+  node: PmNode,
+  level: number,
+): Record<string, unknown> | null {
+  const { attrs } = node
+  if (node.type.name !== 'docListItem' || !headingLevelOf('docListItem', attrs, styles)) return null
+  const at = [...(styles ?? [])].filter(([, s]) => s.headingLevel === level && !s.headingOutlineOff)
+  if (!at.length) return { ...attrs, outlineLevel: level }
+  const numberOf = (numPr: StyleInfo['numPr']) => (numPr === 'none' ? undefined : numPr)
+  const given = numberOf(styles!.get(String(attrs.styleId))?.numPr)
+  if (given?.numId !== attrs.numId || given?.ilvl !== attrs.ilvl)
+    return { ...attrs, styleId: at[0]![0], outlineLevel: null }
+  for (const [styleId, { numPr }] of at)
+    if (numberOf(numPr)?.numId === given!.numId)
+      return { ...attrs, ...numberOf(numPr), styleId, outlineLevel: null }
+  return null
 }
 
 interface JsonBlock {
