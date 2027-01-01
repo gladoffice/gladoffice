@@ -5,31 +5,47 @@ import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Block } from '@gladoffice/docx-engine'
 import { noteRefsOf } from '@gladoffice/docs-core/editor/extensions/note-numbers'
+import {
+  revisionHiddenIn,
+  type RevisionDisplayMode,
+} from '@gladoffice/docs-core/editor/revision-view'
 import { cachedByDoc } from './doc-cache'
 
 export function createNoteMarks(
   editor: Editor,
   readBlocks: () => Map<number, Block>,
   sections: { textSections: () => readonly unknown[]; sectionEnds: () => ReadonlySet<Node | null> },
+  view: () => RevisionDisplayMode,
 ) {
-  let inText: { doc: PmNode; read: Map<number, Block>; marks: Map<string, PmNode | null> } | null =
-    null
+  /** a note goes with its mark where the view hides the mark's tracked change */
+  const shown = (node: PmNode) =>
+    !node.marks.some(
+      ({ type: { name } }) => (name === 'ins' || name === 'del') && revisionHiddenIn(view(), name),
+    )
+  let inText: {
+    doc: PmNode
+    read: Map<number, Block>
+    mode: RevisionDisplayMode
+    marks: Map<string, PmNode | null>
+  } | null = null
   /** the notes marked in the text, in its order: their marks, null for one in a kept block */
   const marked = () => {
     const { doc } = editor.state
     const read = readBlocks()
-    if (inText?.doc === doc && inText.read === read) return inText.marks
+    const mode = view()
+    if (inText?.doc === doc && inText.read === read && inText.mode === mode) return inText.marks
     const marks = new Map<string, PmNode | null>()
     const kept = (block: Parameters<typeof noteRefsOf>[0] | undefined) => {
       for (const { kind, id } of block ? noteRefsOf(block) : []) marks.set(`${kind}:${id}`, null)
     }
     doc.descendants((node) => {
       const { attrs, type } = node
-      if (type.name === 'docNoteRef') marks.set(`${attrs.kind}:${attrs.id}`, node)
-      else if (type.name === 'docProtected') kept(read.get(attrs.docxIndex))
+      if (type.name === 'docNoteRef') {
+        if (shown(node)) marks.set(`${attrs.kind}:${attrs.id}`, node)
+      } else if (type.name === 'docProtected') kept(read.get(attrs.docxIndex))
       else if (type.name === 'docNestedTable') kept({ table: attrs.model })
     })
-    inText = { doc, read, marks }
+    inText = { doc, read, mode, marks }
     return marks
   }
 
@@ -52,21 +68,24 @@ export function createNoteMarks(
   }
 
   const refs = cachedByDoc((block) => {
-    const ids: string[] = []
-    block.descendants(({ type, attrs }) => {
-      if (type.name === 'docNoteRef' && attrs.kind === 'footnote') ids.push(attrs.id)
+    const found: { id: string; mark?: PmNode }[] = []
+    block.descendants((node) => {
+      const { type, attrs } = node
+      if (type.name === 'docNoteRef' && attrs.kind === 'footnote')
+        found.push({ id: attrs.id, mark: node })
       if (type.name === 'docNestedTable')
         for (const { kind, id } of noteRefsOf({ table: attrs.model }))
-          if (kind === 'footnote') ids.push(id)
+          if (kind === 'footnote') found.push({ id })
     })
-    return ids
+    return found
   })
   /** the footnotes a block refers to: by its current marks, a kept block's as read */
   const footnoteIdsOf = (docxIndex: number | undefined, el: HTMLElement | undefined): string[] => {
     if (el) {
       // the line of an anchored drawing (.doc-anchor-line) is a widget, without a node
       const { node } = (el as HTMLElement & { pmViewDesc: { node?: PmNode } }).pmViewDesc
-      if (node && node.type.name !== 'docProtected') return refs(node)
+      if (node && node.type.name !== 'docProtected')
+        return refs(node).flatMap(({ id, mark }) => (!mark || shown(mark) ? [id] : []))
     }
     const block = docxIndex === undefined ? undefined : readBlocks().get(docxIndex)
     return (block ? noteRefsOf(block) : []).flatMap(({ kind, id }) =>

@@ -405,7 +405,10 @@ document through its editor, which puts the selection back with it`
   holds it, and a copied note keeps it hidden.
 - **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
   deleted with it) is not an empty entry: its text is shown struck through, as Word's
-  markup view does; the note's editable text holds the live text only.
+  markup view does; the note's editable text holds the live text only. Where the view hides the
+  change of a note's mark (a deleted one in the final views, an inserted one in Original), the page
+  has no such note, and the other marks keep their numbers (`RP050`, `tdf141660`): `a note whose mark
+is a tracked change goes where the view hides the change` in `apps/docs/tests/note-marks-view.test.ts`.
 
 Tests:
 
