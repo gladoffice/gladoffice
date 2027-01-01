@@ -40,7 +40,11 @@ describe('the counts of a text', () => {
   })
 
   it('has the words of Docs', () => {
-    for (const text of ['按照 WHO 的要求，2025 年底前完成。', 'สวัสดี ครับ', "it's a well-known 2026년"])
+    for (const text of [
+      '按照 WHO 的要求，2025 年底前完成。',
+      'สวัสดี ครับ',
+      "it's a well-known 2026년",
+    ])
       expect(countText(text).words).toBe(countWords(text))
   })
 
@@ -76,7 +80,11 @@ describe('the case of a text', () => {
 
   it('writes sentences', () => {
     expect(
-      changeCase('"HELLO," SAID MR. FOX. I THINK I’M AT EXAMPLE.COM! 3 apples.\nnext', 'sentence', 'en'),
+      changeCase(
+        '"HELLO," SAID MR. FOX. I THINK I’M AT EXAMPLE.COM! 3 apples.\nnext',
+        'sentence',
+        'en',
+      ),
     ).toBe('"Hello," said mr. fox. I think I’m at example.com! 3 apples.\nNext')
     expect(changeCase('I.E. THIS', 'sentence', 'en')).toBe('I.e. this')
     expect(changeCase('ÉCOLE. ПРИВЕТ МИР', 'sentence', 'fr')).toBe('École. Привет мир')
@@ -104,12 +112,15 @@ describe('two texts compared', () => {
   const shown = (before: string, after: string) =>
     compareTexts(before, after).map(({ kind, before, after }) => {
       const side = (line: typeof before) =>
-        line && `${line.number}:${line.parts.map((p) => (p.changed ? `[${p.text}]` : p.text)).join('')}`
+        line &&
+        `${line.number}:${line.parts.map((p) => (p.changed ? `[${p.text}]` : p.text)).join('')}`
       return [kind, side(before), side(after)]
     })
 
   it('tells lines and the words within them', () => {
-    expect(shown('one\nthe big dog ran\nthree', 'one\na new line\nthe small dog ran\nthree\n')).toEqual([
+    expect(
+      shown('one\nthe big dog ran\nthree', 'one\na new line\nthe small dog ran\nthree\n'),
+    ).toEqual([
       ['same', '1:one', '1:one'],
       ['added', undefined, '2:[a new line]'],
       ['changed', '2:the [big] dog ran', '3:the [small] dog ran'],
