@@ -710,8 +710,14 @@ function checkOutcome(errors: number, detail: Record<string, unknown>) {
     ? (detail.unplaced as { texts: unknown[] }[]).reduce((sum, u) => sum + u.texts.length, 0)
     : 0
   const empty = Array.isArray(detail.emptySections) ? detail.emptySections.length : 0
+  const { count: samples = 0 } = (detail.sampleText ?? {}) as { count?: number }
   const notes = [
     ...(unplaced ? [`${unplaced} text(s) found no slot (detail.unplaced)`] : []),
+    ...(samples
+      ? [
+          `${samples} sample text(s) of the template still in place (detail.sampleText: replace or remove them)`,
+        ]
+      : []),
     ...(empty ? [`${empty} template section(s) left without text (detail.emptySections)`] : []),
     ...(errors ? [`${errors} check error(s)`] : []),
   ]
@@ -971,7 +977,7 @@ async function write(
       detail: {
         ...result.detail,
         check,
-        hint: `run \`gladoffice design read\` to see the ${unit}s${outcome.note ? '; detail.unplaced and detail.emptySections say what did not fit' : ''}`,
+        hint: `run \`gladoffice design read\` to see the ${unit}s${outcome.note ? '; detail.unplaced, detail.sampleText and detail.emptySections say what to mend' : ''}`,
       },
     },
     dry,

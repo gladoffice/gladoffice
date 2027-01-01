@@ -1847,7 +1847,9 @@ which box was brought to front`).
     the page with none, by page, their sample heading and box. `design write` reports
     `requested` (the pages given) and `added` (pages added by splitting and for text
     with no slot), says both in the summary when pages were added, and is `partial`
-    while anything is unplaced or a section is left empty; its `check` counts errors,
+    while anything is unplaced, a sample text of the template is still in place
+    (`sampleText`, as `write_content` gives it: `design write names the sample texts of the
+template that are still in place`) or a section is left empty; its `check` counts errors,
     warnings and notes with the findings `design check` gives the same file, and the
     result is `partial` when it counts an error (`design write reports what did not fit
 and agrees with design check`).
