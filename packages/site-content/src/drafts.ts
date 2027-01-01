@@ -29,18 +29,20 @@ export function draftsOf(storage: PlatformStorage, repository: string, branch: s
   const waiting = new Map<string, { draft: Draft; timer: ReturnType<typeof setTimeout> }>()
   // one write after the other: a slow one may not bring back what was removed
   let last: Promise<void> = Promise.resolve()
-  const write = (entry: string, draft?: Draft): Promise<void> => {
+  /** the time of the draft this tab wrote or opened last, by entry */
+  const own = new Map<string, number>()
+  function next(entry: string, work: (key: string) => Promise<void>): Promise<void> {
     clearTimeout(waiting.get(entry)?.timer)
     waiting.delete(entry)
-    const key = place + entry
-    const now = last.then(() =>
-      storage.write([
-        draft ? { store: 'settings', key, value: draft } : { store: 'settings', key, delete: true },
-      ]),
-    )
+    const now = last.then(() => work(place + entry))
     last = now.catch(() => {})
     return now
   }
+  const write = (entry: string, draft: Draft): Promise<void> =>
+    next(entry, async (key) => {
+      await storage.write([{ store: 'settings', key, value: draft }])
+      own.set(entry, draft.at)
+    })
 
   return {
     /** all of them, for the marks of the list */
@@ -50,7 +52,11 @@ export function draftsOf(storage: PlatformStorage, repository: string, branch: s
     },
     async get(entry: string): Promise<Draft | undefined> {
       await last
-      return waiting.get(entry)?.draft ?? storage.get<Draft>('settings', place + entry)
+      const typed = waiting.get(entry)?.draft
+      if (typed) return typed
+      const draft = await storage.get<Draft>('settings', place + entry)
+      if (draft) own.set(entry, draft.at)
+      return draft
     },
     /** writes it once nothing was typed for a second; `failed` hears of a full disk */
     keep(draft: Draft, failed: (error: unknown) => void): void {
@@ -62,8 +68,23 @@ export function draftsOf(storage: PlatformStorage, repository: string, branch: s
     async flush(): Promise<void> {
       await Promise.all([...waiting].map(([entry, { draft }]) => write(entry, draft)))
     },
-    /** after a save, or Discard */
-    remove: (entry: string): Promise<void> => write(entry),
+    /** whoever wrote it: its entry is deleted, or a person discards it by name */
+    remove: (entry: string): Promise<void> =>
+      next(entry, (key) => storage.write([{ store: 'settings', key, delete: true }])),
+    /**
+     * After a save, or Discard in the form: the draft this tab wrote or opened last. Whether none is left: a
+     * newer one of another tab stays.
+     */
+    async removeOwn(entry: string): Promise<boolean> {
+      let left = false
+      await next(entry, (key) =>
+        storage.update<Draft>({ store: 'settings', key }, [], (draft) => {
+          left = !!draft && draft.at !== own.get(entry)
+          return draft && !left ? [{ store: 'settings', key, delete: true }] : []
+        }),
+      )
+      return !left
+    },
   }
 }
 

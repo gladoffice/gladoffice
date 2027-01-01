@@ -3448,7 +3448,7 @@ Filter runs them again. No face is looked for, and no face is shaped.
     a place that is green, or dark and not blue, is no sky. Then, in a band round the edge, a pixel
     is sky by how near its colour is to the sky's there, measured against the land's; eight rounds
     on the copy reach the gaps in a tree, the last is on the full picture. Where land and sky have one
-    colour the rough edge stays. Transparent space counts as what lies below it in its column, so space
+    colour, or differ no more than the sky's own clouds do (snow under a white and grey sky), the rough edge stays. Transparent space counts as what lies below it in its column, so space
     above the picture is no land.
   - **What it cannot do:** a plain light wall at the top looks like an overcast sky and is taken for
     one (a selection keeps it out); sky wholly enclosed by leaves or stems far from open sky stays old.
@@ -3472,6 +3472,7 @@ Acceptance (`packages/image-editor/tests/retouch-photo.test.ts`, pictures drawn 
 - `smooth skin leaves what has no skin colour alone`
 - `Smooth Skin changes the layer's own pixels in one step`
 - `the sky is found to its edge, through the gaps of a tree`
+- `snow on a ridge under grey and white clouds stays land, and the clouds over it are sky`
 - `a lawn, a dark room and a picture without a smooth top have no sky`
 - `transparent space above the picture is no land: the sky under it is found`
 - `the drawn skies are the same on every run and lighter at the horizon`
@@ -6243,11 +6244,27 @@ frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a 
   small at rest already. What is left to gain is a mostly empty layer while it is worked on, for
   about 55 modules that read or write the whole buffer, well over 1,000 lines.
 - AI fill, Smart Upscale and Select subject already work on a part or a reduced copy.
-- **The limit is still 50 MP** in Chromium. By calculation 100 MP with one full layer now holds
-  about 1.25 GB after two edits of the whole layer (the layer 400 MB, the two newest steps 400 MB
-  each, the view about 50 MB), what 48 MP held before; a filter needs two more copies, 800 MB, while
-  it runs. It rises only after a measurement of open, filter, undo and save at 100 MP. WebKit keeps
-  4096 px.
+- **The limit is still 50 MP** in Chromium; WebKit keeps 4096 px. Measured 2027-01-01 with
+  11,648 × 8736 px (102 MP), the limit raised for the test only, headless Chromium 151: every step
+  below worked, and the saved JPEG had the full size. The most memory the whole browser took:
+
+  | Step                        | One layer | Four full layers |
+  | --------------------------- | --------- | ---------------- |
+  | open                        | 1.5 GB    | 1.5 GB           |
+  | Gaussian blur, Unsharp mask | 3.5 GB    | 5.8 GB           |
+  | Looks (Vintage film)        | 3.8 GB    | 6.3 GB           |
+  | undo                        | 4.3 GB    | 5.4 GB           |
+  | save as JPEG                | 4.3 GB    | 4.8 GB           |
+
+  Measured before a look worked in two buffers, which saves some of its row. Times say little, as the
+  computer was busy (a filter took about three minutes). Remove Scratches had done 64 % after
+  400 s and was not measured to its end; it needs about 40 bytes a pixel, 4 GB, by itself.
+
+- **Proposed, not decided:** 12,288 px a side and 105 MP in a Chromium engine on a computer whose
+  `navigator.deviceMemory` is at least 16 (Chromium 151 says 32 on a computer of 64 GB); 50 MP with
+  less memory or where it is not told. To settle first: Remove Scratches and Smart Upscale at that
+  size; and `.gladimage`, whose largest picture (`LARGEST`) would rise on every device, so a
+  version before the change refuses such a file, and a phone reads all of it before it scales it down.
 
 ### The composite of the view (step one, 2026-12-31)
 

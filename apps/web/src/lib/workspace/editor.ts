@@ -50,6 +50,7 @@ import {
   openInspectDocument,
   openVersionHistory,
   openWith,
+  publishArticle,
   stopLoading,
   watchOpening,
 } from './tabs'
@@ -322,6 +323,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'leave-editor') focusTopBar()
     else if (data.command === 'version-history') openVersionHistory(tab)
     else if (data.command === 'inspect-document') openInspectDocument(tab)
+    else if (data.command === 'publish-article') void publishArticle(tab)
   }
 }
 

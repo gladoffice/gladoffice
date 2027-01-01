@@ -3633,4 +3633,6 @@ export default {
   'Choose at most {count} photos at a time.': 'Pilih paling banyak {count} foto pada satu masa.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'Tiada rentak yang tetap kedengaran dalam muzik, jadi foto bertukar pada selang masa yang sama.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'Pelayar ini tidak dapat melukis sebahagian kesan kabur, bayang dan perubahan warna dalam video, jadi kesan tersebut tiada. Chrome, Edge dan Firefox boleh.',
 } satisfies Record<keyof typeof en, string>

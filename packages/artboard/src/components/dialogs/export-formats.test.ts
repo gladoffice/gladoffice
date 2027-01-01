@@ -42,6 +42,12 @@ describe('videoNotice', () => {
     )
   })
 
+  it('a browser without canvas filters says what is missing and where to export', () => {
+    expect(videoNotice(['no-filters'], [], [], 'mp4', 'mp4')).toBe(
+      'Exported. This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.',
+    )
+  })
+
   it('a light field that stands still in the video is named', () => {
     expect(videoNotice(['lightfield-still'], [], [], 'mp4', 'mp4')).toBe(
       'Exported. Light fields are shown still in the video.',

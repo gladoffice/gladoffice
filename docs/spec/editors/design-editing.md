@@ -486,7 +486,8 @@ in another program after a slide pastes in the rail as text, not the slide`
   setting `bulletColor` on the box (`updateElement`) recolours these markers too, so the
   model's "orange bullets" are orange (`a palette restyle maps the colour of a paragraph’s
 own marker`, `updateElement bulletColor recolours the paragraphs’ own markers`; 2026-11-05).
-- **Wingdings bullets** (l, n, q, u, v, §, Ø, ü, also as U+F0xx) draw as the Unicode symbols
+- **Wingdings bullets** (l, n, q, u, v, §, Ø, ü and the small dots and square 9E, 9F, A8; five of
+  Wingdings 2 that Office's themes use; also as U+F0xx) draw as the Unicode symbols
   Docs draws for them, on the canvas and in exports of the drawing (SVG, PDF, pictures), as the
   font is missing on most systems. The document and the saved file keep the font and its code
   (`Wingdings bullets draw as the symbols Docs draws, and stay Wingdings in the document`).

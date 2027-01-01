@@ -279,6 +279,34 @@ it('the media folder is found from the addresses in the articles', async () => {
   expect(await media('/other/a.png', 'src/icons/a.png')).toBeUndefined()
 })
 
+it('the media folder is that of the articles’ own project among several', async () => {
+  const text = post('', '![x](/images/cover.jpg)\n')
+  for (const [own, other] of [
+    ['b/', 'a/'],
+    ['', 'docs/'],
+    ['docs/', ''],
+  ]) {
+    const site = await look({
+      [`${other}astro.config.mjs`]: '',
+      [`${other}public/images/cover.jpg`]: '',
+      [`${own}astro.config.mjs`]: '',
+      [`${own}public/images/cover.jpg`]: '',
+      [`${own}src/content/blog/one.md`]: text,
+      [`${own}src/content/blog/two.md`]: text,
+    })
+    expect(site.media, own).toEqual({ input: `${own}public/images`, output: '/images' })
+  }
+  // one that only another project has is no picture of theirs
+  const without = await look({
+    'a/astro.config.mjs': '',
+    'a/public/images/cover.jpg': '',
+    'b/astro.config.mjs': '',
+    'b/src/content/blog/one.md': text,
+    'b/src/content/blog/two.md': text,
+  })
+  expect(without.media).toBeUndefined()
+})
+
 it('one request for at most 40 texts', async () => {
   const files = Object.fromEntries(
     Array.from({ length: 20 }, (_, i) =>

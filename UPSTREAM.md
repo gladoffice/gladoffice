@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 404           |
-| pptx-engine  | `6f20ab6380`    | 1462          |
+| pptx-engine  | `6f20ab6380`    | 1467          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3822          |
-| xlsx-engine  | `6f20ab6380`    | 7570          |
-| docx-engine  | `6f20ab6380`    | 4685          |
+| xlsx-gateway | `6f20ab6380`    | 3831          |
+| xlsx-engine  | `6f20ab6380`    | 7617          |
+| docx-engine  | `6f20ab6380`    | 4711          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -528,6 +528,8 @@ grows only its table`).
   (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
 - `src/shared/edit-schemas.ts` (`drawingAnchorSchema`): an anchor carries `editAs`, for
   pictures that do not size with the cells. Test: `apps/sheets/tests/kept-visual-size.test.ts`.
+- `src/gateway/xlsx-cf.ts`: a date rule carries Excel's formula (`src/glad/date-rule.ts`). Test:
+  `apps/sheets/tests/xlsx-cf.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
@@ -594,6 +596,9 @@ grows only its table`).
 
 ### docx-engine
 
+- `src/parse.ts`, `src/types.ts`: the picture or texture behind every page (`src/glad/page-picture.ts`).
+  Test: `tests/page-picture.test.ts`. `src/parse-fields.ts`: a document property without a value is an
+  empty line. Test: `tests/field-display.test.ts`.
 - `src/zip-load.ts`, `src/parse.ts`: one call each into `src/glad/cut-lists.ts`, for a list part that ends in
   the middle. Test: `tests/glad/cut-lists.test.ts`.
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
@@ -799,6 +804,9 @@ read to its end at the first question (feature `single-thread`, on by default). 
 are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`.
 
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
+- `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`: the cell and the place a workbook was saved at
+  (`src/glad/saved_view.rs`); `src/visuals.rs`, `src/visuals/charts.rs`: high-low lines and up-down bars.
+  Tests: reader tests, `src/glad/visuals_tests.rs`.
 - `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
   patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:
   `src/glad/recalc_tests.rs`. The vendored importer preserves literal line breaks in table titles

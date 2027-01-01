@@ -47,8 +47,11 @@ async function openTemplate(page: Page, name: string): Promise<FrameLocator> {
   const gallery = page.locator('#template-gallery')
   await expect(gallery.getByTestId('template-card').first()).toBeVisible({ timeout: 30_000 })
   await gallery.getByPlaceholder('Search by name, tag or style').fill(name)
-  await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
-  await useTemplate(gallery.getByTestId('template-card'))
+  // the named template comes first; those near a longer name's topic follow it (design.md,
+  // A topic in a sentence)
+  const card = gallery.getByTestId('template-card').first()
+  await expect(card).toContainText(name, { timeout: 60_000 })
+  await useTemplate(card)
   return artboard(page)
 }
 

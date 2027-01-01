@@ -45,6 +45,8 @@ type Outcome =
   /** a dialog whose text matches; `confirm` then clicks that button, which may write `file` */
   | { dialog: RegExp; confirm?: RegExp; then?: 'print'; slow?: boolean; file?: File }
   | { print: true }
+  /** a panel of the editor, by its selector */
+  | { panel: string }
   | { status: RegExp }
   | { toggle: true }
   /** shown but not enabled here: a group heading, or nothing to do on a new document */
@@ -117,6 +119,13 @@ function astroZip(bytes: Uint8Array) {
   expect(Object.keys(pkg.scripts).sort()).toEqual(['build', 'dev', 'preview'])
 }
 
+/** A Hugo project (editors/website-app.md, Hugo project): its settings and the page's layout. */
+function hugoZip(bytes: Uint8Array) {
+  const paths = Object.keys(unzipSync(bytes))
+  expect(paths).toContain('hugo.toml')
+  expect(paths).toContain('layouts/page-index.html')
+}
+
 /**
  * A HyperFrames zip as the writer guarantees it (export/hyperframes/write.ts): `index.html`
  * with the root composition and a clip per scene, no script and no remote address, and
@@ -183,6 +192,8 @@ const targets: Record<string, Target> = {
       'Rename…': { rename: true },
       'Version history…': { dialog: /^Version history/ },
       'Document properties…': { dialog: /^Document properties/ },
+      // docs-mail-merge.spec.ts fills it (docs/spec/cli-merge.md, In Docs)
+      'Mail merge…': { dialog: /^Mail merge/ },
       Print: { dialog: /^Print/, confirm: /^Print$/, then: 'print' },
       'Export PDF': { download: true, name: 'Untitled.pdf', magic: pdf, slow: true },
       'Export Pages as Images…': {
@@ -256,8 +267,21 @@ const targets: Record<string, Target> = {
     open: { link: /: New Slides$/ },
     entries: {
       ...artboardShared,
-      'Export design': { exportFormats: artboardFormats('Untitled presentation') },
+      'Export design': {
+        exportFormats: {
+          ...artboardFormats('Untitled presentation'),
+          // decks and video documents (docs/spec/video.md, 13)
+          'Remotion project (.zip)': {
+            name: 'Untitled presentation-remotion.zip',
+            magic: zip,
+            slow: true,
+          },
+        },
+      },
       'Resize design': { dialog: /^Resize design/ },
+      'Check design': { panel: '[data-check-panel]' },
+      // decks only (docs/spec/document-accessibility.md, Part D)
+      'Check accessibility': { panel: '[data-accessibility-panel]' },
       'Bulk create': { dialog: /^Bulk create/ },
       'Save as template': { status: /Saved as a template/ },
       // picks a .glad deck (editors/design-slides-more.md, Open template file…)
@@ -270,6 +294,7 @@ const targets: Record<string, Target> = {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled design') },
       'Resize design': { dialog: /^Resize design/ },
+      'Check design': { panel: '[data-check-panel]' },
       'Bulk create': { dialog: /^Bulk create/ },
     },
   },
@@ -286,6 +311,12 @@ const targets: Record<string, Target> = {
             magic: zip,
             slow: true,
             check: astroZip,
+          },
+          'Hugo project (.zip)': {
+            name: 'Untitled website-hugo.zip',
+            magic: zip,
+            slow: true,
+            check: hugoZip,
           },
         },
       },
@@ -381,6 +412,12 @@ const targets: Record<string, Target> = {
         slow: true,
         optional: true,
       },
+      // music-stems.spec.ts reads the files (docs/spec/music/interchange.md, Stems)
+      'Export/Stems, one file per track…': {
+        dialog: /^Export stems/,
+        confirm: /^Export$/,
+        file: { name: 'Untitled song-stems.zip', magic: zip },
+      },
       'Export/PDF score…': { download: true, name: 'Untitled song.pdf', magic: pdf, slow: true },
       'Export/Score image (SVG)…': {
         download: true,
@@ -419,6 +456,8 @@ const targets: Record<string, Target> = {
           tga: { name: 'Untitled.tga', magic: '' },
           bmp: { name: 'Untitled.bmp', magic: '424d' },
           ico: { name: 'Untitled.ico', magic: '00000100' },
+          // the layered picture, a ZIP (docs/format/README.md)
+          gladimage: { name: 'Untitled.gladimage', magic: zip },
         },
       },
       'Rename…': { rename: true },
@@ -561,7 +600,7 @@ const targets: Record<string, Target> = {
     // off the viewer is a model's only editor: no Open with (scene3d.md, Feature switch)
     feature3d ? { 'Open with/3D Model': { stays: true }, 'Open with/3D': { reopen: /— 3D$/ } } : {},
   ),
-  // an unknown file: the hex viewer has no Save As (viewers.md, Hex)
+  // an unknown file: the hex viewer edits and saves it, with no Save As (viewers.md, Hex)
   hex: {
     open: {
       file: async () => [
@@ -572,7 +611,10 @@ const targets: Record<string, Target> = {
     },
     entries: {
       'Open…': { chooser: true },
+      Save: { download: true, name: 'blob.bin', magic: '00254a6f' },
       'Save As…': { disabled: 'the hex viewer converts to nothing' },
+      'Rename…': { rename: true },
+      'Version history…': { dialog: /^Version history/ },
     },
   },
 }
@@ -995,7 +1037,8 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
         if (outcome.then === 'print') await printed()
       }
     }
-  } else if ('print' in outcome)
+  } else if ('panel' in outcome) await expect(s.frame.locator(outcome.panel)).toBeVisible()
+  else if ('print' in outcome)
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __prints?: number }).__prints ?? 0), {
         timeout: 120_000,
@@ -1060,10 +1103,12 @@ for (const [id, target] of Object.entries(targets))
       expect(shown.has('Commands'), `${id} uses the top bar's command search`).toBe(false)
     }
     // every entry the menu shows has a case, and every case that is not optional is shown
-    for (const label of shown.keys())
-      expect(Object.keys(target.entries), `a case for ${id} › ${label}`).toContain(label)
-    for (const [label, outcome] of Object.entries(target.entries))
-      if (!outcome.optional) expect([...shown.keys()], `${id} shows ${label}`).toContain(label)
+    const unknown = [...shown.keys()].filter((label) => !target.entries[label])
+    expect(unknown, `${id}: entries without a case here`).toEqual([])
+    const missing = Object.keys(target.entries).filter(
+      (label) => !target.entries[label]!.optional && !shown.has(label),
+    )
+    expect(missing, `${id}: cases the menu does not show`).toEqual([])
     for (const [path, enabled] of shown) {
       const outcome = target.entries[path]!
       if ('disabled' in outcome) {
@@ -1079,8 +1124,10 @@ for (const [id, target] of Object.entries(targets))
         }
         choices = await offered(s, path, 'types' in outcome)
         const known = Object.keys('types' in outcome ? outcome.types : outcome.exportFormats)
-        for (const choice of choices)
-          expect(known, `a case for ${id} › ${path} › ${choice}`).toContain(choice)
+        expect(
+          choices.filter((choice) => !known.includes(choice!)),
+          `${id} › ${path}: types without a case here`,
+        ).toEqual([])
       }
       for (const choice of choices)
         await test.step(`${path}${choice ? ` › ${choice}` : ''}`, async () => {

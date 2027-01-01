@@ -2,7 +2,9 @@
 // The content manager for a published website (docs/spec/site-content.md, 1), with GitHub's API
 // answered by the test.
 import { expect, test, type Page } from '@playwright/test'
+import { join } from 'node:path'
 import { fakeContent, GITHUB_TOKEN } from '../../packages/site-content/tests/fake-content'
+import { chooseFileCommand, editor, fallbackFileApis, openFile, repoRoot } from './helpers'
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -26,7 +28,19 @@ content:
   'src/styles/article.css': '.article { color: rgb(1, 2, 3) }',
 }
 
+async function signIn(page: Page) {
+  await page.locator('[data-publish-token]').fill(GITHUB_TOKEN)
+  await page.locator('[data-content-connect]').click()
+}
 async function open(page: Page, files: Record<string, string> = FILES, shows = 'list') {
+  const github = await play(page, files)
+  await page.goto('/#/content?repository=ada/bakery')
+  await signIn(page)
+  await expect(page.locator(`[data-content-${shows}]`)).toBeVisible()
+  return github
+}
+/** GitHub, answered by the test */
+async function play(page: Page, files: Record<string, string>) {
   const github = fakeContent(files)
   await page.route('https://api.github.com/**', async (route) => {
     const request = route.request()
@@ -43,10 +57,6 @@ async function open(page: Page, files: Record<string, string> = FILES, shows = '
       body: Buffer.from(await answer.arrayBuffer()),
     })
   })
-  await page.goto('/#/content?repository=ada/bakery')
-  await page.locator('[data-publish-token]').fill(GITHUB_TOKEN)
-  await page.locator('[data-content-connect]').click()
-  await expect(page.locator(`[data-content-${shows}]`)).toBeVisible()
   return github.github
 }
 // in WebKit a request of a page with a service worker passes the route and reaches GitHub
@@ -89,6 +99,60 @@ test('an article is written with a picture and saved as one commit', async ({ pa
   expect(files[path]).toContain('Warm and **good**')
   expect(files[path]).toContain('image: /assets/loaf.png')
   expect(files[ONE]).toBe(FILES[ONE])
+})
+
+const DRAFTS = {
+  ...FILES,
+  '.pages.yml': FILES['.pages.yml'].replace(
+    '      - { name: image',
+    '      - { name: date, label: Date, type: date }\n      - { name: draft, label: Draft, type: boolean }\n      - { name: image',
+  ),
+}
+const fixture = (name: string) => join(repoRoot, 'fixtures/docs', name)
+const added = (page: Page) => page.locator('[data-content-added="ready"]')
+
+test('files become drafts with their pictures, all in one commit', async ({ page }) => {
+  // Docs converts two files
+  test.slow()
+  const github = await open(page, DRAFTS)
+  const chooser = page.waitForEvent('filechooser')
+  await page.locator('[data-content-add-files]').click()
+  await (
+    await chooser
+  ).setFiles([fixture('06-images-inline.docx'), fixture('12-footnotes-endnotes.docx')])
+  await expect(added(page)).toHaveCount(2, { timeout: 120_000 })
+  await added(page).first().locator('[data-at="title"] input').fill('With pictures')
+  const commits = github.commits.size
+  await page.locator('[data-content-save-drafts]').click()
+  await expect(page.locator('[data-content-row]')).toHaveCount(3)
+  expect(github.commits.size).toBe(commits + 1)
+  const files = github.files()
+  const pictures = files[Object.keys(files).find((path) => path.includes('with-pictures'))!]!
+  expect(pictures).toContain('title: With pictures')
+  expect(pictures).toContain('draft: true')
+  const shown = [...pictures.matchAll(/\]\(\/assets\/([^)]+)\)/g)].map(([, name]) => name)
+  expect(shown.length).toBeGreaterThan(0)
+  for (const name of shown) expect(files).toHaveProperty([`public/assets/${name}`])
+  expect(Object.values(files).some((text) => /\[\^1\][^]*\n\[\^1\]: /.test(text))).toBe(true)
+})
+
+test('a document open in Docs is published as an article', async ({ page }) => {
+  // the document is opened, and then converted
+  test.slow()
+  await fallbackFileApis(page)
+  const github = await play(page, DRAFTS)
+  await page.goto('/')
+  await openFile(page, fixture('12-footnotes-endnotes.docx'))
+  const start = page.locator('[data-content-handed]')
+  await chooseFileCommand(await editor(page, 'docs'), 'file.publish-article', start)
+  await expect(start).toContainText('12-footnotes-endnotes.docx')
+  await signIn(page)
+  await page.locator('[data-content-repositories] a').first().click()
+  await expect(added(page)).toHaveCount(1, { timeout: 120_000 })
+  await page.locator('[data-content-publish-all]').click()
+  await expect(page.locator('[data-content-row]')).toHaveCount(2)
+  const texts = Object.values(github.files())
+  expect(texts.some((text) => /\[\^1\][^]*\n\[\^1\]: /.test(text))).toBe(true)
 })
 
 test('a website without .pages.yml opens with what was found', async ({ page }) => {
@@ -161,7 +225,64 @@ test('the content manager works with the keyboard and at phone width', async ({ 
   await page.locator('[data-content-save]').focus()
   await page.keyboard.press('Enter')
   await expect(state(page)).toHaveText('Published')
+  // the button is off now, and the focus stays in the article
+  await expect(page.locator('[data-content] h1')).toBeFocused()
   expect(github.files()[ONE]).toContain('title: One more')
+})
+
+test('what was typed right before the page is loaded anew is kept', async ({ page }) => {
+  await open(page)
+  await page.locator('[data-content-row]').click()
+  const title = page.locator('[data-at="title"] textarea')
+  await title.fill('Typed and gone')
+  await expect(state(page)).toHaveText('Changes not published')
+  await page.reload()
+  await page.locator('[data-publish-token]').fill(GITHUB_TOKEN)
+  await page.locator('[data-content-connect]').click()
+  await expect(title).toHaveValue('Typed and gone')
+})
+
+test('a form keeps its fields in their frames and its heading apart, and says a problem in red', async ({
+  page,
+}) => {
+  const config = `content:
+  - name: posts
+    type: collection
+    path: posts
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: links, type: object, list: true, fields: [{ name: url, type: string }] }
+      - { name: body, type: rich-text }
+  - name: hours
+    type: file
+    path: hours.json
+    fields: [{ name: week, type: string, required: true }]
+`
+  const one = '---\ntitle: One\nlinks: [{ url: https://bakery.example }]\n---\nText.\n'
+  await open(page, { '.pages.yml': config, [ONE]: one, 'hours.json': '{ "week": "7 to 18" }' })
+  await page.locator('[data-content-row]').click()
+  const address = page.locator('[data-at="links[0].url"] input')
+  await expect(page.locator('[data-at="body"] .ProseMirror')).toBeVisible()
+  if (!(await address.isVisible())) await page.locator('aside summary').first().click()
+  await expect(address).toBeVisible()
+  const over = await address.evaluate(
+    (each) =>
+      each.getBoundingClientRect().right - each.closest('fieldset')!.getBoundingClientRect().right,
+  )
+  expect(over).toBeLessThan(-8)
+
+  await page.goto('/#/content?repository=ada/bakery&at=hours')
+  const week = page.locator('[data-at="week"] input')
+  await expect(week).toBeVisible()
+  await expect(page.locator('[data-content] h1')).toHaveCSS('margin-bottom', '28px')
+  await week.fill('')
+  await page.locator('[data-content-save]').click()
+  const problem = page.locator('[data-at="week"] .failure')
+  await expect(problem).toBeVisible()
+  await expect(state(page)).toHaveCSS(
+    'color',
+    await problem.evaluate((each) => getComputedStyle(each).color),
+  )
 })
 
 test('a source block is cut, copied and dragged whole, however new the selection is', async ({

@@ -163,8 +163,9 @@ paragraph into hidden text before it converts an `.odt`, in the body as in heade
 for every caller: Docs does not show it, and a save writes hidden text back. What the author hid
 never shows: a picture, shape, box, comment or tracked deletion there cannot be hidden in Word,
 so it is left out of the converted copy and named (`odt-hidden-object-left-out`); the first Save
-is a Save As, so the opened file keeps it. The section itself goes and is named. If the file
-cannot be checked, the notes say that hidden text may show (`odt-hidden-text-may-show`).
+is a Save As, so the opened file keeps it. The section itself goes and is named
+(`odt-hidden-section`): the notes say that content was simplified, never that hidden text may
+show. If the file cannot be checked, they do say so (`odt-hidden-text-may-show`).
 
 What else the way through Word loses is named too, by its own name or, without one, by its
 kind (never by its words, which may be hidden ones), in the format notes

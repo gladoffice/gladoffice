@@ -7,7 +7,7 @@ import { fontStack } from '@gladoffice/fonts/fallback'
 import { hostedWidth } from '@gladoffice/fonts/hosted'
 import { keepsWords } from '../text/korean'
 import { breakLines } from '../text/line-breaker'
-import { resolveStyle, textParagraphs, type ResolvedRunStyle } from '../text/runs'
+import { laidParagraphs, resolveStyle, textParagraphs, type ResolvedRunStyle } from '../text/runs'
 import type { TextElement } from '../types'
 
 /** a run as a canvas measures it */
@@ -90,7 +90,7 @@ export function textLayout(
   let height = ins.t + ins.b
   let count = 0
   let natural = 0
-  for (const p of textParagraphs(f)) {
+  for (const p of laidParagraphs(f)) {
     const runs = p.runs
       .filter((r) => r.text)
       .map((r) => {
@@ -123,19 +123,29 @@ export function textLayout(
  * Whether every word fits the box's width on a line of its own: a word that does is never
  * broken inside (trial 2026-12-11, "Loaml|y"), so the box shrinks first. A browser may break
  * after a hyphen or slash that a letter follows, so such a compound's parts are its words.
- * Chinese and Japanese text breaks between characters and has no such words.
+ * A word goes on across its styled runs. Chinese and Japanese text breaks between characters
+ * and has no such words.
  */
 export function wordsFit(el: TextElement, m: LineMeasurer): boolean {
   if (!m.width || el.wrap === false || el.vertical) return true
   const korean = keepsWords(el.text)
-  const paragraphs = textParagraphs(el).flatMap((p) =>
-    p.runs.flatMap((r) =>
-      r.text
-        .split(/\s+|(?<=[-/])(?=\p{L})/u)
-        .filter((word) => word && (korean || !CJK_CHAR.test(word)))
-        .map((word) => ({ ...p, runs: [{ ...r, text: word }] })),
-    ),
-  )
+  const paragraphs = textParagraphs(el).flatMap((p) => {
+    const text = p.runs.map((r) => r.text).join('')
+    return [...text.matchAll(/\S+?(?:(?<=[-/])(?=\p{L})|(?!\S))/gu)]
+      .filter(([word]) => korean || !CJK_CHAR.test(word))
+      .map(({ 0: word, index }) => {
+        let at = 0
+        const runs = p.runs.map((r) => {
+          const from = at
+          at += r.text.length
+          return {
+            ...r,
+            text: r.text.slice(Math.max(0, index - from), Math.max(0, index + word.length - from)),
+          }
+        })
+        return { ...p, runs }
+      })
+  })
   return !paragraphs.length || textLayout({ ...el, paragraphs }, m).width <= el.width + 0.5
 }
 

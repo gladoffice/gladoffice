@@ -555,6 +555,20 @@ export const enLate = {
   'artboards.make': 'Make artboards',
   'artboards.artboard': 'Artboard',
   'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  // Record script as animation (docs/spec/svg-record.md)
+  'record.running': 'Recording what the script does…',
+  'record.loop': 'The script is now an animation that repeats every {seconds} s.',
+  'record.still': 'The script is now an animation of {seconds} s that plays once.',
+  'record.endless': 'The motion never repeats, so its first {seconds} s are now an animation.',
+  'record.static': 'The script moves nothing. What it drew is now part of the drawing.',
+  'record.nothing': 'The script changed nothing that can be recorded.',
+  'record.failed': 'The script could not be recorded.',
+  'record.lost.pointer': 'What it does on a click, a key or the pointer is left out.',
+  'record.lost.random': 'It uses random numbers: this is one run of it.',
+  'record.lost.other':
+    'Changes that have no keyframes here, such as text, gradients or skewing, are left out.',
+  'record.lost.many': 'Only the first {count} elements it added are kept.',
+  'record.lost.error': 'It reported an error while it ran.',
 } as const
 
 addEnglish(enLate)

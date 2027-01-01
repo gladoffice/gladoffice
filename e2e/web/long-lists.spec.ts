@@ -21,8 +21,8 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium performance
 
 /**
  * Scroll `screens` screens with time to render between, then time single scroll steps and
- * count the elements each step adds (the step's render work, which the load of the machine
- * does not change; the times are only printed: docs/testing/e2e.md, Timing in tests).
+ * count the cards' live renders each step draws (the step's render work, which the load of
+ * the machine does not change; the times are only printed: docs/testing/e2e.md, Timing in tests).
  */
 async function scrollAndTime(scroller: Locator, screens: number) {
   return scroller.evaluate(async (el, screens) => {
@@ -31,13 +31,7 @@ async function scrollAndTime(scroller: Locator, screens: number) {
       for (const entry of list.getEntries()) blocked += entry.duration
     })
     observer.observe({ type: 'longtask' })
-    let added = 0
-    const count = (records: MutationRecord[]) => {
-      for (const record of records)
-        for (const node of record.addedNodes)
-          if (node instanceof Element) added += 1 + node.getElementsByTagName('*').length
-    }
-    const mutations = new MutationObserver(count)
+    const renders = () => new Set(el.querySelectorAll('[data-card-frame] [dir="ltr"]'))
     const frames = () =>
       new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
     const rest = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -47,24 +41,21 @@ async function scrollAndTime(scroller: Locator, screens: number) {
       await rest(250)
     }
     const steps: number[] = []
-    const stepAdded: number[] = []
-    mutations.observe(el, { childList: true, subtree: true })
+    const stepRendered: number[] = []
     for (let i = 0; i < 5; i++) {
-      added = 0
+      const before = renders()
       const start = performance.now()
       el.scrollTop += el.clientHeight
       await frames()
       steps.push(performance.now() - start)
       await rest(250)
-      count(mutations.takeRecords())
-      stepAdded.push(added)
+      stepRendered.push([...renders()].filter((render) => !before.has(render)).length)
     }
-    mutations.disconnect()
     observer.disconnect()
     return {
       scrollBlocked: Math.round(blocked),
       steps: steps.map((s) => Math.round(s)),
-      stepAdded,
+      stepRendered,
       nodes: el.ownerDocument.getElementsByTagName('*').length,
       scrollTop: el.scrollTop,
     }
@@ -279,9 +270,9 @@ test('the template gallery keeps live renders near the viewport', async ({ page 
   // the day's occasions choose the cards, and one page can hold 2,700 elements: 5,667 to 10,567
   // on 2026-12-22 and 23
   expect(result.nodes).toBeLessThan(15_000)
-  // a scroll step renders a screen of cards, not the grid (at most 1,218 elements with 192
-  // cards, 2026-12-14)
-  expect(Math.max(...result.stepAdded)).toBeLessThan(3_000)
+  // a scroll step renders a screen of cards, not the grid: counted in cards, as the day's first
+  // templates decide how many elements one has (at New Year, calendars of a whole year)
+  expect(Math.max(...result.stepRendered)).toBeLessThan(30)
   expectBudget(expect, 'template gallery scroll step, ms', Math.max(...result.steps), 400)
 })
 

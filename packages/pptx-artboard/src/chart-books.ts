@@ -8,7 +8,6 @@ import {
   chartPartOf,
   cNvPrIdsInXml,
   putChartBook,
-  removeRelationshipAndCollectOwnedTarget,
   type ChartBook,
   type OpenedPptx,
   type Slide,
@@ -54,62 +53,25 @@ export function heldBook(opened: OpenedPptx, { el, frame, slide }: Framed): Held
 }
 
 /** The workbooks of the charts in `base`, read before the save changes anything in `opened`, and
- * those that charts brought from another deck. `firsts` gets the charts whose data the save changes
- * (`PptxSource.firstCharts`). */
-export function chartBooks(
-  opened: OpenedPptx,
-  base?: PptxBase,
-  cachedCharts?: Set<string>,
-  firsts = new Map<string, ChartBook>(),
-): ChartBooks {
-  type Known = HeldBook & { id?: string }
-  const byId = new Map<string, Known>()
-  const byMark = new Map<unknown, Known[]>()
-  const first = (el: ChartElement, now: ChartBook, from?: string) => {
-    const book = firsts.get(el.id) ?? firsts.get(from ?? '') ?? now
-    firsts.set(el.id, book)
-    return book
-  }
-  /** a chart that went in an earlier save, after its data had changed */
-  const gone = (el: ChartElement): Known | undefined => {
-    const book = firsts.get(el.id)
-    return book?.rel && { book, data: '' }
-  }
+ * those that charts brought from another deck. */
+export function chartBooks(opened: OpenedPptx, base?: PptxBase): ChartBooks {
+  const byId = new Map<string, HeldBook>()
+  const byMark = new Map<unknown, HeldBook[]>()
   for (const framed of base ? framesIn(opened, base) : []) {
-    const book = heldBook(opened, framed)
-    if (!book) continue
-    const held = { ...book, id: framed.el.id }
-    if (held.book.rel) cachedCharts?.delete(framed.el.id)
-    else cachedCharts?.add(framed.el.id)
+    const held = heldBook(opened, framed)
+    if (!held) continue
     byId.set(framed.el.id, held)
     const mark = chartMark(framed.el)
     byMark.set(mark, [...(byMark.get(mark) ?? []), held])
   }
-  const put = (el: ChartElement, chart: string) => {
+  return (el, chart) => {
     const data = dataOf(el)
     const mark = chartMark(el)
     // a copy the file has not got yet starts from the one it equals: another may have been edited
     const alike = mark === undefined ? [] : (byMark.get(mark) ?? [])
-    const held: Known | undefined =
-      byId.get(el.id) ??
-      gone(el) ??
-      alike.find((h) => h.data === data) ??
-      alike[0] ??
-      broughtBook(el)
-    // Undo can bring back a chart after its slide and part have left the package.
-    if (!held && cachedCharts?.has(el.id)) {
-      const made = chartBook(opened.archive, chart)
-      removeRelationshipAndCollectOwnedTarget(opened.archive, chart, made.rel!.id)
-      const xml = made.xml.replace(/<c:externalData\b[^>]*>[\s\S]*?<\/c:externalData>/, '')
-      opened.archive.entries.set(chart, new TextEncoder().encode(xml))
-      return true
-    }
+    const held =
+      byId.get(el.id) ?? alike.find((h) => h.data === data) ?? alike[0] ?? broughtBook(el)
     if (!held) return noChartBooks(el, chart)
-    const sameData = held.data === data
-    const from = sameData ? held.book : first(el, held.book, held.id)
-    return putChartBook(opened, chart, held.book, sameData, false, from)
+    return putChartBook(opened, chart, held.book, held.data === data)
   }
-  return Object.assign(put, {
-    first: (el: ChartElement, part: string) => first(el, chartBook(opened.archive, part)),
-  })
 }

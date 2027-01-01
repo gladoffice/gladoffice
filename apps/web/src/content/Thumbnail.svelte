@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { mediaPath } from '@gladoffice/site-content/files'
   import { nearView } from '@gladoffice/ui/in-view'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { File, Image } from 'lucide'
@@ -13,7 +14,12 @@
   )
   let near = $state(false)
   let source = $state('')
+  const revision = $derived(
+    address && site.content.shaOf(mediaPath(address, site.config.media) ?? ''),
+  )
   $effect(() => {
+    // a file that was replaced is read anew
+    void revision
     if (!near || !address || !drawn) return
     let gone = false
     void site

@@ -2269,7 +2269,10 @@ evaluation: a style's Anton was not installed, the title fell back and broke, an
 nothing said so): a GladOffice font is drawn from the checkout's own files
 (`packages/fonts/hosted`, or the folder `GLADOFFICE_FONTS_DIR` names), declared in the
 page as data URLs with the faces' `unicode-range` slices the document's characters
-need, as the app draws it; any other family is the machine's own. `detail.fonts` lists
+need, as the app draws it; any other family is the machine's own, and an Office family the
+machine lacks is drawn in its metric-compatible face (Calibri in Carlito; 2027-01-01: most
+real decks are in Calibri, and their text wrapped in the wrong places), which `fallback`
+then names. `detail.fonts` lists
 the families drawn from GladOffice files (`gladoffice`), from the machine (`machine`),
 and the `missing` ones with the `fallback` they were drawn in, and a missing family
 warns `font_missing`, naming the families and the fallback and suggesting a GladOffice

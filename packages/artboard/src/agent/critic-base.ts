@@ -4,7 +4,7 @@ import { cssFont, type FontRun } from '../keep/fit'
 import { fitted } from '../text/autofit'
 import { keepsWords } from '../text/korean'
 import { navInk } from '../text/nav-state'
-import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
+import { laidParagraphs, resolveStyle, verticalShift } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, DocKind, Fill, Page, TextElement } from '../types'
 import { rectCenter, rotatePoint } from '../utils/geometry'
 import { designScaleOf, isPortraitSlide, wcagScale } from '../utils/pages'
@@ -300,7 +300,7 @@ export function layoutText(
   const families: string[] = []
   let bold = f.fontWeight >= 600
   let spacing = 0
-  for (const p of textParagraphs(f)) {
+  for (const p of laidParagraphs(f)) {
     const runs = p.runs
       .filter((r) => r.text)
       .map((r) => {
