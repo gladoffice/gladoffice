@@ -304,6 +304,11 @@ async function importDeck(
       links: new Map(getSlideLinks(opened, index).map((l) => [l.elementId, l.target])),
       frames,
       size: { width, height },
+      tagPart: (rId) => {
+        const rel = archive.readRels(slide.path).get(rId)
+        const path = rel && partPath(slide.path, rel.target)
+        return path ? archive.readText(path) : null
+      },
       model3d: (el) => {
         if (!model3dCode) return null
         const { isModel3d, readModel3d, model3dElementOf } = model3dCode
