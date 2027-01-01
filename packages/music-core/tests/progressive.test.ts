@@ -140,14 +140,14 @@ describe('music progressive render', () => {
     expect(spans(ok(doc, [{ op: 'setMaster', gainDb: -3 }]))).toBeNull()
   }, 60_000)
 
-  it('music render in windows equals the whole render for any windows, place and edit', () => {
+  it('music render in windows equals the whole render for any windows, place and edit', async () => {
     const rate = 8_000
     const doc = piece(1)
     const whole = new MusicRenderer(rate).progressive(doc).next(Infinity)!
     const total = whole.left.length
     const renderer = new MusicRenderer(rate)
     const at = fc.integer({ min: 0, max: total - 1 })
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(fc.integer({ min: 1, max: 4 * rate }), { minLength: 1, maxLength: 5 }),
         at,
@@ -169,7 +169,7 @@ describe('music progressive render', () => {
       { numRuns: 25 },
     )
     const tracks = fc.constantFrom('low', 'v1', 'v2', 'keys')
-    fc.assert(
+    await fc.assert(
       fc.property(tracks, fc.integer({ min: 0, max: 11 }), fc.boolean(), (track, bar, silent) => {
         const edited = structuredClone(doc)
         const { notes } = edited.sections[0]!.bars[bar]!

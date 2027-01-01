@@ -4,8 +4,8 @@
   import type { IconName } from '../Icon.svelte'
 
   /** the drawing tools, top first; Hand and Zoom are in the zoom bar (CanvasStage.svelte;
-   *  docs/spec/svg-editor.md, Zoom); the command search reads them too (src/command-search.ts) */
-  export const tools = [
+   *  docs/spec/svg-editor.md, Zoom) */
+  const tools = [
     {
       name: 'select',
       labelKey: 'tool.select',
@@ -60,10 +60,11 @@
           shortcut: t(tool.shortcutKey),
         })}
         onclick={() => editor.tool.setTool(tool.name)}
-        ><Icon name={tool.icon} /><span class="tool-shortcut" aria-hidden="true"
-          >{t(tool.shortcutKey)}</span
-        ></button
       >
+        <Icon name={tool.icon} /><span class="tool-shortcut" aria-hidden="true">
+          {t(tool.shortcutKey)}
+        </span>
+      </button>
     </div>
     <!-- Basic shapes after Line: a flyout of the gallery (docs/spec/svg-editor.md) -->
     {#if tool.name === 'line'}<ShapesTool />{/if}

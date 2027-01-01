@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { vi } from 'vitest'
 
 export const requestedRuns = process.env.PROPERTY_RUNS
@@ -9,8 +9,8 @@ if (requestedRuns) vi.setConfig({ testTimeout: 135000 })
 fc.configureGlobal({
   seed: Number(process.env.PROPERTY_SEED ?? 20261230),
   numRuns: requestedRuns ?? 20,
-  interruptAfterTimeLimit: 120000,
 })
+fc.installGlobalPlugin(fc.interruptAfterTimeLimit(120000))
 export { fc }
 
 export const field = fc.oneof(

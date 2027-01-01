@@ -21,10 +21,10 @@ const cue = fc
   })
   .map(({ start, length, text }) => ({ start, end: start + length, text }))
 for (const write of [writeSrt, writeVtt]) {
-  it(write.name + ' keeps cue times and plain lines', () => {
+  it(write.name + ' keeps cue times and plain lines', async () => {
     // known fault: SRT writes literal tags and references as markup.
     const plain = write === writeSrt ? cue.filter((c) => !/(?:&amp;|<i>)/.test(c.text)) : cue
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(plain, { minLength: 1, maxLength: 5 }), (cues) => {
         expect(readSubtitles('\ufeff' + write(cues))).toEqual(cues)
       }),

@@ -22,7 +22,7 @@ import {
 } from './site-project'
 
 /** the Astro astro-build.test.ts builds the project with; package.json takes its major as a caret range */
-export const ASTRO_VERSION = '7.4.7'
+export const ASTRO_VERSION = '7.5.8'
 
 /** an npm package name from the document's name */
 const packageName = (name: string) =>

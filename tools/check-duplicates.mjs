@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /**
@@ -20,10 +20,10 @@ const round = (n) => Math.round(n * 100) / 100
 /** jscpd's per-format totals as the code and CSS shares of duplicated lines. */
 export function shares(formats) {
   const sum = { code: { lines: 0, duplicated: 0 }, css: { lines: 0, duplicated: 0 } }
-  for (const [format, { total }] of Object.entries(formats)) {
+  for (const [format, { lines, duplicatedLines }] of Object.entries(formats)) {
     const part = format === 'css' ? sum.css : sum.code
-    part.lines += total.lines
-    part.duplicated += total.duplicatedLines
+    part.lines += lines
+    part.duplicated += duplicatedLines
   }
   const share = ({ lines, duplicated }) => ({
     lines,
@@ -61,14 +61,7 @@ function main() {
   const root = fileURLToPath(new URL('..', import.meta.url))
   const out = mkdtempSync(join(tmpdir(), 'gladoffice-jscpd-'))
   try {
-    // its CLI, beside the CommonJS entry (dist/src/index.js; the package exports no bin path)
-    const bin = join(
-      dirname(createRequire(import.meta.url).resolve('jscpd')),
-      '..',
-      '..',
-      'bin',
-      'jscpd',
-    )
+    const bin = createRequire(import.meta.url).resolve('jscpd/run-jscpd.js')
     const run = spawnSync(
       process.execPath,
       [
