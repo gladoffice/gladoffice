@@ -130,10 +130,10 @@ const config: KnipConfig = {
     },
     'apps/docs': {
       // Mounted by the web shell through import.meta.glob (apps/web/src/editor-runtime.ts).
-      entry: ['src/web/index.ts', 'scripts/*.ts'],
+      // svelte.config.mjs: read by the Svelte Vite plugin and svelte-check.
+      entry: ['src/web/index.ts', 'scripts/*.ts', 'svelte.config.mjs'],
     },
     'apps/sheets': {
-      // svelte.config.mjs: read by the Svelte Vite plugin and svelte-check.
       entry: ['src/web/index.ts', 'scripts/*.ts', 'svelte.config.mjs'],
     },
     'apps/pdf': {
