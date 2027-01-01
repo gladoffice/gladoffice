@@ -60,7 +60,10 @@
   ]
 
   /** the two numbers of each question, in order */
-  const typed = keptNumbers('percent', { ...questions.flatMap(() => ['', '']) })
+  const typed = keptNumbers(
+    'percent',
+    Object.fromEntries(questions.flatMap((_, at) => [2 * at, 2 * at + 1]).map((at) => [at, ''])),
+  )
 
   function answered({ answer, unit, note }: Question, at: number) {
     const first = readNumber(typed[2 * at]!, lang)
