@@ -4,7 +4,7 @@
   import { fontStack } from '@gladoffice/fonts/fallback'
   import type { TextAlign, TextElement } from '../../types'
   import { ensureFont, textFallbacks } from '../../fonts/loader'
-  import { runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
+  import { paragraphsText, runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
   import { axesCss } from '../../text/axes'
   import {
     readEditorDom,
@@ -16,7 +16,7 @@
     paragraphCss,
     paragraphData,
   } from '../../text/dom'
-  import { linesOf, turnTyped } from '../../text/typed-direction'
+  import { turnTyped } from '../../text/typed-direction'
   import { getRenderBridge, glowLayers, hasRenderBridge, textCss, type TextToggle } from './bridge'
   import { isList, LIST_INDENT, listMarker, markerCss, paragraphMarkers } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
@@ -199,14 +199,14 @@
 
   function show(box: HTMLElement) {
     writeEditorDom(box, el)
-    settled = linesOf(textParagraphs(el))
+    settled = paragraphsText(textParagraphs(el))
   }
 
   function push(box: HTMLElement) {
     const paragraphs = readEditorDom(box)
     const turned =
       !composing && !bridge?.directedByHand?.(el.id) && turnTyped(settled, paragraphs, el)
-    if (!composing) settled = linesOf(paragraphs)
+    if (!composing) settled = paragraphsText(paragraphs)
     if (turned) {
       const at = selectionOffsets(box, document.getSelection())
       writeEditorDom(box, { ...el, paragraphs })

@@ -2,14 +2,10 @@
 // A typed paragraph's direction (docs/spec/editors/design-slides-more.md, Direction).
 import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import type { TextElement, TextParagraph } from '../types'
-import { directed } from './runs'
-
-/** the box's plain text, a line per paragraph */
-export const linesOf = (paragraphs: TextParagraph[]): string =>
-  paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
+import { directed, paragraphsText } from './runs'
 
 /** a right-to-left paragraph, by its letters too */
-const isRtl = (p: TextParagraph) => !!p.rtl && firstStrongDir(linesOf([p])) === 'rtl'
+const isRtl = (p: TextParagraph) => !!p.rtl && firstStrongDir(paragraphsText([p])) === 'rtl'
 
 /** the paragraphs as if typed one after the other: each begins in the direction of the one above */
 export function typedOut(
@@ -18,7 +14,7 @@ export function typedOut(
 ): TextParagraph[] {
   const out: TextParagraph[] = []
   for (const p of paragraphs) {
-    const before = out.length ? `${linesOf(out)}\n` : ''
+    const before = out.length ? `${paragraphsText(out)}\n` : ''
     out.push(directed(p, !!out.at(-1)?.rtl, box))
     turnTyped(before, out, box)
   }
@@ -35,7 +31,7 @@ export function turnTyped(
   paragraphs: TextParagraph[],
   box: Pick<TextElement, 'align'>,
 ): boolean {
-  const text = linesOf(paragraphs)
+  const text = paragraphsText(paragraphs)
   const shorter = Math.min(before.length, text.length)
   let start = 0
   while (start < shorter && before[start] === text[start]) start++
@@ -44,7 +40,7 @@ export function turnTyped(
   let at = 0
   let turned = false
   for (const [i, p] of paragraphs.entries()) {
-    const line = linesOf([p])
+    const line = paragraphsText([p])
     const from = Math.max(0, text.length - end - at)
     const kept = line.slice(0, Math.max(0, start - at)) + line.slice(from)
     at += line.length + 1
