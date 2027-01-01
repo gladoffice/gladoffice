@@ -124,7 +124,8 @@ export interface BlockBox {
   lineBoxes?: LineBox[]
   /** space before (px), from line-metrics output */
   spaceBeforePx?: number
-  /** first block only: leading space-before folded into height (top moved to 0) */
+  /** the first block, and one that begins a page with its section: the space above its text,
+   *  folded into height (top moved up by it) */
   leadFoldPx?: number
   /** space after (px), from line-metrics output */
   spaceAfterPx?: number

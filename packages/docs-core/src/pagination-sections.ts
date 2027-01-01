@@ -494,6 +494,33 @@ export function blockInlineExtraPx(el: HTMLElement): number {
   return extra
 }
 
+/**
+ * The measuring counts the room between two blocks as space after the upper one. Where the lower
+ * one's section begins a page, the upper one keeps its own space after and the rest goes to the new
+ * page with the lower one, as at the start of the document (docs-word-fidelity.md, 4).
+ */
+export function foldSectionLeads(blocks: BlockBox[], sections: SectionInfo[]): void {
+  const geoms = sectionGeoms(sections)
+  blocks.forEach((b, i) => {
+    const above = blocks[i - 1]
+    const geom = geoms[b.section ?? 0]
+    if (!b.el || !above?.el || b.section === above.section || !geom?.forceBreak) return
+    if (b.floated || b.breakBefore || above.breakAfter || isTableBlock(b.el) || geom.vertical)
+      return
+    const px = (margin: string) => parseFloat(margin) || 0
+    const room = (above.spaceAfterPx ?? 0) - px(getComputedStyle(above.el).marginBottom)
+    const lead = Math.min(room, px(getComputedStyle(b.el).marginTop))
+    if (lead <= 0.5) return
+    above.spaceAfterPx! -= lead
+    above.height -= lead
+    b.top -= lead
+    b.height += lead
+    b.spaceBeforePx = (b.spaceBeforePx ?? 0) + lead
+    b.leadFoldPx = lead
+    if (b.pageBandOffsetPx !== undefined) b.pageBandOffsetPx += lead
+  })
+}
+
 /** The measured blocks and the ones the measuring skips as they have no height, such as
  *  a picture in front of the text: those stand in a section all the same */
 function topLevelBlocks(blocks: BlockBox[], ends: ReadonlySet<Node | null>): BlockBox[] {

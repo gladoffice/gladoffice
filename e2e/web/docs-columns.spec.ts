@@ -23,6 +23,10 @@ const sectPr = (cols: string, type = '') =>
 const section = (body: string, cols: string, type = '') =>
   `${body}<w:p><w:pPr>${sectPr(cols, type)}</w:pPr></w:p>`
 const CONTINUOUS = '<w:type w:val="continuous"/>'
+const ONE = '<w:cols w:space="720"/>'
+/** with 24 pt before each paragraph and 9 after it */
+const spaced = (body: string) =>
+  body.replaceAll('w:before="160" w:after="120"', 'w:before="480" w:after="180"')
 const TWO = '<w:cols w:num="2" w:space="720"/>'
 const uneven = (first: number, second: number) =>
   `<w:cols w:num="2" w:space="720" w:equalWidth="0"><w:col w:w="${first}" w:space="720"/><w:col w:w="${second}"/></w:cols>`
@@ -32,6 +36,25 @@ const SHORT = [70, 50, 80, 60, 50]
 const row = (n: number) =>
   `<w:tr>${`<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>${'x'.repeat(n)}</w:t></w:r></w:p></w:tc>`.repeat(2)}</w:tr>`
 const TABLE = `<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid>${[3, 4, 5, 6].map(row).join('')}</w:tbl>`
+
+const DOT =
+  '<wp:docPr id="1" name="Dot"/><a:graphic>' +
+  '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr>' +
+  '<pic:cNvPr id="1" name="dot.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/>' +
+  '<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/>' +
+  '<a:ext cx="952500" cy="114300"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+  '</pic:pic></a:graphicData></a:graphic>'
+const PICTURE =
+  '<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="952500" cy="114300"/>' +
+  `${DOT}</wp:inline></w:drawing>`
+/** 200 by 200 px at the left margin, the text beside it */
+const BESIDE =
+  '<w:drawing><wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" ' +
+  'relativeHeight="1" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>' +
+  '<wp:positionH relativeFrom="column"><wp:align>left</wp:align></wp:positionH>' +
+  '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>' +
+  '<wp:extent cx="1905000" cy="1905000"/><wp:effectExtent l="0" t="0" r="0" b="0"/>' +
+  `<wp:wrapSquare wrapText="bothSides"/>${DOT}</wp:anchor></w:drawing>`
 
 /** body, and how many times at least a paragraph is cut */
 const CASES: Record<string, () => [body: string, cuts: number]> = {
@@ -68,6 +91,25 @@ const CASES: Record<string, () => [body: string, cuts: number]> = {
     ),
     1,
   ],
+  'kept paragraphs with space before and after, in one column': () => [
+    spaced(section(paras(Array<number>(16).fill(60), '<w:keepLines/>'), ONE)),
+    0,
+  ],
+  'spaced paragraphs in sections that begin a page': () => [
+    spaced(
+      section(paras([60, 40]), ONE) + section(paras([50, 70]), ONE) + section(paras([30, 50]), ONE),
+    ),
+    0,
+  ],
+  'a paragraph that begins a page behind a picture that hangs below its text': () => [
+    section(
+      `<w:p><w:r>${BESIDE}<w:t>${text(20)}</w:t></w:r></w:p>` +
+        para(90, '<w:pageBreakBefore/>') +
+        para(40),
+      ONE,
+    ),
+    0,
+  ],
 }
 
 /** the place of each word: its page, and the distance from that paper's left and top edge */
@@ -91,6 +133,17 @@ const onCanvas = (root: Element) => {
       out[word] = [page, ...at]
     }
   return out
+}
+/** how much higher than A4 each page with one after it is */
+const tooHigh = (root: Element) => {
+  let top = root.getBoundingClientRect().top
+  return [...root.querySelectorAll('.page-gap')].map((gap) => {
+    const box = gap.getBoundingClientRect()
+    const band = getComputedStyle(gap, '::before')
+    const height = box.top + parseFloat(band.top) - top
+    top = box.bottom - parseFloat(band.bottom)
+    return Math.round(height - (16838 / 1440) * 96)
+  })
 }
 /** the words outside the margins or over another word */
 const misplaced = (shown: Record<string, number[]>) => {
@@ -135,15 +188,6 @@ const inPrint = (body: Element) => {
   })
   return out
 }
-
-const PICTURE =
-  '<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="952500" cy="114300"/>' +
-  '<wp:docPr id="1" name="Dot"/><a:graphic>' +
-  '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr>' +
-  '<pic:cNvPr id="1" name="dot.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/>' +
-  '<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/>' +
-  '<a:ext cx="952500" cy="114300"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
-  '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>'
 
 /** How far right of column two the first line in it begins, and the last character of the cut
  *  paragraph. What stays behind a cut stands below column one, and leaves a hole in that line. */
@@ -359,14 +403,16 @@ for (const [name, make] of Object.entries(CASES))
     await expect(canvas).toContainText(`w${words}`)
     await expect.poll(() => canvas.locator('.page-gap-tail').count()).toBeGreaterThanOrEqual(cuts)
     let shown = await canvas.evaluate(onCanvas)
+    // a font that comes late wraps the lines anew, and the pages are laid out again after it
     await expect
       .poll(async () => {
         const before = JSON.stringify(shown)
         const pending = await docs.locator('.editor-scroll[data-layout-pending]').count()
         shown = await canvas.evaluate(onCanvas)
-        return !pending && before === JSON.stringify(shown)
+        if (pending || before !== JSON.stringify(shown)) return 'not settled'
+        return (await canvas.evaluate(tooHigh)).filter((px) => Math.abs(px) > 2)
       })
-      .toBe(true)
+      .toEqual([])
     expect(Object.keys(shown)).toHaveLength(words)
     expect(misplaced(shown)).toEqual([])
     await canvas.press('ControlOrMeta+p')

@@ -54,8 +54,19 @@
 }
 
 /* the space before of a page's first paragraph is gone there (page-gaps.ts) */
-.doc-page .page-break-lead {
+.doc-page:not(.measuring-natural) > .page-break-lead {
   --doc-space-above: 0px !important;
+  margin-top: var(--page-lead, 0px) !important;
+}
+
+/* without the gap a box that hangs below the page before would push its first lines aside */
+.doc-page:is(.measuring-natural, .pv-content) > .page-break-before {
+  clear: both;
+}
+
+/* a gap would keep the margins of its two neighbours from collapsing as they do in print */
+.doc-page.measuring-natural > .page-gap {
+  display: none !important;
 }
 
 @media screen {

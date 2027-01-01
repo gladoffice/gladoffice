@@ -69,6 +69,7 @@ const verticalCss = readFileSync(
   join(__dirname, '../src/renderer/styles-vertical-text.css'),
   'utf8',
 )
+const canvasCss = readFileSync(join(__dirname, '../src/renderer/styles-canvas.css'), 'utf8')
 const [geom] = sectionGeoms([vertical])
 const FILL = geom.contentHeight
 const LINE = geom.contentWidth!
@@ -411,7 +412,7 @@ describe('vertical-text pages', () => {
 
   it('consecutive page gaps after a vertical paragraph leave the same page breaks as print', () => {
     const style = document.head.appendChild(document.createElement('style'))
-    style.textContent = verticalCss
+    style.textContent = canvasCss
     const page = document.body.appendChild(document.createElement('div'))
     page.className = 'doc-page measuring-columns measuring-natural'
     const gap = document.createElement('div')
