@@ -148,6 +148,7 @@ const ALLOWED_SUBPATHS = new Set([
   // where a published website is: a type and its checks
   '@gladoffice/platform/github-place',
   '@gladoffice/platform/site-place',
+  '@gladoffice/platform/site-worker',
   // an exported website file's media type: one table by extension
   '@gladoffice/platform/web-file-type',
   '@gladoffice/platform/zip-head',

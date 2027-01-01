@@ -117,11 +117,12 @@ export class ContentEditor {
       if (connection.signal.aborted) throw new PublishError('cancelled')
       if (pasted) await this.options.tokens.paste('github', pasted)
       this.stores.set(++this.opened, store)
-      const { repository: name, branch: at, open, homepage } = store
+      const { repository: name, branch: at, number, open, homepage } = store
       return {
         id: this.opened,
         repository: name,
         branch: at,
+        number,
         open,
         ...(homepage ? { homepage } : {}),
         files,

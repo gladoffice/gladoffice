@@ -22,7 +22,7 @@ export interface Draft {
 
 const PAUSE = 1000
 
-/** the drafts of one branch of one repository; `storage` is a database of their own */
+/** the drafts of one branch of one repository, by its number or name; `storage` is a database of their own */
 export function draftsOf(storage: PlatformStorage, repository: string, branch: string) {
   // neither name can hold a line end
   const place = `${repository.toLowerCase()}\n${branch}\n`

@@ -66,14 +66,6 @@ export const repositoryIn = (text: string): string =>
     .replace(/^([^/]+\/[^/?#]+).*$/, '$1')
     .replace(/\.git$/, '')
 
-/** the Worker's name for a site: its repository's, as Cloudflare suggests it, and its folder's */
-export const siteWorkerName = ({ repository, folder = '' }: GithubSite): string =>
-  `${repository.slice(repository.indexOf('/') + 1)}-${folder}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, 63)
-    .replace(/^-+|-+$/g, '') || 'website'
-
 /** a document's record as it is well-formed, or none */
 export function cleanGithub(raw: unknown): GithubSite | undefined {
   if (!raw || typeof raw !== 'object') return undefined

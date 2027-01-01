@@ -50,8 +50,10 @@ function refusal({ status, headers }: Response, message: string, reading: boolea
   if (status >= 500) return as('busy')
   if (status === 401) return as('token')
   if (/protected branch|rule violation/i.test(message)) return as('protected')
+  // no permission of the token's would help: GitHub's own words say what does
+  const ruled = /archived|forbids access|SAML|correct authorization credentials/i.test(message)
   // a write the token may not make is "not found" too, such as a workflow without Workflows
-  if (status === 403 || (status === 404 && !reading)) return as('permission')
+  if ((status === 403 && !ruled) || (status === 404 && !reading)) return as('permission')
   if (status === 404) return as('repository')
   return as('refused', message.slice(0, 300) || `HTTP ${status}`)
 }
@@ -105,6 +107,9 @@ const moved = (error: unknown) =>
   (error as PublishError).reason === 'refused' &&
   /fast.forward/i.test((error as PublishError).detail ?? '')
 
+/** no such branch, or an empty repository */
+const isMissing = (error: unknown) => [404, 409].includes((error as PublishError).status ?? 0)
+
 export async function openRepository(options: RepositoryOptions) {
   const { onProgress, sent = new Set<string>() } = options
   const { token, fetch, signal, wait } = options
@@ -115,6 +120,7 @@ export async function openRepository(options: RepositoryOptions) {
     requests.ask<T>(path, jsonRequest(method, body))
 
   const found = await get<{
+    id?: unknown
     full_name: string
     default_branch: string
     private?: boolean
@@ -143,10 +149,22 @@ export async function openRepository(options: RepositoryOptions) {
       message,
       content: toBase64(bytes),
     })
-    return head()
+    // GitHub may take some seconds to show the branch
+    for (const seconds of [1, 2, 4])
+      try {
+        return await head()
+      } catch (error) {
+        if (!isMissing(error)) throw error
+        await requests.pause(seconds)
+      }
+    return head().catch((error: unknown) => {
+      throw isMissing(error) ? new PublishError('busy') : error
+    })
   }
 
   return {
+    /** GitHub's number of it, which stays when it is renamed */
+    number: Number.isSafeInteger(found.id) ? (found.id as number) : undefined,
     repository,
     branch,
     /** everybody can read its files */

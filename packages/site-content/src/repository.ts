@@ -20,6 +20,7 @@ export async function contentOf(store: ContentStore) {
   return {
     repository: store.repository,
     branch: store.branch,
+    number: store.number,
     open: store.open,
     homepage: store.homepage,
     build: store.build,

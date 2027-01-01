@@ -6,10 +6,10 @@ import {
   isBranchName,
   isFolderPath,
   isRepository,
-  siteWorkerName,
   type GithubSite,
 } from '@gladoffice/platform/github-place'
 import type { GithubPublished } from '@gladoffice/platform/publish-site'
+import { siteWorkerName } from '@gladoffice/platform/site-worker'
 import { isArticle, leftAlone, placeIn, projectOf } from './github-articles'
 import { LIST, PAGES_CMS, projectFiles, PROJECTS, WRANGLER } from './github-project'
 import {
