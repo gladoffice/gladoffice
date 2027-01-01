@@ -72,6 +72,21 @@ export function ReplaceProjectCommand(project: Project, label = 'Import Lottie')
 }
 
 /**
+ * Plays what runs a file's own scripts in the preview dialog, once the unsaved work is kept: a
+ * script that never returns hangs the app in some browsers (svg-editor.md, Import safety). The
+ * shell says why it does not play.
+ */
+export async function previewContent(
+  editor: Editor,
+  page: 'svg-run' | 'lottie',
+  title: string,
+  message: Record<string, unknown>,
+): Promise<void> {
+  if ((await editor.host.keepWork?.()) === false) return
+  await openContentPreview({ page, title, closeLabel: editor.t('preview.close'), message })
+}
+
+/**
  * File › Import Lottie…: the animation (of a `.lottie` file, its first), or a DragonBones
  * skeleton, opens as a new SVG document in its own tab; a host that cannot open one gets it in this tab's drawing,
  * undoably.
@@ -87,11 +102,8 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
     const previewOriginal = json && {
       label: editor.t('io.lottie.previewOriginal'),
       onClick: () =>
-        void openContentPreview({
-          page: 'lottie',
-          title: editor.t('io.lottie.previewOriginal'),
-          closeLabel: editor.t('preview.close'),
-          message: { animation: json },
+        void previewContent(editor, 'lottie', editor.t('io.lottie.previewOriginal'), {
+          animation: json,
         }),
     }
     const notices = result.warningMessages.length
