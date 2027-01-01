@@ -94,29 +94,27 @@ const TEXT_MODES = ['embed', 'outline', 'names']
 /**
  * `--text`, the Export dialog's Text: the fonts embedded, the text as outlines, or (absent,
  * `names`) the font names only; `missing`, the families of the text left with its font name
- * (no GladOffice font draws it), as the dialog's notice names them.
+ * (no GladOffice font draws it), as the dialog's notice names them. `project` is the drawing to
+ * write with them.
  */
 export async function svgText(
   project: Project,
   mode: string | undefined,
   env: NodeJS.ProcessEnv,
-): Promise<{ text?: SvgText; missing: string[] }> {
+): Promise<{ project: Project; text?: SvgText; missing: string[] }> {
   if (mode !== undefined && !TEXT_MODES.includes(mode))
     throw new CliError(EXIT.usage, `--text ${mode} is not ${TEXT_MODES.join(', ')}`, undefined, {
       reason: 'invalid_argument',
       suggestion: 'try --text outline',
     })
-  if (mode !== 'outline' && mode !== 'embed') return { missing: [] }
-  const nodes = textLayers(project)
-  const families = (list: TextNode[]) => [...new Set(list.map((n) => firstFamily(n.fontFamily)))]
   if (mode === 'outline') {
     const text = await svgTextOutlines(project, env)
-    return { text, missing: families(nodes.filter((node) => !text.outlines?.has(node.id))) }
+    const left = textLayers(project).filter((node) => !text.outlines?.has(node.id))
+    return { project, text, missing: [...new Set(left.map((n) => firstFamily(n.fontFamily)))] }
   }
-  // the script fallbacks count too: Latin Inter embedded leaves Chinese text on a device font
-  const needed = await familiesOf(nodes)
-  const { css, declared } = await fontRules(nodes, needed, env)
-  return { text: { fontCss: css }, missing: needed.filter((f) => !declared.includes(f)) }
+  if (mode !== 'embed') return { project, missing: [] }
+  const { project: named, fontCss, missing } = await withEmbeddedFonts(project, env)
+  return { project: named, text: { fontCss }, missing }
 }
 
 async function fontRules(nodes: TextNode[], families: string[], env: NodeJS.ProcessEnv) {
@@ -133,14 +131,15 @@ function ownFamilies(project: Project): Set<string> {
 }
 
 /**
- * The drawing as its frames are drawn, and the @font-face rules they embed (empty without text
- * or hosted fonts): each text names the fallbacks of its scripts after its font, and a family
- * the drawing has a face of gets none of ours, which would win over it.
+ * The drawing as its frames and its SVG with fonts embedded are written, and the @font-face rules
+ * they hold (empty without text or hosted fonts): each text names the fallbacks of its scripts
+ * after its font, and a family the drawing has a face of gets none of ours, which would win over
+ * it. `missing`: the families, script fallbacks too, that neither has a face of.
  */
-export async function withFrameFonts(
+export async function withEmbeddedFonts(
   project: Project,
   env: NodeJS.ProcessEnv,
-): Promise<{ project: Project; fontCss: string }> {
+): Promise<{ project: Project; fontCss: string; missing: string[] }> {
   const { cssFamily, fallbackFamilies } = await import('@gladoffice/fonts/fallback')
   const texts = textLayers(project)
   const own = ownFamilies(project)
@@ -148,12 +147,20 @@ export async function withFrameFonts(
   const nodes = { ...project.nodes }
   for (const node of texts) {
     const [first = '', ...rest] = node.fontFamily.split(',')
-    const fallbacks = fallbackFamilies(firstFamily(first), node.text).map(cssFamily)
+    // an SVG this wrote before names them already
+    const fallbacks = fallbackFamilies(firstFamily(first), node.text)
+      .filter((name) => !rest.some((named) => firstFamily(named) === name))
+      .map(cssFamily)
     if (fallbacks.length)
       nodes[node.id] = {
         ...node,
         fontFamily: [first, ...fallbacks, ...rest].map((name) => name.trim()).join(', '),
       }
   }
-  return { project: { ...project, nodes }, fontCss: (await fontRules(texts, families, env)).css }
+  const { css, declared } = await fontRules(texts, families, env)
+  return {
+    project: { ...project, nodes },
+    fontCss: css,
+    missing: families.filter((name) => !declared.includes(name)),
+  }
 }

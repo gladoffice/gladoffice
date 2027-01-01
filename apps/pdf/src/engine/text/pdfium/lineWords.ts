@@ -2,7 +2,7 @@
 import type { TextRun } from '@/engine/text/model/TextRun';
 
 /** A letter as the page draws it: its object, its pen place and its right edge. */
-interface DrawnLetter {
+export interface DrawnLetter {
   text: string;
   ptr: number;
   x: number;

@@ -498,13 +498,17 @@ export async function exportFile(
       import('../formats/svg-export'),
       import('../formats/svg-fonts'),
     ])
-    const { text, missing } = await svgText(project, flagString(args, 'text'), ctx.env)
+    const {
+      project: written,
+      text,
+      missing,
+    } = await svgText(project, flagString(args, 'text'), ctx.env)
     if (missing.length)
       ctx.warn({
         code: 'fonts_not_embedded',
         message: `kept as font names, so other devices may show another font: ${missing.join(', ')}`,
       })
-    const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd, text)
+    const bytes = await optimizedFile(written, flagString(args, 'svgo'), ctx.cwd, text)
     await write(output, bytes)
     return {
       summary: `exported ${basename(path)} as an optimized SVG to ${basename(output)} (${bytes.length} bytes)`,
@@ -539,8 +543,8 @@ export async function exportFile(
       },
     )
   const size = exportSize(project, { width, height, scale })
-  const { withFrameFonts } = await import('../formats/svg-fonts')
-  const drawn = await withFrameFonts(project, ctx.env)
+  const { withEmbeddedFonts } = await import('../formats/svg-fonts')
+  const drawn = await withEmbeddedFonts(project, ctx.env)
   const svg = await frameMarkup(drawn.project, time, background, drawn.fontCss)
   // with a cap a WebP steps its quality down, then tries lossless (Samples, (e))
   const qualities =

@@ -378,7 +378,7 @@ export default {
   untitled_design: 'تصميم بلا عنوان',
   label_web: 'موقع ويب وتطبيق',
   action_web: 'موقع جديد',
-  description_web: 'تصميم مواقع ويب وصفحات هبوط وشاشات تطبيقات الجوال',
+  description_web: 'تصميم مواقع الويب وتطبيقات الجوال ونشر المواقع',
   untitled_web: 'موقع بلا عنوان',
   label_content: 'Website content',
   description_content:
@@ -858,6 +858,7 @@ export default {
   fontEmbedScopeFont: 'الخط بالكامل',
   fontEmbedScopeSlices: 'نطاقات الأحرف المستخدمة',
   fontEmbedScopeCharacters: 'الأحرف المستخدمة',
+  publishArticleMenu: 'النشر كمقالة…',
   inspectDocumentMenu: 'فحص المستند…',
   inspectDocument: 'فحص المستند',
   hiddenDataInspecting: 'يجري البحث عن البيانات المخفية والمعلومات الشخصية…',

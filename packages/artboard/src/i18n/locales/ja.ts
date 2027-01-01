@@ -3583,4 +3583,6 @@ export default {
   'Choose at most {count} photos at a time.': '一度に選べる写真は{count}枚までです。',
   'No steady beat was heard in the music, so the photos change at even times.':
     '音楽から一定のビートを検出できなかったため、写真は等間隔で切り替わります。',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'このブラウザーは動画内の一部のぼかし、影、色の変化を描画できないため、それらは含まれていません。Chrome、Edge、Firefoxでは描画できます。',
 } satisfies Record<keyof typeof en, string>

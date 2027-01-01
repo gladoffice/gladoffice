@@ -392,7 +392,7 @@ export default {
   untitled_design: 'Naamloos ontwerp',
   label_web: 'Website en app',
   action_web: 'Nieuwe website',
-  description_web: 'Websites, landingspagina’s en mobiele app-schermen ontwerpen',
+  description_web: 'Websites en mobiele apps ontwerpen en websites publiceren',
   untitled_web: 'Naamloze website',
   label_content: 'Website content',
   description_content:
@@ -895,6 +895,7 @@ export default {
   fontEmbedScopeFont: 'Volledig lettertype',
   fontEmbedScopeSlices: 'Gebruikte tekenbereiken',
   fontEmbedScopeCharacters: 'Gebruikte tekens',
+  publishArticleMenu: 'Publiceren als artikel…',
   inspectDocumentMenu: 'Document controleren…',
   inspectDocument: 'Document controleren',
   hiddenDataInspecting: 'Zoeken naar verborgen en persoonlijke gegevens…',

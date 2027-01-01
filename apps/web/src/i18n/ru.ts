@@ -388,7 +388,7 @@ export default {
   untitled_design: 'Дизайн без названия',
   label_web: 'Сайт и приложение',
   action_web: 'Новый сайт',
-  description_web: 'Сайты, лендинги и экраны мобильных приложений',
+  description_web: 'Дизайн сайтов и мобильных приложений, публикация сайтов',
   untitled_web: 'Сайт без названия',
   label_content: 'Website content',
   description_content:
@@ -887,6 +887,7 @@ export default {
   fontEmbedScopeFont: 'Весь шрифт',
   fontEmbedScopeSlices: 'Используемые диапазоны символов',
   fontEmbedScopeCharacters: 'Используемые символы',
+  publishArticleMenu: 'Опубликовать как статью…',
   inspectDocumentMenu: 'Проверить документ…',
   inspectDocument: 'Проверка документа',
   hiddenDataInspecting: 'Поиск скрытых и персональных данных…',

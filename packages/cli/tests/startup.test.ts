@@ -302,11 +302,8 @@ describe('startup', () => {
     expect(existsSync(join(dist, 'draco', 'draco_decoder.wasm'))).toBe(true)
     // the model3d command is there only in a build with the 3D switch on (docs/spec/scene3d.md,
     // Feature switch); an off build keeps only model3d search
-    const on = readdirSync(dist).some(
-      (f) =>
-        f.endsWith('.mjs') && readFileSync(join(dist, f), 'utf8').includes('FEATURE_3D = true'),
-    )
-    if (!on) {
+    const { features } = JSON.parse((await start(['--version', '--json'])).stdout)
+    if (!features.model3d) {
       const off = await start(['model3d', 'read', 'x.glb', '--json'])
       expect(JSON.parse(off.stdout)).toMatchObject({
         code: 'invalid_argument',

@@ -12,6 +12,7 @@ import {
   writableText,
   isEmptyMetadata,
   isSpdxExpression,
+  isStrictLanguageTag,
   rightsIn,
   joinList,
   keepRicherMetadata,
@@ -136,6 +137,13 @@ describe('common metadata', () => {
     expect(problems({ language: ['en', 'zh-Hant-TW', 'x-klingon', 'not a tag'] }).out).toEqual([
       'language[3]',
     ])
+    const tags = ['en', 'zh-Hant-TW', 'es-419', 'ca-valencia', 'de-CH-1996', 'zh-yue', 'x-klingon']
+    for (const ok of [...tags, 'en-US-u-ca-gregory', 'sr-Latn-x-own'])
+      expect(isStrictLanguageTag(ok), ok).toBe(true)
+    for (const bad of ['not a tag', 'en_US', 'en-USA', 'e', 'en-', 'en-GB-US', 'englishtext'])
+      expect(isStrictLanguageTag(bad), bad).toBe(false)
+    // an earlier version saved it: the file must still open
+    expect(problems({ language: ['en-USA'] }).out).toEqual([])
   })
 
   it('names by role, the artist names falling back to every author', () => {

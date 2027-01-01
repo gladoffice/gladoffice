@@ -388,7 +388,7 @@ export default {
   untitled_design: '無題のデザイン',
   label_web: 'ウェブサイトとアプリ',
   action_web: '新しいウェブサイト',
-  description_web: 'ウェブサイト、ランディングページ、モバイルアプリ画面',
+  description_web: 'ウェブサイトとモバイルアプリをデザインし、サイトを公開',
   untitled_web: '無題のウェブサイト',
   label_content: 'Website content',
   description_content:
@@ -882,6 +882,7 @@ export default {
   fontEmbedScopeFont: 'フォント全体',
   fontEmbedScopeSlices: '使用文字を含む範囲',
   fontEmbedScopeCharacters: '使用する文字のみ',
+  publishArticleMenu: '記事として公開…',
   inspectDocumentMenu: 'ドキュメントの検査…',
   inspectDocument: 'ドキュメントの検査',
   hiddenDataInspecting: '非表示のデータや個人情報を探しています…',

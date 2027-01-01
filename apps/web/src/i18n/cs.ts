@@ -388,7 +388,7 @@ export default {
   untitled_design: 'Design bez názvu',
   label_web: 'Web a aplikace',
   action_web: 'Nový web',
-  description_web: 'Návrh webů, vstupních stránek a obrazovek mobilních aplikací',
+  description_web: 'Návrh webů a mobilních aplikací a publikování webů',
   untitled_web: 'Web bez názvu',
   label_content: 'Website content',
   description_content:
@@ -879,6 +879,7 @@ export default {
   fontEmbedScopeFont: 'Celé písmo',
   fontEmbedScopeSlices: 'Potřebné rozsahy znaků',
   fontEmbedScopeCharacters: 'Použité znaky',
+  publishArticleMenu: 'Publikovat jako článek…',
   inspectDocumentMenu: 'Zkontrolovat dokument…',
   inspectDocument: 'Kontrola dokumentu',
   hiddenDataInspecting: 'Vyhledávají se skrytá data a osobní údaje…',

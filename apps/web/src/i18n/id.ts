@@ -386,7 +386,7 @@ export default {
   untitled_design: 'Desain tanpa judul',
   label_web: 'Situs Web & Aplikasi',
   action_web: 'Situs web baru',
-  description_web: 'Rancang situs web, halaman arahan, dan layar aplikasi seluler',
+  description_web: 'Rancang situs web dan aplikasi seluler, lalu publikasikan situs web',
   untitled_web: 'Situs web tanpa judul',
   label_content: 'Website content',
   description_content:
@@ -878,6 +878,7 @@ export default {
   fontEmbedScopeFont: 'Font utuh',
   fontEmbedScopeSlices: 'Rentang yang memuat karakter terpakai',
   fontEmbedScopeCharacters: 'Hanya karakter yang digunakan',
+  publishArticleMenu: 'Publikasikan sebagai artikel…',
   inspectDocumentMenu: 'Periksa dokumen…',
   inspectDocument: 'Periksa dokumen',
   hiddenDataInspecting: 'Sedang mencari data tersembunyi dan informasi pribadi…',

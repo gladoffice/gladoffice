@@ -375,7 +375,7 @@ export default {
   untitled_design: 'עיצוב ללא שם',
   label_web: 'אתר ואפליקציה',
   action_web: 'אתר חדש',
-  description_web: 'עיצוב אתרים, דפי נחיתה ומסכי אפליקציות לנייד',
+  description_web: 'עיצוב אתרים ואפליקציות לנייד ופרסום אתרים',
   untitled_web: 'אתר ללא שם',
   label_content: 'Website content',
   description_content:
@@ -847,6 +847,7 @@ export default {
   fontEmbedScopeFont: 'גופן מלא',
   fontEmbedScopeSlices: 'טווחי תווים נדרשים',
   fontEmbedScopeCharacters: 'תווים בשימוש',
+  publishArticleMenu: 'פרסום כמאמר…',
   inspectDocumentMenu: 'בדיקת מסמך…',
   inspectDocument: 'בדיקת מסמך',
   hiddenDataInspecting: 'מחפש נתונים מוסתרים ומידע אישי…',

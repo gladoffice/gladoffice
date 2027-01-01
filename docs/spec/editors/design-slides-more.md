@@ -15,7 +15,11 @@ Part of [editors.md](../editors.md).
 - **Indent:** Decrease and Increase List Level (`level` 0–8), also Alt+Shift+Left/Right
   in the editor (PowerPoint's keys; Tab still moves between table cells).
 - **Spacing:** the line height popover adds Space before and Space after, in points
-  (`spaceBefore` and `spaceAfter`, px).
+  (`spaceBefore` and `spaceAfter`, px). The space before a box's first paragraph and after its
+  last one is kept but takes no room, as in PowerPoint (2027-01-01; `laidParagraphs`).
+  Acceptance: `the first paragraph has no space before it, the last none after it`
+  (`text/paragraphs.test.ts`) and `the editing box gives its ends no space when a paragraph is
+added, and keeps it in the model` (`text/dom.test.ts`).
 - **Direction:** the Text direction menu's Left-to-right and Right-to-left set the
   paragraphs' own `rtl` (schema 3; CSS `direction`, so their start edge and punctuation
   follow): PowerPoint's `<a:pPr rtl="1">`, both ways. A paragraph typed, pasted or composed

@@ -3610,4 +3610,6 @@ export default {
   'Choose at most {count} photos at a time.': 'Выбирайте не более {count} фото за раз.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'В музыке не слышно ровного ритма, поэтому фото сменяются через равные промежутки.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'Этот браузер не может отрисовать часть размытий, теней и изменений цвета в видео, поэтому их нет. Chrome, Edge и Firefox это умеют.',
 } satisfies Record<keyof typeof en, string>

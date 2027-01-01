@@ -3596,4 +3596,6 @@ export default {
     'Vyberte najednou nejvýše tento počet fotek: {count}.',
   'No steady beat was heard in the music, so the photos change at even times.':
     'V hudbě nebyl slyšet pravidelný rytmus, takže se fotky střídají v pravidelných intervalech.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'Tento prohlížeč neumí vykreslit některá rozostření, stíny a změny barev ve videu, takže v něm chybí. Chrome, Edge a Firefox to umí.',
 } satisfies Record<keyof typeof en, string>

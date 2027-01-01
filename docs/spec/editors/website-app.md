@@ -133,7 +133,8 @@ others come before it`), `fonts/` (the embedded WOFF2 fonts, their licences and
         front matter and its article band as Markdown by role (heading `##`, subtitle `###`,
         body paragraphs with bold, italic and links, list items, quote and attribution `>`,
         pictures from `public/assets/`, caption in italics; the header and footer bands and
-        the metadata left out). A post page is no designed page of the project: links to it
+        the metadata left out; of several introductions, role `lead`, the first is the metadata and the
+        others are paragraphs). A post page is no designed page of the project: links to it
         point at `/blog/<slug>/`;
       - one URL scheme: posts at `blog/<slug>/` (the HTML export's own paths from `pageSlugs`), the post list at `blog/` and
         `blog/2/` … (10 a page), `category/<slug>/`, `tag/<slug>/` and `rss.xml` with List

@@ -143,6 +143,11 @@ function setup(kind: Kind = 'text', initial: Partial<Props> = {}) {
     dispose()
     editor.destroy()
   })
+  const mountAgain = () => {
+    const again = mount(AiAskPopover, { target, props })
+    flushSync()
+    disposers.push(() => act(() => unmount(again)))
+  }
 
   const select = () =>
     act(() => {
@@ -220,6 +225,7 @@ function setup(kind: Kind = 'text', initial: Partial<Props> = {}) {
     queueItem,
     render,
     dispose,
+    mountAgain,
     getItem,
     onSendNow,
     onQueueAdd,
@@ -243,6 +249,15 @@ it('Ask AI appears only for a focused nonempty selection and preserves its targe
   ui.select()
   act(() => ui.editor.view.dom.blur())
   expect(ui.target.querySelector('.ai-ask-trigger')).toBeNull()
+})
+
+it('Ask AI appears for a selection made before its module loaded', () => {
+  const ui = setup()
+  ui.dispose()
+  ui.select()
+  expect(ui.target.querySelector('.ai-ask-trigger')).toBeNull()
+  ui.mountAgain()
+  expect(ui.target.querySelector('.ai-ask-trigger')).not.toBeNull()
 })
 
 it.each<Kind>(['text', 'image', 'chart', 'native-chart', 'table', 'cells', 'legacy-table'])(

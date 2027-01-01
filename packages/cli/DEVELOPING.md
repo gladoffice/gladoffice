@@ -47,6 +47,10 @@ and dist tests build `dist/` first. `bun run check:skill-version` must pass when
 file of a skill folder (`skills/<name>/`, `SKILL.md` or a reference file beside it) changes
 (bump the `metadata.version` in its `SKILL.md`).
 
+`tests/packed-commands.test.ts` packs the package and runs every command from it in an empty
+folder: run it after a change to what `build.mjs` leaves out. `GLADOFFICE_PACKED=<folder>` tries
+an installed `gladoffice` package instead, with its native part unless `GLADOFFICE_WASM_ONLY=1`.
+
 ## In a checkout only
 
 - **Libraries.** The template library (`packages/templates`), the image library and

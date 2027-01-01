@@ -386,7 +386,7 @@ export default {
   untitled_design: 'Projekt bez tytułu',
   label_web: 'Witryna i aplikacja',
   action_web: 'Nowa strona internetowa',
-  description_web: 'Projektuj witryny, strony docelowe i ekrany aplikacji mobilnych',
+  description_web: 'Projektuj witryny i aplikacje mobilne oraz publikuj witryny',
   untitled_web: 'Strona internetowa bez tytułu',
   label_content: 'Website content',
   description_content:
@@ -882,6 +882,7 @@ export default {
   fontEmbedScopeFont: 'Cała czcionka',
   fontEmbedScopeSlices: 'Użyte zakresy znaków',
   fontEmbedScopeCharacters: 'Użyte znaki',
+  publishArticleMenu: 'Opublikuj jako artykuł…',
   inspectDocumentMenu: 'Inspekcja dokumentu…',
   inspectDocument: 'Inspekcja dokumentu',
   hiddenDataInspecting: 'Wyszukiwanie ukrytych danych i informacji osobistych…',

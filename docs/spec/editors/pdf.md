@@ -718,7 +718,15 @@ document whose pages it may write, `liftResources` changes what the pages' resou
   function that has PDFium write a file (`writeDocument`) puts every space back (`withSpaces`, `scrub.ts`), so no save, copy,
   extract or split can hold the mark, and a spot colour stays one. A colour the user chose is the user's, in RGB.
 
-This is done for the text editor (`prepareForEditing`), for a background, header and footer, page numbers, Bates numbers, watermark,
+What a full save puts right in a page whose text or pictures were edited or redacted (`placeActualText`, 2027-01-01):
+
+- **The place of an `/ActualText`.** Chromium marks its ligatures with one, LibreOffice the syllables of Indian scripts.
+  PDFium writes the mark round the whole object, and Poppler (Evince, Okular) then read such words at the corner of the page: a
+  Hindi page was no longer one to search or copy from after any edit. The mark goes round the letters alone. Not in a
+  protected file, whose contents cannot be read at that point. Tests (`apps/pdf/tests/engine/actual-text.test.ts`): `another
+reader finds … where they stand`, `the page reads the same with …`.
+
+The first two are done for the text editor (`prepareForEditing`), for a background, header and footer, page numbers, Bates numbers, watermark,
 Compress, OCR, a redaction, flattened form fields, the split into a grid and a batch, and for every document the command line changes (`openToWrite`). The file that the app holds
 is never the changed one: without an edit the saved bytes are the opened ones. A file without object streams
 that names no gradient, pattern or such colour space is not parsed at all; of any other, the cross-references, the page tree and

@@ -391,7 +391,7 @@ export default {
   untitled_design: 'Design sans titre',
   label_web: 'Site web et application',
   action_web: 'Nouveau site web',
-  description_web: 'Sites web, pages d’atterrissage et écrans d’applis mobiles',
+  description_web: 'Concevoir des sites web et des applis mobiles, publier des sites web',
   untitled_web: 'Site web sans titre',
   label_content: 'Website content',
   description_content:
@@ -900,6 +900,7 @@ export default {
   fontEmbedScopeFont: 'Police entière',
   fontEmbedScopeSlices: 'Plages de caractères utilisées',
   fontEmbedScopeCharacters: 'Caractères utilisés',
+  publishArticleMenu: 'Publier comme article…',
   inspectDocumentMenu: 'Inspecter le document…',
   inspectDocument: 'Inspecter le document',
   hiddenDataInspecting: 'Recherche de données masquées et d’informations personnelles…',

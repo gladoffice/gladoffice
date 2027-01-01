@@ -386,7 +386,7 @@ export default {
   untitled_design: 'Design senza titolo',
   label_web: 'Sito web e app',
   action_web: 'Nuovo sito web',
-  description_web: 'Progettare siti web, landing page e schermate di app mobili',
+  description_web: 'Progettare siti web e app mobili e pubblicare i siti',
   untitled_web: 'Sito web senza titolo',
   label_content: 'Website content',
   description_content:
@@ -891,6 +891,7 @@ export default {
   fontEmbedScopeFont: 'Font intero',
   fontEmbedScopeSlices: 'Intervalli di caratteri usati',
   fontEmbedScopeCharacters: 'Caratteri usati',
+  publishArticleMenu: 'Pubblica come articolo…',
   inspectDocumentMenu: 'Controlla documento…',
   inspectDocument: 'Controlla documento',
   hiddenDataInspecting: 'Ricerca di dati nascosti e informazioni personali…',

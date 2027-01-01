@@ -24,6 +24,8 @@ interface VisibleCharacter extends Letter {
 }
 
 const ENTANGLED = 'The text cannot be redacted without changing text outside it';
+/** PDFium rounds the kerning of a line it writes anew: its letters move by up to 0.015 pt in real files. */
+const ROUNDING_PT = 0.05;
 
 /** The page's Unicode text, its character boundaries and every visible character's box. */
 function visibleText(doc: PdfDocument, pageIndex: number, refuse: (message: string) => never) {
@@ -242,7 +244,7 @@ async function redactTogether(
           return (
             character.text !== original.text ||
             (Object.keys(original.box) as (keyof Rect)[]).some(
-              (key) => Math.abs(character.box[key] - original.box[key]) > 0.001,
+              (key) => Math.abs(character.box[key] - original.box[key]) > ROUNDING_PT,
             )
           );
         })

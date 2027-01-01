@@ -174,6 +174,30 @@ export function cased(
   return caseText(text, mode, lang, before.map((r) => r.text).join(''))?.join('') ?? text
 }
 
+// not the Arabic digits, which read from the left as all numbers do
+const RTL = /(?!\p{N})[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/u
+const STRONG = /[\p{L}\p{N}]/u
+
+/** a line's glyphs from left to right: they are placed one by one, so no browser orders them */
+function visualOrder<G extends { char: string }>(line: G[], rtl: boolean): G[] {
+  if (!rtl && !line.some((g) => RTL.test(g.char))) return line
+  const strong = (g: G) => STRONG.test(g.char)
+  const parts: Array<{ rtl: boolean; glyphs: G[] }> = []
+  for (const g of line) {
+    const own = RTL.test(g.char) || (STRONG.test(g.char) ? false : undefined)
+    const last = parts.at(-1)
+    if (last && (own ?? last.rtl) === last.rtl) last.glyphs.push(g)
+    else {
+      // the spaces between two directions are in the line's own
+      const from =
+        last && last.rtl !== rtl ? last.glyphs.map(strong).lastIndexOf(true) + 1 : Infinity
+      parts.push({ rtl: own ?? rtl, glyphs: [...(last?.glyphs.splice(from) ?? []), g] })
+    }
+  }
+  const ordered = parts.map((p) => (p.rtl ? p.glyphs.reverse() : p.glyphs))
+  return (rtl ? ordered.reverse() : ordered).flat()
+}
+
 /** glyphs in the runs they come from, so a run's link is one link and not one per glyph */
 export function glyphRuns(glyphs: WarpGlyph[]): WarpGlyph[][] {
   const runs: WarpGlyph[][] = []
@@ -207,13 +231,15 @@ export function warpGlyphs(
   const h = Math.max(1, el.height)
   const paths = presetPolylines(def, w, h, el.warp!.adj)
   const lines = textParagraphs(el)
-    .map((p) =>
-      p.runs.flatMap((run, j) => {
+    .map((p) => {
+      const glyphs = p.runs.flatMap((run, j) => {
         const style = resolveStyle(el, run)
         const text = cased(el, run, run.text, p.runs.slice(0, j))
         return [...text].map((char) => ({ char, style, width: advance(char, style) }))
-      }),
-    )
+      })
+      const first = glyphs.find((g) => /\p{L}/u.test(g.char))
+      return visualOrder(glyphs, p.rtl ?? (!!first && RTL.test(first.char)))
+    })
     .filter((line) => line.length)
   if (LINES.has(preset!)) return alongLines(lines, paths)
   const bands = Math.floor(paths.length / 2)

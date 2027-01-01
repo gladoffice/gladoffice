@@ -393,7 +393,7 @@ export default {
   untitled_design: 'Unbenanntes Design',
   label_web: 'Website & App',
   action_web: 'Neue Website',
-  description_web: 'Websites, Landingpages und mobile App-Screens gestalten',
+  description_web: 'Websites und mobile Apps gestalten, Websites veröffentlichen',
   untitled_web: 'Unbenannte Website',
   label_content: 'Website content',
   description_content:
@@ -901,6 +901,7 @@ export default {
   fontEmbedScopeFont: 'Vollständige Schriftart',
   fontEmbedScopeSlices: 'Verwendete Zeichenbereiche',
   fontEmbedScopeCharacters: 'Verwendete Zeichen',
+  publishArticleMenu: 'Als Artikel veröffentlichen…',
   inspectDocumentMenu: 'Dokument prüfen…',
   inspectDocument: 'Dokument prüfen',
   hiddenDataInspecting: 'Suche nach ausgeblendeten Daten und persönlichen Informationen…',

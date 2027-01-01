@@ -485,6 +485,9 @@ the others stay`, `what cannot be outlined says why`; (`agent/outline-ops.test.t
 - **Letter case.** Warped text shows uppercase, lowercase and capitalize as other text does, on
   the canvas and in the SVG export (`WordArt draws lowercase and capitalize as other text does,
 along a path and in an envelope`, `warp.test.ts`).
+- **Right-to-left text.** An envelope places its letters one by one, so it orders them itself:
+  Hebrew and Arabic from the right, numbers and Latin words in them from the left (`Hebrew in an
+envelope reads from the right, its numbers from the left`). Arabic letters do not join there.
 - **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
 colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
 round-trip through PowerPoint`, `arches, circles and waves draw along their path`,

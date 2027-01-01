@@ -11,7 +11,6 @@ import {
   type SiteConfig,
 } from '@gladoffice/site-content/config'
 import {
-  BODY,
   DataError,
   localNow,
   newValues,
@@ -27,6 +26,7 @@ import {
   shownValue,
   unhidden,
 } from '@gladoffice/site-content/files'
+import { NotChangeable, withGiven } from '@gladoffice/site-content/given'
 import { columnsOf, listedFile, rowsOf, searchRows, sortRows } from '@gladoffice/site-content/list'
 import {
   ContentConflict,
@@ -44,16 +44,16 @@ import { githubAccess, githubRefusal, usage } from './publish-refusal'
 export const CONTENT_WARNING_CODES = ['truncated', 'invalid_config'] as const
 
 type Content = Collection | SingleFile
-interface Call {
+export interface Call {
   args: ParsedArgs
   ctx: CommandContext
   site: OpenContent
   config: SiteConfig
 }
 
-const refused = (reason: ErrorReason, message: string, suggestion?: string) =>
+export const refused = (reason: ErrorReason, message: string, suggestion?: string) =>
   new CliError(EXIT.usage, message, undefined, { reason, ...(suggestion ? { suggestion } : {}) })
-const isObject = (value: unknown): value is Data =>
+export const isObject = (value: unknown): value is Data =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 /** as it is printed, which adds the last line's end */
 const printed = (text: string) => text.replace(/\n$/, '')
@@ -61,7 +61,7 @@ const printed = (text: string) => text.replace(/\n$/, '')
 const WORDS: Record<Problem['reason'], string> = {
   required: 'is required',
   type: 'has another type of value',
-  pattern: 'does not have the right form',
+  pattern: 'does not have the right form:',
   short: 'has fewer characters than',
   long: 'has more characters than',
   few: 'has fewer items than',
@@ -70,8 +70,22 @@ const WORDS: Record<Problem['reason'], string> = {
   high: 'is more than',
   choice: 'is none of the choices',
 }
+export const problemText = (problems: Problem[]) =>
+  problems
+    .map(({ at, reason, detail = '' }) => `${at} ${WORDS[reason]} ${detail}`.replace(/:? $/, ''))
+    .join('; ')
 
-function collectionNamed({ config }: Call, name: string): Collection {
+/** the JSON of --values */
+export function valuesIn({ args, ctx }: Pick<Call, 'args' | 'ctx'>): unknown {
+  const { text, source } = readOpsInput(args, ctx, 'values')
+  try {
+    return JSON.parse(text)
+  } catch (error) {
+    throw refused('invalid_json', `${source}: not valid JSON (${(error as Error).message})`)
+  }
+}
+
+export function collectionNamed({ config }: Call, name: string): Collection {
   const collections = contentsOf(config.items).filter((each) => each.type === 'collection')
   const found = collections.find((each) => each.name === name)
   if (found) return found
@@ -106,6 +120,12 @@ async function list(call: Call): Promise<CommandResult> {
   const { repository, branch } = site
   const name = flagString(args, 'collection')
   if (name === undefined) {
+    if (flagString(args, 'search') !== undefined)
+      throw refused(
+        'missing_argument',
+        '--search looks through one collection',
+        'name it with --collection; without --search the collections are listed',
+      )
     const content = contentsOf(config.items).map((each) => ({
       name: each.name,
       label: each.label,
@@ -180,26 +200,25 @@ async function read(call: Call): Promise<CommandResult> {
   }
 }
 
-/** `given` over what the file has; a field that cannot be changed here is refused */
-function merged(given: Data, was: Data, { fields }: Content): Data {
-  const known = new Map(fields.map((field) => [field.name, field]))
-  for (const name of Object.keys(given)) {
-    const field = known.get(name)
-    if (!field && !(name === BODY && !fields.length))
-      throw refused(
-        'unknown_field',
-        `there is no field ${name}`,
-        `use: ${[...known.keys()].join(', ') || BODY}`,
-      )
-    if (field?.readonly || field?.type === 'other')
-      throw refused('unsupported', `the field ${name} cannot be changed here`)
+/** what `withGiven` inside `work` does not take is refused in the words of the command line */
+export function changing<T>(work: () => T): T {
+  try {
+    return work()
+  } catch (error) {
+    if (!(error instanceof NotChangeable)) throw error
+    const { at, known } = error
+    throw known
+      ? refused('unknown_field', `there is no field ${at}`, `use: ${known.join(', ')}`)
+      : refused(
+          'unsupported',
+          `the field ${at} cannot be changed here`,
+          'leave it out; in an item of a list give it as `content read --json` shows it',
+        )
   }
-  const all: Data = { ...was, ...given }
-  return BODY in all ? { ...all, [BODY]: all[BODY] ?? '' } : all
 }
 
 async function write(call: Call): Promise<CommandResult> {
-  const { args, ctx, site } = call
+  const { args, site } = call
   const asked = args.positionals[2]
   const named = flagString(args, 'collection')
   if (!asked && named === undefined)
@@ -211,13 +230,7 @@ async function write(call: Call): Promise<CommandResult> {
   const content = asked ? contentAt(call, asked) : collectionNamed(call, named!)
   if (content.format === 'other')
     throw refused('unsupported', `files of ${content.name} are in a format that is not written`)
-  const { text: json, source } = readOpsInput(args, ctx, 'values')
-  let given: unknown
-  try {
-    given = JSON.parse(json)
-  } catch (error) {
-    throw refused('invalid_json', `${source}: not valid JSON (${(error as Error).message})`)
-  }
+  const given = valuesIn(call)
 
   const { text, sha } = (asked && (await site.read(asked))) || {}
   const base = flagString(args, 'base')
@@ -241,6 +254,7 @@ async function write(call: Call): Promise<CommandResult> {
   if (content.type === 'file' && content.list) {
     if (!Array.isArray(given)) throw usage('--values is not a list, as the file is')
     const before: unknown[] = Array.isArray(was) ? was : []
+    changing(() => withGiven(given, before, content))
     problems = given.flatMap((item, i) =>
       problemsIn(content.fields, item, before[i], content.locales).map((each) => ({
         ...each,
@@ -250,16 +264,11 @@ async function write(call: Call): Promise<CommandResult> {
   } else {
     if (!isObject(given)) throw usage('--values is not a JSON object')
     const old = was as Data | undefined
-    const all = merged(given, old ?? newValues(content.fields, now), content)
+    const all = changing(() => withGiven(given, old ?? newValues(content.fields, now), content))
     problems = problemsIn(content.fields, all, old, content.locales)
     values = withoutEmpty(all, old, content.fields)
   }
-  if (problems.length)
-    throw usage(
-      problems
-        .map(({ at, reason, detail = '' }) => `${at} ${WORDS[reason]} ${detail}`.trim())
-        .join('; '),
-    )
+  if (problems.length) throw usage(problemText(problems))
 
   const path = asked ?? newEntryPath(content as Collection, values, now, site.paths(), undefined)
   const written = writeEntry(text ?? '', values, content)
@@ -364,13 +373,18 @@ async function init({ args, site }: Pick<Call, 'args' | 'site'>): Promise<Comman
   }
 }
 
-const ACTIONS: Record<string, (call: Call) => Promise<CommandResult>> = { list, read, write }
+const ACTIONS: Record<string, (call: Call) => Promise<CommandResult>> = {
+  list,
+  read,
+  write,
+  add: async (call) => (await import('./content-add')).add(call),
+}
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [action = '', given] = args.positionals
   const act = Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : undefined
   if (!act && action !== 'init')
-    throw usage('say what to do', { suggestion: 'use content list, read, write or init' })
+    throw usage('say what to do', { suggestion: 'use content list, read, write, add or init' })
   if (!given) throw refused('missing_argument', 'missing <owner/name> argument')
   const repository = repositoryIn(given)
   const branch = flagString(args, 'branch')
