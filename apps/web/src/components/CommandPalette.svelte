@@ -20,7 +20,6 @@
   } from '../lib/workspace.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
-  import '../i18n/en-late'
   import { openHomePage } from '../lib/ui.svelte'
   import { pageCards } from '../page-cards'
   import type { PageId } from '../shell-registry'
