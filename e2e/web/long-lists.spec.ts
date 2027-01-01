@@ -133,6 +133,20 @@ test('PDF page thumbnails keep live renders near the viewport on a 320-page docu
   await expect.poll(() => painted(first)).toBe(true)
 })
 
+test('Tab goes on from the thumbnail with the focus after the Pages panel was scrolled away', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const frame = await openPdf(page, await longPdf(320))
+  // the last thumbnail of a block
+  await frame.getByTestId('thumb-49').focus()
+  await frame.getByTestId('pages-panel').evaluate((el) => (el.scrollTop = el.scrollHeight))
+  await expect(frame.getByTestId('thumb-319')).toBeInViewport()
+  await page.keyboard.press('Tab')
+  await expect(frame.getByTestId('insert-gap-50')).toBeFocused()
+})
+
 /** A long document open in Docs, with the machine's families plus 300 more as local fonts. */
 async function openLongDocument(page: Page, context: BrowserContext) {
   await context.grantPermissions(['local-fonts'])

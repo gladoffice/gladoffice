@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments'
   import { SvelteSet } from 'svelte/reactivity'
-  import { nearView } from '@gladoffice/ui/in-view'
+  import { besideFocus, focusedItem, nearView } from '@gladoffice/ui/in-view'
   import {
     firstWeekday as weekStart,
     monthDays,
@@ -94,33 +94,38 @@
   const BLOCK = 100
 
   /**
-   * The events in start order, in blocks, grouped by their first day; a day that goes on in the
-   * next block has no label there.
+   * The events in start order, in blocks, grouped by their first day; of a day that goes on in
+   * the next block, each part knows the events before it (`from`) and those of the whole day.
    */
   const blocks = $derived.by(() => {
-    const out: { days: { label: string; items: CalEvent[] }[]; count: number }[] = []
+    type Part = { day: { label: string; total: number }; from: number; items: CalEvent[] }
+    const out: { days: Part[]; count: number }[] = []
     const local = new Intl.DateTimeFormat(lang, { dateStyle: 'full' })
     const utc = new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'UTC' })
-    let last = ''
+    let day = { label: '', total: 0 }
     for (const event of [...events].sort((a, b) => a.start.getTime() - b.start.getTime())) {
       const label = (event.allDay ? utc : local).format(event.start)
       if (!out.length || out.at(-1)!.count === BLOCK) out.push({ days: [], count: 0 })
       const block = out.at(-1)!
-      const day = block.days.at(-1)
-      if (day && label === last) day.items.push(event)
-      else block.days.push({ label: label === last ? '' : label, items: [event] })
+      if (label !== day.label) day = { label, total: 0 }
+      if (block.days.at(-1)?.day !== day) block.days.push({ day, from: day.total, items: [] })
+      block.days.at(-1)!.items.push(event)
+      day.total++
       block.count++
-      last = label
     }
     return out
   })
 
   /** the blocks near the screen, which are drawn; the first is, before any scrolling */
   const near = new SvelteSet([0])
+  /** the block with the focus */
+  let focused = $state(-1)
+  const beside = $derived(besideFocus(focused, blocks.length))
+  const isDrawn = (i: number) => near.has(i) || beside.includes(i)
   /** the heights of blocks drawn before, which they keep while they are not */
   const heights: number[] = []
   const heightOf = (i: number) =>
-    near.has(i)
+    isDrawn(i)
       ? undefined
       : `${heights[i] ?? blocks[i]!.count * 36 + blocks[i]!.days.length * 40}px`
 
@@ -130,8 +135,7 @@
       nearView(
         (isNear) => {
           if (isNear) near.add(i)
-          // the event with the keyboard's focus stays
-          else if (near.has(i) && !node.contains(document.activeElement)) {
+          else if (near.has(i)) {
             heights[i] = node.offsetHeight
             near.delete(i)
           }
@@ -182,7 +186,7 @@
     {/if}
   </div>
   <div class="vc-body">
-    <div class="vc-main">
+    <div class="vc-main" {@attach focusedItem((item) => (focused = Number(item ?? -1)))}>
       {#if todos}
         <p class="vc-empty">{t('todosLeftOut', { count: todos })}</p>
       {/if}
@@ -191,15 +195,15 @@
           <p class="vc-empty">{t('noEvents')}</p>
         {/if}
         {#each blocks as block, i (i)}
-          <div style:height={heightOf(i)} {@attach drawnNear(i)}>
-            {#if near.has(i)}
-              {#each block.days as day, d (d)}
+          <div data-list-item={i} style:height={heightOf(i)} {@attach drawnNear(i)}>
+            {#if isDrawn(i)}
+              {#each block.days as { day, from, items }, d (d)}
                 <section class="vc-day">
-                  {#if day.label}<h3>{day.label}</h3>{/if}
-                  <ul>
-                    {#each day.items as event, e (e)}
+                  {#if !from}<h3>{day.label}</h3>{/if}
+                  <ul aria-label={day.label}>
+                    {#each items as event, e (e)}
                       {@const occurrence = { event, start: event.start, end: event.end }}
-                      <li>
+                      <li aria-setsize={day.total} aria-posinset={from + e + 1}>
                         <button
                           type="button"
                           class="vc-event"

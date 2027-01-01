@@ -31,7 +31,7 @@ const setup = () => {
 
 it('a long score keeps the drawing of the systems near the view only', () => {
   const { target, draw } = setup()
-  expect(drawNear(target, ALL_KEPT + 1, draw)).toEqual(['bar'])
+  expect(drawNear(target, ALL_KEPT + 1, 'spec', draw)).toEqual(['bar'])
   observers[0]!.report(false)
   expect(target.childElementCount).toBe(0)
   observers[0]!.report(true)
@@ -40,12 +40,12 @@ it('a long score keeps the drawing of the systems near the view only', () => {
   expect(draw).toHaveBeenCalledTimes(2)
 
   // drawn again after an edit: only the new drawing comes back
-  drawNear(target, ALL_KEPT + 1, draw)
+  drawNear(target, ALL_KEPT + 1, 'spec', draw)
   expect(observers.map((o) => o.stopped)).toEqual([true, false])
 })
 
 it('a shorter score keeps every system drawn', () => {
   const { target, draw } = setup()
-  drawNear(target, ALL_KEPT, draw)
+  drawNear(target, ALL_KEPT, 'spec', draw)
   expect(observers).toHaveLength(0)
 })

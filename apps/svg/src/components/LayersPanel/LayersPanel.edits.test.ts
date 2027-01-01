@@ -156,12 +156,16 @@ describe('Layers panel edits', () => {
     await scrollTo(2000)
     expect(rows().length).toBeLessThan(60)
     expect(names()).toContain('n2000')
-    expect(names()[0]).toBe('n998')
+    // the row with the focus, and the two Tab goes to from it
+    expect(names().slice(0, 3)).toEqual(['n999', 'n998', 'n997'])
     expect(document.activeElement!.textContent).toBe('n998')
-    // what is not drawn takes its room: 2 rows before n998, then those up to the next one drawn
-    const next = 4000 - Number(names()[1]!.slice(1))
-    expect(rows()[0]!.style.marginTop).toBe('60px')
-    expect(rows()[1]!.style.marginTop).toBe(`${(next - 3) * 30}px`)
+    // what is not drawn takes its room: the group's row, then those up to the next one drawn
+    const next = 4000 - Number(names()[3]!.slice(1))
+    expect(rows()[0]!.style.marginTop).toBe('30px')
+    expect(rows()[3]!.style.marginTop).toBe(`${(next - 4) * 30}px`)
+    view.getByRole('button', { name: 'n998' }).blur()
+    await tick()
+    expect(names()).not.toContain('n998')
     fireEvent.dragStart(rows().at(-1)!, transfer())
     const dragged = names().at(-1)!
     await scrollTo(0)

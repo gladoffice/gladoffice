@@ -1488,7 +1488,9 @@ name stands clear of the chord symbols in every system`);
   every drawing kept, the 242 systems of Beethoven's Ninth (fourth movement) make about a
   million elements; now about 10,000 are there at a time (`apps/music/tests/near-systems.test.ts`:
   `a long score keeps the drawing of the systems near the view only`, `a shorter score keeps
-every system drawn`). A score is laid out once as it opens, at its fit zoom.
+every system drawn`). A system keeps what it is drawn from, not the layout of the whole score,
+  which each edit makes anew (`near-systems-memory.test.ts`: `an edit of a long score does not
+keep the layout it was drawn from`). A score is laid out once as it opens, at its fit zoom.
 - **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS
   `zoom` on the page, so the notation, its overlays and the lyrics field scale together
   and pointer positions are divided by the zoom) and lays the systems out again for the

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { SvelteSet } from 'svelte/reactivity';
-  import { nearView } from '@gladoffice/ui/in-view';
+  import { besideFocus, focusedItem, nearView } from '@gladoffice/ui/in-view';
   import type { PageInfo } from '@/engine/pdfium/document';
   import { documentAllows, documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
@@ -29,8 +29,10 @@
     }),
   );
   const near = new SvelteSet<number>();
-  /** the block with the keyboard's focus or the page being dragged, which stays */
-  let held = $state(0);
+  /** the block with the focus, and that of the page being dragged */
+  let focused = $state(-1);
+  let dragged = $state(-1);
+  const beside = $derived(besideFocus(focused, blocks.length));
   const canAssemble = $derived(documentAllows('assemble'));
   const selectedPages = $derived(view.current.selectedPages);
   const currentPage = $derived(view.current.currentPage);
@@ -72,6 +74,7 @@
   class="pages"
   data-testid="pages-panel"
   data-file-drop
+  {@attach focusedItem((item) => (focused = Number(item ?? -1)))}
   oncontextmenu={(event) => {
     event.preventDefault();
     menuPage = null;
@@ -157,15 +160,16 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="block"
-      onfocusin={() => (held = b)}
-      ondragstart={() => (held = b)}
+      data-list-item={b}
+      ondragstart={() => (dragged = b)}
+      ondragend={() => (dragged = -1)}
       {@attach (node) =>
         nearView((isNear) => (isNear ? near.add(b) : near.delete(b)), {
           root: node.parentElement,
           rootMargin: '600px 0px',
         })(node)}
     >
-      {#if near.has(b) || b === held || b === Math.floor(currentPage / BLOCK)}
+      {#if near.has(b) || beside.includes(b) || b === dragged || b === Math.floor(currentPage / BLOCK)}
         {#each block.pages as info, i (info.index)}
           {@render thumb(info, b * BLOCK + i)}
         {/each}

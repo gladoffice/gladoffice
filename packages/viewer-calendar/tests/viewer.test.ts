@@ -105,30 +105,43 @@ test('a long calendar draws only the events near the screen, and keeps the one w
     },
   )
   try {
-    // 250 events in one day, then one the day after: three blocks
+    // 450 events in one day, then one the day after: five blocks
     const event = (i: number) =>
-      `BEGIN:VEVENT\r\nDTSTART:${i < 250 ? '20260105T09' : '20260106T09'}0000\r\nSUMMARY:e${i}\r\nEND:VEVENT\r\n`
-    const text = `BEGIN:VCALENDAR\r\n${Array.from({ length: 251 }, (_, i) => event(i)).join('')}END:VCALENDAR`
+      `BEGIN:VEVENT\r\nDTSTART:${i < 450 ? '20260105T09' : '20260106T09'}0000\r\nSUMMARY:e${i}\r\nEND:VEVENT\r\n`
+    const text = `BEGIN:VCALENDAR\r\n${Array.from({ length: 451 }, (_, i) => event(i)).join('')}END:VCALENDAR`
     const root = host()
     const handle = await mountEditor(root, context(file(text, 'long.ics')))
     flushSync()
     const names = () => [...root.querySelectorAll('.vc-summary')].map((e) => e.textContent)
-    expect(seen).toHaveLength(3)
+    expect(seen).toHaveLength(5)
     expect(names()).toHaveLength(100)
     // what is not drawn keeps a height, so the scroll bar tells the truth
-    expect((seen[2]!.node as HTMLElement).style.height).toBe(`${51 * 36 + 2 * 40}px`)
-    seen[2]!.tell(true)
+    expect((seen[4]!.node as HTMLElement).style.height).toBe(`${51 * 36 + 2 * 40}px`)
+    seen[4]!.tell(true)
     flushSync()
     expect(names()).toHaveLength(151)
-    expect(names().at(-1)).toBe('e250')
-    // the day's name stands once, where the day begins
-    expect(root.querySelectorAll('.vc-day h3')).toHaveLength(2)
-    root.querySelector<HTMLElement>('[data-calendar-event]')!.focus()
+    expect(names().at(-1)).toBe('e450')
+    // the day's name stands once, where the day begins; a reader hears it in every block
+    const heads = [...root.querySelectorAll('.vc-day h3')].map((h) => h.textContent)
+    expect(heads).toHaveLength(2)
+    const lists = [...root.querySelectorAll('.vc-day ul')]
+    expect(lists.map((ul) => ul.getAttribute('aria-label'))).toEqual([heads[0], ...heads])
+    const place = (li: Element | null) =>
+      ['aria-posinset', 'aria-setsize'].map((name) => Number(li!.getAttribute(name)))
+    expect(place(lists[1]!.firstElementChild)).toEqual([401, 450])
+    expect(place(lists[2]!.firstElementChild)).toEqual([1, 1])
+    // the block with the focus stays, and those Tab goes to from it
+    const focusLast = () =>
+      [...root.querySelectorAll<HTMLElement>('[data-calendar-event]')].at(-1)!.focus()
+    focusLast()
     seen[0]!.tell(false)
-    seen[2]!.tell(false)
+    seen[4]!.tell(false)
     flushSync()
-    expect(names()).toHaveLength(100)
-    expect(names()[0]).toBe('e0')
+    expect([names().length, names()[0]]).toEqual([151, 'e300'])
+    // the focus elsewhere: nothing stays
+    root.querySelector<HTMLElement>('.vc-modes button')!.focus()
+    flushSync()
+    expect(names()).toEqual([])
     handle.dispose()
   } finally {
     vi.unstubAllGlobals()

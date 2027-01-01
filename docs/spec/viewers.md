@@ -771,10 +771,13 @@ only`). The description applies a monthly position to the whole weekday list
   (`RDATE keeps additions, exclusions and moves`).
 - A long calendar never freezes the page: the file is read in slices, the list makes its date
   formatters once, and it makes its events in blocks of 100, only those within 600 px of the
-  view and the block with the focus; an empty box stands for each other block (`a long calendar
+  view, the block with the focus and the one on each side of it, so that Tab goes on to the next
+  event (`besideFocus`, `@gladoffice/ui/in-view`: the rule of every such list); an empty box
+  stands for each other block (`a long calendar
 makes one date formatter for its list, not one for each event`, `a long calendar draws only the
-events near the screen, and keeps the one with the focus`). So the browser's own Find reaches
-  only the events made.
+events near the screen, and keeps the one with the focus`). Each block's list has its day as
+  its label and says each event's place among those of the whole day. The browser's own Find
+  reaches only the events made.
 - vcf: a list of contacts with a details pane. A 2.1 photo can continue on unindented
   base64 lines (`vCard 2.1 keeps a multiline photo`).
 - **Save As** CSV and XLSX write one row per event or contact and a heading row in the UI

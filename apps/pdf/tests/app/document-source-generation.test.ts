@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest';
-import type { PdfDocument } from '@/engine/pdfium/document';
+import type { PageInfo, PdfDocument } from '@/engine/pdfium/document';
 import { PdfDocument as Document } from '@/engine/pdfium/document';
+import { PdfError } from '@/engine/errors';
+import { openFile } from '@/app/hooks/fileActions';
 import { documentStore } from '@/app/stores/documentStore';
+import { uiStore } from '@/app/stores/uiStore';
 
-function candidate() {
+const info = { width: 100, height: 100, rotation: 0 };
+function candidate(pageCount = 1) {
   return {
     dispose: vi.fn(),
-    allPageInfos: () => [{ width: 100, height: 100, rotation: 0 }],
+    pageCount,
+    pageInfo: vi.fn(() => info),
+    allPageInfos: vi.fn(() => Array(pageCount).fill(info)),
   } as unknown as PdfDocument;
 }
 function deferred<T>() {
@@ -44,19 +50,52 @@ it('source generation starts at open intent and survives replacement and Save As
 it('the page sizes of a long document are read a part at a time', async () => {
   let inOneTask = 0;
   let most = 0;
-  const long = Object.assign(candidate(), {
-    pageCount: 1000,
-    pageInfo: () => {
-      if (!inOneTask++) setTimeout(() => (inOneTask = 0));
-      most = Math.max(most, inOneTask);
-    },
+  const long = candidate(1000);
+  vi.mocked(long.pageInfo).mockImplementation(() => {
+    if (!inOneTask++) setTimeout(() => (inOneTask = 0));
+    most = Math.max(most, inOneTask);
+    return info as PageInfo;
   });
   vi.stubGlobal('scheduler', { yield: () => new Promise((done) => setTimeout(done)) });
-  vi.spyOn(Document, 'open').mockResolvedValueOnce(long as unknown as PdfDocument);
+  vi.spyOn(Document, 'open').mockResolvedValueOnce(long);
   await documentStore.getState().openBytes(file('long.pdf'));
   vi.unstubAllGlobals();
   expect(documentStore.getState().doc).toBe(long);
+  expect(documentStore.getState().pages).toHaveLength(1000);
   expect(most).toBe(100);
+  expect(long.allPageInfos).not.toHaveBeenCalled();
+});
+
+it.each(['close', 'cancelOpen'] as const)(
+  '%s stops an open between two parts of its pages',
+  async (stop) => {
+    const long = candidate(1000);
+    vi.spyOn(Document, 'open').mockResolvedValueOnce(long);
+    vi.stubGlobal('scheduler', {
+      yield: async () => {
+        if (documentStore.getState().loading) documentStore.getState()[stop]();
+      },
+    });
+    await documentStore.getState().openBytes(file('long.pdf'));
+    vi.unstubAllGlobals();
+    expect(long.pageInfo).toHaveBeenCalledTimes(100);
+    expect(long.dispose).toHaveBeenCalledOnce();
+    expect(documentStore.getState()).toMatchObject({ doc: null, loading: false });
+  },
+);
+
+it('a wrong password given while the right one is opening asks again', async () => {
+  const slow = deferred<PdfDocument>();
+  vi.spyOn(Document, 'open')
+    .mockReturnValueOnce(slow.promise)
+    .mockRejectedValueOnce(new PdfError('WRONG_PASSWORD', 'wrong'));
+  const locked = file('locked.pdf');
+  const older = openFile(locked, 'right');
+  await openFile(locked, 'wrong');
+  slow.resolve(candidate());
+  await older;
+  expect(uiStore.getState().passwordPrompt).toEqual({ file: locked, wrong: true });
+  uiStore.setState({ passwordPrompt: null });
 });
 
 it('late opens dispose their candidate without replacing a newer source', async () => {
@@ -170,9 +209,10 @@ it.each(['open', 'replace'] as const)(
   async (operation) => {
     const original = candidate(),
       broken = candidate();
-    vi.spyOn(broken, 'allPageInfos').mockImplementation(() => {
-      throw new Error('invalid pages');
-    });
+    for (const read of ['pageInfo', 'allPageInfos'] as const)
+      vi.spyOn(broken, read).mockImplementation(() => {
+        throw new Error('invalid pages');
+      });
     vi.spyOn(Document, 'open').mockResolvedValueOnce(original).mockResolvedValueOnce(broken);
     await documentStore.getState().openBytes(file('one.pdf'));
     await expect(

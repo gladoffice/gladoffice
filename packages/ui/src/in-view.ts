@@ -50,6 +50,38 @@ export function visibleWindow(
 }
 
 /**
+ * Attachment of a long list that tells which of its items (`data-list-item`) has the focus, or
+ * null once the focus is elsewhere. Such a list keeps the items of `besideFocus` made.
+ */
+export function focusedItem(onChange: (item: string | null) => void): Attachment {
+  return (list) => {
+    const tell = (event: Event) => {
+      // the window left: no element gets the focus, and the document keeps its own
+      const to =
+        event.type === 'focusin'
+          ? event.target
+          : ((event as FocusEvent).relatedTarget ?? document.activeElement)
+      const item = list.contains(to as Node) && (to as Element).closest('[data-list-item]')
+      onChange(item ? item.getAttribute('data-list-item') : null)
+    }
+    list.addEventListener('focusin', tell)
+    list.addEventListener('focusout', tell)
+    return () => {
+      list.removeEventListener('focusin', tell)
+      list.removeEventListener('focusout', tell)
+    }
+  }
+}
+
+/**
+ * The items of `count` that stay made for the one with the focus (-1: none), wherever the list
+ * is scrolled: itself, as a browser drops the focus with the element, and the one on each side,
+ * so that Tab goes there and not to the next item that happens to be made.
+ */
+export const besideFocus = (focused: number, count: number): number[] =>
+  focused < 0 ? [] : [focused - 1, focused, focused + 1].filter((i) => i >= 0 && i < count)
+
+/**
  * Attachment that reports whether the node is within `rootMargin` of the viewport,
  * each time that changes: long lists render what is near the screen and drop the rest.
  * A list that scrolls inside its own panel passes the panel as `root`: the margin only

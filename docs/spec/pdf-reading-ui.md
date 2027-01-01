@@ -281,10 +281,13 @@ Offscreen thumbnails reserve space at their page aspect ratio. Reopening the
 result of an edit does not queue or cancel work for thumbnails already offscreen.
 
 The panel makes its thumbnails in blocks of 50 pages: those within 600 pixels of the view,
-the current page's, and the one last focused or dragged. An empty box as high as its
-thumbnails stands for each other block.
+the current page's, that of a page being dragged, and the one with the focus with the one on
+each side of it (`besideFocus`, `@gladoffice/ui/in-view`), so that Tab goes on to the next page.
+An empty box as high as its thumbnails stands for each other block.
 
 - `a long document makes only the thumbnails near the view, the current page and the one with the focus`
+- `Tab goes on from the thumbnail with the focus after the Pages panel was scrolled away`
+  (`e2e/web/long-lists.spec.ts`)
 
 - `PDF rotation updates the page shape without restarting offscreen thumbnails`
 - `PDF thumbnail releases its render when it leaves the viewport and renders again on return`

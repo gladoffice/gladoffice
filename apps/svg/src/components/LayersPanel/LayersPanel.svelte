@@ -60,7 +60,7 @@
   import { coarsePointer } from '../../hooks/coarse-pointer'
   import { getEditor } from '../../store/editor.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
-  import { visibleWindow } from '@gladoffice/ui/in-view'
+  import { besideFocus, focusedItem, visibleWindow } from '@gladoffice/ui/in-view'
   import { keepFocus } from '@gladoffice/ui/keep-focus'
   import '../../i18n/en-late'
   const editor = getEditor()
@@ -88,13 +88,14 @@
   const rows = $derived(layerRows(project, collapsed))
   /**
    * The places in `rows` of those drawn: the ones in view (the heading above the list is less
-   * than the rows drawn beyond it), and the rows that hold the focus or are dragged, as a
-   * browser drops the focus, a rename or a drag with the element.
+   * than the rows drawn beyond it), those the focus needs, and the one dragged, as a browser
+   * drops a drag with the element.
    */
   const drawn = $derived.by(() => {
     const { start, end } = visibleWindow(scrollTop, viewHeight, pitch, rows.length)
-    const held = [focusedId, draggedId].map((id) => (id ? rows.findIndex((r) => r.id === id) : -1))
+    const place = (id: NodeId | null) => (id ? rows.findIndex((r) => r.id === id) : -1)
     const inView = Array.from({ length: end - start }, (_, i) => start + i)
+    const held = [...besideFocus(place(focusedId), rows.length), place(draggedId)]
     return [...new Set([...inView, ...held.filter((i) => i >= 0)])].sort((a, b) => a - b)
   })
 
@@ -165,9 +166,7 @@
     style:--svg-layer-depth={depth}
     style:margin-top={missing ? `${missing * pitch}px` : undefined}
     draggable={renaming?.id !== id}
-    onfocusin={() => {
-      focusedId = id
-    }}
+    data-list-item={id}
     onclick={(event) => selectLayer(id, event)}
     ondblclick={() => {
       renaming = { id, value: node.name }
@@ -287,6 +286,7 @@
   onscroll={(event) => {
     scrollTop = event.currentTarget.scrollTop
   }}
+  {@attach focusedItem((id) => (focusedId = id))}
   {@attach (list) =>
     keepFocus(
       list,

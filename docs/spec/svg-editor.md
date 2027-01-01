@@ -1118,7 +1118,8 @@ opening`).
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
   The panel makes only the rows in view and a few around them, as the artboard's does
-  (`visibleWindow`, `@gladoffice/ui/in-view`), besides the row with the focus and the one being
+  (`visibleWindow`, `@gladoffice/ui/in-view`), besides the row with the focus, the one on
+  each side of it (`besideFocus`, so that Tab goes on to the next layer) and the one being
   dragged: the 30,000 rows of a large drawing held the page for 20 s (`a long layer list makes
 only the rows in view, and keeps the one with the focus or the drag`).
 - **Text:** a double-click on a text layer with the Select tool edits it in place: an input

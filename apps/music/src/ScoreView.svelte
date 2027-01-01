@@ -393,8 +393,7 @@
         const target = targets[i]
         if (!target || !notation) return
         try {
-          const { drawSystem } = notation
-          const bars = drawNear(target, list.length, () => drawSystem(target, list[i]!.spec))
+          const bars = drawNear(target, list.length, list[i]!.spec, notation.drawSystem)
           drawnKeys[i] = list[i]!.key
           drawn = drawn.map((was, at) => (at === i ? bars : was))
         } catch (error) {

@@ -100,10 +100,15 @@ it('a long document makes only the thumbnails near the view, the current page an
   screen.getByTestId('thumb-150').focus();
   flushSync(() => report(blocks[3]!, false));
   expect(screen.getByTestId('thumb-150')).toHaveFocus();
+  // and the blocks Tab goes to from it
+  expect(screen.getByTestId('thumb-149')).toBeInTheDocument();
+  expect(screen.getByTestId('thumb-200')).toBeInTheDocument();
+  expect(made()).toBe(200);
 
+  flushSync(() => screen.getByTestId('thumb-150').blur());
   flushSync(() => viewStore.setState({ currentPage: 1234 }));
   expect(screen.getByTestId('thumb-1234')).toBeInTheDocument();
-  expect(made()).toBe(100);
+  expect(made()).toBe(50);
   flushSync(() => viewStore.setState({ currentPage: 0 }));
 });
 

@@ -29,7 +29,10 @@ interface DocumentState {
   /** The "this form has scripts" hint was already shown for this document. */
   formScriptsHinted: boolean;
 
-  openBytes(file: OpenedFile, password?: string): Promise<void>;
+  /** False when a newer open, `cancelOpen` or `close` came first. */
+  openBytes(file: OpenedFile, password?: string): Promise<boolean>;
+  /** Give up the open still going on; the document shown stays. */
+  cancelOpen(): void;
   /**
    * Replace the current document with freshly saved bytes (keeps the file
    * identity). `password`: undefined keeps the stored one, null clears it. PDFium opens `repaired`
@@ -55,13 +58,14 @@ interface DocumentState {
   setFormScripts(on: boolean): void;
 }
 
-/** The pages of 2,000 take most of a second: the document keeps each, read a hundred at a time. */
-async function readPageInfos(doc: PdfDocument): Promise<PageInfo[]> {
-  for (let i = 0; i < doc.pageCount; i++) {
-    if (i % 100 === 99) await yieldToMain();
-    doc.pageInfo(i);
+/** The pages of 2,000 take most of a second: read a hundred at a time, while still `wanted`. */
+async function readPageInfos(doc: PdfDocument, wanted: () => boolean): Promise<PageInfo[]> {
+  const pages: PageInfo[] = [];
+  while (wanted() && pages.length < doc.pageCount) {
+    pages.push(doc.pageInfo(pages.length));
+    if (pages.length % 100 === 0) await yieldToMain();
   }
-  return doc.allPageInfos();
+  return pages;
 }
 
 export const documentStore = createStore<DocumentState>((set, get) => ({
@@ -81,19 +85,20 @@ export const documentStore = createStore<DocumentState>((set, get) => ({
 
   async openBytes(file, password) {
     const sourceGeneration = get().sourceGeneration + 1;
+    const wanted = () => get().sourceGeneration === sourceGeneration;
     set({ sourceGeneration, loading: true, error: null });
     try {
       const doc = await PdfDocument.open(file.bytes, password);
       let pages: PageInfo[];
       try {
-        pages = await readPageInfos(doc);
+        pages = await readPageInfos(doc, wanted);
       } catch (error) {
         doc.dispose();
         throw error;
       }
-      if (get().sourceGeneration !== sourceGeneration) {
+      if (!wanted()) {
         doc.dispose();
-        return;
+        return false;
       }
       get().doc?.dispose();
       historyStore.getState().clear();
@@ -115,11 +120,16 @@ export const documentStore = createStore<DocumentState>((set, get) => ({
         formScripts: false,
         formScriptsHinted: false,
       });
+      return true;
     } catch (e) {
-      if (get().sourceGeneration !== sourceGeneration) return;
+      if (!wanted()) return false;
       set({ loading: false });
       throw e;
     }
+  },
+
+  cancelOpen() {
+    if (get().loading) set({ sourceGeneration: get().sourceGeneration + 1, loading: false });
   },
 
   async replaceBytes(bytes, password, assertCurrent, onCommitted, repaired = bytes) {
