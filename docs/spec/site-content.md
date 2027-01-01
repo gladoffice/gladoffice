@@ -62,7 +62,21 @@ step of a view.
 
 **A. Your websites.** Without a repository in the address. First the websites that were opened or published on
 this device: name, address or `owner/name`, when it was opened; a click opens one. "Add a website" unfolds
-three numbered steps; on a new device they are there at once under "Edit your website".
+two choices, each with a sentence, and what belongs to the chosen one; on a new device they are there at once
+under "Edit your website". An address with a repository shows no choice, only the steps.
+
+- **"I have a website"** (chosen at first): the three numbered steps below. With `.pages.yml` the website opens,
+  without one its articles are looked for and proposed (11). The sentence says which websites it works with.
+- **"New website"** (decision 2027-01-01): Astro (chosen at first, marked as recommended) or Hugo, then "Choose a
+  template", the template gallery with every website template and no app design
+  (`#/templates?category=website&project=astro`), or "Start blank" (`#/new/site?project=astro`). Either
+  opens in the website editor as always, with Article & text pages and List pages on and the project chosen in
+  `site.publish.github`, whose `repository` is empty until the first Publish; so Publish as proposes it
+  ([publish-site.md](publish-site.md), 7). Once it is published, "Edit articles…" and the Home card are there. No
+  second way to publish, and the person makes the repository at GitHub. Test: `a website is connected with the
+steps, or made from a template or blank with its project` (`apps/web/tests/components/content-new-site.test.ts`).
+
+The steps of "I have a website":
 
 1. "Get a token from GitHub": what a token is, in one sentence, and "Open GitHub", which opens GitHub's page
    with the name, the validity and Contents, Read and write, filled in (`name`, `expires_in`, `contents`,
