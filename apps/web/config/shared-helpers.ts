@@ -810,11 +810,12 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
  * range effects, ONE chunk, `peaks`, in Audio's first open. The effects and the resampler are
  * also imported by the parts loaded on use (the effect runner, speech's loudness), which
  * otherwise cut each into a chunk of its own, one request more each in the opening. So do the
- * speakers' order, the curves, a kept source and the project's fields and tags, which the model
- * reads: 0.6 KB less in one chunk than in five.
+ * speakers' order, the curves, a kept source and the project's fields, which the model reads:
+ * 0.6 KB less in one chunk than in five. Not the project's tags (`project-meta.ts`, in
+ * `soundTags`), which would bring the common metadata's reader into the opening.
  */
 export const audioModelParts =
-  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|recorded|score-bytes)\.ts$/
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|mix|recorded|score-bytes)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/
@@ -832,10 +833,13 @@ export const audioModelParts =
  * encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins it
  * too: every compressed export loads both, so one request instead of a chunk of its own.
  * So do the header sniffers (`sniff.ts`, about 2 KB): the writer and the decoder read them, and
- * Audio's opening held them for an MP3 save's bitrate alone.
+ * Audio's opening held them for an MP3 save's bitrate alone. So do the project's tags with the
+ * op that sets them (`project-meta.ts`, `ops-meta.ts`), which no command of the editor runs, and
+ * a recovery copy's source (`recovery-source.ts`), which reads those tags and which this chunk
+ * imports: in a chunk of its own the two would import each other.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff|chapters|text-tags)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|project-meta|ops-meta|recovery-source|sound-write|channel-mask|wav-labels|sniff|chapters|text-tags)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

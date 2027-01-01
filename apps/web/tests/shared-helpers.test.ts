@@ -289,6 +289,19 @@ describe('the sound-tags chunk', () => {
     expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.test.ts')).toBeUndefined()
   })
 
+  it("the Info op and the common metadata it reads are in no static import of Audio's op engine", () => {
+    // 2.5 KB of Audio's first open, for an op that only an agent or the CLI gives
+    for (const file of ['ops-meta.ts', 'project-meta.ts', 'recovery-source.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
+    for (const file of ['ops.ts', 'op-specs.ts', 'model.ts'])
+      expect(
+        readFileSync(resolve(repo, 'packages/audio-core/src', file), 'utf8'),
+        file,
+      ).not.toMatch(
+        /^(?:import|\}) (?!type )[^\n]*from '(?:\.\/(?:ops|project)-meta|@gladoffice\/gladformat\/metadata[^']*)'/m,
+      )
+  })
+
   it('the Audio editor loads it with an opened sound file, out of its first open, preloaded after it', () => {
     const mount = readFileSync(resolve(repo, 'apps/audio/src/mount.svelte.ts'), 'utf8')
     // no value import: only types come statically (Audio's first open budget)

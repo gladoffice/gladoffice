@@ -46,13 +46,11 @@ import {
   type TrackPatch,
 } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
-import { applyMetaOp, META_OP, metaOpFault } from './ops-meta'
 import { isSoundOp, OR_DOCUMENT } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
-
 import { movedCurves, type TrackCurves } from './track-curves'
-import { AUDIO_OP_NAMES, type AudioOpName, OPS, type OpSpec, schemaOf } from './op-specs'
+import { AUDIO_OP_NAMES, type AudioOpName, META_OP, OPS, type OpSpec, schemaOf } from './op-specs'
 
 // The agents' catalogue (audioOpCatalogBody) is `./ops-catalog`: re-exported here it would
 // carry every op's note and example into the editor's first open.
@@ -70,7 +68,8 @@ function canonicalAudioOps(ops: readonly unknown[]): readonly unknown[] {
   return normalizeOps(opAliasIndex(aliasEntries), ops)
 }
 
-const usageOf = (name: AudioOpName) => `Usage: ${name} ${signatureOf(schemaOf(name))}`
+const usageOf = (name: AudioOpName, fields?: OpSpec['fields']) =>
+  `Usage: ${name} ${signatureOf(schemaOf(name, false, fields))}`
 
 // ── validation ────────────────────────────────────────────────────────
 
@@ -150,8 +149,11 @@ function documentFault(op: Record<string, unknown>): string | undefined {
 
 export type AudioOp = { op: AudioOpName } & Record<string, unknown>
 
-/** The op checked against its schema; an `OpError` naming the field otherwise. */
-export function parseAudioOp(raw: unknown): AudioOp {
+/**
+ * The op checked against its schema; an `OpError` naming the field otherwise. `info` checks a
+ * setDocumentInfo (`AudioOpModules`).
+ */
+export function parseAudioOp(raw: unknown, info?: AudioOpModules['info']): AudioOp {
   const name = (raw as { op?: unknown } | null)?.op
   if (typeof name !== 'string' || !(name in OPS)) {
     const guess = typeof name === 'string' ? didYouMean(name, AUDIO_OP_NAMES) : undefined
@@ -165,13 +167,16 @@ export function parseAudioOp(raw: unknown): AudioOp {
     throw new OpError('an op must be an object', 'op_rejected', {
       usage: usageOf(name as AudioOpName),
     })
-  const fault =
-    name === META_OP
-      ? metaOpFault(raw as Record<string, unknown>)
-      : (checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>) ??
-        documentFault(raw as Record<string, unknown>))
-  if (fault) throw rejectedOp(fault, { usage: usageOf(name as AudioOpName) })
-  return raw as AudioOp
+  const op = raw as AudioOp
+  if (name === META_OP) {
+    const { metaOpFault, INFO_FIELDS } = need(info, op)
+    const fault = metaOpFault(op)
+    if (fault) throw rejectedOp(fault, { usage: usageOf(name, INFO_FIELDS) })
+    return op
+  }
+  const fault = checkObject('', schemaOf(op.op, true), op) ?? documentFault(op)
+  if (fault) throw rejectedOp(fault, { usage: usageOf(op.op) })
+  return op
 }
 
 // ── applying ──────────────────────────────────────────────────────────
@@ -247,6 +252,8 @@ export interface AudioOpModules {
   length?: typeof import('./gate').applyLengthOp
   /** setTrackCurve (./curve-op) */
   curve?: typeof import('./curve-op').applyCurveOp
+  /** setDocumentInfo's fields, check and run (./ops-meta) */
+  info?: Pick<typeof import('./ops-meta'), 'INFO_FIELDS' | 'metaOpFault' | 'applyMetaOp'>
   /** the samples of the batch's one effect, made in a Worker: it only puts them in place */
   made?: Channels
   /** the lazily loaded effects the batch uses (./ops-effects) */
@@ -740,7 +747,7 @@ function applyOne(state: State, op: AudioOp): string {
     default: {
       if (isLabelOp(op.op))
         return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))
-      if (op.op === META_OP) return applyMetaOp(doc, op)
+      if (op.op === META_OP) return need(state.modules.info, op).applyMetaOp(doc, op)
       const name = op.op as LazyEffectName
       const run = need(state.modules.effects?.[name], op)
       return effect(state, op, LAZY_EFFECTS[name].label(op), (c, r) => run(c, r, op))
@@ -825,7 +832,7 @@ export function applyAudioOpsSync(
   for (let index = 0; index < rawOps.length; index++) {
     try {
       const labels = scratch.labels
-      const record = applyOne(state, parseAudioOp(rawOps[index]))
+      const record = applyOne(state, parseAudioOp(rawOps[index], modules.info))
       // an op can edit more than once (a paste over a range), so by the labels, not the last edit
       const lost = isLabelOp(String((rawOps[index] as { op?: unknown }).op))
         ? []
@@ -924,16 +931,19 @@ export async function prepareAudioOps(
     return {
       failure: { index: 0, op: '?', error: 'ops: give at least one op', reason: 'op_rejected' },
     }
+  const modules: AudioOpModules = { files: new Map() }
+  // before the check, which it does for its op
+  if (rawOps.some((op) => (op as { op?: unknown } | null)?.op === META_OP))
+    modules.info = await import('./ops-meta')
   const ops: AudioOp[] = []
   for (let index = 0; index < rawOps.length; index++) {
     try {
-      ops.push(parseAudioOp(rawOps[index]))
+      ops.push(parseAudioOp(rawOps[index], modules.info))
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return failure(index, rawOps[index], err)
     }
   }
-  const modules: AudioOpModules = { files: new Map() }
   const names = new Set(ops.map((op) => op.op))
   if (names.has('noiseReduction')) modules.reduceNoise = (await import('./noise')).reduceNoise
   if (names.has('insertSound')) {

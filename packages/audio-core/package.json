@@ -13,6 +13,7 @@
     "./encoders/*": "./src/encoders/*.ts",
     "./ops": "./src/ops.ts",
     "./ops-catalog": "./src/ops-catalog.ts",
+    "./ops-meta": "./src/ops-meta.ts",
     "./curve-op": "./src/curve-op.ts",
     "./gate": "./src/gate.ts",
     "./ops-sound-guide": "./src/ops-sound-guide.ts",
