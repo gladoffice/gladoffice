@@ -2178,8 +2178,8 @@ export default {
     'Aplikasi desktop dapat memublikasikan situs web langsung ke Cloudflare.',
   'Astro project (.zip)': 'Proyek Astro (.zip)',
   'Website code to build with Astro': 'Kode sumber situs untuk dibangun dengan Astro',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Proyek Hugo (.zip)',
+  'Website code to build with Hugo': 'Kode sumber situs untuk dibangun dengan Hugo',
   'Exported. Some motion is left out: {elements}':
     'Diekspor. Sebagian gerakan dilewati: {elements}',
   Resolution: 'Resolusi',
@@ -3590,11 +3590,11 @@ export default {
     'Teks ini tetap berupa teks: font atau formatnya tidak dapat diubah menjadi garis bentuk.',
   'Record the screen': 'Rekam layar',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'Layar, jendela, atau tab yang Anda bagikan menjadi adegan video ini; setelah 10 menit, rekaman berlanjut di adegan berikutnya. Tidak ada yang meninggalkan perangkat ini.',
   Microphone: 'Mikrofon',
   'Zoom in where things happen': 'Perbesar di tempat sesuatu terjadi',
   'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+    'Perekaman berhenti karena ukurannya mencapai 380 MB.',
   'This browser could not record the screen.': 'Browser ini tidak dapat merekam layar.',
   'Nothing to zoom in on was found in the recording.':
     'Tidak ditemukan bagian yang perlu diperbesar dalam rekaman.',

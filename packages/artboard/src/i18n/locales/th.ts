@@ -2140,8 +2140,8 @@ export default {
     'แอปเดสก์ท็อปสามารถเผยแพร่เว็บไซต์ไปยัง Cloudflare ได้โดยตรง',
   'Astro project (.zip)': 'โปรเจกต์ Astro (.zip)',
   'Website code to build with Astro': 'โค้ดเว็บไซต์สำหรับสร้างด้วย Astro',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'โปรเจกต์ Hugo (.zip)',
+  'Website code to build with Hugo': 'โค้ดเว็บไซต์สำหรับสร้างด้วย Hugo',
   'Exported. Some motion is left out: {elements}':
     'ส่งออกแล้ว การเคลื่อนไหวบางส่วนถูกข้ามไป: {elements}',
   Resolution: 'ความละเอียด',
@@ -3508,11 +3508,10 @@ export default {
     'ข้อความนี้ยังคงเป็นข้อความ: แปลงแบบอักษรหรือการจัดรูปแบบเป็นเส้นโครงร่างไม่ได้',
   'Record the screen': 'บันทึกหน้าจอ',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'หน้าจอ หน้าต่าง หรือแท็บที่คุณแชร์จะกลายเป็นฉากหนึ่งของวิดีโอนี้ เมื่อครบ 10 นาทีจะบันทึกต่อในฉากถัดไป ไม่มีข้อมูลใดออกจากอุปกรณ์นี้',
   Microphone: 'ไมโครโฟน',
   'Zoom in where things happen': 'ซูมเข้าตรงจุดที่มีการทำงาน',
-  'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+  'The recording stopped because it reached 380 MB.': 'การบันทึกหยุดลงเพราะมีขนาดถึง 380 MB',
   'This browser could not record the screen.': 'เบราว์เซอร์นี้บันทึกหน้าจอไม่ได้',
   'Nothing to zoom in on was found in the recording.': 'ไม่พบจุดที่ควรซูมเข้าในการบันทึก',
   'Zooms were added where things happen in the recording.':

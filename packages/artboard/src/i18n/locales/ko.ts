@@ -2153,8 +2153,8 @@ export default {
     '데스크톱 앱에서는 웹사이트를 Cloudflare에 바로 게시할 수 있습니다.',
   'Astro project (.zip)': 'Astro 프로젝트 (.zip)',
   'Website code to build with Astro': 'Astro로 빌드할 수 있는 웹사이트 코드',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Hugo 프로젝트 (.zip)',
+  'Website code to build with Hugo': 'Hugo로 빌드할 수 있는 웹사이트 코드',
   'Exported. Some motion is left out: {elements}':
     '내보냈습니다. 일부 모션은 제외되었습니다: {elements}',
   Resolution: '해상도',
@@ -3540,11 +3540,11 @@ export default {
     '이 텍스트는 텍스트로 유지됩니다. 글꼴 또는 서식을 윤곽선으로 변환할 수 없습니다.',
   'Record the screen': '화면 녹화',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    '공유하는 화면, 창 또는 탭이 이 동영상의 장면이 됩니다. 10분이 지나면 다음 장면으로 이어집니다. 어떤 것도 기기 밖으로 나가지 않습니다.',
   Microphone: '마이크',
   'Zoom in where things happen': '작업이 있는 곳 확대',
   'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+    '용량이 380 MB에 도달해 녹화가 중지되었습니다.',
   'This browser could not record the screen.': '이 브라우저에서 화면을 녹화할 수 없습니다.',
   'Nothing to zoom in on was found in the recording.': '녹화에서 확대할 부분을 찾지 못했습니다.',
   'Zooms were added where things happen in the recording.':

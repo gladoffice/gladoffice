@@ -2163,8 +2163,8 @@ export default {
     'डेस्कटॉप ऐप वेबसाइट को सीधे Cloudflare पर प्रकाशित कर सकता है।',
   'Astro project (.zip)': 'Astro प्रोजेक्ट (.zip)',
   'Website code to build with Astro': 'Astro से वेबसाइट बनाने का कोड',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Hugo प्रोजेक्ट (.zip)',
+  'Website code to build with Hugo': 'Hugo से वेबसाइट बनाने का कोड',
   'Exported. Some motion is left out: {elements}': 'निर्यात हो गया। कुछ गति छोड़ दी गई: {elements}',
   Resolution: 'रिज़ॉल्यूशन',
   'Page size': 'पेज का आकार',
@@ -3558,11 +3558,11 @@ export default {
     'यह टेक्स्ट टेक्स्ट ही रहेगा: इसके फ़ॉन्ट या फ़ॉर्मैटिंग को आउटलाइन में नहीं बदला जा सकता।',
   'Record the screen': 'स्क्रीन रिकॉर्ड करें',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'आप जो स्क्रीन, विंडो या टैब साझा करते हैं, वह इस वीडियो का एक दृश्य बनता है; 10 मिनट के बाद रिकॉर्डिंग अगले दृश्य में जारी रहती है। कुछ भी इस डिवाइस से बाहर नहीं जाता।',
   Microphone: 'माइक्रोफ़ोन',
   'Zoom in where things happen': 'जहाँ गतिविधि हो वहाँ ज़ूम करें',
   'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+    'रिकॉर्डिंग रुक गई क्योंकि वह 380 MB तक पहुँच गई।',
   'This browser could not record the screen.': 'यह ब्राउज़र स्क्रीन रिकॉर्ड नहीं कर सका।',
   'Nothing to zoom in on was found in the recording.':
     'रिकॉर्डिंग में ज़ूम करने लायक कुछ नहीं मिला।',

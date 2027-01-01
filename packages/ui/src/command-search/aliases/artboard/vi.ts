@@ -119,4 +119,5 @@ export default {
   'panel.status.fly-through':
     'di chuyển máy quay, bay xuyên cảnh, mô hình 3D, nền trang chiếu, đường có chiều sâu, game đi cảnh',
   'export.astro': 'Astro, trang web tĩnh, dự án trang web, mã nguồn trang web',
+  'export.hugo': 'Hugo, trang web tĩnh, dự án trang web, mã nguồn trang web',
 }

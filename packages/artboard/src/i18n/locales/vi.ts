@@ -2154,8 +2154,8 @@ export default {
     'Ứng dụng máy tính có thể xuất bản trang web thẳng lên Cloudflare.',
   'Astro project (.zip)': 'Dự án Astro (.zip)',
   'Website code to build with Astro': 'Mã nguồn website để dựng bằng Astro',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Dự án Hugo (.zip)',
+  'Website code to build with Hugo': 'Mã nguồn website để dựng bằng Hugo',
   'Exported. Some motion is left out: {elements}':
     'Đã xuất. Một số chuyển động đã bị bỏ qua: {elements}',
   Resolution: 'Độ phân giải',
@@ -3550,11 +3550,10 @@ export default {
     'Văn bản này vẫn là văn bản: không thể chuyển phông chữ hoặc định dạng của nó thành đường viền.',
   'Record the screen': 'Quay màn hình',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'Màn hình, cửa sổ hoặc tab bạn chia sẻ sẽ thành một cảnh trong video này; sau 10 phút, việc ghi tiếp tục ở cảnh kế tiếp. Không có gì rời khỏi thiết bị này.',
   Microphone: 'Micrô',
   'Zoom in where things happen': 'Phóng to nơi có thao tác',
-  'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+  'The recording stopped because it reached 380 MB.': 'Đã dừng ghi vì bản ghi đạt 380 MB.',
   'This browser could not record the screen.': 'Trình duyệt này không quay được màn hình.',
   'Nothing to zoom in on was found in the recording.':
     'Không tìm thấy chỗ nào cần phóng to trong bản quay.',

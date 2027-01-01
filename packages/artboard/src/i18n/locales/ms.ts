@@ -2185,8 +2185,8 @@ export default {
     'Aplikasi desktop boleh menerbitkan tapak web terus ke Cloudflare.',
   'Astro project (.zip)': 'Projek Astro (.zip)',
   'Website code to build with Astro': 'Kod laman web untuk dibina dengan Astro',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'Projek Hugo (.zip)',
+  'Website code to build with Hugo': 'Kod laman web untuk dibina dengan Hugo',
   'Exported. Some motion is left out: {elements}':
     'Dieksport. Sesetengah gerakan ditinggalkan: {elements}',
   Resolution: 'Resolusi',
@@ -3598,11 +3598,10 @@ export default {
     'Teks ini kekal sebagai teks: fon atau pemformatannya tidak dapat ditukar kepada garis luar.',
   'Record the screen': 'Rakam skrin',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'Skrin, tetingkap atau tab yang anda kongsi menjadi babak video ini; selepas 10 minit, rakaman bersambung dalam babak seterusnya. Tiada apa-apa meninggalkan peranti ini.',
   Microphone: 'Mikrofon',
   'Zoom in where things happen': 'Zum masuk pada tempat sesuatu berlaku',
-  'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+  'The recording stopped because it reached 380 MB.': 'Rakaman berhenti kerana mencapai 380 MB.',
   'This browser could not record the screen.': 'Pelayar ini tidak dapat merakam skrin.',
   'Nothing to zoom in on was found in the recording.':
     'Tiada bahagian untuk dizum ditemukan dalam rakaman.',

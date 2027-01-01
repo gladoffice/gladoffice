@@ -2117,8 +2117,8 @@ export default {
     'אפליקציית שולחן העבודה יכולה לפרסם את האתר ישירות ב-Cloudflare.',
   'Astro project (.zip)': 'פרויקט Astro (.zip)',
   'Website code to build with Astro': 'קוד האתר לבנייה באמצעות Astro',
-  'Hugo project (.zip)': 'Hugo project (.zip)',
-  'Website code to build with Hugo': 'Website code to build with Hugo',
+  'Hugo project (.zip)': 'פרויקט Hugo (.zip)',
+  'Website code to build with Hugo': 'קוד האתר לבנייה באמצעות Hugo',
   'Exported. Some motion is left out: {elements}': 'הייצוא הושלם. חלק מהתנועות הושמטו: {elements}',
   Resolution: 'רזולוציה',
   'Page size': 'גודל עמוד',
@@ -3479,11 +3479,10 @@ export default {
     'הטקסט הזה נשאר טקסט: אי אפשר להמיר את הגופן או העיצוב שלו לקווי מתאר.',
   'Record the screen': 'הקלטת המסך',
   'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
+    'המסך, החלון או הכרטיסייה שמשתפים הופכים לסצנה בסרטון הזה; אחרי 10 דקות ההקלטה ממשיכה בסצנה הבאה. שום דבר לא יוצא מהמכשיר.',
   Microphone: 'מיקרופון',
   'Zoom in where things happen': 'התקרבות למקומות שבהם קורה משהו',
-  'The recording stopped because it reached 380 MB.':
-    'The recording stopped because it reached 380 MB.',
+  'The recording stopped because it reached 380 MB.': 'ההקלטה נעצרה כי הגיעה ל-380 MB.',
   'This browser could not record the screen.': 'הדפדפן הזה לא הצליח להקליט את המסך.',
   'Nothing to zoom in on was found in the recording.': 'לא נמצא בהקלטה משהו להתקרב אליו.',
   'Zooms were added where things happen in the recording.':
