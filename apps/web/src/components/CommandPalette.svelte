@@ -20,13 +20,9 @@
   } from '../lib/workspace.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
-  import '../i18n/en-late'
   import { openHomePage } from '../lib/ui.svelte'
   import { pageCards } from '../page-cards'
   import type { PageId } from '../shell-registry'
-  import { tools } from '../tools/registry'
-  import { shortcuts } from '../tools/shortcuts'
-  import { t as toolsText } from '../tools/strings'
   import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
@@ -40,6 +36,11 @@
   let dialog = $state<HTMLDialogElement>()
   let query = $state('')
   let selected = $state(0)
+  let everyday = $state.raw<typeof import('../tools/commands')>()
+  $effect(() => {
+    // offline before its first use the palette goes without the tools, which need the network too
+    if (open) void import('../tools/commands').then((loaded) => (everyday = loaded)).catch(() => {})
+  })
 
   /** a page in Home's place, or `part` of it */
   const page = (id: PageId, label: string, part?: string): Command => ({
@@ -68,10 +69,10 @@
         .filter((card) => 'palette' in card)
         .map((card) => page(card.id, t(`label_${card.id}`))),
       page('convert', t('label_convert')),
-      ...tools.map(({ id }) => page('tools', toolsText(`tool_${id}`), id)),
-      ...shortcuts.map((shortcut) => ({
+      ...(everyday?.tools ?? []).map(({ id }) => page('tools', everyday!.t(`tool_${id}`), id)),
+      ...(everyday?.shortcuts ?? []).map((shortcut) => ({
         id: `tool-${shortcut.id}`,
-        label: toolsText(`short_${shortcut.id}`),
+        label: everyday!.t(`short_${shortcut.id}`),
         run: () => ('run' in shortcut ? void shortcut.run() : void (location.hash = shortcut.href)),
       })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
