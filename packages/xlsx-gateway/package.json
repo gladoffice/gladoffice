@@ -24,7 +24,7 @@
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "buffer": "^6.0.3",
-    "jszip": "^3.10.1",
+    "jszip": "^3.10.2",
     "@gladoffice/zip-gate": "*",
     "numfmt": "^3.2.6",
     "zod": "^4.6.7",

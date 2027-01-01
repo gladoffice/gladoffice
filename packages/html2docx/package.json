@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "HTML \u2192 DOCX conversion: in-browser intent-tree extraction, screenshots for unmappable visuals, native OOXML generation",
+  "description": "HTML → DOCX conversion: in-browser intent-tree extraction, screenshots for unmappable visuals, native OOXML generation",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
-    "jszip": "^3.10.1",
+    "jszip": "^3.10.2",
     "playwright-core": "^1.61.1",
     "typescript": "~6.0.3",
     "vite": "^7.3.8",

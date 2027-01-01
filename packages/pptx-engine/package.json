@@ -38,7 +38,7 @@
     "@gladoffice/platform": "*",
     "@gladoffice/zip-gate": "*",
     "fast-xml-parser": "^5.12.1",
-    "jszip": "^3.10.1",
+    "jszip": "^3.10.2",
     "@gladoffice/agent-core": "*"
   },
   "devDependencies": {

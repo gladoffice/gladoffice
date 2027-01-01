@@ -22,7 +22,7 @@
     "@gladoffice/font-metrics": "*",
     "@gladoffice/pptx-engine": "*",
     "bidi-js": "^1.0.3",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.2"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
