@@ -46,10 +46,15 @@
     writeLocalPref(TABLE, String(asTable))
   }
 
-  let query = $state('')
-  let only = $state<'all' | 'live' | 'draft' | 'changed'>('all')
-  let by = $state(untrack(() => collection.view.by))
-  let descending = $state(untrack(() => collection.view.descending))
+  // Back from an article finds the list as it was
+  const was = untrack(() => (site.list?.name === collection.name ? site.list : undefined))
+  let query = $state(was?.query ?? '')
+  let only = $state<'all' | 'live' | 'draft' | 'changed'>(was?.only ?? 'all')
+  let by = $state(untrack(() => (was ?? collection.view).by))
+  let descending = $state(untrack(() => (was ?? collection.view).descending))
+  $effect(() => {
+    site.list = { name: collection.name, query, only, by, descending }
+  })
 
   const places = $derived(placesOf(collection))
   const articles = $derived(isArticles(collection))
@@ -153,9 +158,15 @@
     site.left = undefined
     if (!left || !document.activeElement?.matches('h1, body')) return
     drawn = Math.max(drawn, shown.findIndex(({ href }) => href === address(left)) + 1)
+    await focusRow(address(left))
+  }
+  /** a row that is there, where the focus went with what had it */
+  async function focusRow(href: string | undefined) {
     await tick()
+    if (!document.activeElement?.matches('h1, body')) return
     const links = [...(element?.querySelectorAll<HTMLElement>('[data-content-row]') ?? [])]
-    links.find((each) => each.getAttribute('href') === address(left))?.focus()
+    const link = links.find((each) => each.getAttribute('href') === href)
+    ;(link ?? element?.querySelector('h1'))?.focus()
   }
 
   function address(entry: string, more: { from?: string | undefined; draft?: string } = {}) {
@@ -202,6 +213,8 @@
     const message = t('removeAsk', { title: row.title })
     if (!(await askConfirm({ message, confirm: t('removeConfirm') }))) return
     const own = Object.values(row.locales)
+    const at = shown.findIndex(({ path }) => path === row.path)
+    const next = shown[at + 1] ?? shown[at - 1]
     try {
       await site.save(
         (own.length ? own : [row.path]).map((path) => ({ path, base: site.content.shaOf(path) })),
@@ -210,8 +223,9 @@
       for (const draft of ownPaths(row.path).flatMap((path) => site.draftsFor(path)))
         site.forget(draft)
       notify(() => t('removed', { title: row.title }), false)
+      await focusRow(next?.href)
     } catch (error) {
-      sayFailure(error)
+      sayFailure(error, row.title)
     }
   }
 
@@ -250,8 +264,9 @@
       await site.save((await Promise.all(changes)).flat(), `Rename ${row.path} to ${to}`)
       const now = ownPaths(to)
       for (const [i, from] of ownPaths(row.path).entries()) await site.rename(from, now[i]!)
+      await focusRow(shown.find(({ path }) => path === to)?.href)
     } catch (error) {
-      sayFailure(error)
+      sayFailure(error, row.title)
     }
   }
 

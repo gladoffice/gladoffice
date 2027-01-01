@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fakeElectron, removeFakeElectron } from '../../../../packages/platform/tests/fake-electron'
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
 import { dialogs } from '../../src/lib/dialogs.svelte'
+import { notices } from '../../src/lib/notices.svelte'
 import { addressOf, viewIn } from '../../src/content/site.svelte'
 import { find, GITHUB_TOKEN, harness, POSTS, signIn, type } from './content-harness.svelte'
 
@@ -49,6 +50,7 @@ it('a website is chosen after a token was given, or written, and lists its entri
   await signIn()
   const choice = await find('[data-content-repositories] a')
   expect(choice.getAttribute('href')).toBe('#/content?repository=ada%2Fbakery')
+  await vi.waitFor(() => expect(document.activeElement).toBe(choice))
   type(await find('[data-content-repository]'), 'nonsense')
   const written = document.querySelector('[data-content-repository]')!.closest('form')!
   written.requestSubmit()
@@ -213,6 +215,30 @@ it('Back from an article far down goes to its row', async () => {
   await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('P209'))
 })
 
+it('Back from an article finds the search, the filter and the order as they were', async () => {
+  site = harness()
+  site.go(LIST)
+  await signIn()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  const box = () => document.querySelector<HTMLInputElement>('input[type="search"]')!
+  ;(await find('[data-content-as-table]')).click()
+  ;(await find('thead button')).click()
+  type(box(), 'o')
+  await vi.waitFor(() => expect(titles()).toEqual(['One', 'Two']))
+  site.go(`${LIST}&entry=posts/2026-02-02-two.md`)
+  await find('textarea.title')
+  site.go(LIST)
+  await vi.waitFor(() => expect(titles()).toEqual(['One', 'Two']))
+  expect(box().value).toBe('o')
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Two'))
+  // another way to the list begins anew
+  site.go('#/content?repository=ada/bakery&at=about&entry=about.json')
+  await find('[data-at="motto"]')
+  site.go(LIST)
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  expect(box().value).toBe('')
+})
+
 it('covers are read four at a time and once', async () => {
   const files: Record<string, string> = { '.pages.yml': POSTS['.pages.yml']! }
   for (let i = 0; i < 9; i++) {
@@ -252,6 +278,8 @@ it('a wrong token is said', async () => {
   type(await find('[data-publish-token]'), 'wrong')
   document.querySelector<HTMLButtonElement>('[data-content-connect]')!.click()
   expect((await find('[data-content-failure]')).textContent).toContain('did not accept')
+  const token = await find('[data-publish-token]')
+  await vi.waitFor(() => expect(document.activeElement).toBe(token))
 })
 
 it('a website without .pages.yml shows what was found, and the choice is one commit', async () => {
@@ -357,6 +385,21 @@ it('a website whose first content is a single file shows it', async () => {
   expect(document.querySelector('nav a[aria-current]')!.textContent).toContain('about')
 })
 
+it('an entry another person changed is not deleted, and its title says so', async () => {
+  site = harness()
+  site.go(LIST)
+  await signIn()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  const two = 'posts/2026-02-02-two.md'
+  site.github.push({ [two]: '---\ntitle: Three\n---\n' })
+  await action(0, 'Delete…')
+  dialogs.confirm!.answer(true)
+  await vi.waitFor(() => expect(notices).toHaveLength(1))
+  expect(notices[0]).toMatchObject({ message: 'Somebody else changed “Two”', report: false })
+  expect(site.github.files()).toHaveProperty([two])
+  await vi.waitFor(() => expect(titles()).toContain('Three'))
+})
+
 it('an entry is deleted after a question, and renamed with its text', async () => {
   site = harness()
   site.go('#/content?repository=ada/bakery')
@@ -367,6 +410,8 @@ it('an entry is deleted after a question, and renamed with its text', async () =
   dialogs.confirm!.answer(true)
   await vi.waitFor(() => expect(titles()).toEqual(['One']))
   expect(site.github.files()).not.toHaveProperty(['posts/2026-02-02-two.md'])
+  await vi.waitFor(() => expect(document.activeElement).toBe(rows()[0]))
+  document.querySelector<HTMLElement>('h1')!.focus()
 
   await action(0, 'Rename…')
   dialogs.confirm!.field!.value = 'First Post'

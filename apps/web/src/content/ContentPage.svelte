@@ -13,6 +13,7 @@
   import Pictures from './Pictures.svelte'
   import {
     addressOf,
+    blame,
     failureText,
     hasToken,
     isTokenFailure,
@@ -77,7 +78,7 @@
       page?.querySelector<HTMLElement>('h1')?.focus()
     } catch (error) {
       const reason = reasonOf(error)
-      if (reason) notify(reason, true)
+      if (reason) notify(reason, blame(error))
     }
   }
   $effect(() => {

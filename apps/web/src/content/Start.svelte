@@ -9,7 +9,7 @@
   import RepositoryChoice from '@gladoffice/ui/svelte/RepositoryChoice.svelte'
   import SignIn from '@gladoffice/ui/svelte/SignIn.svelte'
   import { Check, ChevronRight, ExternalLink, Globe, Plus } from 'lucide'
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { currentLang } from '../i18n/runtime.svelte'
   import {
     addressOf,
@@ -41,6 +41,7 @@
   let token = $state('')
   let remember = $state(false)
   let working = $state(false)
+  let element = $state<HTMLElement>()
   /** what the token opens; none until GitHub took one */
   let found = $state.raw<string[]>()
   let typed = $state(untrack(() => view.repository))
@@ -71,6 +72,14 @@
     } finally {
       working = false
     }
+    await tick()
+    // the field was off while GitHub was asked, and is gone once it took the token
+    if (given && document.activeElement === document.body)
+      element
+        ?.querySelector<HTMLElement>(
+          found ? '[data-content-repositories] a, summary' : '[data-publish-token]',
+        )
+        ?.focus()
   }
   const readStatus = async () =>
     void (status = await githubStatus().catch(() => ({ token: false, session: false })))
@@ -159,6 +168,7 @@
       type="password"
       autocomplete="off"
       aria-label={t('token')}
+      dir="ltr"
       placeholder="github_pat_…"
       bind:value={token}
       onpaste={(event) => {
@@ -200,7 +210,7 @@
   </p>
 {/snippet}
 
-<div class="start" data-content-open>
+<div class="start" bind:this={element} data-content-open>
   <header>
     <h1 tabindex="-1">{t(known.length ? 'yourSites' : 'editSite')}</h1>
     {#if !known.length}<p>{t('editSiteAbout')}</p>{/if}

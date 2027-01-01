@@ -86,6 +86,7 @@ published, drafts, changes not published), the order, and rows or a table (kept 
 - What is not read yet is a grey shape of a row, never a file name. A file that could not be read has its name and
   the state "Could not be read", never "Published".
 - Empty: "Write your first article" with one sentence; with a search or a filter "Nothing found." and "Show all".
+- Back from an article finds the search, what is shown and the order as they were; after another list, a single file or the pictures it begins anew.
 
 **C. The article.** The writing stands in the middle, as on a page: a large title, the cover with "Change" and
 "Remove" and its description, then the text, 680 px wide, 18 px. The toolbar of the text stays in view; it has
@@ -146,7 +147,12 @@ With languages, tabs with their names stand above the title; one without a file 
 - hidden fields are not shown.
 
 A list of words is one field: Enter or a comma ends a word, Backspace takes the last one back, the arrow keys on
-a word's "Remove" move it. A word that still stands in the field when the entry is saved counts.
+a word's "Remove" move it. A word that still stands in the field when the entry is saved counts. What was pasted with
+commas between is several words, also with the commas of Chinese, Japanese and Arabic.
+
+**A link's address** is taken as it was meant: `bakery.example` goes to `https://bakery.example`, a mail address to
+`mailto:`, and a place on the own website (`/about`, `#prices`, `prices.html`) stays as it is. Where no words are
+marked, the address is the link's text.
 
 A picture that is dropped or pasted into the text goes into the library with the next save, as "Upload" does.
 
@@ -240,15 +246,21 @@ entry of another project has no link: the address of that website is not read.
 | upload `type`, `size`        | "This library does not take {extension} files." / "The file is larger than {size}."     |
 | no connection                | "GitHub could not be reached. Your draft is kept on this device."                       |
 
+A delete or a rename of an entry another person changed meanwhile is not done: "Somebody else changed “{title}”". What
+a person can mend or wait for offers no "Report on GitHub". The notice of a save without a connection stands once, and
+goes with the next save that arrives.
+
 A save with problems is not sent: the first one gets the focus, and "{n} fields need attention" is said.
 
 **Accessibility.** Everything works with the keyboard: Ctrl+S or ⌘S saves, Escape closes a dialog, list
 items move with their buttons (no drag alone). Each input has its label; problems are tied to it with
 `aria-describedby`, also one that comes later, and announced once. A number box with something that is no number says so and is
 never saved as empty. The list is a table with `aria-sort`. Focus goes to the heading
-of a view that opens and returns to the row that was left. Both themes.
+of a view that opens and returns to the row that was left. It is never lost: after a save it is where it was, or on the
+heading when the button went off; after a delete on the next row, after a rename on the row; after a token on the first
+website, or on the token's field when GitHub did not take it. Both themes.
 
-**Narrow windows.** Under 1,000 px Settings is a sheet from below, opened by a button in the bar. Under 760 px
+**Narrow windows.** Under 1,000 px Settings is a sheet from below, opened by a button in the bar; Escape closes an open calendar or list in it first. Under 760 px
 the content is a menu above the list, there are rows only, "Save draft" and Preview are in the bar's menu, and
 every target is 44 px high, as on any touch screen. Preview takes the place of the writing.
 
@@ -452,7 +464,7 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
 `GITHUB_TOKEN` or the sign-in as `publish --github` has it, and `--branch`:
 
 - `list <owner/name>`: the collections and files with their fields; with `--collection <name>` its
-  entries, in the order the configuration gives, and with `--search` only those that have the words.
+  entries, in the order the configuration gives, and with `--search` only those that have the words. `--search` without a collection is refused.
 - `read <owner/name> <path>`: the file as it is; `--json` adds its values and `sha`, git's name of it.
 - `write <owner/name> [<path>] --values <file|->`: JSON with the fields to change. A field left out
   stays, `null` takes it away, `body` is the text below the front matter; a file that is a list takes the
@@ -703,6 +715,10 @@ served`.
 - `a draft whose file was deleted on GitHub stands in the list and opens`
 - `an article that could not be read says so`
 - `Back from an article far down goes to its row`
+- `Back from an article finds the search, the filter and the order as they were`
+- `an entry another person changed is not deleted, and its title says so`
+- `a link goes to the website or the mailbox that was typed, and without marked words its address is the text`
+- `a save without a connection is said once, offers no report, and is unsaid by the next one`
 - `a draft another tab wrote meanwhile stays when this tab only looked`
 - `a file that is a list stays one, whatever its fields are called`
 - `a new entry keeps the file name that was typed, and opens as the saved one while its save runs`
@@ -769,5 +785,7 @@ served`.
 - `an article is written with a picture and saved as one commit`
 - `the content manager works with the keyboard and at phone width`
 - `every target of the content manager is 44 px high` (on a tablet)
+- `what was typed right before the page is loaded anew is kept`
+- `a form keeps its fields in their frames and its heading apart, and says a problem in red`
 - `a source block is cut, copied and dragged whole, however new the selection is`
 - `a website without .pages.yml opens with what was found`

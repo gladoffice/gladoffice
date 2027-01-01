@@ -151,6 +151,16 @@ export class Site {
   readonly saves = new Map<string, Promise<string | undefined>>()
   /** its path, where the list goes back to */
   left: string | undefined
+  /** the list that was shown last, and what of it */
+  list:
+    | {
+        name: string
+        query: string
+        only: 'all' | 'live' | 'draft' | 'changed'
+        by: string | undefined
+        descending: boolean
+      }
+    | undefined
   /** the token reads no builds: nobody asks for them again in this visit */
   blind = false
 
@@ -281,7 +291,7 @@ export class Site {
         const extension = file.name.split('.').pop()!
         notify(
           path.refused === 'type' ? t('refusedType', { extension }) : t('refusedSize', { size }),
-          true,
+          { input: true },
         )
         return undefined
       }
@@ -383,11 +393,23 @@ export async function openSite({ repository, branch }: Place): Promise<Site | Un
   }
 }
 
+/** for `notify`: what a person can mend or wait for offers no report on GitHub */
+export const blame = (error: unknown) => ({
+  input:
+    error instanceof ContentConflict ||
+    error instanceof DataError ||
+    (error instanceof PublishError && error.reason !== 'refused'),
+})
+
 /** says what went wrong with a change; a conflict here is a file that another person changed */
-export function sayFailure(error: unknown): void {
+export function sayFailure(error: unknown, title?: string): void {
   const text =
-    error instanceof ContentConflict ? t('failed', { error: error.message }) : failureText(error)
+    error instanceof ContentConflict
+      ? t(error.sha ? 'othersChanged' : 'othersDeleted', {
+          title: title ?? error.path.split('/').pop()!,
+        })
+      : failureText(error)
   if (isTokenFailure(error) && opened)
     opened.refused = { said: text, signedOut: error.reason === 'signed-out' }
-  else if (text) notify(text, true)
+  else if (text) notify(text, blame(error))
 }

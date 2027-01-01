@@ -9,6 +9,10 @@ import { dialogs } from '../../src/lib/dialogs.svelte'
 import { notices } from '../../src/lib/notices.svelte'
 import { find, harness, POSTS, signIn, type } from './content-harness.svelte'
 
+// jsdom has no layout; the editor scrolls to its caret when it gets the focus
+Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
+Range.prototype.getBoundingClientRect ??= () => new DOMRect()
+
 const storage = vi.hoisted(() => ({ value: undefined as unknown }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<typeof import('@gladoffice/platform')>()),
@@ -329,6 +333,25 @@ content:
   await vi.waitFor(() => expect(github.files()['posts/a.fr.md']).toBe('---\ntitle: Pain\n---\n'))
 })
 
+it('a save without a connection is said once, offers no report, and is unsaid by the next one', async () => {
+  await open(ONE)
+  type(await input('title'), 'Uno')
+  const { fetch } = globalThis
+  let tried = 0
+  vi.stubGlobal('fetch', () => (tried++, Promise.reject(new TypeError('Failed to fetch'))))
+  for (const times of [1, 2]) {
+    await press('[data-content-save]')
+    await vi.waitFor(() => expect(tried).toBe(times))
+    await vi.waitFor(() => expect(state()).toBe('Changes not published'))
+    expect(notices).toHaveLength(1)
+    expect(notices[0]!.report).toBe(false)
+  }
+  vi.stubGlobal('fetch', fetch)
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Published'))
+  expect(notices).toHaveLength(0)
+})
+
 it('“Create it” says that GitHub could not be reached', async () => {
   const languages = `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
 content:
@@ -436,6 +459,31 @@ it('a text the visual editor cannot write is not saved, and Markdown is offered'
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()[ONE]).toContain('Late First **text**.'))
   expect(state()).toBe('Published')
+})
+
+it('a link goes to the website or the mailbox that was typed, and without marked words its address is the text', async () => {
+  const { github } = await open(ONE)
+  const editor = await editorOf()
+  const body = async (act: () => unknown, address: string) => {
+    act()
+    await press('button[aria-label="Link"]')
+    await vi.waitFor(() => expect(dialogs.confirm?.field).toBeTruthy())
+    dialogs.confirm!.field!.value = address
+    dialogs.confirm!.answer(true)
+    await settled()
+    await vi.waitFor(() => expect(state()).toBe('Changes not published'))
+    await press('[data-content-save]')
+    await vi.waitFor(() => expect(state()).toBe('Published'))
+    return github.files()[ONE]!.split('---\n')[2]
+  }
+  const first = () => editor.commands.setTextSelection({ from: 1, to: 6 })
+  expect(await body(first, 'bakery.example')).toBe('[First](https://bakery.example) **text**.\n')
+  expect(await body(first, 'ada@bakery.example')).toContain('[First](mailto:ada@bakery.example)')
+  // a place on the own website stays as it is
+  for (const own of ['/about', '#top', 'two.md', '../prices.html'])
+    expect(await body(first, own)).toContain(`[First](${own})`)
+  const end = () => editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+  expect(await body(end, 'shop.example')).toContain('**text**.[shop.example](https://shop.example)')
 })
 
 it('a block kept as source is not wrapped into a quote or a list', async () => {
@@ -855,6 +903,10 @@ it('words of a list are written in one field, moved with the arrow keys, and sav
   key(box, 'Backspace')
   key(document.querySelector('[data-at="tags[1]"] button')!, 'ArrowLeft')
   expect(words()).toEqual(['oat', 'rye'])
+  // several that were pasted
+  type(box, ' white bread, buns，烘焙、')
+  key(box, 'Enter')
+  expect(words()).toEqual(['oat', 'rye', 'white bread', 'buns', '烘焙'])
   // still in the box when the entry is saved
   type(box, 'spelt')
   await press('[data-content-save]')

@@ -23,8 +23,11 @@ import { problemsIn, type Problem } from '@gladoffice/site-content/validate'
 import { SvelteSet } from 'svelte/reactivity'
 import { messageForError } from '../lib/error-message'
 import { notify, dismiss } from '../lib/notices.svelte'
-import { asideOf, failureText, sayFailure, type Site } from './site.svelte'
+import { asideOf, blame, failureText, sayFailure, type Site } from './site.svelte'
 import { t, type EntryState } from './strings'
+
+/** the notice of a save that did not reach GitHub, until one does */
+const OFFLINE = 'content-offline'
 
 const notKept = (error: unknown) =>
   notify(() => t('draftNotKept', { error: messageForError(error) }), error)
@@ -302,6 +305,7 @@ export class EntryForm {
         [...used, { path, base: file?.sha, content: text }],
         `${file ? 'Update' : 'Add'} ${path}`,
       )
+      dismiss(OFFLINE)
       this.file = await site.content.read(path)
       this.started = values
       this.files = this.files.filter((each) => !used.includes(each))
@@ -318,7 +322,7 @@ export class EntryForm {
       if (its) this.conflict = error
       else if (error instanceof DataError) this.mistake = error.message
       else if (error instanceof PublishError && error.reason === 'offline')
-        notify(`${failureText(error)} ${t('keptDraft')}`, true)
+        notify(`${failureText(error)} ${t('keptDraft')}`, blame(error), [], { key: OFFLINE })
       else sayFailure(error)
       return undefined
     }

@@ -161,7 +161,64 @@ test('the content manager works with the keyboard and at phone width', async ({ 
   await page.locator('[data-content-save]').focus()
   await page.keyboard.press('Enter')
   await expect(state(page)).toHaveText('Published')
+  // the button is off now, and the focus stays in the article
+  await expect(page.locator('[data-content] h1')).toBeFocused()
   expect(github.files()[ONE]).toContain('title: One more')
+})
+
+test('what was typed right before the page is loaded anew is kept', async ({ page }) => {
+  await open(page)
+  await page.locator('[data-content-row]').click()
+  const title = page.locator('[data-at="title"] textarea')
+  await title.fill('Typed and gone')
+  await expect(state(page)).toHaveText('Changes not published')
+  await page.reload()
+  await page.locator('[data-publish-token]').fill(GITHUB_TOKEN)
+  await page.locator('[data-content-connect]').click()
+  await expect(title).toHaveValue('Typed and gone')
+})
+
+test('a form keeps its fields in their frames and its heading apart, and says a problem in red', async ({
+  page,
+}) => {
+  const config = `content:
+  - name: posts
+    type: collection
+    path: posts
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: links, type: object, list: true, fields: [{ name: url, type: string }] }
+      - { name: body, type: rich-text }
+  - name: hours
+    type: file
+    path: hours.json
+    fields: [{ name: week, type: string, required: true }]
+`
+  const one = '---\ntitle: One\nlinks: [{ url: https://bakery.example }]\n---\nText.\n'
+  await open(page, { '.pages.yml': config, [ONE]: one, 'hours.json': '{ "week": "7 to 18" }' })
+  await page.locator('[data-content-row]').click()
+  const address = page.locator('[data-at="links[0].url"] input')
+  await expect(page.locator('[data-at="body"] .ProseMirror')).toBeVisible()
+  if (!(await address.isVisible())) await page.locator('aside summary').first().click()
+  await expect(address).toBeVisible()
+  const over = await address.evaluate(
+    (each) =>
+      each.getBoundingClientRect().right - each.closest('fieldset')!.getBoundingClientRect().right,
+  )
+  expect(over).toBeLessThan(-8)
+
+  await page.goto('/#/content?repository=ada/bakery&at=hours')
+  const week = page.locator('[data-at="week"] input')
+  await expect(week).toBeVisible()
+  await expect(page.locator('[data-content] h1')).toHaveCSS('margin-bottom', '28px')
+  await week.fill('')
+  await page.locator('[data-content-save]').click()
+  const problem = page.locator('[data-at="week"] .failure')
+  await expect(problem).toBeVisible()
+  await expect(state(page)).toHaveCSS(
+    'color',
+    await problem.evaluate((each) => getComputedStyle(each).color),
+  )
 })
 
 test('a source block is cut, copied and dragged whole, however new the selection is', async ({

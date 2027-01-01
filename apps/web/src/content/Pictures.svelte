@@ -32,6 +32,10 @@
     onpick?: (address: string) => void
   } = $props()
 
+  // the list begins anew after another page
+  untrack(() => {
+    if (!onpick) site.list = undefined
+  })
   let query = $state('')
   let drawn = $state(60)
   let working = $state(false)

@@ -49,6 +49,10 @@
 
   const form = untrack(() => new EntryForm(site, content, path, from, draft))
   const { places } = form
+  // the list begins anew after another page
+  untrack(() => {
+    if (content.type === 'file') site.list = undefined
+  })
   let failure = $state<string>()
   let ready = $state(false)
   let preview = $state(false)
@@ -157,7 +161,12 @@
 
   async function finish(run: () => Promise<string | undefined>) {
     if (!open || form.saving) return
+    const from = document.activeElement as HTMLButtonElement | null
     const saved = await run()
+    await tick()
+    // a button that is off lets go of the focus
+    if (!left && document.activeElement?.matches('body, :disabled'))
+      (from?.isConnected && !from.disabled ? from : element?.querySelector('h1'))?.focus()
     if (left) {
       const { repository } = site.place
       const href = `https://github.com/${repository}/commit/${form.saved}`
@@ -255,7 +264,9 @@
 <svelte:window
   bind:innerWidth={width}
   onkeydowncapture={(event) => {
-    if (event.key === 'Escape' && sheet && !inModal(event)) void openSettings(false)
+    // an open calendar or list in the sheet closes alone
+    const inner = (event.target as Element).closest?.('.date-field-pop, [aria-expanded="true"]')
+    if (event.key === 'Escape' && sheet && !inner && !inModal(event)) void openSettings(false)
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
     if (letterKey(event) !== 's' || inModal(event)) return
     event.preventDefault()
@@ -614,7 +625,7 @@
   .state {
     margin-inline-start: var(--space-3);
   }
-  .state.wrong {
+  header .state.wrong {
     color: var(--danger);
   }
   .seen {
@@ -659,7 +670,7 @@
     margin: 0 auto;
     padding: 40px var(--space-6) 120px;
   }
-  h1:not(.visually-hidden) {
+  article h1:not(.visually-hidden) {
     margin-bottom: 28px;
   }
   .tabs {
@@ -684,6 +695,7 @@
   }
   .whole {
     width: 100%;
+    margin-top: var(--space-4);
     min-height: 60vh;
     box-sizing: border-box;
   }
