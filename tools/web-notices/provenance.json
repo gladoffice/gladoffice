@@ -217,6 +217,13 @@
         "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
       }
     ],
+    "@tonaljs/progression@4.12.3": [
+      {
+        "file": "licenses/tonal-MIT.txt",
+        "source": "https://github.com/tonaljs/tonal/blob/@tonaljs/progression@4.12.3/docs/LICENSE (Git blob 96acb32ddc0ff71cdf1e84cdf66d97409fae6cab), which the README of that version names for the whole library; the npm package ships no licence file",
+        "sha256": "7ff24907b80b515488e188f674ada9ebfde63d8b74ab3030c1e835c86e105a4a"
+      }
+    ],
     "qrcode-generator@2.0.4": [
       {
         "file": "licenses/qrcode-generator-MIT.txt",
