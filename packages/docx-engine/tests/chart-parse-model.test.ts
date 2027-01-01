@@ -421,6 +421,19 @@ describe('parseChartPartXml presentation features', () => {
     expect(axesOf.xAxis!.ticks).toBeUndefined()
     expect(axesOf.yAxis!.ticks).toBe('cross')
     expect([display.midCat, axesOf.midCat]).toEqual([undefined, true])
+    const manual = (x: string) =>
+      '<c:plotArea><c:layout><c:manualLayout><c:layoutTarget val="inner"/><c:xMode val="edge"/>' +
+      `<c:yMode val="edge"/><c:x val="${x}"/><c:y val="0.2"/><c:w val="0.5"/><c:h val="0.6"/>` +
+      '</c:manualLayout></c:layout>'
+    const placed = (x: string) =>
+      parseChartPartXml(xml.replace('<c:plotArea>', manual(x)), 'p')!.plotBox
+    expect(placed('0.1')).toEqual({ x: 0.1, y: 0.2, w: 0.5, h: 0.6 })
+    expect(placed('0.7')).toBeUndefined()
+    const scaled = xml.replace(
+      /<c:axPos val="l"\/>/,
+      '<c:scaling><c:max val="40"/><c:min val="-5"/></c:scaling>$&<c:majorUnit val="10"/>',
+    )
+    expect(parseChartPartXml(scaled, 'p')!.yAxis).toMatchObject({ min: -5, max: 40, step: 10 })
   })
 
   it('reads the data table flags', () => {

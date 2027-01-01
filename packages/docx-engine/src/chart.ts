@@ -127,6 +127,7 @@ export function parseChartPartXml(
   const frameLine = lineHex(findChild(space, 'c:spPr'), theme, DEFAULT_FRAME_LINE)
   // chart-area fill (CU008: a dark theme fill under light text)
   const frameFill = solidFillHex(findChild(space, 'c:spPr'), theme)
+  const plotBox = plotBoxOf(plotArea)
   const axes = axesOf(plotArea, theme, base)
   const dTable = findChild(plotArea, 'c:dTable')
   const tableLine = dTable
@@ -226,6 +227,7 @@ export function parseChartPartXml(
     ...(frameLine ? { frameLine } : {}),
     ...(frameFill ? { frameFill } : {}),
     ...axes,
+    ...(plotBox ? { plotBox } : {}),
     ...(dataTable ? { dataTable } : {}),
     ...(title !== undefined ? { title } : {}),
     ...(titleFontPt !== undefined ? { titleFontPt } : {}),
@@ -243,6 +245,24 @@ function boolFlag(parent: XNode, tag: string): boolean {
   if (!node) return false
   const val = attrsOf(node)['val']
   return val === undefined || val === '1' || val === 'true'
+}
+
+function numberOf(parent: XNode | undefined, tag: string): number | undefined {
+  const value = parseFloat(attrsOf(findChild(parent ?? {}, tag) ?? {})['val'] ?? '')
+  return Number.isFinite(value) ? value : undefined
+}
+
+/** the plot's own place, when the file gives all of it from the chart's corner */
+function plotBoxOf(plotArea: XNode): ChartDisplay['plotBox'] {
+  const layout = findChild(findChild(plotArea, 'c:layout') ?? {}, 'c:manualLayout')
+  const says = (tag: string, val: string) =>
+    attrsOf(findChild(layout ?? {}, tag) ?? {})['val'] === val
+  if (!says('c:layoutTarget', 'inner') || !says('c:xMode', 'edge') || !says('c:yMode', 'edge'))
+    return undefined
+  const [x, y, w, h] = ['c:x', 'c:y', 'c:w', 'c:h'].map((tag) => numberOf(layout, tag))
+  if (x === undefined || y === undefined || !w || !h) return undefined
+  const fits = x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.001 && y + h <= 1.001
+  return fits ? { x, y, w, h } : undefined
 }
 
 /** size (pt), weight and solid color of the first a:defRPr / a:rPr under a text-properties node */
@@ -352,6 +372,17 @@ function axesOf(
     if (boolFlag(ax, 'c:delete')) axis.deleted = true
     const ticks = attrsOf(findChild(ax, 'c:majorTickMark') ?? {})['val']
     if (ticks !== 'none') axis.ticks = ticks === 'in' || ticks === 'cross' ? ticks : 'out'
+    const scaling = findChild(ax, 'c:scaling')
+    // the drawing knows no logarithmic axis
+    if (name === 'c:valAx' && !findChild(scaling ?? {}, 'c:logBase')) {
+      const given = {
+        min: numberOf(scaling, 'c:min'),
+        max: numberOf(scaling, 'c:max'),
+        step: numberOf(ax, 'c:majorUnit'),
+      }
+      for (const key of ['min', 'max', 'step'] as const)
+        if (given[key] !== undefined) axis[key] = given[key]
+    }
     if (attrsOf(findChild(ax, 'c:crossBetween') ?? {})['val'] === 'midCat') out.midCat = true
     const text = { ...base, ...textProps(findChild(ax, 'c:txPr'), theme) }
     if (text.fontPt !== undefined) axis.fontPt = text.fontPt

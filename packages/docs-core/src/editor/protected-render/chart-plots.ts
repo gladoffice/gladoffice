@@ -164,25 +164,18 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
   if (all.length === 0) return
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
-  const axis = (vals: number[], most: (hi: number) => number) => {
-    const hi = maxNum(vals, -Infinity)
-    return axisScale(minNum(vals, Infinity), hi, most(hi))
-  }
-  const ax = axis(
-    all.map((p) => p.x),
-    (hi) => stepsAcross(plotW, geom.labelPx, hi),
-  )
-  const ay = axis(
-    all.map((p) => p.y),
-    () => stepsUp(plotH, geom.labelPx),
-  )
-  const xOf = (v: number) => geom.left + ((v - ax.min) / ax.span) * plotW
-  const yOf = (v: number) => geom.top + plotH - ((v - ay.min) / ay.span) * plotH
+  const xs = all.map((p) => p.x)
+  const ys = all.map((p) => p.y)
+  const right = maxNum(xs, -Infinity)
+  const across = stepsAcross(plotW, geom.labelPx, right)
+  const ax = axisScale(minNum(xs, Infinity), right, across, chart.xAxis)
+  const up = stepsUp(plotH, geom.labelPx)
+  const ay = axisScale(minNum(ys, Infinity), maxNum(ys, -Infinity), up, chart.yAxis)
+  const xOf = (v: number) => geom.left + ax.at(v) * plotW
+  const yOf = (v: number) => geom.top + (1 - ay.at(v)) * plotH
 
   // horizontal gridlines with value labels, like the category charts
-  const ySteps = Math.max(1, Math.round(ay.span / ay.step))
-  for (let i = 0; i <= ySteps; i++) {
-    const v = ay.min + ay.step * i
+  for (const v of ay.marks) {
     const y = yOf(v)
     svgEl(svg, 'line', {
       x1: String(geom.left),
@@ -205,11 +198,8 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
       formatAxisValue(v),
     )
   }
-  const xSteps = Math.max(1, Math.round(ax.span / ax.step))
-  drawAxisLines(svg, chart, geom, yOf(Math.max(ay.min, 0)), xOf(Math.max(ax.min, 0)), {
-    x: places(geom.left, geom.left + plotW, xSteps + 1),
-    y: places(geom.top + plotH, geom.top, ySteps + 1),
-  })
+  const marks = { x: ax.marks.map(xOf), y: ay.marks.map(yOf) }
+  drawAxisLines(svg, chart, geom, yOf(ay.zero), xOf(ax.zero), marks)
 
   // x labels: date/text categories sit under their own data points (Word puts
   // the cached texts along the axis); numeric x gets plain scale ticks
@@ -221,8 +211,7 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
   if (chart.xAxis?.deleted || geom.noCatLabels) {
     // no labels
   } else if (catNumeric) {
-    for (let i = 0; i <= xSteps; i++) {
-      const v = ax.min + ax.step * i
+    for (const v of ax.marks) {
       svgEl(
         svg,
         'text',
@@ -267,7 +256,8 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
     0,
   )
   const rMax = Math.min(plotW, plotH) * 0.125
-  pts.forEach((points, s) => {
+  pts.forEach((every, s) => {
+    const points = every.filter((p) => ax.has(p.x) && ay.has(p.y))
     const color = seriesColor(chart, s)
     if (chart.series[s]?.line && points.length > 1) {
       svgEl(svg, 'polyline', {
@@ -317,15 +307,13 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
   const lo = stacked ? minNum(values, 0) : minNum(values, Infinity)
   const hi = maxNum(values, -Infinity)
   const most = stepsAcross(plotW, geom.labelPx, hi, pct ? '%' : '')
-  const { min, step, span } = axisScale(lo, hi, most, pct)
-  const xOf = (v: number) => geom.left + ((v - min) / span) * plotW
-  const zeroX = xOf(Math.max(min, 0))
+  const { marks, at, zero } = axisScale(lo, hi, most, chart.xAxis, pct)
+  const xOf = (v: number) => geom.left + at(v) * plotW
+  const zeroX = xOf(zero)
   const slotH = plotH / rows
 
   // vertical gridlines with value labels along the bottom
-  const steps = Math.max(1, Math.round(span / step))
-  for (let i = 0; i <= steps; i++) {
-    const v = min + step * i
+  for (const v of marks) {
     const x = xOf(v)
     svgEl(svg, 'line', {
       x1: String(x),
@@ -349,7 +337,7 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
     )
   }
   drawAxisLines(svg, chart, geom, geom.height - geom.bottom, zeroX, {
-    x: places(geom.left, geom.left + plotW, steps + 1),
+    x: marks.map(xOf),
     y: places(geom.top + plotH, geom.top, rows + 1),
   })
 
@@ -425,7 +413,9 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
   const labels = chart.dataLabels
   const explode = Math.min(Math.max(chart.explosionPct ?? 0, 0), 400) / 100
   // exploded slices and outside labels stay within the box: shrink the radius
-  const most = Math.max(8, (Math.min(availW, availH) / 2 - (labels ? 18 : 0)) / (1 + explode))
+  // in a place the file gives, the labels beside it stand outside
+  const around = labels && !chart.plotBox ? 18 : 0
+  const most = Math.max(8, (Math.min(availW, availH) / 2 - around) / (1 + explode))
   const single = values.filter((v) => v > 0).length === 1
   const labelPx = (labels?.fontPt ?? 10) * PT_TO_PX
   let turned = -Math.PI / 2
@@ -442,7 +432,7 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
     // bestFit: inside the slice when the arc at the label radius fits the text, else just outside
     const inside =
       labels?.position !== 'outEnd' && sweep * most * 0.65 >= text.length * labelPx * 0.6 && !single
-    if (value > 0 && text && !inside) {
+    if (value > 0 && text && !inside && !chart.plotBox) {
       // the pie shrinks until the label beside it ends in the chart
       const cos = Math.abs(Math.cos(mid))
       const wide = chartTextPx(text, labelPx) * (cos > 0.1 ? 1 : 0.5)

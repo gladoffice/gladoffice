@@ -631,8 +631,9 @@ shape`, `an outline takes the width of its line`
 - **Axes**, as Word scales a value axis the file gives no numbers for: 5 % of room beyond the values,
   then steps of 1, 2 or 5 (times ten), at most ten of them and no closer than `1.9 f` upright or
   `3.2 f` side by side. It starts at zero, unless the values differ by less than a sixth of the
-  largest. Major tick marks are 3.17pt long, outside unless the file says inside, across or none;
-  on a category axis they stand between the categories. Where the value axis crosses at the
+  largest. The ends and the step the file gives (`c:min`, `c:max`, `c:majorUnit`) are kept, and a
+  plot with a manual layout of its own (`c:layoutTarget` inner) stands in that place. Major tick
+  marks are 3.17pt long, outside unless the file says inside, across or none; on a category axis they stand between the categories. Where the value axis crosses at the
   categories (`midCat`), the first and last one of a line or area chart stand on the plot's edges.
   An area is filled with its full colour, without an outline. Tests:
   `apps/docs/tests/chart-svg-draw.test.ts`, axes.
@@ -645,8 +646,8 @@ shape`, `an outline takes the width of its line`
   inserted can be edited until the document is opened again.
 
 Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
-text keeps its flow place; an axis whose ends or step the file gives (`c:max`, `c:min`,
-`c:majorUnit`), minor tick marks, a manual layout (`c:manualLayout`), and an axis title
+text keeps its flow place; logarithmic axes, minor tick marks, a manual layout of the legend or
+the title, and an axis title
 that runs over more than one line.
 
 Tests:

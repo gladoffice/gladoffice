@@ -192,7 +192,8 @@ function valueScale(chart: ChartDisplay, cols: number, plotH: number, labelPx: n
     ? [...sums!.pos.map(norm), ...sums!.neg.map(norm)]
     : chart.series.flatMap((s) => s.values).filter((v): v is number => v !== null)
   const lo = stacked ? minNum(values, 0) : minNum(values, Infinity)
-  const scale = axisScale(lo, maxNum(values, -Infinity), stepsUp(plotH, labelPx), pct)
+  const most = stepsUp(plotH, labelPx)
+  const scale = axisScale(lo, maxNum(values, -Infinity), most, chart.yAxis, pct)
   return { stacked, pct, norm, ...scale }
 }
 
@@ -202,9 +203,8 @@ export const LABEL_GAP_EM = 0.91
 /** the texts left of a plot `plotH` high */
 export function yLabels(chart: ChartDisplay, plotH: number, labelPx: number): string[] {
   if (chart.kind === 'bar' && chart.horizontal) return chart.categories
-  const { min, step, span, pct } = valueScale(chart, columnCount(chart), plotH, labelPx)
-  const ends = [min, min + step, min + span - step, min + span]
-  return ends.map((v) => formatAxisValue(v) + (pct ? '%' : ''))
+  const { marks, pct } = valueScale(chart, columnCount(chart), plotH, labelPx)
+  return marks.map((v) => formatAxisValue(v) + (pct ? '%' : ''))
 }
 
 const columnCount = (chart: ChartDisplay): number =>
@@ -229,10 +229,9 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
   const cols = columnCount(chart)
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
-  const { stacked, pct, norm, min, step, span } = valueScale(chart, cols, plotH, geom.labelPx)
-  const yOf = (v: number) => geom.top + plotH - ((v - min) / span) * plotH
-  // an axis that does not start at zero has its foot at the bottom
-  const zeroY = yOf(Math.max(min, 0))
+  const { stacked, pct, norm, marks, at, zero } = valueScale(chart, cols, plotH, geom.labelPx)
+  const yOf = (v: number) => geom.top + plotH * (1 - at(v))
+  const zeroY = yOf(zero)
   const edges = !!chart.midCat && chart.kind !== 'bar' && cols > 1
   const slotW = plotW / (edges ? cols - 1 : cols)
   const xAt = (c: number) => geom.left + slotW * (c + (edges ? 0 : 0.5))
@@ -243,9 +242,7 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
   const labelPx = geom.labelPx
   const yStyle = chartTextStyle(chart.yAxis?.fontPt, chart.yAxis?.color)
   const xStyle = chartTextStyle(chart.xAxis?.fontPt, chart.xAxis?.color)
-  const steps = Math.max(1, Math.round(span / step))
-  for (let i = 0; i <= steps; i++) {
-    const v = min + step * i
+  for (const v of marks) {
     const y = yOf(v)
     if (!chart.yAxis || grid !== undefined) {
       svgEl(svg, 'line', {
@@ -277,7 +274,7 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
     x: places(geom.left, geom.left + plotW, edges ? cols : cols + 1).filter(
       (_, i) => i % every === 0,
     ),
-    y: places(geom.top + plotH, geom.top, steps + 1),
+    y: marks.map(yOf),
   })
 
   // category labels

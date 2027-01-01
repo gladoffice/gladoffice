@@ -168,6 +168,7 @@ export function drawChartSvg(dom: HTMLElement, chart: ChartDisplay | null): void
     cartesian && chart.yAxis?.title && across.take(titlePx(chart.yAxis))
       ? chart.yAxis.title
       : undefined
+  const box = chart.plotBox
   const geom: ChartGeom = {
     width,
     height,
@@ -182,8 +183,19 @@ export function drawChartSvg(dom: HTMLElement, chart: ChartDisplay | null): void
     ...(catLabelPx && !dataTable ? {} : { noCatLabels: true }),
     labelPx,
     labelLines: 1,
-    fitLeft: (text) =>
-      fitChartText(text, gutter - 6.5 * PT_TO_PX - LABEL_GAP_EM * labelPx, labelPx, textPx),
+    fitLeft: (text) => {
+      const room = box ? geom.left : gutter - 6.5 * PT_TO_PX
+      return fitChartText(text, room - LABEL_GAP_EM * labelPx, labelPx, textPx)
+    },
+  }
+  if (box) {
+    const all = chartHeight(chart)
+    geom.left = box.x * width
+    geom.right = width - (box.x + box.w) * width
+    // the title row stands above the drawing
+    geom.top = Math.max(0, box.y * all - titleRowPx)
+    geom.bottom = Math.max(0, height - ((box.y + box.h) * all - titleRowPx))
+    if (isPie) Object.assign(geom, { sideLeft: geom.left, sideRight: geom.right })
   }
   // column charts wrap overflowing category labels inside their slot like Word
   if (cartesian && !(chart.kind === 'bar' && chart.horizontal) && !geom.noCatLabels) {
@@ -195,7 +207,7 @@ export function drawChartSvg(dom: HTMLElement, chart: ChartDisplay | null): void
     )
     const lineH = Math.round(labelPx * 1.2)
     while (geom.labelLines < lines && down.take(lineH)) geom.labelLines++
-    geom.bottom += (geom.labelLines - 1) * lineH
+    if (!box) geom.bottom += (geom.labelLines - 1) * lineH
   }
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('viewBox', `0 0 ${geom.width} ${geom.height}`)

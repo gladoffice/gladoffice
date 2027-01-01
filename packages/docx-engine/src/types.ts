@@ -1807,6 +1807,10 @@ export interface ChartAxis {
   deleted?: boolean
   /** c:majorTickMark, `out` when the file does not say; absent = none */
   ticks?: 'out' | 'in' | 'cross'
+  /** c:min, c:max and c:majorUnit of a value axis; absent = automatic */
+  min?: number
+  max?: number
+  step?: number
   /** tick-label size in pt (c:txPr sz); absent = renderer default */
   fontPt?: number
   /** tick-label color (c:txPr solid fill), hex without '#'; absent = renderer default */
@@ -1899,6 +1903,8 @@ export interface ChartDisplay {
   yAxis?: ChartAxis
   /** c:crossBetween="midCat": the first and last category stand on the edges of the plot */
   midCat?: true
+  /** c:plotArea's manual layout of the plot without its labels, in parts of the chart's size */
+  plotBox?: { x: number; y: number; w: number; h: number }
   /** c:dTable: data table under the plot (showKeys puts legend keys in the row header) */
   dataTable?: {
     keys: boolean

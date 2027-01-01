@@ -579,6 +579,33 @@ describe('chart geometry of Word', () => {
       expect(scale(draw(chart({}, [null, null]))).every(Number.isFinite)).toBe(true)
     })
 
+    it('a value axis keeps the ends and the step the file gives', () => {
+      const given = (yAxis: object, ...values: number[]) =>
+        scale(draw(chart({ yAxis: { ...axes.yAxis, ...yAxis } } as Partial<ChartDisplay>, values)))
+      expect(given({ min: 0, max: 900, step: 300 }, 133, 816)).toEqual([0, 300, 600, 900])
+      expect(given({ max: -50 }, -69.8, -52)).toEqual([-75, -70, -65, -60, -55, -50])
+      // a step that would draw thousands of lines, and ends the wrong way round, are left out
+      expect(given({ step: 0.001 }, 320)).toHaveLength(8)
+      expect(ends(given({ min: 500 }, 320))).toEqual([0, 50, 350])
+      const points = chart({ kind: 'scatter', yAxis: { max: 10 } }, [5, 20])
+      points.series[0]!.xValues = [1, 2]
+      points.categories = []
+      expect(draw(points).querySelectorAll('polygon')).toHaveLength(1)
+    })
+
+    it('a plot with its own layout stands where the file says', () => {
+      const plotBox = { x: 0.25, y: 0.1, w: 0.5, h: 0.6 }
+      const area = draw(chart({ plotBox }, [3, 4])).querySelectorAll('.doc-chart-grid')
+      const ys = [...area].map((l) => Number(l.getAttribute('y1')))
+      expect(Number(area[0]!.getAttribute('x1'))).toBeCloseTo(144)
+      expect(Number(area[0]!.getAttribute('x2'))).toBeCloseTo(432)
+      expect(Math.min(...ys)).toBeCloseTo(33.6)
+      expect(Math.max(...ys)).toBeCloseTo(235.2)
+      const pie = draw(chart({ kind: 'pie', plotBox }, [1, 1])).querySelector('path')!
+      const [, cx, cy, , , , , radius] = pie.getAttribute('d')!.split(' ').map(Number)
+      expect([cx, cy, radius].map((n) => Math.round(n! * 10) / 10)).toEqual([288, 134.4, 100.8])
+    })
+
     it('tick marks stand on the axis lines, between the categories', () => {
       const ticks = (c: ChartDisplay) =>
         [...draw(c).querySelectorAll('.doc-chart-tick')].map((l) =>
