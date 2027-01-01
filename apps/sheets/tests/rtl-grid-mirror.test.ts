@@ -265,7 +265,17 @@ describe('rtlHorizontalScrollState', () => {
 })
 
 describe('rtlRevealScrollX', () => {
-  const view = { scrollX: 1000, paneWidth: 400 }
+  const view = { scrollX: 1000, paneWidth: 400, barWidth: 0 }
+
+  it('brings a column out from under the scrollbar at the left edge', () => {
+    const under = { ...view, barWidth: 10 }
+    expect(rtlRevealScrollX({ startX: 700, endX: 800 }, under)).toBe(690)
+    expect(rtlRevealScrollX({ startX: 1000, endX: 1100 }, under)).toBe(990)
+    expect(rtlRevealScrollX({ startX: 1010, endX: 1100 }, under)).toBeNull()
+    // the last column stands at the very edge
+    expect(rtlRevealScrollX({ startX: 0, endX: 100 }, under)).toBe(0)
+    expect(rtlRevealScrollX({ startX: 0, endX: 100 }, { ...under, scrollX: 0 })).toBeNull()
+  })
 
   it('leaves a fully visible column alone', () => {
     expect(rtlRevealScrollX({ startX: 1100, endX: 1200 }, view)).toBeNull()

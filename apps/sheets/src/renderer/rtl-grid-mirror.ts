@@ -492,15 +492,18 @@ function patchRelativeScroll(): void {
  * space: a column hidden toward the visual left (higher index) becomes flush
  * with the pane's left edge, one hidden toward the visual right (lower
  * index) flush with its right edge. Returns the target viewportScrollX, or
- * null when the column is already fully visible.
+ * null when the column is already fully visible. `barWidth` of the left edge
+ * lies under the vertical scrollbar.
  */
 export function rtlRevealScrollX(
   cell: { startX: number; endX: number },
-  view: { scrollX: number; paneWidth: number },
+  view: { scrollX: number; paneWidth: number; barWidth: number },
 ): number | null {
   const viewLeft = view.scrollX
   const viewRight = view.scrollX + view.paneWidth
-  if (cell.startX < viewLeft) return cell.startX
+  // at scroll 0 the last column has nowhere further to go
+  if (viewLeft > 0 && cell.startX < viewLeft + view.barWidth)
+    return Math.max(0, cell.startX - view.barWidth)
   if (cell.endX > viewRight) return cell.endX - view.paneWidth
   return null
 }
@@ -574,7 +577,11 @@ function patchRevealScroll(): void {
       const cell = skeleton.getNoMergeCellWithCoordByIndex(row, column)
       const targetX =
         cell && Number.isFinite(cell.startX) && Number.isFinite(cell.endX)
-          ? rtlRevealScrollX(cell, { scrollX: viewMain.viewportScrollX, paneWidth: rtl.paneWidth })
+          ? rtlRevealScrollX(cell, {
+              scrollX: viewMain.viewportScrollX,
+              paneWidth: rtl.paneWidth,
+              barWidth: (viewMain.getScrollBar()?.trackThickness ?? 0) / rtl.scaleX,
+            })
           : null
       if (targetX !== null) {
         horizontal = rtlHorizontalScrollState(targetX, rtl, (scrollX) =>
