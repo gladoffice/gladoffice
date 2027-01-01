@@ -385,6 +385,7 @@ import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-para
 import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
 import { shapeGradient, vmlShapeFill } from './glad/shape-gradient'
+import { pictureShadow, shapeShadow, vmlShapeShadow } from './glad/shape-shadow'
 import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
@@ -3756,6 +3757,8 @@ function extractTextboxes(
           }
         }
       }
+      const shadow = shapeShadow(spPr, ctx.themeColors)
+      if (shadow) box.shadow = shadow
       const ln = findChild(spPr, 'a:ln')
       if (ln && !findChild(ln, 'a:noFill')) {
         const border = colorNodeHex(findChild(ln, 'a:solidFill'), ctx.themeColors)
@@ -4538,6 +4541,8 @@ function extractTextboxes(
       const fill = vmlColorHex(inherited('fillcolor'))
       if (fill && !vmlFlagOff(inherited('filled')))
         Object.assign(box, { fill, ...vmlShapeFill(shape, fill) })
+      const shadow = vmlShapeShadow(shape)
+      if (shadow) box.shadow = shadow
       const shapeName = nameOf(shape)
       if (shapeName === 'v:roundrect') box.prst = 'roundRect'
       else if (shapeName === 'v:oval') box.prst = 'ellipse'
@@ -9656,9 +9661,10 @@ type ImageMeta = Pick<
 /** a:lum / a:grayscl / a:biLevel inside the picture's a:blip → display recolor */
 function blipEffectsOf(xml: string): ImageEffects | undefined {
   // a self-closing first blip must not span to a later picture's closing tag
-  const blip = /<a:blip\b[^>]*[^/>]>([\s\S]*?)<\/a:blip>/.exec(xml)?.[1]
-  if (!blip) return undefined
+  const blip = /<a:blip\b[^>]*[^/>]>([\s\S]*?)<\/a:blip>/.exec(xml)?.[1] ?? ''
   const out: ImageEffects = {}
+  const shadow = pictureShadow(xml)
+  if (shadow) out.shadow = shadow
   const lum = /<a:lum\b[^>]*\/?>/.exec(blip)?.[0]
   if (lum) {
     const bright = rectFrac(lum, 'bright')

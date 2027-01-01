@@ -60,6 +60,15 @@ function gradientLine(g: NonNullable<TextboxDisplay['gradient']>, w: number, h: 
   return { a, dx: half * Math.cos(a), dy: half * Math.sin(a) }
 }
 
+/** a shadow as box-shadow and drop-shadow() take it; it falls the same way beside a turned shape */
+export function shadowCss(shadow: NonNullable<TextboxDisplay['shadow']>, turnDeg = 0): string {
+  const turn = (-turnDeg * Math.PI) / 180
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
+  const { xPx: x, yPx: y, blurPx, hex, alpha } = shadow
+  const at = [x * cos - y * sin, x * sin + y * cos, blurPx].map((v) => `${round2(v)}px`)
+  return `${at.join(' ')} ${hexAlphaCss(hex, alpha)}`
+}
+
 /** the fill of a box without an outline of its own */
 export function boxFillCss(box: TextboxDisplay, w: number, h: number): string {
   const g = box.gradient

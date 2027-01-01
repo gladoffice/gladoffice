@@ -549,6 +549,13 @@ their VML twins, as Word draws them.
   colour it stands for (`fill`): another colour chosen for the shape replaces it, and an unchanged
   one is saved as it was. Not yet: path gradients (one average colour), the gradients of shapes in a
   group or a header.
+- **Shadows.** A shape or text box with a fill or an outline, and a picture, has its outer shadow
+  (`a:outerShdw`, VML `v:shadow`) at its distance, direction, blur, colour and opacity; it falls the
+  same way when the shape is turned. Display only, saved as it was. Not yet: shadows that are scaled
+  or slanted (`sx`, `kx`, a VML `matrix`), those of the theme's effect styles, of a group's shapes and
+  of text alone.
+- **Recoloured pictures in a line of text** (`a:lum`, `a:grayscl`, `a:biLevel`) show their colours
+  like a picture with a paragraph of its own.
 - **Preset adjustments.** A preset shape is drawn with its own `a:avLst` values (the point of a
   `homePlate`, the corners of a `roundRect`, the depth of a star).
 - **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
@@ -584,10 +591,11 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
   wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
 the mode out of the box fields`)
 - `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML
-gradient has the colours between its two, and a VML fill its opacity`, `a preset shape keeps its
-own adjustments`; in `apps/docs/tests/shape-svg.test.ts` `a gradient is painted until the fill is
-another colour`, `a clear fill lets what is behind it show`, `a preset is drawn with its own
-adjustments`
+gradient has the colours between its two, and a VML fill its opacity`, `a shadow is read with its
+offset, blur and colour, and a slanted one is left out`, `a preset shape keeps its own
+adjustments`; in `apps/docs/tests/shape-svg.test.ts` `a gradient is painted until the fill is
+another colour`, `a clear fill lets what is behind it show`, `a shadow falls the same way beside a
+turned shape, a picture or a preset`, `a preset is drawn with its own adjustments`
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `apps/docs/tests/image-page-relative.test.ts`: `a top-and-bottom picture sits at its
 page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor

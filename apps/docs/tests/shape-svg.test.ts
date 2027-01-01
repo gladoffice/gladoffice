@@ -7,7 +7,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
-import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { editorExtensions, pictureFilterCss } from '@gladoffice/docs-core/editor/extensions'
 import {
   connectorCss,
   shapeBackgroundImage,
@@ -53,6 +53,22 @@ describe('fills and adjustments of docs shapes', () => {
     expect(
       decodedSvg(shapeBackgroundImage('star5', 200, 100, '800080', undefined, { fillAlpha: 0.25 })),
     ).toContain('fill-opacity="0.25"')
+  })
+
+  it('a shadow falls the same way beside a turned shape, a picture or a preset', () => {
+    const shadow = { xPx: 4, yPx: 0, blurPx: 2, hex: '808080', alpha: 0.5 }
+    const colour = 'rgba(128,128,128,0.5)'
+    expect(textboxBoxStyle({ ...base, shadow })).toContain(`box-shadow:4px 0px 2px ${colour}`)
+    expect(textboxBoxStyle({ ...base, shadow, rotDeg: 90 })).toContain(
+      `box-shadow:0px -4px 2px ${colour}`,
+    )
+    expect(textboxBoxStyle({ ...base, shadow, prst: 'star5' })).toContain(
+      `filter:drop-shadow(4px 0px 2px ${colour})`,
+    )
+    expect(textboxBoxStyle({ ...base, fill: undefined, shadow })).not.toContain('shadow')
+    expect(pictureFilterCss({ grayscale: true, shadow })).toBe(
+      `filter:grayscale(1) drop-shadow(4px 0px 2px ${colour})`,
+    )
   })
 
   it('a preset is drawn with its own adjustments', () => {

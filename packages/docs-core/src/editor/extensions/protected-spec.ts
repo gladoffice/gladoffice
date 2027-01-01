@@ -557,7 +557,8 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       class: 'doc-protected-img',
       alt: alt?.text ?? '',
     }
-    const filterCss = pictureFilterCss(node.attrs.imageEffects as ImageEffects | null)
+    const fx = node.attrs.imageEffects as ImageEffects | null
+    const filterCss = pictureFilterCss(fx, Number(imageRotDeg ?? 0))
     if (imageWidthPx) {
       imgAttrs['style'] =
         `width:${Number(imageWidthPx)}px;` +

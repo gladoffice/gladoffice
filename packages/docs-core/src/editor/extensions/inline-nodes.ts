@@ -28,6 +28,7 @@ import {
   emptyFieldLabel,
   drawingAltOf,
   type EqLayout,
+  type ImageEffects,
   type TextboxListMarker,
 } from '@gladoffice/docx-engine'
 import { KEPT_ATTR, keptRun } from '../convert/run-kept'
@@ -74,7 +75,7 @@ import {
   paraLineFactor,
 } from './block-attrs'
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
-import { persistableImage, EMU_PER_PX, floatZIndex } from './pictures'
+import { persistableImage, EMU_PER_PX, floatZIndex, pictureFilterCss } from './pictures'
 import {
   BAND_SHIFT_CSS,
   PAGE_BAND_FLOAT_CSS,
@@ -302,6 +303,8 @@ export const DocInlineImage = Node.create({
       wrapDistRightEmu: { default: null as number | null },
       /** picture outline (pic:spPr a:ln solid fill, display-only) */
       border: { default: null as { color: string; widthPt: number } | null },
+      /** recolor and shadow (display only) */
+      effects: { default: null as ImageEffects | null, rendered: false },
       /** positionV line/center: the picture centers on its anchor line (display only) */
       lineCenterV: { default: false },
       /** pic a:xfrm rot (deg clockwise) / mirror flips (display only; the xml saves verbatim) */
@@ -397,6 +400,8 @@ export const DocInlineImage = Node.create({
         `border:${((ib.widthPt * 96) / 72).toFixed(1)}px solid #${String(ib.color).replace(/[^0-9A-Fa-f]/g, '')}`,
       )
     }
+    const filterCss = pictureFilterCss(node.attrs.effects, Number(node.attrs.rotDeg ?? 0))
+    if (filterCss) styles.push(filterCss)
     const xf = pictureTransformFns(node.attrs.rotDeg, node.attrs.flipH, node.attrs.flipV)
     const px = (v: number) => `${v.toFixed(1)}px`
     const wrap = node.attrs.wrap as string | null

@@ -166,6 +166,31 @@ describe('shape fills', () => {
     expect((await boxOf(vml('<v:fill opacity="32768f"/>')))?.fillAlpha).toBe(0.5)
   })
 
+  it('a shadow is read with its offset, blur and colour, and a slanted one is left out', async () => {
+    const effects = (attrs: string) =>
+      anchoredShape({ text: 'box' }).replace(
+        '</wps:spPr>',
+        `<a:effectLst><a:outerShdw blurRad="19050" dist="95250" ${attrs}><a:srgbClr val="808080">` +
+          '<a:alpha val="40000"/></a:srgbClr></a:outerShdw></a:effectLst></wps:spPr>',
+      )
+    const shadow = (await boxOf(effects('dir="5400000"')))?.shadow
+    expect(shadow?.xPx).toBeCloseTo(0)
+    expect(shadow).toMatchObject({ yPx: 10, blurPx: 2, hex: '808080', alpha: 0.4 })
+    expect((await boxOf(effects('sy="23000" kx="-1200000"')))?.shadow).toBeUndefined()
+    const vml = (fill: string) =>
+      '<w:r><w:pict><v:rect style="position:absolute;width:100pt;height:50pt" fillcolor="red">' +
+      `${fill}<v:textbox><w:txbxContent><w:p><w:r><w:t>box</w:t></w:r></w:p></w:txbxContent>` +
+      '</v:textbox></v:rect></w:pict></w:r>'
+    expect((await boxOf(vml('<v:shadow on="t" opacity=".5" offset="6pt,3pt"/>')))?.shadow).toEqual({
+      xPx: 8,
+      yPx: 4,
+      blurPx: 0,
+      hex: '808080',
+      alpha: 0.5,
+    })
+    expect((await boxOf(vml('<v:shadow color="red"/>')))?.shadow).toBeUndefined()
+  })
+
   it('a preset shape keeps its own adjustments', async () => {
     const box = await boxOf(
       anchoredShape({ text: 'box' }).replace(
