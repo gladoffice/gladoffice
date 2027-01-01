@@ -3864,13 +3864,13 @@ th.cell-rev-del {
   vertical-align: top;
   pointer-events: none;
   text-indent: 0;
-  background: var(--page-bg, var(--docs-paper));
+  background: var(--page-gap-bg, var(--page-bg, var(--docs-paper)));
 }
 
 /* in-cell gap (single-column in-row table cut): opaque paper background so the cell's
    shading/borders don't cross the band; z-index lifts it above collapsed-border painting */
 .page-gap-cell {
-  background: var(--page-bg, var(--docs-paper));
+  background: var(--page-gap-bg, var(--page-bg, var(--docs-paper)));
   z-index: 1;
 }
 
@@ -3888,7 +3888,7 @@ th.cell-rev-del {
   /* !important: the td edge-border rules (--doc-b-l/r on first/last-child) come
      later in the sheet and would otherwise frame the page gutter */
   border: 0 !important;
-  background: var(--page-bg, var(--docs-paper));
+  background: var(--page-gap-bg, var(--page-bg, var(--docs-paper)));
 }
 
 .page-gap-table::before {
@@ -3903,9 +3903,9 @@ th.cell-rev-del {
   inset: 0;
   background: linear-gradient(
     to bottom,
-    var(--page-bg, var(--docs-paper)) 0 var(--gap-mb, 96px),
+    var(--page-gap-bg, var(--page-bg, var(--docs-paper))) 0 var(--gap-mb, 96px),
     var(--canvas) var(--gap-mb, 96px) calc(var(--gap-mb, 96px) + 28px),
-    var(--page-bg, var(--docs-paper)) calc(var(--gap-mb, 96px) + 28px) 100%
+    var(--page-gap-bg, var(--page-bg, var(--docs-paper))) calc(var(--gap-mb, 96px) + 28px) 100%
   );
 }
 

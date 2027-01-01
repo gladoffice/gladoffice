@@ -71,6 +71,7 @@
     pinnedCloneCss,
     tableWindows,
   } from '../renderer/pagination-preview-model'
+  import { pagePictureVars } from '../renderer/page-picture-vars'
   import { previewStyle, scopePreviewCss } from '../renderer/preview-style'
   import PreviewFloatImage from './PreviewFloatImage.svelte'
   import PreviewHeaderFooter from './PreviewHeaderFooter.svelte'
@@ -87,6 +88,7 @@
     hf,
     watermark,
     pageColor,
+    pagePicture,
     watermarkDirty,
     watermarkPicture,
     blockMetaOf,
@@ -445,6 +447,7 @@
           width: pageW,
           height: pageH,
           backgroundColor: pageColor ? `#${pageColor}` : undefined,
+          ...pagePictureVars(pagePicture),
           '--pv-page-h': `${pageH}px`,
           '--page-w': `${pageW}px`,
           '--page-h': `${pageH}px`,

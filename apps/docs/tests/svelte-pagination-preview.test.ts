@@ -638,6 +638,18 @@ it('Docs preview and PDF copies paint the Word fixture page colour on every page
   }
 })
 
+it('Docs preview draws the page picture on every page at its own size', async () => {
+  const pagePicture = { src: 'data:image/png;base64,AAAA', widthPx: 163.84 }
+  const ui = await setup({ pageColor: 'CCECFF', pagePicture })
+  const sheets = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  expect(sheets).toHaveLength(3)
+  for (const sheet of sheets) {
+    expect(sheet.style.getPropertyValue('--page-picture')).toBe(`url("${pagePicture.src}")`)
+    expect(sheet.style.getPropertyValue('--page-picture-size')).toBe('163.84px auto')
+    expect(sheet.style.getPropertyValue('--pv-page-h')).not.toBe('')
+  }
+})
+
 function allowImageCopies() {
   // jsdom has no image decoder; retain the real watermark and page-copy path.
   Object.defineProperty(HTMLImageElement.prototype, 'decode', {

@@ -1569,6 +1569,22 @@ the margin takes its Y from the pagination`, `paragraphs in a row with the same 
 and the text clears the lowest`, `a changed paragraph keeps its own w:framePr, without its style's`,
 `typing keeps the decorations as they are; new markup of the paragraph makes them anew`.
 
+## 19. Pictures of the page background
+
+`w:background` with a `v:fill` of type `tile` (a texture) or `frame` (a picture) draws that picture
+over the page colour on every page, margins included (`glad/page-picture.ts`). Word repeats both from
+the page's top left corner at the picture's own size in inches: a 128 px JPEG at 75 dpi is a tile of
+163.8 px (`background_-_texture`). Without a resolution in the file the pixels are the size. The
+canvas, the page thumbnails, the print preview and the PDF show it. On the canvas the pages are one
+sheet, so a tile goes on over the gap between two pages; the preview and the PDF start each page
+anew. A pattern fill is not drawn. Choosing a page colour takes the picture away, and Undo brings it
+back; any other edit keeps it in the file.
+
+Tests: `packages/docx-engine/tests/page-picture.test.ts`: `the picture of the page background is
+read, a pattern is not`, `a page colour takes the place of the picture, and an edit keeps it`, `a tile
+is as wide as the picture at its own resolution`; `apps/docs/tests/svelte-pagination-preview.test.ts`:
+`Docs preview draws the page picture on every page at its own size`.
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the

@@ -128,7 +128,12 @@ it('Docs Svelte page thumbnails clone canvas blocks, filter hits and jump to the
     props.layoutVersion++
     await vi.advanceTimersByTimeAsync(300)
     await tick()
-    expect(snapshotPages(editor.view.dom, 2)?.pageW).toBe(100)
+    // the page picture's address holds a semicolon
+    zoom.style.setProperty('--page-picture', 'url("data:image/png;base64,AAAA")')
+    expect(snapshotPages(editor.view.dom, 2)).toMatchObject({
+      pageW: 100,
+      vars: '--page-h:100px;--page-picture:url("data:image/png;base64,AAAA")',
+    })
     props.hitPositions = []
     await tick()
     expect(target.querySelectorAll('.nav-thumb')).toHaveLength(0)

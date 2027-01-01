@@ -5,6 +5,7 @@ import { type SectionSettings } from '@gladoffice/docx-engine'
 import { paperWidthPx, pageLeftPx, sectionPageBox } from '@gladoffice/docs-core/pagination'
 import { pageMargins } from '@gladoffice/docs-core/page-margins'
 import { twipsToPx } from './units'
+import { pagePictureVars } from './page-picture-vars'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
@@ -133,6 +134,9 @@ export function createDocumentView(
       : rulerBase,
   )
 
+  // saving a page colour writes it in place of the picture
+  const pagePicture = $derived(st.pageColorDirty ? undefined : st.doc?.parsed.pagePicture)
+
   const docZoomStyle = $derived({
     zoom: st.zoom / 100,
     '--page-w': layout.canvasBox ? `${paperW}px` : undefined,
@@ -144,6 +148,7 @@ export function createDocumentView(
     '--header-dist': layout.canvasBox ? `${layout.canvasBox.headerDist}px` : undefined,
     '--footer-dist': layout.canvasBox ? `${layout.canvasBox.footerDist}px` : undefined,
     '--page-bg': st.pageColor ? `#${st.pageColor}` : undefined,
+    ...pagePictureVars(pagePicture),
     // end-of-document footnote area sits on the last page's sheet
     '--last-page-w': mixedPaper && lastBox ? `${lastBox.width}px` : undefined,
     '--last-page-x': mixedPaper && lastSection ? `${pageLeftOf(lastSection)}px` : undefined,
@@ -170,6 +175,9 @@ export function createDocumentView(
   )
 
   return {
+    get pagePicture() {
+      return pagePicture
+    },
     get formatState() {
       return agent.formatState
     },
