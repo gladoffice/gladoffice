@@ -901,9 +901,12 @@ code {
 /* the page's contents (Style page, Contents): a narrow sticky column in the right-hand space
    from 1280 px, the content keeping its width and place wherever that space holds it (1728 px
    and wider) and giving up only the column's width below; narrower, a popover under the bar's
-   contents button. Headings land under the sticky bar. */
+   contents button. Headings and what Tab reaches, the list's own links too, stop under the bar. */
+html:has(.style-page) {
+  scroll-padding-top: calc(var(--bar-height) + 8px);
+}
 .style-page :is(h2, h3, h4)[id] {
-  scroll-margin-top: calc(var(--bar-height) + 16px);
+  scroll-margin-top: 8px;
 }
 .toc ol {
   margin: 0;
@@ -970,6 +973,7 @@ code {
 }
 .toc {
   font-family: var(--font-ui);
+  scroll-padding-top: 28px; /* its sticky title */
 }
 @media (min-width: 1280px) {
   .style-page main {

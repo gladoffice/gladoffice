@@ -3,6 +3,7 @@
 // thumbnail sites are other origins: guard.ts answers their requests empty and refuses any
 // other site; the tests that read `outsideRequests` fail on a request to one.
 import { expect, type Locator, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { LANGS } from '../../packages/i18n/src/index'
@@ -15,7 +16,18 @@ import zhStyles from '../../apps/styles-site/src/i18n/zh'
 import zhSite from '../../apps/web/site/zh'
 import { brandText } from '../../apps/web/src/wordmark'
 import { CATEGORY_ORDER } from '../../apps/styles-site/src/lib/template-groups'
+import {
+  occasionDates,
+  type OccasionData,
+} from '../../packages/templates/src/calendars/occasion-dates'
 import { outsideRequests, test } from './guard'
+
+const OCCASION_DATES = JSON.parse(
+  readFileSync(
+    join(__dirname, '../../packages/templates/occasions/calendars/occasion-dates-1901-2100.json'),
+    'utf8',
+  ),
+) as OccasionData
 
 /** the shared Select: its list opened and the row picked (the trigger carries the value) */
 async function choose(trigger: Locator, value: string): Promise<void> {
@@ -1805,11 +1817,30 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await expect(
     page.locator('.calendar-day').nth(11).locator('.calendar-occasion', { hasText: 'Easter' }),
   ).toHaveCount(0)
-  // the day card: today's template, its day
+  // the day in other calendars: 18 Nisan 5786, 17 Shawwal 1447, the second month's 18th
   const block = page.locator('.day-card')
+  await expect(block.locator('.day-row', { hasText: 'Hebrew' }).locator('dd')).toHaveText(
+    /Nisan 5786/,
+  )
+  await expect(
+    block.locator('.day-row', { hasText: 'Islamic (Umm al-Qura)' }).locator('dd'),
+  ).toHaveText('Shawwal 17, 1447')
+  await expect(block.locator('.day-row', { hasText: 'Chinese calendar' }).locator('dd')).toHaveText(
+    'Month 2, day 18',
+  )
+  // the day card: today's template, its day. A page knows the movable days of its build's year
+  // and the next alone (docs/spec/styles-site.md, Today's style), so this is this year's Easter
+  const year = new Date().getFullYear()
+  const easter = new Date(`${year}-${occasionDates(OCCASION_DATES, 'easter', year)[0]}`)
+  const today = easter.toISOString().slice(0, 10)
+  const words = (options: Intl.DateTimeFormatOptions, date = easter) =>
+    date.toLocaleDateString('en', { ...options, timeZone: 'UTC' })
+  const thisMonth = words({ month: 'long', year: 'numeric' })
+  const easterMonth = `/styles/calendar?month=${today.slice(0, 7)}&today=${today}`
+  await page.goto(easterMonth)
   await expect(block.locator('.day-name')).toHaveText('Easter')
-  await expect(block.locator('.day-number')).toHaveText('5')
-  await expect(block.locator('.day-month')).toHaveText('April 2026')
+  await expect(block.locator('.day-number')).toHaveText(String(easter.getUTCDate()))
+  await expect(block.locator('.day-month')).toHaveText(thisMonth)
   await expect(block.locator('.day-weekday')).toHaveText('Sunday')
   // beside the month, in view (under the top bar) while the month scrolls
   const cardBox = (await block.boundingBox())!
@@ -1832,11 +1863,18 @@ test("the calendar lists the occasions of a month and makes one the site's choic
       .nth(16)
       .locator('.calendar-occasion', { hasText: 'Chinese New Year' }),
   ).toBeVisible()
-  await page.goto('/styles/calendar?month=2026-04&today=2026-04-05')
+  await page.goto(easterMonth)
   // choosing one shows its template's style here and says so, with its day
   // the day's sheet is named by its date first, then by the occasion
   await expect(page.locator('html')).toHaveAttribute('data-today', 'easter')
-  const first = page.locator('.calendar-day').nth(0).locator('.calendar-occasion').first()
+  // the month's first day, or its second when Easter is the first (every day has an occasion)
+  const other = new Date(easter)
+  other.setUTCDate(easter.getUTCDate() === 1 ? 2 : 1)
+  const first = page
+    .locator('.calendar-day')
+    .nth(other.getUTCDate() - 1)
+    .locator('.calendar-occasion')
+    .first()
   const name = (await first.textContent())!.trim()
   await first.click()
   await expect(page.locator('html')).not.toHaveAttribute('data-today', 'easter')
@@ -1845,8 +1883,8 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await expect(first).toHaveAttribute('aria-pressed', 'true')
   await expect(page).not.toHaveURL(/occasion=/)
   await expect(block.locator('.day-name')).toHaveText(name)
-  await expect(block.locator('.day-number')).toHaveText('1')
-  await expect(block.locator('.day-weekday')).toHaveText('Wednesday')
+  await expect(block.locator('.day-number')).toHaveText(String(other.getUTCDate()))
+  await expect(block.locator('.day-weekday')).toHaveText(words({ weekday: 'long' }, other))
   await expect(
     block.getByRole('button', { name: /^Back to today’s template “Easter”/ }),
   ).toBeVisible()
@@ -1859,21 +1897,24 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   }
   await expect(block.locator('.day-in-use .day-changes button')).toHaveCount(2)
   // the choice holds on Home
-  await page.goto('/styles/?today=2026-04-05')
+  await page.goto(`/styles/?today=${today}`)
   await expect(page.locator('html')).toHaveAttribute('data-today', chosen!)
   await expect(page.locator('.occasion-long')).toHaveText(`Using the “${name}” template`)
   // "Show this occasion's month" moves the calendar to the card's day
-  await page.goto('/styles/calendar?month=1950-05&today=2026-04-05')
+  await page.goto(`/styles/calendar?month=1950-05&today=${today}`)
   await block.getByRole('link', { name: 'Show this occasion’s month' }).click()
-  await expect(page.locator('.calendar-live')).toHaveText('April 2026')
+  await expect(page.locator('.calendar-live')).toHaveText(thisMonth)
   await expect(block.getByRole('link', { name: 'Show this occasion’s month' })).toHaveCount(0)
   // the next month, the year select and This month, which keeps the choice
+  const next = new Date(Date.UTC(year, easter.getUTCMonth() + 1))
   await page.getByRole('button', { name: 'Next month' }).click()
-  await expect(page.locator('.calendar-live')).toHaveText('May 2026')
+  await expect(page.locator('.calendar-live')).toHaveText(
+    words({ month: 'long', year: 'numeric' }, next),
+  )
   await choose(page.locator('#calendar-year'), '1950')
-  await expect(page.locator('.calendar-live')).toHaveText('May 1950')
+  await expect(page.locator('.calendar-live')).toHaveText(`${words({ month: 'long' }, next)} 1950`)
   await page.getByRole('button', { name: 'This month', exact: true }).click()
-  await expect(page.locator('.calendar-live')).toHaveText('April 2026')
+  await expect(page.locator('.calendar-live')).toHaveText(thisMonth)
   await expect(page.locator('html')).toHaveAttribute('data-today', chosen!)
   await expect(block.locator('.day-name')).toHaveText(name)
   // back to today's template, from the card
@@ -1881,16 +1922,6 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await expect(page.locator('html')).toHaveAttribute('data-today', 'easter')
   await expect(block.locator('.day-name')).toHaveText('Easter')
   expect(await page.evaluate(() => localStorage.getItem('gladoffice.styles.occasion'))).toBeNull()
-  // the day in other calendars: Easter 2026 is 18 Nisan 5786, 17 Shawwal 1447, the second month's 18th
-  await expect(block.locator('.day-row', { hasText: 'Hebrew' }).locator('dd')).toHaveText(
-    /Nisan 5786/,
-  )
-  await expect(
-    block.locator('.day-row', { hasText: 'Islamic (Umm al-Qura)' }).locator('dd'),
-  ).toHaveText('Shawwal 17, 1447')
-  await expect(block.locator('.day-row', { hasText: 'Chinese calendar' }).locator('dd')).toHaveText(
-    'Month 2, day 18',
-  )
   // narrow: the card above the month, nothing sideways
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 })
