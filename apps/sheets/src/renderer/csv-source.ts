@@ -9,7 +9,7 @@ import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionCsvFormats, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookFile } from '../shared/desktop-api'
 import { cellField, withoutFormulaView, type DelimitedFormat } from './csv-export'
-import type { CellMove, StructuralJournalOp } from './edit-journal'
+import type { CellMove, JournalEntry, StructuralJournalOp } from './edit-journal'
 import { formulaViewSheets } from './formula-view'
 import { readsPastGrid } from './past-grid'
 import { regionCsvCell } from './region-typing'
@@ -20,14 +20,31 @@ import { positionBefore } from './view-transform'
 /** How a save writes the sheet that a CSV or TSV opened as. */
 export type CsvForm = ReturnType<typeof csvForm>
 
+/** Cells cut and pasted in the sheet. */
+type Block = Extract<StructuralJournalOp, { kind: 'move-range' }>
+
+const holds = (area: Block['from'], row: number, column: number) =>
+  row >= area.startRow &&
+  row <= area.endRow &&
+  column >= area.startColumn &&
+  column <= area.endColumn
+
 /** The row and column a cell opened at; undefined for one inserted since. */
 function openedAt(
-  moves: readonly CellMove[],
+  moves: readonly (CellMove | Block)[],
   row: number,
   column: number,
 ): [row: number, column: number] | undefined {
   for (let step = moves.length - 1; step >= 0; step--) {
     const move = moves[step]!
+    if (move.kind === 'move-range') {
+      const { from, to } = move
+      if (holds(to, row, column)) {
+        row += from.startRow - to.startRow
+        column += from.startColumn - to.startColumn
+      } else if (holds(from, row, column)) return undefined
+      continue
+    }
     if (move.kind === 'sort') {
       if (column >= move.range.startColumn && column <= move.range.endColumn)
         row = move.from[row - move.range.startRow] ?? row
@@ -70,7 +87,7 @@ export function csvForm(
   text: string,
   file: Pick<WorkbookFile, 'name' | 'textDelimiter' | 'textDecimal'>,
   format: DelimitedFormat,
-  moves: () => readonly CellMove[] | undefined,
+  moves: () => readonly (CellMove | Block)[] | undefined,
 ) {
   const read = file.textDelimiter ?? ','
   const own = /\.tsv$/i.test(file.name) === (format === 'tsv')
@@ -91,10 +108,15 @@ export function csvForm(
   const allQuoted =
     own && body.includes('"') && rows.every((row) => row.every((raw) => !raw || raw[0] === '"'))
   const needless = (raw = '') => own && raw[0] === '"' && csvField(value(raw), delimiter) !== raw
-  const at = (row: number, column: number): [row?: number, column?: number] => {
-    const moved = moves()
-    return (moved && openedAt(moved, row, column)) ?? []
-  }
+  const at = (row: number, column: number, moved = moves()): [row?: number, column?: number] =>
+    (moved && openedAt(moved, row, column)) ?? []
+  /** The same by whole lines: cells cut from a row or pasted into it leave its length. */
+  const lineAt = (row: number, column: number) =>
+    at(
+      row,
+      column,
+      moves()?.filter(({ kind }) => kind !== 'move-range'),
+    )
 
   /** The field a cell opened from, while it is still the cell the field opens as. */
   const untouched = (row: number, column: number, cell: ICellData, format: string) => {
@@ -151,7 +173,7 @@ export function csvForm(
   const line = (row: number, fields: string[]): string => {
     /** whether the file's row has this column; undefined for a column the file has not */
     const has = (column: number) => {
-      const [fileRow = -1, fileColumn = columns] = at(row, column)
+      const [fileRow = -1, fileColumn = columns] = lineAt(row, column)
       return fileColumn < columns ? fileColumn < (rows[fileRow]?.length ?? columns) : undefined
     }
     if (!own) return fields.join(delimiter) + '\r\n'
@@ -165,7 +187,7 @@ export function csvForm(
     if (!own) return lines
     // the sheet's used range leaves out the file's blank last rows
     for (; ; row++) {
-      const last = rows[at(row, 0)[0] ?? -1]
+      const last = rows[lineAt(row, 0)[0] ?? -1]
       if (!last || last.some(value)) break
       lines += line(row, [])
     }
@@ -196,14 +218,38 @@ function moveLines(rows: string[][], { kind, index, count }: LineMove): void {
       if (kind === 'remove-cols') row.splice(index, count)
       else if (index < row.length) row.splice(index, 0, ...blanks(count))
 }
-type LineMove = Extract<StructuralJournalOp, { kind: 'insert-rows' }>
-const isLines = (op: StructuralJournalOp): op is LineMove =>
-  /^(insert|remove)-(rows|cols)$/.test(op.kind)
+type LineMove = Extract<
+  StructuralJournalOp,
+  { kind: 'insert-rows' | 'remove-rows' | 'insert-cols' | 'remove-cols' }
+>
+const isMove = (op: StructuralJournalOp): op is LineMove | Block =>
+  /^((insert|remove)-(rows|cols)|move-range)$/.test(op.kind)
+
+function putField(rows: string[][], row: number, column: number, field: string): void {
+  // a blank makes no line longer
+  if (!field && column >= (rows[row]?.length ?? 0)) return
+  while (rows.length <= row) rows.push([])
+  const fields = rows[row]!
+  while (fields.length < column) fields.push('')
+  fields[column] = field
+}
+
+function moveBlock(rows: string[][], { from, to }: Block): void {
+  // whole before it is written: the block may go onto a part of itself
+  const block = rows.slice(from.startRow, from.endRow + 1).map((fields) => {
+    const cut = fields.slice(from.startColumn, from.endColumn + 1)
+    fields.fill('', from.startColumn, from.endColumn + 1)
+    return cut
+  })
+  for (let row = 0; row <= from.endRow - from.startRow; row++)
+    for (let column = 0; column <= from.endColumn - from.startColumn; column++)
+      putField(rows, to.startRow + row, to.startColumn + column, block[row]?.[column] ?? '')
+}
 
 /**
  * The text of a file the grid never loads whole: its own lines, with the cells edited since.
- * Undefined after what they do not tell: moved cells, and formulas that read cells the grid does not
- * have or fill several.
+ * Undefined after what they do not tell: cells cut to or from another sheet, and formulas that read
+ * cells the grid does not have or fill several.
  */
 export function editedCsv(
   runtime: UniverRuntime,
@@ -216,9 +262,14 @@ export function editedCsv(
   const sheet = workbook?.getActiveSheet()
   const id = sheet?.getSheetId() ?? ''
   // where an Undo stands beside the deletion it takes back, which the cell moves do not tell
-  const moves = editJournal.structuralOps.get(id) ?? []
+  const ops = editJournal.structuralOps.get(id) ?? []
+  const moves = ops.filter(isMove)
   const edits = [...(editJournal.cells.get(id)?.values() ?? [])]
-  if (!sheet || id !== file.sheets[0]?.id || !moves.every(isLines)) return undefined
+  // sizes, hidden lines and merges are not in the text
+  const isTold = (op: StructuralJournalOp) =>
+    isMove(op) ? !('toSheet' in op && op.toSheet) : /^(set|merge|unmerge)-/.test(op.kind)
+  if (!sheet || id !== file.sheets[0]?.id || !ops.every(isTold)) return undefined
+  if (editJournal.arrivals.get(id)?.length) return undefined
   const hasFormulas = edits.some(({ formula }) => formula)
   const model = runtime.univer.__getInjector().get(FormulaDataModel)
   const spills = model.getArrayFormulaRange()[workbook!.getId()]?.[id] ?? {}
@@ -226,21 +277,22 @@ export function editedCsv(
     return undefined
   const form = csvForm(text, file, format, () => moves)
   const rows = form.asOpened().map((fields) => [...fields])
-  for (const move of moves) moveLines(rows, move)
+  for (const move of moves)
+    if (move.kind === 'move-range') moveBlock(rows, move)
+    else moveLines(rows, move)
   const styles = workbook!.getWorkbook().getStyles()
-  const put = (row: number, column: number, cell: ICellData, shown: () => string) => {
-    while (rows.length <= row) rows.push([])
-    const fields = rows[row]!
-    while (fields.length < column) fields.push('')
-    fields[column] = cellField(cell, [row, column], styles, shown, false, form)
+  const put = (row: number, column: number, cell: ICellData, shown: () => string) =>
+    putField(rows, row, column, cellField(cell, [row, column], styles, shown, false, form))
+  /** a value the grid has not read, in the format its field opened with */
+  const putUnread = (row: number, column: number, value: JournalEntry['value']) => {
+    const pattern = form.formatAt(row, column)
+    const cell = { ...constantCell(value, false), ...(pattern && { s: { n: { pattern } } }) }
+    put(row, column, cell, () => displayText(value as number, pattern, false))
   }
   for (const { value, ...area } of editJournal.bulkConstantFills.get(id) ?? [])
     for (let row = area.startRow; row <= area.endRow; row++)
-      for (let column = area.startColumn; column <= area.endColumn; column++) {
-        const pattern = form.formatAt(row, column)
-        const cell = { ...constantCell(value, false), ...(pattern && { s: { n: { pattern } } }) }
-        put(row, column, cell, () => displayText(value as number, pattern, false))
-      }
+      for (let column = area.startColumn; column <= area.endColumn; column++)
+        putUnread(row, column, value)
   for (const { row, column, value, hasValue, formula } of edits) {
     const inGrid = sheet.getSheet().getCellRaw(row, column)
     const isRead = inGrid?.p || (inGrid?.v ?? null) !== null
@@ -252,8 +304,11 @@ export function editedCsv(
       (!isRead || (inGrid!.v === ErrorType.NA && readsPastGrid(runtime, state, id, formula)))
     )
       return undefined
-    const cell = isRead ? inGrid! : { v: value }
-    put(row, column, cell, () =>
+    if (!isRead) {
+      putUnread(row, column, value)
+      continue
+    }
+    put(row, column, inGrid!, () =>
       withoutFormulaView(formulaViewSheets(state), id, () =>
         sheet.getRange(row, column).getDisplayValue(),
       ),

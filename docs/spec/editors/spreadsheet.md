@@ -1384,9 +1384,17 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     `csv-source.ts`, 2026-12-31), with whole rows and columns inserted and deleted, with
     areas filled with one value (2027-01-01; each cell in the format its field opened with) and
     with the results of formulas (2027-01-01), which are waited for, also while the sheet shows its
-    formulas; of `A:A 2:2` only the shared cells have to be in the grid. After moved cells, and with a
-    formula that fills several cells or reads cells the grid does not have (`SUM(A:A)`, `#N/A` on
-    the screen), it writes nothing and says that the file is too large. Acceptance (unit,
+    formulas; of `A:A 2:2` only the shared cells have to be in the grid. Cells cut and pasted within
+    the sheet take their fields along (2027-01-01); a pasted blank makes no line longer. Sizes,
+    hidden lines and merges do not keep the file from its save. After a cut to or from another
+    sheet, and with a formula that fills several cells or reads cells the grid does not have
+    (`SUM(A:A)`, `#N/A` on the screen), it writes nothing and says that the file is too large. The
+    commands that sort, drag or shift cells never reach this save: they are refused in every
+    workbook of over 50,000 cells (`FORMULA_MODE_MAX_CELLS`, `isWholeInGrid`). Acceptance (unit,
+    `apps/sheets/tests/large-csv-moves.test.ts`): `cells cut and pasted in a file too large to load
+in full keep their text`, `a filled area beside cells that were cut keeps its formats`, `a file too
+large to load in full is saved after widths, hidden lines and merges`, `cells cut to another sheet
+leave a file too large to load in full unsaved as CSV` (and `from`); (unit,
     `apps/sheets/tests/large-csv-save.test.ts`): `an edited file over 50,000 cells is saved with
 every row`, `an edited file too large to load in full is saved from its own lines`, `an area filled
 in a file too large to load in full is saved whole`, `a file too large to load in full is saved with
