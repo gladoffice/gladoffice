@@ -84,10 +84,20 @@ looks the same to the pixel, and its text, links and bookmarks are those of befo
 - The language is Info's, else the styles', else the one the text is in; the title is Info's only. A
   file without a title shows its name.
 
-**No PDF/UA mark.** `pdfuaid:part` in the XMP data is a claim, and nothing here has checked a file
-against the standard: it waits for a run of veraPDF (development only; GPL/MPL, never shipped) with its
-PDF/UA-1 profile on ten documents, which `tools/pdf-ua-check.mjs` names, exports from a running build and
-checks. The interface never claims it either.
+**No PDF/UA mark.** `pdfuaid:part` in the XMP data is a claim, and the files do not meet every rule of the
+standard yet. The interface never claims it either. `tools/pdf-ua-check.mjs` exports ten documents from a
+running build and checks them with veraPDF's PDF/UA-1 profile (development only; GPL/MPL, never shipped).
+
+First run, 2026-12-31, veraPDF 1.30.4: of 106 rules, seven files break one, two break two and one breaks
+three. Pictures, tables, lists, links, formulas and languages break none.
+
+| Rule       | Files                 | What is missing                                                                                                                                                                                                        |
+| ---------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.1-8      | all ten               | The file has no XMP metadata. Once it has, the rule on its title applies too (7.1-9), and a document without a title in Info has none to give                                                                          |
+| 7.9-1      | 12-footnotes-endnotes | A `Note` has no `/ID`                                                                                                                                                                                                  |
+| 7.4.2-1    | 01-styles-headings    | The document itself goes from Heading 2 to Heading 4. Check Accessibility is for that; the export does not change levels                                                                                               |
+| 7.21.5-1   | 25-rtl-arabic-hebrew  | The blank code that carries a mark or a further letter of a ligature is 1 unit wide, not the font's width: PDF.js drops half a ligature at width 0 (`shaped-font.ts`)                                                  |
+| 7.21.3.1-1 | 25-rtl-arabic-hebrew  | The encoding of a shaped font did not name its characters, which ISO 32000-1 requires too. Mended the same day (`a shaped font's encoding names itself and its characters as the font does`); a sample passes the rule |
 
 Measured on ten of `fixtures/docs` (2026-12-30): each page the same at 100 dpi, the text and the links the
 same; 0.6 to 5.5 % larger (5 KB for a document of lists, 1.0 % for 38 pages, 2.9 % for a long table);

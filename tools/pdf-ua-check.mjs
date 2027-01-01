@@ -64,6 +64,9 @@ async function exportPdf(browser, name) {
       download.catch(() => {})
       await frame.locator('.gladoffice-file-menu-trigger').click()
       await frame.getByRole('menuitem', { name: 'Export PDF', exact: true }).click()
+      // a document with replaced fonts asks first
+      const go = page.getByRole('button', { name: 'Continue', exact: true })
+      go.click({ timeout: TIMEOUT_MS / 2 }).catch(() => {})
       const path = join(out, `${name}.pdf`)
       await (await download).saveAs(path)
       return path
