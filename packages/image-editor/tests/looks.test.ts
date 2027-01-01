@@ -113,7 +113,7 @@ describe('looks', () => {
 
   it('the looks have unique ids, every group, a name and a description each', () => {
     expect(new Set(LOOKS.map((l) => l.id)).size).toBe(LOOKS.length)
-    expect(LOOKS.length).toBeGreaterThanOrEqual(20)
+    expect(LOOKS.length).toBeGreaterThanOrEqual(34)
     expect(new Set(LOOKS.map((l) => l.group))).toEqual(new Set(LOOK_GROUPS))
     const keys = late as Record<string, string>
     for (const group of LOOK_GROUPS) {
@@ -159,6 +159,26 @@ describe('looks', () => {
       // every look changes the picture
       expect(full.data).not.toEqual(src.data)
     }
+  })
+
+  it('no look is another one at a different Amount', () => {
+    const src = photo(48, 32)
+    const change = (look: Look) => {
+      const out = renderLook(src, look, 100).data
+      return [...out].map((v, i) => v - src.data[i]!)
+    }
+    const dot = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * b[i]!, 0)
+    const changes = LOOKS.map((look) => ({ id: look.id, by: change(look) }))
+    for (const a of changes)
+      for (const b of changes) {
+        if (a === b) continue
+        // the share of a's change that no strength of b gives
+        const k = Math.max(0, dot(a.by, b.by) / dot(b.by, b.by))
+        const rest = a.by.map((v, i) => v - k * b.by[i]!)
+        expect(Math.sqrt(dot(rest, rest) / dot(a.by, a.by)), `${a.id}, ${b.id}`).toBeGreaterThan(
+          0.15,
+        )
+      }
   })
 
   it('a look is deterministic and leaves alpha untouched', () => {
@@ -240,7 +260,7 @@ describe('looks as adjustment layers', () => {
     a.data.reduce((worst, v, i) => Math.max(worst, Math.abs(v - b.data[i]!)), 0)
 
   it('a look as layers shows what the look on the pixels gives, at any Amount', () => {
-    expect(layeredLooks.length).toBeGreaterThan(10)
+    expect(layeredLooks.length).toBeGreaterThanOrEqual(25)
     for (const look of layeredLooks)
       for (const amount of [100, 60]) {
         const doc = new PictureDoc(40, 20, photo(40, 20))

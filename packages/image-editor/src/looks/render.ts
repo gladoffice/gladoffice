@@ -25,6 +25,7 @@ export const LOOK_ADJUSTMENTS: ReadonlyMap<string, maps.PixelMap> = new Map(
     maps.colorBalance,
     maps.hslRanges,
     maps.blackAndWhite,
+    maps.channelMixer,
   ].map((def) => [def.id, def as unknown as maps.PixelMap]),
 )
 

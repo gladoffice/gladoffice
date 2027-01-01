@@ -47,6 +47,13 @@ const grain = (amount: number, size: number, roughness: number, monochromatic = 
 const vignette = (amount: number, size = 50, feather = 60, roundness = 0) =>
   filter('vignette', { amount, size, feather, roundness })
 const mono = (values: Values = {}) => adjust('blackAndWhite', values)
+/** the Channel mixer's [red, green, blue] shares of each output channel, in percent */
+const mixer = (...rows: [red: number[], green: number[], blue: number[]]) => {
+  const [red, green, blue] = rows.map(([r, g, b]) => ({ red: r!, green: g!, blue: b! }))
+  return adjust('channelMixer', { red, green, blue })
+}
+/** HSL by colour's shift of one range */
+const shift = (hue: number, saturation: number) => ({ hue, saturation, lightness: 0 })
 
 export const LOOKS: readonly Look[] = [
   {
@@ -162,6 +169,70 @@ export const LOOKS: readonly Look[] = [
       vignette(20),
     ],
   },
+  {
+    id: 'bleachBypass',
+    group: 'film',
+    steps: [
+      saturation(-55),
+      curves([
+        [0, 0],
+        [64, 44],
+        [192, 212],
+        [255, 255],
+      ]),
+    ],
+  },
+  {
+    id: 'twoColorFilm',
+    group: 'film',
+    steps: [
+      mixer([110, -5, -5], [20, 45, 35], [0, 50, 50]),
+      curves([
+        [0, 0],
+        [64, 58],
+        [192, 198],
+        [255, 255],
+      ]),
+    ],
+  },
+  {
+    id: 'redscale',
+    group: 'film',
+    steps: [
+      mono({ reds: 60, yellows: 60, greens: 45, cyans: 50, blues: 30, magentas: 60 }),
+      curves(
+        straight,
+        [
+          [0, 24],
+          [110, 196],
+          [255, 255],
+        ],
+        [
+          [0, 0],
+          [110, 62],
+          [255, 226],
+        ],
+        [
+          [0, 0],
+          [150, 14],
+          [255, 110],
+        ],
+      ),
+    ],
+  },
+  {
+    id: 'colorInfrared',
+    group: 'film',
+    steps: [
+      mixer([50, 140, -90], [25, 25, 50], [0, 30, 70]),
+      curves([
+        [0, 0],
+        [64, 60],
+        [192, 196],
+        [255, 255],
+      ]),
+    ],
+  },
   { id: 'warm', group: 'colour', steps: [temperature(25, 3)] },
   { id: 'cool', group: 'colour', steps: [temperature(-25, -2)] },
   {
@@ -263,6 +334,48 @@ export const LOOKS: readonly Look[] = [
       filter('unsharpMask', { amount: 40, radius: 1.5, threshold: 2 }),
     ],
   },
+  {
+    id: 'autumn',
+    group: 'colour',
+    steps: [
+      adjust('hslRanges', {
+        yellows: shift(-22, 15),
+        greens: shift(-65, 10),
+        cyans: shift(0, -30),
+        blues: shift(0, -25),
+      }),
+      balance([4, 0, -6], [6, 0, -6], [0, 0, 0]),
+    ],
+  },
+  {
+    id: 'tropical',
+    group: 'colour',
+    steps: [
+      adjust('hslRanges', {
+        yellows: shift(0, 10),
+        greens: shift(12, 15),
+        cyans: shift(-8, 20),
+        blues: shift(-28, 15),
+      }),
+      curves([
+        [0, 0],
+        [128, 140],
+        [255, 255],
+      ]),
+    ],
+  },
+  {
+    id: 'cottonCandy',
+    group: 'colour',
+    steps: [
+      curves([
+        [0, 46],
+        [128, 160],
+        [255, 252],
+      ]),
+      balance([-16, 0, 20], [6, -8, 8], [8, -9, 4]),
+    ],
+  },
   { id: 'blackWhite', group: 'mono', steps: [mono()] },
   {
     id: 'highContrastBw',
@@ -300,6 +413,74 @@ export const LOOKS: readonly Look[] = [
     ],
   },
   {
+    id: 'darkSkyBw',
+    group: 'mono',
+    steps: [
+      mono({ reds: 80, yellows: 85, greens: 45, cyans: 15, blues: -25, magentas: 60 }),
+      curves([
+        [0, 4],
+        [64, 62],
+        [192, 200],
+        [255, 255],
+      ]),
+    ],
+  },
+  {
+    id: 'cyanotype',
+    group: 'mono',
+    steps: [
+      mono({ reds: 40, yellows: 60, greens: 45, cyans: 60, blues: 40, magentas: 60 }),
+      curves(
+        [
+          [0, 0],
+          [64, 54],
+          [192, 202],
+          [255, 255],
+        ],
+        [
+          [0, 4],
+          [128, 66],
+          [255, 246],
+        ],
+        [
+          [0, 28],
+          [128, 124],
+          [255, 250],
+        ],
+        [
+          [0, 74],
+          [128, 168],
+          [255, 240],
+        ],
+      ),
+    ],
+  },
+  {
+    id: 'duotone',
+    group: 'mono',
+    steps: [
+      mono(),
+      curves(
+        straight,
+        [
+          [0, 36],
+          [128, 205],
+          [255, 255],
+        ],
+        [
+          [0, 18],
+          [128, 84],
+          [255, 226],
+        ],
+        [
+          [0, 92],
+          [128, 120],
+          [255, 190],
+        ],
+      ),
+    ],
+  },
+  {
     id: 'night',
     group: 'mood',
     steps: [
@@ -326,6 +507,64 @@ export const LOOKS: readonly Look[] = [
       ]),
       saturation(-10),
       temperature(5, 6),
+    ],
+  },
+  {
+    id: 'sunset',
+    group: 'mood',
+    steps: [
+      balance([10, -14, 26], [16, -8, -4], [22, -4, -28]),
+      curves([
+        [0, 8],
+        [128, 122],
+        [255, 250],
+      ]),
+      saturation(8),
+    ],
+  },
+  {
+    id: 'neon',
+    group: 'mood',
+    steps: [
+      curves(
+        [
+          [0, 0],
+          [128, 112],
+          [255, 255],
+        ],
+        [
+          [0, 30],
+          [90, 70],
+          [180, 210],
+          [255, 255],
+        ],
+        [
+          [0, 0],
+          [90, 62],
+          [200, 190],
+          [255, 240],
+        ],
+        [
+          [0, 70],
+          [100, 145],
+          [255, 255],
+        ],
+      ),
+      saturation(10),
+    ],
+  },
+  {
+    id: 'thriller',
+    group: 'mood',
+    steps: [
+      saturation(-30),
+      balance([-14, 12, 2], [-9, 9, -6], [0, 4, -8]),
+      curves([
+        [0, 0],
+        [64, 46],
+        [192, 186],
+        [255, 246],
+      ]),
     ],
   },
 ]
