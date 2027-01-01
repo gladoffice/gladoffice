@@ -25,6 +25,8 @@ export function wordsBesideBox(boxes: TextboxDisplay[], words: () => Block): Blo
   // a float in the middle of the words would begin at its line, in Word it counts from the first
   const floats = box.wrapSide || box.bandBottomPx !== undefined
   if (floats && block.runs!.find((run) => run.text || run.image) !== held) return null
+  // the corners of a turned one reach into the lines above and below its frame
+  if (floats && box.rotDeg) return null
   if (box.bandBottomPx !== undefined) delete box.floating
   held!.image!.box = box
   return block

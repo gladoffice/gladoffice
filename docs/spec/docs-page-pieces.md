@@ -154,8 +154,7 @@ run that holds it (2027-01-01).
 - **What stays a locked block** (`docProtected` with `strayRuns`): several boxes or a group, a box placed
   from the page or the margins, a picture or WordArt as the box, tracked changes or comments in the box, a
   box that is itself inserted or deleted with Track Changes, a page break in the paragraph, and a box
-  that text runs round but that does not stand before the words. In the corpus 62 boxes in 46 files are
-  read among their words.
+  that text runs round but that is turned or does not stand before the words.
 - **Saving.** An opened paragraph that is not changed keeps its bytes. An edit of the words leaves the
   box's run as it is. An edit of the box (text, size, fill, outline, wrap, rank, place) is written into
   its drawing by the same patches as a locked block's (`convert/box-xml.ts`), and into nothing else:
@@ -193,7 +192,7 @@ the lines above it left behind: about 90 lines, not built (decision 2027-01-01).
 - `arranging the selected words leaves a box outside the selection alone`
 - `a letter typed while the box is selected goes behind it`
 - `a page end does not cut the words that run round a box`
-- `two boxes, and a box placed from the page, stay a locked block`
+- `two boxes, a box placed from the page and a turned one in the text stay a locked block`
 - `find, export, arrange and compare still see the text in the box`
 
 ## The property

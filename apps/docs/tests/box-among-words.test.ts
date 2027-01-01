@@ -298,9 +298,11 @@ it('a page end does not cut the words that run round a box', async () => {
     })
 })
 
-it('two boxes, and a box placed from the page, stay a locked block', async () => {
+it('two boxes, a box placed from the page and a turned one in the text stay a locked block', async () => {
   const page = boxRun(SQUARE).replace('relativeFrom="paragraph"', 'relativeFrom="page"')
-  for (const boxes of [boxRun(SQUARE) + boxRun(SQUARE).replace('id="7"', 'id="8"'), page])
+  const turned = boxRun(SQUARE).replace('<a:xfrm>', '<a:xfrm rot="1800000">')
+  const two = boxRun(SQUARE) + boxRun(SQUARE).replace('id="7"', 'id="8"')
+  for (const boxes of [two, page, turned])
     saved(
       await editAndSave(
         `<w:p>${run('First')}</w:p><w:p>${boxes}${run('Words')}</w:p>`,
