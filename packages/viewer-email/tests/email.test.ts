@@ -38,6 +38,26 @@ test('encoded headers and a quoted-printable body decode', () => {
   expect(message.attachments).toEqual([])
 })
 
+test('a base64 attachment reads whole with line breaks, stray characters, no padding or a cut end', () => {
+  const read = (data: string) =>
+    [
+      ...parseEml(
+        crlf([
+          'Content-Type: application/octet-stream; name=a.bin',
+          'Content-Transfer-Encoding: base64',
+          '',
+          data,
+        ]),
+      ).attachments[0]!.bytes,
+    ].map((byte) => String.fromCharCode(byte))
+  expect(read('SGVs\r\nbG8=\r\n').join('')).toBe('Hello')
+  expect(read('SGVsbG8').join('')).toBe('Hello')
+  expect(read('SGVs!*bG8=').join('')).toBe('Hello')
+  expect(read('SGVsb').join('')).toBe('Hel')
+  // bytes that are not ASCII beside it change nothing
+  expect(read('SGVsbG8=\u00e9').join('')).toBe('Hello')
+})
+
 test('multipart bodies and attachments keep their original line endings', () => {
   const encode = new TextEncoder()
   const file = 'one\ntwo\r\nthree\n'

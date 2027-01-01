@@ -5,6 +5,7 @@ import { screen } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
+import { viewStore } from '@/app/stores/viewStore';
 import { pageActions } from '@/app/document/pageActions';
 import PagesPanel from '@/app/components/panels/PagesPanel.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
@@ -78,6 +79,32 @@ afterEach(async () => {
   observers.length = 0;
   queue.enqueueRender.mockClear();
   queue.cancelRender.mockClear();
+});
+
+it('a long document makes only the thumbnails near the view, the current page and the one with the focus', async () => {
+  await documentStore.getState().openBytes({
+    name: 'two.pdf',
+    bytes: await makeFixture('two-pages'),
+  });
+  const page = documentStore.getState().pages[0]!;
+  documentStore.setState({
+    pages: Array.from({ length: 2000 }, (_, index) => ({ ...page, index })),
+  });
+  setup();
+  const made = () => document.querySelectorAll('.page-thumb').length;
+  expect(made()).toBe(50);
+  const blocks = [...screen.getByTestId('pages-panel').querySelectorAll('.block')];
+  expect(blocks).toHaveLength(40);
+
+  flushSync(() => report(blocks[3]!, true));
+  screen.getByTestId('thumb-150').focus();
+  flushSync(() => report(blocks[3]!, false));
+  expect(screen.getByTestId('thumb-150')).toHaveFocus();
+
+  flushSync(() => viewStore.setState({ currentPage: 1234 }));
+  expect(screen.getByTestId('thumb-1234')).toBeInTheDocument();
+  expect(made()).toBe(100);
+  flushSync(() => viewStore.setState({ currentPage: 0 }));
 });
 
 it('PDF thumbnail releases its render when it leaves the viewport and renders again on return', async () => {

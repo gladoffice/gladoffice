@@ -1,5 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import type { Attachment } from 'svelte/attachments'
+  import { SvelteSet } from 'svelte/reactivity'
+  import { nearView } from '@gladoffice/ui/in-view'
   import {
     firstWeekday as weekStart,
     monthDays,
@@ -87,19 +90,54 @@
     ),
   )
 
-  /** the events in start order, grouped by their first day */
-  const listed = $derived.by(() => {
-    const groups: { key: string; label: string; items: CalEvent[] }[] = []
-    const day = new Intl.DateTimeFormat(lang, { dateStyle: 'full' })
-    const utcDay = new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'UTC' })
+  /** how many events of the list are drawn or left out together */
+  const BLOCK = 100
+
+  /**
+   * The events in start order, in blocks, grouped by their first day; a day that goes on in the
+   * next block has no label there.
+   */
+  const blocks = $derived.by(() => {
+    const out: { days: { label: string; items: CalEvent[] }[]; count: number }[] = []
+    const local = new Intl.DateTimeFormat(lang, { dateStyle: 'full' })
+    const utc = new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'UTC' })
+    let last = ''
     for (const event of [...events].sort((a, b) => a.start.getTime() - b.start.getTime())) {
-      const label = (event.allDay ? utcDay : day).format(event.start)
-      const group = groups.at(-1)
-      if (group?.label === label) group.items.push(event)
-      else groups.push({ key: `${groups.length}`, label, items: [event] })
+      const label = (event.allDay ? utc : local).format(event.start)
+      if (!out.length || out.at(-1)!.count === BLOCK) out.push({ days: [], count: 0 })
+      const block = out.at(-1)!
+      const day = block.days.at(-1)
+      if (day && label === last) day.items.push(event)
+      else block.days.push({ label: label === last ? '' : label, items: [event] })
+      block.count++
+      last = label
     }
-    return groups
+    return out
   })
+
+  /** the blocks near the screen, which are drawn; the first is, before any scrolling */
+  const near = new SvelteSet([0])
+  /** the heights of blocks drawn before, which they keep while they are not */
+  const heights: number[] = []
+  const heightOf = (i: number) =>
+    near.has(i)
+      ? undefined
+      : `${heights[i] ?? blocks[i]!.count * 36 + blocks[i]!.days.length * 40}px`
+
+  const drawnNear =
+    (i: number): Attachment<HTMLElement> =>
+    (node) =>
+      nearView(
+        (isNear) => {
+          if (isNear) near.add(i)
+          // the event with the keyboard's focus stays
+          else if (near.has(i) && !node.contains(document.activeElement)) {
+            heights[i] = node.offsetHeight
+            near.delete(i)
+          }
+        },
+        { scrollMargin: '600px' },
+      )(node)
 
   // one for the whole list: making a formatter for every event froze a long calendar for 20 s
   const clock = $derived(new Intl.DateTimeFormat(lang, { timeStyle: 'short' }))
@@ -152,30 +190,38 @@
         {#if !events.length}
           <p class="vc-empty">{t('noEvents')}</p>
         {/if}
-        {#each listed as group (group.key)}
-          <section class="vc-day">
-            <h3>{group.label}</h3>
-            <ul>
-              {#each group.items as event, i (i)}
-                {@const occurrence = { event, start: event.start, end: event.end }}
-                <li>
-                  <button
-                    type="button"
-                    class="vc-event"
-                    aria-pressed={isSelected(occurrence)}
-                    onclick={() => (selected = occurrence)}
-                    data-calendar-event
-                  >
-                    <span class="vc-time">{event.allDay ? t('allDay') : time(event.start)}</span>
-                    <span class="vc-summary">{event.summary || t('untitled')}</span>
-                    {#if event.rule}
-                      <span class="vc-rule">{describeRule(event.rule, strings, lang)}</span>
-                    {/if}
-                  </button>
-                </li>
+        {#each blocks as block, i (i)}
+          <div style:height={heightOf(i)} {@attach drawnNear(i)}>
+            {#if near.has(i)}
+              {#each block.days as day, d (d)}
+                <section class="vc-day">
+                  {#if day.label}<h3>{day.label}</h3>{/if}
+                  <ul>
+                    {#each day.items as event, e (e)}
+                      {@const occurrence = { event, start: event.start, end: event.end }}
+                      <li>
+                        <button
+                          type="button"
+                          class="vc-event"
+                          aria-pressed={isSelected(occurrence)}
+                          onclick={() => (selected = occurrence)}
+                          data-calendar-event
+                        >
+                          <span class="vc-time"
+                            >{event.allDay ? t('allDay') : time(event.start)}</span
+                          >
+                          <span class="vc-summary">{event.summary || t('untitled')}</span>
+                          {#if event.rule}
+                            <span class="vc-rule">{describeRule(event.rule, strings, lang)}</span>
+                          {/if}
+                        </button>
+                      </li>
+                    {/each}
+                  </ul>
+                </section>
               {/each}
-            </ul>
-          </section>
+            {/if}
+          </div>
         {/each}
       {:else}
         <div class="vc-grid" role="grid" aria-label={monthTitle}>
@@ -306,11 +352,6 @@
   }
   .vc-empty {
     color: var(--text-muted);
-  }
-  /* a calendar of many years: a day out of sight is laid out when it is scrolled to */
-  .vc-day {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 80px;
   }
   .vc-day h3 {
     margin: var(--space-3) 0 var(--space-1);

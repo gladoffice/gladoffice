@@ -41,6 +41,24 @@ it('source generation starts at open intent and survives replacement and Save As
   expect(documentStore.getState().sourceGeneration).toBe(generation + 1);
 });
 
+it('the page sizes of a long document are read a part at a time', async () => {
+  let inOneTask = 0;
+  let most = 0;
+  const long = Object.assign(candidate(), {
+    pageCount: 1000,
+    pageInfo: () => {
+      if (!inOneTask++) setTimeout(() => (inOneTask = 0));
+      most = Math.max(most, inOneTask);
+    },
+  });
+  vi.stubGlobal('scheduler', { yield: () => new Promise((done) => setTimeout(done)) });
+  vi.spyOn(Document, 'open').mockResolvedValueOnce(long as unknown as PdfDocument);
+  await documentStore.getState().openBytes(file('long.pdf'));
+  vi.unstubAllGlobals();
+  expect(documentStore.getState().doc).toBe(long);
+  expect(most).toBe(100);
+});
+
 it('late opens dispose their candidate without replacing a newer source', async () => {
   const first = deferred<PdfDocument>(),
     second = deferred<PdfDocument>();

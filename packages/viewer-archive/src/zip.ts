@@ -8,11 +8,13 @@ import { crc32 } from '@gladoffice/platform/png'
 import { inSlices } from '@gladoffice/platform/slices'
 import { ArchiveError, type Entry } from './archive'
 
+// one for all names: a decoder for each of 60,000 takes longer than the rest of the reading
 const utf8 = new TextDecoder('utf-8', { fatal: true })
+const lenientUtf8 = new TextDecoder()
 
 /** a name in UTF-8; undefined when it is in an encoding the zip does not say */
 function utf8Name(bytes: Uint8Array, isUtf8: boolean): string | undefined {
-  if (isUtf8) return new TextDecoder().decode(bytes)
+  if (isUtf8) return lenientUtf8.decode(bytes)
   try {
     return utf8.decode(bytes)
   } catch {

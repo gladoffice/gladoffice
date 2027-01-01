@@ -42,6 +42,11 @@ function apply(doc: MusicDoc, op: object = {}) {
 }
 const respelled = (...args: Parameters<typeof song>) => names(apply(song(...args)).doc)
 
+it('a key is made once, however often a long score asks for it', () => {
+  expect(parseKey('D minor')).toBe(parseKey('D minor'))
+  expect(parseKey('H major')).toBeUndefined()
+})
+
 describe('respellNotes', () => {
   it('names a chromatic note as the notes around it would, each as a keynote', () => {
     // the keys the song passes through: A minor, F minor, D minor, E♭

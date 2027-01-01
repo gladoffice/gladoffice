@@ -92,6 +92,49 @@ test('a long calendar makes one date formatter for its list, not one for each ev
   }
 })
 
+test('a long calendar draws only the events near the screen, and keeps the one with the focus', async () => {
+  const seen: { node: Element; tell: (near: boolean) => void }[] = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {}
+      observe(node: Element) {
+        seen.push({ node, tell: (isIntersecting) => this.callback([{ isIntersecting }]) })
+      }
+      disconnect() {}
+    },
+  )
+  try {
+    // 250 events in one day, then one the day after: three blocks
+    const event = (i: number) =>
+      `BEGIN:VEVENT\r\nDTSTART:${i < 250 ? '20260105T09' : '20260106T09'}0000\r\nSUMMARY:e${i}\r\nEND:VEVENT\r\n`
+    const text = `BEGIN:VCALENDAR\r\n${Array.from({ length: 251 }, (_, i) => event(i)).join('')}END:VCALENDAR`
+    const root = host()
+    const handle = await mountEditor(root, context(file(text, 'long.ics')))
+    flushSync()
+    const names = () => [...root.querySelectorAll('.vc-summary')].map((e) => e.textContent)
+    expect(seen).toHaveLength(3)
+    expect(names()).toHaveLength(100)
+    // what is not drawn keeps a height, so the scroll bar tells the truth
+    expect((seen[2]!.node as HTMLElement).style.height).toBe(`${51 * 36 + 2 * 40}px`)
+    seen[2]!.tell(true)
+    flushSync()
+    expect(names()).toHaveLength(151)
+    expect(names().at(-1)).toBe('e250')
+    // the day's name stands once, where the day begins
+    expect(root.querySelectorAll('.vc-day h3')).toHaveLength(2)
+    root.querySelector<HTMLElement>('[data-calendar-event]')!.focus()
+    seen[0]!.tell(false)
+    seen[2]!.tell(false)
+    flushSync()
+    expect(names()).toHaveLength(100)
+    expect(names()[0]).toBe('e0')
+    handle.dispose()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 test('an ics opens as a list and a month view with event details', async () => {
   const root = host()
   const handle = await mountEditor(root, context(file(ICS, 'classes.ics')))

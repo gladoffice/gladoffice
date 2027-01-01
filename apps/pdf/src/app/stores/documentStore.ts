@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 import { createStore } from '@/app/stores/store.svelte';
 import { PdfDocument, type PageInfo } from '@/engine/pdfium/document';
 import { userPermissions } from '@/engine/pdfium/security';
@@ -54,6 +55,15 @@ interface DocumentState {
   setFormScripts(on: boolean): void;
 }
 
+/** The pages of 2,000 take most of a second: the document keeps each, read a hundred at a time. */
+async function readPageInfos(doc: PdfDocument): Promise<PageInfo[]> {
+  for (let i = 0; i < doc.pageCount; i++) {
+    if (i % 100 === 99) await yieldToMain();
+    doc.pageInfo(i);
+  }
+  return doc.allPageInfos();
+}
+
 export const documentStore = createStore<DocumentState>((set, get) => ({
   doc: null,
   sourceGeneration: 0,
@@ -74,16 +84,16 @@ export const documentStore = createStore<DocumentState>((set, get) => ({
     set({ sourceGeneration, loading: true, error: null });
     try {
       const doc = await PdfDocument.open(file.bytes, password);
-      if (get().sourceGeneration !== sourceGeneration) {
-        doc.dispose();
-        return;
-      }
       let pages: PageInfo[];
       try {
-        pages = doc.allPageInfos();
+        pages = await readPageInfos(doc);
       } catch (error) {
         doc.dispose();
         throw error;
+      }
+      if (get().sourceGeneration !== sourceGeneration) {
+        doc.dispose();
+        return;
       }
       get().doc?.dispose();
       historyStore.getState().clear();

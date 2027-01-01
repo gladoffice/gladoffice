@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
 import { afterEach, expect, it, vi } from 'vitest'
-import { nearView } from '../src/in-view'
+import { nearView, visibleWindow } from '../src/in-view'
 
 const made: { callback: IntersectionObserverCallback; options?: IntersectionObserverInit }[] = []
 afterEach(() => {
@@ -30,6 +30,14 @@ it('nearView reports entering and leaving', () => {
   made[0].callback(entry(false), {} as never)
   expect(changes).toEqual([true, false])
   expect(made[0].options?.rootMargin).toBe('400px')
+})
+
+it('only the rows in view are drawn', () => {
+  // 1000 rows of 28 px, a 280 px view scrolled to row 100, 5 rows around
+  expect(visibleWindow(2800, 280, 28, 1000, 5)).toEqual({ start: 95, end: 115 })
+  expect(visibleWindow(0, 280, 28, 1000, 5)).toEqual({ start: 0, end: 15 })
+  expect(visibleWindow(27_720, 280, 28, 1000, 5)).toEqual({ start: 985, end: 1000 })
+  expect(visibleWindow(0, 0, 28, 0, 5)).toEqual({ start: 0, end: 0 })
 })
 
 it('nearView measures the margin from a scrolling root when given one', () => {

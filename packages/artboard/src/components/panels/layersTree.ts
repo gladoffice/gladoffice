@@ -95,23 +95,6 @@ export function moveAmongSiblings(
   return rest.reverse()
 }
 
-/** the rows to draw: those in view and `overscan` on each side ([start, end)) */
-export function visibleWindow(
-  scrollTop: number,
-  viewHeight: number,
-  rowHeight: number,
-  count: number,
-  overscan = 8,
-): { start: number; end: number } {
-  if (!count) return { start: 0, end: 0 }
-  const first = Math.floor(Math.max(0, scrollTop) / rowHeight)
-  const last = Math.ceil((Math.max(0, scrollTop) + viewHeight) / rowHeight)
-  return {
-    start: Math.max(0, Math.min(count, first - overscan)),
-    end: Math.min(count, last + overscan),
-  }
-}
-
 /** the scroll that centres row `index`, or null when it is already fully in view */
 export function scrollToShow(
   index: number,

@@ -126,8 +126,9 @@ test('PDF page thumbnails keep live renders near the viewport on a 320-page docu
   expect(result.scrollTop).toBeGreaterThan(height / 10)
   expect(thumbs.live).toBeGreaterThan(0)
   expect(thumbs.live).toBeLessThanOrEqual(24)
-  // Released thumbnails keep their boxes: the list does not jump.
-  expect(thumbs.height).toBe(height)
+  // Released thumbnails keep their boxes, and a block not made has its height to a part of a
+  // pixel: the list does not jump.
+  expect(Math.abs(thumbs.height - height)).toBeLessThanOrEqual(2)
   await panel.evaluate((el) => (el.scrollTop = 0))
   await expect.poll(() => painted(first)).toBe(true)
 })
