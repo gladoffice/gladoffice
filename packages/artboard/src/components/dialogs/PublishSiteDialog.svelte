@@ -65,7 +65,6 @@
     if (failure) return
     working = true
     stopped = false
-    sent = null
     try {
       await nextPaint()
       await editor.standard.namePosts()
