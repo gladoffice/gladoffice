@@ -360,10 +360,13 @@ dictionaries, generated files and this description, net of what goes.
 
 ### Names
 
-One data file per language, `packages/artboard/src/sound/locales/<lang>.ts`, by sound id
+One data file per language, `packages/music-library/src/sound/locales/<lang>.ts`, by sound id
 (`satisfies` against `en.ts`, so a missing name is a type error). The app reads English from the
 list; `en.ts` is for the types and the translation tools (`tools/i18n-untranslated.mjs`).
-`soundLabelsIn(lang)` (`@gladoffice/artboard/sound/label-names`) loads a language's file on use.
+`soundLabelsIn(lang)` (`@gladoffice/music-library/sound/label-names`) loads a language's file on use.
+They are in `music-library`, which the Audio editor and the artboard both use, and not beside the
+sounds in `music-core`: that package can be published to npm, so it has no `import.meta.glob` and no
+i18n (architecture.md, Publishable packages).
 The 101 translated names moved here from the artboard's dictionary, whose `|sound` keys are gone.
 
 ### Menus

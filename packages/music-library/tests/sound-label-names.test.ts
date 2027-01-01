@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { SFX } from '@gladoffice/music-core/sfx-list'
-import de from './locales/de'
-import { en } from './locales/en'
-import { soundLabelsIn } from './label-names'
+import de from '../src/sound/locales/de'
+import { en } from '../src/sound/locales/en'
+import { soundLabelsIn } from '../src/sound/label-names'
 
 describe('soundLabelsIn', () => {
   it('a translated sound shows its translation', async () => {

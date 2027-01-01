@@ -7,7 +7,7 @@
 import { COMMON_SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { locale } from '../i18n/locale.svelte'
 import { editor } from '../store/editorStore.svelte'
-import { soundLabelsIn } from './label-names'
+import { soundLabelsIn } from '@gladoffice/music-library/sound/label-names'
 import { builtInSounds } from './sounds'
 
 /** `only`: the sounds listed instead */
