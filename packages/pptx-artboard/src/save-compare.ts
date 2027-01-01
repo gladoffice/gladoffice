@@ -30,14 +30,18 @@ export function canonical(value: unknown): string {
 
 export const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
 
-/** the one of `known` that `id` was copied from, over copies of copies */
+/** the one of `known` that `id` was copied from, over copies of copies; a page pasted after a cut
+ * is its own origin */
 export function originIn(
   known: { has(id: string): boolean },
   id: string,
   copied: ReadonlyMap<string, string>,
 ): string | undefined {
   let at = copied.get(id)
-  while (at && !known.has(at)) at = copied.get(at)
+  while (at && !known.has(at)) {
+    const from = copied.get(at)
+    at = from === at ? undefined : from
+  }
   return at
 }
 

@@ -11,6 +11,7 @@ import { createDocument, createImage, createPage, createShape, createText } from
 import { plainCopy } from '../utils/plain-copy'
 import { saveHost } from '@gladoffice/pptx-artboard/save-host'
 import { pptxSaver, savePptxCopy, type Picture, type ToSaver } from './pptxSaver'
+import { validatePptx, xmllintAvailable } from '../../../../tools/ooxml-validate/validate-pptx.mjs'
 
 const PNG = Uint8Array.from(
   atob(
@@ -134,6 +135,104 @@ describe('pptx saver', () => {
       expect(count(saved)).toBe(before + 1)
       expect(saved.skipped).toBe(0)
     }
+  })
+
+  describe('a slide cut and pasted in the editor is saved as the slide it was', () => {
+    const open = async (name: string) => {
+      const path = resolve(import.meta.dirname, '../../../../fixtures/slides', name)
+      const bytes = new Uint8Array(readFileSync(path))
+      const { doc, source } = await importPptx(bytes)
+      editor.loadDoc(doc)
+      // a link to the slide that is cut, from the one before it
+      const second = editor.doc.pages[1]
+      editor.mapDocument((d) => {
+        d.pages[0]!.elements.push(createText({ text: 'Go', link: { page: second!.id } }))
+      })
+      const saver = pptxSaver(
+        { bytes, source, snapshot: plainCopy({ ...doc }) },
+        async () => null,
+        () => new LocalWorker() as unknown as Worker,
+      )
+      const { bytes: before } = await saver.save(plainCopy(editor.doc))
+      return { saver, before, cut: second!.id }
+    }
+    const parts = (file: Uint8Array) => {
+      const zip = unzipSync(file)
+      const text = (name: string) => strFromU8(zip[name]!)
+      const rels = text('ppt/_rels/presentation.xml.rels')
+      const order = [...text('ppt/presentation.xml').matchAll(/<p:sldId [^>]*r:id="([^"]+)"/g)].map(
+        ([, id]) =>
+          [...rels.matchAll(/<Relationship [^>]*>/g)]
+            .map(([tag]) => tag)
+            .find((tag) => tag.includes(`Id="${id}"`))!
+            .match(/Target="\/?(?:ppt\/)?([^"]+)"/)![1]!,
+      )
+      return { names: Object.keys(zip).sort(), order, text }
+    }
+    /** nothing but the order, and the slide's ground, is another */
+    const shapes = (xml: string) => xml.slice(xml.indexOf('<p:spTree>'), xml.indexOf('</p:spTree>'))
+    const valid = async (file: Uint8Array) => {
+      if (xmllintAvailable()) expect(await validatePptx(file)).toEqual([])
+    }
+
+    it.each([
+      ['05-charts.pptx', 'theme'],
+      ['05-charts.pptx', 'source'],
+      ['06-smartart.pptx', 'theme'],
+      ['06-smartart.pptx', 'source'],
+      ['10-notes-sections-links.pptx', 'source'],
+    ] as const)('%s, pasted with the formatting of its %s', async (name, mode) => {
+      const { saver, before, cut } = await open(name)
+      const was = parts(before)
+      editor.copyPage(1)
+      editor.deletePage(1)
+      editor.pastePages(editor.doc.pages.length - 1, mode)
+      expect(editor.page.id).toBe(cut)
+      const saved = await saver.save(plainCopy(editor.doc))
+      const now = parts(saved.bytes)
+      const [first, second, ...rest] = was.order
+      expect(now.order).toEqual([first, ...rest, second])
+      expect(now.names).toEqual(was.names)
+      expect(shapes(now.text(`ppt/${second}`))).toBe(shapes(was.text(`ppt/${second}`)))
+      const rels = (slide: string) => `ppt/${slide.replace('slides/', 'slides/_rels/')}.rels`
+      for (const slide of was.order) expect(now.text(rels(slide))).toBe(was.text(rels(slide)))
+      expect(saved.skipped).toBe(0)
+      await valid(saved.bytes)
+      const back = (await importPptx(saved.bytes)).doc.pages
+      expect(back[0]!.elements.at(-1)!.link).toEqual({ page: back.at(-1)!.id })
+      // and back again by Undo
+      editor.undo()
+      editor.undo()
+      const undone = parts((await saver.save(plainCopy(editor.doc))).bytes)
+      expect(undone.order).toEqual(was.order)
+      expect(undone.names).toEqual(was.names)
+    })
+
+    it('saved without it in between, it comes back with its charts and the link to it', async () => {
+      const { saver, before, cut } = await open('05-charts.pptx')
+      const count = (file: Uint8Array) =>
+        parts(file).names.filter((n) => /(charts\/chart|embeddings\/)[^/]*$/.test(n)).length
+      const read = vi.fn(saver.objects)
+      editor.slideObjects = read
+      editor.copyPage(1)
+      await read.mock.results[0]!.value
+      editor.slideObjects = null
+      editor.deletePage(1)
+      const without = await saver.save(plainCopy(editor.doc))
+      expect(count(without.bytes)).toBeLessThan(count(before))
+      editor.pastePages(0)
+      expect(editor.page.id).toBe(cut)
+      const saved = await saver.save(plainCopy(editor.doc))
+      expect(count(saved.bytes)).toBe(count(before))
+      await valid(saved.bytes)
+      const back = (await importPptx(saved.bytes)).doc.pages
+      expect(back[0]!.elements.at(-1)!.link).toEqual({ page: back[1]!.id })
+      // a second paste is a slide of its own, with charts of its own
+      editor.pastePages(1)
+      const twice = await saver.save(plainCopy(editor.doc))
+      expect(count(twice.bytes)).toBeGreaterThan(count(saved.bytes))
+      await valid(twice.bytes)
+    })
   })
 
   it('saves in the worker and falls back to the page when it fails', async () => {

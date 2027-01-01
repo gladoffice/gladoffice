@@ -20,7 +20,11 @@ import {
 } from '@gladoffice/artboard/model'
 import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { applyDesignOpsInPlace } from '@gladoffice/artboard/agent/design-ops'
-import { clonePageWithNewIds, copiedIds } from '@gladoffice/artboard/utils/resize'
+import {
+  clonePageMappingIds,
+  clonePageWithNewIds,
+  copiedIds,
+} from '@gladoffice/artboard/utils/resize'
 import {
   createBlankPptx,
   getSlideAdvanceTime,
@@ -705,6 +709,22 @@ describe('saving new slides onto the original', () => {
       doc.pages.push(clonePageWithNewIds(other.page))
       const saved = await savePptxOnto(doc, base, { copied: copiedIds })
       expect((await slidesOf(saved.bytes)).at(-1)!.xml).not.toMatch(/hlinkHover/)
+    })
+
+    it('a slide cut, saved and pasted with its own id is not taken for one like it', async () => {
+      const last = async (pasted: boolean) => {
+        const { doc, base } = await boxed('10-notes-sections-links', 6)
+        // one that the file no longer has
+        const { page } = await boxed('10-notes-sections-links', 6)
+        copiedIds.clear()
+        doc.pages.push(pasted ? clonePageMappingIds(page, new Map(), (of) => of.id) : page)
+        expect(doc.pages.at(-1)!.id).toBe(page.id)
+        const saved = await savePptxOnto(doc, base, { copied: copiedIds })
+        return (await slidesOf(saved.bytes)).at(-1)!.xml
+      }
+      expect(await last(true)).not.toMatch(/hlinkHover/)
+      // without a record it is, as a copy made before a reload
+      expect(await last(false)).toMatch(/hlinkHover/)
     })
   })
 

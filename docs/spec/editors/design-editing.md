@@ -406,7 +406,8 @@ template's own design`.
   Ctrl/⌘+V and Paste go to the canvas's own paste: the slides copied, after the slide chosen (or
   clicked), or onto it whatever was copied since, here or in another program. A copied slide is shared with the app's other editor frames, also with one opened later
   (Copied elements and the clipboard, below), so it
-  pastes into another deck, scaled to that deck's size with new ids, its embedded objects and
+  pastes into another deck, scaled to that deck's size with new ids (Cut and paste in one document,
+  below, for its own), its embedded objects and
   charts with their own parts (pptx-mapping.md, Objects of a pasted slide). Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
   picture of the slide it lands after, and the background graphics of its layout here
@@ -449,6 +450,17 @@ template's own design`.
   presentation.xml's `p15:sldGuideLst`; saving writes viewProps only when the guides
   changed, and then rewrites a `p15:sldGuideLst` the deck has (its `p:ext` goes when no
   guide is left), so removed guides do not come back from it.
+- **Cut and paste in one document** (decision 2027-01-01): a pasted page whose id no page of the
+  document has, copied from this document (its id), is that page again. It keeps its id and those of
+  its elements and comments, so what goes by them holds: links and buttons to it, the words recorded
+  on it, a website page's address, its stored colour scheme and fly-through, and the slide it has in
+  the .pptx (pptx-mapping.md, Save). Pasted a second time, after Undo of the cut, from Copy or in
+  another document it is a new page. Paste still gives it the destination's background and layout
+  graphics. The cut takes it out of custom shows and may move a section's start, as Delete does, and
+  the paste does not bring that back; Undo does. The same for Design, Website and Video. Acceptance
+  (`a slide cut and pasted in its deck is the same slide`): `with its ids, links and comments`,
+  `pasted again, or copied, it is a new slide`, `links between slides cut together stay`, `in another
+deck it is a new slide`, `a cut and pasted page keeps its fly-through` (`post-names.test.ts`), `also after its .glad file is saved without it and opened again`.
 - Links between pages duplicated or pasted together follow the copies, including links
   to an element. A connector copied with a shape stays attached to the copied shape.
   Acceptance: `links between copied pages follow the copied targets`,

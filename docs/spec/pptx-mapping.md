@@ -1178,7 +1178,11 @@ linked`; engine: `removes what pointed at the slide elsewhere, and keeps its tex
 pictures`, `removes the links to the slide from SmartArt and its place in the outline view`).
      So a link counts as part of the snapshot only when the snapshot has its page: a slide
      deleted, saved and brought back by Undo has its links written again (`a slide deleted,
-saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
+saved and brought back has the links to it again`). A slide cut and pasted in its deck keeps its
+     ids (design-editing.md, Cut and paste in one document), so it is its slide of the original, moved.
+     Cut, saved and then pasted it is a new slide, never taken for one like it: `copiedIds` names it
+     as its own origin (`a slide cut, saved and pasted with its own id is not taken for one like it`;
+     `pptxSaver.test.ts`, `a slide cut and pasted in the editor is saved as the slide it was`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
      same deck) starts as a copy of that slide. The editor asks `duplicateSlide` to leave
      notes and classic comments to the page saver. The engine copies threaded comments with the slide.
      Each copy advances its author's lastIdx and gives modern comments and their nested

@@ -549,7 +549,7 @@ describe('a recorded talk as a video', () => {
       expect(recordingSummary(left('new'), recording)).toEqual({ duration: 0, slides: 0 })
     })
 
-    it('Undo brings the words back; a slide cut and pasted is a new one, without them', () => {
+    it('Undo brings the words back, and so does pasting the slide that was cut; a copy has none', () => {
       editor.loadDoc(left('a', 'b', 'c'))
       const words = () => heard(talkVideo(editor.documentNow)!).map(([src]) => src)
       const all = ['AAA0', 'AAA2', 'AAA5', 'AAA6']
@@ -562,6 +562,10 @@ describe('a recorded talk as a video', () => {
       expect(words()).toEqual(all)
       editor.deletePage(2)
       editor.pastePages(0)
+      expect(editor.doc.pages).toHaveLength(3)
+      expect(words()).toEqual(all)
+      editor.pastePages(0)
+      editor.deletePage(2)
       expect(editor.doc.pages).toHaveLength(3)
       expect(words()).toEqual(['AAA0', 'AAA5', 'AAA6'])
       expect(editor.doc.recording).toEqual(recording)

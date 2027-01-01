@@ -176,6 +176,18 @@ it('a copy of an article gets an address of its own, a cut and pasted one keeps 
   expect(pastedPages(slides, website(), 0, 'source')[0]!.post!.slug).toBe('')
   doc.pages.splice(1, 1)
   expect(pastedPages(slides, doc, 1, 'source')[0]!.post!.slug).toBe('bread')
+  // unless another has it by now
+  copy!.post!.slug = 'bread'
+  expect(pastedPages(slides, doc, 1, 'source')[0]!.post!.slug).toBe('')
+})
+
+it('a cut and pasted page keeps its fly-through', async () => {
+  const doc = website()
+  const page = await add(doc, 1, 'Bread', 'one')
+  page.flyThrough = { kind: 'strip', items: [{ stop: page.elements[0]!.id }] } as never
+  const slides = { id: 'c', text: '', pages: [page], width: 1200, height: 800, deck: doc.id }
+  doc.pages.splice(1, 1)
+  expect(pastedPages(slides, doc, 1, 'source')[0]!.flyThrough).toEqual(page.flyThrough)
 })
 
 it('an address from outside is a plain name, and two of one name become two', async () => {

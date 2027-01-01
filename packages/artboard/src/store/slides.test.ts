@@ -69,6 +69,99 @@ it('links between copied pages follow the copied targets', () => {
   check(1)
 })
 
+describe('a slide cut and pasted in its deck is the same slide', () => {
+  /** three slides: the first links to a box on the second, which is commented on */
+  const deck = () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    doc.pages = ['a', 'b', 'c'].map((id) => ({ ...createPage(), id }))
+    doc.pages[0]!.elements.push(createText({ link: { page: 'b', element: 'box' } }))
+    doc.pages[1]!.elements.push(createShape({ id: 'box' }), createText({ link: { page: 'c' } }))
+    doc.pages[1]!.comments = [
+      { id: 'said', x: 1, y: 1, text: 'Why?', author: 'A', at: 1 },
+      { id: 'reply', parent: 'said', x: 1, y: 1, text: 'So', author: 'B', at: 2 },
+    ]
+    return doc
+  }
+  const ids = () => editor.doc.pages.map((p) => p.id)
+  const fresh = expect.stringMatching(/.{10}/)
+  const cut = (i: number) => {
+    editor.copyPage(i)
+    editor.deletePage(i)
+  }
+
+  it.each(['theme', 'source'] as const)('with its ids, links and comments (%s)', (mode) => {
+    const doc = deck()
+    editor.loadDoc(doc)
+    cut(1)
+    editor.pastePages(1, mode)
+    expect(ids()).toEqual(['a', 'c', 'b'])
+    expect(editor.page.elements).toEqual(doc.pages[1]!.elements)
+    expect(editor.page.comments).toEqual(doc.pages[1]!.comments)
+    editor.undo()
+    expect(ids()).toEqual(['a', 'c'])
+    editor.undo()
+    expect(ids()).toEqual(['a', 'b', 'c'])
+    editor.redo()
+    editor.redo()
+    expect(ids()).toEqual(['a', 'c', 'b'])
+  })
+
+  it('pasted again, or copied, it is a new slide', () => {
+    editor.loadDoc(deck())
+    cut(1)
+    editor.pastePages(1)
+    editor.pastePages(2)
+    expect(ids()).toEqual(['a', 'c', 'b', fresh])
+    expect(editor.page.elements[0]!.id).not.toBe('box')
+    expect(editor.page.comments![0]!.id).not.toBe('said')
+    editor.undo()
+    editor.redo()
+    expect(ids()).toEqual(['a', 'c', 'b', fresh])
+
+    editor.loadDoc(deck())
+    editor.copyPage(1)
+    editor.pastePages(1)
+    expect(ids()).toEqual(['a', 'b', fresh, 'c'])
+    // Undo of the cut has brought the slide back
+    editor.loadDoc(deck())
+    cut(1)
+    editor.undo()
+    editor.pastePages(2)
+    expect(ids()).toEqual(['a', 'b', 'c', fresh])
+  })
+
+  it('links between slides cut together stay', () => {
+    const doc = deck()
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    editor.choosePage(1, 'extend')
+    editor.copyPage()
+    editor.deletePages()
+    editor.pastePages(0)
+    expect(ids()).toEqual(['c', 'a', 'b'])
+    expect(editor.doc.pages[1]!.elements).toEqual(doc.pages[0]!.elements)
+  })
+
+  it('in another deck it is a new slide', () => {
+    editor.loadDoc(deck())
+    cut(1)
+    editor.loadDoc(createDocument({ width: 800, height: 600 }))
+    editor.pastePages(0)
+    expect(ids()).toEqual([fresh, fresh])
+    expect(editor.page.elements[0]!.id).not.toBe('box')
+  })
+
+  it('also after its .glad file is saved without it and opened again', () => {
+    editor.loadDoc(deck())
+    cut(1)
+    editor.loadDoc(parseGladOfficeFile(serializeDoc(editor.documentNow)))
+    editor.pastePages(0)
+    const { pages } = parseGladOfficeFile(serializeDoc(editor.documentNow))
+    expect(pages.map((p) => p.id)).toEqual(['a', 'b', 'c'])
+    expect(pages[0]!.elements[0]!.link).toEqual({ page: 'b', element: pages[1]!.elements[0]!.id })
+  })
+})
+
 it('a connector pasted with a shape follows the pasted shape', () => {
   const doc = createDocument({ width: 800, height: 600 })
   doc.pages[0]!.elements.push(

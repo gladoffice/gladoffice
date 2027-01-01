@@ -387,7 +387,8 @@ export function clonePageWithNewIds(page: Page): Page {
 
 /**
  * `clonePageWithNewIds`, filling `ids` with each old element id's new one, which `idOf` makes:
- * `sampleId` where a template's page comes into a document (template-semantics.md, Samples)
+ * `sampleId` where a template's page comes into a document (template-semantics.md, Samples). A page
+ * whose id `idOf` leaves stays as it is, with all its ids
  */
 export function clonePageMappingIds(
   page: Page,
@@ -396,6 +397,12 @@ export function clonePageMappingIds(
 ): Page {
   const copy = plainCopy(page)
   copy.id = idOf(copy)
+  // cut and pasted it is the page itself; its own origin, so that a save that no longer has its
+  // slide does not look for one like it
+  if (copy.id === page.id) {
+    if (!copiedIds.has(page.id)) copiedIds.set(page.id, page.id)
+    return copy
+  }
   copiedIds.set(copy.id, page.id)
   // a copy is an article of its own (website-app.md, Posts)
   if (copy.post) copy.post.slug = ''
@@ -437,7 +444,7 @@ export function copyPages(
     const ids = new Map<string, string>()
     const copy = clonePageMappingIds(p, ids, idOf)
     // a website page's fly-through, its stops the sections (fly-through.md, 4.1)
-    if (copy.flyThrough) copy.flyThrough = rekeyFlyThrough(copy.flyThrough, ids)
+    if (copy.flyThrough && copy.id !== p.id) copy.flyThrough = rekeyFlyThrough(copy.flyThrough, ids)
     idMap.set(p.id, copy.id)
     elementIds.set(p.id, ids)
     if (to) {

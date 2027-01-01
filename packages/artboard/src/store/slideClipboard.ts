@@ -9,6 +9,7 @@ import { hideBackgroundGraphics } from '../utils/background'
 import { cloneElements } from '../utils/factory'
 import { forEachElement } from '../utils/pages'
 import { copiedIds, copyPages, resizePageContent } from '../utils/resize'
+import { copyId } from '../utils/sample'
 import type { ArtboardDocument, CanvasElement, Page, SlideLayout } from '../types'
 import { copiedElements } from './shared-copy'
 
@@ -82,19 +83,20 @@ export function pastedPages(
   const here = d.pages[i] ?? d.pages[0]!
   const shared = objectsCopy.get()
   const objects = shared?.id === slides.id ? shared.objects : {}
-  return copyPages(slides).map((copy, index) => {
+  const present = new Set(d.pages.map(({ id }) => id))
+  const idOf = (of: Page | CanvasElement) =>
+    'elements' in of && slides.deck === d.id && !present.has(of.id) ? of.id : copyId(of)
+  return copyPages(slides, undefined, idOf).map((copy, index) => {
     const p = slides.pages[index]!
-    // an article cut and pasted in its website is the same article
-    if (
-      p.post &&
-      slides.deck === d.id &&
-      !d.pages.some(({ id, post }) => id === p.id || (post?.slug && post.slug === p.post!.slug))
-    )
-      copy.post = JSON.parse(JSON.stringify(p.post)) as NonNullable<Page['post']>
+    // cut and pasted here: the page itself (design-editing.md, Cut and paste in one document)
+    const same = copy.id === p.id
+    // another article may have taken its address meanwhile
+    if (same && copy.post && d.pages.some(({ post }) => post?.slug === p.post!.slug))
+      copy.post.slug = ''
     // a slide that is still here is copied in the file, with all it has
-    if (!d.pages.some((page) => page.id === p.id))
+    if (!present.has(p.id))
       forEachElement(copy, (el) => {
-        const extensions = objects[copiedIds.get(el.id)!]
+        const extensions = objects[same ? el.id : copiedIds.get(el.id)!]
         if (extensions) el.extensions = extensions
       })
     resizePageContent(copy, slides, d, resolveKind(d) === 'deck')
