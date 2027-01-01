@@ -89,7 +89,11 @@ describe('break-only runs keep their rPr', () => {
       [run(`<w:t>text</w:t>${br}`, sized) + run('<w:t>more</w:t>'), 'inline'],
       [run(`<w:t>text</w:t>${br}`, sized), 'none'],
     ]
-    const bodyXml = cases.map(([runs]) => `<w:p>${runs}</w:p>`).join('')
+    const cell = run(`<w:t>in a table</w:t>${br}`, sized) + run('<w:t>more</w:t>')
+    const bodyXml =
+      cases.map(([runs]) => `<w:p>${runs}</w:p>`).join('') +
+      `<w:tbl><w:tr><w:tc><w:p>${cell}</w:p></w:tc></w:tr></w:tbl>`
+    cases.push([cell, 'none'])
     const parsed = await parseDocx(await buildDocx({ bodyXml }))
     const { editor, close } = onPage(parsed.blocks)
     try {

@@ -5923,7 +5923,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 /* the same break inside a run-mark span (a w:br run carrying rPr): the sibling
    combinator cannot reach the phantom, so the break's own line goes instead
-   and the phantom supplies the single line */
+   and the phantom supplies the single line; Word ignores the break in a table */
+.doc-page :is(td, th) br.doc-col-br,
 .doc-page span > br.doc-col-br-last {
   display: none;
 }
