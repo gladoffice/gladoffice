@@ -19,7 +19,7 @@
     "@gladoffice/ui": "*",
     "@gladoffice/viewer-kit": "*",
     "lucide": "^1.48.0",
-    "svelte": "^5.61.1",
+    "svelte": "^5.64.0",
     "three": "0.187.0"
   },
   "devDependencies": {
