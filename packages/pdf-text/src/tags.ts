@@ -4,6 +4,7 @@
  * walks, over the words `drawWords` draws and the page picture under them. What no element
  * claims is an artifact.
  */
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
   type PDFDict,
   type PDFDocument,
@@ -199,9 +200,21 @@ export class PdfTags {
     catalog.set(PDFName.of('StructTreeRoot'), this.root)
     catalog.set(PDFName.of('MarkInfo'), context.obj({ Marked: true }))
     if (lang) catalog.set(PDFName.of('Lang'), PDFHexString.fromText(lang))
-    if (title) this.pdf.setTitle(title, { showInWindowTitleBar: true })
+    if (!title?.trim()) return
+    this.pdf.setTitle(title, { showInWindowTitleBar: true })
+    const data = new TextEncoder().encode(xmp(title))
+    const stream = context.stream(data, { Type: 'Metadata', Subtype: 'XML' })
+    catalog.set(PDFName.of('Metadata'), context.register(stream))
   }
 }
+
+/** What the file says of itself (ISO 14289-1, 7.1). */
+const xmp = (title: string) =>
+  '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/">' +
+  '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+  '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt>' +
+  `<rdf:li xml:lang="x-default">${escapeMarkup(title)}</rdf:li></rdf:Alt></dc:title></rdf:Description>` +
+  '</rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
 
 /** `draw` as what a screen reader passes over. */
 export function asArtifact(page: PDFPage, draw: () => void): void {

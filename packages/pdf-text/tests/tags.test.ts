@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/document-accessibility.md, Part B: the structure tree over drawn words.
+import { JSDOM } from 'jsdom'
 import {
   PDFArray,
   PDFDict,
@@ -7,6 +8,7 @@ import {
   PDFHexString,
   PDFName,
   PDFNumber,
+  type PDFRawStream,
   PDFRef,
   PDFString,
 } from 'pdf-lib'
@@ -136,7 +138,8 @@ async function tagged(tags: PdfTag[], says: Parameters<PdfTags['finish']>[0], li
   else page.node.delete(name('Annots'))
   tree.finish(says)
   const read = await PDFDocument.load(await pdf.save())
-  return { read }
+  const stream = read.catalog.lookup(name('Metadata')) as PDFRawStream | undefined
+  return { read, stream, xmp: stream && new TextDecoder().decode(stream.contents) }
 }
 
 it('each note has an ID of its own, which leads back to it', async () => {
@@ -155,6 +158,18 @@ it('each note has an ID of its own, which leads back to it', async () => {
     expect(note.get(name('S'))).toBe(name('Note'))
     expect(note.lookup(name('ID'), PDFString).asString()).toBe(id)
   })
+})
+
+it('the title is in the XMP data as it is in the Info', async () => {
+  const { stream, xmp } = await tagged([], { title: 'Öl & <Gas>' })
+  expect(stream!.dict.get(name('Type'))).toBe(name('Metadata'))
+  expect(stream!.dict.get(name('Subtype'))).toBe(name('XML'))
+  expect(stream!.dict.has(name('Filter'))).toBe(false)
+  const title = new JSDOM(xmp!.replace(/<\?xpacket.*?\?>/g, ''), {
+    contentType: 'application/xml',
+  }).window.document.getElementsByTagName('dc:title')[0]
+  expect(title?.textContent).toBe('Öl & <Gas>')
+  expect((await tagged([], { lang: 'de' })).stream).toBeUndefined()
 })
 
 it('words drawn without tags are written as before, with no marked content', async () => {
