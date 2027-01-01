@@ -26022,6 +26022,9 @@
         "group": "data"
       },
       "deletePivot": {
+        "aliases": [
+          "delete_pivot"
+        ],
         "fields": {
           "cell": {
             "type": "string"
