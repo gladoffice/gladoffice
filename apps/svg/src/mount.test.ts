@@ -445,6 +445,42 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('after an entry of the right-click menu the keys are still the drawing’s', async () => {
+    const tab = await open(svgFile(SOURCE))
+    const layers = () => tab.host.querySelectorAll('.artboard [data-node-id]').length
+    const duplicate = async (on: Element) => {
+      on.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+      const entry = await vi.waitFor(() => {
+        flushSync()
+        const found = tab.host.querySelector<HTMLElement>('.layer-context-menu [role="menuitem"]')
+        expect(found).not.toBeNull()
+        return found!
+      })
+      // a press gives the entry the focus, and the entry goes with the menu
+      entry.focus()
+      entry.click()
+      flushSync()
+      expect(tab.host.querySelector('.layer-context-menu')).toBeNull()
+      expect(layers()).toBe(3)
+      const undo = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })
+      document.activeElement!.dispatchEvent(undo)
+      flushSync()
+      expect(layers()).toBe(2)
+    }
+    await duplicate(tab.host.querySelector('.artboard [data-node-id]')!)
+    tab.host.querySelectorAll<HTMLButtonElement>('.panel-tab')[1]!.click()
+    flushSync()
+    await duplicate(
+      await vi.waitFor(() => {
+        const row = tab.host.querySelector('.layer-row')
+        expect(row).not.toBeNull()
+        return row!
+      }),
+    )
+    tab.handle.dispose()
+    tab.host.remove()
+  })
+
   it('two svg tabs keep separate documents and undo histories', async () => {
     const first = await open(svgFile(SOURCE, 'one.svg'))
     const second = await open(svgFile(SOURCE, 'two.svg'))
