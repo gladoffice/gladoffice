@@ -236,9 +236,9 @@ as in Portugal, kanji without a reading in the file, the particle は (sung "ha"
 choosing another verse or version than the score shows, and phonemes written by hand.
 
 Imported words that name no language (`und`) are read as English. The library's
-pieces name theirs (2027-01-01), but for six without real words. About 90 of its songs have verse 2 in
-another language than verse 1, in one version that names verse 1's, so verse 2 is read by the wrong
-rules. The app does not tell which words are sung on "la".
+pieces name theirs (2027-01-01), but for six without real words. A song that has its words in two
+languages has a lyric version for each (music-library.md, Lyrics in the interface language). The app does
+not tell which words are sung on "la".
 
 ## Acceptance
 

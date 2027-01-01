@@ -13,8 +13,8 @@
           "text": "Wybierz Plik › Eksportuj projekt › **Opublikuj…**, a potem **Cloudflare**."
         },
         {
-          "title": "Dodaj token",
-          "text": "Za pierwszym razem wybierz **Utwórz token**, utwórz go na stronie Cloudflare i wklej. Potrzebuje uprawnień Workers Scripts, Edit, oraz Account Settings, Read."
+          "title": "Zaloguj się",
+          "text": "Za pierwszym razem kliknij **Zaloguj się przez Cloudflare**, wyraź zgodę w przeglądarce i wróć do GladOffice. Jeśli masz kilka kont, wybierz jedno. Możesz też wybrać **Użyj zamiast tego tokenu dostępu** i wkleić token z uprawnieniami Workers Scripts, Edit, oraz Account Settings, Read."
         },
         {
           "title": "Wybierz nazwę witryny",
@@ -42,8 +42,8 @@
           "text": "Wybierz Plik › Eksportuj projekt › **Opublikuj…**, a w aplikacji komputerowej także **GitHub**."
         },
         {
-          "title": "Podaj repozytorium i dodaj token",
-          "text": "Wpisz repozytorium w postaci `owner/name`. Za pierwszym razem wybierz **Utwórz token**, zaznacz tylko to repozytorium i uprawnienie Contents, Read and write, a następnie wklej token."
+          "title": "Zaloguj się i wybierz repozytorium",
+          "text": "W aplikacji komputerowej kliknij **Zaloguj się przez GitHub**, wpisz kod na stronie GitHuba i wybierz repozytorium z listy. Jeśli go tam nie ma, kliknij **Pozwól GladOffice używać repozytorium**. W aplikacji internetowej wpisz repozytorium w postaci `owner/name`, otwórz z okna dialogowego stronę tokenów GitHuba, wybierz tam tylko to repozytorium i wklej token."
         },
         {
           "title": "Opublikuj",
@@ -51,12 +51,12 @@
         },
         {
           "title": "Połącz Cloudflare, tylko raz",
-          "text": "W Cloudflare otwórz Workers & Pages, wybierz Create application, potem GitHub i wskaż repozytorium. Użyj nazwy projektu, gałęzi, katalogu głównego i polecenia kompilacji pokazanych w oknie dialogowym."
+          "text": "Skorzystaj z linku do Cloudflare w oknie dialogowym, wybierz GitHub i repozytorium, a następnie kliknij Save and Deploy. Jeśli okno dialogowe pokazuje gałąź, katalog główny lub polecenie kompilacji, wpisz je tam."
         }
       ],
       "paragraphs": [
         "Od tej pory każde publikowanie aktualizuje witrynę.",
-        "Zamiast kroku 5 możesz włączyć Opcje › **Opublikuj za pomocą GitHub Actions** i dodać do repozytorium sekrety `CLOUDFLARE_API_TOKEN` oraz `CLOUDFLARE_ACCOUNT_ID`. Token potrzebuje wtedy także uprawnienia Workflows, Read and write."
+        "Zamiast kroku 5 możesz włączyć Opcje › **Opublikuj za pomocą GitHub Actions** i dodać do repozytorium sekrety `CLOUDFLARE_API_TOKEN` oraz `CLOUDFLARE_ACCOUNT_ID`. Token potrzebuje wtedy także uprawnienia Workflows, Read and write. Opcje › **Opublikuj jako** określa, co trafia do repozytorium: pliki witryny, projekt Astro lub projekt Hugo. W przypadku projektu Cloudflare buduje witrynę poleceniem kompilacji pokazanym w oknie dialogowym (`npm run build` lub `hugo`), a artykuły możesz edytować w repozytorium. Jeśli przejdziesz z jednego projektu na drugi, Twoje artykuły zostaną przeniesione."
       ]
     }
   ],

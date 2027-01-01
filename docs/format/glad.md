@@ -342,8 +342,8 @@ Record a talk). Every time in `recording` is ms on the recording's own clock, fr
   `large`; `shape`: `rectangle` (absent), `round`, `hexagon` or `heart`; `place`: `[x, y]`, 0 to 1, in place of
   a corner: how far right and down it is, as shares of the room the slide leaves it; `hidden`: the ids of the pages shown without it.
 - `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
-  `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
-  a reader, the slide before it staying); `back: true` shows it finished,
+  `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (of one no longer in the file a
+  reader plays nothing: the time until the next slide is left out, with the sound and picture of it); `back: true` shows it finished,
   `zoom: true` zooms it in (a followed zoom) instead of its own transition; `clicks` are the times its
   click builds were played, in order (of a slide with a `timeline`, by turns when it came to a
   pause point or its end and when a click played on, each the first time); `on` the clicks on elements that start effects of their own

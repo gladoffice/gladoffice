@@ -83,7 +83,7 @@ export function readOutsideScore(
 }
 
 /** The verses as lyric versions: with one language every verse is in it, else verse n in the nth. */
-function versionLyrics(doc: MusicDoc, langs: readonly string[]): void {
+export function versionLyrics(doc: MusicDoc, langs: readonly string[]): void {
   doc.lyrics = {
     default: langs[0]!,
     versions: Object.fromEntries(langs.map((lang) => [lang, { lang }])),

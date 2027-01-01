@@ -22,6 +22,8 @@ import {
   durationTicks,
   importMusicXml,
   parseMusicFile,
+  serializeText,
+  type LyricVersions,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
@@ -501,6 +503,46 @@ describe('classical pieces', () => {
       rmSync(file)
       addClassical(source, library, [id], languages)
       expect(lang()).toBe('la')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }, 300_000)
+
+  it('a classical piece added again keeps its two languages as two lyric versions', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'classical-'))
+    try {
+      const id = 'classical-araujo-salve-regina'
+      const { library, source, score } = toAddAgain(dir, id)
+      // every syllable twice: as verse 1 and 2 in the source, as versions in the library
+      const withWords = (second: { version: string; verse?: number }, lyrics: LyricVersions) => {
+        const doc = parseMusicFile(readFileSync(score))
+        const first = lyrics.default
+        const bars = doc.sections.flatMap((section) => section.bars)
+        for (const event of bars.flatMap((bar) => Object.values(bar.notes).flat()))
+          event.lyric = event.lyric?.flatMap((l) => [
+            { ...l, version: first },
+            { ...l, ...second },
+          ])
+        return serializeText({ ...doc, lyrics })
+      }
+      const split = withWords(
+        { version: 'en' },
+        { default: 'la', versions: { la: { lang: 'la' }, en: { lang: 'en' } } },
+      )
+      const verses = withWords(
+        { version: 'und', verse: 2 },
+        { default: 'und', versions: { und: { lang: 'und' } } },
+      )
+      const file = join(library, pieceFile(id))
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, split)
+      writeFileSync(score, verses)
+      addClassical(source, library, [id])
+      const { lyrics, sections } = parseMusicFile(readFileSync(file))
+      expect({ lyrics, sections }).toEqual({
+        lyrics: parseMusicFile(split).lyrics,
+        sections: parseMusicFile(split).sections,
+      })
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

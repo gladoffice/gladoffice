@@ -462,13 +462,23 @@ the Video editor's work: no second timeline, no talk editor.
   white screens are rectangles with a time. A pen stroke is an ink shape that draws on (`draw-on`) as long as
   it took, stays on its slide each time that is shown and goes when it was erased; the laser is
   a dot on custom keyframes, 64 to an element. Slide numbers are written out. A slide shown for
-  under half a second (the shortest scene) is skipped, one shown for over ten minutes becomes
-  two scenes, and a slide deleted since is covered by the one before it, so the voice keeps its
-  place. As on every video's scene, loops start after the last click's effects
+  under half a second (the shortest scene) is covered by what was on show before it, and one shown for over ten minutes becomes
+  two scenes. As on every video's scene, loops start after the last click's effects
   and the last of the pen and the laser; a clip that plays
   across the ten minutes stops there. In a fly-through a slide's own animations start once the camera
   has arrived, as in the show.
-- **The dialog with a recording** adds its length and its size in the file, and these buttons: **Play** (above), **Export video** (the
+- **A slide deleted since** (decision 2027-01-01) takes with it what was said on it, each time it was shown: that time of
+  the talk is not played, and the next slide follows at once. One rule (`visits`, `talk/camera.ts`) says what is played, for Play, the
+  video and its captions, the PowerPoint narration and its notice, and the length that the dialog, `design read` and the 30 minutes
+  of Open as a video go by. A deck's own website has nothing of the talk, and one made of the talk's video is as the video.
+  - Only what is played changes, never the recording: Undo brings the slide back with its words, and they stay in the
+    .glad file until the talk is recorded again or deleted.
+  - Words belong to the slide on show while they were said: a sentence that ran on over the change is cut there.
+  - A hidden slide is not deleted: what was said on it is played in the video, and PowerPoint skips it with its slide.
+  - A slide moved keeps its words. One cut and pasted is a new slide with an id of its own, as a copy is, so its
+    words do not come back with it; Undo of the cut does bring them.
+  - With none of its slides left the talk has nothing to play, and the dialog says so.
+- **The dialog with a recording** adds the length of what is played and its size in the file, and these buttons: **Play** (above), **Export video** (the
   Export dialog on `talkVideo(doc)`), **Open as a video** (a new document in the Video editor, where the talk is
   re-timed, cut, captioned and its voice replaced; not over 30 minutes, the longest video
   there. First every scene gets files of its own of the voice and the camera, cut as a long screen recording is
@@ -476,7 +486,7 @@ the Video editor's work: no second timeline, no talk editor.
   made of it. What a decoder needs before a cut stays, trimmed: 200 ms of sound or a packet more, and up to a second of the camera,
   which is asked for a key frame every second. A clip that cannot be read or cut stays whole. Half an hour with the camera
   takes a few seconds, and the button says so), **Record slide {n} again** and **Delete**. An export has no such limit (`planVideo`, `longest`).
-- **CLI, MCP and the assistant:** `design read` names the recording's length, its slides and how its camera picture is shown,
+- **CLI, MCP and the assistant:** `design read` names the length of what is played, how many times a slide is shown in it and how its camera picture is shown,
   `convert talk.glad --to mp4 --recording` (`webm` too) writes its video, `convert talk.glad --to pptx` its narration, with the
   warning `recording_not_in_pptx` for what is left out, and `removeRecording`
   deletes it (`only: "camera"`: its camera picture). `setShowSettings` takes `camera`: `corner` or `place`, `size`,
@@ -515,7 +525,7 @@ the Video editor's work: no second timeline, no talk editor.
   `what was said on a deleted or hidden scene is not heard, and the rest goes with its scenes`,
   `a sentence over a change of slides is whole`, (`talk/talk-exports.test.ts`) `the deck's own … holds nothing of its talk`,
   (`video/split-recording.test.ts`, a recorded talk opened as a video) `what was recorded on a deleted scene is in no file made of the
-video`, `a sentence over a change of slides is whole`, `a clip that cannot be cut stays whole`,
+video`, `what was recorded on a slide deleted before is in no file made of the video`, `a sentence over a change of slides is whole`, `a clip that cannot be cut stays whole`,
   `the camera's clips stand in their corner at their times, and not on a hidden slide`,
   `a camera picture in a corner is moved from where it is, and a corner takes it back`,
   `a camera clip runs on over a split of its slide`, (`talk/retake.test.ts`) `a slide recorded again replaces its
@@ -525,7 +535,8 @@ the next begins`, `a device that goes away keeps its clips`,
 they were clicked on, and stand still between`, `a click that jumped to the pause point shows what
 came before it at once`, `come back to, it stands at its end`, (`components/show/slide-clock.test.ts`)
   `a talk hears each stop and each start once, whatever is gone back to`, `a build never clicked in is not there`, `a slide
-come back to stands finished`, `a slide deleted since is covered by the one before`, `a very
+come back to stands finished`, (a slide deleted since goes with what was said on it) `in the middle`, `the first, shown twice`,
+  `the last`, `all but one`, `none is left`, `Undo brings the words back; a slide cut and pasted is a new one, without them`, `a very
 short visit is skipped and a very long one is split`, `the pen draws as it was drawn and goes
 when it was erased`, `the laser's dot is where it pointed`; (`export/glad-files.test.ts`) `a recorded
 talk survives a save and a malformed one is dropped`; (`components/show/talk.test.ts`) `the show's
@@ -536,7 +547,7 @@ the dialog`, `the camera's picture is shown while recording and kept`, `a slide 
 exported as a video`, `a talk with the camera is exported with the picture in its corner, and to PowerPoint as its narration`;
   PowerPoint (`talk/narration.test.ts`): `the voice is cut where the slides change, and each slide goes on when the talk
 did`, `the camera's clips are placed on their slides, and stay off a hidden one`, `a slide shown twice has both times one after
-another, and what is not kept is named`, `a second save makes nothing again, but tries again what failed`;
+another, and what is not kept is named`, `a slide deleted since takes its voice, and what was done on it is not named`, `a second save makes nothing again, but tries again what failed`;
   (`packages/pptx-artboard/tests/narration.test.ts`) `each slide has its voice and pictures as narration, and goes on by
 itself`, `the slide's own effects keep their times and their clicks`, `a recording replaces the narration the slide had`,
   `its narration is a sound that plays with the slide, and stays narration on every save`; (`export/pptx-notice.test.ts`)

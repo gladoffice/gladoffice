@@ -13,8 +13,8 @@
           "text": "Choisissez Fichier › Exporter le design › **Publier…**, puis **Cloudflare**."
         },
         {
-          "title": "Ajouter un jeton",
-          "text": "La première fois, choisissez **Créer un jeton**, créez-le sur la page de Cloudflare et collez-le. Il lui faut les autorisations Workers Scripts, Edit, et Account Settings, Read."
+          "title": "Se connecter",
+          "text": "La première fois, appuyez sur **Se connecter avec Cloudflare**, donnez votre accord dans votre navigateur et revenez à GladOffice. Si vous avez plusieurs comptes, choisissez-en un. Ou choisissez **Utiliser plutôt un jeton d’accès** et collez un jeton doté des autorisations Workers Scripts, Edit, et Account Settings, Read."
         },
         {
           "title": "Choisir un nom de site",
@@ -42,8 +42,8 @@
           "text": "Choisissez Fichier › Exporter le design › **Publier…** puis, dans l’application de bureau, **GitHub**."
         },
         {
-          "title": "Indiquer le dépôt et ajouter un jeton",
-          "text": "Saisissez le dépôt sous la forme `owner/name`. La première fois, choisissez **Créer un jeton**, sélectionnez uniquement ce dépôt et l’autorisation Contents, Read and write, puis collez le jeton."
+          "title": "Se connecter et choisir le dépôt",
+          "text": "Dans l’application de bureau, appuyez sur **Se connecter avec GitHub**, saisissez le code sur la page de GitHub et choisissez le dépôt dans la liste. S’il n’y figure pas, appuyez sur **Autoriser GladOffice à utiliser un dépôt**. Dans l’application web, saisissez le dépôt sous la forme `owner/name`, ouvrez la page des jetons de GitHub depuis la boîte de dialogue, sélectionnez-y uniquement ce dépôt, puis collez le jeton."
         },
         {
           "title": "Publier",
@@ -51,12 +51,12 @@
         },
         {
           "title": "Connecter Cloudflare, une seule fois",
-          "text": "Dans Cloudflare, ouvrez Workers & Pages, choisissez Create application, puis GitHub, et sélectionnez le dépôt. Utilisez le nom de projet, la branche, le répertoire racine et la commande de build qu’affiche la boîte de dialogue."
+          "text": "Suivez le lien vers Cloudflare dans la boîte de dialogue, choisissez GitHub et le dépôt, puis appuyez sur Save and Deploy. Si la boîte de dialogue affiche une branche, un répertoire racine ou une commande de build, saisissez-les à cet endroit."
         }
       ],
       "paragraphs": [
         "Dès lors, chaque publication met le site web à jour.",
-        "Au lieu de l’étape 5, vous pouvez activer Options › **Publier avec GitHub Actions** et ajouter au dépôt les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le jeton a alors aussi besoin de l’autorisation Workflows, Read and write."
+        "Au lieu de l’étape 5, vous pouvez activer Options › **Publier avec GitHub Actions** et ajouter au dépôt les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le jeton a alors aussi besoin de l’autorisation Workflows, Read and write. Options › **Publier sous forme de** détermine ce qui est placé dans le dépôt : les fichiers du site, un projet Astro ou un projet Hugo. Avec un projet, Cloudflare génère le site avec la commande de build qu’affiche la boîte de dialogue (`npm run build` ou `hugo`), et vous pouvez modifier les articles dans le dépôt. Si vous passez d’un projet à l’autre, vos articles suivent."
       ]
     }
   ],

@@ -13,8 +13,8 @@
           "text": "Elige Archivo › Exportar diseño › **Publicar…** y después **Cloudflare**."
         },
         {
-          "title": "Añade un token",
-          "text": "La primera vez, elige **Crear un token**, créalo en la página de Cloudflare y pégalo. Necesita los permisos Workers Scripts, Edit, y Account Settings, Read."
+          "title": "Inicia sesión",
+          "text": "La primera vez, pulsa **Iniciar sesión con Cloudflare**, da tu consentimiento en el navegador y vuelve a GladOffice. Si tienes varias cuentas, elige una. O elige **Usar un token de acceso en su lugar** y pega un token con los permisos Workers Scripts, Edit, y Account Settings, Read."
         },
         {
           "title": "Elige un nombre para el sitio",
@@ -42,8 +42,8 @@
           "text": "Elige Archivo › Exportar diseño › **Publicar…** y, en la aplicación de escritorio, **GitHub**."
         },
         {
-          "title": "Indica el repositorio y añade un token",
-          "text": "Escribe el repositorio como `owner/name`. La primera vez, elige **Crear un token**, selecciona solo este repositorio y el permiso Contents, Read and write, y pega el token."
+          "title": "Inicia sesión y elige el repositorio",
+          "text": "En la aplicación de escritorio, pulsa **Iniciar sesión con GitHub**, introduce el código en la página de GitHub y elige el repositorio de la lista. Si no aparece, pulsa **Permitir que GladOffice use un repositorio**. En la aplicación web, escribe el repositorio como `owner/name`, abre desde el cuadro de diálogo la página de tokens de GitHub, selecciona allí solo este repositorio y pega el token."
         },
         {
           "title": "Publica",
@@ -51,12 +51,12 @@
         },
         {
           "title": "Conecta Cloudflare, solo una vez",
-          "text": "En Cloudflare, abre Workers & Pages, elige Create application, luego GitHub, y selecciona el repositorio. Usa el nombre de proyecto, la rama, el directorio raíz y el comando de compilación que muestra el cuadro de diálogo."
+          "text": "Sigue el enlace del cuadro de diálogo a Cloudflare, elige GitHub y el repositorio, y pulsa Save and Deploy. Si el cuadro de diálogo muestra una rama, un directorio raíz o un comando de compilación, introdúcelo allí."
         }
       ],
       "paragraphs": [
         "A partir de entonces, cada publicación actualiza el sitio web.",
-        "En lugar del paso 5, puedes activar Opciones › **Publicar con GitHub Actions** y añadir al repositorio los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. En ese caso, el token necesita además el permiso Workflows, Read and write."
+        "En lugar del paso 5, puedes activar Opciones › **Publicar con GitHub Actions** y añadir al repositorio los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. En ese caso, el token necesita además el permiso Workflows, Read and write. Opciones › **Publicar como** decide qué va al repositorio: los archivos del sitio web, un proyecto Astro o un proyecto Hugo. Con un proyecto, Cloudflare compila el sitio web con el comando de compilación que muestra el cuadro de diálogo (`npm run build` o `hugo`), y puedes editar los artículos en el repositorio. Si cambias de un proyecto a otro, tus artículos se trasladan con él."
       ]
     }
   ],

@@ -13,8 +13,8 @@
           "text": "Pilih File › Ekspor desain › **Publikasikan…**, lalu **Cloudflare**."
         },
         {
-          "title": "Tambahkan token",
-          "text": "Pertama kali, pilih **Buat token**, buat token di halaman Cloudflare, lalu tempel. Token memerlukan izin Workers Scripts, Edit, dan Account Settings, Read."
+          "title": "Masuk",
+          "text": "Pertama kali, tekan **Masuk dengan Cloudflare**, setujui di browser Anda, lalu kembali ke GladOffice. Jika ada beberapa akun, pilih salah satu. Atau pilih **Gunakan token akses saja** dan tempel token dengan izin Workers Scripts, Edit, dan Account Settings, Read."
         },
         {
           "title": "Pilih nama situs",
@@ -42,8 +42,8 @@
           "text": "Pilih File › Ekspor desain › **Publikasikan…** dan, di aplikasi desktop, **GitHub**."
         },
         {
-          "title": "Isi repositori dan tambahkan token",
-          "text": "Tulis repositori sebagai `owner/name`. Pertama kali, pilih **Buat token**, pilih hanya repositori ini dan izin Contents, Read and write, lalu tempel token."
+          "title": "Masuk dan pilih repositori",
+          "text": "Di aplikasi desktop, tekan **Masuk dengan GitHub**, masukkan kode di halaman GitHub, lalu pilih repositori dari daftar. Jika tidak ada di sana, tekan **Izinkan GladOffice memakai repositori**. Di aplikasi web, tulis repositori sebagai `owner/name`, buka halaman token GitHub dari dialog, pilih hanya repositori ini di sana, lalu tempel token."
         },
         {
           "title": "Publikasikan",
@@ -51,12 +51,12 @@
         },
         {
           "title": "Hubungkan Cloudflare, cukup sekali",
-          "text": "Di Cloudflare, buka Workers & Pages, pilih Create application, lalu GitHub, dan pilih repositorinya. Gunakan nama proyek, cabang, direktori root, dan perintah build yang ditampilkan dialog."
+          "text": "Ikuti tautan ke Cloudflare di dialog, pilih GitHub dan repositorinya, lalu tekan Save and Deploy. Jika dialog menampilkan cabang, direktori root, atau perintah build, masukkan di sana."
         }
       ],
       "paragraphs": [
         "Sejak itu, setiap publikasi memperbarui situs web.",
-        "Sebagai ganti langkah 5, Anda dapat mengaktifkan Opsi › **Publikasikan dengan GitHub Actions** dan menambahkan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` ke repositori. Token juga memerlukan izin Workflows, Read and write."
+        "Sebagai ganti langkah 5, Anda dapat mengaktifkan Opsi › **Publikasikan dengan GitHub Actions** dan menambahkan secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` ke repositori. Token juga memerlukan izin Workflows, Read and write. Opsi › **Publikasikan sebagai** menentukan apa yang masuk ke repositori: file situs web, proyek Astro, atau proyek Hugo. Dengan proyek, Cloudflare membangun situs web dengan perintah build yang ditampilkan dialog (`npm run build` atau `hugo`), dan Anda dapat mengedit artikel di repositori. Jika Anda beralih dari satu proyek ke proyek lainnya, artikel Anda ikut dipindahkan."
       ]
     }
   ],

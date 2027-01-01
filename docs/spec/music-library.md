@@ -163,7 +163,8 @@ the languages of its verses (`["de"]`: every verse is German; `["haw", "en"]`: v
 Hawaiian, the default, and verse 2 English, each a version of its own). So the full
 `classical.ts` run reads every source and writes the files it wrote before. Where a source in
 the current layout names no language (`und`), a re-import keeps the one the library's piece
-names; the version's id stays `und` (`lyricLanguages`, 2027-01-01).
+names; the version's id stays `und` (`lyricLanguages`, 2027-01-01). Where the library's piece has
+several versions, verse n of the source becomes the nth, as with `lyrics`.
 
 The first three Opus 5.5 pieces (owner decision, 2026-11-25) are **new** pieces beside the
 library's, ids `<style>-o1` as Fable's are `<style>-f1`: `corporate-o1` "Front Step
@@ -1893,6 +1894,12 @@ versions); the library serves no other lyrics file and its catalogue lists no la
   translated; Aloha ʻOe `haw` (the default) and `en` (its English words); the Schubert and
   Schumann Lieder `de`; Zadok the Priest and Dido's Lament `en`. Words in more languages are
   added to the song's own file, as a version (from the translators, AGENTS.md).
+- **Songs printed in two languages** (2027-01-01). 90 imported songs had their second language
+  as verse 2 of the first. Each language is now a version, the one printed first the default: 80
+  German and English, the other ten French and German (2), French and Italian (2), French and
+  English, French and Swedish, German and Danish, German and French, Norwegian and German,
+  English and German. A song whose text itself changes language (a Latin refrain) stays one
+  version.
 - **Opening.** `LibraryFiles.piece(id, lang)` gives the piece with its version in `lang`
   (`lyricVersionFor`: that language, else its language alone, Traditional Chinese for `zh-TW`
   and never Simplified for it) as the default; otherwise, and for previews (no `lang`), the
@@ -2098,6 +2105,7 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
 - `a classical piece added again keeps the language the library gave its words`
+- `a classical piece added again keeps its two languages as two lyric versions`
 - `a classical piece added again keeps the tags and uses its labels gave it`
 - `a classical description is the listener's, with the source note kept beside it`
 - `import measures length through the tempo map and names the main tempo`

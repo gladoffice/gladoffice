@@ -13,8 +13,8 @@
           "text": "Pilih Fail › Eksport reka bentuk › **Terbitkan…**, kemudian **Cloudflare**."
         },
         {
-          "title": "Tambah token",
-          "text": "Kali pertama, pilih **Cipta token**, cipta token pada halaman Cloudflare dan tampalkannya. Token memerlukan kebenaran Workers Scripts, Edit, dan Account Settings, Read."
+          "title": "Daftar masuk",
+          "text": "Kali pertama, tekan **Daftar masuk dengan Cloudflare**, beri persetujuan dalam pelayar anda dan kembali ke GladOffice. Jika ada beberapa akaun, pilih satu. Atau pilih **Guna token akses sebagai ganti** dan tampalkan token dengan kebenaran Workers Scripts, Edit, dan Account Settings, Read."
         },
         {
           "title": "Pilih nama laman",
@@ -42,8 +42,8 @@
           "text": "Pilih Fail › Eksport reka bentuk › **Terbitkan…** dan, dalam aplikasi desktop, **GitHub**."
         },
         {
-          "title": "Nyatakan repositori dan tambah token",
-          "text": "Tulis repositori sebagai `owner/name`. Kali pertama, pilih **Cipta token**, pilih repositori ini sahaja dan kebenaran Contents, Read and write, lalu tampalkan token."
+          "title": "Daftar masuk dan pilih repositori",
+          "text": "Dalam aplikasi desktop, tekan **Daftar masuk dengan GitHub**, masukkan kod pada halaman GitHub dan pilih repositori daripada senarai. Jika tiada di situ, tekan **Benarkan GladOffice menggunakan repositori**. Dalam aplikasi web, tulis repositori sebagai `owner/name`, buka halaman token GitHub daripada dialog, pilih repositori ini sahaja di situ, dan tampalkan token."
         },
         {
           "title": "Terbitkan",
@@ -51,12 +51,12 @@
         },
         {
           "title": "Sambungkan Cloudflare, sekali sahaja",
-          "text": "Dalam Cloudflare, buka Workers & Pages, pilih Create application, kemudian GitHub, dan pilih repositori. Gunakan nama projek, cawangan, direktori akar dan arahan binaan yang ditunjukkan oleh dialog."
+          "text": "Ikut pautan dialog ke Cloudflare, pilih GitHub dan repositori, lalu tekan Save and Deploy. Jika dialog menunjukkan cawangan, direktori akar atau arahan binaan, masukkannya di situ."
         }
       ],
       "paragraphs": [
         "Selepas itu, setiap penerbitan mengemas kini laman web.",
-        "Sebagai ganti langkah 5, anda boleh menghidupkan Pilihan › **Terbitkan dengan GitHub Actions** dan menambah rahsia `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` pada repositori. Token kemudiannya turut memerlukan kebenaran Workflows, Read and write."
+        "Sebagai ganti langkah 5, anda boleh menghidupkan Pilihan › **Terbitkan dengan GitHub Actions** dan menambah rahsia `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` pada repositori. Token kemudiannya turut memerlukan kebenaran Workflows, Read and write. Pilihan › **Terbitkan sebagai** menentukan apa yang dimasukkan ke dalam repositori: fail tapak web, projek Astro atau projek Hugo. Dengan projek, Cloudflare membina laman web menggunakan arahan binaan yang ditunjukkan oleh dialog (`npm run build` atau `hugo`), dan anda boleh menyunting artikel dalam repositori. Jika anda bertukar daripada satu projek kepada yang lain, artikel anda turut dipindahkan."
       ]
     }
   ],

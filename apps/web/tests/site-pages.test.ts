@@ -1521,8 +1521,10 @@ describe('site pages', () => {
   it('the privacy page says what publishing a website sends and where its token stays', () => {
     const section = files['privacy.html']!.match(/<h2>Publishing a website<\/h2>.*?(?=<h2>)/s)![0]
     expect(section).toContain('Cloudflare or GitHub, and to no one else')
-    expect(section).toContain('The token is never part of a document or a settings backup.')
-    expect(section).toContain('Forget token removes it')
+    expect(section).toContain(
+      'The token or sign-in is never part of a document or a settings backup.',
+    )
+    expect(section).toContain('Forget token or Sign out removes it')
     expect(section).toContain('everyone can see the files of a public repository')
   })
 

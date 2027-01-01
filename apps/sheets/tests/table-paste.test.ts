@@ -9,11 +9,13 @@ import { controllers } from './helpers/format-grid'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
+import { IClipboardInterfaceService } from '@univerjs/ui'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { installCellClipboard } from '../src/renderer/clipboard-tsv'
+import { installCopyMaterialize } from '../src/renderer/copy-materialize'
 import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
@@ -686,6 +688,96 @@ it('a cut after a copy saves each part once and drops a format reading the old s
   expect(read(b)).toEqual(after)
   expect(read(await liveWorkbook(await b.save(), 'parts.xlsx'))).toEqual(after)
 }, 60000)
+
+const ruled = madeWorkbook(
+  '<conditionalFormatting sqref="A1:A10"><cfRule type="expression" dxfId="0" priority="1"><formula>A1&gt;1</formula></cfRule></conditionalFormatting>' +
+    '<dataValidations count="1"><dataValidation type="whole" operator="greaterThan" sqref="A1:A10"><formula1>A1</formula1></dataValidation></dataValidations>',
+)
+
+it.for([
+  { older: 'A2', newer: 'B1:D6', brings: ['F12'] },
+  { older: 'A2:A4', newer: 'C9', brings: ['F12', 'F13', 'F14'] },
+  { older: 'B2:B3', newer: 'A1:A6', brings: [] },
+  { older: 'A2:A4', newer: 'A1:A6', hides: 2, brings: [] },
+  { older: 'A2:A4', newer: 'A2:A4', brings: ['F12', 'F13', 'F14'] },
+])(
+  'an older copy pasted after another one brings its own rules: $older, then $newer, hidden row $hides',
+  async ({ older, newer, hides, brings }, { onTestFinished }) => {
+    onTestFinished(closeWorkbooks)
+    const b = await liveWorkbook(ruled)
+    const paste = pasting(b.runtime, b.state(), b.messages)
+    const data = b.sheet('Data')
+    const clipboard = b.runtime.univer.__getInjector().get(ISheetClipboardService)
+    await paste(data.getRange(older), data.getRange('H1'), 'copy')
+    const id = clipboard.copyContentCache().getLastCopyId()!
+    await paste(data.getRange(newer), data.getRange('J1'), 'copy')
+    const newest = clipboard.copyContentCache().getLastCopyId()!
+    if (hides)
+      vi.spyOn(data.getSheet(), 'getRowFiltered').mockImplementation((row) => row === hides)
+    data.getRange('F12').activate()
+    expect(await clipboard.pasteByCopyId(id)).toBe(true)
+    expect(data.getRange('F12').getValue()).toBe(data.getRange(older).getValue())
+    const column = ['F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17']
+    const checked = () => column.filter((cell) => data.getRange(cell).getDataValidation())
+    const painted = () =>
+      data
+        .getConditionalFormattingRules()
+        .flatMap(({ ranges }) => ranges)
+        .filter(({ startColumn }) => startColumn === 5)
+        .flatMap(({ startRow, endRow }) =>
+          column.filter((_, at) => at + 10 >= startRow && at + 10 <= endRow),
+        )
+    expect(checked()).toEqual(brings)
+    expect(painted()).toEqual(brings)
+    if (hides) return
+    // and the newest copy still has its own
+    data.getRange('L12').activate()
+    expect(await clipboard.pasteByCopyId(newest)).toBe(true)
+    expect(Boolean(data.getRange('L12').getDataValidation())).toBe(newer.startsWith('A'))
+  },
+)
+
+it('Ctrl+V while a copy is still being written pastes the new copy', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(ruled)
+  const paste = pasting(b.runtime, b.state(), b.messages)
+  const injector = b.runtime.univer.__getInjector()
+  let onClipboard = ''
+  let written: (() => void) | undefined
+  const service = {
+    write: async (_: string, html: string) => {
+      await new Promise<void>((done) => (written = done))
+      onClipboard = html
+    },
+    read: async () => onClipboard,
+  }
+  injector.add([IClipboardInterfaceService, { useValue: service as never }])
+  const clipboard = injector.get(ISheetClipboardService)
+  const data = b.sheet('Data')
+  await paste(data.getRange('B1'), data.getRange('F1'), 'copy')
+  const before = `<google-sheets-html-origin data-copy-id="${clipboard.copyContentCache().getLastCopyId()}">`
+  onClipboard = before
+  Object.assign(clipboard, { _clipboardInterfaceService: service })
+  const waits = installCopyMaterialize(b.runtime, { current: null }, () => {})
+  onTestFinished(() => waits.dispose())
+  data.getRange('A2:A4').activate()
+  const copied = clipboard.copy()
+  await vi.waitFor(() => expect(written).toBeTypeOf('function'))
+  data.getRange('F12').activate()
+  const pasted = clipboard.legacyPaste(before)
+  const read = service.read()
+  await new Promise((done) => setTimeout(done, 50))
+  expect(data.getRange('F12').getValue()).toBeNull()
+  written!()
+  expect(await Promise.all([copied, pasted])).toEqual([true, true])
+  expect(await read).not.toBe(before)
+  const column = ['F12', 'F13', 'F14']
+  expect(column.map((cell) => data.getRange(cell).getValue())).toEqual([20, 30, 40])
+  // with no copy under way, what the clipboard holds
+  data.getRange('H12').activate()
+  expect(await clipboard.legacyPaste('<table><tr><td>7</td></tr></table>')).toBe(true)
+  expect(data.getRange('H12').getValue()).toBe(7)
+})
 
 it('transpose turns validation and conditional formulas', async ({ onTestFinished }) => {
   onTestFinished(closeWorkbooks)
