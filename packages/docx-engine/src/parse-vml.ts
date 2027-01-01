@@ -284,13 +284,19 @@ export function vmlCoordPx(
 }
 
 /**
- * VML path attribute → normalized (0..1) SVG path. Straight-edge subset only
- * (m/l absolute, t/r relative, x close, e end) — curve or arc commands bail so
+ * VML path attribute → normalized (0..1) SVG path. Lines and Bézier curves only
+ * (m/l/c absolute, t/r/v relative, x close, e end) — arc commands bail so
  * the caller draws nothing instead of a wrong solid box.
  */
-export function vmlPathToNormD(path: string, cw: number, ch: number): string | undefined {
+export function vmlPathToNormD(
+  path: string,
+  cw: number,
+  ch: number,
+  [ox, oy] = [0, 0],
+): string | undefined {
   if (!(cw > 0) || !(ch > 0)) return undefined
-  const norm = (v: number, c: number): number => Math.round((v / c) * 10000) / 10000
+  const round = (v: number): number => Math.round(v * 10000) / 10000
+  const at = (x: number, y: number) => `${round((x - ox!) / cw)} ${round((y - oy!) / ch)}`
   const parts: string[] = []
   let i = 0
   let cx = 0
@@ -337,7 +343,20 @@ export function vmlPathToNormD(path: string, cw: number, ch: number): string | u
       for (let k = 0; k < nums.length; k += 2) {
         cx = rel ? cx + nums[k]! : nums[k]!
         cy = rel ? cy + nums[k + 1]! : nums[k + 1]!
-        parts.push(`${k === 0 && move ? 'M' : 'L'} ${norm(cx, cw)} ${norm(cy, ch)}`)
+        parts.push(`${k === 0 && move ? 'M' : 'L'} ${at(cx, cy)}`)
+      }
+      continue
+    }
+    if (c === 'c' || c === 'v') {
+      i++
+      const nums = readPairs()
+      if (!nums || nums.length % 6 !== 0) return undefined
+      for (let k = 0; k < nums.length; k += 6) {
+        const [dx, dy] = c === 'v' ? [cx, cy] : [0, 0]
+        const points = [0, 2, 4].map((j) => at(dx + nums[k + j]!, dy + nums[k + j + 1]!))
+        parts.push(`C ${points.join(' ')}`)
+        cx = dx + nums[k + 4]!
+        cy = dy + nums[k + 5]!
       }
       continue
     }
@@ -468,9 +487,10 @@ const VML_SPT_PATHS: Record<string, string> = {
 /** the outline of a v:shape with its shapetype's attributes, 0 to 1. A path with formula
  *  references (`@0`) is one of a known shape type's, at its default adjust values */
 export function vmlOutline(a: Record<string, string>): string | undefined {
-  const cs = /^\s*(-?\d+)[,\s]+(-?\d+)/.exec(a['coordsize'] ?? '')
-  const own =
-    a['path'] && cs ? vmlPathToNormD(a['path'], parseInt(cs[1]!, 10), parseInt(cs[2]!, 10)) : null
+  const pair = (key: string) => (a[key] ?? '').split(/[,\s]+/).map((v) => parseInt(v, 10) || 0)
+  const [cw = 0, ch = 0] = pair('coordsize')
+  const [ox = 0, oy = 0] = pair('coordorigin')
+  const own = a['path'] ? vmlPathToNormD(a['path'], cw, ch, [ox, oy]) : undefined
   const known = a['path'] && !a['path'].includes('@') ? undefined : VML_SPT_PATHS[a['o:spt'] ?? '']
   return own ?? (known && vmlPathToNormD(known, 21600, 21600))
 }

@@ -594,7 +594,8 @@ their VML twins, as Word draws them.
 - **Right-to-left paragraphs of a text box** start at the right, in a box edited in place and in
   one drawn from its model.
 - **VML shape types.** A `v:shape` whose type's path has formulas (a triangle, a chevron) is drawn
-  as that type at its default adjust values, not as its box, also in a group.
+  as that type at its default adjust values, not as its box, also in a group. A path of its own may
+  have Bézier curves and start at any `coordorigin`; one with arcs is not drawn.
 - **Arrowheads** are filled triangles in the line's colour, as Word's `triangle`, `stealth` and
   the others nearly are; only `type="arrow"` is two open strokes.
 - **Flips.** A shape flipped left to right has its outline mirrored and its text as it was; one
@@ -643,6 +644,8 @@ outside its box`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a right-to-left paragraph of a text box starts
 at the right`
 - `packages/docx-engine/tests/wordart-vml.test.ts`: `a shape of a group is outlined at its own stroke weight, else 1 px`
+- `packages/docx-engine/tests/vml-shape-svg.test.ts`: `draws a path of curves from the corner its
+coordinates start at`
 - `packages/docx-engine/tests/vml-shape-svg.test.ts`: `a shape type's path with formulas is drawn at
 its default adjust values`
 - `apps/docs/tests/shape-svg.test.ts`: `a line's arrowhead is filled in its colour and the line ends
