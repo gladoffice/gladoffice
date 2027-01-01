@@ -10,18 +10,21 @@
 </script>
 
 <div class="talk-mark" data-talk-mark>
-  {#if talk.lost}
-    <span role="status">{t('The microphone stopped. What was recorded is kept.')}</span>
-  {:else}
+  {#if !talk.lost}
     <span class="dot"></span>
-    <span class="time" aria-label={t('Recording')}>{clock(talk.elapsed)}</span>
+    <span class="time" role="timer" aria-label={t('Recording')}>{clock(talk.elapsed)}</span>
     <span class="meter" aria-hidden="true"
       ><span class="level" style:width="{Math.round(talk.level * 100)}%"></span></span
     >
-    {#if talk.cameraLost}
-      <span role="status">{t('The camera picture stopped. What was recorded is kept.')}</span>
-    {/if}
   {/if}
+  <!-- there before its words, or they are not read -->
+  <span class="said" role="status"
+    >{talk.lost
+      ? t('The microphone stopped. What was recorded is kept.')
+      : talk.cameraLost
+        ? t('The camera picture stopped. What was recorded is kept.')
+        : ''}</span
+  >
 </div>
 
 <style>
@@ -46,6 +49,11 @@
 
   .time {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* an empty one takes no gap */
+  .said:empty {
+    position: absolute;
   }
 
   .meter {
