@@ -112,6 +112,23 @@ it('the Watch Window takes the focus, and Escape or its close button gives it ba
   expect(focusGrid).toHaveBeenCalledTimes(1)
 })
 
+it('a closed dialog gives the focus to the grid when its opener is gone', async () => {
+  const opener = document.body.appendChild(document.createElement('button'))
+  const focusGrid = vi.fn()
+  for (const gone of [false, true]) {
+    opener.focus()
+    const dialog = mountChromePart(
+      InsertFunctionDialog,
+      { initialCategory: 'All' },
+      { actions: { focusGrid, activeCell: () => 'A1', listFunctions: () => [] } },
+    )
+    if (gone) opener.remove()
+    dialog.destroy()
+    await tick()
+    expect(focusGrid).toHaveBeenCalledTimes(gone ? 1 : 0)
+  }
+})
+
 it('Escape on the File button goes back to the grid, with its menu open to the button', async () => {
   const focusGrid = vi.fn()
   mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })
