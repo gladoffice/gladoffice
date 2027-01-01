@@ -119,6 +119,10 @@ it('a paragraph whose mark is deleted runs on into the next one in the final vie
         `.rev-display-${view} .doc-para-mark-${kind}.doc-para-${kind}-collapse.doc-para-${kind}-through`,
       ),
     ).toMatch(/display:\s*none/)
+    // nor does the editor's own line break after a footnote mark part the two
+    expect(
+      declsFor(`.rev-display-${view} .doc-para-mark-${kind} > .ProseMirror-trailingBreak`),
+    ).toMatch(/display:\s*none/)
   }
   // Original shows an inserted mark as rejected
   const rejected = declsFor(

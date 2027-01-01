@@ -69,6 +69,14 @@
   display: none;
 }
 
+/* after a footnote mark or a picture at the end of a joined paragraph the editor puts a line break
+   for the caret, which would end the line (tdf141660) */
+.rev-display-original .doc-para-mark-ins > .ProseMirror-trailingBreak,
+.rev-display-none .doc-para-mark-del > .ProseMirror-trailingBreak,
+.rev-display-simple .doc-para-mark-del > .ProseMirror-trailingBreak {
+  display: none;
+}
+
 /* a paragraph whose mark is deleted joins the next paragraph in the final views, and one
    whose mark is inserted joins it in Original: its text and the next paragraph's run on in
    one line (22-accept-across); list items keep their own lines (their markers need a block box).

@@ -570,7 +570,7 @@ describe('chart geometry of Word', () => {
       const percent = { grouping: 'percentStacked' } as const
       expect(ends(scale(draw(chart(percent, [1, 2], [3, 1]))))).toEqual([0, 10, 100])
       expect(ends(scale(draw(chart({ kind: 'area' }, [5, 6]))))).toEqual([4.4, 4.6, 6.2])
-      const across = { ...percent, kind: 'bar', horizontal: true, widthPx: 480 } as const
+      const across = { ...percent, kind: 'bar', horizontal: true, widthPx: 440 } as const
       expect(ends(scale(draw(chart(across, [1, 2], [3, 1])), 'middle'))).toEqual([0, 20, 100])
       // chart-Line: a low chart has fewer
       const low = { heightPx: 201, grouping: 'stacked' } as const
@@ -595,7 +595,8 @@ describe('chart geometry of Word', () => {
 
     it('a plot with its own layout stands where the file says', () => {
       const plotBox = { x: 0.25, y: 0.1, w: 0.5, h: 0.6 }
-      const area = draw(chart({ plotBox }, [3, 4])).querySelectorAll('.doc-chart-grid')
+      const lined = chart({ plotBox, yAxis: { gridLine: 'd9d9d9' } }, [3, 4])
+      const area = draw(lined).querySelectorAll('.doc-chart-grid')
       const ys = [...area].map((l) => Number(l.getAttribute('y1')))
       expect(Number(area[0]!.getAttribute('x1'))).toBeCloseTo(144)
       expect(Number(area[0]!.getAttribute('x2'))).toBeCloseTo(432)
