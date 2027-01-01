@@ -118,7 +118,10 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
   file has it until then. A
   main shape is filled with its accent and has white or black text, whichever reads better; the
   others have a tint of it. The other ten layouts keep Office's colours. A node's or a link's look
-  that the user changed stays; a look the layout gave follows the node's new place or kind. A link
+  that the user changed stays; a look the layout gave follows the node's new place or kind. A node
+  added after a recolour takes the colour its branch has now, and a new branch one of the diagram's
+  (`accentsNow`, the ten layouts too: `a node added after a recolour takes the colour its branch has
+now`, `a node added to a recoloured diagram has a colour of it and a text that reads on it`). A link
   keeps its look while the node it goes into is there (a flowchart's other links: while both its
   nodes are). A new link is as wide as the others when these all have one width.
 

@@ -466,6 +466,26 @@ describe('mind maps and flowcharts on a page', () => {
     expect(outlineText(after.diagram!)).toBe('A\nB? -> [No] A\n  [OK] C\n(D)')
   })
 
+  it('a node added after a recolour takes the colour its branch has now', () => {
+    const made = run(createDocument({ width: 1000, height: 800 }), [
+      { op: 'addSmartArt', page: 0, layout: 'mind-map', outline: 'Root\n  A\n  B' },
+      { op: 'recolorDesign', palette: ['#fbf7ef', '#1b4965', '#ca6702', '#62b6cb'] },
+    ])
+    const id = made.pages[0]!.elements[0]!.id
+    const edited = run(made, [
+      { op: 'editSmartArt', id, action: 'add', node: 'n2', child: true, text: 'a1' },
+      { op: 'editSmartArt', id, action: 'add', node: 'n1', child: true, text: 'C' },
+    ])
+    const g = edited.pages[0]!.elements[0] as DiagramGroup
+    const stroke = (said: string) => {
+      const { id: node } = g.diagram.nodes.find((n) => n.text === said)!
+      const box = g.children.find((c) => c.type === 'shape' && g.diagramParts![c.id] === node)
+      return (box as ShapeElement).stroke.toLowerCase()
+    }
+    expect(stroke('a1')).toBe(stroke('A'))
+    expect([stroke('Root'), stroke('A'), stroke('B')]).toContain(stroke('C'))
+  })
+
   it('right-to-left texts have the direction of their letters', () => {
     const doc = createDocument({ width: 1000, height: 800 })
     const made = run(doc, [
