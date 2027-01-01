@@ -1871,6 +1871,10 @@ export interface ChartDisplay {
   holePct?: number
   /** pie: slice offset from the center as % of the radius (c:explosion) */
   explosionPct?: number
+  /** pie, in degrees: where the first slice starts, clockwise from the top (c:firstSliceAng), and how
+   *  high a 3-D pie is looked at from (c:rotX); it starts at c:rotY */
+  sliceStart?: number
+  tilt?: number
   /** data labels (c:dLbls show* flags, label text size/color, c:numFmt); absent = none */
   dataLabels?: {
     /** c:dLblPos="outEnd"; absent = existing best-fit placement */

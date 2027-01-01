@@ -369,6 +369,16 @@ describe('parseChartPartXml presentation features', () => {
     const display = parseChartPartXml(chartSpace(`<c:pieChart>${ser}</c:pieChart>`), 'p')!
     expect(display.explosionPct).toBe(25)
     expect(display.dataLabels).toEqual({ pct: true })
+    expect([display.sliceStart, display.tilt]).toEqual([undefined, undefined])
+    const turned = `<c:pieChart>${ser}<c:firstSliceAng val="90"/></c:pieChart>`
+    expect(parseChartPartXml(chartSpace(turned), 'p')!.sliceStart).toBe(90)
+    const view = '<c:view3D><c:rotX val="40"/><c:rotY val="30"/></c:view3D><c:plotArea>'
+    const solid = chartSpace(`<c:pie3DChart>${ser}</c:pie3DChart>`)
+    expect(parseChartPartXml(solid, 'p')!.tilt).toBe(30)
+    expect(parseChartPartXml(solid.replace('<c:plotArea>', view), 'p')).toMatchObject({
+      sliceStart: 30,
+      tilt: 40,
+    })
   })
 
   it('flags parts without c:legend and resolves the chart-area border', () => {

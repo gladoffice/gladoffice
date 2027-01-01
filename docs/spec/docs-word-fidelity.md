@@ -661,7 +661,13 @@ layout stand where the file says` in `apps/docs/tests/chart-svg-draw.test.ts`.
   `packages/docx-engine/tests/chart-parse-model.test.ts`, `bars with a depth stand before the back
 wall` in `apps/docs/tests/chart-svg-draw.test.ts`.
 
-Not yet: 3-D bars in perspective, 3-D pies, areas and surfaces draw as 2-D; a lone anchored chart without
+- **3-D pies** (`c:pie3DChart`), looked at from `c:rotX` degrees (30 when absent): the height of the
+  pie is `sin(rotX)` of its width, its side a quarter of the radius times `cos(rotX)`, 60 % as light
+  as the slice. The first slice starts at `c:rotY`, in a flat pie at `c:firstSliceAng`
+  (`pieChartRotation`). Test: `a tilted pie is flat and has a side under its lower rim` in
+  `apps/docs/tests/chart-svg-draw.test.ts`.
+
+Not yet: 3-D bars in perspective, 3-D areas and surfaces draw as 2-D; a lone anchored chart without
 text keeps its flow place; logarithmic axes, minor tick marks, the height of a manual layout of the
 title, and an axis title or a legend entry that runs over more than one line.
 

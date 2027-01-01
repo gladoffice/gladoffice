@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { ChartDisplay } from '@gladoffice/docx-engine'
+import { lumHex, type ChartDisplay } from '@gladoffice/docx-engine'
 import {
   seriesColor,
   pointColor,
@@ -396,16 +396,20 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
   const availW = geom.width - (geom.sideLeft ?? 0) - (geom.sideRight ?? 0)
   const availH = geom.height - geom.top - geom.bottom
   const cx0 = (geom.sideLeft ?? 0) + availW / 2
-  const cy0 = geom.top + availH / 2
+  const tilt = ((chart.tilt ?? 90) * Math.PI) / 180
+  // a tilted pie is flatter, and a quarter of its radius thick
+  const [flat, thick] = [Math.sin(tilt), 0.25 * Math.cos(tilt)]
+  const start = ((chart.sliceStart ?? 0) / 180 - 0.5) * Math.PI
   const labels = chart.dataLabels
   const explode = Math.min(Math.max(chart.explosionPct ?? 0, 0), 400) / 100
   // exploded slices and outside labels stay within the box: shrink the radius
   // in a place the file gives, the labels beside it stand outside
   const around = labels && !chart.plotBox ? 18 : 0
-  const most = Math.max(8, (Math.min(availW, availH) / 2 - around) / (1 + explode))
+  const half = Math.min(availW / 2, availH / (2 * flat + thick))
+  const most = Math.max(8, (half - around) / (1 + explode))
   const single = values.filter((v) => v > 0).length === 1
   const labelPx = (labels?.fontPt ?? 10) * PT_TO_PX
-  let turned = -Math.PI / 2
+  let turned = start
   let fits = most
   const placed = values.map((value, i) => {
     const sweep = (value / total) * Math.PI * 2
@@ -429,26 +433,48 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
   })
   const r = Math.max(most / 2, fits)
   const ri = (r * Math.min(Math.max(chart.holePct ?? 0, 0), 90)) / 100
-  let angle = -Math.PI / 2
-  values.forEach((value, i) => {
-    if (value === 0) return
-    const sweep = (value / total) * Math.PI * 2
-    const mid = angle + sweep / 2
+  const cy0 = geom.top + (availH - r * thick) / 2
+  let angle = start
+  const slices = values.map((value, i) => {
+    const from = angle
+    angle += (value / total) * Math.PI * 2
+    return { value, i, from, to: angle, mid: (from + angle) / 2 }
+  })
+  // the slices in front hide the sides of those behind
+  if (thick > 1e-6) slices.sort((a, b) => Math.sin(a.mid) - Math.sin(b.mid))
+  for (const { value, i, from, to, mid } of slices) {
+    if (value === 0) continue
+    const sweep = to - from
     const cx = cx0 + r * explode * Math.cos(mid)
-    const cy = cy0 + r * explode * Math.sin(mid)
-    const x1 = cx + r * Math.cos(angle)
-    const y1 = cy + r * Math.sin(angle)
-    const ix1 = cx + ri * Math.cos(angle)
-    const iy1 = cy + ri * Math.sin(angle)
-    angle += sweep
-    const x2 = cx + r * Math.cos(angle)
-    const y2 = cy + r * Math.sin(angle)
-    const ix2 = cx + ri * Math.cos(angle)
-    const iy2 = cy + ri * Math.sin(angle)
+    const cy = cy0 + r * flat * explode * Math.sin(mid)
+    const at = (turn: number, radius: number) =>
+      [cx + radius * Math.cos(turn), cy + radius * flat * Math.sin(turn)] as const
+    const [x1, y1] = at(from, r)
+    const [ix1, iy1] = at(from, ri)
+    const [x2, y2] = at(to, r)
+    const [ix2, iy2] = at(to, ri)
     const large = sweep > Math.PI ? 1 : 0
+    if (thick > 1e-6) {
+      const fill = `#${lumHex(pointColor(chart, 0, i).slice(1), 0.6, 0)}`
+      const low = r * thick
+      const side = (d: string) => svgEl(svg, 'path', { d, fill, class: 'doc-chart-side' })
+      if (explode)
+        for (const [x, y] of [at(from, r), at(to, r)])
+          side(`M ${cx} ${cy} L ${x} ${y} L ${x} ${y + low} L ${cx} ${cy + low} Z`)
+      // the rim is seen on the lower half, which a large slice can touch twice
+      for (const lower of [0, 2 * Math.PI]) {
+        const [a, b] = [Math.max(from, lower), Math.min(to, lower + Math.PI)]
+        if (a >= b) continue
+        const [[ax, ay], [bx, by]] = [at(a, r), at(b, r)]
+        side(
+          `M ${ax} ${ay} A ${r} ${r * flat} 0 0 1 ${bx} ${by} L ${bx} ${by + low} ` +
+            `A ${r} ${r * flat} 0 0 0 ${ax} ${ay + low} Z`,
+        )
+      }
+    }
     let d: string
     if (single) {
-      d = `M ${cx - r} ${cy} A ${r} ${r} 0 1 1 ${cx - r} ${cy - 0.01} Z`
+      d = `M ${cx - r} ${cy} A ${r} ${r * flat} 0 1 1 ${cx - r} ${cy - 0.01} Z`
       // reverse-sweep inner circle cuts the hole under the nonzero fill rule
       if (ri > 0) d += ` M ${cx - ri} ${cy} A ${ri} ${ri} 0 1 0 ${cx - ri} ${cy - 0.01} Z`
     } else if (ri > 0) {
@@ -456,10 +482,10 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
         `M ${ix1} ${iy1} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} ` +
         `L ${ix2} ${iy2} A ${ri} ${ri} 0 ${large} 0 ${ix1} ${iy1} Z`
     } else {
-      d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`
+      d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r * flat} 0 ${large} 1 ${x2} ${y2} Z`
     }
     svgEl(svg, 'path', { d, fill: pointColor(chart, 0, i), stroke: '#fff', 'stroke-width': '1' })
-    if (!labels) return
+    if (!labels) continue
     const { text, inside } = placed[i]
     const lr = inside ? Math.max(ri, r * 0.65) : r + 10
     svgEl(
@@ -467,7 +493,7 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
       'text',
       {
         x: String(cx + lr * Math.cos(mid)),
-        y: String(cy + lr * Math.sin(mid) + 3),
+        y: String(at(mid, lr)[1] + 3),
         class: inside ? 'doc-chart-axis-label doc-chart-label-in' : 'doc-chart-axis-label',
         ...chartTextStyle(labels.fontPt, labels.color),
         'text-anchor': inside
@@ -480,5 +506,5 @@ export function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): 
       },
       text,
     )
-  })
+  }
 }

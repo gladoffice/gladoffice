@@ -249,6 +249,33 @@ describe('chart svg drawing', () => {
     expect([...solid.querySelectorAll('text')].map((t) => t.textContent)).not.toContain('50%')
   })
 
+  it('a tilted pie is flat and has a side under its lower rim', () => {
+    const pie: ChartDisplay = {
+      partPath: 'word/charts/chart1.xml',
+      kind: 'pie',
+      noLegend: true,
+      categories: ['A', 'B', 'C', 'D'],
+      series: [{ values: [1, 1, 1, 1] }],
+      tilt: 30,
+    }
+    const arcs = (dom: HTMLElement) =>
+      [...dom.querySelectorAll('path:not(.doc-chart-side)')].map((p) =>
+        p.getAttribute('d')!.split(/[ ,]+/).filter(Number).map(Number),
+      )
+    const dom = draw(pie)
+    // the two slices at the back have no side, and are drawn first
+    expect(dom.querySelectorAll('.doc-chart-side')).toHaveLength(2)
+    expect(dom.querySelector('path')!.classList.contains('doc-chart-side')).toBe(false)
+    const [[, , , , rx, ry]] = arcs(dom) as [number[]]
+    expect(ry! / rx!).toBeCloseTo(0.5)
+    expect(draw({ ...pie, explosionPct: 20 }).querySelectorAll('.doc-chart-side')).toHaveLength(10)
+    expect(draw({ ...pie, tilt: undefined }).querySelector('.doc-chart-side')).toBeNull()
+    // turned a quarter, the first slice starts on the right
+    const [[cx, cy, x, y]] = arcs(draw({ ...pie, tilt: undefined, sliceStart: 90 })) as [number[]]
+    expect(x! - cx!).toBeGreaterThan(50)
+    expect(y).toBeCloseTo(cy!)
+  })
+
   it('stacks stacked line series on the running total', () => {
     const dom = draw({
       partPath: 'word/charts/chart1.xml',

@@ -226,6 +226,7 @@ export function parseChartPartXml(
     ...(radarStyle ? { radarStyle } : {}),
     ...(holePct > 0 ? { holePct } : {}),
     ...(explosionPct ? { explosionPct } : {}),
+    ...(kind === 'pie' ? pieView(plot, view) : {}),
     ...(dataLabels ? { dataLabels } : {}),
     ...(legendPos ? { legendPos } : { noLegend: true }),
     ...(legendProps.fontPt !== undefined ? { legendFontPt: legendProps.fontPt } : {}),
@@ -271,6 +272,16 @@ function depthOf(view: XNode, plot: XNode): NonNullable<ChartDisplay['depth']> {
     100
   const gap = Math.min(Math.max(numberOf(plot, 'c:gapDepth') ?? 150, 0), 500) / 100
   return { x: slant('c:rotY', 20), y: slant('c:rotX', 15), gap }
+}
+
+function pieView(plot: XNode, view: XNode | undefined) {
+  const solid = nameOf(plot) === 'c:pie3DChart'
+  const start = solid ? view && numberOf(view, 'c:rotY') : numberOf(plot, 'c:firstSliceAng')
+  return {
+    ...(start ? { sliceStart: ((start % 360) + 360) % 360 } : {}),
+    // Word's own 3-D pies are looked at from 30 degrees
+    ...(solid ? { tilt: Math.min(Math.max((view && numberOf(view, 'c:rotX')) ?? 30, 5), 90) } : {}),
+  }
 }
 
 /** a part's own place from the chart's corner, when the file gives one */
