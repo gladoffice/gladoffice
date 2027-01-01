@@ -22,7 +22,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
-    "lucide": "^1.48.0",
+    "lucide": "^1.98.0",
     "svelte": "^5.64.0"
   },
   "devDependencies": {

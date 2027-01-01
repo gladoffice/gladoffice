@@ -179,7 +179,7 @@
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
-    "lucide": "^1.48.0"
+    "lucide": "^1.98.0"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }
