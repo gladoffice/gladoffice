@@ -139,19 +139,22 @@ export function hfShapeDrawing(
         : ''
     return `<g transform="translate(${px(x)} ${px(y)})${turn}">${body}</g>`
   }
+  const extent = /<wp:extent\b[^>]*>/.exec(drawing)?.[0] ?? ''
+  const [w, h] = ['cx', 'cy'].map((n) => Number(new RegExp(`\\b${n}="(\\d+)"`).exec(extent)?.[1]))
+  if (w === undefined || h === undefined || !(w + h > 0)) return null
   let body: string
   try {
     const data = (xmlParser.parse(xml) as XNode[])[0]!
-    // a shape alone stands at the corner of its drawing, whatever its a:off says
+    // a shape alone stands at the corner of its drawing, whatever its a:off says, and is as large
+    // as the drawing when it has no size of its own
+    const alone = (b: Box): Box => ({ ...(b.w || b.h ? b : { w, h }), x: 0, y: 0 })
     body = childrenOf(data)
-      .map((c) => draw(c, (b) => (nameOf(c) === 'wps:wsp' ? { ...b, x: 0, y: 0 } : b)))
+      .map((c) => draw(c, nameOf(c) === 'wps:wsp' ? alone : (b) => b))
       .join('')
   } catch {
     return null
   }
-  const extent = /<wp:extent\b[^>]*>/.exec(drawing)?.[0] ?? ''
-  const [w, h] = ['cx', 'cy'].map((n) => Number(new RegExp(`\\b${n}="(\\d+)"`).exec(extent)?.[1]))
-  if (!body || w === undefined || h === undefined || !(w + h > 0)) return null
+  if (!body) return null
   const view = `${-pad} ${-pad} ${px(w) + 2 * pad} ${px(h) + 2 * pad}`
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}">${body}</svg>`
   return { dataUrl: `data:image/svg+xml,${encodeURIComponent(svg)}`, pad }

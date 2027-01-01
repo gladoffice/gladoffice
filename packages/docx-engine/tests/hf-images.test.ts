@@ -677,6 +677,28 @@ describe('header/footer VML shapes and watermarks', () => {
     expect(await imagesOf(band + shape('cloud', '', 'cx="95250" cy="95250"', ''))).toEqual([])
   })
 
+  it('an inline rectangle of a header is drawn beside its VML twin, also without a size of its own', async () => {
+    const drawing = (xfrm: string, twin: string) =>
+      '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' +
+      ' xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"' +
+      ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"' +
+      ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:v="urn:schemas-microsoft-com:vml"' +
+      ' xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
+      '<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:inline>' +
+      '<wp:extent cx="952500" cy="952500"/><a:graphic><a:graphicData uri="shape"><wps:wsp><wps:spPr>' +
+      `${xfrm}<a:prstGeom prst="rect"/><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></wps:spPr>` +
+      '</wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice>' +
+      `<mc:Fallback>${twin}</mc:Fallback></mc:AlternateContent></w:r></w:p></w:hdr>`
+    const own = '<a:xfrm><a:off x="0" y="0"/><a:ext cx="952500" cy="952500"/></a:xfrm>'
+    const twin = '<w:pict><v:rect style="width:75pt;height:75pt" fillcolor="red"/></w:pict>'
+    for (const xml of [drawing(own, twin), drawing('', '')]) {
+      const { headerImages } = await parseDocx(await buildHeaderLogoDocx(xml))
+      expect(headerImages).toHaveLength(1)
+      expect(headerImages![0]).toMatchObject({ widthPx: 100, heightPx: 100 })
+      expect(decodeURIComponent(headerImages![0]!.dataUrl)).toContain('d="M0 0H100V100H0Z"')
+    }
+  })
+
   it('a line of a header is drawn from its ends, a connector from its box', async () => {
     const lineOf = async (shape: string) => {
       const doc = await parseDocx(

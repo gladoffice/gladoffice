@@ -7576,7 +7576,12 @@ async function hfImages(
   const twinDraws = (at: number): boolean => {
     const ac = acs[acAt(at)]
     const pict = ac && /<w:pict[\s>][\s\S]*?<\/w:pict>/.exec(partXml.slice(ac.fbStart, ac.fbEnd))
-    return !!pict && !!(hfVmlLine(pict[0]) ?? vmlShapeSvg(pict[0]))
+    // an inline one is not read below
+    return (
+      !!pict &&
+      /position:\s*absolute/.test(pict[0]) &&
+      !!(hfVmlLine(pict[0]) ?? vmlShapeSvg(pict[0]))
+    )
   }
   const out: HfImage[] = []
   const zOf = new Map<HfImage, number>()
@@ -8891,6 +8896,7 @@ function hfParagraphs(
     styles,
     ranges: textBookmarks(partXml),
     hfTextboxIndices: new Map(textboxes.map((node, i) => [node, i])),
+    vmlShapeTypes: vmlShapeTypeTable(partXml),
     xmlSpacePreserve: attrsOf(root)['xml:space'] === 'preserve',
     ...(resolver ? { resolver } : {}),
   } as unknown as BuildContext
@@ -9413,7 +9419,7 @@ export function textboxParagraphs(pNode: XNode, ctx: BuildContext): HfParagraph[
       /position:\s*absolute/.test(attrsOf(node)['style'] ?? '')
     ) {
       next = hfTextBoxOfVml(node)
-      paintVmlHfBox(next, node, pNode)
+      paintVmlHfBox(next, node, ctx.vmlShapeTypes)
     } else if (box && name === 'wps:bodyPr') {
       readBodyPr(node, box)
     } else if (box && name === 'v:textbox') {

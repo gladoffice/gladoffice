@@ -142,6 +142,10 @@ describe('footer content inside a VML textbox', () => {
     const filled = await boxOf(vml('stroked="f"', 'fillcolor="#ff0000"'))
     expect([filled.fill?.toUpperCase(), filled.borderColor]).toEqual(['FF0000', undefined])
     expect((await boxOf(vml('filled="f"', 'fillcolor="#ff0000"'))).fill).toBeUndefined()
+    // Word writes a v:shapetype once, with the first shape of the part that uses it
+    const [type, shapeOfIt] = vml('fillcolor="#ff0000" stroked="f"', '').split('/>')
+    const typed = await boxOf(`${type}/></w:pict></w:r></w:p><w:p><w:r><w:pict>${shapeOfIt}`)
+    expect([typed.fill?.toUpperCase(), typed.borderColor]).toEqual(['FF0000', undefined])
   })
 
   it('an empty decorative textbox still contributes no footer paragraphs', async () => {

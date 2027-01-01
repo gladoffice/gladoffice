@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The fill and outline of a header or footer text box (docs/spec/docs-word-fidelity.md, 12)
 import { colorNodeHex, gradFillApproxHex, solidFillAlpha } from '../parse-drawing-geometry'
-import { collectNodes } from '../parse-props'
 import { vmlColorHex } from '../parse-vml'
 import type { HfTextBox, ThemeColors } from '../types'
 import { attrsOf, findChild, nameOf, type XNode } from '../xml-utils'
@@ -35,11 +34,13 @@ export function paintHfBox(box: HfTextBox, anchor: XNode, theme?: ThemeColors | 
 }
 
 /** the same of a VML shape, which takes what it does not say from its v:shapetype */
-export function paintVmlHfBox(box: HfTextBox, shape: XNode, part: XNode): void {
-  const types: XNode[] = []
-  collectNodes([part], 'v:shapetype', types)
+export function paintVmlHfBox(
+  box: HfTextBox,
+  shape: XNode,
+  types?: ReadonlyMap<string, Record<string, string>>,
+): void {
   const own = attrsOf(shape)
-  const type = types.map(attrsOf).find((a) => `#${a['id']}` === own['type'])
+  const type = types?.get(own['type']?.slice(1) ?? '')
   const off = (name: string) => /^(f|false|0)$/i.test(own[name] ?? type?.[name] ?? '')
   const fillOff = /^(f|false|0)$/i.test(attrsOf(findChild(shape, 'v:fill') ?? {})['on'] ?? '')
   const fill = vmlColorHex(own['fillcolor'] ?? type?.['fillcolor'])
