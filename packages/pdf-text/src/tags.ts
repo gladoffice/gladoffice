@@ -4,6 +4,7 @@
  * walks, over the words `drawWords` draws and the page picture under them. What no element
  * claims is an artifact.
  */
+import { isLanguageTag } from '@gladoffice/gladformat/metadata'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
   PDFDict,
@@ -26,6 +27,7 @@ import {
   popGraphicsState,
   pushGraphicsState,
   rectangle,
+  utf8Encode,
 } from 'pdf-lib'
 import type { Rect } from './words'
 
@@ -220,16 +222,14 @@ export class PdfTags {
     if (!title?.trim()) return
     this.pdf.setTitle(title, { showInWindowTitleBar: true })
     const marked =
-      complete && LANGUAGE.test(lang ?? '') && meetsUa(this.elements.keys()) && this.linksTagged()
-    const data = new TextEncoder().encode(xmp(title, marked))
+      complete && isLanguageTag(lang ?? '') && meetsUa(this.elements.keys()) && this.linksTagged()
+    const data = utf8Encode(xmp(title, marked), false)
     const stream = context.stream(data, { Type: 'Metadata', Subtype: 'XML' })
     catalog.set(PDFName.of('Metadata'), context.register(stream))
   }
 }
 
 const PARENT = PDFName.of('StructParent')
-/** a language tag as PDF takes it (RFC 3066) */
-const LANGUAGE = /^[a-z]{1,8}(-[a-z\d]{1,8})*$/i
 
 /** What the file says of itself (ISO 14289-1, 5 and 7.1). */
 const xmp = (title: string, marked: boolean) =>
@@ -260,8 +260,11 @@ function meetsUa(tags: Iterable<PdfTag | null>): boolean {
     if (heading > level + 1) return false
     level = heading || level
     if (/^(?:Figure|Formula)$/.test(tag.role) && !tag.alt?.trim() && !tag.actualText) return false
-    if (tag.role === 'Table' && !fillsGrid(under(tag).map(under))) return false
-    return (!tag.lang || LANGUAGE.test(tag.lang)) && under(tag).every(meets)
+    if (tag.role === 'Table') {
+      const rows = under(tag).map(under)
+      if (!rows[0]?.every((cell) => cell.header) || !fillsGrid(rows)) return false
+    }
+    return (!tag.lang || isLanguageTag(tag.lang)) && under(tag).every(meets)
   }
   return under(null).every(meets)
 }

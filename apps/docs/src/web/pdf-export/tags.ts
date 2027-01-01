@@ -29,6 +29,9 @@ const FIGURE = `img, ${DRAWING}`
 const DECORATIVE = '[data-decorative]'
 const HOLDS_BLOCKS = new Set(['TD', 'TH', 'Note'])
 
+/** a table's cell in a text box, a header or a footer, drawn without a table to tag */
+const DRAWN_CELL = '.page-hf-cell'
+
 /** A cell of one paragraph is that paragraph: one element, not two, for most cells of a table. */
 const inPlainCell = (block: Element) =>
   !!block.closest('td, th')?.matches(':has(> :only-child)') &&
@@ -110,9 +113,12 @@ export class SheetTags {
     const range = copy.ownerDocument.createRange()
     /** the part of the picture under `element` (or a text in it), when the sheet shows it */
     const inPicture = (tag: PdfTag, element: Element, rects: Iterable<DOMRect>) => {
-      const shown = [...rects].filter((rect) => lineShows(element, rect, copy))
+      const boxes = [...rects]
+      const shown = boxes.filter((rect) => lineShows(element, rect, copy))
       const picture = shown.length ? shownBox(element, shown, copy) : undefined
       if (picture) runs.push({ tag, picture })
+      else if (tag.role === 'Figure' || tag.role === 'Formula')
+        this.complete &&= !shownBox(element, boxes, copy)
     }
     const text = (node: Text) => {
       const element = node.parentElement!
@@ -138,6 +144,7 @@ export class SheetTags {
       if (last?.tag !== tag || last.picture) runs.push({ tag })
       runOf[index] = runs.length - 1
     }
+    this.complete &&= !copy.querySelector(DRAWN_CELL)
     for (const body of copy.querySelectorAll(BODY)) {
       if (body.closest(REPEATED) || body.parentElement!.closest(BODY)) continue
       const walker = copy.ownerDocument.createTreeWalker(
@@ -164,7 +171,7 @@ export class SheetTags {
             runs.push({ tag: this.tagOf(cell)!, empty: true })
         } else if (isWordlessShape(node as Element)) {
           const shape = node as Element
-          this.complete &&= !lineShows(shape, shape.getBoundingClientRect(), copy)
+          this.complete &&= !shownBox(shape, [shape.getBoundingClientRect()], copy)
         }
       }
     }

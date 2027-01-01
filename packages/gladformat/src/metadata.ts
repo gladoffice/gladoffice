@@ -54,7 +54,12 @@ const LONG = new Set<MetadataField>(['description', 'licenseText'])
 export const AUTHOR_KEYS: ReadonlySet<string> = new Set(['name', 'role'])
 /** a name from a growing list (docs/format/README.md) */
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/
-const LANGUAGE_TAG = /^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/
+/**
+ * BCP 47's parts in their order: language, script, region, variants, extensions, private use. A
+ * second language part (`zh-yue`) only after those that have one, or `en-USA` would be a tag.
+ */
+const LANGUAGE_TAG =
+  /^(?:(?:(?:ar|kok|lv|ms|sgn|sw|uz|zh)-[A-Za-z]{3}|[A-Za-z]{2,3}|[A-Za-z]{5,8})(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*(?:-[0-9A-WYZa-wyz](?:-[A-Za-z0-9]{2,8})+)*(?:-[xX](?:-[A-Za-z0-9]{1,8})+)?|[xX](?:-[A-Za-z0-9]{1,8})+)$/
 const SPDX_ID = /^[A-Za-z0-9.+:-]+$/
 /** characters XML 1.0 cannot hold (Office's core.xml, an SVG's Dublin Core): a value with one is malformed */
 export function unwritable(s: string): boolean {

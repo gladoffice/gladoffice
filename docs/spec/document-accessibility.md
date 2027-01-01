@@ -100,11 +100,13 @@ carries it exactly when all of this holds; nothing in the interface speaks of it
 1. Check Accessibility (part A) finds nothing, `low_contrast` and `link_text` aside, for which PDF/UA has no rule
    (`meetsPdfUa`). So there is a title in Info, a language that the document names, an alternative text or the
    decorative mark on every picture, no fake heading and no table with an unmarked header row.
-2. Nothing that a sheet shows is left without an element (`SheetTags.complete`): a shape without words of its own
-   is in the page picture only, described or not, unless it is decorative.
+2. Nothing that a sheet shows, were it a corner, is left without an element (`SheetTags.complete`): a shape without
+   words of its own is in the page picture only, described or not, unless it is decorative. A table in a text box, a
+   header or a footer is drawn without table tags, so it withholds the mark.
 3. The structure as it is written (`PdfTags`) has a title and a well-formed language, headings that begin at
    level 1 and skip none, an alternative text on each figure and formula (notes too, which the checker does not
-   read), tables whose cells fill their grid without a hole or an overlap, and every link in an element. A link in a
+   read), tables whose first row is all headers and whose cells fill their grid without a hole or an overlap, and
+   every link in an element. A link in a
    header or footer is in none, as those are artifacts.
 4. Every font's widths are its own (docs/spec/fonts.md, Shaping): not so for right-to-left and Indic text in a
    font without an empty zero-width glyph.
@@ -126,6 +128,11 @@ three. Pictures, tables, lists, links, formulas and languages break none.
 | 7.21.5-1   | 25-rtl-arabic-hebrew  | The blank code that carries a mark or a further letter of a ligature is 1 unit wide, not the font's width: PDF.js drops half a ligature at width 0 (`shaped-font.ts`)                                                  |
 | 7.21.3.1-1 | 25-rtl-arabic-hebrew  | The encoding of a shaped font did not name its characters, which ISO 32000-1 requires too. Mended the same day (`a shaped font's encoding names itself and its characters as the font does`); a sample passes the rule |
 
+Second run, 2027-01-01, with the XMP metadata, the notes' `/ID` and the fonts' own widths: of the same ten files only
+01-styles-headings breaks a rule of its content (7.4.2-1, as above). The other nine break none, save 5-1 where the file
+has no mark. As they are, only 22-chinese-typesetting names its language and carries the mark; the others get it, or
+not, once their language is named.
+
 Measured on ten of `fixtures/docs` (2026-12-30): each page the same at 100 dpi, the text and the links the
 same; 0.6 to 5.5 % larger (5 KB for a document of lists, 1.0 % for 38 pages, 2.9 % for a long table);
 reading the tags takes 1 to 37 ms of an export of 2 to 10 s.
@@ -135,7 +142,9 @@ Tests:
 - `packages/pdf-text/tests/tags.test.ts`: the tree, its contents and links in the file
   (`each note has an ID of its own, which leads back to it`, `the title is in the XMP data as it is in the Info`,
   `the PDF/UA mark is only in a file that keeps the rules we can check`)
-- `apps/docs/tests/docs-pdf-tags.test.ts`: `a shape without words that a sheet shows is content without an element`
+- `apps/docs/tests/docs-pdf-tags.test.ts`: `a shape without words that a sheet shows is content without an element`,
+  `what the end of a sheet cuts is missing when its tag is`,
+  `a table that is not tagged as one is missing, in a text box, a header or a footer`
 - `packages/docs-core/tests/accessibility.test.ts`:
   `a document may be marked as PDF/UA with nothing found but link texts and low contrast`
 - `packages/fonts/tests/pdf-text-rtl.test.ts`:

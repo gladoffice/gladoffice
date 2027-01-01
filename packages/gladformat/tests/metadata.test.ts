@@ -133,9 +133,10 @@ describe('common metadata', () => {
       'MIT or Apache-2.0',
     ])
       expect(isSpdxExpression(bad), bad).toBe(false)
-    expect(problems({ language: ['en', 'zh-Hant-TW', 'x-klingon', 'not a tag'] }).out).toEqual([
-      'language[3]',
-    ])
+    const tags = ['en', 'zh-Hant-TW', 'es-419', 'ca-valencia', 'de-CH-1996', 'zh-yue', 'x-klingon']
+    expect(problems({ language: [...tags, 'en-US-u-ca-gregory', 'sr-Latn-x-own'] }).out).toEqual([])
+    for (const bad of ['not a tag', 'en_US', 'en-USA', 'e', 'en-', 'en-GB-US', 'englishtext'])
+      expect(problems({ language: ['en', bad] }).out, bad).toEqual(['language[1]'])
   })
 
   it('names by role, the artist names falling back to every author', () => {

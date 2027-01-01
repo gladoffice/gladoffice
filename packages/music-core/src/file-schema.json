@@ -94,7 +94,7 @@
           "maxItems": 100,
           "items": {
             "type": "string",
-            "pattern": "^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$"
+            "pattern": "^(?:(?:(?:ar|kok|lv|ms|sgn|sw|uz|zh)-[A-Za-z]{3}|[A-Za-z]{2,3}|[A-Za-z]{5,8})(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*(?:-[0-9A-WYZa-wyz](?:-[A-Za-z0-9]{2,8})+)*(?:-[xX](?:-[A-Za-z0-9]{1,8})+)?|[xX](?:-[A-Za-z0-9]{1,8})+)$"
           }
         },
         "transcription": {

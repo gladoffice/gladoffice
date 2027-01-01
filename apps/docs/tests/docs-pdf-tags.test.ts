@@ -10,9 +10,9 @@ afterEach(() => {
 })
 
 /** whether all that a sheet with `content` shows has an element */
-function complete(content: string): boolean {
+function complete(content: string, header = ''): boolean {
   layOut()
-  document.body.innerHTML = `<div class="pv-page" data-rect="0,0,600,800"><div class="pv-content" data-rect="0,0,600,800">${content}</div></div>`
+  document.body.innerHTML = `<div class="pv-page" data-rect="0,0,600,800">${header}<div class="pv-content" data-rect="0,0,600,800">${content}</div></div>`
   const sheet = document.querySelector<HTMLElement>('.pv-page')!
   const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT)
   const texts: Text[] = []
@@ -35,4 +35,18 @@ it('a shape without words that a sheet shows is content without an element', () 
   // what says nothing, or is not on the sheet, is not missing
   expect(complete(shape('', '10,10,50,50', 'data-decorative="1"'))).toBe(true)
   expect(complete(shape('', '900,10,50,50'))).toBe(true)
+})
+
+it('what the end of a sheet cuts is missing when its tag is', () => {
+  expect(complete(shape('', '10,720,50,200'))).toBe(false)
+  expect(complete(shape('<img alt="A lake" data-rect="10,720,50,200">'))).toBe(false)
+  expect(complete(shape('<img alt="A lake" data-rect="10,700,50,150">'))).toBe(true)
+})
+
+it('a table that is not tagged as one is missing, in a text box, a header or a footer', () => {
+  const row = '<div class="page-hf-row"><div class="page-hf-cell">Leeds</div></div>'
+  expect(complete(shape(row))).toBe(false)
+  expect(complete(`<p data-pv-block="0">Words</p>`, `<div class="page-hf">${row}</div>`)).toBe(
+    false,
+  )
 })

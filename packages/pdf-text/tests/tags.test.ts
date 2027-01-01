@@ -179,14 +179,16 @@ it('the PDF/UA mark is only in a file that keeps the rules we can check', async 
       '<pdfuaid:part>1</pdfuaid:part>',
     ) ?? false
   const headings = (...levels: number[]) => levels.map((n): PdfTag => ({ role: `H${n}` }))
-  /** the cells of a table, each as the columns and rows it takes */
+  /** the cells of a table, each as the columns and rows it takes, and an `h` for a header */
   const table = (...rows: string[]) => {
     const parent: PdfTag = { role: 'Table' }
     return rows.flatMap((cells) => {
       const row: PdfTag = { role: 'TR', parent }
       return cells.split(' ').map((cell): PdfTag => {
-        const [colSpan, rowSpan] = cell.split('x').map(Number)
-        return { role: 'TD', parent: row, colSpan: colSpan!, rowSpan: rowSpan! }
+        const [colSpan, rowSpan] = cell.split('x').map((n) => Number.parseInt(n))
+        const header = cell.endsWith('h')
+        const role = header ? 'TH' : 'TD'
+        return { role, parent: row, header, colSpan: colSpan!, rowSpan: rowSpan! }
       })
     })
   }
@@ -203,11 +205,15 @@ it('the PDF/UA mark is only in a file that keeps the rules we can check', async 
   expect(await marked([{ role: 'Formula', alt: '' }])).toBe(false)
   expect(await marked(headings(2))).toBe(false)
   expect(await marked(headings(1, 3))).toBe(false)
+  expect(await marked([figure], { lang: 'en-USA' })).toBe(false)
   // tables whose cells fill their grid, and those with a hole or an overlap
-  expect(await marked(table('1x2 2x1', '1x1 1x1'))).toBe(true)
-  expect(await marked(table('1x1 1x1', '1x1'))).toBe(false)
-  expect(await marked(table('1x1 1x2', '2x1'))).toBe(false)
-  expect(await marked(table('1x2'))).toBe(false)
+  expect(await marked(table('1x2h 2x1h', '1x1 1x1'))).toBe(true)
+  expect(await marked(table('1x1h 1x1h', '1x1'))).toBe(false)
+  expect(await marked(table('1x1h 1x2h', '2x1'))).toBe(false)
+  expect(await marked(table('1x2h'))).toBe(false)
+  // a table whose columns have no names
+  expect(await marked(table('1x1 1x1', '1x1 1x1'))).toBe(false)
+  expect(await marked(table('1x1h 1x1', '1x1 1x1'))).toBe(false)
   // a link that is in no element, as one in a header
   const outside = await PDFDocument.create({ updateMetadata: false })
   const tree = new PdfTags(outside)
