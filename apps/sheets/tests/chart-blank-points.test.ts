@@ -78,8 +78,9 @@ it('keeps smooth line gaps separate and bridges them only for span', () => {
 
 it('draws the scatter linear trendline with Excel equation and R squared', async () => {
   const chart = await fixtureChart('Scatter with linear trendline')
-  // The generated WASM is unchanged; the native import test covers these two fields.
-  const series = { ...chart.series[0]!, trendlineShowEquation: true, trendlineShowRSquared: true }
+  // the native import test covers what the file says of its trendline
+  const trendlines = [{ kind: 'linear', equation: true, rSquared: true }]
+  const series = { ...chart.series[0]!, trendlines }
   const markup = renderToStaticMarkup(
     createElement(ScatterChart, {
       seriesList: [series],
@@ -90,7 +91,7 @@ it('draws the scatter linear trendline with Excel equation and R squared', async
   )
   expect(markup).toContain('y = 0.7266x + 4.0516')
   expect(markup).toContain('R² = 0.9351')
-  const line = markup.match(/<line x1="79.5" y1="([^"]+)" x2="450" y2="([^"]+)"/)
+  const line = markup.match(/<polyline points="79.5,([\d.]+) [^"]* 450,([\d.]+)"/)
   expect(line).not.toBeNull()
   expect(Number(line![1])).toBeCloseTo(233.7226, 3)
   expect(Number(line![2])).toBeCloseTo(91.722, 3)
@@ -100,7 +101,6 @@ it.each([
   [true, false],
   [false, true],
   [false, false],
-  [undefined, undefined],
 ])('honors equation=%s and R squared=%s on a numeric X fit', (equation, squared) => {
   const markup = renderToStaticMarkup(
     createElement(ScatterChart, {
@@ -110,18 +110,17 @@ it.each([
           categories: ['10', '1', '4', '35'],
           values: [19, 1, 7, 999],
           blanks: [3],
-          trendline: 'linear',
-          trendlineShowEquation: equation,
-          trendlineShowRSquared: squared,
+          trendlines: [{ kind: 'linear', equation, rSquared: squared }],
         },
       ],
       xAxis: { min: 0, max: 10, majorGridlines: false },
       valueAxis: { min: 0, max: 20 },
     }),
   )
-  expect(markup).toContain('<line x1="112" y1="268" x2="580" y2="52"')
-  expect(markup.includes('y = 2x - 1')).toBe(equation === true)
-  expect(markup.includes('R² = 1')).toBe(squared === true)
+  const ends = markup.match(/<polyline points="112,([\d.]+) [^"]* 580,([\d.]+)"/)!
+  expect([ends[1], ends[2]].map((y) => Math.round(Number(y)))).toEqual([268, 52])
+  expect(markup.includes('y = 2x - 1')).toBe(equation)
+  expect(markup.includes('R² = 1')).toBe(squared)
 })
 
 it('leaves out a scatter point whose x is no number, and counts the points when none is one', () => {

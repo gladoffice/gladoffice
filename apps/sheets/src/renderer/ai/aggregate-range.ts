@@ -15,6 +15,7 @@ import {
 import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { changesStructure, isSheetRemoved, journalEntriesInRange } from '../edit-journal'
 import { hasMovedCells } from '../file-cells'
+import { computedValue } from '../hidden-zeros'
 import { createRangeAggregator, type RangeAggregate } from './aggregate'
 import type { WorkbookReadContext } from './workbook-readers'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
@@ -435,9 +436,7 @@ export async function aggregateWorkbookRange(
     // Univer (journal edits are always applied there) — backfill like find_cells.
     if (entry.formula && value === null && worksheet) {
       try {
-        value =
-          (worksheet.getRange(formatAddress(entry.row, entry.column)).getValue() as CellScalar) ??
-          null
+        value = computedValue(worksheet.getRange(formatAddress(entry.row, entry.column)))
       } catch {
         /* fail-open: count the cell as empty */
       }

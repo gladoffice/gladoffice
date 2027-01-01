@@ -2,7 +2,12 @@
 // Modified by GladOffice.
 // The edit journal's style bridge: Univer styles to and from neutral cell styles (edit-journal.ts).
 import type { WorkbookStyleEdit } from '../shared/desktop-api'
-import { fillDisplayColor, resolveStyleColor } from '@gladoffice/xlsx-gateway/domain/style-color'
+import {
+  fillDisplayColor,
+  isGradientFill,
+  resolveStyleColor,
+} from '@gladoffice/xlsx-gateway/domain/style-color'
+import { gradientBackground, gradientOf } from './cell-gradient'
 import { INDENT_STEP_PX } from './selection-format'
 import { ooxmlTextRotationToUniver } from './edit-journal'
 
@@ -163,6 +168,9 @@ export function toNeutralStyle(shown: Record<string, unknown>): WorkbookStyleEdi
     }
   }
   if ('bg' in s) {
+    const gradient = gradientOf(s.bg)
+    // `fill` wins over `fillColor`, so a color after a gradient takes it away
+    style.fill = gradient && { gradient }
     if (isColorClear(s.bg)) style.fillColor = null
     else {
       const fillColor = extractRgb(s.bg)
@@ -280,14 +288,16 @@ export function fromNeutralStyle(style: WorkbookStyleEdit): Record<string, unkno
     s.cl = style.fontColor === null ? null : { rgb: resolveStyleColor(style.fontColor) }
   }
   // Univer paints one rgb per cell: theme slots resolve through the default
-  // palette, patterns and gradients show their foreground / first stop.
+  // palette, patterns show their foreground.
   const fill =
     style.fill !== undefined
       ? style.fill === null
         ? null
         : fillDisplayColor(style.fill)
       : style.fillColor
-  if (fill !== undefined) {
+  if (style.fill && isGradientFill(style.fill)) {
+    s.bg = gradientBackground(style.fill.gradient, extractRgb({ rgb: style.fillColor }))
+  } else if (fill !== undefined) {
     // Same empty-rgb sentinel as toUniverStyle: a bare bg: null is stripped
     // by the mutation's removeNull, after which a <col style=> fill composes
     // straight back through the cell the user just cleared.

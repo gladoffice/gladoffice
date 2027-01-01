@@ -29,7 +29,7 @@
     "@gladoffice/templates": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/web": "*",
-    "svelte": "^5.61.1"
+    "svelte": "^5.64.0"
   },
   "devDependencies": {
     "@astrojs/svelte": "9.1.2",
@@ -40,7 +40,7 @@
     "astro": "7.4.7",
     "fflate": "^0.8.3",
     "jsdom": "^28.1.0",
-    "lucide": "^1.48.0",
+    "lucide": "^1.98.0",
     "marked": "^17.0.6",
     "opentype.js": "^2.0.0",
     "svelte-check": "^4.7.6",

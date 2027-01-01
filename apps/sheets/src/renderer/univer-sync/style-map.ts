@@ -10,6 +10,7 @@ import {
   VerticalAlign,
 } from '@univerjs/core'
 import type { WorkbookCellStyle } from '../../shared/desktop-api'
+import { gradientBackground } from '../cell-gradient'
 import { escapeCssLeadingDigit, NO_FILL_STYLE, ooxmlTextRotationToUniver } from '../edit-journal'
 import { INDENT_STEP_PX } from '../selection-format'
 import { cellFontTextStyle } from './cell-text'
@@ -53,7 +54,11 @@ export function toUniverStyle(style: WorkbookCellStyle): IStyleData {
     // missing bg lets a <col style=> fill bleed through explicitly-styled
     // cells (Excel treats each xf as complete, never a merge). See
     // NO_FILL_STYLE for why the sentinel rather than bg: null.
-    ...(style.fillColor ? { bg: { rgb: style.fillColor } } : { bg: { ...NO_FILL_STYLE } }),
+    bg: style.fillGradient
+      ? gradientBackground(style.fillGradient, style.fillColor)
+      : style.fillColor
+        ? { rgb: style.fillColor }
+        : { ...NO_FILL_STYLE },
     ...(style.numberFormat ? { n: { pattern: style.numberFormat } } : {}),
     ...(Object.keys(borders).length > 0 ? { bd: borders } : {}),
     ...(mapHorizontalAlignment(style.horizontalAlignment) === undefined

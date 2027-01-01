@@ -83,6 +83,7 @@ export const CHART_EDIT_FIELDS = [
   'valueAxis',
   'seriesAxis',
   'trendlines',
+  'errorBars',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */

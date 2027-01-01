@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Strumenti',
+  failed: 'Impossibile aprire lo strumento: {error}',
+  copy: 'Copia',
+  copied: 'Copiato',
+  notCopied: 'Il browser non ha consentito la copia.',
+  files: 'File',
+  everyday: 'Uso quotidiano',
+  'short_merge-pdf': 'Unisci PDF',
+  'short_compress-pictures': 'Comprimi immagini',
+  'short_remove-background': 'Rimuovi sfondo',
+  'short_picture-text': 'Estrai testo da un’immagine',
+  'short_recording-text': 'Trascrivi una registrazione',
+  tool_calculator: 'Calcolatrice',
+  tool_qr: 'Codice QR',
+  tool_zones: 'Fusi orari',
+  tool_timer: 'Timer',
+  tool_dates: 'Date',
+  tool_units: 'Unità di misura',
+  tool_text: 'Testo',
+  about_calculator: 'Calcoli, percentuali e prestiti',
+  about_qr: 'Crea o leggi un codice QR',
+  about_zones: 'Lo stesso momento in più città',
+  about_timer: 'Conto alla rovescia e cronometro',
+  about_dates: 'Calendario, festività e calcolo dei giorni',
+  about_units: 'Lunghezza, peso, temperatura e altro',
+  about_text: 'Conta, ordina, ripulisci e confronta',
+} satisfies Record<keyof typeof en, string>

@@ -151,6 +151,7 @@ pub fn read_styles(
                             .is_some_and(|value| value == "1" || value == "true"),
                         font_color: font.color,
                         fill_color: fill.color,
+                        fill_gradient: fill.gradient,
                         font_color_theme: font.color_theme,
                         font_color_tint: font.color_tint,
                         fill_color_theme: fill.theme,
@@ -269,6 +270,10 @@ pub(crate) fn parse_dxf(dxf: Node<'_, '_>, colors: &ColorContext) -> CellStyle {
         justify_last_line: false,
         font_color: font.color,
         fill_color,
+        fill_gradient: dxf
+            .children()
+            .find(|node| node.has_tag_name("fill"))
+            .and_then(|fill| cell_gradient(fill, colors)),
         font_color_theme: None,
         font_color_tint: None,
         fill_color_theme: None,
@@ -386,6 +391,7 @@ pub(crate) struct FillInfo {
     pub(crate) color: Option<String>,
     pub(crate) theme: Option<usize>,
     pub(crate) tint: Option<f64>,
+    pub(crate) gradient: Option<CellGradient>,
 }
 
 pub(crate) fn parse_fill(fill: Node<'_, '_>, colors: &ColorContext) -> FillInfo {
@@ -425,7 +431,12 @@ pub(crate) fn parse_fill(fill: Node<'_, '_>, colors: &ColorContext) -> FillInfo 
         .filter(|_| color.is_some())
         .map(|node| theme_provenance(node, colors))
         .unwrap_or((None, None));
-    FillInfo { color, theme, tint }
+    FillInfo {
+        color,
+        theme,
+        tint,
+        gradient: None,
+    }
 }
 
 /// The cell style model carries one flat color, so a gradientFill is
@@ -457,6 +468,7 @@ pub(crate) fn parse_gradient_fill(fill: Node<'_, '_>, colors: &ColorContext) -> 
     };
     FillInfo {
         color: mix_hex(first, last),
+        gradient: cell_gradient(fill, colors),
         ..FillInfo::default()
     }
 }

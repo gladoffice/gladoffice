@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  views: 'Tindakan',
+  edit: 'Hitung dan ubah',
+  compare: 'Bandingkan',
+  text: 'Teks',
+  textHint: 'Ketik atau tempel teks',
+  failed: 'Tindakan ini gagal: {error}',
+
+  words: 'Kata',
+  characters: 'Karakter',
+  charactersNoSpaces: 'Tanpa spasi',
+  sentences: 'Kalimat',
+  paragraphs: 'Paragraf',
+  lines: 'Baris',
+  reading: 'Waktu baca',
+
+  case: 'Kapitalisasi',
+  upper: 'HURUF KAPITAL',
+  lower: 'huruf kecil',
+  title: 'Kapital di Awal Kata',
+  sentence: 'Kapital di awal kalimat',
+  sortUp: 'Urutkan A ke Z',
+  sortDown: 'Urutkan Z ke A',
+  duplicates: 'Hapus baris duplikat',
+  empty: 'Hapus baris kosong',
+  trim: 'Pangkas spasi',
+  undo: 'Urungkan',
+  noChange: 'Tidak ada yang perlu diubah',
+
+  before: 'Sebelum',
+  after: 'Sesudah',
+  compareHint: 'Masukkan teks di kedua kolom untuk melihat perbedaannya.',
+  same: 'Kedua teks sama.',
+  differences: 'Perbedaan',
+  linesChanged: 'Baris diubah: {count}',
+  linesRemoved: 'Baris dihapus: {count}',
+  linesAdded: 'Baris ditambahkan: {count}',
+  removed: 'Dihapus',
+  added: 'Ditambahkan',
+  showUnchanged: 'Tampilkan baris tanpa perubahan ({count})',
+  showMore: 'Tampilkan lebih banyak',
+} satisfies Record<keyof typeof en, string>

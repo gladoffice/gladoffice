@@ -164,7 +164,7 @@ birthday words. Only CC0 or public-domain score material ships.
 
 ### Music editor: VexFlow, Bravura and tonal
 
-The music editor (`apps/music`) draws notation with VexFlow 5.0.0
+The music editor (`apps/music`) draws notation with VexFlow 5.12.0
 (https://github.com/vexflow/vexflow, MIT, Copyright (c) 2010 Mohit Muthanna Cheppudira and
 the VexFlow authors), imported from its `vexflow/core` entry, which bundles no fonts. Its
 music font is Bravura 1.392 (https://github.com/steinbergmedia/bravura), Copyright (c)
@@ -508,6 +508,16 @@ contributors, with the Alliance for Open Media Patent License 1.0), unmodified C
 listed with their full licences in the desktop's native notices
 (`docs/spec/desktop-native-notices.md`).
 
+### QR codes
+
+The QR code tool and the Design editor make QR codes (`packages/tools-core`) with
+qrcode-generator 1.5.2 (https://github.com/kazuhikoarase/qrcode-generator, MIT, Copyright (c)
+2009 Kazuhiko Arase). The tool reads them with zxing-wasm 3.1.9
+(https://github.com/Sec-ant/zxing-wasm, MIT, Copyright (c) 2023 Ze-Zheng Wu), a WebAssembly
+build of ZXing-C++ 3.2.2 (https://github.com/zxing-cpp/zxing-cpp, Apache License 2.0) with
+stb_image (https://github.com/nothings/stb, MIT or public domain), unmodified, served from our
+own origin and loaded only when a code is read.
+
 ### SVG editor boolean operations
 
 The SVG editor (`apps/svg`) combines shapes (union, subtract, intersect, exclude) with
@@ -752,6 +762,16 @@ in the third-party notices.
 
 ## Data
 
+### Public holidays
+
+The Dates tool's public holidays (`packages/tools-core/src/holidays/data`) are made from
+python-holidays 0.111 (https://github.com/vacanza/holidays), Copyright (c) Vacanza Team and
+individual contributors, dr-prodigy and ryanss, under the MIT License, by the generator of AHCal,
+Copyright (c) 2026 AHCal contributors, also under the MIT License. Mainland China's days off and
+make-up working days are those of the notices of the General Office of the State Council. English
+names of states and provinces are from Unicode CLDR 47, under the Unicode License V3. The full
+texts are in the third-party notices. What was changed: ASSET-MODIFICATIONS.md.
+
 ### Windows time zone names
 
 The Calendar viewer (`packages/viewer-calendar/src/windows-zones.json`) maps Windows time zone
@@ -761,6 +781,15 @@ Copyright © 1991-2013 Unicode, Inc., under the Unicode License V3, whose full t
 third-party notices. `tools/windows-zones.mjs` extracts the rows; the names are unchanged.
 Other components under the Unicode License, such as the Unicode Character Database tables
 inside HarfBuzz, are listed with it in the third-party notices.
+
+### Time zones and their cities
+
+Tools › Time zones (`packages/tools-core/src/zones/places.json` and `cities/*.json`) names the time
+zones, their countries and their cities in the interface languages with data taken from Unicode
+CLDR 49.1 (https://github.com/unicode-org/cldr-json, the packages `cldr-bcp47`, `cldr-core` and
+`cldr-dates-full`), Copyright © 2001–2026 Unicode, Inc., under the Unicode License V3, whose full
+text is in the third-party notices. `packages/tools-core/tools/zone-places.mjs` extracts them; the
+names are unchanged.
 
 ### Microsoft PowerPoint built-in table style XML
 

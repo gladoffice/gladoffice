@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { lazyStrings } from '@gladoffice/i18n/lazy-strings'
-import type { CityNames } from '../cities'
+import type { CityNames } from '@gladoffice/geo/cities'
 
 /**
  * A language's names for the globe's places (fly-through/space/places.ts), English name → local

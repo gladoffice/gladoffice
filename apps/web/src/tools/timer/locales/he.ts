@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  countdown: 'ספירה לאחור',
+  stopwatch: 'שעון עצר',
+  timer: 'טיימר',
+  hours: 'שעות',
+  minutes: 'דקות',
+  seconds: 'שניות',
+  start: 'התחלה',
+  pause: 'השהיה',
+  goOn: 'המשך',
+  startOver: 'התחלה מחדש',
+  moreTime: 'הוספת {time}',
+  stopSound: 'הפסקת הצליל',
+  remove: 'הסרת הטיימר הזה',
+  endsAt: 'מסתיים ב־{time}',
+  paused: 'מושהה',
+  over: 'הזמן נגמר',
+  sound: 'צליל בסיום',
+  notification: 'התראה בסיום',
+  notificationBlocked: 'ההתראות של GladOffice כבויות. אפשר לאפשר אותן בהגדרות הדפדפן או המחשב.',
+  fullScreen: 'מסך מלא',
+  leaveFullScreen: 'יציאה ממסך מלא',
+  stop: 'עצירה',
+  lap: 'הקפה',
+  laps: 'הקפות',
+  lapTime: 'זמן',
+  total: 'סך הכול',
+  reset: 'איפוס',
+} satisfies Record<keyof typeof en, string>

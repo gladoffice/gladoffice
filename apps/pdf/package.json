@@ -49,12 +49,12 @@
     "dompurify": "3.5.2",
     "fflate": "^0.8.3",
     "html2canvas": "1.4.1",
-    "lucide": "^1.48.0",
+    "lucide": "^1.98.0",
     "marked": "^17.0.6",
     "node-forge": "^1.4.0",
     "pkijs": "3.4.1",
     "quickjs-emscripten-core": "0.32.0",
-    "svelte": "^5.61.1",
+    "svelte": "^5.64.0",
     "@gladoffice/ai-web": "*"
   },
   "devDependencies": {

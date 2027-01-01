@@ -92,6 +92,7 @@
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
     "./sound-output": "./src/sound-output.ts",
+    "./keep-awake": "./src/keep-awake.ts",
     "./local-pref": "./src/local-pref.ts",
     "./ai-makes": "./src/ai-makes.ts",
     "./region": "./src/region.ts",
@@ -141,7 +142,7 @@
   "devDependencies": {
     "typescript": "~6.0.3",
     "vitest": "^4.1.12",
-    "fake-indexeddb": "^6.2.4",
+    "fake-indexeddb": "^6.2.9",
     "@playwright/test": "^1.61.1",
     "jsdom": "^30.1.2",
     "vite": "^7.3.7"

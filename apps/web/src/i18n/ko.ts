@@ -386,6 +386,8 @@ export default {
   untitled_web: '제목 없는 웹사이트',
   label_content: '웹사이트 콘텐츠',
   description_content: '글 쓰기, 이미지 바꾸기, Word 파일 가져오기, 내 웹사이트에 게시하기',
+  label_tools: '도구',
+  description_tools: '일괄 변환, 계산기, QR 코드, 달력, 시간 도구 등',
   label_movie: '동영상',
   action_movie: '새 동영상',
   description_movie: '타임라인과 사운드를 갖춘 애니메이션 및 모션 그래픽 동영상',

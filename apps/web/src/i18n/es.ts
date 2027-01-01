@@ -395,6 +395,9 @@ export default {
   label_content: 'Contenido del sitio web',
   description_content:
     'Escribir artículos, cambiar imágenes, importar archivos de Word y publicar en su sitio web',
+  label_tools: 'Herramientas',
+  description_tools:
+    'Conversión por lotes, calculadora, códigos QR, calendario, utilidades de fecha y hora, entre otras',
   label_movie: 'Vídeo',
   action_movie: 'Nuevo vídeo',
   description_movie: 'Vídeos animados y motion graphics, con línea de tiempo y sonido',

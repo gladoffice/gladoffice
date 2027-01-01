@@ -2014,12 +2014,61 @@ the Excel 2007 beta`.
       (`onSecondaryAxis`) are measured by that axis, whose values stand at the right; the longest
       series says how many categories there are. Its
       series take no edit of their own ranges, as before. A stock chart with columns of volume still
-      shows all series as columns; surface, bubble and bar-of-pie charts show as columns.
+      shows all series as columns; surface and bar-of-pie charts show as columns.
       Acceptance: Rust `a_stock_chart_tells_its_kind_and_what_joins_its_series`; Sheets
       `a stock chart draws each day from its highest to its lowest value, and its body from open to close`
       (`chart-range-marks.test.ts`), `a day without its opening price has no body`, `the marks of one plot pass over the series of another`,
       `the lines and the marks of a plot on the second axis are measured by that axis`,
       `a day the first series has no value for keeps its line`.
+    - **Error bars (2027-01-01):** `c:errBars` of a column, bar, line, stock or scatter series are
+      drawn as Excel 2024 draws them (compared with its PDFs of 12 workbooks): a fixed amount, a
+      percentage of the value, the standard error, or the amounts the file gives (one amount
+      stands for every point; a point past the last has no bar), each from its point; standard
+      deviations from the mean of the series. They reach over the largest value when the axis
+      finds its end, and stop at the axis. Amounts that name cells follow the cells, also when
+      the file stored none. Not drawn: on stacked series, where no workbook of the corpus has them,
+      and amounts in two or more ranges stay those of the file.
+      `editChart` has `errorBars` (sheets-agent.md, Chart axes). A change to a kind of chart that
+      holds neither these nor trendlines (pie, doughnut, area) drops those asked for before; Undo
+      brings them back. Acceptance: `a kind of chart without error bars and trendlines drops those
+asked for before` (`edit-journal.test.ts`), `a chart is redrawn once when its %s alone change`
+      (`chart-formula-results.test.ts`), Rust
+      `error_bars_and_trendlines_are_read`; Sheets (`chart-error-bars.test.ts`)
+      `error bars are as long as Excel draws them`,
+      `standard deviations stand on the mean, and one amount is every point’s`,
+      `scatter and bar charts draw error bars along their value axis`,
+      `the axis reaches over the error bars`, `amounts from cells move with their cells`,
+      `a long series is drawn with its error bars, trendline and bubbles`.
+    - **Trendlines (2027-01-01):** every `c:trendline` of a column, bar, line or scatter series is
+      drawn: linear, exponential, logarithmic, power, polynomial (order 2 to 6) and the moving
+      average, with the file's color, width and dash, its forecast (`forward`, `backward`) as far as
+      the plot reaches, a fixed intercept, and the equation and R² Excel writes (compared with its
+      PDFs of 8 workbooks; only the linear one was drawn before). The equation leaves out a term
+      only when it adds nothing at the x of the data, and a level line has an R² of 0 unless it
+      goes through every point. Categories count from 1. Not
+      drawn: on stacked series and on the line series of a combo chart; a trendline's entry in the
+      legend, its arrowheads, and a label moved or formatted by hand. The axis does not grow for a
+      forecast. `editChart` has `trendlines` (sheets-agent.md, Chart axes). Acceptance: Rust
+      `error_bars_and_trendlines_are_read`; Sheets (`chart-trendlines.test.ts`)
+      `a polynomial trendline has the equation Excel writes`,
+      `a polynomial over dates goes through its points`,
+      `the equation over close dates has the terms that count there, and only those`,
+      `a level line explains nothing of values that differ`,
+      `a moving average begins at the point that fills its period`,
+      `exponential, logarithmic and power trendlines are fitted as Excel fits them`,
+      `a trendline wears the color and the dash of the file and stays in the plot`.
+    - **Bubble charts (2027-01-01):** `c:bubbleChart` is its own kind (`bubbleChart` in the chart's
+      types, `bubbles` of a series) and drawn on two value axes; it was columns. The largest bubble
+      of all series is a quarter as wide as the plot is high, times the chart's scale, the others
+      by their area (or width, `sizeRepresents`); a size of 0 or less has none, and the axes reach
+      around the bubbles. Sizes that name cells follow the cells. Series take no edit of their own
+      ranges, and a copy of the chart within the editor is a column chart, as before; the
+      file's own chart is kept as it is. Bubbles with a 3-D look are flat; `showNegBubbles` and size labels are
+      not shown. Acceptance: Rust `a_bubble_chart_tells_the_sizes_of_its_points`; Sheets
+      (`chart-bubbles.test.ts`)
+      `the largest bubble of all series is a quarter of the plot, the others by their area`,
+      `the scale of the chart, sizes as widths and sizes of no bubble are kept`,
+      `points without x values are counted, and the sizes follow their cells`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge
@@ -3574,6 +3623,28 @@ one cell, by its column in place`, `sorts every selected row where the first is 
   `patches/@univerjs%2Fcore@0.25.1.patch`. Acceptance (`undo-depth.test.ts`): `Undo goes back 100
 steps, not further`, `of steps that write many cells, the newest 20 stay and older ones while
 they are small`.
+- **Gradient fills (2027-01-01):** a cell's linear gradient fill (`gradientFill`, also of a
+  conditional format) is painted as Excel does, along its angle and over the whole of a merged
+  cell, in the grid, in print and in a PDF; it was the middle color alone. The style's background
+  carries the gradient beside that flat color (`cell-gradient.ts`), so a copy, a fill, Undo and the
+  format painter take it along, a color put on the cell replaces it, and `formatRange`'s `fill`
+  (the assistant and the CLI) shows and saves the gradient it was given, a theme color in it as
+  one (`a theme color of a gradient is shown as its color and saved as the theme color`). Filters by color and the
+  Fill Color button know the flat color. A gradient from the corners or the middle
+  (`type="path"`, in no workbook of the corpus) still shows its flat color and is kept. Tests:
+  `apps/sheets/tests/cell-gradient.test.ts` (`a gradient fill prints from its first color to its
+last`, `a formatted or copied gradient is saved as one, and a color after it replaces it`, `the grid
+paints a gradient along its angle over the whole of a merged cell`), Rust
+  `a_gradient_fill_keeps_its_stops_and_direction`.
+- **Zeros a sheet hides (2027-01-01):** a sheet with Excel's "Show a zero in cells that have zero
+  value" off (`sheetView/@showZeros="0"`) shows every number that is 0 as a blank cell, whatever
+  its number format, in the grid, in print and in a PDF; the cell keeps its 0 for the formula bar,
+  formulas and charts, and the sheet and its copies keep the setting in the file. There is no
+  control for it, so the assistant and the CLI have no op either; the sheet report tells it
+  (`showZeros: false`). `hidden-zeros.ts`. Tests: `apps/sheets/tests/hidden-zeros.test.ts` (`a
+sheet that hides zeros shows their cells blank in the grid and in print`, `other sheets show their
+zeros`, `a copy of a sheet that hides zeros hides them too`), Rust
+  `a_sheet_tells_that_it_hides_zeros`.
 - **Open where the file was saved (2027-01-01):** a workbook opens as Excel opens it: on its
   active sheet, with every sheet's saved active cell selected and its view scrolled to where it
   was left. The reader gives both as the sheet's `savedView`, left out at A1
@@ -4340,8 +4411,23 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
   rules of that kind on both sheets. It omits the original of a transferred format so the
   cut cannot send it again (`table-paste.test.ts`,
   `a cut after a copy saves each part once and drops a format reading the old sheet`).
-  - What the grid cannot show stays without a list of kinds: "contains" without its text, the rules
-    of the extension list. The dialog does not name them, and "Clear rules" leaves them.
+  - What the grid cannot show stays without a list of kinds: "contains" without its text, a data bar
+    of the extension list that no rule names. The dialog does not name them, and "Clear rules"
+    leaves them.
+  - **Rules of the extension list alone (2027-01-01):** Excel writes a rule that reads another
+    sheet, an icon set newer than 2007's (stars, triangles, boxes) and one with icons put together
+    by hand only there. The engine reads each one no `cfRule` names (`glad/cf_extension.rs`), after
+    the sheet's own, with the style it has beside it (`dxf`) and its `icons`; the save counts them
+    in the same order. They are shown and listed in the dialog and by the CLI's and MCP's `read`, stay in
+    the list when nobody edits them, and leave it when deleted; the last one takes the list along.
+    An edited one becomes an ordinary rule, without the borders and number format of its style; an
+    icon set Excel's 2007 form has no name for keeps what the file had and is named in the notice.
+    Acceptance: Rust `a_format_of_the_extension_list_alone_comes_after_those_of_the_sheet`;
+    Sheets (`format-extension.test.ts`)
+    `is shown with the style it has beside it, and a set of icons with its own`,
+    `stays as the file has it beside a new one and inserted rows`,
+    `goes out of the list when it is deleted, and the last one takes the list along`,
+    `is an ordinary one in its place once it is edited`.
   - A date rule ("last week", `timePeriod`) is shown by the formula Excel writes beside it, and the
     dialog has it as a formula; unedited it stays the file's
     (`a date rule is shown by its own formula and saved as it was`). Over more than 20,000 cells
@@ -4366,7 +4452,9 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
     border, direction, axis, automatic limits and all else stay the file's. Where a move splits a
     rule in the file, `moveSheetParts` gives the second pair an id of its own; when the grid has
     that rule whole and it is edited or resized, the first pair stands for all. A bar that is
-    deleted or becomes another kind of rule takes its part along. Known limit: a bar pasted or
+    deleted or becomes another kind of rule takes its part along, found by its id alone, whatever
+    prefix or attributes that has (`file-formats.test.ts`, `a deleted data bar leaves the other
+rules of its range, however its id is written`). Known limit: a bar pasted or
     moved to another sheet is a new one there, with what the grid knows of it; the border,
     direction and axis are Excel's own. On the same sheet,
     `both parts keep Excel settings when rows split an edited formula limit`. Acceptance

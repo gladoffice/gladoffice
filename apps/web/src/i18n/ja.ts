@@ -393,6 +393,8 @@ export default {
   label_content: 'ウェブサイトのコンテンツ',
   description_content:
     '記事の作成、画像の差し替え、Wordファイルの取り込み、自分のウェブサイトへの公開',
+  label_tools: 'ツール',
+  description_tools: '一括変換、電卓、QRコード、カレンダー、時刻・計時ツールなど',
   label_movie: 'ビデオ',
   action_movie: '新しいビデオ',
   description_movie: 'モーショングラフィックスのビデオ、タイムラインとサウンド',

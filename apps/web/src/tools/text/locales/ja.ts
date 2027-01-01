@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  views: '操作を選択',
+  edit: 'カウントと編集',
+  compare: '比較',
+  text: 'テキスト',
+  textHint: 'テキストを入力または貼り付け',
+  failed: '処理できませんでした：{error}',
+
+  words: '単語数',
+  characters: '文字数',
+  charactersNoSpaces: '空白を除く',
+  sentences: '文の数',
+  paragraphs: '段落数',
+  lines: '行数',
+  reading: '読了時間',
+
+  case: '大文字・小文字',
+  upper: 'すべて大文字',
+  lower: 'すべて小文字',
+  title: '単語の先頭を大文字',
+  sentence: '文の先頭を大文字',
+  sortUp: '昇順',
+  sortDown: '降順',
+  duplicates: '重複行を削除',
+  empty: '空行を削除',
+  trim: '行頭・行末の空白を削除',
+  undo: '元に戻す',
+  noChange: '変更箇所はありません',
+
+  before: '変更前',
+  after: '変更後',
+  compareHint: '両方の欄にテキストを入力すると、違いが表示されます。',
+  same: '2つのテキストは同じです。',
+  differences: '差分',
+  linesChanged: '変更した行：{count}',
+  linesRemoved: '削除した行：{count}',
+  linesAdded: '追加した行：{count}',
+  removed: '削除',
+  added: '追加',
+  showUnchanged: '変更のない行を表示（{count}行）',
+  showMore: '続きを表示',
+} satisfies Record<keyof typeof en, string>

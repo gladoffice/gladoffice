@@ -113,6 +113,7 @@
     "./svelte/ViewTools.svelte": "./src/svelte/ViewTools.svelte",
     "./svelte/ZoomGroup.svelte": "./src/svelte/ZoomGroup.svelte",
     "./svelte/accessibility-strings": "./src/svelte/accessibility-strings.svelte.ts",
+    "./svelte/camera-choice": "./src/svelte/camera-choice.svelte.ts",
     "./svelte/component-props": "./src/svelte/component-props.svelte.ts",
     "./svelte/lazy-part": "./src/svelte/lazy-part.svelte.ts",
     "./svelte/lazy-select": "./src/svelte/lazy-select.svelte.ts",
@@ -167,7 +168,7 @@
     "jsdom": "^28.1.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.7",
-    "svelte": "^5.61.1",
+    "svelte": "^5.64.0",
     "svelte-check": "^4.7.6",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
@@ -179,7 +180,7 @@
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
-    "lucide": "^1.48.0"
+    "lucide": "^1.98.0"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

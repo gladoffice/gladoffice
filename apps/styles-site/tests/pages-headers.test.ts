@@ -36,6 +36,7 @@ const PAGES_SITES: Record<string, string> = {
   'dist-img': pictureSite,
   'dist-img1': pictureSite,
   'dist-img2': pictureSite,
+  'dist-img3': pictureSite,
   'dist-font': FONT_SITE_HEADERS,
   'dist-font1': FONT_SITE_HEADERS,
   'dist-styles-thumb': PUBLIC_SITE_HEADERS,

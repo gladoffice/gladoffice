@@ -81,6 +81,8 @@ const isComputed = (text: string) =>
  *  says the same as the rule. */
 const computes = ({ cells, conditionalRules, dataValidations }: WorkbookRangeResult) =>
   cells.some(({ formula }) => formula) ||
+  // a rule with its style beside it is in the extension list because it reads another sheet
+  conditionalRules.some(({ dxf }) => dxf) ||
   [
     ...conditionalRules.flatMap(({ ruleType, formulas, cfvos }) => [
       ...(/^(expression|cellIs)$/.test(ruleType) ? formulas : []),

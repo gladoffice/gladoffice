@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The globe places' names in every language (docs/spec/fly-through.md, Places on the globe).
 import { LANGS } from '@gladoffice/i18n'
+import { regionName } from '@gladoffice/i18n/region-name'
 import { describe, expect, it } from 'vitest'
 import { PLACES, searchPlaces } from '../places'
 import { placeNamesEnglish } from './en'
@@ -30,15 +31,14 @@ describe('the place names set', () => {
     expect(await loadPlaceNames('en')).toEqual({})
   })
 
-  it('names the four owner-named entries as the owner gave them in Chinese', async () => {
-    const zh = await loadPlaceNames('zh')
-    expect([zh['Mainland China'], zh['Hong Kong'], zh.Macau, zh.Taiwan]).toEqual([
-      '中国大陆',
-      '香港',
-      '澳门',
-      '台湾',
-    ])
-  })
+  it.each(LANGS.filter((lang) => lang !== 'en'))(
+    'names Mainland China, Hong Kong, Macau and Taiwan in %s as every list of regions does',
+    async (lang) => {
+      const names = await loadPlaceNames(lang)
+      for (const code of ['CN', 'HK', 'MO', 'TW'])
+        expect(names[regionName(code, 'en') as keyof typeof names]).toBe(regionName(code, lang))
+    },
+  )
 
   it('a local name finds its place, and the English name still does', async () => {
     const names = await loadPlaceNames('zh')

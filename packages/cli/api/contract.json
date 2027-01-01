@@ -26241,6 +26241,9 @@
             ],
             "type": "string"
           },
+          "errorBars": {
+            "type": "object"
+          },
           "grouping": {
             "enum": [
               "clustered",
