@@ -71,6 +71,7 @@ import type {
   ToolExecution,
 } from '../tools'
 import type { KeptInline } from '../protocol/serialize'
+import { chartBox, colouredSeries } from './chart-look'
 import { editChart } from './edit-chart'
 import {
   fail,
@@ -336,7 +337,7 @@ export function executeSyncTool(
         : []
       if (!categories.length || !seriesIn.length)
         return fail(t('aiSumInsertChart'), 'categories and series must not be empty')
-      const series = seriesIn.map((s, i) => {
+      const plain = seriesIn.map((s, i) => {
         const values: unknown[] = Array.isArray(s?.values) ? s.values : []
         return {
           name: String(s?.name ?? `Series ${i + 1}`),
@@ -347,9 +348,13 @@ export function executeSyncTool(
           }),
         }
       })
+      const series = colouredSeries(kind, plain, categories.length, call.input.colors)
+      if ('error' in series) return fail(t('aiSumInsertChart'), series.error)
+      const box = chartBox(call.input)
+      if ('error' in box) return fail(t('aiSumInsertChart'), box.error)
       const title = String(call.input.title ?? '').trim() || 'Chart title'
       const spec: NewChart = { kind, title, categories, series }
-      const display: ChartDisplay = { partPath: '', kind, title, categories, series }
+      const display: ChartDisplay = { partPath: '', kind, title, categories, series, ...box }
       const index = call.input.afterBlockIndex
       if (index !== undefined && typeof index !== 'number')
         return fail(t('aiSumInsertChart'), 'invalid afterBlockIndex')

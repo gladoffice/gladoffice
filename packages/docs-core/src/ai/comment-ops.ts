@@ -80,7 +80,7 @@ export function resolveCommentAnchor(editor: Editor, input: CommentAnchorInput):
   const needle = input.text
   const hits = liveMatches(block, needle)
   if (hits.length === 0) {
-    const holders: string[] = []
+    const holders: number[] = []
     doc.forEach((other, _, i) => {
       if (other.isTextblock && liveMatches(other, needle).length) holders.push(blockNumber(doc, i))
     })

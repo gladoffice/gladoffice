@@ -1992,7 +1992,9 @@ export interface NewChart {
   horizontal?: boolean
   title?: string
   categories: string[]
-  series: Array<{ name: string; values: (number | null)[] }>
+  series: Array<
+    { name: string; values: (number | null)[] } & Pick<ChartSeries, 'color' | 'pointColors'>
+  >
 }
 
 /** Editable interchange model of one table cell (type === 'table' blocks). */

@@ -25,6 +25,8 @@ export function newChartBlock(attrs: Record<string, unknown>): SaveBlock {
     spec.series = display.series.map((s, i) => ({
       name: s.name ?? spec.series[i]?.name ?? t('editorChartSeries', { num: i + 1 }),
       values: s.values,
+      ...(s.color ? { color: s.color } : {}),
+      ...(s.pointColors ? { pointColors: s.pointColors } : {}),
     }))
   }
   return {

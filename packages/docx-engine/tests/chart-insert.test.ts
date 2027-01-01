@@ -45,6 +45,17 @@ describe('buildChartPartXml', () => {
     }
   })
 
+  it('a new chart keeps the own colours of its series and slices', () => {
+    const read = (kind: 'bar' | 'line' | 'pie', own: object) =>
+      parseChartPartXml(
+        buildChartPartXml({ ...SPEC, kind, series: [{ ...SPEC.series[0]!, ...own }] }),
+        'word/charts/chart1.xml',
+      )!.series[0]!
+    expect(read('bar', { color: '112233' }).color).toBe('112233')
+    expect(read('line', { color: '112233' }).color).toBe('112233')
+    expect(read('pie', { pointColors: [null, 'AABBCC'] }).pointColors?.[1]).toBe('AABBCC')
+  })
+
   it('emits axes for bar/line and none for pie', () => {
     expect(buildChartPartXml(SPEC)).toContain('<c:catAx>')
     expect(buildChartPartXml({ ...SPEC, kind: 'line' })).toContain('<c:lineChart>')
