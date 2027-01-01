@@ -2808,12 +2808,18 @@ word only when the word is wider than the box (`overflow-wrap: anywhere`).
 `keepsWords` (`packages/artboard/src/text/korean.ts`) decides it from the box's text, so a
 document stores nothing new. The page drawing takes it, and with it the PDF, picture, SVG,
 video and HTML exports, which draw or read that page; the measurers take it too (Pretext in
-the app, the estimates and the font-file layouter of the CLI). The PowerPoint export tags
-such text `lang="ko-KR"`: PowerPoint keeps Hangul words whole only in text with that tag.
+the app; one line breaker, `packages/artboard/src/text/line-breaker.ts`, for the estimates and
+the font-file layouter of the CLI, where a word goes on across its runs). The PowerPoint
+export tags the runs with Hangul in such text `lang="ko-KR"`: PowerPoint keeps Hangul words
+whole only in text with that tag.
 What changes in stored documents: a Korean text whose line broke inside a word breaks
 before that word instead, and can take a line more (about 9 % more lines over 47 box
 widths in Chromium, where Pretext counted the same lines at every width); a box that grows
-with its text grows with it, and one that shrinks its text measures again when it is drawn.
+with its text grows with it, and one that shrinks its text and now overflows is fitted again
+when the editor first shows it (`an untouched Korean box that overflows is fitted when it is
+shown, any other keeps its scale`, `korean-shrink.test.ts`). Measured with the font files over
+the 438 Korean templates and the 11,872 Korean translations: 0.5 % of their Korean boxes take
+a line more (in 1,837 of them), 2 boxes overflow and 21 newly overlap a neighbour.
 Chinese, Japanese and all other text keeps its lines. Tests: `Korean text breaks between
 words, Chinese and Japanese between characters` (`bridge.test.ts`), `the estimates keep
 Korean words whole` (`packages/artboard/src/text/korean.test.ts`), `Korean text is tagged as

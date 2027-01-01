@@ -16,6 +16,7 @@
     paragraphCss,
     paragraphData,
   } from '../../text/dom'
+  import { keepsWords } from '../../text/korean'
   import { linesOf, turnTyped } from '../../text/typed-direction'
   import { getRenderBridge, glowLayers, hasRenderBridge, textCss, type TextToggle } from './bridge'
   import { isList, LIST_INDENT, listMarker, markerCss, paragraphMarkers } from '../../text/list'
@@ -140,7 +141,8 @@
   // Shrink text on overflow (docs/spec/editors.md, Text box options): once the text, size
   // or style changed since the box opened, step through PowerPoint's shrink steps until it
   // fits. An untouched box keeps the scale PowerPoint cached, unless it was just filled
-  // from another page (template-semantics.md, Keeping content): that scale is checked once.
+  // from another page (template-semantics.md, Keeping content): that scale is checked once. So is
+  // a Korean box that overflows: its scale can be from before its words were kept whole.
   const fitKey = $derived(
     JSON.stringify([
       el.autofit,
@@ -165,7 +167,13 @@
     const scale = el.fontScale
     if (!bridge?.onTextFit || editing || sheen || !node) return
     openedWith ??= key
-    const check = key === openedWith && untrack(() => !!bridge.takeTextFitCheck?.(el.id))
+    const check =
+      key === openedWith &&
+      untrack(
+        () =>
+          !!bridge.takeTextFitCheck?.(el.id) ||
+          (keepsWords(el.text) && boxHeight(node!) > el.height + 0.5),
+      )
     if (
       (key === openedWith && !check) ||
       el.autofit !== 'shrink' ||

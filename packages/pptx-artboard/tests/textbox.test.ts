@@ -27,9 +27,18 @@ it('Korean text is tagged as Korean, so that PowerPoint keeps its words whole', 
   doc.pages[0]!.elements.push(
     createText({ text: '새로운 계절의 시작' }),
     createText({ text: '新的季节', y: 300 }),
+    createText({
+      text: '한국어 안내 English',
+      paragraphs: [{ runs: [{ text: '한국어 안내 ' }, { text: 'English', fontWeight: 700 }] }],
+      y: 500,
+    }),
   )
   const { bytes } = await roundTrip(doc)
-  const [korean = '', chinese = ''] = slideXml(bytes).split('</p:sp>')
+  const [korean = '', chinese = '', mixed = ''] = slideXml(bytes).split('</p:sp>')
+  const english = mixed.split('<a:r>').find((run) => run.includes('English'))
+  expect(mixed).toContain(' lang="ko-KR"')
+  expect(english).toBeDefined()
+  expect(english).not.toContain('lang=')
   const tags = (xml: string) => xml.match(/ lang="[^"]*"/g) ?? []
   expect(tags(korean)).toHaveLength(korean.split('<a:r>').length - 1)
   expect(new Set(tags(korean))).toEqual(new Set([' lang="ko-KR"']))

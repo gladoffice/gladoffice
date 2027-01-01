@@ -6,6 +6,7 @@ import { SHRINK_STEPS, fitted } from '../text/autofit'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { hostedWidth } from '@gladoffice/fonts/hosted'
 import { keepsWords } from '../text/korean'
+import { breakLines } from '../text/line-breaker'
 import { resolveStyle, textParagraphs, type ResolvedRunStyle } from '../text/runs'
 import type { TextElement } from '../types'
 
@@ -177,12 +178,7 @@ export function refitText(el: TextElement, m: LineMeasurer): void {
   } else if (el.autoHeight !== false) el.height = Math.ceil(textHeight(el, m))
 }
 
-const CJK = '\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af'
-/** a CJK character, a word with the spaces after it, or spaces */
-const PIECES = new RegExp(`[${CJK}]|[^\\s${CJK}]+\\s*|\\s+`, 'g')
-/** the pieces of a text that breaks between words only */
-export const WORD_PIECES = /\S+\s*|\s+/g
-const CJK_CHAR = new RegExp(`[${CJK}]`)
+const CJK_CHAR = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/
 const ARABIC = /[\u0600-\u06ff]/
 
 /** families whose figures are far wider than the estimate, em of the widest one: a large
@@ -237,23 +233,5 @@ export const estimateMeasurer: LineMeasurer = {
     }
     return Math.max(widest, x)
   },
-  lines(runs, maxWidth) {
-    let lines = 1
-    let x = 0
-    for (const r of runs) {
-      const advance = estimatedAdvance(r)
-      for (const piece of r.text.match(r.keepWords ? WORD_PIECES : PIECES) ?? []) {
-        let width = 0
-        for (const ch of piece) width += advance(ch)
-        // trailing spaces may hang past the edge
-        const ink = width - (piece.length - piece.trimEnd().length) * advance(' ')
-        if (x > 0 && x + ink > maxWidth + 0.01) {
-          lines++
-          x = 0
-        }
-        x += width
-      }
-    }
-    return lines
-  },
+  lines: (runs, maxWidth) => breakLines(runs, maxWidth, estimatedAdvance).lines.length,
 }

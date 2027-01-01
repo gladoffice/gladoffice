@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { SHRINK_STEPS } from '../text/autofit'
+import { NO_LINE_END, NO_LINE_START } from '../text/line-breaker'
 import {
   CJK_RE,
   HEADING_ROLES,
@@ -7,8 +8,6 @@ import {
   LAYOUT_WIDE,
   layoutText,
   minimumSize,
-  NO_LINE_END,
-  NO_LINE_START,
   push,
   quote,
   r1,

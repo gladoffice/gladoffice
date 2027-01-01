@@ -140,7 +140,7 @@ function writtenParagraph(
       const written: TextRun = {
         text: run.text,
         // PowerPoint keeps Korean words whole only in text tagged as Korean
-        ...(keepsWords(el.text) ? { lang: 'ko-KR' } : {}),
+        ...(keepsWords(el.text) && /[\uac00-\ud7af]/.test(run.text) ? { lang: 'ko-KR' } : {}),
         // all caps is a run property in PowerPoint: the letters stay as typed
         ...(style.textTransform === 'uppercase' ? { capExplicit: 'all' } : {}),
         fontSize: pt,

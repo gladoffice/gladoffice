@@ -19,6 +19,20 @@ it('the estimates keep Korean words whole', () => {
   expect(textLayout(box(text), estimateMeasurer).lines).toBe(3)
 })
 
+it('a Korean word wider than its box breaks at its letters', () => {
+  expect(lines('서울특별시', 80)).toEqual(['서울특별', '시'])
+  expect(textLayout(box('서울특별시', 80), estimateMeasurer).lines).toBe(2)
+})
+
+it('a word goes on across runs of another style', () => {
+  const el = {
+    ...box('오늘 서울특별시', 100),
+    paragraphs: [{ runs: [{ text: '오늘 서울' }, { text: '특별시', fontWeight: 700 }] }],
+  }
+  expect(layoutText(el, estimateLayouter).paras[0]!.lines).toEqual(['오늘 ', '서울특별시'])
+  expect(textLayout(el, estimateMeasurer).lines).toBe(2)
+})
+
 it('the estimates still break Chinese and Japanese between characters', () => {
   expect(lines('新的季节现在开始')).toEqual(['新的季节现在', '开始'])
   expect(lines('あたらしい季節')).toEqual(['あたらしい季', '節'])
