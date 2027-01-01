@@ -524,7 +524,8 @@ Options menu.
 - **Fitting:** the canvas refits a shrinking box after its text, size or style changed
   (never on opening, so PowerPoint's cached scale stays until the box is edited): it
   steps through PowerPoint's shrink steps (92.5 % with no line reduction, then 85 % with
-  10 %, … down to 25 % with 20 %) until the text fits. Refitting is not an undo step.
+  10 %, … down to 25 % with 20 %) and stops at the first step down that fits (`a fitting
+stops at the first smaller step that fits`). Refitting is not an undo step.
 - **PowerPoint:** `<a:normAutofit fontScale lnSpcReduction>` imports as these (nominal run
   sizes) and exports as the same element.
 - **Internal margins:** `TextElement.insets` (`l`, `t`, `r`, `b`, px; absent = none) pad

@@ -2818,9 +2818,10 @@ whole only in text with that tag.
 What changes in stored documents: a Korean text whose line broke inside a word breaks
 before that word instead, and can take a line more (about 9 % more lines over 47 box
 widths in Chromium, where Pretext counted the same lines at every width); a box that grows
-with its text grows with it, and one that shrinks its text and now overflows is fitted again
-when the editor first shows it (`an untouched Korean box that overflows is fitted when it is
-shown, any other keeps its scale`, `korean-shrink.test.ts`). Measured with the font files over
+with its text grows with it. One that shrinks its text keeps its stored scale until its text,
+size or style is edited, like every shrinking box, so that the editor and every export draw the
+same scale (`a stored Korean box that overflows keeps its scale when it is shown`,
+`korean-shrink.test.ts`). Measured with the font files over
 the 438 Korean templates and the 11,872 Korean translations: 0.5 % of their Korean boxes take
 a line more (in 1,837 of them), 2 boxes overflow and 21 newly overlap a neighbour.
 Chinese, Japanese and all other text keeps its lines. Tests: `Korean text breaks between

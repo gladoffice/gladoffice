@@ -5,6 +5,7 @@ import { layoutText } from '../agent/critic-base'
 import { estimateLayouter } from '../agent/critic-layouter'
 import { estimateMeasurer, textLayout, wordsFit } from '../keep/fit'
 import { createText } from '../utils/factory'
+import { linesOf } from '../video/data-film-kit'
 
 // 20 px a character, 12 px a space: five characters and a space fit 120 px, a sixth does not
 const box = (text: string, width = 120) => createText({ text, width, fontSize: 20 })
@@ -24,11 +25,27 @@ it('a Korean word wider than its box breaks at its letters', () => {
   expect(textLayout(box('서울특별시', 80), estimateMeasurer).lines).toBe(2)
 })
 
+/** a box whose one paragraph is in two weights */
+const styled = (first: string, second: string, width: number) => ({
+  ...box(first + second, width),
+  paragraphs: [{ runs: [{ text: first }, { text: second, fontWeight: 700 }] }],
+})
+
+it('a word in two styles that is wider than its box breaks, in any script', () => {
+  expect(textLayout(styled('100', 'kg', 48), estimateMeasurer).lines).toBe(2)
+  expect(wordsFit(styled('서울', '특별시', 80), estimateMeasurer)).toBe(false)
+  expect(wordsFit(styled('서울', '특별시', 100), estimateMeasurer)).toBe(true)
+  expect(wordsFit(styled('서울-', 'metro 특별시', 80), estimateMeasurer)).toBe(true)
+})
+
+it('a chart film counts the lines of a Korean title by its words', () => {
+  const title = '서울특별시의회 인천광역시의회 부산광역시의회'
+  expect(linesOf(title, 100, 1250)).toBe(3)
+  expect(linesOf(title.replaceAll(/[가-힣]/g, '市'), 100, 1250)).toBe(2)
+})
+
 it('a word goes on across runs of another style', () => {
-  const el = {
-    ...box('오늘 서울특별시', 100),
-    paragraphs: [{ runs: [{ text: '오늘 서울' }, { text: '특별시', fontWeight: 700 }] }],
-  }
+  const el = styled('오늘 서울', '특별시', 100)
   expect(layoutText(el, estimateLayouter).paras[0]!.lines).toEqual(['오늘 ', '서울특별시'])
   expect(textLayout(el, estimateMeasurer).lines).toBe(2)
 })

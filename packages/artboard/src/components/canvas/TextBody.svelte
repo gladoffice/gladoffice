@@ -17,7 +17,6 @@
     paragraphCss,
     paragraphData,
   } from '../../text/dom'
-  import { keepsWords } from '../../text/korean'
   import { linesOf, turnTyped } from '../../text/typed-direction'
   import { getRenderBridge, glowLayers, hasRenderBridge, textCss, type TextToggle } from './bridge'
   import { isList, LIST_INDENT, listMarker, markerCss, paragraphMarkers } from '../../text/list'
@@ -143,8 +142,7 @@
   // Shrink text on overflow (docs/spec/editors.md, Text box options): once the text, size
   // or style changed since the box opened, step through PowerPoint's shrink steps until it
   // fits. An untouched box keeps the scale PowerPoint cached, unless it was just filled
-  // from another page (template-semantics.md, Keeping content): that scale is checked once. So is
-  // a Korean box that overflows: its scale can be from before its words were kept whole.
+  // from another page (template-semantics.md, Keeping content): that scale is checked once.
   const fitKey = $derived(
     JSON.stringify([
       el.autofit,
@@ -164,18 +162,13 @@
   let openedWith: string | undefined
   let fitFor = ''
   let fitSteps = 0
+  let shrunk = false
   $effect(() => {
     const key = fitKey
     const scale = el.fontScale
     if (!bridge?.onTextFit || editing || sheen || !node) return
     openedWith ??= key
-    const check =
-      key === openedWith &&
-      untrack(
-        () =>
-          !!bridge.takeTextFitCheck?.(el.id) ||
-          (keepsWords(el.text) && boxHeight(node!) > el.height + 0.5),
-      )
+    const check = key === openedWith && untrack(() => !!bridge.takeTextFitCheck?.(el.id))
     if (
       (key === openedWith && !check) ||
       el.autofit !== 'shrink' ||
@@ -184,15 +177,17 @@
     )
       return
     openedWith = ''
-    if (fitFor !== key) [fitFor, fitSteps] = [key, 0]
+    if (fitFor !== key) [fitFor, fitSteps, shrunk] = [key, 0, false]
     // a guard against steps that never settle
     if (++fitSteps > 24) return
     const box = node
     const id = untrack(() => el.id)
     const current = untrack(() => ({ ...el, fontScale: scale }))
     const content = boxHeight(box)
-    const next = nextShrinkStep(current, content, current.height)
-    if (next) bridge.onTextFit(id, next)
+    const next = nextShrinkStep(current, content, current.height, shrunk)
+    if (!next) return
+    shrunk ||= next.fontScale < (scale ?? 1)
+    bridge.onTextFit(id, next)
   })
 
   // ───────────────────────── in-place editing (docs/spec/editors.md, Rich text)

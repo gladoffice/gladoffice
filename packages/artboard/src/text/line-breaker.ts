@@ -19,8 +19,8 @@ export const NO_LINE_END = new Set([...'([{（［｛〔〈《「『【〘〖〝�
 
 /**
  * The lines of a paragraph at a width, each with its own width without trailing spaces, and the
- * widest one with them. A word goes on across its runs. In a text that keeps its words
- * (`keepsWords`) one wider than the box breaks at its letters, as the browser does. With
+ * widest one with them. A word goes on across its runs, and one wider than the box breaks at its
+ * letters, as the browser does. With
  * `hangs`, punctuation stays on its neighbour's line, past the edge: right for reading the
  * lines, too few of them for fitting a box.
  */
@@ -58,7 +58,7 @@ export function breakLines(
     const ink = sum(at, inked)
     const glued = hangs && (NO_LINE_START.has([...piece][0]!) || NO_LINE_END.has([...line].at(-1)!))
     if (x > 0 && x + ink > maxWidth + 0.01 && !glued) end()
-    if (keepWords && ink > maxWidth + 0.01 && inked > at + 1) {
+    if (ink > maxWidth + 0.01 && inked > at + 1) {
       for (const letter of piece.match(/\S\s*/gu)!) place(letter)
       return
     }

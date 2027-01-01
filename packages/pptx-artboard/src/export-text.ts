@@ -2,6 +2,7 @@
 // PPTX export: text boxes and their paragraphs (export.ts).
 import {
   hrefLink,
+  HANGUL,
   keepsWords,
   LIST_INDENT,
   withPageNumber,
@@ -102,6 +103,7 @@ function writtenParagraph(
   hyperlink: (href: string) => string | undefined,
   fallback: boolean,
 ): Paragraph {
+  const korean = keepsWords(el.text)
   const level = paragraph.level ?? 0
   const step = LIST_INDENT * el.fontSize
   const hanging =
@@ -139,8 +141,6 @@ function writtenParagraph(
       const highlight = hexColor(style.highlight || el.backgroundColor || '')
       const written: TextRun = {
         text: run.text,
-        // PowerPoint keeps Korean words whole only in text tagged as Korean
-        ...(keepsWords(el.text) && /[\uac00-\ud7af]/.test(run.text) ? { lang: 'ko-KR' } : {}),
         // all caps is a run property in PowerPoint: the letters stay as typed
         ...(style.textTransform === 'uppercase' ? { capExplicit: 'all' } : {}),
         fontSize: pt,
@@ -168,11 +168,15 @@ function writtenParagraph(
           : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
-      if (!fallback) return [written]
-      return fallbackRuns(written.fontFamily!, run.text).map((piece) => ({
+      const pieces = fallback
+        ? fallbackRuns(written.fontFamily!, run.text)
+        : [{ text: run.text, family: written.fontFamily }]
+      return pieces.map((piece) => ({
         ...written,
         text: piece.text,
         fontFamily: piece.family,
+        // PowerPoint keeps Korean words whole only in text tagged as Korean
+        ...(korean && HANGUL.test(piece.text) ? { lang: 'ko-KR' } : {}),
       }))
     }),
   }

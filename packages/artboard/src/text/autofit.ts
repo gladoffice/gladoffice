@@ -72,12 +72,15 @@ function stepOf(el: TextElement): number {
 /**
  * The next scale for a shrinking box whose text, drawn at its current scale, is
  * `content` px tall in `room` px: one step down when it overflows, one step up when the
- * larger step is expected to fit with a margin, else null (it stays).
+ * larger step is expected to fit with a margin, else null (it stays). `shrunk`: this fitting
+ * already stepped down, so the larger step is known not to fit: a smaller size can take whole
+ * lines away, which the expected height does not see.
  */
 export function nextShrinkStep(
   el: TextElement,
   content: number,
   room: number,
+  shrunk = false,
 ): { fontScale: number; lnSpcReduction: number } | null {
   if (el.autofit !== 'shrink' || room <= 0) return null
   const at = stepOf(el)
@@ -87,7 +90,7 @@ export function nextShrinkStep(
     return down ? { fontScale: down[0], lnSpcReduction: down[1] } : null
   }
   const up = SHRINK_STEPS[at - 1]
-  if (!up) return null
+  if (!up || shrunk) return null
   // text height follows the font size and the line height, roughly in proportion
   const expected = (content * (up[0] / font) * (1 - up[1])) / (1 - reduction)
   return expected < room * 0.95 ? { fontScale: up[0], lnSpcReduction: up[1] } : null
