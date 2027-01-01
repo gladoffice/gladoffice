@@ -62,9 +62,12 @@ type Operation<Args extends unknown[], Result = Uint8Array> = (
 ) => Promise<Result>;
 
 const onDocument =
-  <Args extends unknown[]>(change: (doc: PdfDocument, ...args: Args) => unknown): Operation<Args> =>
+  <Args extends unknown[]>(
+    change: (doc: PdfDocument, ...args: Args) => unknown,
+    open: typeof openToWrite = (bytes, password) => PdfDocument.open(bytes, password),
+  ): Operation<Args> =>
   async (bytes, password, ...args) => {
-    const doc = await PdfDocument.open(bytes, password);
+    const doc = await open(bytes, password);
     try {
       await change(doc, ...args);
       // without fonts a worker would draw what the file already says as `?`
@@ -273,7 +276,7 @@ const operations = {
   duplicate: onDocument(duplicatePages),
   insert: onDocument(insertPieces),
   pageSize: onDocument(scalePagesToPaper),
-  flatten: onDocument(flattenForms),
+  flatten: onDocument(flattenForms, openToWrite),
   nup: (bytes, password, options: NupOptions, signal?: AbortSignal) =>
     createNup(bytes, options, password, signal),
   splitGrid: (bytes, password, count: GridCount, signal?: AbortSignal) =>

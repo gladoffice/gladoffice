@@ -115,12 +115,18 @@ const SEVERAL: Record<string, Kind> = {
 const INLINE_PICTURE = 'q 80 0 0 60 20 20 cm BI /W 1 /H 1 /BPC 8 /CS /R1 ID \x02 EI Q';
 
 type Build = typeof buildClassicPdf | typeof buildXrefStreamPdf;
-/** Two pages that draw alike, with what their parent's resources name. */
-function pages([resources, drawing, more = []]: Kind, build: Build = buildClassicPdf) {
-  const page = '<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>';
+const FIELD = '<< /Type /Annot /Subtype /Widget /FT /Tx /T (Name) /Rect [20 110 100 130] >>';
+/** Two pages that draw alike, with what their parent's resources name, and a `field` on both. */
+function pages(
+  [resources, drawing, more = []]: Kind,
+  build: Build = buildClassicPdf,
+  field?: string,
+) {
+  const page = `<< /Type /Page /Parent 2 0 R /Contents 4 0 R ${field ? `/Annots [${field}]` : ''} >>`;
+  const form = field ? '/AcroForm << /Fields [] >>' : '';
   return build(
     [
-      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R ${form} >>` },
       {
         num: 2,
         body: `<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 /MediaBox [0 0 200 200] /Resources << /Font << /F1 5 0 R >> /XObject << /Im 7 0 R >> ${resources} >> >>`,
@@ -447,6 +453,19 @@ describe('a page written anew keeps its gradients and colour spaces', () => {
     expect(same(await drawings(saved), await drawings(bytes))).toBe(true);
     expect(await spacesOf(saved)).toContain('[/Separation');
   });
+
+  for (const [kind, parts] of Object.entries({
+    'a gradient': DRAWN['a gradient']!,
+    'a spot colour': SPACES.Separation!,
+  }))
+    it(`by flattened form fields: ${kind}`, async () => {
+      const bytes = pages(parts, buildClassicPdf, FIELD);
+      const flat = await operate({ name: 'flatten', bytes, password: undefined, args: [] });
+      expect(toLatin1(flat)).not.toContain('/Widget');
+      expect(same(await drawings(flat), await drawings(bytes))).toBe(true);
+      if (kind === 'a spot colour') expect(await spacesOf(flat)).toContain('[/Separation');
+      expect(toLatin1(flat)).not.toContain(KEPT_SPACE);
+    });
 
   it('by a split into a grid', async () => {
     const saved = await createGridSplit(pages(BOTH), 2);
