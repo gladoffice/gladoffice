@@ -14,7 +14,7 @@ import {
   writeEntry,
   type Data,
 } from '@gladoffice/site-content/entry'
-import { localeOf, mediaAddress, newEntryPath, pathInLocale } from '@gladoffice/site-content/files'
+import { localeOf, newEntryPath, pathInLocale, shownIn } from '@gladoffice/site-content/files'
 import type { Added } from '@gladoffice/site-content/preview'
 import { isData } from '@gladoffice/site-content/data'
 import { placesOf, type Places } from '@gladoffice/site-content/places'
@@ -97,7 +97,7 @@ export class EntryForm {
     if (places.draft && isData(started) && started[places.draft.name] === true) return 'draft'
     return this.dirty ? 'changed' : 'live'
   }
-  private get draftKey(): string {
+  get draftKey(): string {
     return this.path || this.newKey
   }
   /** waits until every field has handed over what it shows */
@@ -292,12 +292,7 @@ export class EntryForm {
           site.content.paths(),
           this.name.trim() || undefined,
         )
-      const used = this.files.filter((each) =>
-        site.config.media.some((media) => {
-          const address = mediaAddress(each.path, media)
-          return address && [address, encodeURI(address)].some((form) => text.includes(form))
-        }),
-      )
+      const used = shownIn(text, this.files, site.config.media)
       this.saved = await site.save(
         [...used, { path, base: file?.sha, content: text }],
         `${file ? 'Update' : 'Add'} ${path}`,

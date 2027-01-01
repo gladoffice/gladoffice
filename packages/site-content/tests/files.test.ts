@@ -84,6 +84,19 @@ it('a new entry of the default language has that language’s mark', () => {
   expect(made).toMatch(/a\.en\.md$/)
 })
 
+it('a name that is taken in any language gets its number before the language', () => {
+  const marked = posts("filename: '{primary}.md',", '{ type: filename, position: suffix }')
+  const made = (taken: string[]) => newEntryPath(marked, { title: 'Hello' }, NOW, taken)
+  for (const code of ['en', 'fr']) {
+    const path = made([`content/posts/hello.${code}.md`])
+    expect(path).toBe('content/posts/hello-2.en.md')
+    expect(entriesIn(marked, [path])).toHaveLength(1)
+  }
+  expect(made(['content/posts/hello.en.md', 'content/posts/Hello-2.fr.md'])).toBe(
+    'content/posts/hello-3.en.md',
+  )
+})
+
 it('a translation lies where the configuration says, and is read back', () => {
   const file = 'content/posts/guides/about.md'
   for (const [place, french] of [

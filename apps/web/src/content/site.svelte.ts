@@ -32,6 +32,7 @@ import { SvelteSet } from 'svelte/reactivity'
 import { formatBytes } from '../file-kind'
 import { currentLang } from '../i18n/runtime.svelte'
 import { notify } from '../lib/notices.svelte'
+import type { Adding } from './add-files.svelte'
 import { t } from './strings'
 
 interface Place {
@@ -48,9 +49,17 @@ export interface View extends Place {
   from?: string | undefined
   /** which draft a new one is: several may wait on this device */
   draft?: string | undefined
+  /** files become articles */
+  add?: string | undefined
 }
 
-const NAMES = ['repository', 'branch', 'at', 'entry', 'from', 'draft'] as const
+const NAMES = ['repository', 'branch', 'at', 'entry', 'from', 'draft', 'add'] as const
+
+/** what becomes an article, and the pictures of Markdown files (docs/spec/site-content.md, 12) */
+export const ARTICLE_FILES = [
+  '.docx,.docm,.dotx,.dotm,.gladdoc,.doc,.odt,.rtf,.html,.htm,.md,.markdown',
+  'image/*',
+]
 
 export function viewIn(query: string): View {
   const params = new URLSearchParams(query)
@@ -153,6 +162,10 @@ export class Site {
   left: string | undefined
   /** the token reads no builds: nobody asks for them again in this visit */
   blind = false
+  /** the files that become articles, until they are saved */
+  adding: Adding | undefined
+  /** those that were picked or dropped in the list, on their way there */
+  chosen: File[] = []
 
   constructor(
     private readonly store: Awaited<ReturnType<typeof contentOf>>,

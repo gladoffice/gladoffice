@@ -503,6 +503,7 @@ export const en = {
   versionKeepFailed: 'Could not keep a version of {name}: {error}',
   saveWithNoteMenu: 'Save with note…',
   // Inspect document (docs/spec/office-hidden-data.md, Editors)
+  publishArticleMenu: 'Publish as article…',
   inspectDocumentMenu: 'Inspect document…',
   hiddenDataFailed: 'Could not inspect the document: {error}',
   // Same file in several windows (docs/spec/shell.md)

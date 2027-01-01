@@ -14,6 +14,7 @@
     "./entry": "./src/entry.ts",
     "./files": "./src/files.ts",
     "./given": "./src/given.ts",
+    "./import": "./src/import.ts",
     "./list": "./src/list.ts",
     "./places": "./src/places.ts",
     "./preview": "./src/preview.ts",
@@ -21,7 +22,8 @@
     "./repository": "./src/repository.ts",
     "./rich-text": "./src/rich-text.ts",
     "./store": "./src/store.ts",
-    "./validate": "./src/validate.ts"
+    "./validate": "./src/validate.ts",
+    "./word": "./src/word.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
@@ -30,6 +32,7 @@
   "dependencies": {
     "@gladoffice/cloud-storage": "*",
     "@gladoffice/markdown-docx": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@tiptap/core": "3.31.0",
     "marked": "^17.0.6",
@@ -39,6 +42,7 @@
   "devDependencies": {
     "@gladoffice/viewer-email": "*",
     "@types/node": "^24.10.1",
+    "fflate": "^0.8.3",
     "jsdom": "^28.1.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"

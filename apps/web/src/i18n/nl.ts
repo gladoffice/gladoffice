@@ -892,6 +892,7 @@ export default {
   fontEmbedScopeFont: 'Volledig lettertype',
   fontEmbedScopeSlices: 'Gebruikte tekenbereiken',
   fontEmbedScopeCharacters: 'Gebruikte tekens',
+  publishArticleMenu: 'Publish as article…',
   inspectDocumentMenu: 'Document controleren…',
   inspectDocument: 'Document controleren',
   hiddenDataInspecting: 'Zoeken naar verborgen en persoonlijke gegevens…',
