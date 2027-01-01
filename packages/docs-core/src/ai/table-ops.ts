@@ -211,7 +211,7 @@ function cellsInRect(map: TableMap, rect: Rect): number[] {
 }
 
 /** px per grid column when the table carries absolute widths */
-export function columnWidthsPx(table: PmNode, map: TableMap): number[] | null {
+function columnWidthsPx(table: PmNode, map: TableMap): number[] | null {
   const widths: number[] = []
   const first = table.firstChild
   if (!first) return null
@@ -240,7 +240,7 @@ function derivedWidthsPx(table: PmNode, map: TableMap): number[] {
  * array (px per grid column). `widths === null` keeps the table percentage
  * based: cells lose their px widths and colWidthsPct is renormalized.
  */
-export function reflowColumns(
+function reflowColumns(
   tr: Transaction,
   tablePos: number,
   widths: number[] | null,
@@ -271,7 +271,7 @@ export function reflowColumns(
   })
 }
 
-export function pctOf(table: PmNode, map: TableMap, widths: number[] | null): number[] {
+function pctOf(table: PmNode, map: TableMap, widths: number[] | null): number[] {
   if (widths) {
     const total = widths.reduce((s, w) => s + w, 0) || 1
     return widths.map((w) => (w / total) * 100)
@@ -283,7 +283,7 @@ export function pctOf(table: PmNode, map: TableMap, widths: number[] | null): nu
 }
 
 /** prosemirror-tables' addColumn maps through the whole transaction; this one only through its own steps */
-export function insertColumnAt(tr: Transaction, tablePos: number, col: number): void {
+function insertColumnAt(tr: Transaction, tablePos: number, col: number): void {
   const table = tr.doc.nodeAt(tablePos)!
   const map = TableMap.get(table)
   const start = tablePos + 1
@@ -311,7 +311,7 @@ export function insertColumnAt(tr: Transaction, tablePos: number, col: number): 
 }
 
 /** prosemirror-tables' addRow, but positions are read from the current doc, not mapped through earlier batch steps */
-export function insertRowAt(tr: Transaction, tablePos: number, row: number): void {
+function insertRowAt(tr: Transaction, tablePos: number, row: number): void {
   const table = tr.doc.nodeAt(tablePos)!
   const map = TableMap.get(table)
   const start = tablePos + 1
@@ -340,6 +340,62 @@ export function insertRowAt(tr: Transaction, tablePos: number, row: number): voi
     )
   }
   tr.insert(rowPos, types.row.create(null, cells))
+}
+
+/** Rows beside row `ref` with its look, height and splitting, as in Word: the editor's and the ops' */
+export function insertRows(
+  tr: Transaction,
+  tablePos: number,
+  ref: number,
+  before: boolean,
+  count: number,
+): void {
+  const table = tr.doc.nodeAt(tablePos)!
+  const map = TableMap.get(table)
+  const widths = columnWidthsPx(table, map)
+  const { heightTwips, heightRule, cantSplit } = table.child(ref).attrs
+  const at = before ? ref : ref + 1
+  for (let i = 0; i < count; i++) insertRowAt(tr, tablePos, at)
+  copyCellFormatting(
+    tr,
+    tablePos,
+    (rect) => rect.top >= at && rect.top < at + count && rect.bottom === rect.top + 1,
+    (rect) => [before ? at + count : ref, rect.left],
+  )
+  tr.doc.nodeAt(tablePos)!.forEach((row, offset, index) => {
+    if (index < at || index >= at + count) return
+    const look = { heightTwips, heightRule, cantSplit, cantSplitEdited: !!cantSplit }
+    tr.setNodeMarkup(tablePos + 1 + offset, undefined, { ...row.attrs, ...look })
+  })
+  if (widths) reflowColumns(tr, tablePos, widths, pctOf(table, map, widths))
+}
+
+/** Columns beside column `ref` with its look and width; a table now wider than the text shrinks to it */
+export function insertColumns(
+  tr: Transaction,
+  tablePos: number,
+  ref: number,
+  before: boolean,
+  count: number,
+  maxWidthPx: number,
+): void {
+  const table = tr.doc.nodeAt(tablePos)!
+  const map = TableMap.get(table)
+  const at = before ? ref : ref + 1
+  const grown = (sizes: number[]) =>
+    sizes.flatMap((size, i) => (i === ref ? Array<number>(count + 1).fill(size) : size))
+  const old = columnWidthsPx(table, map)
+  const widths = old && grown(old)
+  for (let i = 0; i < count; i++) insertColumnAt(tr, tablePos, at + i)
+  copyCellFormatting(
+    tr,
+    tablePos,
+    (rect) => rect.left >= at && rect.left < at + count && rect.right === rect.left + 1,
+    (rect) => [rect.top, before ? at + count : ref],
+  )
+  const total = widths?.reduce((sum, w) => sum + w, 0) ?? 0
+  const fitted = total > maxWidthPx ? widths!.map((w) => (w * maxWidthPx) / total) : widths
+  reflowColumns(tr, tablePos, fitted, grown(pctOf(table, map, old)))
 }
 
 /** prosemirror-tables' row/column helpers take the whole table as their rect */
@@ -383,19 +439,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     if (row >= map.height)
       throw new Error(`${op.op}: row ${row} out of range (0-${map.height - 1})`)
     const count = Number(op.count ?? 1)
-    const at = op.position === 'before' ? row : row + 1
-    const widths = columnWidthsPx(hit.node, map)
-    const pct = pctOf(hit.node, map, widths)
-    for (let i = 0; i < count; i++) {
-      insertRowAt(env.tr, pos, at)
-    }
-    copyCellFormatting(
-      env.tr,
-      pos,
-      (rect) => rect.top >= at && rect.top < at + count && rect.bottom === rect.top + 1,
-      (rect) => [op.position === 'before' ? at + count : at - 1, rect.left],
-    )
-    reflowColumns(env.tr, pos, widths, pct)
+    insertRows(env.tr, pos, row, op.position === 'before', count)
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, count)
   }
@@ -424,28 +468,12 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
   function runInsertColumn(op: Op, env: RunEnv): OpResult {
     const hit = tableTarget(op, env)
     if (!hit) return noMatch(op.op)
-    const { map, pos } = hit
+    const { map, pos, index } = hit
     const col = Number(op.col)
     if (col >= map.width) throw new Error(`${op.op}: col ${col} out of range (0-${map.width - 1})`)
     const count = Number(op.count ?? 1)
-    const at = op.position === 'before' ? col : col + 1
-    const widths = columnWidthsPx(hit.node, map)
-    const pct = pctOf(hit.node, map, widths)
-    const refIdx = op.position === 'before' ? col : col
-    const newWidths = widths ? [...widths] : null
-    const newPct = [...pct]
-    for (let i = 0; i < count; i++) {
-      insertColumnAt(env.tr, pos, at + i)
-      newWidths?.splice(at + i, 0, widths![refIdx]!)
-      newPct.splice(at + i, 0, pct[refIdx]!)
-    }
-    copyCellFormatting(
-      env.tr,
-      pos,
-      (rect) => rect.left >= at && rect.left < at + count && rect.right === rect.left + 1,
-      (rect) => [rect.top, op.position === 'before' ? at + count : at - 1],
-    )
-    reflowColumns(env.tr, pos, newWidths, newPct)
+    const width = contentWidthPx(env, index)
+    insertColumns(env.tr, pos, col, op.position === 'before', count, width)
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, count)
   }

@@ -3,7 +3,7 @@
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { EditorState, type Command, type Transaction } from '@tiptap/pm/state'
 import { CellSelection, TableMap, type Rect } from '@tiptap/pm/tables'
-import { firstParaFormatIn, firstTextMarksIn, serializeMarks } from '../editor/caret-marks'
+import { firstParaFormatIn, serializeMarks } from '../editor/caret-marks'
 import type { RunEnv } from './ops'
 import { heldMarks, marksRefusal } from './held-marks'
 import { dominantCellMarks } from './inherit-formatting'
@@ -132,9 +132,18 @@ export function copyCellFormatting(
     tr.setNodeMarkup(tablePos + 2 + pos, undefined, {
       ...line.attrs,
       ...firstParaFormatIn(ref, 0, 1),
-      caretMarks: serializeMarks(firstTextMarksIn(ref, 0, refLine.nodeSize) ?? []),
+      caretMarks: lineLook(refLine),
     })
   }
+}
+
+/** the format a line is written in: its first text that shows, else what it keeps for typing */
+function lineLook(line: PmNode): string | null {
+  const shown = line.children.find(
+    (node) =>
+      node.isText && !node.marks.some(({ type, attrs }) => type.name === 'del' || attrs.vanish),
+  )
+  return shown ? serializeMarks(shown.marks) : (line.attrs.caretMarks as string | null)
 }
 
 export interface TableSummary {

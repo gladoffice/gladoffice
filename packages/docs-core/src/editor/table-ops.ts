@@ -18,8 +18,7 @@ import { mergeCells } from './merged-cells'
 import { alignAttrAt } from './direction'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n/locale'
-import { copyCellFormatting } from '../ai/table-cells'
-import { columnWidthsPx, insertColumnAt, insertRowAt, pctOf, reflowColumns } from '../ai/table-ops'
+import { insertColumns, insertRows } from '../ai/table-ops'
 
 /** Word's Table menu operations that prosemirror-tables has no command for.
  *  Structural edits rebuild the whole table node from a placed-cell grid: a
@@ -405,60 +404,17 @@ export function insertRowsOrColumns(
     const tr = state.tr
     const n = clamp(count, 1, 100)
     if (where === 'above' || where === 'below') {
-      const at = where === 'above' ? rect.top : rect.bottom
-      const refIndex = where === 'above' ? rect.top : rect.bottom - 1
-      const ref = rect.table.child(refIndex)
+      const above = where === 'above'
       try {
-        for (let i = 0; i < n; i++) insertRowAt(tr, tablePos, at)
+        insertRows(tr, tablePos, above ? rect.top : rect.bottom - 1, above, n)
       } catch {
         // every column at the insertion row is covered by a vertical merge
         return false
       }
-      // Word copies the adjacent row: cell formatting plus the row's own trPr flags
-      copyCellFormatting(
-        tr,
-        tablePos,
-        (r) => r.top >= at && r.top < at + n && r.bottom === r.top + 1,
-        (r) => [where === 'above' ? at + n : at - 1, r.left],
-      )
-      const table = tr.doc.nodeAt(tablePos)!
-      let rowPos = tablePos + 1
-      table.forEach((row, offset, index) => {
-        if (index < at || index >= at + n) return
-        rowPos = tablePos + 1 + offset
-        tr.setNodeMarkup(rowPos, undefined, {
-          ...row.attrs,
-          heightTwips: ref.attrs.heightTwips,
-          heightRule: ref.attrs.heightRule,
-          cantSplit: ref.attrs.cantSplit,
-          cantSplitEdited: !!ref.attrs.cantSplit,
-        })
-      })
-      dispatch?.(tr)
-      return true
+    } else {
+      const left = where === 'left'
+      insertColumns(tr, tablePos, left ? rect.left : rect.right - 1, left, n, maxWidthPx)
     }
-    const at = where === 'left' ? rect.left : rect.right
-    const ref = where === 'left' ? rect.left : rect.right - 1
-    const widths = columnWidthsPx(rect.table, rect.map)
-    const pct = pctOf(rect.table, rect.map, widths)
-    const newWidths = widths ? [...widths] : null
-    const newPct = [...pct]
-    for (let i = 0; i < n; i++) {
-      insertColumnAt(tr, tablePos, at + i)
-      newWidths?.splice(at + i, 0, widths![ref])
-      newPct.splice(at + i, 0, pct[ref])
-    }
-    copyCellFormatting(
-      tr,
-      tablePos,
-      (r) => r.left >= at && r.left < at + n && r.right === r.left + 1,
-      (r) => [r.top, where === 'left' ? at + n : at - 1],
-    )
-    const total = newWidths?.reduce((sum, w) => sum + w, 0) ?? 0
-    // over-wide grids shrink proportionally into the content box (Word keeps the page width)
-    const fitted =
-      newWidths && total > maxWidthPx ? newWidths.map((w) => (w * maxWidthPx) / total) : newWidths
-    reflowColumns(tr, tablePos, fitted, newPct)
     dispatch?.(tr)
     return true
   }

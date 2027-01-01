@@ -22,8 +22,11 @@ A new row or column looks like the one beside it, as in Word, whether the ribbon
 the dialog, the agent or Tab in the last cell adds it: each new cell takes its neighbour's own fill,
 lines and margins and is written in its alignment, spacing and font (`write in the neighbour row's
 alignment, size and bold, and a new column in its column's`, `apps/docs/tests/table-ops-wave.test.ts`),
-a row also takes the height, and a wider table still fits the text column
-(`apps/docs/tests/svelte-table-tabs.test.ts`: `a new row or column has the fill and lines of the one
+a row also takes the height and the splitting, and a wider table still fits the text column. That
+font is the one of the neighbour's first text that shows, else the one its empty line keeps for
+typing. `insertRows` and `insertColumns` (`packages/docs-core/src/ai/table-ops.ts`) do it for all of
+them (`the agent's are the same: what it writes in them, the row height, the text width`;
+`apps/docs/tests/svelte-table-tabs.test.ts`: `a new row or column has the fill and lines of the one
 beside it`).
 A merge starting in a leading grid gap creates a Word cell across the selected columns.
 Its text survives saving and reopening, including through `mergeTableCells`
