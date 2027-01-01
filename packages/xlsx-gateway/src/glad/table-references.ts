@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { sharedCells, withoutReferenceOperators } from './reference-operators'
 import { editSheetReferences, scanSheetRanges } from './sheet-references'
 import type { CellCoordinates } from '../domain/cell-address'
 import type { Area } from './move-references'
@@ -201,7 +202,7 @@ function readsAlikeAnywhere(body: string): boolean {
     if (first.name && plain[end] === '(' && !qualifier) continue
     if (!qualifier || qualifier.last || external) return false
     const ends = [...address.split(':'), ...(second ? [second.address] : [])]
-    if (!ends.every((cell) => /^(?:\$[A-Z]+)?(?:\$\d+)?$/i.test(cell) && cell)) return false
+    if (!ends.every(isFixed)) return false
     plain = plain.slice(0, start) + (ends.length > 1 ? '?' : '1') + plain.slice(end)
   }
   // each value, total and pair of brackets becomes 1, from the inside out, until nothing changes
@@ -212,6 +213,7 @@ function readsAlikeAnywhere(body: string): boolean {
   }
   return ONE_VALUE.test(plain)
 }
+const isFixed = (end: string) => end !== '' && /^(?:\$[A-Z]+)?(?:\$\d+)?$/i.test(end)
 const VALUE = String.raw`[1\s+\-*/^&%=<>]+`
 const ONE_VALUE = new RegExp(`^${VALUE}$`)
 const CALCULATED = new RegExp(
@@ -225,24 +227,36 @@ const NOT_COMPUTED = 'AGGREGATE(0,0,1)'
 
 // IronCalc accepts only references as names. What a name calculates goes into the calculation
 // copy instead, where it means the same there; a formula with any other name is not computed.
+// So do the cells that two references share, and the areas of a union for AREAS.
 export function namedFormulas(
   sheets: readonly string[],
   names: { name: string; formula: string; sheetIndex?: number | undefined }[],
 ) {
   const definitions = new Map<string, string>()
+  /** the cells of a name that are the same ones in every cell, else '' */
+  const cells = new Map<string, string>()
   for (const { name, formula, sheetIndex } of names) {
     if (name.startsWith('_xlnm.')) continue
     const scope = sheetIndex === undefined ? '' : sheets[sheetIndex]
     const body = formula.replace(/^=/, '')
     const range = scanSheetRanges(body)[0]
     const reference = range?.first.address && range.start === 0 && range.end === body.length
+    const ends = [range?.first, range?.second].flatMap((end) => end?.address.split(':') ?? [])
+    cells.set((scope + '!' + name).toLowerCase(), reference && ends.every(isFixed) ? body : '')
     const value = reference ? '' : readsAlikeAnywhere(body) ? `(${body})` : NOT_COMPUTED
     definitions.set((scope + '!' + name).toLowerCase(), value)
   }
-  if (!definitions.size) return
-  const written = (name: string, sheet: string) =>
-    definitions.get(`${sheet}!${name}`.toLowerCase()) ?? definitions.get(`!${name}`.toLowerCase())
-  return (formula: string, home: string) => {
+  const find = (from: Map<string, string>, name: string, sheet: string) =>
+    from.get(`${sheet}!${name}`.toLowerCase()) ?? from.get(`!${name}`.toLowerCase())
+  const written = (name: string, sheet: string) => find(definitions, name, sheet)
+  return (given: string, home: string) => {
+    const formula = withoutReferenceOperators(given, (left, right) => {
+      // which may name something else there
+      if (LET_OR_LAMBDA.test(given)) return undefined
+      const [a, b] = [left, right].map((side) => find(cells, side, home) ?? side)
+      return sharedCells(a!, b!, { home })
+    })
+    if (!definitions.size) return formula
     // a name that LET or LAMBDA gives too means one thing here and another there
     if (variablesOf(formula).some(({ names }) => [...names].some((name) => written(name, home))))
       return NOT_COMPUTED

@@ -11,6 +11,7 @@ import {
   LexerNode,
   type BaseAstNode,
 } from '@univerjs/engine-formula'
+import { mayCross } from '@gladoffice/xlsx-gateway/glad/reference-operators'
 import type { UniverRuntime } from './univer-state'
 
 /** The kinds of a node; Univer does not export them. */
@@ -29,6 +30,8 @@ export const NODE = {
 /** What the engine calls INDEX beside a colon (formula-excel-fixes.ts). */
 export const INDEX_AS_RANGE_END = 'INDEX.END'
 export const RELATIVE_NAME = 'NAME.REF'
+/** The cells two references share, where the text does not tell them (crossing-references.ts). */
+export const CROSSING = 'CROSS.REF'
 
 /** Goes up when a name, a table, a sheet or a function comes, goes or changes: what was made of a
  *  formula before may be wrong then. */
@@ -71,7 +74,10 @@ export function byShape<Answer>(
   return (formula) => {
     if (version !== engineVersion || answers.size > 20_000) answers.clear()
     version = engineVersion
-    const shape = formula.replace(CELLS, (text) => (/^["'[]/.test(text) ? text : 'A1'))
+    // whether two references share a cell is in the cells they name
+    const shape = mayCross(formula)
+      ? formula
+      : formula.replace(CELLS, (text) => (/^["'[]/.test(text) ? text : 'A1'))
     const known = answers.get(shape)
     if (known !== undefined) return known
     const tree = parseFormula(formula)

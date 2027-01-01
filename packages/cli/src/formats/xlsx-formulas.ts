@@ -454,9 +454,7 @@ export async function countedResults(
       // the engine reads the stored text as it is, its `_xHHHH_` escapes too
       encodeXlsxEscapes(cell.formula) === cell.formula &&
       !extractFunctionNames(cell.formula).some((name) => missing.has(name))
-    const reads = computed
-      ? readsOf(writtenOut?.(cell.formula, cell.sheet) ?? cell.formula, cell.sheet)
-      : undefined
+    const reads = computed ? readsOf(writtenOut(cell.formula, cell.sheet), cell.sheet) : undefined
     if (!reads) drop(cell)
     return reads ? [{ ...cell, reads }] : []
   })

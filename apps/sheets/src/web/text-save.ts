@@ -45,10 +45,13 @@ export async function textRequest(
   if (partly && !partly.flags.preloadComplete) {
     if (!partly.flags.preloadRunning && isTooLargeToLoad(partly)) {
       const runtime = context.univerRef.current
-      const content =
-        runtime && source !== undefined && format !== 'json' && partly.file.textDelimiter
-          ? (await import('../renderer/csv-source')).editedCsv(runtime, partly, source, format)
-          : undefined
+      let content: string | undefined
+      if (runtime && source !== undefined && format !== 'json' && partly.file.textDelimiter) {
+        if (!(await settleEdits(runtime, partly)))
+          throw new Error(t(format === 'csv' ? 'appCsvExportFailed' : 'appTsvExportFailed'))
+        const { editedCsv } = await import('../renderer/csv-source')
+        content = editedCsv(runtime, partly, source, format)
+      }
       if (content === undefined || content.length > MAX_CSV_EXPORT_CHARS)
         return t(TOO_LARGE[format])
       return { fileName: `${partly.file.name.replace(/\.[^.]+$/, '')}.${format}`, content }
