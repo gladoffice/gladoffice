@@ -30,6 +30,7 @@
     sound,
     stopLoop,
     say,
+    // eslint-disable-next-line no-useless-assignment -- read by the parent
     notice = $bindable(),
   }: {
     controller: MusicController

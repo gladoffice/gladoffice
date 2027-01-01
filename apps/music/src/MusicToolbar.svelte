@@ -42,6 +42,7 @@
     onAccompaniment,
     musicLibrary,
     openMusicLibrary,
+    // eslint-disable-next-line no-useless-assignment -- The toolbar clears the parent's hint.
     hint = $bindable(),
     listening = $bindable(),
     looping,
@@ -55,6 +56,7 @@
     setMetronome,
     setTempo,
     panelTab = $bindable(),
+    // eslint-disable-next-line no-useless-assignment -- The toolbar toggles the parent panel sheet.
     panelSheet = $bindable(),
     currentBar,
     openSelectedChord,

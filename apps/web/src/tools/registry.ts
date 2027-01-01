@@ -14,4 +14,3 @@ export const tools = [
 ] as const
 
 export type Tool = (typeof tools)[number]
-export type ToolId = Tool['id']
