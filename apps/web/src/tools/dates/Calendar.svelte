@@ -52,7 +52,7 @@
       ...worked.map((date) => ({ date, items: [] as Holiday[] })),
     ]
       .filter(({ date }) => view === 'year' || date.startsWith(prefix(month)))
-      .sort((a, b) => a.date.localeCompare(b.date)),
+      .sort((a, b) => a.date.localeCompare(b.date, 'en')),
   )
 
   function go(step: number) {

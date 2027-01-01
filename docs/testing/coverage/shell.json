@@ -1054,11 +1054,11 @@
     },
     {
       "id": "convert.back",
-      "label": "Back to Home",
+      "label": "Tools (the way back)",
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › Back to Home leaves the page for Home"
+        "apps/web/tests/components/convert-page.test.ts › the way back leads to Tools"
       ],
       "status": "covered",
       "manual": true
@@ -1091,12 +1091,13 @@
       "status": "covered"
     },
     {
-      "id": "palette.page",
-      "label": "Batch convert",
+      "id": "palette.tool",
+      "label": "Tools, Batch convert, each tool and each shortcut",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
       "tests": [
-        "apps/web/tests/components/command-palette.test.ts › the command palette offers Batch convert"
+        "apps/web/tests/components/command-palette.test.ts › the command palette offers Tools, Batch convert, every tool and every shortcut",
+        "apps/web/tests/components/command-palette-run.test.ts › palette Website content, Tools, Batch convert and a tool leave the editor for their page"
       ],
       "status": "covered"
     },
