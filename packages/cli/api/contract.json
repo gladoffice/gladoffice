@@ -26157,8 +26157,7 @@
         ],
         "field_aliases": {
           "colorScheme": "colors",
-          "palette": "colors",
-          "seriesColors": "colors"
+          "palette": "colors"
         },
         "fields": {
           "axisTitles": {
