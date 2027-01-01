@@ -22,7 +22,7 @@
     "@gladoffice/docs-core": "*",
     "@gladoffice/docx-engine": "*",
     "ajv": "8.20.0",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   }

@@ -108,7 +108,7 @@ it('packs ooxml-repair: its JSON data export is left out and the bundle carries 
 })
 
 it('bundles a dependency the monorepo patches, so the packed package keeps the patch', async (t) => {
-  // fflate carries the stored-block length check (patches/fflate@0.8.3.patch); ooxml-repair
+  // fflate carries the stored-block length check (patches/fflate@0.8.4.patch); ooxml-repair
   // unzips with it
   const out = mkdtempSync(join(tmpdir(), 'pack-patched-'))
   t.after(() => rmSync(out, { recursive: true, force: true }))

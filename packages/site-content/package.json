@@ -42,7 +42,7 @@
   "devDependencies": {
     "@gladoffice/viewer-email": "*",
     "@types/node": "^24.10.1",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "jsdom": "^28.1.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"

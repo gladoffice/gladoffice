@@ -22,7 +22,7 @@
   "dependencies": {
     "@gladoffice/platform": "*",
     "@gladoffice/zip-gate": "*",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
     "typescript": "~6.0.3",

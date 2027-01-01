@@ -33,7 +33,7 @@
     "@tiptap/extensions": "3.31.0",
     "@tiptap/pm": "3.31.0",
     "cfb": "^1.2.2",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "marked": "^17.0.6"
   },
   "devDependencies": {

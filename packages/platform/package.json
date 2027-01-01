@@ -149,6 +149,6 @@
     "@embedpdf/pdfium": "^2.15.1",
     "@gladoffice/agent-core": "*",
     "@gladoffice/zip-gate": "*",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   }
 }

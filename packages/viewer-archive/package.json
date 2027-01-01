@@ -18,7 +18,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/viewer-kit": "*",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "svelte": "^5.61.1"
   },
   "devDependencies": {

@@ -58,7 +58,7 @@
     "@gladoffice/viewer-paged": "*",
     "@gladoffice/viewer-video": "*",
     "@gladoffice/zip-gate": "*",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "html2canvas": "1.4.1",
     "svelte": "^5.61.1",
     "lucide": "^1.48.0"
