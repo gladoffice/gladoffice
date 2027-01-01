@@ -38,7 +38,7 @@
     "katex": "^0.18.2",
     "marked": "^17.0.6",
     "mermaid": "^11.17.2",
-    "onml": "2.3.0",
+    "onml": "2.5.0",
     "wavedrom": "3.7.0"
   },
   "devDependencies": {
