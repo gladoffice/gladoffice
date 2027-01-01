@@ -1061,7 +1061,7 @@ export function readObjTexts(
   if (!mod.FPDFText_LoadPage || !mod.FPDFTextObj_GetText || !mod.FPDFText_ClosePage) {
     return out;
   }
-  const tp = mod.FPDFText_LoadPage(pagePtr);
+  const tp = objPtrs.length && mod.FPDFText_LoadPage(pagePtr);
   if (!tp) return out;
   try {
     const unmapped = new Set<number>();
