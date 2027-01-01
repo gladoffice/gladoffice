@@ -108,7 +108,8 @@ async function embedded(
   const faces = await embedFaces(
     pdf,
     words,
-    faceLoader(async () => bytes),
+    // cut to the text before, as an export's fonts are
+    faceLoader(() => cut.subset(bytes, texts.join('') + ' ')),
     cut,
   )
   return words.map((word) => faces.get('face')!.shapes!.get(word)!)

@@ -17,7 +17,7 @@ import {
 import type { Subsetter } from './subset'
 import type { FaceLoader, PageLink, Word } from './words'
 import { pdfDestination, type PdfPlace, type PdfTarget } from './outline'
-import { embedShapedFont, type EncodedShape, ZERO_WIDTH } from './shaped-font'
+import { embedShapedFont, type EncodedShape } from './shaped-font'
 
 /** An embedded face: the PDF font and where its baseline sits in a line box. */
 export interface EmbeddedFace {
@@ -53,15 +53,15 @@ export async function embedFaces(
   for (const [url, text] of texts) {
     const face = await load(words.find((w) => w.face.url === url)!.face)
     if (!face) continue
-    const uses = words.filter((word) => word.face.url === url)
-    const shaped = uses.some((word) => word.direction === 'rtl' || STACKED.test(word.text))
-    const kept = new Set(text + ' ' + (shaped ? ZERO_WIDTH : ''))
-    const bytes = await subsetter.subset(face.bytes, [...kept].join(''))
+    const bytes = await subsetter.subset(face.bytes, [...new Set(text + ' ')].join(''))
     const font = await pdf.embedFont(bytes, { subset: false, features: NO_LIGATURES })
+    const uses = words.filter((word) => word.face.url === url)
     faces.set(url, {
       font,
       baseline: face.baseline,
-      shapes: shaped ? await embedShapedFont(pdf, font, bytes, uses) : undefined,
+      shapes: uses.some((word) => word.direction === 'rtl' || STACKED.test(word.text))
+        ? await embedShapedFont(pdf, font, bytes, uses)
+        : undefined,
     })
   }
   return faces

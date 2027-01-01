@@ -993,7 +993,8 @@ Thai letters apart, their marks with them; Arabic stays joined`).
   Blank glyphs have a minimal positive advance, one PDF unit, cancelled by text positioning, so
   readers retain the first character of a ligature; at the full width of a space they take
   words apart (measured 2027-01-01 with PDF.js and poppler). The blank glyph is one without
-  outline and width that the font has for a zero-width character, which the subset keeps:
+  outline and width that the font has for a zero-width character, which every cut to text of
+  these scripts keeps (an export cuts a fallback before the PDF does, `subset.ts`):
   PDF/UA lets a width differ by one unit from the font's. Noto Sans Arabic, the Noto faces of
   the Indic scripts and Thai, Liberation and most Office faces have one. Where a font has none
   (Cairo, Amiri, Rubik), its space is the blank glyph, one unit wide as well, and the file gets no

@@ -10,6 +10,7 @@ import {
 } from 'pdf-lib'
 import { loadFontkit } from './faces'
 import { GlyphCodes, shapeText, type ShapedText } from './shaping'
+import { ZERO_WIDTH } from './subset'
 import type { Word } from './words'
 
 export interface EncodedShape extends ShapedText {
@@ -18,9 +19,6 @@ export interface EncodedShape extends ShapedText {
   /** the PDF gives every glyph the width its font gives it, to the unit PDF/UA allows */
   ownWidths: boolean
 }
-
-/** Characters that many faces give a glyph without outline and width; some draw the joiners. */
-export const ZERO_WIDTH = '\u200b\u200c\u200d\ufeff'
 
 /** Joined scripts, whose letters browsers never space apart. */
 const JOINED = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Mongolian}\p{Script=Nko}]/u
