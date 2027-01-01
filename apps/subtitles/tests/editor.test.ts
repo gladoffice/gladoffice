@@ -24,6 +24,14 @@ import {
 
 setup()
 
+it('an empty table says so in a row of its own', async () => {
+  await open(subtitleFile(''))
+  const row = one('[role="rowgroup"] > [role="row"]')
+  expect(row.textContent).toContain('No cues yet.')
+  expect(row.querySelector('[role="gridcell"]')).not.toBeNull()
+  expect(one('[role="grid"]').getAttribute('aria-rowcount')).toBe('2')
+})
+
 it('draws only the rows in view of 5,000 cues', async () => {
   await open(subtitleFile(srt(5000)))
   expect(one('[role="grid"]').getAttribute('aria-rowcount')).toBe('5001')
