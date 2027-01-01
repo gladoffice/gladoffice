@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
-import type { TableLook } from '@gladoffice/docx-engine'
+import { TABLE_CARDS, type TableCard, type TableLook } from '@gladoffice/docx-engine'
 import type { TableBorderMode } from '@gladoffice/docs-core/editor/table-borders'
 import type {
   CellHAlign,
@@ -46,49 +46,13 @@ export const CELL_TEXT_DIRECTIONS: Array<[CellTextDirection, StringKey]> = [
   ['btLr', 'ribbonTextDirectionRotate270'],
 ]
 
-export const TABLE_PRESETS = [
-  {
-    label: 'ribbonTablePresetGrid',
-    headerFill: null,
-    band1Fill: null,
-    band2Fill: null,
-    borderColor: '808080',
-  },
-  {
-    label: 'ribbonTablePresetBlueHeader',
-    headerFill: 'D9EAF7',
-    band1Fill: null,
-    band2Fill: null,
-    borderColor: '5B9BD5',
-  },
-  {
-    label: 'ribbonTablePresetBlueBanded',
-    headerFill: 'BDD7EE',
-    band1Fill: 'DDEBF7',
-    band2Fill: 'FFFFFF',
-    borderColor: '9DC3E6',
-  },
-  {
-    label: 'ribbonTablePresetGrayBanded',
-    headerFill: 'D9E1F2',
-    band1Fill: 'E7E6E6',
-    band2Fill: 'FFFFFF',
-    borderColor: 'A5A5A5',
-  },
-  {
-    label: 'ribbonTablePresetGreenHeader',
-    headerFill: 'E2F0D9',
-    band1Fill: null,
-    band2Fill: null,
-    borderColor: '70AD47',
-  },
-] as const satisfies ReadonlyArray<{
-  label: StringKey
-  headerFill: string | null
-  band1Fill: string | null
-  band2Fill: string | null
-  borderColor: string
-}>
+export const TABLE_PRESETS: readonly (TableCard & { label: StringKey })[] = [
+  { label: 'ribbonTablePresetGrid', ...TABLE_CARDS.grid },
+  { label: 'ribbonTablePresetBlueHeader', ...TABLE_CARDS.blueHeader },
+  { label: 'ribbonTablePresetBlueBanded', ...TABLE_CARDS.blueBanded },
+  { label: 'ribbonTablePresetGrayBanded', ...TABLE_CARDS.grayBanded },
+  { label: 'ribbonTablePresetGreenHeader', ...TABLE_CARDS.greenHeader },
+]
 
 export const TABLE_BORDER_ITEMS: Record<TableBorderMode, { label: StringKey; icon: string }> = {
   bottom: { label: 'ribbonBorderBottom', icon: 'BorderBottom' },

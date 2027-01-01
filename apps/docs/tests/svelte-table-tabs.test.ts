@@ -175,6 +175,8 @@ const rowTexts = (table: Editor['state']['doc']) =>
 
 it('Svelte Table Design retains styles, look toggles and previews', () => {
   const view = setup('design')
+  // an opened file sets it: the looks of the cells come from there
+  view.props.editor.storage.listNumbering.styles = new Map()
   flushSync(() => {
     view.props.styles = new Map([
       [
@@ -198,7 +200,7 @@ it('Svelte Table Design retains styles, look toggles and previews', () => {
   for (const preset of TABLE_PRESETS) {
     const before = view.props.editor.state.doc.toJSON()
     click(button(view.target, translate('en', preset.label)))
-    expect(attrs(view.props.editor).fill).toBe(preset.headerFill)
+    expect(attrs(view.props.editor).styleFill).toBe(preset.headerFill)
     flushSync(() => view.props.editor.commands.undo())
     expect(view.props.editor.state.doc.toJSON()).toEqual(before)
   }

@@ -53,7 +53,10 @@
   const look = $derived((ribbon.info?.attrs.tblLook as TableLook | null) ?? DEFAULT_TABLE_LOOK)
   const imported = $derived(
     [...(styles?.values() ?? [])].filter(
-      (info) => info.type === 'table' && info.styleId !== 'TableNormal',
+      ({ type, styleId }) =>
+        type === 'table' &&
+        styleId !== 'TableNormal' &&
+        !TABLE_PRESETS.some((preset) => preset.styleId === styleId),
     ),
   )
   function borders(mode: TableBorderMode, fromMenu = false) {
@@ -81,15 +84,16 @@
         ><span class="table-style-card-grid plain"></span><span>{t('ribbonNoStyle')}</span></button
       >
       {#each TABLE_PRESETS as preset}<button
-          class="table-style-card"
+          aria-pressed={ribbon.info?.attrs.tblStyleId === preset.styleId}
+          class={`table-style-card${ribbon.info?.attrs.tblStyleId === preset.styleId ? ' active' : ''}`}
           disabled={!ribbon.editable}
           data-tip={t(preset.label)}
           onclick={() => ribbon.actions.run(applyTablePreset(preset))}
           ><span
             class="table-style-card-grid"
-            style:border-color={`#${preset.borderColor}`}
+            style:border-color={`#${preset.line}`}
             style:border-top-color={`#${preset.headerFill ?? 'FFFFFF'}`}
-            style:background={`repeating-linear-gradient(to bottom,#${preset.band1Fill ?? 'FFFFFF'} 0 50%,#${preset.band2Fill ?? preset.band1Fill ?? 'FFFFFF'} 50% 100%)`}
+            style:background={`repeating-linear-gradient(to bottom,#${preset.bandFill ?? 'FFFFFF'} 0 50%,#FFFFFF 50% 100%)`}
           ></span><span>{t(preset.label)}</span></button
         >{/each}
       {#each imported as info (info.styleId)}<button

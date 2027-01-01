@@ -13,6 +13,15 @@ cell shading, all twelve border modes, all eight line styles, five line weights,
 pen color, and the remembered border split-button action. Border pen preferences
 survive switching contextual tabs. Content colors stay independent of chrome.
 
+Each of the five presets is a table style: its fills follow the Table Style Options and the rows put
+in later, as those of a style of the file do, and only its lines are written on the cells. The style
+(`packages/docx-engine/src/glad/table-cards.ts`) is added to the file when a table is saved that names
+it, unless the file defines a style of that id, which is used as it is. Tests
+(`apps/docs/tests/table-style-place.test.ts`): `a preset follows the Table Style Options and new rows,
+also in the saved file`, `a style of the file with a preset's id stays as it is`. The page's style sheet leaves the bands to the cells and the header
+row out where the table has it off (`apps/docs/tests/table-style.test.ts`: `the page shows no header
+row and no bands of a style where the table has them off`).
+
 Table Layout retains Select Cell/Column/Row/Table, screen-only gridlines, Properties,
 Delete Cells/Columns/Rows/Table, four insertion directions and Insert Cells,
 Merge Cells, Split Cells and Split Table, row height and column width with exact
