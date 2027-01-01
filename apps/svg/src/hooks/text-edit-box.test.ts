@@ -200,7 +200,12 @@ describe('the text editing box', () => {
   })
 
   it('a browser that gives the run more room at both ends has the box on the letters', () => {
-    const measure = (places: number[], run: { x: number; width: number }, rtl = false) =>
+    const measure = (
+      places: number[],
+      run: { x: number; width: number },
+      rtl = false,
+      length?: number,
+    ) =>
       measureTextEditBox(
         {
           ownerDocument: {
@@ -213,8 +218,10 @@ describe('the text editing box', () => {
               }),
             },
           },
-          textContent: 'ab',
-          getAttribute: () => null,
+          textContent: 'ab'.slice(0, places.length - 1),
+          getAttribute: (name: string) =>
+            name === 'textLength' && length !== undefined ? String(length) : null,
+          textLength: { baseVal: { value: length ?? 0 } },
           getBBox: () => ({ y: -16, height: 21, ...run }),
           getNumberOfChars: () => places.length - 1,
           getStartPositionOfChar: (index: number) => ({ x: places[index] }),
@@ -232,5 +239,15 @@ describe('the text editing box', () => {
     expect(measure([24, 12, 0], { x: -2, width: 28 }, true)).toMatchObject({ left: 0, width: 24 })
     // letters whose places say something else (WebKit's squeezed ones) leave the run as it is
     expect(measure([0, 30, 60], { x: 0, width: 24 })).toMatchObject({ left: 0, width: 24 })
+    expect(measure([0, 30, 60], { x: 0, width: 24 }, false, 24)).toMatchObject({
+      width: 24,
+      stops: [0, 12, 24],
+    })
+    // Chromium at 10 %: a letter stretched to 80 has a run of 176.55
+    expect(measure([10, 90], { x: 10, width: 176.55 }, false, 80)).toMatchObject({
+      left: 10,
+      width: 80,
+      stops: [0, 80],
+    })
   })
 })
