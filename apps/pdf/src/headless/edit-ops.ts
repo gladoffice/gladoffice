@@ -15,7 +15,7 @@ import {
   PDF_SIGNATURE_PLACE_OP,
   applyAnnotationEdit,
 } from '../app/ai/annotation-ops';
-import { PDF_DECORATION_EDIT_OPS, applyDecoration } from '../app/ai/decoration-ops';
+import { PDF_DECORATION_EDIT_OPS } from '../app/ai/decoration-ops';
 import { PICTURE_EXTENSIONS, checkedPicture } from '../app/ai/picture-checks';
 import { PDF_FIELD_EDIT_OPS, type FieldEdit } from '../app/ai/form-field-ops';
 import type { SharedPdfOp } from '../app/ai/ops';
@@ -29,6 +29,7 @@ import { isSigned, saveDocument } from '../app/document/saveDocument';
 import { createGridSplit } from '../engine/pdfdoc/page-tools-grid';
 import { createNup } from '../engine/pdfdoc/page-tools-nup';
 import { scalePagesToPaper } from '../engine/pdfdoc/page-tools-size';
+import { decorate } from '../engine/pdfium/decorate';
 import { createField, deleteField, freeSignatureName, updateField } from '../engine/pdfium/forms';
 import { copiesLoseFields, duplicatePages, insertBlankPages } from '../engine/pdfium/pages';
 import { openToWrite } from '../engine/text/pdfdoc/prepareForEditing';
@@ -79,7 +80,11 @@ interface EditOp {
 
 const annotate: Apply = (state, edit, env) =>
   applyAnnotationEdit(state.doc, edit, env.author || AUTHOR);
-const decorate: Apply = (state, edit) => applyDecoration(state.doc, edit);
+const applyDecoration: Apply = async (state, edit, env) => {
+  await drawUndrawnText(state.doc);
+  const bytes = await decorate(state.doc, edit);
+  if (bytes) await reopenSaved(state, env, bytes);
+};
 /** The form commands' own steps (app/forms/formActions.ts). */
 async function authorField(state: PdfApplyState, edit: FieldEdit, env: PdfApplyEnv) {
   const { doc } = state;
@@ -170,7 +175,7 @@ const EDIT_OPS: readonly EditOp[] = [
   {
     op: op('pdf_watermark_add', PDF_DECORATION_EDIT_OPS),
     group: 'decoration',
-    apply: decorate,
+    apply: applyDecoration,
     aliases: ['pdf_pages_add_watermark'],
     fieldAliases: { fontSizePt: 'size' },
     examples: [
@@ -181,7 +186,7 @@ const EDIT_OPS: readonly EditOp[] = [
   {
     op: op('pdf_header_footer_add', PDF_DECORATION_EDIT_OPS),
     group: 'decoration',
-    apply: decorate,
+    apply: applyDecoration,
     examples: [
       '{"op":"pdf_header_footer_add","pages":[1,2,3],"header":"{file}","footer":"Page {page} of {total}","margin":30,"size":9}',
     ],
@@ -189,7 +194,7 @@ const EDIT_OPS: readonly EditOp[] = [
   {
     op: op('pdf_page_numbers_add', PDF_DECORATION_EDIT_OPS),
     group: 'decoration',
-    apply: decorate,
+    apply: applyDecoration,
     aliases: ['pdf_pages_add_numbers'],
     fieldAliases: { fontSizePt: 'size', marginPt: 'margin' },
     examples: [
@@ -200,13 +205,13 @@ const EDIT_OPS: readonly EditOp[] = [
   {
     op: op('pdf_bates_add', PDF_DECORATION_EDIT_OPS),
     group: 'decoration',
-    apply: decorate,
+    apply: applyDecoration,
     examples: ['{"op":"pdf_bates_add","pages":[1,2,3],"prefix":"ACME-","start":1001,"digits":6}'],
   },
   {
     op: op('pdf_background_add', PDF_DECORATION_EDIT_OPS),
     group: 'decoration',
-    apply: decorate,
+    apply: applyDecoration,
     description:
       'Put a background beneath the content of the listed pages, like Background: a colour and/or a picture file. fit keeps the picture proportions, fill stretches it to the page.',
     examples: [
@@ -217,7 +222,7 @@ const EDIT_OPS: readonly EditOp[] = [
   {
     op: op('pdf_decoration_remove', PDF_DECORATION_EDIT_OPS),
     group: 'decoration',
-    apply: decorate,
+    apply: applyDecoration,
     examples: ['{"op":"pdf_decoration_remove","groupId":"decoration-1"}'],
   },
   {

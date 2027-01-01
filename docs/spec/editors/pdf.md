@@ -250,6 +250,37 @@ whose code cannot load says so and creates nothing`.
       what the clean-up needs; so only the worker takes it off the page. Where the worker
       refuses, fails or has no memory for it, the page makes the change as it did before,
       with the save finished off the page.
+    - **Marks on many pages** (2027-01-01) are one operation, `decorate` (`engine/pdfium/decorate.ts`),
+      in the worker for a file of any size: watermarks, headers and footers, page numbers, Bates
+      numbers, backgrounds, and a group of them taken out. Each `FPDFPage_GenerateContent` walks
+      every object of the document to see what several pages share, so the time
+      grew with the square of the pages. So PDFium draws the marks on the pages of a small document
+      of their own (`MarkSheet`), those of 50 pages on one, as the time for one content grows with
+      the square of its objects too. `addMarks` (`page-marks.ts`) then puts each page's part into the
+      file as PDFium wrote it: a stream of its own before or after the page's, with resources under
+      names no other has (`GladM<n>FX…`).
+      - What a page has is not written anew: its streams stay as they are, between one of ours with
+        `q` and one with `Q`, so gradients and spot colours need no help here. A page whose content
+        closes more than it opens, leaves something open or cannot be read (`isClosed`) gets its marks
+        from PDFium, in the same group; marks at the back need none of this.
+      - Every mark is an `/Artifact`, as a tagged file needs, and a background covers what is seen of a
+        turned or cropped page.
+      - Pages of one size and turn share the drawing of a watermark or a background, and its picture.
+      - A group is taken out of the contents by its marks (`cutMarks`), also where PDFium wrote them.
+        The fonts and pictures that nothing draws with any more then go by the rule of every deletion
+        (`dropUndrawn` in `scrub.ts`), from a table that pages inherit too; what a form without
+        resources of its own draws with stays. Where a page's content cannot be read or
+        a mark ends in another stream, PDFium takes the group out.
+      - **A signed or a protected file** is left to PDFium, page by page, as it may only be added to or
+        its contents are encrypted: as slow as before, but in the worker, which has 5 minutes from each
+        page on. The overlay's Cancel, the dialog's closing and the assistant's Stop end it at once.
+      - The worker gets the page's address, its CJK region and its Region, for the fonts and the dates.
+      - The command line and MCP do the same (`headless/edit-ops.ts`). A batch recipe still has PDFium
+        write each page, and lets the page go on between two.
+      - On 500 pages of 40 lines that share their resources, in Node, page numbers and a header
+        and footer take 1.0 s (the numbers 16 s before, at load 30), a watermark 0.3 s, and taking
+        the numbers out 0.7 s, at load 25; up to 4.5 s at load 50. In a protected file page numbers
+        still take 8 s (2027-01-01).
     - PDFium has no glyphs for the text of some text boxes, and only the page has the fonts for it: a
       worker refuses such a change before it is written, and never draws `?` instead.
     - The operation holds the document as any other, is one step to undo, and what the worker sends
@@ -304,8 +335,7 @@ whose code cannot load says so and creates nothing`.
       memory (`fileActions.ts`). The 100 MB is an estimate, not measured on a phone.
       A Save makes one copy of its result, the shell's own.
   - **What stays on the page:** the other operations: their working copy, their change and PDFium's
-    write. These are form fields (their scripts run on the page), OCR, compression, watermarks, page
-    numbers, headers, Bates numbers and backgrounds, Remove security, blank pages, and a save from
+    write. These are form fields (their scripts run on the page), OCR, compression, Remove security, blank pages, and a save from
     edit mode, whose changes are only in the page's document. A highlight in 5,030 pages held the
     page for 1.2 s (25,000 objects), now for 0.09 s (Node, load 30 to 50, 2026-12-31). Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
     clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
@@ -415,6 +445,22 @@ again`, `reads a hybrid file's hidden objects from the stream its table names`, 
 a file with an entry that leads nowhere`, `reads the root, the ID, the encryption
 and the object count from trailers, not from an attached file`, `numbers past an earlier revision that
 counted more objects than the newest` (`tests/engine/text/rawPdf.test.ts`).
+  - Acceptance of marks on many pages: `… looks and reads as PDFium writes it on each page` for each
+    kind, `PDFium writes one content for 50 pages`, `keeps what the pages have byte for byte, and a
+picture once`, `the many marks of a page are one part, which sets its state once`, `a group is taken
+out with what it drew with, others stay, and more can be added`, `PDFium takes such a group out too,
+and a group that PDFium wrote is taken out here`, `a protected and a signed file get them from PDFium,
+and stay what they are`, `a content that cannot be read gets its marks all the same`, `a
+letterhead that draws the picture of a removed mark from the page keeps it`, `the picture of a removed
+mark leaves the table that pages inherit`, `a mark after a picture in the content whose bytes open a
+string is taken out`, `a number stands in its place after …`, `a background fills a page with …`,
+    `marks are artifacts, for a tagged file`, `what is left of a mark that many pages share is in the
+file once`
+    (`tests/engine/page-marks.test.ts`); `a date is written as the page's Region writes it, and each page
+is reported`, `a font that does not arrive is named as such, for the page to word`
+    (`tests/engine/decorate-in-worker.test.ts`); `every decoration and its removal is made in the worker,
+in a small file too`, `one that … stops changes nothing, and the next has a new worker` (its dialog, the overlay's Cancel)
+    (`tests/app/decoration-worker.test.ts`).
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the
