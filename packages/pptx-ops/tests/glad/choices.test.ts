@@ -118,6 +118,7 @@ const instances = (): Record<string, Op> => {
     setSmartArtColors: { op: 'setSmartArtColors', target: at('diagram') },
     setSmartArtStyle: { op: 'setSmartArtStyle', target: at('diagram') },
     setShowSetup: { op: 'setShowSetup', setup: SHOW },
+    recolorDeck: { op: 'recolorDeck', palette: ['#0B1F3A', '#F5F7FA'] },
     addTable: {
       op: 'addTable',
       target: { slide: 0 },
