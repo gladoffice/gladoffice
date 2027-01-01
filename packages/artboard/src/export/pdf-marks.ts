@@ -46,7 +46,10 @@ export async function addPrintMarks(
   lines: readonly Guide[],
   ptPerPx: number,
 ): Promise<void> {
-  const ops = await import('pdf-lib')
+  const [ops, { asArtifact }] = await Promise.all([
+    import('pdf-lib'),
+    import('@gladoffice/pdf-text'),
+  ])
   const { width: w, height: h } = page.getSize()
   const name = page.node.newXObject('Image', picture.ref)
   const [b, m] = [BLEED_PT, MARGIN_PT]
@@ -95,7 +98,7 @@ export async function addPrintMarks(
       ops.stroke(),
     )
   out.push(ops.popGraphicsState())
-  page.pushOperators(...out)
+  asArtifact(page, () => page.pushOperators(...out))
 
   page.setMediaBox(-m, -m, w + 2 * m, h + 2 * m)
   page.setCropBox(-m, -m, w + 2 * m, h + 2 * m)

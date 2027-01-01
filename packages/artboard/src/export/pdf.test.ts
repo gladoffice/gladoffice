@@ -28,9 +28,8 @@ const JPEG = Uint8Array.from(
   ),
   (c) => c.charCodeAt(0),
 )
-vi.mock('./rasterize', () => ({
-  withRenderedPage: vi.fn(async () => ({ words: [], jpeg: JPEG, links: [] })),
-}))
+const EMPTY = { words: [], jpeg: JPEG, links: [], tags: { runs: [], runOf: [], links: new Map() } }
+vi.mock('./rasterize', () => ({ withRenderedPage: vi.fn(async () => EMPTY) }))
 vi.mock('../fonts/pdf-faces', () => ({
   pdfFonts: async () => ({
     choose: () => [{ url: 'test:font', bold: false, italic: false }],
@@ -258,8 +257,12 @@ describe('exportPdf', () => {
     const words: Awaited<ReturnType<typeof readWords>> =
       await vi.mocked(readWords).mock.results[0]!.value
     expect(words.map((word) => word.text)).toEqual(['Uncovered'])
-    expect(ops.match(/ Do\b/g)).toHaveLength(1)
+    // the picture, and once more over the covered text: its place in the structure
+    expect(ops.match(/ Do\b/g)).toHaveLength(2)
     expect(ops.match(/\bBT\b/g)).toHaveLength(1)
+    expect(ops.match(/\bBDC\b/g)).toHaveLength(2)
+    expect(ops.match(/\/Artifact BMC/g)).toHaveLength(1)
+    expect(pdf.catalog.has(PDFName.of('StructTreeRoot'))).toBe(true)
   })
 
   /** the PDF's page sizes in points, rounded to 0.01 */
@@ -469,7 +472,7 @@ describe('exportPdf', () => {
   it("each PDF page's progress paints before the next page is drawn", async () => {
     vi.mocked(withRenderedPage).mockImplementation(async () => {
       steps.push('draw')
-      return { words: [], jpeg: JPEG, links: [] }
+      return EMPTY
     })
     steps.length = 0
     const doc = createDocument({ width: 800, height: 600 })
