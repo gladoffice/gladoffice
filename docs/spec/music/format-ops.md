@@ -1233,7 +1233,12 @@ time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's
 reaches further, outside that, so a note it flags is usually a wrong clef or octave; since
 2026-12-11, as the classical imports needed, the choir to E2, the harp C♭1–G♯7, the double
 bass and string section to C1, the trombone B♭1–F5 and the clarinet to C♯3, in `check.ts`
-alone: the presets' own ranges and sounds stay as released), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
+alone: the presets' own ranges and sounds stay as released; since 2027-01-01 a part whose name,
+part numbers aside, is an instrument without a preset (piccolo, oboe, English horn, bass clarinet,
+bassoon, contrabassoon, tenor tuba) is judged by that instrument's range, not by that of the sound
+it borrows, and a piano's hand given to the choir by the piano's; such an issue has no `preset`
+and names the part: `music check judges a part that borrows a sound by the range of its own
+instrument`), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
 (`param-range`: a warning, the value plays clamped; an error only for a value that is not a finite number), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,
