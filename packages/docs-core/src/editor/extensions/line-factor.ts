@@ -23,6 +23,7 @@ import {
   explicitStrutHalfPoints,
   paraDeclaredFontFamily,
   eaStrutClass,
+  ownSpaceBeforePt,
   paraLineFactor,
   type RunFactorRange,
   perLineFactors,
@@ -248,7 +249,13 @@ function pushLineFactorDecos(node: PmNode, pos: number, decos: Decoration[]): bo
   // a class decoration instead of a stylesheet :has(): Blink's :has()
   // invalidation crashed the renderer (OOM) on long picture-heavy documents
   if (hostsAnchoredPicture(node)) {
-    decos.push(Decoration.node(pos, pos + node.nodeSize, { class: 'doc-anchor-origin' }))
+    const before = ownSpaceBeforePt(node.attrs)
+    decos.push(
+      Decoration.node(pos, pos + node.nodeSize, {
+        class: 'doc-anchor-origin',
+        ...(before ? { style: `--doc-space-above:${before}pt` } : {}),
+      }),
+    )
   }
   if (node.textContent && !isSpaceOnlyParagraph(node)) {
     let cached = lineFactorCache.get(node)

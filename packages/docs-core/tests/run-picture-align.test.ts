@@ -380,6 +380,26 @@ it("a picture dropped beside a paragraph in another column counts its X from tha
   expect(editor.state.doc.nodeAt(next)?.attrs.offsetXEmu).toBe(50 * 9525)
 })
 
+it('a picture counts its Y from above the space before of its paragraph, as Word does', async () => {
+  const place = async (spaceBefore: number | null) => {
+    const editor = pictureEditor(
+      FLOATING.replace('<wp:wrapSquare wrapText="bothSides"/>', '<wp:wrapNone/>'),
+    )
+    editor.view.dispatch(editor.state.tr.setNodeAttribute(0, 'spaceBefore', spaceBefore))
+    await vi.dynamicImportSettled()
+    const above = editor.view.dom
+      .querySelector<HTMLElement>('.doc-anchor-origin')
+      ?.style.getPropertyValue('--doc-space-above')
+    vi.spyOn(editor.view, 'posAtCoords').mockReturnValue(null)
+    const moved = moveBy(editor.view, 0, 20, false, { pos: 6, node: picture(editor) })
+    return { above, moved, y: Number(picture(editor).attrs.offsetYEmu) }
+  }
+  const [plain, spaced] = [await place(null), await place(480)]
+  expect([plain.above, spaced.above]).toEqual(['', '24pt'])
+  expect([plain.moved, spaced.moved]).toEqual([true, true])
+  expect(spaced.y - plain.y).toBe(24 * 12700)
+})
+
 it('a run picture in line with text has no alignment', () => {
   const editor = pictureEditor(INLINE)
   expect(runPictureAlignment(editor.view)).toBeNull()

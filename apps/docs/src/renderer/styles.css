@@ -5666,9 +5666,9 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   top: var(--doc-lead-shift);
 }
 
-/* anchored pictures measure from the paragraph box, not from its glyphs */
+/* anchored pictures measure from above the paragraph's space before, not from its glyphs */
 .doc-page .doc-anchor-origin .doc-inline-img-anchor > img {
-  translate: 0 calc(-1 * var(--doc-lead-shift, 0px));
+  translate: 0 calc(-1 * var(--doc-lead-shift, 0px) - var(--doc-space-above, 0px));
 }
 
 /* page-relative run pictures also ride the floating-box shift channel (same

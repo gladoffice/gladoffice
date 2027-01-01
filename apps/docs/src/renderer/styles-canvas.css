@@ -9,6 +9,11 @@
   background-size: var(--page-picture-size, auto);
 }
 
+/* the space before of a page's first paragraph is gone there (page-gaps.ts) */
+.doc-page .page-break-lead {
+  --doc-space-above: 0px !important;
+}
+
 @media screen {
   /* the room to scroll past the last page: as padding it would set a least height, and a short
      phone's viewport would draw over the status bar (docs-status-responsive-ui.md) */

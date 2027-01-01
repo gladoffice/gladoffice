@@ -513,6 +513,11 @@ export function lineDecls(attrs: Record<string, unknown>): Decls {
   return { styles, classes }
 }
 
+/** the paragraph's own space before, in pt: Word places its anchored pictures from above it */
+export function ownSpaceBeforePt(attrs: Record<string, unknown>): number {
+  return attrs.spaceBeforeAuto ? WORD_AUTO_SPACING_PT : Number(attrs.spaceBefore ?? 0) / 20
+}
+
 /** a paragraph's own space before and after */
 export function spaceDecls(attrs: Record<string, unknown>): Decls {
   const styles: string[] = []

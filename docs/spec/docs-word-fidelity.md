@@ -550,6 +550,9 @@ their VML twins, as Word draws them.
   item, not an "Embedded object" card. A floating `v:line` (`glad/vml-line.ts`) is drawn at its
   place on the page or beside its paragraph as an anchored picture of its run, turned and dashed as
   the file says and without arrowheads; one placed by a keyword is not.
+- **Pictures beside a paragraph with space before.** A run picture without text wrapping counts its Y
+  from above the paragraph's own space before, as Word measures it in every compatibility mode
+  (`tdf160049_anchorMargin14` and `15`); space before that only the style gives is not counted.
 - **VML groups.** A floating `v:group` is drawn shape by shape, with or without text in it: its
   pictures, straight-sided shapes, text boxes and lines. The group may be placed from the page or its
   margins; its shapes then stay at that place on the page like a page-relative text box.
@@ -609,6 +612,8 @@ the mode out of the box fields`)
 beside a VML shape that draws nothing stay a paragraph of their own kind`, `a floating VML line is
 drawn from its run, with words beside it or alone`, `a VML group without text is drawn shape by shape,
 at its place on the page`
+- `packages/docs-core/tests/run-picture-align.test.ts`: `a picture counts its Y from above the space
+before of its paragraph, as Word does`
 - `packages/docx-engine/tests/vml-textbox.test.ts`: `reads a place in whole inches and a nought
 without a unit, as Word writes them`
 - `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML
