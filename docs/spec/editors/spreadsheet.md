@@ -4255,9 +4255,11 @@ among the rules and its stop`). "Blank" and "Not blank" are Excel's own
   rules of that kind on both sheets. It omits the original of a transferred format so the
   cut cannot send it again (`table-paste.test.ts`,
   `a cut after a copy saves each part once and drops a format reading the old sheet`).
-  - What the grid cannot show stays without a list of kinds: date rules, "contains" without its
-    text, the rules of the extension list. The dialog does not name them, and "Clear rules" leaves
-    them.
+  - What the grid cannot show stays without a list of kinds: "contains" without its text, the rules
+    of the extension list. The dialog does not name them, and "Clear rules" leaves them.
+  - A date rule ("last week", `timePeriod`) is shown by the formula Excel writes beside it, and the
+    dialog has it as a formula; unedited it stays the file's
+    (`a date rule is shown by its own formula and saved as it was`).
   - When the file's rules cannot be told apart for sure (the reader counted them otherwise), all of
     them stay.
   - An edited rule keeps the style of the file, with the borders and number format the grid does
