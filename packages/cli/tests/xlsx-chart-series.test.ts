@@ -38,6 +38,47 @@ async function combo() {
   expect(made.code, made.stdout).toBe(0)
   return out
 }
+const srgb = (xml: string) =>
+  [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].map(
+    (m) => m[0].match(/srgbClr val="(\w{6})"/)?.[1],
+  )
+
+describe('chart colours', () => {
+  it('addChart and editChart take colors, and the older names mean the same', async () => {
+    for (const name of ['colors', 'colorScheme', 'palette', 'seriesColors']) {
+      const out = await book(tempDir())
+      const colors = ['#AA1122', '#1122AA']
+      const op = { op: 'addChart', chartType: 'bar', dataRange: 'A1:D4', [name]: colors }
+      const made = await apply(out, [op])
+      expect(made.code, made.stdout).toBe(0)
+      expect(srgb(chartXml(out)), name).toEqual(['AA1122', '1122AA', 'AA1122'])
+      const changed = await apply(out, [{ ...edit, [name]: { 1: '#00FF00' } }])
+      expect(changed.code, changed.stdout).toBe(0)
+      expect(srgb(chartXml(out)), name).toEqual(['AA1122', '00FF00', 'AA1122'])
+    }
+  })
+
+  it("a pie's colors are its slices'", async () => {
+    const out = await book(tempDir())
+    const colors = ['#AA1122', '#1122AA', '#22AA11']
+    const made = await apply(out, [
+      { op: 'addChart', chartType: 'pie', dataRange: 'A1:B4', colors },
+    ])
+    expect(made.code, made.stdout).toBe(0)
+    const slices = () =>
+      [...chartXml(out).matchAll(/<c:dPt>[\s\S]*?srgbClr val="(\w{6})"/g)].map((m) => m[1])
+    expect(slices()).toEqual(['AA1122', '1122AA', '22AA11'])
+    const changed = await apply(out, [{ ...edit, colors: { 0: '#000000' } }])
+    expect(changed.code, changed.stdout).toBe(0)
+    expect(slices()).toEqual(['000000', '1122AA', '22AA11'])
+    // editChart's own seriesColors stays the series' colour
+    const whole = await apply(out, [{ ...edit, seriesColors: { 0: '#FF0000' } }])
+    expect(whole.code, whole.stdout).toBe(0)
+    expect(slices()).toEqual(['000000', '1122AA', '22AA11'])
+    expect(chartXml(out)).toMatch(/<c:ser>(?:(?!<c:dPt>)[\s\S])*srgbClr val="FF0000"/)
+  })
+})
+
 function setChart(out: string, xml: string) {
   const zip = unzipSync(readFileSync(out))
   zip[chartPath] = strToU8(xml)

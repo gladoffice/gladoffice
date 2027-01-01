@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import {
   getElementLink,
@@ -369,6 +376,60 @@ describe('gladoffice slides check', () => {
     expect(warn.json().detail.issues).toEqual([
       { page: 0, level: 'warning', message: 'the first page is not a cover' },
     ])
+  })
+
+  it('a folder is checked whole: its outline and every page, the clean ones in a word', async () => {
+    const deck = tempDir()
+    const pages = join(deck, 'pages')
+    mkdirSync(pages)
+    const box = { x: 80, y: 80, w: 800, h: 80 }
+    writeFileSync(join(pages, '01.json'), JSON.stringify({ elements: [text('Clean', box)] }))
+    writeFileSync(
+      join(pages, '02.json'),
+      JSON.stringify({ elements: [text('Hi', box), { type: 'shape', shape: 'rect', ...box }] }),
+    )
+    for (const folder of [deck, pages]) {
+      const r = (await run(['slides', 'check', folder, '--json'])).json()
+      expect(r.summary).toContain('2 file(s)')
+      expect(r.detail.counts.error).toBe(0)
+      expect(r.detail.counts.warning).toBeGreaterThan(0)
+      const [clean, messy] = r.detail.files
+      expect(clean).toEqual({ file: expect.stringMatching(/01\.json$/), clean: true })
+      expect(messy.warnings).toEqual([expect.stringContaining('shape without fill or stroke')])
+    }
+    expect((await run(['slides', 'check', tempDir()])).code).toBe(1)
+  })
+
+  it('a folder check reports every page, in the folder and in pages, and fails if one cannot be read', async () => {
+    const deck = tempDir()
+    mkdirSync(join(deck, 'pages'))
+    const page = { elements: [text('Clean', { x: 80, y: 80, w: 800, h: 80 })] }
+    writeFileSync(join(deck, '01.json'), '{"elements": [')
+    writeFileSync(join(deck, 'pages', '02.json'), JSON.stringify(page))
+    const r = await run(['slides', 'check', deck, '--json'])
+    expect(r.code).not.toBe(0)
+    const { files, counts } = r.json().detail
+    expect(files).toEqual([
+      { file: '01.json', error: expect.stringContaining('01.json') },
+      { file: join('pages', '02.json'), clean: true },
+    ])
+    expect(counts.error).toBe(1)
+  })
+
+  it('a folder check lists nothing outside the allowed roots', async () => {
+    const dir = tempDir()
+    const [root, outside] = [join(dir, 'root'), join(dir, 'outside')]
+    mkdirSync(join(root, 'linked'), { recursive: true })
+    mkdirSync(outside)
+    writeFileSync(join(outside, 'secret.json'), '{}')
+    symlinkSync(outside, join(root, 'pages'), 'junction')
+    symlinkSync(join(outside, 'secret.json'), join(root, 'linked', '01.json'))
+    const env = { ...process.env, GLADOFFICE_ALLOWED_ROOTS: root }
+    for (const folder of [root, join(root, 'linked')]) {
+      const r = await run(['slides', 'check', folder, '--json'], { env })
+      expect(r.json().code).toBe('outside_allowed_roots')
+      expect(r.stdout + r.stderr).not.toContain('secret')
+    }
   })
 
   it('builds and audits a single page spec', async () => {

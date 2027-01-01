@@ -377,7 +377,7 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
 
 ## 6. CLI and MCP
 
-- `gladoffice convert … --embed-fonts [all|<family>,<family>…]` and the save paths of
+- `gladoffice convert … --embed-fonts [all|<family>,<family>…]`, `create` (docx, pptx) and the save paths of
   `docs apply`, `slides apply` and `design write` where they write docx, pptx, .gladdoc or
   .glad: `all` is the default choice (hosted and stored), a list names families. Without the
   flag the file's stored setting holds. The CLI has GladOffice fonts from the package's own
@@ -668,6 +668,7 @@ records what `queryLocalFonts()` lists after a click.
 CLI (`packages/cli/tests`):
 
 - `convert --embed-fonts all writes the hosted fonts into the docx`
+- `create --embed-fonts embeds the fonts of a new document and deck`
 - `a docx run's East Asian font is embedded with its charset when its ascii font differs`
   (the CLI reads a docx's uses with Docs' own `docxFontUses`; the face holds the Chinese
   glyphs)

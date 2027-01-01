@@ -29,6 +29,8 @@
     "./native-sheets": "./src/native-sheets.ts",
     "./native-sheets-engines": "./src/native-sheets-engines.ts",
     "./op-catalog": "./src/op-catalog.ts",
+    "./chart-colors": "./src/chart-colors.ts",
+    "./palette-map": "./src/palette-map.ts",
     "./library-insert": "./src/library-insert.ts",
     "./agent-surface": "./src/agent-surface.ts",
     "./run-edits": "./src/run-edits.ts",

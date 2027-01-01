@@ -6047,6 +6047,11 @@
               "minimum": 0,
               "maximum": 0.5
             },
+            "gapWidthPct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 500
+            },
             "gridColor": {
               "type": "string",
               "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"

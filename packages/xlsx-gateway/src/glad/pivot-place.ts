@@ -78,6 +78,10 @@ export function placePivot(layout: PivotLayout, targetCell: string) {
       (row < above.length + layout.headerRows
         ? layout.headerFormats.filter(({ rowOffset }) => rowOffset === row - above.length)
         : layout.numberFormats.filter(({ columnOffset }) => columnOffset === column))[0]?.format,
+    /** whether the cell heads a column of numbers: it stands right, as they do */
+    headsNumbers: (row: number, column: number) =>
+      row === above.length + layout.headerRows - 1 &&
+      column >= layout.definition.rowFieldIndices.length,
     /** every cell the pivot takes */
     block: { ...location, startRow: anchor.row },
     location,

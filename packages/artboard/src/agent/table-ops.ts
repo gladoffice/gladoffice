@@ -9,6 +9,7 @@ import {
   createChart,
   has3D,
   setAxisTitle,
+  setChartColors,
   setChartPalette,
 } from '../chart/data'
 import { setParagraphs, setPlainText } from '../text/runs'
@@ -84,6 +85,10 @@ const series = z
   )
   .min(1)
   .max(LIMITS.chartSeries)
+const chartColors = z.union([
+  z.array(color).min(1).max(LIMITS.chartCategories),
+  z.record(z.string().regex(/^\d{1,3}$/), color),
+])
 const chartOptions = {
   title: label.nullable().optional().describe('null removes it'),
   legend: z.enum(['none', 'bottom', 'top', 'right', 'left']).optional(),
@@ -99,9 +104,12 @@ const chartOptions = {
     .optional()
     .describe('Chart elements › Axis titles; "" removes one'),
   palette: z
-    .enum(Object.keys(CHART_PALETTES) as [ChartPalette, ...ChartPalette[]])
+    .union([z.enum(Object.keys(CHART_PALETTES) as [ChartPalette, ...ChartPalette[]]), chartColors])
     .optional()
-    .describe('Chart colors: recolours every series (their own colours go)'),
+    .describe('Chart colors: recolours every series (their own colours go); a list as colors'),
+  colors: chartColors
+    .optional()
+    .describe('the series in order, repeated (a pie\'s slices), or single ones {"0":"#rrggbb"}'),
   // the style fields (docs/spec/editors.md, Charts › Style fields); null removes one
   lineWidth: z
     .number()
@@ -117,6 +125,13 @@ const chartOptions = {
     .nullable()
     .optional()
     .describe("corner radius as a fraction of a bar's thickness (0.5: round ends)"),
+  gapWidthPct: z
+    .number()
+    .min(CHART_STYLE_RANGES.gapWidthPct[0])
+    .max(CHART_STYLE_RANGES.gapWidthPct[1])
+    .nullable()
+    .optional()
+    .describe("gap between bars, % of a bar's thickness (150 without it; 50: thick bars)"),
   gridColor: color.nullable().optional().describe('the major gridlines (with gridlines on)'),
   fontSize: z
     .number()
@@ -130,6 +145,7 @@ const chartOptions = {
 const CHART_STYLE_FIELDS = [
   'lineWidth',
   'barRadius',
+  'gapWidthPct',
   'gridColor',
   'fontSize',
   'marker',
@@ -292,7 +308,9 @@ function chartData(
     data.grouping = op.grouping
   }
   if (op.style !== undefined) applyChartStyle(data, op.style)
-  if (op.palette !== undefined) setChartPalette(data, op.palette)
+  if (typeof op.palette === 'string') setChartPalette(data, op.palette)
+  const colors = op.colors ?? (typeof op.palette === 'string' ? undefined : op.palette)
+  if (colors) setChartColors(data, colors)
   for (const [axis, title] of Object.entries(op.axisTitles ?? {}))
     setAxisTitle(data, axis as 'category' | 'value', title)
   if (op.threeD && !has3D(data))

@@ -592,6 +592,9 @@ Matches are counted by one function (`liveMatches`) for `find_text`, `setLink` a
 - `a tracked move marks only the moved block, and its number goes with it`
 - `a tracked change keeps its id while others are accepted, a changed one is refused`
 - `find_text, setLink and add_comment count the same matches, without tracked deletions`
+- A comment's text that stands in another block: the refusal names the blocks that hold it
+  (`names the block that holds the text when the given one does not`,
+  `apps/docs/tests/ai-comment-tools.test.ts`).
 - `random steps of a person and an agent, run %i`
 - `a cited block is found after the user added one before it, a deleted one leaves the view`
 

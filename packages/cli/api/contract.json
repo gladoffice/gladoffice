@@ -223,6 +223,7 @@
         "audit": "switch",
         "decimal": "value",
         "design-md": "value",
+        "embed-fonts": "value",
         "force": "switch",
         "from": "value",
         "header": "switch",
@@ -232,7 +233,7 @@
         "spec": "value",
         "type": "value"
       },
-      "usage": "create --type <pptx|xlsx|docx> (--ops <file|-> | --spec <file|dir|-> [--outline <file>] | --from <file>) [--design-md <DESIGN.md>] --out <path> [--force]"
+      "usage": "create --type <pptx|xlsx|docx> (--ops <file|-> | --spec <file|dir|-> [--outline <file>] | --from <file>) [--design-md <DESIGN.md>] [--embed-fonts all|<family>,…] --out <path> [--force]"
     },
     "design": {
       "options": {
@@ -670,7 +671,7 @@
         "texts": "switch",
         "units": "value"
       },
-      "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json>"
+      "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json|folder>"
     },
     "subtitles": {
       "options": {
@@ -852,6 +853,9 @@
       "design_md": {
         "type": "string"
       },
+      "embed_fonts": {
+        "type": "string"
+      },
       "force": {
         "type": "boolean"
       },
@@ -873,6 +877,9 @@
         "type": "boolean"
       },
       "design_md": {
+        "type": "string"
+      },
+      "embed_fonts": {
         "type": "string"
       },
       "force": {
@@ -3329,7 +3336,9 @@
       },
       "addChart": {
         "field_aliases": {
-          "kind": "type"
+          "colorScheme": "colors",
+          "kind": "type",
+          "seriesColors": "colors"
         },
         "fields": {
           "axisTitles": {
@@ -3365,6 +3374,21 @@
             "required": true,
             "type": "array"
           },
+          "colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
           "dataLabelFmt": {
             "anyOf": [
               {
@@ -3390,6 +3414,19 @@
               }
             ],
             "unit": "px"
+          },
+          "gapWidthPct": {
+            "anyOf": [
+              {
+                "maximum": 500,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "bars"
           },
           "gridColor": {
             "anyOf": [
@@ -3470,14 +3507,33 @@
             "unit": "0-based"
           },
           "palette": {
-            "enum": [
-              "office",
-              "blue",
-              "warm",
-              "cool",
-              "mono"
-            ],
-            "type": "string"
+            "anyOf": [
+              {
+                "enum": [
+                  "office",
+                  "blue",
+                  "warm",
+                  "cool",
+                  "mono"
+                ],
+                "type": "string"
+              },
+              {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              }
+            ]
           },
           "series": {
             "items": {
@@ -7590,6 +7646,10 @@
         "group": "video"
       },
       "setChartData": {
+        "field_aliases": {
+          "colorScheme": "colors",
+          "seriesColors": "colors"
+        },
         "fields": {
           "axisTitles": {
             "properties": {
@@ -7623,6 +7683,21 @@
             "minItems": 1,
             "type": "array"
           },
+          "colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
           "dataLabelFmt": {
             "anyOf": [
               {
@@ -7648,6 +7723,19 @@
               }
             ],
             "unit": "px"
+          },
+          "gapWidthPct": {
+            "anyOf": [
+              {
+                "maximum": 500,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "bars"
           },
           "gridColor": {
             "anyOf": [
@@ -7714,14 +7802,33 @@
             ]
           },
           "palette": {
-            "enum": [
-              "office",
-              "blue",
-              "warm",
-              "cool",
-              "mono"
-            ],
-            "type": "string"
+            "anyOf": [
+              {
+                "enum": [
+                  "office",
+                  "blue",
+                  "warm",
+                  "cool",
+                  "mono"
+                ],
+                "type": "string"
+              },
+              {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              }
+            ]
           },
           "series": {
             "items": {
@@ -12703,6 +12810,11 @@
         "group": "content"
       },
       "insertChart": {
+        "field_aliases": {
+          "colorScheme": "colors",
+          "palette": "colors",
+          "seriesColors": "colors"
+        },
         "fields": {
           "afterBlockId": {
             "type": "string"
@@ -12718,6 +12830,19 @@
             },
             "required": true,
             "type": "array"
+          },
+          "colors": {
+            "type": [
+              "array",
+              "object"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "unit": "in"
           },
           "kind": {
             "enum": [
@@ -12752,6 +12877,13 @@
           },
           "title": {
             "type": "string"
+          },
+          "width": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "unit": "in"
           }
         },
         "group": "content"
@@ -24555,6 +24687,11 @@
         "aliases": [
           "add_chart"
         ],
+        "field_aliases": {
+          "colorScheme": "colors",
+          "palette": "colors",
+          "seriesColors": "colors"
+        },
         "fields": {
           "anchorCell": {
             "type": "string"
@@ -24573,6 +24710,21 @@
             ],
             "required": true,
             "type": "string"
+          },
+          "colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 255,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "object"
+              }
+            ]
           },
           "columns": {
             "items": {
@@ -26003,6 +26155,10 @@
         "aliases": [
           "edit_chart"
         ],
+        "field_aliases": {
+          "colorScheme": "colors",
+          "palette": "colors"
+        },
         "fields": {
           "axisTitles": {
             "properties": {
@@ -26043,6 +26199,21 @@
               "doughnut"
             ],
             "type": "string"
+          },
+          "colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 255,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "object"
+              }
+            ]
           },
           "dataLabels": {
             "enum": [
@@ -28410,14 +28581,20 @@
       },
       "addChart": {
         "field_aliases": {
+          "colorScheme": "colors",
+          "palette": "colors",
+          "seriesColors": "colors",
           "type": "kind"
         },
         "fields": {
           "barDir": {},
+          "catAxisHidden": {},
           "catAxisTickOut": {},
+          "catAxisTitle": {},
           "categories": {},
           "color": {},
           "colorScheme": {},
+          "colors": {},
           "dataLabelFmt": {},
           "dataLabels": {},
           "dataSource": {},
@@ -28434,7 +28611,9 @@
           "series": {},
           "target": {},
           "title": {},
-          "valAxisFmt": {}
+          "valAxisFmt": {},
+          "valAxisHidden": {},
+          "valAxisTitle": {}
         },
         "group": "insert"
       },
@@ -28720,6 +28899,14 @@
         },
         "group": "slide"
       },
+      "recolorDeck": {
+        "fields": {
+          "mode": {},
+          "palette": {},
+          "target": {}
+        },
+        "group": "deck"
+      },
       "removeAnimation": {
         "fields": {
           "group": {},
@@ -28839,13 +29026,18 @@
         "group": "slide"
       },
       "setChart": {
+        "field_aliases": {
+          "patch.colorScheme": "colors",
+          "patch.palette": "colors"
+        },
         "fields": {
           "barDir": {},
+          "catAxisHidden": {},
           "catAxisTitle": {},
           "catGridlines": {},
           "categories": {},
           "color": {},
-          "colorScheme": {},
+          "colors": {},
           "dataLabelFmt": {},
           "dataLabels": {},
           "dataTable": {},
@@ -28868,6 +29060,7 @@
           "target": {},
           "title": {},
           "valAxisFmt": {},
+          "valAxisHidden": {},
           "valAxisTitle": {}
         },
         "group": "table"
@@ -35373,6 +35566,9 @@
         "design_md": {
           "type": "string"
         },
+        "embed_fonts": {
+          "type": "string"
+        },
         "force": {
           "type": "boolean"
         },
@@ -35401,6 +35597,9 @@
           "type": "boolean"
         },
         "design_md": {
+          "type": "string"
+        },
+        "embed_fonts": {
           "type": "string"
         },
         "force": {

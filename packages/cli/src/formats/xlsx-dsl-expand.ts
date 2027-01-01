@@ -741,6 +741,7 @@ export async function chartOverFormulas(
       chartType: op.chartType,
       dataRange: op.dataRange,
       columns: op.columns,
+      colors: op.colors,
       title: op.title,
       anchorCell: op.anchorCell,
       values,

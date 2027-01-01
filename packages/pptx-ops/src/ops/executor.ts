@@ -153,6 +153,7 @@ const STRUCTURAL_OR_DECK_OPS = new Set([
   'findReplace',
   'applyHeaderFooter',
   'applyTheme',
+  'recolorDeck',
   'replaceFont',
   'setThemeColors',
   'setShowSetup',

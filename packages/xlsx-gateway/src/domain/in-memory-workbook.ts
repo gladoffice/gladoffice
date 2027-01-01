@@ -29,6 +29,7 @@ import {
   renameInFormulas,
   type WorkbookOptions,
 } from '../glad/in-memory-operations'
+import { chartColorEdit } from '../glad/chart-colors'
 import {
   fillDisplayColor,
   normalizeStyleColor,
@@ -715,6 +716,7 @@ function applyLayoutOp(snapshot: WorkbookSnapshot, op: LayoutOperation): void {
       ...(op.title === undefined ? {} : { title: op.title }),
       ...(op.chartType === undefined ? {} : { chartType: op.chartType }),
       ...(op.seriesColors === undefined ? {} : { seriesColors: op.seriesColors }),
+      ...(op.colors && chartColorEdit(chartVisual.chart, op.colors, op.chartType)),
       ...(op.legend === undefined ? {} : { legend: op.legend }),
       ...(op.dataLabels === undefined ? {} : { dataLabels: op.dataLabels }),
       ...(op.grouping === undefined ? {} : { grouping: op.grouping }),
@@ -744,6 +746,7 @@ function applyLayoutOp(snapshot: WorkbookSnapshot, op: LayoutOperation): void {
         title: op.title,
         anchorCell: op.anchorCell,
         columns: op.columns,
+        colors: op.colors,
         values: gridFromRange(sheet, op.dataRange),
         numberFormatAt: (row, column) => sheet.styles?.[formatAddress(row, column)]?.numberFormat,
         columnWidthPx: (column) => sheet.colWidths?.[columnLabel(column)] ?? 64,
