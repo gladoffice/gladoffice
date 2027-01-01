@@ -500,6 +500,11 @@ export const codeDiffOnUse: AfterOpenRule = {
   why: 'the diff view of Compare with current and Compare with file on disk, so a first offline use finds it',
 }
 
+export const codeEditsOnUse: AfterOpenRule = {
+  module: /\/apps\/code\/src\/agent\/text-apply\.ts$/,
+  why: "what runs the AI's text ops, which the first edit loads, so a local provider's first offline use finds it",
+}
+
 export const codeSaveOnUse: AfterOpenRule = {
   module:
     /\/apps\/code\/src\/convert\/data\.ts$|\/packages\/platform\/src\/text-legacy\.ts$|\/node_modules\/(?:yaml|smol-toml)\//,

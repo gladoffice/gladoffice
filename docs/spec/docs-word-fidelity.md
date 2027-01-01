@@ -1818,8 +1818,9 @@ first time. With `--font-hinting none` (section 14) more files match Word; the d
 ## Budgets
 
 The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its budget, the chart
-preview's SVG drawing (`chart-svg.ts`, `chart-axes.ts`, `chart-plots.ts` in docs-core's
-protected-render) no longer loads with the opening: a chart block renders its frame, title,
+preview's SVG drawing (`chart-svg.ts` and every `chart-*.ts` part it imports, in docs-core's
+protected-render; a part not named in `docsTextParts` made `docs-text` and another chunk import
+each other, architecture.md, Chunk grouping rules 9) no longer loads with the opening: a chart block renders its frame, title,
 data grid and a canvas of the plot's height at once, and draws the plot when the drawing has
 loaded. When it cannot load (the connection is lost), the chart shows its table of values instead
 of an empty plot (`chart-caption-render.test.ts`: `a chart whose drawing does not load shows its

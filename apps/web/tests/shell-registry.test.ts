@@ -159,6 +159,17 @@ it("editor-preload.json keeps Code & Text's and Audio's shortcuts lists on use, 
   }
 })
 
+it("what runs the AI's text ops is out of Code's first open and kept for a first offline use", () => {
+  const source = (name: string) =>
+    readFileSync(new URL(`../../code/src/agent/${name}.ts`, import.meta.url), 'utf8')
+  for (const name of ['surface', 'tools', 'text-ops'])
+    expect(source(name), name).not.toMatch(
+      /^(?:import|export|\}) (?!type )[^\n]*'(?:\.\/text-apply|@gladoffice\/tools-core\/[^']*)'/m,
+    )
+  const id = '/repo/apps/code/src/agent/text-apply.ts'
+  expect(kindBuild.code.onUseAfterOpen?.some(({ module }) => module.test(id))).toBe(true)
+})
+
 // docs/spec/fly-through.md, 7 (Offline)
 it('what a fly-through loads to be drawn or exported is kept for a first offline use, but for WebGL', () => {
   const root = new URL('../../../', import.meta.url)

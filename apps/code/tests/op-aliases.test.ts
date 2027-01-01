@@ -2,7 +2,8 @@
 // The text apply reads aliases as the CLI does (docs/spec/agent-editors.md, Op aliases and
 // unknown fields): the in-app agent and live_tab_execute run through it.
 import { expect, it } from 'vitest'
-import { applyTextOps, type TextFile } from '../src/agent/text-ops'
+import { applyTextOps } from '../src/agent/text-apply'
+import type { TextFile } from '../src/agent/text-ops'
 
 const file = (): TextFile => ({ lines: ['one', 'two'], eol: '\n', bom: false, finalNewline: true })
 
