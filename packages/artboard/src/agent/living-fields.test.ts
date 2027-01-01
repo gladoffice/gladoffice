@@ -69,6 +69,8 @@ describe('the living field', () => {
       element: { type: 'image', id: 'sea', src: PHOTO, living: { preset: 'sea' } },
     })
     expect(picture(added, 'sea').living!.layers).toEqual(presetLayers('sea'))
+    const deep = set(design(), { layers: [{ kind: 'depth', amount: 0.5 }], horizon: 0.3 })
+    expect(picture(deep).living!.layers).toEqual([{ kind: 'depth', amount: 0.5 }])
     expect(() => set(design(), { layers: [{ kind: 'lava' }] })).toThrow(/water, clouds/)
     expect(() => set(design({ src: '' }), { preset: 'sea' })).toThrow(/photo/)
   })

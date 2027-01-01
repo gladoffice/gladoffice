@@ -2,7 +2,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import { PERIOD_CHOICES } from '@gladoffice/living-photo'
-  import type { MaskChannel } from '@gladoffice/living-photo/brush'
   import { elementLivingPlan, isLiving } from '../../../animation/living'
   import { loadLivingRuntime } from '../../../animation/living-runtime'
   import { t } from '../../../i18n'
@@ -32,7 +31,7 @@
   } from './edit'
   import { exportLivingPicture } from './export-picture'
   import LivingLayers from './LivingLayers.svelte'
-  import { session } from './session.svelte'
+  import { session, type BrushChannel } from './session.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   const uid = $props.id()
@@ -101,18 +100,12 @@
   })
 
   const preset = $derived<PresetChoice>(living ? presetOf(living.layers) : 'sea')
-  const CHANNELS: { value: MaskChannel | 'erase'; label: string }[] = [
+  const CHANNELS: { value: BrushChannel; label: string }[] = [
     { value: 'water', label: 'Water' },
     { value: 'sky', label: 'Sky' },
     { value: 'freeze', label: 'Freeze' },
     { value: 'erase', label: 'Erase' },
   ]
-  /** a mask segment shows pressed only while the brush or Fill is armed; pressing it again puts it down */
-  const pickChannel = (channel: MaskChannel | 'erase') => {
-    if (session.tool === 'brush' && session.channel === channel) return void (session.tool = null)
-    session.channel = channel
-    session.tool = session.tool === 'fill' && channel !== 'erase' ? 'fill' : 'brush'
-  }
   const toggleFill = () => (session.tool = session.tool === 'fill' ? 'brush' : 'fill')
 
   const onKey = (e: KeyboardEvent) => {
@@ -179,8 +172,8 @@
     <section class="row" data-living-masks>
       <h3 class="label">{t('Masks')}</h3>
       <Segmented
-        value={(session.tool === 'sun' || !session.tool ? '' : session.channel) as MaskChannel}
-        onChange={pickChannel}
+        value={session.armed}
+        onChange={(channel) => session.pick(channel)}
         options={CHANNELS.map((c) => ({
           value: c.value,
           label: t(c.label),
