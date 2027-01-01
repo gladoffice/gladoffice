@@ -51,13 +51,18 @@ fn a_sheet_tells_its_active_cell_and_where_its_view_starts() {
         entries.retain(|(name, _)| *name != "xl/worksheets/sheet1.xml");
         entries.push(("xl/worksheets/sheet1.xml", &sheet));
         let (_dir, path) = open_fixture(&entries);
-        let sheet = WorkbookSessions::new().open(&path).unwrap().sheets.remove(0);
+        let sheet = WorkbookSessions::new()
+            .open(&path)
+            .unwrap()
+            .sheets
+            .remove(0);
         let saved = sheet
             .saved_view
             .map(|view| (view.row, view.column, view.top_row, view.top_column));
         (saved, sheet.freeze.is_some())
     };
-    let scrolled = r#"<sheetView topLeftCell="J40"><selection activeCell="L45" sqref="L45:N49"/></sheetView>"#;
+    let scrolled =
+        r#"<sheetView topLeftCell="J40"><selection activeCell="L45" sqref="L45:N49"/></sheetView>"#;
     assert_eq!(view(scrolled, ""), (Some((44, 11, 39, 9)), false));
     // the frozen pane is what scrolls, and its selection is the one that takes the typing
     let frozen = r#"<sheetView><pane ySplit="1" topLeftCell="A121" activePane="bottomLeft" state="frozen"/><selection activeCell="B1"/><selection pane="bottomLeft" activeCell="C130"/></sheetView>"#;
