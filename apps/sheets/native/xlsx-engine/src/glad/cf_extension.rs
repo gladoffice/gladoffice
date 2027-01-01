@@ -7,8 +7,7 @@ use quick_xml::events::Event;
 use roxmltree::{Document, Node};
 use serde::Serialize;
 
-use super::visuals::child;
-use crate::visuals::{ColorContext, parse_color, parse_dxf};
+use crate::visuals::{ColorContext, direct_child as child, parse_color, parse_dxf};
 use crate::{Cfvo, ConditionalRule, SidecarError, parse_area_reference};
 
 /// One icon of a set somebody put together.

@@ -2135,7 +2135,7 @@ pub(crate) fn parse_document<'a>(xml: &'a str, path: &str) -> Result<Document<'a
         .map_err(|error| SidecarError::Workbook(format!("Invalid XML in {path}: {error}")))
 }
 
-fn direct_child<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
+pub(crate) fn direct_child<'a, 'i>(node: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
     node.children().find(|child| child.has_tag_name(name))
 }
 

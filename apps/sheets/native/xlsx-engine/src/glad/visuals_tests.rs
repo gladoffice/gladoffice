@@ -136,6 +136,11 @@ fn error_bars_and_trendlines_are_read() {
               "plus": [1.0, 0.0, 2.0], "plusRef": "Sheet1!$C$2:$C$4", "minus": [4.0] },
         ])
     );
+    // a switch without its value is on
+    for (cap, shown) in [("<c:noEndCap/>", false), (r#"<c:noEndCap val="0"/>"#, true)] {
+        let bars = series(&format!("<c:errBars>{cap}</c:errBars>"));
+        assert_eq!(bars["errorBars"][0]["endCap"], shown, "{cap}");
+    }
     let lines = series(
         r#"<c:trendline><c:name>Fit</c:name><c:spPr><a:ln w="12700"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:prstDash val="lgDash"/></a:ln></c:spPr><c:trendlineType val="poly"/><c:order val="3"/><c:forward val="0.5"/><c:intercept val="1.5"/><c:dispEq/></c:trendline>
         <c:trendline><c:trendlineType val="movingAvg"/><c:order val="2"/><c:period val="4"/><c:dispEq val="0"/></c:trendline>"#,

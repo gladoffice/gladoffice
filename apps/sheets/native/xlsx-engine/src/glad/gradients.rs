@@ -4,8 +4,7 @@
 use roxmltree::Node;
 use serde::Serialize;
 
-use super::visuals::child;
-use crate::visuals::{ColorContext, parse_color};
+use crate::visuals::{ColorContext, direct_child as child, parse_color};
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct CellGradient {

@@ -11,8 +11,8 @@ use super::memory_files::File;
 
 use crate::archive::resolve_relationship_target;
 use crate::visuals::{
-    ColorContext, Relationship, cached_points, drawing_fill_color, formula_ref, group_xfrm,
-    hidden_attribute, media_type_for_path, parse_anchor, parse_document, read_relationships,
+    ColorContext, Relationship, cached_points, direct_child as child, drawing_fill_color,
+    formula_ref, group_xfrm, hidden_attribute, media_type_for_path, parse_anchor, parse_document, read_relationships,
     read_worksheet_envelope, relationship_id, shape_visual,
 };
 use crate::{
@@ -32,22 +32,12 @@ pub struct ChartDataTable {
 
 /// The data table Excel draws under the plot (`c:plotArea/c:dTable`).
 pub(crate) fn data_table(chart: Option<Node<'_, '_>>) -> Option<ChartDataTable> {
-    let table = chart?
-        .children()
-        .find(|node| node.has_tag_name("plotArea"))?
-        .children()
-        .find(|node| node.has_tag_name("dTable"))?;
-    // CT_Boolean: a flag without @val is on
-    let flag = |name| {
-        table.children().any(|node| {
-            node.has_tag_name(name) && !matches!(node.attribute("val"), Some("0") | Some("false"))
-        })
-    };
+    let table = child(child(chart?, "plotArea")?, "dTable")?;
     Some(ChartDataTable {
-        horz_border: flag("showHorzBorder"),
-        vert_border: flag("showVertBorder"),
-        outline: flag("showOutline"),
-        keys: flag("showKeys"),
+        horz_border: flag(table, "showHorzBorder"),
+        vert_border: flag(table, "showVertBorder"),
+        outline: flag(table, "showOutline"),
+        keys: flag(table, "showKeys"),
     })
 }
 
@@ -118,8 +108,10 @@ pub struct ChartErrorBars {
     pub color: Option<String>,
 }
 
-pub(crate) fn child<'a, 'i>(node: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
-    node.children().find(|child| child.has_tag_name(name))
+/// CT_Boolean: a flag without @val is on, an absent one off.
+fn flag(node: Node<'_, '_>, name: &str) -> bool {
+    child(node, name)
+        .is_some_and(|node| !matches!(node.attribute("val"), Some("0" | "false")))
 }
 
 fn child_value<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
@@ -197,7 +189,7 @@ pub(crate) fn error_bars(
                 plus_ref,
                 minus,
                 minus_ref,
-                end_cap: !matches!(child_value(bars, "noEndCap"), Some("1" | "true")),
+                end_cap: !flag(bars, "noEndCap"),
                 color: stroke_color(bars, colors),
             }
         })
@@ -246,11 +238,6 @@ pub(crate) fn trendlines(
                     .and_then(|value| value.parse::<f64>().ok())
                     .filter(|value| value.is_finite())
             };
-            // a CT_Boolean without its value is true
-            let flag = |name| {
-                let node = child(line, name);
-                node.is_some_and(|node| !matches!(node.attribute("val"), Some("0" | "false")))
-            };
             let stroke = child(line, "spPr").and_then(|properties| child(properties, "ln"));
             let kind = child_value(line, "trendlineType").unwrap_or("linear");
             ChartTrendline {
@@ -266,8 +253,8 @@ pub(crate) fn trendlines(
                 forward: number("forward"),
                 backward: number("backward"),
                 intercept: number("intercept"),
-                r_squared: flag("dispRSqr"),
-                equation: flag("dispEq"),
+                r_squared: flag(line, "dispRSqr"),
+                equation: flag(line, "dispEq"),
                 color: stroke_color(line, colors),
                 width: stroke
                     .and_then(|stroke| stroke.attribute("w")?.parse::<f64>().ok())
