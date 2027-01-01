@@ -1300,6 +1300,7 @@ export async function planCellEditsToXlsx(
   const pkg = new PackageEditor(source)
   const touchedEntries = new Set<string>()
   await ours.beforeSave(pkg, request, touchedEntries)
+  await ours.removePivots(pkg, pivotRemovals, touchedEntries)
 
   // Added sheets get their parts up front so cell edits, structural ops, and
   // the cross-sheet scan below all see them. Duplicates are seeded from the
@@ -2074,9 +2075,6 @@ export async function planCellEditsToXlsx(
   if (printAreas.length > 0) {
     workbookXml = applyPrintAreas(workbookXml, printAreas)
   }
-
-  if (pivotRemovals.length > 0)
-    workbookXml = await ours.removePivots(pkg, pivotRemovals, workbookXml, touchedEntries)
 
   // New pivots run last: their worksheet rels ride the package overlay, and
   // the <pivotCaches> entry lands on the final workbook XML string.

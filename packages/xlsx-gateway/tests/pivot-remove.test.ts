@@ -43,11 +43,9 @@ function book(filters: string, timeline = false) {
     [
       'xl/worksheets/_rels/sheet1.xml.rels',
       rels(
+        ['rId3', timeline ? `${OFFICE}/drawing` : SLICER, '../slicers/slicer1.xml'],
         ['rId1', `${OFFICE}/pivotTable`, '../pivotTables/pivotTable1.xml'],
         ['rId2', `${OFFICE}/pivotTable`, '../pivotTables/pivotTable2.xml'],
-        ...(timeline ? [] : [['rId3', SLICER, '../slicers/slicer1.xml'] as const]).map(
-          ([id, type, target]): [string, string, string] => [id, type, target],
-        ),
       ),
     ],
     ['xl/pivotTables/pivotTable1.xml', pivot('One &amp; only')],
@@ -76,13 +74,11 @@ function book(filters: string, timeline = false) {
     add: (path: string, text: string) => void files.set(path, text),
     remove: (path: string) => void files.delete(path),
   } as unknown as SavePackage
-  const remove = (...names: string[]) =>
-    removePivots(
-      pkg,
-      names.map((name) => ({ sheetName: 'Data', name })),
-      WORKBOOK,
-      new Set(),
-    )
+  const remove = async (...names: string[]) => {
+    const removals = names.map((name) => ({ sheetName: 'Data', name }))
+    await removePivots(pkg, removals, new Set())
+    return files.get('xl/workbook.xml')!
+  }
   return { files, remove }
 }
 
@@ -96,6 +92,8 @@ it('a slicer of only the deleted PivotTable goes with it', async () => {
   expect(files.get('xl/_rels/workbook.xml.rels')).not.toMatch(/slicer/i)
   expect(workbook).not.toMatch(/slicer/i)
   expect(workbook).toContain('<pivotCache cacheId="7"')
+  const sheet = files.get('xl/worksheets/_rels/sheet1.xml.rels')
+  expect(sheet).toMatch(/^<Relationships [^>]*><Relationship [^>]*pivotTable2\.xml"\/><\/Relation/)
 })
 
 it('a slicer of two PivotTables stays with the other, and goes with the last', async () => {

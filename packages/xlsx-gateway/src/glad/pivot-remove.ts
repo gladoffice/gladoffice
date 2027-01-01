@@ -27,6 +27,7 @@ export interface SheetPivotRemoval {
   readonly name: string
 }
 
+const WORKBOOK = 'xl/workbook.xml'
 const WORKBOOK_RELS = 'xl/_rels/workbook.xml.rels'
 const TIMELINE_CACHE = 'http://schemas.microsoft.com/office/2011/relationships/timelineCache'
 const FILTER_NAMESPACES = [
@@ -72,12 +73,14 @@ async function releaseSlicers(
   return workbookXml
 }
 
+/** Runs before rows, columns and sheets change, which a PivotTable would refuse. */
 export async function removePivots(
   pkg: SavePackage,
   removals: readonly SheetPivotRemoval[],
-  workbookXml: string,
   touched: Set<string>,
-): Promise<string> {
+): Promise<void> {
+  if (removals.length === 0) return
+  let workbookXml = await pkg.readText(WORKBOOK)
   const { names } = await workbookIndex(pkg)
   const nameOf = async (part: string) =>
     xmlElements(await pkg.readText(part), SPREADSHEETML_NAMESPACES, [
@@ -98,14 +101,14 @@ export async function removePivots(
   }
   const caches = new Set<string>()
   for (const { sheetName, name } of removals) {
+    // first: a slicer's removal writes to the cache and to the sheet's relationships
+    workbookXml = await releaseSlicers(pkg, sheetName, name, workbookXml, touched)
     const sheet = await resolveWorksheetPath(pkg, sheetName)
     const rels = names.find(relsPathFor(sheet))
     for (const rel of rels ? await relationshipsOf(pkg, rels) : []) {
       const part = names.target(sheet, rel.target)
       if (officeRelationshipKind(rel.type) !== 'pivotTable' || part === undefined) continue
       if ((await nameOf(part)) !== name) continue
-      // before the cache goes: a slicer's removal writes to it
-      workbookXml = await releaseSlicers(pkg, sheetName, name, workbookXml, touched)
       const cache = await cacheOf(part)
       if (cache) caches.add(cache)
       await dropRels(rels!, [rel])
@@ -119,23 +122,17 @@ export async function removePivots(
     if (used) caches.delete(used)
   }
   const gone = (await relationshipsOf(pkg, WORKBOOK_RELS)).filter((rel) =>
-    caches.has(names.target('xl/workbook.xml', rel.target) ?? ''),
+    caches.has(names.target(WORKBOOK, rel.target) ?? ''),
   )
-  if (gone.length === 0) return workbookXml
-  await dropRels(WORKBOOK_RELS, gone)
+  if (gone.length > 0) await dropRels(WORKBOOK_RELS, gone)
   const ids = new Set(gone.map(({ id }) => id))
-  const entries = xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, [
-    'workbook',
-    'pivotCaches',
-    'pivotCache',
-  ])
+  const list = ['workbook', 'pivotCaches']
+  const entries = xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, [...list, 'pivotCache'])
   const lost = entries.filter((entry) =>
     ids.has(attributeIn(entry, OFFICE_RELATIONSHIPS_NAMESPACES, 'id')),
   )
-  return withoutSpans(
-    workbookXml,
-    lost.length < entries.length
-      ? lost
-      : xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, ['workbook', 'pivotCaches']),
-  )
+  const spans =
+    lost.length < entries.length ? lost : xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, list)
+  pkg.write(WORKBOOK, withoutSpans(workbookXml, spans))
+  touched.add(WORKBOOK)
 }
