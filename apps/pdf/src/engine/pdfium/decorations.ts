@@ -4,7 +4,7 @@ import { regionLocale, writtenDate } from '@gladoffice/platform/region';
 import { PdfError } from '../errors';
 import { createBlankDocument } from './create';
 import { PdfDocument } from './document';
-import { createDecorationIdentity, markDecorationObject } from './decoration-groups';
+import { createDecorationIdentity, placeMarks, type MarkTarget } from './decoration-groups';
 import { DisplayTransform } from '../text/model/DisplayTransform';
 import {
   createImageObject,
@@ -76,7 +76,9 @@ export async function addHeaderFooter(
   doc: PdfDocument,
   spec: HeaderFooterSpec,
   checkNumberBounds = false,
+  to: MarkTarget = {},
 ): Promise<void> {
+  const ink = to.sheet?.doc ?? doc;
   const group = createDecorationIdentity('header-footer');
   const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter(
     (s): s is string => !!s,
@@ -108,10 +110,10 @@ export async function addHeaderFooter(
       [spec.footer.center, 'center', info.width / 2, spec.margin],
       [spec.footer.right, 'right', info.width - spec.margin, spec.margin],
     ];
-    let inserted = 0;
+    const placed: number[] = [];
     for (const [template, anchor, x, y] of slots) {
       if (!template) continue;
-      const objects = createTextObjects(doc, expandMacros(template, mac), spec.style, {
+      const objects = createTextObjects(ink, expandMacros(template, mac), spec.style, {
         x,
         y,
         anchor,
@@ -124,14 +126,9 @@ export async function addHeaderFooter(
         );
       }
       toPageSpace(doc, display, objects);
-      for (const obj of objects) {
-        markDecorationObject(doc, obj, group);
-        insertObject(doc, pageIndex, obj);
-        inserted++;
-      }
+      placed.push(...objects);
     }
-    if (inserted) generateContent(doc, pageIndex);
-    doc.releasePage(pageIndex);
+    placeMarks(doc, pageIndex, placed, to, group);
   });
   doc.invalidatePageInfo();
 }
@@ -150,7 +147,11 @@ export interface PageNumberSpec {
   region?: string;
 }
 
-export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<void> {
+export function addPageNumbers(
+  doc: PdfDocument,
+  spec: PageNumberSpec,
+  to?: MarkTarget,
+): Promise<void> {
   const [v, h] = spec.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right'];
   const slot = { [h]: spec.format };
   return addHeaderFooter(
@@ -165,6 +166,7 @@ export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<
       region: spec.region,
     },
     true,
+    to,
   );
 }
 
@@ -212,11 +214,16 @@ async function pictureForm(doc: PdfDocument, image: ImageSource, opacity: number
   }
 }
 
-export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promise<void> {
+export async function addWatermark(
+  doc: PdfDocument,
+  spec: WatermarkSpec,
+  to: MarkTarget = {},
+): Promise<void> {
+  const ink = to.sheet?.doc ?? doc;
   const picture =
-    spec.kind === 'image' && spec.image && (await pictureForm(doc, spec.image, spec.opacity));
+    spec.kind === 'image' && spec.image && (await pictureForm(ink, spec.image, spec.opacity));
   try {
-    await drawWatermark(doc, spec, picture || undefined);
+    await drawWatermark(doc, spec, picture || undefined, to);
   } finally {
     if (picture) doc.m.FPDF_CloseXObject(picture.form);
   }
@@ -226,7 +233,9 @@ async function drawWatermark(
   doc: PdfDocument,
   spec: WatermarkSpec,
   picture: Awaited<ReturnType<typeof pictureForm>> | undefined,
+  to: MarkTarget,
 ): Promise<void> {
+  const ink = to.sheet?.doc ?? doc;
   const group = createDecorationIdentity('watermark');
   if (spec.kind === 'text') {
     const text = spec.text ?? '';
@@ -236,6 +245,10 @@ async function drawWatermark(
   for (const pageIndex of spec.pages) {
     const info = doc.pageInfo(pageIndex);
     const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
+    if (to.sheet?.repeats(pageIndex, [info.width, info.height, display])) {
+      doc.releasePage(pageIndex);
+      continue;
+    }
     const objs: number[] = [];
     const page: Bounds = { left: 0, bottom: 0, right: info.width, top: info.height };
     /** the mark about (x, y), made smaller where it would leave `area` */
@@ -243,7 +256,7 @@ async function drawWatermark(
       let objects: number[] = [];
       if (spec.kind === 'text') {
         objects = createTextObjects(
-          doc,
+          ink,
           spec.text ?? '',
           spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } },
           {
@@ -332,12 +345,7 @@ async function drawWatermark(
       place(info.width / 2, y);
     }
     toPageSpace(doc, display, objs);
-    objs.forEach((obj, k) => {
-      markDecorationObject(doc, obj, group);
-      insertObject(doc, pageIndex, obj, spec.behind ? k : undefined);
-    });
-    if (objs.length) generateContent(doc, pageIndex);
-    doc.releasePage(pageIndex);
+    placeMarks(doc, pageIndex, objs, to, group, spec.behind);
   }
   doc.invalidatePageInfo();
 }
@@ -353,17 +361,19 @@ export interface BackgroundSpec {
 }
 
 /** A colour and/or image inserted beneath everything else on the page. */
-export function addBackground(doc: PdfDocument, spec: BackgroundSpec): void {
+export function addBackground(doc: PdfDocument, spec: BackgroundSpec, to: MarkTarget = {}): void {
+  const ink = to.sheet?.doc ?? doc;
   for (const pageIndex of spec.pages) {
     const info = doc.pageInfo(pageIndex);
-    let at = 0;
-    if (spec.color) {
-      const rect = createRectObject(doc, 0, 0, info.width, info.height, {
-        fill: spec.color,
-        opacity: spec.opacity,
-      });
-      insertObject(doc, pageIndex, rect, at++);
-    }
+    if (to.sheet?.repeats(pageIndex, [info.width, info.height])) continue;
+    const objects: number[] = [];
+    if (spec.color)
+      objects.push(
+        createRectObject(ink, 0, 0, info.width, info.height, {
+          fill: spec.color,
+          opacity: spec.opacity,
+        }),
+      );
     if (spec.image) {
       let w = info.width;
       let h = info.height;
@@ -376,10 +386,10 @@ export function addBackground(doc: PdfDocument, spec: BackgroundSpec): void {
         x = (info.width - w) / 2;
         y = (info.height - h) / 2;
       }
-      const img = createImageObject(doc, pageIndex, spec.image, x, y, w, h, 0, spec.opacity);
-      insertObject(doc, pageIndex, img, at++);
+      const on = to.sheet?.at ?? pageIndex;
+      objects.push(createImageObject(ink, on, spec.image, x, y, w, h, 0, spec.opacity));
     }
-    if (at) generateContent(doc, pageIndex);
+    placeMarks(doc, pageIndex, objects, to, undefined, true);
   }
   doc.invalidatePageInfo();
 }

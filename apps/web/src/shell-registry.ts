@@ -571,8 +571,8 @@ export const kindBuild = {
     workerPartsOnUse: [
       {
         module:
-          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/(?:page-tools-redaction|clean-copy))\.ts$/,
-        why: 'the operations the PDFium worker does, redactions and the clean copy among them, so a first offline one finds them',
+          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/(?:pdfdoc\/(?:page-tools-redaction|clean-copy)|pdfium\/decorate))\.ts$/,
+        why: 'the operations the PDFium worker does, redactions, the clean copy and watermarks among them, so a first offline one finds them',
       },
     ],
   },

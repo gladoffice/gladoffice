@@ -2,13 +2,8 @@
 /** Sequential Bates labels in displayed page coordinates, including rotated pages. */
 import type { PdfDocument } from './document';
 import type { PageNumberPosition } from './decorations';
-import {
-  createTextObjects,
-  generateContent,
-  insertObject,
-  objectsFitPage,
-  type TextStyle,
-} from './objects';
+import { placeMarks, type MarkTarget } from './decoration-groups';
+import { createTextObjects, objectsFitPage, type TextStyle } from './objects';
 import { ensureFontsForText } from '../fonts/fallback';
 import { displayToPageMatrix } from './coords';
 
@@ -46,7 +41,11 @@ export function batesLabel(
     options.prefix + String(options.start + offset).padStart(options.digits, '0') + options.suffix
   );
 }
-export async function addBatesNumbers(doc: PdfDocument, options: BatesOptions): Promise<number> {
+export async function addBatesNumbers(
+  doc: PdfDocument,
+  options: BatesOptions,
+  to: MarkTarget = {},
+): Promise<number> {
   if (
     !Number.isFinite(options.margin) ||
     options.margin < 0 ||
@@ -78,17 +77,15 @@ export async function addBatesNumbers(doc: PdfDocument, options: BatesOptions): 
           : info.width / 2;
     const y =
       vertical === 'top' ? info.height - options.margin - options.style.size : options.margin;
-    const objects = createTextObjects(doc, labels[i]!, options.style, { x, y, anchor });
+    const ink = to.sheet?.doc ?? doc;
+    const objects = createTextObjects(ink, labels[i]!, options.style, { x, y, anchor });
     if (!objectsFitPage(doc, objects, info)) {
       for (const obj of objects) doc.m.FPDFPageObj_Destroy(obj);
       throw new Error('Bates label does not fit on the page');
     }
     const transform = displayToPageMatrix(doc, page);
-    for (const obj of objects) {
-      doc.m.FPDFPageObj_Transform(obj, ...transform);
-      insertObject(doc, page, obj);
-    }
-    generateContent(doc, page);
+    for (const obj of objects) doc.m.FPDFPageObj_Transform(obj, ...transform);
+    placeMarks(doc, page, objects, to);
   }
   return options.start + options.pages.length;
 }

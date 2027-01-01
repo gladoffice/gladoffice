@@ -17,6 +17,9 @@ type PdfErrorCode =
   | 'NAME_DOT'
   /** an outline past the read limits, which is never rewritten (bookmarks.ts) */
   | 'OUTLINE_LIMIT'
+  /** a `FallbackFontError` that came from a worker */
+  | 'FONT_DOWNLOAD'
+  | 'FONT_COVERAGE'
   | 'OUT_OF_MEMORY'
   | 'INTERNAL';
 
