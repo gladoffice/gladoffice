@@ -528,6 +528,21 @@ fn a_document_libreoffice_opens_files_for_itself_never_reaches_it() {
     late[10] ^= 1;
     assert!(refused("odp", "pptx", &late));
 
+    // an SVG's linked picture, however the SVG is packed
+    let svg: &[u8] = br#"<svg><image xlink:href="file://server/a/b.png"/></svg>"#;
+    assert!(refused("docx", "odt", &zipped(&[("word/media/a.svg", svg)])));
+    let packed = zipped(&[("Pictures/a.png", b"\x1f\x8b\x08 an SVG")]);
+    assert!(refused("odt", "docx", &packed));
+    assert!(refused("odt", "docx", b"<office:binary-data>PHN2Zy4+"));
+    assert!(refused("rtf", "docx", br"{\rtf1 {\pict\pngblip 3c7376673e}}"));
+    // and what hides a name from this look
+    let entity = br#"<!DOCTYPE d [<!ENTITY p "&#60;draw:plug&#105;n/>">]><d>&p;</d>"#;
+    assert!(refused("odp", "pptx", &zipped(&[("content.xml", entity)])));
+    let utf7 = br#"<?xml version="1.0" encoding="UTF-7"?><d>+ADw-draw:plug+AGk-n/+AD4-</d>"#;
+    assert!(refused("odp", "pptx", &zipped(&[("content.xml", utf7)])));
+    let utf8 = br#"<?xml version="1.0" encoding="UTF-8"?><d/>"#;
+    assert!(!refused("odp", "pptx", &zipped(&[("content.xml", utf8)])));
+
     assert!(!refused("rtf", "docx", br"{\rtf1 Hello\par}"));
     for (path, from, to) in [
         (
@@ -548,8 +563,38 @@ fn a_document_libreoffice_opens_files_for_itself_never_reaches_it() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+// What LibreOffice gives Windows's OLE, which opens a link's address itself: refused on Windows.
+#[test]
+fn a_document_with_an_ole_object_never_reaches_windows_ole() {
+    let share = r#"<d:object xlink:type="simple" d:x=">" xlink:href="file://///server/a/b.ods"/>"#;
+    for document in [
+        share.as_bytes(),
+        br#"<draw:object xlink:href = "./Object 1"/>"#,
+        br#"<draw:object-ole xlink:href="./Object 1"/>"#,
+        br"{\rtf1 {\object\objautlink{\*\objdata 01050000}}}",
+        br#"<o:OLEObject Type="Link" r:id="rId2"/>"#,
+        b"\xD0\xCF\x11\xE0 \x01\0O\0l\0e\0",
+    ] {
+        let text = String::from_utf8_lossy(document);
+        assert!(may_open_files_itself(document, true, 3), "{text}");
+        assert!(!may_open_files_itself(document, false, 3), "{text}");
+    }
+    // a chart or formula of the document's own
+    let own = br#"<draw:object xlink:href="./Object 1" xlink:type="simple"/><text:a xlink:href="https://example.com/">an object</text:a>"#;
+    assert!(!may_open_files_itself(own, true, 3));
+}
+
 #[test]
 fn the_folder_libreoffice_may_open_is_never_a_network_share() {
+    assert_eq!(
+        plain_path(Path::new(r"\\?\C:\Accounts\Zoë\Temp")),
+        Path::new(r"C:\Accounts\Zoë\Temp")
+    );
+    // a redirected temporary folder, as a path and as a drive letter's resolved one
+    for share in [r"\\?\UNC\server\share\Temp", r"\\server\share\Temp"] {
+        assert_eq!(plain_path(Path::new(share)), Path::new(share));
+        assert!(!on_a_drive(Path::new(share)));
+    }
     assert_eq!(
         own_files(Path::new("/run/user/1000/gladoffice-libreoffice")),
         "file:///run/user/1000/gladoffice-libreoffice"
