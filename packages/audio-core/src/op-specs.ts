@@ -10,7 +10,8 @@ import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
 import { COLOURS, LIMITS } from './project-fields'
 import { DOCUMENT, SOUND_OPS } from './ops-sound'
-import { META_OPS } from './ops-meta'
+
+export const META_OP = 'setDocumentInfo'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
   type: 'number',
@@ -240,7 +241,8 @@ export const OPS = {
   ...withRange(LAZY_EFFECTS),
   ...(LABEL_OPS satisfies Record<string, OpSpec>),
   ...(SOUND_OPS satisfies Record<string, OpSpec>),
-  ...(META_OPS satisfies Record<string, OpSpec>),
+  // its fields are `INFO_FIELDS` (./ops-meta), loaded with the batch or the catalogue
+  [META_OP]: { group: 'info', fields: {} },
 }
 
 export type AudioOpName = keyof typeof OPS
@@ -248,14 +250,18 @@ export const AUDIO_OP_NAMES = Object.keys(OPS) as AudioOpName[]
 
 /**
  * the op's schema, without its note (`op-notes.ts`); `parsing` leaves out what the editor may
- * hold instead (`editorHolds`)
+ * hold instead (`editorHolds`); `fields` are those of an op whose fields load on use
  */
-export function schemaOf(name: AudioOpName, parsing = false): JsonSchema {
+export function schemaOf(
+  name: AudioOpName,
+  parsing = false,
+  fields: OpSpec['fields'] = OPS[name].fields,
+): JsonSchema {
   const spec: OpSpec = OPS[name]
   const held = parsing ? (spec.editorHolds ?? []) : []
   return {
     type: 'object',
-    properties: { op: { const: name }, ...spec.fields },
+    properties: { op: { const: name }, ...fields },
     required: ['op', ...(spec.required ?? []).filter((key) => !held.includes(key))],
     additionalProperties: false,
   }

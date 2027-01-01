@@ -3,11 +3,16 @@
 // the document, shared by the editor, the in-app agent, a live tab and the CLI.
 import { describe, expect, it } from 'vitest'
 import { describeAudio } from '../src/inspect'
-import { applyAudioOpsSync } from '../src/ops'
+import type { AudioDoc } from '../src/model'
+import { applyAudioOpsSync as applySync, prepareAudioOps } from '../src/ops'
 import { audioOpCatalogBody } from '../src/ops-catalog'
+import * as info from '../src/ops-meta'
 import { twoTracks } from './project-helpers'
 
 const op = (fields: Record<string, unknown>) => ({ op: 'setDocumentInfo', ...fields })
+/** a batch with the op's code loaded, as `prepareAudioOps` loads it */
+const applyAudioOpsSync = (doc: AudioDoc, ops: readonly unknown[]) =>
+  applySync(doc, ops, {}, { info })
 
 describe('setDocumentInfo in the audio catalogue', () => {
   it('setDocumentInfo sets the tags as one undo step the editor undoes and redoes', () => {
@@ -86,6 +91,21 @@ describe('setDocumentInfo in the audio catalogue', () => {
     // nothing changed: a refused batch is no undo step
     expect(doc.meta).toEqual({})
     expect(doc.canUndo).toBe(false)
+  })
+
+  it('a batch loads the code of setDocumentInfo only when it has the op', async () => {
+    const plain = await prepareAudioOps([{ op: 'setTrack', name: 'A' }])
+    expect('modules' in plain && plain.modules.info).toBeUndefined()
+    const batch = await prepareAudioOps([op({ title: 'T' })])
+    expect('modules' in batch && batch.modules.info?.applyMetaOp).toBe(info.applyMetaOp)
+    // the refusal still lists every field, though the first open holds none of them
+    const refused = await prepareAudioOps([op({ licence: 'MIT' })])
+    expect('failure' in refused && refused.failure.usage).toMatch(/^Usage: .*licenseText.*album/)
+    // without its code the op is refused, never run unchecked
+    const doc = twoTracks()
+    const r = applySync(doc, [op({ title: 'T' })])
+    expect('failure' in r && r.failure.error).toBe('setDocumentInfo is not loaded')
+    expect(doc.meta).toEqual({})
   })
 
   it("the agent's view of the document gives the tags", () => {

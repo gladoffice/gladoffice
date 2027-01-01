@@ -560,13 +560,17 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * (`renderer/paste-html.ts`), which a paste before it is in waits for; and Update Field on the
  * numbers of captions (`editor/caption-numbers.ts`), a new bookmark (`editor/new-bookmark.ts`),
  * what Dictate does (`dictation-run.ts`) and Accept and Reject of tracked changes
- * (`editor/settle-revisions.ts`, for the Review tab and the AI's ops). ONE chunk, `docs-text`,
+ * (`editor/settle-revisions.ts`, for the Review tab and the AI's ops); and the checks and changes
+ * of the AI's own text and table ops (`ai/ops/{runners,validate}.ts`, `ai/table-ops.ts`,
+ * `ai/table-cells.ts`, `ai/inherit-formatting.ts`, `ai/more-op-catalog.ts`), which the ops here
+ * import: the ribbon's ops and table commands open with `ai/ops/{shape,paragraph-runners}.ts`
+ * and `editor/table-grid.ts` alone. ONE chunk, `docs-text`,
  * fetched while idle (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:dictation-run|doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|settle-(?:current|revisions)|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:dictation-run|doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|settle-(?:current|revisions)|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:ops\/(?:runners|validate)|table-ops|table-cells|inherit-formatting|more-op-catalog|more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -658,10 +662,12 @@ export const imagePaint =
  * without the editor. In `long-actions` it made that chunk theirs, so Rollup cut the editor's
  * first open in two (2 KB Brotli). What composites the layers (their model, styles and blend
  * modes, the adjustments' maths and registry), which every picture with layers loads beside it,
- * joins it: 19.5 KB instead of 21.7 KB in 8 chunks.
+ * joins it: 19.5 KB instead of 21.7 KB in 8 chunks. So do the small helpers without an import of
+ * their own that its users share (a path's outline, a warp's triangles, a mask's size, the grown
+ * selection, a PSD's effects): a chunk each, they compressed worst of all.
  */
 export const imageOutside =
-  /\/packages\/image-editor\/src\/(?:outside|doc-steps|rest|whole|layers\/(?:composite|mask-value|model|native-blend|several|style)|adjust\/(?:auto|maps|maths|registry|[\w-]+\.adjustment)|filters\/blur)\.ts$/
+  /\/packages\/image-editor\/src\/(?:outside|doc-steps|rest|whole|mask-scale|formats\/psd-effects|tools\/(?:pen\/path|select2\/grow)|warp\/raster|layers\/(?:composite|mask-value|model|native-blend|psd|several|style)|adjust\/(?:auto|maps|maths|registry|[\w-]+\.adjustment)|filters\/blur)\.ts$/
 
 /**
  * The picture document as the editor's first open and a batch recipe on the Convert page both
@@ -678,7 +684,7 @@ export const imageText =
 
 /** What changes a picture's size, frame or angle: ONE chunk (5 KB instead of 7 KB in 7). */
 export const imageSize =
-  /\/packages\/image-editor\/src\/(?:fit-into|size\/(?:canvas|fit|map-texts|reframe|resize|scale-sources|turn|upscale)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
+  /\/packages\/image-editor\/src\/(?:fit-into|size\/(?:canvas|fit|fit-editor|map-texts|reframe|resize|scale-sources|turn|upscale)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
@@ -717,6 +723,13 @@ export const imageDialogs =
  * 44 KB Brotli instead of 61 KB in 46 chunks, and later tools open at once. A module a batch recipe or the
  * agent takes without the editor (`select2/grow.ts`, `retouch/dabs.ts`, `looks/looks.ts`…) joins
  * none of them, for the reason `imagePaint` gives.
+ *
+ * After them the parts of 0.2 to 0.8 KB that load without the editor too, by what loads them, as
+ * the whole editor's budget counts each chunk's worse compression: what applies a look
+ * (`image-look-run`), the small picture files (`picture-files`), what a file holds that a save
+ * loses (`picture-losses`), the frame of a dialog (`image-dialog-parts`) and the reader of text in
+ * a picture (`image-ocr`). Each imports only what every one of its parts' users has loaded, so a
+ * part that needs more (`layers/psd.ts`, `size/fit-editor.ts`) is with what it imports instead.
  */
 export const imageUseChunks: [name: string, modules: RegExp][] = [
   [
@@ -739,6 +752,23 @@ export const imageUseChunks: [name: string, modules: RegExp][] = [
     'image-looks',
     /\/packages\/image-editor\/src\/(?:(?:filters\/(?:FilterDialog|PlaceHandles)|looks\/LooksDialog|photo\/ReplaceSky)\.svelte(?:\?|$)|(?:filters\/(?:filter|run)|looks\/open|photo\/(?:blur-background|replace-sky)-command)\.ts$)/,
   ],
+  [
+    'image-look-run',
+    /\/packages\/image-editor\/src\/(?:looks\/(?:layers|render)|filters\/look)\.ts$/,
+  ],
+  [
+    'picture-files',
+    /\/packages\/image-editor\/src\/(?:layer-keys|formats\/(?:avif-native|bmp|graphic|ico|orient))\.ts$/,
+  ],
+  [
+    'picture-losses',
+    /\/packages\/image-editor\/src\/formats\/(?:heif-boxes|ifd|losses|sniff)\.ts$/,
+  ],
+  [
+    'image-dialog-parts',
+    /\/packages\/image-editor\/src\/(?:DialogHeader|Question|adjust\/Buttons)\.svelte(?:\?|$)/,
+  ],
+  ['image-ocr', /\/packages\/image-editor\/src\/ocr\/(?:engine|read)\.ts$/],
 ]
 
 /** The image editor's readers and writers of animated files, ONE chunk (2.6 KB instead of 3.5 KB in 5). */
@@ -806,11 +836,12 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
  * range effects, ONE chunk, `peaks`, in Audio's first open. The effects and the resampler are
  * also imported by the parts loaded on use (the effect runner, speech's loudness), which
  * otherwise cut each into a chunk of its own, one request more each in the opening. So do the
- * speakers' order, the curves, a kept source and the project's fields and tags, which the model
- * reads: 0.6 KB less in one chunk than in five.
+ * speakers' order, the curves, a kept source and the project's fields, which the model reads:
+ * 0.6 KB less in one chunk than in five. Not the project's tags (`project-meta.ts`, in
+ * `soundTags`), which would bring the common metadata's reader into the opening.
  */
 export const audioModelParts =
-  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|recorded|score-bytes)\.ts$/
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|mix|recorded|score-bytes)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/
@@ -828,10 +859,13 @@ export const audioModelParts =
  * encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins it
  * too: every compressed export loads both, so one request instead of a chunk of its own.
  * So do the header sniffers (`sniff.ts`, about 2 KB): the writer and the decoder read them, and
- * Audio's opening held them for an MP3 save's bitrate alone.
+ * Audio's opening held them for an MP3 save's bitrate alone. So do the project's tags with the
+ * op that sets them (`project-meta.ts`, `ops-meta.ts`), which no command of the editor runs, and
+ * a recovery copy's source (`recovery-source.ts`), which reads those tags and which this chunk
+ * imports: in a chunk of its own the two would import each other.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels|sniff|chapters|text-tags)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|project-meta|ops-meta|recovery-source|sound-write|channel-mask|wav-labels|sniff|chapters|text-tags)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

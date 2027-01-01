@@ -1237,6 +1237,11 @@ worker refuses shows the worker's reason when the page's parser cannot load`
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
+  - the checks and changes of the agent's text and table ops, in `docs-text` (2027-01-01,
+    14 KB). The ribbon's own ops and the editor's table commands open with the small parts they
+    share with them (`ai/ops/shape.ts`, `ai/ops/paragraph-runners.ts`, `editor/table-grid.ts` of
+    `@gladoffice/docs-core`). Acceptance (`apps/web/tests/shared-helpers.test.ts`): `the agent's
+table and text ops are in Docs' idle chunk, never in its first open`;
   - the ribbon tabs but Home, the dialogs, the side panels but Find and the ink layer (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in

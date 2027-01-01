@@ -11,13 +11,13 @@ import { frozenSelectionRange, summarize, receipt, changedBlocksLine, failure } 
 import { atIndexes, carryNumbers } from './block-numbers'
 import { idTargetError, withBlockIndexes } from './block-ids'
 import type { ExecuteOutcome, Op, OpContext, OpDef, OpResult, SelRange } from './ops'
-import { validateShape } from './ops/validate'
+import { validateShape } from './ops/shape'
 import {
   runSetParagraphAttrs,
   runSetOutlineLevel,
   runStepIndent,
   runStepHangingIndent,
-} from './ops/runners'
+} from './ops/paragraph-runners'
 
 export const uiOps = new Map<string, OpDef>()
 function register(def: OpDef): void {

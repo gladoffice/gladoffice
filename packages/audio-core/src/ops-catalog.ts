@@ -8,7 +8,8 @@
  */
 import { type JsonSchema, type OpCatalogBody, signatureOf } from '@gladoffice/platform/op-catalog'
 import { GROUPS, OP_NOTES } from './op-notes'
-import { AUDIO_OP_NAMES, OPS, type OpSpec, schemaOf } from './op-specs'
+import { AUDIO_OP_NAMES, META_OP, OPS, type OpSpec, schemaOf } from './op-specs'
+import { INFO_FIELDS } from './ops-meta'
 import { type SoundGuide, soundNote } from './ops-sound'
 
 let cached: { voices: readonly string[]; sound?: SoundGuide; body: OpCatalogBody } | undefined
@@ -43,7 +44,7 @@ export function audioOpCatalogBody(
         const spec: OpSpec = OPS[op]
         const { note, example } = OP_NOTES[op]
         // the note in the place it had in the schema before it moved out (the API contract)
-        const { type, ...rest } = schemaOf(op)
+        const { type, ...rest } = schemaOf(op, false, op === META_OP ? INFO_FIELDS : undefined)
         const schema = withParams(withVoices({ type, description: note, ...rest }), op, sound)
         return {
           op,
