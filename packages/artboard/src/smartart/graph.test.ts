@@ -481,7 +481,7 @@ describe('mind maps and flowcharts on a page', () => {
     const stroke = (said: string) => {
       const { id: node } = g.diagram.nodes.find((n) => n.text === said)!
       const box = g.children.find((c) => c.type === 'shape' && g.diagramParts![c.id] === node)
-      return (box as ShapeElement).stroke.toLowerCase()
+      return (box as ShapeElement).stroke!.toLowerCase()
     }
     expect(stroke('a1')).toBe(stroke('A'))
     expect([stroke('Root'), stroke('A'), stroke('B')]).toContain(stroke('C'))

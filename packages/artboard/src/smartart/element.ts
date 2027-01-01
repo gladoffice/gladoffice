@@ -225,11 +225,11 @@ function drawGraph(
   )
   const pairs = [...previous.values()].flatMap(({ shape }): [string, unknown][] => {
     const first = shape && given.get(shape.id)
-    return first?.type === 'shape' ? [[first.stroke, shape!.stroke]] : []
+    return first?.type === 'shape' && first.stroke ? [[first.stroke, shape!.stroke]] : []
   })
   const accents = accentsNow(look.palette.accents, pairs)
   const now = { ...look, palette: { ...look.palette, accents } }
-  const colors = new Map<string, Partial<ShapeElement & TextElement>>(
+  const colors = new Map<string, object>(
     accents === look.palette.accents
       ? []
       : graphParts(diagram, width, height, now, idOf).map(({ el, part }) => [
