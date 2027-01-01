@@ -3,6 +3,7 @@
 import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { findBrowser } from '../src/formats/diagrams'
 import { renderCommand } from '../src/commands/render'
@@ -276,8 +277,55 @@ describe('gladoffice render', () => {
       expect(warning.message).toContain('sans-serif')
       // Anton is condensed: drawn in its own face it is much narrower than the fallback
       expect(anton.right).toBeLessThan(missing.right * 0.85)
+      // an Office family the machine lacks is drawn in its metric-compatible face, as in the app
+      const calibri = await draw('calibri', 'Calibri')
+      const { fonts } = calibri.result.detail
+      if (!fonts.machine.includes('Calibri'))
+        expect(fonts.missing).toEqual([{ family: 'Calibri', fallback: 'Carlito' }])
+      expect(calibri.right).toBeLessThan(missing.right * 0.95)
     },
   )
+
+  it.skipIf(!findBrowser())('render draws a metafile picture of a deck', async () => {
+    const dir = tempDir()
+    const zip = unzipSync(new Uint8Array(readFileSync(deckAs('pptx', dir))))
+    zip['ppt/media/wrench.emf'] = new Uint8Array(
+      readFileSync(join(__dirname, '../../docx-engine/tests/fixtures/wrench.emf')),
+    )
+    const edit = (part: string, change: (xml: string) => string) => {
+      zip[part] = strToU8(change(strFromU8(zip[part]!)))
+    }
+    edit('[Content_Types].xml', (xml) =>
+      xml.replace('<Default ', '<Default Extension="emf" ContentType="image/x-emf"/><Default '),
+    )
+    edit('ppt/slides/_rels/slide1.xml.rels', (xml) =>
+      xml.replace(
+        '</Relationships>',
+        '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/wrench.emf"/></Relationships>',
+      ),
+    )
+    // the picture alone on a white slide
+    edit('ppt/slides/slide1.xml', (xml) =>
+      xml
+        .replace(
+          '<p:cSld>',
+          '<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>',
+        )
+        .replace(
+          /<p:sp>.*<\/p:sp>/s,
+          '<p:pic><p:nvPicPr><p:cNvPr id="99" name="Wrench"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId99"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="3000000" cy="3000000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>',
+        ),
+    )
+    const deck = join(dir, 'wrench.pptx')
+    writeFileSync(deck, zipSync(zip))
+    const r = await run(['render', deck, '--out', join(dir, 'shots'), '--page', '0', '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+    let dark = 0
+    for (let y = 0; y < 400; y++)
+      for (let x = 0; x < 400; x++) if (png.data[(y * png.width + x) * 4]! < 100) dark++
+    expect(dark).toBeGreaterThan(500)
+  })
 
   it.skipIf(!findBrowser())(
     'render draws an animated SVG picture as its still drawing, as every web export',
