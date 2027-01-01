@@ -121,7 +121,8 @@ Tests: `packages/tools-core/tests/units/units.test.ts`, `apps/web/tests/componen
   region, in the interface language or English; any of a zone's names finds it (Kolkata, Calcutta), and typing "China"
   finds Mainland China, Hong Kong, Macau and Taiwan. A city that shares its zone has its own name and place: Beijing beside
   Shanghai, San Francisco beside Los Angeles. The cities a country's times are known by come first (CLDR's zones for the
-  world: New York before Detroit), for Mainland China Beijing. They are kept in `gladoffice.tools.zones` and stand in the
+  world: New York before Detroit), for Mainland China Beijing, and "China" gives Beijing, then
+  the cities of Hong Kong, Macau and Taiwan and Shanghai, before all others. They are kept in `gladoffice.tools.zones` and stand in the
   address (`#/tools/zones?with=Beijing;Asia/Tokyo`: a zone for the city it is named after, else the city's English name); a
   link opens its cities without replacing the kept ones.
 - **Data.** Offsets, days and clock changes come from the runtime's Intl, never from a list of ours. The
@@ -138,8 +139,9 @@ Tests: `packages/tools-core/tests/units/units.test.ts`, `apps/web/tests/componen
   in the accent and written beneath in one's own time, or a line says that there are none.
 - **Copy** gives the moment as text, a line a city: `Tokyo: Saturday, January 2, 2027 at 2:00 AM (UTC+9)`.
 
-Every capital is found, and the hundred largest cities but those in `tests/zones/large-cities.ts`, `WITHOUT_NAMES`: no
-source we use names them in all languages, so their country or region finds their time.
+Every capital is found by name, and so are the hundred largest cities and others a person expects
+(`tests/zones/large-cities.ts`). To add a city: a row in `packages/geo/src/cities.ts`, its name in each file of
+`city-names/` (a translator) and its zone in `city-zones.ts`.
 
 Tests: `packages/tools-core/tests/zones`, `apps/web/tests/components/tools-zones.test.ts`.
 
