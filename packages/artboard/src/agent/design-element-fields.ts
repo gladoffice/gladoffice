@@ -8,7 +8,7 @@ import { LIMITS } from '../export/glad-limits'
 import { newImageSource } from '../media/slot'
 import { ELEMENT_ROLES, SECTION_KINDS, type ElementRole } from '../roles'
 import { NUMBER_STYLES } from '../text/list'
-import { setParagraphs, setPlainText, textParagraphs } from '../text/runs'
+import { alignBox, setParagraphs, setPlainText, textParagraphs } from '../text/runs'
 import { turnTyped } from '../text/typed-direction'
 import { setAutofit } from '../components/canvas/textResize'
 import {
@@ -339,6 +339,8 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   if (set.src !== undefined && el.type === 'image') newImageSource(el)
   if (living !== undefined) setLiving(el, living as LivingField)
   if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
+  // as the toolbar: paragraphs aligned on their own follow
+  if (set.align !== undefined && el.type === 'text') alignBox(el, el.align)
   // an imported paragraph's own marker wins over the box's bullet colour: recolour it too
   const bulletColor = set.bulletColor
   if (typeof bulletColor === 'string' && el.type === 'text' && el.paragraphs?.some((p) => p.marker))
