@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Writes licenses/pdfjs-qcms-crates-LICENSES.txt: the licence texts of the Rust crates inside
-// pdfjs-dist 6.2.108's wasm/qcms_bg.wasm, which the web build copies to pdfjs/<version>/wasm/.
+// pdfjs-dist 6.5.438's wasm/qcms_bg.wasm, which the web build copies to pdfjs/<version>/wasm/.
 //
 // pdf.js commit e7acffcef36eec7e77ade4f77e5e8ca0639c44d2 built that binary from pdf.js.qcms at
 // the revision below, whose Docker build copies no Cargo.lock and runs `cargo update`, so
@@ -29,7 +29,7 @@ const head = execFileSync('git', ['-C', checkout, 'rev-parse', 'HEAD'], { encodi
 if (head !== commit) throw new Error(`${checkout} is at ${head}, not pdf.js.qcms ${commit}`)
 const pdfjs = join(here, '../../node_modules/pdfjs-dist')
 const { version } = JSON.parse(readFileSync(join(pdfjs, 'package.json'), 'utf8'))
-if (version !== '6.2.108') throw new Error(`pdfjs-dist is ${version}, not 6.2.108`)
+if (version !== '6.5.438') throw new Error(`pdfjs-dist is ${version}, not 6.5.438`)
 
 copyFileSync(join(here, 'pdfjs-qcms-2ae4ee7-Cargo.lock'), join(checkout, 'Cargo.lock'))
 process.env.RUSTUP_TOOLCHAIN ??= '1.97.1'
@@ -56,7 +56,7 @@ for (const c of crates) {
 
 writeInventory(
   join(here, 'licenses/pdfjs-qcms-crates-LICENSES.txt'),
-  `The Rust crates compiled into pdfjs-dist 6.2.108 (wasm/qcms_bg.wasm), built from\n` +
+  `The Rust crates compiled into pdfjs-dist 6.5.438 (wasm/qcms_bg.wasm), built from\n` +
     `https://github.com/mozilla/pdf.js.qcms at ${commit}\n` +
     `(pdf.js commit e7acffcef36eec7e77ade4f77e5e8ca0639c44d2), with the dependency graph its\n` +
     `build resolved recorded in GladOffice's tools/web-notices/pdfjs-qcms-2ae4ee7-Cargo.lock.\n` +

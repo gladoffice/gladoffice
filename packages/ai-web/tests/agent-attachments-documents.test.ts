@@ -283,7 +283,7 @@ describe('document attachments', () => {
   }, 120_000)
 
   it('OCR and pdf.js assets come only from the page origin', async () => {
-    const urls = attachmentAssetUrls('https://office.example/app/', '6.2.108')
+    const urls = attachmentAssetUrls('https://office.example/app/', '6.5.438')
     vi.stubGlobal('document', { baseURI: 'https://office.example/app/' })
     const ocr = browserOcrAssets()
     const all = [
@@ -296,7 +296,7 @@ describe('document attachments', () => {
     ]
     for (const url of all) expect(new URL(url).origin).toBe('https://office.example')
     expect(ocr.langPath).toBe('https://office.example/app/pdf/tessdata')
-    expect(urls.cMapUrl).toBe('https://office.example/app/pdfjs/6.2.108/cmaps/')
+    expect(urls.cMapUrl).toBe('https://office.example/app/pdfjs/6.5.438/cmaps/')
 
     // Every accepted OCR language is one the PDF editor serves from pdf/tessdata.
     for (const code of OCR_LANGUAGE_CODES)

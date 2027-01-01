@@ -51,7 +51,7 @@
     "@gladoffice/translate": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/xlsx-wasm": "*",
-    "pdfjs-dist": "^6.2.108",
+    "pdfjs-dist": "^6.5.438",
     "svelte": "^5.61.1"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"

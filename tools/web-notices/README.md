@@ -108,8 +108,8 @@ without a source map (fontkit's ES build: Google's Brotli decoder, Node's string
 base64-arraybuffer), or named by its source map and listed in `provenance.json` › `carried`
 for the carrying package's version, whose supplements hold their texts (@mermaid-js/parser
 1.2.1: langium, chevrotain and its three packages, chevrotain-allstar, the four
-vscode-languageserver-node packages and path-browserify; pdfjs-dist 6.2.108's legacy build:
-core-js 3.49.0). A source-map path's package is its innermost `node_modules/<name>/` (pnpm's
+vscode-languageserver-node packages and path-browserify; pdfjs-dist 6.5.438's legacy build:
+core-js 3.51.0). A source-map path's package is its innermost `node_modules/<name>/` (pnpm's
 `.pnpm/` folders skipped); html2canvas's map writes its dependencies' own sources as
 `node_modules/<name>/node_modules/src/`, which counts as `<name>`.
 
@@ -203,7 +203,7 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
   (Google's in brotli and tiny-skia, Dmitry Vyukov's in futures-channel…), and the Rust
   standard library of the rustc revision the binary names (a 2023 nightly, not the active
   toolchain the CLI's own inventory comes from).
-- `pdfjs-dist` 6.2.108's `wasm/qcms_bg.wasm` (copied to `pdfjs/<version>/wasm/`) carries
+- `pdfjs-dist` 6.5.438's `wasm/qcms_bg.wasm` (copied to `pdfjs/<version>/wasm/`) carries
   only the qcms and pdf.js.qcms licences. The binary is pdf.js commit `e7acffce` ("Update
   qcms wrapper", the same Git blob as the package's), built from
   [mozilla/pdf.js.qcms](https://github.com/mozilla/pdf.js.qcms) at `2ae4ee72`, whose Docker

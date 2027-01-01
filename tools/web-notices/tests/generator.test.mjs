@@ -172,7 +172,7 @@ test('preserves all nested licenses, NOTICE and copyright texts byte for byte', 
 test('copied PDF.js resources have their own complete licenses', (t) => {
   const root = fixture(t)
   // the reviewed release: its supplement names the core-js its legacy build carries
-  pkg(root, 'pdfjs-dist', '6.2.108')
+  pkg(root, 'pdfjs-dist', '6.5.438')
   put(root, 'dist/pdfjs/1.0.0/wasm/codec.wasm', 'fixture')
   const graph = { modules: { home: ['apps/web/main.ts'] } }
   assert.throws(() => generateWebNotices({ root, graph }), /no accompanying license/)
@@ -379,7 +379,7 @@ test('the PDFium wasm package brings in the licenses of the libraries it links',
 
 test("PDF.js's qcms WebAssembly brings in the Rust crates compiled into it", (t) => {
   const root = fixture(t)
-  const module = pkg(root, 'pdfjs-dist', '6.2.108')
+  const module = pkg(root, 'pdfjs-dist', '6.5.438')
   const graph = { modules: { main: [module] } }
   const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
   assert.match(text, /pdf\.js\.qcms at 2ae4ee72334782928210ba4050e3e77d9b2d35be/)
@@ -394,10 +394,10 @@ test("PDF.js's qcms WebAssembly brings in the Rust crates compiled into it", (t)
     readFileSync(join(repo, 'tools/web-notices/provenance.json'), 'utf8'),
   )
   assert.ok(
-    packages['pdfjs-dist@6.2.108'].some(({ source }) => source.includes(sha)),
+    packages['pdfjs-dist@6.5.438'].some(({ source }) => source.includes(sha)),
     `qcms_bg.wasm ${sha} is not the reviewed one; run tools/web-notices/qcms-crates.mjs`,
   )
-  pkg(root, 'pdfjs-dist', '6.2.109')
+  pkg(root, 'pdfjs-dist', '6.5.439')
   assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed supplemental licenses/)
 })
 
