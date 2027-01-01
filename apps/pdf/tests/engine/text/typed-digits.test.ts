@@ -120,6 +120,15 @@ it('large cells with a space drawn in the first stay apart', async () => {
   expect(await drawn(cells)).toEqual(['1', '2']);
 });
 
+it.each([
+  ['a rule', '76 690 m 76 730 l S'],
+  ['the side of a box', '76 690 60 40 re S'],
+])('large cells with %s between them stay apart', async (_, path) => {
+  const cells = 'BT /F1 36 Tf 50 700 Td (1) Tj 32 0 Td (2) Tj ET';
+  expect(await drawn(cells)).toEqual(['1 2']);
+  expect(await drawn(`${path} ${cells}`)).toEqual(['1', '2']);
+});
+
 it('a slanted text keeps its space after a 1', async () => {
   const slanted = 'BT /F1 12 Tf 1 0 0.2 1 50 700 Tm (1) Tj 8.3 0 Td (in 5) Tj ET';
   expect(await drawn(slanted)).toEqual(['1 in 5']);

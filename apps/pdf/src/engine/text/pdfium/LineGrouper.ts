@@ -4,6 +4,7 @@
 // Modified by GladOffice.
 import type { Page } from '@/engine/text/model/Page';
 import type { TextRun } from '@/engine/text/model/TextRun';
+import type { PageRect } from '@/engine/text/types';
 import type { DrawnLetter, LettersByObject } from '@/engine/text/pdfium/lineWords';
 
 /** Cluster adjacent text runs on a page into "line groups". */
@@ -60,6 +61,20 @@ function oneSpaceBetween(prev: TextRun, cur: TextRun, letters: LettersByObject):
   return penGap(inked, after) <= MAX_ONE_SPACE_RATIO * Math.max(prev.fontSize, 4);
 }
 
+/** Whether a rule or the side of a box stands between the two, as between table cells. */
+function ruleBetween(prev: TextRun, cur: TextRun, paths: PageRect[]): boolean {
+  const base = cur.matrix.f;
+  const top = base + 0.5 * Math.max(cur.fontSize, 4);
+  return paths.some(
+    ({ x, y, width, height }) =>
+      y <= base &&
+      y + height >= top &&
+      [x, x + width].some(
+        (side) => side > prev.bounds.x + prev.bounds.width && side < cur.bounds.x,
+      ),
+  );
+}
+
 function junctionGapRatio(prev: TextRun, cur: TextRun, letters: LettersByObject): number {
   if (penGoesOn(prev, cur, letters)) return 0;
   const fontSize = Math.max(prev.fontSize, 4);
@@ -111,6 +126,7 @@ function groupPartitionIntoLines(
   runs: TextRun[],
   out: LineGroupInfo[],
   letters: LettersByObject,
+  paths: () => PageRect[],
 ): void {
   const sorted = [...runs].sort((a, b) => {
     const yDiff = b.matrix.f - a.matrix.f;
@@ -142,7 +158,10 @@ function groupPartitionIntoLines(
     // Reject joining a run that starts far to the LEFT of the previous run's
     // right edge - a right-column run must never absorb the left column.
     const minNegGap = 0.25 * Math.max(ref.fontSize, 4);
-    const close = gap >= -minNegGap && (gap <= effMaxGap || oneSpaceBetween(prev, run, letters));
+    const close =
+      gap >= -minNegGap &&
+      (gap <= effMaxGap ||
+        (oneSpaceBetween(prev, run, letters) && !ruleBetween(prev, run, paths())));
 
     if (sameLine && close) {
       current.members.push(run);
@@ -155,7 +174,14 @@ function groupPartitionIntoLines(
 
 export class LineGrouper {
   /** Group a page's runs and store the result back onto the page. */
-  static apply(page: Page, letters: LettersByObject = new Map()): LineGroupInfo[] {
+  static apply(
+    page: Page,
+    letters: LettersByObject = new Map(),
+    readPaths: () => PageRect[] = () => [],
+  ): LineGroupInfo[] {
+    // read on the first wide gap only: a drawing can have thousands
+    let read: PageRect[] | undefined;
+    const paths = () => (read ??= readPaths());
     // Partition by form-xobject container BEFORE grouping.
     const partitions = new Map<number, TextRun[]>();
     for (const run of page.runs) {
@@ -167,7 +193,7 @@ export class LineGrouper {
 
     const groups: LineGroupInfo[] = [];
     for (const partition of partitions.values()) {
-      groupPartitionIntoLines(partition, groups, letters);
+      groupPartitionIntoLines(partition, groups, letters, paths);
     }
 
     // Refine: a "line" whose glyphs heavily OVERLAP in x is not real running
