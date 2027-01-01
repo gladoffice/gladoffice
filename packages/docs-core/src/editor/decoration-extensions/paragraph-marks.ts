@@ -514,6 +514,21 @@ export const SdtExtension = Extension.create({
 
 const paraMarkDelPluginKey = new PluginKey('paraMarkDel')
 
+/** what a paragraph leaves where revisions of `kind` are hidden: its text without its mark,
+ * nothing ('collapse'), or its mark alone ('empty') */
+function paraEnd(node: ProseMirrorNode, kind: 'ins' | 'del'): '' | 'mark' | 'collapse' | 'empty' {
+  if (!node.isTextblock) return ''
+  const gone = node.children.every((child) => child.marks.some((m) => m.type.name === kind))
+  if (markRevision(node, kind)) return gone ? 'collapse' : 'mark'
+  return gone && node.childCount > 0 ? 'empty' : ''
+}
+
+/** all that the decorations read of a node */
+function paraMarkup(node: ProseMirrorNode): string {
+  const block = (node.attrs.blockRevision as { kind?: string } | null)?.kind ?? ''
+  return block + paraEnd(node, 'ins') + (paraEnd(node, 'del') && `-${paraEnd(node, 'del')}`)
+}
+
 /**
  * A paragraph whose mark is a tracked deletion and whose inline content is all
  * deleted leaves no trace in Word's balloon and final views; collapse it so
@@ -543,22 +558,17 @@ export const ParaMarkDelExtension = Extension.create({
               return false
             }
             for (const kind of ['ins', 'del'] as const) {
-              if (!markRevision(node, kind)) continue
-              const visible = node.children.some(
-                (child) => !child.marks.some((m) => m.type.name === kind),
-              )
-              const through = !visible && joined[kind] === node
-              if (through || (visible && node.type.name !== 'docListItem'))
+              const end = paraEnd(node, kind)
+              if (!end) continue
+              const through = end === 'collapse' && joined[kind] === node
+              if (through || (end === 'mark' && node.type.name !== 'docListItem'))
                 joined[kind] = parent?.maybeChild(index + 1) ?? null
-              const name = `doc-para-mark-${kind}`
-              const collapse = `${name} doc-para-${kind}-collapse`
+              const names = [end !== 'empty' && `doc-para-mark-${kind}`]
+              if (end !== 'mark') names.push(`doc-para-${kind}-${end}`)
+              if (through) names.push(`doc-para-${kind}-through`)
               decos.push(
                 Decoration.node(offset, offset + node.nodeSize, {
-                  class: visible
-                    ? name
-                    : through
-                      ? `${collapse} doc-para-${kind}-through`
-                      : collapse,
+                  class: names.filter(Boolean).join(' '),
                 }),
               )
             }
@@ -566,11 +576,13 @@ export const ParaMarkDelExtension = Extension.create({
           })
           return decos
         },
-        needsRecompute: (block) =>
-          containsNode(
-            block,
-            ({ attrs }) => !!(attrs.paraMarkIns || attrs.paraMarkDel || attrs.blockRevision),
-          ),
+        needsRecompute: (block) => containsNode(block, (node) => paraMarkup(node) !== ''),
+        // typing with Track Changes on keeps a paragraph all inserted
+        reads: (block) => {
+          let all = paraMarkup(block)
+          block.descendants((node) => void (all += `|${paraMarkup(node)}`))
+          return all
+        },
       }),
     ]
   },

@@ -52,6 +52,15 @@
   display: none;
 }
 
+/* a paragraph whose words all go but whose mark stays is an empty line, as in Word; a list item's
+   marker already makes the line */
+.rev-balloon .doc-para-del-empty:not(.doc-li)::before,
+.rev-display-none .doc-para-del-empty:not(.doc-li)::before,
+.rev-display-simple .doc-para-del-empty:not(.doc-li)::before,
+.rev-display-original .doc-para-ins-empty:not(.doc-li)::before {
+  content: '\200b';
+}
+
 /* one between two joined paragraphs stays hidden: the rule that joins the next one would show its
    empty line (all its classes, to outweigh that rule) */
 .rev-display-original .doc-para-mark-ins.doc-para-ins-collapse.doc-para-ins-through,

@@ -212,6 +212,29 @@ it('deleted paragraphs between two joined ones carry the join on', () => {
   expect(through).toEqual([false, true, true, false, false, false])
 })
 
+it('a paragraph that loses all its words but not its mark keeps an empty line', () => {
+  const by = { author: 'A' }
+  const para = (docxIndex: number, runs: object[]) =>
+    ({ type: 'paragraph', docxIndex, runs }) as Block
+  const dom = render([
+    para(0, [{ text: 'Gone.', del: by }]),
+    para(1, [{ text: 'Typed.', ins: by }]),
+    para(2, [{ text: 'Both.', ins: by, del: by }]),
+    para(3, [{ text: 'Kept. ' }, { text: 'Gone.', del: by }]),
+    para(4, []),
+  ])
+  const classes = () =>
+    [...dom.querySelectorAll('p')].map(
+      (p) => p.className.match(/doc-para-[\w-]+/g)?.join(' ') ?? '',
+    )
+  const first = ['doc-para-del-empty', 'doc-para-ins-empty']
+  expect(classes()).toEqual([...first, 'doc-para-ins-empty doc-para-del-empty', '', ''])
+  // a word typed into it gives it back its line
+  const { view } = editors[0]
+  view.dispatch(view.state.tr.insert(1, view.state.schema.text('New ')))
+  expect(classes()[0]).toBe('')
+})
+
 it('a text box with tracked changes shows its text in the box editor', () => {
   // Comment042: a tracked format change (w:rPrChange) left both text boxes empty
   const rev = { author: 'A', id: '3' }

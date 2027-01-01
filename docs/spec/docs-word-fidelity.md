@@ -842,6 +842,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   paragraphs it carries the join on (`tdf141660`): `deleted paragraphs between two joined ones carry
 the join on` in `packages/docs-core/tests/word-fidelity-render.test.ts`, `a paragraph whose mark is
 deleted runs on into the next one in the final views` in `apps/docs/tests/track-changes-views-css.test.ts`.
+- A paragraph whose text is all deleted but whose mark stays is an empty line in the final views
+  (`merge_hidden_redline`), as is one typed into an empty paragraph in Original: `a paragraph that
+loses all its words but not its mark keeps an empty line` in both test files.
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
 - **Paragraph marks.** Word tracks a paragraph's mark, which is its **end**, apart from its text:

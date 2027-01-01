@@ -129,6 +129,15 @@ it('a paragraph whose mark is deleted runs on into the next one in the final vie
   expect(mount).toMatch(/import '\.\.\/renderer\/styles-track-changes\.css'/)
 })
 
+it('a paragraph that loses all its words but not its mark keeps an empty line', () => {
+  for (const view of ['.rev-balloon .doc-para-del', '.rev-display-original .doc-para-ins'])
+    expect(declsFor(`${view}-empty:not(.doc-li)::before`)).toContain(String.raw`'\200b'`)
+  for (const view of ['none', 'simple'])
+    expect(declsFor(`.rev-display-${view} .doc-para-del-empty:not(.doc-li)::before`)).toContain(
+      String.raw`'\200b'`,
+    )
+})
+
 // docs/spec/docs-pdf-export.md, Markup: No Markup shades no commented text, as Word
 it('No Markup shows no comment highlight', () => {
   const main = readFileSync(join(here, '../src/renderer/styles.css'), 'utf8')
