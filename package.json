@@ -212,7 +212,7 @@
     "@xmldom/xmldom": "^0.9.12",
     "axe-core": "4.14.1",
     "cfb": "^1.2.2",
-    "esbuild": "^0.25.12",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-svelte": "^3.26.0",
     "fast-check": "^5.0.1",
