@@ -3448,7 +3448,7 @@ Filter runs them again. No face is looked for, and no face is shaped.
     a place that is green, or dark and not blue, is no sky. Then, in a band round the edge, a pixel
     is sky by how near its colour is to the sky's there, measured against the land's; eight rounds
     on the copy reach the gaps in a tree, the last is on the full picture. Where land and sky have one
-    colour the rough edge stays. Transparent space counts as what lies below it in its column, so space
+    colour, or differ no more than the sky's own clouds do (snow under a white and grey sky), the rough edge stays. Transparent space counts as what lies below it in its column, so space
     above the picture is no land.
   - **What it cannot do:** a plain light wall at the top looks like an overcast sky and is taken for
     one (a selection keeps it out); sky wholly enclosed by leaves or stems far from open sky stays old.
@@ -3472,6 +3472,7 @@ Acceptance (`packages/image-editor/tests/retouch-photo.test.ts`, pictures drawn 
 - `smooth skin leaves what has no skin colour alone`
 - `Smooth Skin changes the layer's own pixels in one step`
 - `the sky is found to its edge, through the gaps of a tree`
+- `snow on a ridge under grey and white clouds stays land, and the clouds over it are sky`
 - `a lawn, a dark room and a picture without a smooth top have no sky`
 - `transparent space above the picture is no land: the sky under it is found`
 - `the drawn skies are the same on every run and lighter at the horizon`

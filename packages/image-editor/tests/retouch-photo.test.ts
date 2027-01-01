@@ -152,6 +152,22 @@ describe('Replace Sky', () => {
     expect(mask[45 * W + 97]).toBeLessThan(60)
   })
 
+  it('snow on a ridge under grey and white clouds stays land, and the clouds over it are sky', () => {
+    const ridge = (x: number) => 50 + Math.round(Math.abs(x - 80) / 4)
+    const mask = skyMask(
+      draw((x, y) => {
+        if (y < ridge(x)) return [0, 1, 4].map((v) => 190 + v + 45 * Math.sin(x / 11 + y / 9))
+        const snow = Math.sin(x / 5) + Math.sin(y / 4) > 0.4
+        return (snow ? [225, 228, 232] : [70, 74, 78]).map((v) => v + 8 * grain(x, y))
+      }),
+    )!
+    let wrong = 0
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) if (mask[y * W + x]! > 127 !== y < ridge(x)) wrong++
+    // Detect's rough edge is 2 % off here
+    expect(wrong / (W * H)).toBeLessThan(0.03)
+  })
+
   it('a lawn, a dark room and a picture without a smooth top have no sky', () => {
     expect(skyMask(draw((x, y) => [60, 140, 50].map((v) => v + 3 * grain(x, y))))).toBeNull()
     expect(skyMask(draw((_, y) => (y < 80 ? [18, 14, 12] : [120, 90, 60])))).toBeNull()

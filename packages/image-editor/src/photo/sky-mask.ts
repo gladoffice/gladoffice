@@ -61,13 +61,13 @@ function keyed(small: Pixels, rough: Uint8Array, to: Pixels): Uint8Array {
   const { width, height, data } = to
   // 1 well inside the sky, 0 well outside it
   const inside = boxBlur(rough, w, h, BAND)
-  /** the mean colour round each pixel of those `sure` takes, −1 where there are none */
-  const local = (radius: number, sure: (v: number) => boolean) => {
+  /** the mean colour (to `power`) round each pixel of those `sure` takes, −1 where there are none */
+  const local = (radius: number, sure: (v: number) => boolean, power = 1) => {
     const on = inside.map((v) => (sure(v) ? 1 : 0))
     const count = boxBlur(on, w, h, radius)
     return [0, 1, 2].map((c) => {
       const sum = boxBlur(
-        on.map((v, q) => v * small.data[q * 4 + c]!),
+        on.map((v, q) => v * small.data[q * 4 + c]! ** power),
         w,
         h,
         radius,
@@ -77,6 +77,7 @@ function keyed(small: Pixels, rough: Uint8Array, to: Pixels): Uint8Array {
   }
   // the sky changes slowly, so its colour is known far into a tree's gaps
   const sky = local(BAND * 6, (v) => v > 0.999)
+  const squares = local(BAND * 6, (v) => v > 0.999, 2)
   const land = local(BAND * 2, (v) => v < 0.001)
   const soft = boxBlur(rough, w, h, 1).map((v) => v * 255)
   const mask = scaleMask(soft, w, h, width, height)
@@ -88,14 +89,18 @@ function keyed(small: Pixels, rough: Uint8Array, to: Pixels): Uint8Array {
       const q = y * width + x
       let own = 0
       let apart = 0
+      let spread = 0
       for (let c = 0; c < 3; c++) {
         own += (data[q * 4 + c]! - sky[c]![s]!) ** 2
         apart += (land[c]![s]! - sky[c]![s]!) ** 2
+        spread += Math.max(0, squares[c]![s]! - sky[c]![s]! ** 2)
       }
       const far = Math.sqrt(apart)
       const key = 255 * (1 - smooth(0.18 * far, 0.62 * far, Math.sqrt(own)))
-      // where land and sky have one colour (a white wall on a white sky) the rough edge stays
-      mask[q]! += (key - mask[q]!) * smooth(18, 40, far)
+      // where land and sky have one colour (a white wall on a white sky), or no more apart than the
+      // sky's own clouds are (snow under them), the rough edge stays
+      const clouds = 3 * Math.sqrt(spread)
+      mask[q]! += (key - mask[q]!) * smooth(18 + clouds, 40 + clouds, far)
     }
   }
   return mask
