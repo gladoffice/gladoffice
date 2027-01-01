@@ -653,6 +653,42 @@ describe('music player progressive playback', () => {
     expect(ScriptedWorker.latest.renders.at(-1)).toMatchObject({ from: 12 })
   })
 
+  it('a machine that fills a buffer slowly still hears one part after the other', async () => {
+    const subject = player()
+    const whole = async () => {
+      const id = await begin(subject, 70)
+      ScriptedWorker.latest.reply(chunk(id, 0, 70))
+      ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+    }
+    /** the parts from the `from`th on: each begins, not before now, where the one before ends */
+    const follow = (from: number) => {
+      const parts = started.slice(from)
+      expect(parts.length).toBeGreaterThan(1)
+      for (const [k, { when, offset, length }] of parts.slice(0, -1).entries())
+        expect(parts[k + 1]!.when).toBeCloseTo(when + length / SR - offset, 6)
+    }
+    await whole()
+    await subject.play()
+    const fill = context.createBuffer.bind(context)
+    context.createBuffer = (...args) => {
+      context.currentTime += 0.1
+      return fill(...args)
+    }
+    // a start of its own waits for its buffer and loses nothing
+    let before = started.length
+    const now = context.currentTime
+    subject.seek(5)
+    expect(started[before]).toMatchObject({ offset: 0 })
+    expect(started[before]!.when).toBeGreaterThan(now + 0.1)
+    follow(before)
+    // an edit's sound joins where the old one is by then
+    context.currentTime += 1
+    before = started.length
+    await whole()
+    expect(started[before]!.offset).toBeGreaterThan(0)
+    follow(before)
+  })
+
   it.each([300, 1_500])(
     'music player schedules at most a minute of a piece of %i seconds ahead',
     async (length) => {

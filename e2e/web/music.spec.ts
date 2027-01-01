@@ -211,8 +211,9 @@ test('music scrubber replaces all previous audio and Stop silences every source'
     ;(window as unknown as { musicSources: typeof sources }).musicSources = sources
     const start = AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0) {
-      start.call(this, when, offset)
+      // a start that comes too late begins then, and ends as much later
       const from = Math.max(when, this.context.currentTime)
+      start.call(this, when, offset)
       sources.set(this, { from, to: from + this.buffer!.duration - offset })
       this.addEventListener('ended', () => sources.delete(this), { once: true })
     }

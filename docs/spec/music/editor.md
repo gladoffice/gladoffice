@@ -353,7 +353,10 @@ whole piece before the first sample played. Now:
 - **Playing chunks.** The player plays as soon as the render covers 0.5 s from the play
   position (with a loop: the whole loop), in nodes scheduled back to back on
   the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
-  join sample for sample). The finished render of a piece of at most a minute plays from one
+  join sample for sample). Filling a node's buffer can take a slow machine longer than the 30 ms
+  it is scheduled ahead: a start of its own (Play, a seek) then begins once the buffer is there,
+  and a node that joins what already sounds goes in where its sound is by then, so it never
+  sounds into the node after it. The finished render of a piece of at most a minute plays from one
   buffer. A longer one plays in nodes of at most 30 s: when one ends, the next is scheduled
   up to a minute ahead, so a background tab or a busy page does not interrupt it. A loop of at
   most a minute is one looped node over the loop's own sound, silent where the loop goes on past
@@ -366,7 +369,8 @@ whole piece before the first sample played. Now:
 from 20.00003 to 170.5 s, plays from parts that join sample by sample, round after round`, `keeps
 the sound it has until a new render of the whole is there` and `goes on in the loop after a page
 that slept through its parts`; `a loop of a piece of 635 s from 664 to
-672 s is silent past its end`, `a long count-in leaves no gap after the first node, and a node
+672 s is silent past its end`, `a machine that fills a buffer slowly still hears one part after
+the other`, `a long count-in leaves no gap after the first node, and a node
 copies its samples once`, `an edit that keeps the length of the sound takes the new speed`, `music
 player schedules at most a minute of a piece of 1500 seconds ahead`, `music player puts an edit
 into the render it has, and plays on`; (`packed-sound.test.ts`) `packed sound is within a
