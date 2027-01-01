@@ -2268,7 +2268,7 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
      `Strict-Transport-Security`, `Permissions-Policy` (no location or payment; the
      microphone for the site itself, which Record in Audio and on a video's Voice lane asks
      for, and the camera, which a recorded talk's picture asks for; the editor frames are allowed the
-     microphone by `allow`, the Slides one the camera too), `no-cache` on the page; a hashed
+     microphone by `allow`, the Slides and Design ones the camera too), `no-cache` on the page; a hashed
      `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
    - `content-site-headers`: every page of the build's `dist-usercontent/` on the content
