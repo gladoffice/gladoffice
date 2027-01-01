@@ -18,6 +18,8 @@ type Paper = keyof typeof PAPERS
 const MARGIN_PT = 42.52
 const FOOTER_PT = 24
 const TEXT_FAMILY = 'Source Serif 4'
+/** the script fallback of CJK punctuation (`fallbackText`) */
+const CJK_FAMILY = 'Noto Sans SC'
 
 /** Letter where the locale's region prints on it, else A4. */
 export function paperFor(locale: string): Paper {
@@ -616,6 +618,8 @@ export async function scorePdf(
     })
   for (const item of placed)
     for (const w of systemWords(item)) words.push({ page: item.page, words: w })
+  // no font has a glyph for a tab or a line break: a space, as the SVG shows it
+  for (const { words: w } of words) w.text = w.text.replace(/[\t-\r\u0085\u2028\u2029]/g, ' ')
   // the standard Times faces (the CLI's) set the words they can draw; right-to-left words and
   // all others are shaped in the GladOffice faces of their script
   const faces: Faces = options.standardText
@@ -667,8 +671,10 @@ async function shapeWords<Item extends { words: Words }>(
   items: Item[],
   missing: Set<string>,
 ): Promise<{ words: Map<Item, Word[]>; draw: (page: PDFPage, words: Word[]) => Promise<void> }> {
-  const [{ sfntBytes, fallbackRuns }, { bidiRuns, drawWords, embedShapedFont, loadFontkit }] =
-    await Promise.all([import('@gladoffice/fonts'), import('@gladoffice/pdf-text')])
+  const [
+    { sfntBytes, fallbackRuns, fallbackText },
+    { bidiRuns, drawWords, embedShapedFont, loadFontkit },
+  ] = await Promise.all([import('@gladoffice/fonts'), import('@gladoffice/pdf-text')])
   pdf.registerFontkit(await loadFontkit())
   const familyOf = (c: string) => fallbackRuns(TEXT_FAMILY, c)[0]?.family ?? TEXT_FAMILY
   /** goes with the character before it: a tatweel, a mark, a space, a joiner or a mark of direction */
@@ -683,10 +689,15 @@ async function shapeWords<Item extends { words: Words }>(
     const own = chars.map((c) => familyOf(c))
     let last = own.find((_, i) => !sticky(chars[i]!)) ?? TEXT_FAMILY
     return chars.map((c, i) => {
-      if (sticky(c)) return [...new Set([last, own[i]!])]
-      const tries = /\p{Script=Common}/u.test(c) ? [own[i]!, last] : [own[i]!]
-      last = own[i]!
-      return [...new Set(tries)]
+      const tries = new Set(
+        sticky(c) ? [last, own[i]!] : /\p{Script=Common}/u.test(c) ? [own[i]!, last] : [own[i]!],
+      )
+      if (!sticky(c)) last = own[i]!
+      // U+3000 and CJK punctuation belong to no script: beside Latin letters no family above
+      // has them
+      if (tries.size === 1 && tries.has(TEXT_FAMILY) && fallbackText(c).has(CJK_FAMILY))
+        tries.add(CJK_FAMILY)
+      return [...tries]
     })
   }
   const styles = new Map<string, { family: string; style: TextStyle; text: string }>()
@@ -797,8 +808,7 @@ async function shapeWords<Item extends { words: Words }>(
     for (const piece of kept) {
       const shape = shapes(piece)!
       // a character the face maps to no glyph (.notdef): drawn as nothing, so missing
-      for (const glyph of shape.glyphs)
-        if (glyph.id === 0 && glyph.text.trim()) missing.add(glyph.text)
+      for (const glyph of shape.glyphs) if (glyph.id === 0 && glyph.text) missing.add(glyph.text)
       piece.word!.size = item.size
       piece.word!.top = pageHeight - item.y
       piece.word!.width = (shape.advance * item.size) / shape.unitsPerEm

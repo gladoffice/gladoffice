@@ -633,8 +633,9 @@ share the line`.
   SVG and PNG images and the PDF draw the same text. The PDF shapes these words in the
   GladOffice fonts of their scripts: each character goes to the face slice that has it
   (marks, tatweels and spaces with the character before them, else their own script's; a
-  character of no script, such as U+061F, its own family's, else the letter's before it),
-  each piece of one slice is
+  character of no script, such as U+061F, its own family's, else the letter's before it;
+  U+3000 and CJK punctuation beside Latin letters, Noto Sans SC's; a tab or a line break is a
+  space), each piece of one slice is
   shaped, and the pieces are laid out in visual order, kept as real text. The CLI
   (`music render`) does the same with the fonts read from disk (the checkout's or
   `GLADOFFICE_FONTS_DIR`'s, else the script fallbacks its package carries, fonts.md, Script
@@ -644,10 +645,12 @@ share the line`.
 Hebrew and Arabic lyrics by the faces the PDF draws them in`), and a release build of the
   package refuses to leave one of its font files out (`a release build names the font file a
 partial asset checkout lacks`). Words of both kinds are written in score order, so a verse that
-  mixes directions reads back in order, and digits inside an Arabic syllable keep theirs (`music
+  mixes directions reads back in order, and digits inside an Arabic syllable keep theirs; a
+  joiner stays in one run with the letters beside it (`music score PDF shapes Arabic letters
+around a joiner in one run`, `music
 score PDF reads a verse of both directions back in score order`, `music score PDF reads
-Arabic-Indic digits inside a syllable back in their order`). Nothing is left out silently: a character no font draws is
-  listed (the editor's export report; the CLI refuses, code `unsupported` naming the
+Arabic-Indic digits inside a syllable back in their order`). Nothing is left out silently: a
+  character no font draws, a space among them (U+205F), is listed (the editor's export report; the CLI refuses, code `unsupported` naming the
   characters, unless
   `--allow-missing-fonts`, then `detail.missing`), and the CLI's `detail.warnings` says
   that the extraction order of mixed-direction text is approximate: a syllable that itself
@@ -670,7 +673,9 @@ break joins as its whole verse reads`, `music notation joins a voice’s syllabl
 themselves and across a system break`, `music score PDF keeps every character a
 GladOffice face draws, spaces and second faces too`, `music score PDF keeps Arabic
 punctuation, digits and marks that only the script’s face draws`, `music score PDF names the
-characters no font can draw instead of dropping them silently`, `music render PDF
+characters no font can draw instead of dropping them silently`, `music score PDF names a mark or
+a space the face lacks after a Latin letter`, `music score PDF takes a tab or a line break in a
+title as a space`, `music render PDF
 refuses to leave out characters no font draws, unless told to`.
 - **Blended chords** (`blend`): a note with a `chord` whose pitches the arranger plays as
   one event of all its pitches (`pitch` first, then `chord`) at the event's velocity, as
