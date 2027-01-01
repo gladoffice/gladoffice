@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- A calendar with public holidays, and counting with dates (docs/spec/tools.md, Dates). -->
 <script lang="ts">
+  import type { Component } from 'svelte'
   import { tabList } from '@gladoffice/ui/tab-keys'
   import { readQuery, writeQuery } from '../address'
   import Age from './Age.svelte'
@@ -20,7 +21,7 @@
   /** in the address only when it was there or has been chosen: a guess is not for a link */
   let linked = asked.has('place')
   let tab = $state(names.find((name) => name === asked.get('tab')) ?? 'calendar')
-  const Part = $derived(tabs[tab])
+  const Part = $derived(tabs[tab] as Component<{ place: Place; chosen: () => void }>)
 
   const keep = () =>
     writeQuery({

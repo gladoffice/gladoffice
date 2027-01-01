@@ -75,7 +75,7 @@ describe('surface tool names', () => {
       const colours = r.json().detail.issues.find((i: { code: string }) => i.code === 'colors')
       expect(colours, r.stdout).toBeDefined()
       expect(colours.fix).not.toMatch(/restyle_design/)
-      expect(colours.fix).toMatch(/applyTheme/)
+      expect(colours.fix).toMatch(/the recolorDesign op/)
     },
     T,
   )
