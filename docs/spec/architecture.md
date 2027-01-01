@@ -1892,7 +1892,10 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
   - The main site imports only `src/index.json`, a summary of ids, categories and
     available text translations, and `src/shelf.json`, the Home strip's daily rotation
     pools for every interface language, reduced to what a card needs (shell.md, Home ›
-    Templates › Home strip). Full metadata
+    Templates › Home strip). Home alone reads the second (`@gladoffice/templates/shelf`): Slides
+    and Design wait for the library (`@gladoffice/templates`) when they open, so it is no part
+    of theirs (`the library that an editor opens with holds none of the Home strip`,
+    `packages/templates/src/shelf-core.test.ts`). Full metadata
     lives in `catalog/<category>.json`, with the names in Traditional Chinese, Spanish,
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
