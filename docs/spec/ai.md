@@ -2354,7 +2354,9 @@ without a request, and GLADOFFICE_LIBRARY_SITE=off turns them off`.
     (exact text, or with `regex: true` a JavaScript regular expression, flags `gmu` as Code
     & Text's search panel, `$1`, `$<name>`, `$&` and `$$` in `replace`; 2026-12-06, CLI
     parity C4; `replaceText with regex replaces matches with their groups, line by line`),
-    `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
+    `applyDiff` (unified diff), and the Text tool's `changeCase`, `sortLines`,
+    `removeDuplicateLines`, `removeEmptyLines` and `trimLines`, each for all lines or a range
+    ([tools.md](tools.md), Command line and MCP). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new
     or changed lines take the ending most lines use
     (`keeps each line's own terminator in a file with mixed line endings`).

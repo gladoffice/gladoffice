@@ -32,7 +32,7 @@
           ]
         },
         {
-          "text": "Ctrl+K (⌘K) opens **Commands**: a new document of each kind, Batch convert, open, save, switch tab, theme and language. In the Document and Spreadsheet apps Ctrl+K inserts a link, and in Design it opens Design's own commands.",
+          "text": "Ctrl+K (⌘K) opens **Commands**: a new document of each kind, Batch convert and the other [Tools](guides/tools), open, save, switch tab, theme and language. In the Document and Spreadsheet apps Ctrl+K inserts a link, and in Design it opens Design's own commands.",
           "src": [
             "docs/spec/shell.md › Command palette",
             "apps/web/src/i18n/en.ts commandPalette",

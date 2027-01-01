@@ -134,8 +134,11 @@
           ]
         },
         {
-          "text": "**Translate document…** in Document, Spreadsheet, Presentation, Design and PDF sends the texts of the whole file.",
-          "src": ["docs/spec/translate-document.md"]
+          "text": "**Translate document…** in Document, Spreadsheet, Presentation, Design and PDF sends the texts of the whole file, unless you choose **This device** under **Translate with**.",
+          "src": [
+            "docs/spec/translate-document.md",
+            "docs/spec/translate-offline.md › What the user does (Translate with)"
+          ]
         },
         {
           "text": "**Generate a picture…** and **Generative fill…** work with OpenAI and Google Gemini, and the first with OpenRouter too. The provider gets your description, for a fill also the part of the picture round the selection, and the picture itself when you ask to change it. It charges for each picture, and nothing leaves before you press **Generate**. When the assistant wants a picture, it asks you first.",
@@ -212,7 +215,7 @@
           ]
         },
         {
-          "text": "Check spelling, Translate slide, Translate document and Generate a picture ask a provider directly, so they are hidden while a local agent is the provider.",
+          "text": "Check spelling, Translate slide and Generate a picture ask a provider directly, so they are hidden while a local agent is the provider. Translate document stays, and your device translates.",
           "src": [
             "docs/spec/ai-acp.md › The session (Features that call a provider directly)",
             "apps/web/tests/ai-gate.test.ts a local agent hides the controls that call a provider directly",
@@ -262,7 +265,7 @@
     {
       "h2": "Built-in AI models",
       "paragraphs": [
-        "A few tools run an AI model on your device. In a browser, each model downloads once from GladOffice's own site, the first time you use its tool, and works offline after that. The desktop app has them built in, except Smart Denoise and speech recognition, which it downloads the same way. They need no AI provider and are separate from the AI assistant."
+        "A few tools run an AI model on your device. In a browser, each model downloads once from GladOffice's own site, the first time you use its tool, and works offline after that. The desktop app has them built in, except those of Smart Denoise, speech recognition and translation, which it downloads the same way. They need no AI provider and are separate from the AI assistant."
       ],
       "list": [
         {
@@ -303,6 +306,13 @@
         {
           "text": "**Smart Upscale & Enhance…** and **Smart Denoise** in the [Image app](apps/image) enlarge a picture or take the noise out of it.",
           "src": ["docs/spec/image-editor.md › Smart Upscale & Enhance, Smart Denoise"]
+        },
+        {
+          "text": "**Translate document…** in the Document, Spreadsheet, Presentation, Design and PDF apps translates a whole file between English, Simplified Chinese, French, German and Spanish. Each pair of languages downloads 27 to 65 MB once, and the text stays on your device. A translation between two of the others goes by way of English, which costs some quality. Lists of terms, and the other languages, need an AI provider.",
+          "src": [
+            "docs/spec/translate-offline.md › What the user does, Languages, Files",
+            "docs/spec/translate-document.md › What the user does (Where)"
+          ]
         }
       ],
       "src": [

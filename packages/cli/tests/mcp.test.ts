@@ -499,9 +499,10 @@ describe('mcp server', () => {
 
   it('emits no schema construct that Gemini or strict clients reject, within the size budget', async () => {
     // measured with every library present, as in a full checkout, so a sparse tree or the
-    // npm package (which list fewer tools) cannot hide an overrun; with the 3D switch off
-    // (Alpha) and on (Beta)
-    // the UTF-8 bytes a client receives, over stdio and over HTTP (whose instructions and
+    // npm package (which list fewer tools) cannot hide an overrun. What ships has the default
+    // switches: 3D and the Beta formats off, SVG on. 3D on is measured too, as it comes next;
+    // with both on the list is over the budget, for whoever switches the second one on to mend.
+    // The UTF-8 bytes a client receives, over stdio and over HTTP (whose instructions and
     // remote tools differ)
     const listFull = async (with3d: boolean, mode: 'stdio' | 'http' = 'stdio') => {
       const on =
@@ -517,7 +518,7 @@ describe('mcp server', () => {
       const full = await createMcpServer(on, {
         registry: defaultRegistry(with3d),
         with3d,
-        libraries: { templates: true, music: true, pictures: true },
+        libraries: { templates: true, music: true, pictures: true, svgAssets: true },
       })
       const [a, b] = InMemoryTransport.createLinkedPair()
       await full.connect(a)
@@ -528,7 +529,9 @@ describe('mcp server', () => {
         if (on !== ctx) disposeContext(on)
       })
       expect(list.tools.map((t) => t.name)).toEqual(
-        expect.arrayContaining(['design_templates', 'design_pictures', 'music_library_search']),
+        expect.arrayContaining([
+          ...['design_templates', 'design_pictures', 'music_library_search', 'svg_asset_search'],
+        ]),
       )
       for (const tool of list.tools) {
         const { $schema: _draft, ...schema } = tool.inputSchema as Record<string, unknown>
@@ -539,6 +542,7 @@ describe('mcp server', () => {
     const bytes = await listFull(false)
     const with3d = await listFull(true)
     const http = await listFull(true, 'http')
+    const shippedHttp = await listFull(false, 'http')
     // The apply tools list their ops by name and the guide tool gives the fields
     // (docs/spec/agent-editors.md, Guides and the token budget): 45 KB, about 11k tokens,
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
@@ -600,6 +604,7 @@ describe('mcp server', () => {
     // subtitle tools, stems and music_check's sound, the two notes cut to a few words; no longer
     // more than stdio's 98,264 (2026-12-24)
     expect(http).toBeLessThanOrEqual(96 * 1024)
+    expect(shippedHttp).toBeLessThanOrEqual(96 * 1024)
     expect(bytes).toBeLessThan(with3d)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })

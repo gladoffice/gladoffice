@@ -24,7 +24,9 @@ const LARGE_LINE_DELETION = 50
  * Whether `after` is `before` edited in place (a rename, a changed argument): what they
  * share at the start and the end is at least half of the longer line.
  */
-function editedLine(before: string, after: string): boolean {
+function editedLine(was: string, is: string): boolean {
+  // a line in capitals is the same line
+  const [before, after] = [was.toLowerCase(), is.toLowerCase()]
   const max = Math.max(before.length, after.length)
   const short = Math.min(before.length, after.length)
   let start = 0

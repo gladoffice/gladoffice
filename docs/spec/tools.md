@@ -260,8 +260,8 @@ Tests: `packages/tools-core/tests/qr/qr.test.ts`, `apps/web/tests/components/too
 - **Case** by the interface language: Turkish i and İ, the IJ of Dutch; ß becomes SS and a Greek sigma at the end
   of its word its own form in any language. An English title leaves articles, conjunctions and prepositions of up
   to three letters small; NASA and iPhone stay as they are written. A line break begins a sentence.
-- **Lines:** sorted by the interface language, numbers in them by their value, lines that are only a number first;
-  equal lines keep their order. Remove duplicate lines keeps the first of each, and empty lines. Trim spaces takes
+- **Lines:** sorted by the interface language, numbers in them by their value; blank lines first, in both
+  directions, and lines that are only a number before the others; equal lines keep their order. Remove duplicate lines keeps the first of each, and empty lines. Trim spaces takes
   those at both ends of each line.
 - **Undo** takes back one button's change after another, and what was typed since as one step of its own; Ctrl+Z
   and Ctrl+Y (⌘Z, ⇧⌘Z) do it in the field. The steps are the tool's own: the browser's command that would put a
@@ -279,7 +279,53 @@ Tests: `packages/tools-core/tests/qr/qr.test.ts`, `apps/web/tests/components/too
 Tests: `packages/tools-core/tests/text/text.test.ts`, `apps/web/tests/components/tools-text.test.ts`, and for the
 count in Docs `apps/docs/tests/word-count.test.ts`.
 
-## 12. Acceptance of the page
+## 12. Command line and MCP
+
+Outside agents have the same functions, by the same core (decision 2027-01-01).
+
+- **`everyday`** is one command and one MCP tool for the functions without a document (names decided 2027-01-01), as a
+  tool each would cost the tool list 4 KB: `gladoffice everyday <name>` with a flag a field, or all fields as a JSON
+  object in `--input`; MCP `everyday {name, input, out?, force?}`. The table of names, fields and examples
+  (`packages/cli/src/commands/everyday.ts`) makes the options, the checks and `guide everyday`.
+  - `calc {expression, locale?}`, `percent` (`percent` and `whole`, `part` and `whole`, or `from` and `to`), `loan
+{amount | payment, rate, years | months}`, `units {value, from, to}`, `zones {at?, from?, to}`, `dates {from, to? | add?,
+working?, country?, state?}` or `{birth, to?}`, `holidays {country, state?, year}`.
+  - Input from agents is often wrong: an unknown name or field is refused with the supported ones, an unknown unit with
+    those of its kind, a city or country with the nearest. Nothing is guessed: a place with several time zones, and
+    "China", which may be any of four lists, are refused with the choices; a year without data is `out_of_range`.
+    The name or code of a country or region goes before a time zone of the same name (`Portugal`).
+  - A JSON number is that number, whatever the `locale`. One of more than 15 digits, which JSON may have rounded
+    before it arrives, is refused with the advice to send it as a string.
+  - Numbers in `detail` are text with all digits; `exact` is false where one was rounded. Countries and regions are
+    named by `regionName`. `notes` say what the page says: a state to choose, days not announced, years not complete.
+  - Nothing asks a server. The package carries the holiday files compressed (`dist/holidays`, 0.4 MB instead of
+    2.2 MB) and reads one a call.
+  - `qr_make {text | wifi | contact, level?}` gives the code as SVG, or writes `out`, `.svg` or `.png` (at least
+    1,024 px, whole px a module, drawn by resvg without a browser). `qr_read {file}` reads every picture `image read`
+    does, on white, with the WebAssembly file of the package (`dist/zxing_reader.wasm`). An address is returned with
+    the host it leads to and never opened. Both paths pass the checks of every command (`GLADOFFICE_ALLOWED_ROOTS`, no
+    overwriting without `force`), and the audit log leaves out `--wifi`, which holds a password. What is
+    encoded is what was given, with the spaces at its ends; only blank text counts as none. No error about a network or
+    a contact says what was given. Over HTTP `file` may be an address, fetched only for a function that has a `file`
+    and when all fields are known.
+  - The timer is left out: a process that waits helps no agent, which has the clock of its own computer.
+  - The app's assistant has no such tool for now (decision 2027-01-01).
+- **Text** is in the `text` command, its MCP tools and, for the ops, the Code editor's assistant.
+  - `text read --json` and `text_read` give `counts` of the whole file: words, characters with and without spaces,
+    sentences, paragraphs, reading time in seconds. The lines are `lines`, without the empty one after the last line
+    break. A file of over 1,000,000 characters has no `counts`: it is read in many parts, and each would count it again.
+  - The ops `changeCase {case, language?}`, `sortLines {language?, descending?}`, `removeDuplicateLines`,
+    `removeEmptyLines` and `trimLines` take all lines, or those of `from` and `to`. The language is `en` unless given.
+    Lines that stay keep their own line ending; after sorting, each place keeps its own.
+    Sorting leaves a file without a line break at its end so.
+  - `text diff` stays a unified diff, which agents read best.
+
+Tests: `packages/cli/tests/everyday.test.ts` (a test a function, `refuses an unknown name or field with the supported
+ones`, `runs every example of the guide, and the guide names the tool`); `packages/cli/tests/text.test.ts` (`text read counts the whole file, whatever the range`; `changeCase, sortLines
+and the cleaning of lines change all lines or a range`; `the line ops keep the terminators of the lines they keep`; `the
+line ops refuse a wrong range, case and language`).
+
+## 13. Acceptance of the page
 
 `apps/web/tests/components/tools-page.svelte.test.ts`: `the Tools page has Batch convert, the shortcuts and every
 tool, each a link`; `a tool has its name as heading and title, and the way back gives its tile the focus`; `the

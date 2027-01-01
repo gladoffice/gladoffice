@@ -48,7 +48,10 @@ export async function unbindPivotCharts(
     const xml = await pkg.readText(path)
     const source = SOURCE.exec(xml)?.[3]
     if (source === undefined || decodeXmlText(source).toLowerCase() !== key(sheet, name)) continue
-    pkg.write(path, xml.replace(PIVOT_PARTS, '').replace(SERIES, literal))
+    pkg.write(
+      path,
+      xml.replace(PIVOT_PARTS, '').replace(SERIES, (series) => literal(series)),
+    )
     touched.add(path)
   }
 }

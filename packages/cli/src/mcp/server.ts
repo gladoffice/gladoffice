@@ -297,6 +297,12 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     description: 'the outline and one-page spec JSON the deck_* tools take',
   },
   {
+    uri: 'gladoffice://guide/everyday',
+    name: 'Everyday sums and dates',
+    argv: ['guide', 'everyday'],
+    description: 'the functions of the everyday tool with their fields and examples',
+  },
+  {
     uri: 'gladoffice://guide/viewers',
     name: 'Viewer tools',
     argv: ['guide', 'viewers'],

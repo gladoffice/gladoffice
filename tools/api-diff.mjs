@@ -12,7 +12,7 @@
  * parameter, op, field, alias, enum value, error, warning or issue code, command or option
  * removed; a type, unit or exit code changed; a bound tightened; an input that becomes
  * required; an op that now needs the app. Additive (an "Added" line): anything new that
- * nothing has to send. A name moved to aliases (an op whose new name lists the old one, a
+ * nothing has to send, and an input that now takes more, every old call still valid. A name moved to aliases (an op whose new name lists the old one, a
  * field the field aliases map) and a changed usage or description text are neither. Exits 1
  * with the reasons when the CHANGELOG or `api` does not say what the change needs.
  */
@@ -126,17 +126,36 @@ const typeOf = (value) =>
 const typesOf = (field) =>
   field.anyOf?.flatMap(typesOf) ?? [field.type ?? (field.enum ?? [field.const]).map(typeOf)].flat()
 
-/** whether an op's field lost its list of values or choices as a whole and now takes any of their types */
+const choicesOf = (field) => field.anyOf?.flatMap(choicesOf) ?? [field]
+
+/** whether `field`, without a list of values or choices, takes every value that `was` took */
+function takesAll(field, was) {
+  if (field?.type === undefined || field.enum || field.anyOf) return false
+  const types = typesOf(field)
+  return (
+    typesOf(was).every(
+      (type) => types.includes(type) || (type === 'integer' && types.includes('number')),
+    ) &&
+    // a property one of the choices did not have may have been sent there as anything
+    Object.entries(field.properties ?? {}).every(([name, now]) =>
+      choicesOf(was).every((choice) => {
+        const own = choice.properties?.[name]
+        return own && (own.required || !now.required) && takesAll(now, own)
+      }),
+    )
+  )
+}
+
+const PARAM = /^tools\.[^.]+\.params\./
+
+/** whether an input lost its list of values or choices as a whole and now takes any of their types */
 function opened(change, prev, next) {
   const path = change.path.split('.')
   const leaf = path.pop()
-  if ((leaf !== 'enum' && leaf !== 'anyOf') || !FIELD.test(path.join('.'))) return false
+  if (leaf !== 'enum' && leaf !== 'anyOf') return false
+  if (!FIELD.test(path.join('.')) && !PARAM.test(change.path)) return false
   const [was, field] = [prev, next].map((from) => path.reduce((node, key) => node?.[key], from))
-  if (field?.type === undefined || field.enum || field.anyOf) return false
-  const types = typesOf(field)
-  return typesOf(was).every(
-    (type) => types.includes(type) || (type === 'integer' && types.includes('number')),
-  )
+  return takesAll(field, was)
 }
 
 /**

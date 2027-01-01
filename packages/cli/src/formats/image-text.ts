@@ -24,12 +24,8 @@ import {
   type TextSpec,
 } from '@gladoffice/image-editor/text/svg'
 import { OpError, type OpFailure, type OpFailureReason } from '@gladoffice/platform/op-catalog'
-import {
-  configureLocalFontFiles,
-  hostedFontsDir,
-  pdfFallbackFontsDir,
-  resvgWasmPath,
-} from '../resources'
+import { configureLocalFontFiles, hostedFontsDir, pdfFallbackFontsDir } from '../resources'
+import { resvg } from './resvg'
 
 /** the GladOffice family a generic family draws in */
 const GENERIC: Record<string, string> = {
@@ -54,13 +50,6 @@ interface Face {
   bytes: Uint8Array
   font: Font
 }
-
-let wasm: Promise<typeof import('@resvg/resvg-wasm')> | undefined
-const resvg = () =>
-  (wasm ??= import('@resvg/resvg-wasm').then(async (m) => {
-    await m.initWasm(readFileSync(resvgWasmPath()))
-    return m
-  }))
 
 // The PDF editor's static Noto Sans Regular, behind Noto Sans in every stack: it has
 // characters the hosted slices lack (U+2082, Kazakh Қ), and draws when they cannot be read.

@@ -275,7 +275,7 @@ gladoffice svg export walk.svg --format optimized --out walk.min.svg [--svgo '{"
 gladoffice convert walk.svg --to svg [--svgo options.json]   # the same Optimized SVG through convert and export
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
-gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
+gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff, changeCase, sortLines, removeDuplicateLines, removeEmptyLines, trimLines
 gladoffice text diff src/app.ts --from src/app.old.ts      # a unified diff from --from to the file
 gladoffice text list . [--path src]                         # a project folder as Code & Text lists it
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
@@ -297,6 +297,16 @@ gladoffice archive read bundle.zip --out unpacked/ [--part entry:pics/a.png --ou
 gladoffice email read message.eml --out attachments/        # save the attachments
 gladoffice font read Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
 gladoffice guide viewers                                    # the viewer tools
+gladoffice everyday calc --expression "(1299.90+45)*19%" [--locale de]   # exact; this and the next ones work all on this computer
+gladoffice everyday percent --percent 20 --whole 49.90      # or --part and --whole, or --from and --to
+gladoffice everyday loan --amount 250000 --rate 3.5 --years 30   # or --payment for --amount, --months for --years
+gladoffice everyday units --value 5 --from mile --to km
+gladoffice everyday zones --at "2027-03-15 09:00" --from "New York" --to "London,Asia/Tokyo"   # with a change of clocks close by
+gladoffice everyday dates --from 2027-04-01 --add 10 --working --country DE --state BY   # or --to, --birth; without --working calendar days
+gladoffice everyday holidays --country CN --year 2027       # a country or region, by code or English name; --state where they differ
+gladoffice everyday qr_make --text https://example.com --out code.png [--level H] [--force]   # .svg or .png; or --wifi '{"name":"Cafe","password":"espresso"}', --contact '{…}'
+gladoffice everyday qr_read --file photo.jpg                # what the codes say; an address is never opened
+gladoffice guide everyday                                   # every function with its fields; --input <file|-> takes them as JSON
 gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, eml/msg→pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, fonts→ttf/otf/woff2, 7z/tar/tgz/gz→zip, srt↔vtt
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
@@ -655,9 +665,13 @@ entries that did not fit); with any of the first two, or a check error, it is
 
 `text apply` ops: `replaceLines { from, to, text }`, `insert { line, text }`,
 `replaceText { find, replace, all?, regex? }` (exact, or a regular expression
-with `regex`; unique unless `all`) and
+with `regex`; unique unless `all`),
 `applyDiff { diff }` (a unified diff; a hunk that moved is placed at the
-nearest exact match of its context). Line numbers are 1-based and live within
+nearest exact match of its context), and for all lines or those `from`..`to`:
+`changeCase { case: upper|lower|title|sentence, language? }`,
+`sortLines { language?, descending? }`, `removeDuplicateLines`,
+`removeEmptyLines` and `trimLines`. `text read --json` has the file's words,
+characters, sentences, paragraphs and reading time in `counts`. Line numbers are 1-based and live within
 a batch. A file keeps its line ending, byte-order mark and final newline;
 binary and UTF-16 files are refused.
 
@@ -737,13 +751,13 @@ program is reported as `occupied` and left alone unless `--force`.
 There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs_apply`,
 `sheet_apply`, `slides_audit`, `design_apply`, `design_templates`, `music_create`,
 `text_apply`, `archive_read`, …), plus `info`, `convert`, `export`, `merge`, `render`,
-`guide`, `style_prompt`, `create_docx` / `create_xlsx` / `create_pptx` (`create --type`),
+`everyday`, `guide`, `style_prompt`, `create_docx` / `create_xlsx` / `create_pptx` (`create --type`),
 the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
-with the `guide` tool before its first op, so the tool list stays small: 76 tools and about
-95 KB with every library, 73 tools and about 91 KB in the npm package, which has no
-picture or SVG asset library (measured 2026-12-31; `tests/readme-mcp-size.test.ts`
+with the `guide` tool before its first op, so the tool list stays small: 77 tools and about
+95 KB with every library, 74 tools and about 90 KB in the npm package, which has no
+picture or SVG asset library (measured 2027-01-01; `tests/readme-mcp-size.test.ts`
 fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the
@@ -762,7 +776,7 @@ are also resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/
 `…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/subtitles`, `…/export`,
 `…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/effects`,
 `…/design/video-motion`, `…/design/video-explainer`, `…/design/video-recipes`,
-`…/design/fly-through-recipes`, `…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
+`…/design/fly-through-recipes`, `…/design/keyframes`, `…/everyday` and `…/viewers`. A longer deck goes through `deck_start`,
 `deck_page`, `deck_build` and `deck_replace`. `design_templates`, `design_apply_template`
 and `design_write` are the template tools: write a presentation as content by role and
 lay it out with a template from the catalogue.
@@ -863,7 +877,7 @@ The package ships two agent skills, installed together:
   command. Its `SKILL.md` is short (under 10 KB: the loop, `guide`, the common commands,
   path rules and safety, and a table of reference files); the details sit in one reference
   file per domain beside it (`docs.md`, `sheets.md`, `slides.md`, `design.md`, `music.md`,
-  `pdf.md`, `image.md`, `svg.md`, `audio.md`, `subtitles.md`, `text.md`, `viewers.md`, and
+  `pdf.md`, `image.md`, `svg.md`, `audio.md`, `subtitles.md`, `text.md`, `viewers.md`, `everyday.md`, and
   `files.md`, `live.md`, `errors.md`), which an agent reads only when it works in that domain;
 - `skills/gladoffice-design/` (`SKILL.md` and `guide.md`) is the GladOffice design skill:
   the design guide, style prompts, picture rules and the review loop with `render` and

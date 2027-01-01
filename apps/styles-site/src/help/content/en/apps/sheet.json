@@ -43,20 +43,22 @@
     {
       "glyph": "chart-column",
       "title": "Charts and sparklines",
-      "text": "Insert column, bar, line, area, pie, scatter, radar, doughnut and combo charts, or Recommended Charts from the selection. The Chart Design tab changes the type, layout and colours, and the **Format Pane** sets the legend, data labels, gridlines and the value axis's minimum and maximum. Sparklines draw a small line, column or win/loss chart in a cell.",
+      "text": "Insert column, bar, line, area, pie, scatter, radar, doughnut and combo charts, or Recommended Charts from the selection. The Chart Design tab changes the type, layout and colours, and the **Format Pane** sets the legend, data labels, gridlines and the value axis's minimum and maximum. Trendlines and error bars in an Excel file's charts are drawn too. Sparklines draw a small line, column or win/loss chart in a cell.",
       "src": [
         "apps/sheets/src/chrome/ribbon/home-insert.ts CHART_GRID INSERT",
         "apps/sheets/src/renderer/i18n/app/en.ts appRecommendedCharts appSparkLine",
         "apps/sheets/src/chrome/ribbon/chart-design.ts",
         "apps/sheets/src/chrome/panels/ChartFormatPane.svelte appAxisMin, appAxisMax",
+        "docs/spec/editors/spreadsheet.md (Error bars, Trendlines)",
         "apps/sheets/src/renderer/i18n/app/en.ts appFormatPane, appChangeChartType, appQuickLayout"
       ]
     },
     {
       "glyph": "table",
       "title": "Tables and PivotTables",
-      "text": "Format a range as an Excel table, build a PivotTable or PivotChart from the selection, and filter it with slicers and timelines. Refresh brings in new rows and members and redraws the PivotCharts; before you delete a column that a PivotTable uses, the app asks.",
+      "text": "Format a range as an Excel table, build a PivotTable or PivotChart from the selection, and filter it with slicers and timelines. Refresh brings in new rows and members and redraws the PivotCharts; before you delete a column that a PivotTable uses, the app asks. To delete a PivotTable, select all of it and press Delete; its PivotCharts stay as ordinary charts.",
       "src": [
+        "docs/spec/editors/spreadsheet-screen.md (Delete or Clear All over a whole PivotTable)",
         "apps/sheets/src/chrome/ribbon/home-insert.ts INSERT appGroupTables appGroupFilters",
         "docs/spec/editors/spreadsheet.md › Sheets chrome › Floating panels",
         "docs/spec/editors/spreadsheet-screen.md (PivotTable source)",
@@ -66,8 +68,9 @@
     {
       "glyph": "paintbrush",
       "title": "Formatting like Excel",
-      "text": "Number formats, cell styles, borders, fills, merged cells, Format Painter and Conditional Formatting with data bars, colour scales and icon sets. Format Cells has the same tabs as Excel: Number, Alignment, Font, Border, Fill and Protection.",
+      "text": "Number formats, cell styles, borders, fills, merged cells, Format Painter and Conditional Formatting with data bars, colour scales and icon sets. Format Cells has the same tabs as Excel: Number, Alignment, Font, Border, Fill and Protection. Linear gradient fills in an Excel file are shown, printed and saved.",
       "src": [
+        "docs/spec/editors/spreadsheet.md (Gradient fills)",
         "apps/sheets/src/chrome/ribbon/home-insert.ts HOME",
         "docs/spec/editors/spreadsheet.md › Sheets chrome › Narrow windows",
         "apps/sheets/src/renderer/i18n/app/en.ts appIconSetUnsupported",
@@ -149,12 +152,13 @@
     {
       "glyph": "sparkles",
       "title": "AI assistant",
-      "text": "After you add your own AI provider's key, the AI button in the top bar opens the assistant, which offers AI Check and AI Analyze, and Translate appears on the Review tab, for the selection or, with **Translate document…**, for the whole workbook. Texts that a formula, a filter or a drop-down list compares with stay as they are and are named. The assistant, or an agent you connect over MCP or the command line, can also set a chart's axis step, move a series to a secondary axis or add a linear trendline.",
+      "text": "After you add your own AI provider's key, the AI button in the top bar opens the assistant, which offers AI Check and AI Analyze, and Translate on the Review tab also works for the selection. **Translate document…** there translates the whole workbook, with your provider or, without one, on your device. Texts that a formula, a filter or a drop-down list compares with stay as they are and are named. The assistant, or an agent you connect over MCP or the command line, can also set a chart's axis step, move a series to a secondary axis or add trendlines and error bars.",
       "src": [
         "apps/web/src/components/AgentDock.svelte chipIds",
         "apps/sheets/src/renderer/i18n/ai/en.ts aiCheckBtn aiAnalyzeBtn",
         "AGENTS.md › UI rules › AI",
-        "docs/spec/sheets-agent.md › Chart axes",
+        "docs/spec/sheets-agent.md › Chart axes (trendlines, errorBars)",
+        "docs/spec/translate-offline.md › What the user does",
         "docs/spec/translate-document.md › Workbooks"
       ]
     },

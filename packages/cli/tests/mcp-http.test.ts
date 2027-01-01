@@ -249,6 +249,18 @@ describe('gladoffice mcp --http', () => {
     expect(again.json().detail.items[0].text).toContain('Remote')
   })
 
+  it('hands back a QR code and reads one through its URL', async () => {
+    const input = { text: 'hello' }
+    const svg = (await call('everyday', { name: 'qr_make', input })).json()
+    expect(svg.output_url).toMatch(/\/qr\.svg$/)
+    const png = (await call('everyday', { name: 'qr_make', input, out: 'code.png' })).json()
+    expect(png.output_url).toMatch(/\/code\.png$/)
+    const read = await call('everyday', { name: 'qr_read', input: { file: png.output_url } })
+    expect(read.json().detail.codes).toEqual([{ text: 'hello', kind: 'text' }])
+    const sum = await call('everyday', { name: 'calc', input: { expression: '1+1' } })
+    expect(sum.json()).not.toHaveProperty('output_url')
+  })
+
   it('reports an unreachable URL as a file error', async () => {
     const r = await call('info', { file: `${handle.url}/files/0123456789abcdef/gone.docx` })
     expect(r.isError).toBe(true)
@@ -463,6 +475,34 @@ describe('remote downloads', () => {
 })
 
 describe('remote inputs', () => {
+  it('everyday fetches nothing but the file of a function that has one, all its fields known', async () => {
+    const asked: unknown[] = []
+    const files = { resolveOwnUrl: (url: string) => (asked.push(url), '/uploads/a.png') }
+    const ctx = createContext({ cwd: tempDir(), env: process.env, log: () => {}, mode: 'http' })
+    const own = { ...ctx, files: files as unknown as McpContext['files'] }
+    const tool = resolveTools(registry).find(({ name }) => name === 'everyday')!
+    const file = 'http://h:1/files/abc/a.png'
+    try {
+      for (const args of [
+        { name: 'calc', input: { expression: '1', file } },
+        { name: 'qr_reed', input: { file } },
+        { name: 'constructor', input: { file } },
+        { input: { file } },
+        { name: 'qr_read', input: { file, url: 'x' } },
+      ] as Record<string, unknown>[]) {
+        const given = structuredClone(args)
+        await materializeInputs(tool, args, own)
+        expect(args).toEqual(given)
+      }
+      expect(asked).toEqual([])
+      const read: Record<string, unknown> = { name: 'qr_read', input: { file } }
+      await materializeInputs(tool, read, own)
+      expect(read.input).toEqual({ file: '/uploads/a.png' })
+    } finally {
+      disposeContext(ctx)
+    }
+  })
+
   it('takes a URL for every parameter that names a file, a list too, never for a folder', async () => {
     const ctx = createContext({ cwd: tempDir(), env: process.env, log: () => {}, mode: 'http' })
     const local = (url: string) => `/uploads/${url.split('/').pop()}`
