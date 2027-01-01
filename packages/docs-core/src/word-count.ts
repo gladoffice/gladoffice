@@ -18,26 +18,28 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 // variation selectors supplement (D8C0-DBFF) are never counted as Asian chars.
 const ASIAN_RE = /[⺀-⿟、-〿぀-ヿ㄀-ㄯ㇀-ㇿ㐀-䶿一-鿿豈-﫿！-ﾟ￠-￦]|[\uD840-\uD8BF][\uDC00-\uDFFF]/g
 
-// Korean puts spaces between its words, and Word counts those ("Asian characters, Korean
-// words"); a number or a Latin name with its Korean ending is one.
-const KOREAN_WORD_RE = /[A-Za-z0-9]*[ᄀ-ᇿ㄰-㆏가-힯][A-Za-z0-9ᄀ-ᇿ㄰-㆏가-힯]*/g
+const HANGUL_RE = /[ᄀ-ᇿ㄰-㆏가-힯]/
 
 // Latin Extended Additional (Vietnamese, …) plus the space-delimited
-// non-Latin scripts Word counts as words: Greek, Cyrillic, Hebrew, Arabic,
+// non-Latin scripts Word counts as words: Korean, Greek, Cyrillic, Hebrew, Arabic,
 // Armenian, Devanagari, Thai, Lao, Tibetan, Myanmar, Georgian, Khmer.
 // Deliberately excludes the ASIAN_RE ranges above (counted char-by-char).
 /* eslint-disable no-misleading-character-class -- Thai/Lao etc ranges contain combining marks but are intentional word characters */
-const NON_ASIAN_WORD_RE =
-  /[A-Za-z0-9À-ɏͰ-ϿЀ-ӿ֐-׿؀-ۿḀ-ỿ\u0E00-\u0EFF\u1000-\u109F\u10A0-\u10FF\u1780-\u17FF\u0530-\u058F\u0900-\u097F\u0F00-\u0FFF]+(?:['-][A-Za-z0-9À-ɏͰ-ϿЀ-ӿ֐-׿؀-ۿḀ-ỿ\u0E00-\u0EFF\u1000-\u109F\u10A0-\u10FF\u1780-\u17FF\u0530-\u058F\u0900-\u097F\u0F00-\u0FFF]+)*/g
+const WORD_RE =
+  /[A-Za-z0-9ᄀ-ᇿ㄰-㆏가-힯À-ɏͰ-ϿЀ-ӿ֐-׿؀-ۿḀ-ỿ\u0E00-\u0EFF\u1000-\u109F\u10A0-\u10FF\u1780-\u17FF\u0530-\u058F\u0900-\u097F\u0F00-\u0FFF]+(?:['-][A-Za-z0-9ᄀ-ᇿ㄰-㆏가-힯À-ɏͰ-ϿЀ-ӿ֐-׿؀-ۿḀ-ỿ\u0E00-\u0EFF\u1000-\u109F\u10A0-\u10FF\u1780-\u17FF\u0530-\u058F\u0900-\u097F\u0F00-\u0FFF]+)*/g
 /* eslint-enable no-misleading-character-class */
 
 export function asianCharCount(text: string): number {
-  return (text.match(ASIAN_RE) ?? []).length + (text.match(KOREAN_WORD_RE) ?? []).length
+  return (text.match(ASIAN_RE) ?? []).length + words(text).filter(isKorean).length
 }
 
 export function nonAsianWordCount(text: string): number {
-  return (text.replace(KOREAN_WORD_RE, ' ').match(NON_ASIAN_WORD_RE) ?? []).length
+  return words(text).filter((word) => !isKorean(word)).length
 }
+
+const words = (text: string): string[] => text.match(WORD_RE) ?? []
+// "Asian characters, Korean words": a name or number with its Korean ending is one Korean word
+const isKorean = (word: string): boolean => HANGUL_RE.test(word)
 
 /** Word's Words figure: asian chars + non-asian words */
 export function countWords(text: string): number {

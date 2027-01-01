@@ -26,6 +26,8 @@ describe('word count CJK rule', () => {
     expect(countWords('2026년 GladOffice로 만든 PDF')).toBe(4)
     expect(nonAsianWordCount('2026년 GladOffice로 만든 PDF')).toBe(1)
     expect(countWords('大韓民國 대한민국')).toBe(5)
+    expect(countWords('Wi-Fi를 Café에서')).toBe(2)
+    expect(nonAsianWordCount('Wi-Fi를 Café에서')).toBe(0)
   })
 
   it('counts non-asian words by word, not by character', () => {
