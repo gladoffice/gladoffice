@@ -9,7 +9,7 @@ const n = (v) => {
 }
 
 /** the family's colours: base, then its tones */
-export const PALETTE = {
+const PALETTE = {
   ink: ['#26324A', { light: '#465672' }],
   cream: ['#FBF3E2', { shade: '#E6D8BD' }],
   coral: ['#EB6A50', { shade: '#C44E39', light: '#F49A83' }],
@@ -55,7 +55,7 @@ export const faint = (opacity, shape) => ({ ...shape, attrs: { ...shape.attrs, o
  * A smooth outline through points (Catmull-Rom as Béziers); a point with a third value 1 is
  * a corner. `open`: the bare curve, for a stroke.
  */
-export function curve(pts, open = false) {
+function curve(pts, open = false) {
   const c = pts.length
   const at = (i) => (open ? pts[Math.min(c - 1, Math.max(0, i))] : pts[((i % c) + c) % c])
   let d = `M${pts[0][0]} ${pts[0][1]}`

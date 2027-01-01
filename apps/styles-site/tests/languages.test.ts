@@ -87,7 +87,7 @@ it('searching in each added language finds a localized style and its page', asyn
     await fireEvent.input(screen.getByRole('combobox', { name: s.searchLabel }), {
       target: { value: woodcut.names[lang] },
     })
-    const links = await screen.findAllByRole('link')
+    const links = await screen.findAllByRole('option')
     const link = links.find((a) => a.getAttribute('href') === pagePath(lang, 'woodcut'))
     expect(link?.textContent, lang).toContain(woodcut.names[lang])
     cleanup()
