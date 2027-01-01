@@ -3,7 +3,14 @@
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, GroupElement, Page, TextElement } from '../types'
 import { contrastRatio } from '../utils/color'
-import { createDocument, createGroup, createImage, createPage, createText } from '../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../utils/factory'
 import { createTable } from '../utils/table'
 import { deckSite } from './deck-site'
 
@@ -102,6 +109,20 @@ describe('a deck as a website', () => {
     const pair = said(deckSite(deck(cover, slide([about('Paris', 100), about('London', 900)]))))
     for (const text of ['Paris', 'About Paris', 'London', 'About London'])
       expect(pair.filter((t) => t === text)).toHaveLength(1)
+  })
+
+  it('a card stays under its words and the picture that stands over its edge', () => {
+    const card = createShape({ x: 200, y: 400, width: 600, height: 400, fill: '#ddeeff' })
+    card.link = { url: 'https://example.com/ana' }
+    const portrait = createImage({ src: SRC, x: 400, y: 300, width: 200, height: 200 })
+    const words = say('Ana Silva, head of design', 600, { x: 260, width: 480 })
+    const site = deckSite(deck(cover, slide([title('Team'), card, portrait, words])))
+    const holder = holding(site, words.text)
+    expect(holder.children.find((el) => el.type === 'shape')).toMatchObject({
+      fill: '#ddeeff',
+      link: card.link,
+    })
+    expect(all(site.pages[0]!.elements).filter((el) => el.type === 'image')).toHaveLength(1)
   })
 
   it('each line of an agenda leads to its section', () => {
