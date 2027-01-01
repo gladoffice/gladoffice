@@ -492,7 +492,11 @@
   })
 </script>
 
-<div class="gladoffice-code" bind:this={root}>
+<div
+  class="gladoffice-code"
+  class:code-ltr={syntax !== 'plain' && syntax !== 'markdown'}
+  bind:this={root}
+>
   <div class="code-toolbar gladoffice-file-row gladoffice-form">
     <FileMenu
       {lang}

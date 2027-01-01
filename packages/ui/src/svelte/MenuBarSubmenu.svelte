@@ -135,8 +135,4 @@
   .gladoffice-submenu-arrow {
     color: var(--text-dim);
   }
-  /* the arrow points the way the submenu opens */
-  .gladoffice-submenu-row:dir(rtl) .gladoffice-submenu-arrow {
-    transform: scaleX(-1);
-  }
 </style>

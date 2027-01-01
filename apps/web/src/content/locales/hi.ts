@@ -139,6 +139,20 @@ export default {
   editSiteAbout:
     'यहाँ लेख लिखें और चित्र बदलें। प्रकाशित करने पर आपकी वेबसाइट अपने-आप अपडेट हो जाती है।',
   addSite: 'वेबसाइट जोड़ें',
+  howToAdd: 'How to add a website',
+  haveSite: 'I have a website',
+  haveSiteAbout:
+    'Works with Astro, Hugo, Jekyll and other websites made of Markdown files. GladOffice sets up what is missing.',
+  newSite: 'New website',
+  newSiteAbout: 'Start from a template or from a blank page.',
+  builtWith: 'Program that builds the website',
+  recommended: 'Recommended',
+  astroAbout: 'Suits almost every website and is easy to extend later.',
+  hugoAbout: 'Builds very fast, even with thousands of articles.',
+  chooseTemplate: 'Choose a template',
+  blankSite: 'Start blank',
+  newSiteNext:
+    'When the design is ready, publish it from the editor. Then you can write its articles here.',
   stepSignIn: 'GitHub से जुड़ें',
   signInAbout: 'आपकी वेबसाइट की फ़ाइलें GitHub पर रहती हैं।',
   stepToken: 'GitHub से टोकन लें',

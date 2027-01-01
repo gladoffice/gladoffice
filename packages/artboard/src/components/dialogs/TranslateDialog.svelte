@@ -7,6 +7,7 @@
   import { locale } from '../../i18n/locale.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { translateOpenDocument } from '../../translate/run'
+  import { designTexts } from '../../translate/texts'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
 
@@ -21,6 +22,11 @@
     host={{
       pages: resolveKind(editor.doc) === 'deck' ? 'slide' : 'page',
       handOver: copiesPrompt() ? config.askAgent : undefined,
+      sample: () =>
+        designTexts(editor.documentNow)
+          .map(({ text }) => text.replace(/<[^>]*>/g, ' '))
+          .join(' ')
+          .slice(0, 5000),
       run: (choice, progress) => translateOpenDocument(editor, config, choice, progress),
     }}
     prompt={(choice) =>

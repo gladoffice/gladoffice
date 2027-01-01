@@ -274,7 +274,7 @@
     aria-label={t(label)}
     aria-pressed={active}
     data-command={`home.${id}`}
-    onclick={() => execute(id, body)}><Icon kind={icon} /></button
+    onclick={() => execute(id, body)}><Icon kind={icon} rtl={!!format.bidi} /></button
   >
 {/snippet}
 {#snippet preview(levels: CustomNumberingLevel[], kind: ListPresetKind)}

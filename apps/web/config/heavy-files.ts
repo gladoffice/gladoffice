@@ -3,7 +3,7 @@
 // @gladoffice/heavy-files): Remove Background's, the AI fill's and Smart Upscale & Enhance's models (cutout/<hash>/), the one onnxruntime-web
 // runtime (ort/<hash>/) and speech's model, voices and G2P data (tts/<hash>/, gzipped; absent
 // when packages/tts/files/ is empty, and then speech reports "not available"). Speech to text's
-// models are downloaded on their own (modelDownloads).
+// and the offline translation's models are downloaded on their own (modelDownloads).
 import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import {
@@ -54,6 +54,15 @@ if (!denoiseShipped)
     `${DENOISE_MODEL_FILE} is missing (the denoise pack: bun run assets:fetch); building without the image editor's Smart Denoise.`,
   )
 
+/** the offline translation (docs/spec/translate-offline.md), the `translate` pack */
+export const translateShipped = existsSync(
+  resolve(repoRoot, 'packages/translate/files/engine.wasm.gz'),
+)
+if (!translateShipped)
+  console.warn(
+    "The translate pack is missing (bun run assets:fetch); building without Translate document's This device.",
+  )
+
 /** every file under packages/<name>/<folder>/ but notes and licences (they go to the notices) */
 function packageFiles(name: string, folder = 'files'): Record<string, string> {
   const root = resolve(repoRoot, 'packages', name, folder)
@@ -73,13 +82,14 @@ function packageFiles(name: string, folder = 'files'): Record<string, string> {
 }
 
 /**
- * Speech to text's files as they are served (docs/spec/stt.md, 3): gzipped in the pack, named
- * without `.gz`, which a host would announce as an encoding and the browser unpack
+ * The files of speech to text and of the offline translation as they are served (docs/spec/stt.md,
+ * 3; translate-offline.md): gzipped in the pack, named without `.gz`, which a host would announce
+ * as an encoding and the browser unpack
  */
-const sttModels = () =>
+const gzippedModels = (name: 'stt' | 'translate') =>
   Object.fromEntries(
-    Object.entries(packageFiles('stt')).map(([name, path]) => [
-      `stt/${name.replace(/\.gz$/, '')}`,
+    Object.entries(packageFiles(name)).map(([file, path]) => [
+      `${name}/${file.replace(/\.gz$/, '')}`,
       path,
     ]),
   )
@@ -97,7 +107,8 @@ const largerModels = () =>
   )
 
 /**
- * Colorize's, Smart Denoise's (APP_DOWNLOADS) and speech to text's models, each at `models/<its SHA-256>/`, which
+ * Colorize's, Smart Denoise's (APP_DOWNLOADS), speech to text's and the offline translation's
+ * models, each at `models/<its SHA-256>/`, which
  * every deploy serves while the model is unchanged and the desktop and mobile apps, which do not
  * carry them, download from our site (docs/spec/desktop.md, What the app carries); their pieces'
  * sizes and SHA-256 are in the models' folder (`downloads.json`)
@@ -105,7 +116,8 @@ const largerModels = () =>
 export const modelDownloads = modelFiles(() => ({
   ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
   ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
-  ...sttModels(),
+  ...gzippedModels('stt'),
+  ...gzippedModels('translate'),
   ...largerModels(),
 }))
 

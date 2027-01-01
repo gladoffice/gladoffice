@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The SmartArt layout gallery and node panel Slides and Docs share (docs/spec/smartart.md).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { DIAGRAM_LAYOUTS, type DiagramAction } from '@gladoffice/diagram-core'
@@ -13,6 +15,16 @@ afterEach(async () => {
   if (host) await unmount(host)
   host = undefined
   document.body.replaceChildren()
+})
+
+it("the layout gallery's buttons do not take the browser's own look where the app has no reset", () => {
+  const source = readFileSync(
+    resolve(__dirname, '../src/svelte/DiagramLayoutGallery.svelte'),
+    'utf8',
+  )
+  const rule = /\.diagram-layout \{[^}]*\}/.exec(source)![0]
+  expect(rule).toContain('border: 0;')
+  expect(rule).toContain('background: none;')
 })
 
 it('the layout gallery draws every layout and picks one', () => {
@@ -66,6 +78,39 @@ it('the node panel enables what diagram-core can apply and sends the action', ()
   expect(document.querySelector('[data-a="picture"]')).toBeNull()
   by('addChild').click()
   expect(sent).toEqual(['addChild'])
+})
+
+it('the arrows of a node point the way its branch runs', () => {
+  const icons: Record<string, unknown> = {}
+  const button = createRawSnippet((b: () => { action: string; icon: unknown }) => {
+    icons[b().action] = b().icon
+    return { render: () => '<i></i>' }
+  })
+  const demote = (texts: string[], nodeId: string) => {
+    host = mount(DiagramNodePanel, {
+      target: document.body,
+      props: {
+        diagram: {
+          layout: 'mind-map' as const,
+          nodes: texts.map((text, i) => ({ id: `n${i + 1}`, text, level: i ? 1 : 0 })),
+        },
+        nodeId,
+        label: (s: string) => s,
+        onaction: () => {},
+        button,
+      },
+    })
+    flushSync()
+    unmount(host)
+    return icons.demote
+  }
+  const latin = ['Plan', 'A', 'B']
+  const arabic = ['الخطة', 'أ', 'ب']
+  // the two main branches stand at the two sides of the root
+  const [right, left] = [demote(latin, 'n2'), demote(latin, 'n3')]
+  expect(left).not.toBe(right)
+  expect([demote(arabic, 'n2'), demote(arabic, 'n3')]).toEqual([left, right])
+  host = undefined
 })
 
 it('the outline is copied as Mermaid text, and what a pasted one loses is listed', async () => {

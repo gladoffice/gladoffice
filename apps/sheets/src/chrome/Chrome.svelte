@@ -336,7 +336,7 @@
               <button
                 type="button"
                 class="ribbon-tool ribbon-group-fold"
-                class:gladoffice-ai={group.items.every((item) => item.ai)}
+                class:gladoffice-ai={group.items.every((item) => item.ai === true)}
                 aria-haspopup="true"
                 aria-expanded={openGroup === index}
                 onclick={(event) => toggleGroup(index, event.currentTarget)}

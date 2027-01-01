@@ -66,7 +66,8 @@ Node for the CLI and MCP). No other third-party code.
 - **Cancel and failures:** the voice detection and the decoding give the worker's thread back
   regularly, so Cancel stops the work within a run, and the voice detection reports its share of
   the progress. A runtime that failed is never used again: its session is forgotten, and the page
-  starts a new worker for the next request.
+  starts a new worker for the next request. With no request for two and a half minutes (a
+  dictation waits two for a voice) the worker ends, and its models' memory with it.
 - **Entries:** `.` (pure parts and types), `./client` (the browser's worker, the models from
   `models/<sha>/` and the shared `ort/<hash>/` runtime), `./node` (`nodeTranscriber(dir?)`).
 
@@ -288,8 +289,8 @@ speech and Dictate (decision 2026-12-31). Size budget: 200 source lines beside t
   which a host may announce as an encoding. No file is over 1 GB.
 - **Run.** The same pipeline (2), in the app's runtime (6). The graphs are read and opened one after
   the other, and no copy of them stays beside the sessions: they are over a gigabyte. A recording
-  of any length keeps one window's sound and three caches in the app. Two and a half minutes
-  after the last work the model leaves memory (a dictation waits two for a voice).
+  of any length keeps one window's sound and three caches in the app. The model leaves
+  memory with its worker (2, Cancel and failures).
 - **Cancel** answers at once. A window that is being encoded still finishes in the app, unseen.
 - **When it cannot run.** Too little free memory now, a runtime that fails or a file that is gone: a
   smaller model this device already holds, small before base, does the whole recording. The

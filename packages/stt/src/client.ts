@@ -1,60 +1,39 @@
 // SPDX-License-Identifier: Apache-2.0
 // The browser client (docs/spec/stt.md, 2): one transcription worker for the page, started
-// on first use and kept (models stay open). The models are downloaded on their own from our
-// site (`models/<sha>/`), on the web and in the desktop and mobile apps, which carry only the
-// runtime. A build that lists none reports `missing`.
+// on first use and ended when idle. The models are downloaded on their own from our site
+// (`models/<sha>/`), on the web and in the desktop and mobile apps, which carry only the runtime.
+// A build that lists none reports `missing`.
 import { modelFolder, modelsSite, ortFolder } from '@gladoffice/cutout/folder'
 import { largerState } from '@gladoffice/cutout/larger'
 import { missingPieces, readDownloads, storedAll } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
 import { readOrt, RUNTIMES, runtimeBytes } from '@gladoffice/heavy-files/ort'
+import { workerClient } from '@gladoffice/heavy-files/worker-client'
 import {
   LARGE_MODEL,
   type SttAvailability,
   type SttModel,
+  type SttProgress,
   type Transcriber,
   type Transcript,
 } from './api'
 import { listedName, neededFiles } from './model'
 import type { SttReply, SttRequest } from './protocol'
 
-let worker: Worker | null = null
-/** a WebAssembly runtime that crashed stays broken: the next request starts a new worker */
-let broken = false
 /** the worker has its port to the desktop app's runtime */
 let served = false
+/** the larger model is open in the worker: its own memory is missing from what is free */
+let loaded = false
 /** the larger model could not run: it is not tried again in this visit */
 let failed = false
-let next = 0
 
-/** the larger model leaves memory after this long without work, ms: longer than a dictation waits for a voice */
-const LARGE_IDLE = 150_000
-let idle: ReturnType<typeof setTimeout> | undefined
-const listeners = new Map<number, (reply: SttReply) => void>()
-
-function start(): Worker {
-  if (worker) return worker
-  worker = new Worker(new URL('./worker.ts', import.meta.url), {
-    type: 'module',
-    name: 'transcription',
-  })
-  worker.onmessage = (event: MessageEvent<SttReply>) => listeners.get(event.data.id)?.(event.data)
-  worker.onerror = (event) => {
-    for (const [id, listen] of listeners)
-      listen({ type: 'error', id, message: event.message || 'The transcription worker failed' })
-    stop()
-  }
-  return worker
-}
-
-function stop() {
-  worker?.terminate()
-  worker = null
-  broken = served = false
-}
-
-const abortError = () => new DOMException('Cancelled', 'AbortError')
+const ask = workerClient<SttProgress, SttReply>(
+  () =>
+    new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'transcription' }),
+  'The transcription worker failed',
+  () => (served = loaded = false),
+)
 
 export const transcriber: Transcriber = {
   async availability(model: SttModel = 'base'): Promise<SttAvailability> {
@@ -62,7 +41,7 @@ export const transcriber: Transcriber = {
       // its download is its own, offered beside the choice (docs/spec/desktop.md, Larger AI models)
       const { state, bytes } = await largerState('speech')
       if (failed || (state !== 'ready' && state !== 'unfit')) return { state: 'missing' }
-      return { state: 'ready', bytes, ...(state === 'unfit' && !served ? { unfit: true } : {}) }
+      return { state: 'ready', bytes, ...(state === 'unfit' && !loaded ? { unfit: true } : {}) }
     }
     // a list that cannot be fetched rejects: a failed download, which the dialog can retry
     const [list, runtime] = await Promise.all([readDownloads(modelFolder()), readOrt(ortFolder())])
@@ -79,60 +58,36 @@ export const transcriber: Transcriber = {
     return { state: 'download', bytes }
   },
 
-  async transcribe(request, { signal, onProgress } = {}): Promise<Transcript> {
+  async transcribe(request, options = {}): Promise<Transcript> {
     const large = request.model === LARGE_MODEL
-    // once it runs, its own memory is missing from what is free
-    const unfit = large && (failed || (!served && (await largerState('speech')).state !== 'ready'))
-    if (signal?.aborted) throw abortError()
-    clearTimeout(idle)
-    const id = ++next
-    return new Promise<Transcript>((resolve, reject) => {
-      const done = () => {
-        signal?.removeEventListener('abort', onAbort)
-        listeners.delete(id)
-        if (listeners.size) return
-        if (broken) stop()
-        else if (served) idle = setTimeout(stop, LARGE_IDLE)
-      }
-      const onAbort = () => {
-        worker?.postMessage({ type: 'cancel', id } satisfies SttRequest)
-        done()
-        reject(abortError())
-      }
-      signal?.addEventListener('abort', onAbort, { once: true })
-      listeners.set(id, (reply) => {
-        if (reply.type === 'progress') {
-          onProgress?.(reply.progress)
-          return
-        }
-        if (reply.type === 'error' && reply.message !== 'AbortError') {
-          broken = true
-          if (large && !unfit) failed = true
-        }
-        done()
-        if (reply.type === 'result') {
-          if (reply.transcript.instead && !unfit) failed = true
-          return resolve(reply.transcript)
-        }
-        if (reply.message === 'AbortError') return reject(abortError())
-        reject(new Error(reply.message))
-      })
-      const message: SttRequest = {
-        type: 'transcribe',
-        id,
-        request,
-        ...(unfit ? { unfit } : {}),
-        folder: modelFolder(),
-        site: modelsSite(),
-        ort: ortFolder(),
-      }
-      const to = start()
-      if (large && !unfit && !served) {
-        serveNativeOnnx(to, { cpu: true })
-        served = true
-      }
+    const unfit = large && (failed || (!loaded && (await largerState('speech')).state !== 'ready'))
+    const message = {
+      type: 'transcribe',
+      request,
+      ...(unfit ? { unfit } : {}),
+      folder: modelFolder(),
+      site: modelsSite(),
+      ort: ortFolder(),
+    } satisfies Omit<Extract<SttRequest, { type: 'transcribe' }>, 'id'>
+    const prepare = (worker: Worker) => {
+      if (!large || unfit || served) return
+      serveNativeOnnx(worker, { cpu: true })
+      served = true
+    }
+    const onProgress = (progress: SttProgress) => {
+      // a Cancel before this leaves nothing open
+      if (large && !unfit && progress.stage === 'transcribe') loaded = true
+      options.onProgress?.(progress)
+    }
+    try {
       // transferred: an hour is 230 MB, and the caller hands it over (api.ts)
-      to.postMessage(message, [request.audio.buffer])
-    })
+      const transfer = [request.audio.buffer]
+      const { transcript } = await ask(message, { ...options, onProgress, prepare, transfer })
+      if (transcript.instead && !unfit) failed = true
+      return transcript
+    } catch (error) {
+      if (large && !unfit && (error as Error).name !== 'AbortError') failed = true
+      throw error
+    }
   },
 }

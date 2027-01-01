@@ -1023,7 +1023,9 @@ region`, `typed full-width digits and marks are read as their half-width forms, 
     too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
     `sdnum` with `@`) comes along as Excel's does. A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
-    Undo restores everything. Cells copied inside GladOffice keep their values and types;
+    Undo restores everything. Cells copied inside GladOffice keep their values and types, also into
+    another workbook: a text that would be read as something else is copied with Google Sheets' mark
+    (`a text copied into another workbook stays text, whatever it looks like`, `table-paste.test.ts`);
   - the fields of Text to Columns, on the ribbon and in the agent's op;
   - a text that Find and Replace leaves, in loaded and unloaded cells (these by the format of
     this session, else the file's, else the row's or column's); a number stays a number;
@@ -1994,12 +1996,17 @@ the Excel 2007 beta`.
       (`c:hiLowLines`) and a bar from the first series to the last (`c:upDownBars`), white where
       the value rose and dark where it fell. Line charts that have them draw them too, each plot
       across its own series only. A category whose first or last series is blank has no bar, one
-      with no value no line (a chart that plots blanks as zero has both); a change of type leaves the marks out, as the save does. Its
+      with no value no line (a chart that plots blanks as zero has both); a change of type leaves the marks out, as the save does.
+      In a line chart with a second value axis, the lines and marks of the plot on it
+      (`onSecondaryAxis`) are measured by that axis, whose values stand at the right; the longest
+      series says how many categories there are. Its
       series take no edit of their own ranges, as before. A stock chart with columns of volume still
       shows all series as columns; surface, bubble and bar-of-pie charts show as columns.
       Acceptance: Rust `a_stock_chart_tells_its_kind_and_what_joins_its_series`; Sheets
       `a stock chart draws each day from its highest to its lowest value, and its body from open to close`
-      (`chart-range-marks.test.ts`), `a day without its opening price has no body`, `the marks of one plot pass over the series of another`.
+      (`chart-range-marks.test.ts`), `a day without its opening price has no body`, `the marks of one plot pass over the series of another`,
+      `the lines and the marks of a plot on the second axis are measured by that axis`,
+      `a day the first series has no value for keeps its line`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge
@@ -2398,7 +2405,10 @@ user's reach the print, but not with fit to pages`.
       Charts and PivotCharts also stop if the workbook closes during the data read
       (`a chart read that outlives its workbook adds nothing`,
       `a PivotChart read that outlives its workbook adds nothing`).
-      Unit: `a pasted picture keeps its sheet and cell while decoding`,
+      A WebP or AVIF becomes a PNG or JPEG on its way in (architecture.md, Office compatibility
+      on save, pictures).
+      Unit: `a WebP picture goes into the workbook as a PNG, and one that cannot be drawn is refused`,
+      `a pasted picture keeps its sheet and cell while decoding`,
       `a screenshot keeps the cell chosen before capture`.
   - Acceptance (E2E, `e2e/web/sheets-output.spec.ts`):
     `File › Export CSV saves the active sheet as <stem>.csv`,
@@ -3445,6 +3455,8 @@ it where the cell is` in `undo-delete-save.test.ts`.
   sheet shows those of its source and reads its own cells, including sparklines added before
   the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
   Acceptance: `a copied sheet reads its added sparklines from its own cells`.
+  A click on such a drawing is a click on its cell (`leaves the clicks on a picture to its cell`,
+  `cell-image-placement.test.ts`).
   A person puts a picture in a cell and takes it out again with the names Excel has: Place in Cell in
   the picture's menu, into the cell under its upper left corner in place of that cell's content, and
   Place over Cells in the menu of a cell with a picture, there only then. Each is one step for Undo.
@@ -3550,10 +3562,16 @@ they are small`.
   was left. The reader gives both as the sheet's `savedView`, left out at A1
   (`native/xlsx-engine/src/glad/saved_view.rs`): the active cell is the one of the active pane,
   the place is the frozen pane's `topLeftCell`, else the view's own; a saved custom view says
-  nothing about them, nor about frozen panes, and of a sheet open in two windows the first
-  window's view counts. Frozen rows and columns away from the place are read on their own, for
-  the columns and rows it shows
-  (`a view far from the frozen panes reads the part of each that it shows`). Only the active cell is selected, not a saved range
+  nothing about them, nor about frozen panes, and of a workbook saved with two windows the first
+  one says both the sheet and the places
+  (`a_workbook_with_two_windows_opens_on_the_sheet_of_the_first`). What the view does not cover
+  of the frozen rows and columns is read on its own, for the columns and rows the view shows
+  (`a view far from the frozen panes reads the part of each that it shows`), and installed as
+  any other range, with its hidden rows, merges and formulas (`frozen-panes.test.ts`); the
+  conditional formats stay with the rows in view
+  (`reading the frozen rows leaves the conditional formats with the rows in view`). Cells filled
+  into a sheet in the background leave the selection of the one in view, so that the formula bar
+  shows its cell (`background-sheet-selection.test.ts`). Only the active cell is selected, not a saved range
   around it, so that Delete right after opening clears one cell. A right-to-left sheet gets its
   cell, not its place, and a cell outside the grid is passed over. A save without a move of the
   person's leaves the file's selection (`a_sheet_tells_its_active_cell_and_where_its_view_starts`,
@@ -3652,6 +3670,10 @@ note`, `only remote IMAGE() sources are replaced`.
   Redo), the ribbon tabs including the contextual Chart Design tab, every ribbon
   menu, the status bar with its statistics menu and zoom, the Go To button in the
   formula bar, and the dialogs the ribbon and the keyboard open.
+- **Right-to-left sheets.** The vertical scrollbar
+  `stands at the far left of a right-to-left sheet, off the numbers of its first column`, and Go To
+  `brings a column out from under the scrollbar at the left edge`
+  (`apps/sheets/tests/rtl-grid-mirror.test.ts`).
 - **Saving.** Every save goes through the shell (`EditorHandle.save`), which owns
   Save, Save As and the recovery copy, as in Docs: there is no AutoSave pill and no
   editor-side recovery timer. A capture applies the whole edit journal to the

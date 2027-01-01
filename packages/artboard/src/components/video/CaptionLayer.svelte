@@ -55,6 +55,7 @@
 
 <style>
   .caption-layer {
+    direction: ltr;
     pointer-events: none;
     position: absolute;
     top: 0;

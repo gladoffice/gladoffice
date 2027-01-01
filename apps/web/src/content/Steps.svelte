@@ -1,9 +1,19 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script module lang="ts">
+  import type { Publishing } from './publishing.svelte'
+  import { t } from './strings'
+
+  const names = { saved: 'savedStep', building: 'buildingStep', live: 'liveStep' } as const
+
+  /** the step alone, for the page's own live region: this box comes with its words, and would be
+   *  read whole */
+  export const stepWords = ({ step }: Publishing) =>
+    t(step === 'later' ? 'laterStep' : step === 'failed' ? 'failedStep' : names[step])
+</script>
+
 <script lang="ts">
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { Check, ExternalLink, X } from 'lucide'
-  import type { Publishing } from './publishing.svelte'
-  import { t } from './strings'
 
   /** How far a published article is on its way to the website (docs/spec/site-content.md, 1, After publishing) */
   let {
@@ -18,9 +28,10 @@
   } = $props()
 
   const steps = ['saved', 'building', 'live'] as const
-  const names = { saved: 'savedStep', building: 'buildingStep', live: 'liveStep' } as const
   const at = $derived(steps.findIndex((each) => each === publishing.step))
   const live = $derived(publishing.step === 'live')
+  const done = (i: number) => i < at || i === 0 || live
+  const now = $derived(live ? -1 : Math.max(at, 1))
 
   let pointed = $state(false)
   let focused = $state(false)
@@ -35,7 +46,7 @@
 
 <div
   class="steps"
-  role="status"
+  role="group"
   onpointerenter={() => (pointed = true)}
   onpointerleave={() => (pointed = false)}
   onfocusin={() => (focused = true)}
@@ -59,11 +70,14 @@
   {:else}
     <ol>
       {#each steps as each, i (each)}
-        {@const done = i < at || i === 0 || live}
-        <li class:done class:now={!done && i === Math.max(at, 1)}>
+        <li
+          class:done={done(i)}
+          class:now={i === now}
+          aria-current={i === now ? 'step' : undefined}
+        >
           <span aria-hidden="true"
-            >{#if done}<Icon icon={Check} size={13} strokeWidth={3} />{/if}</span
-          >{t(each === 'building' && done ? 'builtStep' : names[each])}
+            >{#if done(i)}<Icon icon={Check} size={13} strokeWidth={3} />{/if}</span
+          >{t(each === 'building' && done(i) ? 'builtStep' : names[each])}
         </li>
       {/each}
     </ol>
@@ -144,6 +158,11 @@
   @keyframes turn {
     to {
       rotate: 1turn;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .now span {
+      animation: none;
     }
   }
 </style>

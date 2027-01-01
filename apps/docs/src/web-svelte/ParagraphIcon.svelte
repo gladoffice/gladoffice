@@ -3,7 +3,10 @@
 <script lang="ts">
   let {
     kind,
+    rtl = false,
   }: {
+    /** the paragraph's direction: the indent arrows show where its text goes */
+    rtl?: boolean
     kind:
       | 'Bullets'
       | 'Numbered'
@@ -39,6 +42,7 @@
   >
 {:else}
   <svg
+    class:mirrored={rtl && (kind === 'IndentDec' || kind === 'IndentInc')}
     width="20"
     height="20"
     viewBox="0 0 16 16"
@@ -138,3 +142,9 @@
     {/if}
   </svg>
 {/if}
+
+<style>
+  .mirrored {
+    scale: -1 1;
+  }
+</style>

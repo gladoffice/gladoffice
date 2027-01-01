@@ -4,6 +4,7 @@
 import { keyframesParam, type Keyframe } from '../animation/effects/keyframes'
 import { easing } from '../animation/easing'
 import { estimateMeasurer } from '../keep/fit'
+import { keepsWords } from '../text/korean'
 import type { CanvasElement, ElementAnimation, ShapeElement, TextElement } from '../types'
 import { createShape, createText } from '../utils/factory'
 import type { WriteValue } from './data-film-number'
@@ -65,7 +66,9 @@ export interface ChartInput {
 }
 
 // Jost is narrower than the estimate: this still holds its text
-const run = (text: string, size: number) => [{ text, font: `${0.94 * size}px`, letterSpacing: 0 }]
+const run = (text: string, size: number) => [
+  { text, font: `${0.94 * size}px`, letterSpacing: 0, keepWords: keepsWords(text) },
+]
 export const widthOf = (text: string, size: number): number =>
   estimateMeasurer.width!(run(text, size))
 export const linesOf = (text: string, size: number, width: number): number =>

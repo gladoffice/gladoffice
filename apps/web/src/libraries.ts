@@ -6,6 +6,7 @@
 // the music library keep their own parameters and take the same origin after them. Pure, no DOM.
 import type { LibraryInto } from '@gladoffice/platform'
 import { FEATURE_SVG } from '@gladoffice/platform/features'
+import type { Framework } from '@gladoffice/platform/github-place'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 import { isColourName } from '@gladoffice/platform/picture-colours.mjs'
 
@@ -38,6 +39,14 @@ export interface LibraryOrigin {
   insert?: string
   /** with `insert`: the place in the tab the item is for */
   into?: LibraryInto
+  /** the template gallery: a website template opens with articles, as this project (site-content.md, 1) */
+  project?: Framework
+}
+
+/** the project an address names */
+export const projectIn = (params: URLSearchParams): { project?: Framework } => {
+  const project = params.get('project')
+  return project === 'astro' || project === 'hugo' ? { project } : {}
 }
 
 /** the library each place takes its items from */
@@ -136,7 +145,7 @@ const OVERLAY_ADDRESS = new RegExp(
 export const libraryRoute = (library: OverlayLibrary): string => `#/${LIBRARY_ROUTES[library]}`
 
 /** the origin's parameters; `from` is the former name of `new` */
-const ORIGIN_PARAMS = ['new', 'from', 'insert', 'into']
+const ORIGIN_PARAMS = ['new', 'from', 'insert', 'into', 'project']
 
 /**
  * `new` (or the former `from`), `insert` and `into` read from an address's parameters; a tab
@@ -153,7 +162,7 @@ function readOrigin(
   if (insert && isOpen(insert, library))
     return { insert, ...(library && into && INTO[into] === library ? { into } : {}) }
   const tab = params.get('new') ?? params.get('from')
-  return tab && isOpen(tab) ? { new: tab } : {}
+  return tab && isOpen(tab) ? { new: tab } : library ? {} : projectIn(params)
 }
 
 /**
@@ -168,6 +177,7 @@ function addOrigin(params: URLSearchParams, origin: LibraryOrigin): void {
     params.append('insert', origin.insert)
     if (origin.into) params.append('into', origin.into)
   } else if (origin.new) params.append('new', origin.new)
+  else if (origin.project) params.append('project', origin.project)
 }
 
 /**

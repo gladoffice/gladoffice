@@ -15,7 +15,7 @@
   import SliderRow from '../../toolbar/SliderRow.svelte'
   import Segmented from '../../ui/Segmented.svelte'
   import { setLayerValue, toggleLayer } from './edit'
-  import { session } from './session.svelte'
+  import { session, type BrushChannel } from './session.svelte'
 
   /**
    * The Effects rows (docs/spec/living-photo.md, 4.2): one per layer kind, an on/off box and
@@ -31,6 +31,7 @@
     rays: 'Rays',
     sparkle: 'Sparkle',
     fog: 'Fog',
+    depth: 'Depth',
     push: 'Push|Living Photo layer',
     grade: 'Grade',
   }
@@ -54,6 +55,7 @@
     rays: [amount],
     sparkle: [amount, { key: 'count', label: 'Count', min: 0, max: RANGES.count[1], step: 50 }],
     fog: [amount],
+    depth: [amount],
     push: [amount],
     grade: [
       { key: 'vignette', label: 'Vignette', min: 0, max: 1, step: 0.01 },
@@ -65,6 +67,11 @@
     { value: 'waves', label: 'Waves' },
     { value: 'ripples', label: 'Ripples' },
     { value: 'flow', label: 'Flow' },
+  ]
+
+  const HINTS: { value: BrushChannel; label: string }[] = [
+    { value: 'near', label: 'Near|layer depth' },
+    { value: 'far', label: 'Far|layer depth' },
   ]
 
   /** a slider's shown value: amounts in percent, speed and scale as a factor */
@@ -80,6 +87,12 @@
   const valueOf = (layer: LivingLayer, key: string) =>
     Number((layer as unknown as Record<string, number>)[key] ?? 0)
   const sunless = $derived(living.sun == null)
+  // the near/far brush lives as long as its buttons show: not with Depth off, its row shut, a
+  // preset or an undo that took it
+  const hinting = $derived(session.channel === 'near' || session.channel === 'far')
+  $effect(() => {
+    if (hinting && !(open === 'depth' && layerOf('depth'))) session.putDown()
+  })
 </script>
 
 <ul class="layers" data-living-layers>
@@ -105,8 +118,7 @@
             class="small-btn"
             data-living-place-sun
             aria-pressed={session.tool === 'sun'}
-            onclick={() => (session.tool = session.tool === 'sun' ? null : 'sun')}
-            >{t('Place sun')}</button
+            onclick={(e) => void session.placeSun(e, id)}>{t('Place sun')}</button
           >
         {:else if layer}
           <button
@@ -117,7 +129,7 @@
             data-living-disclose={kind}
             onclick={() => (open = open === kind ? null : kind)}
           >
-            <Icon icon={open === kind ? ChevronDown : ChevronRight} size={14} />
+            <Icon icon={open === kind ? ChevronDown : ChevronRight} size={14} mirrors />
           </button>
         {/if}
       </div>
@@ -126,6 +138,7 @@
           {#if layer.kind === 'water'}
             <div class="mode" data-living-water-mode>
               <Segmented
+                label={t(NAMES[kind])}
                 value={layer.mode}
                 onChange={(mode) => setLayerValue(id, 'water', 'mode', mode)}
                 options={MODES.map((m) => ({ value: m.value, label: t(m.label) }))}
@@ -145,6 +158,17 @@
               onChange={(n) => setLayerValue(id, kind, s.key, n)}
             />
           {/each}
+          {#if kind === 'depth'}
+            <Segmented
+              value={session.armed}
+              onChange={(channel) => session.pick(channel)}
+              options={HINTS.map((h) => ({
+                value: h.value,
+                label: t(h.label),
+                command: 'living.channel',
+              }))}
+            />
+          {/if}
         </div>
       {/if}
     </li>

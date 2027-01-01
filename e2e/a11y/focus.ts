@@ -75,7 +75,9 @@ export function focusStop(page: Page): Promise<Stop> {
       seen: !!over && ((el.closest('.cmap-node') ?? el).contains(over) || over.contains(el)),
       inline: getComputedStyle(el).display === 'inline',
     }
-    if (el.isContentEditable) return { at, name, shows: true, frame, ...place }
+    // text on a page, the article's title too: the caret shows it
+    if (el.isContentEditable || el.matches('textarea.title'))
+      return { at, name, shows: true, frame, ...place }
     const look = () => {
       settle()
       const style = getComputedStyle(el)
@@ -86,6 +88,10 @@ export function focusStop(page: Page): Promise<Stop> {
         style.borderColor,
         style.color,
         style.textDecorationLine,
+        // a field in a frame with its unit or its name: the frame's edge changes
+        ...(el.matches('input') ? [el.parentElement!, el.closest('label') ?? el] : []).map(
+          (edge) => getComputedStyle(edge).borderColor,
+        ),
       ].join('|')
     }
     const focused = look()
@@ -93,7 +99,10 @@ export function focusStop(page: Page): Promise<Stop> {
     // menu that the focus opened
     const after = getComputedStyle(el, '::after')
     const stretched = after.content !== 'none' && after.outlineStyle !== 'none'
-    if (stretched || /^[1-9][\d.]*px /.test(focused))
+    // a visually hidden checkbox has its ring on the drawn box beside it
+    const drawn = el.offsetWidth <= 1 && el.nextElementSibling
+    const beside = !!drawn && getComputedStyle(drawn).outlineStyle !== 'none'
+    if (stretched || beside || /^[1-9][\d.]*px /.test(focused))
       return { at, name, shows: true, frame, ...place }
     el.blur()
     const blurred = look()

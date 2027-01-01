@@ -2137,6 +2137,8 @@ export default {
   'Remotion project (.zip)': 'โปรเจกต์ Remotion (.zip)',
   'React code to render with Remotion': 'โค้ด React สำหรับเรนเดอร์ด้วย Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'เผยแพร่…',
   'The desktop app can publish the website straight to Cloudflare.':
     'แอปเดสก์ท็อปสามารถเผยแพร่เว็บไซต์ไปยัง Cloudflare ได้โดยตรง',
@@ -3433,6 +3435,8 @@ export default {
   'No problems found': 'ไม่พบปัญหา',
   'The design could not be checked': 'ตรวจสอบดีไซน์ไม่สำเร็จ',
   Fix: 'แก้ไข',
+  Error: 'ข้อผิดพลาด',
+  Warning: 'คำเตือน',
   'Text does not fit its box': 'ข้อความไม่พอดีกับกล่อง',
   'Letters are too far apart': 'ตัวอักษรห่างกันเกินไป',
   'Text runs off the page': 'ข้อความล้นออกนอกหน้า',

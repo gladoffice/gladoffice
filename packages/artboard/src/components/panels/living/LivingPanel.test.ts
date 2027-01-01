@@ -137,7 +137,7 @@ describe('the Living Photo panel', () => {
       [...panel.querySelectorAll('[data-living-layer]')].map((n) =>
         n.getAttribute('data-living-layer'),
       ),
-    ).toEqual(['water', 'clouds', 'glow', 'rays', 'sparkle', 'fog', 'push', 'grade'])
+    ).toEqual(['water', 'clouds', 'glow', 'rays', 'sparkle', 'fog', 'depth', 'push', 'grade'])
     // no sun yet: glow and rays wait for one
     expect(panel.querySelector('[data-living-layer="glow"] input')!.hasAttribute('disabled')).toBe(
       true,
@@ -145,6 +145,7 @@ describe('the Living Photo panel', () => {
     expect(
       panel.querySelectorAll('[data-living-masks] [data-command="living.channel"]'),
     ).toHaveLength(4)
+    expect(panel.querySelector('[data-living-masks] [role="group"]')!.ariaLabel).toBe('Masks')
     expect(panel.querySelector('[data-living-fill]')).not.toBeNull()
     expect(panel.querySelector('[data-living-freeze]')).not.toBeNull()
     expect(rows(panel.querySelector('[data-living-period]')!).map((o) => o.value)).toEqual([
@@ -278,6 +279,63 @@ describe('the Living Photo panel', () => {
     await session.fillAt(picture(), 1, 1, false)
     expect(editor.past.length).toBe(before + 2)
     expect(session.hasWater).toBe(true)
+  })
+
+  it('Depth has its strength and the near/far brush; a stroke is one undo step', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const row = document.querySelector('[data-living-layer="depth"]')!
+    await fireEvent.click(row.querySelector('input')!)
+    expect(living()!.layers).toContainEqual({ kind: 'depth', amount: 0.4 })
+    await fireEvent.click(row.querySelector('[data-living-disclose]')!)
+    expect(row.querySelectorAll('[data-command="living.depth.amount"]')).toHaveLength(1)
+    const near = row.querySelector('[data-value="near"]')!
+    await fireEvent.click(near)
+    expect(session.tool).toBe('brush')
+    expect(near.getAttribute('aria-pressed')).toBe('true')
+    expect(document.querySelector('[data-living-masks] [aria-pressed="true"]')).toBeNull()
+    const before = editor.past.length
+    session.size = 2048
+    session.stroke(2, 2)
+    await session.commit('p')
+    session.size = 48
+    // a hint alone is worth keeping
+    expect(living()!.masks).toMatch(/^data:image\/png;base64,/)
+    expect(packedData![(1 * 4 + 1) * 4 + 3]).toBe(254)
+    expect(editor.past.length).toBe(before + 1)
+    await fireEvent.click(near)
+    expect(session.tool).toBeNull()
+    // Select in the image editor… goes to a mask again, not to a brush nobody sees
+    expect(session.channel).toBe('water')
+  })
+
+  it('the near/far brush goes down when Depth is switched off, its row shut or the panel closed', async () => {
+    openDoc({ living: { ...sea(), layers: [{ kind: 'depth', amount: 0.4 }] } })
+    const view = await openPanel()
+    const row = document.querySelector('[data-living-layer="depth"]')!
+    const shown = () => row.querySelector('[data-value="near"]')
+    const arm = async () => {
+      if (!row.querySelector('input')!.checked) await fireEvent.click(row.querySelector('input')!)
+      if (!shown()) await fireEvent.click(row.querySelector('[data-living-disclose]')!)
+      await fireEvent.click(shown()!)
+      expect([session.tool, session.channel]).toEqual(['brush', 'near'])
+    }
+    const down = () => expect([session.tool, session.channel]).toEqual([null, 'water'])
+    await arm()
+    await fireEvent.click(row.querySelector('[data-living-disclose]')!)
+    down()
+    // the last layer keeps the Living Photo: another one beside it
+    editor.updateElements(['p'], (el) => {
+      ;(el as ImageElement).living!.layers.push({ kind: 'push', amount: 0.4 })
+    })
+    await settled()
+    await arm()
+    await fireEvent.click(row.querySelector('input')!)
+    down()
+    await arm()
+    view.unmount()
+    flushSync()
+    down()
   })
 
   it("the image editor's selection becomes the chosen mask, one undo step", async () => {
@@ -576,7 +634,7 @@ describe('the panel and the canvas tools', () => {
 
   it('Place sun puts the sun where the picture is clicked; the handles drag the sun and the horizon', async () => {
     const { frame, at } = await openTools({ living: { ...sea(), horizon: 0.5 } })
-    await fireEvent.click(document.querySelector('[data-living-place-sun="row"]')!)
+    await fireEvent.click(document.querySelector('[data-living-place-sun="row"]')!, { detail: 1 })
     expect(session.tool).toBe('sun')
     await fireEvent.pointerDown(frame, { button: 0, ...at(0.25, 0.25) })
     flushSync()
@@ -600,6 +658,56 @@ describe('the panel and the canvas tools', () => {
     expect(editor.past.length).toBe(before + 2)
     editor.undo()
     expect(living()!.horizon).toBe(0.5)
+  })
+
+  it('the keyboard places the sun, and the arrows move it and the horizon', async () => {
+    await openTools({ living: { ...sea(), horizon: 0.5 } })
+    const keydown = async (target: Element, key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      target.dispatchEvent(event)
+      await settled()
+    }
+    // the click of a key or of a screen reader: no pointer, no detail
+    await fireEvent.click(document.querySelector('[data-living-place-sun="row"]')!)
+    await settled()
+    expect([living()!.sun, session.tool]).toEqual([[0.5, 0.5], null])
+    const sun = document.querySelector<HTMLElement>('[data-living-sun]')!
+    expect([document.activeElement, sun.tabIndex]).toEqual([sun, 0])
+    await keydown(sun, 'ArrowUp')
+    await keydown(sun, 'ArrowRight')
+    expect(living()!.sun![0]).toBeCloseTo(0.51, 9)
+    expect(living()!.sun![1]).toBeCloseTo(0.49, 9)
+    expect(sun.getAttribute('aria-valuetext')).toBe('51%, 49%')
+    // Tab is the browser's here: the canvas selects the next element with it
+    const canvas = vi.fn()
+    window.addEventListener('keydown', canvas)
+    await keydown(sun, 'Tab')
+    window.removeEventListener('keydown', canvas)
+    expect(canvas).not.toHaveBeenCalled()
+    const horizon = document.querySelector<HTMLElement>('[data-living-horizon]')!
+    expect(horizon.tabIndex).toBe(0)
+    await keydown(horizon, 'ArrowDown')
+    expect(living()!.horizon).toBeCloseTo(0.51, 9)
+    editor.undo()
+    expect(living()!.horizon).toBe(0.5)
+  })
+
+  it('the horizon moved to the edge of a cropped, flipped picture stays there, and is heard as seen', async () => {
+    await openTools({
+      living: { ...sea(), horizon: 0.5 },
+      naturalAspect: 1,
+      cropScale: 3,
+      flipV: true,
+    })
+    const horizon = document.querySelector<HTMLElement>('[data-living-horizon]')!
+    horizon.focus()
+    for (let i = 0; i < 6; i++) {
+      const init = { key: 'ArrowUp', shiftKey: true, bubbles: true, cancelable: true }
+      horizon.dispatchEvent(new KeyboardEvent('keydown', init))
+      await settled()
+    }
+    expect(document.activeElement).toBe(horizon)
+    expect(horizon.getAttribute('aria-valuenow')).toBe('0')
   })
 })
 

@@ -388,6 +388,9 @@ export default {
   action_web: 'Laman web baharu',
   description_web: 'Reka laman web dan apl mudah alih serta terbitkan laman web',
   untitled_web: 'Laman web tanpa tajuk',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'Video',
   action_movie: 'Video baharu',
   description_movie: 'Video animasi dan motion graphics dengan garis masa dan bunyi',

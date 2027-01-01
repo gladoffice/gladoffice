@@ -4,6 +4,18 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: 'Dịch tài liệu',
   language: 'Dịch sang',
+  by: 'Dịch bằng',
+  ai: 'AI',
+  device: 'Thiết bị này',
+  from: 'Dịch từ',
+  deviceHint:
+    'Có thể dịch ngoại tuyến và văn bản vẫn nằm trên thiết bị này. AI thường dịch tốt hơn.',
+  downloadFirst: 'Lần đầu sử dụng sẽ tải xuống {size} MB dữ liệu.',
+  downloading: 'Đang tải xuống: {done} trên tổng số {total} MB',
+  downloadFailed: 'Không thể tải xuống các tệp ngôn ngữ. Hãy kiểm tra kết nối và thử lại.',
+  choose: 'Chọn cả hai ngôn ngữ. Thiết bị này chỉ dịch được giữa các ngôn ngữ trong danh sách.',
+  noRoute: 'Không thể dịch giữa hai ngôn ngữ này trên thiết bị.',
+  missing: 'Tính năng dịch trên thiết bị không dùng được ở đây.',
   result: 'Kết quả',
   copy: 'Bản sao mới',
   copyHint: 'Tài liệu đang mở được giữ nguyên.',

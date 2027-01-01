@@ -2160,6 +2160,8 @@ export default {
   'Remotion project (.zip)': 'Remotion प्रोजेक्ट (.zip)',
   'React code to render with Remotion': 'Remotion से रेंडर करने के लिए React कोड',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'प्रकाशित करें…',
   'The desktop app can publish the website straight to Cloudflare.':
     'डेस्कटॉप ऐप वेबसाइट को सीधे Cloudflare पर प्रकाशित कर सकता है।',
@@ -3482,6 +3484,8 @@ export default {
   'No problems found': 'कोई समस्या नहीं मिली',
   'The design could not be checked': 'डिज़ाइन की जाँच नहीं हो सकी',
   Fix: 'सुधारें',
+  Error: 'त्रुटि',
+  Warning: 'चेतावनी',
   'Text does not fit its box': 'टेक्स्ट बॉक्स में फ़िट नहीं होता',
   'Letters are too far apart': 'अक्षर अंतराल बहुत ज़्यादा है',
   'Text runs off the page': 'टेक्स्ट पेज से बाहर जाता है',

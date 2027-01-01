@@ -178,7 +178,25 @@ describe('command search in Sheets', () => {
     header.querySelector<HTMLButtonElement>('[data-command="tab.Insert"]')!.click()
     flushSync()
     const off = (await search.commands()).map((command) => command.id)
-    expect(off.some((id) => id.startsWith('ribbon.menu:appTranslate'))).toBe(false)
+    // the device translates a workbook without one (docs/spec/translate-offline.md)
+    expect(off).toContain('ribbon.menu:appTranslate')
+    header.querySelector<HTMLButtonElement>('[data-command="tab.Review"]')!.click()
+    flushSync()
+    expect(header.querySelector('[data-tip="Translate document…"]')).toBeTruthy()
+    expect(header.querySelector('[data-tip="Translate the selection with AI"]')).toBeNull()
+  })
+
+  it('Translate waits for a provider in a build without the translate pack', async () => {
+    vi.stubGlobal('__GLADOFFICE_TRANSLATE__', 'off')
+    try {
+      const { search } = await mountSheets(null)
+      mounted!.chrome.aiAvailable = false
+      flushSync()
+      const ids = (await search.commands()).map((command) => command.id)
+      expect(ids.some((id) => id.startsWith('ribbon.menu:appTranslate'))).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('in another language the English name is matched too', async () => {

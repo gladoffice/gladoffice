@@ -26,6 +26,7 @@ The native root owns its control tree and receives live language props; the web
 mount adapter owns shell theme forwarding and the document root's `lang`/`dir`.
 Tests distinguish these boundaries from browser layout. The existing responsive
 browser matrix remains responsible for visual RTL order and usable geometry.
+Letters drawn in the ribbon's icons (π, Ω, #) keep their left-to-right place in RTL.
 Page widgets that carry UI text (the footnote area's tooltip) are rebuilt on a
 language change. The status bar's message follows a language change too: a message
 set from a string key is translated again in the new language. A selected state is never shown by colour only: ribbon and menu

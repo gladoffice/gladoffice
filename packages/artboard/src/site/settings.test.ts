@@ -61,6 +61,11 @@ describe('website settings', () => {
       publish: { github: { repository: 'ada/bakery', branch: 'main', astro: true } },
     })
     expect(cleanSite({ publish: { github: { repository: 'ada' } } })).toBeUndefined()
+    // a project chosen for a website that is not published yet
+    expect(cleanSite({ publish: { github: { repository: '', hugo: true } } })).toEqual({
+      publish: { github: { repository: '', hugo: true } },
+    })
+    expect(cleanSite({ publish: { github: { repository: '' } } })).toBeUndefined()
     for (const bad of [{ ...publish, name: '../x' }, { ...publish, account: 'me' }, 'x', null])
       expect(cleanSite({ publish: { cloudflare: bad } })).toBeUndefined()
   })

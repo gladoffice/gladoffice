@@ -174,8 +174,14 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
         : written(node.content ?? []).flatMap((each) => each.out)
       return out.map((each) => withMark(each, { type: node.type! }))
     }
+    if (node.type === 'docInlineImage' && node.attrs?.textboxes) return []
+    // a text box among its words: its text in paragraphs of its own behind them
+    const boxes = (node.content ?? [])
+      .filter((each) => each.attrs?.textboxes && !isDeleted(each) && !isHidden(each))
+      .flatMap((each) => (each.attrs!.textboxes as TextboxDisplay[]).flatMap(boxLines))
     return [
       node.content ? { ...node, content: written(node.content).flatMap((each) => each.out) } : node,
+      ...boxes.map(line).filter(showsText),
     ]
   }
   /** What is written of the nodes beside one another, each with the nodes it is `from`. */
@@ -198,7 +204,8 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
         const names = [bookmarks, hiddenBookmarks, after.attrs?.bookmarks].flatMap((n) => n ?? [])
         const attrs = names.length ? { ...after.attrs, bookmarks: names } : after.attrs
         const from = [...first.from, ...next.from]
-        return { ...next, from, out: [{ ...after, attrs, content }] }
+        const boxes = [...first.out.slice(1), ...next.out.slice(1)]
+        return { ...next, from, out: [{ ...after, attrs, content }, ...boxes] }
       },
     )
   const line = (parts: JSONContent[][]) => paragraph(parts.map((part) => part.flatMap(visit)))

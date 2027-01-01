@@ -388,6 +388,9 @@ export default {
   action_web: 'Situs web baru',
   description_web: 'Rancang situs web dan aplikasi seluler, lalu publikasikan situs web',
   untitled_web: 'Situs web tanpa judul',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'Video',
   action_movie: 'Video baru',
   description_movie: 'Video animasi dan motion graphic dengan lini masa dan suara',

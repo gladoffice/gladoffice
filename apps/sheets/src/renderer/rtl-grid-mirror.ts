@@ -42,6 +42,7 @@ import {
 } from '@univerjs/core'
 import {
   Viewport,
+  ScrollBar,
   SHEET_VIEWPORT_KEY,
   type Scene,
   type SpreadsheetSkeleton,
@@ -62,6 +63,7 @@ import type {
   FreezeLike,
   ViewportProtoLike,
   RtlMainViewport,
+  VerticalBarLike,
   ViewportPrivateLike,
 } from './rtl-grid-mirror-types'
 import {
@@ -200,6 +202,7 @@ export function installRtlGridMirror(): void {
   patchColumnHeader()
   patchRowHeader()
   patchViewportMargin()
+  patchVerticalScrollBar()
   patchFreezeViewportAnchors()
   patchFreezeBars()
   patchRelativeScroll()
@@ -232,6 +235,21 @@ function patchFreezeBars(): void {
       this._columnFreezeMainRect?.translate(boundary)
     }
     return result
+  }
+}
+
+/**
+ * The vertical scrollbar lies over the pane's far edge. In the mirrored grid the pane's right edge
+ * is where its first column starts, and the bar covered the last digit of every number there.
+ */
+function patchVerticalScrollBar(): void {
+  const proto = ScrollBar.prototype as unknown as VerticalBarLike
+  const orig = proto._resizeVertical
+  proto._resizeVertical = function () {
+    orig.call(this)
+    if (!rtlScenes.has(this._viewport.scene)) return
+    this.verticalScrollTrack?.transformByState({ left: 0 })
+    this.verticalThumbRect?.transformByState({ left: this._vThumbMargin })
   }
 }
 
@@ -474,15 +492,18 @@ function patchRelativeScroll(): void {
  * space: a column hidden toward the visual left (higher index) becomes flush
  * with the pane's left edge, one hidden toward the visual right (lower
  * index) flush with its right edge. Returns the target viewportScrollX, or
- * null when the column is already fully visible.
+ * null when the column is already fully visible. `barWidth` of the left edge
+ * lies under the vertical scrollbar.
  */
 export function rtlRevealScrollX(
   cell: { startX: number; endX: number },
-  view: { scrollX: number; paneWidth: number },
+  view: { scrollX: number; paneWidth: number; barWidth: number },
 ): number | null {
   const viewLeft = view.scrollX
   const viewRight = view.scrollX + view.paneWidth
-  if (cell.startX < viewLeft) return cell.startX
+  // at scroll 0 the last column has nowhere further to go
+  if (viewLeft > 0 && cell.startX < viewLeft + view.barWidth)
+    return Math.max(0, cell.startX - view.barWidth)
   if (cell.endX > viewRight) return cell.endX - view.paneWidth
   return null
 }
@@ -556,7 +577,11 @@ function patchRevealScroll(): void {
       const cell = skeleton.getNoMergeCellWithCoordByIndex(row, column)
       const targetX =
         cell && Number.isFinite(cell.startX) && Number.isFinite(cell.endX)
-          ? rtlRevealScrollX(cell, { scrollX: viewMain.viewportScrollX, paneWidth: rtl.paneWidth })
+          ? rtlRevealScrollX(cell, {
+              scrollX: viewMain.viewportScrollX,
+              paneWidth: rtl.paneWidth,
+              barWidth: (viewMain.getScrollBar()?.trackThickness ?? 0) / rtl.scaleX,
+            })
           : null
       if (targetX !== null) {
         horizontal = rtlHorizontalScrollState(targetX, rtl, (scrollX) =>
@@ -641,6 +666,8 @@ function patchFreezeViewportAnchors(): void {
           skeleton?.rowHeaderWidthAndMarginLeft ?? 0,
           skeleton?.columnHeaderHeightAndMarginTop ?? 0,
         )
+        // the stock pass placed it while this scene still counted as right-to-left
+        ;(viewMain?.getScrollBar() as unknown as VerticalBarLike | null)?._resizeVertical()
         const corner = scene.getViewport(SHEET_VIEWPORT_KEY.VIEW_LEFT_TOP)
         if (corner) corner.viewportScrollX = 0
         // A right-edge anchor applied while the RTL flag was mid-switch can

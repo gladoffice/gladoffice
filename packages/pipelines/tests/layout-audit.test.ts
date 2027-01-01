@@ -195,6 +195,13 @@ describe('auditSlideLayout off slide', () => {
     const s = slide([textNode('touch', W, 100, 200, 80)])
     expect(auditSlideFindings(s).map((f) => f.code)).toEqual(['out_of_bounds'])
   })
+
+  it('lets a shape without words bleed off the page, but not stand where none of it shows', () => {
+    const plain = (id: string, x: number) =>
+      ({ ...textNode(id, x, 100, 200, 80), type: 'shape', text: undefined }) as ShapeRenderNode
+    const s = slide([plain('bleeds', W - 100), plain('touch', W)])
+    expect(auditSlideFindings(s).map((f) => [f.el, f.code])).toEqual([['touch', 'out_of_bounds']])
+  })
 })
 
 describe('auditSlideLayout picture distortion', () => {

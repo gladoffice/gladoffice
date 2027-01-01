@@ -13,7 +13,7 @@ import { providerTranslator, translateTexts } from '@gladoffice/i18n/translate-t
 import { aiGenerationNow } from '@gladoffice/platform/ai-mode';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
-import type { PdfTexts, WrittenTexts } from '@/engine/translate';
+import { readPdfTexts, type PdfTexts, type WrittenTexts } from '@/engine/translate';
 import { getPlatform } from '@/platform';
 import { pdfEdits } from './edits';
 import { DocumentOpCancelled, runBytesOp, type DocumentOpGuard } from './runDocumentOp';
@@ -30,6 +30,17 @@ async function openPdf() {
   const { file, password } = documentStore.getState();
   const bytes = await currentDocumentBytes();
   return file && bytes && { name: file.name, bytes, password, state: stateNow() };
+}
+
+/** The text of the first pages, for the language of the PDF. */
+export function firstWords(): string {
+  const { doc } = documentStore.getState();
+  if (!doc) return '';
+  const pages = [0, 1, 2].filter((index) => index < doc.pageCount);
+  return readPdfTexts(doc, pages)
+    .texts.map(({ text }) => text.replace(/<[^>]*>/g, ''))
+    .join(' ')
+    .slice(0, 5000);
 }
 
 export async function translateOpenPdf(
@@ -50,8 +61,10 @@ export async function translateOpenPdf(
     terms: choice.terms,
     signal,
     onProgress,
-    translate: providerTranslator(ask),
+    translate: choice.translate ?? providerTranslator(ask),
   });
+  // an unchanged text keeps its own font: written again it would only look different
+  for (const { id, text } of texts) if (done.texts[id] === text) delete done.texts[id];
   const count = Object.keys(done.texts).length;
   const failed = [...done.failed, ...read.kept];
   const result = { count, failed, notRead: notRead.map((index) => index + 1) };

@@ -307,7 +307,8 @@
     box-shadow: 0 0 0 2px var(--color-brand-500, var(--accent, var(--brand-wordmark)));
   }
   @media (hover: hover) {
-    .choose:hover {
+    /* a pointer that rests on the card leaves the focus ring */
+    .choose:hover:not(:focus-visible) {
       box-shadow: var(--shadow-menu);
       translate: 0 -0.125rem;
     }

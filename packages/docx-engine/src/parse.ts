@@ -368,6 +368,7 @@ import {
 } from './glad/block-revision-xml'
 import { readCommentTimes } from './glad/comment-times'
 import { pagePictureFill, pagePictureOf } from './glad/page-picture'
+import { wordsBesideBox } from './glad/box-in-text'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { changesOutsideBody } from './glad/changes-outside'
 import { inlineComputedFieldResults } from './glad/computed-fields'
@@ -2216,6 +2217,11 @@ async function buildBlockOf(
       const ruleOverlays = anchoredRuleOverlays(detect, ctx)
       return ruleOverlays.length > 0 ? { ...block, ruleOverlays } : block
     }
+    const beside =
+      strayText !== '' && el.name === 'w:p' && !hostPageBreak(detect)
+        ? wordsBesideBox(textboxes, () => buildTextParagraph(base, xml, ctx, true, el.start))
+        : null
+    if (beside) return beside
     // Anchored textboxes (code boxes, callout cards): all visible text lives in
     // w:txbxContent. Extract a display-only model so content and box styling
     // render; the block stays protected and saves byte-identical. Text the

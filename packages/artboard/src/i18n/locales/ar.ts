@@ -2125,6 +2125,8 @@ export default {
   'Remotion project (.zip)': 'مشروع Remotion (.zip)',
   'React code to render with Remotion': 'كود React للعرض باستخدام Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'نشر…',
   'The desktop app can publish the website straight to Cloudflare.':
     'يمكن لتطبيق سطح المكتب نشر موقع الويب مباشرةً إلى Cloudflare.',
@@ -3424,6 +3426,8 @@ export default {
   'No problems found': 'لم يُعثر على مشكلات',
   'The design could not be checked': 'تعذّر فحص التصميم',
   Fix: 'إصلاح',
+  Error: 'خطأ',
+  Warning: 'تحذير',
   'Text does not fit its box': 'مربع النص لا يتسع للنص',
   'Letters are too far apart': 'تباعد الأحرف كبير جدًا',
   'Text runs off the page': 'النص يتجاوز حدود الصفحة',

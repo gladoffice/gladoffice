@@ -8,6 +8,7 @@
   import { finishDialog, overlays } from '../overlays.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
 
+  const messageId = $props.id()
   const stacked = $derived(
     !!overlays.dialog &&
       (!!overlays.dialog.stacked ||
@@ -57,6 +58,7 @@
     role="alertdialog"
     aria-modal="true"
     aria-label={dialog.title}
+    aria-describedby={dialog.message ? messageId : undefined}
     class="artboard-choice artboard-pop"
     {@attach (node) => {
       node.showModal()
@@ -83,7 +85,7 @@
       >
     </div>
     {#if dialog.message}
-      <p class="choice-message">
+      <p class="choice-message" id={messageId}>
         {dialog.message}
       </p>
     {/if}
@@ -178,7 +180,7 @@
 
   .choice.stacked {
     padding-block: 6px;
-    text-align: left;
+    text-align: start;
   }
 
   .choice.primary {

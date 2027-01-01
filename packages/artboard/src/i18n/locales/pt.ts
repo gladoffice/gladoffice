@@ -2183,6 +2183,8 @@ export default {
   'Remotion project (.zip)': 'Projeto Remotion (.zip)',
   'React code to render with Remotion': 'Código React para renderizar com o Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'Publicar…',
   'The desktop app can publish the website straight to Cloudflare.':
     'O app para desktop pode publicar o site diretamente no Cloudflare.',
@@ -3518,6 +3520,8 @@ export default {
   'No problems found': 'Nenhum problema encontrado',
   'The design could not be checked': 'Não foi possível verificar o design',
   Fix: 'Corrigir',
+  Error: 'Erro',
+  Warning: 'Aviso',
   'Text does not fit its box': 'Texto não cabe na caixa',
   'Letters are too far apart': 'Letras muito afastadas',
   'Text runs off the page': 'Texto ultrapassa os limites da página',

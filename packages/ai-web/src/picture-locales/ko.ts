@@ -18,6 +18,7 @@ export default {
   generate: '생성',
   cancel: '취소',
   close: '닫기',
+  started: '이미지 생성 중…',
   working: '이미지 생성 중… {seconds}초. 취소해도 {provider}에서 요금을 청구할 수 있습니다.',
   refused:
     '{provider}에서 콘텐츠 규정에 따라 이 설명을 거부했습니다. 설명을 바꾸고 다시 시도하세요.',

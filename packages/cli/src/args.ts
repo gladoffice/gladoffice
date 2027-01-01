@@ -8,6 +8,8 @@ export interface ParsedArgs {
   flags: Record<string, string | true>
   /** every value a repeated flag got, in order (`--to a --to b`); `flags` keeps the last */
   lists?: Record<string, string[]>
+  /** set by `translate`: the ops themselves, in place of the file that --ops names */
+  opsText?: string
   /** set by a batch: every file it reads, and its recipe, read once */
   batch?: { sources: string[]; recipe?: Recipe | undefined }
 }

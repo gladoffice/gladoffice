@@ -207,15 +207,37 @@ describe('auto layout keys on a website', () => {
     expect(els().map((e) => e.id)).toEqual(['a', 'b'])
   })
 
+  /** the ids in the frame that holds `a` */
+  const order = (list: CanvasElement[] = els()): string[] => {
+    if (list.some((e) => e.id === 'a')) return list.map((e) => e.id)
+    return list.flatMap((e) => (e.type === 'group' ? order(e.children) : []))
+  }
+
+  it('on a right-to-left page the left arrow moves a child later, the way the row runs', () => {
+    const words = (id: string, text: string, x: number) =>
+      createText({ id, text, x, y: 0, width: 150, height: 40 })
+    open(
+      [words('a', 'الرئيسية', 400), words('b', 'منتجاتنا', 200), words('c', 'اتصل بنا', 0)],
+      'site',
+    )
+    editor.select(['a', 'b', 'c'])
+    press('A', { shiftKey: true })
+    expect(order()).toEqual(['a', 'b', 'c'])
+    editor.select(['a'])
+    press('ArrowLeft')
+    release('ArrowLeft')
+    expect(order()).toEqual(['b', 'a', 'c'])
+    press('ArrowRight')
+    release('ArrowRight')
+    expect(order()).toEqual(['a', 'b', 'c'])
+    press('ArrowDown')
+    expect(order()).toEqual(['b', 'a', 'c'])
+  })
+
   it('an arrow moves a child of an auto layout frame later in it instead of nudging it', () => {
     open([box('a', 0, 0), box('b', 200, 0), box('c', 400, 0)], 'site')
     editor.select(['a', 'b', 'c'])
     press('A', { shiftKey: true })
-    /** the ids in the frame that holds `a` */
-    const order = (list: CanvasElement[] = els()): string[] => {
-      if (list.some((e) => e.id === 'a')) return list.map((e) => e.id)
-      return list.flatMap((e) => (e.type === 'group' ? order(e.children) : []))
-    }
     const top = els().map((e) => e.id)
     expect(order()).toEqual(['a', 'b', 'c'])
     editor.select(['a'])

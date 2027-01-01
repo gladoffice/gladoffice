@@ -18,6 +18,10 @@
     pages: 'page',
     replaceOff: vm.readMode || vm.isProtected ? 'locked' : vm.trackChanges ? 'tracked' : undefined,
     handOver: copiesPrompt() ? vm.askSendNow : undefined,
+    sample: () => {
+      const { doc } = vm.editor.state
+      return doc.textBetween(0, Math.min(doc.content.size, 5000), ' ', ' ')
+    },
     run: (choice, progress) => translateOpenDocument(vm, lang, choice, progress),
   }}
   prompt={(choice) =>

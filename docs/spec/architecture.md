@@ -677,8 +677,8 @@ characters, as Excel does with a repair message`.
     Without a decoder (no browser API, no local browser) the picture stays WebP and the
     CLI says so on stderr. Where a writer's own model holds only PNG, JPEG and GIF, the
     picture is converted as it comes in, with the same decoder: Docs Insert image, paste
-    and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
-    CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `addImage`,
+    and drop (`insertImageFromDataUrl`), Sheets Insert › Pictures, paste and drop
+    (`handleInsertPicture`), the Code editor's Word export of Markdown, and the CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `addImage`,
     Markdown images). A picture the Docs agent inserts (`insert_picture` and
     `insert_image`: the in-app agent, CLI `docs apply`, MCP `docs_apply`) that is wider or
     taller than twice its displayed size in pixels (96 per inch) is drawn at twice that
@@ -1279,7 +1279,8 @@ when the page finished loading before the call`). The desktop app registers none
       next use a download, the checked pieces still run (`packages/heavy-files/tests/download.test.ts`:
       `a verified download still runs when Cache Storage is full`).
       Speech to text's models (docs/spec/stt.md, 3) are listed there and kept the same way, their
-      content gzipped in the `stt` pack.
+      content gzipped in the `stt` pack; so are the offline translation's
+      (docs/spec/translate-offline.md), in the `translate` pack.
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.

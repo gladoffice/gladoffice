@@ -379,6 +379,9 @@ export default {
   action_web: 'เว็บไซต์ใหม่',
   description_web: 'ออกแบบเว็บไซต์และแอปมือถือ พร้อมเผยแพร่เว็บไซต์',
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',
+  label_content: 'Website content',
+  description_content:
+    'Write articles, change pictures, import Word files, publish to your website',
   label_movie: 'วิดีโอ',
   action_movie: 'วิดีโอใหม่',
   description_movie: 'วิดีโอแอนิเมชันและโมชันกราฟิก พร้อมไทม์ไลน์และเสียง',

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { EditorView } from '@tiptap/pm/view'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { columnResizingPluginKey } from '@tiptap/pm/tables'
+import { cellAround, columnResizingPluginKey, TableMap } from '@tiptap/pm/tables'
 import { MIN_TABLE_COLUMN_PX, setTableGridAtCell, tableGridAtCell } from './table-sizing'
 
 export const tableColumnDragKey = new PluginKey('docTableColumnDrag')
@@ -106,6 +106,42 @@ function restorePreview(preview: Preview): void {
   for (const col of createdCols) col.remove()
 }
 
+const isFloated = ({ tblFloat, tblFloatSuppressed }: Record<string, unknown>): boolean =>
+  !tblFloatSuppressed && (tblFloat === 'left' || tblFloat === 'right')
+
+const HANDLE_PX = 5
+
+/**
+ * prosemirror-tables takes the right edge of a cell for its column's end. In a right-to-left
+ * table the end is at the left, so there the border under the pointer is found here, and the
+ * library is kept from looking.
+ */
+function hoverColumnBorder(view: EditorView, event: MouseEvent): boolean {
+  const resize = columnResizingPluginKey.getState(view.state) as
+    { activeHandle: number; dragging: unknown } | undefined
+  const dom = (event.target as Element | null)?.closest?.('td, th')
+  if (!view.editable || !resize || resize.dragging || !dom) return false
+  // a nested table is one node of the outer cell: its borders are not the outer columns'
+  if (dom.closest('.doc-nested-table')) {
+    if (resize.activeHandle !== -1)
+      view.dispatch(view.state.tr.setMeta(columnResizingPluginKey, { setHandle: -1 }))
+    return true
+  }
+  const $cell = cellAround(view.state.doc.resolve(view.posAtDOM(dom, 0)))
+  if (!$cell?.node(-1).attrs.bidiVisual) return false
+  const { left, right } = dom.getBoundingClientRect()
+  let cell = $cell.pos
+  if (event.clientX - left > HANDLE_PX) {
+    if (right - event.clientX > HANDLE_PX) return false
+    const map = TableMap.get($cell.node(-1))
+    const index = map.map.indexOf(cell - $cell.start(-1))
+    cell = index % map.width ? $cell.start(-1) + map.map[index - 1] : -1
+  }
+  if (cell !== resize.activeHandle)
+    view.dispatch(view.state.tr.setMeta(columnResizingPluginKey, { setHandle: cell }))
+  return true
+}
+
 /**
  * Starts a Word-style border drag when prosemirror-tables has a live resize
  * handle. Runs before the library's own mousedown so its single-column preview
@@ -137,7 +173,13 @@ function startDrag(view: EditorView, event: MouseEvent): boolean {
   const screenPerModel = rect.width > 0 ? rect.width / startTotal : 1
   // CSS px per model px (CSS zoom leaves offsetWidth unscaled)
   const cssPerModel = table.offsetWidth > 0 ? table.offsetWidth / startTotal : 1
-  const rtl = getComputedStyle(table).direction === 'rtl'
+  const attrs = $cell.node(-1).attrs
+  const rtl = attrs.bidiVisual === true
+  const resizesTable = grid.col === start.length - 1
+  // its place is a left margin made for the old width, but it hangs from the right (tables.ts)
+  const hangsRight =
+    rtl && resizesTable && !['center', 'right'].includes(attrs.tblAlign) && !isFloated(attrs)
+  const startMargin = Number.parseFloat(getComputedStyle(table).marginLeft) || 0
   const startX = event.clientX
   const win = view.dom.ownerDocument.defaultView ?? window
   let current = start
@@ -149,6 +191,7 @@ function startDrag(view: EditorView, event: MouseEvent): boolean {
   const paint = (widths: number[]) => {
     const total = widths.reduce((sum, width) => sum + width, 0)
     paintPreview(preview, widths, total * cssPerModel)
+    if (hangsRight) table.style.marginLeft = `${startMargin + (startTotal - total) * cssPerModel}px`
   }
 
   const cleanup = () => {
@@ -168,7 +211,8 @@ function startDrag(view: EditorView, event: MouseEvent): boolean {
     cleanup()
     const changed = current.some((width, index) => Math.abs(width - start[index]) > 0.01)
     // the commit re-renders the table from the model (same grid as the preview)
-    if (!changed || !setTableGridAtCell(cellPos, current)(view.state, view.dispatch)) {
+    const commit = setTableGridAtCell(cellPos, current, resizesTable)
+    if (!changed || !commit(view.state, view.dispatch)) {
       restorePreview(preview)
     }
   }
@@ -200,6 +244,7 @@ export function tableColumnDrag(): Plugin {
     key: tableColumnDragKey,
     props: {
       handleDOMEvents: {
+        mousemove: hoverColumnBorder,
         mousedown: (view, event) => startDrag(view, event),
       },
     },

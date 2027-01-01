@@ -2272,6 +2272,8 @@ export const en = {
   'Remotion project (.zip)': 'Remotion project (.zip)',
   'React code to render with Remotion': 'React code to render with Remotion',
   // ── a website published (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'Publish…',
   'The desktop app can publish the website straight to Cloudflare.':
     'The desktop app can publish the website straight to Cloudflare.',
@@ -3562,6 +3564,8 @@ export const en = {
   'No problems found': 'No problems found',
   'The design could not be checked': 'The design could not be checked',
   Fix: 'Fix',
+  Error: 'Error',
+  Warning: 'Warning',
   'Text does not fit its box': 'Text does not fit its box',
   'Letters are too far apart': 'Letters are too far apart',
   'Text runs off the page': 'Text runs off the page',

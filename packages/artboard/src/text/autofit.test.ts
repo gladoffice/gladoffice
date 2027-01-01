@@ -45,6 +45,20 @@ describe('shrink autofit', () => {
     expect(nextShrinkStep(el, 40, 100)).toBeNull()
   })
 
+  it('a fitting stops at the first smaller step that fits', () => {
+    // three lines at full size, two from 92.5 % on
+    const height = (scale: number) => (scale === 1 ? 72 : 2 * 24 * scale)
+    let el = createText({ autoHeight: false, autofit: 'shrink', height: 54 })
+    let shrunk = false
+    for (let i = 0; i < 24; i++) {
+      const next = nextShrinkStep(el, height(el.fontScale ?? 1), 54, shrunk)
+      if (!next) break
+      shrunk ||= next.fontScale < (el.fontScale ?? 1)
+      el = { ...el, ...next }
+    }
+    expect(el.fontScale).toBe(0.925)
+  })
+
   it('shrink autofit keeps its scale in gladoffice, and a bad scale goes', () => {
     const doc = createDocument({ width: 800, height: 600 })
     doc.pages[0]!.elements.push(

@@ -14,6 +14,7 @@
     type SoundLayer,
     type SynthRecipe,
   } from '@gladoffice/music-core/sound-file'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
@@ -85,9 +86,10 @@
   }
 </script>
 
-<section class="au-layers" aria-label={c.t('soundLayers')}>
+<section class="au-layers" aria-label={c.t('soundLayers')} {@attach (node) => keepFocus(node)}>
   <h2>{c.t('soundLayers')}</h2>
-  <ul>
+  <!-- its items are groups of fields, which a list does not hold -->
+  <ul role="none">
     {#each sound.layers as layer, i (i)}
       <li role="group" aria-label={`${i + 1}. ${nameOf(layer.recipe)}`}>
         <span class="au-layer-name">{i + 1}. {nameOf(layer.recipe)}</span>

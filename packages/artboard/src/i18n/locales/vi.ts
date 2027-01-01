@@ -2151,6 +2151,8 @@ export default {
   'Remotion project (.zip)': 'Dự án Remotion (.zip)',
   'React code to render with Remotion': 'Mã React để kết xuất bằng Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'Xuất bản…',
   'The desktop app can publish the website straight to Cloudflare.':
     'Ứng dụng máy tính có thể xuất bản trang web thẳng lên Cloudflare.',
@@ -3475,6 +3477,8 @@ export default {
   'No problems found': 'Không phát hiện vấn đề',
   'The design could not be checked': 'Không thể kiểm tra thiết kế',
   Fix: 'Sửa',
+  Error: 'Lỗi',
+  Warning: 'Cảnh báo',
   'Text does not fit its box': 'Văn bản không vừa hộp',
   'Letters are too far apart': 'Khoảng cách giữa các chữ quá lớn',
   'Text runs off the page': 'Văn bản tràn ra ngoài trang',

@@ -19,7 +19,7 @@ import type {
   TextElement,
 } from '../types'
 import { connectionSites, connectorEnds, connectorPath, routeConnectors } from '../utils/connectors'
-import { doubleClick, firstChild, moveTargets } from '../utils/deep-select'
+import { clickTarget, doubleClick, firstChild, moveTargets } from '../utils/deep-select'
 import { createDocument } from '../utils/factory'
 import { OFFICE_THEME } from '../utils/theme'
 import { branchTarget } from '../components/canvas/flowMove.svelte'
@@ -241,6 +241,35 @@ describe('mind maps and flowcharts on a page', () => {
     ])
   })
 
+  it('Alt with the arrow away from the root moves a branch a level down, on either side', () => {
+    const key = (k: string) =>
+      diagramNode.key!(editor.selection[0]!, { key: k, altKey: true } as KeyboardEvent)
+    for (const [outline, first] of [
+      ['Plan\n  A\n    a\n    b\n  B\n    c\n    d', 'ArrowRight'],
+      ['الخطة\n  أ\n    ب\n    ت\n  ث\n    ج\n    ح', 'ArrowLeft'],
+    ] as const) {
+      editor.loadDoc(createDocument({ width: 1000, height: 800 }))
+      add('mind-map', outline)
+      const second = first === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft'
+      // n4 is under the first main branch, n7 under the one at the other side of the root
+      for (const [node, out] of [
+        ['n4', first],
+        ['n7', second],
+      ] as const) {
+        editor.select([text(node).id])
+        expect(shape(node).x < shape('n1').x).toBe(out === 'ArrowLeft')
+        const level = () => group().diagram!.nodes.find((n) => n.id === node)!.level
+        expect(key(out)).toBe(true)
+        expect(level()).toBe(3)
+        editor.undo()
+        editor.select([text(node).id])
+        expect(key(out === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft')).toBe(true)
+        expect(level()).toBe(1)
+        editor.undo()
+      }
+    }
+  })
+
   it('a branch is carried to another node by keyboard in one step', () => {
     add('mind-map', 'Root\n  A\n    a1\n  B\n  C')
     const steps = editor.past.length
@@ -290,6 +319,9 @@ describe('mind maps and flowcharts on a page', () => {
       kind: 'select',
       id: count,
     })
+    // one click is enough, where a click on a node selects the diagram
+    expect(clickTarget(editor.page, count, null)).toBe(count)
+    expect(clickTarget(editor.page, text('n2').id, null)).toBe(group().id)
     editor.select([count])
     expect(key({ key: 'x' })).toBe(true)
     expect(key({ key: 'Enter' })).toBe(true)

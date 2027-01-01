@@ -5,10 +5,12 @@ import { OpError } from '@gladoffice/platform/op-catalog'
 import { SHAPE_ID_NOTE } from '../data/shape-id-note'
 import { isShapeId, resolveShapeId } from '../data/shapes'
 import { LIMITS } from '../export/glad-limits'
+import { estimateTextHeight } from '../layout/cut'
 import { newImageSource } from '../media/slot'
 import { ELEMENT_ROLES, SECTION_KINDS, type ElementRole } from '../roles'
 import { NUMBER_STYLES } from '../text/list'
-import { setParagraphs, setPlainText } from '../text/runs'
+import { alignBox, setParagraphs, setPlainText, textParagraphs } from '../text/runs'
+import { turnTyped } from '../text/typed-direction'
 import { setAutofit } from '../components/canvas/textResize'
 import {
   NEUTRAL_FILTERS,
@@ -340,6 +342,8 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   if (set.src !== undefined && el.type === 'image') newImageSource(el)
   if (living !== undefined) setLiving(el, living as LivingField)
   if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
+  // as the toolbar: paragraphs aligned on their own follow
+  if (set.align !== undefined && el.type === 'text') alignBox(el, el.align)
   // an imported paragraph's own marker wins over the box's bullet colour: recolour it too
   const bulletColor = set.bulletColor
   if (typeof bulletColor === 'string' && el.type === 'text' && el.paragraphs?.some((p) => p.marker))
@@ -457,6 +461,14 @@ export function newElementOf(
     }
   }
   if (runs && el.type === 'text') setParagraphs(el, runs)
+  // Arabic and Hebrew stand as when typed on the canvas, unless the fields say how
+  if (el.type === 'text' && !plain.align && !runs?.some((p) => p.align || p.rtl !== undefined)) {
+    const typed = [...textParagraphs(el)]
+    if (turnTyped('', typed, el)) setParagraphs(el, typed)
+  }
+  // until the canvas measures it, layout and arrange ops take the stored height as the text's own
+  if (el.type === 'text' && plain.height === undefined && el.autoHeight !== false && !el.vertical)
+    el.height = estimateTextHeight(el, el.width)
   if (id !== undefined) el.id = id
   if (el.type === 'image' && el.src) newImageSource(el) // a video src: a video (video.md 11)
   const refused = living && writeLiving(el, living)

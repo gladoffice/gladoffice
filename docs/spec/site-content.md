@@ -34,10 +34,19 @@ the command 70. Files as articles (12): `import.ts` and `word.ts` 500, the scree
 
 ## 1. The screens
 
-**Where it is opened.** One entry, in the Publish dialog of a website for GitHub: **Edit articles…**,
-shown once the document was published as an Astro or a Hugo project (`site.publish.github.astro`, `hugo`), also right after
+**Where it is opened.** In the Publish dialog of a website for GitHub: **Edit articles…**, shown once the document was published as an Astro or a Hugo project (`site.publish.github.astro`, `hugo`), also right after
 publishing. And one address of its own, `#/content?repository=<owner/name>&branch=<name>`, which can be
-kept as a bookmark; without a repository it asks for one, and without a branch it is the repository's default one, whichever was open. No Home card, no menu entry.
+kept as a bookmark; without a repository it asks for one, and without a branch it is the repository's default one, whichever was open.
+
+Two more ways in (decision 2027-01-01):
+
+- **Home's page card "Website content"**, directly after Website & App, only while `knownSites()`
+  (`@gladoffice/platform/known-sites`) is not empty: a website was opened here, or published as an Astro or
+  Hugo project, on this device. With one such website it opens that website's list, with more
+  "Your websites" ([shell.md](shell.md), Website content card).
+- **Connect a website…** in the website editor, for a website that was not made here: in its File menu,
+  its top bar and on an empty page ([editors/website-app.md](editors/website-app.md)), each to the address
+  without a repository.
 
 It is a page of the shell in Home's place, as Batch convert is, loaded on first use
 (`apps/web/src/content/`). It has four views, each with its own address, so the browser's Back returns to the
@@ -53,7 +62,21 @@ step of a view.
 
 **A. Your websites.** Without a repository in the address. First the websites that were opened or published on
 this device: name, address or `owner/name`, when it was opened; a click opens one. "Add a website" unfolds
-three numbered steps; on a new device they are there at once under "Edit your website".
+two choices, each with a sentence, and what belongs to the chosen one; on a new device they are there at once
+under "Edit your website". An address with a repository shows no choice, only the steps.
+
+- **"I have a website"** (chosen at first): the three numbered steps below. With `.pages.yml` the website opens,
+  without one its articles are looked for and proposed (11). The sentence says which websites it works with.
+- **"New website"** (decision 2027-01-01): Astro (chosen at first, marked as recommended) or Hugo, then "Choose a
+  template", the template gallery with every website template and no app design
+  (`#/templates?category=website&project=astro`), or "Start blank" (`#/new/site?project=astro`). Either
+  opens in the website editor as always, with Article & text pages and List pages on and the project chosen in
+  `site.publish.github`, whose `repository` is empty until the first Publish; so Publish as proposes it
+  ([publish-site.md](publish-site.md), 7). Once it is published, "Edit articles…" and the Home card are there. No
+  second way to publish, and the person makes the repository at GitHub. Test: `a website is connected with the
+steps, or made from a template or blank with its project` (`apps/web/tests/components/content-new-site.test.ts`).
+
+The steps of "I have a website":
 
 1. "Get a token from GitHub": what a token is, in one sentence, and "Open GitHub", which opens GitHub's page
    with the name, the validity and Contents, Read and write, filled in (`name`, `expires_in`, `contents`,

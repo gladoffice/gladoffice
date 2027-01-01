@@ -2146,6 +2146,8 @@ export default {
   'Remotion project (.zip)': 'Remotionプロジェクト（.zip）',
   'React code to render with Remotion': 'RemotionでレンダリングするReactコード',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': '公開…',
   'The desktop app can publish the website straight to Cloudflare.':
     'デスクトップアプリでは、ウェブサイトをCloudflareに直接公開できます。',
@@ -3472,6 +3474,8 @@ export default {
   'No problems found': '問題は見つかりませんでした',
   'The design could not be checked': 'デザインをチェックできませんでした',
   Fix: '修正',
+  Error: 'エラー',
+  Warning: '警告',
   'Text does not fit its box': 'テキストがボックスに収まらない',
   'Letters are too far apart': '文字間隔が広すぎる',
   'Text runs off the page': 'テキストがページからはみ出している',

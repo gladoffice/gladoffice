@@ -495,7 +495,6 @@ export {
   homePageCards,
   type HomeCardEntry,
   type HomePageId,
-  type ShellPageId,
   type NewFormat,
 } from './home-cards.ts'
 

@@ -2181,6 +2181,8 @@ export default {
   'Remotion project (.zip)': 'Remotion-project (.zip)',
   'React code to render with Remotion': 'React-code om te renderen met Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Connect a website…': 'Connect a website…',
+  'Connect an existing website…': 'Connect an existing website…',
   'Publish…': 'Publiceren…',
   'The desktop app can publish the website straight to Cloudflare.':
     'De desktop-app kan de website rechtstreeks naar Cloudflare publiceren.',
@@ -3516,6 +3518,8 @@ export default {
   'No problems found': 'Geen problemen gevonden',
   'The design could not be checked': 'Het ontwerp kon niet worden gecontroleerd',
   Fix: 'Los op',
+  Error: 'Fout',
+  Warning: 'Waarschuwing',
   'Text does not fit its box': 'Tekst past niet in het tekstvak',
   'Letters are too far apart': 'Letterafstand is te groot',
   'Text runs off the page': 'Tekst valt buiten de pagina',

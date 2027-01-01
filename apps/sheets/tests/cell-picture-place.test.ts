@@ -8,6 +8,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { attachmentImagePaths } from '../src/renderer/ai/attachment-images'
 import { placeInCell, placeOverCells } from '../src/renderer/cell-picture-actions'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
+import { t } from '../src/renderer/i18n/locale'
+import { applyShapeEdit } from '../src/renderer/visual-edit-sync'
 import { ImageVisual } from '../src/renderer/WorkbookVisuals'
 import { holdsCellPictures, loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import { trickyBook } from './helpers/formula-book'
@@ -148,6 +150,24 @@ describe('a picture placed in a cell', () => {
     // one that cannot go leaves the cell alone
     expect(b.place(2, 1, () => false)).toBe(false)
     expect(b.pictures()).toEqual([[1, 1]])
+  }, 60_000)
+
+  it('is not reported as deleted when it goes from over the cells into one', async () => {
+    const b = await opened()
+    const frame = { id: 'pic', sheetId: b.sheetId, kind: 'image', mediaDataUrl: RED }
+    b.state().editJournal.visualAdds.push(frame as never)
+    const setMessage = vi.fn()
+    const context = {
+      univerRef: { current: b.runtime },
+      lazyWorkbookRef: { current: b.state() },
+      setMessage,
+      setPendingEdits() {},
+      refreshLazyVisuals() {},
+    }
+    const intoCell = { sheetId: b.sheetId, row: 1, column: 1, url: RED }
+    expect(applyShapeEdit(context as never, 'pic', { intoCell })).toBe(true)
+    expect(b.pictures()).toEqual([[1, 1]])
+    expect(setMessage.mock.lastCall).toEqual([t('appPictureInserted')])
   }, 60_000)
 
   it('ends with another content and keeps to a change of format', async () => {

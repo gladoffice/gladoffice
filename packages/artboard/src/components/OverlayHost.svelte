@@ -131,7 +131,7 @@
     gap: 1.5rem;
     border-radius: 5px;
     padding: 7px 10px;
-    text-align: left;
+    text-align: start;
     font-size: 13px;
     line-height: normal;
     color: var(--color-ink-800);

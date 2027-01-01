@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Docs in an Arabic or Hebrew interface (docs/spec/shell.md, Right to left). Loaded after
+   styles.css, whose rules these adjust. */
+
+/* the letters inside an icon are placed from the left */
+.ribbon svg {
+  direction: ltr;
+}
+
+/* a combobox and its caret are one box: square where they meet */
+.rb-font-size,
+.rb-font-family {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.rb-caret.rb-combo-caret {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+/* as .editor-scroll: the text boxes are placed from the left margin in every language */
+.pv-page {
+  direction: ltr;
+}

@@ -4,6 +4,19 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: 'Terjemah dokumen',
   language: 'Terjemah ke',
+  by: 'Terjemah dengan',
+  ai: 'AI',
+  device: 'Peranti ini',
+  from: 'Terjemah daripada',
+  deviceHint:
+    'Terjemahan berfungsi di luar talian dan teks kekal pada peranti ini. AI selalunya menghasilkan terjemahan yang lebih baik.',
+  downloadFirst: 'Pada penggunaan pertama, {size} MB data akan dimuat turun.',
+  downloading: 'Sedang memuat turun: {done} daripada {total} MB',
+  downloadFailed: 'Fail bahasa tidak dapat dimuat turun. Semak sambungan dan cuba lagi.',
+  choose:
+    'Pilih kedua-dua bahasa. Peranti ini hanya boleh menterjemah antara bahasa yang tersenarai.',
+  noRoute: 'Peranti ini tidak menyokong terjemahan antara dua bahasa ini.',
+  missing: 'Terjemahan pada peranti tidak tersedia di sini.',
   result: 'Hasil',
   copy: 'Salinan baharu',
   copyHint: 'Dokumen yang terbuka kekal tidak berubah.',

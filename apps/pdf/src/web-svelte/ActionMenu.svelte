@@ -206,7 +206,7 @@
     min-height: 29px;
     border-radius: 5px;
     padding: 7px 10px;
-    text-align: left;
+    text-align: start;
     font-size: 13px;
     line-height: 15px;
     outline-style: none;

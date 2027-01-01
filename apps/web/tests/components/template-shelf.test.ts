@@ -227,6 +227,49 @@ it('the gallery closes back to where it was opened after Back and Forward', asyn
   expect(location.hash).toBe('#/home')
 })
 
+it("a new website's project stays through a preview, its links and a reload", async () => {
+  for (const observer of ['IntersectionObserver', 'ResizeObserver'])
+    vi.stubGlobal(
+      observer,
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '')
+  }
+  const { ui } = await import('../../src/lib/ui.svelte')
+  const { readHashRoute, templateRoute } = await import('../../src/file-kind')
+  const show = (hash: string) => {
+    history.replaceState(null, '', hash)
+    ui.templateLink = templateRoute(readHashRoute(hash))
+    const target = document.createElement('div')
+    document.body.append(target)
+    component = mount(TemplateShelf, { target })
+    return target
+  }
+  const links = (target: HTMLElement) =>
+    vi.waitFor(() => {
+      const all = [...target.querySelectorAll('.backdrop a[href^="#/templates?"]')]
+      expect(all.length).toBeGreaterThan(0)
+      return all.map((each) => each.getAttribute('href'))
+    }, 20_000)
+
+  const gallery = show('#/templates?category=website&project=hugo')
+  const card = await vi.waitFor(() => {
+    const first = gallery.querySelector<HTMLElement>('#template-gallery a[href^="#/templates/"]')
+    expect(first).toBeTruthy()
+    return first!
+  }, 20_000)
+  card.click()
+  for (const href of await links(gallery)) expect(href).toContain('project=hugo')
+  await vi.waitFor(() => expect(location.hash).toMatch(/^#\/templates\/[^?]+\?project=hugo$/))
+  await unmount(component!)
+  for (const href of await links(show(location.hash))) expect(href).toContain('project=hugo')
+}, 60_000)
+
 it("each Home category chip is a link to its category's address", async () => {
   vi.stubGlobal(
     'IntersectionObserver',

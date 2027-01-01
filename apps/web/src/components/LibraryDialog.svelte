@@ -186,6 +186,7 @@
    * now (its ticket), not when the dialog's `close` event comes later; Escape does the same
    * in `cancel`
    */
+  // closed while it is still on the page: one that is taken away open gives no focus back
   function close() {
     libraryClosed()
     dialog?.close()
@@ -241,7 +242,7 @@
   data-library={view?.library}
   aria-label={view ? names[view.library]() : undefined}
   bind:this={dialog}
-  oncancel={libraryClosed}
+  oncancel={close}
   onclose={libraryClosed}
   onclick={(event) => {
     if (outside(event)) close()

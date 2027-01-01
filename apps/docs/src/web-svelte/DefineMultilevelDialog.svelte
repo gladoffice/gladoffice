@@ -83,7 +83,7 @@
             role="option"
             aria-selected={active === i}
             class:selected={active === i}
-            style:padding-left={`${8 + i * 10}px`}
+            style:padding-inline-start={`${8 + i * 10}px`}
             onclick={() => {
               active = i
             }}

@@ -155,10 +155,12 @@
         "collection": "value",
         "dry-run": "switch",
         "message": "value",
+        "publish": "switch",
+        "replace": "switch",
         "search": "value",
         "values": "value"
       },
-      "usage": "content list <owner/name> [--collection <name>] [--search <words>] | read <owner/name> <path> | write <owner/name> [<path>] --values <file|-> [--collection <name>] [--base <sha>] [--message <text>] [--dry-run] | init <owner/name> [--collection <name>,…] [--message <text>] [--dry-run]   (all: [--branch <name>]; token: GITHUB_TOKEN)"
+      "usage": "content list <owner/name> [--collection <name>] [--search <words>] | read <owner/name> <path> | write <owner/name> [<path>] --values <file|-> [--collection <name>] [--base <sha>] [--message <text>] [--dry-run] | add <owner/name> <files…> [--collection <name>] [--values <file|->] [--publish] [--replace] [--message <text>] [--dry-run] | init <owner/name> [--collection <name>,…] [--message <text>] [--dry-run]   (all: [--branch <name>]; token: GITHUB_TOKEN)"
     },
     "convert": {
       "options": {
@@ -739,6 +741,15 @@
         "traditional": "switch"
       },
       "usage": "transcribe <media> [--out file.srt|vtt|ass|txt|json] [--format srt|vtt|ass|txt|json] [--lang auto|en|zh|…] [--model base|small] [--traditional] [--force]"
+    },
+    "translate": {
+      "options": {
+        "force": "switch",
+        "from": "value",
+        "out": "value",
+        "to": "value"
+      },
+      "usage": "translate <file.docx|xlsx|xlsm|pptx|glad> --to <language> [--from <language>] [--out <file>] [--force]"
     },
     "tts": {
       "options": {
@@ -33464,6 +33475,10 @@
           }
         },
         "group": "path"
+      },
+      "recordScript": {
+        "fields": {},
+        "group": "document"
       },
       "releaseClip": {
         "fields": {

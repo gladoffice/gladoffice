@@ -122,12 +122,16 @@ export function remapCtaBar(page: Page, ids: Map<string, string>): void {
 }
 
 /**
- * Connector ends and effects synced or linked to, or started by a click on, an element that got a new id follow it (`ids`: old id → new
+ * Connector ends, a SmartArt's parts and effects synced or linked to, or started by a click on, an element that got a new id follow it (`ids`: old id → new
  * id), in place; one outside `ids` stays (docs/spec/motion.md, 9.7 Sync;
  * custom-motion-extras.md, 12.10)
  */
 export function remapSync(els: CanvasElement[], ids: Map<string, string>): void {
   visit(els, (el) => {
+    if (el.type === 'group' && el.diagramParts)
+      el.diagramParts = Object.fromEntries(
+        Object.entries(el.diagramParts).map(([child, node]) => [ids.get(child) ?? child, node]),
+      )
     if (el.type === 'line' && el.connector)
       for (const end of [el.connector.start, el.connector.end])
         if (end) end.id = ids.get(end.id) ?? end.id

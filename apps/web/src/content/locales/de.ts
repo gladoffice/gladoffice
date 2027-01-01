@@ -141,6 +141,20 @@ export default {
   editSiteAbout:
     'Hier schreiben Sie Artikel und tauschen Bilder aus. Wenn Sie veröffentlichen, aktualisiert sich Ihre Website von selbst.',
   addSite: 'Website hinzufügen',
+  howToAdd: 'How to add a website',
+  haveSite: 'I have a website',
+  haveSiteAbout:
+    'Works with Astro, Hugo, Jekyll and other websites made of Markdown files. GladOffice sets up what is missing.',
+  newSite: 'New website',
+  newSiteAbout: 'Start from a template or from a blank page.',
+  builtWith: 'Program that builds the website',
+  recommended: 'Recommended',
+  astroAbout: 'Suits almost every website and is easy to extend later.',
+  hugoAbout: 'Builds very fast, even with thousands of articles.',
+  chooseTemplate: 'Choose a template',
+  blankSite: 'Start blank',
+  newSiteNext:
+    'When the design is ready, publish it from the editor. Then you can write its articles here.',
   stepSignIn: 'Mit GitHub verbinden',
   signInAbout: 'GitHub bewahrt die Dateien Ihrer Website auf.',
   stepToken: 'Token bei GitHub holen',

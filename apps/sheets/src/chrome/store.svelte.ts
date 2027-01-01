@@ -29,6 +29,7 @@ export class SheetsChrome {
   readonly t: Translate = $derived(translator(this.lang))
   readonly context: RibbonContext = $derived({
     lang: this.lang,
+    aiAvailable: this.aiAvailable,
     s: this.snapshot,
     t: this.t,
     colors: this.colors,

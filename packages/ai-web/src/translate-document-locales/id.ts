@@ -4,6 +4,18 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: 'Terjemahkan dokumen',
   language: 'Terjemahkan ke',
+  by: 'Terjemahkan dengan',
+  ai: 'AI',
+  device: 'Perangkat ini',
+  from: 'Terjemahkan dari',
+  deviceHint:
+    'Bisa menerjemahkan tanpa koneksi internet. Teks tetap di perangkat ini. AI sering menghasilkan terjemahan yang lebih baik.',
+  downloadFirst: 'Saat pertama kali digunakan, {size} MB data akan diunduh.',
+  downloading: 'Mengunduh: {done} dari {total} MB',
+  downloadFailed: 'File bahasa tidak dapat diunduh. Periksa koneksi lalu coba lagi.',
+  choose: 'Pilih kedua bahasa. Perangkat ini hanya dapat menerjemahkan antarbahasa dalam daftar.',
+  noRoute: 'Perangkat ini tidak mendukung penerjemahan antara kedua bahasa tersebut.',
+  missing: 'Fitur terjemahan di perangkat tidak tersedia di sini.',
   result: 'Hasil',
   copy: 'Salinan baru',
   copyHint: 'Dokumen yang terbuka tidak berubah.',

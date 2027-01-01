@@ -27,7 +27,7 @@ import type {
 } from '../types'
 import { uid } from '../utils/id'
 import { createImage, createLine, createShape, createText } from '../utils/factory'
-import { directed, replaceRange, setParagraphs, textParagraphs } from '../text/runs'
+import { directed, mirrored, replaceRange, setParagraphs, textParagraphs } from '../text/runs'
 import { safeImageSrc } from '../export/safe-image-src'
 import type { DiagramGroup } from './find'
 import { graphChildren, OFFICE_LOOK, written, type GraphLook } from './graph'
@@ -102,11 +102,9 @@ function retext(el: TextElement, text: string): void {
   replaceRange(el, start, was.length - end, text.slice(start, text.length - end))
 }
 
-const SWAPPED = { left: 'right', right: 'left' } as const
-
 /** gives a kept box its new text's direction; `turned`: the diagram runs the other way now */
 function redirect(el: TextElement, turned: boolean): void {
-  if (turned && el.align in SWAPPED) el.align = SWAPPED[el.align as keyof typeof SWAPPED]
+  if (turned) el.align = mirrored(el.align)
   // a text without letters says nothing: it stays as it was
   if (!firstStrongDir(el.text)) return
   const now = textParagraphs(el)

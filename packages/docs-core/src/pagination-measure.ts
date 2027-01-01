@@ -110,11 +110,17 @@ export function measureBlocks(
     // floating-anchor boxes: absolute children of a zero-height wrapper; record
     // shift-neutral virtual positions so pages can be extended to contain them
     let wrapFloatBottom: number | undefined
-    if (el.matches('.doc-protected-floating:not(.doc-vert-block[data-band]), .doc-img-float')) {
+    if (
+      el.matches(
+        '.doc-protected-floating:not(.doc-vert-block[data-band]), .doc-img-float, .doc-anchor-origin',
+      )
+    ) {
       const anchorTop = (rect.top - origin - gapAccum) / zoomFactor
       const pinned = el.classList.contains('doc-protected-pagepinned')
       for (const box of Array.from(
-        el.querySelectorAll(':scope > .doc-textbox, :scope > .doc-img-wrap'),
+        el.querySelectorAll(
+          ':scope > .doc-textbox, :scope > .doc-img-wrap, :scope .doc-box-in-text--over > .doc-textbox',
+        ),
       )) {
         const b = (box as HTMLElement).getBoundingClientRect()
         if (b.height <= 0) continue
@@ -321,6 +327,10 @@ export function measureBlocks(
           }
         : {}),
       ...(emptyPara ? { emptyPara: true } : {}),
+      // a cut would leave the lines above it without the box they run round (docs-page-pieces.md)
+      ...(el.querySelector('.doc-box-in-text--side, .doc-box-in-text--band')
+        ? { keepLines: true }
+        : {}),
       ...(fixedWidth
         ? { fixedWidthPx: rect.width / zoomFactor }
         : { widthPx: rect.width / zoomFactor }),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // PowerPoint's presets on text: played letter by letter, and those that change the look of
 // the letters (docs/spec/pptx-mapping.md, Animation presets, Letters and Text styles).
-import type { CanvasElement } from '@gladoffice/artboard/model'
+import { textInShape, type CanvasElement } from '@gladoffice/artboard/model'
 import type { EffectContext } from '@gladoffice/artboard/animation/registry'
 import { animatedSegments } from '@gladoffice/artboard/animation/segment'
 import { textOf } from '@gladoffice/artboard/animation/timeline-compile'
@@ -16,38 +16,45 @@ export const styling = ({ behaviors }: AnimEffectProgram) =>
 export const inLine = (program: AnimEffectProgram) =>
   styling(program) || tinting(program).length > 0
 
+/** whether a letter turns, slants or changes its size, which it does about itself */
+const turning = ({ behaviors }: AnimEffectProgram) =>
+  behaviors.some(
+    (b) =>
+      ['rot', 'scale'].includes(b.type) ||
+      ((b.type === 'anim' || b.type === 'animBy') && b.attr !== 'x' && b.attr !== 'y'),
+  )
+
 /**
- * ms from one letter of a text to the next; undefined: the text plays whole. A preset set
- * otherwise than the gallery's (`#`) does not say its wait.
+ * ms from one letter of a text to the next, 0 when they play together; undefined: the text plays
+ * whole. A preset set otherwise than the gallery's (`#`) does not say its wait.
  */
 export function letterWait(
   program: AnimEffectProgram,
   key: string,
   duration: number,
 ): number | undefined {
-  const step = key.includes('#') ? 0 : (program.build?.stepMs ?? 0)
-  if (!step && !styling(program)) return undefined
+  const build = key.includes('#') ? undefined : program.build
+  const step = build?.stepMs ?? 0
+  if (!step && !styling(program) && !(build && turning(program))) return undefined
   return program.durMs ? (step * duration) / program.durMs : step
 }
 
-export const letterCount = (text: string | undefined) =>
-  animatedSegments(text ?? '', 'grapheme').length
+export const letterCount = (text: string | undefined, by = 'grapheme') =>
+  animatedSegments(text ?? '', by).length
 
-/** ms from the start of the first letter to that of the last */
-export const lettersWait = (wait: number | undefined, text: string | undefined) =>
-  (wait ?? 0) * Math.max(0, letterCount(text) - 1)
+/** ms from the start of the first letter (or word) to that of the last */
+export const lettersWait = (wait: number | undefined, text: string | undefined, by?: string) =>
+  (wait ?? 0) * Math.max(0, letterCount(text, by) - 1)
 
-/**
- * ms the letters of an element's text, or of one paragraph, wait for one another. A shape with
- * text is a group: its text plays by letters where only their look changes, else it moves whole.
- */
+/** ms the letters of an element's text, or of one paragraph, wait for one another */
 export function textWait(
   el: CanvasElement,
   program: AnimEffectProgram,
   wait: number | undefined,
   paragraph?: number,
 ): number {
-  const texts = el.type !== 'group' ? [el] : inLine(program) ? el.children : []
+  const inside = el.type === 'group' && (inLine(program) || textInShape(el))
+  const texts = el.type !== 'group' ? [el] : inside ? el.children : []
   return Math.max(
     0,
     ...texts.map((t) =>

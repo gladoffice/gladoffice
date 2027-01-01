@@ -138,6 +138,20 @@ export default {
   editSiteAbout:
     'Tulis artikel dan ganti gambar di sini. Saat Anda memublikasikan, situs web diperbarui dengan sendirinya.',
   addSite: 'Tambah situs web',
+  howToAdd: 'How to add a website',
+  haveSite: 'I have a website',
+  haveSiteAbout:
+    'Works with Astro, Hugo, Jekyll and other websites made of Markdown files. GladOffice sets up what is missing.',
+  newSite: 'New website',
+  newSiteAbout: 'Start from a template or from a blank page.',
+  builtWith: 'Program that builds the website',
+  recommended: 'Recommended',
+  astroAbout: 'Suits almost every website and is easy to extend later.',
+  hugoAbout: 'Builds very fast, even with thousands of articles.',
+  chooseTemplate: 'Choose a template',
+  blankSite: 'Start blank',
+  newSiteNext:
+    'When the design is ready, publish it from the editor. Then you can write its articles here.',
   stepSignIn: 'Hubungkan ke GitHub',
   signInAbout: 'GitHub menyimpan file situs web Anda.',
   stepToken: 'Dapatkan token dari GitHub',

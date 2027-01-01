@@ -723,6 +723,19 @@ it('Docs Svelte Insert navigates the table grid by keyboard and returns from men
   expect(view.target.querySelector('.table-picker-title')!.textContent).toBe(
     translate('en', 'ribbonTableSize', { r: 2, c: 1 }),
   )
+  // in a right-to-left language the grid runs to the left
+  view.props.lang = 'ar'
+  await tick()
+  for (const [key, at] of [
+    ['ArrowLeft', 11],
+    ['ArrowRight', 10],
+  ] as const) {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+    await tick()
+    expect(document.activeElement).toBe(cells[at])
+  }
   cells[10]!.click()
   await tick()
   expect(view.props.onTableInserted).toHaveBeenCalledOnce()

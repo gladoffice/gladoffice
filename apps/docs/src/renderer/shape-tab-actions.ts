@@ -12,6 +12,7 @@ import {
   sendToBack,
   setFloatingWrap,
 } from '@gladoffice/docs-core/editor/floating-z-order'
+import { setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
 import { setSelectionAlign } from '@gladoffice/docs-core/editor/direction'
 import type { RibbonFormatState } from './components/ribbon-format-state'
 import { WRAP_OPTIONS } from './wrap-options'
@@ -74,7 +75,6 @@ export function createShapeTabActions(context: () => ShapeTabProps) {
           owner.state.doc === state.doc &&
           owner.state.selection.eq(selection) &&
           selection instanceof NodeSelection &&
-          selection.node.type.name === 'docProtected' &&
           Array.isArray(selection.node.attrs.textboxes) &&
           selection.node.attrs.textboxes.length > 0 &&
           getActiveSubEditor() === sub &&
@@ -95,10 +95,12 @@ export function createShapeTabActions(context: () => ShapeTabProps) {
     const boxes = selection.node.attrs.textboxes as TextboxDisplay[]
     const next = edit(boxes[0])
     if (JSON.stringify(next) === JSON.stringify(boxes[0])) return false
-    const transaction = closeHistory(owner.state.tr).setNodeMarkup(selection.from, undefined, {
-      ...selection.node.attrs,
-      textboxes: [next, ...boxes.slice(1)],
-    })
+    const transaction = setPictureAttrs(
+      closeHistory(owner.state.tr),
+      selection.from,
+      selection.node,
+      { textboxes: [next, ...boxes.slice(1)] },
+    )
     owner.view.dispatch(transaction)
     const current = context()
     if (

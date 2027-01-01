@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import { installCellImages } from '../src/renderer/WorkbookVisuals'
 import type { createUniver } from '../src/renderer/create-univer'
 
 describe('in-cell picture placement', () => {
-  it('uses each host cell or its merged range, including repeated media', () => {
+  it('uses each host cell or its merged range, and leaves the clicks on a picture to its cell', () => {
     const merged = { startRow: 3, endRow: 4, startColumn: 0, endColumn: 2 }
     const placements: unknown[] = []
     const worksheet = {
@@ -20,10 +22,13 @@ describe('in-cell picture placement', () => {
       }),
       addFloatDomToRange: (range: unknown) => {
         placements.push(range)
-        return { dispose() {} }
+        return { id: String(placements.length), dispose() {} }
       },
     }
+    const rects = new Map(['1', '2', '3'].map((id) => [id, { evented: true }]))
+    const layers = { getFloatDomInfo: (id: string) => ({ rect: rects.get(id) }) }
     const runtime = {
+      univer: { __getInjector: () => ({ get: () => layers }) },
       univerAPI: {
         getActiveWorkbook: () => ({ getSheetBySheetId: () => worksheet }),
         registerComponent: () => ({ dispose() {} }),
@@ -45,5 +50,7 @@ describe('in-cell picture placement', () => {
       { startRow: 1, endRow: 1, startColumn: 2, endColumn: 2 },
       merged,
     ])
+    // leaves the clicks on a picture to its cell
+    expect([...rects.values()].some((rect) => rect.evented)).toBe(false)
   })
 })

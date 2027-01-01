@@ -4,6 +4,18 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: 'Document vertalen',
   language: 'Vertalen naar',
+  by: 'Vertalen met',
+  ai: 'AI',
+  device: 'Dit apparaat',
+  from: 'Vertalen vanuit',
+  deviceHint: 'Werkt offline en de tekst blijft op dit apparaat. AI vertaalt vaak beter.',
+  downloadFirst: 'Bij het eerste gebruik wordt {size} MB gedownload.',
+  downloading: 'Downloaden: {done} van {total} MB',
+  downloadFailed:
+    'De taalbestanden konden niet worden gedownload. Controleer je verbinding en probeer het opnieuw.',
+  choose: 'Kies beide talen. Dit apparaat vertaalt alleen tussen talen in de lijst.',
+  noRoute: 'Dit apparaat kan niet tussen deze twee talen vertalen.',
+  missing: 'Vertalen op dit apparaat is hier niet beschikbaar.',
   result: 'Resultaat',
   copy: 'Nieuwe kopie',
   copyHint: 'Het geopende document blijft ongewijzigd.',

@@ -34,6 +34,7 @@ import { stepFont, toggleText } from './toolbar/textStyle'
 import { resolveKind } from '../export/html/kind'
 import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
+import { isRtlDocument } from '../layout/direction'
 import { addAutoLayoutToSelection, moveInLayout, selectedInAutoLayout } from './responsive/actions'
 import { t } from '../i18n'
 import { annotate } from '@gladoffice/annotate/state'
@@ -347,7 +348,8 @@ export function bindShortcuts(
       const inside = ARROWS.includes(e.key) ? selectedInAutoLayout() : null
       if (inside) {
         e.preventDefault()
-        moveInLayout(inside, e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1)
+        const back = isRtlDocument(editor.doc) ? 'ArrowRight' : 'ArrowLeft'
+        moveInLayout(inside, e.key === back || e.key === 'ArrowUp' ? -1 : 1)
         return
       }
     }

@@ -122,6 +122,8 @@
     align-items: center;
     gap: 4px;
     padding: 6px 4px;
+    border: 0;
+    background: none;
     border-radius: var(--radius-sm);
     font-size: 12px;
     line-height: 1.2;

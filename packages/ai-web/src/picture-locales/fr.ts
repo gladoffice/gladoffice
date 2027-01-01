@@ -18,6 +18,7 @@ export default {
   generate: 'Générer',
   cancel: 'Annuler',
   close: 'Fermer',
+  started: 'Génération de l’image…',
   working:
     'Génération de l’image… {seconds} s. {provider} peut vous facturer même si vous annulez.',
   refused:

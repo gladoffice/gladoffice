@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readLocalPref } from '@gladoffice/platform/local-pref'
-import { homePageCards, type HomePageId, type ShellPageId } from '../shell-registry'
+import { pageCards } from '../page-cards'
+import { homePageCards, type HomePageId } from '../shell-registry'
 import { hashOverlay } from './hash-overlay'
 import { historyStep } from './history-queue'
 import { openAgentDock } from './agent-dock.svelte'
@@ -25,10 +26,10 @@ export const ui = $state<{
   /** the tab whose name is a field now (docs/spec/shell.md, Header › Tabs › Names) */
   renaming: string | undefined
   /**
-   * the page shown in Home's place, a page card's (docs/spec/shell.md, Batch convert page) or
-   * the content of a website (docs/spec/site-content.md, 1), and the query of the address that opened it
+   * the page card's page shown in Home's place (docs/spec/shell.md, Batch convert page), and the
+   * query of the address that opened it
    */
-  page: ShellPageId | undefined
+  page: HomePageId | undefined
   pageQuery: string
   /** the tab whose Version history is open (docs/spec/version-history.md) */
   versionHistory: string | undefined
@@ -49,17 +50,16 @@ export const ui = $state<{
 })
 
 /** the page a hash route names (`viewers`, `convert?to=pdf`, `content?…`), if any */
-export function homePageRoute(route: string): ShellPageId | undefined {
+export function homePageRoute(route: string): HomePageId | undefined {
   const name = route.split('?')[0]
-  if (name === 'content') return name
   return homePageCards.find((card) => card.id === name)?.id
 }
 
 /** A page card: its page in Home's place, with its own history entry. */
 export function openHomePage(id: HomePageId): void {
+  const route = pageCards().find((card) => card.id === id)!.href
   ui.page = id
-  ui.pageQuery = ''
-  const route = homePageCards.find((card) => card.id === id)!.route
+  ui.pageQuery = route.split('?')[1] ?? ''
   void historyStep(() => {
     if (location.hash !== route) history.pushState(null, '', route)
   })

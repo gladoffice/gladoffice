@@ -19,6 +19,8 @@ import {
   chartPlotWidth,
   chartTitleRowPx,
 } from '../protected-render/chart'
+import { withWrapFields } from '../floating-z-order'
+import { isBoxInText, setPictureAttrs } from '../run-picture'
 import { isStraightLineKind } from '../shape-svg'
 import { PERSISTABLE_IMAGE_URL } from '../sanitize-markdown-html'
 
@@ -231,18 +233,13 @@ export function imageResizePlugin(): Plugin {
         mousedown: (view, event) => {
           const target = event.target as HTMLElement
           if (target.classList?.contains('box-resize-handle')) {
-            const boxWrapper = target.closest('.doc-protected') as HTMLElement | null
+            const boxWrapper = target.closest<HTMLElement>(OBJECT)
             const isChart = !!boxWrapper?.classList.contains('doc-protected-chart')
             const boxEl = boxWrapper?.querySelector(
               isChart ? '.doc-chart-canvas svg' : '.doc-textbox',
             ) as HTMLElement | null
             if (!boxWrapper || !boxEl) return false
-            let boxPos = -1
-            view.state.doc.descendants((node, p) => {
-              if (boxPos !== -1) return false
-              if (node.type.name === 'docProtected' && view.nodeDOM(p) === boxWrapper) boxPos = p
-              return boxPos === -1
-            })
+            const boxPos = objectPos(view, boxWrapper)
             if (boxPos === -1) return false
             const attrs = view.state.doc.nodeAt(boxPos)?.attrs
             const boxes = attrs?.textboxes as TextboxDisplay[] | null
@@ -310,12 +307,7 @@ export function imageResizePlugin(): Plugin {
                     heightPx: Math.round(h),
                     minHeightPx: Math.round(h),
                   }
-              view.dispatch(
-                view.state.tr.setNodeMarkup(boxPos, undefined, {
-                  ...node.attrs,
-                  textboxes: [next],
-                }),
-              )
+              view.dispatch(setPictureAttrs(view.state.tr, boxPos, node, { textboxes: [next] }))
             }
             window.addEventListener('mousemove', onMove)
             window.addEventListener('mouseup', onUp)
@@ -514,6 +506,19 @@ export function findFloatImageAt(x: number, y: number): HTMLElement | null {
   return null
 }
 
+/** what the resize and move handles of a shape belong to */
+const OBJECT = '.doc-protected, .doc-box-in-text'
+
+/** the position of the node drawn as `dom`, or -1 */
+function objectPos(view: EditorView, dom: HTMLElement): number {
+  let found = -1
+  view.state.doc.descendants((node, pos) => {
+    if (found === -1 && node.isAtom && view.nodeDOM(pos) === dom) found = pos
+    return found === -1
+  })
+  return found
+}
+
 /** the position of the run picture (docInlineImage) drawn by `el`, or -1 */
 export function runPicturePos(view: EditorView, el: Element): number {
   if (!el.matches('img.doc-inline-img')) return -1
@@ -608,18 +613,10 @@ export function floatingObjectDragPlugin(): Plugin {
             if (!imgBody) imgBody = findFloatImageAt(event.clientX, event.clientY)
           }
           if (!handle && !body && !imgBody) return false
-          const wrapper = (handle ?? body ?? imgBody)!.closest(
-            '.doc-protected',
-          ) as HTMLElement | null
+          const wrapper = (handle ?? body ?? imgBody)!.closest(OBJECT) as HTMLElement | null
           if (!wrapper) return false
 
-          // Find the ProseMirror node position
-          let pos = -1
-          view.state.doc.descendants((node, p) => {
-            if (pos !== -1) return false
-            if (node.type.name === 'docProtected' && view.nodeDOM(p) === wrapper) pos = p
-            return pos === -1
-          })
+          const pos = objectPos(view, wrapper)
           if (pos === -1) return false
           const node = view.state.doc.nodeAt(pos)
           if (!node) return false
@@ -651,7 +648,10 @@ export function floatingObjectDragPlugin(): Plugin {
           const drawn = innerWrap ?? wrapper.querySelector<HTMLElement>('.doc-textbox') ?? wrapper
           const startVisualRect = drawn.getBoundingClientRect()
           const wrapperStartRect = wrapper.getBoundingClientRect()
-          const { imageOffsetXEmu: attrX, imageOffsetYEmu: attrY } = node.attrs
+          // a text box among words has its place in its own model (docs-page-pieces.md)
+          const inText = isBoxInText(node) ? (node.attrs.textboxes as [TextboxDisplay])[0] : null
+          const attrX = inText ? inText.offsetXEmu : node.attrs.imageOffsetXEmu
+          const attrY = inText ? inText.offsetYEmu : node.attrs.imageOffsetYEmu
           const relH = attrX != null ? node.attrs.imageRelH : null
           const relV = attrY != null ? node.attrs.imageRelV : null
           // a page's place does not change with the paragraph the picture is anchored to
@@ -665,7 +665,14 @@ export function floatingObjectDragPlugin(): Plugin {
               startVisualRect.top + e.clientY - startY,
             )
           }
-          const wrapMode = node.attrs.imageWrap as string | null
+          // a centred one has no side in its wrap, but is drawn at one (shapeWrapOf)
+          const wrapMode = (
+            inText?.wrapSide
+              ? `square-${inText.wrapSide}`
+              : inText
+                ? node.attrs.wrap
+                : node.attrs.imageWrap
+          ) as string | null
           // a picture in line becomes a square one
           const sideKind = /^(square|tight|through)-/.exec(wrapMode ?? 'square-')?.[1]
           const imgW = innerWrap?.offsetWidth || Number(node.attrs.imageWidthPx ?? 0) || 0
@@ -763,6 +770,27 @@ export function floatingObjectDragPlugin(): Plugin {
 
             const currentNode = view.state.doc.nodeAt(pos)
             if (!currentNode) return
+            if (inText) {
+              const box = (currentNode.attrs.textboxes as [TextboxDisplay])[0]
+              const right = box.wrapSide === 'right'
+              const moved: TextboxDisplay = {
+                // from its line it gets a place beside the text, as a locked one does
+                ...(wrapMode ? box : withWrapFields(box, 'square-left')),
+                offsetXEmu: newX,
+                offsetYEmu: newY,
+              }
+              delete moved.wrapCentered
+              if (moved.wrapSide)
+                moved.wrapEdgePx = wrapMode
+                  ? (box.wrapEdgePx ?? 0) + (right ? -dx : dx)
+                  : startPxX + dx
+              if (moved.bandTopPx !== undefined) moved.bandTopPx += dy
+              if (moved.bandBottomPx !== undefined) moved.bandBottomPx += dy
+              view.dispatch(
+                setPictureAttrs(view.state.tr, pos, currentNode, { textboxes: [moved] }),
+              )
+              return
+            }
             // pictures keep their wrap kind, but square/tight/through (and
             // fresh inline conversions) re-pick the wrap side from the drop
             // position — Word wraps text on the open side of the picture

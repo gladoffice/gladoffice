@@ -6,6 +6,9 @@ A whole document, deck or design translated with the user's own AI provider, its
 formatting kept (decision 2026-12-31). Translating a selection (Docs, Sheets, PDF) and one slide
 (Slides) stay as they are.
 
+Without a provider, or when the user chooses it, the device translates:
+[translate-offline.md](translate-offline.md).
+
 Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
 [agent-editors.md](agent-editors.md), [i18n.md](i18n.md) (the languages).
 
@@ -14,8 +17,10 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
 - **Where.** Docs: Review › Translate › **Translate document…**. Slides: AI review › **Translate
   document…**. Design: the same button beside the page controls, which there holds only this
   item. Sheets: Review › Translate › **Translate document…**. PDF: Review ›
-  **Translate document…**. Hidden like every AI control until a provider is set, and with a local
-  agent (ACP), which has no endpoint to ask; in PDF off when the PDF forbids changes or copying.
+  **Translate document…**, off when the PDF forbids changes or copying. It is there without a
+  provider and with a local agent (ACP) too, which has no endpoint to ask: then the device
+  translates, and Slides has the button itself instead of AI review. Only a build without the
+  `translate` pack waits for a provider.
 - **The dialog.** The language (the 21 interface languages, each in its own name); **New copy**
   (the default: the open document is not touched) or **Replace the text**; and an optional list of
   terms, one per line, `source = translation` (a term alone stays as it is). **Translate** starts.

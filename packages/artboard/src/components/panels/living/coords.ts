@@ -59,5 +59,43 @@ export function photoToBox(el: Framed, u: number, v: number): [number, number] {
   return [g.left + (el.flipH ? 1 - u : u) * g.imgW, g.top + (el.flipV ? 1 - v : v) * g.imgH]
 }
 
+const WAYS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+}
+/**
+ * Where an arrow key puts a handle that stands at (x, y) of the box, in photo coordinates: that
+ * way on the screen, however the picture is turned, by the share `by` of the frame. It stays in
+ * the frame, or the handle would go, and the focus with it. Null for another key, and for one
+ * that goes along the `horizon` rather than across it.
+ */
+export function arrowToPhoto(
+  el: Framed,
+  [x, y]: [number, number],
+  key: string,
+  by: number,
+  rotation: number,
+  horizon = false,
+): [number, number] | null {
+  const way = WAYS[key]
+  if (!way) return null
+  const [dx, dy] = clientToBox(...way, { x: 0, y: 0 }, rotation, 1, 0, 0)
+  if (horizon && Math.abs(dx) > Math.abs(dy)) return null
+  const within = (n: number, size: number) => Math.min(size, Math.max(0, n))
+  return boxToPhoto(
+    el,
+    within(x + dx * by * el.width, el.width),
+    within(y + dy * by * el.height, el.height),
+  )
+}
+
+/** a point of the box as a screen reader hears it: how far across and down what is shown, in % */
+export const spokenAt = (el: Framed, [x, y]: [number, number]): [number, number] => {
+  const percent = (n: number) => Math.round(Math.min(1, Math.max(0, n)) * 100)
+  return [percent(x / el.width), percent(y / el.height)]
+}
+
 /** where the photo lies in the box (px): the tint canvas is placed and flipped as the photo */
 export const photoRect = (el: Framed) => flippedCropGeometry(el as ImageElement)

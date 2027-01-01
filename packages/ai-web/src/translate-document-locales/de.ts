@@ -4,6 +4,20 @@ import type { TranslateDocumentStrings } from '../translate-document-strings'
 export default {
   title: 'Dokument übersetzen',
   language: 'Übersetzen in',
+  by: 'Übersetzen mit',
+  ai: 'AI',
+  device: 'Dieses Gerät',
+  from: 'Übersetzen aus',
+  deviceHint:
+    'Die Übersetzung funktioniert offline und der Text bleibt auf diesem Gerät. KI übersetzt oft besser.',
+  downloadFirst: 'Beim ersten Mal werden {size} MB heruntergeladen.',
+  downloading: 'Download: {done} von {total} MB',
+  downloadFailed:
+    'Die Sprachdateien konnten nicht heruntergeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+  choose:
+    'Wählen Sie beide Sprachen aus. Dieses Gerät kann nur zwischen den aufgeführten Sprachen übersetzen.',
+  noRoute: 'Dieses Gerät kann zwischen diesen beiden Sprachen nicht übersetzen.',
+  missing: 'Die Übersetzung auf dem Gerät ist hier nicht verfügbar.',
   result: 'Ergebnis',
   copy: 'Neue Kopie',
   copyHint: 'Das geöffnete Dokument bleibt unverändert.',

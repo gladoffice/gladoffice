@@ -101,7 +101,7 @@
   margin-inline-start: 0;
   color: var(--text-dim);
   font: 400 var(--text-sm) / normal var(--font-ui);
-  text-align: end;
+  justify-self: end;
   white-space: nowrap;
 }
 

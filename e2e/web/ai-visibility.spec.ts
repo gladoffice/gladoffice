@@ -100,7 +100,8 @@ for (const item of editors) {
       .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
       .toBeGreaterThan(0)
     // each of them carries the one AI mark
-    const mark = frame.locator('.gladoffice-ai .gladoffice-ai-mark').first()
+    // (Sheets' Translate is there without a provider too, docs/spec/translate-offline.md)
+    const mark = frame.locator('.gladoffice-ai-mark:visible').first()
     await expect(mark).toBeVisible()
     await expect(mark).toHaveAttribute('title', 'Uses your AI provider')
     expect(markRequests.length).toBeGreaterThan(0)

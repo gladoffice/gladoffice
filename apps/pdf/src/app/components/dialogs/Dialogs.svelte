@@ -73,7 +73,6 @@
     extractImages: ExtractImagesDialog,
   };
 
-  type Loaded<C> = Promise<{ component: C } | undefined>;
   /**
    * The open source as a dialog sees it (docs/spec/pdf-source-lifetime.md, Dialogs loaded on
    * use): opening another document (a new generation) or the end of an open that was pending
@@ -94,87 +93,76 @@
      * a request may carry a whole file (Compare with a version) and Compare may stay open
      */
     requests: WeakSet<DialogRequest>;
-    loaded: Loaded<unknown>;
   };
   let current: Opening | undefined;
-  // a close, or another dialog (also one loaded at the opening), ends the opening, so a load
-  // that fails later clears nothing of what is open now
-  $effect.pre(() => {
-    if (dialog?.kind !== current?.kind) current = undefined;
-  });
+  /**
+   * The code of `current` once it is in. Not `{#await}`, which runs again, and mounts the dialog a
+   * second time, when the dialog writes to a store as it mounts ("Working…").
+   */
+  let loaded = $state.raw<{
+    dialog?: Component<DialogProps>;
+    host?: Component<{ request: DialogRequest }>;
+  }>();
   /**
    * Loads a dialog's code for the source open now. A load that is in after its opening was
    * closed shows nothing; a load that fails (offline before it was cached) clears its own
    * request, never a newer one, so the editor's keys are free, and says so.
    */
-  function load<C>(kind: DialogKind, importer: () => Promise<{ default: C }>): Loaded<C> {
-    const request = uiStore.getState().dialog;
-    if (current?.kind === kind) {
-      if (request) current.requests.add(request);
-      return current.loaded as Loaded<C>;
-    }
+  async function load(request: DialogRequest) {
+    const { kind } = request;
     const opening: Opening = {
       kind,
       source: sourceOf(documentStore.getState()),
-      requests: new WeakSet(request ? [request] : []),
-      loaded: importer().then(
-        (module) =>
-          current === opening && sourceOf(documentStore.getState()) === opening.source
-            ? { component: module.default }
-            : undefined,
-        (error: unknown) => {
-          showToast(error instanceof Error ? error.message : String(error), 'error', error);
-          // a request made since, not yet drawn, loads again when it is
-          if (current === opening) current = undefined;
-          // the store's request now, which may be newer than this component has drawn
-          const live = uiStore.getState().dialog;
-          if (live && opening.requests.has(live)) close();
-          return undefined;
-        },
-      ),
+      requests: new WeakSet([request]),
     };
     current = opening;
-    return opening.loaded as Loaded<C>;
+    try {
+      const code = pageTools(kind)
+        ? { host: (await import('./PageToolsHost.svelte')).default }
+        : { dialog: (await onUse[kind as keyof typeof onUse]()).default };
+      if (current === opening && sourceOf(documentStore.getState()) === opening.source)
+        loaded = code;
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : String(error), 'error', error);
+      // a request made since, not yet drawn, loads again when it is
+      if (current === opening) current = undefined;
+      // the store's request now, which may be newer than this component has drawn
+      const live = uiStore.getState().dialog;
+      if (live && opening.requests.has(live)) close();
+    }
   }
+  $effect.pre(() => {
+    // a close, or another dialog (also one loaded at the opening), ends the opening, so a load
+    // that fails later clears nothing of what is open now
+    if (dialog?.kind !== current?.kind) current = loaded = undefined;
+    if (!dialog) return;
+    if (current) current.requests.add(dialog);
+    else if (pageTools(dialog.kind) || dialog.kind in onUse) void load(dialog);
+  });
   // a dialog loaded on use closes when the source it was asked for is no longer the open one,
   // also after it opened, so it never acts on another document
   $effect(() => {
     const source = sourceOf(documentStore.current);
     if (dialog && current?.kind === dialog.kind && current.source !== source) close();
   });
-  const loading = $derived(
-    dialog && dialog.kind in onUse
-      ? load(dialog.kind, onUse[dialog.kind as keyof typeof onUse])
-      : undefined,
-  );
-  // the page tools' host, loaded on use as the dialogs above, for each of its kinds
-  const host = $derived(
-    dialog && pageTools(dialog.kind)
-      ? load(dialog.kind, () => import('./PageToolsHost.svelte'))
-      : undefined,
-  );
 </script>
 
 {#if dialog}
   {#if dialog.kind === 'imageTools'}
     <ImageToolsHost request={dialog} />
-  {:else if host}
-    {#await host then loaded}
-      {#if loaded}
-        <loaded.component request={dialog} />
-      {/if}
-    {/await}
+  {:else if pageTools(dialog.kind)}
+    {#if loaded?.host}
+      <loaded.host request={dialog} />
+    {/if}
   {:else if dialog.kind === 'quickSign'}
     <QuickSignDialog
       onClose={close}
       target={dialog.payload?.target as VisualSignatureTarget | undefined}
     />
-  {:else if loading}
-    {#await loading then loaded}
-      {#if loaded}
-        <loaded.component onClose={close} payload={dialog.payload} />
-      {/if}
-    {/await}
+  {:else if dialog.kind in onUse}
+    {#if loaded?.dialog}
+      <loaded.dialog onClose={close} payload={dialog.payload} />
+    {/if}
   {:else}
     {@const Dialog = dialogs[dialog.kind as keyof typeof dialogs]}
     <Dialog onClose={close} payload={dialog.payload} />

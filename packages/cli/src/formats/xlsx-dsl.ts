@@ -35,10 +35,11 @@ import {
   toEngineSheetOp,
   type SheetOperation,
 } from '@gladoffice/sheets-core/op-catalog'
+import { closestOp } from '@gladoffice/platform/op-catalog'
 import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
-import { didYouMean, sheetNotFoundHints } from '../suggest'
+import { sheetNotFoundHints } from '../suggest'
 import { computedValues, fileVisuals, type FileVisual } from './xlsx'
 import { fileTables, findFileVisual, rowColumnOp, TABLE_OPS } from './xlsx-file-objects'
 import {
@@ -132,7 +133,7 @@ const OP_HINTS: Record<string, string> = {
 export function closestSheetOp(op: string): string | undefined {
   const key = op.toLowerCase()
   return (
-    (Object.hasOwn(OP_HINTS, key) ? OP_HINTS[key] : undefined) ?? didYouMean(op, SUPPORTED_DSL_OPS)
+    (Object.hasOwn(OP_HINTS, key) ? OP_HINTS[key] : undefined) ?? closestOp(op, SUPPORTED_DSL_OPS)
   )
 }
 export function unknownOpSuggestion(op: string): string {

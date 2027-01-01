@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'scan.spec.ts',
+  testMatch: ['scan.spec.ts', 'parts.spec.ts'],
   outputDir: '../../test-results/a11y',
   timeout: 180_000,
   // an editor's first open on a busy machine takes a while

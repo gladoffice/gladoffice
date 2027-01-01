@@ -28,7 +28,10 @@ added, and keeps it in the model` (`text/dom.test.ts`).
   other script left to right. Only its first letters decide (typed over the old text too), so a
   paragraph that keeps a letter it had, as in an opened file, stays as it is; a line that starts
   with a Latin word stays right to left while another paragraph of the box is; and a box whose
-  direction the menu set, also while it was empty, is left alone. The SVG
+  direction the menu set, also while it was empty, is left alone. A text box the AI or an outside
+  agent adds without `align` turns the same way (`an Arabic text box the AI adds without an
+alignment reads from the right`); `align` set on a box by `updateElement` aligns all its
+  paragraphs, as the toolbar does (`alignBox`). The SVG
   export lays right-to-left paragraphs out left to right (approx).
   **Alignment and direction:** left and right are sides of the page whatever the direction, as
   PowerPoint's `algn`; `algn="l" rtl="1"` stands at the left, also when the master says so, and

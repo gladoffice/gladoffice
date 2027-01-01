@@ -49,7 +49,7 @@ export async function translateOpenDocument(
     terms: choice.terms,
     signal,
     onProgress,
-    translate: providerTranslator(ask),
+    translate: choice.translate ?? providerTranslator(ask),
   })
   const count = Object.keys(done.texts).length
   const result = { count, failed: done.failed, controls, labels }

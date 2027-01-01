@@ -7,12 +7,15 @@
     size = 14,
     strokeWidth = 2,
     class: className,
+    mirrors = false,
   }: {
     /** lucide's `IconNode`: [tag, attributes] pairs */
     icon: readonly (readonly [string, Record<string, string | number | undefined>])[]
     size?: number
     strokeWidth?: number
     class?: string
+    /** points back, on or into a branch: turned round where the text runs from the right */
+    mirrors?: boolean
   } = $props()
 </script>
 
@@ -26,10 +29,17 @@
   stroke-width={strokeWidth}
   stroke-linecap="round"
   stroke-linejoin="round"
-  class={className}
+  class={[className, mirrors && 'mirrors']}
   aria-hidden="true"
 >
   {#each icon as [tag, attrs], i (i)}
     <svelte:element this={tag} {...attrs} />
   {/each}
 </svg>
+
+<style>
+  /* `scale` leaves an icon's own `transform` as it is */
+  .mirrors:dir(rtl) {
+    scale: -1 1;
+  }
+</style>

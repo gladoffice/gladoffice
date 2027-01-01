@@ -58,7 +58,7 @@
       {#each items as a (a.index)}
         <div class="item" data-testid={`attachment-${a.index}`}>
           <Icon icon={Paperclip} size={12} class="clip" />
-          <span class="name" title={a.description || a.name}>{a.name}</span>
+          <span class="name" title={a.description || a.name}><bdi>{a.name}</bdi></span>
           <span class="file-size">{fmtSize(a.size)}</span>
           <button
             type="button"

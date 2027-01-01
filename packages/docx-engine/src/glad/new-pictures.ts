@@ -44,18 +44,29 @@ function tokens(pictures: Pictures) {
     const held = applyImageWrap(`<w:p><w:r>${xml}</w:r></w:p>`, image.wrap, image.posOffsetEmu)
     return held.slice('<w:p><w:r>'.length, -'</w:r></w:p>'.length)
   }
+  const inStandIns = (xml: string, drawings: Run[]): string =>
+    // a text box and its VML twin share a new drawing
+    inRuns(drawings).reduce(
+      (out, { image }, i) => out.replaceAll(newPictureStandIn(i), () => image!.xml),
+      xml,
+    )
   const inRuns = (runs: Run[]): Run[] =>
     runs.map((run) => {
       const image = run.image?.newImage
+      if (run.image?.retarget)
+        return {
+          ...run,
+          image: { ...run.image, xml: inStandIns(run.image.xml, run.image.retarget) },
+        }
       if (!run.image || !image) return run
       // a replaced run picture keeps its drawing; only the blip points at the new bytes
       const xml = run.image.xml ? retarget(run.image.xml, image) : drawing(image)
       return { ...run, image: { ...run.image, xml, newImage: undefined } }
     })
-  return { retarget, inRuns }
+  return { retarget, inRuns, inStandIns }
 }
 
-const fresh = (r: Run) => r.image?.newImage
+const fresh = (r: Run) => r.image?.newImage ?? r.image?.retarget
 
 function inHeaderFooter(hf: HeaderFooter): HeaderFooter {
   if (!hf.paras?.some((p) => p.runs.some(fresh) || p.anchors?.some(fresh))) return hf
@@ -84,7 +95,7 @@ export function placeNewPictures(
   options: SaveOptions,
 ): { finalBlocks: SaveBlock[]; options: SaveOptions } {
   const newPictures: Pictures = { ...options.newPictures }
-  const { retarget, inRuns } = tokens(newPictures)
+  const { retarget, inRuns, inStandIns } = tokens(newPictures)
   const finalBlocks = blocks.map((fb): SaveBlock => {
     if (fb.kind === 'generated')
       return fb.block.runs.some(fresh)
@@ -98,11 +109,7 @@ export function placeNewPictures(
     } = fb as Extract<EditorSaveBlock, { retarget?: unknown }>
     let { xml } = block
     if (replaceImage) xml = onPicture(xml, replaceImage.rId, (run) => retarget(run, replaceImage))
-    if (drawings)
-      inRuns(drawings).forEach(({ image }, i) => {
-        // a text box and its VML twin share a new drawing
-        xml = xml.replaceAll(newPictureStandIn(i), () => image!.xml)
-      })
+    if (drawings) xml = inStandIns(xml, drawings)
     return { ...block, xml }
   })
   const out: SaveOptions = { ...options }

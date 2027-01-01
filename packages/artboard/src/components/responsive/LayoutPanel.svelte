@@ -629,7 +629,8 @@
     {#if parentAuto && !eff.layout?.absolute}
       <div class="field-row">
         {@render label(t('Order'), 'order')}
-        <span class="order-buttons">
+        <!-- the document's direction: the arrows show where the element goes on the page -->
+        <span class="order-buttons" dir={rtl ? 'rtl' : 'ltr'}>
           <button
             type="button"
             class="toggle"
@@ -638,7 +639,7 @@
             data-command="responsive.layout.Move earlier"
             onclick={() => moveInLayout(el.id, -1)}
           >
-            <Icon icon={ChevronLeft} size={12} />
+            <Icon icon={ChevronLeft} size={12} mirrors />
           </button>
           <button
             type="button"
@@ -648,7 +649,7 @@
             data-command="responsive.layout.Move later"
             onclick={() => moveInLayout(el.id, 1)}
           >
-            <Icon icon={ChevronRight} size={12} />
+            <Icon icon={ChevronRight} size={12} mirrors />
           </button>
         </span>
       </div>

@@ -2,7 +2,11 @@
 // docs/spec/editors/spreadsheet.md, Open where the file was saved
 import { ICommandService } from '@univerjs/core'
 import { IRenderManagerService } from '@univerjs/engine-render'
-import { getPrimaryForRange, SetSelectionsOperation } from '@univerjs/sheets'
+import {
+  getPrimaryForRange,
+  SetSelectionsOperation,
+  SheetsSelectionsService,
+} from '@univerjs/sheets'
 import { SheetScrollManagerService } from '@univerjs/sheets-ui'
 import type { WorkbookFile } from '../../shared/desktop-api'
 import type { UniverRuntime } from '../univer-state'
@@ -28,11 +32,17 @@ export function restoreSavedViews(
     const { row, column, topRow, topColumn } = savedView
     if (row < sheet.getRowCount() && column < sheet.getColumnCount()) {
       const range = { startRow: row, endRow: row, startColumn: column, endColumn: column }
-      injector.get(ICommandService).syncExecuteCommand(SetSelectionsOperation.id, {
-        unitId,
-        subUnitId: id,
-        selections: [{ range, primary: getPrimaryForRange(range, sheet), style: null }],
-      })
+      const selections = [{ range, primary: getPrimaryForRange(range, sheet), style: null }]
+      // the command would also take the grid to the sheet, hidden ones too
+      if (id === active)
+        injector
+          .get(ICommandService)
+          .syncExecuteCommand(SetSelectionsOperation.id, { unitId, subUnitId: id, selections })
+      else
+        injector
+          .get(SheetsSelectionsService)
+          .getWorkbookSelections(unitId)
+          .setSelectionsOfWorksheet(id, selections)
     }
     // the grid counts a mirrored sheet's place from its other edge
     if (rightToLeft) continue

@@ -99,6 +99,34 @@ describe('letters whose look changes', () => {
     expect(node.textContent).toBe('Hey you')
   })
 
+  it('by word, each word changes at its own time, in whatever styles it is', () => {
+    const words = { ...underline, seg: { ...underline.seg!, by: 'word', n: 2, st: 100 } }
+    const now = show([words], '<p>Don’<b>t</b> go</p>').at(0)
+    expect(now.map((p) => [p.text, p.delay])).toEqual([
+      ['Don’', 0],
+      ['t', 0],
+      [' ', 0],
+      ['go', 100],
+    ])
+  })
+
+  it('a joined word in two styles is one segment, its letters keep their joined forms', () => {
+    const { node, player, at } = show([wave], '<p>س<b>لام</b> جميل</p>')
+    expect(at(1000).map((p) => [p.text, p.delay])).toEqual([
+      ['س\u200d', 0],
+      ['\u200dلام', 0],
+      ['جميل', 20],
+    ])
+    player.cancel()
+    expect(node.innerHTML).toBe('<p>س<b>لام</b> جميل</p>')
+    // alef does not join the letter after it
+    expect(
+      show([wave], '<p>ا<b>ب</b></p>')
+        .at(1100)
+        .map((p) => p.text),
+    ).toEqual(['ا', 'ب'])
+  })
+
   it('a later effect of the text, by letters or whole, leaves them their look', () => {
     const pulse = step({
       delay: 1000,

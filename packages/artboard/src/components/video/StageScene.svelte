@@ -172,6 +172,7 @@
 
 <style>
   .stage-scene {
+    direction: ltr;
     position: absolute;
     top: 0;
     left: 0;

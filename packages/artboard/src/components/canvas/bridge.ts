@@ -3,6 +3,7 @@
 import { createContext } from 'svelte'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import type { TextAlign, TextElement, TextParagraph } from '../../types'
+import { keepsWords } from '../../text/korean'
 import { verticalShift } from '../../text/runs'
 import { axesCss } from '../../text/axes'
 
@@ -82,7 +83,7 @@ export function textCss(el: TextElement & { strokeBehind?: boolean }): string {
     el.strokeBehind && 'paint-order:stroke',
     // Wrap text in shape off: each paragraph stays on one line
     el.wrap === false ? 'white-space:pre' : 'white-space:pre-wrap',
-    'word-break:break-word',
+    keepsWords(el.text) ? 'word-break:keep-all;overflow-wrap:anywhere' : 'word-break:break-word',
     ...cjkWrapCss(el),
     'width:100%',
     // internal margins pad the text inside its box (measured with it)

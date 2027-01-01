@@ -330,3 +330,34 @@ test('a source block is cut, copied and dragged whole, however new the selection
   await expect(state(page)).toHaveText('Published')
   expect(github.files()[ONE]).toBe(one.replace('One', 'Two'))
 })
+
+test("the top bar's Connect a website goes first in a narrow window", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/#/new/site')
+  const frame = await editor(page, 'design')
+  const button = frame.locator('[data-command="toolbar.top.Connect a website…"]')
+  const search = frame.locator('[data-command="quick.search"]')
+  await expect(button).toBeVisible()
+  await page.setViewportSize({ width: 900, height: 800 })
+  await expect(button).toBeHidden()
+  await expect(search).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await button.click()
+  await expect(page).toHaveURL(/#\/content$/)
+  await expect(page.locator('[data-publish-token]')).toBeVisible()
+})
+
+test('Home has Website content once a website is known, and it opens its list', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('.create-card.web')).toBeVisible()
+  await expect(page.locator('.create-card.content')).toHaveCount(0)
+  await open(page)
+  await page.goto('/#/home')
+  const card = page.locator('.create-card.content')
+  await expect(card).toBeVisible()
+  await card.click()
+  await expect(page).toHaveURL(/#\/content\?repository=ada%2Fbakery/)
+  await expect(page.locator('[data-content-list]')).toBeVisible()
+})

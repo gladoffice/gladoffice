@@ -39,7 +39,10 @@ vi.mock('../../src/lib/install.svelte', () => ({
   openInstall: f.openInstall,
 }))
 
+import { rememberSite } from '@gladoffice/platform/known-sites'
+import { removeLocalPref } from '@gladoffice/platform/local-pref'
 import PaletteHarness from './PaletteHarness.svelte'
+import { ui } from '../../src/lib/ui.svelte'
 import { FakeTab, ai, workspace, theme } from './fake-shell.svelte'
 import { agentDock } from '../../src/lib/agent-dock.svelte'
 import { activate, openFiles, requestSave } from '../../src/lib/workspace.svelte'
@@ -221,6 +224,22 @@ it('palette arrow keys move the choice and Enter runs the chosen command', () =>
   fireEvent.keyDown(search, { key: 'Enter' })
   flushSync()
   expect(requestSave).toHaveBeenCalledWith(report, true)
+})
+
+it('palette Website content and Batch convert leave the editor for their page', () => {
+  rememberSite({ repository: 'ada/bakery' })
+  try {
+    for (const id of ['content', 'convert'] as const) {
+      vi.mocked(activate).mockClear()
+      run(`page-${id}`)
+      // the page shows only over Home (App.svelte)
+      expect(activate).toHaveBeenCalledWith('home', false)
+      expect(ui.page).toBe(id)
+    }
+  } finally {
+    removeLocalPref('gladoffice.content.sites')
+    ui.page = undefined
+  }
 })
 
 it('palette New <card> makes a new document of each Home card', async () => {

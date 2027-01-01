@@ -33,6 +33,7 @@ import {
   insertColumn,
   insertRow,
   mergeCells,
+  mergeWithRight,
   spanOwner,
   splitCell,
   TABLE_STYLES,
@@ -378,7 +379,7 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       if (op.kind.startsWith('delete') && count === 1)
         throw new OpError(`a table keeps at least one ${rows ? 'row' : 'column'}`)
       if (op.kind === 'insert-row') insertRow(t, op.index, op.before ? 'above' : 'below')
-      if (op.kind === 'insert-col') insertColumn(t, op.index, op.before ? 'left' : 'right')
+      if (op.kind === 'insert-col') insertColumn(t, op.index, op.before ? 'before' : 'after')
       if (op.kind === 'delete-row') deleteRow(t, op.index)
       if (op.kind === 'delete-col') deleteColumn(t, op.index)
       return { op: op.op, id: t.id }
@@ -388,7 +389,11 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       if (op.row >= t.rows.length || op.col >= t.columns.length)
         throw new OpError(`cell ${op.row},${op.col} is outside the table`, 'out_of_range')
       if (op.kind === 'split') splitCell(t, op.row, op.col)
-      else if (!mergeCells(t, op.row, op.col, op.kind === 'merge-right' ? 'right' : 'down'))
+      else if (
+        !(op.kind === 'merge-right'
+          ? mergeWithRight(t, op.row, op.col)
+          : mergeCells(t, op.row, op.col, 'down'))
+      )
         throw new OpError('only whole, unmerged neighbouring cells inside the table can merge')
       return { op: op.op, id: t.id }
     }

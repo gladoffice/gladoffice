@@ -110,6 +110,14 @@ it('a saving tab shows a busy mark in place of the unsaved dot and aria-busy', a
   expect(button().querySelector('.dirty-dot')).not.toBeNull()
 })
 
+// docs/spec/shell.md, UI consistency, Right to left: "2026.docx" among Arabic words
+it('a tab’s file name keeps its own direction', () => {
+  workspace.createTab('docs', { ...source, name: '2026.docx' })
+  component = mount(Header, { target: document.body })
+  flushSync()
+  expect(document.querySelector('.tab-title > bdi')?.textContent).toBe('2026.docx')
+})
+
 it('the tab shows no busy ring while the save type or the file picker is open', async () => {
   const formats = [
     { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
