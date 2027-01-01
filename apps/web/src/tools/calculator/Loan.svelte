@@ -71,14 +71,16 @@
         bind:value={term}
         problem={readNumber(term, lang) && !months ? t('termRange') : ''}
       />
-      <Select
-        label={t('termUnit')}
-        bind:value={unit}
-        options={[
-          { value: 'years', label: t('years') },
-          { value: 'months', label: t('months') },
-        ]}
-      />
+      <div class="unit">
+        <Select
+          label={t('termUnit')}
+          bind:value={unit}
+          options={[
+            { value: 'years', label: t('years') },
+            { value: 'months', label: t('months') },
+          ]}
+        />
+      </div>
     </div>
   </div>
 
@@ -118,8 +120,9 @@
     align-items: start;
   }
   /* level with the field, whose label stands over it */
-  .term > :global(button) {
-    margin-top: 27px;
+  .unit {
+    display: grid;
+    padding-top: 27px;
   }
   .answer {
     display: flex;

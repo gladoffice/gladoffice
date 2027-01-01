@@ -95,22 +95,20 @@
 {#snippet part(at: 0 | 1)}
   {@const name = at === 0 ? 'from' : 'to'}
   <div class="tool-field">
-    <span class="label" id="units-{name}">{t(name)}</span>
-    <div class="number">
-      <input
-        type="text"
-        inputmode={kind === 'temperature' ? 'text' : 'decimal'}
-        dir="ltr"
-        autocomplete="off"
-        spellcheck="false"
-        aria-label="{t(name)}: {unitLabel(pair[at])}"
-        aria-invalid={problem && at === side ? true : undefined}
-        aria-describedby="units-problem"
-        data-unit-side={name}
-        bind:value={() => shownOn(at), (text) => type(at, text)}
-      />
-      <CopyButton text={shownOn(at)} />
-    </div>
+    <div class="label">{t(name)}<CopyButton text={shownOn(at)} /></div>
+    <input
+      class={shownOn(at).length > 13 ? 'long' : undefined}
+      type="text"
+      inputmode={kind === 'temperature' ? 'text' : 'decimal'}
+      dir="ltr"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label="{t(name)}: {unitLabel(pair[at])}"
+      aria-invalid={problem && at === side ? true : undefined}
+      aria-describedby="units-problem"
+      data-unit-side={name}
+      bind:value={() => shownOn(at), (text) => type(at, text)}
+    />
     <Select
       label={t(at === 0 ? 'unitFrom' : 'unitTo')}
       {options}
@@ -167,30 +165,32 @@
     gap: var(--space-4);
     align-items: center;
   }
-  .number {
+  .label {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    justify-content: space-between;
   }
-  .number input {
-    flex: 1;
-    min-width: 0;
+  input {
+    width: 100%;
     min-height: 56px;
     padding: 0 var(--space-4);
     font-size: 28px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  :global([dir='rtl']) .number input {
+  input.long {
+    font-size: 20px;
+  }
+  :global([dir='rtl']) input {
     text-align: right;
   }
   #units-problem:not(:empty) {
     margin-top: var(--space-4);
   }
+  /* columns, so that small to large reads down and not across */
   dl {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-    gap: 0 var(--space-6);
+    columns: 280px 2;
+    column-gap: var(--space-6);
     margin: var(--space-3) 0 0;
   }
   dl > div {
@@ -200,6 +200,7 @@
     gap: var(--space-4);
     padding: var(--space-3) 0;
     border-bottom: 1px solid var(--border);
+    break-inside: avoid;
   }
   dt {
     color: var(--text-secondary);
