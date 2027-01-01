@@ -104,6 +104,41 @@ const noZhTw = {
   },
 }
 
+/**
+ * Modules the chunks would carry and no command runs (docs/spec/architecture.md, The
+ * gladoffice npm package; tests/dist.test.ts):
+ * - the Docs and SVG Vector editors' dictionaries beside English: the CLI speaks English. The
+ *   stub throws, which both editors' loaders take for a failed download;
+ * - node-fetch, tesseract.js's fallback for a Node without fetch.
+ */
+const EDITOR_DICTIONARY =
+  /[\\/](docs-core[\\/]src[\\/]i18n[\\/](ai|app|editor|ribbon|table)|apps[\\/]svg[\\/]src[\\/]i18n)[\\/][a-z][a-z](-TW)?\.ts$/
+const notRun = {
+  name: 'not-run',
+  setup(b) {
+    b.onLoad({ filter: EDITOR_DICTIONARY }, (args) =>
+      basename(args.path) === 'en.ts'
+        ? undefined
+        : { contents: "throw new Error('the gladoffice CLI speaks English')", loader: 'js' },
+    )
+    b.onResolve({ filter: /^node-fetch$/ }, () => ({ path: 'node-fetch', namespace: 'not-run' }))
+    b.onLoad({ filter: /.*/, namespace: 'not-run' }, () => ({
+      contents: "throw new Error('Node has fetch')",
+      loader: 'js',
+    }))
+  },
+}
+
+// lucide's `main` is one CommonJS table of every icon; its ES build gives the four the maps
+// name. Not an alias: that would take lucide's subpaths too.
+const LUCIDE = join(repo, 'node_modules/lucide/dist/esm/lucide.mjs')
+const lucideByName = {
+  name: 'lucide-by-name',
+  setup(b) {
+    b.onResolve({ filter: /^lucide$/ }, () => ({ path: LUCIDE, sideEffects: false }))
+  },
+}
+
 // Vite asset and worker URLs: the Node CLI reads assets from disk. Its browser page
 // bundles the website runtimes separately (design-page.mjs).
 const assetUrl = {
@@ -361,6 +396,11 @@ export function esbuildOptions() {
     },
     banner: { js: CHUNK_BANNER },
     jsx: 'automatic',
+    // names stay: a stack trace in a bug report still says where
+    minifyWhitespace: true,
+    minifySyntax: true,
+    // Node reads a module as UTF-8: a Chinese character stays 3 bytes, not a 6-byte escape
+    charset: 'utf8',
     // third-party licenses go to THIRD-PARTY-LICENSES.txt (below), not into the bundle
     legalComments: 'none',
     metafile: true,
@@ -390,7 +430,7 @@ export function esbuildOptions() {
       // the image editor's dialogs, which the adjustments load in the app only
       '.svelte': 'empty',
     },
-    plugins: [rawText, assetUrl, eagerGlobs, noZhTw, jszipOnUse],
+    plugins: [rawText, assetUrl, eagerGlobs, noZhTw, notRun, lucideByName, jszipOnUse],
   }
 }
 
