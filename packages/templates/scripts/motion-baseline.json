@@ -285,6 +285,12 @@
    "hash": "28e27af1b54c7aa1",
    "fails": []
   },
+  "mobile-video-price-list-flap-wall-g44156": {
+   "hash": "aeac8a338d8d2d3d",
+   "fails": [
+    "text-stack"
+   ]
+  },
   "mobile-video-primera-comunion-cinta-g44097": {
    "hash": "99fad62c25fe3dc0",
    "fails": []
@@ -1225,6 +1231,12 @@
    "hash": "dbf3fc48c0511f5b",
    "fails": []
   },
+  "video-groentkasse-rod-og-krog-g44227": {
+   "hash": "1283c0c144bf1503",
+   "fails": [
+    "text-stack"
+   ]
+  },
   "video-hala-lodz-tasma-g44147": {
    "hash": "649f958fc8bc69c6",
    "fails": []
@@ -1248,6 +1260,12 @@
   "video-hangul-blocks-wooden-tiger-g44175": {
    "hash": "6680634070cf3b27",
    "fails": []
+  },
+  "video-hanukkah-eight-panes-g44074": {
+   "hash": "f1bd1ce04352c837",
+   "fails": [
+    "text-stack"
+   ]
   },
   "video-happy-thanksgiving-dinner-g35360": {
    "hash": "ca3fc4c630963e77",
@@ -1356,6 +1374,12 @@
   "video-how-an-etching-is-made-haarlem-g44201": {
    "hash": "e1fd0465637516a5",
    "fails": []
+  },
+  "video-how-an-eu-law-is-made-g44075": {
+   "hash": "14f9f0024c46fa1d",
+   "fails": [
+    "text-stack"
+   ]
   },
   "video-how-bees-make-honey-g35038": {
    "hash": "fd11ebf066e66e17",
@@ -1737,6 +1761,12 @@
    "hash": "102c11241d387ed7",
    "fails": []
   },
+  "video-optiker-wien-sehtest-g44073": {
+   "hash": "b595bac952b0a43a",
+   "fails": [
+    "text-stack"
+   ]
+  },
   "video-orchestra-from-above-g44111": {
    "hash": "8d4b4f94a72f746c",
    "fails": []
@@ -1864,6 +1894,12 @@
   "video-raeucherhaeusl-weihnacht-g44004": {
    "hash": "f0918a0a3b97ac6b",
    "fails": []
+  },
+  "video-rangoli-diwali-g44006": {
+   "hash": "a6bb1bcd14bb3643",
+   "fails": [
+    "text-stack"
+   ]
   },
   "video-reencontro-turma-97-g44173": {
    "hash": "6bb995f2b39ce39f",
