@@ -116,13 +116,14 @@ it('the command palette offers Website content once a website is known', () => {
   }
 })
 
-it('the command palette offers Tools, Batch convert, every tool and every shortcut', () => {
+it('the command palette offers Tools, Batch convert, every tool and every shortcut', async () => {
   stubDialog()
   component = mount(PaletteHarness, { target: document.body })
   flushSync()
   const view = within(document.body)
   fireEvent.click(view.getByRole('button', { name: 'Open commands' }))
   flushSync()
+  await vi.waitFor(() => expect(document.getElementById('command-tool-calculator')).not.toBeNull())
   // right after the New entries (docs/spec/shell.md, Command palette)
   const ids = view.getAllByRole('option').map((option) => option.id)
   expect(ids.slice(homeCategories.length).slice(0, 14)).toEqual(

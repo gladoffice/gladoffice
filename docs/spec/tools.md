@@ -29,7 +29,8 @@ tools.
 - **Loading.** Nothing of Tools but the card is in the shell's first load. The page loads on first use,
   each tool with its texts when it is opened.
 - **Commands.** The command palette ([shell.md](shell.md), Command palette) has Tools, Batch convert, every
-  tool and every shortcut.
+  tool and every shortcut. The shell fetches the palette on every visit, so the tools' names load when it
+  opens (`apps/web/tests/shell-first-load.test.ts`).
 - **One look.** `tools.css` has the classes all tools are made of (fields, rows, panels, results, notes,
   buttons, tabs): 15 px text, controls of 40 px, 44 px for a finger, a page of 688 px or, for Time zones,
   Dates and Text, 1,088 px.
