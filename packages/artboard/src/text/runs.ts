@@ -285,6 +285,10 @@ export function directed<P extends ParagraphProps>(
   return { ...rest, ...align, ...(rtl ? { rtl } : {}) } as P
 }
 
+/** the alignment as in a mirror: centred and justified stay */
+export const mirrored = (align: TextElement['align']): TextElement['align'] =>
+  align === 'left' ? 'right' : align === 'right' ? 'left' : align
+
 /** Align the whole box: paragraphs aligned on their own follow it (mutates `el`). */
 export function alignBox(el: TextElement, align: TextElement['align']): void {
   el.align = align

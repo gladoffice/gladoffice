@@ -4,7 +4,6 @@
 // laid out with a template by Keeping content. Pure: the CLI and the in-app agent share it.
 import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
 import { didYouMean } from '@gladoffice/platform/op-catalog'
-import { rtlParagraphs } from '@gladoffice/platform/text-direction'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
 import {
@@ -24,7 +23,8 @@ import type {
   Page,
   TextElement,
 } from '../types'
-import { directed, setParagraphs, textParagraphs } from '../text/runs'
+import { setParagraphs, textParagraphs } from '../text/runs'
+import { typedOut } from '../text/typed-direction'
 import { createPage, createText } from '../utils/factory'
 import { uid } from '../utils/id'
 import { pageHeightTo, slideScale } from '../utils/pages'
@@ -575,12 +575,7 @@ export function contentDeck(
         fontWeight: role === 'title' || role === 'stat' || role === 'heading' ? 700 : 400,
         ...extra,
       })
-      // as typed there: a Latin line beside right-to-left ones runs with them
-      if (rtlParagraphs(value.split('\n')).includes(true))
-        setParagraphs(
-          el,
-          textParagraphs(el).map((p) => directed(p, true, el)),
-        )
+      setParagraphs(el, typedOut(textParagraphs(el), el))
       return el
     }
     const els: (TextElement | GroupElement)[] = []

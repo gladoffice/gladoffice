@@ -132,6 +132,13 @@ describe('a document as a deck', () => {
     expect(sides(kept.pages[1]!)).toEqual([[right], [right, right]])
     // and back, in a template whose own words run from the right
     expect(sides(keepContent(template, deck).pages[1]!).flat()).not.toContain(right)
+    // a sample at the far edge: the other words stand at theirs
+    for (const el of template.pages[1]!.elements) if (el.type === 'text') el.align = 'right'
+    const far = 'true,left'
+    expect(sides(keepContent(deck, template).pages[1]!)).toEqual([[far], [far, far]])
+    // a Latin line before the Arabic one stays as it is
+    const mixed = outlineDeck(outlineContent('# A\n\n## B\n\n- Revenue\n- النتائج\n- 14%', 'f')!)
+    expect(sides(mixed.pages[1]!)[1]).toEqual(['false,left', right, right])
   })
 
   it('long entries go on over slides, shortened with the whole in the notes', () => {

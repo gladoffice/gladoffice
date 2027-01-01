@@ -11,6 +11,20 @@ export const linesOf = (paragraphs: TextParagraph[]): string =>
 /** a right-to-left paragraph, by its letters too */
 const isRtl = (p: TextParagraph) => !!p.rtl && firstStrongDir(linesOf([p])) === 'rtl'
 
+/** the paragraphs as if typed one after the other: each begins in the direction of the one above */
+export function typedOut(
+  paragraphs: TextParagraph[],
+  box: Pick<TextElement, 'align'>,
+): TextParagraph[] {
+  const out: TextParagraph[] = []
+  for (const p of paragraphs) {
+    const before = out.length ? `${linesOf(out)}\n` : ''
+    out.push(directed(p, !!out.at(-1)?.rtl, box))
+    turnTyped(before, out, box)
+  }
+  return out
+}
+
 /**
  * Gives each paragraph whose letters all came since `before` (the box's text until then) the
  * direction of its first one, but none beside a right-to-left one turns left to right. True

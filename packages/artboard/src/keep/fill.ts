@@ -3,7 +3,7 @@
 // content): each content element takes the place and style of the template element with
 // the same role, collections repeat the template's item design, text that does not fit
 // shrinks, and what finds no slot is reported.
-import { directed, paragraphProps, setParagraphs, textParagraphs } from '../text/runs'
+import { mirrored, paragraphProps, setParagraphs, textParagraphs } from '../text/runs'
 import type {
   CanvasElement,
   GroupElement,
@@ -269,11 +269,12 @@ export function fillText(el: TextElement, item: ContentText, page?: Page) {
     ...(spaceBefore ? { spaceBefore } : {}),
     ...(spaceAfter ? { spaceAfter } : {}),
     ...(align ? { align } : {}),
-    ...(rtl ? { rtl } : {}),
   }
+  const otherWay = { ...props, align: mirrored(align ?? el.align) }
   const bold = el.fontWeight < 600 ? 700 : el.fontWeight
   const paragraphs: TextParagraph[] = item.paragraphs.map((p) => ({
-    ...directed(props, !!p.rtl, el),
+    ...(!!p.rtl === !!rtl ? props : otherWay),
+    ...(p.rtl ? { rtl: true } : {}),
     ...(p.level ? { level: p.level } : {}),
     runs: p.runs.length
       ? p.runs.map((r) => ({
