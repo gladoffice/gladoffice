@@ -123,6 +123,15 @@ describe('a deck as a website', () => {
       link: card.link,
     })
     expect(all(site.pages[0]!.elements).filter((el) => el.type === 'image')).toHaveLength(1)
+    // a portrait that reaches a little into the card beside its own
+    const at = (x: number) => createShape({ x, y: 400, width: 600, height: 400, fill: '#ddeeff' })
+    const face = createImage({ src: SRC, x: 680, y: 420, width: 200, height: 200 })
+    const ana = say('Ana Silva, head of design', 660, { x: 140, width: 500 })
+    const ben = say('Ben Okafor, engineer', 660, { x: 760, width: 500 })
+    const staff = deckSite(deck(cover, slide([title('Team'), at(100), at(720), face, ana, ben])))
+    const pictures = (text: string) =>
+      all([holding(staff, text)]).filter((el) => el.type === 'image')
+    expect([pictures(ana.text).length, pictures(ben.text).length]).toEqual([0, 1])
   })
 
   it('each line of an agenda leads to its section', () => {

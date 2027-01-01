@@ -289,15 +289,18 @@ const lineWidth = (el: TextElement) => Math.max(0, ...lineWidths(el, el.fontSize
 
 function laid(part: Part, at: Place, look: Look): CanvasElement[] {
   // a picture without a role would be decoration to the cut, and one its caption touches left out;
-  // one over a card's edge counts as inside it, else the card were decoration
+  // one over a card's edge counts as inside the card it covers most, else that were decoration
   const shown = part.body.map((el) => {
     if (el.type !== 'image') return el
-    const card = part.panels.find((panel) => rectsIntersect(panel, el))
-    const x = card ? Math.max(el.x, card.x) : el.x
-    const y = card ? Math.max(el.y, card.y) : el.y
-    const right = Math.min(el.x + el.width, card ? card.x + card.width : Infinity)
-    const bottom = Math.min(el.y + el.height, card ? card.y + card.height : Infinity)
-    return { ...el, role: el.role ?? 'picture', x, y, width: right - x, height: bottom - y }
+    const [inside] = part.panels
+      .filter((card) => rectsIntersect(card, el))
+      .map((card) => {
+        const [x, y] = [Math.max(el.x, card.x), Math.max(el.y, card.y)]
+        const width = Math.min(el.x + el.width, card.x + card.width) - x
+        return { x, y, width, height: Math.min(el.y + el.height, card.y + card.height) - y }
+      })
+      .sort((a, b) => b.width * b.height - a.width * a.height)
+    return { ...el, role: el.role ?? 'picture', ...inside }
   })
   const all = [...part.panels, ...shown]
   // a note right across the slide's foot belongs to all of its columns
