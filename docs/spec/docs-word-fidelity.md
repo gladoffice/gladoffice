@@ -1324,6 +1324,11 @@ own w:ind, without the level ladder`
   a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
   3 px taller together, and the last body line moved to a second page. Shrink-only, like
   the strip base.
+- **A picture beside the column pushes nothing.** A header's floating picture with text around it
+  pushes the body below its bottom, but not one that stands wholly beside the text column:
+  `fdo78420`'s tall "Press Release" in the right margin leaves the body at the top margin. Test:
+  `a wrapped floating header image still floors the DOM measure, unless it stands beside the column`
+  in `apps/docs/tests/hf-footer-reserved-height.test.ts`.
 - **A strip line looks as its style says.** The runs of a header or footer line, or of a cell
   of its table, take the size, font, weight, colour and so on that the line's paragraph style
   gives and they do not (`styleRun`, display only: a save writes the runs' own properties).

@@ -74,6 +74,9 @@ export function estimateHfHeight(
     wrap?: 'none' | 'square' | 'tight' | 'through' | 'topBottom'
     posYPx?: number
     posVRel?: 'page' | 'margin' | 'paragraph' | 'topMargin' | 'bottomMargin'
+    widthPx?: number
+    posXPx?: number
+    posHRel?: 'page' | 'margin' | 'leftMargin' | 'rightMargin'
   }> | null,
   /** header geometry (px): pass for headers so wrapped anchored images push the body below their bottom edge (Word); watermarks (wrapNone/behindDoc) still reserve nothing */
   geom?: { marginTopPx: number; headerDistPx: number },
@@ -87,6 +90,9 @@ export function estimateHfHeight(
       if (!im.floating || im.behind || !im.heightPx) continue
       if (!im.wrap || im.wrap === 'none') continue
       if (im.posYPx == null || !im.posVRel || im.posVRel === 'bottomMargin') continue
+      // no line of the body has to make room for one wholly beside the column
+      if (im.posHRel === 'margin' && im.posXPx != null && im.wrap !== 'topBottom')
+        if (im.posXPx >= contentWidthPx || im.posXPx + (im.widthPx ?? 0) <= 0) continue
       // bottom edge in page coordinates; the anchor paragraph sits at the header strip top
       const bottom =
         im.posVRel === 'page' || im.posVRel === 'topMargin'
