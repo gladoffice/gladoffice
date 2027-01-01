@@ -470,7 +470,26 @@ test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core
   assert.match(sites, /build-docs\.mjs/)
   assert.match(sites, /-c e2e\/styles-site\/playwright\.config\.ts/)
   assert.match(sites, /-c e2e\/styles-site\/help\.config\.ts/)
-  assert.match(sites, /if: \$\{\{ !cancelled\(\) && inputs\.level != 'lite' \}\}/)
+  // the three builds come before every test, and a red test stops none of the later ones
+  const steps = sites.split(/^ {6}- name: /m)
+  const at = (text) => steps.findIndex((step) => step.includes(text))
+  const built = at('build-docs.mjs')
+  assert.match(steps[built], /^ {8}id: built$/m)
+  for (const text of ['build:styles-site', 'build-help.mjs']) assert.ok(at(text) < built, text)
+  for (const [text, level] of [
+    ['tests/build.test.ts', ''],
+    ['playwright test -c e2e/styles-site/playwright.config.ts', ''],
+    ['playwright test -c e2e/styles-site/help.config.ts', ''],
+    ['check:a11y-sites', " && inputs.level != 'lite'"],
+    ['lighthouse-pages.mjs', " && inputs.level != 'lite'"],
+  ]) {
+    const step = steps[at(text)] ?? ''
+    assert.ok(at(text) > built, text)
+    assert.ok(
+      step.includes(`if: \${{ !cancelled() && steps.built.outcome == 'success'${level} }}`),
+      text,
+    )
+  }
   assert.equal(sites.match(/lighthouse-pages\.mjs .*--runs 3/g)?.length, 2)
 })
 
