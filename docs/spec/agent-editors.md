@@ -2822,6 +2822,31 @@ which boxes do not carry: not used. Exports that do not draw with the browser
 (PowerPoint) keep their own line breaking (`CJK text draws with strict line breaks
 and pretty wrapping` in `packages/artboard/src/components/canvas/bridge.test.ts`).
 
+**Korean keeps its words whole** (decision 2027-01-01). A text box with more Hangul than
+kana and Han characters breaks between words only (`word-break: keep-all`), and inside a
+word only when the word is wider than the box (`overflow-wrap: anywhere`).
+`keepsWords` (`packages/artboard/src/text/korean.ts`) decides it from the box's text, so a
+document stores nothing new. The page drawing takes it, and with it the PDF, picture, SVG,
+video and HTML exports, which draw or read that page; the measurers take it too (Pretext in
+the app; one line breaker, `packages/artboard/src/text/line-breaker.ts`, for the estimates and
+the font-file layouter of the CLI, where a word goes on across its runs). The PowerPoint
+export tags the runs with Hangul in such text `lang="ko-KR"`: PowerPoint keeps Hangul words
+whole only in text with that tag.
+What changes in stored documents: a Korean text whose line broke inside a word breaks
+before that word instead, and can take a line more (about 9 % more lines over 47 box
+widths in Chromium, where Pretext counted the same lines at every width); a box that grows
+with its text grows with it. One that shrinks its text keeps its stored scale until its text,
+size or style is edited, like every shrinking box, so that the editor and every export draw the
+same scale (`a stored Korean box that overflows keeps its scale when it is shown`,
+`korean-shrink.test.ts`). Measured with the font files over
+the 438 Korean templates and the 11,872 Korean translations: 0.5 % of their Korean boxes take
+a line more (in 1,835 of them), 2 boxes overflow and 20 newly overlap a neighbour.
+Chinese, Japanese and all other text keeps its lines. Tests: `Korean text breaks between
+words, Chinese and Japanese between characters` (`bridge.test.ts`), `the estimates keep
+Korean words whole` (`packages/artboard/src/text/korean.test.ts`), `Korean text is tagged as
+Korean, so that PowerPoint keeps its words whole`
+(`packages/pptx-artboard/tests/textbox.test.ts`).
+
 ## Acceptance
 
 - `the MCP server lists the same tools as the in-app catalog`

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { clipOutset } from '../animation/clip-shape'
-import { cssFont } from '../keep/fit'
+import { cssFont, type FontRun } from '../keep/fit'
 import { fitted } from '../text/autofit'
+import { keepsWords } from '../text/korean'
 import { navInk } from '../text/nav-state'
 import { laidParagraphs, resolveStyle, verticalShift } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, DocKind, Fill, Page, TextElement } from '../types'
@@ -16,15 +17,7 @@ import {
   turned,
   type Pt,
 } from '../utils/polygon'
-import type {
-  Box,
-  CriticCheck,
-  CriticOptions,
-  Draft,
-  LayoutRun,
-  Rgb,
-  TextLayouter,
-} from './critic-types'
+import type { Box, CriticCheck, CriticOptions, Draft, Rgb, TextLayouter } from './critic-types'
 
 // ───────────────────────────── colour
 
@@ -223,12 +216,6 @@ export const GROUND_DECO = new Set(['ground', 'texture', 'ornament', 'drawing'])
 
 export const CJK_RE =
   /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef]/
-/** may not start a line (closing punctuation, small kana, prolonged sound mark) */
-export const NO_LINE_START = new Set([
-  ...'、。，．,.)]}）］｝〕〉》」』】〙〗〟’”｠»ゝゞーァィゥェォッャュョヮヵヶぁぃぅぇぉっゃゅょゎゕゖㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜～？！?!‼⁇⁈⁉・：；:;…‥',
-])
-/** may not end a line (opening punctuation) */
-export const NO_LINE_END = new Set([...'([{（［｛〔〈《「『【〘〖〝‘“｟«'])
 
 export const HEADING_ROLES = new Set(['title', 'subtitle', 'heading'])
 
@@ -242,7 +229,7 @@ function transform(text: string, how: string | undefined): string {
 export interface Para {
   lines: string[]
   width: number
-  runs: LayoutRun[]
+  runs: FontRun[]
   /** the room the paragraph wraps in */
   room: number
   /** px a line */
@@ -304,6 +291,7 @@ export function layoutText(
   const f = fitted(el)
   const ins = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const list = !!el.listStyle && el.listStyle !== 'none'
+  const keepWords = keepsWords(el.text)
   let height = ins.t + ins.b
   const paras: Para[] = []
   const sizes: number[] = []
@@ -335,7 +323,12 @@ export function layoutText(
     const size = Math.max(f.fontSize, ...runs.map((r) => r.size))
     const indent = ((list ? 1 : 0) + (p.level ?? 0)) * 1.4 * f.fontSize
     const room = Math.max(1, el.width - ins.l - ins.r - indent)
-    const layoutRuns = runs.map(({ text, font, letterSpacing }) => ({ text, font, letterSpacing }))
+    const layoutRuns = runs.map(({ text, font, letterSpacing }) => ({
+      text,
+      font,
+      letterSpacing,
+      keepWords,
+    }))
     const text = layoutRuns.map((r) => r.text).join('')
     const laid = !runs.length
       ? { lines: [''], width: 0, widths: [0] }

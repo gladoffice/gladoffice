@@ -59,7 +59,7 @@ async function pretextLayouter(): Promise<TextLayouter | undefined> {
             font: r.font,
             ...(r.letterSpacing ? { letterSpacing: r.letterSpacing } : {}),
           })),
-          { whiteSpace: 'pre-wrap' },
+          { whiteSpace: 'pre-wrap', wordBreak: runs[0]?.keepWords ? 'keep-all' : 'normal' },
         )
         const lines: string[] = []
         const widths: number[] = []

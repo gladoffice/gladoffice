@@ -58,7 +58,6 @@ export type {
   CriticCheck,
   Box,
   CriticIssue,
-  LayoutRun,
   TextLayouter,
   GroundSample,
   CriticOptions,

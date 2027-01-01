@@ -171,6 +171,7 @@
   let openedWith: string | undefined
   let fitFor = ''
   let fitSteps = 0
+  let shrunk = false
   $effect(() => {
     const key = fitKey
     const scale = el.fontScale
@@ -185,15 +186,17 @@
     )
       return
     openedWith = ''
-    if (fitFor !== key) [fitFor, fitSteps] = [key, 0]
+    if (fitFor !== key) [fitFor, fitSteps, shrunk] = [key, 0, false]
     // a guard against steps that never settle
     if (++fitSteps > 24) return
     const box = node
     const id = untrack(() => el.id)
     const current = untrack(() => ({ ...el, fontScale: scale }))
     const content = boxHeight(box)
-    const next = nextShrinkStep(current, content, current.height)
-    if (next) bridge.onTextFit(id, next)
+    const next = nextShrinkStep(current, content, current.height, shrunk)
+    if (!next) return
+    shrunk ||= next.fontScale < (scale ?? 1)
+    bridge.onTextFit(id, next)
   })
 
   // ───────────────────────── in-place editing (docs/spec/editors.md, Rich text)

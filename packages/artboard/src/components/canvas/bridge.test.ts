@@ -15,4 +15,11 @@ describe('text box CSS', () => {
     expect(textCss(createText({ text: 'Annual report' }))).not.toContain('text-wrap')
     expect(textCss(createText({ text: '年度报告', wrap: false }))).not.toContain('line-break')
   })
+
+  it('Korean text breaks between words, Chinese and Japanese between characters', () => {
+    for (const text of ['새로운 계절의 시작', '大韓民國 헌법 제1조의 내용을 읽습니다'])
+      expect(textCss(createText({ text }))).toContain('word-break:keep-all;overflow-wrap:anywhere')
+    for (const text of ['这个词的韩文是 안녕', '日本語の文章です', 'Annual report'])
+      expect(textCss(createText({ text }))).toContain('word-break:break-word')
+  })
 })
