@@ -311,7 +311,8 @@ export function parsePageSpecObject(
       warnings.push(`element ${i}: outside the ${canvasW}x${canvasH} canvas, dropped`)
       continue
     }
-    const base = { x: cx, y: cy, w: cw, h: ch }
+    const name = typeof el.name === 'string' ? el.name.trim().slice(0, 200) : ''
+    const base = { x: cx, y: cy, w: cw, h: ch, ...(name ? { name } : {}) }
 
     if (type === 'image') {
       const url =
@@ -376,7 +377,8 @@ export function parsePageSpecObject(
           type: 'shape',
           shape,
           // a plain shape may bleed off the page; one with text stays where it can be read
-          ...(labelled ? base : { x, y, w, h }),
+          ...base,
+          ...(labelled ? {} : { x, y, w, h }),
           ...(fill ? { fill } : {}),
           ...(stroke ? { stroke } : {}),
           ...(labelled ? { paragraphs } : {}),
@@ -618,7 +620,10 @@ export async function buildPagePptx(
   }
 
   const title = titleElement(spec)
+  // where each element goes, by place: an op reparses the slide, and ids may change
+  const places: [SpecElement, number][] = []
   for (const el of spec.elements) {
+    places.push([el, slide.elements.length])
     const offset = {
       x: toEmu(el.x),
       y: toEmu(el.y),
@@ -690,6 +695,13 @@ export async function buildPagePptx(
     })
   }
 
+  for (const [k, [{ name }, at]] of places.entries()) {
+    const added = at < (places[k + 1]?.[1] ?? slide.elements.length) && slide.elements[at]
+    if (!name || !added || added.name === name) continue
+    const target = { slide: 0, el: added.id }
+    runPageOps(opened, [{ op: 'setElementName', target, name }], 'the name of an element')
+    slide = opened.deck.slides[0]!
+  }
   if (spec.notes)
     runPageOps(
       opened,

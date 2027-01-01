@@ -75,6 +75,9 @@ export function sanitizeChart(el: ChartElement) {
     // the style fields (docs/spec/editors.md, Charts › Style fields)
     ...(inRange(c.lineWidth, ...CHART_STYLE_RANGES.lineWidth) ? { lineWidth: c.lineWidth } : {}),
     ...(inRange(c.barRadius, ...CHART_STYLE_RANGES.barRadius) ? { barRadius: c.barRadius } : {}),
+    ...(inRange(c.gapWidthPct, ...CHART_STYLE_RANGES.gapWidthPct)
+      ? { gapWidthPct: c.gapWidthPct }
+      : {}),
     ...(color(c.gridColor) ? { gridColor: color(c.gridColor) } : {}),
     ...(inRange(c.fontSize, ...CHART_STYLE_RANGES.fontSize) ? { fontSize: c.fontSize } : {}),
     ...(CHART_MARKER_SET.has(c.marker as string)

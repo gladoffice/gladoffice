@@ -516,6 +516,12 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   - `hands back every page picture of a batch conversion`
   - `hands back every file an audio project unpack writes` (`audio_unpack` lists the
     folder's files it wrote in `detail.files`, 2026-12-08)
+- **Options without effect.** An option the command takes but this call had no use for
+  (`convert a.docx --to txt --fps 30`) is not refused, and it is said: one line on stderr, with
+  `--json` and over MCP the warning `option_ignored`. The CLI knows by watching which given
+  options the command read (`watchFlags`, `args.ts`), so no command keeps a list; `--force` is
+  never named, and a batch in worker threads names none. `option_ignored names the options the
+call had no use for` (`packages/cli/tests/cli.test.ts`).
 - **Short options.** Options start with two dashes; `-h` is `--help` and `-o` is `--out`. Any
   other argument that starts with one dash is refused (`unknown_option`), so a misread option
   never leaves a command writing over its input. A lone `-`, a negative number as an option's

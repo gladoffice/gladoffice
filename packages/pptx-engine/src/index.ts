@@ -4570,6 +4570,10 @@ export function editChartElement(
     patch.colorScheme ?? (existingColors.some((c) => !!c) ? existingColors : undefined)
   if (patch.seriesColors && !patch.switchRowCol) {
     const rowSeries = dataRowSeries(existing)
+    const bubble = rowSeries.length > existing.series.length
+    // the patch's data rows past the chart's own are the series it adds
+    for (let si = existing.series.length; rowSeries.length < series.length; si++)
+      rowSeries.push(...(bubble ? [si, undefined] : [si]))
     const scheme = colorScheme
     const next = existing.series.map((s, i) => scheme?.[i % scheme.length] ?? s.color)
     for (const [row, color] of Object.entries(patch.seriesColors)) {

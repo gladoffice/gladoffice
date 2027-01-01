@@ -123,6 +123,7 @@ export function chartModel(data: ChartData): ChartModel {
             ? 'clustered'
             : 'standard',
     ...(data.grouping && data.grouping !== 'clustered' ? { overlapPct: 100 } : {}),
+    ...(kind === 'bar' && data.gapWidthPct !== undefined ? { gapWidthPct: data.gapWidthPct } : {}),
     categories: [...data.categories],
     series,
     ...(data.legend !== 'none' ? { legendPos: LEGEND[data.legend] } : {}),
@@ -440,6 +441,9 @@ function importedStyle(m: ChartModel, type: ChartData['type']): Partial<ChartDat
   const grid = m.valAxis?.gridColor
   if (grid && !m.valAxis?.gridColorAuto && /^#[0-9a-f]{6}$/i.test(grid))
     out.gridColor = grid.toLowerCase()
+  const gap = m.gapWidthPct
+  if (m.kind === 'bar' && gap !== undefined && gap !== 150 && gap >= 0 && gap <= 500)
+    out.gapWidthPct = gap
   const size = m.defaultTextPt ? round2(m.defaultTextPt * PX_PER_PT) : undefined
   if (size && size >= 8 && size <= 120) out.fontSize = size
   return out
@@ -492,6 +496,9 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
         }
       : {}),
     ...(data.type === 'doughnut' ? { holeSizePct: 50 } : {}),
+    ...((bars || data.type === 'combo') && data.gapWidthPct !== undefined
+      ? { gapWidthPct: data.gapWidthPct }
+      : {}),
   }
 }
 

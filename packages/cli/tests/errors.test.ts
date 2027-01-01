@@ -114,7 +114,12 @@ describe('structured errors', () => {
       'frob',
       'unknown op "frob". Supported ops: [setText, addElement].',
     )
-    expect(unknown).toMatchObject({ code: 'unknown_op', supported: ['setText', 'addElement'] })
+    // the list once, in `supported`: the message comes back as the error's own too
+    expect(unknown).toMatchObject({
+      code: 'unknown_op',
+      message: 'unknown op "frob"',
+      supported: ['setText', 'addElement'],
+    })
 
     expect(classifyOpError(0, 'delete_blocks', 'No matching blocks for the target.').code).toBe(
       'target_not_found',

@@ -652,6 +652,14 @@ describe('chart style fields', () => {
     expect(chartToSvg({ ...column, gridlines: false }, 960, 540).toLowerCase()).not.toContain(
       '#ff00aa',
     )
+    // a smaller gap makes the bars thicker
+    const thickest = (svg: string) =>
+      Math.max(
+        ...[...svg.matchAll(/<rect [^>]*width="([\d.]+)"[^>]*rx="/g)].map((m) => Number(m[1])),
+      )
+    expect(thickest(chartToSvg({ ...column, gapWidthPct: 30 }, 960, 540))).toBeGreaterThan(
+      thickest(bars) * 1.2,
+    )
     // 3-D columns keep square corners
     expect(chartToSvg({ ...column, threeD: true }, 960, 540)).not.toMatch(/ rx="/)
 
@@ -673,7 +681,7 @@ describe('chart style fields', () => {
       fontSize: 28,
     })
     const column = createChart({ type: 'column', x: 960, y: 0, width: 900, height: 500 })
-    Object.assign(column.chart, { barRadius: 0.3, fontSize: 16 })
+    Object.assign(column.chart, { barRadius: 0.3, gapWidthPct: 40, fontSize: 16 })
     const scatter = createChart({ type: 'scatter', x: 0, y: 540, width: 600, height: 500 })
     scatter.chart.marker = 'none'
     const radar = createChart({ type: 'radar', x: 640, y: 540, width: 600, height: 500 })
@@ -697,7 +705,8 @@ describe('chart style fields', () => {
       gridColor: '#aabbcc',
       fontSize: 28,
     })
-    expect(c!.chart).toMatchObject({ type: 'column', fontSize: 16 })
+    expect(c!.chart).toMatchObject({ type: 'column', gapWidthPct: 40, fontSize: 16 })
+    expect(k!.chart.gapWidthPct).toBeUndefined()
     expect(c!.chart.barRadius).toBeUndefined()
     expect(s!.chart).toMatchObject({ type: 'scatter', marker: 'none' })
     expect(r!.chart).toMatchObject({ type: 'radar', marker: 'square', lineWidth: 2 })

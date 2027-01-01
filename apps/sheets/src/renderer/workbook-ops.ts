@@ -465,13 +465,16 @@ export function applyAiPivotAdd(
     applyFormatPatchToRange(targetSheet.getRange(rangeStr), { numberFormat: format })
   }
 
+  const levels = layout.definition.rowFieldIndices.length
+  const heads = (row: number) =>
+    targetSheet.getRange(row, anchor.column + levels, 1, width - levels)
   for (const { rowOffset, format } of layout.headerFormats) {
-    const levels = layout.definition.rowFieldIndices.length
     const row = anchor.row + headerRows - layout.headerRows + rowOffset
-    applyFormatPatchToRange(targetSheet.getRange(row, anchor.column + levels, 1, width - levels), {
-      numberFormat: format,
-    })
+    applyFormatPatchToRange(heads(row), { numberFormat: format })
   }
+  // the head of a column of numbers stands right, as they do
+  if (!relayout && width > levels)
+    applyFormatPatchToRange(heads(anchor.row + headerRows - 1), { horizontalAlign: 'right' })
 
   const additionPayload: Parameters<typeof recordPivotAdd>[1] = {
     sheetId: targetSheetId,

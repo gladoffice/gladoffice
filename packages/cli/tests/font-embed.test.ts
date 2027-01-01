@@ -135,6 +135,37 @@ describe('--embed-fonts', () => {
     )
   })
 
+  it('create --embed-fonts embeds the fonts of a new document and deck', async () => {
+    const dir = tempDir()
+    const md = join(dir, 'a.md')
+    writeFileSync(md, '# Title\n\ntext\n')
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        {
+          op: 'addElement',
+          target: { slide: 0 },
+          kind: 'textbox',
+          offset: { x: 0, y: 0, cx: 914400, cy: 914400 },
+          paragraphs: [{ runs: [{ text: 'Hi', fontFamily: 'Lora' }] }],
+        },
+      ]),
+    )
+    for (const [type, from, file] of [
+      ['docx', '--from', md],
+      ['pptx', '--ops', ops],
+    ]) {
+      const out = join(dir, `new.${type}`)
+      const args = ['create', '--type', type!, from!, file!, '--embed-fonts', '--out', out]
+      const r = await run([...args, '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().detail.fonts.embedded.length).toBeGreaterThan(0)
+      const zip = unzipSync(readFileSync(out))
+      expect(Object.keys(zip).some((name) => /\/fonts\//.test(name))).toBe(true)
+    }
+  })
+
   it("a docx run's East Asian font is embedded with its charset when its ascii font differs", async () => {
     const zip = await JSZip.loadAsync(readFileSync(DOCX))
     const document = await zip.file('word/document.xml')!.async('string')
