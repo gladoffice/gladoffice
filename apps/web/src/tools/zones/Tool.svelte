@@ -266,7 +266,7 @@
             <div class="name">
               <strong>{place.city}</strong>
               <span class="tool-note">
-                {[row ? place.country : t('yourTime'), offsetText(offsetAt(place.zone, at))]
+                {[row ? place.region : t('yourTime'), offsetText(offsetAt(place.zone, at))]
                   .filter(Boolean)
                   .join(' · ')}
               </span>

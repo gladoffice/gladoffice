@@ -8,7 +8,7 @@ describe('places', () => {
     const { all } = await loadPlaces(lang)
     expect(all.length).toBeGreaterThan(400)
     expect(all.filter(({ city }) => !city)).toEqual([])
-    expect(all.filter(({ zone, country }) => !country && zone !== 'Etc/UTC')).toEqual([])
+    expect(all.filter(({ zone, region }) => !region && zone !== 'Etc/UTC')).toEqual([])
   })
   it('are zones of this runtime', async () => {
     const { all } = await loadPlaces('en')
@@ -16,9 +16,9 @@ describe('places', () => {
   })
   it('are in the language, and have names of their own outside Latin script', async () => {
     const tokyo = async (lang: string) => (await loadPlaces(lang)).of('Asia/Tokyo')
-    expect(await tokyo('zh')).toMatchObject({ city: '东京', country: '日本' })
+    expect(await tokyo('zh')).toMatchObject({ city: '东京', region: '日本' })
     expect(await tokyo('zh-TW')).toMatchObject({ city: '東京' })
-    expect(await tokyo('es')).toMatchObject({ city: 'Tokio', country: 'Japón' })
+    expect(await tokyo('es')).toMatchObject({ city: 'Tokio', region: 'Japón' })
     const arabic = (await loadPlaces('ar')).all.filter(({ city }) => /[a-z]/i.test(city))
     expect(arabic.map(({ city }) => city)).toEqual(['UTC'])
   })
@@ -26,7 +26,7 @@ describe('places', () => {
     const places = await loadPlaces('en')
     for (const zone of ['Asia/Calcutta', 'Asia/Kolkata'])
       expect(places.of(zone)).toMatchObject({ zone: 'Asia/Calcutta', city: 'Kolkata' })
-    expect(places.of('Etc/GMT-3')).toEqual({ zone: 'Etc/GMT-3', city: 'GMT-3', country: '' })
+    expect(places.of('Etc/GMT-3')).toEqual({ zone: 'Etc/GMT-3', city: 'GMT-3', region: '' })
   })
 })
 
@@ -35,7 +35,7 @@ describe('the search', () => {
     findPlaces(await loadPlaces(lang), typed)
       .slice(0, count)
       .map(({ zone }) => zone)
-  it('takes a city or a country in the interface language, or in English', async () => {
+  it('takes a city, a country or a region in the interface language, or in English', async () => {
     expect(await first('zh', '东京')).toEqual(['Asia/Tokyo'])
     expect(await first('zh', '日本')).toEqual(['Asia/Tokyo'])
     expect(await first('zh', 'tokyo')).toEqual(['Asia/Tokyo'])
@@ -55,6 +55,16 @@ describe('the search', () => {
       'America/New_York',
       'Pacific/Honolulu',
     ])
+  })
+  it.each([
+    ['en', 'China'],
+    ['zh', '中国'],
+    ['fr', 'Chine'],
+    ['ar', 'الصين'],
+  ])('finds Mainland China, Hong Kong, Macau and Taiwan in %s by %s', async (lang, typed) => {
+    const zones = await first(lang, typed, 20)
+    for (const zone of ['Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei'])
+      expect(zones).toContain(zone)
   })
   it('finds nothing for nonsense', async () => {
     expect(await first('en', 'qqqq')).toEqual([])

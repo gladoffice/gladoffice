@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The places with a time zone of their own (docs/spec/tools.md, Time zones), named in the
-// interface languages: CLDR's zones and cities (tools/zone-places.mjs), countries from Intl.
+// interface languages: CLDR's zones and cities (tools/zone-places.mjs).
 import { normalize, rank, type RankFields } from '@gladoffice/i18n/search-rank'
+import { regionName } from './region-name'
 
 /** A city that stands for a time zone. */
 export interface Place {
   zone: string
   city: string
-  /** '' for UTC, and for a zone CLDR has no country for */
-  country: string
+  /** its country or region; '' for UTC, and for a zone that is not in the list */
+  region: string
 }
 
 interface Entry extends Place {
@@ -51,6 +52,9 @@ const cities: Record<string, () => Names> = {
   'zh-TW': () => import('./cities/zh-TW.json'),
 }
 
+/** found by "China" too, whatever their own names say */
+const WITH_CHINA = ['CN', 'HK', 'MO', 'TW']
+
 const lastPart = (zone: string) => zone.split('/').at(-1)!.replaceAll('_', ' ')
 
 /** All places, named in an interface language. */
@@ -60,14 +64,16 @@ export async function loadPlaces(lang: string): Promise<Places> {
     english(),
     (cities[lang] ?? english)(),
   ])
-  const country = new Intl.DisplayNames([lang], { type: 'region' })
-  const countryInEnglish = new Intl.DisplayNames(['en'], { type: 'region' })
-  const all = rows.map(([ids, code, main], at): Entry => {
+  const china = [lang, 'en'].map((each) =>
+    new Intl.DisplayNames([each], { type: 'region' }).of('CN'),
+  )
+  const all = rows.map(([ids, region, main], at): Entry => {
     const own = String(ids).split(' ')
+    const code = String(region)
     const place = {
       zone: own[0]!,
       city: names[at]!,
-      country: code ? country.of(String(code))! : '',
+      region: code && regionName(code, lang),
     }
     const en = normalize(inEnglish[at]!)
     return {
@@ -79,7 +85,12 @@ export async function loadPlaces(lang: string): Promise<Places> {
         en,
         others: [en, ...own.map((id) => normalize(lastPart(id)))],
         context: normalize(
-          `${place.country} ${code ? countryInEnglish.of(String(code)) : 'GMT'} ${code}`,
+          [
+            place.region,
+            code ? regionName(code, 'en') : 'GMT',
+            code,
+            ...(WITH_CHINA.includes(code) ? china : []),
+          ].join(' '),
         ),
       },
     }
@@ -88,11 +99,11 @@ export async function loadPlaces(lang: string): Promise<Places> {
   return {
     lang,
     all,
-    of: (zone) => byName.get(zone) ?? { zone, city: lastPart(zone), country: '' },
+    of: (zone) => byName.get(zone) ?? { zone, city: lastPart(zone), region: '' },
   }
 }
 
-/** The places a typed city or country names, in the interface language or English, best first. */
+/** The places a typed city, country or region names, in the interface language or English, best first. */
 export const findPlaces = (places: Places, typed: string): Place[] =>
   rank(places.all, typed, ({ fields }) => fields, {
     lang: places.lang,

@@ -6,7 +6,7 @@
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { t } from './strings'
 
-  /** Types a city or a country and adds its zone */
+  /** Types a city, a country or a region and adds its zone */
   let {
     places,
     at,
@@ -111,7 +111,7 @@
           aria-selected={index === active}
           onclick={() => pick(place)}
         >
-          <span>{place.city}<small>{place.country}</small></span>
+          <span>{place.city}<small>{place.region}</small></span>
           <span class="time">{time(place.zone, at)}</span>
         </div>
       {/each}
