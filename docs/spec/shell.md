@@ -984,7 +984,12 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
     input. With `prefers-reduced-motion: reduce`, both directions are immediate, without
     movement.
     The static disclosure also keeps its exit visible until the transition finishes,
-    including without JavaScript. Acceptance (`e2e/web/topbar-motion.spec.ts`):
+    including without JavaScript. Only the exit has that transition
+    (`::details-content`, `content-visibility`): on an opening disclosure it kept Arrow
+    Down's focus from reaching the page's language in Chromium and Firefox, and dropped it
+    to the page as the transition ended in WebKit, where Escape and the arrows then did
+    nothing (2027-01-01). Acceptance (`e2e/web/topbar-motion.spec.ts`):
+    `the site language menu opened with Arrow Down keeps the focus on the page’s language`,
     `the app language dropdown opens and closes with the shared pop transition`,
     `the site language dropdown opens and closes with the shared pop transition`,
     `the site language dropdown without JavaScript opens and closes with the shared pop transition`,
