@@ -2,7 +2,7 @@
 
 # Architecture
 
-## Repository layout (target)
+## Repository layout
 
 | Path                       | What                                                                                                                                                                                                                                         | License          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
@@ -11,7 +11,9 @@
 | `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`, with a Svelte chrome                                                                                                                                                        | Apache-2.0       |
 | `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                                                                                       | Apache-2.0       |
 | `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                                            | Apache-2.0       |
-| `apps/subtitles`           | Subtitle editor (Svelte 5): cues, timing, a linked video or sound ([subtitles.md](subtitles.md), 9)                                                                                                                                          |
+| `apps/audio`               | Audio editor (Svelte 5) on `packages/audio-core` ([audio.md](audio.md))                                                                                                                                                                      | Apache-2.0       |
+| `apps/subtitles`           | Subtitle editor (Svelte 5): cues, timing, a linked video or sound ([subtitles.md](subtitles.md), 9), on `packages/subtitles-core`                                                                                                            | Apache-2.0       |
+| `apps/scene3d`             | 3D editor (Svelte 5), behind `FEATURE_3D`, on `packages/scene3d-core` and `packages/model-library` ([scene3d.md](scene3d.md))                                                                                                                | Apache-2.0       |
 | `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                                                                                 | Apache-2.0       |
 | `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                                                                                     | Apache-2.0       |
 | `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                             | Apache-2.0       |
@@ -38,7 +40,13 @@
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                                                                                     | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is                                                           | Apache-2.0       |
 | `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                                                                                     | Apache-2.0       |
-| `apps/desktop`             | Electron shell around the static build, its Rust through a napi-rs addon ([desktop-electron.md](desktop-electron.md)); the mobile app's Tauri crate                                                                                          | Apache-2.0       |
+| `apps/desktop`             | Electron shell around the static build, its Rust through a napi-rs addon ([desktop-electron.md](desktop-electron.md))                                                                                                                        | Apache-2.0       |
+| `apps/mobile`              | The phone app's Tauri crate, on the desktop app's core crate ([mobile.md](mobile.md))                                                                                                                                                        | Apache-2.0       |
+| `apps/extension`           | GladOffice Bridge, the browser extension ([browser-bridge.md](browser-bridge.md))                                                                                                                                                            | Apache-2.0       |
+| `packages/image-editor`    | The image editor (Svelte 5), its codecs and the picture steps of Batch convert ([image-editor.md](image-editor.md))                                                                                                                          | Apache-2.0       |
+| `packages/pptx-artboard`   | PowerPoint files to and from the Slides editor's model ([pptx-mapping.md](pptx-mapping.md))                                                                                                                                                  | Apache-2.0       |
+| Viewers                    | `viewer-kit` (the frame) and `viewer-archive`, `-cad`, `-calendar`, `-email`, `-font`, `-hex`, `-model`, `-notebook`, `-paged`, `-video`; `ebook`; `djvu` (the decoder) ([viewers.md](viewers.md))                                           | Apache-2.0       |
+| Other packages             | `annotate`, `cloud-storage`, `cutout`, `diagram-core`, `geo`, `heavy-files`, `living-photo`, `math-latex`, `music-library`, `ooxml-repair`, `pipelines`, `site-content`, `stt`, `trace-wasm`, `tts`, `tts-ui`: each README says what it is   | Apache-2.0       |
 
 Removed:
 
@@ -103,10 +111,10 @@ Acceptance criteria:
 - `editor capture supports existing zero-argument saves`
 - `editor capture preserves serialization failures for the host`
 
-- **Svelte editors** (Code & Text, Design, Website & App, Slides, and later Docs and
-  Sheets chrome) mount directly into the shell page. They read `lang` and `theme` from
+- **Page editors** (Code & Text, Image, Music, Audio, Subtitles, SVG, 3D and every viewer)
+  mount directly into the shell page. They read `lang` and `theme` from
   shared stores, so a switch reaches them without any messaging.
-- **Editor frames** (Docs, Sheets, PDF, Design and Slides) run in a
+- **Editor frames** (Docs, Sheets, PDF, Slides, Design, Website & App and Video) run in a
   same-origin iframe (`editor.html`). The shell talks to the island over one
   `MessageChannel`, using `initialize`, `serialize`, `saved`, `theme`, `lang`, `ai`,
   `focus`, `front`, `exported` and `dispose` (and from the island `new-document`, `export` and
@@ -2236,7 +2244,7 @@ the picture site`, `a picture's name gives its picture site`).
   picture sites, the template site and the font site, then the main site), then run
   `node tools/smoke-deploy.mjs` from a checkout of the deployed commit (it needs
   `bun install` for Playwright's Chromium). Its defaults are the production sites,
-  `https://gladoffice.com/`, `font0`, `tmpl0`, `img0` and `img1`; `--main`, `--font`,
+  `https://gladoffice.com/`, `font0`, `tmpl0`, `img0`, `img1` and `img2`; `--main`, `--font`,
   `--tmpl` and `--img` (or `GLADOFFICE_SMOKE_MAIN`, `_FONT`, `_TMPL`, `_IMG`) point it
   elsewhere, such as a Cloudflare preview. It checks what only the real host can get
   wrong: the headers `_headers` asks for (Cloudflare joins the values of every matching
@@ -2274,8 +2282,8 @@ the picture site`, `a picture's name gives its picture site`).
     files apart, and the build warns instead of refusing. Only a pack its source does not
     have (404, no release asset, no local file) is skipped so; a failed or damaged download
     stops the fetch. A group is optional when it is large and the app says or hides what is
-    missing (`tts`, `denoise`, `motion`, `music-scores`, `dict`; the list gives each
-    reason), or has no pack yet (`colorize`): a checkout and the push tier's build
+    missing (`tts`, `stt`, `denoise`, the larger models, `motion`, `music-scores`, `dict`; the
+    list gives each reason), or has no pack yet (`colorize`): a checkout and the push tier's build
     (`.github/workflows/web.yml`, which fetches none of them) can do without it, a
     deploy never (`a deploy refuses a build without any one optional pack`, below). Every other
     group is required: a build without its files refuses (`assertPackedFiles`), and the push
@@ -2734,7 +2742,7 @@ before the packages that use them`, `packs ooxml-repair: its JSON data export is
 Owner decisions, 2026-11-13 (`TODO.md`, Alpha scope) and 2026-11-14: there is no `beta`
 branch any more. Beta work lands on `next` behind a build-time switch, so the code stays on
 the branch, stays lazy, and turning a part on is one flag. A part not yet released is off by
-default until it is released. Four switches:
+default until it is released. The switches:
 
 | Switch                 | Environment variable              | Default                | Part                                                             |
 | ---------------------- | --------------------------------- | ---------------------- | ---------------------------------------------------------------- |
@@ -2829,23 +2837,22 @@ Owner decision, 2026-10-25. GladOffice has three named releases:
   macOS (decisions 2026-11-10 and 2026-12-27; [desktop.md](desktop.md)); the app's connector
   sidecar follows in Beta.
 - **Beta release**: the next release, with what was deferred past the launch (for
-  example MuseScore `.mscz` and the SVG editor). Versions `1.0.0-beta.N`.
+  example the 3D editor). Versions `1.0.0-beta.N`.
 - **Stable**: `1.0.0`, the first stable version.
 
 Versions follow SemVer. The root `package.json` carries the product version, and
 `apps/web/package.json` and `packages/cli/package.json` carry the same one; the build
 shows it with its commit (`shell.md` → Version), and the Install dialog's title adds the release
 name, "Alpha" or "Beta", taken from the prerelease tag. Release names, like GladOffice,
-are never translated. The other workspace packages are private and keep `0.1.0`.
+are never translated. The desktop app (`apps/desktop/package.json`, which electron-builder
+reads, and its crates) and the connector's install scripts carry it too; `VERSION_FILES` in
+`tools/ci/release-check.mjs` lists every place. The other workspace packages are private and
+keep `0.1.0`, and the mobile app, which is in no release, keeps its own version
+(`apps/mobile/src-tauri/tauri.conf.json` and `Cargo.toml`).
 
-Stores and installers that accept only numeric versions use a mapping: Alpha is
-`0.1.x`, Beta `0.9.x`, Stable `1.0.0`. This covers the browser extension
-(`apps/extension/package.json`, which writes the Chrome and Firefox manifests), the
-standalone connector's installers ([agent-connector.md](agent-connector.md#standalone-connector)), the
-desktop app (`apps/desktop/package.json`, which electron-builder reads, and
-`native/Cargo.toml`), the mobile app (`apps/mobile/src-tauri/tauri.conf.json` and `Cargo.toml`) and
-Android's `versionName` and `versionCode`, which Tauri derives from that version.
-All of them are `0.1.0` for the Alpha release.
+The browser extension's stores accept only numeric versions, so it
+(`apps/extension/package.json`, which writes the Chrome and Firefox manifests) uses a mapping:
+Alpha is `0.1.x`, Beta `0.9.x`, Stable `1.0.0`.
 
 Releases tagged `assets-YYYYMMDD` are not app releases and are not in this repository: they
 are releases of `gladoffice/assets` and carry the packs that `packs.json` pins and the
@@ -2855,7 +2862,7 @@ latest, and stay up as long as a commit pins them.
 The `gladoffice` npm package (`packages/cli`) is published by the release workflow, from
 `1.0.0-alpha.0.dev.2` on (decision 2026-12-21; [RELEASE.md](../RELEASE.md), The npm
 package): `release-web.yml`'s `npm` job publishes the tarball its `build` job packed and its
-`provenance` job attested, only after that tag's web deploy went live and a second approval
+`cli-provenance` job attested, only after that tag's web deploy went live and a second approval
 (the Environment `npm`), with npm trusted publishing (GitHub's OIDC token; no npm token is
 stored; npm adds the provenance). An agent never runs `npm publish`, `npm dist-tag` or
 `npm login`. Each version is published under its channel dist-tag (`alpha`, `beta`, or
@@ -2878,7 +2885,7 @@ release versions and keep their own numbers.
   `app://gladoffice`, made with our template, picture and font sites and with the office
   converter ([desktop.md](desktop.md)). The Rust code (`apps/desktop/native/core`) is
   called through the napi-rs addon `gladoffice-desktop-node`; native compute runs in a
-  utility process. Alpha ships the web app only; the desktop comes as an Alpha update.
+  utility process. The desktop app ships with the Alpha, after the web release of the same tag.
 - Native open and save go through `@gladoffice/platform`; the desktop implementation of
   the file API (`desktop.ts`) sits behind the same interface. Sharing, persistent storage
   and background work, for the phone shells, are `@gladoffice/platform/mobile`
@@ -3097,17 +3104,15 @@ picture sources (`picture-sources.mjs`), the language detection (`detect-lang.mj
 from `packages/templates/scripts/` and `tools/`, whose old paths re-export them, so artboard
 never imports the template library and the two packages form no cycle.
 
-The package's `exports` name the lower layers explicitly: single modules (`./model`,
-`./types`, `./capabilities`, `./thumbnail`, `./PageRenderer.svelte`, `./video-encoder`,
-`./export-fonts`, `./template-search`, `./style-service`, `./style-previews`,
-`./motion-showcase`, `./pptx-saver`, `./stylepicker/types`, `./gallery/galleryUrl`, the
+The package's `exports` name the lower layers explicitly (`ARTBOARD_LAYERS.lower` lists them):
+single modules (`./model`, `./types`, `./capabilities`, `./PageRenderer.svelte`, …, the
 plain `.mjs` modules Node scripts import (`./search/lexicon-shards.mjs`,
 `./search/stage-core.mjs`, `./search/staged-file.mjs`, `./animation/parallax-rate.mjs`;
 the folder patterns map to `.ts` only) and the three stylesheets the CLI's page reads)
 and one pattern per lower
-folder (`./<folder>/*` → `./src/<folder>/*.ts` for `agent`, `animation`, `chart`, `data`,
-`export`, `fonts`, `keep`, `layout`, `media`, `restyle`, `search`, `sound`, `utils`,
-`video`). The UI exports are `.`, `./mount`, `./island`, `./gallery`, `./gallery/home`,
+folder (`./<folder>/*` → `./src/<folder>/*.ts` for `agent`, `animation`, `chart`, `code`, `data`,
+`export`, `fly-through`, `fonts`, `keep`, `layout`, `media`, `model3d`, `photos`, `restyle`,
+`search`, `sound`, `talk`, `utils`, `video`). The UI exports are `.`, `./mount`, `./island`, `./gallery`, `./gallery/home`,
 `./style-picker` and `./styles.css`, for the shell only.
 
 The consumers (`packages/{templates,pptx-artboard,stylepick,image-editor,cli}`,
@@ -3124,9 +3129,7 @@ chain), when a consumer imports an export that is not lower, when a lower module
 relative path, reaches a UI root, and on an import `FORBIDDEN_IMPORTS` lists (the CLI's
 of `@gladoffice/web`, tests included). A consumer's test may reach UI modules: it is
 reported, not refused. A module in a lower folder that uses the editor's state is UI and
-listed in `ARTBOARD_LAYERS.uiModules` (today `agent/lazy.ts`, `agent/surface.ts`,
-`media/linked.ts`, `media/linkedAudio.ts`, `media/linkedMusic.ts`, `media/svgAssets.ts`,
-`sound/menu.svelte.ts`, `video/ops.ts`): no consumer may import it through the pattern, and the check fails on a
+listed in `ARTBOARD_LAYERS.uiModules` (such as `agent/surface.ts` and `video/ops.ts`): no consumer may import it through the pattern, and the check fails on a
 listed module that no longer reaches a UI root. A new lower export goes into `exports` and
 into `ARTBOARD_LAYERS.lower`; a new UI root into `ARTBOARD_LAYERS.ui`. Acceptance
 (`tools/tests/check-imports.test.mjs`):
@@ -3142,8 +3145,8 @@ The code shared by the web app, the desktop app, the npm packages and the CLI li
 **core packages**. They run in Node without a browser and without a UI framework:
 
 - `agent-core`, `audio-core`, `bridge-protocol`, `diagram-core`, `docs-core`, `gladdoc`, `gladformat`, `gladsheet`, `i18n`, `markdown-docx`,
-  `geo`, `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`, `subtitles-core`, `cloud-storage`,
-  `site-content`;
+  `math-latex`, `geo`, `model-library`, `music-core`, `ooxml-repair`, `pdf-vector`, `pipelines`, `scene3d-core`, `sheets-core`,
+  `subtitles-core`, `cloud-storage`, `site-content`;
 - the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
   `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
 
@@ -3156,12 +3159,9 @@ browser), `ebook`, `djvu` and the other viewers, `cli` itself and every app.
 The rule: a core package's source (its `src/`, without tests, `.d.ts`, `vendor/` and
 `generated/` folders) imports no UI framework (Svelte, React, Preact, Vue), no `.svelte` file and no GladOffice package that is not core, except these
 environment-free subpaths, whose own module (with the package's own files it imports) is
-checked by the same rule:
-`@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
-timed-worker, features, text, text-legacy, composed-text, escape, part-path}` (base64's `blobToDataUrl`
-alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
-`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`, `shape-paths`,
-`wordart-presets` and `toast-bus`, and the root of `@gladoffice/living-photo` (Living Photo's
+checked by the same rule: the `@gladoffice/platform`, `@gladoffice/fonts` and React-free
+`@gladoffice/ui` subpaths that `ALLOWED_SUBPATHS` in the check lists (base64's `blobToDataUrl`
+alone uses the browser's `FileReader`), and the root of `@gladoffice/living-photo` (Living Photo's
 data model: types, clean, plan; its runtime, analyse and brush subpaths stay out). A relative import stays in the package or reaches another core
 package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
 `requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …; also as `globalThis.x` or
@@ -3184,7 +3184,7 @@ there and a one-line reason. The allowed uses are of three kinds:
 The model layer of `@gladoffice/artboard` ([Artboard layers](#artboard-layers)) keeps the
 same rule from its entries (`src/model.ts`, `src/export/video/encoder.ts`,
 `src/agent/{design-ops,tools,critic,validate}.ts`, `src/layout/resolve.ts`,
-`src/keep/fit.ts`, `src/video/rows.ts`): every module their value imports reach inside the
+`src/keep/fit.ts`, `src/video/{rows,data-film}.ts`): every module their value imports reach inside the
 package, statically or through `import()`, is checked, and a stylesheet import is refused
 too. It may also use `@gladoffice/fonts/{fallback, scripts, hosted/manifest.json}` and
 `@gladoffice/platform/yield-to-main`. Its allow-list holds the fonts' script table that

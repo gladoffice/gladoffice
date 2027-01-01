@@ -17,7 +17,8 @@ npm dependencies. On unless a build sets `GLADOFFICE_FEATURE_LIVING=off`.
   `presetLayers(id)` (a preset's layers at their defaults).
 - `./runtime`: `livingRuntime()` with `prepare`, `mount`, `frame`, `still`, `dispose`, and
   `LIVING_SOURCE` (its source, for exported HTML).
-- `./analyse`, `./brush`: detection and masks (their own README sections when they land).
+- `./analyse`: `detect` (the water and sky of a photo), `fillRegion`, `freezeNear`, `guidedFeather`.
+  `./brush`: the masks: `emptyMasks`, `paint`, `fill`, `packMasks` and `unpackMasks`.
 
 ## Layout
 

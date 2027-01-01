@@ -8,9 +8,7 @@ fonts, script fallback, font bytes for PDF writers, and the shared `FontPicker`.
 
 ## API
 
-Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width`, `./picture`,
-`./woff2`, `./embed`, `./identify`, `./shaping`, `./FontPicker.svelte`, `./FontEmbedList.svelte`, `./FontScopeChoice.svelte`,
-`./hosted/manifest.json`:
+The entries that matter; `package.json` lists them all:
 
 - `ensureFont(family, weight?, text?)`: loads only the faces and unicode-range shards needed.
 - `fontFileUrl(slug, file)` (`./urls`): the one place a hosted file becomes a URL.
@@ -24,6 +22,8 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
   shared types of `@gladoffice/platform/font-embed`.
 - `./identify` (loaded on use): `identifyFont(picture, words, options)`, the served fonts nearest to a
   line of recognized text, and `placeText`, where that text goes in one of them.
+- `./substitution`: `fontSubstitutions(families, here)`, which fonts of a document this device
+  draws with another one, for the notice.
 - `./drawn-width`: the width, in percent, a family draws at a stretch within its `wdth` axis
   (plain JavaScript, also for the template validator).
 - `./shaping`: how a text of several scripts is cut and its slices ordered for a shaper; shared with

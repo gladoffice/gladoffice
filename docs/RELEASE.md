@@ -676,7 +676,7 @@ release's notes. Trigger the suite afterwards anyway.
   ([spec/quality.md](spec/quality.md) › Release checks).
 - **Lighthouse LCP check** (owner, 2026-11-26; before every formal release, by hand): the
   final production build, on an idle machine, Lighthouse with the mobile and desktop presets,
-  three runs each, on Home and each editor's first open (`/#/new/<type>`, 13 pages: 78 runs,
+  three runs each, on Home and each editor's first open (`/#/new/<type>`, 14 pages: 84 runs,
   about 30-45 min, an estimate until the first real run). **Target: the median mobile LCP is at
   most 3.0 s on every page for Alpha** (owner decision, 2026-12-14, replacing 2.5 s:
   Lighthouse's simulated LCP counts the initial scripts before the first paint, and starting them

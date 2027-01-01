@@ -26,10 +26,10 @@ through its own undoable change; this package changes no document. The image edi
   the model's time for the whole picture without a fresh session's warm-up; aborting stops its
   tiles. `denoise(pixels, options)`: the same for Smart Denoise at the picture's size.
   `firstUseMegabytes(model?)`, `isDownloadError`, `jobTexts(code, model?)` (the editor's words
-  while the job runs in the background), `upscaleSize`, `fitsMaxSide`, `workPixels`,
+  while the job runs in the background), `upscaleSize`, `fitsLimits`, `workPixels`,
   `formatDuration`.
-- `./upscale-dialog`: `openUpscale({ pixels, lang, maxSide, target?, signal? })`, Smart Upscale &
-  Enhance's dialog with its preview and estimate; resolves with `{ scale, estimateMs }` on
+- `./upscale-dialog`: `openUpscale({ pixels, lang, maxSide, maxArea?, target?, signal? })`, Smart
+  Upscale & Enhance's dialog with its preview and estimate; resolves with `{ scale, estimateMs }` on
   Apply (the editor runs the job), or `null`. `openDenoise({ pixels, lang, target?, signal? })`,
   the same dialog for Smart Denoise; resolves with `{ keepGrain, estimateMs }`, or `null`.
   `openColorize({ pixels, lang, target?, signal? })`, the same dialog for Colorize; resolves

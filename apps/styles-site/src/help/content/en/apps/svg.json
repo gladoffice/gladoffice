@@ -163,8 +163,10 @@
     {
       "glyph": "image-plus",
       "title": "Place pictures",
-      "text": "File › Place image…, a dropped picture or a pasted one adds a PNG, JPEG, WebP, GIF or SVG picture. It is kept inside the drawing, so the file stays one file.",
+      "text": "File › Place image…, a dropped picture or a pasted one adds a PNG, JPEG, WebP, GIF or SVG picture. It is kept inside the drawing, so the file stays one file. Edit › **Trace image…** turns a placed picture into shapes, one group per colour, and can keep its text as text in a matching font.",
       "src": [
+        "docs/spec/svg-editor.md › Trace image",
+        "apps/svg/src/i18n/trace/en.ts trace.keepText",
         "docs/spec/svg-editor.md › Editing and animation (Place image)",
         "apps/svg/src/i18n/en.ts menu.file.placeImage"
       ]

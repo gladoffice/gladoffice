@@ -84,7 +84,7 @@
           ]
         },
         {
-          "text": "Publishing a website sends its files and your access token to Cloudflare or GitHub when you press **Publish**, as [Publish a website](guides/publish-website) describes.",
+          "text": "Publishing a website sends its files and your access token or sign-in to Cloudflare or GitHub when you press **Publish**, as [Publish a website](guides/publish-website) describes. Signing in, and opening or saving the articles of a published website, also contact that service.",
           "src": ["docs/spec/publish-site.md", "apps/web/site/en.ts publishText, publishToken"]
         },
         {
