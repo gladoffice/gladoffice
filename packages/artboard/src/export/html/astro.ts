@@ -21,8 +21,8 @@ import {
   type Files,
 } from './site-project'
 
-/** the Astro the project was tested with; package.json takes its major as a caret range */
-export const ASTRO_VERSION = '7.4.13'
+/** the Astro astro-build.test.ts builds the project with; package.json takes its major as a caret range */
+export const ASTRO_VERSION = '7.4.7'
 
 /** an npm package name from the document's name */
 const packageName = (name: string) =>
@@ -160,7 +160,7 @@ const externalLinks = {
           filter: ['a'],
           /** @param {any} link @param {any} page */
           visit(link, page) {
-            if (!/^https?:/i.test(String(link.properties?.href ?? ''))) return
+            if (!/^(https?:|\\/\\/)/i.test(String(link.properties?.href ?? ''))) return
             page.setProperty(link, 'target', '_blank')
             page.setProperty(link, 'rel', ['noopener', 'noreferrer'])
           },

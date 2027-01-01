@@ -361,6 +361,31 @@ it('an article named index that was removed in the repository stays away in the 
   expect(github.files()).not.toHaveProperty(['content/blog/index_.md'])
 })
 
+it('two articles never become one file in the other form', async () => {
+  const { github, publish } = setup()
+  await publish({ files: project({ index: 'Index', 'post-2': 'Two' }), site: astro })
+  github.push({
+    [`${POST}/index.md`]: 'My index',
+    [`${POST}/index_.md`]: 'Another',
+    [`${POST}/2.md`]: 'A third',
+  })
+  const made = encode({
+    'hugo.toml': '',
+    'content/blog/index_.md': 'Index',
+    'content/blog/post-2.md': 'Two',
+  })
+  await publish({ files: made, site: { repository, hugo: true } })
+  const files = github.files()
+  const texts = Object.entries(files).filter(([path]) => path.startsWith('content/'))
+  expect(Object.fromEntries(texts)).toEqual({
+    'content/blog/index_.md': 'My index',
+    'content/blog/index_-2.md': 'Another',
+    'content/blog/post-2.md': 'Two',
+    'content/blog/post-2-2.md': 'A third',
+  })
+  expect(files[`${POST}/index_.md`]).toBe('Another')
+})
+
 it('the workflow builds Hugo from its own release, whose checksum it knows', async () => {
   const { github, publish } = setup({ 'README.md': '' })
   await publish({

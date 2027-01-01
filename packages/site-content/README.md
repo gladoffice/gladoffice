@@ -15,12 +15,13 @@ describes it: read, checked and written so that what was not changed stays byte 
   cannot show is a `SOURCE` node with its Markdown.
 - `./validate`: `problemsIn(fields, values, was, locales)`, `choicesOf`.
 - `./files`: `entriesIn`, `newEntryPath`, `pathInLocale`, `localeOf`, `mediaAddress`, `mediaPath`,
-  `newMediaPath`, `slugOf`, `primaryField`.
+  `newMediaPath`, `slugOf`, `primaryField`; `unhidden`, a path that hides no other article in Hugo.
+- `./project`: `projectAt(paths, path)`, the Astro or Hugo project a collection belongs to, and its article design.
 - `./list`: `rowsOf`, `columnsOf`, `searchRows`, `sortRows`.
 - `./places`: `placesOf(content)`, which field is the title, the text, the cover, the date; `isArticles`;
   `websiteOf(content)`, the website's name and address, and those of an article.
 - `./drafts`: `draftsOf(storage, repository, branch)`, what is typed and not saved yet; `isOutdated`.
-- `./preview`: `openPreview(content, media, safe)`, an entry as a page in the site's own article design;
+- `./preview`: `openPreview(content, path, media, safe)`, an entry as a page in the site's own article design;
   `pictureReader`, pictures as `data:` addresses.
 - `./detect`: `findContent(content)`, what a website without `.pages.yml` holds, from the names of its files and at
   most 40 texts; `configText(proposal, chosen)`, the file for it.

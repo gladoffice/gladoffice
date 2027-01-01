@@ -118,6 +118,17 @@ it('a new entry gets its name from the collection, or the path it is given', asy
   expect(site.github.files()['posts/new.md']).toContain('title: New')
 })
 
+it('a path that Hugo takes for the whole folder is refused, with the one to use', async () => {
+  const text = CONFIG.replace('path: posts', 'path: content/blog')
+  site.github.push({ '.pages.yml': text, 'hugo.toml': '' })
+  const write = (path: string) => content('write', path, '--values', values({ title: 'x' }))
+  const said = await write('content/blog/index.md')
+  expect(said.code).not.toBe(0)
+  expect(said.stderr).toContain('content/blog/index_.md')
+  expect(site.github.files()).not.toHaveProperty(['content/blog/index.md'])
+  expect((await write('content/blog/index_.md')).code).toBe(0)
+})
+
 it('--dry-run shows the file and commits nothing', async () => {
   const commits = site.github.commits.size
   const dry = await content('write', 'about.json', '--values', values({ text: 'Hi' }), '--dry-run')
