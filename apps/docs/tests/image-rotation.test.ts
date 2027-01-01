@@ -52,6 +52,23 @@ async function open(bodyXml: string) {
   })
 }
 
+it('a picture in a line of text shows only what its crop leaves', async () => {
+  const line = (crop: string) =>
+    '<w:p><w:r><w:t>Text</w:t></w:r>' +
+    INLINE_ROTATED.replace('</pic:blipFill>', `<a:srcRect ${crop}/></pic:blipFill>`) +
+    '</w:p>'
+  const view = async (crop: string) => {
+    const editor = await open(line(crop))
+    const drawn = drawnStyle(editor)
+    editor.destroy()
+    return drawn['object-view-box']
+  }
+  expect(await view('l="10000" b="25500"')).toBe('inset(0.00% 0.00% 25.50% 10.00%)')
+  // a crop that adds room round the picture, and none at all
+  expect(await view('l="-10000"')).toBeUndefined()
+  expect(await view('l="0"')).toBeUndefined()
+})
+
 describe('quarterTurnInsetPx', () => {
   it('is half the side difference for quarter turns only', () => {
     expect(quarterTurnInsetPx(200, 100, 90)).toBe(50)

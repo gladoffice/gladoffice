@@ -87,6 +87,11 @@ describe('image text wrap (wp:anchor)', () => {
     )
     const doc = await parseDocx(await buildDocx({ bodyXml: withLn, withImage: true }))
     expect(doc.blocks[0].imageBorder).toEqual({ color: 'FFD428', widthPt: 2.25 })
+    const themed = withLn.replace('<a:srgbClr val="FFD428"/>', '<a:schemeClr val="tx1"/>')
+    expect(
+      (await parseDocx(await buildDocx({ bodyXml: themed, withImage: true }))).blocks[0]
+        .imageBorder,
+    ).toEqual({ color: '000000', widthPt: 2.25 })
     const noFill = withLn.replace(
       '<a:solidFill><a:srgbClr val="FFD428"/></a:solidFill>',
       '<a:noFill/>',

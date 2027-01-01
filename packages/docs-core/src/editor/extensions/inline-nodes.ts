@@ -27,6 +27,7 @@ import {
   displayMathAlign,
   emptyFieldLabel,
   drawingAltOf,
+  drawingCrop,
   type EqLayout,
   type ImageEffects,
   type TextboxListMarker,
@@ -393,6 +394,12 @@ export const DocInlineImage = Node.create({
     const h = Number(node.attrs.heightPx)
     const styles: string[] = []
     if (w > 0) styles.push(`width:${w}px`, h > 0 ? `height:${h}px` : 'height:auto')
+    // new bytes are the picture as cropped
+    const crop = node.attrs.replace ? undefined : drawingCrop(String(node.attrs.xml ?? ''))
+    if (crop && Math.min(crop.l, crop.t, crop.r, crop.b) >= 0) {
+      const sides = [crop.t, crop.r, crop.b, crop.l].map((v) => `${(v * 100).toFixed(2)}%`)
+      styles.push(`object-view-box:inset(${sides.join(' ')})`)
+    }
     const ib = node.attrs.border as { color: string; widthPt: number } | null
     if (ib) {
       // picture outline (document data, not chrome)

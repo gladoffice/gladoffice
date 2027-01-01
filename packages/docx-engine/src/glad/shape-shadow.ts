@@ -32,11 +32,11 @@ export function shapeShadow(spPr: XNode, theme?: ThemeColors | null): ShapeShado
   }
 }
 
-/** the same of a picture, from its drawing's XML: a theme color is that of the Office theme */
-export function pictureShadow(xml: string): ShapeShadow | undefined {
+/** the same of a picture, from its drawing's XML */
+export function pictureShadow(xml: string, theme?: ThemeColors | null): ShapeShadow | undefined {
   const spPr = /<pic:spPr[^>]*>[\s\S]*?<\/pic:spPr>/.exec(xml)?.[0]
   if (!spPr?.includes('<a:outerShdw')) return undefined
-  return shapeShadow((xmlParser.parse(spPr) as XNode[])[0]!)
+  return shapeShadow((xmlParser.parse(spPr) as XNode[])[0]!, theme)
 }
 
 /** v:shadow, which a shape has only where `on` says so */

@@ -6090,7 +6090,7 @@ function buildRun(
         const layers = groupPictureLayers(drawing, mediaByRid)
         if (layers) image.layers = layers
         else {
-          const effects = blipEffectsOf(drawingXml)
+          const effects = blipEffectsOf(drawingXml, theme)
           if (effects) image.effects = effects
           const fillRect = blipFillRectOf(drawingXml)
           if (fillRect) image.fillRect = fillRect
@@ -6101,7 +6101,7 @@ function buildRun(
         const cy = Number(/\bcy\s*=\s*["'](\d+)["']/.exec(extentTag)?.[1] ?? NaN)
         if (cx > 0) image.widthPx = emuToPx(cx)
         if (cy > 0) image.heightPx = emuToPx(cy)
-        const border = picBorderOf(drawingXml)
+        const border = picBorderOf(drawingXml, theme)
         if (border) image.border = border
         const xf = picTransformOf(drawingXml)
         if (xf.rotDeg !== undefined) image.rotDeg = xf.rotDeg
@@ -9659,11 +9659,11 @@ type ImageMeta = Pick<
 }
 
 /** a:lum / a:grayscl / a:biLevel inside the picture's a:blip → display recolor */
-function blipEffectsOf(xml: string): ImageEffects | undefined {
+function blipEffectsOf(xml: string, theme?: ThemeColors | null): ImageEffects | undefined {
   // a self-closing first blip must not span to a later picture's closing tag
   const blip = /<a:blip\b[^>]*[^/>]>([\s\S]*?)<\/a:blip>/.exec(xml)?.[1] ?? ''
   const out: ImageEffects = {}
-  const shadow = pictureShadow(xml)
+  const shadow = pictureShadow(xml, theme)
   if (shadow) out.shadow = shadow
   const lum = /<a:lum\b[^>]*\/?>/.exec(blip)?.[0]
   if (lum) {
@@ -9700,14 +9700,17 @@ export function rectFrac(tag: string, name: string): number {
 /**
  * Picture outline (a:ln with a solid fill on the pic's own spPr, so a sibling
  * textbox outline in the same drawing is not picked up); rendered as a CSS
- * border, display-only like crop. Theme-colored (schemeClr) outlines stay
- * unrendered.
+ * border, display-only like crop.
  */
-export function picBorderOf(xml: string): { color: string; widthPt: number } | undefined {
+export function picBorderOf(
+  xml: string,
+  theme?: ThemeColors | null,
+): { color: string; widthPt: number } | undefined {
   const picSpPr = /<pic:spPr[^>]*>([\s\S]*?)<\/pic:spPr>/.exec(xml)?.[1]
   const picLn = picSpPr ? /<a:ln\b[^>]*>[\s\S]*?<\/a:ln>/.exec(picSpPr)?.[0] : undefined
   if (!picLn || /<a:noFill\s*\/>/.test(picLn)) return undefined
-  const color = /<a:solidFill>\s*<a:srgbClr val="([0-9A-Fa-f]{6})"/.exec(picLn)?.[1]
+  const fill = /<a:solidFill>[\s\S]*?<\/a:solidFill>/.exec(picLn)?.[0]
+  const color = fill && colorNodeHex((xmlParser.parse(fill) as XNode[])[0], theme)
   if (!color) return undefined
   const w = parseInt(/<a:ln\b[^>]*\bw="(\d+)"/.exec(picLn)?.[1] ?? '', 10)
   // DrawingML default stroke width is 0.75pt (9525 EMU)
@@ -9973,7 +9976,7 @@ function imageMeta(xml: string, ctx?: BuildContext): ImageMeta {
   if (xf.flipV) meta.imageFlipV = true
   const descr = /<wp:docPr\b[^>]*?\bdescr="([^"]*)"/.exec(xml)?.[1]
   if (descr) meta.imageAlt = decodeEntities(descr)
-  const border = picBorderOf(xml)
+  const border = picBorderOf(xml, ctx?.themeColors)
   if (border) meta.imageBorder = border
   // source crop (a:srcRect) and fill placement (a:stretch/a:fillRect): applied
   // by the renderer as an overflow-hidden window over a scaled/offset image
@@ -9987,7 +9990,7 @@ function imageMeta(xml: string, ctx?: BuildContext): ImageMeta {
     }
     if (crop.l || crop.t || crop.r || crop.b) meta.imageCrop = crop
   }
-  const effects = blipEffectsOf(xml)
+  const effects = blipEffectsOf(xml, ctx?.themeColors)
   if (effects) meta.imageEffects = effects
   const fillRect = blipFillRectOf(xml)
   if (fillRect) meta.imageFillRect = fillRect
