@@ -7,9 +7,12 @@
 import { MusicFileError, openMusicFile, type ImportResult } from '@gladoffice/music-core'
 import { importScore, type OpenedScore, type WorkerAnswer, type WorkerFile } from './import-score'
 
-export async function convert(file: WorkerFile): Promise<WorkerAnswer<ImportResult | OpenedScore>> {
+export async function convert(
+  file: WorkerFile,
+): Promise<WorkerAnswer<ImportResult | OpenedScore | object>> {
   try {
-    return await (file.own ? openMusicFile(file.bytes) : importScore(file))
+    const read = await (file.own ? openMusicFile(file.bytes) : importScore(file))
+    return file.checkOnly ? {} : read
   } catch (error) {
     const failed = error instanceof Error ? error : new Error(String(error))
     const limit = (failed as Error & { limit?: unknown }).limit
