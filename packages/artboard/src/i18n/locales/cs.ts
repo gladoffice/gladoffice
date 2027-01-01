@@ -3555,10 +3555,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Tento text zůstane textem: jeho písmo nebo formátování nelze převést na obrysy.',
   'Record the screen': 'Nahrát obrazovku',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Sdílená obrazovka, okno nebo karta se stane scénou tohoto videa dlouhou nejvýše 10 minut. Nic neopustí toto zařízení.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Mikrofon',
   'Zoom in where things happen': 'Přibližovat tam, kde se něco děje',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'Tomuto prohlížeči se nepodařilo nahrát obrazovku.',
   'Nothing to zoom in on was found in the recording.': 'V nahrávce se nenašlo nic k přiblížení.',
   'Zooms were added where things happen in the recording.':

@@ -3547,10 +3547,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Văn bản này vẫn là văn bản: không thể chuyển phông chữ hoặc định dạng của nó thành đường viền.',
   'Record the screen': 'Quay màn hình',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Màn hình, cửa sổ hoặc tab bạn chia sẻ sẽ thành một cảnh trong video này, dài tối đa 10 phút. Không có gì rời khỏi thiết bị này.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Micrô',
   'Zoom in where things happen': 'Phóng to nơi có thao tác',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'Trình duyệt này không quay được màn hình.',
   'Nothing to zoom in on was found in the recording.':
     'Không tìm thấy chỗ nào cần phóng to trong bản quay.',

@@ -127,7 +127,7 @@ gladoffice convert talk.glad --to pptx                       # a deck or design 
 gladoffice convert deck.pptx --to png --pages 2-4 --transparent  # only those pages, no background
 gladoffice convert deck.pptx --to mp4 --seconds-per-page 3   # a deck as a video, 3 s a page
 gladoffice convert deck.pptx --to glad                       # Slides' project file, in Node (also .pptm, .ppsx, .potx)
-gladoffice convert plan.docx --to glad [--template <id>]     # a document's headings and lists as a presentation (also .md)
+gladoffice convert plan.docx --to glad [--template <id>]     # a document's headings and lists as a presentation (also .md); --width 1080 --height 1920: for a phone
 gladoffice convert data.csv --to glad                        # a table's numbers as slides with charts (also .xlsx, --sheet Data)
 gladoffice convert deck.pptx --to site                       # a deck (or a .docx or .md) as a one-page website to edit further: deck-site.glad
 gladoffice convert deck.pptx --to video                      # the same as a video to edit further: deck-video.glad

@@ -3610,10 +3610,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Este texto sigue siendo texto: su fuente o su formato no se pueden convertir en contornos.',
   'Record the screen': 'Grabar la pantalla',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'La pantalla, ventana o pestaña que compartas se convierte en una escena de este vídeo, de 10 minutos como máximo. Nada sale de este dispositivo.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Micrófono',
   'Zoom in where things happen': 'Acercar donde ocurre algo',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'Este navegador no ha podido grabar la pantalla.',
   'Nothing to zoom in on was found in the recording.':
     'No se ha encontrado nada que acercar en la grabación.',

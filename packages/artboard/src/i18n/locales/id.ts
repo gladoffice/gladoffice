@@ -3587,10 +3587,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Teks ini tetap berupa teks: font atau formatnya tidak dapat diubah menjadi garis bentuk.',
   'Record the screen': 'Rekam layar',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Layar, jendela, atau tab yang Anda bagikan menjadi adegan video ini, paling lama 10 menit. Tidak ada yang meninggalkan perangkat ini.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Mikrofon',
   'Zoom in where things happen': 'Perbesar di tempat sesuatu terjadi',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'Browser ini tidak dapat merekam layar.',
   'Nothing to zoom in on was found in the recording.':
     'Tidak ditemukan bagian yang perlu diperbesar dalam rekaman.',

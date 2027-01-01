@@ -17,6 +17,7 @@ import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
 import { shapeById } from '../data/shapes'
 import { docKindFor, remapPageLinks, remapSync } from './pages'
+import { plainCopy } from './plain-copy'
 import { clonePageMappingIds } from './resize'
 import { sampleId } from './sample'
 import { templateSound } from './template-sound'
@@ -245,7 +246,7 @@ export function createFormControl(
 
 /** Deep-clone elements with fresh ids (for paste/duplicate) */
 export function cloneElements(els: CanvasElement[], offset = 0, pasteInto?: Page): CanvasElement[] {
-  const copies: CanvasElement[] = JSON.parse(JSON.stringify(els))
+  const copies = plainCopy(els)
   const ids = new Map<string, string>()
   const reId = (e: CanvasElement) => {
     ids.set(e.id, (e.id = uid()))

@@ -3555,10 +3555,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'यह टेक्स्ट टेक्स्ट ही रहेगा: इसके फ़ॉन्ट या फ़ॉर्मैटिंग को आउटलाइन में नहीं बदला जा सकता।',
   'Record the screen': 'स्क्रीन रिकॉर्ड करें',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'आप जो स्क्रीन, विंडो या टैब साझा करते हैं, वह इस वीडियो का एक दृश्य बनता है, अधिकतम 10 मिनट का। कुछ भी इस डिवाइस से बाहर नहीं जाता।',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'माइक्रोफ़ोन',
   'Zoom in where things happen': 'जहाँ गतिविधि हो वहाँ ज़ूम करें',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'यह ब्राउज़र स्क्रीन रिकॉर्ड नहीं कर सका।',
   'Nothing to zoom in on was found in the recording.':
     'रिकॉर्डिंग में ज़ूम करने लायक कुछ नहीं मिला।',

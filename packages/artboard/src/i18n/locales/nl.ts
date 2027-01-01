@@ -3588,10 +3588,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Deze tekst blijft tekst: het lettertype of de opmaak kan niet naar contouren worden omgezet.',
   'Record the screen': 'Scherm opnemen',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Het scherm, venster of tabblad dat je deelt, wordt in deze video een scène van maximaal 10 minuten. Niets verlaat dit apparaat.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Microfoon',
   'Zoom in where things happen': 'Inzoomen waar iets gebeurt',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'Deze browser kon het scherm niet opnemen.',
   'Nothing to zoom in on was found in the recording.':
     'Er is in de opname niets gevonden om op in te zoomen.',

@@ -3495,10 +3495,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'يبقى هذا النص نصًا: لا يمكن تحويل خطه أو تنسيقه إلى مخططات تفصيلية.',
   'Record the screen': 'تسجيل الشاشة',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'تصبح الشاشة أو النافذة أو علامة التبويب التي تشاركها مشهدًا في هذا الفيديو، بمدة لا تتجاوز 10 دقائق. لا شيء يغادر هذا الجهاز.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'الميكروفون',
   'Zoom in where things happen': 'التكبير على مواضع الأحداث',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'تعذّر على هذا المتصفح تسجيل الشاشة.',
   'Nothing to zoom in on was found in the recording.': 'لم يُعثر في التسجيل على ما يستدعي التكبير.',
   'Zooms were added where things happen in the recording.':

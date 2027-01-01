@@ -3505,10 +3505,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'ข้อความนี้ยังคงเป็นข้อความ: แปลงแบบอักษรหรือการจัดรูปแบบเป็นเส้นโครงร่างไม่ได้',
   'Record the screen': 'บันทึกหน้าจอ',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'หน้าจอ หน้าต่าง หรือแท็บที่คุณแชร์จะกลายเป็นฉากหนึ่งของวิดีโอนี้ ยาวไม่เกิน 10 นาที ไม่มีข้อมูลใดออกจากอุปกรณ์นี้',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'ไมโครโฟน',
   'Zoom in where things happen': 'ซูมเข้าตรงจุดที่มีการทำงาน',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'เบราว์เซอร์นี้บันทึกหน้าจอไม่ได้',
   'Nothing to zoom in on was found in the recording.': 'ไม่พบจุดที่ควรซูมเข้าในการบันทึก',
   'Zooms were added where things happen in the recording.':

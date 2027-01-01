@@ -3476,10 +3476,12 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'הטקסט הזה נשאר טקסט: אי אפשר להמיר את הגופן או העיצוב שלו לקווי מתאר.',
   'Record the screen': 'הקלטת המסך',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'המסך, החלון או הכרטיסייה שמשתפים הופכים לסצנה בסרטון הזה, באורך של עד 10 דקות. שום דבר לא יוצא מהמכשיר.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'מיקרופון',
   'Zoom in where things happen': 'התקרבות למקומות שבהם קורה משהו',
+  'The recording stopped because it reached 380 MB.':
+    'The recording stopped because it reached 380 MB.',
   'This browser could not record the screen.': 'הדפדפן הזה לא הצליח להקליט את המסך.',
   'Nothing to zoom in on was found in the recording.': 'לא נמצא בהקלטה משהו להתקרב אליו.',
   'Zooms were added where things happen in the recording.':
