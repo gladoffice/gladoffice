@@ -16,7 +16,7 @@
     "gate": "bun run typecheck && bun run fixtures && bun run test && bun run compat"
   },
   "dependencies": {
-    "@fluentui/react-icons": "^2.0.333",
+    "@fluentui/react-icons": "^2.0.348",
     "@gladoffice/agent-core": "*",
     "@gladoffice/ai-web": "*",
     "@gladoffice/artboard": "*",
