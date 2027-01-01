@@ -14,14 +14,34 @@ pub struct SavedView {
     pub top_column: usize,
 }
 
+/// Reads the sheet's first view: a sheet has one for each window it was open in, and a saved
+/// custom view has the same elements.
 #[derive(Default)]
 pub(crate) struct ViewReader {
+    started: bool,
+    ended: bool,
     top_left: (usize, usize),
     active_pane: Option<String>,
     active_cell: (usize, usize),
 }
 
 impl ViewReader {
+    pub(crate) fn start(&mut self) {
+        self.started = true;
+    }
+
+    pub(crate) fn end(&mut self) {
+        self.ended = true;
+    }
+
+    pub(crate) fn started(&self) -> bool {
+        self.started
+    }
+
+    pub(crate) fn is_open(&self) -> bool {
+        self.started && !self.ended
+    }
+
     /// `topLeftCell` of the sheetView, then of its frozen pane, which is the part that scrolls.
     pub(crate) fn starts_at(&mut self, cell: Option<String>) {
         self.top_left = cell

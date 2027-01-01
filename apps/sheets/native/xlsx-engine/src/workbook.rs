@@ -424,8 +424,15 @@ fn read_sheet_dimensions_inner(
                 );
             }
             Event::Start(element) | Event::Empty(element)
+                if view.started() && element.local_name().as_ref() == "sheetView" =>
+            {
+                view.end();
+            }
+            Event::End(element) if element.local_name().as_ref() == "sheetViews" => view.end(),
+            Event::Start(element) | Event::Empty(element)
                 if element.local_name().as_ref() == "sheetView" =>
             {
+                view.start();
                 if let Some(value) = attribute_value(&reader, &element, "showGridLines")? {
                     show_grid_lines = value != "0" && value != "false";
                 }
@@ -452,7 +459,7 @@ fn read_sheet_dimensions_inner(
                 view.starts_at(attribute_value(&reader, &element, "topLeftCell")?);
             }
             Event::Start(element) | Event::Empty(element)
-                if first_row && element.local_name().as_ref() == "selection" =>
+                if view.is_open() && element.local_name().as_ref() == "selection" =>
             {
                 view.selection(
                     attribute_value(&reader, &element, "pane")?,
@@ -491,8 +498,7 @@ fn read_sheet_dimensions_inner(
                 outline_level_col = level("outlineLevelCol")?;
             }
             Event::Start(element) | Event::Empty(element)
-                // a pane after the cells belongs to a custom view
-                if first_row && element.local_name().as_ref() == "pane" =>
+                if view.is_open() && element.local_name().as_ref() == "pane" =>
             {
                 view.pane(attribute_value(&reader, &element, "activePane")?);
                 let state = attribute_value(&reader, &element, "state")?;

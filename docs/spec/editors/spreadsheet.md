@@ -3532,7 +3532,10 @@ they are small`.
   was left. The reader gives both as the sheet's `savedView`, left out at A1
   (`native/xlsx-engine/src/glad/saved_view.rs`): the active cell is the one of the active pane,
   the place is the frozen pane's `topLeftCell`, else the view's own; a saved custom view says
-  nothing about them, nor about frozen panes. Only the active cell is selected, not a saved range
+  nothing about them, nor about frozen panes, and of a sheet open in two windows the first
+  window's view counts. Frozen rows and columns away from the place are read on their own, for
+  the columns and rows it shows
+  (`a view far from the frozen panes reads the part of each that it shows`). Only the active cell is selected, not a saved range
   around it, so that Delete right after opening clears one cell. A right-to-left sheet gets its
   cell, not its place, and a cell outside the grid is passed over. A save without a move of the
   person's leaves the file's selection (`a_sheet_tells_its_active_cell_and_where_its_view_starts`,

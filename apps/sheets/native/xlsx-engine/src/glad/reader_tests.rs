@@ -71,6 +71,13 @@ fn a_sheet_tells_its_active_cell_and_where_its_view_starts() {
     assert_eq!(view(plain, ""), (None, false));
     let custom = r#"<customSheetViews><customSheetView guid="{1}"><pane ySplit="1" topLeftCell="A9" state="frozen"/><selection activeCell="D9"/></customSheetView></customSheetViews>"#;
     assert_eq!(view(plain, custom), (None, false));
+    assert_eq!(view("<sheetView/>", custom), (None, false));
+    // two windows on one sheet: the first is the one that opens
+    let second = r#"<sheetView workbookViewId="1"><pane ySplit="2" state="frozen"/><selection activeCell="B2"/></sheetView>"#;
+    assert_eq!(
+        view(&format!("{scrolled}{second}"), ""),
+        (Some((44, 11, 39, 9)), false)
+    );
 }
 
 #[test]
