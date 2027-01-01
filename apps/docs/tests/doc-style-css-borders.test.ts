@@ -47,6 +47,26 @@ describe('docStyleCss paragraph borders', () => {
     expect(boxed).toContain('padding-top:1pt;padding-right:4px;padding-bottom:0;padding-left:4px }')
   })
 
+  it("a style's side lines and fill stand outside the text, whatever indent the paragraph has", () => {
+    const css = docStyleCss(
+      parsedWith('Box', {
+        indentLeftTwips: 720,
+        indentFirstLineTwips: -360,
+        borderSides: { l: { spacePt: 4, szPt: 1.5 } },
+      }),
+    )
+    expect(css).toContain('margin-inline-start:36.0pt;--doc-ind-start:36.0pt')
+    expect(css).toContain('text-indent:-18.0pt;--doc-hang:18pt')
+    const rule = css.split('\n').find((r) => r.includes('--doc-line-start:2px'))!
+    expect(rule).toContain('[data-style="Box"]:not(.doc-li, .doc-li-stray, .doc-para-frame)')
+    expect(rule).toContain('--doc-gap-start:5.4pt')
+    expect(rule).toMatch(/margin-inline:calc\([^;]+\) !important/)
+    // a line under the text needs no room beside it, its hanging first line does
+    const under = docStyleCss(parsedWith('Title', { borderSides: { b: {} } }))
+    expect(under).toContain('padding-inline:calc(var(--doc-hang,0px)')
+    expect(under).not.toContain('--doc-line-start:')
+  })
+
   it('emits nothing for a side reset to none', () => {
     const css = docStyleCss(parsedWith('Off', { borderSides: { b: null } }))
     expect(css).not.toContain('border-')

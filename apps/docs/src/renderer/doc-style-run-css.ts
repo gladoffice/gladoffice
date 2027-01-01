@@ -1,6 +1,50 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { DocDefaults, ParsedDocFull, StyleDisplay, StyleInfo } from '@gladoffice/docx-engine'
 import { darkPageColor } from '@gladoffice/docs-core/editor/dark-page'
+import { paraBorderCss } from '@gladoffice/docs-core/editor/hf-dom'
+import {
+  firstLineDecls,
+  paraBoxDecls,
+  sideLineDecls,
+  startIndentDecls,
+} from '@gladoffice/docs-core/editor/para-box'
+
+/** lines laid out on list geometry: list items and the numbered stray line of a textbox anchor */
+const LIST_LINES = '.doc-li, .doc-li-stray'
+
+/** the rules for a style's indent, first line and box, which list items lay out their own way */
+export function styleIndentRules(styleId: string, d: StyleDisplay): string[] {
+  const s = `[data-style="${CSS.escape(styleId)}"]`
+  const rules: string[] = []
+  // first-line indent must not hit list items (hanging is expressed by the
+  // marker box; a style text-indent double-shifts the first line and leaks
+  // into the ::before marker) — w:hanging feeds the fallback chain instead
+  if (d.indentFirstLineTwips != null) {
+    const pt = (d.indentFirstLineTwips / 20).toFixed(1)
+    rules.push(`.doc-page ${s}:not(${LIST_LINES}) { ${firstLineDecls(pt).join(';')} }`)
+    if (d.indentFirstLineTwips < 0)
+      rules.push(`.doc-page :is(${LIST_LINES})${s} { --style-li-hang:${pt.slice(1)}pt }`)
+  }
+  // Word merges indents per property (direct ind > numbering level ind > style ind), never
+  // adds them: list items run on --li-left geometry, so the style indent must not also apply
+  // as a margin — it only feeds the --li-left fallback chain (styles.css)
+  if (d.indentLeftTwips != null) {
+    const pt = (d.indentLeftTwips / 20).toFixed(1)
+    rules.push(
+      `.doc-page ${s}:not(${LIST_LINES}) { ${startIndentDecls(pt).join(';')} }`,
+      `.doc-page :is(${LIST_LINES})${s} { --style-li-left:${pt}pt }`,
+    )
+  }
+  if (d.borderSides || (d.shadingFill && d.shadingFill !== 'auto')) {
+    const sides = (['l', 'r'] as const).flatMap((side) => {
+      const line = d.borderSides?.[side]
+      return line ? sideLineDecls(side, line, parseFloat(paraBorderCss(line))) : []
+    })
+    const decls = [...sides, ...paraBoxDecls(true)].join(';')
+    rules.push(`.doc-page ${s}:not(${LIST_LINES}, .doc-para-frame) { ${decls} }`)
+  }
+  return rules
+}
 
 /** the style's w:basedOn chain ends at the default paragraph style (it inherits Normal) */
 export function chainReachesDefault(styles: Map<string, StyleInfo>, info: StyleInfo): boolean {

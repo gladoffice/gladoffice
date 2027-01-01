@@ -47,7 +47,7 @@ import {
 } from '@gladoffice/docs-core/editor/dark-page'
 import { fillInk } from '@gladoffice/docs-core/editor/shading-ink'
 import { blankFontFaceSrc } from './blank-font-face'
-import { chainReachesDefault, spacedAs, styleRunDecls } from './doc-style-run-css'
+import { chainReachesDefault, spacedAs, styleIndentRules, styleRunDecls } from './doc-style-run-css'
 import { textOutlineDecl } from '@gladoffice/docs-core/editor/text-outline'
 import { textAlignDecl } from '@gladoffice/docs-core/editor/text-effects'
 import {
@@ -55,9 +55,7 @@ import {
   paraBorderPadding,
   paraBorderPaddingDecls,
 } from '@gladoffice/docs-core/editor/hf-dom'
-
-/** lines laid out on list geometry: list items and the numbered stray line of a textbox anchor */
-const LIST_LINES = '.doc-li, .doc-li-stray'
+import { endIndentDecls, startIndentDecls } from '@gladoffice/docs-core/editor/para-box'
 
 /** appended to every dark-twin subject: filled text boxes keep their authored colors */
 const DARK_TWIN_SUBJECT = ':where(:not(.doc-textbox-filled *))'
@@ -678,9 +676,9 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     {
       const decls: string[] = []
       if (normal?.indentLeftTwips)
-        decls.push(`margin-inline-start:${(normal.indentLeftTwips / 20).toFixed(1)}pt`)
+        decls.push(...startIndentDecls((normal.indentLeftTwips / 20).toFixed(1)))
       if (normal?.indentRightTwips)
-        decls.push(`margin-inline-end:${(normal.indentRightTwips / 20).toFixed(1)}pt`)
+        decls.push(...endIndentDecls((normal.indentRightTwips / 20).toFixed(1)))
       if (decls.length > 0) {
         rules.push(
           `.doc-page :is(p, h1, h2, h3, h4, h5, h6, .doc-protected-field):not([data-style]) { ${decls.join(';')} }`,
@@ -954,21 +952,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     }
     // explicit 0 emits too: a child style's w:ind 0 cancels its parent's indent
     if (d.indentRightTwips != null)
-      decls.push(`margin-inline-end:${(d.indentRightTwips / 20).toFixed(1)}pt`)
-    // first-line indent must not hit list items (hanging is expressed by the
-    // marker box; a style text-indent double-shifts the first line and leaks
-    // into the ::before marker) — w:hanging feeds the fallback chain instead
-    if (d.indentFirstLineTwips != null) {
-      const s = `[data-style="${CSS.escape(info.styleId)}"]`
-      rules.push(
-        `.doc-page ${s}:not(${LIST_LINES}) { text-indent:${(d.indentFirstLineTwips / 20).toFixed(1)}pt }`,
-      )
-      if (d.indentFirstLineTwips < 0) {
-        rules.push(
-          `.doc-page :is(${LIST_LINES})${s} { --style-li-hang:${(-d.indentFirstLineTwips / 20).toFixed(1)}pt }`,
-        )
-      }
-    }
+      decls.push(...endIndentDecls((d.indentRightTwips / 20).toFixed(1)))
     if (d.align) decls.push(textAlignDecl(d.align))
     if (
       parsed.autoHyphenation &&
@@ -1005,15 +989,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
       rules.push(`.page-hf-editor ${s}, .doc-page ${s} { ${decls.join(';')} }`)
     }
     darkTwin(`.doc-page [data-style="${CSS.escape(info.styleId)}"]`, darkDecls)
-    // Word merges indents per property (direct ind > numbering level ind > style ind), never
-    // adds them: list items run on --li-left geometry, so the style indent must not also apply
-    // as a margin — it only feeds the --li-left fallback chain (styles.css)
-    if (d.indentLeftTwips != null) {
-      const s = `[data-style="${CSS.escape(info.styleId)}"]`
-      const pt = (d.indentLeftTwips / 20).toFixed(1)
-      rules.push(`.doc-page ${s}:not(${LIST_LINES}) { margin-inline-start:${pt}pt }`)
-      rules.push(`.doc-page :is(${LIST_LINES})${s} { --style-li-left:${pt}pt }`)
-    }
+    rules.push(...styleIndentRules(info.styleId, d))
     // w:contextualSpacing: consecutive same-style paragraphs swallow the spacing
     // between them (ListParagraph/ListBullet carry this — Word lists are tight)
     if (d.contextualSpacing) {

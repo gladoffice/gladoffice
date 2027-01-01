@@ -305,11 +305,13 @@ export function paragraphIndents(editor: Editor): ParagraphIndents {
     const cs = el ? getComputedStyle(el) : null
     const isList = editor.isActive('docListItem')
     if (el && cs) {
+      // a side line and a hanging first line have their room beside the text (para-box.ts)
+      const sum = (...lengths: string[]) =>
+        lengths.reduce((twips, length) => twips + (cssLengthToTwips(length) ?? 0), 0)
       if (left === null)
-        left =
-          (cssLengthToTwips(cs.marginInlineStart) ?? 0) +
-          (isList ? (cssLengthToTwips(cs.paddingInlineStart) ?? 0) : 0)
-      if (right === null) right = cssLengthToTwips(cs.marginInlineEnd) ?? 0
+        left = sum(cs.marginInlineStart, cs.borderInlineStartWidth, cs.paddingInlineStart)
+      if (right === null)
+        right = sum(cs.marginInlineEnd, cs.borderInlineEndWidth, cs.paddingInlineEnd)
       if (firstLine === null) {
         const textIndent = cssLengthToTwips(textIndentOf(el)) ?? 0
         if (isList && textIndent <= 0) {

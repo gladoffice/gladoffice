@@ -1706,6 +1706,22 @@ and the PDF; `w:display="firstPage"` and `notFirstPage` count from the section's
 `each section has its own page border, and first page means the first of the section`
 (`apps/docs/tests/pagination-gaps.test.ts`).
 
+## 20. Paragraph borders and fills
+
+Word leaves the text of a paragraph at its indents and draws its left and right lines (`w:pBdr`)
+outside them, `w:space` and 1.4 pt away (measured on Word's PDFs), so a border does not change
+where the lines of the text break. Lines and fill (`w:shd`) begin at the first line where it hangs.
+The indents, the first line and the border may each come from the style or from the paragraph.
+Inside a table cell the lines stand in the cell's margin.
+
+Not yet: list items, whose lines begin at the margin; paragraphs in a frame and in a header or
+footer, whose text is still 4 px inside the lines.
+
+Tests: `apps/docs/tests/para-border-reset.test.ts` (`stands outside the indents, with a hanging first
+line inside`, `leaves plain, listed and framed paragraphs as they are`, `a side reset to none gives up
+the room its style kept for it`), `apps/docs/tests/doc-style-css-borders.test.ts` (`a style's side lines
+and fill stand outside the text, whatever indent the paragraph has`).
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the
