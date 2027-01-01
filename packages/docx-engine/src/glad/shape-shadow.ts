@@ -13,9 +13,11 @@ export interface ShapeShadow {
   alpha?: number
 }
 
-/** a:outerShdw of a wps:spPr or pic:spPr; one that is scaled or slanted is another shape */
+/** a:outerShdw of a wps:spPr or pic:spPr, or else its a:glow, a shadow that falls nowhere; one that
+ *  is scaled or slanted is another shape */
 export function shapeShadow(spPr: XNode, theme?: ThemeColors | null): ShapeShadow | undefined {
-  const node = findChild(findChild(spPr, 'a:effectLst') ?? {}, 'a:outerShdw')
+  const effects = findChild(spPr, 'a:effectLst') ?? {}
+  const node = findChild(effects, 'a:outerShdw') ?? findChild(effects, 'a:glow')
   const hex = colorNodeHex(node, theme)
   if (!node || !hex) return undefined
   const a = attrsOf(node)
@@ -26,7 +28,7 @@ export function shapeShadow(spPr: XNode, theme?: ThemeColors | null): ShapeShado
   return {
     xPx: dist * Math.cos(turn),
     yPx: dist * Math.sin(turn),
-    blurPx: (Number(a['blurRad']) || 0) / 9525,
+    blurPx: (Number(a['blurRad'] ?? a['rad']) || 0) / 9525,
     hex,
     ...(alpha !== undefined ? { alpha } : {}),
   }
@@ -35,7 +37,7 @@ export function shapeShadow(spPr: XNode, theme?: ThemeColors | null): ShapeShado
 /** the same of a picture, from its drawing's XML */
 export function pictureShadow(xml: string, theme?: ThemeColors | null): ShapeShadow | undefined {
   const spPr = /<pic:spPr[^>]*>[\s\S]*?<\/pic:spPr>/.exec(xml)?.[0]
-  if (!spPr?.includes('<a:outerShdw')) return undefined
+  if (!spPr || !/<a:(?:outerShdw|glow)\b/.test(spPr)) return undefined
   return shapeShadow((xmlParser.parse(spPr) as XNode[])[0]!, theme)
 }
 

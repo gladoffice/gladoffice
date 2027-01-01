@@ -329,6 +329,11 @@ describe('shape fills', () => {
     expect(shadow?.xPx).toBeCloseTo(0)
     expect(shadow).toMatchObject({ yPx: 10, blurPx: 2, hex: '808080', alpha: 0.4 })
     expect((await boxOf(effects('sy="23000" kx="-1200000"')))?.shadow).toBeUndefined()
+    // a glow is one that falls nowhere
+    const glow = effects('').replace(/outerShdw[^>]*/g, (m) =>
+      m.includes('dist') ? 'glow rad="95250"' : 'glow',
+    )
+    expect((await boxOf(glow))?.shadow).toMatchObject({ xPx: 0, yPx: 0, blurPx: 10, alpha: 0.4 })
     const vml = (fill: string) =>
       '<w:r><w:pict><v:rect style="position:absolute;width:100pt;height:50pt" fillcolor="red">' +
       `${fill}<v:textbox><w:txbxContent><w:p><w:r><w:t>box</w:t></w:r></w:p></w:txbxContent>` +

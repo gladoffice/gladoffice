@@ -84,6 +84,16 @@
   display: inline;
 }
 
+/* an inline box has no space above or below and would share its line with the pair before it; with
+   the marks shown, ::after is the last paragraph's mark */
+.doc-para-runs-on:not(.doc-para-run-in)::before,
+.doc-para-run-in:not(.doc-para-runs-on, .show-marks *)::after {
+  content: '';
+  display: block;
+  margin-top: inherit;
+  margin-bottom: inherit;
+}
+
 /* a paragraph whose mark is deleted joins the next paragraph in the final views, and one
    whose mark is inserted joins it in Original: its text and the next paragraph's run on in
    one line (22-accept-across); list items keep their own lines (their markers need a block box).
