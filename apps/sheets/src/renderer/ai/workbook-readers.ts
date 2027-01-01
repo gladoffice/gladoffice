@@ -25,6 +25,7 @@ import { journalCellContentAt } from '../edit-journal'
 import { tablesOn } from '../table-references'
 import { filtersOn } from '../univer-sync/grid-filters'
 import { lazySheetScreenExtent } from '../file-cells'
+import { hidesZeros } from '../hidden-zeros'
 import { type LazyWorkbookState, type UniverRuntime } from '../univer-state'
 import { loadedWorkbookVisuals, mayHaveCellPictures } from '../visuals-loader'
 import { pivotDefinition, pivotSourceSheetId, sheetPivots } from '../sheet-pivots'
@@ -279,6 +280,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
       zoomScale: Math.round(worksheet.getZoom() * 100),
       tabColor: worksheet.getTabColor(),
       showFormulas: state.showFormulaSheets.has(sheetId),
+      ...(hidesZeros(state, sheetId) ? { showZeros: false } : {}),
     }
     lines.push(`View: ${JSON.stringify(view)}`)
     const breaks = effectivePageBreaks(state, sheetId)

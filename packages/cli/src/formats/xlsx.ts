@@ -122,6 +122,7 @@ export interface RangeResult {
     formulas: string[]
     text?: string
     dxfIndex?: number
+    dxf?: CellStyle
     colors: string[]
     iconSetName?: string
   }[]

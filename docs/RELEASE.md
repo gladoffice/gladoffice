@@ -266,7 +266,7 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
    the token's scopes). The concurrency group `production-deploy` lets one deploy run at a
    time across all tags and never cancels a waiting one. The job reads the repository and
    the attestations and writes nothing (`contents: read`, `attestations: read`). It runs only
-   the manifest tool, `gh` and wrangler, pinned to 4.169.0 like the root
+   the manifest tool, `gh` and wrangler, pinned to 4.177.0 like the root
    deploy scripts, and no install, cache or build step. In order:
    1. check out the tag, without the token kept in git and sparse: `package.json`,
       `tools/release-manifest.mjs`, `tools/ci/keep-earlier-releases.sh`, the live check's and

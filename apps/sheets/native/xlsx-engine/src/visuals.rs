@@ -14,11 +14,12 @@ use serde::Serialize;
 use zip::ZipArchive;
 
 use crate::SidecarError;
+use crate::glad::gradients::{CellGradient, cell_gradient};
 use crate::glad::hidden_rows::RowExtent;
 use crate::glad::memory_files::File;
 use crate::glad::visuals::{
-    ChartDataTable, ChartRangeMarks, data_table, on_secondary_axis, picture_part, range_marks,
-    trendline_flag,
+    ChartBubbles, ChartDataTable, ChartErrorBars, ChartRangeMarks, ChartTrendline, bubbles,
+    data_table, error_bars, on_secondary_axis, picture_part, range_marks, trendlines,
 };
 use crate::types::{ThreadInfo, ThreadReplyInfo};
 use crate::xml_util::{copy_entry_bounded, is_utf8_xml, xml_reader_from_buf};
@@ -71,6 +72,8 @@ pub struct CellStyle {
     pub font_color: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fill_color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fill_gradient: Option<CellGradient>,
     /// Theme provenance (slot index + tint) for colors resolved from the
     /// theme palette, so the renderer can re-resolve them when the document
     /// theme changes. Absent for literal rgb / indexed colors.
@@ -214,9 +217,7 @@ pub struct ChartSeries {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trendline: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub trendline_show_equation: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trendline_show_r_squared: Option<bool>,
+    pub trendlines: Option<Vec<ChartTrendline>>,
     /// `c:f` range references, so the renderer can offer data-range editing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub values_ref: Option<String>,
@@ -253,6 +254,10 @@ pub struct ChartSeries {
     pub data_labels: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub point_labels: Option<Vec<PointLabel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error_bars: Option<Vec<ChartErrorBars>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bubbles: Option<ChartBubbles>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub range_marks: Option<ChartRangeMarks>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -2130,7 +2135,7 @@ pub(crate) fn parse_document<'a>(xml: &'a str, path: &str) -> Result<Document<'a
         .map_err(|error| SidecarError::Workbook(format!("Invalid XML in {path}: {error}")))
 }
 
-fn direct_child<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
+pub(crate) fn direct_child<'a, 'i>(node: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
     node.children().find(|child| child.has_tag_name(name))
 }
 

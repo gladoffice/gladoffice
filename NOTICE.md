@@ -164,7 +164,7 @@ birthday words. Only CC0 or public-domain score material ships.
 
 ### Music editor: VexFlow, Bravura and tonal
 
-The music editor (`apps/music`) draws notation with VexFlow 5.0.0
+The music editor (`apps/music`) draws notation with VexFlow 5.12.0
 (https://github.com/vexflow/vexflow, MIT, Copyright (c) 2010 Mohit Muthanna Cheppudira and
 the VexFlow authors), imported from its `vexflow/core` entry, which bundles no fonts. Its
 music font is Bravura 1.392 (https://github.com/steinbergmedia/bravura), Copyright (c)

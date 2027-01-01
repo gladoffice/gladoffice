@@ -3,6 +3,7 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { warningFilter } from '../../../tools/svelte-warnings.mjs'
 import type { Component } from 'svelte'
 import type { TopBarProps } from '../src/topbar'
 import type { SiteFooterProps } from '../src/site-footer'
@@ -25,7 +26,7 @@ export async function loadShellComponents(): Promise<ShellComponents> {
     // any other Vite server on this root (the dev server's open pages) would 504 if this one
     // re-optimised their shared deps cache
     cacheDir: resolve(root, 'node_modules/.vite-shell-components'),
-    plugins: [svelte({ configFile: false, compilerOptions: { dev: false } })],
+    plugins: [svelte({ configFile: false, compilerOptions: { dev: false, warningFilter } })],
     server: { middlewareMode: true, watch: null, ws: false },
     appType: 'custom',
     ssr: { noExternal: [/^@gladoffice\//] },

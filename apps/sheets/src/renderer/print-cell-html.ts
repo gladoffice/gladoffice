@@ -5,6 +5,7 @@
 import { BorderStyleTypes } from '@univerjs/core'
 import type { Lang } from '@gladoffice/i18n'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { gradientCss } from './cell-gradient'
 import { getLang } from './i18n/locale'
 import { round } from './print-header-footer'
 import { finitePt } from './print-lines'
@@ -217,7 +218,7 @@ export function cellCss(
 ): string {
   const rules = textCss(style)
   if (resolveBidiDirection(text) === 'rtl') rules.push('direction:rtl')
-  if (style?.bg?.rgb) rules.push(`background:${cssColor(style.bg.rgb)}`)
+  if (style?.bg?.rgb) rules.push(`background:${gradientCss(style.bg) ?? cssColor(style.bg.rgb)}`)
   rules.push(`text-align:${style?.ht === 4 ? 'justify' : align}`)
   rules.push(paddingCss(style, align))
   if (style?.vt === 1) rules.push('vertical-align:top')

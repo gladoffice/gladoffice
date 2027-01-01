@@ -1714,7 +1714,7 @@ keyframes with a valid kf and rejects a malformed or long one`.
   (its header says how to run it) builds `page.ts`, which makes five 640 × 360 sample
   videos in code and exports each with the Export dialog's code as our MP4
   (`export/video`) and as our HyperFrames zip; the HyperFrames CLI (npm `hyperframes`
-  0.9.39, Apache-2.0) renders the zip to MP4 at 30 fps. The CLI is test-only: its own
+  0.10.85, Apache-2.0) renders the zip to MP4 at 30 fps. The CLI is test-only: its own
   `package.json` and `package-lock.json` in that folder (installed with `npm ci`, its
   `node_modules/` untracked), not a workspace member, imported by nothing in `apps/` or
   `packages/`; it runs with telemetry and update checks off and drives Playwright's headless

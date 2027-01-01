@@ -82,7 +82,7 @@
     "fflate": "^0.8.4",
     "gifenc": "1.0.3",
     "gifuct-js": "2.1.2",
-    "svelte": "^5.61.1",
+    "svelte": "^5.64.0",
     "utif2": "4.1.0"
   },
   "devDependencies": {

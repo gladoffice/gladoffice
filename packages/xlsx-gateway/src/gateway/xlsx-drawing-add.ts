@@ -9,6 +9,7 @@ import { Buffer } from 'buffer'
 
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
+import { type SeriesStatistics, withStatistics } from '../glad/chart-statistics'
 import * as ours from '../glad/chart-values'
 import * as parts from '../glad/package-parts'
 import { namePivotSource } from '../glad/pivot-charts'
@@ -27,7 +28,7 @@ export interface DrawingAnchor {
   readonly toColumnOffset: number
 }
 
-export interface ChartAddSeries {
+export interface ChartAddSeries extends SeriesStatistics {
   readonly name: string
   readonly categories: readonly string[]
   readonly values: readonly number[]
@@ -207,7 +208,7 @@ export async function applyVisualAdditions(
     const drawing = await ensureSheetDrawing(pkg, addition.worksheetPath, touchedEntries)
     if (addition.chart) {
       const chartPath = await allocatePartPath(pkg, 'xl/charts/chart', '.xml')
-      pkg.add(chartPath, buildChartXml(addition.chart))
+      pkg.add(chartPath, withStatistics(buildChartXml(addition.chart), addition.chart.series))
       touchedEntries.add(chartPath)
       await registerContentTypeOverride(pkg, chartPath, CHART_CONTENT_TYPE, touchedEntries)
       const chartRelId = await appendRelationship(

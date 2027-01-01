@@ -21,8 +21,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1471          |
 | pptx-ops     | `6f20ab6380`    | 115           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3839          |
-| xlsx-engine  | `6f20ab6380`    | 7630          |
+| xlsx-gateway | `6f20ab6380`    | 3874          |
+| xlsx-engine  | `6f20ab6380`    | 7677          |
 | docx-engine  | `6f20ab6380`    | 4759          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -531,8 +531,12 @@ grows only its table`).
   words change (`src/glad/chart-titles.ts`), and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
+  `src/shared/edit-schemas.ts`: a series' error bars and trendlines (`src/glad/chart-statistics.ts`).
+  Test: `tests/glad/chart-statistics.test.ts`.
+- `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
-  (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
+  (`src/glad/chart-values.ts`); `setSeriesData` edits a bubble series as a scatter one. Test:
+  `tests/chart-values.test.ts`.
 - `src/shared/edit-schemas.ts` (`drawingAnchorSchema`): an anchor carries `editAs`, for
   pictures that do not size with the cells. Test: `apps/sheets/tests/kept-visual-size.test.ts`.
 - `src/gateway/xlsx-cf.ts`: a date rule carries Excel's formula (`src/glad/date-rule.ts`). Test:
@@ -542,7 +546,8 @@ grows only its table`).
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
   refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
   formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
-  `src/glad/format-origin.ts`), and a data bar with its x14 half (`src/glad/data-bar.ts`).
+  `src/glad/format-origin.ts`), and a data bar with its x14 half (`src/glad/data-bar.ts`), found by
+  its id however that is written (`src/glad/linked-ids.ts`).
   Test: `tests/file-formats.test.ts`.
 - `src/gateway/xlsx-dv.ts` exposes its x14 writer so cuts and copies can append validations
   without losing existing entries. Test: `packages/cli/tests/xlsx-moved-cells.test.ts`.
@@ -817,9 +822,14 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
 - `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`: the cell and the place a workbook was saved at
-  (`src/glad/saved_view.rs`), and its first window's sheet; `src/visuals.rs`, `src/visuals/charts.rs`:
-  high-low lines, up-down bars and which series the second value axis measures.
+  (`src/glad/saved_view.rs`), its first window's sheet, and the sheets that hide zeros; `src/visuals.rs`, `src/visuals/charts.rs`:
+  high-low lines, up-down bars, error bars, all of a trendline, the sizes of bubbles and which series
+  the second value axis measures.
   Tests: reader tests, `src/glad/visuals_tests.rs`.
+- `src/visuals.rs`, `src/visuals/styles.rs`: a cell style also carries its gradient fill
+  (`src/glad/gradients.rs`, with its test).
+- `src/worksheet.rs`, `src/types.rs`: the conditional formats of the extension list alone come after
+  the sheet's own (`src/glad/cf_extension.rs`). Test: `src/glad/reader_tests.rs`.
 - `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
   patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:
   `src/glad/recalc_tests.rs`. The vendored importer preserves literal line breaks in table titles
