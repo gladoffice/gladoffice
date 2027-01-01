@@ -16,7 +16,13 @@ test('an app page shows its hero, features, conversions and FAQ', async ({ page 
   await expect(page.locator('.glad-cards li')).toHaveCount(4)
   await expect(page.locator('.glad-cards li').first()).toContainText('Nothing leaves your device')
   await expect(page.locator('.sec-privacy')).toHaveCount(0)
-  await expect(page.locator('.feat')).toHaveCount(12)
+  const { features } = JSON.parse(
+    readFileSync(
+      join(__dirname, '../../apps/styles-site/src/help/content/en/apps/pdf.json'),
+      'utf8',
+    ),
+  ) as { features: { title: string }[] }
+  await expect(page.locator('.feat h3')).toContainText(features.map((f) => f.title))
   await expect(page.locator('#conv-h ~ [data-cmap]')).toBeVisible()
   await expect(page.locator('.conv')).toContainText('PDF to DOCX')
   const faq = page.locator('.faq details')
