@@ -237,7 +237,7 @@ it('only pictures that the final text shows go with it', async () => {
   const where = site()
   const text = `# Rye\n\n![A loaf](data:image/png;base64,${PNG})\n`
   const { values, files } = await from({ text }, where)
-  const pictures = (given: object) =>
+  const pictures = (given: Record<string, unknown>) =>
     articleText(where.collection, values, { draft: true, given, files, media: where.config.media })
       .files
   expect(pictures({})).toEqual(files)

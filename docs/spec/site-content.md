@@ -790,6 +790,7 @@ served`.
 - `files dropped on the list become drafts, all saved with their pictures as one commit`
 - `a name that is taken is asked about, and replacing keeps the date and the state`
 - `leave to replace holds for one article as it was, and is asked for again after any change`
+- `an article that is replaced is asked for the required field it lacks itself`
 - `a required field that is empty is asked for, and the others are saved without it`
 - `an article of the list opens as any other, and what was changed there is saved`
 - `a document of Docs waits for the website, and goes where articles are`

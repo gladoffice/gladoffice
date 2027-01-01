@@ -173,6 +173,24 @@ it('leave to replace holds for one article as it was, and is asked for again aft
   await vi.waitFor(() => expect(github.files()['posts/one.md']).toContain('New.'))
 })
 
+it('an article that is replaced is asked for the required field it lacks itself', async () => {
+  const { github } = await open({
+    ...POSTS,
+    '.pages.yml': POSTS['.pages.yml']!.replace(
+      '      - { name: featured',
+      '      - { name: place, label: Place, type: string, required: true }\n      - { name: featured',
+    ).replace('    view:', "    filename: '{primary}.md'\n    view:"),
+    'posts/one.md': '---\ntitle: One\n---\nOld.\n',
+  })
+  drop([new File(['# One\n\nNew.\n'], 'one.md')], '[data-content-list]')
+  await settled(1)
+  ;(await find('[data-content-replace]')).click()
+  await press('[data-content-publish-all]')
+  type((await find('[data-at="place"] input')) as HTMLInputElement, 'Bern')
+  await press('[data-content-publish-all]')
+  await vi.waitFor(() => expect(github.files()['posts/one.md']).toContain('place: Bern'))
+})
+
 it('a required field that is empty is asked for, and the others are saved without it', async () => {
   const { github } = await open({
     ...POSTS,

@@ -96,9 +96,15 @@
     new Intl.ListFormat(currentLang(), { type: 'conjunction' }).format(
       left.map(({ what, names }) => t(`left_${what}`, { names: names?.join(', ') ?? '' })),
     )
-  const fieldsOf = ({ asks }: AddedFile) =>
+  /** an article that is replaced has its own values, and is asked only for what it lacks itself */
+  const fieldsOf = ({ asks, form }: AddedFile, isReplaced?: boolean) =>
     collection!.fields.filter(
-      (each) => each !== places!.title && each !== places!.date && asks.includes(each.name),
+      ({ name }) =>
+        name !== places!.title?.name &&
+        name !== places!.date?.name &&
+        (isReplaced
+          ? form!.problems.some(({ at }) => at.split(/[.[]/)[0] === name)
+          : asks.includes(name)),
     )
 </script>
 
@@ -237,9 +243,10 @@
                     />
                   </div>
                 {/if}
-                {#if !place?.over}
-                  {#each fieldsOf(row) as field (field.name)}{@render one(row, field)}{/each}
-                {/if}
+                {#each fieldsOf(row, place?.over) as field (field.name)}{@render one(
+                    row,
+                    field,
+                  )}{/each}
               </div>
               {#if place?.there}
                 <div class="taken" role="group" aria-labelledby="{row.key}-taken">
