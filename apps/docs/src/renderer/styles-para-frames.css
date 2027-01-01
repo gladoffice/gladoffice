@@ -63,6 +63,10 @@
   z-index: 1;
   pointer-events: none;
 }
+/* the box has its rank among all floats, its handles stand above it */
+.doc-box-in-text--over > :is(.doc-move-handle, .box-resize-handle) {
+  z-index: 2147483647;
+}
 .doc-box-in-text--over > .doc-textbox {
   translate: 0 var(--page-float-dy, 0px);
   max-width: none;
