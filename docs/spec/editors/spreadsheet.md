@@ -4662,6 +4662,16 @@ its function comes`.
   fewer cells than it holds values are compared directly: a column of `=IF(A1>5,…)` stays in step
   with its length. Acceptance (`apps/sheets/tests/criteria-compare-cache.test.ts`):
   `compares one cell without reading every value its column was compared by`.
+- **Errors in comparisons (2027-01-01).** A comparison with a cell that holds an error gives that
+  error, of two errors the left one, as in Excel and in the headless engine, however many
+  formulas compare the cell. Univer's cache of compared columns keeps every text in lower case, and
+  `#value!` was a text to it, greater than any number: the first `=D1>5` said the error, the next
+  one TRUE. It also leaves out the rows that are not equal, which `ISERROR` or `--` then read as
+  `#VALUE!`. `criteria-compare-cache.ts` puts both right. The criterion `"<>#N/A"` counts every
+  cell but those with `#N/A` (a patch of `@univerjs/engine-formula`). Acceptance
+  (`apps/sheets/tests/error-comparisons.test.ts`):
+  `every formula that compares a cell with an error says the error, not only the first`,
+  `a range with errors is compared and counted alike each time`.
 - **Rows inserted above many formulas (2026-12-26).** Every formula that moves leaves Univer's index of
   references and comes back. To take one out, Univer lists everything that overlaps its range, so
   10,000 lookups in one table cost 100 million steps. `bulk-reference-removal.ts` keeps the removals
