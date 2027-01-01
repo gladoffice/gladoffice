@@ -13,6 +13,12 @@ of their states, China's make-up working days and each country's weekend.
 - `@gladoffice/tools-core/holidays` reads them: `holidayCalendar(file, state)` gives the days off of
   a year, the weekend on a date and the weekend days that are worked. The types there describe the
   format. `tools/holidays.mjs` writes the files; never edit them by hand.
+- Where python-holidays differs from a government's list, the correction is in the tables `DAYS` and
+  `WEEKENDS` of `tools/holidays.mjs`, each with its page. The script stops when the source has been
+  put right: then delete the entry.
+- The weekend is the days government offices are closed: in Hong Kong Saturday and Sunday, though
+  its general holidays count Sunday only. Not settled for want of an official page: Niger, Tokelau,
+  Afghanistan and Iran keep the source's.
 - A holiday has its name in English, in Simplified and Traditional Chinese and in the country's own
   language. An interface in another language shows the local name with the English one beside it.
 - Only days off are in: no observances, half days or bank-only days.
@@ -36,12 +42,14 @@ before a release when python-holidays has corrections:
 3. Add the year to `follow the notice of the State Council` in
    `packages/tools-core/tests/holidays/holidays.test.ts`, its breaks and worked days copied from the
    notice, and run the tests.
-4. Set the versions and the day in NOTICE.md, ASSET-MODIFICATIONS.md and `tools/gen-web-notices.mjs`.
+4. Compare the new year with the official lists of the countries with the most users: those of Spain
+   (BOE, October), India (DoPT) and Victoria (the AFL's Friday) differ from the source most often.
+5. Set the versions and the day in NOTICE.md, ASSET-MODIFICATIONS.md and `tools/gen-web-notices.mjs`.
 
 ## Acceptance
 
 `packages/tools-core/tests/holidays/holidays.test.ts`: `are of regions Intl can name, each with its
 holidays in its years`, `follow the notice of the State Council for 2026 day by day`, `agree with
-the official lists of other governments`, `give a state its own holidays and leave out those it has
+the official lists of other governments`, `follow the official list where the source is wrong`, `give a state its own holidays and leave out those it has
 not`, `know a weekend that changed`, `mark the days by the moon after the data was made as
 approximate`, `call Macau so, and no region by another name than the list`.
