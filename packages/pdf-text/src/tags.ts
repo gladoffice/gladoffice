@@ -82,17 +82,6 @@ export function listItem(
   return own.body
 }
 
-/** The box around `rects` on a page laid out at `page`, cut to it, in page px; none outside it. */
-export function pictureBox(rects: readonly DOMRect[], page: DOMRect): Rect | undefined {
-  const box = {
-    left: Math.max(0, Math.min(...rects.map((r) => r.left)) - page.left),
-    top: Math.max(0, Math.min(...rects.map((r) => r.top)) - page.top),
-    right: Math.min(page.width, Math.max(...rects.map((r) => r.right)) - page.left),
-    bottom: Math.min(page.height, Math.max(...rects.map((r) => r.bottom)) - page.top),
-  }
-  return box.right > box.left && box.bottom > box.top ? box : undefined
-}
-
 const ARTIFACT = PDFOperator.of(Op.BeginMarkedContent, [PDFName.of('Artifact')])
 const END = PDFOperator.of(Op.EndMarkedContent)
 

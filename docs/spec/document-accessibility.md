@@ -39,7 +39,7 @@ after them. The rules' names are the CLI's issue codes.
 
 Hidden text and text deleted with Track Changes are not checked, and no fix holds them. A file's language, here and in
 every export, is told from what the file shows: `exportedText` in Docs, `documentLang` over the exported pages in a design's PDF.
-A new level, given by a fix or by Promote and Demote in the navigation pane, changes only the level: a heading with a number of its own keeps it, one numbered by its style takes the number of the same list's style of that level. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text, or has a picture in that row, has none.
+A new level, given by a fix or by Promote and Demote in the navigation pane, changes only the level: a heading with a number of its own keeps it, one numbered by its style takes the number of the same list's style of that level, or that level's own style where the list has none: a heading never keeps a style of another level. A table is reported only when its first row reads as a header: a short text over every column but the first; one that only lays out pictures and text, or has a picture in that row, has none.
 Two columns are as often a form of labels and values (Client, Address, Date): there the first row must also be
 bold or filled where the next is not, or name a column of numbers. Docs and Slides share this rule, and all three
 checkers the one for file names (`@gladoffice/platform/accessibility`).
@@ -295,17 +295,24 @@ alike: all call `exportPdf`. `PdfTags` (part B) writes the tags; `DesignTags` in
   (part D) reads.
 - **Headings**: a text with the role or placeholder `title` is `H1` the first time and `H2` after it; one with the
   role `heading` is a level below its page's title. A heading is never guessed from its size.
-- **Text**: a paragraph is a `P`, a list `L`/`LI`/`Lbl`/`LBody` by its levels, a blank line nothing.
+- **What the page does not show is nowhere in the file**: no words, no heading, no alternative text, no link
+  description. That is what is off the page, cut off, wholly transparent, an animation's copy of a text, or covered
+  by something surely opaque: an upright rectangle with an opaque fill, an opaque picture, a text box with an opaque
+  colour. A word goes when nothing of it can be seen; where that cannot be told (a half-covered word, a see-through,
+  turned or irregular cover), it stays. `shownPart` and `shownBox` in `packages/pdf-text` decide it, for Docs too.
+- **Text**: a paragraph is a `P`, a list `L`/`LI`/`Lbl`/`LBody` by its levels, a blank line nothing. The line after a
+  soft break stays in its list item.
 - **Tables**: `Table`/`TR`/`TH`/`TD`; the first row has header cells when the table marks it as one. Empty cells stay.
 - **Pictures**: a `Figure` with its alternative text. Without one it is a figure without: the checker and the
   PDF's report both say so. An equation is a `Formula` with its LaTeX, a chart a figure with its label, a described
   group one figure, unless a link in it has to be reached.
 - **Links**: a `Link` with the annotation, around an element or in its paragraph. One to a page that is not
-  exported is no link.
-- **Artifacts**: the page picture, a master's elements, decoration, page numbers, header and footer boxes, shapes
+  exported is no link. An element off the page has none; one that shows no words is described by its address.
+- **Artifacts**: the page picture, a master's elements, decoration, page-number, date, header and footer boxes, shapes
   and lines without alternative text, pictures marked decorative, print marks. One that is or holds a link is content.
-- **Text that is in the page picture only** (covered, turned, no font bytes) is a `Span` with its words as
-  `/ActualText` over its place in the picture; text on a curve is one paragraph said that way.
+- **Text that is in the page picture only** (partly covered, turned, on a curve, no font bytes) is a `Span` with its
+  words as `/ActualText` over its place in the picture: one for the words of a line, with their spaces, and its own
+  for a link's.
 - The language is that of the exported pages, the title the document's name. No PDF/UA mark, as in part B.
 
 Measured 2027-01-01 on ten template decks in eight languages (Arabic, Hebrew, Hindi and Japanese among them; one

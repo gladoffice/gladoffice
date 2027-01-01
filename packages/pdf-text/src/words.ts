@@ -245,20 +245,6 @@ export function pictureTexts(
   found?: (node: Text) => void,
 ): string[] {
   const doc = page.ownerDocument
-  const view = doc.defaultView!
-  const origin = page.getBoundingClientRect()
-  const shows = (element: Element, boxes: ArrayLike<DOMRect>): boolean => {
-    if (view.getComputedStyle(element).visibility !== 'visible') return false
-    for (let e: Element | null = element; e && e !== page; e = e.parentElement)
-      if (view.getComputedStyle(e).opacity === '0') return false
-    const clip = clipOf(element, page, view, origin)
-    return Array.from(boxes).some(
-      ({ left, top, width, height }) =>
-        width > 0 &&
-        height > 0 &&
-        showsOnPage({ x: left - origin.left, top: top - origin.top, width, height }, clip, origin),
-    )
-  }
   const range = doc.createRange()
   const out: string[] = []
   const walker = doc.createTreeWalker(page, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
@@ -269,7 +255,8 @@ export function pictureTexts(
     const words = (text ? [text.data] : svgPictureTexts(element)).filter(hasWord)
     if (!words.length && !(found && text?.data.trim())) continue
     range.selectNodeContents(node)
-    if (!shows(element, text ? range.getClientRects() : [element.getBoundingClientRect()])) continue
+    const boxes = text ? [...range.getClientRects()] : [element.getBoundingClientRect()]
+    if (!boxes.some((box) => lineShows(element, box, page))) continue
     out.push(...words.map((word) => word.replace(/\s+/g, ' ').trim()))
     if (text) found?.(text)
   }
@@ -394,17 +381,84 @@ export function pageLinks(
 export function lineShows(element: Element, box: DOMRect, page: Element): boolean {
   const view = element.ownerDocument.defaultView!
   const { width, height } = box
-  if (!width || !height || view.getComputedStyle(element).visibility !== 'visible') return false
+  if (!width || !height || !isDrawn(element, page, view)) return false
   const origin = page.getBoundingClientRect()
   const line = { x: box.left - origin.left, top: box.top - origin.top, width, height }
   return showsOnPage(line, clipOf(element, page, view, origin), origin)
+}
+
+function isDrawn(element: Element, page: Element, view: Window): boolean {
+  if (view.getComputedStyle(element).visibility !== 'visible') return false
+  for (let e: Element | null = element; e && e !== page; e = e.parentElement)
+    if (view.getComputedStyle(e).opacity === '0') return false
+  return true
+}
+
+/** The box around what `page` shows of `boxes`, which `element` draws, in page px. */
+export function shownBox(
+  element: Element,
+  boxes: readonly DOMRect[],
+  page: Element,
+): Rect | undefined {
+  const view = element.ownerDocument.defaultView!
+  if (!isDrawn(element, page, view)) return undefined
+  const origin = page.getBoundingClientRect()
+  const clip = clipOf(element, page, view, origin)
+  const { width, height } = origin
+  const box = {
+    left: Math.max(0, clip?.left ?? 0, Math.min(...boxes.map((r) => r.left)) - origin.left),
+    top: Math.max(0, clip?.top ?? 0, Math.min(...boxes.map((r) => r.top)) - origin.top),
+    right: Math.min(
+      clip?.right ?? width,
+      width,
+      Math.max(...boxes.map((r) => r.right)) - origin.left,
+    ),
+    bottom: Math.min(
+      clip?.bottom ?? height,
+      height,
+      Math.max(...boxes.map((r) => r.bottom)) - origin.top,
+    ),
+  }
+  return box.right > box.left && box.bottom > box.top ? box : undefined
+}
+
+/**
+ * The characters of `node` the page shows: a clip or the page's end can cut the rest, and a word
+ * whose every box is `covered` goes whole.
+ */
+export function shownPart(
+  node: Text,
+  page: Element,
+  covered: (box: DOMRect) => boolean = () => false,
+): string {
+  const range = node.ownerDocument.createRange()
+  const boxes = (from: number, to: number) => {
+    range.setStart(node, from)
+    range.setEnd(node, to)
+    return [...range.getClientRects()].filter((box) => box.width && box.height)
+  }
+  const shows = (box: DOMRect) => lineShows(node.parentElement!, box, page)
+  return node.data
+    .replace(/\S+/g, (word, at: number) => {
+      let from = at
+      const chars = Array.from(word, (char) => ({
+        char,
+        rects: boxes(from, (from += char.length)),
+      }))
+      if (!chars.some(({ rects }) => rects.some((box) => shows(box) && !covered(box)))) return ''
+      // a mark has no box of its own
+      return chars
+        .map(({ char, rects }) => (rects.length && !rects.some(shows) ? '' : char))
+        .join('')
+    })
+    .replace(/\s+/g, ' ')
 }
 
 /**
  * The opacity the element and its ancestors up to the page give its text, or 0 when
  * there is a rotation or skew between them (a scale is fine).
  */
-function uprightOpacity(element: Element, page: Element, view: Window): number {
+export function uprightOpacity(element: Element, page: Element, view: Window): number {
   let opacity = 1
   for (let e: Element | null = element; e && e !== page; e = e.parentElement) {
     const style = view.getComputedStyle(e)

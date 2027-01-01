@@ -401,6 +401,12 @@ describe('exportPdf', () => {
       linked(200, 100, { url: 'mailto:team@example.com' }),
       linked(250, 200, { url: 'javascript:alert(1)' }),
       linked(20, 200, { page: 'gone' }),
+      createText({ x: -900, text: 'Off the page', link: { url: 'https://example.com/off' } }),
+      createText({
+        ...{ x: 0, y: 0, width: 100, height: 50, opacity: 0 },
+        text: 'Confidential draft',
+        link: { url: 'https://example.com/area' },
+      }),
       {
         id: 'group',
         type: 'group',
@@ -430,9 +436,14 @@ describe('exportPdf', () => {
         (annot.get(PDFName.of('A')) as PDFDict).get(PDFName.of('URI')) as PDFHexString
       ).decodeText(),
     }))
+    // a transparent text is not told
+    expect((annots.at(-2)!.get(PDFName.of('Contents')) as PDFHexString).decodeText()).toBe(
+      'https://example.com/area',
+    )
     expect(links).toEqual([
       { subtype: '/Link', rect: [10, 110, 60, 135], url: 'https://example.com/%E6%9D%B1%E4%BA%AC' },
       { subtype: '/Link', rect: [100, 75, 150, 100], url: 'mailto:team@example.com' },
+      { subtype: '/Link', rect: [0, 125, 50, 150], url: 'https://example.com/area' },
       { subtype: '/Link', rect: [70, 15, 120, 40], url: 'http://example.com/search?q=1)' },
     ])
     vi.unstubAllGlobals()
@@ -442,13 +453,18 @@ describe('exportPdf', () => {
     const doc = { ...createDocument({ width: 400, height: 300 }), kind: 'deck' as const }
     doc.pages = ['one', 'two'].map((id) => ({ ...structuredClone(doc.pages[0]!), id }))
     const box = (x: number, y: number) => new DOMRect(x, y, 100, 20)
+    doc.pages[0]!.elements = [createText({ id: 'b' }), createText({ id: 'c', opacity: 0 })]
+    Range.prototype.getClientRects = () => [box(200, 100)] as unknown as DOMRectList
+    const whole = new DOMRect(0, 0, 400, 300)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(whole)
     vi.mocked(withRenderedPage).mockImplementation(async (page, _w, _h, capture) => {
-      const node = document.createElement('div')
+      // a style is computed only in the document
+      const node = document.body.appendChild(document.createElement('div'))
       if (page.id === 'one')
         node.innerHTML =
-          '<div data-el-id="a" data-link-page="two"></div><div data-el-id="b"><span data-link-url="tel:+31104653995">two lines</span></div>'
-      node.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300)
-      const [slide, words] = node.querySelectorAll('[data-link-page],[data-link-url]')
+          '<div data-el-id="a" data-link-page="two"></div><div data-el-id="b"><span data-link-url="tel:+31104653995">two lines</span></div><div data-el-id="c" style="opacity:0"><span data-link-url="https://example.com/">unseen</span></div>'
+      const [slide, words, unseen] = node.querySelectorAll('[data-link-page],[data-link-url]')
+      if (unseen) unseen.getClientRects = () => [box(0, 0)] as unknown as DOMRectList
       if (slide) slide.getBoundingClientRect = () => box(20, 40)
       if (words)
         words.getClientRects = () => [box(200, 100), box(20, 120)] as unknown as DOMRectList

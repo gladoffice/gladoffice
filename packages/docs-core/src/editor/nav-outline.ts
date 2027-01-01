@@ -174,9 +174,16 @@ export function setHeadingLevel(
   const clamped = Math.min(Math.max(level, 1), MAX_HEADING_LEVEL)
   const node = tr.doc.nodeAt(pos)
   if (!node || !node.isTextblock) return false
+  const styleId =
+    [...(styles ?? [])].find(
+      ([, style]) => style.headingLevel === clamped && !style.headingOutlineOff,
+    )?.[0] ?? null
   if (node.type.name === 'docHeading') {
     if (Number(node.attrs.level) === clamped) return false
-    tr.setNodeMarkup(pos, undefined, { ...node.attrs, level: clamped })
+    // a style of another level would win over `level` in the saved file
+    const own = styles?.get(node.attrs.styleId)?.headingLevel
+    const style = own && own !== clamped ? { styleId } : {}
+    tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...style, level: clamped })
     return true
   }
   const numbered = numberedHeadingAt(styles, node, clamped)
@@ -184,10 +191,6 @@ export function setHeadingLevel(
     tr.setNodeMarkup(pos, undefined, numbered)
     return true
   }
-  const styleId =
-    [...(styles ?? [])].find(
-      ([, style]) => style.headingLevel === clamped && !style.headingOutlineOff,
-    )?.[0] ?? null
   // a list item here had its number from the style it leaves
   if (styleId && node.type.name !== 'docListItem') {
     tr.setNodeMarkup(pos, undefined, { ...node.attrs, styleId, outlineLevel: null })

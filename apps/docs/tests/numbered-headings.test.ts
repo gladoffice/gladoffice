@@ -319,6 +319,31 @@ describe('a heading numbered through its style', () => {
     expect(demoted({ numId: '2' }).attrs).toMatchObject({ numId: '2', ilvl: 0, outlineLevel: null })
   })
 
+  it('demoted to a level without a number and promoted again is saved at its level', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: BODY, extraStylesXml: style(1, 0), numberingXml: NUMBERING }),
+    )
+    const { styles } = parsed
+    const content = blocksToPmDoc(parsed.blocks) as never
+    const editor = new Editor({ extensions: editorExtensions, content })
+    editors.add(editor)
+    for (const level of [2, 1]) {
+      const { tr, schema } = editor.state
+      expect(setHeadingLevel(tr, schema, 0, level, styles)).toBe(true)
+      editor.view.dispatch(tr)
+      const { styleId } = editor.state.doc.child(0).attrs
+      expect(styles.get(styleId)?.headingLevel).toBe(level)
+    }
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const again = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+    const saved = new Editor({
+      extensions: editorExtensions,
+      content: blocksToPmDoc(again.blocks) as never,
+    })
+    editors.add(saved)
+    expect(collectHeadings(saved.state.doc, again.styles)[0]).toMatchObject({ level: 1 })
+  })
+
   it('is an entry of a new table of contents', async () => {
     const editor = await open()
     expect(run(editor, { op: 'insertToc', afterBlockIndex: -1 }).ok).toBe(true)

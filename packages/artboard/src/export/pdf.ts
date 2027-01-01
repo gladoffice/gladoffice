@@ -149,9 +149,12 @@ export async function exportPdf(
       out.drawImage(picture, { x: 0, y: 0, width: w * ptPerPx, height: h * ptPerPx }),
     )
     const open = structure.page(out, tags.runs)
-    const linked = links.map((link) => ({
+    // words the page does not show lead nowhere; an element is a place to click, seen or not
+    const shown = links.filter(({ el }) => el.dataset.elId || tags.links.has(el))
+    // without its element: that would keep the whole page's tree until the file is written
+    const linked = shown.map(({ el, ...link }) => ({
       ...link,
-      tag: tags.links.get(link.el),
+      ...tags.links.get(el),
       rect: [
         link.x * ptPerPx,
         (h - link.y - link.height) * ptPerPx,
@@ -204,10 +207,9 @@ function linkBoxes(node: HTMLElement, leads: (el: HTMLElement) => boolean) {
     if (!leads(el)) return []
     // words may run over several lines
     const boxes = el.dataset.elId ? [el.getBoundingClientRect()] : [...el.getClientRects()]
-    const said = el.textContent?.replace(/\s+/g, ' ').trim()
-    return boxes.map((box) => ({
+    const shown = boxes.filter((box) => overlaps(box, origin))
+    return shown.map((box) => ({
       el,
-      said,
       page,
       url: page ? undefined : url,
       x: box.left - origin.left,

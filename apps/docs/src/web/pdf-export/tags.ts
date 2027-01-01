@@ -9,7 +9,8 @@ import {
   isWebLink,
   lineShows,
   listItem,
-  pictureBox,
+  shownBox,
+  shownPart,
   type OpenList,
   type PageRun,
   type PdfTag,
@@ -42,23 +43,6 @@ const isEmptyCell = (element: Element) =>
   element.matches('td, th') &&
   !element.textContent!.trim() &&
   !element.querySelector(`${FIGURE}, math`)
-
-/** The characters of `node` the sheet shows: a clip or the page's end can cut the rest. */
-function shownPart(node: Text, sheet: HTMLElement): string {
-  const range = sheet.ownerDocument.createRange()
-  const shows = (rect: DOMRect) => lineShows(node.parentElement!, rect, sheet)
-  range.selectNodeContents(node)
-  if ([...range.getClientRects()].every(shows)) return node.data
-  let from = 0
-  return Array.from(node.data)
-    .filter((char) => {
-      range.setStart(node, from)
-      range.setEnd(node, (from += char.length))
-      return !char.trim() || [...range.getClientRects()].some(shows)
-    })
-    .join('')
-    .trim()
-}
 
 /** A formula in one line, as it is said: (a+b)/2, x^2, √(x). */
 function formula(element: Element): string {
@@ -111,7 +95,6 @@ export class SheetTags {
     this.sheet++
     this.keys = new Map()
     this.places = new Map()
-    const origin = copy.getBoundingClientRect()
     const indexes = new Map(read.map((node, i) => [node, i]))
     const runs: PageRun[] = []
     const runOf: (number | undefined)[] = []
@@ -119,7 +102,7 @@ export class SheetTags {
     /** the part of the picture under `element` (or a text in it), when the sheet shows it */
     const inPicture = (tag: PdfTag, element: Element, rects: Iterable<DOMRect>) => {
       const shown = [...rects].filter((rect) => lineShows(element, rect, copy))
-      const picture = shown.length ? pictureBox(shown, origin) : undefined
+      const picture = shown.length ? shownBox(element, shown, copy) : undefined
       if (picture) runs.push({ tag, picture })
     }
     const text = (node: Text) => {
