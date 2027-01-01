@@ -122,6 +122,33 @@ it('words beside a VML shape that draws nothing stay a paragraph of their own ki
   }
 })
 
+it('a floating VML line is drawn from its run, with words beside it or alone', async () => {
+  const line = (style: string, points: string, more = '') =>
+    `<w:pict><v:line style="position:absolute;${style}" ${points}${more}/></w:pict>`
+  const read = async (pict: string, words: string) => {
+    const bodyXml = `<w:p><w:r>${pict}</w:r>${words}</w:p>`
+    return (await parseDocx(await buildDocx({ bodyXml }))).blocks[0]
+  }
+  const page = 'mso-position-horizontal-relative:page;mso-position-vertical-relative:page'
+  // cartier-plan: a rule at a place of the page, over a note
+  const rule = line(page, 'from="72pt,590.25pt" to="432pt,590.25pt"', ' strokeweight="1.5pt"')
+  for (const words of ['<w:r><w:t>note</w:t></w:r>', '']) {
+    const block = await read(rule, words)
+    expect(block.type).toBe('paragraph')
+    expect(block.runs![0].image).toMatchObject({
+      ...{ xml: rule, wrap: 'front', relH: 'page', relV: 'page', widthPx: 482, heightPx: 2 },
+      ...{ offsetXEmu: 95 * 9525, offsetYEmu: 786 * 9525 },
+    })
+  }
+  const path = async (style: string) => {
+    const pict = line(style, 'from="0,0" to="30pt,60pt"', ' strokeweight=".75pt"')
+    const { runs } = await read(pict, '')
+    return / d="([^"]+)"/.exec(decodeURIComponent(runs![0].image!.dataUrl))?.[1]
+  }
+  expect(await path('z-index:1')).toBe('M0.5 0.5L40.5 80.5')
+  expect(await path('flip:x;z-index:1')).toBe('M0.5 80.5L40.5 0.5')
+})
+
 describe('wp:align on anchored text boxes', () => {
   it('a centred square-wrapped text box floats at the column centre', async () => {
     // WC037-Textbox-After1: positionH column + align center, wrapSquare, single column

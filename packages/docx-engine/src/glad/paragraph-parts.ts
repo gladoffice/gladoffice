@@ -6,6 +6,7 @@ import type { RevisionInfo, Run, TableParagraph } from '../types'
 import { attrsOf, childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
 import { controlLock, lockedAmong, type ControlLock } from './control-locks'
 import { holdsParagraphs, isRepeatingItem } from './inline-sdt'
+import { vmlLinePicture } from './vml-line'
 
 /** a tracked change around content of the paragraph; one inside an equation is the equation's own */
 export function tracksEquations(xml: string): boolean {
@@ -44,10 +45,10 @@ function paraMarkChange(pPr: XNode | undefined, tag: string, move: string) {
 
 /**
  * The drawing child of a single-drawing run part (w:drawing, w:pict, w:object,
- * or an mc:AlternateContent whose choice holds one) that has content, serialized
- * whole; `first` when it precedes the run's text.
+ * or an mc:AlternateContent whose choice holds one) that has content;
+ * `first` when it precedes the run's text.
  */
-function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
+function unseenDrawing(rNode: XNode): { node: XNode; first: boolean } | null {
   const kids = childrenOf(rNode).filter((c) => nameOf(c) !== 'w:rPr')
   const at = kids.findIndex((c) => {
     const name = nameOf(c) ?? ''
@@ -61,7 +62,7 @@ function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
     )
   })
   if (at < 0) return null
-  return { xml: serializeXNode(kids[at]!), first: at === 0 && kids.length > 1 }
+  return { node: kids[at]!, first: at === 0 && kids.length > 1 }
 }
 
 /** a text-less shape in the line, drawn from the VML twin Word writes beside it */
@@ -91,11 +92,12 @@ export function runPieces(
   const unseen = keepDrawings && !run?.image && !run?.math ? unseenDrawing(rNode) : null
   if (unseen) {
     const rPr = findChild(rNode, 'w:rPr')
+    const xml = serializeXNode(unseen.node)
     const drawing: Run = {
       text: '',
       ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
       ...(link ? { link } : {}),
-      image: { dataUrl: '', xml: unseen.xml, ...inlineShapePicture(unseen.xml) },
+      image: { dataUrl: '', xml, ...(vmlLinePicture(unseen.node) ?? inlineShapePicture(xml)) },
     }
     if (!run) return [drawing]
     return unseen.first ? [drawing, run] : [run, drawing]

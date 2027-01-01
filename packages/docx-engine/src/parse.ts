@@ -386,6 +386,7 @@ import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
 import { shapeGradient, vmlShapeFill } from './glad/shape-gradient'
 import { pictureCorners, pictureShadow, shapeShadow, vmlShapeShadow } from './glad/shape-shadow'
+import { vmlLinesOnly } from './glad/vml-line'
 import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
@@ -1952,7 +1953,7 @@ async function buildBlockOf(
     // the words stay the paragraph, the shapes ride along in its runs
     if (!detect.includes('<w:object')) {
       const words = plainText(stripTextboxes(detect)).trim()
-      if (words !== '' && words === plainText(detect).trim())
+      if ((words !== '' && words === plainText(detect).trim()) || vmlLinesOnly(detect))
         return buildTextParagraph(base, xml, ctx, true, el.start)
     }
     const ole = await oleDisplay(detect, ctx, xml)
