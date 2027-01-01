@@ -60,7 +60,8 @@ g.addEventListener('click',function(e){if(moved){moved=false;return}if(e.target=
  * A style page's contents (Style page, Contents; StyleContents.astro): the section in view is
  * the current entry (`aria-current`), found when a heading crosses a line just under the top
  * bar, where a contents link puts it (an IntersectionObserver), and kept in view inside the
- * list when the list scrolls; Intro is current above the first heading, and at the foot of
+ * list when the list scrolls, unless the keyboard is in it (the focused link would be scrolled
+ * away); Intro is current above the first heading, and at the foot of
  * the page the last heading in the window. After a jump the section is held under the bar
  * while the thumbnails above it load and grow. The bar's button (narrower than the side column) opens
  * the list as a popover: its `aria-expanded` follows it, a link closes it, and Esc and a click
@@ -71,7 +72,7 @@ var button=d.querySelector('[popovertarget=toc]'),links=[].slice.call(nav.queryS
 var heads=links.slice(1).map(function(a){return d.getElementById(decodeURIComponent(a.hash.slice(1)))});
 var current=null,open=function(){try{return nav.matches(':popover-open')}catch(e){return false}};
 var reveal=function(a){var r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(nav.scrollHeight<=nav.clientHeight||!n.height)return;if(r.top<n.top+28||r.bottom>n.bottom-8)nav.scrollTop+=r.top-n.top-(n.height-r.height)/2};
-var mark=function(a){if(a===current)return;if(current)current.removeAttribute('aria-current');a.setAttribute('aria-current','true');current=a;reveal(a)};
+var mark=function(a){if(a===current)return;if(current)current.removeAttribute('aria-current');a.setAttribute('aria-current','true');current=a;if(!nav.querySelector(':focus-visible'))reveal(a)};
 var bar=d.querySelector('.shell-bar'),edge=function(){return Math.round((bar?bar.getBoundingClientRect().bottom:0)+48)};
 var pick=function(){var line=edge(),k=-1,i;for(i=0;i<heads.length;i++)if(heads[i]&&heads[i].getBoundingClientRect().top<=line)k=i;
 if(innerHeight+scrollY>=d.documentElement.scrollHeight-2)for(i=heads.length-1;i>k;i--)if(heads[i]&&heads[i].getBoundingClientRect().top<innerHeight){k=i;break}

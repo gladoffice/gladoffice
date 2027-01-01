@@ -60,13 +60,11 @@ test('the contents sit beside a style page on a wide screen: Intro goes to the t
 test('Tab shows every contents link, also from the foot of the page, where the list stands behind the bar', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 })
+  // low enough for the list to scroll on its own
+  await page.setViewportSize({ width: 1280, height: 700 })
   await page.goto('/styles/woodcut')
   const links = page.locator('#toc a')
   await expect(links.first()).toBeVisible()
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  // the last entry is current once the list has followed the page
-  await expect(page.locator('#toc a[aria-current]')).not.toHaveText('Intro')
   await page.locator('.site-footer a').first().focus()
   const hidden: string[] = []
   for (let i = (await links.count()) - 1; i >= 0; i--) {
@@ -76,6 +74,12 @@ test('Tab shows every contents link, also from the foot of the page, where the l
     if (!stop.seen) hidden.push(stop.name)
   }
   expect(hidden).toEqual([])
+  // the section in view changes and the list stays with the focused link
+  await page.locator('#templates').evaluate((el) => el.scrollIntoView())
+  await page.locator('#similar').evaluate((el) => el.scrollIntoView())
+  await expect(page.locator('#toc a[href="#similar"]')).toHaveAttribute('aria-current', 'true')
+  await expect(links.first()).toBeFocused()
+  expect((await focusStop(page)).seen).toBe(true)
 })
 
 test('on a phone the contents button sits between the menu and the language button and opens the list', async ({

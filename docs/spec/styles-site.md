@@ -426,7 +426,8 @@ rage-comic on the Chinese pages, and the Chinese for humor finds it through the 
       column (from about 1700 px, so at 1728 nothing moves) and gives up only the column's
       width below (about 1150 px of content at 1440, 1000 at 1280). A list taller than the
       window scrolls on its own (`max-height` the window under the bar, `overflow-y: auto`)
-      under its sticky title, and keeps the current entry in view inside it.
+      under its sticky title, and keeps the current entry in view inside it,
+      except while the keyboard is in the list: then the focused link stays in view.
     - _Narrower_: the column becomes a button in the top bar, the list icon (Lucide
       `list`, the bar's icon family) between the site links' menu and the language menu,
       named and titled "On this page", that opens the same list (the `nav` itself, a
