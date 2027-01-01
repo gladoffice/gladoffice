@@ -110,8 +110,9 @@ it('a save asks before it replaces a project file changed on disk', async () => 
 it('the project panel is worked with the keys, and the focus stays in it', async () => {
   const project = await open('a.md', 'one')
   await project.view()
-  const press = (target: Element, key: string) => {
-    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  const press = (target: Element, key: string, repeat = false) => {
+    const init = { key, repeat, bubbles: true, cancelable: true }
+    target.dispatchEvent(new KeyboardEvent('keydown', init))
     flushSync()
   }
   const tab = await project.element('[role="tab"]')
@@ -126,10 +127,30 @@ it('the project panel is worked with the keys, and the focus stays in it', async
   const field = await project.element('.code-project-name input')
   press(field, 'Escape')
   await vi.waitFor(() => expect(document.activeElement).toBe(row))
-  tab.focus()
+  // who went on elsewhere while the folder was slow is left there
+  const refresh = await project.element('[data-project-action="refresh"]')
+  ;(await project.element('[data-project-action="new"]')).click()
+  const name = await project.element<HTMLInputElement>('.code-project-name input')
+  name.value = 'b.md'
+  name.dispatchEvent(new Event('input', { bubbles: true }))
+  name.form!.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
+  refresh.focus()
+  const second = await project.element('[data-project-tab="b.md"]')
+  await new Promise((done) => setTimeout(done))
+  expect(document.activeElement).toBe(refresh)
+  second.focus()
+  press(second, 'Delete')
+  await vi.waitFor(() => expect(document.activeElement).toBe(tab))
+  // the key is still held: neither the next tab nor a file goes
+  press(tab, 'Delete', true)
+  press(row, 'Delete', true)
+  await new Promise((done) => setTimeout(done))
+  expect(tab.isConnected).toBe(true)
+  expect(project.confirm).not.toHaveBeenCalled()
   press(tab, 'Delete')
   await vi.waitFor(() => expect(document.querySelector('[role="tab"]')).toBeNull())
-  await vi.waitFor(() => expect(document.activeElement).toBe(row))
+  await vi.waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('treeitem'))
+  row.focus()
   press(row, 'Enter')
   await project.view()
   // the row that is left takes the focus of the one that is deleted

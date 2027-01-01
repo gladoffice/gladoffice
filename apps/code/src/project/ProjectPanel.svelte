@@ -8,7 +8,6 @@
   import { ProjectFiles, type OpenFile } from './files.svelte'
   import { translate, type CodeKey, type CodeStrings } from '../strings'
   import type { Params } from '@gladoffice/i18n'
-  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import { tabList } from '@gladoffice/ui/tab-keys'
   import ProjectText from './ProjectText.svelte'
   import type { ProjectHost } from './agent'
@@ -129,22 +128,25 @@
     treeElement?.querySelector<HTMLElement>(`[data-project-path="${CSS.escape(path)}"]`)?.focus()
   }
 
-  /** the name field or a tab is gone: the focus goes to the tree's tab stop */
+  /** whether what had the focus is gone; a slow folder leaves time to go on elsewhere */
+  const focusLost = () => document.activeElement === document.body
+
+  /** the name field, a row or a tab is gone: the focus goes to the tree's tab stop */
   async function focusTree() {
     await tick()
-    treeElement?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+    if (focusLost()) treeElement?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
   }
 
   async function tabKeydown(event: KeyboardEvent, file: OpenFile) {
     if (event.key !== 'Delete' || !project) return
     event.preventDefault()
+    // a held key would close every tab, then reach the files
+    if (event.repeat) return
     const tabs = (event.currentTarget as HTMLElement).closest('[role="tablist"]')
     await project.close(file)
-    if (project.open.includes(file)) return
     await tick()
-    const next = tabs?.querySelector<HTMLElement>('[aria-selected="true"]')
-    if (next) next.focus()
-    else await focusTree()
+    if (focusLost()) tabs?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()
+    await focusTree()
   }
 
   function treeKeydown(event: KeyboardEvent) {
@@ -157,7 +159,7 @@
     else if (command.do === 'expand' || command.do === 'collapse' || command.do === 'activate') {
       if (row) toggle(row)
     } else if (command.do === 'rename') startRename()
-    else void remove()
+    else if (!event.repeat) void remove()
   }
 
   function toggle(row: TreeRow) {
@@ -216,7 +218,6 @@
     const row = visible.find((r) => r.entry.path === path)
     if (!path || row?.entry.kind !== 'file') return
     const index = visible.indexOf(row)
-    const inTree = treeElement?.contains(document.activeElement)
     if (!(await platform.dialogs.confirm(t('projectConfirmDelete', { name: nameOf(path) })))) return
     await run(async () => {
       await project!.remove(path)
@@ -226,18 +227,13 @@
     if (selected) return
     // the row that took its place
     selected = (visible[index] ?? visible.at(-1))?.entry.path ?? null
-    if (inTree) await focusTree()
+    await focusTree()
   }
 
   const hiddenCount = (folder: string) => tree.listings.get(folder)?.hidden ?? 0
 </script>
 
-<section
-  class="code-project"
-  aria-label={t('projectPanel')}
-  data-code-project
-  {@attach (node) => keepFocus(node)}
->
+<section class="code-project" aria-label={t('projectPanel')} data-code-project>
   <div class="code-project-files">
     <div
       class="code-project-actions gladoffice-toolbar"
