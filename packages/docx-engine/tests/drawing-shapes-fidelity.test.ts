@@ -84,6 +84,28 @@ describe('hidden drawings (wp:docPr hidden)', () => {
   })
 })
 
+it('a shape in a line of text is drawn there from its VML twin, and keeps its XML', async () => {
+  // 128197_compat15: a rule of 468 by 2 pt between two parts of a sentence
+  const shape = (docPr: string) =>
+    '<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:inline>' +
+    `<wp:extent cx="5943600" cy="25400"/><wp:docPr id="7" name="Rectangle 7"${docPr}/>` +
+    `<a:graphic><a:graphicData uri="${WPS_URI}"><wps:wsp><wps:cNvSpPr/><wps:spPr>` +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></wps:spPr><wps:bodyPr/></wps:wsp>' +
+    '</a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice><mc:Fallback><w:pict>' +
+    '<v:rect style="width:468pt;height:2pt" fillcolor="#0d0d0d" stroked="f"/>' +
+    '</w:pict></mc:Fallback></mc:AlternateContent></w:r>'
+  const runsOf = async (docPr = '') => {
+    const bodyXml = `<w:p><w:r><w:t>before</w:t></w:r>${shape(docPr)}<w:r><w:t>after</w:t></w:r></w:p>`
+    return (await parseDocx(await buildDocx({ bodyXml }))).blocks[0].runs!
+  }
+  const runs = await runsOf()
+  expect(runs.map((r) => r.text)).toEqual(['before', '', 'after'])
+  expect(runs[1].image).toMatchObject({ widthPx: 624, heightPx: 3 })
+  expect(decodeURIComponent(runs[1].image!.dataUrl)).toContain('fill="#0d0d0d"')
+  expect(runs[1].image!.xml).toMatch(/^<mc:AlternateContent>.*<w:pict>.*<\/mc:AlternateContent>$/)
+  expect((await runsOf(' hidden="1"')).find((r) => r.image)?.image?.dataUrl).toBe('')
+})
+
 describe('wp:align on anchored text boxes', () => {
   it('a centred square-wrapped text box floats at the column centre', async () => {
     // WC037-Textbox-After1: positionH column + align center, wrapSquare, single column

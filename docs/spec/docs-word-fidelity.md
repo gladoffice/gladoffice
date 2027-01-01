@@ -543,6 +543,9 @@ their VML twins, as Word draws them.
   1-1 and the dash-dot mixes; a VML stroke's `dashstyle` the same), in the `a:ln` colour (scheme colours included) before the style's
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
   and a line no taller than its stroke is drawn level.
+- **Shapes in a line of text.** A shape without text that stands inline among words (a rule across the
+  paragraph, `128197_compat15`) is drawn at its place, from the VML twin in `mc:Fallback`; its XML is
+  saved as it was. One without such a twin is not drawn.
 - **Shape fills.** A text box or shape is filled with its linear gradient (`a:gradFill` with `a:lin`;
   a VML `v:fill type="gradient"` with its `color2`, `colors`, `angle` and `focus`), and a fill with
   an opacity below 1 lets what is behind it show. The model keeps the gradient beside the one
@@ -593,6 +596,7 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 - `a centred square-wrapped text box floats at the column centre` (it keeps Word's plain Square
   wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
 the mode out of the box fields`)
+- `a shape in a line of text is drawn there from its VML twin, and keeps its XML`
 - `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML
 gradient has the colours between its two, and a VML fill its opacity`, `a shadow is read with its
 offset, blur and colour, and a slanted one is left out`, `a preset shape keeps its own

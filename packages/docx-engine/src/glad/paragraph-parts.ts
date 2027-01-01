@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the reader asks of a paragraph besides its text (docs/spec/docs-source-roundtrip.md).
 import { IMAGE_RUN_CHILDREN } from '../parse-props'
+import { vmlShapeSvg } from '../parse-vml'
 import type { RevisionInfo, Run, TableParagraph } from '../types'
 import { attrsOf, childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
 import { controlLock, lockedAmong, type ControlLock } from './control-locks'
@@ -63,9 +64,19 @@ function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
   return { xml: serializeXNode(kids[at]!), first: at === 0 && kids.length > 1 }
 }
 
+/** a text-less shape in the line, drawn from the VML twin Word writes beside it */
+function inlineShapePicture(xml: string): Partial<NonNullable<Run['image']>> {
+  const twin = /<mc:Fallback>\s*(<w:pict[\s>][\s\S]*?<\/w:pict>)/.exec(xml)?.[1]
+  const inline = /<mc:Choice\b[^>]*>\s*<w:drawing>\s*<wp:inline[\s>]/.test(xml)
+  const shape =
+    twin && inline && !/<wp:docPr\b[^>]*\bhidden="(?:1|true)"/.test(xml) && vmlShapeSvg(twin)
+  if (!shape) return {}
+  return { dataUrl: shape.dataUrl, widthPx: shape.widthPx, heightPx: shape.heightPx }
+}
+
 /**
  * The runs of one w:r, read as `run`, in the file's order. A drawing the run model does not
- * show (a text-less shape, a chart, a floating VML shape) rides along unseen in an image run
+ * show (an anchored text-less shape, a chart, a floating VML shape) rides along unseen in an image run
  * without a picture, so an edited paragraph saves it back at its position. Text and a picture
  * in one w:r are two runs, as the editor hands them back (a save without edits keeps the
  * paragraph).
@@ -84,7 +95,7 @@ export function runPieces(
       text: '',
       ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
       ...(link ? { link } : {}),
-      image: { dataUrl: '', xml: unseen.xml },
+      image: { dataUrl: '', xml: unseen.xml, ...inlineShapePicture(unseen.xml) },
     }
     if (!run) return [drawing]
     return unseen.first ? [drawing, run] : [run, drawing]
