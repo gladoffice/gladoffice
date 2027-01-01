@@ -63,7 +63,7 @@ export {
   type MusicOpName,
   type MusicOpsResult,
 } from './ops'
-export { checkScore, type Issue, type IssueCode } from './check'
+export { checkScore, type Issue, type IssueCode, type KeptChecks } from './check'
 export {
   ACCOMPANIMENT_STYLES,
   accompanimentStyleOps,
