@@ -60,7 +60,9 @@ begins one such part, so a long one may run over several columns and pages.
   their left, so the shift leaves its width out, in print too (`splitIndent`).
 - Up and Down go from the last line of one part to the first of the next, and back, at the same
   place in the column (`page-gap-nav.ts`). Hidden text is no place to stop; a space goes with the
-  direction of the letters before it.
+  direction of the letters before it. Within a part the browser moves the caret: a page gap further
+  down is not the next line while a line of the part stands between, which only the lines' own boxes
+  tell, as a point beside them belongs to no paragraph or to another one (2027-01-01).
 - Not yet: columns of different widths over several pages. Each cut there changes line breaks, and the
   canvas stops measuring after six passes (`widthPassGate`), so some paragraphs keep other lines than
   print, and the words after them stand elsewhere. A paragraph over three such columns is wrapped
@@ -86,7 +88,8 @@ page end in the second of two left-to-right columns goes on in the first` (also 
 - E2E `docs-columns.spec.ts`: `the canvas has every word where print has it` (columns of one and of
   two widths, right to left, balanced, a paragraph over several columns, kept lines, a table and a
   column break; no word stands in the margin or over another), `caret, typing, selection and tracked
-changes work across the cut`, `what is typed in a paragraph cut by a column stands in the columns`
+changes work across the cut`, `Down goes on line by line from the start of a line in a middle
+column`, `what is typed in a paragraph cut by a column stands in the columns`
   and `a picture that begins the first line of a later column goes with it`.
 - Unit `apps/docs/tests/pagination.test.ts`: `computeSectionedSlicesF2 — multi-column
 flow` (filling, page turns, column breaks, balancing at a continuous section end, no

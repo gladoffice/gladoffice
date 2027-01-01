@@ -85,6 +85,21 @@ const consumePress = (head: number): boolean => {
   return firstTime
 }
 
+/**
+ * Whether a line of a paragraph's shifted part stands in the band, in the column at x. A hit-test
+ * cannot tell: beside a line's words there is nothing of the paragraph, which keeps its own place,
+ * so it finds some other one.
+ */
+const lineOfPart = (view: EditorView, x: number, band: { top: number; bottom: number }) =>
+  Array.from(view.dom.querySelectorAll<HTMLElement>('.page-gap-tail')).some((part) => {
+    const { left, width } = part.closest('.page-gap-cut-para')!.getBoundingClientRect()
+    const from = left + parseFloat(part.style.getPropertyValue('--tail-dx')) * zoomOf(part)
+    if (x < from - 2 || x > from + width + 2) return false
+    return Array.from(part.getClientRects()).some(
+      (r) => r.height > 0 && r.top > band.top - 2 && r.bottom < band.bottom + 2,
+    )
+  })
+
 function crossPageGap(view: EditorView, dir: -1 | 1, extend: boolean): boolean {
   const { selection, doc } = view.state
   if (!(selection instanceof TextSelection)) return false
@@ -155,6 +170,10 @@ function crossPageGap(view: EditorView, dir: -1 | 1, extend: boolean): boolean {
       caretBottom = c.bottom
       gapRect = gap.getBoundingClientRect()
       b = band()
+    }
+    if (lineOfPart(view, x, b)) {
+      restore()
+      return false
     }
     const mid = view.posAtCoords({ left: x, top: (b.top + b.bottom) / 2 })
     if (!mid) {
