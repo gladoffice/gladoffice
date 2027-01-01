@@ -154,7 +154,10 @@ const asContact = (found: [ContactField, string][]): QrContents | undefined => {
 
 function readVcard(text: string): QrContents | undefined {
   const lines = text
-    .replace(/=\r?\n/g, '')
+    // an equals sign at a line's end goes on in the next one of a quoted value alone
+    .replace(/^[^:\r\n]*QUOTED-PRINTABLE[^:\r\n]*:(?:.*=\r?\n)+/gim, (lines) =>
+      lines.replace(/=\r?\n/g, ''),
+    )
     .replace(/\r?\n[ \t]/g, '')
     .split(/\r?\n/)
   // the name as its owner writes it goes before the one put together from its parts

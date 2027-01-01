@@ -220,6 +220,12 @@ describe('contact codes', () => {
       ['note', 'first line\nsecondline'],
     ])
   })
+  it('a value that ends with an equals sign is whole', () => {
+    const website = 'https://example.org/?id=YQ=='
+    const text = contactText({ ...empty, firstName: 'Ada', website })
+    expect(fields(text)).toContainEqual(['website', website])
+    expect(fields(`BEGIN:VCARD\nURL:${website}\nEND:VCARD`)).toEqual([['website', website]])
+  })
   it('MECARD', () => {
     expect(fields('MECARD:N:Sato,Yuki;TEL:0312345678;URL:https\\://example.com;;')).toEqual([
       ['name', 'Yuki Sato'],
