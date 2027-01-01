@@ -98,14 +98,15 @@
   })
 </script>
 
-<!-- there before its words, or they are not read -->
+<!-- there before its words, or they are not read; what is seen of them is hidden from a screen
+     reader, which would find them twice -->
 <p class="said" role="status">
   {who ??
     (step ? `${step.code ? `${text('enterCode')} ${step.code} ` : ''}${text('waiting')}` : '')}
 </p>
 {#if status?.as !== undefined}
   <div class="row" data-sign-in="done">
-    <span data-sign-in-name>{who}</span>
+    <span aria-hidden="true" data-sign-in-name>{who}</span>
     <button type="button" disabled={disabled || busy} onclick={signOut} data-sign-out
       >{text('signOut')}</button
     >
@@ -115,9 +116,9 @@
   {#if step}
     <div class="wait" data-sign-in="waiting">
       {#if step.code}
-        <p>{text('enterCode')}</p>
+        <p aria-hidden="true">{text('enterCode')}</p>
         <div class="row">
-          <output class="code" data-sign-in-code>{step.code}</output>
+          <span class="code" aria-hidden="true" data-sign-in-code>{step.code}</span>
           <button
             type="button"
             onclick={async () => (copied = await copyText(step!.code!))}
@@ -125,7 +126,7 @@
           >
         </div>
       {/if}
-      <p class="note">{text('waiting')}</p>
+      <p class="note" aria-hidden="true">{text('waiting')}</p>
       <div class="row">
         <a
           class:primary={step.code}

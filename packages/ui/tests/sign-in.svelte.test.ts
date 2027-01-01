@@ -70,6 +70,8 @@ it('the code is shown large with Copy and the way to GitHub, then who is signed 
   await shown('sign-in-code')
   expect(said.textContent).toContain('WDJB-MJHT')
   expect(find('sign-in-code')!.textContent).toBe('WDJB-MJHT')
+  // a screen reader finds the words once
+  expect(find('sign-in-code')!.ariaHidden).toBe('true')
   expect(find('sign-in-copy')).toBeTruthy()
   const open = find<HTMLAnchorElement>('sign-in-open')!
   expect([open.href, open.target]).toEqual(['https://github.com/login/device', '_blank'])
