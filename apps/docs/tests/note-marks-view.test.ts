@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
+import { applyBlockMeta, type BlockBox } from '@gladoffice/docs-core/pagination'
 import { createNoteMarks } from '../src/renderer/note-marks'
 
 it('a note whose mark is a tracked change goes where the view hides the change', () => {
@@ -97,4 +98,20 @@ it('a note goes with the deleted or inserted row its mark stands in', () => {
   expect(shown('none')).toBe('1,3')
   expect(shown('original')).toBe('1,2')
   editor.destroy()
+})
+
+it('a mark the view hides takes no note band from the marks after it', () => {
+  const el = document.createElement('p')
+  el.getBoundingClientRect = () => ({ top: 100, height: 80 }) as DOMRect
+  for (const top of [110, 0]) {
+    const sup = document.createElement('sup')
+    sup.setAttribute('data-note-kind', 'footnote')
+    const rect = { top, height: top && 8 } as DOMRect
+    sup.getBoundingClientRect = () => rect
+    sup.getClientRects = () => (top ? [rect] : []) as unknown as DOMRectList
+    el.appendChild(sup)
+  }
+  const blocks: BlockBox[] = [{ top: 0, height: 80, docxIndex: 0, el }]
+  applyBlockMeta(blocks, () => ({ footnoteExtraPx: 10, footnoteBands: [{ heightPx: 10 }] }))
+  expect(blocks[0]!.noteBands).toEqual([{ offset: 14, height: 10 }])
 })

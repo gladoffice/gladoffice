@@ -2804,22 +2804,6 @@ describe('measureBlocks — break-only paragraphs', () => {
     expect(blocks[0].height).toBe(110)
   })
 
-  it('a mark the view hides takes no note band from the marks after it', () => {
-    const el = document.createElement('p')
-    el.getBoundingClientRect = () => ({ top: 100, height: 80 }) as DOMRect
-    for (const top of [110, 0]) {
-      const sup = document.createElement('sup')
-      sup.setAttribute('data-note-kind', 'footnote')
-      const rect = { top, height: top && 8 } as DOMRect
-      sup.getBoundingClientRect = () => rect
-      sup.getClientRects = () => (top ? [rect] : []) as unknown as DOMRectList
-      el.appendChild(sup)
-    }
-    const blocks: BlockBox[] = [{ top: 0, height: 80, docxIndex: 0, el }]
-    applyBlockMeta(blocks, () => ({ footnoteExtraPx: 10, footnoteBands: [{ heightPx: 10 }] }))
-    expect(blocks[0].noteBands).toEqual([{ offset: 14, height: 10 }])
-  })
-
   it('a split paragraph charges each note on the page holding its reference line', () => {
     // 4 lines x 40 after a 100px filler; the line at offset 120 carries a 60px
     // note → its page must reserve line + note, splitting the paragraph earlier

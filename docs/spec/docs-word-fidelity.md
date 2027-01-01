@@ -415,8 +415,7 @@ document through its editor, which puts the selection back with it`
 is a tracked change goes where the view hides the change` in `apps/docs/tests/note-marks-view.test.ts`.
   So it is with the marks in a deleted or inserted row, cell or block (`a note goes with the deleted or
 inserted row its mark stands in`, same file), and the notes that stay keep the line of their own
-  mark (`a mark the view hides takes no note band from the marks after it` in
-  `apps/docs/tests/pagination.test.ts`).
+  mark (`a mark the view hides takes no note band from the marks after it`, same file).
 
 Tests:
 

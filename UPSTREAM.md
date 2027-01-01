@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3874          |
 | xlsx-engine  | `6f20ab6380`    | 7677          |
-| docx-engine  | `6f20ab6380`    | 4759          |
+| docx-engine  | `6f20ab6380`    | 5650          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -788,10 +788,11 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   Test: `apps/docs/tests/field-paragraph-text.test.ts`.
 - `tests/blank-template.test.ts`, `tests/bugfix-regressions.test.ts`,
   `tests/built-in-doc-defaults.test.ts`, `tests/caption-number-format.test.ts`,
-  `tests/chart-insert.test.ts`, `tests/comments.test.ts`,
+  `tests/chart-insert.test.ts`, `tests/chart-parse-model.test.ts`, `tests/comments.test.ts`,
   `tests/content-loss-pic-caption-cell-math.test.ts`, `tests/deep-nested-table.test.ts`,
   `tests/drawing-docpr-id.test.ts`, `tests/entity-decoding.test.ts`, `tests/field-display.test.ts`,
-  `tests/font-settings.test.ts`, `tests/header-footer-rich.test.ts`, `tests/helpers/build-docx.ts`,
+  `tests/font-settings.test.ts`, `tests/header-footer-rich.test.ts`,
+  `tests/header-footer-textbox.test.ts`, `tests/helpers/build-docx.ts`,
   `tests/hf-anchored-textbox.test.ts`, `tests/hf-cell-rewrite.test.ts`,
   `tests/hf-deleted-content.test.ts`, `tests/hf-field-results.test.ts`, `tests/hf-images.test.ts`,
   `tests/hf-picture-edit.test.ts`, `tests/hf-picture-empty-rels.test.ts`,
@@ -802,8 +803,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/math.test.ts`, `tests/mathtype-roundtrip.test.ts`, `tests/metafile-render.test.ts`,
   `tests/new-cell-picture.test.ts`, `tests/no-break-hyphen.test.ts`, `tests/notes.test.ts`, `tests/numbering-defs.test.ts`,
   `tests/page-rel-v-from.test.ts`, `tests/para-frame-flow.test.ts`, `tests/para-mark-color.test.ts`,
-  `tests/rels-id-quote-styles.test.ts`, `tests/resource-cleanup.test.ts`,
+  `tests/rels-id-quote-styles.test.ts`, `tests/resource-cleanup.test.ts`, `tests/run-vanish.test.ts`,
   `tests/scan-multiple-body.test.ts`, `tests/sdt.test.ts`, `tests/sections.test.ts`,
+  `tests/shape-display.test.ts`,
   `tests/smartart-ole.test.ts`, `tests/style-link-bidi-defaults.test.ts`,
   `tests/svg-picture.test.ts`, `tests/table-formula-field.test.ts`,
   `tests/table-grid-reconcile.test.ts`, `tests/text-patch.test.ts`, `tests/tiff-dims.test.ts`,
