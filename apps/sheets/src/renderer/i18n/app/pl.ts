@@ -324,15 +324,14 @@ export const pl = {
   appIconSetUnsupported:
     'Tej kombinacji ikon nie można zapisać w pliku xlsx — wybierz inny zestaw ikon.',
   appNeedFullLoadSort:
-    'Sortowanie, filtrowanie, przenoszenie zakresów i dzielenie tekstu wymagają trybu pełnego ładowania — ten skoroszyt jest zbyt duży i jest ładowany częściowo strumieniowo.',
-  appFullLoadFilterTitle: 'Filtrowanie wymaga pełnego wczytania',
+    'Ten skoroszyt jest duży i zawiera formuły. Jego komórek nie można sortować, przenosić, dzielić ani usuwać jako duplikatów.',
+  appFullLoadFilterTitle: 'To polecenie wymaga całego skoroszytu',
   appFullLoadFilterBody:
-    'Ten skoroszyt jest duży i został wczytany tylko częściowo (strumieniowo). Filtrowanie (w tym zliczanie wartości) wymaga pełnych danych. Wczytać teraz cały skoroszyt?',
+    'Ten skoroszyt jest duży i wczytano tylko jego część. To polecenie wymaga wszystkich danych, aby działać poprawnie. Wczytać teraz cały skoroszyt, a następnie ponownie wybrać polecenie?',
   appFullLoadStart: 'Wczytaj wszystko',
-  appFullLoadRunning:
-    'Trwa pełne wczytywanie skoroszytu — filtrowanie będzie dostępne po zakończeniu…',
+  appFullLoadRunning: 'Wczytywanie całego skoroszytu…',
   appFullLoadTooLarge:
-    'Ten skoroszyt jest zbyt duży, aby w pełni zmieścić się w pamięci; filtrowanie jest niedostępne dla tego pliku.',
+    'Ten skoroszyt jest zbyt duży, aby w pełni zmieścić się w pamięci, dlatego to polecenie jest niedostępne dla tego pliku.',
   appDialogCancel: 'Anuluj',
   appPivotSheetNoMove:
     'Ten arkusz zawiera tabelę przestawną — przenoszenie zakresów nie jest jeszcze obsługiwane.',

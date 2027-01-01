@@ -331,15 +331,14 @@ export const it = {
   appIconSetUnsupported:
     'Questa combinazione di icone non può essere salvata in xlsx — scegli un altro set di icone.',
   appNeedFullLoadSort:
-    'Ordinamento, filtri, spostamento di intervalli e divisione del testo richiedono la modalità a caricamento completo — questa cartella di lavoro è troppo grande e viene caricata parzialmente in streaming.',
-  appFullLoadFilterTitle: 'Il filtro richiede il caricamento completo',
+    'Questa cartella di lavoro è grande e contiene formule. Le sue celle non possono essere ordinate, spostate, divise o rimosse come duplicati.',
+  appFullLoadFilterTitle: 'Questo comando richiede la cartella di lavoro completa',
   appFullLoadFilterBody:
-    'Questa cartella di lavoro è grande ed è stata caricata solo parzialmente in streaming. Il filtro (incluso il conteggio dei valori) richiede i dati completi. Caricare adesso tutta la cartella di lavoro?',
+    'Questa cartella di lavoro è grande ed è stata caricata solo in parte. Per essere corretto, questo comando richiede tutti i dati. Caricare adesso tutta la cartella di lavoro e poi scegliere di nuovo il comando?',
   appFullLoadStart: 'Carica tutto',
-  appFullLoadRunning:
-    'Caricamento della cartella completa in corso: il filtro sarà disponibile al termine…',
+  appFullLoadRunning: 'Caricamento di tutta la cartella di lavoro…',
   appFullLoadTooLarge:
-    'Questa cartella di lavoro è troppo grande per essere caricata completamente in memoria; il filtro non è disponibile per questo file.',
+    'Questa cartella di lavoro è troppo grande per essere caricata completamente in memoria, quindi questo comando non è disponibile per questo file.',
   appDialogCancel: 'Annulla',
   appPivotSheetNoMove:
     'Questo foglio contiene una tabella pivot — lo spostamento di intervalli non è ancora supportato.',
