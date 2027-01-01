@@ -4,6 +4,7 @@
 // laid out with a template by Keeping content. Pure: the CLI and the in-app agent share it.
 import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
 import { didYouMean } from '@gladoffice/platform/op-catalog'
+import { rtlParagraphs } from '@gladoffice/platform/text-direction'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
 import {
@@ -23,6 +24,7 @@ import type {
   Page,
   TextElement,
 } from '../types'
+import { directed, setParagraphs, textParagraphs } from '../text/runs'
 import { createPage, createText } from '../utils/factory'
 import { uid } from '../utils/id'
 import { pageHeightTo, slideScale } from '../utils/pages'
@@ -562,7 +564,7 @@ export function contentDeck(
       const lines = value
         .split('\n')
         .reduce((n, line) => n + Math.max(1, Math.ceil((line.length * fontSize * 0.55) / w)), 0)
-      return createText({
+      const el = createText({
         text: value,
         role,
         x,
@@ -573,6 +575,13 @@ export function contentDeck(
         fontWeight: role === 'title' || role === 'stat' || role === 'heading' ? 700 : 400,
         ...extra,
       })
+      // as typed there: a Latin line beside right-to-left ones runs with them
+      if (rtlParagraphs(value.split('\n')).includes(true))
+        setParagraphs(
+          el,
+          textParagraphs(el).map((p) => directed(p, true, el)),
+        )
+      return el
     }
     const els: (TextElement | GroupElement)[] = []
     const add = (role: ElementRole, value: string | undefined, extra = {}) => {

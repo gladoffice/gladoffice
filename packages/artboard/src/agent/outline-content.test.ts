@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/conversions.md, 12: a document's headings and lists as slides.
 import { describe, expect, it } from 'vitest'
+import { keepContent } from '../keep/apply'
+import { textParagraphs } from '../text/runs'
+import type { Page } from '../types'
 import { outlineContent, outlineDeck } from './outline-content'
 
 const slides = (markdown: string) => outlineContent(markdown, 'File name')!.slides
@@ -110,6 +113,25 @@ describe('a document as a deck', () => {
       'deck',
       ['title', 'content'],
     ])
+  })
+
+  it('Arabic runs from the right, a Latin line in its list too, also in a template', () => {
+    const deck = outlineDeck(
+      outlineContent('# تقرير\n\n## النتائج\n\n- نمو بنسبة 14%.\n- Revenue', 'f')!,
+    )
+    const sides = (page: Page) =>
+      page.elements.map((el) =>
+        el.type === 'text'
+          ? textParagraphs(el).map((p) => [!!p.rtl, p.align ?? el.align].join())
+          : [],
+      )
+    const right = 'true,right'
+    expect(sides(deck.pages[1]!)).toEqual([[right], [right, right]])
+    const template = outlineDeck(outlineContent('# Plan\n\n## Steps\n\n- one\n- two', 'f')!)
+    const kept = keepContent(deck, template)
+    expect(sides(kept.pages[1]!)).toEqual([[right], [right, right]])
+    // and back, in a template whose own words run from the right
+    expect(sides(keepContent(template, deck).pages[1]!).flat()).not.toContain(right)
   })
 
   it('long entries go on over slides, shortened with the whole in the notes', () => {
