@@ -48,7 +48,7 @@
     "@gladoffice/ui": "*",
     "@lezer/highlight": "^1.2.5",
     "dompurify": "^3.5.3",
-    "katex": "^0.18.11",
+    "katex": "^0.18.10",
     "marked": "^17.0.6",
     "modern-screenshot": "^4.7.0",
     "smol-toml": "1.9.1",

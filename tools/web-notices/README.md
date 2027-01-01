@@ -75,7 +75,7 @@ wasm32-unknown-unknown` for `packages/xlsx-wasm/rust/Cargo.toml`, then traverses
   commit `f41da053c08178189aaee8c62f4c6e738add6eda`. Neither is GladOffice-owned code.
 
 Copied assets that no module imports are found by their emitted file name and bring in
-their package: `pdfjs/` files (PDF.js), `harfbuzz-subset*.wasm` (harfbuzzjs 1.6.4 with
+their package: `pdfjs/` files (PDF.js), `harfbuzz-subset*.wasm` (harfbuzzjs 1.5.0 with
 its native engine notices) and fonts (a content-hashed `RareHan.ttf-<hash>.gz` counts
 as a font file). A new copied binary needs the same treatment.
 
@@ -108,8 +108,8 @@ without a source map (fontkit's ES build: Google's Brotli decoder, Node's string
 base64-arraybuffer), or named by its source map and listed in `provenance.json` › `carried`
 for the carrying package's version, whose supplements hold their texts (@mermaid-js/parser
 1.2.1: langium, chevrotain and its three packages, chevrotain-allstar, the four
-vscode-languageserver-node packages and path-browserify; pdfjs-dist 6.5.438's legacy build:
-core-js 3.51.0). A source-map path's package is its innermost `node_modules/<name>/` (pnpm's
+vscode-languageserver-node packages and path-browserify; pdfjs-dist 6.2.108's legacy build:
+core-js 3.49.0). A source-map path's package is its innermost `node_modules/<name>/` (pnpm's
 `.pnpm/` folders skipped); html2canvas's map writes its dependencies' own sources as
 `node_modules/<name>/node_modules/src/`, which counts as `<name>`.
 
@@ -173,9 +173,9 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
 - `@fluentui/react-icons` 2.0.333 omits LICENSE from its npm package. Its upstream
   root MIT text is preserved here, verified Git blob
   `bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3`.
-- `harfbuzzjs` 1.6.4 includes the JavaScript wrapper's MIT license but its compiled
-  HarfBuzz also needs the native engine's COPYING. Tag `v1.6.4` points its HarfBuzz
-  submodule to `35f656a1a2bab548ea7f54a6dd3fba2b09680d14`; the exact COPYING at that
+- `harfbuzzjs` 1.5.0 includes the JavaScript wrapper's MIT license but its compiled
+  HarfBuzz also needs the native engine's COPYING. Tag `v1.5.0` points its HarfBuzz
+  submodule to `4de187dd0a915d13c976fa8bd474c084229f3aab`; the exact COPYING at that
   revision is retained. The npm license is preserved alongside it.
 
 - `@embedpdf/pdfium` 2.15.1 ships `pdfium.wasm`, built by EmbedPDF (branch `v2` of
@@ -203,7 +203,7 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
   (Google's in brotli and tiny-skia, Dmitry Vyukov's in futures-channel…), and the Rust
   standard library of the rustc revision the binary names (a 2023 nightly, not the active
   toolchain the CLI's own inventory comes from).
-- `pdfjs-dist` 6.5.438's `wasm/qcms_bg.wasm` (copied to `pdfjs/<version>/wasm/`) carries
+- `pdfjs-dist` 6.2.108's `wasm/qcms_bg.wasm` (copied to `pdfjs/<version>/wasm/`) carries
   only the qcms and pdf.js.qcms licences. The binary is pdf.js commit `e7acffce` ("Update
   qcms wrapper", the same Git blob as the package's), built from
   [mozilla/pdf.js.qcms](https://github.com/mozilla/pdf.js.qcms) at `2ae4ee72`, whose Docker
@@ -255,7 +255,7 @@ the original license/source and refreshing hashes plus embedded records; never
 just replace hashes to bypass a changed-font failure. Normal builds need only
 Node and the WASM Cargo environment, not Python or FontTools.
 
-HarfBuzz's `v1.6.4` release workflow pins Emscripten 4.0.13. Its generated
+HarfBuzz's `v1.5.0` release workflow pins Emscripten 4.0.13. Its generated
 runtime is covered by the exact Emscripten, musl, libc++, libc++abi and
 compiler-rt license/copyright texts saved here. These inventories are retained
 conservatively even where link-time optimization excludes portions. HarfBuzz's

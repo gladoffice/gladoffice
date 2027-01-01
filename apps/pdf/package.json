@@ -51,7 +51,7 @@
     "html2canvas": "1.4.1",
     "lucide": "^1.48.0",
     "marked": "^17.0.6",
-    "node-forge": "^1.7.0",
+    "node-forge": "^1.5.0",
     "pkijs": "4.0.1",
     "quickjs-emscripten-core": "0.32.0",
     "svelte": "^5.61.1",

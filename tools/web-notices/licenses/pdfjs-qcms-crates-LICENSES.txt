@@ -1,4 +1,4 @@
-The Rust crates compiled into pdfjs-dist 6.5.438 (wasm/qcms_bg.wasm), built from
+The Rust crates compiled into pdfjs-dist 6.2.108 (wasm/qcms_bg.wasm), built from
 https://github.com/mozilla/pdf.js.qcms at 2ae4ee72334782928210ba4050e3e77d9b2d35be
 (pdf.js commit e7acffcef36eec7e77ade4f77e5e8ca0639c44d2), with the dependency graph its
 build resolved recorded in GladOffice's tools/web-notices/pdfjs-qcms-2ae4ee7-Cargo.lock.
