@@ -16,7 +16,7 @@ declare global {
         glyphs: boolean
         strokes?: boolean
       },
-    ) => Promise<{ frames: number[][]; ms: number }>
+    ) => Promise<{ frames: number[][]; ms: number; notes: string[] }>
   }
 }
 
