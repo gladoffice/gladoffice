@@ -54,6 +54,7 @@ export const REQUEST_OPERATIONS: {
   tableGrowth: (request) => some(request.tableGrowth?.length, 'edit-table'),
   tableAdditions: (request) => some(request.tableAdditions.length, 'add-table'),
   pivotAdditions: (request) => some(request.pivotAdditions.length, 'add-pivot'),
+  pivotRemovals: (request) => some(request.pivotRemovals?.length, 'delete-pivot'),
   pivotCacheRefreshPaths: (request) => some(request.pivotCacheRefreshPaths.length, 'refresh-pivot'),
   pivotRefreshUpdates: (request) => some(request.pivotRefreshUpdates.length, 'refresh-pivot'),
   filterStates: (request) => some(request.filterStates.length, 'filter'),

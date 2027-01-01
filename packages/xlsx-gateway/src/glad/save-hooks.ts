@@ -59,7 +59,7 @@ import { sheetOrder, writesValues, type SaveRequest } from './writes-values'
 const WORKBOOK = 'xl/workbook.xml'
 const VIEW = 'http://schemas.microsoft.com/office/2019/04/relationships/namedSheetView'
 
-type Planned = SavePackage &
+export type Planned = SavePackage &
   parts.MutablePackage & {
     removedPaths(): readonly string[]
     toPlan(touched: ReadonlySet<string>): MutationPlan
@@ -95,6 +95,24 @@ export function canonicalSource(source: EntrySource, strict = true): CanonicalSo
         : (await source.readText(path)).includes(needle),
   }
 }
+
+/** A package as a plan leaves it, read as one that was opened. */
+export const overlaid = (
+  source: EntrySource,
+  texts: ReadonlyMap<string, string>,
+  added: readonly string[],
+  lost: ReadonlySet<string> = new Set(),
+): EntrySource => ({
+  ...source,
+  paths: async () => [...(await source.paths()).filter((path) => !lost.has(path)), ...added],
+  has: async (path) => texts.has(path) || (!lost.has(path) && source.has(path)),
+  readText: async (path) => texts.get(path) ?? source.readText(path),
+  canPatch: async (path) => texts.has(path) || ((await source.canPatch?.(path)) ?? true),
+  containsText: async (path, needle) =>
+    !texts.has(path) && source.containsText
+      ? source.containsText(path, needle)
+      : (texts.get(path) ?? (await source.readText(path))).includes(needle),
+})
 
 export async function requestedSource(
   source: EntrySource,
@@ -144,13 +162,7 @@ export async function afterCopies(
     const copied = { ...plan, removals: [], hiddenChanges: [], order }
     const texts = new Map([...replaced, ...added])
     texts.set(WORKBOOK, applySheetPlanToWorkbookXml(xml, copied, additions))
-    before = {
-      ...source,
-      paths: async () => [...(await source.paths()), ...added.keys()],
-      has: async (path) => texts.has(path) || source.has(path),
-      readText: async (path) => texts.get(path) ?? source.readText(path),
-      canPatch: async (path) => texts.has(path) || ((await source.canPatch?.(path)) ?? true),
-    }
+    before = overlaid(source, texts, [...added.keys()])
   }
   const passing = newSheetPaths(await pkg.paths(), plan?.passing?.length ?? 0)
   for (const [index, { name, sourceSheetName: from }] of (plan?.passing ?? []).entries()) {

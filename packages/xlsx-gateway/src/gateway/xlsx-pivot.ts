@@ -112,6 +112,10 @@ export interface PivotDefinition {
   readonly dataFields: readonly PivotDataField[]
   /// page (report-filter) selections: sharedItems index or null for "all".
   readonly pageFields: readonly { readonly field: number; readonly item: number | null }[]
+  /// What the editor reads beside the definition: how the filters stand (glad/pivot-place.ts) and
+  /// whether a timeline of the file filters the PivotTable (glad/pivot-remove.ts).
+  readonly pageGrid?: readonly [rows: number, across: number] | undefined
+  readonly timeline?: boolean | undefined
   /// Value/label filters (pivotFilters): members that fail the filter are hidden
   /// entries in fieldItems; refresh re-applies them against the source data
   /// (value filters aggregate first, then filter).

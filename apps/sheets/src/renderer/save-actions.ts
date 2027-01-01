@@ -142,6 +142,7 @@ export async function handleSave(
     const header = sheet.getRange(startRow, startColumn, 1, endColumn - startColumn + 1)
     return { ...pivot, sourceColumns: sourceColumns(pivot.fieldNames, header.getValues()[0]!) }
   })
+  const pivotRemovals = [...state.editJournal.pivotRemovals]
   const sparklineAdditions = toSaveSparklineAdds(state.editJournal)
   const sheetOps = toSaveSheetOps(state.editJournal)
   const hyperlinkEdits = toSaveHyperlinkEdits(state.editJournal)
@@ -235,6 +236,7 @@ export async function handleSave(
     tableGrowth.length +
     tableAdditions.length +
     pivotAdditions.length +
+    pivotRemovals.length +
     sparklineAdditions.length
   // Every save serializes the whole journal against the original archive, so an
   // empty one (nothing edited, or everything undone) means the original file.
@@ -273,6 +275,7 @@ export async function handleSave(
       tableGrowth,
       tableAdditions: splitSave && heldTables.length > 0 ? [] : tableAdditions,
       pivotAdditions: splitSave && heldPivots.length > 0 ? [] : pivotAdditions,
+      pivotRemovals,
       sheetOps,
       sheetOrder,
       filterStates: filterStates.filter((one) => !isHeld(one)),

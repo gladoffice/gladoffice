@@ -226,6 +226,17 @@ export const editPivotSchema = z.object({
   op: z.literal('edit_pivot'),
   cell: cellAddressSchema,
 })
+export const deletePivotSchema = z
+  .object({
+    op: z.literal('delete_pivot'),
+    sheetId,
+    cell: cellAddressSchema.optional().describe('any of its cells'),
+    name: z.string().min(1).max(255).optional(),
+  })
+  .refine(
+    ({ cell, name }) => (cell === undefined) !== (name === undefined),
+    'Give "cell", any cell of the PivotTable, or its "name".',
+  )
 
 export const setRowsHiddenSchema = upstreams('set_rows_hidden').safeExtend({
   count: z.number().int().min(1).max(10000).default(1).describe('number of rows, default 1'),

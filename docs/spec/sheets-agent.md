@@ -501,12 +501,26 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The grid uses the same rule for whole rows and columns (editors/spreadsheet-screen.md).
   The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
-- **Clearing cells of a PivotTable** (agent trial, 2027-01-01). `clearRange` and `clearCell` in the
-  CLI and MCP refuse any cell of one, also of one added earlier in the batch: cleared cells would
-  be back at the next refresh. The answer names Excel, since no op deletes a PivotTable, or a sheet
-  that has one, yet. Acceptance (`packages/cli/tests/xlsx-trial-ops.test.ts`): `clearing cells of a
-PivotTable is refused and names what can be done`, `clearing cells of a PivotTable added earlier in
-the batch is refused too`.
+- **deletePivot** `{sheet?, cell | name}` (agent trial, 2027-01-01) deletes the PivotTable that
+  holds the cell or has the name, in the CLI, MCP and the in-app assistant; in the grid, Delete or
+  Clear All over a whole one does (editors/spreadsheet-screen.md, A new PivotTable). Its output and
+  its report filters with their choices are cleared; cells beside the filters and formats stay. Its
+  parts leave the file, and its cache goes with the last PivotTable that reads it. The removal is a
+  complete save of its own on the opened file, and the rest of the save starts from its result
+  (`withoutPivots`, `packages/xlsx-gateway/src/glad/pivot-remove.ts`), so that no other step has to
+  know of it: names, sources, copied, renamed and deleted sheets are those of a file that never had
+  the PivotTable. A removal is named by its part, which no rename changes. As in Excel its charts
+  stay as ordinary charts: their series hold their last values in place of references to the cleared
+  cells. A slicer goes with the last PivotTable it filters. One that a timeline filters, alone or
+  with others, is refused at the delete, and by the save. Acceptance: `deletePivot takes the
+PivotTable, its cache and its cells`, `deletePivot leaves the cells beside the report filters`, `a
+deleted PivotTable is nothing to the rest of its save` (`packages/cli/tests/xlsx-trial-ops.test.ts`),
+  `packages/xlsx-gateway/tests/pivot-remove.test.ts`.
+- **Clearing cells of a PivotTable.** `clearRange` and `clearCell` in the CLI and MCP refuse any
+  cell of one, also of one added earlier in the batch, and name `deletePivot`: cleared cells would
+  be back at the next refresh. Acceptance (`packages/cli/tests/xlsx-trial-ops.test.ts`): `clearing
+cells of a PivotTable is refused and names deletePivot`, `clearing cells of a PivotTable added
+earlier in the batch is refused too`.
 - **Heads over numbers.** A new PivotTable's heads of its value columns are aligned right, over
   their numbers, in the editor and the CLI (`placePivot().headsNumbers`; agent trial, 2027-01-01).
   Editing its fields leaves the alignment as the user has it. Acceptance: `addPivot aligns the heads
