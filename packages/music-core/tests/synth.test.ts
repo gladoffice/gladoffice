@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { MusicRenderer, applyMusicOps, encodeWav, renderScore, type MusicDoc } from '../src'
-import { sample } from './helpers'
+import { patched, sample } from './helpers'
 
 /** A short score: the sample's intro and first A bars. */
 function short(): MusicDoc {
@@ -55,23 +55,20 @@ describe('music synth', () => {
   it('music renderer re-renders only the changed track and bar', () => {
     const renderer = new MusicRenderer()
     const doc = short()
-    const first = renderer.update(doc)
-    expect(first.stats.full).toBe(true)
     const edited = applyMusicOps(doc, [
       { op: 'setNote', section: 'intro', bar: 3, note: 1, pitch: 'A5' },
     ])
     if ('failure' in edited) throw new Error('rejected')
-    const second = renderer.update(edited.doc)
-    expect(second.stats).toMatchObject({ rendered: 1, full: false })
-    expect(second.stats.changed).not.toBeNull()
+    const second = patched(renderer, doc, edited.doc)
+    expect(second.rendered).toBe(1)
     // the incremental result equals a fresh render of the edited score
     const fresh = renderScore(edited.doc)
     expect(maxDiff(second.left, fresh.left)).toBeLessThan(1e-4)
     // a mix change renders nothing new
     const muted = applyMusicOps(edited.doc, [{ op: 'setTrackMix', track: 'pad', mute: true }])
     if ('failure' in muted) throw new Error('rejected')
-    const third = renderer.update(muted.doc)
-    expect(third.stats).toMatchObject({ rendered: 0, full: false })
+    const third = patched(renderer, edited.doc, muted.doc)
+    expect(third.rendered).toBe(0)
     expect(maxDiff(third.left, renderScore(muted.doc).left)).toBeLessThan(1e-4)
   })
 })

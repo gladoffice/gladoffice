@@ -267,8 +267,8 @@ Music card's four strings, its tile glyph, the kind's registration and the contr
 What made it fast enough: segments cached per track × bar; repeated notes and drum hits
 rendered once (a voice cache keyed by content); wavetable lookups instead of `Math.sin`
 per sample; an unrolled feedback-delay-network reverb instead of the first FFT
-convolution (5 s for the sample); after an edit, only the changed span's reverb
-difference is computed (the reverb is linear), cut 1.5 × the decay after it ends.
+convolution (5 s for the sample); after an edit, only the changed span is rendered, with
+1.5 × the reverb's tail and a second before and after it.
 
 Playback latency (Progressive playback), measured 2026-10-25 on the library's Canon (4:32,
 six tracks) in headless Chromium, on this shared machine under a load average of 12-32
@@ -539,7 +539,9 @@ Decided by the owner, not built yet:
 - `music kinds route notation files and keep generic XML as text`
 
 - `music progressive render chunks equal the full render to the bit`
-- `music progressive render from the start leaves the renderer ready to patch an edit`
+- `music renderer finds the spans an edit changes, and renders only those`
+- `music render in windows equals the whole render for any windows, place and edit`
+- `music renderer holds no more for a 24-minute piece than a budget`
 - `music progressive render from a later place matches the full render below -90 dB`
 - `music progressive render with the compressor off equals the full render`
 - `music player preloads data files on open and on a preset change`

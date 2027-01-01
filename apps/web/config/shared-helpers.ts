@@ -510,7 +510,7 @@ export const pdfIdle =
  * chunk and pdf-lib through `page-svg.ts`'s import of the words.
  */
 export const pdfText =
-  /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|words|page-svg|picture-notice|picture-sample)\.ts$/
+  /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|tags|words|page-svg|picture-notice|picture-sample)\.ts$/
 
 /**
  * tesseract.js's page side with `regenerator-runtime`: ONE chunk, `tesseract`, though

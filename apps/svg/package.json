@@ -36,6 +36,8 @@
     "./agent/surface": "./src/agent/surface.ts",
     "./bones/pose": "./src/bones/pose.ts",
     "./model/geometry": "./src/model/geometry.ts",
+    "./trace/lift": "./src/trace/lift.ts",
+    "./trace/take-out": "./src/trace/take-out.ts",
     "./library": "./src/library/index.ts"
   },
   "scripts": {

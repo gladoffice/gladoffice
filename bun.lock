@@ -1127,7 +1127,6 @@
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/templates": "*",
-        "@gladoffice/trace-wasm": "*",
         "@gladoffice/ui": "*",
         "@jsquash/avif": "2.1.1",
         "ag-psd": "34.1.0",
@@ -1733,6 +1732,7 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
         "fflate": "^0.8.3",
         "svelte": "^5.61.1",

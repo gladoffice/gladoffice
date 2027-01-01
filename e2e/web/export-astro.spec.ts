@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Astro project export (docs/spec/editors/website-app.md, Export › Astro project) as the
 // browser makes it: File › Export design › Astro project (.zip) downloads the website folder
-// re-packaged, a page per page file, the fly-through runtime and the pictures unchanged in public/.
+// re-packaged, a page per page file, the fly-through runtime and the pictures in public/; the
+// Hugo project of a fly-through has its pictures too.
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -10,16 +11,21 @@ import { exportHtml, openTemplate } from './fly-through-helpers'
 
 test.describe.configure({ timeout: 240_000 })
 
-/** File › Export design › Astro project (.zip): the zip's files by path */
-async function exportAstro(page: Page, frame: FrameLocator, testInfo: TestInfo) {
+/** File › Export design › Astro or Hugo project (.zip): the zip's files by path */
+async function exportProject(
+  page: Page,
+  frame: FrameLocator,
+  testInfo: TestInfo,
+  name: 'Astro' | 'Hugo',
+) {
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
-  await dialog.getByTitle('Export as Astro project (.zip)').click()
+  await dialog.getByTitle(`Export as ${name} project (.zip)`).click()
   const next = page.waitForEvent('download')
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next
-  expect(download.suggestedFilename()).toMatch(/-astro\.zip$/)
+  expect(download.suggestedFilename()).toMatch(new RegExp(`-${name.toLowerCase()}\\.zip$`))
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
   return unzipSync(new Uint8Array(readFileSync(path)))
@@ -39,11 +45,22 @@ function folderFiles(dir: string): Map<string, Uint8Array> {
   return out
 }
 
+/** Each picture the pages of a project name is there; the content of all its `assets/`. */
+function checkPictures(files: Record<string, Uint8Array>, pages: string, served: string) {
+  const named = Object.keys(files)
+    .filter((path) => path.startsWith(pages))
+    .flatMap((path) => strFromU8(files[path]!).match(/\bassets\/[\w-]+\.\w+/g) ?? [])
+  expect(named.length).toBeGreaterThan(0)
+  for (const path of named) expect(files[served + path], path).toBeDefined()
+  const assets = Object.keys(files).filter((path) => path.startsWith(`${served}assets/`))
+  return new Set(assets.map((path) => Buffer.from(files[path]!).toString('base64')))
+}
+
 /** the Astro zip of `template` against its own website folder */
 async function checkAstro(page: Page, testInfo: TestInfo, template: string) {
   const { frame } = await openTemplate(page, template)
   const folder = folderFiles(await exportHtml(page, frame, testInfo, 'html'))
-  const astro = await exportAstro(page, frame, testInfo)
+  const astro = await exportProject(page, frame, testInfo, 'Astro')
   const text = (path: string) => {
     expect(astro[path], path).toBeDefined()
     return strFromU8(astro[path]!)
@@ -69,25 +86,35 @@ async function checkAstro(page: Page, testInfo: TestInfo, template: string) {
       expect(tag, slug).toContain('is:inline')
   }
   expect(Object.keys(astro).filter((p) => p.endsWith('.html'))).toEqual([])
-  // every other file of the folder sits unchanged in public/
+  // every other file of the folder sits unchanged in public/, those of assets/ named after their content
+  const kept = checkPictures(astro, 'src/pages/', 'public/')
   for (const [path, bytes] of folder) {
+    if (path.startsWith('assets/')) {
+      expect(kept.has(Buffer.from(bytes).toString('base64')), path).toBe(true)
+      continue
+    }
     if (path.endsWith('.html') || path.endsWith('.css') || path === 'README.md') {
       if (path === 'fonts/fonts.css') expect(astro[`public/${path}`], path).toEqual(bytes)
       continue
     }
     expect(astro[`public/${path}`], path).toEqual(bytes)
   }
-  return { folder, astro, text }
+  return { frame, folder, text }
 }
 
 test('a fly-through website exports as an Astro project', async ({ page }, testInfo) => {
-  const { folder, text } = await checkAstro(page, testInfo, 'website-chair-in-the-round-g35379')
+  const { frame, folder, text } = await checkAstro(
+    page,
+    testInfo,
+    'website-chair-in-the-round-g35379',
+  )
   const runtimes = [...folder.keys()].filter((p) => /^js\/fly-through-[a-z0-9-]+\.js$/.test(p))
   expect(runtimes.length).toBeGreaterThan(0)
   const home = text('src/pages/index.astro')
   expect(home).toMatch(/<script [^>]*src="js\/fly-through-[a-z0-9-]+\.js"[^>]*is:inline/)
   expect(home).toMatch(/id="gladoffice-fly-through"/)
   expect([...folder.keys()].some((p) => /^assets\/fly-through-1-1\.\w+$/.test(p))).toBe(true)
+  checkPictures(await exportProject(page, frame, testInfo, 'Hugo'), 'layouts/', 'static/')
 })
 
 test('a plain website exports as an Astro project', async ({ page }, testInfo) => {

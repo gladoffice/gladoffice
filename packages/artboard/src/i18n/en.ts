@@ -695,6 +695,8 @@ export const en = {
     'Nothing to zoom in on was found in the recording.',
   'Zooms were added where things happen in the recording.':
     'Zooms were added where things happen in the recording.',
+  'Looking for places to zoom in on… {percent}%': 'Looking for places to zoom in on… {percent}%',
+  'This browser cannot decode the video.': 'This browser cannot decode the video.',
   'Smart Upscale': 'Smart Upscale',
   'Remove background': 'Remove background',
   'Edit image': 'Edit image',

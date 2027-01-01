@@ -29,6 +29,8 @@ export interface Scrub {
   edited?: ReadonlyMap<number, Set<number>>;
   /** whether pages were deleted */
   deleted?: boolean;
+  /** whether marks were cut out of contents (page-marks.ts), for what only they drew with */
+  undrawn?: boolean;
   scales?: Map<number, number>;
   /** the entries of the Info that changed, by their names in the XMP */
   info: Set<string>;
@@ -317,7 +319,7 @@ function scrubCopies(
     if (form?.kind === 'dict') set(form, 'XFA', undefined);
     set(root, 'NeedsRendering', undefined);
   }
-  if (scrub.pages.size || scrub.edited?.size || scrub.deleted)
+  if (scrub.pages.size || scrub.edited?.size || scrub.deleted || scrub.undrawn)
     dropUndrawn(pdf, get(pdf.trailer, 'Encrypt') ? readable() : pdf, removed);
   // Only a deleted page (3) loses its tags. A redaction (2) loses their text.
   const gone = (page?: Value) => scrub.deleted && page?.kind === 'ref' && !tree.has(page.num);

@@ -357,7 +357,8 @@ export function runSetHeadingLevel(op: Op, env: RunEnv): OpResult {
     const current = headingLevelIn(env.editor, b.node)
     if (level === 0 && !current && b.node.type.name === 'docParagraph') continue
     if (level > 0 && current === level) continue
-    const numbered = level > 0 && numberedHeadingAt(env.editor, b.node, level)
+    const { styles } = env.editor.storage.listNumbering ?? {}
+    const numbered = level > 0 && numberedHeadingAt(styles, b.node, level)
     if (numbered) {
       tr.setNodeMarkup(b.pos, undefined, changedAttrs(ctx, numbered))
       changed++

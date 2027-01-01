@@ -35,8 +35,7 @@ export async function openFile(file: OpenedFile, password?: string): Promise<voi
     );
   }
   try {
-    await documentStore.getState().openBytes(file, password);
-    ui.setPasswordPrompt(null);
+    if (await documentStore.getState().openBytes(file, password)) ui.setPasswordPrompt(null);
   } catch (e) {
     if (isPdfError(e, 'NEEDS_PASSWORD') || isPdfError(e, 'WRONG_PASSWORD')) {
       ui.setPasswordPrompt({ file, wrong: e.code === 'WRONG_PASSWORD' });

@@ -32,7 +32,13 @@ interface Started {
   offset: number
   length: number
   loop: boolean
-  node: { onended: (() => void) | null; stopped: number | undefined; disconnected: boolean }
+  node: {
+    onended: (() => void) | null
+    stopped: number | undefined
+    disconnected: boolean
+    loopStart: number
+    loopEnd: number
+  }
 }
 let started: Started[] = []
 class RecordingContext {
@@ -111,9 +117,16 @@ async function begin(subject: Player, length: number) {
   subject.render(score(), 0)
   await vi.runOnlyPendingTimersAsync()
   const id = ScriptedWorker.latest.renders.at(-1)!.id
-  ScriptedWorker.latest.reply({ id, kind: 'begin', length: length * SR, sampleRate: SR })
+  ScriptedWorker.latest.reply(beginning(id, length))
   return id
 }
+const beginning = (id: number, length: number): RenderReply => ({
+  id,
+  kind: 'begin',
+  length: length * SR,
+  sampleRate: SR,
+  long: length > 600,
+})
 const chunk = (id: number, from: number, length: number, exact = true): RenderReply => ({
   id,
   kind: 'chunk',
@@ -161,7 +174,7 @@ describe('practice speed', () => {
     // the full tempo sounds until the slow render can take over
     expect(subject.position()).toBeCloseTo(before)
     expect(subject.pace).toBe(1)
-    ScriptedWorker.latest.reply({ id: slow, kind: 'begin', length: 60 * SR, sampleRate: SR })
+    ScriptedWorker.latest.reply(beginning(slow, 60))
     ScriptedWorker.latest.reply(chunk(slow, 0, 60))
     ScriptedWorker.latest.reply({ id: slow, kind: 'done', ms: 5, rendered: 5 })
     expect(subject.duration).toBe(30)
@@ -198,7 +211,7 @@ describe('practice speed', () => {
     const subject = player()
     subject.setMetronome({ on: false, countIn: 1 })
     const reply = async (id: number, seconds: number) => {
-      ScriptedWorker.latest.reply({ id, kind: 'begin', length: seconds * SR, sampleRate: SR })
+      ScriptedWorker.latest.reply(beginning(id, seconds))
       ScriptedWorker.latest.reply(chunk(id, 0, seconds))
       ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
     }
@@ -337,7 +350,6 @@ describe('music player progressive playback', () => {
       sampleRate: SR,
       ms: 1,
       rendered: 1,
-      full: true,
     })
     subject.seek(4)
     expect(subject.at).toBe(4)
@@ -504,7 +516,7 @@ describe('music player progressive playback', () => {
     subject.render(doc, 0)
     await vi.runOnlyPendingTimersAsync()
     const id = ScriptedWorker.latest.renders.at(-1)!.id
-    ScriptedWorker.latest.reply({ id, kind: 'begin', length: 10 * SR, sampleRate: SR })
+    ScriptedWorker.latest.reply(beginning(id, 10))
     ScriptedWorker.latest.reply(chunk(id, 0, 10))
     subject.setLoop({ start: 0, end: 2 })
     subject.setMetronome({ on: true, countIn: 1 })
@@ -551,7 +563,6 @@ describe('music player progressive playback', () => {
         sampleRate: SR,
         ms: 1,
         rendered: 1,
-        full: true,
       })
     }
     await rendered(fast, 8)
@@ -603,7 +614,6 @@ describe('music player progressive playback', () => {
       sampleRate: SR,
       ms: 1,
       rendered: 1,
-      full: true,
     })
     subject.setLoop({ start: 2, end: 4 })
     subject.seek(8)
@@ -634,6 +644,136 @@ describe('music player progressive playback', () => {
     subject.render(score(), 0)
     await vi.runOnlyPendingTimersAsync()
     expect(ScriptedWorker.latest.renders.at(-1)).toMatchObject({ from: 12 })
+  })
+
+  it.each([300, 1_500])(
+    'music player schedules at most a minute of a piece of %i seconds ahead',
+    async (length) => {
+      const subject = player()
+      const id = await begin(subject, length)
+      for (let from = 0; from < length; from += 100)
+        ScriptedWorker.latest.reply(chunk(id, from, 100))
+      ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+      await subject.play(10)
+      const lasts = (from = 0) => started.slice(from).map(({ length }) => length / SR)
+      expect(lasts()).toEqual([30, 30])
+      for (let k = 0; k < 4; k++) {
+        context.currentTime = started[k]!.when + 30
+        started[k]!.node.onended!()
+        // the next one is there half a minute before it sounds, and joins on its sample
+        expect(started).toHaveLength(k + 3)
+        expect(started.at(-1)!.when).toBeCloseTo(started[0]!.when + 30 * (k + 2), 6)
+        expect(subject.position()).toBeCloseTo(40 + 30 * k, 6)
+      }
+      // near the end, and to it
+      const before = started.length
+      subject.seek(length - 40)
+      expect(lasts(before)).toEqual([30, 10])
+      for (const { when, length: samples, node } of started.slice(before)) {
+        context.currentTime = when + samples / SR
+        node.onended!()
+      }
+      expect(subject.playing).toBe(false)
+      expect(subject.position()).toBe(0)
+      // a loop is one node over the loop's own sound
+      subject.setLoop({ start: 100, end: 104 })
+      await subject.play(101)
+      const loop = started.at(-1)!
+      expect(loop).toMatchObject({ loop: true, offset: 1 })
+      expect(loop.node).toMatchObject({ loopStart: 0, loopEnd: 4 })
+      expect(loop.length / SR).toBeCloseTo(4, 2)
+    },
+  )
+
+  it.each([
+    [30, 28, 34],
+    [635, 664, 672],
+  ])(
+    'a loop of a piece of %i s from %i to %i s is silent past its end',
+    async (length, start, end) => {
+      const subject = player()
+      const id = await begin(subject, length)
+      ScriptedWorker.latest.reply(chunk(id, 0, length))
+      ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+      subject.setLoop({ start, end })
+      await subject.play(start + 1)
+      const loop = started.at(-1)!
+      expect(loop).toMatchObject({ loop: true, offset: 1 })
+      expect(loop.node).toMatchObject({ loopStart: 0, loopEnd: end - start })
+      expect(loop.length / SR).toBeCloseTo(end - start, 2)
+      context.currentTime = loop.when + end - start
+      expect(subject.position()).toBeCloseTo(start + 1, 6)
+    },
+  )
+
+  it('a long count-in leaves no gap after the first node, and a node copies its samples once', async () => {
+    const subject = player()
+    const doc = score()
+    doc.global.bpm = 30
+    subject.setMetronome({ on: false, countIn: 2 })
+    subject.render(doc, 0)
+    await vi.runOnlyPendingTimersAsync()
+    const { id } = ScriptedWorker.latest.renders.at(-1)!
+    ScriptedWorker.latest.reply(beginning(id, 75))
+    ScriptedWorker.latest.reply(chunk(id, 0, 75))
+    ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+    const copied = vi.spyOn(Float32Array.prototype, 'slice')
+    await subject.play()
+    expect(copied).not.toHaveBeenCalled()
+    copied.mockRestore()
+    const parts = started.filter((s) => s.length > SR)
+    expect(parts[0]!.when).toBeGreaterThan(15)
+    expect(parts[1]!.when).toBeCloseTo(parts[0]!.when + 30, 6)
+  })
+
+  it('an edit that keeps the length of the sound takes the new speed', async () => {
+    const subject = player()
+    const id = await begin(subject, 4)
+    ScriptedWorker.latest.reply(chunk(id, 0, 4))
+    ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+    await subject.setSpeed(0.5)
+    await vi.runOnlyPendingTimersAsync()
+    const slow = ScriptedWorker.latest.renders.at(-1)!
+    ScriptedWorker.latest.reply({ id: slow.id, kind: 'patch', parts: [], ms: 1, rendered: 0 })
+    expect(subject.duration).toBe(2)
+  })
+
+  it('music player puts an edit into the render it has, and plays on', async () => {
+    const subject = player()
+    const id = await begin(subject, 100)
+    ScriptedWorker.latest.reply(chunk(id, 0, 100))
+    // an unfinished render is nothing to build on
+    subject.render(score(), 0)
+    await vi.runOnlyPendingTimersAsync()
+    expect(ScriptedWorker.latest.renders.at(-1)).not.toHaveProperty('have')
+    const next = ScriptedWorker.latest.renders.at(-1)!.id
+    ScriptedWorker.latest.reply(beginning(next, 100))
+    ScriptedWorker.latest.reply(chunk(next, 0, 100))
+    ScriptedWorker.latest.reply({ id: next, kind: 'done', ms: 5, rendered: 5 })
+    await subject.play()
+    const exported = await subject.current()
+    context.currentTime = 5
+    subject.render(score(), 0)
+    await vi.runOnlyPendingTimersAsync()
+    const edit = ScriptedWorker.latest.renders.at(-1)!
+    expect(edit.have).toBe(next)
+    const at = subject.position()
+    const loud = seconds(4).fill(0.5)
+    const parts = [{ from: 20 * SR, left: loud, right: loud }]
+    ScriptedWorker.latest.reply({ id: edit.id, kind: 'patch', parts, ms: 1, rendered: 1 })
+    expect(subject.rendering).toBe(false)
+    expect(subject.lastRender).toMatchObject({ full: false, rendered: 1 })
+    // the new sound joins 30 ms ahead
+    expect(subject.position()).toBeCloseTo(at + 0.03, 6)
+    const { left } = await subject.current()
+    expect([19, 20, 23.9, 24].map((s) => left[s * SR]!.toFixed(1))).toEqual([
+      '0.1',
+      '0.5',
+      '0.5',
+      '0.1',
+    ])
+    // an export under way keeps the sound it was given
+    expect(exported.left[20 * SR]).toBeCloseTo(0.1)
   })
 
   it('music player reports the share of the song rendered exactly while an export waits', async () => {

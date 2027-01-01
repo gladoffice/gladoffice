@@ -18,7 +18,7 @@ export const keepText = (
 ): Promise<KeptText<Blob>> =>
   keptText(async () => {
     const [{ liftText }, { encodePng, recognize }] = await Promise.all([
-      import('@gladoffice/image-editor/ocr-lift'),
+      import('./lift'),
       import('@gladoffice/image-editor/ocr-engine'),
     ])
     await client.open(picture, 'high')

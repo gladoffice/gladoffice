@@ -37,6 +37,7 @@ import { retireServiceWorkerInDev } from './config/retire-service-worker-in-dev'
 import { productionPreviewHeaders } from './config/production-preview-headers'
 import { relativeHeadHash } from './config/svelte-head-hash'
 import { staticOutput } from './config/static-output'
+import { afterBuild } from './config/after-build'
 import { DESKTOP_APP_ORIGINS, contentSite, productionAppOrigins } from './config/usercontent'
 import { devContentPages, usercontentSite } from './config/usercontent-site'
 import { cloudStorage, cloudStorageSetup } from './config/cloud-storage'
@@ -132,7 +133,7 @@ export default defineConfig(({ command }) => ({
     siteMeta({
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
     }),
-    staticOutput(),
+    afterBuild(staticOutput()),
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),
     styleData,
@@ -225,7 +226,12 @@ export default defineConfig(({ command }) => ({
       JSON.stringify(svgLibraryMotions(svgLibrary)),
     ),
   },
-  esbuild: { jsx: 'automatic' },
+  esbuild: {
+    jsx: 'automatic',
+    // Rollup keeps every file's source map to the end of a build, which writes none
+    // (docs/spec/architecture.md, Build memory)
+    ...(command === 'build' ? { sourcemap: false } : {}),
+  },
   optimizeDeps: {
     include: ['buffer'],
     // three's decoder loaders find their files by `new URL(…, import.meta.url)`, which

@@ -86,6 +86,20 @@ const VIEW = 0.2
 /** the squares changes are counted in, px */
 const CELL = 20
 
+/** the share of the picture that differs at all from which it moved */
+const MOVES = 0.005
+
+/**
+ * Whether anything moved between two frames, a camera's noise included. A screen stands still
+ * between the things done on it; a film never does.
+ */
+export function moved(a: Uint8ClampedArray, b: Uint8ClampedArray): boolean {
+  let differs = 0
+  // green alone: every change of light shows in it
+  for (let p = 1; p < a.length; p += 4) if (Math.abs(a[p]! - b[p]!) > 1) differs++
+  return differs > (MOVES * a.length) / 4
+}
+
 /** what changed between two frames (RGBA, `WATCH` large); null: nothing to look at */
 export function changeBetween(
   a: Uint8ClampedArray,
@@ -125,5 +139,7 @@ export function changeBetween(
     box[3] = Math.max(box[3], y + 1)
   }
   if (count < FEW) return null
+  // thin text that scrolls changes few pixels, but all over
+  if (count < changed.length / 2) return { at }
   return { at, box: [box[0] / width, box[1] / height, box[2] / width, box[3] / height] }
 }

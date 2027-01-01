@@ -174,7 +174,8 @@ texts move to its content JSON and the page reads them`, `scripts and styles sta
 in public and CSS urls point at public`, `assets, fonts and the fly-through runtime move to public
 unchanged`, `every page links the site's favicon, else a favicon.svg of its initial and accent
 colour`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a fly-through website exports as an
-Astro project`, `a plain website exports as an Astro project`.
+Astro project` (and its Hugo project has the pictures), `a plain website exports as an Astro project`;
+        `fly-through/site/export.test.ts`: `the stills are in the astro project by the names its page has` (hugo too).
   - **Hugo project (.zip)** (decision 2026-12-31), beside the Astro project and for the same
     documents, written as `<name>-hugo.zip`: see Hugo project below.
   - **Publish…** (decision 2026-12-31): the website folder on the web in the user's

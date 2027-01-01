@@ -6,7 +6,8 @@
  */
 import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { decorationActions } from '@/app/document/decoration-actions';
-import { PDF_DECORATION_EDIT_OPS, type DecorationEdit } from './decoration-ops';
+import type { DecorationEdit } from '@/engine/pdfium/decorate';
+import { PDF_DECORATION_EDIT_OPS } from './decoration-ops';
 import type { PdfOpDefinition } from './ops';
 import { inAppOp } from './shared-op-executor';
 

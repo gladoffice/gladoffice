@@ -22,12 +22,13 @@ const ANY_SIZE: readonly OperationName[] = [
   'clean',
   'readTexts',
   'writeTexts',
+  'decorate',
 ];
 
 /**
  * An operation of `operations.ts`: in the PDFium worker when the file is large, on the page when it
  * is small or the worker fails or gives no answer. Those that can take minutes (`LONG`) have
- * longer, counted again from each page that a redaction reports. Once a worker runs they are never
+ * longer, counted again from each page that is reported. Once a worker runs they are never
  * done on the page, which they would freeze: a dead worker makes way for a new one. Only a redaction
  * whose code the worker could not load is, as it changed nothing yet. `signal` ends those at once.
  */

@@ -1070,6 +1070,8 @@ export default {
   'Screen recording': 'Ghi màn hình',
   Recording: 'Đang ghi',
   'Stop recording': 'Dừng ghi',
+  'Looking for places to zoom in on… {percent}%': 'Đang tìm chỗ cần phóng to… {percent}%',
+  'This browser cannot decode the video.': 'Trình duyệt này không thể giải mã video.',
   'Smart Upscale': 'Phóng to thông minh',
   'Remove background': 'Xóa nền',
   'Edit image': 'Chỉnh sửa hình ảnh',

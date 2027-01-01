@@ -17,6 +17,7 @@ import { hasOwnScript } from './io/svg-script'
 import { msg } from './i18n'
 import { timeline } from './lazy-parts'
 import { createBlankProject } from './model/factories'
+import type { Project } from './model/types'
 import { Editor as SvgEditor } from './store/editor.svelte'
 import { enterMode } from './store/mode'
 import { importLottieDocument, openSvgText, openVectorFile } from './utils/file-operations'
@@ -169,6 +170,27 @@ export async function mountEditor(
 
   // The bytes the last save produced, and the revision they hold.
   let captured: { bytes: Uint8Array; revision: number } | null = null
+  let recoveryStop: AbortController | undefined
+
+  const fileBytes = (project: Project): Uint8Array => {
+    try {
+      return new TextEncoder().encode(serializeSvgFile(project))
+    } catch (error) {
+      // the shell's notice shows an error's own message
+      throw error instanceof TooManyFramesError ? new Error(editor.t(error.key)) : error
+    }
+  }
+  /** the same bytes, made in a worker, or here where that fails */
+  const copyBytes = async (project: Project): Promise<Uint8Array> => {
+    const { signal } = (recoveryStop = new AbortController())
+    try {
+      const { copyOffPage } = await import('./io/svg-copy')
+      return await copyOffPage(project, signal)
+    } catch {
+      signal.throwIfAborted()
+      return fileBytes(project)
+    }
+  }
 
   return {
     async save(options?: { background?: boolean }): Promise<EditorCapture> {
@@ -177,19 +199,15 @@ export async function mountEditor(
       const { rev } = editor.document.edits
       // An unedited file goes back byte for byte.
       if (original && !editor.document.isDirty()) return { ...original, rev }
-      let text: string
-      try {
-        text = serializeSvgFile(editor.document.project)
-      } catch (error) {
-        // the shell's notice shows an error's own message
-        throw error instanceof TooManyFramesError ? new Error(editor.t(error.key)) : error
-      }
-      const bytes = new TextEncoder().encode(text)
+      const { project } = editor.document
+      // a hidden page may be gone the next moment, and nobody waits for it
+      const offPage = options?.background && !document.hidden
+      const bytes = offPage ? await copyBytes(project) : fileBytes(project)
       // A recovery capture is no save: it must not replace the receipt of a pending one.
       if (!options?.background) {
         captured = { bytes, revision: editor.document.historyRevision }
         // the opened file's script goes with it, unrun here (svg-editor.md, Import safety)
-        if (hasOwnScript(editor.document.project)) editor.showToast(msg('io.svg.scriptSaved'))
+        if (hasOwnScript(project)) editor.showToast(msg('io.svg.scriptSaved'))
       }
       return {
         id: original?.id ?? untitledId,
@@ -200,6 +218,7 @@ export async function mountEditor(
         rev,
       }
     },
+    stopRecoveryCopy: () => recoveryStop?.abort(),
     saved(file: OfficeFile) {
       original = file
       name = file.name
@@ -264,6 +283,7 @@ export async function mountEditor(
     },
     dispose() {
       closed.abort()
+      recoveryStop?.abort()
       agent?.dispose()
       editor.document.edits = documentEdits({ onDirty() {} })
       void unmount(app)
