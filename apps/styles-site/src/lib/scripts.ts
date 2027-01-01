@@ -84,5 +84,8 @@ pick();
 var body=d.querySelector('.style-body'),hold=null,let_go=function(){if(hold){hold.disconnect();hold=null}};
 var keep=function(t){let_go();if(!t||!body||!('ResizeObserver' in window))return;var until=Date.now()+3000;hold=new ResizeObserver(function(){if(Date.now()>until)return let_go();t.scrollIntoView();pick()});hold.observe(body)};
 ['wheel','touchstart','keydown','pointerdown'].forEach(function(e){addEventListener(e,let_go,{passive:true})});
+// at the foot of the page the list stands partly behind the bar: Firefox does not scroll the
+// page for a link focused there
+nav.addEventListener('focusin',function(e){var y=e.target.getBoundingClientRect().top-edge()+40;if(y<0&&e.target.matches(':focus-visible'))scrollBy(0,y)});
 links.forEach(function(a,i){a.addEventListener('click',function(){if(open())nav.hidePopover();keep(i?heads[i-1]:null)})});
 if(button){button.setAttribute('aria-expanded','false');nav.addEventListener('toggle',function(e){var on=e.newState==='open';button.setAttribute('aria-expanded',String(on));if(on&&current)reveal(current)})}})()`

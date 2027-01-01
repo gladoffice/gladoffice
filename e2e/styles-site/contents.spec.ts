@@ -66,20 +66,22 @@ test('Tab shows every contents link, also from the foot of the page, where the l
   const links = page.locator('#toc a')
   await expect(links.first()).toBeVisible()
   await page.locator('.site-footer a').first().focus()
-  const hidden: string[] = []
   for (let i = (await links.count()) - 1; i >= 0; i--) {
     await page.keyboard.press('Shift+Tab')
     await expect(links.nth(i)).toBeFocused()
-    const stop = await focusStop(page)
-    if (!stop.seen) hidden.push(stop.name)
+    // WebKit scrolls to it smoothly
+    await expect
+      .poll(async () => (await focusStop(page)).seen, `link ${i} of the contents is seen`)
+      .toBe(true)
   }
-  expect(hidden).toEqual([])
   // the section in view changes and the list stays with the focused link
+  const listTop = () => page.locator('#toc').evaluate((el) => el.scrollTop)
+  const before = await listTop()
   await page.locator('#templates').evaluate((el) => el.scrollIntoView())
   await page.locator('#similar').evaluate((el) => el.scrollIntoView())
   await expect(page.locator('#toc a[href="#similar"]')).toHaveAttribute('aria-current', 'true')
   await expect(links.first()).toBeFocused()
-  expect((await focusStop(page)).seen).toBe(true)
+  expect(await listTop()).toBe(before)
 })
 
 test('on a phone the contents button sits between the menu and the language button and opens the list', async ({
