@@ -12,6 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
 /** the workers whose code reaches region(), and how each gets it */
 const HANDED = {
   'apps/docs/src/renderer/docx-build.worker.ts': 'each save message carries it',
+  'apps/pdf/src/engine/pdfium/pdfium.worker.ts': 'the decorate operation carries it',
   'apps/sheets/src/web/engine.worker.ts': 'openText takes the region with its options',
   'packages/pptx-artboard/src/pptxImport.worker.ts': 'draws no date: a field keeps its text',
   'packages/pptx-artboard/src/pptxSave.worker.ts': 'each save message carries it',
