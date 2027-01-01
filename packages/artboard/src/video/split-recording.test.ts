@@ -275,9 +275,15 @@ describe('a recorded talk opened as a video', () => {
       [...all.matchAll(new RegExp(`${kind}(\\d+(?:\\.\\d+)?);`, 'g'))].map((m) => Number(m[1]))
   }
 
-  it('what was recorded on a deleted scene is in no file made of the video', async () => {
-    const video = await opened(await talk())
-    video.pages.splice(1, 1)
+  it.each([
+    ['deleted scene', false],
+    ['slide deleted before', true],
+  ])('what was recorded on a %s is in no file made of the video', async (_, before) => {
+    const deck = await talk()
+    if (before) deck.pages.splice(1, 1)
+    const video = await opened(deck)
+    if (!before) video.pages.splice(1, 1)
+    expect(video.pages).toHaveLength(2)
     const site = await exportHtml(video, 'deck', { format: 'single' })
     const files = [
       Object.values(unzipSync(await writeGlad(video))),
