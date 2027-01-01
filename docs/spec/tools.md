@@ -20,7 +20,8 @@ tools.
   `apps/web/src/tools/registry.ts`, each with a line of what it does.
 - **Tiles are links** with their address; only a plain click is handled in the app.
 - **A tool** stands in the same frame (`ToolFrame.svelte`): the way back to Tools, its name as the heading,
-  then the tool. Its name is the browser tab's title. Opened from its tile it has the focus on its heading;
+  then the tool. Its name is the browser tab's title. Opened from its tile it has the focus on its heading,
+  the calculator on its line, to type at once;
   the way back gives the tile the focus. A tool that fails to load says so in the frame.
 - **What is typed stays** for as long as the page is open: a look at a document, another tool or another tab of a tool
   loses nothing, in Text not even what can be taken back. It is kept in memory alone, never stored (`kept.svelte.ts`).
