@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/document-accessibility.md, Part B, The PDF/UA mark.
 import { afterEach, expect, it, vi } from 'vitest'
-import { layOut } from '../../../packages/pdf-text/tests/helpers'
 import { SheetTags } from '../src/web/pdf-export/tags'
+
+/** jsdom has no layout: an element's box is its `data-rect`, and a text's that of its element. */
+function layOut() {
+  const box = (element: Element | null) => {
+    const [x, y, width, height] = (element?.getAttribute('data-rect') ?? '0,0,0,0').split(',')
+    return new DOMRect(Number(x), Number(y), Number(width), Number(height))
+  }
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return box(this)
+  })
+  Range.prototype.getClientRects = function (this: Range) {
+    return [box(this.startContainer.parentElement)] as unknown as DOMRectList
+  }
+}
 
 afterEach(() => {
   document.body.replaceChildren()

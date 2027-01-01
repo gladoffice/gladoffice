@@ -4,7 +4,7 @@
  * walks, over the words `drawWords` draws and the page picture under them. What no element
  * claims is an artifact.
  */
-import { isLanguageTag } from '@gladoffice/gladformat/metadata'
+import { isStrictLanguageTag } from '@gladoffice/gladformat/metadata'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
   PDFDict,
@@ -222,7 +222,10 @@ export class PdfTags {
     if (!title?.trim()) return
     this.pdf.setTitle(title, { showInWindowTitleBar: true })
     const marked =
-      complete && isLanguageTag(lang ?? '') && meetsUa(this.elements.keys()) && this.linksTagged()
+      complete &&
+      isStrictLanguageTag(lang ?? '') &&
+      meetsUa(this.elements.keys()) &&
+      this.linksTagged()
     const data = utf8Encode(xmp(title, marked), false)
     const stream = context.stream(data, { Type: 'Metadata', Subtype: 'XML' })
     catalog.set(PDFName.of('Metadata'), context.register(stream))
@@ -264,7 +267,7 @@ function meetsUa(tags: Iterable<PdfTag | null>): boolean {
       const rows = under(tag).map(under)
       if (!rows[0]?.every((cell) => cell.header) || !fillsGrid(rows)) return false
     }
-    return (!tag.lang || isLanguageTag(tag.lang)) && under(tag).every(meets)
+    return (!tag.lang || isStrictLanguageTag(tag.lang)) && under(tag).every(meets)
   }
   return under(null).every(meets)
 }

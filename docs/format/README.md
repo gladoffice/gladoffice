@@ -101,8 +101,8 @@ puts it.
 - **`license`** is checked as SPDX syntax only: identifiers (letters, digits, `.`, `-`, `+`,
   `:`) joined by `AND`, `OR`, `WITH` (upper case only) and parentheses. GladOffice ships no list of
   identifiers, so a well-formed identifier it does not know is kept.
-- **`language`** tags are checked as BCP 47 syntax (language, script, region, variants, extensions,
-  private use, in this order: `en-GB`, `zh-Hant-TW`, not `en-USA`), never against a registry.
+- **`language`** tags are checked as BCP 47 syntax (letters, then `-` and up to 8 letters or
+  digits a part), never against a registry.
 - **`authors`.** `name` is a non-empty string. `role` says what the person did; absent means
   `author`, and a writer leaves `author` out:
 
