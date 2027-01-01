@@ -13,8 +13,8 @@
           "text": "选择“文件 › 导出设计 › **发布…**”，然后选择**Cloudflare**。"
         },
         {
-          "title": "添加令牌",
-          "text": "第一次使用时，选择**创建令牌**，在Cloudflare的页面上创建令牌并粘贴进来。令牌需要Workers Scripts, Edit和Account Settings, Read权限。"
+          "title": "登录",
+          "text": "第一次使用时，按下**使用Cloudflare登录**，在浏览器中同意授权，然后回到GladOffice。如果有多个账号，请选择一个。也可以选择**改用访问令牌**，并粘贴具有Workers Scripts, Edit和Account Settings, Read权限的令牌。"
         },
         {
           "title": "选择站点名称",
@@ -42,8 +42,8 @@
           "text": "选择“文件 › 导出设计 › **发布…**”；在桌面应用中再选择**GitHub**。"
         },
         {
-          "title": "填写仓库并添加令牌",
-          "text": "按`owner/name`的格式填写仓库。第一次使用时，选择**创建令牌**，只选中这个仓库和Contents, Read and write权限，然后粘贴令牌。"
+          "title": "登录并选择仓库",
+          "text": "在桌面应用中，按下**使用GitHub登录**，在GitHub的页面上输入验证码，然后从列表中选择仓库。如果列表中没有，请按下**允许GladOffice使用仓库**。在网页版应用中，按`owner/name`的格式填写仓库，从对话框打开GitHub的令牌页面，在那里只选中这个仓库，然后粘贴令牌。"
         },
         {
           "title": "发布",
@@ -51,12 +51,12 @@
         },
         {
           "title": "连接Cloudflare（只需一次）",
-          "text": "在Cloudflare中打开Workers & Pages，选择Create application，再选择GitHub，然后选中该仓库。项目名称、分支、根目录和构建命令请按对话框中显示的填写。"
+          "text": "通过对话框中的链接前往Cloudflare，选择GitHub和该仓库，然后按下Save and Deploy。如果对话框中显示了分支、根目录或构建命令，请在那里填写。"
         }
       ],
       "paragraphs": [
         "此后每次发布都会更新网站。",
-        "也可以不做第5步，而是开启“选项 › **使用GitHub Actions发布**”，并在仓库中添加机密`CLOUDFLARE_API_TOKEN`和`CLOUDFLARE_ACCOUNT_ID`。这样令牌还需要Workflows, Read and write权限。"
+        "也可以不做第5步，而是开启“选项 › **使用GitHub Actions发布**”，并在仓库中添加机密`CLOUDFLARE_API_TOKEN`和`CLOUDFLARE_ACCOUNT_ID`。这样令牌还需要Workflows, Read and write权限。“选项 › **发布形式**”决定放入仓库的内容：网站文件、Astro项目或Hugo项目。选择项目时，Cloudflare使用对话框中显示的构建命令（`npm run build`或`hugo`）构建网站，你可以在仓库中编辑文章。如果从一种项目换成另一种，你的文章会一并迁移。"
       ]
     }
   ],
