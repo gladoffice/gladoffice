@@ -255,6 +255,21 @@ test('a picture is checked on the site its name gives, not on any site that has 
   assert.match(error, /dist-img\/a\.webp, dist-img1\/img1-b\.webp, dist-img1\/thumb\/img1-b\.webp/)
 })
 
+test('an offline thumbnail is checked on its own site, once the build lists it', (t) => {
+  const pictures = { 'packages/templates/assets/img/offline-thumb/img1-b.webp': pin(PICTURE) }
+  const dist = join(folder(t, { 'dist-img3/thumb/img1-b.webp': PICTURE }), 'dist')
+  const check = (root, sites) =>
+    packedCopyErrors({
+      dist: root,
+      report: { pictureSites: Array.from({ length: sites }, (_, n) => `https://img${n}.example/`) },
+      pins: pictures,
+    })
+  assert.deepEqual(check(dist, 4), { errors: [], checked: 1, hashed: 0 })
+  assert.deepEqual(check(dist, 3), { errors: [], checked: 0, hashed: 0 })
+  const empty = join(folder(t, { 'dist/index.html': '' }), 'dist')
+  assert.match(check(empty, 4).errors[0], /dist-img3\/thumb\/img1-b\.webp/)
+})
+
 test('the fetch command quotes a packs folder with a space', (t) => {
   const before = process.env.GLADOFFICE_ASSET_PACKS
   t.after(() => {
