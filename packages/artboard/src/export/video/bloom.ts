@@ -9,7 +9,6 @@
 // with `lighter`, made full size by the canvas (smoothed). Loaded with import() only for a
 // film with bloom.
 import type { Ctx2D } from './draw'
-import { canvasOf } from './look'
 import { FAR_SCALE, NEAR_SCALE, bloomGain, bloomSigmas } from '../../video/bloom'
 import type { Bloom } from '../../video/film'
 
@@ -22,7 +21,7 @@ const num = (v: number) => Math.round(v * 1e4) / 1e4
  * The bloom pass of an export: `(ctx, bloom, ms)` adds the glow of the frame on `ctx` at the
  * bloom's gain `ms` into the film. Its small canvases are made once, for the frame's size.
  */
-export function bloomPass(make: (w: number, h: number) => Level | null = defaultLevel) {
+export function bloomPass(make: (w: number, h: number) => Level | null) {
   let kept: { key: string; levels: Levels } | null = null
   const levelsFor = (width: number, height: number): Levels | null => {
     const key = `${width}x${height}`
@@ -99,9 +98,4 @@ function draw(level: Level, src: CanvasImageSource, filter = 'none', alpha = 1) 
   g.drawImage(src, 0, 0, level.canvas.width, level.canvas.height)
   g.filter = 'none'
   g.globalAlpha = 1
-}
-
-function defaultLevel(w: number, h: number): Level | null {
-  const { canvas, g } = canvasOf(w, h)
-  return g ? { canvas: canvas as Level['canvas'], g } : null
 }

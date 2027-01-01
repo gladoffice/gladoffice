@@ -542,7 +542,10 @@ one at a time`.
     masks;
   - the canvas filter for blur, brightness, grayscale, sepia, saturate, contrast and hue,
     and drop shadows for a lift, a misregistered plate pair and a glow (in the element's
-    colour); a page shake moves the whole page;
+    colour); a page shake moves the whole page. WebKit has no canvas filters (Safari 26): there
+    the frames are drawn without them, the film's grade and bloom too, and the notice says what
+    is missing and which browsers draw it (`no-filters`, 2027-01-01; `run.test.ts`: `says so
+once a frame asks for one, and draws on without it`);
   - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
     beside their element from their own frames.
 
