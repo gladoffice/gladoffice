@@ -24,7 +24,6 @@ import {
   blockInlineExtraPx,
   paperWidthPx,
   pageLeftPx,
-  foldSectionLeads,
   sectionGeoms,
   sectionVertical,
   effectiveTopPx,
@@ -409,7 +408,6 @@ export function mountPagination(context: PaginationContext): () => void {
       const secList = sections.length > 0 ? sections : null
       const ends = secList ? sectionEnds(secList.length) : undefined
       const { blocks, totalHeight, floats } = measureBlocks(pm, origin, factor, ends)
-      foldSectionLeads(blocks, sections)
       if (hasVertical)
         for (const b of blocks) if (b.el && !b.floated) b.inlineExtraPx = blockInlineExtraPx(b.el)
       carryStreamedSamples(blocks, lastBlocks, {

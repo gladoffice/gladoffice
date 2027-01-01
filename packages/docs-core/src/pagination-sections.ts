@@ -494,32 +494,6 @@ export function blockInlineExtraPx(el: HTMLElement): number {
   return extra
 }
 
-/**
- * The measuring counts the room between two blocks as space after the upper one. At a section that
- * begins a page the lower one's own space before goes to the new page with it, as at the start of
- * the document (docs-word-fidelity.md, 4). What is left is the upper one's: margins do not
- * collapse across a page gap, so the room is their sum once the gap is drawn.
- */
-export function foldSectionLeads(blocks: BlockBox[], sections: SectionInfo[]): void {
-  const geoms = sectionGeoms(sections)
-  blocks.forEach((b, i) => {
-    const above = blocks[i - 1]
-    const geom = geoms[b.section ?? 0]
-    if (!b.el || !above || b.section === above.section || !geom?.forceBreak) return
-    if (b.floated || isTableBlock(b.el) || geom.vertical) return
-    const room = above.spaceAfterPx ?? 0
-    const lead = Math.min(room, parseFloat(getComputedStyle(b.el).marginTop) || 0)
-    if (lead <= 0.5) return
-    above.spaceAfterPx = room - lead
-    above.height -= lead
-    b.top -= lead
-    b.height += lead
-    b.spaceBeforePx = (b.spaceBeforePx ?? 0) + lead
-    b.leadFoldPx = lead
-    if (b.pageBandOffsetPx !== undefined) b.pageBandOffsetPx += lead
-  })
-}
-
 /** The measured blocks and the ones the measuring skips as they have no height, such as
  *  a picture in front of the text: those stand in a section all the same */
 function topLevelBlocks(blocks: BlockBox[], ends: ReadonlySet<Node | null>): BlockBox[] {

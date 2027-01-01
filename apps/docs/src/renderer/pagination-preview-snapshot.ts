@@ -19,7 +19,6 @@ import {
   applyLiftTops,
   anchorShiftPx,
   sectionFirstPages,
-  foldSectionLeads,
   sectionGeoms,
   sectionVertical,
   rowSplitCss,
@@ -139,7 +138,6 @@ export function snapshotPreview(props: PreviewProps) {
     const origin = pm.getBoundingClientRect().top + canvasTop * factor
     const ends = sectionEnds(sections.length)
     const { blocks, totalHeight, floats } = measureBlocks(pm, origin, factor, ends)
-    foldSectionLeads(blocks, sections)
     if (pm.querySelector(':scope > .doc-col-block[style*="--doc-content-w"]')) {
       const canvas = sections[0]?.settings ?? section
       state.flowW =

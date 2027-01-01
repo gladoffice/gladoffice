@@ -149,11 +149,6 @@ the text width of the default paper`; `packages/markdown-docx/tests/markdown-doc
   moves the next paragraph; one with no text before it moves the whole paragraph
   (`docs-columns.md`). The break ends the line of the text before it, formatted or not; first in
   its paragraph it has no line. In a table Word ignores it (`tdf163178`).
-- **The space before the first paragraph of a section that begins a page** stays, as at the top of
-  the document (kept in Word's PDFs of `cc21fd1499de`, `f2fcad974a48` and 12 more). It is measured
-  as that paragraph's, not as room after the one before (`foldSectionLeads`), once for all who read
-  it: the page begins above it, in print and PDF too; its lines take room on the new page; and the
-  canvas fills the page before up to the paper's height, of which that space was missing.
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
@@ -260,9 +255,6 @@ the text after it to the next column`, `from the last column the column break tu
 break with text on both sides as an inner cut, not a break after the paragraph`
 - `apps/docs/tests/page-break-run-rpr.test.ts`: `a column break is hidden where it would add a line,
 and ends the line of text before it`
-- `apps/docs/tests/anchor-shift-measure.test.ts`: `the space before a paragraph that begins a page with
-its section is its own`; E2E `docs-columns.spec.ts`: `the canvas has every word where print has it: a
-section that begins a new page`, and its pages are as high as the paper
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
 continuous section starts a new page`, `continuous sections all the way keep the first content
 on page 1`, `with splitPgBreakAndParaMark the paragraph mark takes a page of its own`,
