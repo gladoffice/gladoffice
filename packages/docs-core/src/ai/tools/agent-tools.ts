@@ -455,7 +455,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         },
         height: {
           type: ['number', 'string'],
-          description: 'like width; default 3.5in, or by the width',
+          description: `${LENGTH_DESC}; default 3.5in, or by the width`,
         },
         afterBlockIndex: {
           type: 'integer',
