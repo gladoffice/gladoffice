@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OpGroup } from '../op-docs'
 import layoutOps from './guide/layout-ops.md?raw'
+import recolorDeck from './guide/recolor-deck.md?raw'
 import setChart from './guide/set-chart.md?raw'
 
 const blocks = (md: string) => md.slice(md.indexOf('### '))
@@ -60,6 +61,7 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
     'Matches that span two differently formatted runs are not\nreplaced.\n',
     'Common beginnings and ends stay in their runs. The changed middle takes its first run’s formatting. A middle crossing link targets is skipped. Speaker notes, chart and SmartArt text stay as they are: `remaining` in\nthe answer names where the text is still found (change notes with `setNotes`).\n',
   ],
+  ['deck', '### replaceFont', `${blocks(recolorDeck)}\n### replaceFont`],
   ['deck', 'Restrict to one page ', 'Restrict to one page (0-based index) '],
   [
     'deck',

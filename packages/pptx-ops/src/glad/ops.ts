@@ -31,6 +31,7 @@ import { resolveChart } from '../ops/table-ops'
 import { chartPatch, chartTextFields, newChartColors } from './chart-fields'
 import { requireChoices } from './choices'
 import './layout-ops'
+import './recolor'
 import { refuseRepeatedIds } from './repeated-ids'
 
 declare module '../ops/registry' {

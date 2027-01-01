@@ -746,6 +746,7 @@ Docs answers (trial 2026-12-11):
 - A rejected op's message names its own index in the batch, never the in-app executor's
   `op #0`; an unknown op name gets the closest op, a shortened name (`setHeading`) the op
   it starts (`setHeadingLevel`) (`errors.test.ts`, `reports docs op failures the same way`).
+  The list of ops stands once in the answer, in the failure's `supported`, not in its message.
 - `setCoverPage` answers which blocks the cover is and how far the blocks after it moved.
 - `info` counts a chart as `chart`, not as the engine's `passthrough`; `docs check` counts
   unresolved comment threads, not their replies.
@@ -753,6 +754,10 @@ Docs answers (trial 2026-12-11):
   (`c:dLbls` with every `show*` 0), so no reader shows them
   (`a new chart has its data labels off, as Word writes them`,
   `packages/docx-engine/tests/chart-insert.test.ts`).
+- `insertChart` takes `colors` (Chart colours below) and `width` and `height` (lengths as for
+  a picture; one alone keeps the default 6 by 3.5 in proportions). `editChart` changes data only
+  (`takes colours and a size, which the saved chart has`, `apps/docs/tests/ai-chart-tools.test.ts`;
+  `a new chart keeps the own colours of its series and slices`, `chart-insert.test.ts`).
 
 ## Op batches (every `*_apply`)
 
@@ -869,6 +874,18 @@ The first aliases (API review, 2026-11-19):
 | audio  | `gain.db`                                                                                    | `gainDb`                                                    |
 | slides | `setTransition.kind`, `addChart.kind`, `addMedia.bytes`                                      | design's `effect`, `type`; `src` and `path`                 |
 | design | `setTransition.effect`, `addChart.type`, `addElement.element.src`, `updateElement.set.src`   | the slides words `kind`, `kind`; `bytes`                    |
+
+**Recolour a deck** (agent trial, 2027-01-01). `recolorDeck {palette, mode?}` of a .pptx is what
+`recolorDesign` is for a design, with the same mapping (`packages/platform/src/palette-map.ts`):
+by lightness rank, `whole` or `accents`. It moves the slots of every theme part and every
+`srgbClr` of the slides, layouts, masters, charts and diagrams; what refers to the theme follows.
+A theme's six accents and a chart's series stay apart. A text of a shape or text box below 3:1
+on its shape, the shape under it or the slide's plain background takes the palette's colour that
+reads best; over a picture or a gradient, and in a table, it is left to `slides check`. The answer
+counts `colors` and `texts`. Acceptance (`packages/pptx-ops/tests/glad/recolor.test.ts`): `moves
+the theme and the colours of its own, in the saved file`, `"accents" leaves blacks, whites and
+greys`, `keeps the series of a chart apart`, `a text that would be hard to read takes the colour
+that reads best`.
 
 **Chart colours** (agent trial, 2027-01-01). A chart's colours are `colors` in every op and spec:
 slides `addChart` and `setChart.patch`, the deck spec's `chart`, sheets `addChart` and
@@ -2015,6 +2032,10 @@ box that bleeds off the page, one with text is clamped`.
   and percentages, and refuse unreadable labels. Full reads use the editable chart kind and
   x values. Acceptance: `scatter coordinates survive the chart and workbook`,
   `scatter refuses a nonnumeric coordinate`, `full reads return editable chart kinds and categories`.
+- **A folder of page specs.** `slides check <folder>` checks the outline in it and every page
+  file, in the folder itself or in its `pages`, as one by one; a file without findings is
+  `{file, clean: true}` (agent trial, 2027-01-01). Acceptance: `a folder is checked whole: its
+outline and every page, the clean ones in a word` (`packages/cli/tests/slides-spec.test.ts`).
 - **Native elements in the deck spec.** A page spec (`create --type pptx --spec`,
   `slides check`, `slides replace`, `deck_page`, `deck_build`, `deck_replace`) takes two more
   element types, built by running the slides ops `addChart`, `addTable`, `setTableStyle` and

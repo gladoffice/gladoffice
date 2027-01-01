@@ -58,7 +58,9 @@ describe('op-docs sync', () => {
       if (file === '_format.md') continue
       for (const name of headings(readFileSync(join(opsDir, file), 'utf8'))) seen.add(name)
     }
-    const ours = readFileSync(join(here, '../src/glad/guide/layout-ops.md'), 'utf8')
+    const ours = ['layout-ops', 'recolor-deck']
+      .map((name) => readFileSync(join(here, `../src/glad/guide/${name}.md`), 'utf8'))
+      .join('\n')
     expect(opNames().filter((n) => !seen.has(n) && !headings(ours).includes(n))).toEqual([])
   })
 
