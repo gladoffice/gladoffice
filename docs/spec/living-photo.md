@@ -15,8 +15,8 @@ licences); COCO-Stuff-trained and SA-1B-trained weights wait for the owner and a
 Depth uses no model (decision 2026-12-31): no depth model passes the rule that a model may not be
 trained on data for non-commercial or research use only. That includes Depth Anything V2 Small,
 whose weights are Apache-2.0: its teacher was trained on Virtual KITTI 2, its student on
-ImageNet-21K, Places365, Objects365 and SA-1B. If depth comes, it is made from layers: a near/far
-brush, the horizon and the sky Detect already finds. Every model or data
+ImageNet-21K, Places365, Objects365 and SA-1B. Depth is made from layers (3.3): a near/far
+brush, the horizon, the frozen subject and the sky Detect already finds. Every model or data
 licence is checked before use and recorded (ASSET-MODIFICATIONS.md, NOTICE.md, `/licenses`).
 There is no "code layer" element. Clouds: 15 s period by default, wobble amplitude 0.6,
 drift optional. Water detection is unreliable: water comes from the brush ("click to fill"),
@@ -55,7 +55,7 @@ interface LivingPhoto {
   v: 1
   seed: number // sparkles, grain; integer ≥ 0
   layers: LivingLayer[] // composited in the fixed order of LAYER_ORDER; one per kind
-  masks?: string // data:image/png, RGBA: R water, G sky, B freeze, A unused
+  masks?: string // data:image/png, RGBA: R water, G sky, B freeze, A near/far hints
   horizon?: number // 0–1 of the photo's height (uncropped photo coordinates)
   sun?: [number, number] | null // 0–1; null: the user confirmed there is no sun
 }
@@ -73,6 +73,7 @@ type LivingLayer =
   | { kind: 'rays'; amount: number }
   | { kind: 'sparkle'; amount: number; count: number }
   | { kind: 'fog'; amount: number }
+  | { kind: 'depth'; amount: number }
   | { kind: 'push'; amount: number }
   | { kind: 'grade'; vignette: number; grain: number }
 ```
@@ -81,7 +82,7 @@ type LivingLayer =
   (degrees, flow mode only: the direction the water runs, 0 = to the right); clouds amount
   **0.6** (the wobble amplitude), speed 1, drift **0** (0–1, the flow-map drift; it softens
   the clouds twice a period, so it is optional); glow 0.5; rays 0.4; sparkle amount 0.5,
-  count 1200 (≤ 3000); fog 0.3; push 0.4; grade vignette 0.3, grain 0.15. Every amount
+  count 1200 (≤ 3000); fog 0.3; depth 0.4; push 0.4; grade vignette 0.3, grain 0.15. Every amount
   0–1, speed 0.25–4, scale 0.5–2.
 - **The clock** is an ordinary loop step: `{ effect: 'living-photo', trigger: 'loop',
 duration: 15000, params: { still: 0 } }` on the same image. Its duration is the period
@@ -96,6 +97,10 @@ duration: 15000, params: { still: 0 } }` on the same image. Its duration is the 
   (or where a channel is empty everywhere) the defaults are: water below the horizon, sky
   above it, nothing frozen. The freeze channel wins over the others (no displacement, no
   sparkle, no fog). A missing horizon defaults to 0.5.
+  Alpha holds the near/far brush as three exact values: 255 nothing painted (every file before
+  depth), 254 near, 253 far. So close to opaque they cost the other channels nothing where a
+  canvas premultiplies, and a reader without depth draws the same masks. They are never
+  interpolated.
 - **Cleaning** (`cleanLiving`, shared by `.glad` reading, templates and AI ops): `v` must be
   1; unknown layer kinds and duplicates are dropped; numbers are clamped to their ranges;
   `masks` must be a `data:image/png;base64,` URL of at most 2 MB (else dropped); `horizon`
@@ -103,7 +108,9 @@ duration: 15000, params: { still: 0 } }` on the same image. Its duration is the 
 - **Presets** (`PRESETS`): `sea` (water waves, clouds, glow, rays, sparkle, push, grade),
   `lake` (water ripples, clouds, glow, push), `river` (water flow, clouds, push), `sky`
   (clouds, glow, rays, push), `night` (sparkle as stars in the sky mask, push, grade),
-  `custom` (whatever the user set). A preset fills `layers`; it is not stored.
+  `custom` (whatever the user set). A preset fills `layers`; it is not stored. No preset has
+  `depth`: a Living Photo moves in depth only where someone switched it on. A reader without the
+  layer drops it, as any unknown kind, and plays the rest.
 - Undo: a slider drag is one step (as the filter sliders); one
   brush stroke, one fill click, Detect, a preset, Remove Living Photo are one step each.
 
@@ -275,6 +282,40 @@ nothing outside its body`. E2E (`e2e/web/living-photo.spec.ts`, switch on, Chrom
 `a living photo plays in present mode and frame at 0 equals frame at the period`: the test holds
 the live clock at 0, at half a period and at the period, and compares 64 × 36 cell averages; `a see-through photo stays see-through, live and still`.
 
+### 3.3 Depth from layers
+
+The `depth` layer moves near things a little more than far ones, as if the camera swayed sideways
+once a period: each point of the photo shifts by `amount` × 3 % of the shown width × its
+nearness × sin 2πφ. At φ = 0 nothing is moved, so the usual still is the photo.
+
+**The nearness field** (0–1, `near-field.ts`, handed to the runtime and part of `LIVING_SOURCE`;
+on the weights' grid, made once per photo, masks and horizon) comes from the hints there are,
+later ones over earlier ones:
+
+1. Ground: 0.15 at the horizon and above it, rising evenly to 1 at the bottom edge (what a flat
+   ground does under a sideways camera, so it shears and never tears).
+2. Sky (the sky mask): 0.
+3. Painted far: 0.
+4. The subject (freeze, unless painted far): each connected part is as near as the ground at its
+   lowest point, where it stands, so its feet do not slide. It moves as one piece, and nothing
+   else moves inside it.
+5. Painted near: 1, and with it the whole frozen part it touches.
+
+Everything nearer keeps its full nearness up to its edge and falls off **outside** it, smoothly,
+over 6 % of the long side: a subject is never bent, the background beside it stretches instead.
+Nothing is invented behind a subject. At the photo's own left and right edge the strip that comes
+into view (at most 3 %) is mirrored; a crop shows the photo's real pixels there. Water, clouds,
+fog and sparkles move with their place; a see-through photo keeps its outline. It is not a depth
+map: a wall or a house the hints do not name moves with the ground it stands before, and the
+near/far brush is the remedy.
+
+Acceptance (`packages/living-photo/tests/depth.test.ts`): `the ground rises in nearness from the horizon to the bottom edge`, `the sky is
+farthest`, `a subject is as near as the ground it stands on, in one piece`, `nearness falls off
+outside a subject, smoothly`, `the near and the far brush override`, `without hints only the ground
+counts`; (`brush.test.ts`) `near and far are hints of their own: they leave the masks, replace each
+other, and erase clears them`; (`clean.test.ts`) `depth is kept and clamped; no preset has it`;
+(`LivingPanel.test.ts`) `Depth has its strength and the near/far brush; a stroke is one undo step`.
+
 ## 4. The editor
 
 ### 4.1 Entry points (behind `FEATURE_LIVING`; no others)
@@ -309,7 +350,9 @@ Photo. Rows, top to bottom:
 - **Effects:** one row per layer kind with an on/off checkbox and a disclosure for its
   sliders (`SliderRow`): water (mode segmented Waves | Ripples | Flow, strength, speed,
   scale, and in Flow an angle), clouds (strength, speed, drift), glow, rays, sparkle
-  (strength, count), fog, push, grade (vignette, grain). A layer that needs the sun is
+  (strength, count), fog, depth (strength, and the brush **Near | Far**, which paints with the
+  size of the Masks rows; Fill, Select in the image editor… and Erase work on it too), push,
+  grade (vignette, grain). A layer that needs the sun is
   disabled with "No sun found" and a **Place sun** button when `sun` is null or missing.
 - **Masks:** segmented **Water | Sky | Freeze | Erase**, brush size (8–256 px of the
   photo's long side at 1024), softness, the **Fill** tool ("click to fill": a click grows a
@@ -334,7 +377,7 @@ Photo. Rows, top to bottom:
   step in one undo step).
 
 On the canvas, only while the panel is open (the picture's selection handles hide, as
-during Crop): masks tinted (water, sky, freeze hatching) in
+during Crop): masks tinted (water, sky, freeze hatching, near and far) in
 chrome tokens, never in the document; the horizon line and the sun handle. At phone width
 the picture moves, smaller if need be, above the panel's sheet, also when the sheet grows (`on a phone the
 picture stays above the sheet when the panel's rows make it taller`). Every button and
@@ -435,7 +478,8 @@ round-trip loses nothing to premultiplying), `maskSize`/`emptyMasks` give its si
 photo (its aspect, long side ≤ `MASK_SIDE`). `paint(masks, channel | 'erase', x, y,
 radius, softness, from?)` paints one segment from the previous pointer position to (x, y)
 in mask px: full strength inside radius × (1 − softness), a smooth fade to the radius; a
-channel takes the larger of its value and the brush, `erase` lowers all three; it returns
+channel takes the larger of its value and the brush, `near` and `far` set the hint where the brush
+is at least half strong, `erase` lowers all three and clears the hint; it returns
 the changed box. The channels are stored independently; where freeze is set it wins when
 drawn. `fill(masks, channel, region, add)` puts a `fillRegion` result into a channel.
 `packMasks` and `unpackMasks` (browser only) turn it into the PNG data URL and back.
@@ -646,8 +690,8 @@ match`.
 - **Phase 1b (built 2026-12-31):** the live runtime in exported HTML, the looping MP4 in
   PowerPoint, the ops for the assistant, the CLI and the MCP server (section 5).
 - **Phase 2, built 2026-12-31:** the looping sound (4.5) and the clip in a `.pptx` read back (5).
-- **Phase 2, open:** depth from layers, without a model (small 2.5D parallax, depth fog),
-  Docs/Sheets "insert as GIF" (not built on 2026-12-31: the panel
+- **Phase 2, built 2027-01-01:** depth from layers, without a model (3.3).
+- **Phase 2, open:** depth fog, Docs/Sheets "insert as GIF" (not built on 2026-12-31: the panel
   works on the artboard's document only, so Docs would need a second panel; until then: Export as
   video or animation…, GIF, then Insert › Picture), an HTML embed snippet.
 - **Not built: one GL context shared with the shader background.** All living pictures of a page

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The masks the panel paints (docs/spec/living-photo.md, 2 and 4.2): one RGBA image, R
-// water, G sky, B freeze, A always 255 (so no premultiplied loss), long side ≤ MASK_SIDE,
+// water, G sky, B freeze, A the near/far hint (255 none, 254 near, 253 far: near enough to
+// opaque that premultiplying costs nothing), long side ≤ MASK_SIDE,
 // in uncropped photo coordinates. Painting and filling are pure on the typed array; only
 // pack and unpack need a canvas (browser only).
 import { blobToDataUrl, fromBase64 } from '@gladoffice/platform/base64'
@@ -14,8 +15,14 @@ export interface Masks {
 }
 
 export type MaskChannel = 'water' | 'sky' | 'freeze'
+/** the depth layer's brush: a hint of its own beside the masks, near or far or neither */
+export type DepthHint = 'near' | 'far'
 
 const OFFSET: Record<MaskChannel, number> = { water: 0, sky: 1, freeze: 2 }
+const HINT: Record<DepthHint, number> = { near: 254, far: 253 }
+const isHint = (channel: string): channel is DepthHint => Object.hasOwn(HINT, channel)
+/** any other alpha says nothing */
+const hintOf = (alpha: number) => (alpha === HINT.near || alpha === HINT.far ? alpha : 255)
 
 /** the masks' size for a photo: its own aspect, long side at most MASK_SIDE */
 export function maskSize(photoW: number, photoH: number): { w: number; h: number } {
@@ -42,13 +49,14 @@ export function channelOf(masks: Masks, channel: MaskChannel): Uint8ClampedArray
  * One brush segment from `from` (the previous pointer position; absent: a dab) to (x, y),
  * in mask px: every pixel within `radius` of the segment, full strength inside
  * radius × (1 − softness) and fading to 0 at the radius. A channel takes the larger of
- * its value and the brush; 'erase' lowers all three channels. The stored channels are
+ * its value and the brush; near and far set the hint where the brush is at least half strong;
+ * 'erase' lowers all three channels and clears the hint. The stored channels are
  * independent: where freeze is set it wins when drawn, whatever water and sky hold.
  * Returns the changed box [x0, y0, x1, y1) or null.
  */
 export function paint(
   masks: Masks,
-  channel: MaskChannel | 'erase',
+  channel: MaskChannel | DepthHint | 'erase',
   x: number,
   y: number,
   radius: number,
@@ -66,7 +74,8 @@ export function paint(
   const dy = y - fy
   const len2 = dx * dx + dy * dy
   const hard = radius * (1 - Math.min(1, Math.max(0, softness)))
-  const o = channel === 'erase' ? -1 : OFFSET[channel]
+  const hint = isHint(channel) ? HINT[channel] : 0
+  const o = channel === 'erase' || isHint(channel) ? -1 : OFFSET[channel]
   for (let py = y0; py < y1; py++)
     for (let px = x0; px < x1; px++) {
       // distance from the pixel centre to the segment
@@ -83,7 +92,10 @@ export function paint(
       const v = Math.round(a * 255)
       const i = (py * w + px) * 4
       if (o >= 0) data[i + o] = Math.max(data[i + o]!, v)
-      else for (let k = 0; k < 3; k++) data[i + k] = Math.min(data[i + k]!, 255 - v)
+      else {
+        if (v >= 128) data[i + 3] = hint || 255
+        if (!hint) for (let k = 0; k < 3; k++) data[i + k] = Math.min(data[i + k]!, 255 - v)
+      }
     }
   return [x0, y0, x1, y1]
 }
@@ -92,9 +104,21 @@ export function paint(
  * Put a region (0–255 a pixel at the masks' size, from `fillRegion`) into a channel: it
  * replaces the channel, or with `add` (shift-click) joins what is there.
  */
-export function fill(masks: Masks, channel: MaskChannel, region: ArrayLike<number>, add: boolean) {
-  const o = OFFSET[channel]
+export function fill(
+  masks: Masks,
+  channel: MaskChannel | DepthHint,
+  region: ArrayLike<number>,
+  add: boolean,
+) {
   const { data } = masks
+  if (isHint(channel)) {
+    const hint = HINT[channel]
+    for (let p = 0, i = 3; p < masks.w * masks.h; p++, i += 4)
+      if (region[p]! >= 128) data[i] = hint
+      else if (!add && data[i] === hint) data[i] = 255
+    return
+  }
+  const o = OFFSET[channel]
   for (let p = 0; p < masks.w * masks.h; p++) {
     const i = p * 4 + o
     data[i] = add ? Math.max(data[i]!, region[p]!) : region[p]!
@@ -124,15 +148,14 @@ export async function unpackMasks(dataUrl: string): Promise<Masks> {
   ctx.drawImage(bitmap, 0, 0)
   bitmap.close()
   const data = ctx.getImageData(0, 0, w, h).data
-  for (let i = 3; i < data.length; i += 4) data[i] = 255
+  for (let i = 3; i < data.length; i += 4) data[i] = hintOf(data[i]!)
   return { w, h, data }
 }
 
-/** the masks as a PNG data URL (browser only); alpha is written as 255 */
+/** the masks as a PNG data URL (browser only) */
 export async function packMasks(masks: Masks): Promise<string> {
   const { w, h } = masks
   const data = new Uint8ClampedArray(masks.data)
-  for (let i = 3; i < data.length; i += 4) data[i] = 255
   const c = canvas(w, h)
   const ctx = c.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
   ctx.putImageData(new ImageData(data, w, h), 0, 0)

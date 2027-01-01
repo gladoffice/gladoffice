@@ -3,7 +3,7 @@
 # @gladoffice/living-photo
 
 Living Photo: a still photo that moves in a seamless loop (water, clouds, glow, rays,
-sparkles, fog, a slow push), while the subject stays still. The data model, its cleaning,
+sparkles, fog, depth, a slow push), while the subject stays still. The data model, its cleaning,
 the plan, the WebGL1 runtime, its CPU reference, the analysis and the mask brush. Apache-2.0, no
 npm dependencies. On unless a build sets `GLADOFFICE_FEATURE_LIVING=off`.
 
@@ -28,6 +28,8 @@ npm dependencies. On unless a build sets `GLADOFFICE_FEATURE_LIVING=off`.
   (or 2D) canvas. Passes per frame: a bright pass and god rays at ¼ size, sparkles as
   `GL_POINTS` riding the water, the composite, the grade. The photo is uploaded once at
   long side ≤ 2048 and upsampled ×2 (Catmull-Rom, unsharp 0.35) when the output is larger.
+- `src/near-field.ts`: the depth layer's nearness from the horizon, the masks and the near/far
+  brush; self-contained too, and handed to the runtime.
 - `src/reference.ts`: the phase, the harmonics, the mask weights and the water and cloud
   displacement in TypeScript, the same formulas as the GLSL, and the sparkles' draw.
 
@@ -49,7 +51,7 @@ npm dependencies. On unless a build sets `GLADOFFICE_FEATURE_LIVING=off`.
 
 - `bun run --filter @gladoffice/living-photo test` and `… typecheck`.
 - `tests/clean.test.ts`, `tests/plan.test.ts`, `tests/reference.test.ts`,
-  `tests/runtime-source.test.ts`: pure (jsdom has no WebGL). The GL path is checked by eye
+  `tests/depth.test.ts`, `tests/runtime-source.test.ts`: pure (jsdom has no WebGL). The GL path is checked by eye
   in a Chromium harness (GPU, `--use-angle=gl`) and by the E2E
   `e2e/web/living-photo.spec.ts`.
 

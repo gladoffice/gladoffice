@@ -52,6 +52,9 @@ export const LIVING_K = {
   depthFloor: 0.04,
   /** push: the zoom at amount 1 and e = 1 (e = ½ − ½·cos 2πφ), the pull toward the sun */
   push: [0.15, 0.25],
+  /** depth: the sway at amount 1 and nearness 1 (of the shown width), the nearness at the horizon,
+   *  the fall-off outside a nearer thing (of the long side) */
+  depth: { shift: 0.03, far: 0.15, fall: 0.06 },
 } as const
 
 /** the loop's phase 0–1 `t` ms in: whole milliseconds wrap exactly at the period */

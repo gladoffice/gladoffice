@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { cleanLiving } from '../src/clean'
-import { DEFAULT_LAYERS, type LivingPhoto, MASK_MAX_BYTES } from '../src/types'
+import { DEFAULT_LAYERS, type LivingPhoto, MASK_MAX_BYTES, PRESETS } from '../src/types'
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
 
@@ -88,6 +88,15 @@ describe('cleanLiving', () => {
       horizon: 1,
       sun: [0, 1],
     })
+  })
+
+  it('depth is kept and clamped; no preset has it', () => {
+    const layers = (...list: unknown[]) => cleanLiving({ v: 1, seed: 1, layers: list })?.layers
+    expect(layers({ kind: 'depth', amount: 0.7 })).toEqual([{ kind: 'depth', amount: 0.7 }])
+    expect(layers({ kind: 'depth', amount: 9 }, { kind: 'depth', amount: 0 })).toEqual([
+      { kind: 'depth', amount: 1 },
+    ])
+    expect(Object.values(PRESETS).flat()).not.toContain('depth')
   })
 
   it('a mask that is not a PNG data URL or too large is dropped', () => {
