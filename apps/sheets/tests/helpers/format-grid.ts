@@ -27,6 +27,7 @@ import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { areasOf, areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { settleConditionalFormats } from '../../src/renderer/cf-settle'
+import { formulaPaste } from '../../src/renderer/shared-formula-journal'
 import type { UniverRuntime } from '../../src/renderer/univer-state'
 import type { liveWorkbook } from './live-workbook'
 import { sheetClipboard } from './sheet-clipboard'
@@ -178,6 +179,7 @@ export async function paste(live: Live, sheet: string, from: string, to: string)
   const injector = live.runtime.univer.__getInjector()
   const clipboard = sheetClipboard(injector, () => live.sheet(sheet).getSheet())
   addFormatPaste(live, clipboard)
+  clipboard.addClipboardHook!(formulaPaste(live.runtime))
   select(live, sheet, from)
   await clipboard.copy!()
   select(live, sheet, to)
