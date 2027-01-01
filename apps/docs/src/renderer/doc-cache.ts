@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { Node as PmNode } from '@tiptap/pm/model'
 
 /** Memoize an O(doc) derivation by PM doc reference (docs are immutable, so same ref ⇒ same content). */

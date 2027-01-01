@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** leading shift (styles.css --doc-lead-shift) and the anchored-picture counter-shift cascade */
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

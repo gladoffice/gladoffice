@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { MAX_CHART_SERIES } from '../src/chart'
 import { linesOver } from '../src/glad/chart-lines'

@@ -22,6 +22,6 @@ export function themeStyle(
   if (!entry) return undefined
   const xml = serializeXNode(entry)
   if (xml.includes('"phClr"') && !color) return undefined
-  const own = xml.replaceAll('val="phClr"', `val="${color}"`)
+  const own = xml.replaceAll('val="phClr"', () => `val="${color}"`)
   return (xmlParser.parse(ref === 'a:fillRef' ? `<fill>${own}</fill>` : own) as XNode[])[0]
 }
