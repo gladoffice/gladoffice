@@ -882,7 +882,9 @@ command line (pdf-agent.md).
 it in one step and undo brings it back`, `Remove hidden data opened from the ribbon shows its list,
 and says so when the file cannot be read now`, `Remove hidden data says why it refuses`, `Remove
 hidden data never replaces a change made since the list was read`, `a large file is cleaned in the
-PDFium worker, and Cancel closes the dialog`.
+PDFium worker, and Cancel closes the dialog`; in the browser, from the ribbon to the bytes of the
+  saved file (`e2e/web/pdf-hidden-data.spec.ts`): `Remove hidden data leaves none of it in the saved
+file`.
 - **Compress** (`compressDocument`) redraws each picture above the preset's resolution, measured
   along the picture's own sides, as a smaller JPEG. A picture with transparency and a 1-bit one (a
   black and white scan, a stencil that takes a colour) stay as they are, as does one whose JPEG
