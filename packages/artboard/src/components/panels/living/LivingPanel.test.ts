@@ -602,6 +602,32 @@ describe('the panel and the canvas tools', () => {
     editor.undo()
     expect(living()!.horizon).toBe(0.5)
   })
+
+  it('the keyboard places the sun, and the arrows move it and the horizon', async () => {
+    await openTools({ living: { ...sea(), horizon: 0.5 } })
+    const keydown = async (target: Element, key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      target.dispatchEvent(event)
+      await settled()
+      return event.defaultPrevented
+    }
+    expect(await keydown(document.querySelector('[data-living-place-sun="row"]')!, 'Enter')).toBe(
+      true,
+    )
+    expect([living()!.sun, session.tool]).toEqual([[0.5, 0.5], null])
+    const sun = document.querySelector<HTMLElement>('[data-living-sun]')!
+    expect([document.activeElement, sun.tabIndex]).toEqual([sun, 0])
+    await keydown(sun, 'ArrowUp')
+    await keydown(sun, 'ArrowRight')
+    expect(living()!.sun).toEqual([0.51, 0.49])
+    expect(sun.getAttribute('aria-valuetext')).toBe('51%, 49%')
+    const horizon = document.querySelector<HTMLElement>('[data-living-horizon]')!
+    expect(horizon.tabIndex).toBe(0)
+    await keydown(horizon, 'ArrowDown')
+    expect(living()!.horizon).toBe(0.51)
+    editor.undo()
+    expect(living()!.horizon).toBe(0.5)
+  })
 })
 
 describe('the entry points', () => {

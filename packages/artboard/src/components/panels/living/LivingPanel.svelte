@@ -266,6 +266,7 @@
           class="btn"
           data-living-place-sun="row"
           aria-pressed={session.tool === 'sun'}
+          onkeydown={(e) => el && void session.placeSun(e, el.id)}
           onclick={() => (session.tool = session.tool === 'sun' ? null : 'sun')}
           >{t('Place sun')}</button
         >
