@@ -7,20 +7,18 @@
   import { messageForError } from '../../file-kind'
   import { currentLang } from '../../i18n/runtime.svelte'
   import type { Change } from './job'
-  import { replaceAll } from './replace-all'
+  import { canUndo, noSteps, redone, stepped, undone, untyped, type Steps } from './steps'
   import { t } from './strings'
   import { latest, type TextWork } from './work'
 
   let { work }: { work: TextWork } = $props()
 
   const uid = $props.id()
-  let area: HTMLTextAreaElement
   let text = $state.raw('')
   let counts = $state.raw<TextCounts>()
   let said = $state('')
   let failure = $state('')
-  /** a button has changed the text, which a phone has no key to take back */
-  let changed = $state(false)
+  let steps = $state.raw(noSteps)
 
   const failed = (error: unknown) => (failure = t('failed', { error: messageForError(error) }))
   const count = latest(async (text: string) => {
@@ -53,18 +51,26 @@
       // typed in meanwhile: the answer is to another text
       if (text !== before) return
       if (after === before) said = t('noChange')
-      else {
-        replaceAll(area, after)
-        changed = true
-      }
+      else go(stepped(steps, before, after))
     } catch (error) {
       failed(error)
     }
   }
-  function undo() {
-    said = ''
-    area.focus()
-    document.execCommand('undo')
+  function go(next: Steps) {
+    said = failure = ''
+    steps = next
+    text = next.texts[next.at]!
+  }
+  /** the keys of undo and redo, where a button's change is next; elsewhere they are the browser's */
+  function keys(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || !untyped(steps, text)) return
+    const key = event.key.toLowerCase()
+    const again = key === 'y' || (key === 'z' && event.shiftKey)
+    if (!again && key !== 'z') return
+    const next = again ? redone(steps) : undone(steps, text)
+    if (next.at === steps.at) return
+    event.preventDefault()
+    go(next)
   }
   async function copy() {
     said = failure = ''
@@ -96,8 +102,12 @@
     <div class="above">
       <label for="{uid}-text">{t('text')}</label>
       <span class="tool-note" role="status">{said}</span>
-      <button type="button" class="tool-button quiet" disabled={!changed} onclick={undo} data-undo
-        ><Icon icon={Undo2} size={18} mirrors />{t('undo')}</button
+      <button
+        type="button"
+        class="tool-button quiet"
+        disabled={!canUndo(steps, text)}
+        onclick={() => go(undone(steps, text))}
+        data-undo><Icon icon={Undo2} size={18} mirrors />{t('undo')}</button
       >
       <button type="button" class="tool-button quiet" disabled={!text} onclick={copy} data-copy
         ><Icon icon={Copy} size={18} />{t('copy')}</button
@@ -109,8 +119,8 @@
       spellcheck="false"
       autocomplete="off"
       placeholder={t('textHint')}
-      bind:this={area}
       bind:value={text}
+      onkeydown={keys}
       oninput={() => (said = failure = '')}></textarea>
   </div>
   {#if failure}<p class="tool-failure" role="alert">{failure}</p>{/if}
