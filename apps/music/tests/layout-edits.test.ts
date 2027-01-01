@@ -4,7 +4,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { applyMusicOps, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { applyMusicOps, newScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import { layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
 
@@ -62,6 +62,7 @@ function someOp(doc: MusicDoc, random: () => number): Record<string, unknown> {
     () => ({
       op: 'setLyric',
       ...note,
+      ...(doc.lyrics ? {} : { lang: 'ar' }),
       text: pick(['سلام', 'بي', 'la', null]),
       syllabic: pick(['begin', 'middle', 'end', 'single']),
     }),
@@ -124,4 +125,33 @@ describe('an edited score is laid out as a score never laid out before', () => {
     },
     120_000,
   )
+
+  it('a bar is as wide as its words are drawn, when only the next bar changes how they join', () => {
+    const apply = (doc: MusicDoc, op: Record<string, unknown>) => {
+      const result = applyMusicOps(doc, [op])
+      if ('failure' in result) throw new Error(result.failure.error)
+      return result.doc
+    }
+    const word = (bar: number, note: number, text: string, syllabic: string) => ({
+      op: 'setLyric',
+      section: 'a',
+      track: 'melody',
+      bar,
+      note,
+      text,
+      syllabic,
+    })
+    let doc = newScore('words')
+    doc.sections[0]!.id = doc.form[0] = 'a'
+    for (const bar of [1, 2])
+      doc = apply(doc, { op: 'setBarNotes', section: 'a', bar, notes: 'C4/4 D4/4 E4/4 C4/4' })
+    doc = apply(doc, { ...word(1, 4, 'سلامسلامسلامب', 'begin'), lang: 'ar' })
+    doc = apply(doc, word(2, 1, 'بي', 'end'))
+    const width = (d: MusicDoc) => layoutScore(d, 1100, false)[0]!.spec.bars[0]!.width
+    const joined = width(doc)
+    const apart = apply(doc, word(2, 1, 'la', 'end'))
+    expect(apart.sections[0]!.bars[0]).toBe(doc.sections[0]!.bars[0])
+    expect(width(apart)).toBe(width(structuredClone(apart)))
+    expect(width(apart)).not.toBe(joined)
+  })
 })
