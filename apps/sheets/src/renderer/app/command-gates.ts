@@ -54,7 +54,7 @@ import {
   STRUCTURE_LOCK_COMMANDS,
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
-import { afterFullLoad, isTooLargeToLoad } from '../after-full-load'
+import { afterFullLoad, offerFullLoad } from '../after-full-load'
 import { holdsArrayResults } from '../held-formulas'
 import { commandLines, partedTable, tableMoveRefusal } from '../line-moves'
 import { t } from '../i18n/locale'
@@ -265,13 +265,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         // A silent footer note read as "filtering is broken" — raise an
         // explicit offer to fully load instead.
-        if (state.flags.preloadRunning || state.formulaMode) {
-          // formula-mode workbooks preload automatically at open — the
-          // gate only holds during that brief window
-          setMessage(t('appFullLoadRunning'))
-        } else {
-          chrome.openDialog({ kind: 'full-load', tooLarge: isTooLargeToLoad(state) })
-        }
+        offerFullLoad(state, (dialog) => chrome.openDialog(dialog), setMessage, false)
         return
       }
       const large =
@@ -289,7 +283,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       // sidecar-held formulas — those stay gated on formula mode.
       if (!isFilter && !isWholeInGrid(state, subUnitId ?? '')) {
         event.cancel = true
-        setMessage(t('appNeedFullLoadSort'))
+        offerFullLoad(state, (dialog) => chrome.openDialog(dialog), setMessage)
         return
       }
       const { unitId, range } = (event.params ?? {}) as { unitId?: string; range?: IRange }

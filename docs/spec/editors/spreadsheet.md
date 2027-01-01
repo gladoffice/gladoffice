@@ -1375,6 +1375,30 @@ typing, Ctrl+Enter and Replace All`.
 format it shows`, `Undo takes the format away, Redo brings it again`, `a format somebody chose is
 never replaced`, `Undo of a formula leaves the General chosen before it`, `Clear Formats lasts
 through a calculation, and Undo of it brings the format back`, `a file's own formula nobody edited stays as it is`.
+  - **Moving cells in a large workbook** (2027-01-01). Of a workbook over 50,000 cells
+    (`FORMULA_MODE_MAX_CELLS`) the grid has a part, without live formulas. Sort, a drag of cells,
+    Insert and Delete Cells, a move of rows, Text to Columns, Remove Duplicates and Subtotal need
+    all of it, so they offer Load all as Filter does (`offerFullLoad`), up to 250,000 cells
+    (`FULL_LOAD_MAX_CELLS`). Loaded, a workbook in which nothing computes (no formula in a cell, a
+    defined name, a conditional format or a validation) is one like a small one: `formulaMode`
+    turns on at the end of the load (`preload.ts`), and these commands, PivotTables and Goal Seek
+    work. One with formulas, or with a sheet deleted before the load, stays closed to them and
+    says so, without an offer to load where its formulas are known. The assistant meets the same
+    gates (`wholeGridFailure`) and is told how the person loads the workbook.
+    Load all puts cells that were cut and pasted before it where they stand, and when Undo brings
+    back rows or columns deleted before it, it runs once more, as the grid may not have had them.
+    Measured in Chromium on a development server (2027-01-01; a CSV of 5 columns, the limit lifted
+    for the two larger): 250,000, 500,000 and 1,000,000 cells load in 8.1, 5.2 and 10.8 s and sort
+    in 0.5, 0.5 and 1.3 s (on the screen after 1.0, 0.8 and 2.0 s); the renderer process has at
+    most about 0.8, 1.1 and 1.3 GB.
+    Acceptance (unit, `apps/sheets/tests/large-sort.test.ts`): `a large CSV is sorted after Load
+all, by numbers, dates and texts, and saved with its own fields`, `cells of a large CSV are dragged,
+inserted and deleted, and rows moved, after Load all`, `rows and columns deleted before Load all come
+back whole with Undo after it`, `a sort of a large CSV with a filter keeps every line whole`, `the
+assistant sorts a large CSV once it is loaded, and is told how before`, `a large workbook without
+formulas is sorted after Load all, saved and saved again`, `a large workbook with a formula is not
+sorted, and says why` (and `a name that computes`, `a rule that computes`), `Load all is not offered
+for a sort where formulas are known`.
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active
@@ -1389,8 +1413,8 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     hidden lines and merges do not keep the file from its save. After a cut to or from another
     sheet, and with a formula that fills several cells or reads cells the grid does not have
     (`SUM(A:A)`, `#N/A` on the screen), it writes nothing and says that the file is too large. The
-    commands that sort, drag or shift cells never reach this save: they are refused in every
-    workbook of over 50,000 cells (`FORMULA_MODE_MAX_CELLS`, `isWholeInGrid`). Acceptance (unit,
+    commands that sort, drag or shift cells never reach this save: they need the whole file in the
+    grid (Moving cells in a large workbook). Acceptance (unit,
     `apps/sheets/tests/large-csv-moves.test.ts`): `cells cut and pasted in a file too large to load
 in full keep their text`, `a filled area beside cells that were cut keeps its formats`, `a file too
 large to load in full is saved after widths, hidden lines and merges`, `cells cut to another sheet

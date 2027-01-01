@@ -7,6 +7,7 @@ import {
   cellValueBounds,
   loadVisibleRange,
   hasCellVisuals,
+  loadEntireWorkbook,
   queueSparklineInstall,
   RECALC_MAX_FAILURES,
   queueFormulaRecalc,
@@ -575,6 +576,14 @@ export function installJournalListener(deps: JournalListenerDeps) {
             mapProtectedRanges(ranges, [structuralOp]),
           ),
         )
+      if (
+        structuralOp.kind.startsWith('insert') &&
+        lineRecords.get(structuralOp)?.back?.isBeforeLoad
+      ) {
+        state.flags.loadAgain = true
+        state.flags.preloadComplete = false
+        loadEntireWorkbook(runtime, lazyWorkbookRef, setMessage)
+      }
       // The save keeps structuralOp beyond the lifetime of its Undo step.
       lineRecords.delete(structuralOp)
       if (pageBreakLayersRef.current.has(structuralSheetId)) {

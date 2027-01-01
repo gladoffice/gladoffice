@@ -34,6 +34,8 @@ export interface LineMove {
   /// anchors, chart references and the like by item: as they were, and as the move left them
   readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
   entries?: MovedEntries
+  /// Made before the workbook was loaded in full: an Undo lacks the rows not loaded then.
+  isBeforeLoad?: true
 }
 /// The records that a run of an operation writes, or, as an Undo, reads.
 interface LineRecords {

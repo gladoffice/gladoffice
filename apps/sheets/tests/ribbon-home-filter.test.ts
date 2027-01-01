@@ -56,6 +56,9 @@ function filterWorkbook(cells: Record<number, Record<number, { v: string | numbe
     openAdvancedFilter: () => {
       throw new Error('Unexpected dialog')
     },
+    openDialog: () => {
+      throw new Error('Unexpected dialog')
+    },
   }
   const ribbon = {
     univerRef: { current: runtime },

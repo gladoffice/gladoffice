@@ -164,6 +164,8 @@ export function fileFormulaAt(
   column: number,
   texts = state.formulaText,
 ): string | undefined {
+  // the grid asks for every cell it draws, and the finder below goes through all rows of a sort
+  if (![...texts.values()].some(({ size }) => size > 0)) return undefined
   const moved = hasMoved(state)
   const cell = moved
     ? fileCellFinder(state.editJournal, sheetId)(row, column)

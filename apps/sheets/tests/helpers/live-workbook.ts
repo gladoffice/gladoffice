@@ -26,6 +26,7 @@ import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import '@univerjs/sheets-table/lib/facade'
 import { createPlatform } from '@gladoffice/platform'
 import { vi } from 'vitest'
+import type { ChromeDialog } from '../../src/chrome/types'
 import { GRID_CONFIG } from '../../src/renderer/app-constants'
 import { lazyWorkbookOpener } from '../../src/renderer/app/open-lazy-workbook'
 import {
@@ -121,7 +122,9 @@ export async function liveWorkbook(
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
   const ref = <T>(current: T) => ({ current })
   const lazy = ref<LazyWorkbookState | null>(null)
-  const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
+  const dialogs: ChromeDialog[] = []
+  const openDialog = (dialog: ChromeDialog) => void dialogs.push(dialog)
+  const chrome = { openDialog, closeDialog() {}, dialog: null }
   const gates = {
     runtime,
     lazyWorkbookRef: lazy,
@@ -244,6 +247,7 @@ export async function liveWorkbook(
   return {
     runtime,
     messages,
+    dialogs,
     clipboard,
     settle,
     sheet,
