@@ -122,6 +122,18 @@ export function writeEditorDom(host: HTMLElement, el: TextElement): void {
       return div
     }),
   )
+  spaceEditorDom(host)
+}
+
+/** Each block's space before and after, as `laidParagraphs`: Enter and Backspace change which
+ *  block is the first and the last. */
+export function spaceEditorDom(host: HTMLElement): void {
+  for (const div of host.children as Iterable<HTMLElement>) {
+    if (!div.dataset.para) continue
+    const p = JSON.parse(div.dataset.para) as ParagraphProps
+    div.style.paddingTop = p.spaceBefore && div.previousSibling ? `${p.spaceBefore}px` : ''
+    div.style.paddingBottom = p.spaceAfter && div.nextSibling ? `${p.spaceAfter}px` : ''
+  }
 }
 
 const BLOCK = new Set([

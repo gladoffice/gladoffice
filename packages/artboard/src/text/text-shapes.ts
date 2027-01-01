@@ -23,8 +23,8 @@ import { runsLeft } from './keeps-text'
 import { cased } from './warp'
 import {
   firstFamily,
+  laidParagraphs,
   resolveStyle,
-  textParagraphs,
   verticalShift,
   type ResolvedRunStyle,
 } from './runs'
@@ -48,7 +48,7 @@ export async function laidLines(
   outline: Outliner,
 ): Promise<TextLine[] | null> {
   const el = fitted(box)
-  const paragraphs = textParagraphs(el)
+  const paragraphs = laidParagraphs(el)
   const runs = paragraphs.flatMap((p) => p.runs).map((r) => resolveStyle(el, r))
   if (
     (el.listStyle && el.listStyle !== 'none') ||
