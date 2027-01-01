@@ -115,7 +115,6 @@
     </div>
     <textarea
       id="{uid}-text"
-      dir="auto"
       spellcheck="false"
       autocomplete="off"
       placeholder={t('textHint')}
@@ -161,6 +160,8 @@
     text-align: end;
   }
   textarea {
+    /* each paragraph by its own letters, as dir="auto", with which Chrome takes 5 s for a megabyte */
+    unicode-bidi: plaintext;
     display: block;
     width: 100%;
     height: clamp(200px, 38vh, 420px);
