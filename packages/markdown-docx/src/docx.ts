@@ -271,8 +271,10 @@ function allocOrderedNumId(ctx: WalkContext, node: JSONContent, level: number): 
 
 function tableParagraphs(ctx: WalkContext, cell: JSONContent): TableParagraph[] {
   const paras: TableParagraph[] = []
+  const align: ParaFormat['align'] = cell.attrs?.align ?? undefined
   for (const child of cell.content ?? []) {
-    if (child.type === 'paragraph') paras.push(sided(ctx, runsFromInline(child.content)))
+    if (child.type === 'paragraph')
+      paras.push({ ...sided(ctx, runsFromInline(child.content)), ...(align ? { align } : {}) })
   }
   return paras.length > 0 ? paras : [{ runs: [] }]
 }

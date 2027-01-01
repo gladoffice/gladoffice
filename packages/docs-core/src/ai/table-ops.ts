@@ -200,7 +200,7 @@ function rowLeftEmpty(
   return -1
 }
 
-function cellsInRect(map: TableMap, rect: Rect): number[] {
+export function cellsInRect(map: TableMap, rect: Rect): number[] {
   const seen = new Set<number>()
   for (let row = rect.top; row < rect.bottom; row++) {
     for (let col = rect.left; col < rect.right; col++) {

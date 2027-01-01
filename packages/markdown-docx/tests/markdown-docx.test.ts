@@ -767,6 +767,17 @@ it('Markdown keeps the table header row in Word', async () => {
   expect(rows.map((row) => row.includes('<w:tblHeader'))).toEqual([true, false])
 })
 
+it('a Markdown table keeps the alignment of its columns in Word', async () => {
+  const xml = documentXml(await markdownToDocx('| Item | Cost |\n|---|---:|\n| Rent | 12 |'))
+  const cells = xml.match(/<w:tc>.*?<\/w:tc>/gs)!
+  expect(cells.map((cell) => /<w:jc w:val="(\w+)"/.exec(cell)?.[1])).toEqual([
+    undefined,
+    'right',
+    undefined,
+    'right',
+  ])
+})
+
 it('drops the empty Markdown heading when a table has no header', async () => {
   const md = await htmlToMarkdown('<table><tr><td>A</td><td>B</td></tr></table>')
   expect(md).toMatch(/\| +\| +\|/)

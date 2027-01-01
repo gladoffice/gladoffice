@@ -446,15 +446,17 @@ function responsivePageOp(
     )
   const page = doc.pages[pageIndex(doc, op.page)]!
   if (page.autoLayout) throw new OpError('this page is already laid out by auto layout')
-  const { page: next, drift } = convertPage(
-    { ...plain(page), height: page.height ?? doc.height },
-    doc.width,
-    storedMeasure,
-    { kind: 'site', rtl: isRtlDocument(doc) },
-  )
+  const {
+    page: next,
+    drift,
+    worst,
+  } = convertPage({ ...plain(page), height: page.height ?? doc.height }, doc.width, storedMeasure, {
+    kind: 'site',
+    rtl: isRtlDocument(doc),
+  })
   if (drift > 2)
     throw new OpError(
-      `this page cannot be laid out without moving its design (${Math.round(drift)} px): it stays as it is`,
+      `this page cannot be laid out without moving its design (element "${worst}" by ${Math.round(drift)} px): it stays as it is`,
     )
   commit(doc, page, next)
   return next

@@ -2,9 +2,11 @@
 // Modified by GladOffice.
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
+import { TableMap } from '@tiptap/pm/tables'
 import { findComposed } from '@gladoffice/platform/composed-text'
 import { liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
+import { cellsInRect, rectOf } from '../table-ops'
 import type { Target, Op, OpContext, SelRange } from '../ops'
 
 /** the changed-block highlight belongs to AI edits only */
@@ -18,6 +20,8 @@ export interface TopBlock {
   node: PmDocNode
   /** absolute range of the selected characters inside this block (partial selection); run-level ops stay inside it */
   clip?: SelRange
+  /** the cells of a table that target.cells names, by their place in the table */
+  cells?: Set<number>
 }
 
 export function topLevelBlocks(doc: PmDocNode): TopBlock[] {
@@ -47,6 +51,7 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
     } else if (target.nodeType === 'table') {
       if (b.node.type.name !== 'docTable') return false
     }
+    if (target.cells && b.node.type.name !== 'docTable') return false
     if (target.containsText) {
       const matchCase = target.matchCase !== false
       if (!findComposed(blockText(b.node), target.containsText, matchCase).length) return false
@@ -65,6 +70,11 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
         const clipTo = Math.min(scoped.to, contentTo)
         if (clipFrom > contentFrom || clipTo < contentTo) b.clip = { from: clipFrom, to: clipTo }
       }
+    }
+    // last: a table another condition leaves out may be too small for the range
+    if (target.cells) {
+      const map = TableMap.get(b.node)
+      b.cells = new Set(cellsInRect(map, rectOf(target.cells, map, 'target.cells')))
     }
     return true
   })
@@ -116,6 +126,8 @@ export function paragraphsIn(b: TopBlock, scoped: SelRange | null): ParagraphHit
   if (b.node.isTextblock) return [{ node: b.node, pos: b.pos }]
   const hits: ParagraphHit[] = []
   b.node.descendants((node, offset) => {
+    if (b.cells && /^docTable(?:Cell|Header)$/.test(node.type.name) && !b.cells.has(offset))
+      return false
     if (!PARAGRAPH_TYPES.has(node.type.name)) return true
     const pos = b.pos + 1 + offset
     const end = pos + node.nodeSize

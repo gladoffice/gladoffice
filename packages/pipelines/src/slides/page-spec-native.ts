@@ -107,6 +107,9 @@ const ALIASES: Record<string, string> = {
   data: 'categories and series',
   cells: 'rows',
   columnWidths: 'colWidths',
+  text: 'paragraphs: [{ runs: [{ text }] }]',
+  width: 'w',
+  height: 'h',
 }
 
 type Parsed<T> = { ok: true; el: T; warnings: string[] } | { ok: false; error: string }

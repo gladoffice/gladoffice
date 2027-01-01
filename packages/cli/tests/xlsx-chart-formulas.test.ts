@@ -120,6 +120,25 @@ describe('addChart over formulas', () => {
     expect(cached(chartXml(out))).toEqual([[10, -5]])
   })
 
+  it('addChart over formulas charts only the columns it names', async () => {
+    const out = await book(tempDir())
+    const chart = { op: 'addChart', chartType: 'doughnut', dataRange: 'A1:D3' }
+    const added = await apply(out, [
+      { op: 'setFormula', address: 'C3', formula: '=1/0' },
+      { ...chart, columns: ['A', 'D'] },
+      { ...chart, columns: ['A', 'B'] },
+    ])
+    expect(added.code).toBe(1)
+    expect(added.stdout).toContain('D3 holds the error')
+    const good = await apply(out, [
+      { op: 'setFormula', address: 'D3', formula: '=B3*2' },
+      { op: 'setFormula', address: 'C3', formula: '=1/0' },
+      { ...chart, columns: ['A', 'D'] },
+    ])
+    expect(good.code, good.stdout).toBe(0)
+    expect(cached(chartXml(out))).toEqual([[210, 80]])
+  })
+
   // each refusal names the cells, never plots 0, and the file on disk keeps its bytes
   it('a batch that moves rows before the chart is refused, naming the cells', async () => {
     const out = await book(tempDir())

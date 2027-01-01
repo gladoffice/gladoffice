@@ -127,7 +127,9 @@ const timing = {
   params: z
     .record(
       z.string(),
-      z.union([z.number().describe('ms, px, % or degrees by name, any'), z.string(), z.boolean()]),
+      z.union([z.number().describe('ms, px, % or degrees by name, any'), z.string(), z.boolean()], {
+        error: 'a number, a text or true|false (a list, as kf, is JSON text: "[{…}]")',
+      }),
     )
     .optional()
     .describe("the effect's own, replacing its others ({}: none; guide animation)"),
