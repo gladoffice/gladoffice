@@ -5,6 +5,7 @@
   import { entriesIn, mediaAddress } from '@gladoffice/site-content/files'
   import { listedFile, rowsOf } from '@gladoffice/site-content/list'
   import { inView } from '@gladoffice/ui/in-view'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import { Ellipsis, Search, Upload, X } from 'lucide'
@@ -67,6 +68,14 @@
     asked = asked === path ? undefined : path
   }
 
+  let grid = $state<HTMLElement>()
+  let aside = $state<HTMLElement>()
+  function close() {
+    if (aside?.contains(document.activeElement))
+      grid?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus()
+    asked = undefined
+  }
+
   async function upload(given: (File | undefined)[]) {
     if (working) return
     working = true
@@ -124,7 +133,7 @@
 
 <svelte:window
   onkeydown={(event) => {
-    if (event.key === 'Escape' && !event.defaultPrevented) asked = undefined
+    if (event.key === 'Escape' && !event.defaultPrevented) close()
   }}
 />
 
@@ -133,6 +142,7 @@
   class="media"
   class:chosen
   class:picker={onpick}
+  {@attach (node) => keepFocus(node)}
   onclick={(event) => event.target === event.currentTarget && (asked = undefined)}
   ondragover={(event) => event.dataTransfer?.types.includes('Files') && event.preventDefault()}
   ondrop={(event) => {
@@ -142,7 +152,7 @@
     void upload(given)
   }}
 >
-  <div class="grid">
+  <div class="grid" bind:this={grid}>
     <header>
       <h1 tabindex="-1">{media.label}</h1>
       <button
@@ -166,7 +176,9 @@
       </label>
       <p class="note">{t('dropHere')}</p>
     </div>
-    {#if !files.length}<p>{t('nothingFound')}</p>{/if}
+    <div role="status">
+      {#if !files.length}<p>{t('nothingFound')}</p>{/if}
+    </div>
     <ul data-content-media>
       {#each files.slice(0, drawn) as path (path)}
         <li>
@@ -186,7 +198,7 @@
     {/if}
   </div>
   {#if chosen}
-    <aside aria-label={nameOf(chosen)} data-content-chosen>
+    <aside bind:this={aside} aria-label={nameOf(chosen)} data-content-chosen>
       <div class="top">
         <h2>{nameOf(chosen)}</h2>
         <MenuButton
@@ -200,7 +212,7 @@
           class="button quiet icon"
           aria-label={t('close')}
           title={t('close')}
-          onclick={() => (asked = undefined)}><Icon icon={X} size={18} /></button
+          onclick={close}><Icon icon={X} size={18} /></button
         >
       </div>
       {#await large then source}

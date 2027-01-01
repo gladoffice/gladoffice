@@ -22,6 +22,7 @@
   } from '@gladoffice/site-content/list'
   import { isArticles, placesOf } from '@gladoffice/site-content/places'
   import { inView } from '@gladoffice/ui/in-view'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
@@ -307,7 +308,7 @@
   />
 {/snippet}
 
-<div class="list" bind:this={element}>
+<div class="list" bind:this={element} {@attach (node) => keepFocus(node)}>
   <header>
     <h1 tabindex="-1">{collection.label}</h1>
     {#if collection.may.create}
@@ -375,9 +376,14 @@
       </div>
     </div>
   {/if}
-  {#if reading && read < files.length}
-    <p class="visually-hidden" role="status">{t('reading', { done: read, total: files.length })}</p>
-  {/if}
+  <!-- there before its words, or they are not read -->
+  <p class="visually-hidden" role="status">
+    {#if reading && read < files.length}
+      {t('reading', { done: read, total: files.length })}
+    {:else if !shown.length && (entries.length || fresh.length)}
+      {t('nothingFound')}
+    {/if}
+  </p>
 
   {#if table && shown.length}
     <table data-content-list>

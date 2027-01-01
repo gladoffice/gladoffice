@@ -84,6 +84,28 @@ it('the panel closes by itself once all is said, but not while it is used', asyn
   void unmount(panel)
 })
 
+it('the step the article is at is marked and said, and not the whole panel again', async () => {
+  const { publishing } = follow([{ state: 'building' }, { state: 'live' }])
+  const panel = mount(Steps, {
+    target: document.body,
+    props: { publishing, address: undefined, onclose: () => {} },
+  })
+  flushSync()
+  const said = document.querySelector('[role="status"]')!
+  expect(said.querySelector('button, ol')).toBeNull()
+  await vi.advanceTimersByTimeAsync(3000)
+  flushSync()
+  const now = document.querySelector('[aria-current="step"]')!
+  expect(said.textContent!.trim()).toBe(now.textContent!.trim())
+  const building = said.textContent
+  await vi.advanceTimersByTimeAsync(10_000)
+  flushSync()
+  expect(said.isConnected).toBe(true)
+  expect(said.textContent).not.toBe(building)
+  expect(document.querySelector('[aria-current="step"]')).toBeNull()
+  void unmount(panel)
+})
+
 it('two texts differ in their words, or in whole blocks', () => {
   const block = (text: string, type = 'paragraph') => ({ type, content: [{ type: 'text', text }] })
   const doc = (...content: object[]) => ({ type: 'doc', content })
