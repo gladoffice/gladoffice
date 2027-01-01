@@ -61,10 +61,11 @@
           "src": ["docs/spec/desktop.md › What the app carries, Web-only features"]
         },
         {
-          "text": "The image editor’s **Smart Denoise** and speech recognition (**Transcribe speech…**, **Dictate**) do download their model from GladOffice’s site, the first time you use them. For text recognition and speech recognition, the app offers a larger model that makes fewer mistakes, on a computer with enough free memory. The tool shows its size and downloads nothing until you agree; you can remove it again in Settings.",
+          "text": "The image editor’s **Smart Denoise** and speech recognition (**Transcribe speech…**, **Dictate**) do download their model from GladOffice’s site, the first time you use them, and so does translating a document without an AI provider. For text recognition and speech recognition, the app offers a larger model that makes fewer mistakes, on a computer with enough free memory. The tool shows its size and downloads nothing until you agree; you can remove it again in Settings.",
           "src": [
             "docs/spec/desktop.md › What the app carries (Two models on first use), Larger AI models",
             "docs/spec/stt.md › Models",
+            "docs/spec/translate-offline.md › Files",
             "packages/cutout/src/larger.ts LARGER_MODELS"
           ]
         },
@@ -73,7 +74,7 @@
           "src": ["docs/spec/desktop.md › What the app carries (No service worker)"]
         },
         {
-          "text": "In **Settings**, **Offline use** downloads templates, pictures and fonts ahead of time. **Work fully offline (no network)** stops every request to the internet, update checks included.",
+          "text": "In **Settings**, **Offline use** downloads templates, pictures and fonts ahead of time. The smaller choice, Essentials, leaves out the large pictures; without a connection, small versions stand in for them. **Work fully offline (no network)** stops every request to the internet, update checks included.",
           "src": [
             "docs/spec/desktop.md › Offline mode",
             "apps/web/src/settings/locales/en.ts settingsOffline, settingsOfflineNoNetwork"

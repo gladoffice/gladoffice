@@ -170,8 +170,9 @@
     {
       "glyph": "languages",
       "title": "Translate a whole PDF",
-      "text": "With your own AI provider connected, Review › **Translate document…** writes the text in another language into the same places, in a new copy or in the open file. The dialog lists what it had to leave as it was. The text goes to your provider.",
+      "text": "Review › **Translate document…** writes the text in another language into the same places, in a new copy or in the open file. The dialog lists what it had to leave as it was. **Translate with** AI sends the text to your own provider; with **This device**, or when you have no provider, it stays on your computer. [Setting up AI](guides/ai) lists the languages your device can translate.",
       "src": [
+        "docs/spec/translate-offline.md › What the user does",
         "docs/spec/translate-document.md › PDFs",
         "apps/pdf/src/locales/en.ts ribbon.review.translateDocument"
       ]

@@ -56,7 +56,9 @@ function structureDiffs(
 // Pages whose English gained items that every translation owes to Dot: the items each array is
 // short by, and nothing else. The list only shrinks: a translation that catches up fails the test
 // until its entry goes.
-const ENGLISH_AHEAD: Record<string, Record<string, number>> = {}
+const ENGLISH_AHEAD: Record<string, Record<string, number>> = {
+  'guides/ai': { 'sections[6].list': 1 },
+}
 
 describe('help content', () => {
   it("a translated page has the English page's number of sections, list items, steps and questions", () => {

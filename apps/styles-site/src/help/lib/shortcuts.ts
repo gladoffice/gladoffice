@@ -32,6 +32,8 @@ export const GUIDE_ORDER = [
   'privacy',
   'office-files',
   'publish-website',
+  'website-content',
+  'tools',
   'shortcuts',
   'troubleshooting',
   'desktop',

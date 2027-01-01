@@ -2,7 +2,7 @@
 
 # GladOffice: handover
 
-Updated 2026-12-31. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
+Updated 2027-01-01. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
 `TODO.md` (open work and owner decisions). This file holds what the code cannot tell
 you: the state, the owner's decisions and the reasons behind the larger subsystems.
 
@@ -19,11 +19,13 @@ files. The same program is the web app and PWA at <https://gladoffice.com>, the 
 Linux, Windows and macOS, and, for its cores, the `gladoffice` command line and MCP server.
 
 Beyond editing files: a website is published to the user's own Cloudflare account or GitHub
-repository, signed in or with a token, and its articles are edited there afterwards
-(`docs/spec/publish-site.md`, `publish-sign-in.md`, `site-content.md`); it also exports as an Astro or
-Hugo project. Docs, Slides, Sheets and PDF check accessibility, and Docs, Slides and Design write
-tagged PDF (`document-accessibility.md`). A deck can be recorded as a talk
-(`editors/design-slide-tools.md`), a photo made to move as a Living Photo (`living-photo.md`), and the
+repository, signed in or with a token (`docs/spec/publish-site.md`, `publish-sign-in.md`); it also exports as an
+Astro or Hugo project. Website content edits the articles of such a website, or of one made elsewhere
+from Markdown files on GitHub, and makes articles of Word, HTML and Markdown files (`site-content.md`).
+The Tools page has Batch convert and seven small tools: calculator, QR code, time zones, timer, dates
+and holidays, units and text (`tools.md`, `holidays.md`).
+Docs, Slides, Sheets and PDF check accessibility, and Docs, Slides and Design write
+tagged PDF (`document-accessibility.md`). A deck can be recorded as a talk (`editors/design-slide-tools.md`), a photo made to move as a Living Photo (`living-photo.md`), and the
 desktop app offers larger AI models to download (`desktop.md`).
 
 - **Repository.** Public at <https://github.com/gladoffice/gladoffice> since 2026-12-19, from a
@@ -117,13 +119,13 @@ receipts or reservations. One run is one undo group; "Undo run" works while the 
 is the latest change, otherwise the user undoes in order with the editor's Undo.
 AI output in another tab is just a new unsaved tab. Browser
 tests use a mocked provider; a real one is tried by hand before a release. Three features ask the
-provider outside a conversation: Translate document (`docs/spec/translate-document.md`), Generate
-a picture and Generative fill (`docs/spec/generated-pictures.md`).
+provider outside a conversation: Translate document (`docs/spec/translate-document.md`), which can also
+run on the device, Generate a picture and Generative fill (`docs/spec/generated-pictures.md`).
 
 What runs on the device needs no provider: text recognition (`packages/ocr`), background removal,
-fill, upscaling and denoising (`packages/cutout`), speech (`packages/tts`) and speech to text
-(`packages/stt`). Their models are not in git: packs pin them (`packs.json`), our own site serves
-them, and `packages/heavy-files` downloads and keeps them.
+fill, upscaling and denoising (`packages/cutout`), speech (`packages/tts`), speech to text
+(`packages/stt`) and translation of whole documents (`packages/translate`). Their models are not
+in git: packs pin them (`packs.json`), our own site serves them, and `packages/heavy-files` downloads and keeps them.
 
 ### 3.3 PDF
 

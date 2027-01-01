@@ -126,9 +126,10 @@
     {
       "glyph": "shield-check",
       "title": "Scripts stay switched off",
-      "text": "A script at the top of an SVG file is kept with the drawing but never runs in the editor, and saving or exporting says so. **View › Run script preview** plays the drawing with its script in a dialog. The preview, like Preview original animation, comes from a separate GladOffice site: it cannot reach the editor's page or the network, and loads pictures and fonts only from inside the file. Event handlers and scripts elsewhere in a drawing are removed when it opens, and the editor says so.",
+      "text": "A script at the top of an SVG file is kept with the drawing but never runs in the editor, and saving or exporting says so. **View › Run script preview** plays the drawing with its script in a dialog. The preview, like Preview original animation, comes from a separate GladOffice site: it cannot reach the editor's page or the network, and loads pictures and fonts only from inside the file. **View › Record script as animation** runs the script there once and turns what moves into layers with keyframes, so the drawing moves without a script; movement that never repeats keeps its first 10 seconds. Event handlers and scripts elsewhere in a drawing are removed when it opens, and the editor says so.",
       "src": [
         "docs/spec/svg-editor.md › Shell (import allowlist, <script> at the top level, Run script preview)",
+        "docs/spec/svg-record.md",
         "docs/spec/architecture.md › Outside content (The content origin: svg-run and lottie pages, connect-src 'none', data: and blob: only)",
         "apps/svg/src/i18n/en.ts menu.view.runScriptPreview io.svg.scriptSaved",
         "apps/svg/src/io/svg-import-safety.test.ts",
