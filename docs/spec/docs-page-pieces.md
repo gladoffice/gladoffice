@@ -198,8 +198,28 @@ words on one page 10; then 80 to 100 for point 6. What the second look adds:
   keep them together.
 - `save-plan.ts` has 997 of its 1,000 lines: part of it moves to a file of its own first.
 
-The order for whoever builds it: 1 to 5 in one change; then 6. Tests to begin with: `a paragraph with a text box that is only opened and saved keeps its
-bytes`, `an edit of the words keeps the box, its anchor, its wrap and its text`, `Enter before the words
+**A third look on 2027-01-01, with a smaller model, and not built:** about 340 lines where 250 were
+given. The model is the atom that was not taken above. The engine already reads a drawing it cannot
+show as a run among the words (`docInlineImage`, `data-unseen-drawing`), and saving, the merge of
+edited words, tracked changes, Enter, copy and settling already carry it. So points 2 to 4 are nearly
+free, one paragraph stays one block with its `docxIndex`, and the run only has to be given its text box
+to draw. What it costs instead is the second place for `textboxes`.
+
+- Written and tried: the engine's reading, 50 lines (57 added, 10 removed; commit `6b9f8b6d2c`, branch
+  `beta/docs-newsletter2-try-0101`; no test of its own yet). Counted from reading the code: drawing and editing the box in the
+  line 85, saving a changed box 25, the readers (find, export, accessibility, comparison, revisions)
+  30, the shape tab, resizing, dragging, wrapping and arranging 55, and point 6 90.
+- The reading was run on 103 of the same 107 files. It takes paragraphs with one box that is placed
+  from its paragraph alone: 47 paragraphs in 43 files. In 21 the box stands over or behind the text, in
+  25 text runs beside it, and in one it is a top-and-bottom box: the one of `31-newsletter-layout.docx`.
+  122 paragraphs stay locked: several boxes, a group, or a box placed from the page.
+- So point 6 changes the pages of no other file there. The gain of the rest is that the words of those
+  47 paragraphs can be edited. They are two changes to decide on apart: the words, about 250 lines;
+  then the page, about 90.
+
+If it is built, take this model and not the two nodes. The order for whoever builds it: the words in
+one change; then 6. Tests to begin with: `a paragraph with a text box that is only opened and saved
+keeps its bytes`, `an edit of the words keeps the box, its anchor, its wrap and its text`, `Enter before the words
 keeps the box once`, `a box deleted with Track Changes on is a tracked run`, `the box that has no room
 begins the next column, and the lines above it stay` (31 gives 2 pages).
 
