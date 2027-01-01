@@ -383,6 +383,11 @@ third-party asset. They are copied unchanged, byte for byte, as
 picture in `assets/manifest.json` with its generator and prompt. Source: the delivery, checked
 against its SHA256SUMS; its rows, measured here, are in the stimuli manifest.
 
+Four pictures of the wedding film g44041 (2027-01-01) are smaller WebP files of pictures the
+library already had, so that the film keeps under its size limit: `img2-g44041-olive-grove`,
+`-garden-arch`, `-ribbon-and-rings` and `-courtyard-table`. Each keeps its source's author,
+prompt and licence (CC0-1.0) and names it as `derivedFrom` in `assets/manifest.json`.
+
 ### Typical pictures (image library)
 
 The 492 typical pictures of Dot's package PX1 (2026-11-18; `packages/templates/IMAGES.md`,
