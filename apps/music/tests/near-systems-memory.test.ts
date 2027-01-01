@@ -37,10 +37,13 @@ it('an edit of a long score does not keep the layout it was drawn from', async (
   vi.stubGlobal(
     'IntersectionObserver',
     class {
-      constructor(private callback: unknown) {
+      constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {
         watching.add(callback)
       }
-      observe() {}
+      // every system is near, so all are drawn
+      observe() {
+        this.callback([{ isIntersecting: true }])
+      }
       disconnect() {
         watching.delete(this.callback)
       }
