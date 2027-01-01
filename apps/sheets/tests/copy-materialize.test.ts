@@ -24,7 +24,8 @@ function harness(opts: {
   date1904?: boolean
 }) {
   const messages: string[] = []
-  const clipboard = { copy: vi.fn().mockResolvedValue(true), cut: vi.fn() }
+  const copyContentCache = () => ({ getLastCopyId: () => null })
+  const clipboard = { copy: vi.fn().mockResolvedValue(true), cut: vi.fn(), copyContentCache }
   const worksheet = { getSheetId: () => 's1' }
   const selection = {
     getRow: () => opts.selection.row,
