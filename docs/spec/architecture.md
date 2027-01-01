@@ -2159,7 +2159,7 @@ one` (`e2e/web/template-card-shapes.spec.ts`).
     thumbnails (desktop.md, Offline mode), which the build writes from
     `assets/img/offline-thumb/` to `thumb/` there once `GLADOFFICE_IMAGES_URL` lists it, as the
     release and the apps do since 2027-01-01 (19,678 files with `_headers`, so the next 322
-    thumbnails fill it)
+    thumbnails fill it). A build without picture sites leaves them out of `img/`
     (`writes the offline thumbnails to their own site, once the build lists it`,
     `apps/web/tests/picture-site.test.ts`; `an offline thumbnail is checked on its own site, once
 the build lists it`, `tools/tests/check-web-build-packs.test.mjs`). Style pictures follow the same rule (2026-11-22; until then their names

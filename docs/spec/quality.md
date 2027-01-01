@@ -2287,7 +2287,9 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
    - `template-site`: the Presentation catalogue and its first template, public and
      `no-cache`.
    - `picture-sites`: one picture of each picture site, found through the templates
-     (`img<N>-` names are on site N), public, `nosniff`, an image type.
+     (`img<N>-` names are on site N), and one offline thumbnail of `img3`, which no template
+     names, from `packs.json`; public, `nosniff`, an image type
+     (`tools/tests/smoke-deploy.test.mjs`).
    - `converter`: `convert/manifest.json`, each module's `parts.json`, its first wasm
      and data pieces (immutable) and `runner.html`, `runner.js`, `soffice.js`.
    - `app-loads`: Home shows and the service worker becomes ready, with no CSP

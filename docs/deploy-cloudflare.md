@@ -177,7 +177,9 @@ offline mode takes (docs/spec/desktop.md, Offline mode); no web page asks for on
 in this order, so that nothing is missing in between:
 
 1. Upload the pack `img-20270101offline-01.tar` to the assets repository before the commit that
-   pins it is pushed: a build stops at a pinned pack that it cannot fetch.
+   pins it is pushed: a build stops at a pinned pack that it cannot fetch. The pack was made for
+   the templates pack of 2027-01-01, whose pin must be joined before this one or with it: with
+   the templates before it, six pictures have no thumbnail and 421 thumbnails are not used.
 2. Create the project and its domain (1 and 3 below) before the first tag whose
    `release-web.yml` names it. Without the project the deploy stops at `img3`, before the
    template site and the main site change; create it and run the failed job again. Until the
