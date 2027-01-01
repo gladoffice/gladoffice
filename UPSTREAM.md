@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1471          |
 | pptx-ops     | `6f20ab6380`    | 115           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3874          |
+| xlsx-gateway | `6f20ab6380`    | 3894          |
 | xlsx-engine  | `6f20ab6380`    | 7677          |
 | docx-engine  | `6f20ab6380`    | 4759          |
 
@@ -472,6 +472,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`: the area a PivotTable reads goes with rows inserted in it, where upstream
   refuses the save (`movePivotSources` in `src/glad/save-parts.ts`, `src/glad/pivot-sources.ts`). Test:
   `tests/structural-pivot-source.test.ts`, where upstream expects the refusal.
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot.ts`: the PivotTables a save deletes go first, in a
+  save of their own (`src/glad/pivot-remove.ts`). `src/gateway/xlsx-slicer.ts`: the frame of a slicer is
+  found by its name as the file writes it (`R&amp;D`). Tests: `tests/pivot-remove.test.ts`,
+  `packages/cli/tests/xlsx-trial-ops.test.ts`.
 - `src/gateway/xlsx-gateway.ts`: a table of a copied sheet that grew is found by the name the copy
   gave it (`copiedTableNames`); tests: apps/sheets/tests/table-growth.test.ts (`typing on a duplicate
 grows only its table`).

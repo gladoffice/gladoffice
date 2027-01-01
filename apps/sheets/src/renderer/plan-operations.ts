@@ -435,7 +435,10 @@ export function proposeOperations(
         }
         if (operation.op === 'delete_pivot') {
           if (!state.flags.preloadComplete)
-            return { ok: false, error: 'delete_pivot: the workbook is still loading — retry shortly.' }
+            return {
+              ok: false,
+              error: 'delete_pivot: the workbook is still loading — retry shortly.',
+            }
           const pivot = pivotToDelete(state, operation)
           if ('error' in pivot) return { ok: false, error: pivot.error }
           continue
