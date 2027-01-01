@@ -82,7 +82,9 @@ it('Remove hidden data opened from the ribbon shows its list, and says so when t
   const parts = [Dialogs, Busy].map((part) => mount(part, { target: document.body }));
   const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
   const openings = () =>
-    showModal.mock.contexts.filter((card) => card.dataset.testid === 'hidden-data-dialog').length;
+    (showModal.mock.contexts as HTMLElement[]).filter(
+      ({ dataset }) => dataset.testid === 'hidden-data-dialog',
+    ).length;
   const ask = () => flushSync(() => uiStore.getState().openDialog('hiddenData'));
   ask();
   await waitFor(() => expect(removeButton()).toBeEnabled());
