@@ -27,6 +27,7 @@ import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { inSlices } from '@gladoffice/platform/slices'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import type { SoundOutputError } from '@gladoffice/platform/sound-output'
 import { soundOutputText } from '@gladoffice/ui/sound-output'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
@@ -105,6 +106,8 @@ export class AudioController {
   #audition = new Player()
   /** what the line says of a missing sound output, until the next Play */
   #unheard = ''
+  /** counts the sounds asked for, the document's and the previews' */
+  #asked = 0
   #recording: Recording | undefined
   /** aborted when the editor closes: a microphone request still pending then never records */
   #closed = new AbortController()
@@ -134,12 +137,13 @@ export class AudioController {
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
     // the sound ended where it was to stop, in front or behind (the playhead may rest there)
     this.player.onEnded = () => this.#ended(this.#playEnd)
-    this.player.onSilent = this.#audition.onSilent = (error) => {
-      this.pause()
-      void soundOutputText(error, this.lang).then((text) => {
-        if (!this.playing) this.message = this.#unheard = text
-      })
-    }
+  }
+
+  /** says that sound `asked` had no output, unless another was asked for since */
+  #sayUnheard(error: SoundOutputError, asked: number): void {
+    void soundOutputText(error, this.lang).then((text) => {
+      if (asked === this.#asked) this.message = this.#unheard = text
+    })
   }
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
@@ -487,7 +491,10 @@ export class AudioController {
   /** a built-in sound effect, rendered at the document's rate, played once on its own */
   async previewSound(id: SfxId): Promise<void> {
     const { sfxSamples } = await import('@gladoffice/music-core/sfx')
-    this.#audition.play([await sfxSamples(id, this.rate)], this.rate, 0)
+    const samples = await sfxSamples(id, this.rate)
+    const asked = ++this.#asked
+    this.#audition.onSilent = (error) => this.#sayUnheard(error, asked)
+    this.#audition.play([samples], this.rate, 0)
   }
 
   /**
@@ -693,6 +700,11 @@ export class AudioController {
     this.pending = undefined
     if (this.#unheard && this.message === this.#unheard) this.message = ''
     this.#playEnd = until !== undefined && until > from ? until : (channels[0]?.length ?? 0)
+    const asked = ++this.#asked
+    this.player.onSilent = (error) => {
+      this.pause()
+      this.#sayUnheard(error, asked)
+    }
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
     this.#heard = { channels, tracks: this.doc.tracks, loop, start, until }

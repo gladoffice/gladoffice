@@ -9,6 +9,7 @@ import { workspace } from './fake-shell.svelte'
 import { FakePlayer } from './fake-player.svelte'
 import { composerName, loadComposerNames } from '@gladoffice/music-library/composers'
 import { LibraryFiles } from '@gladoffice/music-library/files'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 
 vi.mock('../../src/lib/workspace.svelte', async () => {
   const { workspace } = await import('./fake-shell.svelte')
@@ -194,6 +195,26 @@ it('Home music Play toggles to Stop, plays one piece at a time and stops when Ho
   await unmount(component!)
   component = undefined
   expect(player.disposed).toBe(true)
+})
+
+it('Home music says what to connect when no sound output opens, until the next Play', async () => {
+  const player = new FakePlayer()
+  const target = show({ loadPlayer: async () => player })
+  await vi.waitFor(() => expect(items(target)).toHaveLength(10))
+  const play = items(target)[0]!.querySelector('.home-music-play')!
+  await fireEvent.click(play)
+  await vi.waitFor(() => expect(player.status).toBe('playing'))
+  const alert = () => within(target).queryByRole('alert')
+  expect(alert()).toBeNull()
+  // as PreviewPlayer ends a piece that no output opened for
+  player.status = 'idle'
+  player.error = new SoundOutputError()
+  await vi.waitFor(() =>
+    expect(alert()?.textContent).toMatch(/^The browser could not open a sound output/),
+  )
+  player.error = null
+  flushSync()
+  expect(alert()).toBeNull()
 })
 
 it('a Home music item is a link to its piece that opens it on a plain click only', async () => {

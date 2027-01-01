@@ -8,7 +8,9 @@ import {
   serializeText,
   type MusicDoc,
 } from '@gladoffice/music-core'
+import { SoundOutputError } from '@gladoffice/platform/sound-output'
 import { Player } from '../src/player.svelte'
+import { playFailed } from '../src/strings'
 import type { RenderRequest, WorkerRequest } from '../src/render-worker'
 
 class RenderWorker extends EventTarget {
@@ -300,6 +302,17 @@ describe('music player cancellation', () => {
     resume = async () => {}
     await subject.play()
     expect(starts).toHaveBeenCalled()
+  })
+
+  it("a failed Play's late words are dropped once another Play was pressed", async () => {
+    const subject = player()
+    const say = vi.fn()
+    const failed = playFailed(new SoundOutputError(), 'en', subject, say)
+    void subject.play()
+    await failed
+    expect(say).not.toHaveBeenCalled()
+    await playFailed(new SoundOutputError(), 'en', subject, say)
+    expect(say.mock.lastCall![0].text).toContain('Connect speakers')
   })
 
   it('a paused Play says nothing of a sound output that never opened', async () => {

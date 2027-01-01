@@ -2261,7 +2261,10 @@ placeholder's box without its own styles` (`apps/web/tests/components/home-music
     One piece plays at a time: another item's Play switches to it. While loading the button
     shows a spinner, while playing a Stop square; pressing it again stops. Leaving Home (a
     tab in front, the strip hidden or unmounted) stops it. Its accessible name and tooltip
-    are "Play {name}" or "Stop {name}".
+    are "Play {name}" or "Stop {name}". When no sound output opens within 5 s
+    (music/editor.md, Transport), the piece stops and a line under the strip says to connect
+    speakers or headphones, until the next Play; its code and words load on that failure only
+    (`Home music says what to connect when no sound output opens, until the next Play`).
   - **Open.** The rest of the item is a link to the piece's address `#/new/music?piece=<id>`
     (New links). A plain primary click opens a copy of the piece in a new music tab, as the
     library's Open does; a modified click is the browser's (a new tab at that address, which
