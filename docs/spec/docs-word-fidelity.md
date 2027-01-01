@@ -1324,6 +1324,16 @@ own w:ind, without the level ladder`
   a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
   3 px taller together, and the last body line moved to a second page. Shrink-only, like
   the strip base.
+- **Lines.** A line or straight connector of a header or footer is drawn from its VML form, which
+  Word writes beside the newer one too, with its colour, width, dashes and arrowheads
+  (`hfVmlLine`). Test: `a line of a header is drawn from its ends, a connector from its box` in
+  `packages/docx-engine/tests/hf-images.test.ts`.
+- **Shapes without words.** Rectangles, round ones, ellipses, lines and freeforms of a header or
+  footer, alone or in groups, are drawn as one picture (`glad/hf-shape-drawing.ts`), in their own
+  colours or the theme's; a single one Word also wrote as VML is drawn from that, with its gradient
+  and arrowheads. A drawing with any other shape in it is left out whole. Not yet: other presets,
+  gradients (one average colour), dashes, shadows. Test, in the same file:
+  `plain shapes in a group of a header are one picture, in the colours of the theme`.
 - **A picture beside the column pushes nothing.** A header's floating picture with text around it
   pushes the body below its bottom, but not one that stands wholly beside the text column:
   `fdo78420`'s tall "Press Release" in the right margin leaves the body at the top margin. Test:

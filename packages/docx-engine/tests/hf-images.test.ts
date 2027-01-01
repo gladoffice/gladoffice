@@ -634,6 +634,80 @@ describe('header/footer VML shapes and watermarks', () => {
     expect(svg).toContain('stroke-width="2.6666666666666665"')
   })
 
+  it('plain shapes in a group of a header are one picture, in the colours of the theme', async () => {
+    const shape = (prst: string, xfrm: string, size: string, paint: string) =>
+      `<wps:wsp><wps:spPr><a:xfrm${xfrm}><a:off x="95250" y="0"/><a:ext ${size}/></a:xfrm>` +
+      `<a:prstGeom prst="${prst}"/>${paint}</wps:spPr></wps:wsp>`
+    const group = (shapes: string) =>
+      '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' +
+      ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"' +
+      ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"' +
+      ' xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"' +
+      ' xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
+      '<w:p><w:r><w:drawing><wp:anchor behindDoc="1"><wp:positionH relativeFrom="page">' +
+      '<wp:posOffset>952500</wp:posOffset></wp:positionH><wp:extent cx="1905000" cy="952500"/>' +
+      '<a:graphic><a:graphicData uri="group"><wpg:wgp><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/>' +
+      '<a:ext cx="1905000" cy="952500"/><a:chOff x="0" y="0"/><a:chExt cx="952500" cy="952500"/>' +
+      `</a:xfrm></wpg:grpSpPr>${shapes}</wpg:wgp></a:graphicData></a:graphic></wp:anchor>` +
+      '</w:drawing></w:r></w:p></w:hdr>'
+    const imagesOf = async (shapes: string) =>
+      (await parseDocx(await buildHeaderLogoDocx(group(shapes)))).headerImages ?? []
+    const band = shape(
+      'rect',
+      '',
+      'cx="476250" cy="95250"',
+      '<a:solidFill><a:schemeClr val="accent1"><a:alpha val="40000"/></a:schemeClr></a:solidFill>',
+    )
+    const rule = shape(
+      'line',
+      ' flipH="1"',
+      'cx="0" cy="952500"',
+      '<a:ln w="38100"><a:solidFill><a:srgbClr val="00B050"/></a:solidFill></a:ln>',
+    )
+    const [image, ...more] = await imagesOf(band + rule)
+    expect(more).toEqual([])
+    // the room of the 4 px line is around the drawing on every side
+    expect(image).toMatchObject({ floating: true, behind: true, widthPx: 204, posXPx: 98 })
+    const svg = decodeURIComponent(image!.dataUrl)
+    expect(svg).toContain('viewBox="-2 -2 204 104"')
+    expect(svg).toMatch(
+      /translate\(20 0\)"><path d="M0 0H100V10H0Z" fill="#\w{6}" fill-opacity="0.4"/,
+    )
+    expect(svg).toContain('d="M0 0L0 100" fill="none" stroke="#00B050" stroke-width="4"')
+    expect(await imagesOf(band + shape('cloud', '', 'cx="95250" cy="95250"', ''))).toEqual([])
+  })
+
+  it('a line of a header is drawn from its ends, a connector from its box', async () => {
+    const lineOf = async (shape: string) => {
+      const doc = await parseDocx(
+        await buildHeaderLogoDocx(
+          '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' +
+            ' xmlns:v="urn:schemas-microsoft-com:vml">' +
+            `<w:p><w:r><w:pict>${shape}</w:pict></w:r></w:p></w:hdr>`,
+        ),
+      )
+      const images = doc.headerImages ?? []
+      expect(images).toHaveLength(1)
+      const { dataUrl, ...place } = images[0]!
+      expect(decodeURIComponent(dataUrl)).toMatch(/stroke="#00b0f0"/i)
+      return place
+    }
+    const line = await lineOf(
+      '<v:line style="position:absolute;z-index:-5;mso-position-horizontal-relative:page"' +
+        ' from="-24pt,12pt" to="576pt,12pt" strokecolor="#00b0f0"/>',
+    )
+    expect(line).toMatchObject({ floating: true, behind: true, posHRel: 'page', heightPx: 1 })
+    expect(line.posXPx).toBeCloseTo(-32.5)
+    expect(line.posYPx).toBeCloseTo(15.5)
+    const connector = await lineOf(
+      '<v:shapetype id="_x0000_t32" path="m,l21600,21600e" filled="f"/>' +
+        '<v:shape type="#_x0000_t32" strokecolor="#00b0f0"' +
+        ' style="position:absolute;margin-left:3pt;margin-top:9pt;width:450pt;height:0"/>',
+    )
+    expect(connector.widthPx).toBe(601)
+    expect(connector.posYPx).toBeCloseTo(11.5)
+  })
+
   it('VML groups, gradients and text-bearing shapes stay undrawn rather than partially drawn', async () => {
     const headerXml = hdr(
       '<w:p><w:r><w:pict><v:group style="position:absolute;width:35pt;height:23pt;rotation:90" coordsize="1566,590">' +

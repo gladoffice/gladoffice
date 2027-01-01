@@ -4,6 +4,7 @@
 // of the group (docs/spec/docs-word-fidelity.md, 7).
 import {
   vmlColorHex,
+  vmlFloatAnchor,
   vmlLengthPx,
   vmlRotationDeg,
   vmlStyleProp,
@@ -11,7 +12,7 @@ import {
   type VmlOrigin,
 } from '../parse-vml'
 import { EMU_PER_PX } from '../parse-xml-text'
-import type { Run } from '../types'
+import type { HfImage, Run } from '../types'
 import { attrsOf, childrenOf, findChild, nameOf, xmlParser, type XNode } from '../xml-utils'
 import { vmlDashArray } from './vml-dash'
 
@@ -125,6 +126,23 @@ export function vmlLinePicture(pict: XNode): Picture | null {
     ...(relH ? { relH } : {}),
     ...(relV ? { relV } : {}),
   }
+}
+
+/** the same of a header or footer, as a picture of the part (spec 12) */
+export function hfVmlLine(xml: string): HfImage | null {
+  if (!/<v:line\b|#_x0000_t32\b/.test(xml)) return null
+  const line = onlyLine((xmlParser.parse(xml) as XNode[])[0]!)
+  const style = line ? (attrsOf(line)['style'] ?? '') : ''
+  const shape = vmlStyleProp(style, 'position') === 'absolute' && line ? vmlLineShape(line) : null
+  if (!shape) return null
+  const { dataUrl, widthPx, heightPx, offsetXEmu, offsetYEmu, rotDeg } = shape
+  const image: HfImage = { dataUrl, widthPx, heightPx, floating: true }
+  vmlFloatAnchor(style, image)
+  if (image.posXPx !== undefined) image.posXPx = offsetXEmu / EMU_PER_PX
+  if (image.posYPx !== undefined) image.posYPx = offsetYEmu / EMU_PER_PX
+  if (/z-index:\s*-/.test(style)) image.behind = true
+  if (rotDeg) image.rotationDeg = rotDeg
+  return image
 }
 
 /** every w:pict of the paragraph is a line its run can show */

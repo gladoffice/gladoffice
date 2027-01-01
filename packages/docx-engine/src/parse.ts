@@ -393,9 +393,10 @@ import { paintHfBox, paintVmlHfBox } from './glad/hf-box-paint'
 import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-paragraphs'
 import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
+import { hfShapeDrawing } from './glad/hf-shape-drawing'
 import { shapeGradient, vmlShapeFill } from './glad/shape-gradient'
 import { pictureCorners, pictureShadow, shapeShadow, vmlShapeShadow } from './glad/shape-shadow'
-import { isVmlLine, vmlLineShape, vmlLinesOnly } from './glad/vml-line'
+import { hfVmlLine, isVmlLine, vmlLineShape, vmlLinesOnly } from './glad/vml-line'
 import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
@@ -7568,6 +7569,12 @@ async function hfImages(
     const ac = acAt(at)
     if (ac >= 0 && inFallbackOf(at) < 0) choiceProduced.add(ac)
   }
+  /** the VML form beside a drawing, which has its gradients and arrowheads too, can be drawn */
+  const twinDraws = (at: number): boolean => {
+    const ac = acs[acAt(at)]
+    const pict = ac && /<w:pict[\s>][\s\S]*?<\/w:pict>/.exec(partXml.slice(ac.fbStart, ac.fbEnd))
+    return !!pict && !!(hfVmlLine(pict[0]) ?? vmlShapeSvg(pict[0]))
+  }
   const out: HfImage[] = []
   const zOf = new Map<HfImage, number>()
   const stackOf = (frag: string): number | undefined => {
@@ -7614,6 +7621,9 @@ async function hfImages(
     }
     // textless vector decorations (wpg group of custGeom shapes) render as one SVG
     if (!dataUrl) dataUrl = hfShapeDrawingSvg(frag)
+    const shapes =
+      dataUrl || twinDraws(m.index!) ? null : hfShapeDrawing(frag, resolver?.themeColors)
+    dataUrl ??= shapes?.dataUrl ?? null
     if (!dataUrl) continue
     const image: HfImage = { dataUrl }
     const extent = /<wp:extent[^>]*\/?>/.exec(frag)?.[0] ?? ''
@@ -7672,6 +7682,12 @@ async function hfImages(
       const align = paraAlignAt(m.index!)
       if (align) image.align = align
     }
+    if (shapes) {
+      image.widthPx = (image.widthPx ?? 0) + 2 * shapes.pad
+      image.heightPx = (image.heightPx ?? 0) + 2 * shapes.pad
+      if (image.posXPx !== undefined) image.posXPx -= shapes.pad
+      if (image.posYPx !== undefined) image.posYPx -= shapes.pad
+    }
     if (hfSinglePictureFrag(frag) && pictureLinkTarget(frag, rels) !== null)
       image.linkDrawing = drawingOrdinal
     recordProduced(m.index!)
@@ -7695,6 +7711,12 @@ async function hfImages(
     if (!/position:\s*absolute/.test(frag) && onCellRun(m.index!)) continue
     const rId = /<v:imagedata[^>]*r:id="([^"]+)"/.exec(frag)?.[1]
     if (!rId) {
+      const line = hfVmlLine(frag)
+      if (line) {
+        recordProduced(m.index!)
+        out.push(line)
+        continue
+      }
       // textless vector shape (mc:Fallback twin of a wps shape the Choice
       // path could not draw, or a plain VML decoration)
       const shape = vmlShapeSvg(frag)
