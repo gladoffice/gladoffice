@@ -30,6 +30,12 @@ const PRIVATE = /[\ue000\ue001]/
 const FOREIGN =
   /\[\[|\$\$.+\$\$|\[\^|\{\{|\{%|^\s*:::|^\s*(?:>\s*)*\[!\w+\]|^(?:import|export)\s.*from\s/m
 
+/** `{a < b}` of MDX or `{#my_id}` of a heading: the writer would put a backslash or `&lt;` into it */
+const hasExpression = (raw: string) =>
+  (raw.replace(/(`+)[^]*?\1/g, '').match(/\{(?:[^{}]|\{[^{}]*\})*\}/g) ?? []).some((each) =>
+    /[_*[\]<&\\~]/.test(each),
+  )
+
 const reader = new Marked()
 
 function hasHtml(token: Token): boolean {
@@ -46,7 +52,7 @@ function hasHtml(token: Token): boolean {
 
 const isSource = (token: Token) =>
   token.type !== 'code' && token.type !== 'space' && token.type !== 'def'
-    ? hasHtml(token) || FOREIGN.test(token.raw)
+    ? hasHtml(token) || FOREIGN.test(token.raw) || hasExpression(token.raw)
     : token.type === 'def' && token.raw.startsWith('[^')
 
 const BLANK: JSONContent = { type: 'doc', content: [{ type: 'paragraph' }] }

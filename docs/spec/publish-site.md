@@ -46,7 +46,7 @@ dialog of its own. An app or another design has no such row.
   Cancel.
 - The **address**, with Copy and Open. A new address can take a minute to answer, and the dialog
   says so.
-- **Forget token**, while one is kept.
+- **Forget token**, while one is kept; "The token could not be removed: {error}" when it stays.
 
 A failure is said in the dialog and the fields stay for another try:
 
@@ -188,6 +188,9 @@ GitHub's token page, which the link fills in.
   folder's (`site-worker.ts`), the folder written as in the workflow's name below, so that no folder's site takes the
   place of another's: `bakery-a-b` for `a/b`, `bakery-a--b` for `a-b`. One over 63 characters, or whose folder has
   capitals, dots, underscores or a hyphen at its end, is cut and ends in eight digits of a hash.
+  The owner and the branch are not in it: two repositories of one name in one Cloudflare account, or two
+  branches with the same folder, share a Worker. Another rule would rename the sites that are published, so the
+  user changes the name in this file, which GladOffice then leaves alone.
   Cloudflare's build needs it. It is written when there is no Wrangler file, and again only while it
   is as GladOffice wrote it: one the user changed or brought is the user's.
 - `.gladoffice.json`: the document's id, the list of the files GladOffice wrote and, in `articles`,
@@ -356,6 +359,7 @@ Cloudflare`, `publish --github --hugo commits the project, whose articles gladof
 
 - `the desktop app publishes a website, and the document keeps its place`
 - `a kept token asks for none, and Forget token brings the field back`
+- `a token that could not be removed is said as that`
 - `a failure is said and the fields stay`
 - `only a website has the row`
 

@@ -250,7 +250,7 @@ of a view that opens and returns to the row that was left. Both themes.
 
 **Narrow windows.** Under 1,000 px Settings is a sheet from below, opened by a button in the bar. Under 760 px
 the content is a menu above the list, there are rows only, "Save draft" and Preview are in the bar's menu, and
-every target is 44 px high. Preview takes the place of the writing.
+every target is 44 px high, as on any touch screen. Preview takes the place of the writing.
 
 ## 2. What is read of `.pages.yml`
 
@@ -298,12 +298,15 @@ the order of keys, comments, quotes, blank lines, line ends, a byte order mark, 
   whose kind of item changed. If that fails too, nothing is written.
 - **Numbers** have more digits in a file than a program keeps (the id of a post): a number the file has is
   always written with the file's own signs. Two that this program cannot tell apart are not written anew.
-- An item of a list that only moves takes its text along, with the comments inside it.
+- An item of a list that only moves takes its text along, with the comments inside it and the one behind it on its
+  line. A new item in the place of one that moved has none of them. A comment on a line of its own stays at its place.
+- A comment between a key and its value stays, whatever the new value is; one behind the sign of a block text
+  (`| # note`) goes.
 - A key `body` of the front matter is hidden by the text below it, and stays.
 - New text takes the quotes of the old one. What YAML 1.1 would read as a switch or a date (`yes`,
   `2026-12-31`) is quoted, since site builders still do; the value of a date field is not.
 - An optional field that is made empty is taken out of the file. One that was empty before stays.
-- A file that changes keeps the line ends of its unchanged lines, also when they are mixed.
+- A file that changes keeps the line ends of its unchanged lines, also when they are mixed or a lone CR.
 
 **The file says how its front matter is written**, not the configuration: many Hugo sites have `---` in one
 article and `+++` in the next. The collection's format counts for a new file and for one without front matter.
@@ -321,7 +324,8 @@ group on one line that has keys with dots, is refused.
 save writes every unchanged block as the file has it
 ([docs-markdown-ui.md](docs-markdown-ui.md), Source text of blocks). A block with something the schema
 does not have becomes a source block with its own text: HTML, footnotes, template tags (`{{ }}`, `{% %}`),
-`:::` directives, GitHub alerts, links of wikis (`[[ ]]`), formulas in `$$` inside a line, imports of MDX. Blocks
+`:::` directives, GitHub alerts, links of wikis (`[[ ]]`), formulas in `$$` inside a line, imports of MDX, and
+braces with a sign the writer would escape (`{a < b}`, `{user_name}`, a heading's `{#my_id}`), outside of code. Blocks
 without a blank line beside such a one are in the same source block. If the parser does not give back the text exactly, the
 whole body is one source block.
 
@@ -544,6 +548,9 @@ they brought. Each article was read and written back the same, and with one fiel
 - `a list of objects keeps keys no field knows`
 - `anchors keep their meaning`
 - `a number nobody changed keeps its digits, also when its item moves`
+- `the comment behind an item moves with it, and a new item has none`
+- `a comment between a key and its value stays when the value changes`
+- `a sign for the start of the line stays in the lines that did not change`
 - `the ways for difficult values keep the comments and the digits of the others`
 - `a key of the front matter that is called body stays`
 - `any change of any values reads back as those values, and leaves other lines alone`
@@ -585,6 +592,7 @@ they brought. Each article was read and written back the same, and with one fiel
 - `what the editor cannot show is a block of its source`
 - `a changed paragraph changes its own lines alone`
 - `a source block is edited, moved, added and deleted like any other`
+- `an expression in braces that the writer would change is a source`
 - `a source inside of another block is refused, never written as an empty text`
 - `an empty text gets its first paragraph`
 - `a source without a blank line beside it takes its neighbours alone`
@@ -757,5 +765,6 @@ served`.
 
 - `an article is written with a picture and saved as one commit`
 - `the content manager works with the keyboard and at phone width`
+- `every target of the content manager is 44 px high` (on a tablet)
 - `a source block is cut, copied and dragged whole, however new the selection is`
 - `a website without .pages.yml opens with what was found`

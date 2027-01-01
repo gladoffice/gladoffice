@@ -88,6 +88,19 @@ it('a source block is edited, moved, added and deleted like any other', async ()
   ).toBe(`${text}\n<hr>\n`)
 })
 
+it('an expression in braces that the writer would change is a source', async () => {
+  const kind = async (text: string) => (await readRichText(text)).document.content![0]!.type
+  for (const text of [
+    'It is {a < b ? "x" : "y"} here.\n',
+    'By {props.user_name}.\n',
+    '{items.map((each) => f({ a: each }, 2 * 3))} here\n',
+    '## Title {#my_id}\n',
+  ])
+    expect(await kind(text), text).toBe(SOURCE)
+  for (const text of ['By {name}.\n', 'Write `{user_name}` here.\n', '{a} and b_c {d}\n'])
+    expect(await kind(text), text).toBe('paragraph')
+})
+
 it('a source inside of another block is refused, never written as an empty text', async () => {
   const wrap = (blocks: JSONContent[]) =>
     blocks.splice(0, 2, { type: 'blockquote', content: [...blocks.slice(0, 2)] })
