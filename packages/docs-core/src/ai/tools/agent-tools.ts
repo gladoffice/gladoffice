@@ -211,7 +211,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'check_accessibility',
     description:
-      "What keeps the document from readers who hear it or see little: alternative text, headings, table headers, contrast, links, language, title. Each finding has its block and, where one is certain, the apply_ops op that settles it; setAltText needs your words or the user's.",
+      "Accessibility problems: alternative text, headings, table headers, contrast, links, language, title. Each has its block and, where certain, the apply_ops op that settles it; setAltText needs your words or the user's.",
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
   {
