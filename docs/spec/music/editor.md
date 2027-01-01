@@ -1527,7 +1527,10 @@ drawn from`). What is kept is each bar's staff events with their times, its widt
   systems that differ. A song with accompaniment or a tablature is read anew, as those follow
   from the whole song (2027-01-01). The result is the one a score never laid out before gives:
   `apps/music/tests/layout-edits.test.ts`, a hundred seeded edits, undo included, on each of five
-  scores. A score is laid out once as it opens, at its fit zoom.
+  scores, and `a bar is as wide as its words are drawn, when only the next bar changes how they
+join`. The check of a score and the times of its bars (`arrangeTime`: all the cursor and a loop
+  need of the arranger) are worked out once for the whole editor. A score is laid out once as it
+  opens, at its fit zoom.
 - **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS
   `zoom` on the page, so the notation, its overlays and the lyrics field scale together
   and pointer positions are divided by the zoom) and lays the systems out again for the
