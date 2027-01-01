@@ -5,6 +5,7 @@ import type { TemplateLibrary } from '../../host/catalog-types'
 import type { Template, TemplateMeta } from '../../types'
 import { categoryTree, loadCatalog } from '../../gallery/catalogSearch'
 import { GALLERY_DEFAULTS } from '../../gallery/galleryUrl'
+import { INTRODUCTION_FILM } from '../../gallery/introduction'
 import {
   editorLibrary,
   editorTemplates,
@@ -56,6 +57,17 @@ describe("the editor's template library", () => {
       'presentation',
     ])
     expect(ids(videosFirst(editorTemplates(all, 'video')))).toEqual([
+      'wide',
+      'tall',
+      'story',
+      'deck',
+    ])
+  })
+
+  it("Video's library starts with the introduction film", () => {
+    const film = meta(INTRODUCTION_FILM, 'video')
+    expect(ids(videosFirst(editorTemplates([...all, film], 'video')))).toEqual([
+      INTRODUCTION_FILM,
       'wide',
       'tall',
       'story',

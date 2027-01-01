@@ -61,13 +61,19 @@ const drawnAttrs = (diagram: Diagram, colors: Colors, w = SMARTART_BOX.w, h = SM
   diagramDisplay: diagramDisplayOf(diagram, w, h, colors),
 })
 
-/** a new block's attributes, for the document in `editor` */
-export function newSmartArtAttrs(diagram: Diagram, editor?: Editor) {
+/** a new block's attributes, for the document in `editor`, in a text column of `columnPx` */
+export function newSmartArtAttrs(
+  diagram: Diagram,
+  editor?: Editor,
+  columnPx: number = SMARTART_BOX.w,
+) {
+  const w = Math.floor(Math.min(SMARTART_BOX.w, columnPx))
+  const h = Math.round((w * SMARTART_BOX.h) / SMARTART_BOX.w)
   return {
     docxIndex: null,
     blockType: 'passthrough',
     label: 'SmartArt',
-    ...drawnAttrs(diagram, editor && colorsOf(editor)),
+    ...drawnAttrs(diagram, editor && colorsOf(editor), w, h),
   }
 }
 

@@ -610,8 +610,17 @@ interface Piece {
   fit?: Fit | undefined
 }
 
+/** The curly quotes: East Asian and Latin text share their characters, not their glyphs. */
+export const isQuote = (text: string) => /^[‘’“”]$/.test(text)
+
 /** A narrow mark may also be its font's own (MS PGothic's): `drawWords` knows the glyph. */
 function fitOf(char: string, width: number, square: number): Fit | undefined {
+  if (isQuote(char)) {
+    // a font's East Asian quotes fill a square or, trimmed, its half, which Chromium rounds to
+    // whole pixels; Latin ones are narrower
+    const wide = width > square * 0.9 || Math.abs(width - square / 2) < 1
+    return wide ? (/\p{Pi}/u.test(char) ? 'start' : 'end') : undefined
+  }
   if (char.codePointAt(0)! < 0x2e80) return undefined
   // less than that in wider letters does not show, and keeps the words of a line whole
   if (width > square * 1.03) return 'gap'

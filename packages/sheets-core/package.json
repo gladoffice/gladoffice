@@ -23,6 +23,7 @@
     "./number-format-ids": "./src/number-format-ids.ts",
     "./region-formats": "./src/region-formats.ts",
     "./region-input": "./src/region-input.ts",
+    "./typed-formula": "./src/typed-formula.ts",
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
     "./formula-functions": "./src/formula-functions.ts",
     "./formula-reads": "./src/formula-reads.ts",

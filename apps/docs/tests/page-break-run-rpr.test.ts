@@ -88,6 +88,7 @@ describe('break-only runs keep their rPr', () => {
       [run(`<w:t>text</w:t>${br}<w:t>more</w:t>`), 'inline'],
       [run(`<w:t>text</w:t>${br}`, sized) + run('<w:t>more</w:t>'), 'inline'],
       [run(`<w:t>text</w:t>${br}`, sized), 'none'],
+      [run(br), 'inline'],
     ]
     const cell = run(`<w:t>in a table</w:t>${br}`, sized) + run('<w:t>more</w:t>')
     const bodyXml =

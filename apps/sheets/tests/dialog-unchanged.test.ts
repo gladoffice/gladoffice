@@ -38,6 +38,9 @@ vi.mock('@univerjs/sheets-formula-ui', async (importOriginal) => ({
 }))
 afterAll(closeWorkbooks)
 
+/** the workbook has no grid UI, to which a closed dialog gives the focus */
+const NO_GRID = { focusGrid() {} }
+
 async function submitRule(live: Awaited<ReturnType<typeof liveWorkbook>>, sheet: string) {
   const injector = live.runtime.univer.__getInjector()
   injector.add([ComponentManager])
@@ -172,7 +175,7 @@ it.each([
     const ui = mountChromePart(
       Dialogs,
       {},
-      { snapshot: { selectionFormat, selectedChart }, actions },
+      { snapshot: { selectionFormat, selectedChart }, actions: { ...actions, ...NO_GRID } },
     )
     try {
       for (let tab = 0; tab < (command === 'format-cells' ? 6 : 1); tab++) {
@@ -233,7 +236,7 @@ it.each([
       setPendingEdits: vi.fn(),
     }
     const actions = createChromeActions({ ...ctx, pageLayoutContext: () => ctx } as never)
-    const ui = mountChromePart(Dialogs, {}, { actions })
+    const ui = mountChromePart(Dialogs, {}, { actions: { ...actions, ...NO_GRID } })
     ui.chrome.run('header-footer-open')
     flushSync()
     const card = await dialogCard()
@@ -261,7 +264,7 @@ it('Header & Footer changes nothing on a sheet that is still being read', async 
     setPendingEdits: vi.fn(),
   }
   const actions = createChromeActions({ ...ctx, pageLayoutContext: () => ctx } as never)
-  const ui = mountChromePart(Dialogs, {}, { actions })
+  const ui = mountChromePart(Dialogs, {}, { actions: { ...actions, ...NO_GRID } })
   ui.chrome.run('header-footer-open')
   flushSync()
   const card = await dialogCard()

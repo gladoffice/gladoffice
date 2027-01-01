@@ -322,7 +322,12 @@ export function serializeBlocks(
     const number = tag === 'ol' && typeof value === 'number' ? value : list.next
     const jump = number === list.next ? '' : ` value="${number}"`
     list.next = number + 1
-    listHtml += `<li${jump}${dir}>${inner}`
+    // an export's Chinese, Japanese or Korean number, which `<ol>` alone would show as 1.
+    const label = node.attrs?.listLabel as string | undefined
+    const mark = label
+      ? ` style="list-style-type: '${escapeHtml(label.replace(/[\\']/g, '\\$&'))} '"`
+      : ''
+    listHtml += `<li${jump}${mark}${dir}>${inner}`
   }
 
   // the last part is code of a code style

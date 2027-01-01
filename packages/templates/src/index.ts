@@ -12,15 +12,13 @@ import type {
 } from '@gladoffice/artboard/model'
 import { catalogCategories } from '@gladoffice/artboard/template-search'
 import summaryFile from './index.json'
-import featured from './featured.json'
-import shelfFile from './shelf.json'
 import lexiconShards from './lexicon-shards.json'
 import counts from './counts.json'
 import { resolveAssetRefs } from './assets'
 import { rankTemplates, userRegion } from './importance'
 import { filesBase, motionPreview, pictureUrl } from './pictures'
 import { templateShardFile } from '../scripts/shards.mjs'
-import { decodeShelf, decodeSummary, type Columns } from '../scripts/summary-core.mjs'
+import { decodeSummary, type Columns } from '../scripts/summary-core.mjs'
 import {
   applyTranslation,
   CATALOGUE_NAME_LANGS,
@@ -50,28 +48,6 @@ export const TEMPLATE_INDEX: TemplateSummary[] = decodeSummary(summaryFile as Co
  * the file alone through `@gladoffice/templates/counts`
  */
 export const CATALOGUE_COUNTS: { styles: number; pictures: number } = counts
-/**
- * Home strip pools for every interface language (docs/spec/shell.md, Home › Templates ›
- * Home strip), with what a card reads; the file leaves out tags.
- */
-export const SHELF_CANDIDATES: TemplateMeta[] = decodeShelf(
-  shelfFile as Columns,
-  TEMPLATE_INDEX,
-).map((meta) => ({ ...(meta as Omit<TemplateMeta, 'tags'>), tags: [] }))
-export {
-  SHELF_CATEGORIES,
-  SHELF_POOL,
-  SHELF_VIDEO,
-  withShelfVideo,
-} from '../scripts/shelf-core.mjs'
-
-/** Hand-picked templates: they join the Home strip's rotation of their category */
-export const FEATURED = featured as {
-  presentation: string[]
-  website: string[]
-  'mobile-app': string[]
-  more: string[]
-}
 
 /** Download while bytes arrive. A stalled header or body aborts and releases the reader. */
 async function download(url: URL, label: string, chunk: (bytes: Uint8Array<ArrayBuffer>) => void) {

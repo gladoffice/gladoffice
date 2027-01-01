@@ -63,9 +63,9 @@ const workerVectorReader =
 
 /** recordScript's page: the hidden frame View › Record script as animation uses */
 const frameScriptRunner =
-  (signal: AbortSignal): ScriptRunner =>
+  (editor: Editor, signal: AbortSignal): ScriptRunner =>
   async (svg) =>
-    (await import('../record/frame')).frameRunner(signal)(svg)
+    (await import('../record/frame')).frameRunner(editor, signal)(svg)
 
 /** What a run captures: the selected layers, or one bone. */
 interface SvgSelection {
@@ -317,7 +317,7 @@ export function createSvgAgentSurface(
       ops,
       tracer,
       workerVectorReader(run.signal),
-      frameScriptRunner(run.signal),
+      frameScriptRunner(editor, run.signal),
     )
     if ('failure' in result)
       return {
@@ -385,6 +385,7 @@ export function createSvgAgentSurface(
       const document = editor.document
       const chained = steps.every((step, i) => i === 0 || step.before === steps[i - 1]!.after)
       if (!chained || document.historyRevision !== steps.at(-1)!.after) return 'not-latest'
+      if (!document.reaches(steps[0]!.before)) return 'gone'
       for (let i = 0; i < steps.length; i++) document.undo()
       runs.delete(runId)
       return 'undone'
