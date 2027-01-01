@@ -9,7 +9,9 @@ import { applyMatrix, getNodeWorldBBox } from '../model/geometry'
 import { Editor } from '../store/editor.svelte'
 import { createSvgAgentSurface, type SvgSurfaceOptions } from './surface'
 import { registerLocale } from '../i18n'
-import { createRect } from '../model/factories'
+import { createImage, createRect } from '../model/factories'
+import { MAX_HISTORY_BYTES } from '../store/history-size'
+import { AddNodeCommand } from '../store/structure-commands'
 import type { ShapeNode } from '../model/types'
 import { newShapeNode } from '../shapes/shape-path'
 
@@ -244,6 +246,21 @@ describe('svg agent surface', () => {
     expect(await surface.undoRun({ runId: 'a' })).toEqual({ ok: true, value: 'not-latest' })
     expect(await surface.undoRun({ runId: 'b' })).toEqual({ ok: true, value: 'undone' })
     expect(await surface.undoRun({ runId: 'a' })).toEqual({ ok: true, value: 'undone' })
+    expect(editor.document.project.nodes).toEqual({})
+  })
+
+  it('a run whose first step left the undo history is not undone in part', async () => {
+    const { editor, surface, begin, call, end } = setup()
+    const size = MAX_HISTORY_BYTES / 2
+    const ids = ['a', 'b', 'c']
+    for (const id of ids) {
+      const href = `data:,${id.repeat(size)}`
+      editor.document.execute(AddNodeCommand({ ...createImage({ href }), id }))
+    }
+    await begin('heavy')
+    for (const id of ids) await call('heavy', 'svg_apply', { ops: [{ op: 'remove', ids: [id] }] })
+    await end('heavy')
+    expect(await surface.undoRun({ runId: 'heavy' })).toEqual({ ok: true, value: 'gone' })
     expect(editor.document.project.nodes).toEqual({})
   })
 

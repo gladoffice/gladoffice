@@ -5,10 +5,10 @@ import type { Project } from '../model/types'
 /** as the picture editor's history (packages/image-editor/src/history.ts) */
 export const MAX_HISTORY_BYTES = 256 * 1024 * 1024
 
-/** measured in V8: a small step's own objects, a project and a layer among them */
-const STEP = 3000
+/** measured in V8: a step of a small drawing takes about 650 bytes, each layer beside it 15 more */
+const STEP = 300
 const OBJECT = 16
-const SLOT = 16
+const SLOT = 8
 
 /** About how many bytes `held` takes beside what it shares with `now`. */
 function beside(held: unknown, now: unknown): number {

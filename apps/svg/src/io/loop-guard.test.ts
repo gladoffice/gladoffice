@@ -81,7 +81,9 @@ it('a script without loops, one the parser cannot read and the rest of the drawi
 })
 
 it('a script written with entities is read and written as the page reads it', async () => {
-  const markup = drawing('<script type="text/javascript">for (;1 &lt; 2 &amp;&amp; a;) go()</script>')
+  const markup = drawing(
+    '<script type="text/javascript">for (;1 &lt; 2 &amp;&amp; a;) go()</script>',
+  )
   const guarded = await guardLoops(markup)
   expect(guarded).toContain('<script type="text/javascript">')
   expect(scriptOf(guarded)).toMatch(/^for \(;1 < 2 && a;\) \{.*go\(\)\}$/)

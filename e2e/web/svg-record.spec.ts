@@ -101,3 +101,27 @@ test('Record script as animation keeps what the script draws and moves, without 
     expect(at.lit).toBe(Math.floor(t / 0.5) % 4)
   }
 })
+
+// docs/spec/svg-editor.md, A script that never returns: this browser runs the frame in the
+// app's process, so the loop holds the app too until it is ended
+test('a script that never returns is ended, and the app goes on', async ({ page }, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const path = testInfo.outputPath('endless.svg')
+  await writeFile(
+    path,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+      '<rect id="box" width="50" height="50"/><script>' +
+      'document.getElementById("box").setAttribute("x", "90")\nfor (;;) {}</script></svg>',
+  )
+  await openFile(page, path)
+  const root = await editor(page, 'svg')
+  await root.getByRole('button', { name: 'View', exact: true }).click()
+  await root.getByRole('menuitem', { name: 'Record script as animation' }).click()
+  await expect(page.getByText('It reported an error while it ran.')).toBeVisible({
+    timeout: 60_000,
+  })
+  await expect(page.locator('iframe[src*="svg-record"]')).toHaveCount(0)
+  const { bytes } = await saveDownload(page, testInfo, 'ended.svg')
+  expect(bytes.toString('utf8')).not.toContain('<script')
+})
