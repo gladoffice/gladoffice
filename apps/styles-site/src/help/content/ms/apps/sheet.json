@@ -117,7 +117,7 @@
           "text": "Cetak dan Eksport PDF memproses sehingga 50,000 sel pada satu masa; tetapkan Kawasan Cetakan untuk helaian lebih besar."
         },
         {
-          "text": "Fail teks dengan lebih daripada 250,000 sel menyimpan nilai yang anda taip serta baris dan lajur yang disisipkan atau dipadam. Selepas formula, julat yang diisi atau sel yang dialihkan, simpan sebagai `.xlsx`."
+          "text": "Mengisih, mengalihkan sel dan membuang pendua dalam buku kerja yang mempunyai lebih daripada 50,000 sel memerlukan seluruh buku kerja dimuatkan, yang ditawarkan oleh apl sehingga 250,000 sel. Buku kerja sebesar itu yang mengandungi formula tidak boleh disusun semula dengan cara ini, dan apl akan memaklumkannya. Fail teks dengan lebih daripada 250,000 sel menyimpan nilai yang ditaip, kawasan yang diisi, hasil formula, sel yang dialihkan dalam helaian, serta baris dan lajur yang disisipkan atau dipadam. Selepas memotong ke atau dari helaian lain, atau dengan formula yang mengisi beberapa sel atau membaca seluruh lajur, simpan sebagai `.xlsx`."
         },
         {
           "text": "Penyisipan, pemadaman atau pengisihan baris tidak dapat disimpan dalam helaian yang datanya lebih besar daripada 64 MiB apabila dinyahmampat. Aplikasi memberitahunya dan membiarkan fail seperti asal."

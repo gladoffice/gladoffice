@@ -2303,6 +2303,8 @@ export const en = {
     'An animated picture from another app is shown still in the video.',
   'Some code did not run, so its poster is shown.':
     'Some code did not run, so its poster is shown.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.',
   'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Living photos are shown still: this browser cannot draw them (no WebGL).',

@@ -9,8 +9,7 @@ import { t } from '../i18n'
 import type { ArtboardDocument } from '../types'
 import type { TalkClip } from '../types-show'
 import { pageHeight } from '../utils/pages'
-import { CAMERA_LOOK, cameraBox, cameraClips } from './camera'
-import { visits } from './scenes'
+import { CAMERA_LOOK, cameraBox, cameraClips, visits } from './camera'
 import { CLIP_LEAST } from './takes'
 import { toMp4, type Mp4Clip } from './to-mp4'
 
@@ -128,7 +127,7 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
     // the clip before runs on for a moment into its slide until the next begins (takes.ts)
     const seen =
       camera && !camera.hidden?.includes(page.id)
-        ? partsOf(cameraClips(talk), slide).filter(({ duration }) => duration >= CLIP_LEAST)
+        ? partsOf(cameraClips(doc, talk), slide).filter(({ duration }) => duration >= CLIP_LEAST)
         : []
     const pictures: SlideNarration['pictures'] = []
     for (const [k, part] of seen.entries()) {
@@ -184,14 +183,18 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
   const inOrder = doc.pages.flatMap((page, k) => (page.hidden ? [] : [k]))
   const start = inOrder.indexOf(told[0]?.index ?? 0)
   const order = told.some((s, k) => s.spans.length > 1 || s.index !== inOrder[start + k])
-  const colours = new Set(talk.screens?.map((s) => s.color))
+  // what was done on a slide deleted since is no loss
+  const played = (from: number, to = from) =>
+    told.some(({ spans }) => spans.some((s) => from < s.to && (to > s.from || from === s.from)))
+  const colours = new Set(talk.screens?.filter((s) => played(s.at, s.end)).map((s) => s.color))
+  const clicks = talk.slides.flatMap((s) => [...(s.clicks ?? []), ...(s.on ?? []).map((o) => o.at)])
   const recordingLosses = [
     voiceLost && t('Voice recording'),
     cameraLost && t('Camera picture'),
-    talk.ink?.length && t('Ink'),
+    talk.ink?.some((s) => played(s.at)) && t('Ink'),
     colours.has('black') && t('Black screen'),
     colours.has('white') && t('White screen'),
-    talk.slides.some((s) => s.clicks?.length || s.on?.length) && t('Times of the clicks'),
+    clicks.some((at) => played(at)) && t('Times of the clicks'),
     order && t('Order of the slides'),
   ].filter((loss) => typeof loss === 'string')
   if (!slides.length) return { ...written, recordingLosses: [t('Recording')] }

@@ -4,7 +4,7 @@
   import { fontStack } from '@gladoffice/fonts/fallback'
   import type { TextAlign, TextElement } from '../../types'
   import { ensureFont, textFallbacks } from '../../fonts/loader'
-  import { runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
+  import { laidParagraphs, runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
   import { axesCss } from '../../text/axes'
   import {
     readEditorDom,
@@ -12,6 +12,7 @@
     runData,
     selectionOffsets,
     selectOffsets,
+    spaceEditorDom,
     writeEditorDom,
     paragraphCss,
     paragraphData,
@@ -80,6 +81,7 @@
   /** a By Paragraph build: one block per paragraph, so the show can play each */
   const builds = $derived(effectsOf(el).some((a) => a.byParagraph))
   const blocks = $derived(builds ? textParagraphs(view) : paragraphs)
+  const laid = $derived(laidParagraphs(view))
   /** list rows: blank lines separate items without consuming a number */
   const rows = $derived.by(() => {
     let n = 0
@@ -92,7 +94,7 @@
       return {
         line,
         runs: p.runs,
-        para: paragraphCss(p) || undefined,
+        para: paragraphCss(laid[i]!) || undefined,
         marker: blank ? '' : (own[i] ?? listMarker(view, n)),
         ownMarker: p.marker,
       }
@@ -212,6 +214,7 @@
       writeEditorDom(box, { ...el, paragraphs })
       if (at) selectOffsets(box, at.start, at.end)
     }
+    if (!composing) spaceEditorDom(box)
     bridge?.onTextInput(el.id, paragraphs)
   }
 
@@ -584,7 +587,7 @@
     {#each blocks as p, i (i)}<div
         data-para={own(paragraphData(p))}
         data-para-index={own(i)}
-        style={paragraphCss(p) || undefined}
+        style={paragraphCss(laid[i]!) || undefined}
       >
         {#each p.runs as run, j (j)}{#if run.text}<span
               data-run={own(runData(run))}

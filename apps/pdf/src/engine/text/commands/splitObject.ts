@@ -44,7 +44,7 @@ export function lettersOf(m: WrappedPdfiumModule, pagePtr: number): Letter[] {
   }
 }
 
-const objectsOf = (m: WrappedPdfiumModule, pagePtr: number): number[] =>
+export const objectsOf = (m: WrappedPdfiumModule, pagePtr: number): number[] =>
   Array.from({ length: m.FPDFPage_CountObjects(pagePtr) }, (_, i) =>
     m.FPDFPage_GetObject(pagePtr, i),
   );

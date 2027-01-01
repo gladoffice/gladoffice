@@ -56,7 +56,7 @@
       ],
       "paragraphs": [
         "Vanaf dan werkt elke publicatie de website bij.",
-        "In plaats van stap 5 kun je Opties › **Publiceren met GitHub Actions** inschakelen en de secrets `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID` aan de repository toevoegen. Het token heeft dan ook de machtiging Workflows, Read and write nodig. Met Opties › **Publiceren als** kies je wat er in de repository komt: de websitebestanden, een Astro-project of een Hugo-project. Bij een project bouwt Cloudflare de website met de build-opdracht die het dialoogvenster toont (`npm run build` of `hugo`), en kun je de artikelen in de repository bewerken. Als je van het ene project naar het andere overstapt, verhuizen je artikelen mee."
+        "In plaats van stap 5 kun je Opties › **Publiceren met GitHub Actions** inschakelen en de secrets `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID` aan de repository toevoegen. Het token heeft dan ook de machtiging Workflows, Read and write nodig. Met Opties › **Publiceren als** kies je wat er in de repository komt: de websitebestanden, een Astro-project of een Hugo-project. Bij een project bouwt Cloudflare de website met de build-opdracht die het dialoogvenster toont (`npm run build` of `hugo`), en kun je de artikelen bewerken: **Artikelen bewerken…** in het publicatievenster opent ze in GladOffice, en elke keer opslaan gaat naar de repository. Als je van het ene project naar het andere overstapt, verhuizen je artikelen mee."
       ]
     }
   ],

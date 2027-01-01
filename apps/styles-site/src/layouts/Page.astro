@@ -39,6 +39,8 @@ interface Props {
   pathIn: (lang: SiteLang) => string
   title: string
   description: string
+  /** a further page's number, kept whole after the description */
+  descriptionNote?: string
   /** the style's CSS variables; none on Home (the neutral GladOffice look) */
   vars?: string
   fonts?: string[]
@@ -75,7 +77,7 @@ const {
   ownStyle = false,
 } = Astro.props
 const s = stringsFor(lang)
-const description = metaDescription(Astro.props.description, lang)
+const description = metaDescription(Astro.props.description, lang, Astro.props.descriptionNote)
 /** search engines keep no page, so its addresses for them are left out too */
 const hidden = notFound || noindex
 const htmlLang = hreflangOf(lang)

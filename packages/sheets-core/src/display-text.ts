@@ -74,9 +74,15 @@ export function textFunction(
   date1904: boolean,
 ): string | null {
   if (code === '') return ''
-  const text = formatCellValue(code, value, { date1904 })
-  return text === '######' && patternType(code) === 'error' ? null : text
+  const pattern = code.replace(GENERAL_NAMES, 'General').replace(NUMERALS_ALONE, '$&General')
+  const text = formatCellValue(pattern, value, { date1904 })
+  return text === '######' && patternType(pattern) === 'error' ? null : text
 }
+
+/** General as Excel in Chinese, Japanese and Korean names it: a file translates it in a cell's format, never in TEXT. */
+const GENERAL_NAMES = /G\/(?:通用格式|標準|표준)/gi
+/** the usual way to write an amount in words in a Chinese sheet: a number of no other format */
+const NUMERALS_ALONE = /^\[DBNum[1-4]\](?:\[\$[^\]]*\])?$/i
 
 /** The kind of a number-format pattern (`date`, `percent`, `currency`, `number`, `general`, `text`…), `error` when `numfmt` cannot parse it. */
 export function formatKind(pattern: string): string {

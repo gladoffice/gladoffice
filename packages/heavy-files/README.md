@@ -32,4 +32,6 @@ Remove Background (`@gladoffice/cutout`), speech (`@gladoffice/tts`) and speech 
 ## Rules
 
 - Nothing here is precached or bundled into a first open; the service worker keeps each
-  folder in its own cache (`gladoffice-cutout`, `gladoffice-ort`, `gladoffice-tts`).
+  folder in its own cache (`gladoffice-cutout`, `gladoffice-ort`, `gladoffice-tts`). Models
+  downloaded on their own (speech to text, Smart Denoise, Colorize) are in `gladoffice-models`
+  (`MODELS_CACHE`).

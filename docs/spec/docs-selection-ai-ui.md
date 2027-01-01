@@ -8,7 +8,8 @@ Ask AI surface; a later Svelte replacement must preserve these user behaviors.
 The surrounding application still owns provider configuration and request
 execution. These component tests perform no provider or network requests.
 
-A focused nonempty document selection offers Ask AI. Opening it preserves the
+A focused nonempty document selection offers Ask AI, also one made before the
+popover's module had loaded. Opening it preserves the
 target range. Suggestions match text, images, charts or tables and fill the
 instruction without submitting it. Send Now requests an immediate scoped run;
 Add to Queue and non-composing Enter enqueue the trimmed instruction. Blank
@@ -25,6 +26,7 @@ disposing the surface releases its interaction listeners.
 Acceptance criteria (test names):
 
 - `Ask AI appears only for a focused nonempty selection and preserves its target on press`
+- `Ask AI appears for a selection made before its module loaded`
 - `Ask AI suggestions match the selected object and fill without submitting: %s`
 - `Ask AI sends a trimmed immediate instruction without queueing or editing the document`
 - `Ask AI queues through its button and Enter but ignores blank and composing submissions`

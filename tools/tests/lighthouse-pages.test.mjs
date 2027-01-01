@@ -51,6 +51,12 @@ test('scores lists the audits that hold a category under 95', () => {
   assert.deepEqual(failing, ['performance: total-blocking-time (600 ms)'])
 })
 
+test('a page that did not load says so beside its missing scores', () => {
+  const message = 'The page could not be loaded. (Status code: 404)'
+  const { failing } = scores({ runtimeError: { code: 'ERRORED_DOCUMENT_REQUEST', message } })
+  assert.deepEqual(failing, [`the page did not load: ${message}`])
+})
+
 test('the table marks every score under 95', () => {
   const rows = [{ page: 'home', preset: 'mobile', scores: scores(report).scores }]
   assert.match(table(rows), /\| home \| mobile \| \*\*94\*\* \| 100 \| 96 \| 100 \|/)

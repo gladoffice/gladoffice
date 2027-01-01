@@ -48,11 +48,7 @@ export function readCustomShows(opened: OpenedPptx, pageIds: string[]): CustomSh
 }
 
 /** Write the document's custom shows as presentation.xml's `p:custShowLst` (none: removed). */
-export function writeCustomShows(
-  opened: OpenedPptx,
-  doc: ArtboardDocument,
-  startupShow?: number,
-): void {
+export function writeCustomShows(opened: OpenedPptx, doc: ArtboardDocument): void {
   const pres = opened.archive.readText(PRES)
   if (!pres) return
   const rels = slideRels(opened)
@@ -66,11 +62,10 @@ export function writeCustomShows(
     return m ? Number(m[1]) : undefined
   }
   const taken = new Set(all.map(sourceId).filter((n) => n !== undefined))
-  if (startupShow !== undefined)
-    setShowSetup(opened, {
-      ...readShowSetup(opened),
-      customShow: taken.has(startupShow) ? startupShow : null,
-    })
+  // a show that is gone starts no presentation: a new one may take its id
+  const setup = readShowSetup(opened)
+  if (setup.customShow != null && !taken.has(setup.customShow))
+    setShowSetup(opened, { ...setup, customShow: null })
   // A navigation button can still name a deleted show.
   if (all.length > taken.size)
     for (const index of opened.deck.slides.keys())

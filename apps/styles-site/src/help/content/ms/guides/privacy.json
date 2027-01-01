@@ -42,7 +42,7 @@
           "text": "**Kawalan jauh telefon** bagi tayangan slaid, dalam aplikasi desktop, menghantar slaid dan nota anda ke telefon melalui rangkaian anda sendiri, tanpa penyulitan, sehingga anda menutup panelnya atau menamatkan tayangan. Gunakannya hanya pada rangkaian yang anda percayai."
         },
         {
-          "text": "Menerbitkan laman web menghantar failnya dan token akses anda kepada Cloudflare atau GitHub apabila anda menekan **Terbitkan**, seperti yang diterangkan dalam [Terbitkan laman web](guides/publish-website)."
+          "text": "Menerbitkan laman web menghantar failnya dan token akses atau log masuk anda kepada Cloudflare atau GitHub apabila anda menekan **Terbitkan**, seperti yang diterangkan dalam [Terbitkan laman web](guides/publish-website). Perkhidmatan itu turut dihubungi semasa log masuk, serta semasa membuka atau menyimpan artikel laman web yang diterbitkan."
         },
         {
           "text": "Kamera, mikrofon dan skrin hanya dibaca semasa anda merakam atau mengimlak, selepas pelayar atau sistem anda bertanya kepada anda. Rakaman masuk ke dalam dokumen anda dan tidak ke tempat lain. Daripada apa yang anda imlakkan, hanya perkataan yang dimasukkan; bunyinya tidak disimpan."

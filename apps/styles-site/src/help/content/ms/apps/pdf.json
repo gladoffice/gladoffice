@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Kenali teks imbasan (OCR)",
-      "text": "Tukar › **Kenal pasti teks** membaca halaman imbasan menggunakan enjin Tesseract yang berjalan pada peranti anda. Ia menambah lapisan teks halimunan supaya perkataan boleh dicari dan disalin. Pilih daripada 21 bahasa. Pada penggunaan pertama setiap bahasa, datanya dimuat turun daripada laman GladOffice, kemudian berfungsi di luar talian. Pilihan bahasa diingati, termasuk oleh pengecaman teks dalam [apl Imej](apps/image)."
+      "text": "Tukar › **Kenal pasti teks** membaca halaman imbasan menggunakan enjin Tesseract yang berjalan pada peranti anda. Ia menambah lapisan teks halimunan supaya perkataan boleh dicari dan disalin. Pilih daripada 21 bahasa. Pada penggunaan pertama setiap bahasa, datanya dimuat turun daripada laman GladOffice, kemudian berfungsi di luar talian. Pilihan bahasa diingati, termasuk oleh pengecaman teks dalam [apl Imej](apps/image). Apl desktop juga menawarkan model yang lebih besar yang membaca dengan lebih baik ([Apl desktop](guides/desktop))."
     },
     {
       "glyph": "eraser",

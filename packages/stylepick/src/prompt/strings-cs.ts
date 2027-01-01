@@ -340,6 +340,38 @@ export const PROMPT_CS: PromptStrings = {
       profession: 'jeden nástroj nebo výrobek daného řemesla',
       'world-contemporary': 'jeden předmět z ulic a obrazovek dané kultury',
     },
+    craft: {
+      photo:
+        'Ať se hýbe objektiv: pomalý nájezd, průjezd kolem něčeho blízkého a neostrého, přeostření z blízka do dálky. Fotka, která jen roste, vypadá jako diapozitiv: oddělte motiv od pozadí a pohybujte jimi různou rychlostí. Zvuk: samo místo (vítr, ulice, pokoj), ruce na věcech, nanejvýš jedno cvaknutí závěrky.',
+      print:
+        'Stavte obraz jako tiskařský lis: po jedné ploché barvě, o vlásek mimo soutisk, pak přitisknout; archy se zvedají, otáčejí a vrství pod kamerou kolmo nad papírem. Měkké stíny a záře mění barvu ve světlo: vynechte je a nechte barvu přijít vcelku. Zvuk: válec, žuchnutí lisu, šoupání a trhání papíru.',
+      'east-asian':
+        'Nechte hrát prázdno: kamera po něm putuje, jako ruka rozvíjí svitek, a mlha, voda nebo holý podklad spojí dvě místa. Ornament od okraje k okraji nedá oku cestu: v otevřené části pohybujte jedinou věcí a před střihem ji nechte usednout. Zvuk: jedno drnknutí struny nebo klepnutí dřeva v tichu, voda, papír.',
+      painting:
+        'Ať změnu udělá barva: tah položí tvar, lavírování se rozpije, jedna barva se vplíží pod sousední; kamera se přiblíží k povrchu, ať je to tkanina, hřeben nebo lesk. Textura lezoucí po pohyblivém tvaru vypadá jako filtr: zrno připněte k podkladu a tahy k jejich předmětu. Zvuk: štětiny, voda, hadřík po ploše.',
+      drawing:
+        'Ať stopy vznikají, jak je klade ruka (linka, tečka, rozetření, skvrna), hlavní tvar před detaily, kamera blízko místa dopadu. Kresba, která se rýsuje všude naráz, působí strojově: ať vede jedno místo. Linka živé bytosti se může od kresby ke kresbě chvět; list zůstává v klidu. Zvuk: nástroj na svém podkladu.',
+      craft:
+        'Hýbejte kusy jako prsty: posouvat, skládat, otáčet v pantu, pokládat, s krátkým klidem po puštění; kamera nízko a blízko. Kus klouzající bez váhy vypadá nalepeně: nechte jednu pevnou lampu, vpředu nebo vzadu, ať odpovídá na každý pohyb, papír ať se mačká, nit napíná, hlína promáčkne. Zvuk: dotýkaný, skládaný, poklepávaný materiál.',
+      digital:
+        'Hýbejte podle pravidla, které obraz staví: pixely skáčou po celých buňkách, znaky se mění na místě, obrysy se ohýbají v bodech, tělesa se otáčejí pod jedním pevným světlem. Plynule otáčené nebo zvětšované pixely a znaky rozbíjejí mřížku: překreslujte je po krocích a panorámujte po celých buňkách; jinde může kamera klouzat. Zvuk: krátké čisté tóny, cvakání kláves, tiché hučení.',
+      'art-movement':
+        'Rozpohybujte samu myšlenku směru: plochy se míjejí, body se sbíhají v tvar, modelovaná postava se otáčí v jednom bočním světle. Známé plátno pod pomalým zoomem je muzejní diapozitiv: postavte novou scénu z jeho druhu tvarů a nechte je jednat jeden po druhém. Zvuk: nástroj na podkladu a jeden nástroj či hluk té doby.',
+      'world-folk':
+        'Nechte vzor vznikat před očima: roste v pořadí, v jakém se tká, vyšívá, vyřezává nebo maluje, kamera sleduje borduru a pak se vzdálí na celek. Motiv pokřivený nebo smíchaný s jiným krajem ztrácí význam: posouvejte ho celý a držte jeho souměrnost. Zvuk: stav, jehla, dláto nebo štětec v práci, za nimi dvorek.',
+      design:
+        'Hýbejte konstrukcí: díly kloužou po osách rozvržení, zaklapnou, rozdělí se, otočí se na skutečném čepu; kamera jede rovně po hraně nebo vzhůru po zdi. Když se hýbe všechno, řád mizí: pohněte jedním, ostatní ať odpoví, a záběr skončete na obraze, který obstojí jako plakát. Zvuk: suchá cvaknutí, západka, dřevo, sklo nebo ocel.',
+      animation:
+        'Pohyb od pózy k póze: malý nápřah, rychlá změna, pak klid, kdy se hýbou jen oči, vlasy či látka, zatímco pozadí jede vlastním tempem. Postava všude stejně vyhlazená jako by plula: ať vede váha a volné části se táhnou za ní. Bez postavy stopy poskakují a mění se snímek od snímku. Zvuk: kroky, látka, jeden přesný úder na dotek.',
+      genre:
+        'Ať náladu určí světlo dřív než věci: přejede, zablýskne, zamihotá nebo selže a motiv odpoví; kamera nachází věci za hranou nebo po stopě. Všechny rekvizity žánru naráz jsou půjčovna kostýmů: každému záběru jedno vodítko, zbytek mimo obraz. Zvuk: místnost nebo počasí, potom jeden dosud nevysvětlený zvuk.',
+      literature:
+        'Vyprávějte tím, co po lidech zůstává: pootevřené dveře, pára nad šálkem, zhasínající lampa; kamera jde od drobného detailu k jeho významu a střih na otázku odpoví, nebo ji oddálí. Obraz, který opakuje slova vedle, nic nepřidá: ukažte chvíli před nimi či po nich. Zvuk: stránka, pero, kroky vedle, pak ticho.',
+      profession:
+        'Ukažte práci ve skutečném pořadí: nástroj se chopí, udělá jednu přesnou věc a výsledek zůstane v obraze; kamera jde od pracovního stolu k místu dotyku a zpět. Podání rukou a poletující ikony sedí na každý obor: natočte jediné gesto, které dělá jen tento, ve světle jeho pracoviště. Zvuk: ten nástroj na materiálu, místnost v práci.',
+      'world-contemporary':
+        'Hýbejte se jako to místo: vývěsní štít se rozsvěcí po částech, malovaný panel projede kolem, roleta se zvedne, nálepka se plácne; kamera projde ve výšce očí a zastaví u jedné věci. Hromada národních symbolů je stánek se suvenýry: vyberte jeden všední předmět a ať o místě mluví jeho barvy a opotřebení. Zvuk: doprava, hlasy, uvnitř rádio.',
+    },
   },
   check: {
     strongest:

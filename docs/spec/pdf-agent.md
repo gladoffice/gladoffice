@@ -613,7 +613,9 @@ page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.t
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's
   area, `pdf_redact_area`), with a letter that does not show, or on a scan (redact the area), or found more than once (give more of the text around it, or redact its area). On a page without text that holds a picture
   the answer, the assistant's too, is that the page is a picture whose text cannot be searched, never that
-  the phrase is not there: it may stand there to read. Tests
+  the phrase is not there: it may stand there to read. Letters beside the phrase may move by 0.05 pt, as PDFium
+  rounds the kerning of a line it writes anew; 6 of 70 real files were refused for 0.015 pt and less (2027-01-01,
+  `a phrase is not refused when PDFium rounds the kerning of the letters that stay`). Tests
   (`apps/pdf/tests/engine/page-tools-redaction.test.ts`): `exact text redaction leaves a black
 box where the text was`, `exact text redaction names a phrase it cannot find, and a form
 field that holds it`, `only the phrase another text touches is refused, and the others of its page still go`, `a

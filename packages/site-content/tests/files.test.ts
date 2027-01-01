@@ -9,6 +9,7 @@ import {
   newEntryPath,
   newMediaPath,
   pathInLocale,
+  shownIn,
   slugOf,
   unhidden,
 } from '../src/files'
@@ -84,6 +85,19 @@ it('a new entry of the default language has that language’s mark', () => {
   expect(made).toMatch(/a\.en\.md$/)
 })
 
+it('a name that is taken in any language gets its number before the language', () => {
+  const marked = posts("filename: '{primary}.md',", '{ type: filename, position: suffix }')
+  const made = (taken: string[]) => newEntryPath(marked, { title: 'Hello' }, NOW, taken)
+  for (const code of ['en', 'fr']) {
+    const path = made([`content/posts/hello.${code}.md`])
+    expect(path).toBe('content/posts/hello-2.en.md')
+    expect(entriesIn(marked, [path])).toHaveLength(1)
+  }
+  expect(made(['content/posts/hello.en.md', 'content/posts/Hello-2.fr.md'])).toBe(
+    'content/posts/hello-3.en.md',
+  )
+})
+
 it('a translation lies where the configuration says, and is read back', () => {
   const file = 'content/posts/guides/about.md'
   for (const [place, french] of [
@@ -111,6 +125,16 @@ it('a translation lies where the configuration says, and is read back', () => {
   expect(pathInLocale('content/posts/a.md', 'en', explicit)).toBe('content/posts/en/a.md')
 })
 
+it('languages in folders beside the entry are found in a collection at the root too', () => {
+  const place = '{ type: folder, position: parent }'
+  const collection = { ...posts('', place), path: '' }
+  const [english, french] = ['en', 'fr'].map((code) => pathInLocale('a.md', code, collection))
+  expect([english, french]).toEqual(['en/a.md', 'fr/a.md'])
+  expect(entriesIn(collection, [english!, french!, 'then/a.md'])).toEqual([
+    { path: 'a.md', locales: { en: english, fr: french } },
+  ])
+})
+
 it('a picture’s address and its file are found from each other', () => {
   const media = readConfig(
     'media: [{ name: a, input: public/assets, output: /assets }, { name: b, input: public, output: "" }]',
@@ -120,6 +144,24 @@ it('a picture’s address and its file are found from each other', () => {
   expect(mediaPath('/logo.svg', media)).toBe('public/logo.svg')
   expect(mediaPath('https://example.com/a.png', media)).toBeUndefined()
   expect(mediaPath('/assets/../../x', media)).toBeUndefined()
+})
+
+it('a file is used where its whole address stands', () => {
+  const { media } = readConfig('media: { input: public/assets, output: /assets }')
+  const uses = (text: string) => shownIn(text, [{ path: 'public/assets/my photo.jpg' }], media)
+  for (const text of [
+    '![](/assets/my%20photo.jpg)',
+    'image: /assets/my photo.jpg',
+    '<img src="https://ada.example/assets/my%20photo.jpg?w=2">',
+    '../assets/my photo.jpg.',
+  ])
+    expect(uses(text), text).toHaveLength(1)
+  for (const text of [
+    '![](/assets/my%20photo.jpg.webp)',
+    '/assets/my photo.jpg-old',
+    '/old/assets/my photo.jpg',
+  ])
+    expect(uses(text), text).toEqual([])
 })
 
 it('a new picture gets a free name, and one the library does not take is refused', () => {

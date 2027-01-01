@@ -231,12 +231,13 @@ const PLACE_ANIMATION = /\battributeName=["'](?:c?[xy]|[xy][12])["']/
 /**
  * Gives each layer that kept something measured in its element's coordinates the `origin` it
  * needs (docs/spec/svg-editor.md, Source coordinates). Last, as what the model took over
- * (a filter, a clip) needs none.
+ * (a filter, a clip) needs none. The drawing's own script may set any element's, by the
+ * values the file had.
  */
 function keepOrigins(context: ImportContext): void {
   for (const [id, origin] of context.offsets) {
     const node = context.nodes[id]
-    if (!node || !readsCoordinates(node)) continue
+    if (!node || !(context.preservation.scriptPreserved || readsCoordinates(node))) continue
     if (origin.x || origin.y || PLACE_ANIMATION.test(node.preservedChildren ?? ''))
       context.nodes[id] = { ...node, origin }
   }

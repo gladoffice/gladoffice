@@ -130,6 +130,24 @@ it('a website that was open asks for a token after Forget token, and goes on wit
   expect(content.textAt('posts/a.md')).toBe('Mine')
 })
 
+it('a repository that took the name of an agreed one is asked about, and gets nothing of the open one', async () => {
+  const { github, state, confirm, editor, open } = setup()
+  const content = await contentOf(await open(GITHUB_TOKEN))
+  const save = (to: typeof content, path: string) => to.save([{ path, content: 'C' }], 'x')
+  await save(content, 'posts/c.md')
+  github.state.id = 8
+  await expect(save(content, 'posts/d.md')).rejects.toMatchObject({ reason: 'repository' })
+  editor.close()
+  await expect(save(content, 'posts/d.md')).rejects.toMatchObject({ reason: 'repository' })
+  expect(confirm).toHaveBeenCalledTimes(1)
+  state.agree = false
+  await expect(save(await contentOf(await open()), 'posts/d.md')).rejects.toMatchObject({
+    reason: 'cancelled',
+  })
+  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(github.files()).not.toHaveProperty(['posts/d.md'])
+})
+
 it('the page learns what a token opens and how far a build is', async () => {
   const { github, kept, refused, invoke, open } = setup()
   await expect(desktopRepositories(invoke)).rejects.toMatchObject({ reason: 'token' })

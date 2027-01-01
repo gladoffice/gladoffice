@@ -37,6 +37,7 @@ import {
   applySvgOps,
   canonicalSvgOps,
   newChecks,
+  type ScriptRunner,
   svgChanges,
   svgGuide,
   svgOpCatalogBody,
@@ -59,6 +60,12 @@ const workerVectorReader =
     const { runVectorImport } = await import('../io/vector-run')
     return runVectorImport({ bytes, name, pages }, signal)
   }
+
+/** recordScript's page: the hidden frame View › Record script as animation uses */
+const frameScriptRunner =
+  (signal: AbortSignal): ScriptRunner =>
+  async (svg) =>
+    (await import('../record/frame')).frameRunner(signal)(svg)
 
 /** What a run captures: the selected layers, or one bone. */
 interface SvgSelection {
@@ -305,7 +312,13 @@ export function createSvgAgentSurface(
         if (done !== tenth) run.progress({ done: (tenth = done), total: 10 })
       },
     )
-    const result = await applySvgOps(base, ops, tracer, workerVectorReader(run.signal))
+    const result = await applySvgOps(
+      base,
+      ops,
+      tracer,
+      workerVectorReader(run.signal),
+      frameScriptRunner(run.signal),
+    )
     if ('failure' in result)
       return {
         output: JSON.stringify({ applied: false, failure: result.failure }),

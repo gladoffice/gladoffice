@@ -29,9 +29,12 @@ import { importShapeKit, needsShapeKit, type ShapeKit } from './shape-ops'
 import { traceBatch, type HrefTracer, type Traced } from './trace-op'
 import { lottieBatch, type Imported } from './lottie-op'
 import { markupReader, type MarkupReader } from './markup-op'
+import { recordBatch } from './record-op'
 import { vectorBatch, type VectorReader } from './vector-op'
+import type { ScriptRunner } from '../record/record'
 export type { HrefTracer } from './trace-op'
 export type { VectorReader } from './vector-op'
+export type { ScriptRunner } from '../record/record'
 export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
 
@@ -100,27 +103,33 @@ const needsClipper = (ops: unknown[]) =>
  * Applies a batch to a copy of `project`: all of it, or nothing and the first failure.
  * Async because a boolean op loads its clipper on first use and traceImage traces its
  * picture with `tracer` (the app's worker, or the pipeline in Node) before the batch runs;
- * importVector reads its file with `readVector` likewise.
+ * importVector reads its file with `readVector`, and recordScript runs the drawing's script
+ * with `runScript`, likewise.
  */
 export async function applySvgOps(
   project: Project,
   given: unknown[],
   tracer?: HrefTracer,
   readVector?: VectorReader,
+  runScript?: ScriptRunner,
 ): Promise<SvgOpsResult> {
   const ops = canonicalSvgOps(given)
   let clip: Clipper | undefined
   if (needsClipper(ops)) clip = await loadClipper()
   const shapes = needsShapeKit(project, ops) ? await importShapeKit() : undefined
   const traced = await traceBatch(project, ops, tracer)
-  const imported = new Map([...(await lottieBatch(ops)), ...(await vectorBatch(ops, readVector))])
+  const imported = new Map([
+    ...(await lottieBatch(ops)),
+    ...(await vectorBatch(ops, readVector)),
+    ...(await recordBatch(project, ops, runScript)),
+  ])
   return applySvgOpsWith(project, ops, clip, shapes, traced, imported, await markupReader(ops))
 }
 
 /**
  * The same, synchronous, with the clipper (for a boolean op), the shape gallery (for a
- * shape op), the traces (for a traceImage op, by index) and the imports (for an importLottie
- * or importVector op, by index) already loaded.
+ * shape op), the traces (for a traceImage op, by index) and the imports (for an importLottie,
+ * importVector or recordScript op, by index) already loaded.
  */
 export function applySvgOpsWith(
   project: Project,

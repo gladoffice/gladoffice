@@ -50,7 +50,7 @@
     {
       "glyph": "bandage",
       "title": "Retoucheren en objecten verwijderen",
-      "text": "Gebruik de Kloonstempel, Reparatiekwast, Spotreparatiekwast, Patch of Inhoudsbewust vullen. Selecteer een gebied om het met Inhoudsbewust vullen vanuit de omringende textuur te reconstrueren, met behoud van de volledige resolutie."
+      "text": "Gebruik de Kloonstempel, Reparatiekwast, Spotreparatiekwast, Patch of Inhoudsbewust vullen. Selecteer een gebied om het met Inhoudsbewust vullen vanuit de omringende textuur te reconstrueren, met behoud van de volledige resolutie. In het menu Filter maakt **Huid gladmaken…** de huid egaler met behoud van de poriën, en zet **Lucht vervangen…** een van vier luchten of een eigen afbeelding in. Beide werken zonder AI."
     },
     {
       "glyph": "sparkles",
@@ -189,7 +189,7 @@
       "h2": "Beperkingen",
       "list": [
         {
-          "text": "De editor toont en schildert met 8 bits per kleurkanaal. Een 16-bits PNG of TIFF wordt toch met 16 bits opgeslagen als je alleen aanpassingslagen voor Helderheid/Contrast, Niveaus, Curven, Kleuren omkeren of Temperatuur en tint hebt gewijzigd; elke andere bewerking geeft 8 bits, en een melding zegt dat bij het openen van het bestand. Een 16-bits PSD opent met 8 bits."
+          "text": "De editor toont en schildert met 8 bits per kleurkanaal. Een 16-bits PNG of TIFF wordt toch met 16 bits opgeslagen als je alleen aanpassingslagen, met of zonder maskers, hebt gewijzigd, behalve Drempel en Verloopkaart; het menu Afbeelding voegt zijn aanpassingen aan zo’n afbeelding toe als lagen. Elke andere bewerking geeft 8 bits, en een melding zegt dat bij het openen van het bestand. Een 16-bits PSD opent met 8 bits."
         },
         {
           "text": "Een gewijzigde JPEG, PNG, WebP of PSD behoudt de cameragegevens en locatie, ook als je die in een ander van deze formaten opslaat. Gebruik Bestand › Bulkconversie… om kopieën zonder die gegevens te maken. Kleuren worden omgezet naar sRGB; alleen PSD- en TIFF-bestanden behouden hun kleurprofiel. Een ongewijzigde afbeelding wordt als het oorspronkelijke bestand opgeslagen."

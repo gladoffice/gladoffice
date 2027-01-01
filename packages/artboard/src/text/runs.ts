@@ -80,6 +80,22 @@ export function textParagraphs(el: Pick<TextElement, 'text' | 'paragraphs'>): Te
   return el.text.split('\n').map((line) => ({ runs: [{ text: line }] }))
 }
 
+/**
+ * The paragraphs as a box lays them out: its text begins and ends at its margins, so the space
+ * before the first paragraph and after the last one does not count, as in PowerPoint.
+ */
+export function laidParagraphs(el: Pick<TextElement, 'text' | 'paragraphs'>): TextParagraph[] {
+  const all = textParagraphs(el)
+  return all.map((p, i) => {
+    const { spaceBefore, spaceAfter, ...rest } = p
+    return {
+      ...rest,
+      ...(i && spaceBefore ? { spaceBefore } : {}),
+      ...(i < all.length - 1 && spaceAfter ? { spaceAfter } : {}),
+    }
+  })
+}
+
 export function paragraphsText(paragraphs: TextParagraph[]): string {
   return paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
 }

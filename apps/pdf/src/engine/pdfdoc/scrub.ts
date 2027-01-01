@@ -20,6 +20,7 @@ import {
   type Ref,
   type Value,
 } from './compact';
+import { placeActualText } from './actual-text';
 import { numberTree } from './structure';
 
 export interface Scrub {
@@ -311,9 +312,11 @@ function scrubCopies(
   if (root?.kind !== 'dict') return;
   scrubXmp(pdf, root, [...scrub.info].join('|'), removed);
   // a small picture of the page, and a program's private copy of it
-  for (const num of [...scrub.pages, ...(scrub.edited?.keys() ?? [])])
+  for (const num of new Set([...scrub.pages, ...(scrub.edited?.keys() ?? [])])) {
     for (const key of ['Thumb', 'PieceInfo'])
       if (pdf.numbers.includes(num)) set(pdf.object(num).value, key, undefined);
+    placeActualText(pdf, num);
+  }
   if (scrub.xfa) {
     const form = resolveValue(pdf, get(root, 'AcroForm'));
     if (form?.kind === 'dict') set(form, 'XFA', undefined);

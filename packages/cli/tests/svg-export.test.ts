@@ -359,6 +359,74 @@ describe('svg export', () => {
     ).rejects.toThrow(/needs Chrome, Chromium or Edge/)
   })
 
+  describe.skipIf(!hostedFontsDir(env))('the fonts of a frame', () => {
+    /** the SVG the browser draws for a PNG of `content` */
+    async function frame(content: string): Promise<string> {
+      const dir = tempDir()
+      const path = join(dir, 'words.svg')
+      writeFileSync(
+        path,
+        `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40">${content}</svg>`,
+      )
+      const ctx: CommandContext = { cwd: dir, env, log: () => {}, warn: () => {} }
+      let drawn = ''
+      const fake = () => async (svg: string) => {
+        drawn = svg
+        return [new Uint8Array([1])]
+      }
+      const flags = { format: 'png', out: 'words.png' }
+      await exportFile(path, { positionals: ['export', path], flags }, ctx, fake)
+      return drawn
+    }
+    const faces = (svg: string, family: string) =>
+      [...svg.matchAll(/@font-face\s*\{[^}]*\}/g)].filter(([rule]) => rule.includes(family)).length
+
+    it('a frame carries the GladOffice fonts of its text', async () => {
+      const svg = await frame('<text y="30" font-family="Lora">Ab</text>')
+      expect(svg).toMatch(/@font-face\{[^}]*Lora[^}]*url\(["']?data:/)
+    })
+
+    it("a frame keeps the drawing's own face of a family and adds none of ours", async () => {
+      const own = '@font-face{font-family:"Lora";src:url(data:font/woff2;base64,d09GMg==)}'
+      const svg = await frame(
+        `<style>${own}</style><text y="30" font-family="Lora">Ab</text><text y="20" font-family="Inter">Ab</text>`,
+      )
+      expect(svg).toContain('d09GMg==')
+      expect(faces(svg, 'Lora')).toBe(1)
+      expect(faces(svg, 'Inter')).toBeGreaterThan(0)
+    })
+
+    it('a frame names the font of a script its text font lacks', async () => {
+      const svg = await frame('<text y="30" font-family="Lora, serif">A中文</text>')
+      expect(faces(svg, 'Noto Sans SC')).toBeGreaterThan(0)
+      expect(svg).toMatch(
+        /font-family="Lora, (?:'|&apos;|&#39;)Noto Sans SC(?:'|&apos;|&#39;), serif"/,
+      )
+    })
+
+    it('--text embed names the font of a script its text font lacks', async () => {
+      const dir = tempDir()
+      const path = join(dir, 'words.svg')
+      writeFileSync(
+        path,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40"><text y="30" font-family="Lora, serif">A中文</text></svg>',
+      )
+      const ctx: CommandContext = { cwd: dir, env, log: () => {}, warn: () => {} }
+      const flags = { format: 'optimized', text: 'embed', out: 'embed.svg' }
+      await exportFile(path, { positionals: ['export', path], flags }, ctx)
+      const svg = readFileSync(join(dir, 'embed.svg'), 'utf8')
+      expect(faces(svg, 'Noto Sans SC')).toBeGreaterThan(0)
+      expect(svg).toMatch(/<text[^>]*font-family="Lora, 'Noto Sans SC', serif"/)
+      // written once more, it holds no second face or name
+      const again = { ...flags, out: 'again.svg' }
+      const from = join(dir, 'embed.svg')
+      await exportFile(from, { positionals: ['export', from], flags: again }, ctx)
+      const second = readFileSync(join(dir, 'again.svg'), 'utf8')
+      expect(faces(second, 'Noto Sans SC')).toBe(faces(svg, 'Noto Sans SC'))
+      expect(second).toMatch(/<text[^>]*font-family="Lora, 'Noto Sans SC', serif"/)
+    })
+  })
+
   it('svg export steps the WebP quality down to fit --max-bytes, then lossless, else fails', async () => {
     const dir = tempDir()
     const path = await drawing(dir)

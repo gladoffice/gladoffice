@@ -4,6 +4,7 @@
   import type { Snippet } from 'svelte'
   import { Redo2, Undo2 } from './vendor/lucide/late-icons'
   import Question from './Question.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { decode, encode, hasTransparency } from './codec'
@@ -138,7 +139,7 @@
 
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.key !== 'Escape' || isComposing(e)) return
       // a dialog opened inside (Smart Upscale & Enhance, Keyboard shortcuts) closes on its own
       if (panel?.querySelector('[aria-modal="true"]')) return
       // an open Select's list closes first, as a select's did

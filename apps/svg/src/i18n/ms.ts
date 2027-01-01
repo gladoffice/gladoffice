@@ -29,6 +29,7 @@ export default {
   'menu.view.animateMode': 'Mod Animasi',
   'menu.view.snap': 'Lekap',
   'menu.view.runScriptPreview': 'Jalankan pratonton skrip',
+  'menu.view.recordScript': 'Rakam skrip sebagai animasi',
   'preview.close': 'Tutup pratonton',
   'menu.assets': 'Aset',
   'menu.assetsTip': 'Sisipkan daripada pustaka aset SVG',
@@ -902,4 +903,20 @@ export default {
   'artboards.make': 'Cipta papan seni',
   'artboards.artboard': 'Papan seni',
   'artboards.hint': 'Bahagian lukisan yang dieksport sebagai fail tersendiri.',
+  'record.running': 'Merakam apa yang dilakukan skrip…',
+  'record.loop': 'Skrip kini menjadi animasi yang berulang setiap {seconds} s.',
+  'record.still': 'Skrip kini menjadi animasi selama {seconds} s yang dimainkan sekali.',
+  'record.endless':
+    'Gerakannya tidak pernah berulang, jadi {seconds} s yang pertama kini menjadi animasi.',
+  'record.static':
+    'Skrip tidak menggerakkan apa-apa. Apa yang dilukisnya kini menjadi sebahagian daripada lukisan.',
+  'record.nothing': 'Skrip tidak mengubah apa-apa yang boleh dirakam.',
+  'record.failed': 'Skrip tidak dapat dirakam.',
+  'record.lost.pointer':
+    'Apa yang dilakukannya apabila diklik, kekunci ditekan atau penuding digerakkan tidak disertakan.',
+  'record.lost.random': 'Skrip menggunakan nombor rawak: ini hasil satu larian.',
+  'record.lost.other':
+    'Perubahan yang tiada bingkai kunci di sini, seperti teks, kecerunan atau pencongan, tidak disertakan.',
+  'record.lost.many': 'Hanya {count} elemen pertama yang ditambahnya dikekalkan.',
+  'record.lost.error': 'Skrip melaporkan ralat semasa berjalan.',
 } satisfies Record<EnglishKey, string>

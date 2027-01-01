@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { zipSync } from 'fflate'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { packStrings, unpackStrings } from '@gladoffice/platform/shared-strings'
 import type { ServeHandle } from '@gladoffice/platform/timed-worker'
 import { readGlad, writeGlad, type GladMediaCache } from './glad-codec'
 import type { GladReadNotes } from './glad-files'
@@ -57,7 +58,8 @@ export function createGladJob(): ServeHandle<GladJob, GladReply> {
     if (request.op === 'write') {
       const { doc, cacheId } = request
       const resets: string[] = []
-      const bytes = await writeGlad(gladDocumentFromWorker(doc), cacheFor(cacheId), { resets })
+      const sent = gladDocumentFromWorker(unpackStrings(doc))
+      const bytes = await writeGlad(sent, cacheFor(cacheId), { resets })
       call.transfer([bytes.buffer as ArrayBuffer])
       return { bytes, resets }
     }
@@ -68,6 +70,6 @@ export function createGladJob(): ServeHandle<GladJob, GladReply> {
     }
     const notes = request.notes
     const doc = await readGlad(request.bytes, notes)
-    return { doc: gladDocumentForWorker(doc), notes }
+    return { doc: packStrings(gladDocumentForWorker(doc)), notes }
   }
 }

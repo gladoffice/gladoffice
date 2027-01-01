@@ -342,6 +342,38 @@ export const PROMPT_NL: PromptStrings = {
       profession: 'één stuk gereedschap of product van het vak',
       'world-contemporary': 'één voorwerp uit de straten en van de schermen van die cultuur',
     },
+    craft: {
+      photo:
+        'Laat de lens het werk doen: langzaam inrijden, langs iets onscherps op de voorgrond glijden, de scherpte van dichtbij naar ver verleggen. Een foto die alleen groter wordt lijkt een dia: maak het onderwerp los van de achtergrond en beweeg ze met verschillende snelheid. Geluid: de plek zelf (wind, straat, kamer), handen op dingen, hooguit één sluiterklik.',
+      print:
+        'Bouw het beeld zoals een pers: één vlakke inkt per keer, een haar uit register, dan aangedrukt; vellen komen omhoog, keren en stapelen onder een camera recht boven het papier. Zachte schaduwen en gloed maken van inkt licht: laat ze weg en laat elke kleur in één keer verschijnen. Geluid: een rol, de klap van de pers, schuivend en scheurend papier.',
+      'east-asian':
+        'Laat de leegte meespelen: de camera reist erlangs zoals een hand een rol ontrolt, en nevel, water of kale ondergrond verbindt twee plekken. Ornament van rand tot rand laat het oog nergens heen: laat één ding in de open ruimte bewegen en vóór de cut tot rust komen. Geluid: één getokkelde snaar of houtklop met stilte eromheen, water, papier.',
+      painting:
+        'Laat de verf de verandering maken: een streek legt een vorm, een wassing vloeit uit, een kleur kruipt onder haar buur; de camera drijft dicht naar het oppervlak, weefsel, ribbel of glans. Textuur die over een bewegende vorm kruipt lijkt een filter: zet de korrel vast op de ondergrond en de streken op hun voorwerp. Geluid: penseelharen, water, een doek over het vlak.',
+      drawing:
+        'Laat de tekens verschijnen zoals de hand ze maakt (lijn, punt, wrijving, vlek), de hoofdvorm vóór de details, de camera dicht bij waar ze neerkomen. Een tekening die overal tegelijk ontstaat lijkt machinaal: laat één plek leiden. De lijn van een levend wezen mag van tekening tot tekening trillen; het blad blijft stil. Geluid: het gereedschap op zijn ondergrond.',
+      craft:
+        'Beweeg stukken zoals vingers dat doen: schuiven, vouwen, scharnieren, neerzetten, met een korte rust waar de hand loslaat; camera laag en dichtbij. Een stuk dat zonder gewicht glijdt lijkt opgeplakt: houd één vaste lamp, ervoor of erachter, die op elke beweging antwoordt, en laat papier kreuken, draad strak trekken, klei deuken. Geluid: het materiaal, aangeraakt, gevouwen, getikt.',
+      digital:
+        'Beweeg volgens de regel die het beeld opbouwt: pixels springen hele cellen, tekens veranderen op hun plek, contouren buigen via hun punten, lichamen draaien onder één vast licht. Pixels of tekens die vloeiend draaien of schalen breken het raster: teken ze per stap opnieuw en pan in hele cellen; elders mag de camera glijden. Geluid: korte zuivere tonen, toetsklikken, een lage brom.',
+      'art-movement':
+        'Zet het eigen idee van de stroming in beweging: vlakken schuiven langs elkaar, stippen vormen een gestalte, een geboetseerde figuur draait in één strijklicht. Een bekend doek onder een trage zoom is een museumdia: bouw een nieuwe scène uit zijn soort vormen en laat ze na elkaar handelen. Geluid: het gereedschap op zijn ondergrond, en één instrument of geluid uit die tijd.',
+      'world-folk':
+        'Laat het patroon voor onze ogen ontstaan: het groeit in de volgorde waarin het geweven, geborduurd, gesneden of geschilderd wordt, de camera volgt een rand en trekt dan terug naar het geheel. Een vervormd of met een andere streek vermengd motief verliest zijn betekenis: beweeg het heel en houd de symmetrie. Geluid: weefgetouw, naald, beitel of penseel, erachter een binnenplaats.',
+      design:
+        'Beweeg door constructie: delen schuiven over de assen van de lay-out, klikken vast, splitsen, draaien om een echt draaipunt; de camera gaat recht langs een rand of een muur omhoog. Als alles beweegt, gaat de orde verloren: beweeg er één, laat de rest antwoorden en eindig het shot op een beeld dat als poster kan staan. Geluid: droge klikken, een grendel, hout, glas of staal.',
+      animation:
+        'Beweeg van pose naar pose: een kleine aanzet, een snelle verandering, dan een rust waarin alleen ogen, haar of stof nog bewegen, terwijl de achtergrond in eigen tempo schuift. Een overal gelijk vloeiende figuur lijkt te zweven: laat het gewicht leiden en de losse delen nakomen. Zonder figuur springen en veranderen de tekens per frame. Geluid: stappen, stof, één exacte tik per contact.',
+      genre:
+        'Laat het licht de sfeer zetten vóór enig voorwerp: het strijkt, glinstert, flikkert of valt uit, en het onderwerp reageert; de camera vindt dingen achter een rand of langs een spoor. Alle rekwisieten van het genre tegelijk zijn een kostuumwinkel: geef elk shot één aanwijzing en laat de rest buiten beeld. Geluid: de kamer of het weer, dan een nog onverklaard geluid.',
+      literature:
+        'Vertel het via wat mensen achterlaten: een deur op een kier, damp boven een kop, een lamp die uitgaat; de camera gaat van een klein detail naar wat het betekent, en een cut beantwoordt een vraag of stelt haar uit. Een beeld dat de woorden ernaast herhaalt voegt niets toe: toon het moment ervoor of erna. Geluid: een bladzijde, een pen, stappen hiernaast, dan stilte.',
+      profession:
+        'Toon het werk in de echte volgorde: een gereedschap pakt aan, doet één precies ding, en het resultaat blijft in beeld; de camera gaat van de werkbank naar het raakpunt en terug. Handdrukken en zwevende pictogrammen passen bij elk vak: film het ene gebaar dat alleen dit vak maakt, in het licht van de eigen werkplek. Geluid: dat gereedschap op zijn materiaal, de ruimte aan het werk.',
+      'world-contemporary':
+        'Beweeg zoals de plek: een uithangbord licht deel voor deel op, een beschilderd paneel rolt voorbij, een rolluik gaat omhoog, een etiket wordt erop geplakt; de camera loopt op ooghoogte langs en stopt bij één ding. Een hoop nationale symbolen is een souvenirkraam: kies één alledaags voorwerp en laat kleuren en slijtage de plek vertellen. Geluid: verkeer, stemmen, binnen een radio.',
+    },
   },
   check: {
     strongest:

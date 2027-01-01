@@ -54,28 +54,45 @@ import {
 import { installDecorations } from './decorations'
 import { noteShownRange } from './shown-cells'
 
-/// After horizontal scrolling the viewport range no longer covers frozen
-/// columns; fetch that strip separately (patched without eviction).
-export async function loadFrozenColumnStrip(
+/// Away from the frozen columns and rows the viewport range no longer covers them; fetch the
+/// part of each beside it, and their corner, separately (patched without eviction).
+export async function loadFrozenStrips(
   lazyWorkbookRef: { current: LazyWorkbookState | null },
   worksheet: UniverWorksheet,
   sheet: WorkbookFile['sheets'][number],
   viewportRange: IRange,
 ): Promise<void> {
   const state = lazyWorkbookRef.current
-  const frozenColumns = sheet.freeze?.frozenColumns ?? 0
-  if (!state || frozenColumns === 0 || frozenColumns > 8) return
-  if (viewportRange.startColumn < frozenColumns) return
+  const { frozenColumns = 0, frozenRows = 0 } = sheet.freeze ?? {}
+  const beside =
+    frozenColumns > 0 && frozenColumns <= 8 && viewportRange.startColumn >= frozenColumns
+  const above = frozenRows > 0 && frozenRows <= 50 && viewportRange.startRow >= frozenRows
+  if (!state || state.flags.preloadComplete || (!beside && !above)) return
   const sheetId = worksheet.getSheetId()
-  const stripRange: IRange = {
-    startRow: viewportRange.startRow,
-    endRow: viewportRange.endRow,
-    startColumn: 0,
-    endColumn: frozenColumns - 1,
-  }
-  const stripKey = `${sheetId}:${stripRange.startRow}:${stripRange.endRow}`
+  const columns = { startColumn: 0, endColumn: frozenColumns - 1 }
+  const rows = { startRow: 0, endRow: frozenRows - 1 }
+  const strips: IRange[] = [
+    ...(beside ? [{ ...viewportRange, ...columns }] : []),
+    ...(above ? [{ ...viewportRange, ...rows }] : []),
+    ...(beside && above ? [{ ...rows, ...columns }] : []),
+  ]
+  const stripKey = strips
+    .map((at) => `${at.startRow}:${at.endRow}:${at.startColumn}:${at.endColumn}`)
+    .join()
   if (state.frozenStripKeys.get(sheetId) === stripKey) return
   state.frozenStripKeys.set(sheetId, stripKey)
+  for (const strip of strips) await loadFrozenStrip(lazyWorkbookRef, worksheet, sheet, strip)
+}
+
+async function loadFrozenStrip(
+  lazyWorkbookRef: { current: LazyWorkbookState | null },
+  worksheet: UniverWorksheet,
+  sheet: WorkbookFile['sheets'][number],
+  stripRange: IRange,
+): Promise<void> {
+  const state = lazyWorkbookRef.current
+  if (!state) return
+  const sheetId = worksheet.getSheetId()
   try {
     const mapped = await readSheetRangeMapped(state, sheetId, stripRange, sheet)
     if (lazyWorkbookRef.current !== state || !mapped) {
@@ -653,7 +670,7 @@ export async function loadRange(
           if (lazyWorkbookRef.current !== state) return
           state.loadingKeys.delete(sheetId)
           void loadRange(runtime, lazyWorkbookRef, worksheet, range, setMessage, true).then(() =>
-            loadFrozenColumnStrip(lazyWorkbookRef, worksheet, sheet, range),
+            loadFrozenStrips(lazyWorkbookRef, worksheet, sheet, range),
           )
         }, 250)
         state.retryTimers.set(sheetId, timer)

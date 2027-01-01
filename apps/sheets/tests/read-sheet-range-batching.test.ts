@@ -5,6 +5,7 @@ import { pushOperation } from '../src/renderer/edit-journal-moves'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { readSheetRangeMapped } from '../src/renderer/univer-sync'
+import { loadFrozenStrips } from '../src/renderer/univer-sync/range-loading'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
 type RangeCall = { sessionId: string; sheetId: string; range: Record<string, number> }
@@ -131,6 +132,31 @@ describe('readSheetRangeMapped: over-cap reads are row-batched', () => {
     const range = { startRow: 0, endRow: 9, startColumn: 0, endColumn: 9 }
     const read = await readSheetRangeMapped(lazy, 's1', range, sheetMeta)
     expect(read?.screen.cells).toEqual([{ row: 2, column: 2, value: 'D3' }])
+  })
+
+  it('a view far from the frozen panes reads the part of each that it shows', async () => {
+    const sheet = { ...sheetMeta, freeze: { frozenRows: 1, frozenColumns: 2 } }
+    const worksheet = { getSheetId: () => 's1' } as never
+    const read = async (startRow: number, startColumn: number) => {
+      readWorkbookRange.mockClear()
+      // nothing indexed yet, so that nothing is drawn
+      readWorkbookRange.mockResolvedValue({ indexedThroughRow: null } as never)
+      const view = { startRow, endRow: startRow + 9, startColumn, endColumn: startColumn + 4 }
+      await loadFrozenStrips({ current: state() }, worksheet, sheet, view)
+      return readWorkbookRange.mock.calls.map(([{ range }]) => [
+        range.startRow,
+        range.endRow,
+        range.startColumn,
+        range.endColumn,
+      ])
+    }
+    expect(await read(919, 51)).toEqual([
+      [919, 928, 0, 1],
+      [0, 0, 51, 55],
+      [0, 0, 0, 1],
+    ])
+    expect(await read(919, 0)).toEqual([[0, 0, 0, 4]])
+    expect(await read(0, 0)).toEqual([])
   })
 
   it('keeps small ranges on a single request', async () => {

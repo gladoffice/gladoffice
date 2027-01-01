@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Vkládejte obrázky",
-      "text": "Soubor › Vložit obrázek…, přetažený nebo vložený obrázek přidá PNG, JPEG, WebP, GIF či SVG. Uchovává se uvnitř kresby, takže zůstává jeden soubor."
+      "text": "Soubor › Vložit obrázek…, přetažený nebo vložený obrázek přidá PNG, JPEG, WebP, GIF či SVG. Uchovává se uvnitř kresby, takže zůstává jeden soubor. Úpravy › **Vektorizovat obrázek…** promění vložený obrázek v tvary, jednu skupinu na barvu, a dokáže zachovat jeho text jako text v odpovídajícím písmu."
     },
     {
       "glyph": "layout-grid",

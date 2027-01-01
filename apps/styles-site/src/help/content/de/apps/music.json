@@ -107,7 +107,7 @@
       "h2": "Grenzen",
       "paragraphs": [
         "MP3, WAV und andere Audiodateien öffnen sich in der [App Audio](apps/audio). In Musik und Noten nutzen Sie Referenzaufnahme hinzufügen… zum Mitspielen oder Melodie aufnehmen bzw. Melodie aus Audiodatei…, um eine Melodie in Noten umzuwandeln.",
-        "Liedtext bleibt erhalten und wird gedruckt, aber die Stimmen singen ihn nicht. Eine MuseScore-Datei muss aus MuseScore 3 oder 4 stammen; öffnen Sie eine ältere dort und speichern Sie sie neu. GladOffice schreibt keine MuseScore-Dateien, für den Rückweg exportieren Sie also MusicXML."
+        "Liedtext bleibt erhalten und wird gedruckt, und nur die Instrumente **Robotergesang** und **Robotergesang, hoch** singen ihn, mit einer Stimme, die absichtlich nach Maschine klingt. Eine MuseScore-Datei muss aus MuseScore 3 oder 4 stammen; öffnen Sie eine ältere dort und speichern Sie sie neu. GladOffice schreibt keine MuseScore-Dateien, für den Rückweg exportieren Sie also MusicXML."
       ]
     }
   ],

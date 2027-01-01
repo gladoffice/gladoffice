@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Rozpoznawanie skanowanego tekstu (OCR)",
-      "text": "Konwertuj › **Rozpoznaj tekst** odczytuje zeskanowane strony za pomocą modułu Tesseract uruchamianego na urządzeniu. Nakłada niewidoczną warstwę tekstu, by można było wyszukiwać i kopiować słowa. Wybierz jeden z 21 języków. Przy pierwszym użyciu danego języka aplikacja pobiera jego dane z witryny GladOffice, a później działa offline. Wybór języka jest zapamiętywany także przez rozpoznawanie tekstu w [aplikacji Obraz](apps/image)."
+      "text": "Konwertuj › **Rozpoznaj tekst** odczytuje zeskanowane strony za pomocą modułu Tesseract uruchamianego na urządzeniu. Nakłada niewidoczną warstwę tekstu, by można było wyszukiwać i kopiować słowa. Wybierz jeden z 21 języków. Przy pierwszym użyciu danego języka aplikacja pobiera jego dane z witryny GladOffice, a później działa offline. Wybór języka jest zapamiętywany także przez rozpoznawanie tekstu w [aplikacji Obraz](apps/image). Aplikacja komputerowa oferuje też większy model, który czyta lepiej ([Aplikacja komputerowa](guides/desktop))."
     },
     {
       "glyph": "eraser",

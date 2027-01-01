@@ -246,7 +246,7 @@ export const en = {
   appUnitPicas: 'Picas',
   appStatPages: 'Pages',
   appStatWords: 'Words',
-  appStatAsianChars: 'Asian characters (Chinese, Japanese, Korean)',
+  appStatAsianChars: 'Asian characters (Chinese, Japanese), Korean words',
   appStatNonAsianWords: 'Non-Asian words',
   appStatCharsNoSpaces: 'Characters (no spaces)',
   appStatCharsWithSpaces: 'Characters (with spaces)',

@@ -65,6 +65,40 @@ fn imports_scatter_trendline_label_flags_from_excel_fixture() {
 }
 
 #[test]
+fn a_stock_chart_tells_its_kind_and_what_joins_its_series() {
+    let plot = |plot: &str, marks: &str| {
+        format!(
+            r#"<c:{plot}><c:ser><c:idx val="0"/><c:val><c:numLit><c:ptCount val="1"/><c:pt idx="0"><c:v>3</c:v></c:pt></c:numLit></c:val></c:ser>{marks}</c:{plot}>"#
+        )
+    };
+    let parse = |plots: &str| {
+        let xml = format!(
+            r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea>{plots}</c:plotArea></c:chart></c:chartSpace>"#
+        );
+        serde_json::to_value(chart_metadata(
+            &Document::parse(&xml).unwrap(),
+            &ColorContext::default(),
+            &mut |_| None,
+        ))
+        .unwrap()
+    };
+    let stock = parse(&plot("stockChart", "<c:hiLowLines/><c:upDownBars/>"));
+    assert_eq!(stock["chartTypes"], serde_json::json!(["stockChart"]));
+    let series = &stock["series"][0];
+    assert_eq!(series["rangeMarks"]["highLow"], true);
+    assert_eq!(series["rangeMarks"]["upDown"], true);
+    assert!(series.get("plot").is_none());
+    // each plot's marks are its own series' only
+    let high_low = plot("lineChart", "<c:hiLowLines/>");
+    let lines = parse(&format!("{high_low}{}{high_low}", plot("lineChart", "")));
+    let marks = |index: usize| &lines["series"][index]["rangeMarks"];
+    assert_eq!(marks(0)["highLow"], true);
+    assert_eq!(marks(0)["upDown"], false);
+    assert!(marks(1).is_null());
+    assert_ne!(marks(0)["plot"], marks(2)["plot"]);
+}
+
+#[test]
 fn chart_data_table_flags_are_read() {
     let bytes = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),

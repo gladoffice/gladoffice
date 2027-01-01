@@ -1849,8 +1849,8 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   family, at most 360 characters in English): the moves and the camera that are native to it,
   one pitfall with its mend, and its sounds. It names no tool, no style and no number the
   Motion section or the guide gives, and says nothing that is wrong for one of the family's
-  styles. A language whose lines are not translated yet has none: `craft` is the one key
-  `videoWords` does not ask for.
+  styles. Every language has its own lines (the parity test); a block without them only leaves
+  the line out: `craft` is the one key `videoWords` does not ask for.
 - **Motion guide** (owner decision, 2026-11-18: every video uses the latest motion guide).
   A video prompt ends with the video motion guide in its tool-neutral form
   (`VIDEO_MOTION_NEUTRAL`, owner decision 2026-11-18: the same sections, rules and numbers as

@@ -356,6 +356,22 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(body).toMatch(/^\*Firing day\*$/m)
   })
 
+  it('only the introduction that became metadata leaves the text', () => {
+    const doc = site({ lists: true })
+    const page = doc.pages.find((p) => p.id === 'p1')!
+    page.elements = [
+      createText({ role: 'title', text: 'Clay' }),
+      createText({ role: 'lead', text: 'Hidden', hidden: true }),
+      createText({ role: 'lead', text: 'The first words.' }),
+      createText({ role: 'body', text: 'Some text.' }),
+      createText({ role: 'lead', text: 'The second part begins.' }),
+    ]
+    const { blog } = project(doc)
+    const { lead, markdown } = blog!.posts.find((p) => p.slug === 'first-steps')!
+    expect(lead).toBe('The first words.')
+    expect(markdown).toBe('Some text.\n\nThe second part begins.\n')
+  })
+
   it("the Astro export leaves out drafts and the editor's generated pages", async () => {
     const doc = site({ article: true, lists: true })
     doc.pages.push(post(doc, 'p3', 'Secret plans', { date: '2026-11-26', draft: true }), {

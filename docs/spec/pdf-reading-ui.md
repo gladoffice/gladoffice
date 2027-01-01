@@ -197,11 +197,16 @@ a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 space is between them. A space is read where the ink of two objects stands more than 0.2 em apart
 and the pen moved at least 0.1 em from the end of the first to the start of the second, the limit
 of Poppler and PDF.js too: a typed text is one object a letter, and the ink of a `1`, an `l` or a period ends far
-before its width. Slanted and turned text goes by its ink alone. Which objects are one line goes by the ink alone too, so
-that table cells stay apart. Tests
+before its width. Slanted and turned text goes by its ink alone. Which objects are one line goes by the ink too, so
+that table cells stay apart; farther off, an object still belongs to the line when the pen moved from the last letter by
+no more than one space (0.35 em; spaces drawn at the end of a cell do not count): a typed space is no object in the
+file, only this way of the pen. So a word typed after a `1` in a title of 24 pt and more stays in it. A rule or the side of
+a box in such a wide gap keeps the two apart (a grid drawn as one path is not seen).
+Left: large titles in a monospaced font, whose space is wider (0.6 em), and with wide letter spacing. Tests
 (`apps/pdf/tests/engine/text/typed-digits.test.ts`): `narrow letters typed in … stay one word` in six
-fonts, `a cell that ends in a space stays apart from the next cell`, `a slanted text keeps its space
-after a 1`, `a space drawn after a 1 in a large heading is not read twice`, `digits typed beside … stay with it` for
+fonts, `a cell that ends in a space stays apart from the next cell`, `a word typed after a 1 in a large … title stays in
+it`, `large cells with a space drawn in the first stay apart`, `large cells with … between them stay
+apart`, `a slanted text keeps its space after a 1`, `a space drawn after a 1 in a large heading is not read twice`, `digits typed beside … stay with it` for
 Chinese and Hebrew. Compared on 2,125 real PDFs (6,073 pages, 2027-01-01): 356 pages read otherwise, none
 with other letters or another number of boxes; 1,990 words that Poppler does not have are gone, and 68 that
 it has.
@@ -230,9 +235,35 @@ nothing to undo`, `Enter cuts an object also when PDFium leaves a gradient of th
 of the content it writes` (`apps/pdf/tests/engine/text/joined-line-styles.test.ts`), `Enter in a Hebrew line
 keeps every letter` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
 
+An edit of a text counts as done only when the page then has the text asked for: whichever way it is made, the
+objects it wrote are read back by their fonts' own maps, and together with the objects that stayed they must have
+the letters of the new text. Anything else puts the same objects back where they were, and the edit is refused with
+the message that it was not applied (`EditTextCommand.apply`, 2027-01-01). It holds for a letter no font at hand can
+write, and for the letters that stay when their object is written anew, as in Hebrew and Arabic words whose own font
+reads from the right: one Backspace took the whole phrase off the page. Undo of every edit puts back the page's own
+objects too, also in turned text. Tests: `a letter deleted in a Hebrew word of … takes no other letter with it`,
+`a letter that the page would not have afterwards refuses the edit: …` (the same file).
+
 A letter typed at the end of a line stands where the pen is after the one before it: a full-width
 comma, stop or bracket takes its whole square, not only its ink (`a full-width stop typed into a line
 takes its whole square, not only its ink`, `apps/pdf/tests/engine/cjk.test.ts`).
+
+Letters typed in the place of others stand where the same line, written by the maker of the file, would
+have them (2027-01-01, `apps/pdf/tests/engine/text/typed-places.test.ts`):
+
+- The width of a letter is measured on the page along its line. The box PDFium gives round a turned letter is upright: an
+  upright side text gave its line height as the width of the same letters in a heading (`in a heading beside text …` and
+  `in a line …`, turned left, right and by 30°).
+- It is measured at the size the letter has on the page, also in a form XObject that draws its text smaller, as the
+  PDFs of some web services do: their words were squeezed over one another (`in text that a scaled form holds`).
+- In a line with letter spacing, which InDesign and Acrobat give most text, every letter of a word counts with
+  its spacing, and a line whose first word was deleted still begins where it began
+  (`in the middle and at the start of a line spaced by …`).
+- The end of a line is the end of its last letter as drawn: the letters of a justified line stand further apart than
+  their widths add up to, and a word typed there touched the last one (`at the end of a justified line`). Letters
+  drawn as one glyph, as of a Hindi syllable, end where its ink does (`after a syllable that is one glyph`).
+- Near 45° the box of a letter does not tell its width, so nothing is measured there: the way to the next letter would
+  bring the spacing of a watermark into other lines (`in a heading beside a spaced watermark turned by 45°`).
 
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile

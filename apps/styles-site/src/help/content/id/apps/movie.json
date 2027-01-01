@@ -77,7 +77,7 @@
     {
       "glyph": "monitor-down",
       "title": "Merekam layar",
-      "text": "Elemen › Video dan audio › **Perekaman layar** merekam layar, jendela, atau tab hingga 10 menit sebagai adegan tersendiri, dengan mikrofon dan kamera jika Anda memilihnya. **Perbesar di tempat sesuatu terjadi** menambahkan zoom ke bagian yang ramai, yang bisa Anda pindahkan atau hapus di lini masa."
+      "text": "Elemen › Video dan audio › **Perekaman layar** merekam layar, jendela, atau tab sebagai adegan tersendiri, dengan mikrofon dan kamera jika Anda memilihnya. Setiap 10 menit, perekaman berlanjut di adegan baru, hingga 30 menit durasi video. **Perbesar di tempat sesuatu terjadi** menambahkan zoom ke bagian yang ramai, yang bisa Anda pindahkan atau hapus di lini masa; untuk rekaman layar yang dibuat di tempat lain, perintahnya ada di menu klipnya."
     },
     {
       "glyph": "chart-column",

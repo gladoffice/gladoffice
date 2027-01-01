@@ -15,6 +15,6 @@ export default defineFilter({
   render: (v) => (src, dst, progress) => {
     const look = lookById(v.look)
     if (!look) throw new Error(`unknown look: ${v.look}`)
-    dst.data.set(renderLook(src, look, v.amount, v.scale, progress).data)
+    renderLook(src, look, v.amount, v.scale, progress, dst)
   },
 })

@@ -52,7 +52,7 @@
     {
       "glyph": "scan-text",
       "title": "Nhận dạng văn bản quét (OCR)",
-      "text": "Chuyển đổi › **Nhận dạng văn bản** dùng bộ nhận dạng Tesseract trên thiết bị để đọc trang quét và phủ một lớp văn bản vô hình để tìm kiếm và sao chép. Chọn một trong 21 ngôn ngữ. Dữ liệu của từng ngôn ngữ được tải từ trang GladOffice khi dùng lần đầu, rồi dùng được ngoại tuyến. [Ứng dụng Ảnh](apps/image) cũng nhớ và dùng ngôn ngữ này cho tính năng Nhận dạng văn bản."
+      "text": "Chuyển đổi › **Nhận dạng văn bản** dùng bộ nhận dạng Tesseract trên thiết bị để đọc trang quét và phủ một lớp văn bản vô hình để tìm kiếm và sao chép. Chọn một trong 21 ngôn ngữ. Dữ liệu của từng ngôn ngữ được tải từ trang GladOffice khi dùng lần đầu, rồi dùng được ngoại tuyến. [Ứng dụng Ảnh](apps/image) cũng nhớ và dùng ngôn ngữ này cho tính năng Nhận dạng văn bản. Ứng dụng máy tính còn có một mô hình lớn hơn đọc tốt hơn ([Ứng dụng máy tính](guides/desktop))."
     },
     {
       "glyph": "eraser",

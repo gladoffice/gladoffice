@@ -7,6 +7,7 @@ import {
   connectorBox,
   connectorEnds,
   connectorPath,
+  connectorSvg,
   connectorsToRoute,
   nearestSite,
   routeConnectors,
@@ -24,6 +25,23 @@ describe('connectors', () => {
       connector: { kind: 'straight', flipH: true },
     })
     expect(connectorEnds(el)).toEqual({ start: { x: 300, y: 50 }, end: { x: 100, y: 150 } })
+  })
+
+  it('a thin line of a file has the arrow ends of a 2 pt line', () => {
+    const head = (strokeWidth: number) => {
+      const el = createLine({ x: 0, y: 0, width: 200, height: 0, connector: { kind: 'straight' } })
+      const svg = connectorSvg({
+        ...el,
+        strokeWidth,
+        endCap: 'triangle',
+        endCapSize: { length: 3, width: 3 },
+      })
+      return /<path d="(M-[^"]*Z)"/.exec(svg)![1]
+    }
+    // 2 px are 1 pt: three times 4 px, then three times the line
+    expect(head(1)).toBe('M-12 -6L0 0L-12 6Z')
+    expect(head(4)).toBe(head(1))
+    expect(head(6)).toBe('M-18 -9L0 0L-18 9Z')
   })
 
   it('elbow connectors bend halfway; curved ones leave and arrive level', () => {

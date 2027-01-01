@@ -3575,4 +3575,6 @@ export default {
   'Choose at most {count} photos at a time.': '한 번에 최대 {count}장의 사진을 선택하세요.',
   'No steady beat was heard in the music, so the photos change at even times.':
     '음악에서 일정한 비트가 감지되지 않아 사진이 같은 간격으로 바뀝니다.',
+  'This browser cannot draw some of the blurs, shadows and color changes in a video, so they are missing. Chrome, Edge and Firefox can.':
+    '이 브라우저는 동영상의 일부 흐림, 그림자, 색상 변화를 그릴 수 없어 해당 효과가 빠졌습니다. Chrome, Edge, Firefox에서는 가능합니다.',
 } satisfies Record<keyof typeof en, string>

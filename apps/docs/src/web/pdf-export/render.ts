@@ -73,7 +73,12 @@ export async function renderSheets(
     /** the headings as the PDF's outline (docs-pdf-export.md, Bookmarks; default on) */
     bookmarks?: boolean
     /** a tagged PDF with the document's language and title (document-accessibility.md, Part B) */
-    tagged?: { lang?: string | undefined; title?: string | undefined }
+    tagged?: {
+      lang?: string | undefined
+      title?: string | undefined
+      /** the document itself keeps what PDF/UA asks: the file may say so if the sheets do too */
+      accessible?: boolean
+    }
   } = {},
 ): Promise<RenderedPdf> {
   const preview = sheets[0]?.closest<HTMLElement>('.pagination-preview')
@@ -161,7 +166,13 @@ export async function renderSheets(
     if (name) substituted.add(name)
   }
   addOutline(pdf, headings)
-  tags?.pdf.finish(tagged!)
+  const ownWidths = all.every(
+    (word) => faces.get(word.face.url)?.shapes?.get(word)?.ownWidths !== false,
+  )
+  tags?.pdf.finish({
+    ...tagged,
+    complete: !!tagged!.accessible && tags.sheets.complete && ownWidths,
+  })
   return {
     bytes: await pdf.save(),
     substituted: [...substituted],

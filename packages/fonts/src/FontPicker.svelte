@@ -10,6 +10,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
@@ -241,6 +242,7 @@
   }
 
   function keydown(event: KeyboardEvent): void {
+    if (isComposing(event)) return
     const row = rows[active]
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()

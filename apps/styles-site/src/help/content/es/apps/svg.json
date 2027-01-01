@@ -87,7 +87,7 @@
     {
       "glyph": "image-plus",
       "title": "Coloca imágenes",
-      "text": "Archivo › Colocar imagen…, soltar una imagen o pegarla añade una imagen PNG, JPEG, WebP, GIF o SVG. Se conserva dentro del dibujo, para que siga siendo un único archivo."
+      "text": "Archivo › Colocar imagen…, soltar una imagen o pegarla añade una imagen PNG, JPEG, WebP, GIF o SVG. Se conserva dentro del dibujo, para que siga siendo un único archivo. Edición › **Calco de imagen…** convierte una imagen colocada en formas, un grupo por color, y puede conservar su texto como texto con una fuente parecida."
     },
     {
       "glyph": "layout-grid",

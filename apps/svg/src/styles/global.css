@@ -502,6 +502,10 @@
   margin-top: var(--space-3);
 }
 
+.gladoffice-svg .wide-property-field + .property-grid {
+  margin-top: var(--space-3);
+}
+
 .gladoffice-svg .wide-property-field input,
 .gladoffice-svg .wide-property-field textarea,
 .gladoffice-svg .gradient-vector-grid input,
@@ -1530,10 +1534,6 @@
   grid-template-columns: 16px minmax(0, 1fr) 16px;
 }
 
-.gladoffice-svg .property-grid-single .property-field.is-animatable {
-  grid-template-columns: 52px minmax(0, 1fr) 16px;
-}
-
 .gladoffice-svg .property-field > span:first-child {
   min-width: max-content;
   white-space: nowrap;
@@ -1558,15 +1558,6 @@
   width: 100%;
   min-width: 0;
   padding: 0 var(--space-1);
-}
-
-.gladoffice-svg .property-grid-wide-labels {
-  min-width: 0;
-}
-
-.gladoffice-svg .property-grid-wide-labels .property-field,
-.gladoffice-svg .property-grid-wide-labels .property-field.is-animatable {
-  grid-template-columns: 48px minmax(0, 1fr) 16px;
 }
 
 .gladoffice-svg .shape-property-section {
@@ -3073,8 +3064,8 @@
 
 /* Transform (docs/spec/svg-editor.md, Properties layout): X Y and W H in two equal
    columns, every field with the same label and keyframe slots so the inputs line up;
-   Rotation, the fields under More, the artboard and bone rows share one label column
-   wide enough for full words. */
+   every other field with a word for its label is a row of its own, and the rows of a group
+   share one label column wide enough for it in any language. */
 .gladoffice-svg .transform-grid :is(.property-field, .property-field.is-animatable) {
   grid-template-columns: minmax(16px, max-content) minmax(0, 1fr) 16px;
 }

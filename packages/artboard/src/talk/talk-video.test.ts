@@ -14,7 +14,8 @@ import type {
   Template,
 } from '../types'
 import { cleanClipShape } from '../animation/clip-shape'
-import { cameraBox, placeOf, setCameraLook } from './camera'
+import { editor } from '../store/editorStore.svelte'
+import { cameraBox, placeOf, recordingSummary, setCameraLook } from './camera'
 import type { TalkCamera, TalkRecording } from '../types-show'
 import { createDocument, createShape, createText } from '../utils/factory'
 import { planAudio } from '../export/video/audio-plan'
@@ -479,23 +480,126 @@ describe('a recorded talk as a video', () => {
     expect(opacity(video, 0, 'out', 40)).toBe(0)
   })
 
-  it('a slide deleted since is covered by the one before', () => {
-    const video = talkVideo(
-      deck([page('a'), page('c')], {
+  describe('a slide deleted since goes with what was said on it', () => {
+    /** `a` is shown twice; a clip for each time a slide was shown, named for its second */
+    const shown: [string, number, number][] = [
+      ['a', 0, 2000],
+      ['b', 2000, 5000],
+      ['a', 5000, 6000],
+      ['c', 6000, 9000],
+    ]
+    const recording: TalkRecording = {
+      duration: 9000,
+      voice: shown.map(([, at, end]) => ({
+        src: `data:audio/webm;base64,AAA${at / 1000}`,
+        at,
+        duration: end - at,
+      })),
+      slides: shown.map(([page, at]) => ({ page, at })),
+      ink: [{ page: 'c', at: 7000, end: 7500, d: 'M0 0 L9 9' }],
+      screens: [{ at: 4000, end: 5500, color: 'black' }],
+    }
+    const left = (...ids: string[]) =>
+      deck(
+        ids.map((id) => page(id)),
+        recording,
+      )
+
+    it.each([
+      ['in the middle', ['a', 'c'], ['AAA0', 0, 2000], ['AAA5', 2000, 1000], ['AAA6', 3000, 3000]],
+      ['the first, shown twice', ['b', 'c'], ['AAA2', 0, 3000], ['AAA6', 3000, 3000]],
+      ['the last', ['a', 'b'], ['AAA0', 0, 2000], ['AAA2', 2000, 3000], ['AAA5', 5000, 1000]],
+      ['all but one', ['c'], ['AAA6', 0, 3000]],
+    ] as const)('%s', (_, ids, ...parts) => {
+      const doc = left(...ids)
+      const video = talkVideo(doc)!
+      expect(heard(video).map((part) => part.slice(0, 3))).toEqual(parts)
+      const length = video.pages.reduce((sum, p) => sum + p.advanceAfter!, 0)
+      expect(length).toBe(parts.reduce((sum, [, , ms]) => sum + Number(ms), 0))
+      expect(recordingSummary(doc, recording)).toMatchObject({
+        duration: length,
+        slides: parts.length,
+      })
+    })
+
+    it('the pen and a black screen keep their places on the others', () => {
+      const [, again, last] = talkVideo(left('a', 'c'))!.pages.map((p) =>
+        p.elements.filter((el) => el.type === 'shape'),
+      )
+      expect(again).toMatchObject([{ fill: '#000000', time: { end: 500 } }])
+      expect(last).toMatchObject([{ animation: { effect: 'draw-on', at: 1000 } }])
+    })
+
+    it('its last camera picture does not stand on the next slide', () => {
+      const clip = (src: string, at: number, end: number) => ({
+        src: `data:video/webm;base64,${src}`,
+        at,
+        duration: end - at,
+      })
+      const talk: TalkRecording = {
         duration: 9000,
+        // as after recording `b` again: the next clip begins a moment after its slide
+        camera: {
+          clips: [clip('AAAA', 0, 2000), clip('BBBB', 2000, 5000), clip('CCCC', 5150, 9000)],
+        },
         slides: [
           { page: 'a', at: 0 },
-          { page: 'gone', at: 4000 },
-          { page: 'c', at: 7000 },
+          { page: 'b', at: 2000 },
+          { page: 'c', at: 5000 },
         ],
-      }),
-    )!
-    expect(video.pages.map((p) => [p.id, p.advanceAfter])).toEqual([
-      ['a', 7000],
-      ['c', 2000],
-    ])
-    const none = { duration: 900, slides: [{ page: 'gone', at: 0 }] }
-    expect(talkVideo(deck([page('a')], none))).toBeNull()
+      }
+      const pictures = (...ids: string[]) =>
+        talkVideo(
+          deck(
+            ids.map((id) => page(id)),
+            talk,
+          ),
+        )!.pages.map((p) =>
+          p.elements.flatMap((el) => (el.type === 'media' ? [[el.src.slice(-4), el.time]] : [])),
+        )
+      expect(pictures('a', 'b', 'c')[2]).toEqual([
+        ['BBBB', { end: 150 }],
+        ['CCCC', { start: 150 }],
+      ])
+      expect(pictures('a', 'c')).toEqual([[['AAAA', undefined]], [['CCCC', { start: 150 }]]])
+    })
+
+    it('a slide passed over in the talk is still covered by the one before', () => {
+      const slides = [
+        { page: 'a', at: 0 },
+        { page: 'b', at: 2000 },
+        { page: 'gone', at: 2300 },
+        { page: 'c', at: 5000 },
+      ]
+      const video = talkVideo({ ...left('a', 'b', 'c'), recording: { duration: 9000, slides } })!
+      expect(video.pages.map((p) => [p.id, p.advanceAfter])).toEqual([
+        ['a', 2300],
+        ['c', 4000],
+      ])
+    })
+
+    it('none is left', () => {
+      expect(talkVideo(left('new'))).toBeNull()
+      expect(recordingSummary(left('new'), recording)).toEqual({ duration: 0, slides: 0 })
+    })
+
+    it('Undo brings the words back; a slide cut and pasted is a new one, without them', () => {
+      editor.loadDoc(left('a', 'b', 'c'))
+      const words = () => heard(talkVideo(editor.documentNow)!).map(([src]) => src)
+      const all = ['AAA0', 'AAA2', 'AAA5', 'AAA6']
+      editor.copyPage(1)
+      editor.deletePage(1)
+      expect(words()).toEqual(['AAA0', 'AAA5', 'AAA6'])
+      editor.undo()
+      expect(words()).toEqual(all)
+      editor.movePage(1, 2)
+      expect(words()).toEqual(all)
+      editor.deletePage(2)
+      editor.pastePages(0)
+      expect(editor.doc.pages).toHaveLength(3)
+      expect(words()).toEqual(['AAA0', 'AAA5', 'AAA6'])
+      expect(editor.doc.recording).toEqual(recording)
+    })
   })
 
   it('a very short visit is skipped and a very long one is split', () => {

@@ -38,6 +38,8 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - A website's `site.publish`: where it was last published, by target ([glad.md](glad.md),
   the document's fields; 2026-12-31).
 - An `ink` stroke of a `recording` may be the `highlighter`'s (2026-12-30, compatible).
+- The time of a `recording` on a page no longer in the file is not played; before, the slide before
+  it stayed on show (2027-01-01, no field changed).
 
 ### 6.0
 

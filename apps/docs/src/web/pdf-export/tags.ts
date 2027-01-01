@@ -29,6 +29,9 @@ const FIGURE = `img, ${DRAWING}`
 const DECORATIVE = '[data-decorative]'
 const HOLDS_BLOCKS = new Set(['TD', 'TH', 'Note'])
 
+/** a table's cell in a text box, a header or a footer, drawn without a table to tag */
+const DRAWN_CELL = '.page-hf-cell'
+
 /** A cell of one paragraph is that paragraph: one element, not two, for most cells of a table. */
 const inPlainCell = (block: Element) =>
   !!block.closest('td, th')?.matches(':has(> :only-child)') &&
@@ -41,6 +44,13 @@ const isFigure = (element: Element) =>
 
 const isEmptyCell = (element: Element) =>
   element.matches('td, th') &&
+  !element.textContent!.trim() &&
+  !element.querySelector(`${FIGURE}, math`)
+
+/** A shape that is in the page picture only: nothing in the file says that it is there. */
+const isWordlessShape = (element: Element) =>
+  element.matches('.doc-textbox') &&
+  !element.closest(DECORATIVE) &&
   !element.textContent!.trim() &&
   !element.querySelector(`${FIGURE}, math`)
 
@@ -84,6 +94,8 @@ export class SheetTags {
   private keys = new Map<Element, string>()
   private places = new Map<Element, number>()
   private sheet = 0
+  /** false once a sheet shows a part of its content that no element stands for */
+  complete = true
 
   constructor(private readonly lang: string | undefined) {}
 
@@ -101,15 +113,22 @@ export class SheetTags {
     const range = copy.ownerDocument.createRange()
     /** the part of the picture under `element` (or a text in it), when the sheet shows it */
     const inPicture = (tag: PdfTag, element: Element, rects: Iterable<DOMRect>) => {
-      const shown = [...rects].filter((rect) => lineShows(element, rect, copy))
+      const boxes = [...rects]
+      const shown = boxes.filter((rect) => lineShows(element, rect, copy))
       const picture = shown.length ? shownBox(element, shown, copy) : undefined
       if (picture) runs.push({ tag, picture })
+      else if (tag.role === 'Figure' || tag.role === 'Formula')
+        this.complete &&= !shownBox(element, boxes, copy)
     }
     const text = (node: Text) => {
       const element = node.parentElement!
       const index = indexes.get(node)
-      const tag = index === undefined && !pictured.has(node) ? undefined : this.textTag(element)
-      if (!tag) return
+      if (index === undefined && !pictured.has(node)) return
+      const tag = this.textTag(element)
+      if (!tag) {
+        this.complete &&= !!element.closest(DECORATIVE)
+        return
+      }
       const rects = () => {
         range.selectNodeContents(node)
         return range.getClientRects()
@@ -125,6 +144,7 @@ export class SheetTags {
       if (last?.tag !== tag || last.picture) runs.push({ tag })
       runOf[index] = runs.length - 1
     }
+    this.complete &&= !copy.querySelector(DRAWN_CELL)
     for (const body of copy.querySelectorAll(BODY)) {
       if (body.closest(REPEATED) || body.parentElement!.closest(BODY)) continue
       const walker = copy.ownerDocument.createTreeWalker(
@@ -149,6 +169,9 @@ export class SheetTags {
           const cell = node as Element
           if (lineShows(cell, cell.getBoundingClientRect(), copy))
             runs.push({ tag: this.tagOf(cell)!, empty: true })
+        } else if (isWordlessShape(node as Element)) {
+          const shape = node as Element
+          this.complete &&= !shownBox(shape, [shape.getBoundingClientRect()], copy)
         }
       }
     }

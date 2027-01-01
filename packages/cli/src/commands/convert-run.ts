@@ -12,21 +12,15 @@ import { convertPdf, pdfLoadCliError, pdfLossWarnings, type PdfTarget } from '..
 import { ocrForConversion } from '../formats/ocr-node'
 import { legacySheetLoss } from '../formats/legacy-sheet'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
-import {
-  htmlToMarkdown,
-  markdownToDocx,
-  markdownToHtml,
-  renderMathInHtml,
-  textLanguage,
-} from '../formats/markdown'
+import { markdownToDocx, markdownToHtml, renderMathInHtml, textLanguage } from '../formats/markdown'
 import {
   closeDocument,
   documentHtml,
   notesInHtml,
-  notesMarkdown,
   warnHiddenText,
   openDocument,
 } from '../formats/docx'
+import { wordMarkdown } from '../formats/word-markdown'
 import { parseMusic } from '../formats/music'
 import {
   exportAbc,
@@ -500,7 +494,9 @@ async function produce(
   if (to === 'glad' || to === 'site' || to === 'video') {
     const { outlineDesign } = await import('../formats/outline')
     const markdown =
-      from === 'docx' ? (await wordMarkdown(input, ctx)).markdown : readDataText(input)
+      from === 'docx'
+        ? (await wordMarkdown(readInput(input), ctx.warn)).markdown
+        : readDataText(input)
     const made = await outlineDesign(markdown, basename(input, extname(input)), to, args, ctx)
     return to === 'glad' ? made : { ...made, output: dialogName({ to, output, args, ctx }, 'glad') }
   }
@@ -600,7 +596,7 @@ async function produce(
     }
   }
   if (to === 'md') {
-    const { markdown, detail } = await wordMarkdown(input, ctx)
+    const { markdown, detail } = await wordMarkdown(readInput(input), ctx.warn)
     return { bytes: Buffer.from(markdown, 'utf-8'), detail }
   }
   const r = await convertLegacyWorkbook(input, output)
@@ -610,45 +606,6 @@ async function produce(
     ctx.warn({ code: 'legacy_sheet_loss', message: `The XLSX copy omits: ${lost.join(', ')}.` })
   const macros = hasLegacyMacros(source)
   return { detail: { ...r, ...(macros ? { macros_removed: true } : {}) } }
-}
-
-/** A Word document's Markdown; what it has no form for is warned about. */
-async function wordMarkdown(
-  input: string,
-  ctx: CommandContext,
-): Promise<{ markdown: string; detail: Record<string, unknown> }> {
-  const doc = await openDocument(readInput(input), 'read')
-  try {
-    const exported = documentHtml(doc, ctx.warn)
-    // Markdown counts on by itself: another number starts a list of its own
-    const html = exported.html.replace(/<\/li><li value="(\d+)"/g, '</li></ol><ol start="$1"><li')
-    const markdown = notesMarkdown(await htmlToMarkdown(html), exported.notes)
-    // a note's mark has an id
-    if (/<su[bp]>/.test(exported.html))
-      ctx.warn({
-        code: 'raised_text_flattened',
-        message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
-        suggestion: 'convert to HTML when they matter',
-      })
-    if (exported.skipped.images > 0) {
-      ctx.warn({
-        code: 'pictures_dropped',
-        message: `${exported.skipped.images} image(s) have no Markdown form and were dropped`,
-        suggestion: 'use `gladoffice docs read --html` when the images matter',
-      })
-    }
-    return {
-      markdown: markdown.trimEnd() + '\n',
-      detail: {
-        blocks: doc.editor.state.doc.childCount,
-        skipped: exported.skipped,
-        formulas_as_text: exported.formulasAsText,
-        notes: exported.notes.length,
-      },
-    }
-  } finally {
-    closeDocument(doc)
-  }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */

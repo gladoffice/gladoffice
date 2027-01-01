@@ -1,9 +1,45 @@
 // SPDX-License-Identifier: Apache-2.0
-// The presenter's camera picture in a recorded talk (docs/spec/editors/design-slide-tools.md,
-// Record a talk, Camera picture): what is recorded, and where it stands on a slide.
+// What of a recorded talk is played, and the presenter's camera picture in it
+// (docs/spec/editors/design-slide-tools.md, Record a talk): what is recorded, and where it stands
+// on a slide.
 import type { ClipShape } from '../animation/clip-shape'
 import type { ArtboardDocument } from '../types'
-import type { TalkCameraLook, TalkRecording } from '../types-show'
+import type { TalkCameraLook, TalkRecording, TalkSlide } from '../types-show'
+import { SCENE_MIN } from '../video/model'
+
+/** a slide on show from `from` to `to`, ms on the recording's clock */
+export interface Visit {
+  slide: TalkSlide
+  index: number
+  from: number
+  to: number
+}
+
+/**
+ * The times of the talk that are played, one after another. One too short for a scene is covered
+ * by the one before it; that of a slide deleted since is left out, with what was said then.
+ */
+export function visits(doc: ArtboardDocument, { slides, duration }: TalkRecording): Visit[] {
+  const found = slides.map((slide, k) => ({
+    slide,
+    index: doc.pages.findIndex((p) => p.id === slide.page),
+    length: (slides[k + 1]?.at ?? duration) - slide.at,
+  }))
+  const long = found.filter((v) => v.index < 0 || v.length >= SCENE_MIN)
+  const kept = long.length ? long : found.slice(-1)
+  return kept
+    .map(({ slide, index }, k) => ({
+      slide,
+      index,
+      from: k ? slide.at : 0,
+      to: kept[k + 1]?.slide.at ?? duration,
+    }))
+    .filter((v) => v.index >= 0)
+}
+
+/** ms of the talk that are played */
+export const talkLength = (doc: ArtboardDocument, talk: TalkRecording): number =>
+  visits(doc, talk).reduce((sum, { from, to }) => sum + to - from, 0)
 
 /** a corner's worth of picture, small enough to keep in the presentation */
 export const CAMERA_VIDEO: MediaTrackConstraints = {
@@ -27,12 +63,17 @@ const WIDTH = { small: 0.15, medium: 0.22, large: 0.3 }
 const MARGIN = 0.02
 
 /**
- * Its clips without what was recorded on the slides it is hidden on, `offset` ms into the source:
- * a slide too short for a scene is part of the one before it, where the picture is shown.
+ * Its clips without what was recorded on the slides it is hidden on and those deleted since,
+ * `offset` ms into the source: a slide too short for a scene is part of the one before it, where
+ * the picture is shown, and a clip's last picture may stand for a moment after it.
  */
-export function cameraClips({ camera, slides, duration }: TalkRecording) {
+export function cameraClips(
+  { pages }: Pick<ArtboardDocument, 'pages'>,
+  { camera, slides, duration }: TalkRecording,
+) {
+  const shown = new Set(pages.map((p) => p.id).filter((id) => !camera?.hidden?.includes(id)))
   const gone = slides.flatMap(({ page, at }, k) =>
-    camera?.hidden?.includes(page) ? [{ from: at, to: slides[k + 1]?.at ?? duration }] : [],
+    shown.has(page) ? [] : [{ from: at, to: slides[k + 1]?.at ?? duration }],
   )
   return gone.reduce(
     (clips, { from, to }) =>
@@ -133,16 +174,14 @@ export const recordingBytes = ({ voice = [], camera }: TalkRecording): number =>
   )
 
 /** what the assistant and the command line read of a recording */
-export const recordingSummary = (
-  doc: ArtboardDocument,
-  { duration, slides, camera }: TalkRecording,
-) => {
-  if (!camera) return { duration, slides: slides.length }
+export const recordingSummary = (doc: ArtboardDocument, talk: TalkRecording) => {
+  const { camera } = talk
+  const played = { duration: talkLength(doc, talk), slides: visits(doc, talk).length }
+  if (!camera) return played
   const { corner, size, shape, place, hidden = [] } = camera
   const without = hidden.map((id) => doc.pages.findIndex((page) => page.id === id))
   return {
-    duration,
-    slides: slides.length,
+    ...played,
     camera: {
       ...CAMERA_LOOK,
       ...(corner && { corner }),

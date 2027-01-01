@@ -17,7 +17,30 @@ vi.mock('./media', () => {
   return { Input, BlobSource, CanvasSink: class {}, MP4: {}, QTFF: {}, WEBM: {}, MATROSKA: {} }
 })
 
-import { clipReader } from './run'
+import { clipReader, contextOf } from './run'
+
+describe('a browser without canvas filters', () => {
+  const on = (ctx: object, missed: () => void) =>
+    contextOf({ getContext: () => ctx } as never, missed)
+
+  it('says so once a frame asks for one, and draws on without it', () => {
+    const missed = vi.fn()
+    const ctx = on({}, missed)
+    ctx.filter = 'none'
+    expect(missed).not.toHaveBeenCalled()
+    ctx.filter = 'blur(4px)'
+    expect(missed).toHaveBeenCalledOnce()
+    expect(ctx.filter).toBe('none')
+  })
+
+  it('a browser with them keeps its own', () => {
+    const missed = vi.fn()
+    const ctx = on({ filter: 'none' }, missed)
+    ctx.filter = 'blur(4px)'
+    expect(ctx.filter).toBe('blur(4px)')
+    expect(missed).not.toHaveBeenCalled()
+  })
+})
 
 describe('the clip reader', () => {
   it('a clip without a video track is let go', async () => {

@@ -8,7 +8,7 @@
 
 import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { HIDDEN_TEXT } from './words'
+import { hiddenStyle } from './words'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const XHTML_NS = 'http://www.w3.org/1999/xhtml'
@@ -253,14 +253,14 @@ function hideTextIn(page: HTMLElement, clone: HTMLElement, hidden: readonly Text
   const wanted = new Set<Node>(hidden)
   const from = page.ownerDocument.createTreeWalker(page, NodeFilter.SHOW_TEXT)
   const to = clone.ownerDocument.createTreeWalker(clone, NodeFilter.SHOW_TEXT)
-  const found: Text[] = []
+  const found: [Text, string][] = []
   for (let node = from.nextNode(); node; node = from.nextNode()) {
     const copy = to.nextNode()
-    if (copy && wanted.has(node)) found.push(copy as Text)
+    if (copy && wanted.has(node)) found.push([copy as Text, hiddenStyle(node as Text)])
   }
-  for (const node of found) {
+  for (const [node, style] of found) {
     const span = clone.ownerDocument.createElement('span')
-    span.setAttribute('style', HIDDEN_TEXT)
+    span.setAttribute('style', style)
     node.replaceWith(span)
     span.append(node)
   }

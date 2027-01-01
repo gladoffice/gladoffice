@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 export const WORD_CHAR = /[\p{L}\p{M}\p{N}_]/u
+/** One that makes the letters beside it a longer word: not a Chinese or Japanese one, written without spaces. */
+export const JOINED_CHAR = /(?![\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}])[\p{L}\p{M}\p{N}_]/u
 
 /** a character with the marks on it, or a Korean syllable written in its letters */
 const CLUSTER =

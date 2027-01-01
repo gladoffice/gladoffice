@@ -70,10 +70,10 @@ export const letters = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, '')
 /** a letter no document has, for an equation the look draws as MathML */
 export const EQUATION = '\u{A4D0}'
 
-/** the words of an exported page: a drawing's and a phonetic guide's are the look's */
+/** the words of an exported page: a drawing's are the look's */
 export function lettersOf(root: Element): string {
   root.querySelectorAll('math').forEach((el) => el.replaceWith(EQUATION))
-  root.querySelectorAll('svg, rt, script, style').forEach((el) => el.remove())
+  root.querySelectorAll('svg, script, style').forEach((el) => el.remove())
   return letters(root.textContent!)
 }
 

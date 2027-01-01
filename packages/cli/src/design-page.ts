@@ -27,7 +27,8 @@ import { model3dClip, model3dReader, modelBytes } from '@gladoffice/artboard/exp
 import type { Model3dElement } from '@gladoffice/artboard/types'
 import { documentText } from '@gladoffice/artboard/layout/direction'
 import { documentLanguage } from '@gladoffice/templates/detect-lang'
-import { toBase64 } from '@gladoffice/platform/base64'
+import { rasterizeOnPage } from '@gladoffice/pptx-artboard/raster'
+import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { captionAt, captionStyle } from '@gladoffice/artboard/video/captions'
 import { captionPage } from '@gladoffice/artboard/export/video/captions'
@@ -541,6 +542,27 @@ async function fillPosters(doc: ArtboardDocument): Promise<string[]> {
   return undrawn
 }
 
+const METAFILE = /^data:image\/x-(emf|wmf|emz|wmz|tiff?);base64,/
+
+/**
+ * The WMF, EMF and TIFF pictures of a .pptx as the editor draws them (pptx-mapping.md, Pictures);
+ * one that cannot be read stays an empty frame.
+ */
+async function drawMetafiles(doc: object): Promise<void> {
+  const drawn = new Map<string, string>()
+  const walk = async (node: object): Promise<void> => {
+    for (const [key, value] of Object.entries(node)) {
+      if (value && typeof value === 'object') await walk(value)
+      const ext = typeof value === 'string' && METAFILE.exec(value)?.[1]
+      if (!ext) continue
+      if (!drawn.has(value))
+        drawn.set(value, (await rasterizeOnPage(dataUrlBytes(value), ext)) ?? '')
+      Object.assign(node, { [key]: drawn.get(value) })
+    }
+  }
+  await walk(doc)
+}
+
 /**
  * A page at rest; in a video, each clip shows the frame its scene opens on (its offset),
  * not its poster.
@@ -557,6 +579,7 @@ Object.assign(globalThis, {
   gladofficeRenderMoment: renderMoment,
   gladofficeComposition: composition,
   gladofficeFillPosters: fillPosters,
+  gladofficeDrawMetafiles: drawMetafiles,
   gladofficeUseFonts: useFonts,
   gladofficeDeviceFontFamilies: loadDeviceFamilies,
 })

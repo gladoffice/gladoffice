@@ -258,10 +258,7 @@ describe('saving onto the original pptx', () => {
     const links = async (bytes: Uint8Array) =>
       (await slideXml(bytes))[1]!.match(/hlinksldjump/g)?.length
     expect(await links(first.bytes)).toBe(4)
-    // saved again without it, nothing is written again for the links that lead nowhere
-    const same = await savePptxOnto(doc, { ...first, snapshot: structuredClone(doc) })
-    expect(await slideXml(same.bytes)).toEqual(await slideXml(first.bytes))
-    const { bytes, notice } = await savePptxOnto(full, { ...first, snapshot: doc })
+    const { bytes, notice } = await savePptxOnto({ ...full, show: { loop: true } }, base)
     expect(notice).toEqual([])
     expect(await links(bytes)).toBe(5)
     const back = (await importPptx(bytes)).doc

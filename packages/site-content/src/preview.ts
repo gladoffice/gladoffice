@@ -24,16 +24,20 @@ const said = (value: unknown) =>
 
 export type Added = { path: string; content: Uint8Array }
 
-/** The pictures of a website as `data:` addresses, each fetched once; '' for one that is elsewhere. */
-export function pictureReader(content: Pick<OpenContent, 'bytes'>, media: Media[]) {
-  const pictures = new Map<string, Promise<string>>()
+/**
+ * The pictures of a website as `data:` addresses, each fetched once until its file is another one; ''
+ * for one that is elsewhere.
+ */
+export function pictureReader(content: Pick<OpenContent, 'bytes' | 'shaOf'>, media: Media[]) {
+  const pictures = new Map<string, { sha: string | undefined; made: Promise<string> }>()
   function fromRepository(path: string): Promise<string> {
+    const sha = content.shaOf(path)
     const known = pictures.get(path)
-    if (known) return known
+    if (known && known.sha === sha) return known.made
     const made = content.bytes(path).then((bytes) => (bytes ? dataUrl(bytes, path) : ''))
     // one that failed is asked for again
-    made.catch(() => pictures.delete(path))
-    pictures.set(path, made)
+    made.catch(() => pictures.get(path)?.made === made && pictures.delete(path))
+    pictures.set(path, { sha, made })
     return made
   }
   /** `added` holds the pictures that are not in the repository yet */
@@ -50,7 +54,7 @@ export function pictureReader(content: Pick<OpenContent, 'bytes'>, media: Media[
  * it makes is for the content origin's `show` frame. `safe` needs a DOM.
  */
 export async function openPreview(
-  content: Pick<OpenContent, 'paths' | 'read' | 'bytes'>,
+  content: Pick<OpenContent, 'paths' | 'read' | 'bytes' | 'shaOf'>,
   at: string,
   media: Media[],
   safe: Pick<typeof Safe, 'sanitizeHtml' | 'localCss' | 'bodyDocument'>,
