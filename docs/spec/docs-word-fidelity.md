@@ -838,7 +838,10 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - A paragraph whose mark is deleted but whose text stays joins the next paragraph in the final
   views: its text and the next paragraph's text run on in one line (`22-accept-across`:
   "Four.Five eight.", `CZ002-Multi-Paragraphs-Mod`: "Video.When.You.To."). List items keep their
-  own lines. One whose text is all deleted as well leaves no trace (`RP045`).
+  own lines. One whose text is all deleted as well leaves no trace (`RP045`), and between two such
+  paragraphs it carries the join on (`tdf141660`): `deleted paragraphs between two joined ones carry
+the join on` in `packages/docs-core/tests/word-fidelity-render.test.ts`, `a paragraph whose mark is
+deleted runs on into the next one in the final views` in `apps/docs/tests/track-changes-views-css.test.ts`.
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
 - **Paragraph marks.** Word tracks a paragraph's mark, which is its **end**, apart from its text:
