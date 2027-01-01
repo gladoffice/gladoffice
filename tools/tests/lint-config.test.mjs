@@ -7,6 +7,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { ESLint } from 'eslint'
+import { compile } from 'svelte/compiler'
+import { warningFilter } from '../svelte-warnings.mjs'
 
 const cwd = fileURLToPath(new URL('../../', import.meta.url))
 const oxlintBin = join(cwd, 'node_modules', '.bin', 'oxlint')
@@ -65,6 +67,21 @@ test('oxlint reads typescript and javascript and leaves svelte files to eslint',
     oxlint('Fixture.svelte', '<script lang="ts">\n  const unused = 1\n</script>\n').status,
     0,
   )
+})
+
+test('Svelte leaves out its three warnings on old syntax and keeps every other', async () => {
+  const source = `<script>\n  let { a } = $props()\n</script>
+{#if a}{@const b = a}<p class:b use:a>{b}</p>{/if}<img src="x.png" />`
+  const codes = (options) =>
+    compile(source, { runes: true, ...options })
+      .warnings.map((warning) => warning.code)
+      .sort()
+  const old = ['action_deprecated', 'class_directive_deprecated', 'const_tag_deprecated']
+  assert.deepEqual(codes({}), ['a11y_missing_attribute', ...old].sort())
+  assert.deepEqual(codes({ warningFilter }), ['a11y_missing_attribute'])
+  const tracked = spawnSync('git', ['ls-files', '*svelte.config.*'], { cwd, encoding: 'utf8' })
+  for (const file of tracked.stdout.trim().split('\n'))
+    assert.match(readFileSync(join(cwd, file), 'utf8'), /\bwarningFilter\b/, file)
 })
 
 test('oxlint and eslint ignore the same paths', async () => {

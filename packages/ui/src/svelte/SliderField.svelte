@@ -171,6 +171,8 @@
   $effect(() => release)
 </script>
 
+<!-- the handlers follow the focus and presses of the controls inside -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <span
   bind:this={wrap}
   class="gladoffice-slider-field {className}"
