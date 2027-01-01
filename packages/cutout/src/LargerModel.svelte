@@ -61,14 +61,14 @@
 </script>
 
 {#if manage ? model.state !== 'none' : model.state === 'offer' && !later}
-  <div class="larger" data-larger-model={id} aria-live="polite">
+  <div class="larger" data-larger-model={id}>
     <p>{label}</p>
     {#if percent !== null}
       <progress max="100" value={percent} aria-label={label}></progress>
       <p>{t('downloading', { percent })}</p>
       <button type="button" onclick={() => job?.abort()}>{t('cancel')}</button>
     {:else if model.state === 'offer'}
-      {#if failed}<p>{t('upscaleDownloadFailed')}</p>{/if}
+      {#if failed}<p role="alert">{t('upscaleDownloadFailed')}</p>{/if}
       <button type="button" data-larger-download onclick={download}
         >{t(failed ? 'retry' : 'largerDownload')}</button
       >
