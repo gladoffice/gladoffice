@@ -26,7 +26,7 @@ on:
         description: The editor of the sessions
         type: choice
         default: all
-        options: [all, docs, sheets, slides, pdf, design, image, music]
+        options: [all, docs, sheets, slides, pdf, design, image, music, svg, website, video, audio]
       kinds:
         description: Formats of the damaged files, separated by "," (tools/fuzz-campaign.mjs); empty for all
         type: string
@@ -73,7 +73,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        editor: ${{ fromJSON(inputs.editor == 'all' && '["docs","sheets","slides","pdf","design","image","music"]' || format('["{0}"]', inputs.editor)) }}
+        editor: ${{ fromJSON(inputs.editor == 'all' && '["docs","sheets","slides","pdf","design","image","music","svg","website","video","audio"]' || format('["{0}"]', inputs.editor)) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

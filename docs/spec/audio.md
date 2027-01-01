@@ -904,8 +904,8 @@ A point exactly at the end of the sound marks no frame and stays there
   text removes those breaks. Delete or Backspace on a
   focused label removes it. On touch the strip and its labels are 44 px high.
 - **Edit › Add label** (⌘B / Ctrl+B): a label at the selection, a range when it is one, else
-  a point at the cursor, named "Label n" (n: the number of labels after it), whose text
-  field opens at once. One undo step for the label, one for its name.
+  a point at the cursor (at the end of the sound when the cursor stands past it), named
+  "Label n" (n: the number of labels after it), whose text field opens at once. One undo step for the label, one for its name.
 - **Edit › Export label ranges** (enabled once a range label exists): one WAV per range
   label, the mix of that range at the document's bit depth with the project's tags (Tags),
   named "01 Intro.wav" (the

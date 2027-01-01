@@ -8,7 +8,7 @@ both are started by hand and look for faults that the ordinary suites are too sh
 ## Long sessions
 
 `e2e/web/long-session.spec.ts` works in one tab of one editor (Docs, Sheets, Slides, PDF,
-Design, Image, Music) in Chromium. A seed picks the edits, by keys and mouse as a person makes
+Design, Image, Music, SVG Vector, Website, Video, Audio) in Chromium. A seed picks the edits, by keys and mouse as a person makes
 them: typing, formatting, erasing, copy and paste, moving, drawing, rows. It is skipped unless
 `GLADOFFICE_LONG_SESSION` gives the number of edits.
 
@@ -41,6 +41,15 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
 An editor's script is one file in `e2e/web/long-session/`: a file to open, its edits with their
 weights, and `shows`, the document as text. `shows` reads what a user would see, and gives the
 same text for the same document: it waits for what is computed later, such as a formula's value.
+Website and Video are documents of the Design editor: they have its edits (`artboard.ts`) and a
+`title` of their own for `-g`. Four scripts go through the document to read it, and then back:
+
+| Session   | Edits besides the editor's own typing, moving, copying, erasing              | What is compared                                                |
+| --------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `svg`     | shapes, pen, sizes, colours, groups, order, a place at the animation's end   | every layer as designed, and at the animation's end             |
+| `website` | other pages and widths, a page added or deleted, an element hidden on phones | every page at the design's width and the phone's                |
+| `video`   | bars, clips and captions moved and trimmed, splits, keyframes, scenes        | each scene's canvas and rows; clips, captions and scene lengths |
+| `audio`   | parts cut and pasted, splits, effects, labels, volume, mute, tracks          | the waveforms, the labels, the tracks' names and controls       |
 
 ## Damaged files
 
