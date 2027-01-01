@@ -1948,6 +1948,13 @@ async function buildBlockOf(
         anchorLine: anchorLineOf(xml, ctx) ?? {},
       }
     }
+    // shapes that draw nothing or that we cannot draw (an empty box, a polyline) beside words:
+    // the words stay the paragraph, the shapes ride along in its runs
+    if (!detect.includes('<w:object')) {
+      const words = plainText(stripTextboxes(detect)).trim()
+      if (words !== '' && words === plainText(detect).trim())
+        return buildTextParagraph(base, xml, ctx, true, el.start)
+    }
     const ole = await oleDisplay(detect, ctx, xml)
     return {
       ...base,

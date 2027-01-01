@@ -545,7 +545,9 @@ their VML twins, as Word draws them.
   and a line no taller than its stroke is drawn level.
 - **Shapes in a line of text.** A shape without text that stands inline among words (a rule across the
   paragraph, `128197_compat15`) is drawn at its place, from the VML twin in `mc:Fallback`; its XML is
-  saved as it was. One without such a twin is not drawn.
+  saved as it was. One without such a twin is not drawn. Words beside a VML shape that draws nothing
+  (an empty text box without line or fill) or that we cannot draw stay an editable paragraph or list
+  item, not an "Embedded object" card.
 - **Shape fills.** A text box or shape is filled with its linear gradient (`a:gradFill` with `a:lin`;
   a VML `v:fill type="gradient"` with its `color2`, `colors`, `angle` and `focus`), and a fill with
   an opacity below 1 lets what is behind it show. The model keeps the gradient beside the one
@@ -596,7 +598,8 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 - `a centred square-wrapped text box floats at the column centre` (it keeps Word's plain Square
   wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
 the mode out of the box fields`)
-- `a shape in a line of text is drawn there from its VML twin, and keeps its XML`
+- `a shape in a line of text is drawn there from its VML twin, and keeps its XML`, `words
+beside a VML shape that draws nothing stay a paragraph of their own kind`
 - `a linear gradient is read with its stops, its angle and the one colour it stands for`, `a VML
 gradient has the colours between its two, and a VML fill its opacity`, `a shadow is read with its
 offset, blur and colour, and a slanted one is left out`, `a preset shape keeps its own

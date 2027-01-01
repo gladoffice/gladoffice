@@ -106,6 +106,22 @@ it('a shape in a line of text is drawn there from its VML twin, and keeps its XM
   expect((await runsOf(' hidden="1"')).find((r) => r.image)?.image?.dataUrl).toBe('')
 })
 
+it('words beside a VML shape that draws nothing stay a paragraph of their own kind', async () => {
+  // fdo80997: an empty text box without line or fill in a list item
+  const picts = [
+    '<v:shape style="position:absolute;width:100pt;height:20pt" fillcolor="none" stroked="f">' +
+      '<v:textbox><w:txbxContent><w:p/></w:txbxContent></v:textbox></v:shape>',
+    '<v:polyline style="position:absolute" points="76pt,77pt,143pt,94pt,229pt,40pt"/>',
+  ]
+  for (const pict of picts) {
+    const bodyXml = `<w:p><w:r><w:t>words</w:t></w:r><w:r><w:pict>${pict}</w:pict></w:r></w:p>`
+    const block = (await parseDocx(await buildDocx({ bodyXml }))).blocks[0]
+    expect(block.type).toBe('paragraph')
+    expect(block.runs!.map((r) => r.text)).toEqual(['words', ''])
+    expect(block.runs![1].image).toEqual({ dataUrl: '', xml: `<w:pict>${pict}</w:pict>` })
+  }
+})
+
 describe('wp:align on anchored text boxes', () => {
   it('a centred square-wrapped text box floats at the column centre', async () => {
     // WC037-Textbox-After1: positionH column + align center, wrapSquare, single column
