@@ -86,8 +86,8 @@ has no such tool.
 
 On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
 package (`@gladoffice/cli-<os>-<arch>`), when the version has one for your system, with native
-code for AVIF out, Trace image and MP3 out, the desktop app's: the same files, several times
-faster. Without one (Alpine and other musl systems, an install without optional packages, a
+code for AVIF out, Trace image and MP3 out, the desktop app's, which is faster. AVIF files of
+screenshots and graphics still come from the WebAssembly encoder, which makes them smaller. Without one (Alpine and other musl systems, an install without optional packages, a
 test version without the macOS packages) the same commands run their WebAssembly encoders. `GLADOFFICE_WASM_ONLY=1` always uses the WebAssembly ones.
 
 ## Usage

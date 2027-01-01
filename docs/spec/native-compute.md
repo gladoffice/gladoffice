@@ -1451,6 +1451,15 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
   `nativeCaps().imageEncode` includes `avif`, through `withNativeFallback` to the format
   worker's WASM encoder. No worker needs a port: every AVIF request starts on the page
   (`encodeLayers`, which Save, Export and both batch dialogs use).
+- **Graphics go to the web encoder** (2027-01-01): a picture of at most 16 Mpx in which over
+  70% of the pixels are within one level a channel of their left neighbour (two fully
+  transparent pixels count as alike; about 256 rows are looked at, 5 to 8 ms) is a graphic,
+  a screenshot or a photo on a plain ground. It is encoded with the WASM encoder also where
+  a native one exists, so its file is the web's, byte for byte. rav1e has no palette and no
+  block copy, which libaom uses for such pictures, and no setting of it makes up for that
+  (Measured, graphics). The price is time: about 1 to 5 s for most, half a minute for a
+  dense 2400 × 1530 screenshot. Over 16 Mpx the native encoder stays, as one WASM thread
+  could take minutes.
 - **Build:** rav1e's x86-64 assembly needs `nasm` at build time (Linux and Windows CI install
   it); the release profile builds rav1e at `opt-level = 3`, the rest of the app stays at
   `"s"`.
@@ -1466,7 +1475,10 @@ Acceptance criteria:
 WASM and never asks the app`, `an app without a native AVIF encoder encodes with WASM`,
   `the desktop app encodes natively: the RGBA bytes raw, the settings as metadata`,
   `a native failure falls back to WASM`, `a picture past the native limits encodes with WASM
-without asking or warning` (the page checks the command's size limits itself).
+without asking or warning` (the page checks the command's size limits itself), `a graphic or
+screenshot encodes with WASM, a photo natively`, `pixels nobody sees count as smooth,
+whatever their colour`, `a graphic over 16 megapixels encodes natively, as WASM would take
+minutes`.
 
 #### Measured (Image encoding, 2026-12-10)
 
@@ -1531,6 +1543,41 @@ too, and 4:4:4 plus 24 follows the web encoder's size curve more closely. Bytes,
 Sizes against the web encoder's: 4:4:4 plus 24 is −11%, −3%, +3% and −23%; 4:2:0 at the
 same index +33%, +29%, +24% and +18%. At 95 the native file has the web encoder's SSIM at
 three quarters of its size; at 40 it is 11% smaller and a little softer (SSIM −0.015).
+
+##### Measured, graphics (2027-01-01)
+
+Six graphics (a gradient, a colour mesh, a poster with text, a gradient with grain, a map, a
+logo card), three app screenshots (2400 × 1260 to 1530) and five photos. The native file
+against the web encoder's, as geometric means: at the app's setting, and the size it would
+need for the web file's SSIMULACRA2 (from files at three or four quantizer indexes; the
+graphics' means leave out up to three pictures whose files were all far from that score):
+
+| rav1e's settings                                      | Graphics, 60 | Screenshots, 60 | Photos, 60 |
+| ----------------------------------------------------- | ------------ | --------------- | ---------- |
+| The app's (ravif, speed 6), same setting              | +87%         | +56%            | +1%        |
+| The app's, same SSIMULACRA2                           | +77%         | +63%            | +6%        |
+| rav1e's own speed 6, blocks to 64 (ravif stops at 16) | +48%         | +75%            | +7%        |
+| The same, blocks to 32                                | +54%         | +76%            | +7%        |
+| The same, blocks to 64, 10 bits                       | +48%         | +72%            | +3%        |
+| The same, blocks to 64, 4:2:0                         | +69%         | +77%            | +8%        |
+
+With the rule (Graphics go to the web encoder), at the app's setting:
+
+| Pictures                                             | 60, before | 60, after | 80, before | 80, after |
+| ---------------------------------------------------- | ---------- | --------- | ---------- | --------- |
+| The graphics but the one with grain                  | 56 to 105% | 0         | 64 to 163% | 0         |
+| The three screenshots                                | 22 to 85%  | 0         | 27 to 76%  | 0         |
+| The five photos                                      | −6 to +8%  | −6 to +4% | −5 to +9%  | −5 to +3% |
+| 32 template pictures (drawn, rendered, photos), mean | +29%       | +1%       | +26%       | +1%       |
+| The same, the largest                                | +139%      | +22%      | +145%      | +17%      |
+
+The 32 were picked evenly over the smooth share from 0.60 to 0.96. A picture that stays
+native is at most 22% larger. Of the calibration's 20 photos one passes the 70%. Not caught:
+a smooth gradient with grain (4.3 KB against 1.9 KB at 60, 62 KB against 4 KB at 80), whose
+neighbours differ as a photo's do. Seconds a picture on a machine
+at load 50: graphics 0.5 natively and 2.4 with WASM, screenshots 1.2 and 17 (35 to 43 for
+the densest, a spreadsheet; 3 to 5 for the other two). libaom's speed 7 halves the
+spreadsheet's time for 6% more bytes; the speed stays the web's 6, so the files stay the same.
 
 ### PDF rendering
 
@@ -1924,7 +1971,8 @@ Acceptance criteria. Vitest, `packages/cli/tests/native-addon.test.ts`:
 `the addon's caps become nativeCaps and its commands invokeNative`. Parity,
 `packages/cli/tests/native-parity.test.ts`, run where `GLADOFFICE_NATIVE_ADDON` names a built
 addon: `native MP3 is the WASM file`, `native trace has the WASM's shapes and labels`,
-`native AVIF has the WASM file's size and quality`. Rust: `cargo build -p
+`native AVIF has the WASM file's size and quality`,
+`a graphic is the WASM file, with the addon too`. Rust: `cargo build -p
 gladoffice-cli-native` alone builds the core without `shell`.
 
 **CI and release.**
@@ -2010,6 +2058,6 @@ smaller share. The large AVIF reads and scales the same 15 MB PNG either way.
   +0.0013 and +0.0015. Three of the calibration's photos alone at 60: +4.2%, +8.0% and
   −6.7%. The 5% holds over many photos, not each one, so the test allows 10% over its four;
   both sets grow toward +10% at 90 (the calibration's 16 steps there may be a little fine
-  for these pictures), so at 90 it allows 12%. On smooth synthetic pictures (gradients,
-  noise, flat colours) rav1e's file was 23–53% larger than libaom's at 60 and within 14% at
-  90; the calibration has photos only.
+  for these pictures), so at 90 it allows 12%. Since 2027-01-01 earth counts as a graphic and
+  Mercury's map stands in its place. A graphic is the WASM file byte for byte (Image
+  encoding, Graphics go to the web encoder).
