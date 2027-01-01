@@ -37,6 +37,8 @@ export const PLACEHOLDERS = new Set([
 const QUOTED = new Map([
   // a source path in the PDMX dataset's own metadata, kept as the import record
   ['packages/music-library/reports/classical-bulk.md', new Set(['sam'])],
+  // Emscripten's made-up home of every program it builds
+  ['packages/translate/src/vendor/bergamot/bergamot-translator.js', new Set(['web_user'])],
 ])
 
 const TEST_FILE = /(^|\/)(tests?|fixtures?)\/|(^|[./_-])tests?\.[a-z]+$/
