@@ -522,7 +522,7 @@ const OTHER: OpDef[] = [
     op: 'editMask',
     group: 'layer',
     name: 'editMask',
-    note: 'changes the layer\'s mask inside the selection (all of it without one): fill paints a grey (a soft selection blends), invert inverts it (the whole mask after selectNone), enabled turns the mask off or on; the layer\'s pixels stay. Shape the selection first. A vignette: addLayer {fill:"#000000"}, selectEllipse, feather, selectInvert, addMask, selectNone. Give at least one of fill, invert, enabled',
+    note: 'changes the layer\'s mask inside the selection (all of it without one): fill paints a grey (a soft selection blends), invert inverts it inside the selection only (the whole mask after selectNone), enabled turns the mask off or on; the layer\'s pixels stay. Shape the selection first. A vignette: addLayer {fill:"#000000"}, selectEllipse, feather, selectInvert, addMask, selectNone. Give at least one of fill, invert, enabled',
     fields: {
       layer: LAYER,
       fill: num(0, 100, 'grey to paint: 100 shows the layer, 0 hides it'),
