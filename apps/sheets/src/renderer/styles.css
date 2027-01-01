@@ -645,13 +645,11 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
    the tall .large buttons scale theirs up to 28px below. */
 .tool-symbol {
   display: grid;
-  /* ".0+", and the letters inside an icon, in an Arabic or Hebrew interface too */
-  direction: ltr;
+  direction: ltr; /* ".0+" and an icon's letters, in an Arabic or Hebrew interface too */
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
   place-items: center;
-  /* ribbon glyphs share the toolbar ink (was Excel green) */
   color: var(--text-primary);
   font-size: 15px;
   font-weight: 600;

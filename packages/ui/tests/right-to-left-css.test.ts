@@ -15,7 +15,7 @@ it('keys keep their order in a right-to-left language', () => {
 })
 
 it('the letters inside a ribbon icon are placed from the left in every language', () => {
-  expect(read('../../../apps/docs/src/renderer/styles.css')).toMatch(
+  expect(read('../../../apps/docs/src/renderer/styles-direction.css')).toMatch(
     /\.ribbon svg \{\s*direction: ltr;/,
   )
   expect(read('../../../apps/sheets/src/renderer/styles.css')).toMatch(
@@ -33,7 +33,7 @@ it('a submenu’s › is turned by the browser alone, never a second time', () =
 
 it('a document’s printed page keeps its margins in a right-to-left interface', () => {
   // the PDF, the print view and the page pictures are made from these pages
-  expect(read('../../../apps/docs/src/renderer/styles.css')).toMatch(
+  expect(read('../../../apps/docs/src/renderer/styles-direction.css')).toMatch(
     /\n\.pv-page \{[^}]*direction: ltr;/,
   )
 })
@@ -42,7 +42,7 @@ it('a slide drawn smaller than it is keeps its place in a right-to-left interfac
   // the page inside is wider than its frame: from the right it would stick out at the left
   const box = '../../artboard/src/components/'
   for (const [file, ltr] of [
-    ['dialogs/PresentMode.svelte', /class="artboard-tr"\s+style:direction="ltr"/],
+    ['dialogs/PresentMode.svelte', /class="artboard-tr"\s+style="direction: ltr;/],
     ['show/ShowSlide.svelte', /class="artboard-tr"\s+style:direction="ltr"/],
     ['dialogs/PresenterPanel.svelte', /\.next-frame \{\s*direction: ltr;/],
     ['print/PrintSheets.svelte', /\.print-slide \{\s*direction: ltr;/],

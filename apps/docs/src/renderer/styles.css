@@ -294,11 +294,6 @@ body {
 
 /* ================= ribbon ================= */
 
-/* the letters inside an icon are placed from the left */
-.ribbon svg {
-  direction: ltr;
-}
-
 .ribbon {
   flex-shrink: 0;
   background: var(--chrome-bg);
@@ -706,8 +701,6 @@ body {
 .rb-font-size,
 .rb-font-family {
   border-inline-end: none;
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
 }
 
 /* double class beats the base .rb-caret rules defined further down */
@@ -717,8 +710,6 @@ body {
   border: 1px solid var(--border-strong);
   border-inline-start: none;
   border-radius: 3px;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
   background: var(--surface);
 }
 
@@ -4237,8 +4228,6 @@ th.cell-rev-del {
 }
 
 .pv-page {
-  /* as .editor-scroll: the text boxes are placed from the left margin in every language */
-  direction: ltr;
   position: relative;
   /* own stacking context: behind-text layers (picture watermarks, z-index -1)
      must stay above this page's background, not sink under it */

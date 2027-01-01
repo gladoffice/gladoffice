@@ -619,8 +619,7 @@
     {#key page.id}
       <div
         class="artboard-tr"
-        style:direction="ltr"
-        style:position="relative"
+        style="direction: ltr; position: relative"
         style:width="{doc.width * scale}px"
         style:height="{ph * scale}px"
         style:visibility={flyThroughPlanes && flyThroughMoving ? 'hidden' : undefined}
