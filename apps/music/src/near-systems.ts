@@ -2,10 +2,13 @@
 import { TICKS_PER_WHOLE } from '@gladoffice/music-core'
 import { nearView } from '@gladoffice/ui/in-view'
 import type { LaidSystem } from './layout'
-import type { DrawnBar, SystemSpec } from './notation-types'
+import type { DrawnBar, SystemSpec, SystemSteps } from './notation-types'
 
 /** A score of more systems draws only those near the view: a symphony's make a million elements. */
 export const ALL_KEPT = 60
+
+/** ms a frame draws on for: the systems of most scores are whole in one, a symphony's is not */
+const SLICE = 24
 
 /** A system's bars where the layout puts them, without the notes: only a drawing places those. */
 function sketch({ staves, staffTops, bars, key, timeSig }: SystemSpec): DrawnBar[] {
@@ -32,8 +35,9 @@ function sketch({ staves, staffTops, bars, key, timeSig }: SystemSpec): DrawnBar
 }
 
 /**
- * Draws a score's systems, one per frame, so no long task holds the page. In a long score only
- * those near the view are drawn, and the drawing is taken away while they are far from it.
+ * Draws a score's systems, one per frame, and one of many staves over several, so no long task
+ * holds the page. In a long score only those near the view are drawn, and the drawing is taken
+ * away while they are far from it.
  */
 export class SystemDrawing {
   private near = new Set<number>()
@@ -41,6 +45,8 @@ export class SystemDrawing {
   /** the systems' keys that `places` and the drawings are of */
   private placed: string[] = []
   private shown: (string | undefined)[] = []
+  /** the system being drawn, off the page until it is whole */
+  private half: { i: number; key: string; sheet: HTMLElement; steps: SystemSteps } | undefined
   private next = () => {}
 
   constructor(
@@ -52,7 +58,7 @@ export class SystemDrawing {
   /** Draws what differs in `systems`; returns what ends it. */
   start(
     systems: LaidSystem[],
-    draw: (target: HTMLElement, spec: SystemSpec) => DrawnBar[],
+    draw: (target: HTMLElement, spec: SystemSpec) => SystemSteps,
   ): () => void {
     const long = systems.length > ALL_KEPT
     const wanted = (i: number) => !long || this.near.has(i)
@@ -66,18 +72,33 @@ export class SystemDrawing {
     let frame = 0
     const step = () => {
       frame = 0
-      const i = systems.findIndex(({ key }, i) => wanted(i) && this.shown[i] !== key)
+      // passed by, or gone with an edit; one that only changed is finished, so that edits quicker
+      // than a drawing do not put it off for ever
+      if (this.half && !(this.half.i < systems.length && wanted(this.half.i))) this.half = undefined
+      if (!this.half) {
+        const i = systems.findIndex(({ key }, i) => wanted(i) && this.shown[i] !== key)
+        if (i < 0) return
+        const { key, spec } = systems[i]!
+        const sheet = document.createElement('div')
+        this.half = { i, key, sheet, steps: draw(sheet, spec) }
+      }
+      const { i, key, sheet, steps } = this.half
       const target = this.target(i)
-      if (!target) return
-      const { key, spec } = systems[i]!
-      this.shown[i] = this.placed[i] = key
+      if (!target) return void (this.half = undefined)
+      const until = performance.now() + SLICE
       try {
-        const bars = draw(target, spec)
+        let now = steps.next()
+        while (!now.done && performance.now() < until) now = steps.next()
+        if (!now.done) return this.next()
+        const bars = now.value
+        target.replaceChildren(...sheet.childNodes)
         this.places = this.places.map((was, at) => (at === i ? bars : was))
         this.onPlaces(this.places)
       } catch (error) {
         console.warn(error)
       }
+      this.half = undefined
+      this.shown[i] = this.placed[i] = key
       this.next()
     }
     this.next = () => void (frame ||= requestAnimationFrame(step))

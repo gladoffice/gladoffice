@@ -12,8 +12,9 @@ const layouts = vi.hoisted(() => [] as WeakRef<object>[])
 vi.mock('../src/notation', async (original) => ({
   ...(await original<typeof import('../src/notation')>()),
   loadNotationFont: async () => {},
-  drawSystem: (target: HTMLElement) => {
+  systemSteps: function* (target: HTMLElement) {
     target.replaceChildren(document.createElement('svg'))
+    yield
     return []
   },
 }))

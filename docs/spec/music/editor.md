@@ -1519,7 +1519,14 @@ name stands clear of the chord symbols in every system`);
 long score draws the systems near the view only, and places the bars of all`, `an edit of a long
 score draws what is near, one system a frame`, `a shorter score keeps every system drawn`;
   (`near-systems-view.test.ts`) `bar numbers, the selection and the cursor reach the systems of a
-long score not drawn yet`. The layout of the whole score, which each edit makes anew, is not
+long score not drawn yet`. A
+  system of many staves (the Ninth's 36 took one task of 0.3 s) is drawn off the page, some 24 ms
+  a frame, staff by staff (`systemSteps`), and put on it whole, with its places; until then the old
+  drawing stays. Systems of ordinary scores are whole in one frame, as before. A drawing whose
+  system leaves the view is given up; one whose bars an edit changes is finished first, so quick
+  typing still shows: `a system of many staves is drawn over several frames and shown when it is
+whole`, `a system the view only passes is not drawn to its end`, `edits faster than a system is
+drawn still show, one after the other` (2027-01-01). The layout of the whole score, which each edit makes anew, is not
   kept (`near-systems-memory.test.ts`: `an edit of a long score does not keep the layout it was
 drawn from`). What is kept is each bar's staff events with their times, its width (but for
   words, whose look depends on their neighbours') and the spacing of the system it starts, each
