@@ -539,6 +539,11 @@ describe('shape layers', () => {
     doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Plain')
     const { $, edit } = mountEditor({ doc, packs: [paint] })
     const badge = await found($, '[data-pe-layer="1"] [data-pe-shape-badge]', 3000)
+    // a tooltip alone names no picture
+    expect([badge.getAttribute('role'), badge.getAttribute('aria-label')]).toEqual([
+      'img',
+      badge.title,
+    ])
     expect(badge.getAttribute('title')).toBe('Shape layer')
     expect($('[data-pe-layer="2"] [data-pe-shape-badge]')).toBeNull()
     // opacity and a blend mode act on its pixels, the shape kept
