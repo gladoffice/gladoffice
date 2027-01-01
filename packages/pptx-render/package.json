@@ -20,7 +20,7 @@
   "dependencies": {
     "buffer": "^6.0.3",
     "@gladoffice/pptx-engine": "*",
-    "opentype.js": "^2.0.2",
+    "opentype.js": "^2.0.0",
     "bidi-js": "^1.0.3",
     "polygon-clipping": "^0.15.7"
   },
