@@ -95,13 +95,47 @@ describe('the holiday files', () => {
     expect(workdaysOff('JP', 2026)).toBe(
       '01-01 01-12 02-11 02-23 03-20 04-29 05-04 05-05 05-06 07-20 08-11 09-21 09-22 09-23 10-12 11-03 11-23',
     )
-    // 1823.gov.hk, general holidays; the weekend there is Sunday
+    // 1823.gov.hk, general holidays; those on a Saturday are weekend days
     expect(workdaysOff('HK', 2025)).toBe(
-      '01-01 01-29 01-30 01-31 04-04 04-18 04-19 04-21 05-01 05-05 05-31 07-01 10-01 10-07 10-29 12-25 12-26',
+      '01-01 01-29 01-30 01-31 04-04 04-18 04-21 05-01 05-05 07-01 10-01 10-07 10-29 12-25 12-26',
     )
     // opm.gov, federal holidays
     expect(workdaysOff('US', 2026)).toBe(
       '01-01 01-19 02-16 05-25 06-19 07-03 09-07 10-12 11-11 11-26 12-25',
+    )
+  })
+
+  // the official pages are beside each correction in tools/holidays.mjs
+  it('follow the official list where the source is wrong', () => {
+    const days = (code: string, year: number, part?: string) =>
+      holidayCalendar(file(code), part)
+        .holidays(year)
+        .map(({ date }) => date.slice(5))
+        .join(' ')
+    const names = (code: string, year: number) =>
+      holidayCalendar(file(code))
+        .holidays(year)
+        .map((holiday) => holiday.names[0])
+    expect(names('IT', 1976)).toContain('National Unity Day')
+    for (const year of [1977, 2024, 2027])
+      expect(names('IT', year)).not.toContain('National Unity Day')
+    expect(names('IN', 2025)).toContain('Maha Shivaratri')
+    expect(names('IN', 2027)).not.toContain('Maha Shivaratri')
+    expect(days('AU', 2027, 'VIC')).toContain('06-14 10-01 11-02')
+    expect(days('AU', 2027, 'ACT')).toContain('04-25 04-26')
+    const spain = (part: string) => days('ES', 2027, part)
+    expect(spain('CN')).toBe('01-01 01-06 03-25 03-26 05-01 08-16 10-12 11-01 12-06 12-08 12-25')
+    expect(spain('EX')).toBe(
+      '01-01 01-06 03-25 03-26 05-01 09-08 10-11 10-12 11-01 12-06 12-08 12-25',
+    )
+    expect(spain('MD')).toBe(
+      '01-01 01-06 03-19 03-25 03-26 05-01 08-16 10-12 11-01 12-06 12-08 12-25',
+    )
+    expect(spain('PV')).toBe(
+      '01-01 01-06 03-25 03-26 03-29 05-01 10-07 10-12 11-01 12-06 12-08 12-25',
+    )
+    expect(spain('CE')).toBe(
+      '01-01 01-06 03-10 03-25 03-26 05-01 05-17 08-05 09-02 10-12 11-01 12-06 12-08 12-25',
     )
   })
 
@@ -118,6 +152,12 @@ describe('the holiday files', () => {
     const calendar = holidayCalendar(file('SA'))
     expect(calendar.weekend('2012-03-01')).toEqual([4, 5])
     expect(calendar.weekend('2026-03-01')).toEqual([5, 6])
+    const weekend = (code: string, date: string) => holidayCalendar(file(code)).weekend(date)
+    expect(weekend('HK', '2006-06-30')).toEqual([0])
+    expect(weekend('HK', '2027-01-02')).toEqual([0, 6])
+    expect(weekend('MR', '2014-09-30')).toEqual([5, 6])
+    expect(weekend('MR', '2027-01-02')).toEqual([0, 6])
+    expect(weekend('LY', '2027-01-02')).toEqual([5, 6])
   })
 
   it('mark the days by the moon after the data was made as approximate', () => {

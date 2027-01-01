@@ -2,7 +2,9 @@
 <!-- A month with its public holidays in the days, or a year of small months; their list beside. -->
 <script lang="ts">
   import {
+    addDays,
     firstWeekday,
+    formatDate,
     gridDays,
     isoDate,
     isoParts,
@@ -19,7 +21,7 @@
   import type { Place } from './place.svelte'
   import PlacePicker from './PlacePicker.svelte'
   import { t } from './strings'
-  import { dateText } from './words'
+  import { rangeText, weekdayInitial } from './words'
 
   let { place, chosen }: { place: Place; chosen: () => void } = $props()
 
@@ -35,24 +37,43 @@
   const first = firstWeekday(regionLocale())
   const number = $derived(new Intl.NumberFormat(lang, { useGrouping: false }))
   const weekdays = $derived(weekdayNames(lang, first))
+  /** for the small months, which have no room for Arabic's or Thai's short names */
+  const initials = $derived(gridDays(year, 0, first).slice(0, 7).map(weekdayInitial))
   const title = $derived(view === 'month' ? monthTitle(lang, year, month) : number.format(year))
 
   const calendar = $derived(place.calendar)
   const holidays = $derived(calendar?.holidays(year) ?? [])
   const worked = $derived(calendar?.worked(year) ?? [])
-  const byDay = $derived(Map.groupBy(holidays, ({ date }) => date))
+  const byDay = $derived(
+    holidays.reduce(
+      (days, holiday) => days.set(holiday.date, [...(days.get(holiday.date) ?? []), holiday]),
+      new Map<string, Holiday[]>(),
+    ),
+  )
   const outside = $derived(!!calendar && (year < calendar.years[0] || year > calendar.years[1]))
 
   const prefix = (at: number) =>
     `${String(year).padStart(4, '0')}-${String(at + 1).padStart(2, '0')}`
-  /** the holidays and worked weekend days of what is shown, in their order */
+  const sameItems = (a: Holiday[], b: Holiday[]) => {
+    const said = (items: Holiday[]) => JSON.stringify(items.map((item) => ({ ...item, date: '' })))
+    return said(a) === said(b)
+  }
+  /** the holidays and worked weekend days of what is shown, in their order; the days of one
+      holiday are one entry */
   const listed = $derived(
     [
-      ...[...byDay].map(([date, items]) => ({ date, items })),
-      ...worked.map((date) => ({ date, items: [] as Holiday[] })),
+      ...[...byDay].map(([date, items]) => ({ date, last: date, items })),
+      ...worked.map((date) => ({ date, last: date, items: [] as Holiday[] })),
     ]
       .filter(({ date }) => view === 'year' || date.startsWith(prefix(month)))
-      .sort((a, b) => a.date.localeCompare(b.date, 'en')),
+      .sort((a, b) => a.date.localeCompare(b.date, 'en'))
+      .reduce<{ date: string; last: string; items: Holiday[] }[]>((runs, next) => {
+        const run = runs.at(-1)
+        if (run && addDays(run.last, 1) === next.date && sameItems(run.items, next.items))
+          run.last = next.date
+        else runs.push(next)
+        return runs
+      }, []),
   )
 
   function go(step: number) {
@@ -87,7 +108,10 @@
             class="visually-hidden">{t('week')}</span
           ></th
         >
-        {#each weekdays as name (name)}<th scope="col">{name}</th>{/each}
+        {#each weekdays as name, index (name)}
+          <th scope="col" aria-label={small ? name : undefined}>{small ? initials[index] : name}</th
+          >
+        {/each}
       </tr>
     </thead>
     <tbody>
@@ -187,9 +211,9 @@
         <h3 id="dates-holidays">{t('holidays')}</h3>
         {#if listed.length}
           <ul>
-            {#each listed as { date, items } (date)}
-              <li class:past={date < today}>
-                <time datetime={date}>{dateText(date, 'short')}</time>
+            {#each listed as { date, last, items } (date)}
+              <li>
+                <span class="when">{rangeText(date, last)}</span>
                 <div>
                   {#each items as holiday (holiday)}
                     {@const name = nameOf(holiday)}
@@ -244,7 +268,7 @@
               {t('known', {
                 from: number.format(calendar.years[0]),
                 to: number.format(calendar.years[1]),
-                date: dateText(place.file.asOf),
+                date: formatDate(place.file.asOf, lang),
               })}
             </p>
           {/if}
@@ -268,7 +292,7 @@
     margin-inline: -10px auto;
   }
   .turn h2 {
-    min-width: 7em;
+    min-width: 8.5em;
     font-size: 22px;
     text-align: center;
   }
@@ -368,10 +392,11 @@
     background: var(--danger-bg);
   }
   .holiday .day {
-    color: var(--danger);
+    /* readable on the tint in both themes */
+    color: color-mix(in srgb, var(--danger) 65%, var(--text));
     font-weight: 600;
   }
-  .small .holiday .day {
+  .small .holiday:not([aria-current]) .day {
     background: var(--danger-bg);
   }
   .worked .day {
@@ -424,7 +449,7 @@
     padding: 6px 0;
     break-inside: avoid;
   }
-  li time {
+  .when {
     color: var(--text-secondary);
     font-size: 14px;
     line-height: 22px;
@@ -436,9 +461,6 @@
     display: block;
     color: var(--text-secondary);
     font-size: 13px;
-  }
-  .past {
-    opacity: 1;
   }
   .notes {
     display: grid;
@@ -475,6 +497,9 @@
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
+    }
+    .large th {
+      font-size: 11px;
     }
     .large th.week {
       width: 24px;

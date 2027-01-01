@@ -7,8 +7,13 @@ import { t } from './strings'
 
 const formats = new Map<string, Intl.DateTimeFormat>()
 
-/** An ISO date in words, always of the Gregorian calendar: `full`, or `short` without its year. */
-export function dateText(date: string, style: 'full' | 'short' = 'full'): string {
+const styles = {
+  full: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+  short: { weekday: 'short', day: 'numeric', month: 'short' },
+  initial: { weekday: 'narrow' },
+} as const
+
+function formatOf(style: keyof typeof styles): Intl.DateTimeFormat {
   const lang = currentLang()
   const key = `${lang} ${style}`
   let format = formats.get(key)
@@ -16,14 +21,22 @@ export function dateText(date: string, style: 'full' | 'short' = 'full'): string
     format = new Intl.DateTimeFormat(lang, {
       calendar: 'gregory',
       timeZone: 'UTC',
-      ...(style === 'full'
-        ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
-        : { weekday: 'short', day: 'numeric', month: 'short' }),
+      ...styles[style],
     })
     formats.set(key, format)
   }
-  return format.format(new Date(`${date}T00:00:00Z`))
+  return format
 }
+const utc = (date: string) => new Date(`${date}T00:00:00Z`)
+
+/** An ISO date in words, always of the Gregorian calendar: "Friday, January 1, 2027" */
+export const dateText = (date: string): string => formatOf('full').format(utc(date))
+
+export const weekdayInitial = (date: string): string => formatOf('initial').format(utc(date))
+
+/** One day or several without the year: "Fri, Jan 1", "Sat, Feb 6 – Mon, Feb 8" */
+export const rangeText = (from: string, to: string): string =>
+  formatOf('short').formatRange(utc(from), utc(to))
 
 /** "1 year, 2 months, 5 days", without the parts that are none */
 export function spanText({ years, months, days }: Span): string {
