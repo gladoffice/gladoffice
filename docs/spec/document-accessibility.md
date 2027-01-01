@@ -403,11 +403,14 @@ no template file holds a copy.
   `packages/templates/scripts/picture-alts.mjs`): what the picture shows, at most 125 characters, first letter
   large, no full stop (it is a phrase), without the words that were meant for the maker of the picture (original,
   unbranded, no text, quiet left side) and without "a drawing of". A sentence that names no subject gives no text.
+- **English for the other pictures** is `translations/picture-alts.en.json`, written by looking at them. It wins
+  over the rule. An empty text there says that the picture is decoration: it gets `alt: ""` in every language that
+  has a table, whatever that table says, and so is decoration in the exports and for the accessibility check.
 - **The other languages** are `translations/picture-alts.<lang>.json` of the template data, file name to text, for
   the pictures that templates show. Traditional Chinese is made from Simplified Chinese. A missing file or
   entry gives no text: a wrong language is read out worse than none.
 - **Served** as part of the picture index: `library/alt.<lang>.<n>.json` in 48 parts by the name's hash, its
-  languages in the head (`altLangs`). English has every library picture with a sentence.
+  languages in the head (`altLangs`). English has every library picture with a sentence or an entry in its table.
 - **A template** gets its texts where the template files are written: the build puts the one of its own language
   beside each picture in the shards, and those of a translation into the translation's `texts`
   (`<page>/<element>#alt`). Opening one costs no request and no code. The CLI and MCP do it when they
@@ -420,11 +423,12 @@ no template file holds a copy.
   `"com.gladoffice.library-alt"` (`library-alt.mjs`), and only an `alt` equal to it is the library's. So an
   edit by any path makes the text the user's, nothing has to record it, and a lost mark only leaves a sentence too
   many. An assistant's `alt` takes the mark off, even in the same words. It is not a field of the format, as a
-  new one would close the file to released versions. An AI change of the same picture keeps the text. Decoration
-  (`""`) stays decoration.
+  new one would close the file to released versions. An AI change of the same picture keeps the text. The library's
+  `""` goes with its picture like any text of the library; decoration (`""`) set by the user stays. Keeping the
+  content in another template keeps the mark.
 - **A translation** writes the library's texts of its own language or none; the source's never stay.
-- **Not built:** texts for pictures without a `subjectSentence`; for page backgrounds and picture fills, which no
-  format of ours reads out; for templates in a language that the interface does not have.
+- **Not built:** texts for page backgrounds and picture fills, which no format of ours reads out; for templates in
+  a language that the interface does not have.
 
 Tests: `packages/templates/src/picture-alts.test.ts`, `packages/artboard/src/utils/picture-alt.test.ts`,
 `apps/web/tests/template-site.test.ts` (`a template's pictures get the texts of its language`),

@@ -54,7 +54,7 @@ function packageRoot() {
     mkdirSync(join(root, dir), { recursive: true })
   const { langs, files } = altFiles(
     { 'a.webp': { subjectSentence: 'a red kite' }, 'b.webp': { subjectSentence: 'a boat' } },
-    { zh: { 'a.webp': '红色的软件风筝' } },
+    { en: { 'c.webp': '' }, zh: { 'a.webp': '红色的软件风筝' } },
     toTraditional,
   )
   for (const [name, content] of Object.entries({ 'index.json': { altLangs: langs }, ...files }))
@@ -72,11 +72,35 @@ it('the texts are read by name and language, and none is made up', () => {
   expect(altReader('/nowhere')('a.webp', 'en')).toBeUndefined()
 })
 
+it('the English table adds to the rule and wins over it, and decoration is so in every language', () => {
+  const sentence = { subjectSentence: 'a red kite' }
+  const { langs, files } = altFiles(
+    { 'a.webp': sentence, 'b.webp': {}, 'c.webp': sentence },
+    {
+      en: { 'a.webp': 'A kite', 'b.webp': 'A boat', 'c.webp': '' },
+      zh: { 'a.webp': '风筝' },
+      fr: {},
+    },
+    toTraditional,
+  )
+  const texts = (lang: string) =>
+    Object.assign(
+      {},
+      ...Object.keys(files).map((f) => (f.startsWith(`alt.${lang}.`) ? files[f] : {})),
+    )
+  expect(texts('en')).toEqual({ 'a.webp': 'A kite', 'b.webp': 'A boat', 'c.webp': '' })
+  expect(texts('zh')).toEqual({ 'a.webp': '风筝', 'c.webp': '' })
+  expect(texts('zh-TW')).toEqual({ 'a.webp': '風箏', 'c.webp': '' })
+  // a language without a table gets no files for decoration alone
+  expect(langs.sort()).toEqual(['en', 'zh', 'zh-TW'])
+})
+
 it('a translation brings the texts of the pictures that have none of their own', async () => {
   const root = packageRoot()
   const picture = { type: 'image', role: 'picture', src: 'asset:a.webp' }
   const elements = [
     { ...picture, id: 'kite' },
+    { ...picture, id: 'quiet', src: 'asset:c.webp' },
     { ...picture, id: 'own', alt: 'Ours' },
     { ...picture, id: 'plain', role: undefined },
   ]
@@ -89,8 +113,8 @@ it('a translation brings the texts of the pictures that have none of their own',
   await buildTranslations({ root, out })
   const texts = (lang: string) =>
     JSON.parse(readFileSync(join(out, lang, `${shardOf('deck')}.json`), 'utf8')).deck.texts
-  expect(texts('zh')).toEqual({ 'p/kite#alt': '红色的软件风筝' })
-  expect(texts('zh-TW')).toEqual({ 'p/kite#alt': '紅色的軟體風箏' })
+  expect(texts('zh')).toEqual({ 'p/kite#alt': '红色的软件风筝', 'p/quiet#alt': '' })
+  expect(texts('zh-TW')).toEqual({ 'p/kite#alt': '紅色的軟體風箏', 'p/quiet#alt': '' })
 })
 
 it("the library's texts are those of the language opened, whatever the source has", () => {
@@ -116,6 +140,14 @@ it("the library's texts are those of the language opened, whatever the source ha
     expect(opened(template, french, 'fr')).toEqual(['Un cerf-volant rouge', 'Ours'])
   }
   expect(opened(source, { 'p/kite#alt': 'A red kite' }, 'en')).toEqual(['A red kite', 'Ours'])
+  // decoration
+  expect(opened(english, { 'p/kite#alt': '' }, 'fr')).toEqual(['', 'Ours'])
+  const quiet = structuredClone(source)
+  describeTemplate(
+    quiet,
+    Object.assign(() => '', { langs: ['en'] }),
+  )
+  expect(opened(quiet, {}, 'en')).toEqual([undefined, 'Ours'])
 })
 
 it('the app finds library pictures by words, for the assistant', async () => {

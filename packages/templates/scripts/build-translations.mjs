@@ -183,7 +183,7 @@ async function collect(lang, root, families, alts, pictures) {
           )
         for (const { key, name } of pictures.get(id)) {
           const alt = alts(name, lang)
-          if (alt) (tr.texts ??= {})[key] = alt
+          if (alt !== undefined) (tr.texts ??= {})[key] = alt
         }
       }
       out.set(id, tr)

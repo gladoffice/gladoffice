@@ -88,8 +88,9 @@ const fileOf = (/** @type {string} */ name, /** @type {string} */ lang) =>
   `alt.${lang}.${lexiconBucket(name, ALT_PARTS)}.json`
 
 /**
- * The picture index's text files. English comes from the records, the other languages from
- * `tables` (file name → text), Traditional Chinese from Simplified by `toTw`.
+ * The picture index's text files, from `tables` (file name → text), English also from the
+ * records, Traditional Chinese from Simplified by `toTw`. An empty English text says that the
+ * picture is decoration, in every language that has a table.
  * @param {Record<string, { subjectSentence?: string }>} pictures
  * @param {Record<string, Record<string, string>>} [tables]
  * @param {(text: string) => string} [toTw]
@@ -101,14 +102,18 @@ export function altFiles(pictures, tables = {}, toTw) {
     name,
     altText(p.subjectSentence),
   ])
-  for (const [lang, table] of Object.entries(tables))
-    for (const [name, text] of Object.entries(table)) {
+  const decoration = Object.entries(tables.en ?? {}).filter(([, text]) => text === '')
+  for (const [lang, table] of Object.entries(tables)) {
+    const own = Object.entries(table)
+    for (const [name, text] of own.length ? [...own, ...decoration] : []) {
       texts.push([lang, name, text])
       if (lang === 'zh') texts.push(['zh-TW', name, toTw?.(text)])
     }
+  }
   /** @type {Record<string, Record<string, string>>} */
   const files = {}
-  for (const [lang, name, text] of texts) if (text) (files[fileOf(name, lang)] ??= {})[name] = text
+  for (const [lang, name, text] of texts)
+    if (text !== undefined) (files[fileOf(name, lang)] ??= {})[name] = text
   return { langs: [...new Set(Object.keys(files).map((file) => file.split('.')[1]))], files }
 }
 

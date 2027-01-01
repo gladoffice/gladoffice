@@ -326,7 +326,10 @@ describe('template site build', () => {
       mkdirSync(join(pkg, folder), { recursive: true })
     const { langs, files } = altFiles(
       { 'a.webp': { subjectSentence: 'a red kite' } },
-      { fr: { 'a.webp': 'Un cerf-volant rouge' } },
+      {
+        en: { 'b.webp': 'A boat', 'c.webp': '' },
+        fr: { 'a.webp': 'Un cerf-volant rouge' },
+      },
     )
     for (const [name, texts] of Object.entries({ 'index.json': { altLangs: langs }, ...files }))
       writeFileSync(join(pkg, 'src', 'library', name), JSON.stringify(texts))
@@ -338,6 +341,8 @@ describe('template site build', () => {
       { ...picture, id: 'decoration', role: undefined },
       { id: 'group', type: 'group', children: [{ ...picture, id: 'inner' }] },
       { id: 'deco', type: 'group', deco: 'frame', children: [{ ...picture, id: 'in-deco' }] },
+      { ...picture, id: 'seen', src: 'asset:b.webp' },
+      { ...picture, id: 'plain-pattern', src: 'asset:c.webp' },
     ]
     for (const lang of ['en', 'fr', 'de'])
       writeFileSync(
@@ -351,8 +356,10 @@ describe('template site build', () => {
         (el) => (el.children ? el.children[0]!.alt : el.alt),
       )
     const none = undefined
-    expect(alts('t-en')).toEqual(['A red kite', 'Ours', '', none, 'A red kite', none])
-    expect(alts('t-fr')[0]).toBe('Un cerf-volant rouge')
+    const own = ['Ours', '', none]
+    expect(alts('t-en')).toEqual(['A red kite', ...own, 'A red kite', none, 'A boat', ''])
+    const kite = 'Un cerf-volant rouge'
+    expect(alts('t-fr')).toEqual([kite, ...own, kite, none, none, ''])
     // only the library's own text is marked as such
     const marks = served(out, 't-en').pages[0].elements.map((el: object) => 'extensions' in el)
     expect(marks.slice(0, 3)).toEqual([true, false, false])
