@@ -12,6 +12,7 @@
   import type { ShowTools } from '../show/tools.svelte'
   import type { ShowClips } from '../show/show-clips'
   import { fieldKey } from '../../calc/live.svelte'
+  import { leaveEndedShow } from '../actions'
   import { audienceFullScreen } from '../show/presenter-launch'
 
   /**
@@ -87,7 +88,7 @@
       // a key typed into a number input on the slide is the input's
       if (fieldKey(e)) return
       if (letterKey(e) === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        void audienceFullScreen(window)
+        void audienceFullScreen(window).then(leaveEndedShow)
         e.preventDefault()
         e.stopPropagation()
       } else onKey(e)
@@ -97,7 +98,8 @@
     const click = (e: MouseEvent) => {
       if (tools && tools.tool !== 'arrow') return
       if (document.fullscreenElement) onFollow?.(e)
-      else if (!(e.target as Element).closest?.('button')) void audienceFullScreen(window)
+      else if (!(e.target as Element).closest?.('button'))
+        void audienceFullScreen(window).then(leaveEndedShow)
     }
     const wheel = (e: WheelEvent) => onWheel?.(e, root)
     root.addEventListener('click', click)

@@ -685,6 +685,10 @@ loan, a savings plan, a quick what-if.
     one that leaves the input: the input loses the focus and the show goes on in the
     window; the next Escape ends the show. With no input focused, leaving full screen
     ends the show.
+  - The browser may take a moment to go full screen. A show, a video's Play full screen or a
+    presenter view ended before that leaves the full screen as soon as it comes, so the editor
+    never stays full screen without the shell's tabs (`PresentMode.controls.test.ts`: `a show
+ended before the browser put it full screen leaves full screen when it comes`).
   - The lock is feature-detected and a refused lock never throws. The presenter view, the
     audience window and Present for websites and apps keep their own Escape; nothing
     else changes.

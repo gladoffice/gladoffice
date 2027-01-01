@@ -25,6 +25,7 @@ import { untilAborted } from '@gladoffice/platform/worker-task'
 import { longLoop, samePlace, wrapPosition, wrapSample, type SampleLoop } from './loop'
 import { PackedSound } from './packed-sound'
 import type { RenderReply, WorkerRequest } from './render-worker'
+import { soon, startOnTime } from './schedule'
 import { renderFailed, type MusicMessage } from './strings'
 
 export interface LoopRange {
@@ -34,8 +35,6 @@ export interface LoopRange {
 
 /** seconds of audio that must be ready ahead of the play position before sound starts */
 const LEAD = 0.5
-/** seconds between scheduling a node and its start, so it starts on its sample */
-const SCHEDULE_AHEAD = 0.03
 /** seconds of a piece that plays from one buffer; a longer one plays in nodes of half of it */
 const ONE_BUFFER = 60
 const PART = ONE_BUFFER / 2
@@ -652,13 +651,12 @@ export class Player {
     const track = this.track
     const context = this.context
     if (!track || !context) return
-    // on a sample boundary of the context's clock, a little ahead, so later chunks join on it
-    let at =
-      Math.ceil((context.currentTime + SCHEDULE_AHEAD) * context.sampleRate) / context.sampleRate
+    let at = soon(context)
     const playing = this.playback
     // at another speed the count-in starts again, its beats those of the new one
     const recount = !!playing && playing.at > at && playing.track.speed !== track.speed
-    if (handover && playing && !recount) {
+    const joins = handover && !!playing && !recount
+    if (joins) {
       // still counting in: the new audio takes the first beat where it was scheduled
       at = Math.max(at, playing.at)
       seconds = wrapPosition(this.position(at), this.loop)
@@ -697,7 +695,9 @@ export class Player {
       node.loopStart = loop.start / track.speed - skipped
       node.loopEnd = Math.min(loop.end / track.speed - skipped, buffer.duration)
     }
-    node.start(at, (from - first) / track.sampleRate)
+    // nothing waits for a start of its own: it keeps its first sound, however long its buffer took
+    if (!joins) at = Math.max(at, soon(context))
+    startOnTime(context, node, at, (from - first) / track.sampleRate)
     const playback: Playback = { track, nodes: [node], from, at, end, loop, long }
     this.playback = playback
     this.pace = track.speed
@@ -744,7 +744,7 @@ export class Player {
       }
       const first = long ? wrapSample(playback.end, long) : playback.end
       const node = this.node(this.audioBuffer(track, first, first + end - playback.end))
-      node.start(when)
+      startOnTime(this.context!, node, when)
       playback.nodes.push(node)
       playback.end = end
       this.watch(playback, node)
