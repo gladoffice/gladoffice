@@ -7,6 +7,7 @@ import {
   PDFNumber,
   type PDFDocument,
   type PDFFont,
+  type PDFObject,
 } from 'pdf-lib'
 import { loadFontkit } from './faces'
 import { GlyphCodes, shapeText, type ShapedText } from './shaping'
@@ -16,8 +17,8 @@ import type { Word } from './words'
 export interface EncodedShape extends ShapedText {
   text: PDFArray
   outlines: Map<number, string>
-  /** the PDF gives every glyph the width its font gives it, to the unit PDF/UA allows */
-  ownWidths: boolean
+  /** blank codes the PDF gives another width than their font: PDF/UA allows that to text drawn invisible only */
+  unseen: ReadonlySet<PDFObject>
 }
 
 /** Joined scripts, whose letters browsers never space apart. */
@@ -80,6 +81,7 @@ export async function embedShapedFont(
     if (word.letterSpacing && !word.spread) spaceOut(shaped, word)
     const outlines = new Map<number, string>()
     const text = PDFArray.withContext(pdf.context)
+    const unseen = new Set<PDFObject>()
     let cursor = 0
     shaped.glyphs.forEach((glyph, i) => {
       // a mark with a width of its own (a Hindi vowel sign) is drawn as text, or it would
@@ -112,12 +114,14 @@ export async function embedShapedFont(
       cursor = x
       for (const { char, id } of chars) {
         if (advance) text.push(PDFNumber.of(advance / unit))
-        text.push(PDFHexString.of(codes.code(id, char)))
+        const code = PDFHexString.of(codes.code(id, char))
+        text.push(code)
+        if (id === blank && !zeroWidth) unseen.add(code)
         advance = id === blank ? unit : parsed.getGlyph(id).advanceWidth
       }
       cursor = x + advance
     })
-    shapes.set(word, { ...shaped, text, outlines, ownWidths: !!zeroWidth })
+    shapes.set(word, { ...shaped, text, outlines, unseen })
   }
   // Embed once before replacing the default cmap-only widths and ToUnicode. We
   // subsequently draw encoded glyphs directly; encodeText never re-embeds this font.

@@ -22,18 +22,39 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** whether all that a sheet with `content` shows has an element */
-function complete(content: string, header = ''): boolean {
+/** the tags of a sheet with `content`, whose words are all drawn as text but for `pictured` */
+function tagged(content: string, header = '', pictured = '.pictured') {
   layOut()
   document.body.innerHTML = `<div class="pv-page" data-rect="0,0,600,800">${header}<div class="pv-content" data-rect="0,0,600,800">${content}</div></div>`
   const sheet = document.querySelector<HTMLElement>('.pv-page')!
   const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT)
   const texts: Text[] = []
-  while (walker.nextNode()) texts.push(walker.currentNode as Text)
+  const inPicture = new Set<Text>()
+  while (walker.nextNode()) {
+    const text = walker.currentNode as Text
+    if (text.parentElement!.closest('.hidden')) continue
+    if (text.parentElement!.closest(pictured)) inPicture.add(text)
+    else texts.push(text)
+  }
   const tags = new SheetTags('en')
-  tags.runs(sheet, texts, new Set())
-  return tags.complete
+  const { runs } = tags.runs(sheet, texts, inPicture)
+  return { complete: tags.complete, runs }
 }
+
+/** whether all that a sheet with `content` shows has an element */
+const complete = (content: string, header = '') => tagged(content, header).complete
+
+it('a chart without an alternative text has its title and labels for one', () => {
+  const chart = (holder = '') =>
+    tagged(
+      `<div data-pv-block="0" data-doc-protected="" ${holder}><div class="doc-chart-frame" data-rect="0,0,300,200">` +
+        '<div class="doc-chart-title" data-rect="0,0,300,20">Sales\n by quarter</div>' +
+        '<div class="hidden">Draft</div><svg><text class="pictured" data-rect="0,180,20,10">Q1</text>' +
+        '<text class="pictured" data-rect="40,180,20,10">Q2</text></svg></div></div>',
+    ).runs.map(({ tag }) => [tag.role, tag.alt])
+  expect(chart()).toEqual([['Figure', 'Sales by quarter, Q1, Q2']])
+  expect(chart('data-alt="Sales grew"')).toEqual([['Figure', 'Sales grew']])
+})
 const shape = (inner = '', box = '10,10,50,50', holder = '') =>
   `<div data-pv-block="0" data-rect="0,0,600,800" ${holder}><div class="doc-textbox" data-rect="${box}">${inner}</div></div>`
 

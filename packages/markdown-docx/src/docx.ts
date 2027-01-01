@@ -103,6 +103,10 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       if (mark.type === 'bold') run.bold = true
       else if (mark.type === 'italic') run.italic = true
       else if (mark.type === 'strike') run.strike = true
+      // black is the page's own ink, as in a paste
+      else if (mark.type === 'textColor' && mark.attrs!.color !== '000000')
+        run.color = mark.attrs!.color
+      else if (mark.type === 'textFill') run.shading = mark.attrs!.color
       else if (mark.type === 'code') {
         run.font = CODE_FONT
         run.styleId = CODE_CHAR_STYLE
@@ -163,6 +167,16 @@ interface WalkContext {
 
 function mergeFormat(base: ParaFormat | undefined, extra: ParaFormat): ParaFormat {
   return { ...base, ...extra, indentLeft: (base?.indentLeft ?? 0) + (extra.indentLeft ?? 0) }
+}
+
+/** `base` with the alignment and fill an HTML paragraph has of its own (html-look.ts) */
+function looked({ attrs }: JSONContent, base?: ParaFormat): ParaFormat | undefined {
+  if (!attrs?.align && !attrs?.fill) return base
+  return {
+    ...base,
+    ...(attrs.align && { align: attrs.align }),
+    ...(attrs.fill && { shadingFill: attrs.fill }),
+  }
 }
 
 /** the direction of a paragraph and its runs (docs/spec/docs-direction-controls-ui.md, Runs by script) */
@@ -237,7 +251,7 @@ function walkList(
             type: 'listItem',
             list: { kind, numId, ilvl: Math.min(ilvl, MAX_LIST_LEVEL) },
             runs,
-            format: base,
+            format: looked(child, base),
           })
         } else {
           // task items and continuation paragraphs indent under the marker
@@ -274,7 +288,10 @@ function tableParagraphs(ctx: WalkContext, cell: JSONContent): TableParagraph[] 
   const align: ParaFormat['align'] = cell.attrs?.align ?? undefined
   for (const child of cell.content ?? []) {
     if (child.type === 'paragraph')
-      paras.push({ ...sided(ctx, runsFromInline(child.content)), ...(align ? { align } : {}) })
+      paras.push({
+        ...sided(ctx, runsFromInline(child.content)),
+        ...looked(child, align && { align }),
+      })
   }
   return paras.length > 0 ? paras : [{ runs: [] }]
 }
@@ -296,6 +313,7 @@ function mapTable(ctx: WalkContext, node: JSONContent): TableModel {
         richParas: rich,
         ...(span > 1 ? { colSpan: span } : {}),
         ...(isHeader ? { bold: true, fill: TABLE_HEADER_FILL } : {}),
+        ...(cell.attrs?.fill && { fill: cell.attrs.fill }),
       })
     }
     if (cells.length > 0) {
@@ -319,7 +337,11 @@ function mapTable(ctx: WalkContext, node: JSONContent): TableModel {
 function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void {
   switch (node.type) {
     case 'paragraph':
-      pushTextblock(ctx, node.content, (runs) => ({ type: 'paragraph', runs, format: base }))
+      pushTextblock(ctx, node.content, (runs) => ({
+        type: 'paragraph',
+        runs,
+        format: looked(node, base),
+      }))
       break
     // @tiptap/markdown leaves a picture on its own line at block level
     case 'image':
@@ -327,7 +349,12 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
       break
     case 'heading': {
       const level = Math.min(Math.max(Number(node.attrs?.level) || 1, 1), 6) as number
-      pushTextblock(ctx, node.content, (runs) => ({ type: 'heading', level, runs, format: base }))
+      pushTextblock(ctx, node.content, (runs) => ({
+        type: 'heading',
+        level,
+        runs,
+        format: looked(node, base),
+      }))
       break
     }
     case 'bulletList':

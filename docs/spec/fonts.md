@@ -1076,9 +1076,10 @@ Thai letters apart, their marks with them; Arabic stays joined`).
   these scripts keeps (an export cuts a fallback before the PDF does, `subset.ts`):
   PDF/UA lets a width differ by one unit from the font's. Noto Sans Arabic, the Noto faces of
   the Indic scripts and Thai, Liberation and most Office faces have one. Where a font has none
-  (Cairo, Amiri, Rubik), its space is the blank glyph, one unit wide as well, and the file gets no
-  PDF/UA mark (document-accessibility.md, Part B). Acceptance: `the widths a PDF gives a shaped
-font are those of its glyphs, to one unit`. RTL word spaces are explicit.
+  (Cairo, Amiri, Rubik), its space is the blank glyph, one unit wide as well, and drawn in the
+  invisible text mode (`3 Tr`), for which PDF/UA asks no width: it has no ink, and readers take
+  its text all the same. Acceptance: `the widths a PDF gives the glyphs it shows are those of
+their font, to one unit`. RTL word spaces are explicit.
   Text stays selectable and searchable in logical order. Both libraries are MIT,
   already included in the generated third-party notices; the existing HarfBuzz
   subsetter retains layout glyphs. All code and font bytes come from our own domain.

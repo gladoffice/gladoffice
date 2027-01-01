@@ -16,17 +16,28 @@ serves both the worker and an inline parse.
 
 ## Showing the chunk
 
-The Docs browser entry installs the converter on the UI thread. It reuses the HTML
-import Docs already uses for `.html` files (`apps/docs/src/web/text-format-adapter.ts`):
+The Docs browser entry installs the converter on the UI thread. It reads the HTML as
+Docs reads an `.html` file (`apps/docs/src/renderer/html-import.ts`):
 the HTML is parsed detached (no authored node is mounted, no script runs, no
-resource is fetched); scripts, styles, frames, forms and media elements are removed;
-the rest becomes Markdown (`htmlToMarkdown`) and then a docx through the Markdown
-import. Headings, paragraphs, bold, italic, strikethrough, links, lists, tables and
-`data:` images (which is how MHT chunks carry theirs) show; colours, fonts, sizes
-and alignment are reduced to the document's own styles. Merged table cells are
+resource is fetched); scripts, styles, frames, forms and media elements are removed.
+An `.html` file then becomes Markdown, which it is saved from; a chunk is never saved as
+HTML, so it goes to the docx from the same document model without the step through
+Markdown text, which has no colours. Only values are taken from the page: a colour is six
+hex digits, an alignment one of four words. Headings, paragraphs, bold, italic,
+strikethrough, links, lists, tables and `data:` images (which is how MHT chunks carry
+theirs) show. Merged table cells are
 shown unmerged (an `.html` file refuses them instead). Remote images are never
 requested. A chunk that cannot be converted shows nothing, as before; the rest of the
-document opens.
+document opens. The assistant's `create_document` takes the same way.
+
+Of the page's look, what its elements name themselves is kept (`html-look.ts`): the text
+colour (`style`, `<font color>`), the background of a text, of a paragraph and of a cell
+(`style`, `bgcolor`), and the alignment of paragraphs, headings and cells (`style`, `align`,
+`<center>`), each from the nearest element that names it; a cell's fill also from its row
+and table. A box of text alone (`<div>`) is a paragraph. Black text and a white background
+are the page's own and are not written; white text without a fill around it is written
+black, as its fill may be in a style sheet. Style sheets (`<style>`, classes), fonts, sizes, underline and
+borders are not read: they are reduced to the document's own styles.
 
 `packages/html2docx` is not used here. It renders the HTML in a browser page, runs an
 in-page extractor passed as source text and screenshots what it cannot map, which
@@ -57,6 +68,8 @@ Acceptance criteria:
   (`packages/docx-engine/tests/block-revision-xml.test.ts`)
 - `converts an HTML altChunk into paragraphs, lists and tables`
 - `keeps data images and never requests remote ones`
+- `an altChunk keeps the colours, fills and alignment its elements name`
+- `an unsafe link in an altChunk is its text`
 - `shows merged altChunk table cells unmerged`
 - `an untouched altChunk saves byte-identical`
 - `editing one altChunk block materializes the whole chunk and keeps the others`

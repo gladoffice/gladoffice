@@ -13,7 +13,8 @@ writing are `@gladoffice/docx-engine`'s.
 Exports `.`, `./diagrams`, `./off-thread`, `./html-code`, `./markdown-escape`, `./line-starts`,
 `./math-syntax`, `./math-tokens`, `./editor`:
 
-- `markdownToDocx`, `markdownToHtml`, `htmlToMarkdown`, `parseMarkdown`, `serializeMarkdown`,
+- `markdownToDocx`, `markdownToHtml`, `htmlToMarkdown`, `htmlToDocument` (HTML to Word with its
+  colours, docs/spec/docs-alt-chunks.md), `parseMarkdown`, `serializeMarkdown`,
   `renderMathInHtml` (MathML into the equations of an HTML file).
 - `parseMarkdownOffThread`, `lexMarkdownOffThread`, `MARKUP_LIMITS`, `MarkupLimitError`
   (`./off-thread`): every page-side parse goes through these.
