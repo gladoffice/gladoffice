@@ -176,7 +176,9 @@ async function offsets(
   await box.press(caretKey('End'))
   // the editor's inputs fade their colour (global.css), so the red letters below are only red
   // once that fade is off: at a busy machine's frame rate two frames caught them half-faded
-  const quiet = `.canvas-text-box, .canvas-text-editor { caret-color: transparent !important; outline: none !important; transition: none !important }
+  // the app's own caret would cover the end of the last letter in the half of its blink it shows
+  const quiet = `.canvas-text-mark { display: none !important }
+     .canvas-text-box, .canvas-text-editor { caret-color: transparent !important; outline: none !important; transition: none !important }
      .canvas-text-editor::selection { background: transparent !important }`
   await addStyle(page, quiet, 'measure-edit')
   const shown = await inkBox(page, clip)
