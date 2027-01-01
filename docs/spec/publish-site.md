@@ -196,7 +196,7 @@ GitHub's token page, which the link fills in.
   user changed, removed or brought stays so, also one of another website in the repository, whose
   articles are then the only ones it describes. It goes when the site no longer has a blog.
 - With the Actions option `.github/workflows/gladoffice-website.yml` (with the folder's name for a
-  folder): builds the project and deploys with the secrets `CLOUDFLARE_API_TOKEN` and
+  folder, its hyphens doubled and its slashes as hyphens: `a/b` is `-a-b`, `a-b` is `-a--b`): builds the project and deploys with the secrets `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID`, its actions pinned by commit and Wrangler by version. Hugo is its official release at a pinned
   version, checked against the checksum the workflow holds; no action of a third party installs it. GladOffice never sees those secrets.
 
@@ -246,6 +246,8 @@ follows`); a text that spells out `assets/1.png` is still changed.
 that is not text (text goes inside the tree, up to 5 MB in all), `git/trees`, `git/commits` and
 `PATCH git/refs`. Which files changed is known from git's own hashes, so nothing is downloaded. An
 empty repository gets its first commit through `contents`, as the Git data API refuses it.
+Where GitHub does not show the new branch at once, it is asked again after 1, 2 and 4 seconds, then the
+publish ends as `busy`; the next one goes on from that commit.
 
 - Limits: 100 MB a file (GitHub); Cloudflare then takes 25 MB a file. GitHub allows about 80 new
   objects a minute and 500 an hour: over 60 pictures go one each 0.8 seconds, a pause GitHub asks for
@@ -253,8 +255,10 @@ empty repository gets its first commit through `contents`, as the Git data API r
   stopped, until the page or app closes.
 - Reasons of its own: `repository` (not found, or not the token's), `branch`, `folder`, `protected`,
   `content`, `taken`. GitHub says "not found" for a write a token may not make: that is `permission`.
+  A 403 is `permission` too, but for an archived repository and an organization's rules (a token's
+  lifetime or kind, SAML, allowed addresses): that is `refused`, with GitHub's own words.
 
-Not checked with a real token: the refusals' exact words for a protected branch and a workflow without
+Not checked with a real token: the refusals' exact words for a protected branch, an archived repository, an organization's rules and a workflow without
 the Workflows permission, the first commit of an empty repository, and Cloudflare's build of the result.
 
 ## Tests
@@ -299,6 +303,8 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `a .pages.yml the user changed, removed or brought is kept`
 - `the GitHub Actions workflow deploys with the repository’s secrets and pinned actions`
 - `an empty repository gets its first commit`
+- `a new branch GitHub does not show at once is asked for again, a few times`
+- `folders whose names differ in a hyphen have workflows of their own`
 - `a branch that moved is read again once, and never forced`
 - `a renamed repository is found under its new name`
 - `each refusal has its reason, and nothing is changed`

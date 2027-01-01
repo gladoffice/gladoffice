@@ -123,8 +123,9 @@ export function projectFiles(
     if (base) pages = encode(text.replace(/^( +(?:input|path): )/gm, `$1${base}`))
   }
   if (site.actions) {
-    const name = ['gladoffice', 'website', ...(site.folder?.split('/') ?? [])].join('-')
-    const file = `.github/workflows/${name}.yml`
+    // `a/b` is `a-b`, so `a-b` is `a--b`; a plus sign would mean something in the workflow's `paths`
+    const own = site.folder && `-${site.folder.replaceAll('-', '--').replaceAll('/', '-')}`
+    const file = `.github/workflows/gladoffice-website${own ?? ''}.yml`
     out.set(file, encode(workflow(site, project?.steps ?? '', worker, file)))
   }
   const config = encode(wrangler(worker, project?.output ?? './public'))
