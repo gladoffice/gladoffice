@@ -35,15 +35,23 @@ export interface SpecChart extends SpecBase {
   kind: (typeof CHART_KINDS)[number]
   barDir?: 'bar'
   categories: string[]
-  series: { name: string; values: number[] }[]
+  series: { name: string; values: number[]; color?: string }[]
   title?: string
   legend: (typeof LEGENDS)[number]
   dataLabels: boolean
   sizePt: number
   color?: string
   font?: string
-  colors?: string[]
+  /** the series in order (slices of a pie or doughnut), or single ones by 0-based index */
+  colors?: string[] | Record<string, string>
   holeSizePct?: number
+  gapWidthPct?: number
+  dataLabelFmt?: string
+  valAxisFmt?: string
+  catAxisTitle?: string
+  valAxisTitle?: string
+  catAxisHidden?: boolean
+  valAxisHidden?: boolean
 }
 
 export interface SpecTable extends SpecBase {
@@ -59,9 +67,12 @@ export interface SpecTable extends SpecBase {
   color?: string
   font?: string
   sizePt: number
+  /** px between a cell's edges and its text */
+  padding?: number
+  valign?: 'top' | 'middle' | 'bottom'
 }
 
-const COMMON = ['type', 'x', 'y', 'w', 'h']
+const COMMON = ['type', 'name', 'x', 'y', 'w', 'h']
 export const PAGE_FIELDS = new Set(['background', 'elements', 'notes', 'title', 'type', 'layout'])
 const TEXT_FIELDS = [...COMMON, 'paragraphs', 'valign']
 export const ELEMENT_FIELDS = {
@@ -69,8 +80,16 @@ export const ELEMENT_FIELDS = {
   text: new Set(TEXT_FIELDS),
   shape: new Set([...TEXT_FIELDS, 'shape', 'fill', 'stroke', 'flipH', 'flipV']),
 }
+/** `colors` and the names the ops' chart colours had (agent-editors.md, Chart colours) */
+const COLOR_NAMES = ['colors', 'colorScheme', 'palette', 'seriesColors']
+const AXIS_FLAGS = ['catAxisHidden', 'valAxisHidden'] as const
+const AXIS_TEXTS = ['dataLabelFmt', 'valAxisFmt', 'catAxisTitle', 'valAxisTitle'] as const
 const CHART_FIELDS = new Set([
   ...COMMON,
+  ...COLOR_NAMES,
+  ...AXIS_FLAGS,
+  ...AXIS_TEXTS,
+  'gapWidthPct',
   'kind',
   'barDir',
   'categories',
@@ -81,7 +100,6 @@ const CHART_FIELDS = new Set([
   'sizePt',
   'color',
   'font',
-  'colors',
   'holeSizePct',
 ])
 const TABLE_FIELDS = new Set([
@@ -97,10 +115,14 @@ const TABLE_FIELDS = new Set([
   'color',
   'font',
   'sizePt',
+  'padding',
+  'valign',
 ])
 /** Names agents bring from the slides ops or the design ops, and the spec's own name. */
 const ALIASES: Record<string, string> = {
-  colorScheme: 'colors',
+  numberFormat: 'valAxisFmt and dataLabelFmt',
+  gapWidth: 'gapWidthPct',
+  cellPadding: 'padding',
   fontSize: 'sizePt',
   fontFamily: 'font',
   chartType: 'kind',
@@ -173,7 +195,13 @@ export function parseChartElement(
         `series ${k} ("${String(s.name ?? '')}") has ${values.length} values for ${categories.length} categories`,
       )
     }
-    series.push({ name: String(s.name ?? `Series ${k + 1}`), values: values as number[] })
+    const own = normColor(s.color)?.slice(0, 7)
+    if (s.color !== undefined && !own) return fail(`series ${k} "color" must be #RRGGBB`)
+    series.push({
+      name: String(s.name ?? `Series ${k + 1}`),
+      values: values as number[],
+      ...(own ? { color: own } : {}),
+    })
   }
   const legend = el.legend ?? defaultLegend(kind as SpecChart['kind'], series.length)
   if (!(LEGENDS as readonly unknown[]).includes(legend))
@@ -185,12 +213,25 @@ export function parseChartElement(
   if (typeof size === 'string') return { ok: false, error: size }
   const color = optColor(el, 'color', i)
   if (color instanceof Error) return { ok: false, error: color.message }
-  let colors: string[] | undefined
-  if (el.colors !== undefined) {
-    const list = Array.isArray(el.colors) ? el.colors.map(normColor) : []
-    if (list.length === 0 || list.some((c) => !c)) return fail('"colors" is a list of #RRGGBB')
-    colors = list.map((c) => c!.slice(0, 7))
+  let colors: SpecChart['colors']
+  const given = COLOR_NAMES.find((name) => el[name] !== undefined)
+  if (given) {
+    const each = Object.entries(asRecord(el[given])).map(([k, c]) => [k, normColor(c)?.slice(0, 7)])
+    if (!each.length || each.some(([k, c]) => !c || !/^\d+$/.test(k!)))
+      return fail(
+        `"${given}" is a list of #RRGGBB, or single ones by 0-based index {"0":"#RRGGBB"}`,
+      )
+    colors = Array.isArray(el[given]) ? each.map(([, c]) => c!) : Object.fromEntries(each)
   }
+  const gap = el.gapWidthPct === undefined ? undefined : num(el.gapWidthPct)
+  if (el.gapWidthPct !== undefined && !(gap !== undefined && gap >= 0 && gap <= 500))
+    return fail('"gapWidthPct" is 0 to 500, the gap between bars in % of a bar')
+  for (const key of AXIS_FLAGS)
+    if (el[key] !== undefined && typeof el[key] !== 'boolean')
+      return fail(`"${key}" must be true or false`)
+  for (const key of AXIS_TEXTS)
+    if (el[key] !== undefined && typeof el[key] !== 'string')
+      return fail(`"${key}" must be a text${key.endsWith('Fmt') ? ' such as "0%" or "#,##0"' : ''}`)
   const hole = el.holeSizePct === undefined ? undefined : num(el.holeSizePct)
   if (hole !== undefined && (hole < 10 || hole > 90)) return fail('"holeSizePct" is 10 to 90')
   if (el.holeSizePct !== undefined && hole === undefined) return fail('"holeSizePct" is 10 to 90')
@@ -213,10 +254,16 @@ export function parseChartElement(
       ...(face ? { font: face } : {}),
       ...(colors ? { colors } : {}),
       ...(hole !== undefined ? { holeSizePct: hole } : {}),
+      ...(gap !== undefined ? { gapWidthPct: gap } : {}),
+      ...picked(el, [...AXIS_FLAGS, ...AXIS_TEXTS]),
     },
     warnings: unknownFields(el, CHART_FIELDS, i),
   }
 }
+
+/** The fields of `el` that are set, to hand on as they are. */
+const picked = (el: object, keys: readonly string[]): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(el).filter(([k, v]) => keys.includes(k) && v !== undefined))
 
 /** One series of a column, line or area chart is named by the title: no legend. */
 function defaultLegend(kind: SpecChart['kind'], series: number): SpecChart['legend'] {
@@ -267,6 +314,12 @@ export function parseTableElement(
     if (c) colors[key] = c.slice(0, 7)
   }
   const face = font(el.font)
+  const padding = el.padding === undefined ? undefined : num(el.padding)
+  if (el.padding !== undefined && !(padding !== undefined && padding >= 0 && padding <= 200))
+    return fail('"padding" is the px between a cell\'s edges and its text, 0 to 200')
+  const { valign } = el
+  if (valign !== undefined && valign !== 'top' && valign !== 'middle' && valign !== 'bottom')
+    return fail('"valign" must be top, middle or bottom')
   return {
     ok: true,
     el: {
@@ -279,6 +332,8 @@ export function parseTableElement(
       ...colors,
       ...(face ? { font: face } : {}),
       sizePt: size,
+      ...(padding !== undefined ? { padding } : {}),
+      ...(valign ? { valign } : {}),
     },
     warnings: unknownFields(el, TABLE_FIELDS, i),
   }
@@ -310,8 +365,7 @@ export function addSpecChart(opened: OpenedPptx, el: SpecChart, offset: Offset):
         series: el.series,
         offset,
         ...(el.title ? { title: el.title } : {}),
-        ...(el.colors ? { colorScheme: el.colors } : {}),
-        ...(el.holeSizePct !== undefined ? { holeSizePct: el.holeSizePct } : {}),
+        ...picked(el, ['colors', 'holeSizePct', 'gapWidthPct', ...AXIS_FLAGS, ...AXIS_TEXTS]),
         legend: el.legend,
         dataLabels: el.dataLabels,
         fontSize: el.sizePt,
@@ -381,8 +435,18 @@ export function addSpecTable(opened: OpenedPptx, el: SpecTable, offset: Offset):
           },
         ],
       })
+      if (el.valign) ops.push({ op: 'setTableCellAnchor', target, row, col, anchor: el.valign })
     }),
   )
+  if (el.padding !== undefined) {
+    const emu = Math.round((el.padding * offset.cx) / el.w)
+    ops.push({
+      op: 'setTableCellMargins',
+      target,
+      cells: el.rows.flatMap((cells, row) => cells.map((_, col) => ({ row, col }))),
+      margins: { l: emu, r: emu, t: emu, b: emu },
+    })
+  }
   run(opened, ops, 'table')
 }
 
@@ -402,6 +466,7 @@ export function nativeText(el: SpecChart | SpecTable): string[] {
 
 /** Colours a chart or table paints with, for the palette check. */
 export function nativeColors(el: SpecChart | SpecTable): (string | undefined)[] {
-  if (el.type === 'chart') return [el.color, ...(el.colors ?? [])]
+  if (el.type === 'chart')
+    return [el.color, ...Object.values(el.colors ?? {}), ...el.series.map((s) => s.color)]
   return [el.fill, el.headerFill, el.headerColor, el.borderColor, el.color]
 }

@@ -204,7 +204,12 @@ const CHART_TYPES = new Set([
   'combo',
 ])
 /** chart style fields (docs/spec/editors.md, Charts › Style fields): [min, max] */
-const CHART_RANGES = { lineWidth: [0.5, 24], barRadius: [0, 0.5], fontSize: [8, 120] }
+const CHART_RANGES = {
+  lineWidth: [0.5, 24],
+  barRadius: [0, 0.5],
+  gapWidthPct: [0, 500],
+  fontSize: [8, 120],
+}
 const CHART_MARKERS = new Set(['none', 'circle', 'square', 'diamond'])
 /** library icons (docs/spec/editors.md, Icons) */
 const ICON_LIBRARIES = new Set(['lucide', 'phosphor'])

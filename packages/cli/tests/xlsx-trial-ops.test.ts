@@ -98,6 +98,52 @@ describe('sheet apply: the trial ops', () => {
     )
   })
 
+  it('addPivot aligns the heads of its numbers right', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const range = ['--sheet', 'Summary', '--range', 'A15:D16', '--formats', '--json']
+    const read = (await run(['sheet', 'read', out, ...range])).json()
+    const aligned = JSON.stringify(read.detail).match(/"horizontalAlign(?:ment)?":"right"/g)
+    expect(aligned?.length, JSON.stringify(read.detail)).toBeGreaterThan(0)
+  })
+
+  it('deletePivot takes the PivotTable, its cache and its cells', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const wrong = await apply(out, [{ op: 'deletePivot', sheet: 'Summary', name: 'Other' }])
+    expect(wrong.json().message).toContain('"ExpensesByMonth" at Summary!A14:D18')
+    // the place is free for the next one in the same batch
+    const r = await apply(out, [
+      { op: 'insertRows', sheet: 'Summary', row: 1, count: 1 },
+      { op: 'deletePivot', sheet: 'Summary', cell: 'B16' },
+      { op: 'setCell', sheet: 'Summary', address: 'A15', value: 'gone' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const files = Object.keys((await JSZip.loadAsync(readFileSync(out))).files)
+    expect(files.filter((name) => /pivot/i.test(name))).toEqual([])
+    for (const name of ['xl/workbook.xml', 'xl/_rels/workbook.xml.rels', '[Content_Types].xml'])
+      expect(await part(out, name)).not.toMatch(/pivot/i)
+    const range = ['--sheet', 'Summary', '--range', 'A14:D20', '--json']
+    const read = (await run(['sheet', 'read', out, ...range])).json()
+    expect(read.detail.rows.flat().filter((v: unknown) => v !== null && v !== '')).toEqual(['gone'])
+  })
+
+  it('clearing cells of a PivotTable is refused and names deletePivot', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    for (const op of [
+      { op: 'clearRange', range: 'A1:D30' },
+      { op: 'clearCell', address: 'B16' },
+    ]) {
+      const r = await apply(out, [{ ...op, sheet: 'Summary' }])
+      expect(r.code).toBe(1)
+      expect(r.json().message).toMatch(/"ExpensesByMonth" stands at A14:D18 .*deletePivot/)
+    }
+    expect((await apply(out, [{ op: 'clearRange', sheet: 'Summary', range: 'F1:G9' }])).code).toBe(
+      0,
+    )
+  })
+
   it('addPivot puts its report filters above the body', async () => {
     const out = await budget()
     const { columnField: _, ...plain } = PIVOT

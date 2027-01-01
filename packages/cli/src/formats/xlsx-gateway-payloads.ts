@@ -21,6 +21,7 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import type { SheetPivotRemoval } from '@gladoffice/xlsx-gateway/glad/pivot-remove'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
@@ -68,6 +69,20 @@ export const GATEWAY_DSL_OPS = [
   'editShape',
   'deleteVisual',
   'setAltText',
+] as const
+
+/** The fields of editChart the save takes as they are. */
+export const CHART_EDIT_FIELDS = [
+  'title',
+  'chartType',
+  'seriesColors',
+  'legend',
+  'dataLabels',
+  'grouping',
+  'axisTitles',
+  'valueAxis',
+  'seriesAxis',
+  'trendlines',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */
@@ -143,6 +158,7 @@ export interface BakedCell {
   column: number
   value: string | number
   numberFormat?: string
+  horizontalAlign?: 'right'
 }
 
 /** An Excel table of the file (sheet apply's table ops address it by name). */
@@ -200,6 +216,7 @@ export interface GatewayPayloads {
   hiddenOps: SheetStructuralOps[]
   tabs: SheetTabOps
   pivotAdditions: SheetPivotAddition[]
+  pivotRemovals: SheetPivotRemoval[]
   bakedCells: BakedCell[]
   sparklineAdditions: SheetSparklineAddition[]
   warnings: string[]
@@ -224,6 +241,7 @@ export const EMPTY_PAYLOADS: GatewayPayloads = {
   hiddenOps: [],
   tabs: { moves: [], hidden: [], duplicates: [] },
   pivotAdditions: [],
+  pivotRemovals: [],
   bakedCells: [],
   sparklineAdditions: [],
   warnings: [],
@@ -249,6 +267,7 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
       p.tabs.hidden.length +
       p.tabs.duplicates.length +
       p.pivotAdditions.length +
+      p.pivotRemovals.length +
       p.sparklineAdditions.length >
       0 ||
     p.definedNamesState !== null ||

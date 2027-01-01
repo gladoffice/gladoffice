@@ -37,6 +37,22 @@ export const renamePivotSource = (chartXml: string, from: string, to: string): s
     return open + escapeXmlText(to + text.slice(from.length))
   })
 
+/** The charts of a PivotTable that goes become ordinary charts of their last values, as in Excel. */
+export async function unbindPivotCharts(
+  pkg: SavePackage,
+  sheet: string,
+  name: string,
+  touched: Set<string>,
+): Promise<void> {
+  for (const path of await partsNamedBy(pkg, 'chart')) {
+    const xml = await pkg.readText(path)
+    const source = SOURCE.exec(xml)?.[3]
+    if (source === undefined || decodeXmlText(source).toLowerCase() !== key(sheet, name)) continue
+    pkg.write(path, xml.replace(PIVOT_PARTS, ''))
+    touched.add(path)
+  }
+}
+
 /** The workbook's PivotTables by `sheet!name`, each with its sheet and its part. */
 async function pivotTables(reader: WorkbookReader) {
   const found = new Map<string, { sheet: string; name: string; xml: string }>()
@@ -71,7 +87,7 @@ function placed({ sheet, xml }: { sheet: string; xml: string }): PlottedPivot | 
 
 /** The last word on the charts a save adds, when every PivotTable is where it stays: one that plots
  *  a whole PivotTable becomes its PivotChart, and one that names a PivotTable the file does not get
- *  stays an ordinary chart. A PivotTable of the file never goes, so its charts keep theirs. */
+ *  stays an ordinary chart. The charts of a PivotTable this save deletes are done by then. */
 export async function settlePivotCharts(
   pkg: SavePackage,
   before: EntrySource,

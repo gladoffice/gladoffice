@@ -21,6 +21,7 @@ import {
   type ChartStateEdit,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { chartColorEdit } from '@gladoffice/xlsx-gateway/glad/chart-colors'
 import { withCategoryFormat } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
 import { plotsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-plot'
@@ -500,28 +501,36 @@ export async function buildAiChartEdit(
   workbook: ReturnType<UniverRuntime['univerAPI']['getActiveWorkbook']>,
   op: EditChartOperation,
 ): Promise<ChartEditData> {
-  const { op: _, chartPath, seriesData, switchRowColumn, ...edit } = op
-  if (!seriesData && !switchRowColumn) return edit
+  const { op: _, chartPath, seriesData, switchRowColumn, colors, ...edit } = op
+  if (!seriesData && !switchRowColumn && !colors) return edit
   const runtime = ctx.univerRef.current
   const visual = [...state.file.visuals, ...state.editJournal.visualAdds].find(
     (candidate) => candidate.chartPath === chartPath || candidate.id === chartPath,
   )!
   const chart = applyChartStateEdit(visual.chart!, state.editJournal.chartEdits.get(chartPath))
   // renames and repoints, or the whole set when a series is added or removed (sheets-core)
-  const seriesEdit = await seriesDataEdit(
-    chart.series,
-    op,
-    (range, sheetId) => {
-      const ref =
-        sheetId === undefined
-          ? range
-          : absRangeRef(workbook!.getSheetBySheetId(sheetId)!.getSheetName(), range)
-      // Sidecar-backed read: streamed-out cells read as empty from the grid.
-      return readChartRangeVector(state, runtime!, chartPath, ref)
-    },
-    (n) => t('appSeriesN', { n }),
-  )
-  return { ...edit, ...seriesEdit }
+  const seriesEdit: Partial<Awaited<ReturnType<typeof seriesDataEdit>>> =
+    seriesData || switchRowColumn
+      ? await seriesDataEdit(
+          chart.series,
+          op,
+          (range, sheetId) => {
+            const ref =
+              sheetId === undefined
+                ? range
+                : absRangeRef(workbook!.getSheetBySheetId(sheetId)!.getSheetName(), range)
+            // Sidecar-backed read: streamed-out cells read as empty from the grid.
+            return readChartRangeVector(state, runtime!, chartPath, ref)
+          },
+          (n) => t('appSeriesN', { n }),
+        )
+      : {}
+  const drawn = seriesEdit.seriesSet ? applyChartStateEdit(chart, seriesEdit) : chart
+  return {
+    ...edit,
+    ...seriesEdit,
+    ...(colors && chartColorEdit(drawn, colors, op.chartType)),
+  }
 }
 
 /// AI add_image: same visual pipeline as the picker-based insert, sized
@@ -658,6 +667,7 @@ export async function insertAiChartVisual(
     chartType: op.chartType,
     dataRange: op.dataRange,
     columns: op.columns,
+    colors: op.colors,
     title: op.title,
     anchorCell: op.anchorCell,
     values,

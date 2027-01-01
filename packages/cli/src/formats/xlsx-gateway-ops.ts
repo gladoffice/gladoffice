@@ -45,6 +45,7 @@ import type {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import { pictureFrame } from '@gladoffice/xlsx-gateway/glad/picture-frame'
+import { chartColorEdit } from '@gladoffice/xlsx-gateway/glad/chart-colors'
 import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   PASSWORD_REFUSAL,
@@ -85,12 +86,13 @@ import {
   sourcePivot,
   type FilterDraft,
 } from './xlsx-gateway-wire'
-import type {
-  BakedCell,
-  GatewayPayloads,
-  SheetFileState,
-  SheetTabOps,
-  WorkbookFileState,
+import {
+  CHART_EDIT_FIELDS,
+  type BakedCell,
+  type GatewayPayloads,
+  type SheetFileState,
+  type SheetTabOps,
+  type WorkbookFileState,
 } from './xlsx-gateway-payloads'
 
 export {
@@ -597,19 +599,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           const made = await seriesDataEdit(chart!.series, op, read, (n) => `Series${n}`)
           Object.assign(edit, made)
         }
-        for (const k of [
-          'title',
-          'chartType',
-          'seriesColors',
-          'legend',
-          'dataLabels',
-          'grouping',
-          'axisTitles',
-          'valueAxis',
-          'seriesAxis',
-          'trendlines',
-        ] as const) {
+        for (const k of CHART_EDIT_FIELDS)
           if (op[k] !== undefined) Object.assign(edit, { [k]: op[k] })
+        if (op.colors) {
+          const drawn = chart ?? reject(i, op.op, `no chart ${op.chartPath} in the file`)
+          const series = edit.seriesSet ?? drawn.series
+          Object.assign(edit, chartColorEdit({ ...drawn, series }, op.colors, op.chartType))
         }
         if (Object.keys(edit).length === 1) reject(i, op.op, 'set at least one chart property')
         if (chart) editedCharts.set(op.chartPath, { ...chart, ...applyChartStateEdit(chart, edit) })
@@ -821,7 +816,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           if (err instanceof PivotLayoutError) reject(i, op.op, err.message)
           throw err
         }
-        const { anchor, matrix, formatAt, block, location } = placePivot(layout!, op.targetCell)
+        const placed = placePivot(layout!, op.targetCell)
+        const { anchor, matrix, formatAt, block, location } = placed
         const ref = `${columnLabel(block.startColumn)}${block.startRow + 1}:${columnLabel(block.endColumn)}${block.endRow + 1}`
         if (targetId === op.sheetId && areasOverlap(block, source)) {
           reject(i, op.op, `the pivot output ${ref} would overlap its source ${op.sourceRange}`)
@@ -880,6 +876,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
               column: anchor.column + c,
               value,
               ...(format === undefined ? {} : { numberFormat: format }),
+              ...(placed.headsNumbers(r, c) ? { horizontalAlign: 'right' as const } : {}),
             })
           })
         })
@@ -991,6 +988,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     hiddenOps: [...hidden].map(([sheetName, ops]) => ({ sheetName, ops })),
     tabs,
     pivotAdditions: pivots,
+    pivotRemovals: [],
     bakedCells: baked,
     sparklineAdditions: sparklines,
     warnings,

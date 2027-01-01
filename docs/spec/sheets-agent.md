@@ -501,6 +501,21 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The grid uses the same rule for whole rows and columns (editors/spreadsheet-screen.md).
   The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
+- **deletePivot** `{sheet?, cell | name}` (agent trial, 2027-01-01; CLI and MCP) deletes the
+  PivotTable that holds the cell or has the name: the cells of its block are cleared, its formats
+  stay, its parts leave the file, and its cache with the last PivotTable that reads it
+  (`packages/xlsx-gateway/src/glad/pivot-remove.ts`). Its charts stay as ordinary charts of their
+  last values, as in Excel. One that a slicer or timeline filters is refused. The op runs on the
+  file alone: the editor has no command that deletes a PivotTable yet, so the in-app agent does
+  not know it.
+- **Clearing cells of a PivotTable.** `clearRange` and `clearCell` in the CLI and MCP refuse any
+  cell of one and name `deletePivot`: cleared cells would be back at the next refresh. Acceptance
+  (`packages/cli/tests/xlsx-trial-ops.test.ts`): `deletePivot takes the PivotTable, its cache and
+its cells`, `clearing cells of a PivotTable is refused and names deletePivot`.
+- **Heads over numbers.** A new PivotTable's heads of its value columns are aligned right, over
+  their numbers, in the editor and the CLI (`placePivot().headsNumbers`; agent trial, 2027-01-01).
+  Editing its fields leaves the alignment as the user has it. Acceptance: `addPivot aligns the heads
+of its numbers right` (`packages/cli/tests/xlsx-trial-ops.test.ts`).
 - A save checks room for a growing PivotTable and writes its new extent after moving rows
   and columns, before writing the totals. A layout edit and the cells share the same list of
   number formats. An untouched PivotTable stays byte for byte

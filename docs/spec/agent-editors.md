@@ -870,6 +870,20 @@ The first aliases (API review, 2026-11-19):
 | slides | `setTransition.kind`, `addChart.kind`, `addMedia.bytes`                                      | design's `effect`, `type`; `src` and `path`                 |
 | design | `setTransition.effect`, `addChart.type`, `addElement.element.src`, `updateElement.set.src`   | the slides words `kind`, `kind`; `bytes`                    |
 
+**Chart colours** (agent trial, 2027-01-01). A chart's colours are `colors` in every op and spec:
+slides `addChart` and `setChart.patch`, the deck spec's `chart`, sheets `addChart` and
+`editChart`, design `addChart` and `setChartData`. A list colours the series in order, repeated
+when it is shorter; on a pie or doughnut, the slices. `{"<index>": "#RRGGBB"}` colours single ones
+by 0-based index and leaves the others. The older names stay and mean the same everywhere:
+`colorScheme`, `palette` and `seriesColors` (in design a `palette` that is a word is still the
+named palette, and `setChart.patch.seriesColors` is still a series' colour on a pie). Slides and
+the deck spec also read a series' own `color`, as design does. One module reads the field,
+`packages/platform/src/chart-colors.ts`. Acceptance: `chart colours go by one name, and the older
+names mean the same` (`packages/pptx-ops/tests/glad/ops.test.ts`), `addChart and editChart take
+colors, and the older names mean the same`, `a pie's colors are its slices'`
+(`packages/cli/tests/xlsx-chart-series.test.ts`), `chart ops take colours under every editor's
+name, a list or by index, and the gap width` (`packages/artboard/src/agent/surface-ops.test.ts`).
+
 A design box (`x`, `y`, `width`, `height` in page px) and a slides `offset` (`{x, y, cx, cy}`
 in EMU) are not aliases of each other: the units differ, so a renamed field would land at the
 wrong size (trial, 2026-12-11).
@@ -2016,15 +2030,23 @@ box that bleeds off the page, one with text is clamped`.
     where the ops say `fontSize`), `color` (chart text
     colour, default the theme's), `font`, `colors` (series colours, `#RRGGBB`, cycled;
     a pie or doughnut colours its slices, as `colorScheme` does in the ops: `the scheme colours
-of a pie are its slices, and a later scheme recolours them`) and `holeSizePct` (doughnut, 10 to 90, default 50).
+of a pie are its slices, and a later scheme recolours them`; single ones by index and the other
+    names as in Chart colours below), `holeSizePct` (doughnut, 10 to 90, default 50) and, as in
+    `addChart`, `dataLabelFmt`, `valAxisFmt`, `gapWidthPct`, `catAxisTitle`, `valAxisTitle`,
+    `catAxisHidden` and `valAxisHidden` (agent trial, 2027-01-01). Acceptance: `a chart takes its
+colours under every name, number formats, the gap and hidden axes`.
   - `table`: `rows` (1 to 50 rows of 1 to 20 cells, strings or numbers, every row the same
     length), `header` (default true: the first row is bold in `headerColor` on
     `headerFill`), `colWidths` (px, one per column, scaled to fill `w`; default equal),
     `style` (a `setTableStyle` preset: `none`, `lightGrid` (default), `zebraBlue`,
     `zebraGray`, `headerDarkBlue`, `headerOrange`, `noBorder`, `fullBorder`), `fill` (body
     cells), `headerFill`, `headerColor`, `borderColor` (1 pt lines on every cell), `color`,
-    `font` and `sizePt` (pt, 6 to 72, default 14). Rows split `h` evenly; PowerPoint grows a
-    row whose text needs more room.
+    `font` and `sizePt` (pt, 6 to 72, default 14), `padding` (px between a cell's edges and its
+    text, 0 to 200; absent: PowerPoint's own margins) and `valign` (`top`, `middle`, `bottom`).
+    Rows split `h` evenly; PowerPoint grows a row whose text needs more room. Acceptance: `a table
+takes cell padding and a vertical place for its text`.
+  - Every element type takes `name`, its name in the Selection Pane (`setElementName`), so an
+    op after the build finds it. Acceptance: `every element takes a name ops find it by`.
   - The palette check counts chart and table colours, the outline check reads chart titles,
     categories, series names and table cells as page text.
   - Every page is built as a one-slide deck and merged into the deck (`create --spec`,
@@ -2054,7 +2076,9 @@ of a pie are its slices, and a later scheme recolours them`) and `holeSizePct` (
   Docs terms: numbered lists, tables, `insert_chart`, a picture with a numbered caption) and
   in `agents.md` under Chart. Guide text only; the guide name and wording tests cover it.
 - **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
-  default `bottom`), `dataLabels` (default false), `dataLabelFmt`, `valAxisFmt` (number format codes) and `fontSize` (chart text, pt, 6 to 72;
+  default `bottom`), `dataLabels` (default false), `dataLabelFmt`, `valAxisFmt` (number format codes), `gapWidthPct`, `catAxisTitle`, `valAxisTitle`,
+  `catAxisHidden`, `valAxisHidden` (`addChart and setChart hide an axis and set the gap between
+bars`) and `fontSize` (chart text, pt, 6 to 72;
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
   and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
   size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
@@ -2079,8 +2103,8 @@ data` (same file), `slides read --full says which pictures are clips or 3D model
 a diagram's items as editSmartArtNode names them` (`packages/cli/tests/slides-ops-tables.test.ts`),
   `slides read lists the custom shows an action links to` (same file).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
-  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`, `dataLabelFmt`, `valAxisFmt`,
-  `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,
+  `barDir`, `categories`, `series`, `title`, `colors`, `legend`, `dataLabels`, `dataLabelFmt`, `valAxisFmt`,
+  `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `catAxisHidden`, `valAxisHidden`, `gapWidthPct`, `holeSizePct`,
   `switchRowCol`, `pointColors`; a field it does not name is refused with the list. No
   CLI or MCP text names `edit_chart` for slides.
 - **Durable created ids.** `created` in a `slides_apply` (and `create --type pptx` ops)
@@ -2660,6 +2684,8 @@ a line through a picture that can have see-through parts`). A turned shape cover
     picture frames, owner decision 2026-11-09). The fix: a real picture, or remove the frame
     and carry the page with type, colour or pattern; keep it only where the user asked for a
     frame. A warning, not an error, because a template's frames wait for the user's pictures.
+  - `not-responsive`: a page of a website without auto layout (info; agent trial, 2027-01-01): its
+    export is the whole page drawn small on a phone. The fix: `makePageResponsive`.
   - `unlinked-page`: a page of a website or an app (kind `site` or `app`) that no link on
     another page points to (an element's `link {page}`, in groups too, or a text run's
     `page:` link), so the exported site cannot reach it (warn, boxed as the whole page; the
@@ -2795,6 +2821,7 @@ fixture per check):
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `unlinked-page flags a site page no other page links to and passes one the nav links to`
 - `unlinked-page never flags a deck or a design`
+- `not-responsive names a website page without auto layout, and only that`
 - `style flags a never item, a gradient, a shadow, a round corner and a never hue, with the style's alternative`
   and `style passes a document without a style or without a never list`
   (`packages/artboard/src/agent/critic-style.test.ts`)

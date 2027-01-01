@@ -149,9 +149,48 @@ describe('page spec charts and tables', () => {
   })
 
   it('warns about a field a chart or table does not take', () => {
-    const r = parse([{ ...chart, colorScheme: ['#000000'] }])
+    const r = parse([{ ...chart, gapWidth: 50 }])
     expect(r.ok).toBe(true)
-    if (r.ok) expect(r.warnings.join(' ')).toMatch(/unknown field "colorScheme".*colors/)
+    if (r.ok) expect(r.warnings.join(' ')).toMatch(/unknown field "gapWidth".*gapWidthPct/)
+  })
+
+  it('a chart takes its colours under every name, number formats, the gap and hidden axes', async () => {
+    const { colors, ...plain } = chart
+    for (const name of ['colors', 'colorScheme', 'palette', 'seriesColors']) {
+      const { opened, warnings } = await build([{ ...plain, [name]: colors }])
+      expect(warnings).toEqual([])
+      const el = opened.deck.slides[0]!.elements[0] as ChartElement
+      expect(el.chart.series[0]!.color?.toUpperCase()).toBe('#E07A3F')
+    }
+    const styled = { gapWidthPct: 40, dataLabelFmt: '0%', valAxisFmt: '#,##0', valAxisHidden: true }
+    const { opened } = await build([{ ...chart, ...styled }])
+    expect((opened.deck.slides[0]!.elements[0] as ChartElement).chart).toMatchObject({
+      gapWidthPct: 40,
+      dataLabelFmt: '0%',
+      valAxis: { numFmt: '#,##0', hidden: true },
+    })
+    expect(parse([{ ...chart, colors: 'red' }]).ok).toBe(false)
+    expect(parse([{ ...chart, gapWidthPct: 900 }]).ok).toBe(false)
+  })
+
+  it('a table takes cell padding and a vertical place for its text', async () => {
+    const { opened } = await build([{ ...table, padding: 10, valign: 'middle' }])
+    const el = opened.deck.slides[0]!.elements[0] as TableElement
+    const cell = el.rows[1]![1]!
+    expect(JSON.stringify(cell)).toContain('95250')
+    expect(JSON.stringify(cell)).toContain('"anchor":"middle"')
+  })
+
+  it('every element takes a name ops find it by', async () => {
+    const { opened } = await build([
+      { ...title, name: 'Headline' },
+      { type: 'shape', shape: 'rect', x: 0, y: 0, w: 9, h: 9, fill: '#112233', name: 'Bar' },
+      { ...chart, name: 'Installs' },
+      title,
+      { ...table, name: 'Plans' },
+    ])
+    const names = opened.deck.slides[0]!.elements.map((e) => e.name)
+    expect(names.filter((_, i) => i !== 3)).toEqual(['Headline', 'Bar', 'Installs', 'Plans'])
   })
 
   it('a deck build refuses the whole deck when one page has an unknown element', () => {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { CHART_COLOR_ALIASES } from '@gladoffice/platform/chart-colors'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 /** Engine discriminants and their canonical GladOffice spellings. */
@@ -95,6 +96,7 @@ const engineNames = new Map<string, string>(pairs.map(([engine, op]) => [op, eng
 export const sheetOpEntries = pairs.map(([engine, op]) => ({
   op,
   ...(op === engine ? {} : { aliases: [engine] }),
+  ...(op === 'addChart' || op === 'editChart' ? { fieldAliases: CHART_COLOR_ALIASES } : {}),
 }))
 
 export function sheetOpName(engine: string): string {

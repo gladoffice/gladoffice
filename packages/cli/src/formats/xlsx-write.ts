@@ -431,6 +431,7 @@ export async function writeWorkbook(
       null,
       [],
       gateway.tableEdits,
+      gateway.pivotRemovals,
     )
   } catch (err) {
     // a part the save cannot rewrite safely: the file, not the ops (spreadsheet.md,
