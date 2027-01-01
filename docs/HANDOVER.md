@@ -197,7 +197,7 @@ System Access handles, so in-place save is the same code. Measured 2026-10-10:
 WebAssembly takes about 1.3–1.5 times as long as native code on pure computation,
 which users notice on the heavy jobs. So the app runs those natively and falls back to the
 WebAssembly engines when the native one fails or is missing: AI models, text recognition, AVIF,
-Trace image, MP3, the spreadsheet engine in a process of its own, and, on Linux, legacy formats
+Trace image, MP3, the spreadsheet engine in a process of its own, and, on Linux and Windows, legacy formats
 through an installed LibreOffice (`docs/spec/native-compute.md`). The Rust spreadsheet engine is
 one crate, `apps/sheets/native/xlsx-engine`: `packages/xlsx-wasm` compiles it to WASM, and the
 Sheets engine tests load that build.

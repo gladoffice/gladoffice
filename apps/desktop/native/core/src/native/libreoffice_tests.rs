@@ -84,8 +84,16 @@ fn a_profile_path_becomes_a_file_url() {
 
 #[test]
 fn an_installed_libreoffice_is_used_only_where_that_is_proven() {
-    assert!(used_on("linux"));
-    assert!(!used_on("windows") && !used_on("macos"));
+    assert!(used_on("linux") && used_on("windows"));
+    assert!(!used_on("macos"));
+    // the oldest one tried on Windows; the parts count as numbers
+    for version in ["26.2.5.2", "26.2.10.1", "26.8.4.1", "27.2"] {
+        assert!(proven("windows", version), "{version}");
+    }
+    for version in ["26.2.5.1", "26.2", "25.8.9.9", "7.6.4.1", "26.x.9.9"] {
+        assert!(!proven("windows", version), "{version}");
+        assert!(proven("linux", version), "{version}");
+    }
     if !used_on(std::env::consts::OS) {
         assert!(installed().is_none() && caps().is_null());
     }
