@@ -34997,6 +34997,36 @@
         },
         "group": "edit"
       },
+      "changeCase": {
+        "fields": {
+          "case": {
+            "enum": [
+              "upper",
+              "lower",
+              "title",
+              "sentence"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "language": {
+            "type": "string"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          }
+        },
+        "group": "edit"
+      },
       "insert": {
         "fields": {
           "line": {
@@ -35008,6 +35038,40 @@
           "text": {
             "required": true,
             "type": "string"
+          }
+        },
+        "group": "edit"
+      },
+      "removeDuplicateLines": {
+        "fields": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          }
+        },
+        "group": "edit"
+      },
+      "removeEmptyLines": {
+        "fields": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
           }
         },
         "group": "edit"
@@ -35049,6 +35113,46 @@
           "replace": {
             "required": true,
             "type": "string"
+          }
+        },
+        "group": "edit"
+      },
+      "sortLines": {
+        "fields": {
+          "descending": {
+            "type": "boolean"
+          },
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "language": {
+            "type": "string"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          }
+        },
+        "group": "edit"
+      },
+      "trimLines": {
+        "fields": {
+          "from": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "to": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
           }
         },
         "group": "edit"
@@ -37902,90 +38006,13 @@
         },
         "ops": {
           "items": {
-            "anyOf": [
-              {
-                "properties": {
-                  "from": {
-                    "required": true,
-                    "type": "integer"
-                  },
-                  "op": {
-                    "enum": [
-                      "replaceLines"
-                    ],
-                    "required": true
-                  },
-                  "text": {
-                    "required": true,
-                    "type": "string"
-                  },
-                  "to": {
-                    "required": true,
-                    "type": "integer"
-                  }
-                },
-                "type": "object"
-              },
-              {
-                "properties": {
-                  "line": {
-                    "required": true,
-                    "type": "integer"
-                  },
-                  "op": {
-                    "enum": [
-                      "insert"
-                    ],
-                    "required": true
-                  },
-                  "text": {
-                    "required": true,
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              },
-              {
-                "properties": {
-                  "all": {
-                    "type": "boolean"
-                  },
-                  "find": {
-                    "required": true,
-                    "type": "string"
-                  },
-                  "op": {
-                    "enum": [
-                      "replaceText"
-                    ],
-                    "required": true
-                  },
-                  "regex": {
-                    "type": "boolean"
-                  },
-                  "replace": {
-                    "required": true,
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              },
-              {
-                "properties": {
-                  "diff": {
-                    "required": true,
-                    "type": "string"
-                  },
-                  "op": {
-                    "enum": [
-                      "applyDiff"
-                    ],
-                    "required": true
-                  }
-                },
-                "type": "object"
+            "properties": {
+              "op": {
+                "required": true,
+                "type": "string"
               }
-            ]
+            },
+            "type": "object"
           },
           "type": "array"
         },

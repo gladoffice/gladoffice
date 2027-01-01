@@ -217,17 +217,12 @@ export function describeCatalogParity(): void {
             expect(remote.properties?.file).toBeDefined()
           expect(own.properties?.file).toBeUndefined()
           if (own.properties?.ops) {
-            // the MCP apply tools name no op (agent-editors.md, Guides and the token budget);
-            // the text ops stay typed on both sides
-            const remoteItems = remote.properties?.ops?.items
-            if (own.properties.ops.items?.anyOf)
-              expect(own.properties.ops.items).toEqual(remoteItems)
-            else
-              expect(remoteItems).toEqual({
-                type: 'object',
-                properties: { op: { type: 'string' } },
-                required: ['op'],
-              })
+            // the MCP apply tools name no op (agent-editors.md, Guides and the token budget)
+            expect(remote.properties?.ops?.items).toEqual({
+              type: 'object',
+              properties: { op: { type: 'string' } },
+              required: ['op'],
+            })
             expect(own.required).toContain('ops')
             // an MCP apply takes the ops inline or as ops_file (agent-editors.md, Op batches)
             expect(remote.properties?.ops_file).toBeDefined()
@@ -284,7 +279,7 @@ export function describeCatalogParity(): void {
       const ops = (tools: ReturnType<typeof textTools>, name: string) =>
         (tools.find((t) => t.tool.name === name)!.tool.inputSchema as Schema).properties!.ops!
           .items!
-      // the four text ops stay typed; the design ops are advertised by name (guide <topic>)
+      // the text ops are typed in the app, which has no guide for them; the design ops are advertised by name (guide <topic>)
       const text = ops(textTools(), 'text_apply').anyOf as Schema[]
       expect(text.map((v) => (v.properties!.op!.enum as string[])[0])).toEqual(
         textOpCatalog().ops.map((o) => o.op),

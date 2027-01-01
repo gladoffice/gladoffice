@@ -275,7 +275,7 @@ gladoffice svg export walk.svg --format optimized --out walk.min.svg [--svgo '{"
 gladoffice convert walk.svg --to svg [--svgo options.json]   # the same Optimized SVG through convert and export
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
-gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
+gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff, changeCase, sortLines, removeDuplicateLines, removeEmptyLines, trimLines
 gladoffice text diff src/app.ts --from src/app.old.ts      # a unified diff from --from to the file
 gladoffice text list . [--path src]                         # a project folder as Code & Text lists it
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
@@ -655,9 +655,13 @@ entries that did not fit); with any of the first two, or a check error, it is
 
 `text apply` ops: `replaceLines { from, to, text }`, `insert { line, text }`,
 `replaceText { find, replace, all?, regex? }` (exact, or a regular expression
-with `regex`; unique unless `all`) and
+with `regex`; unique unless `all`),
 `applyDiff { diff }` (a unified diff; a hunk that moved is placed at the
-nearest exact match of its context). Line numbers are 1-based and live within
+nearest exact match of its context), and for all lines or those `from`..`to`:
+`changeCase { case: upper|lower|title|sentence, language? }`,
+`sortLines { language?, descending? }`, `removeDuplicateLines`,
+`removeEmptyLines` and `trimLines`. `text read --json` has the file's words,
+characters, sentences, paragraphs and reading time in `counts`. Line numbers are 1-based and live within
 a batch. A file keeps its line ending, byte-order mark and final newline;
 binary and UTF-16 files are refused.
 

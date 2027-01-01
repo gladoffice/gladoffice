@@ -278,7 +278,24 @@ Tests: `packages/tools-core/tests/qr/qr.test.ts`, `apps/web/tests/components/too
 Tests: `packages/tools-core/tests/text/text.test.ts`, `apps/web/tests/components/tools-text.test.ts`, and for the
 count in Docs `apps/docs/tests/word-count.test.ts`.
 
-## 12. Acceptance of the page
+## 12. Command line and MCP
+
+Outside agents have the same functions, by the same core (decision 2027-01-01).
+
+- **Text** is in the `text` command, its MCP tools and, for the ops, the Code editor's assistant.
+  - `text read --json` and `text_read` give `counts` of the whole file: words, characters with and without spaces,
+    sentences, paragraphs, reading time in seconds. The lines are `lines`, without the empty one after the last line
+    break. A file of over 1,000,000 characters has no `counts`: it is read in many parts, and each would count it again.
+  - The ops `changeCase {case, language?}`, `sortLines {language?, descending?}`, `removeDuplicateLines`,
+    `removeEmptyLines` and `trimLines` take all lines, or those of `from` and `to`. The language is `en` unless given.
+    Lines that stay keep their own line ending; after sorting, each place keeps its own.
+  - `text diff` stays a unified diff, which agents read best.
+
+Tests: `packages/cli/tests/text.test.ts` (`text read counts the whole file, whatever the range`; `changeCase, sortLines
+and the cleaning of lines change all lines or a range`; `the line ops keep the terminators of the lines they keep`; `the
+line ops refuse a wrong range, case and language`).
+
+## 13. Acceptance of the page
 
 `apps/web/tests/components/tools-page.svelte.test.ts`: `the Tools page has Batch convert, the shortcuts and every
 tool, each a link`; `a tool has its name as heading and title, and the way back gives its tile the focus`; `the

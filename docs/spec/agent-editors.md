@@ -11,8 +11,9 @@ editor yet" state disappears for these editors because the handle now has a surf
 
 ## Shared catalogs (one source of truth)
 
-- Text ops (`replaceLines`, `insert`, `replaceText`, `applyDiff`) live in
-  `apps/code/src/agent/text-ops.ts`. Design ops (`addElement` … `fillFields`) and
+- Text ops (`replaceLines`, `insert`, `replaceText`, `applyDiff`, and, by the Text tool's code
+  (`@gladoffice/tools-core/text`), `changeCase`, `sortLines`, `removeDuplicateLines`,
+  `removeEmptyLines`, `trimLines`) live in `apps/code/src/agent/text-ops.ts`. Design ops (`addElement` … `fillFields`) and
   `describeDesign` live in `packages/artboard/src/agent/design-ops.ts`. Both are
   DOM-free and Node-free; the CLI wraps them with file I/O, CLI errors and its
   `node:crypto` fingerprint. The CLI/MCP behaviour, op list and schemas stay as they
@@ -75,9 +76,8 @@ editor yet" state disappears for these editors because the handle now has a surf
   (`packages/artboard/src/agent/validate.test.ts`,
   `packages/templates/src/elements-validate.test.ts`, `packages/cli/tests/design.test.ts`).
 - In-app tools that share an MCP name (`text_read`, `text_apply`, `design_read`,
-  `design_apply`, `design_check`) expose the same `ops` schema the MCP server
-  derives from the same catalog (op names for design, typed ops for text; Guides and
-  the token budget, below). Both have a `guide` read tool of the same name with an
+  `design_apply`, `design_check`) take the same `ops`, of the same catalog (typed for text
+  in the app, by name elsewhere; Guides and the token budget, below). Both have a `guide` read tool of the same name with an
   input of their own: the in-app one takes a topic of the open editor, the MCP one a
   domain and a group. The MCP tools take a `file` path; the in-app tools
   act on the mounted document and its captured selection instead. MCP-only:
@@ -237,8 +237,8 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   (`@gladoffice/platform/op-catalog`). Its description lists the topics with one line
   each; a topic answers its ops or tools with their fields (JSON schema with the field
   descriptions), notes and examples; an unknown topic is refused with the topic list
-  and a did-you-mean. Code & Text has four small ops and keeps its typed schema and no
-  guide.
+  and a did-you-mean. Code & Text has nine small ops and keeps its typed schema and no
+  guide in the app.
 - **Op catalogs by name.** `design_apply` advertises its `ops` as `{op: string}` items
   and lists the ops of each topic in its description, the one list of its op names (no
   enum since 2026-12-01, as in the MCP schemas: an unknown name is refused with the
@@ -260,7 +260,8 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   first op or tool of it.
 - **The CLI and MCP.** The MCP `docs_apply`, `sheet_apply`, `slides_apply`,
   `design_apply`, `music_apply`, `model3d_apply`, `svg_apply`, `audio_apply`,
-  `image_apply` and `create_pptx` advertise `ops` as `{op: string}` items, without the op
+  `image_apply`, `create_pptx` and, since 2027-01-01, `text_apply` (its description gives the
+  fields of the four editing ops) advertise `ops` as `{op: string}` items, without the op
   names (owner decision, 2026-11-19): the names were the only part of the tool list that
   grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25; 96 KiB since 2026-12-03, owner decision: about 4k more tokens, as trimming would invalidate 20 translated docs pages). Each tool's description says
   `guide("<domain>")` lists the ops; the MCP `guide` tool and

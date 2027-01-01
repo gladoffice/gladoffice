@@ -11,6 +11,7 @@ import {
   schemaFieldError,
   signatureOf,
 } from '@gladoffice/platform/op-catalog'
+import { changeCase, changeLines } from '@gladoffice/tools-core/text'
 
 /**
  * The text op catalog (docs/spec/ai.md, Operation catalogs): line-numbered edits
@@ -38,6 +39,12 @@ function linesOf(text: string): string[] {
 // ── ops ────────────────────────────────────────────────────────────────
 
 const line = z.number().int().min(1).describe('1-based line number')
+/** the lines an op changes; without them, all */
+const range = {
+  from: line.optional().describe('first 1-based line (default 1)'),
+  to: line.optional().describe('last 1-based line, inclusive (default: the last of the file)'),
+}
+const language = z.string().optional().describe('language tag whose rules apply (default en)')
 
 const OP_SCHEMAS = {
   replaceLines: z
@@ -78,6 +85,33 @@ const OP_SCHEMAS = {
       diff: z.string().describe('a unified diff of this one file (---/+++ headers optional)'),
     })
     .describe('Apply a unified diff; every hunk must match the current text'),
+  changeCase: z
+    .object({
+      op: z.literal('changeCase'),
+      case: z.enum(['upper', 'lower', 'title', 'sentence']),
+      language,
+      ...range,
+    })
+    .describe(
+      'Change the case; an English title keeps its short words small, NASA and iPhone stay',
+    ),
+  sortLines: z
+    .object({
+      op: z.literal('sortLines'),
+      language,
+      descending: z.boolean().optional(),
+      ...range,
+    })
+    .describe('Sort lines in the order of a language, numbers in them by value'),
+  removeDuplicateLines: z
+    .object({ op: z.literal('removeDuplicateLines'), ...range })
+    .describe('Keep the first of equal lines; empty lines stay'),
+  removeEmptyLines: z
+    .object({ op: z.literal('removeEmptyLines'), ...range })
+    .describe('Remove lines that are empty or only spaces'),
+  trimLines: z
+    .object({ op: z.literal('trimLines'), ...range })
+    .describe('Remove the spaces at both ends of each line'),
 } as const
 
 /** Examples by op, for a five-line file (alpha … epsilon); the guide prints them. */
@@ -88,6 +122,8 @@ const EXAMPLES: Partial<Record<keyof typeof OP_SCHEMAS, string[]>> = {
     '{"op":"replaceText","find":"delta","replace":"Delta"}',
     '{"op":"replaceText","find":"^(\\\\w+)a$","replace":"$1A","regex":true,"all":true}',
   ],
+  changeCase: ['{"op":"changeCase","case":"title","from":1,"to":1}'],
+  sortLines: ['{"op":"sortLines","language":"de","descending":true}'],
 }
 
 type TextOpName = keyof typeof OP_SCHEMAS
@@ -101,7 +137,11 @@ export function textOpCatalogBody(): OpCatalogBody {
   cached ??= {
     domain: 'text',
     groups: [
-      { name: 'edit', summary: 'line ranges, exact text, unified diffs', ops: [...OP_NAMES] },
+      {
+        name: 'edit',
+        summary: 'line ranges, exact text, unified diffs, case, sorting and cleaning of lines',
+        ops: [...OP_NAMES],
+      },
     ],
     ops: OP_NAMES.map((op) => {
       const schema = z.toJSONSchema(OP_SCHEMAS[op], { io: 'input' }) as JsonSchema
@@ -283,6 +323,43 @@ interface TextOpRecord {
   changed: number
 }
 
+function languageTag(tag = 'en'): string {
+  try {
+    return Intl.getCanonicalLocales(tag)[0] ?? 'en'
+  } catch {
+    throw new OpError(`language: "${tag}" is not a language tag such as en, de or zh-TW`)
+  }
+}
+
+/** Runs `change` on the lines from..to; the lines it keeps keep their terminators. */
+function changeRange(
+  file: TextFile,
+  op: { op: TextOpName; from?: number | undefined; to?: number | undefined },
+  change: (lines: string[]) => string[],
+): TextOpRecord {
+  const from = op.from ?? 1
+  const to = op.to ?? file.lines.length
+  if (op.from !== undefined) checkLine(from, file.lines.length, 'line')
+  if (op.to !== undefined) checkLine(to, file.lines.length, 'line')
+  if (to < from && file.lines.length) throw new OpError(`to (${to}) is before from (${from})`)
+  const before = file.lines.slice(from - 1, to)
+  const after = change(before)
+  const ends = file.ends?.slice(from - 1, to)
+  let at = 0
+  const kept =
+    ends && after.length < before.length
+      ? after.map((text) => {
+          while (before[at] !== text) at++
+          return ends[at++]!
+        })
+      : ends
+  const changed =
+    before.length - after.length || after.filter((text, i) => text !== before[i]).length
+  file.lines = [...file.lines.slice(0, from - 1), ...after, ...file.lines.slice(to)]
+  if (kept) file.ends = [...file.ends!.slice(0, from - 1), ...kept, ...file.ends!.slice(to)]
+  return { op: op.op, lines: file.lines.length, changed }
+}
+
 function applyOne(file: TextFile, op: Op): TextOpRecord {
   const lines = file.lines
   switch (op.op) {
@@ -360,6 +437,22 @@ function applyOne(file: TextFile, op: Op): TextOpRecord {
       applyHunks(file, hunks)
       return { op: op.op, lines: file.lines.length, changed: hunks.length }
     }
+    case 'changeCase': {
+      const tag = languageTag(op.language)
+      return changeRange(file, op, (some) =>
+        some.length ? changeCase(some.join('\n'), op.case, tag).split('\n') : [],
+      )
+    }
+    case 'sortLines': {
+      const tag = languageTag(op.language)
+      return changeRange(file, op, (some) => changeLines.sorted(some, tag, op.descending))
+    }
+    case 'removeDuplicateLines':
+      return changeRange(file, op, changeLines.withoutDuplicates)
+    case 'removeEmptyLines':
+      return changeRange(file, op, changeLines.withoutEmpty)
+    case 'trimLines':
+      return changeRange(file, op, changeLines.trimmed)
   }
 }
 

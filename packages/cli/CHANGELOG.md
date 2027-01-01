@@ -70,6 +70,7 @@
 
 ### Added
 
+- `text apply` (MCP `text_apply`): `changeCase`, `sortLines`, `removeDuplicateLines`, `removeEmptyLines` and `trimLines`, each for all lines or a range. `text read --json` (MCP `text_read`): `counts`, the file's words, characters, sentences, paragraphs and reading time.
 - `convert plan.docx --to glad --width 1080 --height 1920` (also `.md`, `--to video`; MCP `convert` `width`, `height`) makes the plain slides portrait, for a phone. Without them they stay 1920 × 1080.
 - `design apply` (MCP `design_apply`): `setPage`'s `post` takes `slug`, an article's address `blog/<slug>/`. Without it the article keeps the one it has; a new one gets it from its title when the website is first published, and `publish` writes it into the file.
 - `tts` and the `tts` ops take the voice `robot`: Chinese and English in a machine's voice made by code alone, without the speech files. Where those are missing, the refusal names it.

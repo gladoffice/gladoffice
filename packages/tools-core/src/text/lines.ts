@@ -20,33 +20,39 @@ const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i
  * `item 10`); lines that are only a number come before the others, by that number. Equal lines
  * stay as they stood, in both directions.
  */
-export function sortLines(text: string, language: string, descending = false): string {
+function sorted(lines: string[], language: string, descending = false): string[] {
   const { compare } = new Intl.Collator(language, { numeric: true })
   const way = descending ? -1 : 1
-  return withLines(text, (lines) =>
-    lines
-      .map((line) => ({ line, number: NUMBER.test(line.trim()) ? Number(line) : undefined }))
-      .sort((a, b) => {
-        if (a.number !== undefined && b.number !== undefined) return way * (a.number - b.number)
-        if (a.number !== undefined) return -way
-        if (b.number !== undefined) return way
-        return way * compare(a.line, b.line)
-      })
-      .map(({ line }) => line),
-  )
+  return lines
+    .map((line) => ({ line, number: NUMBER.test(line.trim()) ? Number(line) : undefined }))
+    .sort((a, b) => {
+      if (a.number !== undefined && b.number !== undefined) return way * (a.number - b.number)
+      if (a.number !== undefined) return -way
+      if (b.number !== undefined) return way
+      return way * compare(a.line, b.line)
+    })
+    .map(({ line }) => line)
 }
 
 /** Each line once, where it first stood. Empty lines stay: they part paragraphs. */
-export function removeDuplicateLines(text: string): string {
+function withoutDuplicates(lines: string[]): string[] {
   const seen = new Set<string>()
-  return withLines(text, (lines) =>
-    lines.filter((line) => line.trim() === '' || (!seen.has(line) && seen.add(line))),
-  )
+  return lines.filter((line) => line.trim() === '' || (!seen.has(line) && seen.add(line)))
 }
 
-export const removeEmptyLines = (text: string): string =>
-  withLines(text, (lines) => lines.filter((line) => line.trim() !== ''))
+const withoutEmpty = (lines: string[]) => lines.filter((line) => line.trim() !== '')
 
 /** Without the spaces at the start and the end of each line. */
-export const trimLines = (text: string): string =>
-  withLines(text, (lines) => lines.map((line) => line.trim()))
+const trimmed = (lines: string[]) => lines.map((line) => line.trim())
+
+/** The same changes for who holds the text as lines already. */
+export const changeLines = { sorted, withoutDuplicates, withoutEmpty, trimmed }
+
+export const sortLines = (text: string, language: string, descending = false): string =>
+  withLines(text, (lines) => sorted(lines, language, descending))
+
+export const removeDuplicateLines = (text: string): string => withLines(text, withoutDuplicates)
+
+export const removeEmptyLines = (text: string): string => withLines(text, withoutEmpty)
+
+export const trimLines = (text: string): string => withLines(text, trimmed)
