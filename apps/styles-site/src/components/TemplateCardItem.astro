@@ -39,7 +39,7 @@ const tall = t.height > t.width * 1.15
         {thumbReady(t.id) ? (
           <img src={thumbUrl(t.id)} alt="" loading="lazy" decoding="async" width={t.width} height={t.height} />
         ) : (
-          <span class="template-blank" aria-hidden="true">{name}</span>
+          <span class="template-blank" aria-hidden="true" data-name={name}></span>
         )}
       </span>
       <span class="template-name">{name}</span>

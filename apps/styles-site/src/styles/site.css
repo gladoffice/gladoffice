@@ -1575,6 +1575,10 @@ code {
   text-align: center;
   overflow: hidden;
 }
+/* not text of the link, whose visible words its accessible name must hold */
+.template-blank::before {
+  content: attr(data-name);
+}
 .template-card:hover .template-thumb {
   transform: translateY(-4px);
   box-shadow: 0 14px 30px var(--soft);
