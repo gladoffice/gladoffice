@@ -96,7 +96,7 @@
     {
       "glyph": "scan-text",
       "title": "Recognize scanned text (OCR)",
-      "text": "Convert › **Recognize text** reads scanned pages with the Tesseract engine, which runs on your device, and lays an invisible text layer over them, so you can search and copy the words. Pick one of 21 languages; the first use of each downloads its data from GladOffice's own site, and after that it works offline. The language you choose is remembered, also by the [Image app](apps/image)'s Recognise text.",
+      "text": "Convert › **Recognize text** reads scanned pages with the Tesseract engine, which runs on your device, and lays an invisible text layer over them, so you can search and copy the words. Pick one of 21 languages; the first use of each downloads its data from GladOffice's own site, and after that it works offline. The language you choose is remembered, also by the [Image app](apps/image)'s Recognize text. The desktop app also offers a larger model that reads better ([Desktop app](guides/desktop)).",
       "src": [
         "docs/spec/editors/pdf.md › OCR, OCR language",
         "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr",

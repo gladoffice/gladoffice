@@ -353,6 +353,38 @@ export const PROMPT_FR: PromptStrings = {
       profession: 'un seul outil ou produit du métier',
       'world-contemporary': 'un seul objet des rues et des écrans de cette culture',
     },
+    craft: {
+      photo:
+        'Laissez l’objectif créer le mouvement : travelling avant lent, passage devant un premier plan flou, bascule de point du proche au lointain. Une photo qui ne fait que grossir ressemble à une diapo : détachez le sujet du fond et bougez-les à des vitesses différentes. Son : le lieu (vent, rue, pièce), des mains sur les objets, au plus un déclic.',
+      print:
+        'Montez l’image comme une presse : un aplat d’encre à la fois, un rien hors repérage, puis pressé ; les feuilles se lèvent, se retournent et s’empilent sous une caméra bien à plat. Ombres douces et halos changent l’encre en lumière : supprimez-les et faites arriver chaque couleur d’un bloc. Son : rouleau, coup de presse, papier qui glisse et se déchire.',
+      'east-asian':
+        'Faites jouer le vide : la caméra le parcourt comme une main déroule un rouleau, et la brume, l’eau ou le fond nu relient deux lieux. Un ornement de bord à bord ne laisse rien à regarder : un seul élément bouge dans le vide et se pose avant la coupe. Son : une corde pincée ou un coup sur du bois entouré de silence, l’eau, le papier.',
+      painting:
+        'Que la peinture fasse le changement : une touche pose une forme, un lavis s’étale, une couleur se glisse sous sa voisine ; la caméra approche la surface, trame, relief ou brillant. Une texture qui rampe sur une forme mobile ressemble à un filtre : fixez le grain au support et les touches à leur objet. Son : poils de pinceau, eau, chiffon sur la surface.',
+      drawing:
+        'Les marques arrivent comme la main les fait (ligne, point, frottage, tache), la forme principale avant les détails, la caméra près de l’endroit touché. Un dessin tracé partout à la fois semble mécanique : qu’un endroit mène. Le trait d’un être vivant peut trembler d’un dessin à l’autre ; la feuille reste fixe. Son : l’outil sur son support.',
+      craft:
+        'Bougez les pièces comme des doigts : glisser, plier, pivoter, poser, avec un bref arrêt au lâcher ; caméra basse et proche. Une pièce qui glisse sans poids semble collée : gardez une lampe fixe, devant ou derrière, qui réagit à chaque geste, et laissez le papier se froisser, le fil se tendre, l’argile s’enfoncer. Son : la matière touchée, pliée, tapotée.',
+      digital:
+        'Bougez selon la règle qui construit l’image : les pixels sautent de case en case, les caractères changent sur place, les contours plient par leurs points, les volumes tournent sous une lumière fixe. Tournés ou redimensionnés en douceur, pixels et caractères cassent la grille : redessinez à chaque pas, panotez par cases entières. Son : notes brèves, clics, bourdonnement.',
+      'art-movement':
+        'Mettez en mouvement l’idée même du courant : des plans se croisent, des points forment une figure, un corps modelé tourne sous une lumière rasante. Un tableau connu sous un zoom lent est une diapo de musée : créez une scène neuve avec ses formes et faites-les agir tour à tour. Son : l’outil sur son support, un instrument ou un bruit de l’époque.',
+      'world-folk':
+        'Faites naître le motif sous nos yeux : il grandit dans l’ordre où on le tisse, brode, sculpte ou peint, la caméra suit une bordure puis recule sur l’ensemble. Déformé ou mêlé à celui d’une autre région, un motif perd son sens : déplacez-le entier et gardez sa symétrie. Son : métier, aiguille, ciseau ou pinceau au travail, une cour derrière.',
+      design:
+        'Bougez par construction : les éléments glissent sur les axes de la mise en page, s’emboîtent, se divisent, pivotent sur un vrai point ; la caméra file le long d’un bord ou monte un mur. Quand tout bouge, l’ordre se perd : bougez-en un, les autres répondent, et finissez le plan sur une image digne d’une affiche. Son : clics secs, loquet, bois, verre, acier.',
+      animation:
+        'Passez de pose en pose : petit élan, changement vif, puis un arrêt où seuls les yeux, les cheveux ou le tissu bougent, tandis que le décor défile à son rythme. Une figure lissée partout pareil semble flotter : le poids mène, les parties souples traînent. Sans personnage, les marques sautent et changent d’image en image. Son : pas, tissu, un coup net par contact.',
+      genre:
+        'La lumière donne l’ambiance avant tout objet : elle balaie, luit, vacille ou lâche, et le sujet lui répond ; la caméra découvre les choses derrière un bord ou le long d’une trace. Tous les accessoires du genre à la fois font un magasin de costumes : un indice par plan, le reste hors champ. Son : la pièce ou la météo, puis un bruit encore inexpliqué.',
+      literature:
+        'Racontez par ce que les gens laissent : une porte entrouverte, la vapeur d’une tasse, une lampe qui s’éteint ; la caméra va d’un détail à son sens, et une coupe répond à une question ou la retarde. Une image qui répète les mots à côté n’ajoute rien : montrez l’instant d’avant ou d’après. Son : une page, une plume, des pas à côté, puis le silence.',
+      profession:
+        'Montrez le travail dans son vrai ordre : l’outil prend, fait un geste précis, et le résultat reste visible ; la caméra va de l’établi au point de contact et revient. Poignées de main et icônes flottantes vont à tous les métiers : filmez le seul geste propre à celui-ci, dans la lumière de son lieu. Son : l’outil sur sa matière, l’atelier au travail.',
+      'world-contemporary':
+        'Bougez comme le lieu : une enseigne s’allume par parties, un panneau peint défile, un rideau de fer se lève, une étiquette claque ; la caméra passe à hauteur d’yeux et s’arrête sur une chose. Un tas de symboles nationaux fait un stand de souvenirs : prenez un objet quotidien, que ses couleurs et son usure disent le lieu. Son : trafic, voix, une radio.',
+    },
   },
   check: {
     strongest:

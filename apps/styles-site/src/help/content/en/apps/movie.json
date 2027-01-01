@@ -139,7 +139,7 @@
     {
       "glyph": "monitor-down",
       "title": "Record the screen",
-      "text": "Elements › Video and audio › **Screen recording** records a screen, a window or a tab for up to 10 minutes as a scene of its own, with your microphone and camera if you choose them. **Zoom in where things happen** adds zooms to the busy places, which you can move or delete on the timeline.",
+      "text": "Elements › Video and audio › **Screen recording** records a screen, a window or a tab as a scene of its own, with your microphone and camera if you choose them. After every 10 minutes it goes on in a new scene, up to the video's 30 minutes. **Zoom in where things happen** adds zooms to the busy places, which you can move or delete on the timeline; a screen recording made elsewhere has it in its clip's menu.",
       "src": ["docs/spec/video.md › 15. Screen recording and zooms"]
     },
     {

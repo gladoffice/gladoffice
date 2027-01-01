@@ -478,7 +478,7 @@ functions that need arguments`.
   - ISOWEEKNUM follows Excel weekdays before March 1900 (`excel_scalar_week`).
   - DOLLAR intersects a range with the formula cell (`excel_scalar_currency`).
   - IronCalc still answers `#REF!` for `INDIRECT`
-    of a defined name and for a quoted reference to another workbook (the file's
+    of a table's column (`INDIRECT("Items[Cost]")`) and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0); each is in
     `ironcalc_base`. It lacks `FORECAST.ETS` and its family, `GETPIVOTDATA`,
     `GROUPBY` and the outside-source functions; a CLI `sheet read` or `sheet apply` that
@@ -532,8 +532,8 @@ first month`.
     vendor README lists every change. The added functions live in
     `src/functions/gladoffice.rs`; their names are looked up after the bitcode language
     tables, so the tables stay as upstream ships them and formulas use the English names (as
-    xlsx files store them). The native sidecar crate's own `cargo test` still resolves the
-    registry crate, as for the vendored `ironcalc`; `bun run --filter @gladoffice/xlsx-wasm
+    xlsx files store them). The native sidecar crate applies the same patches, so its own
+    `cargo test` runs the vendored crates too; `bun run --filter @gladoffice/xlsx-wasm
 test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do too.
   - **Not computed rather than wrong.** Where the headless engine is not sure it matches
     Excel it answers "not computed": `#NAME?`, which the save's formula results, the

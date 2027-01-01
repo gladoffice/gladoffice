@@ -530,6 +530,40 @@ describe('a recorded talk as a video', () => {
       expect(last).toMatchObject([{ animation: { effect: 'draw-on', at: 1000 } }])
     })
 
+    it('its last camera picture does not stand on the next slide', () => {
+      const clip = (src: string, at: number, end: number) => ({
+        src: `data:video/webm;base64,${src}`,
+        at,
+        duration: end - at,
+      })
+      const talk: TalkRecording = {
+        duration: 9000,
+        // as after recording `b` again: the next clip begins a moment after its slide
+        camera: {
+          clips: [clip('AAAA', 0, 2000), clip('BBBB', 2000, 5000), clip('CCCC', 5150, 9000)],
+        },
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'b', at: 2000 },
+          { page: 'c', at: 5000 },
+        ],
+      }
+      const pictures = (...ids: string[]) =>
+        talkVideo(
+          deck(
+            ids.map((id) => page(id)),
+            talk,
+          ),
+        )!.pages.map((p) =>
+          p.elements.flatMap((el) => (el.type === 'media' ? [[el.src.slice(-4), el.time]] : [])),
+        )
+      expect(pictures('a', 'b', 'c')[2]).toEqual([
+        ['BBBB', { end: 150 }],
+        ['CCCC', { start: 150 }],
+      ])
+      expect(pictures('a', 'c')).toEqual([[['AAAA', undefined]], [['CCCC', { start: 150 }]]])
+    })
+
     it('a slide passed over in the talk is still covered by the one before', () => {
       const slides = [
         { page: 'a', at: 0 },

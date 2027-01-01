@@ -349,6 +349,38 @@ export const PROMPT_PT: PromptStrings = {
       profession: 'uma só ferramenta ou um só produto do ofício',
       'world-contemporary': 'um só objeto das ruas e dos ecrãs dessa cultura',
     },
+    craft: {
+      photo:
+        'Deixe a lente fazer o movimento: um avanço lento, uma passagem rente a algo próximo e desfocado, uma mudança de foco do perto ao longe. Uma foto que só cresce parece um slide: separe o assunto do fundo e mova os dois em velocidades diferentes. Som: o próprio lugar (vento, rua, sala), mãos nas coisas, no máximo um clique de obturador.',
+      print:
+        'Construa a imagem como uma prensa: uma tinta chapada por vez, um fio fora de registro, e então pressionada; as folhas se erguem, viram e se empilham sob uma câmera de frente para o papel. Sombras suaves e brilhos transformam tinta em luz: deixe-os de fora e faça cada cor chegar inteira. Som: o rolo, o baque da prensa, papel deslizando e rasgando.',
+      'east-asian':
+        'Deixe o vazio atuar: a câmera o percorre como a mão desenrola um pergaminho, e névoa, água ou fundo nu unem dois lugares. Ornamento de borda a borda não deixa para onde olhar: mova só uma coisa na parte aberta e deixe-a assentar antes do corte. Som: uma corda dedilhada ou uma batida de madeira cercada de silêncio, água, papel.',
+      painting:
+        'Deixe a tinta fazer a mudança: uma pincelada assenta uma forma, uma aguada se espalha, uma cor se infiltra sob a vizinha; a câmera chega perto da superfície, seja trama, relevo ou brilho. Textura que rasteja sobre uma forma em movimento parece filtro: prenda o grão ao suporte e as pinceladas ao seu objeto. Som: cerdas, água, um pano na superfície.',
+      drawing:
+        'Faça as marcas surgirem como a mão as faz (linha, ponto, esfregado, mancha), a forma principal antes dos detalhes, a câmera perto de onde caem. Um desenho que se traça em toda parte ao mesmo tempo parece de máquina: que um ponto conduza. A linha de um ser vivo pode tremer de desenho em desenho; a folha fica parada. Som: a ferramenta no suporte.',
+      craft:
+        'Mova as peças como os dedos fariam: deslizar, dobrar, girar na dobradiça, pousar, com uma breve pausa quando a mão solta; câmera baixa e próxima. Peça que desliza sem peso parece colada: mantenha uma luz fixa, à frente ou atrás, que responda a cada gesto, e deixe o papel vincar, a linha esticar, a argila amassar. Som: o material tocado, dobrado, batido de leve.',
+      digital:
+        'Mova pela regra que constrói a imagem: pixels saltam células inteiras, caracteres mudam no lugar, contornos se curvam pelos pontos, sólidos giram sob uma luz fixa. Pixels ou caracteres que giram ou escalam suavemente quebram a grade: redesenhe-os a cada passo e faça panorâmicas por células inteiras; no resto a câmera pode deslizar. Som: tons curtos e limpos, cliques, um zumbido baixo.',
+      'art-movement':
+        'Ponha em movimento a ideia do próprio movimento artístico: planos que se cruzam, pontos que formam uma figura, um corpo modelado que gira sob uma luz rasante. Uma tela conhecida sob zoom lento é slide de museu: crie uma cena nova com suas formas e faça-as agir uma após outra. Som: a ferramenta no suporte e um instrumento ou ruído da época.',
+      'world-folk':
+        'Deixe o padrão ser feito diante dos olhos: ele cresce na ordem em que é tecido, bordado, entalhado ou pintado, e a câmera segue uma borda e depois abre para o todo. Um motivo deformado ou misturado ao de outra região perde o sentido: mova-o inteiro e mantenha a simetria. Som: o tear, a agulha, o cinzel ou o pincel trabalhando, um pátio ao fundo.',
+      design:
+        'Mova por construção: as partes deslizam pelos eixos do layout, travam, dividem-se, giram num pivô real; a câmera corre reta por uma borda ou sobe uma parede. Quando tudo se move, a ordem se perde: mova uma, deixe as outras responderem e termine o plano num quadro que valha como pôster. Som: cliques secos, um trinco, madeira, vidro ou aço.',
+      animation:
+        'Mova de pose em pose: um pequeno impulso, uma mudança rápida e então uma pausa em que só olhos, cabelo ou tecido se mexem, enquanto o fundo corre no próprio ritmo. Uma figura suavizada por igual parece flutuar: o peso lidera e as partes soltas seguem atrás. Sem figura, as marcas saltam e mudam de quadro a quadro. Som: passos, tecido, uma batida exata por contato.',
+      genre:
+        'Deixe a luz criar o clima antes de qualquer objeto: ela varre, cintila, treme ou falha, e o assunto responde; a câmera descobre as coisas atrás de uma quina ou seguindo um rastro. Todos os adereços do gênero de uma vez são uma loja de fantasias: uma pista por plano e o resto fora de quadro. Som: a sala ou o tempo, depois um ruído ainda sem explicação.',
+      literature:
+        'Conte pelo que as pessoas deixam: uma porta entreaberta, vapor sobre uma xícara, uma lâmpada se apagando; a câmera vai de um detalhe ao seu sentido, e um corte responde a uma pergunta ou a adia. Imagem que repete as palavras ao lado não acrescenta nada: mostre o momento antes ou depois. Som: uma página, uma caneta, passos ao lado, depois silêncio.',
+      profession:
+        'Mostre o trabalho na ordem verdadeira: a ferramenta pega, faz uma coisa exata, e o resultado fica à vista; a câmera vai da bancada ao ponto de contato e volta. Apertos de mão e ícones flutuantes servem a qualquer ofício: filme o único gesto que só este faz, à luz do próprio local de trabalho. Som: essa ferramenta no seu material, a sala em atividade.',
+      'world-contemporary':
+        'Mova como o lugar se move: um letreiro acende parte por parte, um painel pintado passa rolando, uma porta de enrolar sobe, uma etiqueta é colada com um tapa; a câmera passa na altura dos olhos e para numa coisa. Um monte de símbolos nacionais é banca de lembranças: escolha um objeto do dia a dia e deixe cores e desgaste dizerem o lugar. Som: trânsito, vozes, um rádio.',
+    },
   },
   check: {
     strongest:

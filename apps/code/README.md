@@ -9,9 +9,10 @@ first; drawing an SVG is the SVG Vector editor (`apps/svg`).
 
 ## Public API
 
-One entry, `.`: `mountEditor`, a page editor the shell mounts (its entry named in `kindBuild` in
-`apps/web/src/shell-registry.ts`, read by `apps/web/config/build-env.ts`).
-The CLI's text tools import `src/agent/text-ops.ts` by path. `.` also exports `CodeField`
+`.`: `mountEditor`, a page editor the shell mounts (its entry named in `kindBuild` in
+`apps/web/src/shell-registry.ts`, read by `apps/web/config/build-env.ts`). The subpaths
+(`./agent/text-ops`, `./convert`, `./project`, …; `package.json` lists them) serve the shell and
+the CLI's text tools. `.` also exports `CodeField`
 (`src/CodeField.svelte`, colours in `src/code-tokens.css`): the code field another editor's
 pane shows, the SVG editor's Code mode (svg-editor.md, Code mode); from the entry, so
 CodeMirror stays in Code & Text's own chunk.
@@ -33,8 +34,8 @@ CodeMirror stays in Code & Text's own chunk.
   CLI's `text list` share (exported as `./project`); `tree.ts` the panel's tree, tabs and
   keys; `agent.ts` the assistant's project tools; `ProjectPanel.svelte` the panel, loaded on
   first use, and `ProjectText.svelte` a tab's CodeMirror, with the document editor's setup
-  (`src/editor-setup.ts`). Its strings are the `project*` keys of `src/strings.ts`, English in
-  every dictionary until translated (docs/spec/editors/code-text.md, Project folder).
+  (`src/editor-setup.ts`). Its strings are the `project*` keys of `src/strings.ts`
+  (docs/spec/editors/code-text.md, Project folder).
 
 ## Tests
 

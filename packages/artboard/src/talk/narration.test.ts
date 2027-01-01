@@ -186,7 +186,8 @@ it('a slide deleted since takes its voice, and what was done on it is not named'
       { page: 'b', at: 2000, clicks: [3000] },
       { page: 'c', at: 5000 },
     ],
-    screens: [{ at: 2500, end: 3000, color: 'white' }],
+    // until the very moment the next slide came
+    screens: [{ at: 2500, end: 5000, color: 'white' }],
     ink: [{ page: 'b', at: 4000, end: 4100, d: 'M0 0 L1 1' }],
   })
   expect((await withNarration(file, doc)).recordingLosses).toHaveLength(3)

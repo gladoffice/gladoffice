@@ -72,7 +72,6 @@
       "name": "@gladoffice/audio",
       "version": "0.1.0",
       "dependencies": {
-        "@gladoffice/artboard": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",

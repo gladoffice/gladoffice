@@ -63,12 +63,17 @@ const WIDTH = { small: 0.15, medium: 0.22, large: 0.3 }
 const MARGIN = 0.02
 
 /**
- * Its clips without what was recorded on the slides it is hidden on, `offset` ms into the source:
- * a slide too short for a scene is part of the one before it, where the picture is shown.
+ * Its clips without what was recorded on the slides it is hidden on and those deleted since,
+ * `offset` ms into the source: a slide too short for a scene is part of the one before it, where
+ * the picture is shown, and a clip's last picture may stand for a moment after it.
  */
-export function cameraClips({ camera, slides, duration }: TalkRecording) {
+export function cameraClips(
+  { pages }: Pick<ArtboardDocument, 'pages'>,
+  { camera, slides, duration }: TalkRecording,
+) {
+  const shown = new Set(pages.map((p) => p.id).filter((id) => !camera?.hidden?.includes(id)))
   const gone = slides.flatMap(({ page, at }, k) =>
-    camera?.hidden?.includes(page) ? [{ from: at, to: slides[k + 1]?.at ?? duration }] : [],
+    shown.has(page) ? [] : [{ from: at, to: slides[k + 1]?.at ?? duration }],
   )
   return gone.reduce(
     (clips, { from, to }) =>

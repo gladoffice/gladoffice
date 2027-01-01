@@ -10,7 +10,7 @@
   import GalleryFrame, { type GalleryCategory } from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import { uiLang } from '@gladoffice/i18n/lazy-strings'
-  import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
+  import { soundLabelsIn } from '@gladoffice/music-library/sound/label-names'
   import type { SfxId } from '@gladoffice/music-core/sfx-ids'
   import { SFX, SFX_CATEGORIES, sfxInfo, type SfxCategory } from '@gladoffice/music-core/sfx-list'
   import { searchSfx } from '@gladoffice/music-core/sfx-search'

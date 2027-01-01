@@ -223,8 +223,12 @@
           ]
         },
         {
-          "text": "A text file of more than 250,000 cells saves your typed values and inserted or deleted rows and columns. After a formula, a filled range or moved cells, save it as `.xlsx`.",
-          "src": ["docs/spec/editors/spreadsheet.md (editedCsv, large-csv-save.test.ts)"]
+          "text": "Sorting, moving cells and removing duplicates in a workbook of more than 50,000 cells need the whole of it loaded, which the app offers up to 250,000 cells. A workbook of that size with formulas cannot be rearranged so, and the app says so. A text file of more than 250,000 cells saves typed values, filled areas, the results of formulas, cells moved within the sheet, and inserted or deleted rows and columns. After a cut to or from another sheet, or with a formula that fills several cells or reads whole columns, save it as `.xlsx`.",
+          "src": [
+            "docs/spec/editors/spreadsheet.md › Moving cells in a large workbook, CSV and TSV Save",
+            "apps/sheets/tests/large-csv-save.test.ts",
+            "apps/sheets/tests/large-csv-moves.test.ts"
+          ]
         },
         {
           "text": "Inserting, deleting or sorting rows cannot be saved in a sheet whose data is larger than 64 MiB unpacked. The app says so and leaves the file as it was.",
