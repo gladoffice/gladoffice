@@ -354,6 +354,9 @@ reference, `keepMedia(bytes, type)`.
    `same` (`save-compare.ts`), which each save asks about the document and every element, walks
    both values instead of writing each as JSON. That JSON was also the limit of a save: over 512
    million characters (one 10 MB picture shown on 40 slides) it failed with "Invalid string length".
+   A picture file the worker cannot draw (EMF, WMF, some TIFF) also goes to the page once and is
+   drawn once (`a picture file used three times is sent and drawn once, and each use that fails is
+  reported`, `packages/pptx-artboard/tests/import-off-thread.test.ts`).
 2. **The workers keep what they have.** A save names the strings its worker already holds and sends only the new ones;
    the `.glad` worker knows a medium by its name, not by its base64. Worker 502 → 365 MB, and no 2 × 137 MB for the
    message of each save and recovery copy. With it, copies on the page that still go

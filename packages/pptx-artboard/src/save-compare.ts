@@ -39,13 +39,12 @@ export function same(a: unknown, b: unknown): boolean {
   const [x, y] = [asJson(a), asJson(b)]
   if (x === y) return true
   if (!x || !y || typeof x !== 'object' || typeof y !== 'object') return false
-  if (Array.isArray(x) || Array.isArray(y))
-    return (
-      Array.isArray(x) &&
-      Array.isArray(y) &&
-      x.length === y.length &&
-      x.every((item, i) => same(asJson(item), asJson(y[i])))
-    )
+  if (Array.isArray(x) || Array.isArray(y)) {
+    if (!Array.isArray(x) || !Array.isArray(y) || x.length !== y.length) return false
+    // by index: `every` would pass over a hole, which a resized chart's colours have
+    for (let i = 0; i < x.length; i++) if (!same(asJson(x[i]), asJson(y[i]))) return false
+    return true
+  }
   const [p, q] = [x as Record<string, unknown>, y as Record<string, unknown>]
   const keys = (o: Record<string, unknown>) =>
     Object.keys(o).filter((key) => o[key] !== undefined && !unsaved(o, key))

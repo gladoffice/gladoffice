@@ -67,8 +67,10 @@ export async function importPptxOffThread(
     const report = new Map(
       imported.report.items.map((item) => [reportKey(item.slide, item.code), item]),
     )
+    const drawn = new Map<Uint8Array, string | null>()
     for (const { target, ext, bytes, slide } of deferred) {
-      const url = bytes ? await rasterizeOnPage(bytes, ext) : null
+      if (bytes && !drawn.has(bytes)) drawn.set(bytes, await rasterizeOnPage(bytes, ext))
+      const url = bytes ? drawn.get(bytes)! : null
       signal?.throwIfAborted()
       applyRaster(target, url, slide === undefined ? undefined : { index: slide, report })
     }

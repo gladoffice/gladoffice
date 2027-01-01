@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
-import { unzipSync, zipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   serveTimedWorker,
@@ -221,6 +221,35 @@ it('draws deferred TIFF pictures on the page and preserves the report if a pictu
   }
   expect(tiffInWorker).toHaveBeenCalled()
   expect(tiffOnPage).toHaveBeenCalled()
+})
+
+it('a picture file used three times is sent and drawn once, and each use that fails is reported', async () => {
+  vi.stubGlobal('Worker', ImportWorker)
+  vi.stubGlobal('document', {})
+  const parts = unzipSync(fixture('./fixtures/group-tiff.pptx'))
+  const slide = 'ppt/slides/slide1.xml'
+  parts[slide] = strToU8(strFromU8(parts[slide]!).replace(/<p:pic>.*?<\/p:pic>/s, '$&$&$&'))
+  const bytes = zipSync(parts)
+  tiffInWorker.mockResolvedValue(null)
+  const restartIds = repeatableDocument()
+  for (const raster of [png, null]) {
+    tiffInWorker.mockClear()
+    tiffOnPage.mockClear()
+    tiffOnPage.mockReturnValue(raster)
+    const inline = await importPptx(bytes, { rasterize: async () => raster })
+    restartIds()
+    const clone = vi.spyOn(globalThis, 'structuredClone')
+    expect(await importPptxOffThread(bytes)).toEqual(inline)
+    restartIds()
+    const sent = clone.mock.calls
+      .map(([m]) => (m as { value?: { deferred?: { bytes: unknown }[] } }).value?.deferred)
+      .find(Boolean)!
+    clone.mockRestore()
+    expect(sent).toHaveLength(3)
+    expect(new Set(sent.map((picture) => picture.bytes)).size).toBe(1)
+    expect(tiffInWorker).toHaveBeenCalledOnce()
+    expect(tiffOnPage).toHaveBeenCalledOnce()
+  }
 })
 
 it('a TIFF drawn by the worker needs no page rasterization', async () => {

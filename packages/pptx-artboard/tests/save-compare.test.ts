@@ -32,6 +32,11 @@ describe('same', () => {
       [null],
       [1, 2],
       [2, 1],
+      // a resized chart leaves holes in its bars' colours
+      Object.assign([], { 1: 2 }),
+      [null, 2],
+      [undefined, 2],
+      Object.assign([], { length: 2 }),
       { a: 1, b: 2 },
       { b: 2, a: 1 },
       { a: 1, b: undefined },
