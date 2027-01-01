@@ -3498,6 +3498,8 @@ export default {
   'No problems found': 'Проблем не найдено',
   'The design could not be checked': 'Не удалось проверить дизайн',
   Fix: 'Исправить',
+  Error: 'Error',
+  Warning: 'Warning',
   'Text does not fit its box': 'Текст не помещается в надписи',
   'Letters are too far apart': 'Слишком большой интервал между буквами',
   'Text runs off the page': 'Текст выходит за край страницы',

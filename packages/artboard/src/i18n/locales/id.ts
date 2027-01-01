@@ -3513,6 +3513,8 @@ export default {
   'No problems found': 'Tidak ada masalah',
   'The design could not be checked': 'Desain tidak dapat diperiksa',
   Fix: 'Perbaiki',
+  Error: 'Error',
+  Warning: 'Warning',
   'Text does not fit its box': 'Teks tidak muat di kotaknya',
   'Letters are too far apart': 'Spasi huruf terlalu lebar',
   'Text runs off the page': 'Teks melewati batas halaman',

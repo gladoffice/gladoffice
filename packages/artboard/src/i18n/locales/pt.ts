@@ -3518,6 +3518,8 @@ export default {
   'No problems found': 'Nenhum problema encontrado',
   'The design could not be checked': 'Não foi possível verificar o design',
   Fix: 'Corrigir',
+  Error: 'Error',
+  Warning: 'Warning',
   'Text does not fit its box': 'Texto não cabe na caixa',
   'Letters are too far apart': 'Letras muito afastadas',
   'Text runs off the page': 'Texto ultrapassa os limites da página',
