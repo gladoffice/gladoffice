@@ -27,8 +27,6 @@ export const en = {
   empty: 'Remove empty lines',
   trim: 'Trim spaces',
   undo: 'Undo',
-  copy: 'Copy',
-  copied: 'Copied',
   noChange: 'Nothing to change',
 
   before: 'Before',

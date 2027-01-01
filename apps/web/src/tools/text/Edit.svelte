@@ -3,9 +3,10 @@
   import { htmlLang } from '@gladoffice/i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { TextCounts } from '@gladoffice/tools-core/text'
-  import { Copy, Undo2 } from 'lucide'
+  import { Undo2 } from 'lucide'
   import { messageForError } from '../../file-kind'
   import { currentLang } from '../../i18n/runtime.svelte'
+  import CopyButton from '../CopyButton.svelte'
   import type { Change } from './job'
   import { canUndo, noSteps, redone, stepped, undone, untyped, type Steps } from './steps'
   import { t } from './strings'
@@ -72,15 +73,6 @@
     event.preventDefault()
     go(next)
   }
-  async function copy() {
-    said = failure = ''
-    try {
-      await navigator.clipboard.writeText(text)
-      said = t('copied')
-    } catch (error) {
-      failed(error)
-    }
-  }
 </script>
 
 {#snippet buttons(label: string, changes: readonly Change[])}
@@ -109,9 +101,7 @@
         onclick={() => go(undone(steps, text))}
         data-undo><Icon icon={Undo2} size={18} mirrors />{t('undo')}</button
       >
-      <button type="button" class="tool-button quiet" disabled={!text} onclick={copy} data-copy
-        ><Icon icon={Copy} size={18} />{t('copy')}</button
-      >
+      <CopyButton {text} />
     </div>
     <textarea
       id="{uid}-text"
