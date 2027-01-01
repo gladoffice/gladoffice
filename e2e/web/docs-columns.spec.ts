@@ -62,7 +62,7 @@ const CASES: Record<string, () => [body: string, cuts: number]> = {
       paras(LONG.slice(0, 3)) +
         TABLE +
         paras([170, 150], '<w:keepLines/>') +
-        `<w:p><w:r><w:t>${text(8)}</w:t><w:br w:type="column"/><w:t>${text(120)}</w:t></w:r></w:p>` +
+        `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${text(8)}</w:t></w:r><w:r><w:br w:type="column"/><w:t>${text(120)}</w:t></w:r></w:p>` +
         paras(LONG),
       TWO,
     ),

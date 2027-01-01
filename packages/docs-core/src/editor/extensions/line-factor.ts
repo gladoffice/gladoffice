@@ -222,22 +222,10 @@ function pushDisplayMath(node: PmNode, pos: number, decos: Decoration[]): void {
   )
 }
 
-/** A column break first or last in its paragraph adds no line; CSS cannot tell, as text before
- *  or behind an element does not count for :first-child and :last-child */
-function pushColumnBreakEnds(node: PmNode, pos: number, decos: Decoration[]): void {
-  const { firstChild, lastChild } = node
-  if (firstChild?.attrs.colBreak)
-    decos.push(Decoration.node(pos + 1, pos + 2, { class: 'doc-col-br-first' }))
-  const end = pos + node.nodeSize - 1
-  if (lastChild?.attrs.colBreak)
-    decos.push(Decoration.node(end - 1, end, { class: 'doc-col-br-last' }))
-}
-
 /** decorations of one node; returns whether to descend into its children */
 function pushLineFactorDecos(node: PmNode, pos: number, decos: Decoration[]): boolean {
   if (!LINE_FACTOR_BLOCKS.has(node.type.name)) return true
   pushDisplayMath(node, pos, decos)
-  pushColumnBreakEnds(node, pos, decos)
   // Word sizes a line holding only a w:br by the break run; a block wrapper
   // keeps the paragraph strut (and shared enclosing marks) off that line
   for (const off of leadingSizedBreaks(node)) {

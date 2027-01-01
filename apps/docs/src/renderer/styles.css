@@ -5902,7 +5902,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 }
 
 /* A leading column break moves the text without adding a blank line. */
-.doc-page br.doc-col-br-first:not(:is(td, th, .doc-textbox) *) {
+.doc-page > * > br.doc-col-br:first-child,
+.doc-page > * > .ProseMirror-separator:first-child + br.doc-col-br {
   display: none;
 }
 
@@ -5923,9 +5924,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 /* the same break inside a run-mark span (a w:br run carrying rPr): the sibling
    combinator cannot reach the phantom, so the break's own line goes instead
-   and the phantom supplies the single line; Word ignores the break in a table */
-.doc-page :is(td, th) br.doc-col-br,
-.doc-page span > br.doc-col-br-last {
+   and the phantom supplies the single line */
+.doc-page span:last-of-type > br.doc-col-br:last-child {
   display: none;
 }
 
