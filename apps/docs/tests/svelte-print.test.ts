@@ -120,6 +120,8 @@ it('Docs Svelte print fits source pages and validates all current and custom ran
     const { transform, zoom } = (box.firstElementChild as HTMLElement).style
     return [box.style.width, box.style.height, transform, box.style.zoom || zoom || '']
   }
+  // right to left, the page would stand left of the pane
+  expect(ui.target.querySelector<HTMLElement>('.print-preview-zoom')!.dir).toBe('ltr')
   expect(shown()).toEqual(['400px', '500px', 'scale(0.5)', ''])
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(836)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(1036)

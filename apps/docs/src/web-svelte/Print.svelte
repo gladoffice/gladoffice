@@ -147,7 +147,8 @@
     <div class="print-preview-pane">
       {#if ready}
         <div class="print-preview-page" bind:this={pane}>
-          <div class="print-preview-zoom" bind:this={host}></div>
+          <!-- the page is scaled from its left edge, where right to left it would not start -->
+          <div class="print-preview-zoom" dir="ltr" bind:this={host}></div>
         </div>
         <div class="print-preview-nav">
           <button
