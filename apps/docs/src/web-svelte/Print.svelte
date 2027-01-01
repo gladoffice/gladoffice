@@ -69,13 +69,16 @@
   function applyZoom() {
     const pageEl = host?.firstElementChild as HTMLElement | null
     if (!pane || !host || !pageEl) return
-    host.style.zoom = '1'
     const w = pageEl.offsetWidth
     const h = pageEl.offsetHeight
     if (w > 0 && h > 0) {
-      host.style.zoom = String(
-        Math.max(0.01, Math.min((pane.clientWidth - 36) / w, (pane.clientHeight - 36) / h)),
-      )
+      const k = Math.max(0.01, Math.min((pane.clientWidth - 36) / w, (pane.clientHeight - 36) / h))
+      // not `zoom`, which lays the page out again at the small size: its lines broke elsewhere
+      // than the printed page's and its last row was cut
+      pageEl.style.transformOrigin = '0 0'
+      pageEl.style.transform = `scale(${k})`
+      host.style.width = `${w * k}px`
+      host.style.height = `${h * k}px`
     }
   }
   $effect(() => {

@@ -74,6 +74,9 @@ export waits or renders hides it until the export ends (Progress above).
   closes. It takes the page gaps off the canvas to measure it; closing it, however it closes, lays
   the canvas out again, with its gaps:
   `Docs has its page gaps again after the Print dialog, closed or printed`.
+  The dialog's small page is the printed one drawn smaller (`transform`), never laid out again at
+  the small size (`zoom`): its lines would break elsewhere and its last row would be cut
+  (`Docs Svelte print fits source pages and validates all current and custom ranges`).
 - Every sheet paints the document's page colour, including `w:background` in an
   opened DOCX, in both the preview and the PDF copy. Text-relative page borders
   measure `w:space` in points (at most 31) to the border's inner edge. A header
