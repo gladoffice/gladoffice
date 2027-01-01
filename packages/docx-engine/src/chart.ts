@@ -123,6 +123,11 @@ export function parseChartPartXml(
     kind === 'bar' ? parseInt(attrsOf(findChild(plot, tag) ?? {})['val'] ?? '', 10) : NaN
   const gapWidth = barNumber('c:gapWidth')
   const overlap = barNumber('c:overlap')
+  const view = findChild(chart, 'c:view3D')
+  const depth =
+    nameOf(plot) === 'c:bar3DChart' && view && boolFlag(view, 'c:rAngAx')
+      ? depthOf(view, plot)
+      : undefined
   const dataLabels = dataLabelsOf(plot, theme, base)
   const frameLine = lineHex(findChild(space, 'c:spPr'), theme, DEFAULT_FRAME_LINE)
   // chart-area fill (CU008: a dark theme fill under light text)
@@ -224,6 +229,7 @@ export function parseChartPartXml(
     ...(legendProps.color ? { legendColor: legendProps.color } : {}),
     ...(Number.isFinite(gapWidth) ? { gapWidth } : {}),
     ...(Number.isFinite(overlap) ? { overlap } : {}),
+    ...(depth ? { depth } : {}),
     ...(frameLine ? { frameLine } : {}),
     ...(frameFill ? { frameFill } : {}),
     ...axes,
@@ -250,6 +256,16 @@ function boolFlag(parent: XNode, tag: string): boolean {
 function numberOf(parent: XNode | undefined, tag: string): number | undefined {
   const value = parseFloat(attrsOf(findChild(parent ?? {}, tag) ?? {})['val'] ?? '')
   return Number.isFinite(value) ? value : undefined
+}
+
+/** with right-angle axes the turns of the view only slant the depth (Word turns 15 and 20 degrees) */
+function depthOf(view: XNode, plot: XNode): NonNullable<ChartDisplay['depth']> {
+  const slant = (tag: string, usual: number) =>
+    (Math.abs(Math.sin(((numberOf(view, tag) ?? usual) * Math.PI) / 180)) *
+      Math.min(numberOf(view, 'c:depthPercent') ?? 100, 2000)) /
+    100
+  const gap = Math.min(Math.max(numberOf(plot, 'c:gapDepth') ?? 150, 0), 500) / 100
+  return { x: slant('c:rotY', 20), y: slant('c:rotX', 15), gap }
 }
 
 /** the plot's own place, when the file gives all of it from the chart's corner */

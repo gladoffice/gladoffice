@@ -648,7 +648,16 @@ shape`, `an outline takes the width of its line`
   so a double-click opens nothing to edit and `edit_chart` refuses with the reason. One just
   inserted can be edited until the document is opened again.
 
-Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
+- **Depth.** The bars of a `c:bar3DChart` with right-angle axes (`c:rAngAx`) are as deep as they are
+  wide (times `c:depthPercent`). A unit of depth goes `sin(rotY)` to the right and `sin(rotX)` up (20
+  and 15 degrees when the file gives none). The floor is a bar and `c:gapDepth` (150 %) deep, the bar
+  in its middle; the grid stands on the back wall, and the value axis has no room beyond the values.
+  The top is 75 % and the side 60 % as light as the front (`3d-bar-label`, `tdf124243`). Cylinders
+  and cones are drawn as boxes. Tests: `reads the depth of 3-D bars with right-angle axes` in
+  `packages/docx-engine/tests/chart-parse-model.test.ts`, `bars with a depth stand before the back
+wall` in `apps/docs/tests/chart-svg-draw.test.ts`.
+
+Not yet: 3-D bars in perspective, 3-D pies, areas and surfaces draw as 2-D; a lone anchored chart without
 text keeps its flow place; logarithmic axes, minor tick marks, a manual layout of the legend or
 the title, and an axis title
 that runs over more than one line.

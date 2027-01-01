@@ -1892,6 +1892,9 @@ export interface ChartDisplay {
   /** c:gapWidth and c:overlap of a bar chart, % of a bar; absent = 150 and 0 (100 stacked) */
   gapWidth?: number
   overlap?: number
+  /** a 3-D bar chart with right-angle axes: what a unit of depth is on the page, to the right and up,
+   *  and the free depth around a bar (c:gapDepth), in parts of a bar */
+  depth?: { x: number; y: number; gap: number }
   /** legend position (c:legend/c:legendPos); absent = no c:legend element */
   legendPos?: 'b' | 'l' | 'r' | 't' | 'tr'
   /** the chart part has no c:legend (models built without one keep the default legend) */

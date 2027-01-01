@@ -21,6 +21,8 @@ export function axisScale(
   most: number,
   axis?: ChartAxis,
   percent = false,
+  /** the room beyond the values, in parts of them; a 3-D chart has none */
+  room = percent ? 0 : 0.05,
 ): AxisScale {
   // no values at all
   if (hi < lo) lo = hi = 0
@@ -34,7 +36,7 @@ export function axisScale(
   const near = lo > 0 && hi > lo && hi - lo <= hi / 6
   const from = low ?? (near ? lo - (hi - lo) / 2 : Math.min(lo, 0))
   const to = high ?? Math.max(hi, 0)
-  const head = percent ? 0 : (to - from) * 0.05
+  const head = (to - from) * room
   const bottom = low === undefined && from < 0 ? from - head : from
   const top = high === undefined && to > 0 ? to + head : to
   const own = given(axis?.step)
@@ -42,8 +44,9 @@ export function axisScale(
     own && own > 0 && (top - bottom) / own <= 100
       ? own
       : niceStep((top - bottom || 1) / Math.max(1, most))
-  const min = low ?? Math.floor(bottom / step) * step
-  const max = high ?? (Math.ceil(top / step) * step || step)
+  // a step such as 0.1 divides its own multiples a little off
+  const min = low ?? Math.floor(bottom / step + 1e-9) * step
+  const max = high ?? (Math.ceil(top / step - 1e-9) * step || step)
   const span = max - min || step
   return {
     marks: Array.from({ length: Math.floor(span / step + 1e-6) + 1 }, (_, i) => min + step * i),

@@ -579,6 +579,31 @@ describe('chart geometry of Word', () => {
       expect(scale(draw(chart({}, [null, null]))).every(Number.isFinite)).toBe(true)
     })
 
+    it('bars with a depth stand before the back wall', () => {
+      // 3d-bar-label: the axis ends at the highest bar
+      const depth = { x: 0.5, y: 0.25, gap: 1 }
+      const bars = { kind: 'bar', yAxis: { gridLine: 'd9d9d9' } } as const
+      const num = (el: Element, name: string) => Number(el.getAttribute(name))
+      for (const horizontal of [false, true]) {
+        const dom = draw(chart({ ...bars, depth, horizontal }, [2, 5]))
+        const values = scale(dom, horizontal ? 'middle' : 'end').filter(Number.isFinite)
+        expect(ends(values)).toEqual([0, horizontal ? 1 : 0.5, 5])
+        const [bar] = dom.querySelectorAll('rect')
+        const deep = num(bar, horizontal ? 'height' : 'width')
+        const [slant, wall] = dom.querySelectorAll('.doc-chart-grid')
+        // the floor is a bar and its gap deep
+        expect(num(slant, 'x2') - num(slant, 'x1')).toBeCloseTo(deep)
+        expect(num(slant, 'y1') - num(slant, 'y2')).toBeCloseTo(deep / 2)
+        expect(num(wall, 'x1')).toBeCloseTo(num(slant, 'x2'))
+        // a top and a side for each bar, darker than its front
+        const faces = [...dom.querySelectorAll('polygon')]
+        expect(faces).toHaveLength(4)
+        expect(new Set(faces.map((f) => f.getAttribute('fill'))).size).toBe(2)
+        expect(faces[0].getAttribute('fill')).not.toBe(bar.getAttribute('fill'))
+      }
+      expect(draw(chart(bars, [2, 5])).querySelector('polygon')).toBeNull()
+    })
+
     it('a value axis keeps the ends and the step the file gives', () => {
       const given = (yAxis: object, ...values: number[]) =>
         scale(draw(chart({ yAxis: { ...axes.yAxis, ...yAxis } } as Partial<ChartDisplay>, values)))

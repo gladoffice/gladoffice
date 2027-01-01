@@ -14,6 +14,7 @@ import {
   formatAxisValue,
 } from './chart'
 import { barPlaces, drawAxisLines, drawMarker, LABEL_GAP_EM, svgEl, stackSums } from './chart-axes'
+import { plotDepth } from './chart-depth'
 import { axisScale, places, stepsAcross, stepsUp } from './chart-scale'
 
 /** radar: one spoke per category, polygon rings at the value steps, series as closed outlines (filled: opaque) */
@@ -289,11 +290,12 @@ export function drawScatter(svg: SVGElement, chart: ChartDisplay, geom: ChartGeo
 
 /** horizontal bar charts (c:barDir="bar"): value axis on x, categories on y,
  * first category in the bottom row and series 1 at the bottom of each group, like Word */
-export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
+export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, flat: ChartGeom): void {
   const rows = maxNum(
     chart.series.map((s) => s.values.length),
     Math.max(chart.categories.length, 1),
   )
+  const { geom, grid: drawGrid, bar: drawBar } = plotDepth(svg, chart, flat, rows, true)
   const stacked = chart.grouping !== undefined
   const pct = chart.grouping === 'percentStacked'
   const sums = stacked ? stackSums(chart, rows) : null
@@ -307,7 +309,7 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
   const lo = stacked ? minNum(values, 0) : minNum(values, Infinity)
   const hi = maxNum(values, -Infinity)
   const most = stepsAcross(plotW, geom.labelPx, hi, pct ? '%' : '')
-  const { marks, at, zero } = axisScale(lo, hi, most, chart.xAxis, pct)
+  const { marks, at, zero } = axisScale(lo, hi, most, chart.xAxis, pct, chart.depth && 0)
   const xOf = (v: number) => geom.left + at(v) * plotW
   const zeroX = xOf(zero)
   const slotH = plotH / rows
@@ -315,13 +317,7 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
   // vertical gridlines with value labels along the bottom
   for (const v of marks) {
     const x = xOf(v)
-    svgEl(svg, 'line', {
-      x1: String(x),
-      y1: String(geom.top),
-      x2: String(x),
-      y2: String(geom.height - geom.bottom),
-      class: 'doc-chart-grid',
-    })
+    drawGrid(x, geom.top + plotH, plotH, {})
     if (chart.xAxis?.deleted || geom.noCatLabels) continue
     svgEl(
       svg,
@@ -369,13 +365,9 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
         const to = from + v
         const x0 = xOf(from)
         const x1 = xOf(to)
-        svgEl(svg, 'rect', {
-          x: String(Math.min(x0, x1)),
-          y: String(geom.top + plotH - slotH * (c + bar.at(0) + bar.width)),
-          width: String(Math.max(1, Math.abs(x0 - x1))),
-          height: String(slotH * bar.width),
-          fill: seriesColor(chart, s),
-        })
+        const y = geom.top + plotH - slotH * (c + bar.at(0) + bar.width)
+        const long = Math.max(1, Math.abs(x0 - x1))
+        drawBar(Math.min(x0, x1), y, long, slotH * bar.width, seriesColor(chart, s))
         if (v >= 0) posBase[c] = to
         else negBase[c] = to
       })
@@ -390,13 +382,8 @@ export function drawAxesHorizontal(svg: SVGElement, chart: ChartDisplay, geom: C
       const y = geom.top + plotH - slotH * (c + bar.at(s) + bar.width)
       const x0 = zeroX
       const x1 = xOf(value)
-      svgEl(svg, 'rect', {
-        x: String(Math.min(x0, x1)),
-        y: String(y),
-        width: String(Math.max(1, Math.abs(x0 - x1))),
-        height: String(slotH * bar.width),
-        fill: seriesColor(chart, s),
-      })
+      const long = Math.max(1, Math.abs(x0 - x1))
+      drawBar(Math.min(x0, x1), y, long, slotH * bar.width, seriesColor(chart, s))
     })
   })
 }

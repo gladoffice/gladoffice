@@ -436,6 +436,28 @@ describe('parseChartPartXml presentation features', () => {
     expect(parseChartPartXml(scaled, 'p')!.yAxis).toMatchObject({ min: -5, max: 40, step: 10 })
   })
 
+  it('reads the depth of 3-D bars with right-angle axes', () => {
+    const depth = (view: string, gap = '') => {
+      const bars = `<c:bar3DChart><c:barDir val="col"/>${lineSer(0, [1, 2])}${gap}</c:bar3DChart>`
+      const xml = chartSpace(bars + axes).replace('<c:plotArea>', `${view}<c:plotArea>`)
+      return parseChartPartXml(xml, 'p')!.depth
+    }
+    const right = '<c:rAngAx val="1"/>'
+    const usual = depth(`<c:view3D>${right}</c:view3D>`)!
+    expect(usual.x).toBeCloseTo(0.342, 3)
+    expect(usual.y).toBeCloseTo(0.259, 3)
+    expect(usual.gap).toBe(1.5)
+    const turned = depth(
+      `<c:view3D><c:rotX val="30"/><c:rotY val="90"/><c:depthPercent val="50"/>${right}</c:view3D>`,
+      '<c:gapDepth val="0"/>',
+    )!
+    expect(turned.x).toBeCloseTo(0.5)
+    expect(turned.y).toBeCloseTo(0.25)
+    expect(turned.gap).toBe(0)
+    expect(depth('<c:view3D><c:rAngAx val="0"/></c:view3D>')).toBeUndefined()
+    expect(depth('')).toBeUndefined()
+  })
+
   it('reads the data table flags', () => {
     const xml = chartSpace(
       `<c:barChart><c:barDir val="col"/>${lineSer(0, [1, 2, 3])}</c:barChart>${axes}` +

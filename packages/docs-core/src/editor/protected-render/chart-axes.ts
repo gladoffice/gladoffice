@@ -15,6 +15,7 @@ import {
   formatDataLabel,
   formatAxisValue,
 } from './chart'
+import { plotDepth } from './chart-depth'
 import { axisScale, places, stepsUp, tickEnds } from './chart-scale'
 
 /** axis lines: value axis at the plot edge, category axis on the zero line; `marks` are the places
@@ -193,7 +194,8 @@ function valueScale(chart: ChartDisplay, cols: number, plotH: number, labelPx: n
     : chart.series.flatMap((s) => s.values).filter((v): v is number => v !== null)
   const lo = stacked ? minNum(values, 0) : minNum(values, Infinity)
   const most = stepsUp(plotH, labelPx)
-  const scale = axisScale(lo, maxNum(values, -Infinity), most, chart.yAxis, pct)
+  const hi = maxNum(values, -Infinity)
+  const scale = axisScale(lo, hi, most, chart.yAxis, pct, chart.depth && 0)
   return { stacked, pct, norm, ...scale }
 }
 
@@ -225,8 +227,9 @@ export function barPlaces(
 }
 
 /** bar / line / area charts share the same axes and scale */
-export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
+export function drawAxes(svg: SVGElement, chart: ChartDisplay, flat: ChartGeom): void {
   const cols = columnCount(chart)
+  const { geom, back, grid: drawGrid, bar: drawBar } = plotDepth(svg, chart, flat, cols, false)
   const plotW = geom.width - geom.left - geom.right
   const plotH = geom.height - geom.top - geom.bottom
   const { stacked, pct, norm, marks, at, zero } = valueScale(chart, cols, plotH, geom.labelPx)
@@ -244,16 +247,8 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
   const xStyle = chartTextStyle(chart.xAxis?.fontPt, chart.xAxis?.color)
   for (const v of marks) {
     const y = yOf(v)
-    if (!chart.yAxis || grid !== undefined) {
-      svgEl(svg, 'line', {
-        x1: String(geom.left),
-        y1: String(y),
-        x2: String(geom.width - geom.right),
-        y2: String(y),
-        class: 'doc-chart-grid',
-        ...(grid ? { style: `stroke:#${grid}` } : {}),
-      })
-    }
+    if (!chart.yAxis || grid !== undefined)
+      drawGrid(geom.left, y, plotW, grid ? { style: `stroke:#${grid}` } : {})
     if (chart.yAxis?.deleted) continue
     svgEl(
       svg,
@@ -331,13 +326,9 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
         const to = from + v
         const y0 = yOf(from)
         const y1 = yOf(to)
-        svgEl(svg, 'rect', {
-          x: String(geom.left + slotW * (c + bar.at(0))),
-          y: String(Math.min(y0, y1)),
-          width: String(slotW * bar.width),
-          height: String(Math.max(1, Math.abs(y0 - y1))),
-          fill: seriesColor(chart, s),
-        })
+        const x = geom.left + slotW * (c + bar.at(0))
+        const high = Math.max(1, Math.abs(y0 - y1))
+        drawBar(x, Math.min(y0, y1), slotW * bar.width, high, seriesColor(chart, s))
         if (valueLabels && Math.abs(y0 - y1) >= valueLabelPx) {
           drawValueLabel(
             geom.left + slotW * c + slotW / 2,
@@ -357,17 +348,13 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
         const x = geom.left + slotW * (c + bar.at(s))
         const y0 = zeroY
         const y1 = yOf(value)
-        svgEl(svg, 'rect', {
-          x: String(x),
-          y: String(Math.min(y0, y1)),
-          width: String(slotW * bar.width),
-          height: String(Math.max(1, Math.abs(y0 - y1))),
-          fill: seriesColor(chart, s),
-        })
+        const high = Math.max(1, Math.abs(y0 - y1))
+        drawBar(x, Math.min(y0, y1), slotW * bar.width, high, seriesColor(chart, s))
         if (valueLabels) {
+          // above the middle of a bar with a depth
           drawValueLabel(
-            x + (slotW * bar.width) / 2,
-            value >= 0 ? Math.min(y0, y1) - 3 : Math.max(y0, y1) + valueLabelPx,
+            x + (slotW * bar.width + back.x) / 2,
+            value >= 0 ? Math.min(y0, y1) - 3 - back.y / 2 : Math.max(y0, y1) + valueLabelPx,
             value,
           )
         }
