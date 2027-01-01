@@ -166,6 +166,42 @@ describe('Export PDF text styles', () => {
     expect(opening).toMatch(/^1 0 0 1 11\.25 \S+ Tm$/m)
   })
 
+  it('a Latin quote for a full-width one stands where the page shows its ink', async () => {
+    rectsOf({
+      line: [
+        [[0, 0, 10]],
+        [[10, 0, 10]],
+        [[20, 0, 10]],
+        [[30, 0, 5]],
+        [[35, 0, 3.3]],
+        [[38, 0, 5]],
+      ],
+    })
+    document.body.innerHTML = `<p id="line" style="${text}">说“好”“a</p>`
+    const load = async () => ({ bytes: new Uint8Array(), has: () => true, baseline: 0.8 })
+    const page = document.body.firstElementChild as HTMLElement
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 100))
+    const words = await readWords(page, () => [chinese], load)
+    expect(words.map((word) => [word.text, word.fit])).toEqual([
+      ['说', undefined],
+      ['“', 'start'],
+      ['好', undefined],
+      ['”', 'end'],
+      // a quote of a Latin font stays in its word
+      ['“a', undefined],
+    ])
+    // Liberation Sans' quotes are a third of an em: 2.5 of the square's 7.5 pt
+    const opening = await drawn({ text: '“', x: 10, width: 10, fit: 'start', face })
+    expect(opening).toMatch(/^100 Tz$/m)
+    expect(opening).toMatch(/^1 0 0 1 12\.5\d* \S+ Tm$/m)
+    const closing = await drawn({ text: '”', x: 20, width: 12, fit: 'end', face })
+    expect(closing).toMatch(/^100 Tz$/m)
+    expect(closing).toMatch(/^1 0 0 1 15 \S+ Tm$/m)
+    // the gap of a justified line is after the square, not in it
+    const justified = await drawn({ text: '“', x: 10, width: 12, fit: 'start', face })
+    expect(justified).toMatch(/^1 0 0 1 12\.5\d* \S+ Tm$/m)
+  })
+
   it('justified Chinese has its room between the letters, not in wider letters', async () => {
     rectsOf({ line: [[[0, 0, 12]], [[12, 0, 12]], [[24, 0, 10]]] })
     document.body.innerHTML = `<p id="line" style="${text}">你好文</p>`
