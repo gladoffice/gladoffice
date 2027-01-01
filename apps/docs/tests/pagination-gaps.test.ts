@@ -146,6 +146,7 @@ describe('in-row table cut decorations', () => {
             ? [{ offset: 104, bottom: 120, left: 96, top: 240, node: subjectContinued }]
             : [{ offset: 120, bottom: 136, left: 280, top: 216, node: continuation }],
         gapIds: new Set(),
+        strips: [],
       })
       setPageGaps(editor.view, gaps)
 

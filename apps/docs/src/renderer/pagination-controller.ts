@@ -586,6 +586,7 @@ export function mountPagination(context: PaginationContext): () => void {
       const overlayCutAnchors: LineAnchor[] = []
       const lineRectsOf = createLineRectsCache()
       const gapIds = new Set<string>()
+      const strips: { header: boolean; footer: boolean }[] = []
       let firstPageFloats: { els: HTMLElement[]; key: string } | undefined
       if (viewMode === 'print' && !readMode) {
         // a cut in vertical text is found among the lines as they were measured
@@ -621,6 +622,7 @@ export function mountPagination(context: PaginationContext): () => void {
           overlayCutAnchors,
           lineRectsOf,
           gapIds,
+          strips,
         })
         if (hasVertical) pm.classList.remove('measuring-columns')
       }
@@ -700,7 +702,9 @@ export function mountPagination(context: PaginationContext): () => void {
       {
         const pbSec = secList?.[0]?.settings ?? section
         const borders = pageBorderStyles(
-          slices.length ? slices : [{ section: 0 }],
+          slices.length
+            ? slices.map(({ section }, page) => ({ section, ...strips[page] }))
+            : [{ section: 0 }],
           (at) => secList?.[Math.min(at, secList.length - 1)]?.settings ?? section ?? undefined,
         )
         const wrapEl = (pm.closest('.page-wrap') as HTMLElement) ?? pm

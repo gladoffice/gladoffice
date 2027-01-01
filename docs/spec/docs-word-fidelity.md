@@ -1733,7 +1733,9 @@ is as wide as the picture at its own resolution`; `apps/docs/tests/svelte-pagina
 **Page borders** (`w:pgBorders`) are those of each page's own section, on the canvas as in the preview
 and the PDF; `w:display="firstPage"` and `notFirstPage` count from the section's first page. Test:
 `each section has its own page border, and first page means the first of the section`
-(`apps/docs/tests/pagination-gaps.test.ts`).
+(`apps/docs/tests/pagination-gaps.test.ts`). One measured from the text goes around the header and
+the footer of a page that has them: `a border measured from the text goes around the header of a page
+that has one` (`apps/docs/tests/pagination-controller.test.ts`).
 
 ## 20. Paragraph borders and fills
 

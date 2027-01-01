@@ -56,6 +56,7 @@ import { getLang } from '@gladoffice/docs-core/i18n/locale'
 import { makeGapNotesEl } from './note-dom'
 import { twipsToPx } from './units'
 import { cellRepeatHeader, cloneRepeatedHeaderRows, hashStr } from './page-repeat-header'
+import { hfFloatKey } from './hf-float-key'
 import type { PaginationContext } from './pagination-context'
 
 /**
@@ -150,11 +151,12 @@ interface PrintGapsInput {
   overlayCutAnchors: LineAnchor[]
   lineRectsOf: DomLineRectsFn
   gapIds: Set<string>
+  strips: { header: boolean; footer: boolean }[]
 }
 
 /**
- * Build the print view's page gaps into `gaps` (and `carryGaps`,
- * `overlayCutAnchors`, `gapIds`); returns the first page's floats.
+ * Build the print view's page gaps into `gaps` (and `carryGaps`, `overlayCutAnchors`, `gapIds`, and
+ * into `strips` which pages have a header and a footer); returns the first page's floats.
  */
 export function buildPrintPageGaps(
   input: PrintGapsInput,
@@ -189,6 +191,7 @@ export function buildPrintPageGaps(
     overlayCutAnchors,
     lineRectsOf,
     gapIds,
+    strips,
   } = input
   let firstPageFloats: { els: HTMLElement[]; key: string } | undefined
   const pmRect = pm.getBoundingClientRect()
@@ -298,17 +301,13 @@ export function buildPrintPageGaps(
       .flatMap((p) => p.runs)
       .map((r) => (r.instrField ? (fields.hfField(r.instrField, pageIdx) ?? '') : ''))
       .join('')
-  // identity + placement of floating header images: widget keys must change
-  // when the watermark image or its position changes, not just its count
-  // (dataUrl hashed over the edges only — enough to tell images apart
-  // without walking megabytes of base64 per page per rebuild)
-  const floatSig = (imgs: HfImage[]) =>
-    imgs
-      .map(
-        (f) =>
-          `${f.dataUrl.length}:${hashStr(f.dataUrl.slice(0, 1024) + f.dataUrl.slice(-1024))}:${f.posXPx ?? f.posH ?? ''}:${f.posYPx ?? f.posV ?? ''}:${f.posHRel ?? ''}${f.posVRel ?? ''}:${f.widthPx ?? ''}x${f.heightPx ?? ''}${f.washout ? ':w' : ''}${f.rotationDeg ? `:r${f.rotationDeg}` : ''}${f.wordArt ? `:t${f.wordArt.text}` : ''}`,
-      )
-      .join('|')
+  for (const page of slices.keys()) {
+    const has = (kind: 'header' | 'footer') => {
+      const { value, images = [], floats } = pageHfOf(page, kind)
+      return !!value || images.length + floats.length > 0
+    }
+    strips.push({ header: has('header'), footer: has('footer') })
+  }
   /** a page's floating header and footer drawings, all placed from the top of its body */
   const pageFloatsOf = (pageIdx: number, host: 'gap' | 'lead') => {
     const box = floatBoxOf(pageIdx)
@@ -323,7 +322,7 @@ export function buildPrintPageGaps(
         ...header.map((img) => () => makeHfFloatImgEl(img, box, host)),
         ...footer.map((img) => () => makeHfFloatImgEl(img, footerBox, host)),
       ],
-      key: `${floatSig(header)}/${footer.length ? `${floatSig(footer)}@${top.toFixed(1)}` : ''}`,
+      key: `${hfFloatKey(header)}/${footer.length ? `${hfFloatKey(footer)}@${top.toFixed(1)}` : ''}`,
     }
   }
   const visiblePages = visiblePageCount(slices)

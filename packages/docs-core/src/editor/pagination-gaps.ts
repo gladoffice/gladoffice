@@ -22,6 +22,7 @@ export {
 } from './pagination-gaps/page-gaps'
 export type { GapMetrics, GapKind, PageGapSpec } from './pagination-gaps/page-gaps'
 export {
+  aroundStrips,
   pageBorderArtStripStyle,
   pageBorderStyleOf,
   pageBorderStyles,

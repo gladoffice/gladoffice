@@ -510,6 +510,7 @@ describe('vertical-text pages', () => {
         overlayCutAnchors: [],
         lineRectsOf: createLineRectsCache(),
         gapIds,
+        strips: [],
       })
       setPageGaps(editor.view, gaps)
       const gap = pm.querySelector<HTMLElement>('table + .page-gap')!
@@ -842,6 +843,7 @@ describe('footnotes of vertical text', () => {
         overlayCutAnchors: [],
         lineRectsOf: createLineRectsCache(),
         gapIds: new Set(),
+        strips: [],
       })
       setPageGaps(editor.view, gaps)
       expect(pm.querySelectorAll('.page-gap')).toHaveLength(1)

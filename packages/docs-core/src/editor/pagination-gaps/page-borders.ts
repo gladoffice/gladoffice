@@ -355,18 +355,45 @@ export function pageFramesFromGaps(
   return frames
 }
 
+/** whether a page has a header and a footer */
+interface PageStrips {
+  header?: boolean
+  footer?: boolean
+}
+interface StripDistances {
+  headerDist?: number
+  footerDist?: number
+}
+
+/** a border measured from the text goes around the page's header and footer too */
+export function aroundStrips<S extends PageBorderSection & StripDistances>(
+  section: S,
+  { header, footer }: PageStrips,
+): S {
+  const { marginTop, marginBottom, headerDist = 720, footerDist = 720 } = section
+  return {
+    ...section,
+    marginTop: header ? Math.min(marginTop, headerDist) : marginTop,
+    marginBottom: footer ? Math.min(marginBottom, footerDist) : marginBottom,
+  }
+}
+
 /** each page's border: that of its section, where w:display counts the section's own pages */
 export function pageBorderStyles(
-  pages: readonly { section: number }[],
-  settingsAt: (section: number) => PageBorderSection | undefined,
+  pages: readonly ({ section: number } & PageStrips)[],
+  settingsAt: (section: number) => (PageBorderSection & StripDistances) | undefined,
 ): (PageBorderStyle | null)[] {
-  const styles = new Map<number, PageBorderStyle | null>()
-  return pages.map(({ section }, i) => {
-    if (!styles.has(section)) {
+  const styles = new Map<string, PageBorderStyle | null>()
+  return pages.map(({ section, header, footer }, i) => {
+    const key = `${section}${!!header}${!!footer}`
+    if (!styles.has(key)) {
       const settings = settingsAt(section)
-      styles.set(section, settings ? pageBorderStyleOf(settings) : null)
+      styles.set(
+        key,
+        settings ? pageBorderStyleOf(aroundStrips(settings, { header, footer })) : null,
+      )
     }
-    const style = styles.get(section) ?? null
+    const style = styles.get(key) ?? null
     const leads = i === 0 || pages[i - 1]!.section !== section
     return style?.display && (style.display === 'firstPage') !== leads ? null : style
   })

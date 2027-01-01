@@ -209,6 +209,29 @@ it('a drawing in the first-page header keeps its page position when the header p
   expect(bodyTop + parseFloat(drawing.style.top)).toBe(pageY)
 })
 
+it('a border measured from the text goes around the header of a page that has one', async () => {
+  const { context, editor } = await fixture(2)
+  context.section = {
+    ...DEFAULT_SECTION,
+    marginTop: 1440,
+    headerDist: 720,
+    pageBorder: true,
+    pageBorderProps: { offsetFrom: 'text', spacePt: 0, widthPt: 0.75 },
+  }
+  context.titlePg = true
+  context.hfResolveAt = (_section, kind, variant) => ({
+    value: kind === 'header' && variant === 'first' ? { text: 'Title' } : null,
+    owner: 0,
+  })
+  disposals.push(mountPagination(context))
+  const boxes = editor.view.dom
+    .closest('.page-wrap')!
+    .querySelectorAll<HTMLElement>('.page-border-overlay')
+  const [first, second] = [...boxes].map((box) => parseFloat(box.style.top))
+  // the second page's body starts at 0 here, so that its paper starts at -96; it has no header
+  expect([first!, second! + 96].map(Math.round)).toEqual([47, 95])
+})
+
 it("a footer's floating drawing stands on every page, a paragraph's from the top of the footer", async () => {
   const { context, editor } = await fixture(2)
   context.canvasTop = 96
