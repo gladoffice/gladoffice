@@ -24,6 +24,8 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
   shared types of `@gladoffice/platform/font-embed`.
 - `./identify` (loaded on use): `identifyFont(picture, words, options)`, the served fonts nearest to a
   line of recognized text, and `placeText`, where that text goes in one of them.
+- `./drawn-width`: the width, in percent, a family draws at a stretch within its `wdth` axis
+  (plain JavaScript, also for the template validator).
 - `./shaping`: how a text of several scripts is cut and its slices ordered for a shaper; shared with
   the CLI's text.
 - `FontPicker.svelte`: hosts translate its English strings (`FONT_PICKER_STRINGS`).

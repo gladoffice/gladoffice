@@ -23,6 +23,10 @@ One pattern export, `./*` → `src/*.ts`: every module is its own subpath. The m
 - `src/i18n/`: string tables; `ai/`, `app/`, `ribbon/` hold one file per language, loaded
   on demand (`shards.ts`); `editor/` and `table/` stay bundled.
 - `src/model3d/`: 3D models in a document, one lazy chunk; `tests/`: unit tests.
+- Also used by the CLI and Batch convert: `src/accessibility.ts` (the Word checker,
+  docs/spec/document-accessibility.md), `src/mail-merge*.ts` (docs/spec/cli-merge.md), `src/office-*.ts`
+  (recipe steps and the texts to translate, on the package itself), `src/book-export.ts` (what an EPUB
+  takes).
 
 ## Tests
 

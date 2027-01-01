@@ -34,6 +34,9 @@ through its own undoable change; this package changes no document. The image edi
   the same dialog for Smart Denoise; resolves with `{ keepGrain, estimateMs }`, or `null`.
   `openColorize({ pixels, lang, target?, signal? })`, the same dialog for Colorize; resolves
   with `{ strength, ab }` (the model's one run), or `null`.
+- `./larger`, `./LargerModel.svelte`: the larger models of the desktop app (`LARGER_MODELS`) and the
+  line that offers to download one (docs/spec/desktop.md, Larger AI models). Their files are the
+  `larger` pack in `larger/`.
 - `./colorize`: `colorizeAb(pixels, { onDownload?, signal? })` runs Colorize's model (DDColor
   tiny) once on the picture's 512 × 512 grey (made on the page) and resolves with its a*b* at
   512 × 512 and `ms`; `colorizeMerge(pixels, ab, strength, signal?)` gives the coloured picture

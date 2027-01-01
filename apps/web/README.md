@@ -7,6 +7,10 @@ panel, the libraries, Batch convert, the install and update prompts, and the bui
 site. Home opens straight into creating and opening files. There is no account, no telemetry and no
 file service.
 
+Pages and parts of the shell with a spec of their own: `src/content/` (the articles of a published
+website, docs/spec/site-content.md), `src/open-api/` (`/open`, docs/spec/open-api.md) and `src/cloud/`
+(Google Drive, not switched on, docs/spec/cloud-storage.md).
+
 ## Run and verify
 
 From the repository root, after installing the pinned dependencies and building the spreadsheet WASM package:
