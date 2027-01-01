@@ -12,6 +12,7 @@ import {
   deleteColumn,
   deleteRow,
   insertColumn,
+  mergeWithRight,
   insertRow,
   mergeCells,
   resizeColumn,
@@ -102,6 +103,23 @@ describe('table rows and columns insert, delete, merge and split', () => {
       ['', 'd'],
     ])
     expect([t.width, t.height]).toEqual([200, 100])
+  })
+
+  it('in a right-to-left table left and right are the sides seen on the page', () => {
+    const t = createTable({ rows: 1, cols: 2, width: 200, height: 50 })
+    t.rtl = true
+    t.rows[0]!.cells = [{ text: 'first' }, { text: 'second' }]
+    // the first column stands at the right
+    insertColumn(t, 0, 'left')
+    expect(texts(t)).toEqual([['first', '', 'second']])
+    insertColumn(t, 0, 'right')
+    expect(texts(t)).toEqual([['', 'first', '', 'second']])
+    // an op counts columns, whatever the side
+    insertColumn(t, 3, 'after')
+    expect(texts(t)).toEqual([['', 'first', '', 'second', '']])
+    expect(mergeWithRight(t, 0, 0)).toBe(false)
+    expect(mergeWithRight(t, 0, 3)).toBe(true)
+    expect(t.rows[0]!.cells[2]!).toMatchObject({ colSpan: 2, text: 'second' })
   })
 
   it('merging keeps the texts and splitting gives the cells back', () => {

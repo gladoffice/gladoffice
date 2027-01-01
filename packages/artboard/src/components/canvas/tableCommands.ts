@@ -10,6 +10,7 @@ import {
   insertColumn,
   insertRow,
   mergeCells,
+  mergeWithRight,
   spanOwner,
   splitCell,
 } from '../../utils/table'
@@ -71,7 +72,7 @@ export function tableMenuItems(table: TableElement): MenuItem[] {
     'divider',
     {
       label: t('Merge with the cell to the right'),
-      onClick: run((x) => mergeCells(x, at.row, at.col, 'right')),
+      onClick: run((x) => mergeWithRight(x, at.row, at.col)),
     },
     {
       label: t('Merge with the cell below'),

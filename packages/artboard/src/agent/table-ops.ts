@@ -378,7 +378,7 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       if (op.kind.startsWith('delete') && count === 1)
         throw new OpError(`a table keeps at least one ${rows ? 'row' : 'column'}`)
       if (op.kind === 'insert-row') insertRow(t, op.index, op.before ? 'above' : 'below')
-      if (op.kind === 'insert-col') insertColumn(t, op.index, op.before ? 'left' : 'right')
+      if (op.kind === 'insert-col') insertColumn(t, op.index, op.before ? 'before' : 'after')
       if (op.kind === 'delete-row') deleteRow(t, op.index)
       if (op.kind === 'delete-col') deleteColumn(t, op.index)
       return { op: op.op, id: t.id }

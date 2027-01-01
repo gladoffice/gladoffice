@@ -325,10 +325,16 @@ export function insertRow(t: TableElement, row: number, where: 'above' | 'below'
   fit(t)
 }
 
-export function insertColumn(t: TableElement, col: number, where: 'left' | 'right'): void {
-  const at = where === 'left' ? col : col + 1
+/** `left` and `right` as seen: in a right-to-left table the column before stands at the right */
+export function insertColumn(
+  t: TableElement,
+  col: number,
+  where: 'before' | 'after' | 'left' | 'right',
+): void {
+  const before = where === 'before' || where === (t.rtl ? 'right' : 'left')
+  const at = before ? col : col + 1
   unmergeAcross(t, 'col', Math.min(at, t.columns.length - 1))
-  const from = likeWhich(col, where === 'left', t.columns.length, t.firstCol, t.lastCol)
+  const from = likeWhich(col, before, t.columns.length, t.firstCol, t.lastCol)
   const cells = t.rows.map((_, r) => cellLike(t, r, from))
   t.columns.splice(at, 0, t.columns[from] ?? 200)
   t.rows.forEach((r, i) => r.cells.splice(at, 0, cells[i]!))
@@ -363,7 +369,14 @@ const joinText = (a: TableCell, b: TableCell): Pick<TableCell, 'text' | 'paragra
   return { text: `${a.text}\n${b.text}`, ...(paragraphs ? { paragraphs } : {}) }
 }
 
-/** Merge a cell with its neighbour to the right or below; their texts join. */
+/** Merge with the cell seen at the right: in a right-to-left table that is the one before. */
+export function mergeWithRight(t: TableElement, row: number, col: number): boolean {
+  if (!t.rtl) return mergeCells(t, row, col, 'right')
+  const own = spanOwner(t, row, col)
+  return own.col > 0 && mergeCells(t, own.row, own.col - 1, 'right')
+}
+
+/** Merge a cell with the next one in its row or the one below; their texts join. */
 export function mergeCells(
   t: TableElement,
   row: number,

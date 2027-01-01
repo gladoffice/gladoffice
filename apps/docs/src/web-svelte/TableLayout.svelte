@@ -3,18 +3,12 @@
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import type { Command } from '@tiptap/pm/state'
-  import {
-    addColumnAfter,
-    addColumnBefore,
-    addRowAfter,
-    addRowBefore,
-    deleteColumn,
-    deleteTable,
-  } from '@tiptap/pm/tables'
+  import { addRowAfter, addRowBefore, deleteColumn, deleteTable } from '@tiptap/pm/tables'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import {
     deleteRow,
     distributeRowsEvenly,
+    insertColumnBeside,
     selectTablePart,
     setCellAlignment,
     setCellTextDirection,
@@ -120,8 +114,8 @@
   const inserts = [
     ['ribbonInsertAbove', 'RowInsertAbove', addRowBefore],
     ['ribbonInsertBelow', 'RowInsertBelow', addRowAfter],
-    ['ribbonInsertLeft', 'ColInsertLeft', addColumnBefore],
-    ['ribbonInsertRight', 'ColInsertRight', addColumnAfter],
+    ['ribbonInsertLeft', 'ColInsertLeft', insertColumnBeside('left')],
+    ['ribbonInsertRight', 'ColInsertRight', insertColumnBeside('right')],
   ] as const
   const deletes = [
     ['ribbonDeleteColumn', 'ColDelete', deleteColumn],

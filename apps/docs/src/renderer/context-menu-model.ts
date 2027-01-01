@@ -2,14 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { NodeSelection, TextSelection, type Command } from '@tiptap/pm/state'
-import {
-  addColumnAfter,
-  addColumnBefore,
-  addRowAfter,
-  addRowBefore,
-  deleteColumn,
-  deleteTable,
-} from '@tiptap/pm/tables'
+import { addRowAfter, addRowBefore, deleteColumn, deleteTable } from '@tiptap/pm/tables'
 import type { Lang, Params } from '@gladoffice/i18n'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -29,6 +22,7 @@ import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-si
 import {
   deleteRow,
   distributeRowsEvenly,
+  insertColumnBeside,
   inTableOrSelected,
   selectTablePart,
   setCellAlignment,
@@ -241,8 +235,8 @@ export function contextMenuItems(
     const insert: ContextMenuItem[] = [
       tableAction('insertAbove', 'ribbonInsertAbove', addRowBefore),
       tableAction('insertBelow', 'ribbonInsertBelow', addRowAfter),
-      tableAction('insertLeft', 'ribbonInsertLeft', addColumnBefore),
-      tableAction('insertRight', 'ribbonInsertRight', addColumnAfter),
+      tableAction('insertLeft', 'ribbonInsertLeft', insertColumnBeside('left')),
+      tableAction('insertRight', 'ribbonInsertRight', insertColumnBeside('right')),
     ]
     const deletion: ContextMenuItem[] = [
       tableAction('deleteRow', 'ribbonDeleteRow', deleteRow),

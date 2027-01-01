@@ -17,6 +17,7 @@ import {
   canShiftCells,
   deleteCells,
   editableOrToast,
+  insertColumnBeside,
   insertRowsOrColumns,
   moveCaretInTable,
   selectTablePart,
@@ -323,6 +324,34 @@ describe('insertRowsOrColumns', () => {
     node.child(0).forEach((cell) => expect((cell.attrs.colwidth as number[])[0]).toBeGreaterThan(0))
     const total = (node.attrs.colWidthsPct as number[]).reduce((a, b) => a + b, 0)
     expect(total).toBeCloseTo(100, 3)
+  })
+})
+
+describe('a column beside the selection', () => {
+  it('left and right are the sides seen on the page, in a right-to-left table too', async () => {
+    const { editor } = await open(tableXml(1, 2))
+    const { node, pos } = tableAt(editor)
+    const words = () => grid(editor)[0]!.map((text) => text || '-')
+    const [first, second] = words()
+    for (const [bidiVisual, left, right] of [
+      [false, ['-', first, second], [first, '-', second]],
+      [true, [first, '-', second], ['-', first, second]],
+    ] as const) {
+      editor.view.dispatch(
+        editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, bidiVisual }),
+      )
+      for (const [side, want] of [
+        ['left', left],
+        ['right', right],
+      ] as const)
+        for (const command of [insertColumnBeside(side), insertRowsOrColumns(1, side, 600)]) {
+          const before = editor.state
+          caretIn(editor, 0, 0)
+          run(editor, command)
+          expect(words()).toEqual(want)
+          editor.view.updateState(before)
+        }
+    }
   })
 })
 

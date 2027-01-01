@@ -8,6 +8,8 @@ import {
   CellSelection,
   TableMap,
   type Rect,
+  addColumnAfter,
+  addColumnBefore,
   deleteColumn,
   isInTable,
   selectedRect,
@@ -397,6 +399,19 @@ export function distributeRowsEvenly(view: EditorView): boolean {
   return true
 }
 
+/** whether the column seen at `side` is the one before: in a right-to-left table, at the right */
+const isBefore = (table: PmNode, side: 'left' | 'right'): boolean =>
+  (side === 'left') !== (table.attrs.bidiVisual === true)
+
+/** a new column at the side of the selection as it is seen */
+export const insertColumnBeside =
+  (side: 'left' | 'right'): Command =>
+  (state, dispatch) => {
+    if (!isInTable(state)) return false
+    const add = isBefore(selectedRect(state).table, side) ? addColumnBefore : addColumnAfter
+    return add(state, dispatch)
+  }
+
 /** Insert N rows above/below or N columns left/right of the selection; new columns
  *  take the neighbouring column's width and the grid is refitted to the content box */
 export function insertRowsOrColumns(
@@ -443,8 +458,9 @@ export function insertRowsOrColumns(
       dispatch?.(tr)
       return true
     }
-    const at = where === 'left' ? rect.left : rect.right
-    const ref = where === 'left' ? rect.left : rect.right - 1
+    const before = isBefore(rect.table, where)
+    const at = before ? rect.left : rect.right
+    const ref = before ? rect.left : rect.right - 1
     const widths = columnWidthsPx(rect.table, rect.map)
     const pct = pctOf(rect.table, rect.map, widths)
     const newWidths = widths ? [...widths] : null
@@ -458,7 +474,7 @@ export function insertRowsOrColumns(
       tr,
       tablePos,
       (r) => r.left >= at && r.left < at + n && r.right === r.left + 1,
-      (r) => [r.top, where === 'left' ? at + n : at - 1],
+      (r) => [r.top, before ? at + n : at - 1],
     )
     const total = newWidths?.reduce((sum, w) => sum + w, 0) ?? 0
     // over-wide grids shrink proportionally into the content box (Word keeps the page width)

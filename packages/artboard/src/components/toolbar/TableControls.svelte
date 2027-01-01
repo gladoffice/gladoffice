@@ -25,6 +25,7 @@
     insertColumn,
     insertRow,
     mergeCells,
+    mergeWithRight,
     splitCell,
   } from '../../utils/table'
   import { changeCell as changeCellAt, changeTable, pickedCell } from '../canvas/tableCommands'
@@ -129,7 +130,7 @@
 <IconBtn
   label={t('Merge with the cell to the right')}
   data-command="toolbar.table.Merge with the cell to the right"
-  onclick={() => change((t) => mergeCells(t, at.row, at.col, 'right'))}
+  onclick={() => change((t) => mergeWithRight(t, at.row, at.col))}
 >
   <Icon icon={TableCellsMerge} size={15} />
 </IconBtn>
