@@ -229,7 +229,7 @@
     "pdfjs-dist": "6.2.108",
     "playwright": "^1.62.1",
     "prettier": "^3.9.6",
-    "prettier-plugin-svelte": "^4.2.0",
+    "prettier-plugin-svelte": "^4.1.1",
     "svelte": "^5.64.0",
     "three": "0.187.0",
     "tsx": "^4.21.0",
