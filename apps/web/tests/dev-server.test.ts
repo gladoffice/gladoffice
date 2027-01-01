@@ -86,6 +86,7 @@ async function fixture() {
   mkdirSync(resolve(root, 'config'), { recursive: true })
   symlinkSync(resolve(repo, 'node_modules'), resolve(base, 'node_modules'), 'junction')
   symlinkSync(resolve(repo, 'packages'), resolve(base, 'packages'), 'junction')
+  cpSync(resolve(repo, 'tools/svelte-warnings.mjs'), resolve(base, 'tools/svelte-warnings.mjs'))
   symlinkSync(resolve(repo, 'apps/web/src'), resolve(root, 'src'), 'junction')
   cpSync(resolve(repo, 'apps/web/site'), resolve(root, 'site'), { recursive: true })
   for (const file of [
