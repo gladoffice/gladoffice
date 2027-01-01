@@ -912,8 +912,13 @@ it('Save draft, Publish, Update and Take off set the draft field, and nothing ch
 
   const publish = await find<HTMLButtonElement>('[data-content-save]')
   expect(publish.textContent).toBe('Publish')
+  // there before its words, or they are not read
+  const said = await find('[data-content-step-said]')
+  expect(said.textContent!.trim()).toBe('')
   publish.click()
   await vi.waitFor(() => expect(state()).toBe('Published'))
+  expect(said.isConnected).toBe(true)
+  expect(said.textContent!.trim()).toBe('Saved')
   expect(file()).toContain('draft: false')
   expect((await find('[data-content-steps]')).dataset.contentSteps).toBe('saved')
   expect(publish.textContent).toBe('Update')

@@ -217,6 +217,8 @@
         {#if row.shape}
           <span
             class="pe-shape-badge"
+            role="img"
+            aria-label={lateText(ctx.lang ?? 'en', 'shapeLayer')}
             title={lateText(ctx.lang ?? 'en', 'shapeLayer')}
             data-pe-shape-badge><Icon icon={Shapes} size={12} /></span
           >

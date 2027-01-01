@@ -18,6 +18,7 @@ export default {
   generate: 'Gerar',
   cancel: 'Cancelar',
   close: 'Fechar',
+  started: 'Generating the picture…',
   working: 'Gerando a imagem… {seconds} s. {provider} ainda pode cobrar se você cancelar.',
   refused:
     '{provider} recusou esta descrição por causa das regras de conteúdo. Altere-a e tente novamente.',

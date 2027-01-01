@@ -115,7 +115,15 @@ stored, and undo brings the old text back`,
   `apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts`). Sheets' Watch Window takes the focus as it
   opens and gives it back on Escape or its close button, to the ribbon button or, when a folded
   group took that away, to the grid (`the Watch Window takes the focus, and Escape or its close
-button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
+button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`). In the content manager
+  (`apps/web/tests/components/content-keyboard.test.ts`): `Close and Escape give the focus back to the
+picture whose details they close`, `an item of a list keeps the focus while it moves, and hands it on
+when it is removed`. In Code & Text's project folder (`apps/code/tests/project-panel.test.ts`): `the
+project panel is worked with the keys, and the focus stays in it`, `Enter opens the first project file
+when Tab went to it`. In the layers of a made sound: `removing a layer leaves the focus in the panel,
+and the layers are groups in no list` (`apps/audio/tests/sound-layers.test.ts`). In the library
+  dialog: `Escape closes the dialog before it leaves the page, so the browser gives the focus back`
+  (`apps/web/tests/components/library-dialog.test.ts`).
 - **A press never loses the focus.** A control that its own press removes, moves or turns off
   (Undo at the last step, the last page's Next page, a deleted bookmark, Clear part, a Home
   section's Move down) hands the keyboard focus to the next control left, else the one before;
@@ -314,6 +322,26 @@ takes the upload out of the panel and out of storage`,
   error); a long action's progress text is `role="status"` or `aria-live="polite"`. A dialog's error
   is an `alert`; the preview of an equation, which changes with each key, is a `status` (`an error
 message is announced, or has an id for its field to name it by`, the same file).
+- A live region is in the page before its words: one that is added with its text is often not
+  read. It says the stages (begun, done, failed), never each percent or file. Acceptance:
+  `the desktop app publishes a website, and the document keeps its place`
+  (`packages/artboard/src/components/dialogs/PublishSiteDialog.test.ts`), `the code is shown large with
+Copy and the way to GitHub, then who is signed in` (`packages/ui/tests/sign-in.svelte.test.ts`),
+  `the step the article is at is marked and said, and not the whole panel again`
+  (`apps/web/tests/components/content-publishing.test.ts`), `a search that finds nothing says so`
+  (`content-keyboard.test.ts` beside it), `a microphone that goes away keeps what was recorded`
+  (`packages/artboard/src/components/show/talk.test.ts`), `Cancel stops the request and answers
+nothing` (`packages/ai-web/tests/picture-dialog.test.ts`), `a download is a progress bar that is not
+read at every percent, its end is said and its failure is an alert`
+  (`packages/cutout/tests/larger-model.test.ts`), `a screen reader hears where a download begins and
+where it ends, not each file` (`apps/web/tests/components/offline-settings.test.ts`). Words that the
+  region repeats from the page are `aria-hidden` there, so that they are found once.
+- A question is described by its text, not only named by its title (`a choice dialog is described by
+its message`, `packages/artboard/src/components/OverlayHost.test.ts`).
+- A point on a curve says its place and its value, for the arrows change either: `1.2 s, -3 dB`
+  (`the keyboard adds, moves and removes points`, `packages/ui/tests/curve-lane.test.ts`).
+- Colour is never alone: a word that is spoken, and a shape (`a finding says whether it is an error
+or a warning, and Fix says what it fixes`, `packages/artboard/src/components/panels/CheckPanel.test.ts`).
 
 ## Automated scan (release check)
 
@@ -346,6 +374,12 @@ file or a catalogue template each), `<kind> viewer has no axe violations`,
 `a design's code element and map controls have no axe violations`,
 `SVG Vector's Code mode has no axe violations`,
 `the Video viewer's Save As GIF dialog has no axe violations`.
+
+`parts.spec.ts`, run by the same command, opens panels, dialogs and tools one by one and checks each
+on its own: axe-core, contrast in both themes, a name and a visible focus at every Tab stop, every
+stop within reach at 200 % zoom (half the window), and that Escape closes a dialog and leaves the
+focus on a control. Its test names say what they open. The accessibility tree of each goes to
+`<report>-aria.jsonl`.
 
 ## The sites
 

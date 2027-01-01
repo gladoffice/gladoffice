@@ -18,6 +18,7 @@ export default {
   generate: 'Buat',
   cancel: 'Batal',
   close: 'Tutup',
+  started: 'Generating the picture…',
   working:
     'Membuat gambar… {seconds} dtk. {provider} mungkin tetap mengenakan biaya jika Anda membatalkan.',
   refused: '{provider} menolak deskripsi ini berdasarkan aturan kontennya. Ubah lalu coba lagi.',

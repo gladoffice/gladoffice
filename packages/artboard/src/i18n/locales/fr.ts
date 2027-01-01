@@ -3545,6 +3545,8 @@ export default {
   'No problems found': 'Aucun problème détecté',
   'The design could not be checked': 'Impossible de vérifier le design',
   Fix: 'Corriger',
+  Error: 'Error',
+  Warning: 'Warning',
   'Text does not fit its box': 'Le texte dépasse de sa zone',
   'Letters are too far apart': 'Lettres trop espacées',
   'Text runs off the page': 'Le texte déborde de la page',

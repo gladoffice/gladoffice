@@ -1243,7 +1243,8 @@ once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
   others keep their result, unless the page size changed.
 
 - Acceptance (`packages/artboard/src/components/panels/CheckPanel.test.ts`): `Check design lists
-the findings and a press selects the element`, `Fix is one undo step and the finding goes`,
+the findings and a press selects the element`, `a finding says whether it is an error or a warning, and
+Fix says what it fixes` (the dot is round or square, and the word is spoken), `Fix is one undo step and the finding goes`,
   `an edit checks only its page again`, `another page size checks every page again`; E2E (`check-design.spec.ts`): `Check design finds a text
 off the slide, shows it and fixes it in one undo step`.
 

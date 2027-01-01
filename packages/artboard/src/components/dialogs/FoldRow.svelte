@@ -60,6 +60,7 @@
   />
   {#if fold && counts}
     <Segmented
+      label={t('Fold')}
       options={[
         { value: 'vertical', label: t('Vertical'), command: 'dialog.resize.Vertical' },
         { value: 'horizontal', label: t('Horizontal'), command: 'dialog.resize.Horizontal' },

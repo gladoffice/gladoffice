@@ -18,6 +18,7 @@ export default {
   generate: 'Generuj',
   cancel: 'Anuluj',
   close: 'Zamknij',
+  started: 'Generating the picture…',
   working: 'Generowanie obrazu… {seconds} s. {provider} może pobrać opłatę, nawet jeśli anulujesz.',
   refused:
     '{provider} odrzucił ten opis zgodnie ze swoimi zasadami dotyczącymi treści. Zmień go i spróbuj ponownie.',

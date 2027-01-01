@@ -105,8 +105,7 @@
             class="small-btn"
             data-living-place-sun
             aria-pressed={session.tool === 'sun'}
-            onclick={() => (session.tool = session.tool === 'sun' ? null : 'sun')}
-            >{t('Place sun')}</button
+            onclick={(e) => void session.placeSun(e, id)}>{t('Place sun')}</button
           >
         {:else if layer}
           <button
@@ -126,6 +125,7 @@
           {#if layer.kind === 'water'}
             <div class="mode" data-living-water-mode>
               <Segmented
+                label={t(NAMES[kind])}
                 value={layer.mode}
                 onChange={(mode) => setLayerValue(id, 'water', 'mode', mode)}
                 options={MODES.map((m) => ({ value: m.value, label: t(m.label) }))}

@@ -18,6 +18,7 @@ export default {
   generate: '生成',
   cancel: '取消',
   close: '关闭',
+  started: 'Generating the picture…',
   working: '正在生成图片…{seconds}秒。即使取消，{provider}仍可能向你收费。',
   refused: '{provider}根据其内容规则拒绝了此描述。请修改后重试。',
   noPicture: '{provider}未返回图片。它可能拒绝了该描述：请修改后重试。',

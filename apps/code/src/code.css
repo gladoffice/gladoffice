@@ -282,6 +282,13 @@ iframe.code-print {
 .code-project button {
   cursor: pointer;
 }
+/* the browser's own dark button is too light for the text */
+.code-project-actions button,
+.code-project [data-project-action='save'] {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
 .code-project-notice {
   color: var(--text-secondary);
   margin: var(--space-2) 0;

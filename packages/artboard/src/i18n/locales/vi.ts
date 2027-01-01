@@ -3475,6 +3475,8 @@ export default {
   'No problems found': 'Không phát hiện vấn đề',
   'The design could not be checked': 'Không thể kiểm tra thiết kế',
   Fix: 'Sửa',
+  Error: 'Error',
+  Warning: 'Warning',
   'Text does not fit its box': 'Văn bản không vừa hộp',
   'Letters are too far apart': 'Khoảng cách giữa các chữ quá lớn',
   'Text runs off the page': 'Văn bản tràn ra ngoài trang',
