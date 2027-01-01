@@ -15,6 +15,7 @@ import { docsCommand } from './commands/docs'
 import { gladdocCommand } from './commands/gladdoc'
 import { gladsheetCommand } from './commands/gladsheet'
 import { exportCommand } from './commands/export'
+import { everydayCommand } from './commands/everyday'
 import { createCommand } from './commands/create'
 import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
@@ -103,6 +104,7 @@ export function defaultRegistry(
     .register(gladsheetCommand)
     .register(designCommand)
     .register(textCommand)
+    .register(everydayCommand)
     .register(musicCommand)
   registry.register(with3d ? model3dCommand : model3dSearchCommand)
   if (withSvg) registry.register(svgCommand)
@@ -353,7 +355,8 @@ export function commandPath(def: CommandDef, first: string | undefined): string 
   return verb.test(def.usage) ? `${def.name} ${first}` : def.name
 }
 
-const SECRET_FLAG = /^--(password|api[-_]?key|token|secret)$/i
+// `everyday qr_make --wifi` holds a network's password
+const SECRET_FLAG = /^--(password|api[-_]?key|token|secret|wifi)$/i
 
 /** Secrets never reach the audit log; the flag stays so the call is still recognizable. */
 export function redactArgv(argv: readonly string[]): string[] {

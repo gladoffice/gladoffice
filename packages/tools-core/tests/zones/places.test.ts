@@ -129,6 +129,7 @@ describe('the search', () => {
         (zone) => places.of(zone)?.region,
       ),
     ).toEqual(['Mainland China', 'Mainland China', 'Hong Kong', 'Macau', 'Taiwan'])
+    expect(places.of('Asia/Macau')?.city).toBe('Macau')
   })
   it('finds nothing for nonsense', async () => {
     expect(await first('en', 'qqqq')).toEqual([])

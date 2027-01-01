@@ -31,8 +31,9 @@ import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { templatesAvailable } from '../library-site'
 import { stylepickDataDir } from '../resources'
-import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
+import { GUIDE_DOMAINS, GUIDE_PAGES, STYLE_PROMPT_CHOICES, type GuidePage } from './guide'
 import { createGuideSearch } from './guide-search'
+import { EVERYDAY_NAMES, everydayGuide } from './everyday'
 import { viewersGuide } from './viewers'
 import { createBriefs } from '@gladoffice/stylepick/picker/brief'
 import { FILE_OPS, isListed, withFileOps } from '../formats/pptx-file-ops'
@@ -60,7 +61,7 @@ const soundsGuide = async (query = '') =>
 
 /** Long guides shared by topic browsing and keyword search. */
 const LONG_GUIDES: Partial<
-  Record<GuideDomain | 'viewers' | 'export', Record<string, () => string | Promise<string>>>
+  Record<GuideDomain | GuidePage, Record<string, () => string | Promise<string>>>
 > = {
   slides: {
     design: async () => (await import('@gladoffice/pipelines/slides')).SLIDES_GUIDES.design.content,
@@ -101,6 +102,7 @@ const LONG_GUIDES: Partial<
   audio: { sounds: () => soundsGuide() },
   pdf: { ocr: async () => (await import('../formats/pdf-ops')).PDF_OCR_GUIDE },
   viewers: { '': viewersGuide },
+  everyday: { '': everydayGuide },
   export: { '': async () => (await import('./export-run')).exportGuide() },
 }
 
@@ -108,7 +110,7 @@ const { search, guideTermMatcher } = createGuideSearch(() =>
   Promise.all([
     Promise.all(GUIDE_DOMAINS.map(loadCatalog)),
     Promise.all(
-      ([...GUIDE_DOMAINS, 'viewers', 'export'] as const).flatMap((domain) =>
+      [...GUIDE_DOMAINS, ...GUIDE_PAGES].flatMap((domain) =>
         Object.entries(LONG_GUIDES[domain] ?? {}).map(async ([topic, read]) => ({
           domain,
           topic,
@@ -165,18 +167,17 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
     return json ? result : { summary: result.summary }
   }
   if (domain === 'style') return styleGuide(topic, args, ctx)
-  if (domain === 'viewers' || domain === 'export')
-    return { summary: await LONG_GUIDES[domain]!['']!() }
+  const page = GUIDE_PAGES.find((each) => each === domain)
+  if (page) return { summary: await LONG_GUIDES[page]!['']!() }
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
   if (domain === undefined) return guideIndex(json, ctx.env)
   if (!isDomain(domain)) {
-    const names = [...GUIDE_DOMAINS, 'viewers'].join('|')
     throw new CliError(
       EXIT.usage,
-      `guides available for: ${[...GUIDE_DOMAINS, 'viewers', 'export'].join(', ')} (export: what each file becomes and which command makes it)`,
-      { usage: `gladoffice guide ${names}|export` },
+      `guides available for: ${[...GUIDE_DOMAINS, ...GUIDE_PAGES].join(', ')} (export: what each file becomes and which command makes it)`,
+      { usage: `gladoffice guide ${[...GUIDE_DOMAINS, ...GUIDE_PAGES].join('|')}` },
       {
         reason: 'invalid_argument',
         suggestion: 'run `gladoffice guide` for every domain with its groups',
@@ -275,6 +276,7 @@ async function guideIndex(json: boolean, env: NodeJS.ProcessEnv): Promise<Comman
   }
   lines.push(
     `  viewers: the read commands for e-books, email, notebooks, calendars and contacts, archives${FEATURE_BETA_FORMATS ? ', fonts, paged documents and CAD drawings' : ' and fonts'}`,
+    `  everyday: ${EVERYDAY_NAMES.join(', ')}, without a file`,
     '  export: what each file becomes (pdf, png, mp4, html, …) and which command makes it',
     "  style <style-id>: a visual style's brief (--prompt: its AI prompt)",
     '',

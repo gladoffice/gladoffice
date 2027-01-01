@@ -723,7 +723,8 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
   needs an "Added" line, including a new canonical op name. A bound (`minimum`, `maximum`,
   `minItems`, `maxItems`) that is loosened or dropped is additive, one that is added or
-  tightened breaking. An op that needed the app took no call, so the required fields it gains
+  tightened breaking. So is an op's field or a tool's parameter additive that loses its list of
+  values or choices as a whole and now takes all that they took. An op that needed the app took no call, so the required fields it gains
   when it runs headless are additive. Moving the old name to
   `aliases` or `field_aliases`, annotations, the
   derived sections and a changed `usage` or `description` text (help that names a new option;
@@ -736,7 +737,7 @@ field's description names); `errors`, each code with its exit code; `warning_cod
 Acceptance: `the public API matches api/contract.json`, `the app control tools match
 api/live-tools.json`, and `tools/tests/api-diff.test.mjs` (`a name moved to aliases is
 neither breaking nor additive`, `a breaking change needs an api bump and a Breaking line; an
-addition an Added line`, `a dropped bound is additive, an added bound breaking`, `an input that takes any name instead of those of a list is an addition`, `an op that
+addition an Added line`, `a dropped bound is additive, an added bound breaking`, `an input that takes any name instead of those of a list is an addition`, `a tool whose typed ops become ops by name alone is wider, unless a call would now fail`, `an op that
 needed the app gains its required fields as an addition`).
 
 ## Alpha scope

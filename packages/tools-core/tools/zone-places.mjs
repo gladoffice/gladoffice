@@ -65,11 +65,14 @@ for (const [lang, name] of Object.entries(FOLDERS)) {
     `cities/${lang}.json`,
     places.map(([ids]) => {
       const id = ids.split(' ')[0]
-      // CLDR leaves out a city whose name is the one in the zone's identifier
+      // CLDR leaves out a city whose name is the one in the zone's identifier; Macau has one
+      // spelling in our English (docs/spec/i18n.md, Names of countries and regions)
       return JSON.stringify(
         id === 'Etc/UTC'
           ? 'UTC'
-          : (city(id) ?? english(id) ?? id.split('/').at(-1).replaceAll('_', ' ')),
+          : lang === 'en' && id === 'Asia/Macau'
+            ? 'Macau'
+            : (city(id) ?? english(id) ?? id.split('/').at(-1).replaceAll('_', ' ')),
       )
     }),
   )

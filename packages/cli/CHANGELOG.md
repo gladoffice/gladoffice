@@ -70,6 +70,8 @@
 
 ### Added
 
+- `everyday <calc|percent|loan|units|zones|dates|holidays|qr_make|qr_read>` (MCP `everyday` with `name`, `input` and `out`): exact sums, percentages, loans, units, the time in other places, days between, working days and ages, the public holidays of 247 countries and regions, and QR codes made (SVG, PNG) and read from a picture. Nothing is asked of a server. `guide everyday` has the fields.
+- `text apply` (MCP `text_apply`): `changeCase`, `sortLines`, `removeDuplicateLines`, `removeEmptyLines` and `trimLines`, each for all lines or a range. `text read --json` (MCP `text_read`): `counts`, the file's words, characters, sentences, paragraphs and reading time.
 - `sheet apply` (MCP `sheet_apply`): `editChart`'s `trendlines` also takes `{"type": "movingAverage", "period": 3}`, `{"type": "polynomial", "order": 2}` and the types `exponential`, `logarithmic` and `power`, with `showEquation` and `showRSquared`.
 - `sheet apply` (MCP `sheet_apply`): `editChart` takes `errorBars`, by series index: `{"0": {"type": "standardError"}}`, also `standardDeviation`, `percentage` and `fixedValue` with a `value`, and `direction`; `"none"` removes them.
 - `convert plan.docx --to glad --width 1080 --height 1920` (also `.md`, `--to video`; MCP `convert` `width`, `height`) makes the plain slides portrait, for a phone. Without them they stay 1920 × 1080.

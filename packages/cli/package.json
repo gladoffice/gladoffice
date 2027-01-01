@@ -93,6 +93,7 @@
     "@gladoffice/subtitles-core": "*",
     "@gladoffice/svg": "*",
     "@gladoffice/templates": "*",
+    "@gladoffice/tools-core": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/trace-wasm": "*",
     "@gladoffice/viewer-archive": "*",

@@ -70,6 +70,7 @@ const COVERED: Record<string, string> = {
   text_apply: 'mcp-coverage.test.ts',
   text_diff: 'mcp-coverage.test.ts',
   text_list: 'mcp-coverage.test.ts',
+  everyday: 'everyday.test.ts',
   music_read: 'mcp-workflows-music.test.ts',
   music_apply: 'mcp-workflows-music.test.ts',
   image_read: 'image.test.ts',

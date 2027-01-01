@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { fieldsOf } from '../commands/everyday'
 import { jsonError, type JsonOk } from '../result'
 import { fetchToFile, isHttpUrl, mimeOf, safeName } from './files'
 import type { McpContext, Outcome } from './run'
@@ -37,6 +38,15 @@ export async function materializeInputs(
     // convert's files: each URL of the list
     args[key] = Array.isArray(value) ? await Promise.all(value.map(local)) : await local(value)
   }
+  // qr_read's picture is a field of `input`; nothing is fetched for a call that will be refused
+  const input = args.input as { file?: unknown } | undefined
+  const fields = tool.name === 'everyday' && fieldsOf(args.name)
+  if (
+    fields &&
+    input?.file !== undefined &&
+    Object.keys(input).every((key) => fields.includes(key))
+  )
+    args.input = { ...input, file: await local(input.file) }
 }
 
 /** A remote client has no useful path to give; outputs go to the scratch dir and come back in the result. */
@@ -72,7 +82,8 @@ export function defaultOut(
 }
 
 /** the file name a creating tool writes when a remote client gives no out */
-const CREATED: Record<string, (args: Record<string, unknown>) => string> = {
+const CREATED: Record<string, (args: Record<string, unknown>) => string | undefined> = {
+  everyday: (args) => (args.name === 'qr_make' ? 'qr.svg' : undefined),
   design_create: () => 'design.glad',
   svg_create: () => 'drawing.svg',
   music_create: () => 'song.gladmusic',
