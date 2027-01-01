@@ -6,7 +6,12 @@ import JSZip from 'jszip'
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type ParsedDocFull } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../docx-engine/tests/helpers/build-docx'
-import { altOfNode, checkAccessibility, type AccessibilityInput } from '../src/accessibility'
+import {
+  altOfNode,
+  checkAccessibility,
+  meetsPdfUa,
+  type AccessibilityInput,
+} from '../src/accessibility'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { executeOps, type Op } from '../src/ai/ops'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
@@ -65,6 +70,18 @@ async function saved({ parsed, editor }: Opened) {
   const zip = await JSZip.loadAsync(bytes)
   return { bytes, xml: await zip.file('word/document.xml')!.async('string') }
 }
+
+it('a document may be marked as PDF/UA with nothing found but link texts and low contrast', async () => {
+  const faint = p(
+    '<w:r><w:rPr><w:color w:val="CCCCCC"/></w:rPr><w:t>see https://example.org</w:t></w:r>',
+  )
+  const doc = await open(faint)
+  const found = check(doc)
+  expect(found.map((f) => f.rule)).toEqual(['low_contrast'])
+  expect(meetsPdfUa(found)).toBe(true)
+  expect(meetsPdfUa(check(doc, { title: '' }))).toBe(false)
+  expect(meetsPdfUa(check(await open(faint + p(picture(PLAIN)))))).toBe(false)
+})
 
 describe('alternative text', () => {
   it('a picture without alternative text is found, one with a text or marked decorative is not', async () => {

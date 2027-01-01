@@ -4,8 +4,10 @@
  * walks, over the words `drawWords` draws and the page picture under them. What no element
  * claims is an artifact.
  */
+import { isStrictLanguageTag } from '@gladoffice/gladformat/metadata'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
-  type PDFDict,
+  PDFDict,
   type PDFDocument,
   PDFHexString,
   PDFName,
@@ -17,6 +19,7 @@ import {
   type PDFImage,
   type PDFPage,
   type PDFRef,
+  PDFString,
   clip,
   concatTransformationMatrix,
   drawObject,
@@ -24,6 +27,7 @@ import {
   popGraphicsState,
   pushGraphicsState,
   rectangle,
+  utf8Encode,
 } from 'pdf-lib'
 import type { Rect } from './words'
 
@@ -149,9 +153,27 @@ export class PdfTags {
     this.parents.push(ref)
   }
 
+  /** Every link is in an element. */
+  private linksTagged(): boolean {
+    return this.pdf.getPages().every(({ node }) => {
+      const links = node.Annots()
+      return !links?.asArray().some((_, i) => !links.lookup(i, PDFDict).has(PARENT))
+    })
+  }
+
   /** Writes the tree; nothing is added after it. */
-  finish({ lang, title }: { lang?: string | undefined; title?: string | undefined }): void {
+  finish({
+    lang,
+    title,
+    complete = false,
+  }: {
+    lang?: string | undefined
+    title?: string | undefined
+    /** nothing else keeps the file from PDF/UA: it gets the mark when its structure meets it too */
+    complete?: boolean
+  }): void {
     const { context, catalog } = this.pdf
+    const notes: PDFObject[] = []
     for (const [tag, { ref, kids, page }] of this.elements) {
       const dict = context.obj({
         S: tag?.role ?? 'Document',
@@ -164,6 +186,12 @@ export class PdfTags {
       text('Alt', tag?.alt)
       text('ActualText', tag?.actualText)
       text('Lang', tag?.lang)
+      if (tag?.role === 'Note') {
+        // in the order of the strings, as a name tree needs them
+        const id = PDFString.of(`note-${String(notes.length / 2 + 1).padStart(6, '0')}`)
+        dict.set(PDFName.of('ID'), id)
+        notes.push(id, ref)
+      }
       const { header, colSpan = 1, rowSpan = 1 } = tag ?? {}
       if (header || colSpan > 1 || rowSpan > 1)
         dict.set(
@@ -185,13 +213,84 @@ export class PdfTags {
         K: this.elements.get(null)!.ref,
         ParentTree: context.register(context.obj({ Nums: nums })),
         ParentTreeNextKey: this.parents.length,
+        ...(notes.length && { IDTree: context.register(context.obj({ Names: notes })) }),
       }),
     )
     catalog.set(PDFName.of('StructTreeRoot'), this.root)
     catalog.set(PDFName.of('MarkInfo'), context.obj({ Marked: true }))
     if (lang) catalog.set(PDFName.of('Lang'), PDFHexString.fromText(lang))
-    if (title) this.pdf.setTitle(title, { showInWindowTitleBar: true })
+    if (!title?.trim()) return
+    this.pdf.setTitle(title, { showInWindowTitleBar: true })
+    const marked =
+      complete &&
+      isStrictLanguageTag(lang ?? '') &&
+      meetsUa(this.elements.keys()) &&
+      this.linksTagged()
+    const data = utf8Encode(xmp(title, marked), false)
+    const stream = context.stream(data, { Type: 'Metadata', Subtype: 'XML' })
+    catalog.set(PDFName.of('Metadata'), context.register(stream))
   }
+}
+
+const PARENT = PDFName.of('StructParent')
+
+/** What the file says of itself (ISO 14289-1, 5 and 7.1). */
+const xmp = (title: string, marked: boolean) =>
+  '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/">' +
+  '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+  '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt>' +
+  `<rdf:li xml:lang="x-default">${escapeMarkup(title)}</rdf:li></rdf:Alt></dc:title></rdf:Description>` +
+  (marked
+    ? '<rdf:Description rdf:about="" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/">' +
+      '<pdfuaid:part>1</pdfuaid:part></rdf:Description>'
+    : '') +
+  '</rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
+
+/** Whether the structure keeps the rules of PDF/UA-1 that turn on the document's content. */
+function meetsUa(tags: Iterable<PdfTag | null>): boolean {
+  const kids = new Map<PdfTag | null, PdfTag[]>()
+  for (const tag of tags) {
+    if (!tag) continue
+    const parent = tag.parent ?? null
+    const own = kids.get(parent)
+    if (own) own.push(tag)
+    else kids.set(parent, [tag])
+  }
+  const under = (tag: PdfTag | null) => kids.get(tag) ?? []
+  let level = 0
+  const meets = (tag: PdfTag): boolean => {
+    const heading = Number(/^H(\d)$/.exec(tag.role)?.[1] ?? 0)
+    if (heading > level + 1) return false
+    level = heading || level
+    if (/^(?:Figure|Formula)$/.test(tag.role) && !tag.alt?.trim() && !tag.actualText) return false
+    if (tag.role === 'Table') {
+      const rows = under(tag).map(under)
+      if (!rows[0]?.every((cell) => cell.header) || !fillsGrid(rows)) return false
+    }
+    return (!tag.lang || isStrictLanguageTag(tag.lang)) && under(tag).every(meets)
+  }
+  return under(null).every(meets)
+}
+
+/** Whether a table's rows are all as wide, without a hole or an overlap. */
+function fillsGrid(rows: readonly PdfTag[][]): boolean {
+  /** by column, the rows that a cell above still takes */
+  let taken: number[] = []
+  let width: number | undefined
+  for (const cells of rows) {
+    const row = [...taken]
+    let at = 0
+    for (const { colSpan = 1, rowSpan = 1 } of cells) {
+      while (row[at]) at++
+      for (const end = at + colSpan; at < end; at++) {
+        if (row[at]) return false
+        row[at] = rowSpan
+      }
+    }
+    if (row.includes(0) || row.length !== (width ??= row.length)) return false
+    taken = row.map((left) => left - 1)
+  }
+  return !taken.some(Boolean)
 }
 
 /** `draw` as what a screen reader passes over. */
