@@ -472,7 +472,7 @@ Acceptance:
 - `test_multiple_weights_preserve_complete_cmaps_and_remove_obsolete_slices`
 - `test_renamed_slices_replace_reserved_names_and_keep_license_records`
 - `test_archive_members_must_match_pinned_hashes`
-- `test_simplified_chinese_slices_preserve_pinned_cmaps`
+- `test_slices_preserve_pinned_cmaps`
 
 #### The pixel Chinese family (2026-11-19)
 
@@ -521,7 +521,72 @@ Acceptance:
 - `a Chinese translation draws pixel faces in Fusion Pixel 12px`
 - `test_bundled_licenses_follow_the_pinned_license_verbatim`
 - `test_bundled_licenses_must_match_pinned_hashes`
-- `test_simplified_chinese_slices_preserve_pinned_cmaps`
+- `test_slices_preserve_pinned_cmaps`
+
+### Ten families for the picker (decision 2027-01-01)
+
+Ten open families join the picker though no template uses them yet. All are on font1, all are
+OFL-1.1 and none declares a Reserved Font Name, so slices keep the upstream names. The sizes
+are the WOFF2 files' (each folder also has `faces.json` and `OFL.txt`).
+
+| Family           | Source                       | Weights, italics, axes        | Scripts beside Latin                                     | Files | KiB   |
+| ---------------- | ---------------------------- | ----------------------------- | -------------------------------------------------------- | ----- | ----- |
+| Allo             | joshpuckett/allo v1.2.5      | 100–900, `ROND`               | Vietnamese, Cyrillic                                     | 7     | 607   |
+| Google Sans      | Google Fonts v77             | 400–700, italics              | 21, among them Greek, Cyrillic, Hebrew, Devanagari, Thai | 50    | 2,091 |
+| Google Sans Flex | Google Fonts v28             | 1–1000, `wdth` 25–151, `ROND` | Vietnamese                                               | 5     | 510   |
+| Google Sans Code | Google Fonts v22             | 300–800, italics              | Vietnamese                                               | 12    | 251   |
+| TikTok Sans      | Google Fonts v8              | 300–900, `wdth` 75–150        | Greek, Cyrillic, Vietnamese                              | 6     | 265   |
+| Geist Pixel      | Google Fonts v1              | 400, `ELSH`                   |                                                          | 2     | 40    |
+| Geist Serif      | vercel/geist-font v1.10.0    | 400, `ELSH`                   | Vietnamese                                               | 5     | 63    |
+| Maple Mono       | subframe7536/maple-font v8.1 | 100–800, italics              | Greek, Cyrillic, Vietnamese                              | 14    | 488   |
+| Redaction        | Google Fonts v1              | 400, 700, italic 400          |                                                          | 6     | 99    |
+| Firjar           | Google Fonts v1              | 100–800, `wdth` 75–125        | Arabic                                                   | 3     | 69    |
+
+110 font files, 130 files with the lists and licences, about 4.6 MB; font1 then holds 874
+files (limit 20,000). The manifest has 421 families, 420 of them in the picker (STIX Two Math
+is for formulas).
+
+- **From Google:** `PICKER_FAMILIES` in `fetch.mjs` keeps every script Google serves for a
+  family, except `LEFT_OUT`, subsets whose files have marks but no letters of the script
+  (Syriac, Cherokee and others of the Google Sans families, and the italic Arabic of Google
+  Sans): the picker would offer the family for text it cannot draw. Without the subset,
+  Arabic text takes the script's fallback.
+  Where Google's download listing has a licence without its copyright line, the fetcher takes
+  `OFL.txt` of the google/fonts repository.
+- **Sliced here:** `allo.json`, `geist-serif.json` and `maple-mono.json`. A profile's `ranges`
+  names a hosted family whose Google ranges cut the font (TikTok Sans's six); the characters
+  outside them go into one more slice, not one a block. A variable file keeps `wght` and the
+  profile's `axes`, and the others are pinned to their defaults, as Google pins the axes a
+  request does not name. Maple Mono is the edition without Chinese, its ligatures kept.
+- **Not hosted:** `opsz` (never automatic, above), `slnt`, `GRAD` and `MONO` of these
+  families, and Google's six separate Redaction 10 to 100 families.
+- `ELSH` of Geist Serif changes no outline: it swaps the dots for squares (from 25),
+  triangles (from 50) or hearts (from 75) through the font's required substitutions. In Geist
+  Pixel it changes the shape of the pixels.
+- **PDF:** glyphs a weight or an axis swaps in (`rvrn`, `rclt`) are not in the character map,
+  so pdf-lib gave them the width of a square and no text. A face with such swaps is drawn as
+  shaped text is (`embedFaces`). This was wrong before for hosted families too: `$` in Outfit
+  and Montserrat Black, `€` in Rubik Bold.
+- `patches/@pdf-lib%2Ffontkit@1.1.1.patch`: fontkit 1.1.1 could not read a reverse chaining
+  lookup (GSUB type 8: a count was missing in its table), and one such lookup, Allo's
+  fractions, stopped every layout in the font.
+- Google and TikTok are named only as parts of font names; nothing suggests a link with them.
+
+Limits, as for the other families: a PDF draws the code ligatures of Maple Mono as separate
+characters (so do Fira Code and JetBrains Mono), and bold italic text in Redaction, which has
+no such face, is thickened by the browser but not in a PDF.
+
+Acceptance:
+
+- `<family> is hosted on font1 with its weights, axes and OFL text` (each of the ten)
+- `the picker lists the ten families under their category and script, each with a preview`
+- `a script Google serves only shared marks for is not listed`
+- `the families Google does not serve are sliced from pinned releases`
+- `<family> exports glyph-complete subsets at its weights` (each of the ten)
+- `characters a weight or an axis draws with another glyph keep their width and text in a PDF`
+- `test_a_variable_family_keeps_its_weight_range_and_hosted_axes_only`
+- `test_a_family_without_han_keeps_its_other_characters_in_one_slice`
+- `test_slices_preserve_pinned_cmaps`
 
 ### Bundled metric-compatible faces: WOFF2 to draw, TrueType to embed (2026-11-10)
 

@@ -83,6 +83,15 @@ it('the picker lists the ten families under their category and script, each with
     expect(fontInfo(family)!.s, family).toContain('vietnamese')
 })
 
+it('a script Google serves only shared marks for is not listed', () => {
+  const marksOnly = /^(adlam|canadian-aboriginal|cherokee|nushu|old-permic|syriac|tifinagh)$/
+  for (const family of Object.keys(FAMILIES))
+    expect(
+      HOSTED[family]!.subsets.filter((s) => marksOnly.test(s)),
+      family,
+    ).toEqual([])
+})
+
 it('the families Google does not serve are sliced from pinned releases', () => {
   for (const [family, recipe] of Object.entries(LOCAL)) {
     const profile = JSON.parse(read('tools', `${recipe}.json`).toString())

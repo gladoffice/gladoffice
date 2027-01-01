@@ -216,7 +216,7 @@ four set styles credited to their CC0 sets, Humaaans and Open Peeps by Pablo Sta
 Toon Characters 1 and Shape Characters by Kenney, as "re-cut and rigged for GladOffice",
 Open Peeps also "coloured with its official palette", with a link to the asset modification
 record; owner decision 2026-11-21, svg-asset-library.md 14), icons (Phosphor Icons, Octicons and Fluent UI
-System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 410 font families (OFL or Apache,
+System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 420 font families (OFL or Apache,
 embedding, reserved names and OFL's ban on selling fonts alone), music and sounds, the
 desktop app's Electron and Chromium licences (`LICENSE.electron.txt`, `LICENSES.chromium.html`,
 shipped in every desktop package; desktop-electron.md, Packaging and signing), upstream and

@@ -109,7 +109,7 @@ export const STYLE_FAMILIES = {
 }
 /**
  * Families offered in the picker though no template uses them yet (docs/spec/fonts.md, Ten
- * families for the picker). They keep every script Google serves for them.
+ * families for the picker). They keep every script Google serves for them but `LEFT_OUT`.
  */
 export const PICKER_FAMILIES = {
   'Google Sans': [400, 700],
@@ -121,11 +121,16 @@ export const PICKER_FAMILIES = {
   Firjar: [400, 700],
 }
 /**
- * Subsets not hosted although Google serves them. Google Sans: its italic Arabic file claims the
- * range but has no letters, so italic Arabic text would draw nothing; without the subset
- * Arabic text takes its script's fallback font, upright and italic.
+ * Subsets not hosted although Google serves them: their files have marks but no letters of the
+ * script, so the picker would offer the family for text it cannot draw. Of Google Sans's Arabic
+ * only the italic is such a file; without the subset Arabic text takes its script's fallback
+ * font, upright and italic.
  */
-export const LEFT_OUT = { 'Google Sans': ['arabic'] }
+export const LEFT_OUT = {
+  'Google Sans': ['arabic', 'canadian-aboriginal'],
+  'Google Sans Flex': ['canadian-aboriginal', 'cherokee', 'nushu', 'syriac', 'tifinagh'],
+  'Google Sans Code': ['adlam', 'canadian-aboriginal', 'cherokee', 'old-permic', 'syriac'],
+}
 /** Fixed-width families Google files as sans; the picker's Mono filter and fallbacks need mono. */
 const MONO_FAMILIES = new Set(['BIZ UDGothic'])
 /**

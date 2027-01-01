@@ -397,6 +397,27 @@ records remain intact. The original full licence texts are beside the families i
 and in the third-party notices. Pinned source hashes, naming decisions and reproduction are
 recorded in ASSET-MODIFICATIONS.md and `packages/fonts/tools/*.json`.
 
+### Allo, Geist Serif and Maple Mono
+
+Unicode-range WOFF2 slices of three fonts under SIL OFL 1.1 with no Reserved Font Name, made
+with FontTools 4.63.0 and keeping their names:
+
+- Allo v1.2.5 (https://github.com/joshpuckett/allo), copyright 2026 Josh Puckett and 2016 The
+  Inter Project Authors; its optical size is fixed at the default.
+- Geist Serif of Geist v1.10.0 (https://github.com/vercel/geist-font), copyright 2026 The Geist
+  Project Authors.
+- Maple Mono v8.1 (https://github.com/subframe7536/maple-font), copyright 2022 The Maple Mono
+  Project Authors, without its Chinese characters.
+
+Their licences are beside them in `packages/fonts/hosted/{font1-allo,font1-geistserif,font1-maplemono}/`
+and in the third-party notices; the source hashes are in ASSET-MODIFICATIONS.md.
+
+### Google Sans and TikTok Sans
+
+Google Sans, Google Sans Flex, Google Sans Code and TikTok Sans are open fonts under SIL OFL
+1.1, used unchanged under their own names. Google and TikTok are trademarks of their owners;
+GladOffice is not affiliated with or endorsed by them.
+
 ### BIZ UDGothic
 
 BIZ UDGothic (https://github.com/googlefonts/morisawa-biz-ud-gothic), copyright 2022 The BIZ
