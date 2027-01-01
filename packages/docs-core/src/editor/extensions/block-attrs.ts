@@ -120,6 +120,8 @@ export const anchorAttrs = {
   emptyRunFont: { default: null as string | null },
   /** w:sz (half-points) of the paragraph mark; sizes the list marker */
   markSize: { default: null as number | null },
+  /** {bold?,italic?,color?} JSON of the paragraph mark, for the list marker (display-only) */
+  markLook: { default: null as string | null },
   /** last paragraph of a w:hideMark cell: its mark does not size the line (display-only) */
   markHidden: { default: false, keepOnSplit: false },
   /** a hidden mark (style separator): the next paragraph goes on in its line (display-only) */

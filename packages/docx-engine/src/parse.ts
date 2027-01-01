@@ -2730,15 +2730,17 @@ function markSizeOf(eff: EffectivePPr, pPr: XNode | undefined): number | undefin
   return undefined
 }
 
-/** Colour and highlight the paragraph mark itself declares: a list marker is drawn with them */
+/** Colour, weight and highlight the paragraph mark itself declares: a list marker is drawn with them */
 function markPaintOf(
   eff: EffectivePPr,
   pPr: XNode | undefined,
-): Pick<ParaFormat, 'markColor' | 'markHighlight'> {
+): Pick<ParaFormat, 'markColor' | 'markBold' | 'markItalic' | 'markHighlight'> {
   const markRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
   const highlight = markRPr ? attrsOf(findChild(markRPr, 'w:highlight') ?? {})['w:val'] : undefined
   return {
     ...(eff.mark.source.color === 'direct' && eff.mark.color ? { markColor: eff.mark.color } : {}),
+    ...(eff.mark.source.bold === 'direct' ? { markBold: eff.mark.bold } : {}),
+    ...(eff.mark.source.italic === 'direct' ? { markItalic: eff.mark.italic } : {}),
     ...(highlight && highlight !== 'none' ? { markHighlight: highlight } : {}),
   }
 }

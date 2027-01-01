@@ -971,6 +971,9 @@ export interface ParaFormat {
   markSizeHalfPoints?: number
   /** w:color the paragraph-mark rPr declares (hex, or 'auto'): it beats the style colour on a list marker (display only) */
   markColor?: string
+  /** w:b and w:i the paragraph-mark rPr declares, for the list marker too (display only) */
+  markBold?: boolean
+  markItalic?: boolean
   /** w:highlight of the paragraph-mark rPr: Word highlights the list marker with it (display only) */
   markHighlight?: string
   /** the paragraph resolved through its whole chain (display only; the direct fields above are what saves) */

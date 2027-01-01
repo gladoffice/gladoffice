@@ -46,6 +46,13 @@
   initial-value: 0px;
 }
 
+/* the weight and slant of a list marker, when they are not its paragraph's (list-numbering.ts) */
+.doc-li::before,
+.doc-page [data-stray-marker] .doc-li-stray::before {
+  font-weight: var(--li-marker-weight, inherit);
+  font-style: var(--li-marker-slant, inherit);
+}
+
 /* the space before of a page's first paragraph is gone there (page-gaps.ts) */
 .doc-page .page-break-lead {
   --doc-space-above: 0px !important;

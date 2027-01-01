@@ -426,12 +426,11 @@ function parseNumberingLevel(lvlNode: XNode): NumberingLevel {
   if (sz > 0) level.szHalfPoints = sz
   const color = lvlRPr ? attrsOf(findChild(lvlRPr, 'w:color') ?? {})['w:val'] : undefined
   if (color && /^[0-9a-f]{6}$/i.test(color)) level.color = color.toUpperCase()
-  const flag = (name: string) => {
-    const el = lvlRPr ? findChild(lvlRPr, name) : undefined
-    return !!el && !['0', 'false', 'off'].includes(attrsOf(el)['w:val'] ?? '')
-  }
-  if (flag('w:b')) level.bold = true
-  if (flag('w:i')) level.italic = true
+  // an explicit off is a plain number in a bold heading
+  const bold = lvlRPr && onOffOf(lvlRPr, 'w:b')
+  if (bold !== undefined) level.bold = bold
+  const italic = lvlRPr && onOffOf(lvlRPr, 'w:i')
+  if (italic !== undefined) level.italic = italic
   const fonts = lvlRPr ? attrsOf(findChild(lvlRPr, 'w:rFonts') ?? {}) : {}
   const font = fonts['w:ascii'] ?? fonts['w:hAnsi'] ?? fonts['w:eastAsia']
   if (font) level.font = font

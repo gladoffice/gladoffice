@@ -1747,6 +1747,16 @@ Tests: `packages/docx-engine/tests/run-vanish.test.ts` (`a hidden mark, as of a 
 the next paragraph run on`), `packages/docs-core/tests/word-fidelity-render.test.ts` (`a paragraph
 with a hidden mark and the next one share a line, until Enter parts it`).
 
+## 22. The look of list markers
+
+A number or bullet is bold, slanted and coloured as the run properties of its level say
+(`w:lvl/w:rPr`, where `w:b w:val="0"` makes it plain in a bold heading), else as those of the
+paragraph's own mark, else as its style; never as the words of the item. Not yet: a mark of automatic
+colour under a coloured style, a highlighted mark, and the markers of text boxes.
+
+Test: `apps/docs/tests/numbering.test.ts` (`a marker is as bold, slanted and coloured as its level
+says, else as the paragraph mark`).
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the
