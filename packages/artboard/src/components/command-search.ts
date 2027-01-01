@@ -34,6 +34,8 @@ const SKIP = [
   // the website preview's drag handles on the canvas
   '[data-command^="responsive.preview."]',
   'input[type="file"]',
+  // File › Connect a website… again: the search lists the File menu's row
+  '[data-command="toolbar.top.Connect a website…"]',
   // the template library over the editor: its own search and choices
   '[data-command^="library."]',
   '[data-command="panel.text.font-combination"]',

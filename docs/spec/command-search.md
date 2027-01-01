@@ -191,7 +191,9 @@ opens on its default tab even when a search left a tab unread`
   (`apps/svg/src/command-search.test.ts`). The artboard's other File rows (Export design or
   video, Connect a website…, Print…, Resize, Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
   `file.print`, `file.resize`, `file.siteSettings`, `file.bulk`, `file.saveAsTemplate`) and
-  are found as every File row is.
+  are found as every File row is. The top bar's Connect a website button does the same as its File
+  row, so only the row is listed (`Connect a website… is one entry, the File menu’s, though the top
+bar has its button too`).
 
 **The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
 their own command list is merged into this search. Ctrl/⌘K opens the same search as the
