@@ -726,7 +726,7 @@ function sheetFeatures(
     })),
     pivots: (meta.pivotTables ?? []).map((p) => p.outputRef),
     conditionalFormats: (result.conditionalRules ?? []).map((rule) => {
-      const dxf = rule.dxfIndex === undefined ? undefined : wb.dxfStyles?.[rule.dxfIndex]
+      const dxf = rule.dxfIndex === undefined ? rule.dxf : wb.dxfStyles?.[rule.dxfIndex]
       const style = dxf && cellFormat(dxf, undefined)
       return {
         range: rule.ranges.map(rangeLabel).join(','),

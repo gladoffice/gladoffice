@@ -66,6 +66,19 @@ describe('a blank cell of a chart', () => {
   })
 })
 
+it('a bubble chart takes an edit of its values and categories', () => {
+  const edited = applyChartEdit(chart('scatter').replaceAll('scatterChart', 'bubbleChart'), {
+    chartPath: 'xl/charts/chart1.xml',
+    series: [{ index: 0, values: [7, 8], categories: ['5', '6'] }],
+  })
+  expect(points(edited)).toEqual([
+    ['0', '7'],
+    ['1', '8'],
+  ])
+  expect(edited).toMatch(/<c:xVal>.*<c:v>5<\/c:v>.*<\/c:xVal>/s)
+  expect(edited).not.toContain('<c:cat>')
+})
+
 describe('the categories of a new chart', () => {
   const dates = [
     ['Day', 'Sales'],
