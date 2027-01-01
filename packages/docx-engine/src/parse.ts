@@ -380,6 +380,7 @@ import {
 } from './glad/drawing-canvas'
 import { sideWrapOf } from './glad/drawing-side-wrap'
 import { chartAlign, textBeforeDrawing, textBeside, textBesideChart } from './glad/drawing-text'
+import { paintHfBox, paintVmlHfBox } from './glad/hf-box-paint'
 import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-paragraphs'
 import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
@@ -9308,9 +9309,15 @@ export function textboxParagraphs(pNode: XNode, ctx: BuildContext): HfParagraph[
       return
     }
     let next = box
-    if (name === 'wp:anchor') next = hfTextBoxOfAnchor(node)
-    else if (name?.startsWith('v:') && /position:\s*absolute/.test(attrsOf(node)['style'] ?? '')) {
+    if (name === 'wp:anchor') {
+      next = hfTextBoxOfAnchor(node)
+      paintHfBox(next, node, ctx.themeColors)
+    } else if (
+      name?.startsWith('v:') &&
+      /position:\s*absolute/.test(attrsOf(node)['style'] ?? '')
+    ) {
       next = hfTextBoxOfVml(node)
+      paintVmlHfBox(next, node, pNode)
     } else if (box && name === 'wps:bodyPr') {
       readBodyPr(node, box)
     } else if (box && name === 'v:textbox') {

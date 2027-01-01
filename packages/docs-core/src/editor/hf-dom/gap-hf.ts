@@ -153,6 +153,8 @@ export function makeGapHfEl(opts: {
         boxHost = document.createElement('div')
         boxHost.className = hfTextBoxClass(box)
         Object.assign(boxHost.style, css)
+        if (box.fill) setDkBackground(boxHost, `#${box.fill}`)
+        if (css.border) for (const side of 'tblr') setDkBorder(boxHost, side as 't', css.border)
         wrap.classList.add('page-hf-has-boxes')
         if (box.behind) wrap.classList.add('page-hf-has-behind-boxes')
         // a box sharing its paragraph with text hangs off that paragraph

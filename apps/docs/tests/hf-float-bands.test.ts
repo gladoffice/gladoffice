@@ -76,6 +76,26 @@ describe('anchored objects relative to the margin bands', () => {
     expect([page.x, page.y]).toEqual([408, 528])
   })
 
+  it('a header box is painted with its fill, outline and turn', () => {
+    const at = { id: 1, widthPx: 90, heightPx: 30, posXPx: 0, posYPx: 0 } as const
+    const paint = { fill: '00B050', borderColor: '112233', borderWidthPx: 2, rotDeg: 45 }
+    const style = hfTextBoxStyle({ ...at, ...paint, prst: 'roundRect' }, 'header', geom)!
+    expect(style.backgroundColor).toBe('#00B050')
+    expect(style.border).toBe('2px solid #112233')
+    // Word's insets count from the edge of the shape
+    expect(style.padding.split(' ').map((v) => Math.round(parseFloat(v) * 10) / 10)).toEqual([
+      2.8, 7.6, 2.8, 7.6,
+    ])
+    expect(style.transform).toBe('rotate(45deg)')
+    expect(style.borderRadius).toBe('5px')
+    const plain = hfTextBoxStyle(at, 'header', geom)!
+    expect([plain.backgroundColor, plain.border, plain.transform]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ])
+  })
+
   it('pins a bottomMargin-centred footer box by its bottom edge inside the margin band', () => {
     const tb: HfTextBox = {
       id: 1,

@@ -1251,6 +1251,13 @@ own w:ind, without the level ladder`
   In `test_segfault_while_save`, the first-page header's second row is 475 twips tall and
   carries the Student and Date line in a floating box. The first-page body starts below
   that header, at about 143 px from the top of the page in Word.
+- **The paint of a text box.** A floating text box of a header or footer is drawn with the fill, the
+  outline and the turn of its shape (a gradient or pattern as one colour; what the shape leaves
+  open comes from its theme style, or its `v:shapetype`), a rounded rectangle and an ellipse
+  with their corners. `tdf120760_ZOrderInHeader`'s white title stands on a green band; without
+  it the title could not be read. Tests: `a footer text box keeps the fill and the outline of its
+shape` in `packages/docx-engine/tests/header-footer-textbox.test.ts`, `a header box is painted
+with its fill, outline and turn` in `apps/docs/tests/hf-float-bands.test.ts`.
 - **Floating header drawings.** The canvas positions a first-page header drawing using
   that page's header and footer geometry and the actual canvas body origin. A drawing
   anchored to the page edge keeps its page coordinate when the first-page header

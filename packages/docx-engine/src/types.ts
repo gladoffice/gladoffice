@@ -1314,6 +1314,10 @@ export interface HfTextBox extends Pick<
   borderWidthPx?: number
   /** a:ln solid fill / VML `strokecolor` of the shape outline (RGB hex, no #) */
   borderColor?: string
+  /** the shape's fill (RGB hex, no #) and its opacity where it is not full */
+  fill?: string
+  fillAlpha?: number
+  prst?: 'roundRect' | 'ellipse'
 }
 
 /** one cell of a header/footer layout-table row */
