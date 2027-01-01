@@ -510,6 +510,15 @@ async function bundle() {
     mkdirSync(dirname(join(dist, to)), { recursive: true })
     cpSync(from, join(dist, to))
   }
+  // the public holidays `everyday` reads a country at a time (src/resources.ts): 2.2 MB as JSON
+  const holidays = join(repo, 'packages/tools-core/src/holidays/data')
+  rmSync(join(dist, 'holidays'), { recursive: true, force: true })
+  mkdirSync(join(dist, 'holidays'))
+  for (const name of readdirSync(holidays))
+    writeFileSync(
+      join(dist, 'holidays', `${name}.br`),
+      brotliCompressSync(readFileSync(join(holidays, name))),
+    )
   writeFileSync(join(dist, 'design-catalog.json'), JSON.stringify(designCatalog()))
   rmSync(join(dist, 'stylepick'), { recursive: true, force: true })
   // with the never lists' sentences for the final check (stylepick.md 8.1, Final check)

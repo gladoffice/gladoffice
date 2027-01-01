@@ -70,6 +70,7 @@
 
 ### Added
 
+- `everyday <calc|percent|loan|units|zones|dates|holidays>` (MCP `everyday` with `name` and `input`): exact sums, percentages, loans, units, the time in other places, days between, working days and ages, and the public holidays of 247 countries and regions. Nothing is asked of a server. `guide everyday` has the fields.
 - `text apply` (MCP `text_apply`): `changeCase`, `sortLines`, `removeDuplicateLines`, `removeEmptyLines` and `trimLines`, each for all lines or a range. `text read --json` (MCP `text_read`): `counts`, the file's words, characters, sentences, paragraphs and reading time.
 - `convert plan.docx --to glad --width 1080 --height 1920` (also `.md`, `--to video`; MCP `convert` `width`, `height`) makes the plain slides portrait, for a phone. Without them they stay 1920 × 1080.
 - `design apply` (MCP `design_apply`): `setPage`'s `post` takes `slug`, an article's address `blog/<slug>/`. Without it the article keeps the one it has; a new one gets it from its title when the website is first published, and `publish` writes it into the file.

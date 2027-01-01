@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
 import { DENOISE_MODEL_FILE, MODEL_FILE } from '@gladoffice/cutout/folder'
+import type { HolidayFile } from '@gladoffice/tools-core/holidays'
 import { PDF_FALLBACK_FAMILIES } from './bundled-font-families.mjs'
 import { scopeEnv } from './open-files'
 
@@ -426,6 +427,29 @@ export function traceWasmPath(): string | null {
     join(scriptDir(), 'trace.wasm'),
     root ? join(root, 'packages', 'trace-wasm', 'generated', 'trace.wasm') : null,
   ])
+}
+
+/**
+ * The public holidays `everyday` reads, a file a country or region (docs/spec/holidays.md):
+ * compressed beside the bundle, plain in the checkout.
+ */
+function holidayFiles(): { dir: string; end: string } {
+  const bundled = join(scriptDir(), 'holidays')
+  if (existsSync(bundled)) return { dir: bundled, end: '.json.br' }
+  const dir = join(workspaceRoot() ?? '', 'packages/tools-core/src/holidays/data')
+  return { dir, end: '.json' }
+}
+
+export function holidayCodes(): string[] {
+  const { dir, end } = holidayFiles()
+  return readdirSync(dir).flatMap((name) => (name.endsWith(end) ? name.slice(0, -end.length) : []))
+}
+
+/** `code` is one of `holidayCodes` */
+export function holidayFile(code: string): HolidayFile {
+  const { dir, end } = holidayFiles()
+  const bytes = readFileSync(join(dir, code + end))
+  return JSON.parse((end === '.json' ? bytes : brotliDecompressSync(bytes)).toString('utf8'))
 }
 
 /** The music editor's MP3 encoder (rusty_mp3 WASM), beside the bundle or in the checkout. */

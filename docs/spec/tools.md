@@ -282,6 +282,22 @@ count in Docs `apps/docs/tests/word-count.test.ts`.
 
 Outside agents have the same functions, by the same core (decision 2027-01-01).
 
+- **`everyday`** is one command and one MCP tool for the functions without a document (names decided 2027-01-01), as a
+  tool each would cost the tool list 4 KB: `gladoffice everyday <name>` with a flag a field, or all fields as a JSON
+  object in `--input`; MCP `everyday {name, input}`. The table of names, fields and examples
+  (`packages/cli/src/commands/everyday.ts`) makes the options, the checks and `guide everyday`.
+  - `calc {expression, locale?}`, `percent` (`percent` and `whole`, `part` and `whole`, or `from` and `to`), `loan
+{amount | payment, rate, years | months}`, `units {value, from, to}`, `zones {at?, from?, to}`, `dates {from, to? | add?,
+working?, country?, state?}` or `{birth, to?}`, `holidays {country, state?, year}`.
+  - Input from agents is often wrong: an unknown name or field is refused with the supported ones, an unknown unit with
+    those of its kind, a city or country with the nearest. Nothing is guessed: a place with several time zones, and
+    "China", which may be any of four lists, are refused with the choices; a year without data is `out_of_range`.
+  - Numbers in `detail` are text with all digits; `exact` is false where one was rounded. Countries and regions are
+    named by `regionName`. `notes` say what the page says: a state to choose, days not announced, years not complete.
+  - Nothing asks a server. The package carries the holiday files compressed (`dist/holidays`, 0.4 MB instead of
+    2.2 MB) and reads one a call.
+  - The timer is left out: a process that waits helps no agent, which has the clock of its own computer.
+  - The app's assistant has no such tool for now (decision 2027-01-01).
 - **Text** is in the `text` command, its MCP tools and, for the ops, the Code editor's assistant.
   - `text read --json` and `text_read` give `counts` of the whole file: words, characters with and without spaces,
     sentences, paragraphs, reading time in seconds. The lines are `lines`, without the empty one after the last line
@@ -291,7 +307,8 @@ Outside agents have the same functions, by the same core (decision 2027-01-01).
     Lines that stay keep their own line ending; after sorting, each place keeps its own.
   - `text diff` stays a unified diff, which agents read best.
 
-Tests: `packages/cli/tests/text.test.ts` (`text read counts the whole file, whatever the range`; `changeCase, sortLines
+Tests: `packages/cli/tests/everyday.test.ts` (a test a function, `refuses an unknown name or field with the supported
+ones`, `runs every example of the guide, and the guide names the tool`); `packages/cli/tests/text.test.ts` (`text read counts the whole file, whatever the range`; `changeCase, sortLines
 and the cleaning of lines change all lines or a range`; `the line ops keep the terminators of the lines they keep`; `the
 line ops refuse a wrong range, case and language`).
 

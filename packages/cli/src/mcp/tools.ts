@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { EVERYDAY_NAMES } from '../commands/everyday'
 import { VIEWER_TOOLS } from '../commands/viewers'
 import { z } from 'zod'
 import type { CommandRegistry, OptionDef } from '../registry'
@@ -56,6 +57,23 @@ export const TOOLS: ToolSpec[] = [
   ...DESIGN_TOOLS,
   ...MEDIA_TOOLS,
   {
+    name: 'everyday',
+    command: 'everyday',
+    readOnly: true,
+    description:
+      'Sums and dates, all on this computer: calc, percent, loan, units, zones, dates (working days too), holidays. Returns the result as detail. guide("everyday") has the fields of each.',
+    positionals: [{ key: 'name', description: EVERYDAY_NAMES.join(' | ') }],
+    options: [
+      {
+        key: 'input',
+        kind: 'inline-json',
+        typed: 'object',
+        required: true,
+        description: "the function's fields, e.g. {value: 5, from: 'mile', to: 'km'} for units",
+      },
+    ],
+  },
+  {
     name: 'guide',
     command: 'guide',
     readOnly: true,
@@ -66,7 +84,7 @@ export const TOOLS: ToolSpec[] = [
     positionals: [
       {
         key: 'domain',
-        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D}${GUIDE_DOMAIN_SVG} | audio | image | pdf | viewers | export; omitted: every domain with its groups`,
+        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D}${GUIDE_DOMAIN_SVG} | audio | image | pdf | viewers | everyday | export; omitted: every domain with its groups`,
         optional: true,
       },
       {

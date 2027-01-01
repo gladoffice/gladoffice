@@ -317,6 +317,32 @@
       },
       "usage": "email read <file> [--part <part>] [--offset n] [--limit n] [--out <path>] [--force]"
     },
+    "everyday": {
+      "options": {
+        "add": "value",
+        "amount": "value",
+        "at": "value",
+        "birth": "value",
+        "country": "value",
+        "expression": "value",
+        "from": "value",
+        "input": "value",
+        "locale": "value",
+        "months": "value",
+        "part": "value",
+        "payment": "value",
+        "percent": "value",
+        "rate": "value",
+        "state": "value",
+        "to": "value",
+        "value": "value",
+        "whole": "value",
+        "working": "switch",
+        "year": "value",
+        "years": "value"
+      },
+      "usage": "everyday <calc|percent|loan|units|zones|dates|holidays> [--<field> <value> …] [--input <file|->]"
+    },
     "export": {
       "options": {
         "animated": "switch",
@@ -409,7 +435,7 @@
         "query": "value",
         "surface": "value"
       },
-      "usage": "guide [<slides|docs|sheets|design|text|music|svg|audio|subtitles|image|pdf|viewers|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search \"<words>\" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]"
+      "usage": "guide [<slides|docs|sheets|design|text|music|svg|audio|subtitles|image|pdf|viewers|everyday|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search \"<words>\" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]"
     },
     "image": {
       "options": {
@@ -35202,6 +35228,10 @@
     },
     {
       "mimeType": "text/plain",
+      "uri": "gladoffice://guide/everyday"
+    },
+    {
+      "mimeType": "text/plain",
       "uri": "gladoffice://guide/export"
     },
     {
@@ -36549,6 +36579,22 @@
           "type": "string"
         },
         "part": {
+          "type": "string"
+        }
+      }
+    },
+    "everyday": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "input": {
+          "required": true,
+          "type": "object"
+        },
+        "name": {
+          "required": true,
           "type": "string"
         }
       }

@@ -290,6 +290,7 @@ and ending`, `packages/cli/tests/errors.test.ts`). No MCP tool schema enumerates
   | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
   | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
   | MCP tool list with the build-24 tools (12-03)   |          | 82.2 KB | 96 KiB     |
+  | MCP tool list with `everyday` (2027-01-01)      | 97.9 KB  | 98.0 KB | 96 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | Docs with the Word dialog ops (2026-12-07)      |          | 37.7 KB | 37,700     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |

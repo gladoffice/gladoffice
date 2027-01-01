@@ -415,6 +415,15 @@
       "note": "The --ocr-lang option of convert (the source pattern reads it as a command name)."
     },
     {
+      "id": "cli.everyday",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/everyday.ts",
+      "tests": [
+        "packages/cli/tests/everyday.test.ts › dates counts, shifts and tells an age"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.export",
       "surface": "command",
       "defined": "packages/cli/src/commands/export.ts",
@@ -1432,6 +1441,15 @@
         "packages/cli/tests/mcp.test.ts › the convert tool converts a batch",
         "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report",
         "packages/cli/tests/office-export.test.ts › the MCP convert tool writes a PDF from a Word file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.everyday",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools.ts",
+      "tests": [
+        "packages/cli/tests/everyday.test.ts › runs every example of the guide, and the guide names the tool"
       ],
       "status": "covered"
     },
