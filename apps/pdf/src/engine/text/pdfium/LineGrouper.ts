@@ -18,7 +18,6 @@ const BASELINE_TOLERANCE = 0.4;
 // Two runs on the same baseline join the same line only when the horizontal gap
 // between them is below this absolute cap.
 const ABS_MAX_GAP_PT = 12;
-const MAX_SPACE_RATIO = 0.5;
 
 const WORD_GAP_MIN_RATIO = 0.2;
 const FALLBACK_SPACE_UNIT_RATIO = 0.5;
@@ -30,21 +29,21 @@ const MULTI_SPACE_UNITS = 1.7;
 const MIN_PEN_GAP_RATIO = 0.1;
 
 /**
- * From where the pen stood after `prev` to where `cur` begins, in font sizes: the ink of a 1 or a
- * period ends far before that. NaN, which is below no limit, where the letters do not tell.
+ * Whether `cur` begins where the pen stood after `prev`: the ink of a 1 or a period ends far before
+ * that. Only for upright text: PDFium's boxes of slanted letters are wider than the pen's way.
  */
-function penGapRatio(prev: TextRun, cur: TextRun, letters: LettersByObject): number {
-  const [before, after] = [prev, cur].map(({ pdfiumObjPtr, matrix }) =>
-    matrix.a > 0 && Math.abs(matrix.b) < 1e-3 * matrix.a ? letters.get(pdfiumObjPtr) : undefined,
+function penGoesOn(prev: TextRun, cur: TextRun, letters: LettersByObject): boolean {
+  const [before, after] = [prev, cur].map(({ pdfiumObjPtr, matrix: { a, b, c } }) =>
+    Math.max(Math.abs(b), Math.abs(c)) < 1e-3 * a ? letters.get(pdfiumObjPtr) : undefined,
   );
-  if (!before || !after) return NaN;
+  if (!before || !after) return false;
   const gap = Math.min(...after.map(({ x }) => x)) - Math.max(...before.map(({ right }) => right));
-  return gap / Math.max(prev.fontSize, 4);
+  return gap < MIN_PEN_GAP_RATIO * Math.max(prev.fontSize, 4);
 }
 
 function junctionGapRatio(prev: TextRun, cur: TextRun, letters: LettersByObject): number {
+  if (penGoesOn(prev, cur, letters)) return 0;
   const fontSize = Math.max(prev.fontSize, 4);
-  if (penGapRatio(prev, cur, letters) < MIN_PEN_GAP_RATIO) return 0;
   return (cur.bounds.x - (prev.bounds.x + prev.bounds.width)) / fontSize;
 }
 
@@ -89,11 +88,7 @@ function isBulletLead(run: TextRun): boolean {
 
 // Sort one container's runs top-to-bottom / left-to-right and merge
 // same-baseline, close-together runs into line groups.
-function groupPartitionIntoLines(
-  runs: TextRun[],
-  out: LineGroupInfo[],
-  letters: LettersByObject,
-): void {
+function groupPartitionIntoLines(runs: TextRun[], out: LineGroupInfo[]): void {
   const sorted = [...runs].sort((a, b) => {
     const yDiff = b.matrix.f - a.matrix.f;
     // Same-line band scaled to font size so a list bullet sitting a couple of
@@ -117,15 +112,14 @@ function groupPartitionIntoLines(
     const gap = run.bounds.x - (prev.bounds.x + prev.bounds.width);
     // The gap cap must scale with font size: an inter-word space in a 50pt
     // heading is ~15-25pt, which a flat 12pt cap would treat as a line break.
-    const maxGap = Math.max(ABS_MAX_GAP_PT, MAX_SPACE_RATIO * Math.max(ref.fontSize, 4));
+    const maxGap = Math.max(ABS_MAX_GAP_PT, 0.5 * Math.max(ref.fontSize, 4));
     // A leading bullet is indented from its item by more than an inter-word
     // space; let the item attach across that wider indent.
     const effMaxGap = isBulletLead(prev) ? Math.max(maxGap, 2 * Math.max(ref.fontSize, 4)) : maxGap;
     // Reject joining a run that starts far to the LEFT of the previous run's
     // right edge - a right-column run must never absorb the left column.
     const minNegGap = 0.25 * Math.max(ref.fontSize, 4);
-    const close =
-      gap >= -minNegGap && (gap <= effMaxGap || penGapRatio(prev, run, letters) <= MAX_SPACE_RATIO);
+    const close = gap <= effMaxGap && gap >= -minNegGap;
 
     if (sameLine && close) {
       current.members.push(run);
@@ -150,7 +144,7 @@ export class LineGrouper {
 
     const groups: LineGroupInfo[] = [];
     for (const partition of partitions.values()) {
-      groupPartitionIntoLines(partition, groups, letters);
+      groupPartitionIntoLines(partition, groups);
     }
 
     // Refine: a "line" whose glyphs heavily OVERLAP in x is not real running

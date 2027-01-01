@@ -197,12 +197,14 @@ a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 space is between them. A space is read where the ink of two objects stands more than 0.2 em apart
 and the pen moved at least 0.1 em from the end of the first to the start of the second, the limit
 of Poppler and PDF.js too: a typed text is one object a letter, and the ink of a `1`, an `l` or a period ends far
-before its width. Two objects more than 12 pt and half an em apart in ink are still one line where the
-pen moved half an em at most (a `1` before a space in a large title); cells stay apart. Tests
+before its width. Slanted and turned text goes by its ink alone. Which objects are one line goes by the ink alone too, so
+that table cells stay apart. Tests
 (`apps/pdf/tests/engine/text/typed-digits.test.ts`): `narrow letters typed in … stay one word` in six
-fonts, `a word typed after a 1 stays in its line at … pt`, `digits typed beside … stay with it` for
-Chinese and Hebrew. Compared on 2,125 real PDFs (6,073 pages, 2027-01-01): 374 pages read otherwise, none
-with other letters; about 2,000 words with a wrong space are gone, and 56 boxes that were one line.
+fonts, `a cell that ends in a space stays apart from the next cell`, `a slanted text keeps its space
+after a 1`, `a space drawn after a 1 in a large heading is not read twice`, `digits typed beside … stay with it` for
+Chinese and Hebrew. Compared on 2,125 real PDFs (6,073 pages, 2027-01-01): 356 pages read otherwise, none
+with other letters or another number of boxes; 1,990 words that Poppler does not have are gone, and 68 that
+it has.
 
 Which line ends the document made for its width only is decided once, when the page is read
 (`lineWords.ts`, `softStart` of a line): the first word of the next line (character, in Chinese and
